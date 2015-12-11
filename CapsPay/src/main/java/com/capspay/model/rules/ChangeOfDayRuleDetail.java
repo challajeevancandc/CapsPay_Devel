@@ -54,7 +54,7 @@ public class ChangeOfDayRuleDetail implements Serializable {
 	@Column(name = "out_time_of_day", precision = 9, scale = 2)
 	private BigDecimal outTimeOfDay;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted = 0;
 
 	public Long getChangeOfDayRuleDetailId() {

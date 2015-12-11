@@ -115,19 +115,19 @@ public class TimecardDeduction implements Serializable {
 	@Column(name = "bank_route")
 	private String bankRoute;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 	
 	@Column(name = "update_count")
 	private Integer updateCount;
 	
-	@Column(name = "create_datetime")
+	@Column(name = "Created_On")
 	private Date createDatetime;
 	
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getTimecardDeductionId() {

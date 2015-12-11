@@ -25,7 +25,7 @@ public class Project implements Serializable {
 	@Column(name = "idClient")
 	private Long clientId;
 
-	@Column(name = "idTracking_key_set")
+	@Column(name = "Tracking_Key_Set_Id")
 	private Long trackingKeySetId;
 
 	@Column(name = "idReport_group")
@@ -217,16 +217,16 @@ public class Project implements Serializable {
 	@Column(name = "iddisk_format")
 	private Long diskFormatId;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted = 0;
 
 	@Column(name = "update_count")
 	private int updateCount = 0;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getProjectId() {

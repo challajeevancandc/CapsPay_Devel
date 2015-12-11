@@ -32,10 +32,10 @@
 	          t1.is_reduce_pensionable_wages AS isReducePensionableWages,
 	          t1.is_exclude_vac AS isExcludeVacationPay,
 	          t1.is_exclude_hol AS isExcludeHolidayPay,	          
-	          t1.DELETED AS deleted,
+	          t1.is_deleted AS deleted,
 	          t1.UPDATE_COUNT AS updateCount,
-	          t1.UPDATE_DATETIME AS updateDatetime,
-	          t1.UPDATE_USER AS updateUser,
+	          t1.updated_on AS updateDatetime,
+	          t1.updated_by AS updateUser,
 	          COALESCE(t2.am_vendor_no, '') AS vendorNumber,
 	          COALESCE(t2.vendor_name, '') AS vendorName,
 	          COALESCE(t2.address_1, '') AS vendorAddress,
@@ -49,10 +49,10 @@
 	          t3.USER_ID AS userId
 	FROM      hg_union_contract_deduction t1
 	LEFT JOIN pr_vendor t2 ON t2.idpr_vendor = t1.idpr_vendor
-	LEFT JOIN sys_security_user t3 ON t3.idSecurity_user = t1.update_user
+	LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
 	LEFT JOIN pr_deduction_type t4 ON t4.idDeduction_type = t1.idDeduction_type
 	WHERE     t1.idUnionContract = #{contractUnionId}
-          	  AND t1.Deleted = 0
+          	  AND t1.is_deleted = 0
 	ORDER BY
 			  t1.idDeduction_type; 
 	

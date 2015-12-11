@@ -39,7 +39,7 @@ public class ContractUnion implements Serializable {
 	@Column(name ="idUnionLocal")
 	private Long unionLocalId;
 	
-	@Column(name ="Deleted")
+	@Column(name ="Is_Deleted")
 	private int deleted = 0;
 	
 	@Column(name ="update_count")

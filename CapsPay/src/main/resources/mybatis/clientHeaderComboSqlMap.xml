@@ -18,7 +18,7 @@
             t1.idreport_group AS reportGroupId,
             t1.iddisk_format AS diskFormatId
      FROM   cl_client t1
-     WHERE  deleted = 0
+     WHERE  is_deleted = 0
           	AND t1.is_active = 1
          	AND t1.ideor = #{eorId}
           	AND (t1.client_name like #{clientName}

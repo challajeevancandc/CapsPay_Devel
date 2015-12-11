@@ -53,7 +53,7 @@ public class OTRulesDaoImpl implements OTRulesDao {
 									.add(Projections.property("id"))
 									.add(Projections.property("ruleName"))
 									.add(Projections.property("description")))
-					.add(Restrictions.ne("deleted", 1))
+					.add(Restrictions.ne("Is_Deleted", 1))
 					.addOrder(Order.asc("ruleName")).list();
 			Iterator<Object[]> it = otRulesList.iterator();
 			while (it.hasNext()) {

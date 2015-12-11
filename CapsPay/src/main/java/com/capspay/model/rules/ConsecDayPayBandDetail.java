@@ -57,7 +57,7 @@ public class ConsecDayPayBandDetail implements Serializable {
 	@Column(name = "pension_hours")
 	private BigDecimal pensionHours;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	

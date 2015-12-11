@@ -26,7 +26,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "aa_signatory")
+@Table(name = "Aa_Signatory")
 public class SignatoryMaintenance implements Serializable {
 
 	private static final long serialVersionUID = -6128219060430113425L;
@@ -35,61 +35,61 @@ public class SignatoryMaintenance implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idsignatory")
+	@Column(name = "Signatory_Id")
 	private Long signatoryId;
 
-	@Column(name = "ideor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 
-	@Column(name = "signatory_number")
+	@Column(name = "Signatory_Number")
 	private String signatoryNumber;
 
-	@Column(name = "signatory_name")
+	@Column(name = "Signatory_Name")
 	private String signatoryName;
 
-	@Column(name = "address_1")
+	@Column(name = "Addr_Line_1")
 	private String address1;
 
-	@Column(name = "address_2")
+	@Column(name = "Addr_Line_2")
 	private String address2;
 
-	@Column(name = "city")
+	@Column(name = "City")
 	private String city;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "zip")
+	@Column(name = "Zip")
 	private String zip;
 
-	@Column(name = "country")
+	@Column(name = "Country")
 	private String country;
 
-	@Column(name = "phone1")
+	@Column(name = "Phone1")
 	private String phone1;
 
-	@Column(name = "phone2")
+	@Column(name = "Phone2")
 	private String phone2;
 
-	@Column(name = "fax")
+	@Column(name = "Fax")
 	private String fax;
 
-	@Column(name = "email")
+	@Column(name = "Email")
 	private String email;
 
-	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
 
 	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	private Integer updateCount;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	@Column(name = "Updated_On")
+	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	

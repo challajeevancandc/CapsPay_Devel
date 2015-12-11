@@ -60,7 +60,7 @@ public class AgentMaintenance implements Serializable {
 	@Column(name = "is_active")
 	private Integer isActive;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 
 	@Column(name = "update_count")
@@ -69,10 +69,10 @@ public class AgentMaintenance implements Serializable {
 	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getAgentId() {

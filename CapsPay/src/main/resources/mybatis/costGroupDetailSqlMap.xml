@@ -15,23 +15,23 @@
                 t1.ACCT_TYPE AS accountType,
                 t3.CAT_TYPE AS categoryType,
                 t3.idcat_type AS categoryTypeId,
-                t2.UPDATE_DATETIME AS updateDatetime,
-                t2.DELETED AS deleted,
+                t2.updated_on AS updateDatetime,
+                t2.is_deleted AS deleted,
                 t2.UPDATE_COUNT AS updateCount,
- 				t2.update_user AS updateUser,               
+ 				t2.updated_by AS updateUser,               
                 t5.USER_ID AS userId,
                 t2.IDCOST_GROUP_DETAIL AS costGroupDetailId
 		FROM    cc_cost_group cg
 		INNER JOIN cc_cost_group_detail t2 ON cg.idcost_group = t2.idcost_group
-                   AND t2.deleted = 0
+                   AND t2.is_deleted = 0
 		INNER JOIN cc_cost_code t1 ON t1.idcost_code = t2.idcost_code
                    AND t1.idEor = cg.idEor
                    AND t1.acct_type = cg.acct_type
-                   AND t1.Deleted = 0
+                   AND t1.is_deleted = 0
 		INNER JOIN cc_cat_type t3 ON t2.idcat_type = t3.idcat_type
                    AND t3.idEor = cg.idEor
-                   AND t3.deleted = 0
-		LEFT OUTER JOIN sys_security_user t5 ON t2.update_user = t5.idsecurity_user
+                   AND t3.is_deleted = 0
+		LEFT OUTER JOIN capspay.sys_security_user t5 ON t2.updated_by = t5.security_user_id
 		WHERE   t1.TK1_VAL LIKE #{tk1Value}
                 AND COALESCE(t1.TK2_VAL, '%') LIKE #{tk2Value}
                 AND COALESCE(t1.TK3_VAL, '%') LIKE #{tk3Value}
@@ -61,20 +61,20 @@
                 t1.tk3_val AS tk3Value,
                 t1.tk4_val AS tk4Value,
                 t1.tk5_val AS tk5Value,
-                t1.update_datetime AS updateDatetime,
-                t1.Deleted AS deleted,
+                t1.updated_on AS updateDatetime,
+                t1.is_deleted AS deleted,
                 t1.update_count AS updateCount,
                 t2.user_id AS userId,
-                t1.update_user AS updateUser
+                t1.updated_by AS updateUser
 		FROM    cc_cost_group_overhead t1
-		LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
+		LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
 		LEFT OUTER JOIN cc_overhead_type t3 ON t3.idoverhead_type = t1.idoverhead_type
-                        AND t3.deleted = 0
+                        AND t3.is_deleted = 0
 		LEFT OUTER JOIN cc_cost_group t4 ON t1.idcost_group = t4.idcost_group
-                        AND t4.deleted = 0
+                        AND t4.is_deleted = 0
 		INNER JOIN cc_cat_type t5 ON t1.idcat_type = t5.idcat_type
-                        AND t5.deleted = 0
-		WHERE   t1.Deleted = 0
+                        AND t5.is_deleted = 0
+		WHERE   t1.is_deleted = 0
                 AND t1.idCat_type = #{categoryTypeId}
                 AND t1.idcost_group = #{costGroupId}
                 AND t1.idEor = #{eorId}
@@ -89,7 +89,7 @@
 		FROM   cc_cost_group_detail t1
 		WHERE  t1.IDCOST_CODE = #{costCodeId}
 		       AND t1.IDCOST_GROUP = #{costGroupId}
-       		   AND t1.DELETED = 0 
+       		   AND t1.is_deleted = 0 
 
     </select>
     

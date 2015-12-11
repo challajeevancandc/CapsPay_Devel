@@ -105,7 +105,7 @@ public class OtRuleHeaderDetail implements Serializable {
 	@Column(name = "short_week_proration_percent", precision = 9, scale = 6)
 	private BigDecimal shortWorkProrationPercent;
 
-	@Column(name = "deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "has_multi_gold_time_rule")

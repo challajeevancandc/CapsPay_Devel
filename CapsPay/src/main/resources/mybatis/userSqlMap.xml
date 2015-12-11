@@ -5,193 +5,200 @@
 <mapper namespace="userSqlMap">
     
     <select id="getClientCoordinatorComboList" resultType="com.capspay.dto.combo.UserClientCoordinatorComboDto">
-    	SELECT idSecurity_user AS securityUserId,
-		       last_name AS lastName,
-		       first_name AS firstName
-		FROM   dbo.sys_security_user
-		WHERE  Deleted = 0
-		       AND is_client_coordinator = 1
-		ORDER BY last_name, first_name
+		SELECT  security_user_id AS securityUserId ,
+		        last_name AS lastName ,
+		        first_name AS firstName
+		FROM    capspay.sys_security_user
+		WHERE   is_deleted = 0
+		        AND is_client_coordinator = 1
+		ORDER BY last_name ,
+		         first_name;
     </select>
     
     <select id="getUserLoginDetails" resultType="com.capspay.dto.security.UserDto" parameterType="java.lang.String">
-		SELECT    
-			usr.idSecurity_user AS securityUserId,
-			usr.user_id AS userId,
-			usr.is_active AS isActive,
-			usr.email AS email,
-			usr.is_enforce_password_expire AS isEnforcePasswordExpire,
-			usr.is_internal_ops AS isInternalOps,
-			usr.is_locked AS isLocked,
-			usr.num_of_failed_attempts AS numOfFailedAttempts,
-			usr.last_pwd_updated_date AS lastPasswordUpdatedDate,
-			usr.salt AS salt,
-			usr.password_hash AS passwordHash,
-			DATEDIFF(day, COALESCE(usr.last_pwd_updated_date, '1900-01-01'), GETDATE()) AS lastPwdChangedDays,
-			DATEDIFF(minute, COALESCE(password_expiry_date, GETDATE()), GETDATE()) passwordResetTime,
-			password_expiry_date passwordExpiryDate,
-			DATEDIFF(minute, COALESCE(usr.update_datetime, GETDATE()), GETDATE()) passwordLockedTime,
-			security_answer_salt securityAnswerSalt,
-			COALESCE(security_question_1_id, 0) securityQuestionId1,
-			COALESCE(security_question_2_id, 0) securityQuestionId2,
-			COALESCE(security_question_3_id, 0) securityQuestionId3,
-			security_answer_1_hash securityAnswer1,
-			security_answer_2_hash securityAnswer2,
-			security_answer_3_hash securityAnswer3
-		FROM	sys_security_user usr
-		LEFT JOIN cl_project pr ON usr.idproject = pr.idProject
+		SELECT  usr.security_user_id AS securityUserId,
+				usr.user_id AS userId,
+				usr.is_active AS isActive,
+				usr.email AS email,
+				usr.is_enforce_password_expire AS isEnforcePasswordExpire,
+				usr.is_internal_ops AS isInternalOps,
+				usr.is_locked AS isLocked,
+				usr.num_of_failed_attempts AS numOfFailedAttempts,
+				usr.last_pwd_updated_date AS lastPasswordUpdatedDate,
+				usr.salt AS salt,
+				usr.password_hash AS passwordHash,
+				DATEDIFF(day, COALESCE(usr.last_pwd_updated_date, '1900-01-01'), GETDATE()) AS lastPwdChangedDays,
+				DATEDIFF(minute, COALESCE(password_expiry_date, GETDATE()), GETDATE()) passwordResetTime,
+				password_expiry_date passwordExpiryDate,
+				DATEDIFF(minute, COALESCE(usr.updated_on, GETDATE()), GETDATE()) passwordLockedTime,
+				security_answer_salt securityAnswerSalt,
+				COALESCE(security_question_1_id, 0) securityQuestionId1,
+				COALESCE(security_question_2_id, 0) securityQuestionId2,
+				COALESCE(security_question_3_id, 0) securityQuestionId3,
+				security_answer_1_hash securityAnswer1,
+				security_answer_2_hash securityAnswer2,
+				security_answer_3_hash securityAnswer3
+		FROM	capspay.sys_security_user usr
+		LEFT JOIN capsPay.cl_project pr ON usr.project_id = pr.project_id
 		WHERE	usr.user_id = #{userName}
-	          AND usr.deleted = 0
+	          AND usr.is_deleted = 0
 	          AND COALESCE(pr.is_active, 1) = 1; 
     </select>
     
     <update id="updateFailedAttempt" parameterType="java.util.Map">
-		UPDATE sys_security_user
+		UPDATE capspay.sys_security_user
 			SET num_of_failed_attempts= #{numberOfFailedAttempt},
 			is_locked = #{isLocked},
-			update_datetime= GETDATE()
-		WHERE user_id= #{userName} AND deleted=0;
+			updated_on = GETDATE()
+		WHERE user_id= #{userName} AND is_deleted=0;
     </update>
     
      <select id="getSystemMessage" resultType="com.capspay.dto.login.SystemMessageDto">
-    	SELECT 
-    		is_system_down AS isSystemDown,
-       		system_message AS systemMessage
-		FROM   dbo.sys_system_status
-		WHERE  Deleted = 0; 
+		SELECT  is_system_down AS isSystemDown ,
+		        system_message AS systemMessage
+		FROM    capspay.sys_system_status
+		WHERE   is_deleted = 0; 
     </select>
 
 
 	<select id="getRolesByUserName" resultType="java.lang.String" parameterType="java.lang.String">
-    	SELECT     DISTINCT t3.role_name
-		FROM       dbo.sys_security_user t1
-		INNER JOIN dbo.sys_security_user_role t2 ON t2.idSecurity_user = t1.idSecurity_user
-		INNER JOIN dbo.sys_security_role t3 ON t3.idSecurity_role = t2.idSecurity_role
-		WHERE t1.Deleted = 0
-           	AND t2.Deleted = 0
-           	AND t3.Deleted = 0
-			AND USER_ID = #{userName};
+		SELECT     DISTINCT
+		        t3.role_name
+		FROM    capspay.sys_security_user t1
+		        INNER JOIN capspay.sys_security_user_role t2 ON t2.security_user_id = t1.security_user_id
+		        INNER JOIN capspay.sys_security_role t3 ON t3.security_role_id = t2.security_role_id
+		WHERE   t1.is_deleted = 0
+		        AND t2.is_deleted = 0
+		        AND t3.is_deleted = 0
+		        AND user_id = #{userName};
     </select>
 
 	<select id="getSecurablesByUserName" resultType="java.lang.String" parameterType="java.lang.String">
-    	SELECT     DISTINCT t5.secureable_name
-		FROM       dbo.sys_security_user t1
-		INNER JOIN dbo.sys_security_user_role t2 ON t2.idSecurity_user = t1.idSecurity_user
-		INNER JOIN dbo.sys_security_role t3 ON t3.idSecurity_role = t2.idSecurity_role
-		INNER JOIN dbo.sys_security_role_securable t4 ON t4.idSecurity_role = t3.idSecurity_role
-		INNER JOIN dbo.sys_security_securable t5 ON t5.idSecurity_securable = t4.idSecurity_securable
-		WHERE      t1.Deleted = 0
-           AND t2.Deleted = 0
-           AND t3.Deleted = 0
-           AND t4.Deleted = 0
-           AND t5.Deleted = 0
-           AND USER_ID = #{userName};
+		SELECT     DISTINCT
+		        t5.secureable_name
+		FROM    capspay.sys_security_user t1
+		        INNER JOIN capspay.sys_security_user_role t2 ON t2.security_user_id = t1.security_user_id
+		        INNER JOIN capspay.sys_security_role t3 ON t3.security_role_id = t2.security_role_id
+		        INNER JOIN capspay.sys_security_role_securable t4 ON t4.security_role_id = t3.security_role_id
+		        INNER JOIN capspay.sys_security_securable t5 ON t5.security_securable_id = t4.security_securable_id
+		WHERE   t1.is_deleted = 0
+		        AND t2.is_deleted = 0
+		        AND t3.is_deleted = 0
+		        AND t4.is_deleted = 0
+		        AND t5.is_deleted = 0
+		        AND user_id = #{userName};
     </select>
     
     <select id="getUserList" parameterType="java.lang.Integer" resultType="com.capspay.dto.security.UserDto">
-		SELECT 
-				t1.idsecurity_user AS securityUserId,
-				t1.user_id AS userId,
-				t1.last_name AS lastName,
-				t1.first_name AS firstName,
-				t1.email AS email,
-				COALESCE(t1.idoffice, 0) AS officeId,
-				COALESCE(t1.idclient, 0) AS clientId,
-				COALESCE(cl.client_name, '') AS clientName,
-				t1.is_active AS isActive,
-				COALESCE(t1.idproject, 0) AS projectId,
-				COALESCE(proj.proj_name, '') AS projectName,
-				t1.is_supervisor_flag AS isSupervisorFlag,
-				t1.supervisor_user_key AS supervisorUserKey,
-				t1.is_client_coordinator AS isClientCoordinator,
-				t1.deleted AS deleted,
-				t1.update_count AS updateCount,
-				t2.user_id AS userId,
-				t1.update_datetime AS updateDatetime,
-				t1.is_enforce_password_expire AS isEnforcePasswordExpire
-		FROM sys_security_user t1
-		LEFT OUTER JOIN cl_client cl ON cl.idclient = t1.idclient
-		LEFT OUTER JOIN cl_project proj ON proj.idproject = t1.idproject
-		LEFT OUTER JOIN sys_security_user t2 ON t2.idsecurity_user = t1.update_user
-		WHERE t1.deleted = 0 AND ((#{isShowClientUser} = 0) OR (COALESCE(t1.idclient, 0) > 0))
-		ORDER BY t1.user_id; 
+		SELECT  t1.security_user_id AS securityUserId ,
+		        t1.user_id AS userId ,
+		        t1.last_name AS lastName ,
+		        t1.first_name AS firstName ,
+		        t1.email AS email ,
+		        COALESCE(t1.office_id, 0) AS officeId ,
+		        COALESCE(t1.client_id, 0) AS clientId ,
+		        COALESCE(cl.client_name, '') AS clientName ,
+		        t1.is_active AS isActive ,
+		        COALESCE(t1.project_id, 0) AS projectId ,
+		        COALESCE(proj.proj_name, '') AS projectName ,
+		        t1.is_supervisor_flag AS isSupervisorFlag ,
+		        t1.supervisor_user_key AS supervisorUserKey ,
+		        t1.is_client_coordinator AS isClientCoordinator ,
+		        t1.is_deleted AS is_deleted ,
+		        t1.update_count AS updateCount ,
+		        t2.user_id AS userId ,
+		        t1.updated_on AS updateDatetime ,
+		        t1.is_enforce_password_expire AS isEnforcePasswordExpire
+		FROM    CapsPay.Sys_Security_User t1
+		        LEFT OUTER JOIN capspay.cl_client cl ON cl.client_id = t1.client_id
+		        LEFT OUTER JOIN capspay.cl_project proj ON proj.project_id = t1.project_id
+		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0
+		        AND ( ( #{isShowClientUser} = 0 )
+		              OR ( COALESCE(t1.client_id, 0) > 0 )
+		            )
+		ORDER BY t1.user_id; 		
+
     </select>
     
     <select id="getUserRoleList" parameterType="java.lang.Long" resultType="com.capspay.dto.security.RoleMappingDto">
+		
 		SELECT DISTINCT
-				t1.idsecurity_role AS securityRoleId,
-				t1.role_name AS roleName,
-				t1.description AS description,
-				t2.idsecurity_user_role AS securityUserRoleId,
-				CASE WHEN COALESCE(t2.idsecurity_user_role, 0) = 0 THEN 0 ELSE 1 END AS isChecked,
-				#{securityUserId} AS securityUserId,
-				t1.deleted AS deleted,
-				t1.update_count AS updateCount,
-				t1.update_user AS updateUser
-		FROM sys_security_role t1
-		LEFT OUTER JOIN sys_security_user_role t2 ON t1.idsecurity_role = t2.idsecurity_role
-			AND t2.deleted = 0
-			AND t2.idsecurity_user = #{securityUserId}
-		WHERE t1.deleted = 0
+		        t1.security_role_id AS securityRoleId ,
+		        t1.role_name AS roleName ,
+		        t1.description AS description ,
+		        t2.security_user_role_id AS securityUserRoleId ,
+		        CASE WHEN COALESCE(t2.security_user_role_id, 0) = 0 THEN 0
+		             ELSE 1
+		        END AS isChecked ,
+		        #{securityUserId} AS securityUserId ,
+		        t1.is_deleted AS is_deleted ,
+		        t1.update_count AS updateCount ,
+		        t1.updated_by AS updateUser
+		FROM    capspay.sys_security_role t1
+		        LEFT OUTER JOIN capspay.sys_security_user_role t2 ON t1.security_role_id = t2.security_role_id
+		                                                             AND t2.is_deleted = 0
+		                                                             AND t2.security_user_id = #{securityUserId}
+		WHERE   t1.is_deleted = 0
 		ORDER BY t1.role_name; 
+		
     </select>
     
     <select id="checkUniqueUser"  parameterType="java.lang.String" resultType="java.lang.Integer">
-		SELECT COUNT(idsecurity_user) AS maximumIds
-			FROM sys_security_user
-		WHERE deleted = 0
+		SELECT COUNT(security_user_id) AS maximumIds
+			FROM capspay.sys_security_user
+		WHERE is_deleted = 0
 			AND user_id = #{userId}; 
     </select>
     
     <update id="deleteUserRoles" parameterType="java.lang.Long">
-		UPDATE sys_security_user_role 
-		SET Deleted = 1
-		WHERE idSecurity_user = #{securityUserId}
+		UPDATE capspay.sys_security_user_role 
+		SET is_deleted = 1
+		WHERE security_user_id = #{securityUserId}
 	</update>
 	
 	<update id="resetPassword" parameterType="com.capspay.dto.security.UserDto">
 	
-		UPDATE sys_security_user
-		SET update_count = update_count + 1,
-		update_datetime = GETDATE(),
-		update_user = #{updateUser},
-		is_locked = 0,
-		salt = #{salt},
-		password_hash = #{passwordHash},
-		last_pwd_updated_date = NULL,
-		password_expiry_date = GETDATE(),
-		num_of_failed_attempts = 0
-		WHERE idsecurity_user = #{securityUserId}
-		AND update_count = #{updateCount}
+		UPDATE  capspay.sys_security_user
+		SET     update_count = update_count + 1,
+				updated_on = GETDATE(),
+				updated_by = #{updateUser},
+				is_locked = 0,
+				salt = #{salt},
+				password_hash = #{passwordHash},
+				last_pwd_updated_date = NULL,
+				password_expiry_date = GETDATE(),
+				num_of_failed_attempts = 0
+		WHERE security_user_id = #{securityUserId}
+				AND update_count = #{updateCount}
 	
 	</update>
 	
 	 <select id="getLoginPasswordHistory" resultType="com.capspay.dto.login.PasswordHistoryDto" parameterType="java.lang.Long">
-    	SELECT 
-				salt,
-				password AS passwordHash
-		FROM sys_security_user_history
-		WHERE security_user_id = #{securityUserId}
+		SELECT  salt ,
+		        password AS passwordHash
+		FROM    capspay.sys_security_user_history
+		WHERE   security_user_id = #{securityUserId}
 		ORDER BY security_user_history_id DESC
-		OFFSET 0 ROWS 
-		FETCH NEXT 10 ROWS ONLY
+		        OFFSET 0 ROWS 
+				FETCH NEXT 10 ROWS ONLY;
     </select>
     
     <select id="getSystemSecurityQuestionList" resultType="com.capspay.dto.login.SystemSecurityQuestionDto">
-    	SELECT  Security_question_id AS securityQuestionId,
-		        Security_question_text AS securityQuestion
-		FROM    sys_security_question;
+    	SELECT  security_question_id AS securityQuestionId,
+		        security_question_text AS securityQuestion
+		FROM    capspay.sys_security_question;
     </select>
     
-    
     <select id="getSecurityQuestionsForUser" resultType="com.capspay.dto.login.SystemSecurityQuestionDto">
-    	SELECT  t2.Security_question_id As securityQuestionId,
-           		t2.Security_question_text AS securityQuestion
-		FROM    dbo.sys_security_user t1
-		INNER JOIN dbo.sys_security_question t2 ON (t2.Security_question_id = t1.Security_question_1_id
-		                                             OR t2.Security_question_id = t1.Security_question_2_id
-		                                             OR t2.Security_question_id = t1.Security_question_3_id)
-		WHERE  t1.Deleted = 0
+    	SELECT  t2.security_question_id As securityQuestionId,
+           		t2.security_question_text AS securityQuestion
+		FROM    capspay.sys_security_user t1
+				INNER JOIN capspay.sys_security_question t2 ON (t2.security_question_id = t1.security_question_1_id
+					                                            OR t2.security_question_id = t1.security_question_2_id
+					                                            OR t2.security_question_id = t1.security_question_3_id
+					                                            )
+		WHERE  t1.is_deleted = 0
 		       AND t1.user_id = #{userName};
     </select>
 

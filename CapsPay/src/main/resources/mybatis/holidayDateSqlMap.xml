@@ -11,15 +11,15 @@
 		        t1.idHoliday_def AS holidayDefinitionId,
 		        t2.holiday_order AS holidayOrder,
 		        t2.holiday_name AS holidayName,
-		        t1.deleted AS deleted,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_user AS updateUser,
-		        t1.update_datetime AS updateDatetime,
+		        t1.updated_by AS updateUser,
+		        t1.updated_on AS updateDatetime,
 		        t3.user_id AS userId
 		FROM    su_holiday_date t1
 		        INNER JOIN su_holiday_def t2 ON t1.idholiday_def = t2.idholiday_def
-		        LEFT OUTER JOIN dbo.sys_security_user t3 ON t1.update_user = t3.idsecurity_user
-		WHERE   t1.deleted = 0
+		        LEFT OUTER JOIN dbo.sys_security_user t3 ON t1.updated_by = t3.security_user_id
+		WHERE   t1.is_deleted = 0
 		        AND YEAR(t1.holiday_date) = #{year}
 		ORDER BY t2.holiday_order,
 	        t1.holiday_date;
@@ -30,10 +30,10 @@
 	    INSERT INTO su_holiday_date
 	            (holiday_date,
 	             idholiday_def,
-	             deleted,
+	             is_deleted,
 	             update_count,
-	             update_datetime,
-	             update_user)
+	             updated_on,
+	             updated_by)
 		SELECT DATEADD(year, 1, t1.holiday_date),
 		       idholiday_def,
 		       0,
@@ -42,11 +42,11 @@
 		       #{updateUser}
 		FROM   su_holiday_date t1
 		WHERE  YEAR(t1.holiday_date) = (#{year} - 1)
-		       AND t1.deleted = 0
+		       AND t1.is_deleted = 0
 		       AND t1.idholiday_def NOT IN (SELECT t2.idholiday_def
 		                                    FROM   su_holiday_date t2
 		                                    WHERE  YEAR(holiday_date) = #{year}
-		                                    AND deleted = 0); 
+		                                    AND is_deleted = 0); 
     </insert>
     
 </mapper>

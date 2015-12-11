@@ -28,7 +28,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "cf_wc_group")
+@Table(name = "Cf_Wc_Group")
 public class WcGroup implements Serializable {
 
 	private static final long serialVersionUID = -6740122510099754225L;
@@ -38,50 +38,49 @@ public class WcGroup implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idwc_group")
+	@Column(name = "Wc_Group_Id")
 	private Long wcGroupId;
 
-	@Column(name = "wc_group")
+	@Column(name = "Wc_Group")
 	private String wcGroup;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "is_ot_premium")
+	@Column(name = "Is_Ot_Premium")
 	private Integer isOtPremium;
 
-	@Column(name = "is_exclude_corp")
+	@Column(name = "Is_Exclude_Corp")
 	private Integer isExcludeCorp;
 
-	@Column(name = "exp_ratio")
+	@Column(name = "Exp_Ratio")
 	private Double expenseRatio;
 
-	@Column(name = "exp_gl_acct")
+	@Column(name = "Exp_Gl_Acct")
 	private String expenseGlAccount;
 
-	@Column(name = "lia_gl_acct")
+	@Column(name = "Lia_Gl_Acct")
 	private String liableGlAccount;
 
-	@Column(name = "rev_gl_acct")
+	@Column(name = "Rev_Gl_Acct")
 	private String revenueGlAccount;
 
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
-	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount ;
 
-	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	@Column(name = "Updated_On")
+	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	
-
 	public Long getWcGroupId() {
 		return wcGroupId;
 	}

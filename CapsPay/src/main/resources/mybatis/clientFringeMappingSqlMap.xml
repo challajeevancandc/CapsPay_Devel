@@ -10,8 +10,8 @@
 			t1.fringe_type AS fringeType,
 			t1.fringe_sub_type AS fringeSubType
 		FROM fr_fringe_type t1 WITH (nolock)
-			INNER JOIN fr_fringe_line frl WITH (nolock) ON frl.idfr_fringe_type = t1.idfr_fringe_type AND frl.deleted = 0
-		WHERE t1.deleted = 0
+			INNER JOIN fr_fringe_line frl WITH (nolock) ON frl.idfr_fringe_type = t1.idfr_fringe_type AND frl.is_deleted = 0
+		WHERE t1.is_deleted = 0
 			AND frl.idfr_fringe_rule = #{fringeRuleId}
 		ORDER BY t1.fringe_type,
 		t1.fringe_sub_type 
@@ -22,7 +22,7 @@
     
 		SELECT COUNT(t1.idfr_fringe_mapping) AS clientFringeMappingId
 			FROM fr_fringe_mapping t1
-		WHERE t1.deleted = 0
+		WHERE t1.is_deleted = 0
 			AND t1.idclient = #{clientId}
 			AND t1.idfr_fringe_rule = #{fringeRuleId}
 			AND idfr_fringe_type = #{fringeTypeId}
@@ -69,17 +69,17 @@
 				t1.tk8_val AS tk8Val,
 				t1.tk9_val AS tk9Val,
 				t1.tk10_val AS tk10Val,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
+				t1.updated_by AS updateUser,
 				su.user_id AS userId,
-				t1.update_datetime AS updateDatetime 
+				t1.updated_on AS updateDatetime 
 		FROM fr_fringe_mapping t1
-		INNER JOIN fr_fringe_type frt ON frt.idfr_fringe_type = t1.idfr_fringe_type AND frt.deleted = 0
-		LEFT JOIN sys_security_user su ON su.idSecurity_user = t1.update_user AND su.deleted =0
+		INNER JOIN fr_fringe_type frt ON frt.idfr_fringe_type = t1.idfr_fringe_type AND frt.is_deleted = 0
+		LEFT JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by AND su.is_deleted =0
 		WHERE t1.idclient = #{clientId}
 			AND t1.idfr_fringe_rule = #{fringeRuleId}
-			AND t1.deleted = 0
+			AND t1.is_deleted = 0
 		ORDER BY t1.idfr_fringe_type,
 			t1.day_keys,
 			t1.map_type,

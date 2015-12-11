@@ -18,35 +18,35 @@ import javax.persistence.Table;
  */
 
 @Entity
-@Table(name = "ax_work_comp_mapping")
+@Table(name = "Ax_Work_Comp_Mapping")
 public class WcMapping implements Serializable {
 
 	private static final long serialVersionUID = -8276331755131310096L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idax_work_comp_mapping")
+	@Column(name = "Ax_Work_Comp_Mapping_Id")
 	private Long workersCompenastionMappingId;
 
-	@Column(name = "idax_work_comp_def")
+	@Column(name = "Ax_Work_Comp_Def_Id")
 	private Long workersCompensationId;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "am_wcomp_code")
+	@Column(name = "Am_Wcomp_Code")
 	private String workersCompensationCode;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getWorkersCompenastionMappingId() {

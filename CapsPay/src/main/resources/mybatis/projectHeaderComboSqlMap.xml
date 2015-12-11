@@ -10,26 +10,26 @@
 		        t1.idTracking_key_set AS trackingKeySetId,
 		        t1.contract_type AS contractType,
 		        t1.idClient AS clientId,
-		        t1.Deleted AS deleted,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_user AS updateUser
+		        t1.updated_by AS updateUser
 		FROM    cl_project t1
 		        INNER JOIN ( SELECT pr.idProject,
-		                            MAX(CASE WHEN pr.update_datetime > COALESCE(ba.update_datetime, GETDATE())
-		                                     THEN pr.update_datetime
-		                                     ELSE COALESCE(ba.update_datetime, GETDATE())
+		                            MAX(CASE WHEN pr.updated_on > COALESCE(ba.updated_on, GETDATE())
+		                                     THEN pr.updated_on
+		                                     ELSE COALESCE(ba.updated_on, GETDATE())
 		                                END) batch_work_date
 		                     FROM   cl_project pr
 		                            LEFT OUTER JOIN pa_batch ba ON pr.idProject = ba.idProject
-		                                                           AND ba.deleted = 0
+		                                                           AND ba.is_deleted = 0
 		                     WHERE  pr.idClient = #{clientId}
-		                            AND pr.deleted = 0
+		                            AND pr.is_deleted = 0
 		                     GROUP BY pr.idProject
 		                     ORDER BY batch_work_date DESC,
 		                            pr.idProject
 		                            OFFSET 0 ROWS FETCH NEXT 1000 ROWS ONLY
 		                   ) t2 ON t1.idProject = t2.idProject
-		WHERE   Deleted = 0
+		WHERE   is_deleted = 0
 		        AND t1.idClient = #{clientId}
 		        AND ( 0 = #{projectId} OR t1.idProject = #{projectId})
 		ORDER BY t1.Proj_Name,

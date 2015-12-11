@@ -31,19 +31,19 @@
 		        CASE WHEN sul.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP' THEN 1
 		             ELSE 0
 		        END AS isRecoup,
-		        t1.update_datetime AS updateDatetime,
-		        t1.update_user AS updateUser,
+		        t1.updated_on AS updateDatetime,
+		        t1.updated_by AS updateUser,
 		        t1.update_count AS updateCount,
 		        t2.user_id AS userId
 		FROM    pr_deduction_type t1
 		        LEFT OUTER JOIN pr_deduction_class prc ON t1.iddeduction_class = prc.iddeduction_class
-		                                                  AND prc.deleted = 0
+		                                                  AND prc.is_deleted = 0
 		        LEFT JOIN su_lookup sul ON sul.value = t1.deduction_type
-		                                   AND sul.deleted = 0
-		        LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idSecurity_user
+		                                   AND sul.is_deleted = 0
+		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
 		        LEFT JOIN pr_deduction_class t3 ON t3.iddeduction_class = t1.iddeduction_class
-		                                           AND t3.deleted = 0
-		WHERE   t1.Deleted = 0
+		                                           AND t3.is_deleted = 0
+		WHERE   t1.is_deleted = 0
 		        AND coalesce(t1.iddeduction_class,'') = coalesce(#{deductionClassId},t1.iddeduction_class) 
 		ORDER BY t1.deduction_type ASC;
     </select>
@@ -82,18 +82,18 @@
 		            ELSE
 		              0
 		          END AS isRecoup,
-		          t1.deleted AS deleted,
+		          t1.is_deleted AS deleted,
 		          t1.update_count AS updateCount,
-		          t1.update_datetime AS updateDatetime,
-		          t1.update_user AS updateUser,
+		          t1.updated_on AS updateDatetime,
+		          t1.updated_by AS updateUser,
 		          t3.USER_ID AS updateUserid
 		FROM      pr_deduction_type t1
 		LEFT JOIN pr_deduction_class t2 ON t2.iddeduction_class = t1.iddeduction_class
-		          AND t2.deleted = 0
+		          AND t2.is_deleted = 0
 		LEFT JOIN su_lookup sul ON sul.value = t1.deduction_type
-		          AND sul.deleted = 0
-		LEFT JOIN sys_security_user t3 ON t3.idSecurity_user = t1.update_user
-		WHERE     t1.Deleted = 0
+		          AND sul.is_deleted = 0
+		LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		WHERE     t1.is_deleted = 0
 		          AND t1.is_union_deduction = 1
 		ORDER BY
 		  		  t1.deduction_type ASC; 

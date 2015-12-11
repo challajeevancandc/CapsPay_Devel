@@ -8,13 +8,13 @@
     	SELECT t1.idglacct AS glAccountId,
 	           t1.gl_acct AS glAccount,
 	           t1.description AS description,
-	           t1.update_datetime AS updateDatetime,
-	           t1.deleted AS deleted,
+	           t1.updated_on AS updateDatetime,
+	           t1.is_deleted AS deleted,
 	           t1.update_count AS updateCount,
-	           t1.update_user AS updateUser
+	           t1.updated_by AS updateUser
 	      FROM 
 	          pr_gl_acct t1
-	      WHERE t1.deleted = 0
+	      WHERE t1.is_deleted = 0
 	     ORDER BY ${orderCols}
 	     OFFSET #{startIndex} ROWS 
 	     FETCH NEXT 100 ROWS ONLY; 
@@ -23,7 +23,7 @@
     <select id="getTotalGLAccount" resultType="java.lang.Long">
     	SELECT  COUNT(t1.idglacct)
 		FROM    pr_gl_acct t1
-		WHERE   t1.deleted = 0
+		WHERE   t1.is_deleted = 0
     </select>
 </mapper>
 

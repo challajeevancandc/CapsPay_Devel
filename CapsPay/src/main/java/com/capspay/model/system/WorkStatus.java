@@ -25,7 +25,7 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "su_work_status")
+@Table(name = "Su_Work_Status")
 public class WorkStatus implements Serializable {
 
 	private static final long serialVersionUID = -8682682514627003566L;
@@ -34,34 +34,34 @@ public class WorkStatus implements Serializable {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idWork_status")
+	@Column(name = "Work_Status_Id")
 	private Long workStatusId;
 
-	@Column(name = "contract_type")
+	@Column(name = "Contract_Type")
 	private String contractType;
 
-	@Column(name = "idUnionLocal")
+	@Column(name = "Union_Local_Id")
 	private Long unionLocalId;
 
-	@Column(name = "work_status")
+	@Column(name = "Work_Status")
 	private String workStatus;
 
-	@Column(name = "work_status_desc")
+	@Column(name = "Work_Status_Desc")
 	private String workStatusDescription;
 
-	@Column(name = "work_status_order")
+	@Column(name = "Work_Status_Order")
 	private String workStatusOrder;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getWorkStatusId() {

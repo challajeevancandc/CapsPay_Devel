@@ -18,23 +18,23 @@
 				COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
 				COALESCE(t7.occ_code, '') AS occupationCode,
 				COALESCE(t1.project_special_rule, '') AS projectSpecialRule,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
+				t1.updated_by AS updateUser,
 				t1.idmeal_penalty_assignment AS mealPenaltyAssignmentId,
 				t1.idmeal_penalty AS mpRuleId,
 				t3.mp_name AS mpName,
 				t1.effective_date AS effectiveDate,
 				ssu.user_id AS userId,
-				t1.update_datetime AS updateDatetime 
+				t1.updated_on AS updateDatetime 
 		FROM hg_meal_penalty_assignment t1
 			INNER JOIN hg_meal_penalty t3 ON t1.idmeal_penalty = t3.idmeal_penalty
 			LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
 			LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
 			LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
 			LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
-			LEFT OUTER JOIN sys_security_user ssu ON ssu.idsecurity_user = t1.update_user AND ssu.deleted = 0
-		WHERE t1.deleted = 0
+			LEFT OUTER JOIN capspay.sys_security_user ssu ON ssu.security_user_id = t1.updated_by AND ssu.is_deleted = 0
+		WHERE t1.is_deleted = 0
 			AND t1.idcontract = #{contractId}
 		ORDER BY COALESCE(t5.union_id, ''),
 			COALESCE(t6.schedule_name, ''),

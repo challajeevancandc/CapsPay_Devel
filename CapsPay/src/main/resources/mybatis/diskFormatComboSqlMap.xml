@@ -7,11 +7,11 @@
     <select id="getDiskFormatComboList" resultType="com.capspay.dto.setup.DiskFormatDto">
     	SELECT t1.iddisk_format AS diskFormatId,
 		       t1.disk_format AS diskFormat,
-		       t1.deleted AS deleted,
+		       t1.is_deleted AS deleted,
 		       t1.update_count AS updateCount,
-		       COALESCE(t1.update_user, 0) AS updateUser
+		       COALESCE(t1.updated_by, 0) AS updateUser
 		FROM   ax_disk_format t1
-		WHERE  deleted = 0
+		WHERE  is_deleted = 0
 		ORDER BY
 		 	   t1.disk_format;    	 
     </select>
