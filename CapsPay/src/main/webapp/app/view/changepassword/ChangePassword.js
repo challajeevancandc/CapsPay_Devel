@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					cls : 'fringelineruleCls',
+					cls : 'displayfieldCls',
 					reference : 'userId',
 					itemId : 'displayUserId',
 					name : 'userId'

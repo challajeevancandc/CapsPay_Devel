@@ -41,14 +41,14 @@ Ext.define('CapsPay.Application', {
    views:[
            'CapsPay.view.login.Login',
            'CapsPay.view.changepassword.ChangePassword',
-           'CapsPay.view.changepassword.ForgetPassword',
+           'CapsPay.view.forgetpassword.ForgetPassword',
            'CapsPay.view.main.Main'
            ],
     stores : ['CapsPay.store.ServiceCommunication'],
     requires : [
 				 'CapsPay.view.login.Login',
 				 'CapsPay.view.changepassword.ChangePassword',
-				 'CapsPay.view.changepassword.ForgetPassword',
+				 'CapsPay.view.forgetpassword.ForgetPassword',
 				 'CapsPay.view.main.Main',
 				/*common field used */
 				'Ext.form.field.Date',

@@ -3,11 +3,11 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.changepassword.ForgetPassword', {
+Ext.define('CapsPay.view.forgetpassword.ForgetPassword', {
 	extend : 'Ext.window.Window',
 	xtype : 'forget-password',
-	requires : ['Ext.form.Panel', 'CapsPay.view.changepassword.ChangePasswordController', 'CapsPay.store.SystemSecurityQuestion'],
-	controller : 'changepassword',
+	requires : ['Ext.form.Panel', 'CapsPay.view.forgetpassword.ForgetPasswordController'],
+	controller : 'forgetpassword',
 	//           bodyPadding: 10,
 	title : 'Reset your Password',
 	closable : false,
@@ -35,8 +35,8 @@ Ext.define('CapsPay.view.changepassword.ForgetPassword', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					cls : 'fringelineruleCls',
-					reference : 'userId',
+					cls : 'displayfieldCls',
+					reference : 'fpUserId',
 					itemId : 'displayUserId',
 					name : 'userId'
 				},
@@ -55,11 +55,21 @@ Ext.define('CapsPay.view.changepassword.ForgetPassword', {
 					anchor : '75%',
 					maxWidth:600,
 					margin : '5 0 0 0',
-					reference : 'cmbSecurityQuestionId',
-					name : 'securityQuestionId',
-					store: {
-				        type: 'systemSecurityQuestion'
-				    }
+					reference : 'securityQuestionCmb',
+					store :{
+						fields: ['securityQuestionId', 'securityQuestion'],
+		    			autoLoad : false,
+		    			autoDestroy : true,
+		    			proxy : {
+		    				type : 'ajax',
+		    				url : 'loginController/getSecurityQuestionsForUser',
+		    				reader : {
+		    					type : 'json',
+		    					rootProperty : ''
+		    				}
+		    			}
+				    },
+					name : 'securityQuestionId'
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'Security Answer',
@@ -76,10 +86,10 @@ Ext.define('CapsPay.view.changepassword.ForgetPassword', {
 		xtype : 'button',
 		formBind : true,
 		text : "Reset Password",
-		itemId : 'submit'/*,
+		itemId : 'submit',
 		listeners : {
-			click : 'onChangePasswordButtonClick'
-		}*/
+			click : 'onForgetPasswordButtonClick'
+		}
 	}, {
 		xtype : 'button',
 		formBind : true,
