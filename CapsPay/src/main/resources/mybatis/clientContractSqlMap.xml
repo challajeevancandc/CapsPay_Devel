@@ -10,12 +10,12 @@
 				t2.contract_type AS contractType,
 				t1.idcontract AS contractId,
 				t1.idclient AS clientId,
-				t1.is_deleted AS deleted,
+				t1.deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.updated_by AS updateUser
+				t1.update_user AS updateUser
 		FROM cl_client_contract t1
-		INNER JOIN hg_contract t2 ON t1.idcontract = t2.idcontract AND t2.is_deleted = 0
-		WHERE t1.is_deleted = 0 AND t1.idclient = #{clientId}
+		INNER JOIN hg_contract t2 ON t1.idcontract = t2.idcontract AND t2.deleted = 0
+		WHERE t1.deleted = 0 AND t1.idclient = #{clientId}
 		ORDER BY t2.contract_name; 
 	</select>
 	<select id="checkTargetClientContracts" parameterType="com.capspay.dto.client.ClientContractDto" resultType="java.lang.Long">
@@ -23,23 +23,23 @@
 			FROM cl_client_contract cx
 		WHERE
 			cx.idclient = #{copyToClientId}
-			AND cx.is_deleted = 0;
+			AND cx.deleted = 0;
 	</select>
 	<update id="deleteTargetClientContracts" parameterType="com.capspay.dto.client.ClientContractDto">
 		UPDATE cl_client_contract
-			SET is_deleted = 1
+			SET DELETED = 1
 		WHERE idclient = #{copyToClientId}
-			AND is_deleted = 0;
+			AND deleted = 0;
 	</update>
 	<insert id="copyClientContracts" parameterType="com.capspay.dto.client.ClientContractDto">
 		INSERT INTO cl_client_contract
 		(
 			idcontract,
 			idclient,
-			is_deleted,
+			deleted,
 			update_count,
-			updated_on,
-			updated_by
+			update_datetime,
+			update_user
 		)
 		SELECT 
 			cc.idcontract,
@@ -50,10 +50,10 @@
 			#{updateUser}
 		FROM cl_client_contract cc
 		LEFT OUTER JOIN cl_client_contract cx ON cc.idcontract = cx.idcontract
-			AND cx.is_deleted = 0
+			AND cx.deleted = 0
 			AND cx.idclient = #{copyToClientId}
 		WHERE cc.idclient = #{clientId}
-			AND cc.is_deleted = 0
+			AND cc.deleted = 0
 			AND cx.idclient_contract IS NULL 
 	</insert>
 	<select id="checkDuplicate" resultType="java.lang.Integer" parameterType="java.util.Map">
@@ -61,7 +61,7 @@
 		FROM cl_client_contract cc
 		WHERE cc.idcontract = #{contractId}
 			AND cc.idclient = #{clientId}
-			AND cc.is_deleted = 0;
+			AND cc.deleted = 0;
 	</select>
 	
 </mapper>

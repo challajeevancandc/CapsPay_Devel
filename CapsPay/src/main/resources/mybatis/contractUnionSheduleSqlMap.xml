@@ -60,15 +60,15 @@
 	       t1.disallow_pay_weekly AS isDisallowPayWeeklyOnTimeCard,
 	       t1.disallow_hourly_guarantee AS isDisallowPayHourlyGuaranteesOnTimeCard,
 	       t1.is_hide_drive_time AS isHideDriveTime,
-	       t1.is_deleted AS deleted,
+	       t1.deleted AS deleted,
 	       t1.update_count AS updateCount,
-	       t1.updated_on AS updateDatetime,
-	       t1.updated_by AS updateUser,
+	       t1.update_datetime AS updateDatetime,
+	       t1.update_user AS updateUser,
 		   su.user_id AS userId
 		FROM   hg_schedule t1
-			LEFT OUTER JOIN capspay.sys_security_user su ON t1.updated_by = su.security_user_id AND su.is_deleted =0 
+			LEFT OUTER JOIN sys_security_user su ON t1.update_user = su.idsecurity_user AND su.deleted =0 
 		WHERE  t1.idunioncontract = #{contractUnionId}
-	    	AND t1.is_deleted = 0
+	    	AND t1.deleted = 0
 		ORDER  BY t1.schedule_code,
 	  	    t1.schedule_name;  
     
@@ -93,13 +93,13 @@
           ,t1.disallow_pay_daily          as isDisallowPayDailyOnTimeCard       
           ,t1.disallow_pay_weekly         as isDisallowPayWeeklyOnTimeCard         
           ,t1.disallow_hourly_guarantee   as isDisallowPayHourlyGuaranteesOnTimeCard 
-          ,t1.is_deleted as is_deleted
+          ,t1.DELETED as deleted
           ,t1.UPDATE_COUNT as updateCount
-          ,t1.updated_by as updateUser
+          ,t1.UPDATE_USER as updateUser
       	FROM 
           hg_schedule t1
       	WHERE
-          is_deleted = 0
+          Deleted = 0
           AND IDUNIONCONTRACT = #{contractUnionId}
       	ORDER BY
           t1.SCHEDULE_CODE,
@@ -110,11 +110,11 @@
 	  SELECT MAX(t1.idBatch) AS inUse 
       FROM 
           pc_pay_card t1
-	  INNER JOIN em_occupation t5 ON t5.idOccupation = t1.idOccupation AND t5.is_deleted = 0
-	  INNER JOIN hg_schedule_occupation t6 ON t6.idScheduleOccupation = t5.idScheduleOccupation AND t6.is_deleted = 0
+	  INNER JOIN em_occupation t5 ON t5.idOccupation = t1.idOccupation AND t5.Deleted = 0
+	  INNER JOIN hg_schedule_occupation t6 ON t6.idScheduleOccupation = t5.idScheduleOccupation AND t6.Deleted = 0
       WHERE
           t6.idSchedule = #{contractUnionScheduleId}
-      AND t1.is_deleted = 0;
+      AND t1.Deleted = 0;
     </select>
     
     </mapper>

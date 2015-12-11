@@ -26,7 +26,7 @@ public class RestViolationRuleAssignment implements Serializable {
 	@Column(name = "idhg_rest_violation_rule_assignment")
 	private Long restViolationRuleAssignmentId;
 	
-	@Column(name = "Contract_Id")
+	@Column(name = "idContract")
 	private Long contractId;
 	
 	@Column(name = "idUnionContract")
@@ -68,16 +68,16 @@ public class RestViolationRuleAssignment implements Serializable {
 	@Column(name = "idhg_rest_violation_rule")
 	private Long restViolationRuleId;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 	
 	@Column(name = "update_count")
 	private int updateCount;
 	
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 	
 	/*@Column(name = "idUnion_jurisdiction")

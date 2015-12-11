@@ -24,22 +24,22 @@ public class ExpenseScaleRate implements Serializable {
 	@Column(name = "idExpense_Definition")
 	private Long	expenseDefinitionId;
 	
-	@Column(name = "Contract_Id")
+	@Column(name = "idContract")
 	private Long 	contractId;
 	
 	@Column(name = "scale_rate")
 	private Double	scaleRate;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "deleted")
 	private Integer deleted;
 
 	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getExpenseScaleRateId() {

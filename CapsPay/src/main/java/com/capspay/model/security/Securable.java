@@ -27,16 +27,16 @@ public class Securable implements Serializable {
 	@Column(name = "description")
 	private String description;
 
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private int deleted = 0;
 
 	@Column(name = "update_count")
 	private int updateCount;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
 	public Long getSecurableId() {

@@ -10,7 +10,7 @@
        		   t1.overhead_type AS overheadType,
 		       CONCAT(t1.overhead_type, ' - ', t1.description) AS description
 		FROM   cc_overhead_type t1
-		WHERE  is_deleted = 0
+		WHERE  Deleted = 0
 		       AND idEor = #{eorId}
 		ORDER BY
 		  	   t1.overhead_type    	 

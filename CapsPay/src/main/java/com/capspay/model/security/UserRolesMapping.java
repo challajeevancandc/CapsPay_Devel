@@ -14,47 +14,47 @@ import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "Sys_Security_User_Role")
+@Table(name = "sys_security_user_role")
 public class UserRolesMapping implements Serializable {
 
 	private static final long serialVersionUID = 1254680130856543982L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Security_User_Role_Id")
-	private Integer securityUserRoleId;
+	@Column(name = "idSecurity_user_role")
+	private Long securityUserRoleId;
 
-	@Column(name = "Security_User_Id")
+	@Column(name = "idSecurity_user")
 	private Long securityUserId;
 
-	@Column(name = "Security_Role_Id")
-	private Integer securityRoleId;
+	@Column(name = "idSecurity_role")
+	private Long securityRoleId;
 
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private int roleDeleted;
 
-	@Column(name = "Update_Count")
+	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "Updated_By")
-	private Integer updateUser;
+	@Column(name = "update_user")
+	private Long updateUser;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "Security_User_Id", insertable = false, updatable = false)
+	@JoinColumn(name = "idSecurity_user", insertable = false, updatable = false)
 	User user;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "Security_Role_Id", insertable = false, updatable = false)
+	@JoinColumn(name = "idSecurity_role", insertable = false, updatable = false)
 	Role role;
-
-	public Integer getSecurityUserRoleId() {
+	
+	public Long getSecurityUserRoleId() {
 		return securityUserRoleId;
 	}
 
-	public void setSecurityUserRoleId(Integer securityUserRoleId) {
+	public void setSecurityUserRoleId(Long securityUserRoleId) {
 		this.securityUserRoleId = securityUserRoleId;
 	}
 
@@ -66,11 +66,11 @@ public class UserRolesMapping implements Serializable {
 		this.securityUserId = securityUserId;
 	}
 
-	public Integer getSecurityRoleId() {
+	public Long getSecurityRoleId() {
 		return securityRoleId;
 	}
 
-	public void setSecurityRoleId(Integer securityRoleId) {
+	public void setSecurityRoleId(Long securityRoleId) {
 		this.securityRoleId = securityRoleId;
 	}
 
@@ -90,11 +90,11 @@ public class UserRolesMapping implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Integer getUpdateUser() {
+	public Long getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Integer updateUser) {
+	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -121,5 +121,4 @@ public class UserRolesMapping implements Serializable {
 	public void setRole(Role role) {
 		this.role = role;
 	}
-	
 }

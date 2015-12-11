@@ -27,7 +27,7 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "Ax_Union_Local")
+@Table(name = "ax_union_local")
 public class Union implements Serializable {
 
 	private static final long serialVersionUID = -1886606832187395987L;
@@ -36,64 +36,64 @@ public class Union implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Union_Local_Id")
+	@Column(name = "idUnionLocal")
 	private Long unionLocalId;
 
-	@Column(name = "Union_Id")
+	@Column(name = "union_id")
 	private String unionId;
 
-	@Column(name = "Description")
+	@Column(name = "description")
 	private String description;
 
-	@Column(name = "Parent_Union")
+	@Column(name = "parent_union")
 	private String parentUnion;
 
-	@Column(name = "Is_Non_Union")
+	@Column(name = "non_union")
 	private Integer nonUnion;
 
-	@Column(name = "Is_Allow_Ot_Premium")
+	@Column(name = "allow_ot_premium")
 	private Integer allowOtPremium;
 
-	@Column(name = "Addr_Line_1")
+	@Column(name = "address_1")
 	private String address1;
 
-	@Column(name = "Addr_Line_2")
+	@Column(name = "address_2")
 	private String address2;
 
-	@Column(name = "City")
+	@Column(name = "city")
 	private String city;
 
-	@Column(name = "State")
+	@Column(name = "state")
 	private String state;
 
-	@Column(name = "Zip")
+	@Column(name = "zip")
 	private String zip;
 
-	@Column(name = "Country")
+	@Column(name = "country")
 	private String country;
 
-	@Column(name = "Phone1")
+	@Column(name = "phone1")
 	private String phone1;
 
-	@Column(name = "Phone2")
+	@Column(name = "phone2")
 	private String phone2;
 
-	@Column(name = "Fax")
+	@Column(name = "fax")
 	private String fax;
 
-	@Column(name = "Email")
+	@Column(name = "email")
 	private String email;
 
-	@Column(name = "Is_Deleted")
-	private Integer deleted;
+	@Column(name = "Deleted")
+	private Integer deleted = 0;
 
-	@Column(name = "Update_Count")
-	private Integer updateCount;
+	@Column(name = "update_count")
+	private Integer updateCount = 0;
 
-	@Column(name = "Updated_On")
-	private Date updateDatetime;
+	@Column(name = "update_datetime")
+	private Date updateDatetime = new Date();
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getUnionLocalId() {

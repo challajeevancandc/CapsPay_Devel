@@ -76,19 +76,19 @@ public class BatchDeduction implements Serializable {
     @Column(name = "note")
     private String note;
 
-    @Column(name = "Is_Deleted")
+    @Column(name = "Deleted")
     private Integer deleted;
 
     @Column(name = "update_count")
     private Integer updateCount;
 
-    @Column(name = "Created_On")
+    @Column(name = "create_datetime")
     private Date createDatetime;
 
-    @Column(name = "Updated_On")
+    @Column(name = "update_datetime")
     private Date updateDatetime;
 
-    @Column(name = "Updated_By")
+    @Column(name = "update_user")
     private Long updateUser;
 
     public Long getBatchDeductionId() {

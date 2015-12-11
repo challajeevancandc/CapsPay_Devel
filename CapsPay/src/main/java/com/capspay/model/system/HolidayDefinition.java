@@ -33,7 +33,7 @@ public class HolidayDefinition implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Holiday_Def_Id")
+	@Column(name = "idHoliday_def")
 	private Long holidayDefinitionId;
 
 	@Column(name = "holiday_code")
@@ -48,16 +48,16 @@ public class HolidayDefinition implements Serializable {
 	@Column(name = "holiday_group")
 	private String holidayGroup;
 
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 
 	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getHolidayDefinitionId() {

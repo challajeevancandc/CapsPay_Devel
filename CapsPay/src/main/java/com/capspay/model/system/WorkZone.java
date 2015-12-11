@@ -34,34 +34,34 @@ public class WorkZone implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Work_Zone_Id")
+	@Column(name = "idWork_zone")
 	private Long workZoneId;
 	
-	@Column(name = "Contract_Type")
+	@Column(name = "contract_type")
 	private String contractType;
 	
-	@Column(name = "Union_Local_Id")
+	@Column(name = "idUnionLocal")
 	private Long unionLocalId;
 	
-	@Column(name = "Work_Zone")
+	@Column(name = "work_zone")
 	private String workZone;
 	
-	@Column(name = "Work_Zone_Desc")
+	@Column(name = "work_zone_desc")
 	private String workZoneDescription;
 	
-	@Column(name = "Work_Zone_Order")
+	@Column(name = "work_zone_order")
 	private Integer workZoneOrder;
 	
-	@Column(name = "is_deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 	
-	@Column(name = "Update_Count")
+	@Column(name = "update_count")
 	private Integer updateCount;
 	
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getWorkZoneId() {

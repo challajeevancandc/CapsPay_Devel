@@ -18,10 +18,10 @@
           ,COALESCE(t7.occ_code,'') AS occupationCode
           ,COALESCE(t1.project_special_rule,'') AS projectSpecialRule
           ,COALESCE(t1.number_of_days_worked,'') AS numberOfDaysWorked
-          ,t1.is_deleted AS is_deleted
+          ,t1.deleted AS deleted
           ,t1.update_count AS updateCount
-          ,t1.updated_on AS updateDatetime
-          ,su.security_user_id AS updateUser
+          ,t1.update_datetime AS updateDatetime
+          ,su.idsecurity_user AS updateUser
           ,su.user_id AS userId
           ,t1.idhg_min_call_assignment AS minimumCallSetupId
           ,t1.day_type AS dayType
@@ -36,9 +36,9 @@
           LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
           LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
           LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
-          LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+          LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
       WHERE
-          t1.is_deleted = 0
+          t1.deleted = 0
           AND t1.idcontract = #{contractId} 
       ORDER BY
           COALESCE(t5.union_id,''),
@@ -69,10 +69,10 @@
           ,COALESCE(t7.occ_code,'') AS occupationCode
           ,COALESCE(t1.project_special_rule,'') AS projectSpecialRule
           ,COALESCE(t1.number_of_days_worked,'') AS numberOfDaysWorked
-          ,t1.is_deleted AS is_deleted
+          ,t1.deleted AS deleted
           ,t1.update_count AS updateCount
-          ,t1.updated_on AS updateDatetime
-          ,su.security_user_id AS updateUser
+          ,t1.update_datetime AS updateDatetime
+          ,su.idsecurity_user AS updateUser
           ,su.user_id AS userId
           ,t1.idhg_min_call_assignment AS minimumCallSetupId
           ,t1.day_type AS dayType
@@ -87,9 +87,9 @@
           LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
           LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
           LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
-          LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+          LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
       WHERE
-          t1.is_deleted = 0
+          t1.deleted = 0
           AND t1.idhg_min_call_assignment = #{minimumCallSetupId}
       ORDER BY
           COALESCE(t5.union_id,''),

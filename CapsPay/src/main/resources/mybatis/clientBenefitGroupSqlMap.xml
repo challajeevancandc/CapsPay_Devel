@@ -13,11 +13,11 @@
 				t1.benefit_grp_id AS benefitGrpId,
 				su.user_id AS userId,
 				t1.update_count AS updateCount,
-				t1.updated_on AS updateDatetime
+				t1.update_datetime AS updateDatetime
 		FROM cl_client_benefit_grp t1
-			INNER JOIN cc_benefit_group bg ON t1.idbenefit_group = bg.idbenefit_group AND bg.is_deleted = 0
-			LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
-		WHERE t1.is_deleted = 0
+			INNER JOIN cc_benefit_group bg ON t1.idbenefit_group = bg.idbenefit_group AND bg.deleted = 0
+			LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
+		WHERE t1.deleted = 0
 			AND t1.idclient = #{clientId}
 		ORDER BY bg.benefit_group,
 			t1.benefit_grp_id;  

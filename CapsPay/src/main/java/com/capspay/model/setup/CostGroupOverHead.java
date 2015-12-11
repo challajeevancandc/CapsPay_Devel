@@ -48,16 +48,16 @@ public class CostGroupOverHead implements Serializable {
 	@Column(name = "tk5_val")
 	private String tk5Value;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private int Deleted = 0;
 
 	@Column(name = "update_count")
 	private int updateCount = 0;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getCostGroupOverheadTypeId() {

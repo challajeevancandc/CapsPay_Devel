@@ -6,17 +6,17 @@
     
     <select id="getWorkStatusComboListForDayType" resultType="com.capspay.dto.combo.WorkStatusComboDto">
 		SELECT DISTINCT 
-			   Work_Status_Desc AS workStatusDescription,
-			   Work_Status AS workStatus
-		FROM   capspay.su_work_status
+			   work_status_desc AS workStatusDescription,
+			   work_status AS workStatus
+		FROM   su_work_status
 		WHERE  work_status = work_status_desc
 		UNION 		
 		SELECT MAX(work_status_desc) AS workStatusDescription,
 			   t1.work_status AS workStatus
-		FROM   capspay.su_work_status t1
+		FROM   su_work_status t1
 		LEFT OUTER JOIN (
 			   SELECT work_status
-			   FROM capspay.su_work_status
+			   FROM su_work_status
 			   WHERE work_status = work_status_desc
 		       ) z ON t1.work_status = z.work_status
 		WHERE  z.work_status IS NULL
@@ -29,9 +29,9 @@
           	   t1.work_status_desc AS workStatusDescription,
           	   t1.work_status AS workStatus
       	FROM 
-        	   capspay.su_work_status t1
+        	   su_work_status t1
       	WHERE
-        	   is_deleted = 0
+        	   Deleted = 0
       	ORDER BY
          	   t1.work_status_desc;
     </select>
@@ -40,17 +40,17 @@
     	SELECT DISTINCT 
     		   CONCAT(work_status,' - ', work_status_desc) AS workStatusDescription,
     		   work_status AS workStatus
-		FROM   capspay.su_work_status
+		FROM   su_work_status
 		WHERE  work_status = work_status_desc
 		
 		UNION 
 		
 		SELECT CONCAT(t1.work_status,' - ', MAX(work_status_desc)) AS workStatusDescription,
 			   t1.work_status AS workStatus
-		FROM   capspay.su_work_status t1
+		FROM   su_work_status t1
 		LEFT OUTER JOIN (
 			   SELECT work_status
-			   FROM capspay.su_work_status
+			   FROM su_work_status
 			   WHERE work_status = work_status_desc
 			   ) z ON t1.work_status = z.work_status
 		WHERE  z.work_status IS NULL
@@ -61,7 +61,7 @@
 		SELECT DISTINCT 
 			   CONCAT(pay_type_code,' - Fringe ') AS workStatusDescription,
 			   pay_type_code AS workStatus
-		FROM   capspay.fr_fringe_line t1
+		FROM   fr_fringe_line t1
 		WHERE  pay_type_code > ' '
 			   AND pay_to_employee = 1		
 		ORDER BY workStatusDescription
@@ -70,8 +70,8 @@
 		SELECT DISTINCT
 			t1.work_status_desc AS workStatusDescription,
 			t1.work_status AS workStatus
-		FROM capspay.su_work_status t1
-		WHERE is_deleted = 0
+		FROM su_work_status t1
+		WHERE deleted = 0
 			AND work_status = #{workStatus}
 			AND (contract_type = #{contractType} OR #{contractType} = '')
 		ORDER BY t1.work_status_desc; 

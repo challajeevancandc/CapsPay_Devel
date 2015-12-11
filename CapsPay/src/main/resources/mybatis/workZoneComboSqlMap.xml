@@ -8,10 +8,10 @@
 		SELECT DISTINCT t1.work_zone_desc AS workZoneDescription,
 				t1.work_zone AS workZone,
 				t1.work_zone_order AS workZoneOrder
-		FROM capspay.su_work_zone t1
-		WHERE is_deleted = 0
+		FROM su_work_zone t1
+		WHERE deleted = 0
 		  	AND (contract_type = #{contractType} OR #{contractType} = '')
-		  	AND union_local_id = #{unionLocalId}
+		  	AND idunionlocal = #{unionLocalId}
 		ORDER BY t1.work_zone_order,
 			t1.work_zone_desc,
 			t1.work_zone 

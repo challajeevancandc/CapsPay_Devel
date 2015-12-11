@@ -53,16 +53,16 @@ public class ReportGroup implements Serializable {
 	@Column(name = "is_break_on_cpjn")
 	private Integer isBreakOnCpjn;
 
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
 	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getReportGroupId() {

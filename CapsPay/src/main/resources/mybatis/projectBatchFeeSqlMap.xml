@@ -33,24 +33,24 @@
 		        t1.tk8_val AS tk8Value,
 		        t1.tk9_val AS tk9Value,
 		        t1.tk10_val AS tk10Value,
-		        t1.is_deleted AS deleted,
+		        t1.deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.created_on AS createDatetime,
-		        t1.updated_on AS updateDatetime,
-		        t1.updated_by AS updateUser,
+		        t1.create_datetime AS createDatetime,
+		        t1.update_datetime AS updateDatetime,
+		        t1.update_user AS updateUser,
 		        t2.user_id AS userId,
 		        axul.union_id AS unionId,
 		        cfft.fee_type AS feeType,
 		        hgc.contract_name AS contractName
 		FROM    cl_project_batch_fee t1
-		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		        LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
 		        LEFT JOIN ax_union_local axul ON axul.idUnionLocal = t1.idUnionLocal
-		                                         AND axul.is_deleted = 0
+		                                         AND axul.deleted = 0
 		        LEFT JOIN hg_contract hgc ON hgc.idContract = t1.idContract
-		                                     AND hgc.is_deleted = 0
+		                                     AND hgc.deleted = 0
 		        LEFT JOIN cf_fee_type cfft ON cfft.idfee_type = t1.idFee_type
-		                                      AND cfft.is_deleted = 0
-		WHERE   t1.is_deleted = 0
+		                                      AND cfft.deleted = 0
+		WHERE   t1.deleted = 0
 		        AND t1.idProject = #{projectId}
 		ORDER BY cfft.fee_type;	
 		

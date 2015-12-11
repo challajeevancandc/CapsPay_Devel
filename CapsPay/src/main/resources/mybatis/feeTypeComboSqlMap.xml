@@ -8,15 +8,15 @@
     			t1.fee_type AS feeType,
 		        CONCAT(t1.fee_type, ' - ', t1.description) AS description
 		FROM    cf_fee_type t1
-		WHERE   t1.is_deleted = 0
+		WHERE   t1.Deleted = 0
 		        AND ( ( t1.fee_type >= #{feeType}
 		                AND t1.is_gl_breakdown IN (#{isGlBreakdown}, 1 )
 		              )
 		              OR t1.idfee_type = #{feeTypeId}
 		            )
 		ORDER BY t1.fee_type ,
-		        t1.updated_on ,
-		        t1.updated_by
+		        t1.update_datetime ,
+		        t1.update_user
 		        OFFSET 0 ROWS 
 				FETCH NEXT 250 ROWS ONLY;
     </select>
@@ -28,13 +28,13 @@
       FROM 
           cf_fee_type t1
       WHERE
-          t1.is_deleted = 0
+          t1.deleted = 0
       AND t1.is_allow_for_batch = 1
       AND t1.fee_type >= #{feeType}
       ORDER BY
           t1.fee_type,
-          t1.updated_on,
-          t1.updated_by
+          t1.update_datetime,
+          t1.update_user
     </select>
     
 </mapper>

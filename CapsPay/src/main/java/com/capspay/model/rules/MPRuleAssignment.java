@@ -27,7 +27,7 @@ public class MPRuleAssignment implements Serializable {
 	@Column(name = "idmeal_penalty_assignment")
 	private Long mealPenaltyAssignmentId;
 	
-	@Column(name = "Contract_Id")
+	@Column(name = "idContract")
 	private Long contractId;
 	
 	@Column(name = "effective_date")
@@ -69,16 +69,16 @@ public class MPRuleAssignment implements Serializable {
 	@Column(name = "idMeal_penalty")
 	private Long mpRuleId;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private int deleted;
 	
 	@Column(name = "update_count")
 	private int updateCount;
 	
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getMealPenaltyAssignmentId() {

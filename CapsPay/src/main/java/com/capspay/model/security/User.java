@@ -24,12 +24,12 @@ import javax.persistence.Table;
  */
 
 @NamedQueries({
-		@NamedQuery(name = "User.getClientCoordinatorComboList", query = "SELECT u FROM User u WHERE u.isDeleted = 0 AND u.isClientCoordinator = 1 "),
-		@NamedQuery(name = "User.getUserByUserName", query = "SELECT u FROM User u WHERE u.isDeleted = 0 AND u.userId = :userName ")
+		@NamedQuery(name = "User.getClientCoordinatorComboList", query = "SELECT u FROM User u WHERE u.deleted = 0 AND u.isClientCoordinator = 1 "),
+		@NamedQuery(name = "User.getUserByUserName", query = "SELECT u FROM User u WHERE u.deleted = 0 AND u.userId = :userName ")
 
 })
 @Entity
-@Table(name = "Sys_Security_User")
+@Table(name = "sys_security_user")
 public class User implements Serializable {
 
 	private static final long serialVersionUID = 1121568341929974081L;
@@ -39,104 +39,104 @@ public class User implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Security_User_Id")
+	@Column(name = "idSecurity_user")
 	private Long securityUserId;
 
-	@Column(name = "Office_Id")
-	private Integer officeId;
+	@Column(name = "idOffice")
+	private Long officeId;
 
-	@Column(name = "Client_Id")
+	@Column(name = "idClient")
 	private Long clientId;
 
-	@Column(name = "Project_Id")
+	@Column(name = "idProject")
 	private Long projectId;
 
-	@Column(name = "User_Id")
+	@Column(name = "user_id")
 	private String userId;
 
-	@Column(name = "First_Name")
+	@Column(name = "first_name")
 	private String firstName;
 
-	@Column(name = "Last_Name")
+	@Column(name = "last_name")
 	private String lastName;
 
-	@Column(name = "Email")
+	@Column(name = "email")
 	private String email;
 
-	/*@Column(name = "phone")
-	private String phone;*/
+	@Column(name = "phone")
+	private String phone;
 
-	@Column(name = "Is_Supervisor_Flag")
+	@Column(name = "is_supervisor_flag")
 	private Integer isSupervisorFlag;
 
-	@Column(name = "Is_Client_Coordinator")
+	@Column(name = "is_client_coordinator")
 	private Integer isClientCoordinator;
 
-	@Column(name = "Supervisor_User_Key")
+	@Column(name = "supervisor_user_key")
 	private Integer supervisorUserKey;
 
-	@Column(name = "Is_Active")
+	@Column(name = "is_active")
 	private Integer isActive;
 
-	@Column(name = "Is_Enforce_Password_Expire")
+	@Column(name = "is_enforce_password_expire")
 	private Integer isEnforcePasswordExpire;
 
-	@Column(name = "Is_Internal_Ops")
+	@Column(name = "is_internal_ops")
 	private Integer isInternalOps;
 
-	@Column(name = "Is_Locked")
+	@Column(name = "is_locked")
 	private Integer isLocked;
 
-	@Column(name = "Last_Pwd_Updated_Date")
+	@Column(name = "last_pwd_updated_date")
 	private Date lastPasswordUpdatedDate;
 
-	@Column(name = "Num_Of_Failed_Attempts")
+	@Column(name = "num_of_failed_attempts")
 	private Integer numOfFailedAttempts;
 
-	@Column(name = "Password_Expiry_Date")
+	@Column(name = "password_expiry_date")
 	private Date passwordExpiryDate;
 
-	@Column(name = "Salt")
+	@Column(name = "salt")
 	private String salt;
 
-	@Column(name = "Password_Hash")
+	@Column(name = "password_hash")
 	private String passwordHash;
 
-	@Column(name = "Security_Question_1_Id")
+	@Column(name = "Security_question_1_id")
 	private Integer securityQuestionId1;
 
-	@Column(name = "Security_Question_2_Id")
+	@Column(name = "Security_question_2_id")
 	private Integer securityQuestionId2;
 
-	@Column(name = "Security_Question_3_Id")
+	@Column(name = "Security_question_3_id")
 	private Integer securityQuestionId3;
 
-	@Column(name = "Security_Answer_Salt")
+	@Column(name = "Security_answer_salt")
 	private String securityAnswerSalt;
 
-	@Column(name = "Security_Answer_1_Hash")
+	@Column(name = "Security_answer_1_hash")
 	private String securityAnswer1;
 
-	@Column(name = "Security_Answer_2_Hash")
+	@Column(name = "Security_answer_2_hash")
 	private String securityAnswer2;
 
-	@Column(name = "Security_Answer_3_Hash")
+	@Column(name = "Security_answer_3_hash")
 	private String securityAnswer3;
 
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "Update_Count")
+	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "Updated_On")
-	private Date updateDatetime;
+	@Column(name = "update_datetime")
+	private Date updateDatetime = new Date();
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	@OneToMany(fetch = FetchType.LAZY)
-	@JoinColumn(name = "Security_User_Id")
+	@JoinColumn(name = "idSecurity_user")
 	List<UserRolesMapping> userRoleMappingList;
 
 	public Long getSecurityUserId() {
@@ -147,11 +147,11 @@ public class User implements Serializable {
 		this.securityUserId = securityUserId;
 	}
 
-	public Integer getOfficeId() {
+	public Long getOfficeId() {
 		return officeId;
 	}
 
-	public void setOfficeId(Integer officeId) {
+	public void setOfficeId(Long officeId) {
 		this.officeId = officeId;
 	}
 
@@ -201,6 +201,14 @@ public class User implements Serializable {
 
 	public void setEmail(String email) {
 		this.email = email;
+	}
+
+	public String getPhone() {
+		return phone;
+	}
+
+	public void setPhone(String phone) {
+		this.phone = phone;
 	}
 
 	public Integer getIsSupervisorFlag() {

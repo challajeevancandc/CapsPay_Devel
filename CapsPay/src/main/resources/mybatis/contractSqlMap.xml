@@ -9,7 +9,7 @@
       INNER JOIN em_project_employee epe  ON t1.idcontract=epe.idContract
       WHERE
           t1.idContract = #{contractId}
-          AND t1.is_deleted = 0;
+          AND t1.Deleted = 0;
   	</select>
 	
 	 <select id="getContractList" resultType="com.capspay.dto.setup.ContractDto">
@@ -34,15 +34,15 @@
                 COALESCE(is_force_prem_ot_based_10, 0) AS isForcePremOtBased10,
                 is_hide_drive_time AS isHideDriveTime,
                 is_half_day_allowed AS isHalfDayAllowed,
-                t1.is_deleted AS deleted,
+                t1.deleted AS deleted,
                 t1.update_count AS updateCount,
-                t1.updated_by AS updateUser,
+                t1.update_user AS updateUser,
                 su.user_id AS userId,
                 t1.is_non_union isNonUnion
         FROM hg_contract t1
-            LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
-        WHERE t1.is_deleted = 0
-            AND su.is_deleted = 0
+            LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
+        WHERE t1.deleted = 0
+            AND su.deleted = 0
         ORDER BY t1.contract_name,
             t1.description;
 
@@ -53,14 +53,14 @@
 		       t1.CONTRACT_NAME      AS contractName,
 		       t1.CONTRACT_TYPE      AS contractType,
 		       t1.is_hide_drive_time AS isHideDriveTime,
-		       t1.is_deleted            AS deleted,
+		       t1.DELETED            AS deleted,
 		       t1.UPDATE_COUNT       AS updateCount,
-		       t1.updated_by        AS updateUser
+		       t1.UPDATE_USER        AS updateUser
 		FROM   hg_contract t1
 		       INNER JOIN cl_client_contract t2
 		               ON t1.idContract = t2.idContract
-		WHERE  t1.is_deleted = 0
-		       AND t2.is_deleted = 0
+		WHERE  t1.Deleted = 0
+		       AND t2.Deleted = 0
 		       AND t2.idClient = #{clientId}
 		       AND ( t1.contract_type = #{contractType} OR '' = #{contractType} )
 		UNION
@@ -68,14 +68,14 @@
 		       t1.CONTRACT_NAME      AS contractName,
 		       t1.CONTRACT_TYPE      AS contractType,
 		       t1.is_hide_drive_time AS isHideDriveTime,
-		       t1.is_deleted            AS deleted,
+		       t1.DELETED            AS deleted,
 		       t1.UPDATE_COUNT       AS updateCount,
-		       t1.updated_by        AS updateUser
+		       t1.UPDATE_USER        AS updateUser
 		FROM   hg_contract t1
 		       INNER JOIN cl_project_contract t2
 		               ON t1.idContract = t2.idContract
-		WHERE  t1.is_deleted = 0
-		       AND t2.is_deleted = 0
+		WHERE  t1.Deleted = 0
+		       AND t2.Deleted = 0
 		       AND t2.idProject = #{projectId}
 		       AND ( t1.contract_type = #{contractType} OR '' = #{contractType} )
 		ORDER  BY contractName,
@@ -87,12 +87,12 @@
 		        co.contract_type AS contractType
 		FROM    hg_contract co
 		        LEFT OUTER JOIN cl_client_contract cc ON cc.idContract = co.idContract
-		                                                 AND cc.is_deleted = 0
+		                                                 AND cc.deleted = 0
 		                                                 AND cc.idClient = #{clientId}
 		        LEFT OUTER JOIN cl_project_contract pc ON pc.idContract = co.idContract
-		                                                  AND pc.is_deleted = 0
+		                                                  AND pc.deleted = 0
 		                                                  AND pc.idproject = #{projectId}
-		WHERE   co.is_deleted = 0
+		WHERE   co.Deleted = 0
 		        AND ( cc.idContract IS NOT NULL OR pc.idContract IS NOT NULL )
 		ORDER BY co.contract_type;
 	</select>

@@ -21,25 +21,25 @@ public class RoleSecurablesMapping implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Sys_Security_Role_Securable_Id")
+	@Column(name = "idSys_security_role_securable")
 	private Long securableRoleId;
 
-	@Column(name = "Security_Role_Id")
+	@Column(name = "idSecurity_role")
 	private Long securityRoleId;
 
-	@Column(name = "Security_Securable_Id")
+	@Column(name = "idSecurity_securable")
 	private Long securableId;
 
-	@Column(name = "Is_Deleted")
-	private int deleted;
+	@Column(name = "Deleted")
+	private int deleted = 0;
 
 	@Column(name = "update_count")
 	private int updateCount;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
 	@ManyToOne(fetch = FetchType.LAZY)
@@ -121,6 +121,5 @@ public class RoleSecurablesMapping implements Serializable {
 	public void setRole(Role role) {
 		this.role = role;
 	}
-
 
 }

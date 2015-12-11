@@ -22,42 +22,42 @@ import javax.persistence.Table;
  */
 
 @Entity
-@Table(name = "Hg_State_Min_Wage")
+@Table(name = "hg_state_min_wage")
 public class StateMinimumWage implements Serializable {
 
 	private static final long serialVersionUID = 1895165035307143804L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "State_Min_Wage_Id")
+	@Column(name = "idState_min_wage")
 	private Long stateMinimumWageId;
 	
-	@Column(name = "State_Code")
+	@Column(name = "state_code")
 	private String stateCode;
 	
-	@Column(name = "Location_Id")
+	@Column(name = "idLocation")
 	private Long locationId;
 	
-	@Column(name = "Effective_Date")
+	@Column(name = "effective_date")
 	private String effectiveDate;
 	
-	@Column(name = "Min_Wage", precision = 9, scale = 2) 
+	@Column(name = "min_wage", precision = 9, scale = 2) 
 	private BigDecimal minimumWage;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "Update_Count")
+	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 	
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "Location_Id", updatable = false, insertable = false, nullable = true)
+	@JoinColumn(name = "idLocation", updatable = false, insertable = false, nullable = true)
 	Location locationObj;
 
 	public Long getStateMinimumWageId() {

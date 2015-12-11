@@ -46,16 +46,16 @@ public class CostGroupDetail implements Serializable {
 //	@Column(name = "zz_ccattype")
 //	private String categoryType;
 
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private int Deleted;
 
 	@Column(name = "update_count")
 	private int updateCount;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 //	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)

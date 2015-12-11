@@ -18,35 +18,35 @@ import javax.persistence.Table;
  */
 
 @Entity
-@Table(name = "Ax_Work_Comp_Def")
+@Table(name = "ax_work_comp_def")
 public class WcType implements Serializable {
 
 	private static final long serialVersionUID = 882937399422258558L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Ax_Work_Comp_Def_Id")
+	@Column(name = "idax_work_comp_def")
 	private Long workersCompensationId;
 
-	@Column(name = "Work_Comp_Type")
+	@Column(name = "work_comp_type")
 	private String workersCompensationType;
 
-	@Column(name = "Description")
+	@Column(name = "description")
 	private String description;
 
-	@Column(name = "Contract_Type")
+	@Column(name = "contract_type")
 	private String contractType;
 
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "Update_Count")
+	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 

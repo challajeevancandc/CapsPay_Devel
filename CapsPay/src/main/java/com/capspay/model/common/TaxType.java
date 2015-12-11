@@ -16,92 +16,92 @@ import javax.persistence.Table;
  *
  */
 @Entity
-@Table(name = "Pr_Tax_Type")
+@Table(name = "pr_tax_type")
 public class TaxType implements Serializable {
 
 	private static final long serialVersionUID = 8612523731895071205L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Tax_Type_Id")
+	@Column(name = "idTax_type")
 	private Long taxTypeId;
 	
-	@Column(name = "Tax_Type")
+	@Column(name = "tax_type")
 	private String taxType;
 	
-	@Column(name = "Description")
+	@Column(name = "description")
 	private String description;
 	
-	@Column(name = "Symmetry_Id")
+	@Column(name = "idSymmetry")
 	private Long symmetryId;
 	
-	@Column(name = "Overhead_Type")
+	@Column(name = "overhead_type")
 	private String overHeadType;
 	
-	@Column(name = "Overhead_Type_Cc")
+	@Column(name = "overhead_type_cc")
 	private String costCodeOverheadType;
 	
-	@Column(name = "Overhead_Type_Uf")
+	@Column(name = "overhead_type_uf")
 	private String uploadFilesOverheadType;
 	
-	@Column(name = "State")
+	@Column(name = "state")
 	private String state;
 	
-	@Column(name = "Is_Employer")
+	@Column(name = "is_employer")
 	private Integer isEmployer;
 	
-	@Column(name = "Is_Fed")
+	@Column(name = "is_fed")
 	private Integer isFederal;
 	
-	@Column(name = "Is_State")
+	@Column(name = "is_state")
 	private Integer isState;
 	
-	@Column(name = "Is_Local")
+	@Column(name = "is_local")
 	private Integer isLocal;
 	
-	@Column(name = "Is_Symmetry")
+	@Column(name = "is_symmetry")
 	private Integer isSymmetry;
 	
-	@Column(name = "Is_Rate_Available")
+	@Column(name = "is_rate_available")
 	private Integer isRateAvailable;
 	
-	@Column(name = "Is_Exclude_Billing")
+	@Column(name = "exclude_billing")
 	private Integer excludeBilling;
 	
-	@Column(name = "Is_Exclude_Eor")
+	@Column(name = "exclude_eor")
 	private Integer excludeEor;
 	
-	@Column(name = "Sort_Order")
+	@Column(name = "sort_order")
 	private Integer sortOrder;
 	
-	@Column(name = "Rev_Gl_Acct")
+	@Column(name = "rev_gl_acct")
 	private String revenueGlAccount;
 	
-	@Column(name = "Exp_Gl_Acct")
+	@Column(name = "exp_gl_acct")
 	private String expenseGlAccount;
 	
-	@Column(name = "Lia_Gl_Acct")
+	@Column(name = "lia_gl_acct")
 	private String liaGlAccount;
 	
-	@Column(name = "Mastertax_Code")
+	@Column(name = "mastertax_code")
 	private String masterTaxCode;
 	
-	@Column(name = "Wage_Base_Type")
+	@Column(name = "wage_base_type")
 	private String wageBaseType;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 	
-	@Column(name = "Update_Count")
+	@Column(name = "update_count")
 	private Integer updateCount;
 	
-	@Column(name = "Created_On")
+	@Column(name = "create_datetime")
 	private Date createDateTime;
 	
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDateTime;
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Integer updateUser;
 
 	

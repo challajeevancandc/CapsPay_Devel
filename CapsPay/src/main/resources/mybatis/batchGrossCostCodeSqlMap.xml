@@ -29,20 +29,20 @@
         COALESCE(t6.Schedule_Name, '') AS scheduleName,
         COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
         COALESCE(t7.Occ_Code, '') AS occupationCode,
-        t1.is_deleted AS deleted,
+        t1.deleted AS deleted,
         t1.Update_Count AS updateCount,
-        t1.updated_by AS updateUser,
+        t1.update_user AS updateUser,
         su.User_Id AS userId,
-        t1.updated_on AS updateDatetime
+        t1.update_datetime AS updateDatetime
 FROM    pa_batch_gross_costcode_mapping t1
         LEFT OUTER JOIN Hg_Contract t3 ON t3.idcontract = t1.idcontract
         LEFT OUTER JOIN Hg_Union_Contract t4 ON t4.idunioncontract = t1.idunioncontract
         LEFT OUTER JOIN Ax_Union_Local t5 ON t4.idunionlocal = t5.idunionlocal
         LEFT OUTER JOIN Hg_Schedule t6 ON t6.idschedule = t1.idschedule
         LEFT OUTER JOIN Hg_Schedule_Occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
-        LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+        LEFT OUTER JOIN Sys_Security_User su ON su.idsecurity_user = t1.update_user
 WHERE   t1.idbatch = #{batchId}
-        AND t1.is_deleted = 0
+        AND t1.deleted = 0
 ORDER BY htgPayCode,
         multiplier,
         contractName,
@@ -64,7 +64,7 @@ ORDER BY htgPayCode,
             COALESCE(day_of_week, '') AS dayOfWeek
     FROM    pa_batch_gross_costcode_mapping
     WHERE   idbatch = #{batchId}
-            AND pa_batch_gross_costcode_mapping.is_deleted = 0
+            AND pa_batch_gross_costcode_mapping.deleted = 0
     GROUP BY COALESCE(htg_pay_code, '') ,
             COALESCE(g_Mult, '') ,
             COALESCE(idcontract, '') ,

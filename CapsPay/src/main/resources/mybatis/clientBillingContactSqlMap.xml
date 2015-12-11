@@ -23,14 +23,14 @@
 		        t1.phone2 AS phone2,
 		        t1.fax AS fax,
 		        t1.email AS email,
-		        t1.updated_on AS updateDatetime,
-		        t1.is_deleted AS deleted,
+		        t1.update_datetime AS updateDatetime,
+		        t1.DELETED AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.updated_by AS updateUser,
+		        t1.update_user AS updateUser,
 		        su.user_id AS userId
 		FROM    cl_client_billing_contact t1
-		        LEFT OUTER JOIN capspay.sys_security_user su ON t1.updated_by = su.security_user_id
-		WHERE   t1.is_deleted = 0
+		        LEFT OUTER JOIN sys_security_user su ON t1.update_user = su.idSecurity_user
+		WHERE   t1.Deleted = 0
 		        AND t1.idClient = #{clientId}
 		ORDER BY t1.Client_Name,
 		        t1.production_company,
@@ -71,15 +71,15 @@
 		        t1.fax AS fax,
 		        t1.email AS email,
 		        t1.production_company AS productionCompany,
-		        t1.is_deleted AS deleted,
+		        t1.Deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.updated_on AS updateDatetime,
-		        t1.updated_by AS updateUser,
+		        t1.update_datetime AS updateDatetime,
+		        t1.update_user AS updateUser,
 		        t1.am_customer_num AS amCustomerNumber,
 		        t2.user_id AS userid
 		FROM    cl_client_billing_contact t1
-		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
-		WHERE   t1.is_deleted = 0
+		        LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+		WHERE   t1.deleted = 0
 		        AND t1.idClient = #{clientId}
 		ORDER BY t1.contact_last,
 		        t1.contact_first;

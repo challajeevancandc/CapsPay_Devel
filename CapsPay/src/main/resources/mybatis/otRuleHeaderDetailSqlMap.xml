@@ -23,17 +23,17 @@
 			COALESCE(t1.default_100x, '0') AS default100x,
 			COALESCE(t1.default_150x, '0') AS default150x,
 			COALESCE(t1.default_200x, '0') AS default200x,
-			t1.is_deleted AS deleted, 
+			t1.Deleted AS deleted, 
 			t1.update_count AS updateCount,
-			t1.updated_on AS updateDatetime,
-			t1.updated_by AS updateUser
+			t1.update_datetime AS updateDatetime,
+			t1.update_user AS updateUser
 		FROM   hg_rule_header t1
-		WHERE  t1.is_deleted = 0
+		WHERE  t1.deleted = 0
 		       AND t1.idhg_rule = #{otRuleId}      
 		       AND t1.effective_date = <![CDATA[ (SELECT MAX(effective_date)
 		                                FROM   hg_rule_header
 		                                WHERE  idhg_rule = #{otRuleId}
-		                                       AND is_deleted = 0
+		                                       AND deleted = 0
 		                                       AND effective_date <= #{effectiveDate}) ]]>
     </select>
     
@@ -70,7 +70,7 @@
 			COALESCE(t1.short_week_proration_percent, 0) AS shortWorkProrationPercent,			
 			t1.has_multi_gold_time_rule AS hasMultiGoldTimeRule
 		FROM   dbo.hg_rule_detail t1
-		WHERE  t1.is_deleted = 0
+		WHERE  t1.deleted = 0
 		       AND t1.idhg_rule_header = #{otRuleHeaderId}
 		ORDER BY t1.day_code
     </select>

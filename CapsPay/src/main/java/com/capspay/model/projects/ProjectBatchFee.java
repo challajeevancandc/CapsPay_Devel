@@ -28,10 +28,10 @@ public class ProjectBatchFee implements Serializable {
 	@Column(name = "idFee_type")
 	private Long feeTypeId;
 	
-	@Column(name = "Contract_Id")
+	@Column(name = "idContract")
 	private Long contractId;
 	
-	@Column(name = "Union_Local_Id")
+	@Column(name = "idUnionLocal")
 	private Long unionLocalId;
 	
 	@Column(name = "is_flat_fee_for_batch")
@@ -100,19 +100,19 @@ public class ProjectBatchFee implements Serializable {
 	@Column(name = "tk10_val")
 	private String tk10Value;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 	
 	@Column(name = "update_count")
 	private Integer updateCount;
 	
-	@Column(name = "Created_On")
+	@Column(name = "create_datetime")
 	private Date createDatetime;
 	
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	

@@ -48,11 +48,11 @@
 		        bf.is_default AS isDefault,
 		        bf.is_flat_fee_for_batch AS isFlatFeeForBatch,
 		        bf.idBatch_fee AS batchFeeId,
-		        bf.created_on AS createDatetime,
-		        bf.updated_on AS updateDatetime,
+		        bf.create_datetime AS createDatetime,
+		        bf.update_datetime AS updateDatetime,
 		        bf.update_count AS updateCount,
 		        usr.user_id AS userId,
-		        bf.is_deleted AS deleted,
+		        bf.deleted AS deleted,
 		        bf.idBatch AS batchId,
 		        ft.ratetype AS rateType,
 		        COALESCE(bf.tk1_val, '') AS tk1Value,
@@ -101,14 +101,14 @@
 		        INNER JOIN cl_project pr ON ba.idProject = pr.idProject
 		        INNER JOIN cl_client clc ON clc.idClient = pr.idClient
 		        INNER JOIN cf_fee_type ft ON bf.idFee_type = ft.idfee_type
-		                                     AND ft.is_deleted = 0
+		                                     AND ft.deleted = 0
 		        LEFT OUTER JOIN cl_client_fee cf ON cf.idfee_type = bf.idFee_type
 		                                            AND cf.idClient = pr.idClient
-		                                            AND cf.is_deleted = 0
-		        LEFT OUTER JOIN capspay.sys_security_user usr ON bf.updated_by = usr.security_user_id
+		                                            AND cf.deleted = 0
+		        LEFT OUTER JOIN sys_security_user usr ON bf.update_user = usr.idSecurity_user
 		        LEFT OUTER JOIN su_tracking_key_set tks ON clc.idTracking_key_set = tks.idTracking_key_set
-		                                                   AND tks.is_deleted = 0
-		WHERE   bf.is_deleted = 0
+		                                                   AND tks.deleted = 0
+		WHERE   bf.deleted = 0
 		        AND bf.idBatch = #{batchId}
 		ORDER BY ft.fee_type,
 		        bf.rate,
