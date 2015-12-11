@@ -29,19 +29,19 @@ public class HolidayDate implements Serializable {
 	@Column(name = "holiday_date")
 	private String holidayDate;
 
-	@Column(name = "Holiday_Def_Id")
+	@Column(name = "idHoliday_def")
 	private Long holidayDefinitionId;
 
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private int deleted;
 
 	@Column(name = "update_count")
 	private int updateCount;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)

@@ -5,13 +5,13 @@
 <mapper namespace="trackingKeySetCombosqlMap">
     
     <select id="getTrackingKeySetComboList" resultType="com.capspay.dto.combo.TrackingKeySetComboDto">
-    	SELECT t1.tracking_key_set_id AS trackingKeySetId,
+    	SELECT t1.idtracking_key_set AS trackingKeySetId,
 		       t1.set_name AS setName,
-		       t1.is_deleted AS deleted,
+		       t1.deleted AS deleted,
 		       t1.update_count AS updateCount,
-		       t1.updated_by AS updateUser
-		FROM   capspay.su_tracking_key_set t1
-		WHERE  is_deleted = 0
+		       t1.update_user AS updateUser
+		FROM   su_tracking_key_set t1
+		WHERE  deleted = 0
 		ORDER BY
 		  	   t1.set_name;
     </select>

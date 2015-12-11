@@ -66,7 +66,7 @@ public class ConsecDayRulesDetail implements Serializable {
 	@Column(name = "pension_hours")
 	private BigDecimal pensionHours;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 	
 	@Column(name = "one_idle_breaks_wk")

@@ -17,14 +17,14 @@
 				COALESCE(t1.rounding_mins, 0) AS roundingMins,
 				t1.is_active AS isActive,
 				COALESCE(t1.is_work, 0) AS isWork,
-				t1.is_deleted AS deleted,
+				t1.deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.updated_by AS updateUser,
+				t1.update_user AS updateUser,
 				t2.user_id AS userId,
-				t1.updated_on AS updateDatetime
+				t1.update_datetime AS updateDatetime
 		FROM hg_consec_day_rule t1
-		LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
-		WHERE t1.is_deleted = 0
+		LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
+		WHERE t1.deleted = 0
 		ORDER BY t1.rule_name; 
 	
 	</select>
@@ -34,7 +34,7 @@
 			t1.effective_date AS effectiveDate
 		FROM hg_consec_day_rule_detail t1
 		WHERE t1.idhg_consec_day_rule = #{consecutiveDayRuleId}
-			AND is_deleted = 0
+			AND deleted = 0
 		ORDER BY t1.effective_date DESC
 		OFFSET 0 ROWS 
 			FETCH NEXT 50 ROWS ONLY
@@ -59,7 +59,7 @@
 				t1.pension_code AS pensionCode,
 				t1.pension_hours AS pensionHours,
 				t1.idhg_consec_day_rule AS consecutiveDayRuleId,
-				t1.is_deleted AS is_deleted
+				t1.deleted AS deleted
 		FROM hg_consec_day_rule_detail t1
 		INNER JOIN (
 		       <![CDATA[
@@ -67,13 +67,13 @@
 		            	   effective_date
 		            FROM hg_consec_day_rule_detail
 		            WHERE idhg_consec_day_rule = #{consecutiveDayRuleId}
-			            AND is_deleted = 0
+			            AND deleted = 0
 			            AND effective_date <= #{effectiveDate}
 		            ORDER BY effective_date DESC
 				    OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
 		           ]]> ) t2 ON t1.effective_date = t2.effective_date
 		WHERE t1.idhg_consec_day_rule = #{consecutiveDayRuleId}
-			AND t1.is_deleted = 0
+			AND t1.deleted = 0
 		ORDER BY t1.idhg_consec_day_rule,
 			t1.day_type;
 		

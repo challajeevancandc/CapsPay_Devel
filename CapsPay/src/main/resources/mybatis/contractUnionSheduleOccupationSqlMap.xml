@@ -32,16 +32,16 @@
           ,CASE WHEN s.pay_prod_fee = 0 THEN '' ELSE COALESCE(t2.scale_prod_fee_units,'') END AS scaleProdFeeUnits
           ,CASE WHEN s.pay_prod_fee = 0 THEN 0 ELSE COALESCE(t2.distant_scale_prod_fee,0) END AS distantScaleProdFee
           ,t1.IDSCHEDULEOCCUPATION AS contractUnionScheduleOccupationId
-          ,t1.is_deleted AS is_deleted
+          ,t1.DELETED AS deleted
           ,t1.UPDATE_COUNT AS updateCount
-          ,t1.updated_by AS updateUser
+          ,t1.UPDATE_USER AS updateUser
       FROM 
           hg_schedule_occupation t1
-          INNER JOIN hg_schedule s ON t1.idschedule = s.idschedule AND s.is_deleted = 0
+          INNER JOIN hg_schedule s ON t1.idschedule = s.idschedule AND s.deleted = 0
           LEFT OUTER JOIN hg_scale_rate t2 
           ON t1.idScheduleOccupation = t2.idScheduleOccupation
-          AND t2.is_deleted = 0
-          AND t1.is_deleted = 0
+          AND t2.Deleted = 0
+          AND t1.Deleted = 0
           AND t1.is_active = 1
 	  LEFT OUTER JOIN (
 		SELECT dr.idScheduleOccupation, MAX(effective_date) AS effective_date
@@ -49,8 +49,8 @@
 		inner join hg_schedule_occupation drso 
 		      on dr.idScheduleOccupation = drso.idScheduleOccupation
 		      and drso.idSchedule = #{contractUnionScheduleId}
-		      and drso.is_deleted = 0
-		      and dr.is_deleted = 0
+		      and drso.deleted = 0
+		      and dr.deleted = 0
 	                WHERE dr.effective_date < GETDATE() 
 			GROUP BY dr.idScheduleOccupation
 		) srmax
@@ -58,7 +58,7 @@
       WHERE
           t1.IDSCHEDULE = #{contractUnionScheduleId}
           AND (srmax.effective_date IS NULL OR t2.effective_date = srmax.effective_date)
-          AND t1.is_deleted = 0
+          AND t1.Deleted = 0
       ORDER BY
           t1.OCC_CODE,
           t1.DESCRIPTION;
@@ -93,17 +93,17 @@
           ,t1.is_allowed_for_corp as isAllowedForCorp
           ,t1.is_talent as isTalent
           ,t1.is_active as isActive
-          ,t1.is_deleted as is_deleted
+          ,t1.DELETED as deleted
           ,t1.UPDATE_COUNT as updateCount
-          ,t1.updated_by as updateUser
-          ,t1.updated_on as updateDatetime
+          ,t1.UPDATE_USER as updateUser
+          ,t1.update_datetime as updateDatetime
           ,t1.is_NYMTF AS isNyMtf
       FROM 
           hg_schedule_occupation t1
-          INNER JOIN hg_schedule s ON t1.idschedule = s.idschedule AND s.is_deleted = 0
+          INNER JOIN hg_schedule s ON t1.idschedule = s.idschedule AND s.deleted = 0
       WHERE
           t1.IDSCHEDULE = #{contractUnionScheduleId}
-          AND t1.is_deleted = 0
+          AND t1.Deleted = 0
           AND t1.is_active = #{isActive} 
       ORDER BY
           t1.OCC_CODE;
@@ -113,21 +113,21 @@
      	SELECT MAX(t1.idBatch) AS inUse 
       	FROM 
           pc_pay_card t1
-		  INNER JOIN em_occupation t5 ON t5.idOccupation = t1.idOccupation AND t5.is_deleted = 0
+		  INNER JOIN em_occupation t5 ON t5.idOccupation = t1.idOccupation AND t5.Deleted = 0
       	WHERE
           t5.idScheduleOccupation = #{contractUnionScheduleOccupationId}
-          AND t1.is_deleted = 0;
+          AND t1.Deleted = 0;
   	</select>
   
    	<select id="checkScheduleOccupationInUseOnDay" parameterType="java.lang.Long" resultType="java.lang.Long">
       SELECT MAX(t2.idBatch) AS inUse 
       FROM 
           tc_timecard_day t1
-          INNER JOIN pc_pay_card t2 ON t1.idTimecard_header = t2.idTimecard_header AND t2.is_deleted = 0
-	  INNER JOIN hg_schedule_occupation t5 ON t5.idScheduleOccupation = t1.idScheduleOccupation AND t5.is_deleted = 0
+          INNER JOIN pc_pay_card t2 ON t1.idTimecard_header = t2.idTimecard_header AND t2.Deleted = 0
+	  INNER JOIN hg_schedule_occupation t5 ON t5.idScheduleOccupation = t1.idScheduleOccupation AND t5.Deleted = 0
       WHERE
           t5.idScheduleOccupation = #{contractUnionScheduleOccupationId}
-          AND t1.is_deleted = 0;
+          AND t1.Deleted = 0;
   	</select>
   
   	<select id="getContractUnionScheduleOccupationListByColumns" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationDto">
@@ -147,22 +147,22 @@
 		        t1.union_occ_code AS unionOccupationCode,
 		        t1.is_talent AS isTalent,
 		        t1.is_active AS isActive,
-		        t1.is_deleted AS deleted,
+		        t1.Deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.updated_on AS updateDatetime,
-		        t1.updated_by AS updateUser,
+		        t1.update_datetime AS updateDatetime,
+		        t1.update_user AS updateUser,
 		        t2.user_id AS userId,
 		        hgc.contract_name AS contractName,
 		        ul.union_id AS unionId
 		FROM    hg_schedule_occupation t1
-		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		        LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
 		        INNER JOIN hg_schedule hgs ON hgs.idSchedule = t1.idSchedule
-		                                      AND hgs.is_deleted = 0
+		                                      AND hgs.deleted = 0
 		        INNER JOIN hg_union_contract hguc ON hguc.idUnionContract = hgs.idUnionContract
-		                                             AND hguc.is_deleted = 0
+		                                             AND hguc.deleted = 0
 		        INNER JOIN hg_contract hgc ON hgc.idContract = hguc.idContract
 		        INNER JOIN ax_union_local ul ON ul.idunionlocal = hguc.idunionlocal
-		WHERE   t1.is_deleted = 0
+		WHERE   t1.deleted = 0
 		        AND t1.is_active = 1
 		        ${whereClause}
 		ORDER BY t1.description;

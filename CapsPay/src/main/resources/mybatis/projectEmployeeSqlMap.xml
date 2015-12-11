@@ -26,9 +26,9 @@
 		        t1.am_dept AS amDepartment,
 		        COALESCE(t1.card_number, '') AS cardNumber,
 		        t1.is_active AS isActive,
-		        t1.is_deleted AS deleted,
+		        t1.DELETED AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.updated_by AS updateUser,
+		        t1.update_user AS updateUser,
 		        COALESCE(co.contract_name, '') AS contractName,
 		        COALESCE(occ.idOccupation, 0) AS projectEmployeeOccupationId,
 		        COALESCE(occ.occ_code, '') AS occupationCode,
@@ -76,14 +76,14 @@
 		        COALESCE(occ.update_count, 0) AS occUpdateCount
 		FROM    em_project_employee t1
 		        INNER JOIN em_employee t2 ON t1.idEmployee = t2.idEmployee
-		                                     AND t2.is_deleted = 0
+		                                     AND t2.Deleted = 0
 		        INNER JOIN hg_union_contract t3 ON t1.idUnionContract = t3.idUnionContract
-		                                           AND t3.is_deleted = 0
+		                                           AND t3.Deleted = 0
 		        INNER JOIN ax_union_local t4 ON t4.idUnionLocal = t3.idUnionLocal
-		                                        AND t4.is_deleted = 0
+		                                        AND t4.Deleted = 0
 		        LEFT OUTER JOIN hg_contract co ON co.idContract = t3.idContract
 		        LEFT OUTER JOIN hg_schedule t5 ON t5.idSchedule = t1.idSchedule
-		                                          AND t5.is_deleted = 0
+		                                          AND t5.Deleted = 0
 		        LEFT OUTER JOIN ( SELECT    iocc.idProject_employee,
 		                                    MIN(idOccupation) AS IDOCCUPATION
 		                          FROM      em_occupation iocc
@@ -93,8 +93,8 @@
 		                                      )
 		                                      OR iemp.idProject_employee = #{projectEmployeeId} 
 		                                    )
-		                                    AND iocc.is_deleted = 0
-		                                    AND iemp.is_deleted = 0
+		                                    AND iocc.deleted = 0
+		                                    AND iemp.deleted = 0
 		                          GROUP BY  iocc.idProject_employee
 		                        ) tz ON tz.idProject_employee = t1.idProject_employee
 		        LEFT OUTER JOIN ( SELECT    tx1.idOccupation,
@@ -147,11 +147,11 @@
 		                                    INNER JOIN hg_schedule_occupation tx2 ON tx1.idScheduleOccupation = tx2.idScheduleOccupation
 		                                    INNER JOIN em_project_employee tx3 ON tx1.idProject_employee = tx3.idProject_employee
 		                                                              AND tx3.idProject = #{projectId}
-		                          WHERE     tx1.is_deleted = 0
-		                                    AND tx2.is_deleted = 0
+		                          WHERE     tx1.Deleted = 0
+		                                    AND tx2.Deleted = 0
 		                        ) occ ON occ.idProject_employee = t1.idProject_employee
 		                                 AND occ.idOccupation = tz.IDOCCUPATION
-		WHERE   t1.is_deleted = 0
+		WHERE   t1.Deleted = 0
 		        AND ( (0 = #{projectEmployeeId}
 		              AND t1.idProject = #{projectId}
 		              OR t1.idProject_employee = #{projectEmployeeId})
@@ -164,7 +164,7 @@
     <select id="getTotalProjectEmployee" parameterType="java.lang.Long" resultType="java.lang.Long">
     	SELECT  COUNT(t1.idProject_employee)
 		FROM    em_project_employee t1
-		WHERE   t1.is_deleted = 0
+		WHERE   t1.deleted = 0
 				AND t1.idProject = #{projectId};
     </select>
     

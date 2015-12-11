@@ -8,7 +8,7 @@
 			t1.expense_code AS expenseCode,
 			t1.expense_description AS expenseDescription
 	FROM as_expense_definition t1 WITH (NOLOCK)
-	WHERE is_deleted = 0
+	WHERE deleted = 0
 	ORDER BY t1.expense_name,
 			 t1.expense_code; 
     </select>

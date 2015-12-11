@@ -52,10 +52,10 @@ public class FeeType implements Serializable {
 	@Column(name = "idOverhead_type_uf")
 	private Long uploadFilesOverheadTypeId;
 	
-	@Column(name = "Contract_Id")
+	@Column(name = "idContract")
 	private Long contractId;
 	
-	@Column(name = "Union_Local_Id")
+	@Column(name = "idUnionLocal")
 	private Long unionLocalId;
 	
 	@Column(name = "is_based_on_wcomp")
@@ -139,16 +139,16 @@ public class FeeType implements Serializable {
 	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 	
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 	
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 

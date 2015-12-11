@@ -32,16 +32,16 @@ public class NonSymmetryTaxLocation implements Serializable {
 	@Column(name = "location_level")
 	private int locationLevel;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private int deleted;
 	
 	@Column(name = "update_count")
 	private int updateCount;
 	
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Integer updateUser;
 	
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)

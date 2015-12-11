@@ -84,16 +84,16 @@ public class ContractUnionScheduleOccupationScale implements Serializable {
 	@Column(name = "import_file_name")
 	private String importFileName;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 	
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 	
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getContractUnionScheduleOccupationScaleId() {

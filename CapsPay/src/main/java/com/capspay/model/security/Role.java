@@ -19,25 +19,25 @@ public class Role implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Security_Role_Id")
+	@Column(name = "idSecurity_role")
 	private Long securityRoleId;
 
-	@Column(name = "Role_Name")
+	@Column(name = "role_name")
 	private String roleName;
 
-	@Column(name = "Description")
+	@Column(name = "description")
 	private String description;
 
-	@Column(name = "Is_Deleted")
-	private int deleted;
+	@Column(name = "Deleted")
+	private int deleted = 0;
 
-	@Column(name = "Update_Count")
+	@Column(name = "update_count")
 	private int updateCount;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
 	public Long getSecurityRoleId() {
@@ -45,7 +45,11 @@ public class Role implements Serializable {
 	}
 
 	public void setSecurityRoleId(Long securityRoleId) {
-		this.securityRoleId = securityRoleId;
+		if (securityRoleId == null) {
+			this.securityRoleId = 0L;
+		} else {
+			this.securityRoleId = securityRoleId;
+		}
 	}
 
 	public String getRoleName() {
@@ -95,6 +99,5 @@ public class Role implements Serializable {
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
-
 
 }

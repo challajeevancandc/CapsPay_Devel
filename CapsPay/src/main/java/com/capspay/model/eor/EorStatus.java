@@ -42,10 +42,10 @@ public class EorStatus implements Serializable {
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 	
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getEorStatusId() {

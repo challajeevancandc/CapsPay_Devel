@@ -16,31 +16,31 @@
 		        SUM(tcf.fringe_amount) AS fringeAmount
 		FROM    tc_fringe tcf
 		        INNER JOIN tc_timecard_day tcd ON tcd.idTimecard_day = tcf.idTimecard_day
-		                                          AND tcd.is_deleted = 0
-		                                          AND tcf.is_deleted = 0
+		                                          AND tcd.Deleted = 0
+		                                          AND tcf.Deleted = 0
 		        INNER JOIN tc_timecard_header tch ON tcd.idTimecard_header = tch.idTimecard_header
-		                                             AND tch.is_deleted = 0
+		                                             AND tch.Deleted = 0
 		        INNER JOIN pc_pay_card pc ON tcf.idTimecard_header = pc.idTimecard_header
-		                                     AND pc.is_deleted = 0
+		                                     AND pc.Deleted = 0
 		        INNER JOIN pa_batch bat ON bat.idBatch = pc.idBatch
-		                                   AND bat.is_deleted = 0
+		                                   AND bat.Deleted = 0
 		                                   AND bat.Batch_Status != 'Open'
 		        INNER JOIN cl_project pr ON bat.idProject = pr.idProject
-		                                    AND pr.is_deleted = 0
+		                                    AND pr.Deleted = 0
 		        INNER JOIN cl_client cl ON pr.idClient = cl.idClient
-		                                   AND cl.is_deleted = 0
+		                                   AND cl.Deleted = 0
 		        INNER JOIN fr_fringe_line frl ON tcf.idfr_fringe_line = frl.idfr_fringe_line
 		        INNER JOIN fr_fringe_type frt ON frt.idfr_fringe_type = frl.idfr_fringe_type
 		        LEFT OUTER JOIN ( SELECT    pdbat.idProject ,
 		                                    pdtcg.idtc_fringe_payout
 		                          FROM      pa_batch pdbat
 		                                    INNER JOIN pc_pay_card pdpc ON pdbat.idBatch = pdpc.idBatch
-		                                                              AND pdpc.is_deleted = 0
+		                                                              AND pdpc.Deleted = 0
 		                                    INNER JOIN tc_timecard_gross pdtcg ON pdpc.idTimecard_header = pdtcg.idTimecard_header
-		                                                              AND pdtcg.is_deleted = 0
+		                                                              AND pdtcg.Deleted = 0
 		                          WHERE     pdbat.Batch_Type = 'Accr-Payout'
 		                                    AND pdtcg.idtc_fringe_payout IS NOT NULL
-		                                    AND pdbat.is_deleted = 0
+		                                    AND pdbat.Deleted = 0
 		                        ) paid_out ON paid_out.idProject = pr.idProject
 		                                      AND tcf.idtc_fringe = paid_out.idtc_fringe_payout
 		WHERE   cl.ideor = #{eorId}
@@ -52,7 +52,7 @@
 		        AND frl.pay_to_employee = 0
 		        AND frl.bill_to_client = 0
 		        AND tcf.fringe_amount > 0
-		        AND pc.is_deleted = 0
+		        AND pc.Deleted = 0
 		GROUP BY cl.idClient ,
 		        pr.idProject ,
 		        frt.fringe_type ,
@@ -77,31 +77,31 @@
 		        SUM(tcf.fringe_amount) AS fringeAmount
 		FROM    tc_fringe tcf
 		        INNER JOIN tc_timecard_day tcd ON tcd.idTimecard_day = tcf.idTimecard_day
-		                                          AND tcd.is_deleted = 0
-		                                          AND tcf.is_deleted = 0
+		                                          AND tcd.deleted = 0
+		                                          AND tcf.deleted = 0
 		        INNER JOIN tc_timecard_header tch ON tcd.idTimecard_header = tch.idTimecard_header
-		                                             AND tch.is_deleted = 0
+		                                             AND tch.deleted = 0
 		        INNER JOIN pc_pay_card pc ON tcf.idTimecard_header = pc.idTimecard_header
-		                                     AND pc.is_deleted = 0
+		                                     AND pc.deleted = 0
 		        INNER JOIN pa_batch bat ON bat.idBatch = pc.idBatch
-		                                   AND bat.is_deleted = 0
+		                                   AND bat.deleted = 0
 		                                   AND bat.Batch_Status != 'open'
 		        INNER JOIN cl_project pr ON bat.idProject = pr.idProject
-		                                    AND pr.is_deleted = 0
+		                                    AND pr.deleted = 0
 		        INNER JOIN cl_client cl ON pr.idClient = cl.idClient
-		                                   AND cl.is_deleted = 0
+		                                   AND cl.deleted = 0
 		        INNER JOIN fr_fringe_line frl ON tcf.idfr_fringe_line = frl.idfr_fringe_line
 		        INNER JOIN fr_fringe_type frt ON frt.idfr_fringe_type = frl.idfr_fringe_type
 		        LEFT OUTER JOIN ( SELECT    pdbat.idProject ,
 		                                    pdtcg.idtc_fringe_payout
 		                          FROM      pa_batch pdbat
 		                                    INNER JOIN pc_pay_card pdpc ON pdbat.idBatch = pdpc.idBatch
-		                                                              AND pdpc.is_deleted = 0
+		                                                              AND pdpc.deleted = 0
 		                                    INNER JOIN tc_timecard_gross pdtcg ON pdpc.idTimecard_header = pdtcg.idTimecard_header
-		                                                              AND pdtcg.is_deleted = 0
+		                                                              AND pdtcg.deleted = 0
 		                          WHERE     pdbat.Batch_Type = 'accr-payout'
 		                                    AND pdtcg.idtc_fringe_payout IS NOT NULL
-		                                    AND pdbat.is_deleted = 0
+		                                    AND pdbat.deleted = 0
 		                        ) paid_out ON paid_out.idProject = pr.idProject
 		                                      AND tcf.idtc_fringe = paid_out.idtc_fringe_payout
 		WHERE   cl.ideor = #{eorId}
@@ -113,7 +113,7 @@
 		        AND frl.pay_to_employee = 0
 		        AND frl.bill_to_client = 0
 		        AND tcf.fringe_amount != 0
-		        AND pc.is_deleted = 0
+		        AND pc.deleted = 0
 		GROUP BY cl.idClient ,
 		        pr.idProject ,
 		        frt.fringe_type ,
@@ -131,13 +131,13 @@
 		        SUM(tcf.fringe_amount) AS fringeAmount
 		FROM    pa_batch pdbat
 		        INNER JOIN pc_pay_card pdpc ON pdbat.idBatch = pdpc.idBatch
-		                                       AND pdpc.is_deleted = 0
+		                                       AND pdpc.deleted = 0
 		        INNER JOIN tc_timecard_gross pdtcg ON pdpc.idTimecard_header = pdtcg.idTimecard_header
-		                                              AND pdtcg.is_deleted = 0
+		                                              AND pdtcg.deleted = 0
 		        INNER JOIN cl_project pr ON pdbat.idProject = pr.idProject
-		                                    AND pr.is_deleted = 0
+		                                    AND pr.deleted = 0
 		        INNER JOIN cl_client cl ON pr.idClient = cl.idClient
-		                                   AND cl.is_deleted = 0
+		                                   AND cl.deleted = 0
 		        INNER JOIN tc_fringe tcf ON tcf.idtc_fringe = pdtcg.idtc_fringe_payout
 		        INNER JOIN fr_fringe_line frl ON tcf.idfr_fringe_line = frl.idfr_fringe_line
 		        INNER JOIN fr_fringe_type frt ON frt.idfr_fringe_type = frl.idfr_fringe_type
@@ -145,7 +145,7 @@
 		        AND pdbat.Batch_Type = 'accr-payout'
 		        AND pdbat.Batch_Status = 'Open'
 		        AND pdtcg.idtc_fringe_payout IS NOT NULL
-		        AND pdbat.is_deleted = 0
+		        AND pdbat.deleted = 0
 		        AND frt.idfr_fringe_type = ISNULL(#{fringeTypeId}, frt.idfr_fringe_type)
 		        AND ( ( cl.idClient = #{clientId} )
 		              OR ( #{clientId} = 0 )

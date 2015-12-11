@@ -53,16 +53,16 @@ public class ProjectLocation implements Serializable {
 	@Column(name = "transit_district_code")
 	private String transitDistrictCode;
 
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 
 	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getProjectLocationId() {

@@ -25,7 +25,7 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "Su_Tracking_Key_Set")
+@Table(name = "su_tracking_key_set")
 public class TrackingKeySet implements Serializable {
 
 	private static final long serialVersionUID = -3573968378427817694L;
@@ -34,7 +34,7 @@ public class TrackingKeySet implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Tracking_Key_Set_Id")
+	@Column(name = "idTracking_key_set")
 	private Long trackingKeySetId;
 
 	@Column(name = "set_name")
@@ -70,76 +70,76 @@ public class TrackingKeySet implements Serializable {
 	@Column(name = "TK10_name")
 	private String tk10Name;
 
-	@Column(name = "Is_TK1_Allow")
+	@Column(name = "TK1_Allow")
 	private Integer tk1Allow;
 
-	@Column(name = "Is_TK2_Allow")
+	@Column(name = "TK2_Allow")
 	private Integer tk2Allow;
 
-	@Column(name = "Is_TK3_Allow")
+	@Column(name = "TK3_Allow")
 	private Integer tk3Allow;
 
-	@Column(name = "Is_TK4_Allow")
+	@Column(name = "TK4_Allow")
 	private Integer tk4Allow;
 
-	@Column(name = "Is_TK5_Allow")
+	@Column(name = "TK5_Allow")
 	private Integer tk5Allow;
 
-	@Column(name = "Is_TK6_Allow")
+	@Column(name = "TK6_Allow")
 	private Integer tk6Allow;
 
-	@Column(name = "Is_TK7_Allow")
+	@Column(name = "TK7_Allow")
 	private Integer tk7Allow;
 
-	@Column(name = "Is_TK8_Allow")
+	@Column(name = "TK8_Allow")
 	private Integer tk8Allow;
 
-	@Column(name = "Is_TK9_Allow")
+	@Column(name = "TK9_Allow")
 	private Integer tk9Allow;
 
-	@Column(name = "Is_TK10_Allow")
+	@Column(name = "TK10_Allow")
 	private Integer tk10Allow;
 
-	@Column(name = "Is_TK1_Req")
+	@Column(name = "TK1_Req")
 	private Integer tk1Req;
 
-	@Column(name = "Is_TK2_Req")
+	@Column(name = "TK2_Req")
 	private Integer tk2Req;
 
-	@Column(name = "Is_TK3_Req")
+	@Column(name = "TK3_Req")
 	private Integer tk3Req;
 
-	@Column(name = "Is_TK4_Req")
+	@Column(name = "TK4_Req")
 	private Integer tk4Req;
 
-	@Column(name = "Is_TK5_Req")
+	@Column(name = "TK5_Req")
 	private Integer tk5Req;
 
-	@Column(name = "Is_TK6_Req")
+	@Column(name = "TK6_Req")
 	private Integer tk6Req;
 
-	@Column(name = "Is_TK7_Req")
+	@Column(name = "TK7_Req")
 	private Integer tk7Req;
 
-	@Column(name = "Is_TK8_Req")
+	@Column(name = "TK8_Req")
 	private Integer tk8Req;
 
-	@Column(name = "Is_TK9_Req")
+	@Column(name = "TK9_Req")
 	private Integer tk9Req;
 
-	@Column(name = "Is_TK10_Req")
+	@Column(name = "TK10_Req")
 	private Integer tk10Req;
 
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 
 	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 	
 	

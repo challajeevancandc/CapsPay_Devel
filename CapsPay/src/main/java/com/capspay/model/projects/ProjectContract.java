@@ -24,19 +24,19 @@ public class ProjectContract implements Serializable {
 	@Column(name = "idproject")
 	private Long projectId;
 	
-	@Column(name = "Contract_Id")
+	@Column(name = "idContract")
 	private Long contractId;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 	
 	@Column(name = "update_count")
 	private Integer updateCount;
 	
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getProjectContractId() {

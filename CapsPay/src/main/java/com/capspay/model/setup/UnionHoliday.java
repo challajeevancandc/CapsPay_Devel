@@ -11,35 +11,35 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "Ax_Union_Holiday")
+@Table(name = "ax_union_holiday")
 public class UnionHoliday implements Serializable {
 
 	private static final long serialVersionUID = -6733686621771016983L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Union_Holiday_Id")
+	@Column(name = "idUnionholiday")
 	private Long unionHolidayId;
 	
-	@Column(name = "Holiday_Def_Id")
+	@Column(name = "idHoliday_def")
 	private Long holidayDefinitionId;
 	
-	@Column(name = "Contract_Id")
+	@Column(name = "idContract")
 	private Long contractId;
 	
-	@Column(name = "Union_Local_Id")
+	@Column(name = "idUnionLocal")
 	private Long unionLocalId;
 	
-	@Column(name = "Is_Deleted")
-	private Integer deleted;
+	@Column(name = "Deleted")
+	private Integer deleted = 0;
 	
 	@Column(name = "update_count")
-	private Integer updateCount;
+	private Integer updateCount = 0;
 	
-	@Column(name = "Updated_On")
-	private Date updateDatetime;
+	@Column(name = "update_datetime")
+	private Date updateDatetime = new Date();
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	

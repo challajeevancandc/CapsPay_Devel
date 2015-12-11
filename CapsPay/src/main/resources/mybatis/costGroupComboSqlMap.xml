@@ -9,12 +9,12 @@
     		   t1.cost_group AS costGroup,
     		   t1.description AS costGroupDescription,
 		       t1.acct_type AS accountType,
-		       t1.is_deleted AS deleted,
+		       t1.Deleted AS deleted,
 		       t1.update_count AS updateCount,
-		       COALESCE(t1.updated_by, 0) AS updateUser
+		       COALESCE(t1.update_user, 0) AS updateUser
 		FROM   cc_cost_group t1
 		WHERE  idEor = #{eorId}
-		       AND is_deleted = 0
+		       AND Deleted = 0
 			   AND (#{costGroup} = '' OR t1.cost_group >= #{costGroup})
 			   AND (#{costGroupId} = 0 OR t1.idcost_group = #{costGroupId})
 		ORDER BY

@@ -11,12 +11,12 @@
 				t1.scale_rate AS scaleRate,
 				t1.affects_ot_rate AS isAffectsOtRate,
 				t1.pay_using_occ_scale_rate AS isPayUsingOccScaleRate,
-				t1.is_deleted AS deleted,
+				t1.deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.updated_by AS updateUser,
+				t1.update_user AS updateUser,
 				t1.is_supplemental_pay AS isSupplementalPay
 		FROM as_other_pay_definition t1
-		WHERE t1.is_deleted = 0
+		WHERE t1.deleted = 0
 		ORDER BY t1.other_pay_code,
 			t1.description,
 			t1.am_pay_code,
@@ -31,7 +31,7 @@
 		resultType="com.capspay.dto.system.OtherPayDefinitionDto"> SELECT COALESCE(t1.scale_rate, 
 		otd.scale_rate) AS scaleRate, COALESCE(t1.affects_ot_rate, otd.affects_ot_rate) 
 		AS isAffectsOtRate FROM as_other_pay_definition otd LEFT OUTER JOIN as_other_pay_scale_rate 
-		t1 ON t1.idother_pay_definit                                                                                                                                                                             ion = otd.idother_pay_definition AND t1.is_deleted 
-		= 0 AND t1.idcontract = #{contractId} WHERE otd.is_deleted = 0 AND otd.idother_pay_definition 
+		t1 ON t1.idother_pay_definit                                                                                                                                                                             ion = otd.idother_pay_definition AND t1.deleted 
+		= 0 AND t1.idcontract = #{contractId} WHERE otd.deleted = 0 AND otd.idother_pay_definition 
 		= #{otherPayDefinitionId} </select> -->
 </mapper>

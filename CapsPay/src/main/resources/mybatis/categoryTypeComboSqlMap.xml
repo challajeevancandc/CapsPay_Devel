@@ -9,7 +9,7 @@
        		   t1.cat_type AS categoryType,
        		   CONCAT(t1.cat_type, ' - ', t1.description) AS description
 		FROM   cc_cat_type t1
-		WHERE  is_deleted = 0
+		WHERE  Deleted = 0
        		   AND t1.idEor = #{eorId}
 		ORDER BY
 			   t1.cat_type,
@@ -25,8 +25,8 @@
 		FROM       cc_cat_type t5
 		INNER JOIN cc_cost_group_detail t1 ON t1.idCat_type = t5.idcat_type
 		           AND t1.idcost_group = #{costGroupId}
-		           AND t1.is_deleted = 0
-		           AND t5.is_deleted = 0
+		           AND t1.Deleted = 0
+		           AND t5.Deleted = 0
 		WHERE      t5.idEor = #{eorId}
 		ORDER BY
 				   t5.cat_type,

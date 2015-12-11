@@ -7,11 +7,11 @@
     <select id="getProductLineComboList" resultType="com.capspay.dto.combo.ProductLineComboDto">
     	SELECT  t1.idProduct_line AS productLineId,
         		CONCAT(COALESCE(t1.product_line, ''), ' - ', COALESCE(t1.description, '')) AS productLine,
-		        t1.is_deleted AS deleted,
+		        t1.DELETED AS deleted,
 		        t1.update_count AS updateCount,
-		        COALESCE(t1.updated_by, 0) AS updateUser
+		        COALESCE(t1.update_user, 0) AS updateUser
 		FROM    ax_product_line t1
-		WHERE   is_deleted = 0
+		WHERE   Deleted = 0
 		ORDER BY 
 				t1.product_line;
     </select>

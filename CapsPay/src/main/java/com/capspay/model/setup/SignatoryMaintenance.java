@@ -26,7 +26,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "Aa_Signatory")
+@Table(name = "aa_signatory")
 public class SignatoryMaintenance implements Serializable {
 
 	private static final long serialVersionUID = -6128219060430113425L;
@@ -35,61 +35,61 @@ public class SignatoryMaintenance implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Signatory_Id")
+	@Column(name = "idsignatory")
 	private Long signatoryId;
 
-	@Column(name = "Eor_Id")
+	@Column(name = "ideor")
 	private Long eorId;
 
-	@Column(name = "Signatory_Number")
+	@Column(name = "signatory_number")
 	private String signatoryNumber;
 
-	@Column(name = "Signatory_Name")
+	@Column(name = "signatory_name")
 	private String signatoryName;
 
-	@Column(name = "Addr_Line_1")
+	@Column(name = "address_1")
 	private String address1;
 
-	@Column(name = "Addr_Line_2")
+	@Column(name = "address_2")
 	private String address2;
 
-	@Column(name = "City")
+	@Column(name = "city")
 	private String city;
 
-	@Column(name = "State")
+	@Column(name = "state")
 	private String state;
 
-	@Column(name = "Zip")
+	@Column(name = "zip")
 	private String zip;
 
-	@Column(name = "Country")
+	@Column(name = "country")
 	private String country;
 
-	@Column(name = "Phone1")
+	@Column(name = "phone1")
 	private String phone1;
 
-	@Column(name = "Phone2")
+	@Column(name = "phone2")
 	private String phone2;
 
-	@Column(name = "Fax")
+	@Column(name = "fax")
 	private String fax;
 
-	@Column(name = "Email")
+	@Column(name = "email")
 	private String email;
 
-	@Column(name = "Is_Deleted")
-	private Integer deleted;
+	@Column(name = "Deleted")
+	private Integer deleted = 0;
 
 	@Column(name = "update_count")
-	private Integer updateCount;
+	private Integer updateCount = 0;
 
-	@Column(name = "Created_On", updatable = false)
+	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "Updated_On")
-	private Date updateDatetime;
+	@Column(name = "update_datetime")
+	private Date updateDatetime = new Date();
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	

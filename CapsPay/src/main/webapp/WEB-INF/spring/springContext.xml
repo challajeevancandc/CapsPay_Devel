@@ -66,8 +66,7 @@
          <props>
             <prop key="hibernate.dialect">org.hibernate.dialect.SQLServer2012Dialect</prop>
             <prop key="hibernate.show_sql">false</prop>
-<!-- 			<prop key="hibernate.hbm2ddl.auto">validate</prop> -->
-			<prop key="hibernate.default_schema">CapsPay</prop>
+			<prop key="hibernate.hbm2ddl.auto">update</prop>
          </props>
       </property>
    </bean>

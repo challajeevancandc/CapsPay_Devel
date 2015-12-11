@@ -29,18 +29,18 @@
                 COALESCE(t7.occ_code, '') AS occupationCode,
                 COALESCE(t1.incl_gold_hrs_in_weekly_gty, '') AS includeGoldHrsInWeeklyGty,
                 t1.sort_order AS sortOrder,
-                t1.is_deleted AS deleted,
+                t1.Deleted AS deleted,
                 t1.update_count AS updateCount,
                 t2.user_id AS userId
 		FROM    su_gross_mapping t1
-		LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
 		LEFT OUTER JOIN hg_contract t3 ON t3.idcontract = t1.idcontract
 		LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
 		LEFT OUTER JOIN ax_union_local t5 ON t4.idUnionLocal = t5.idUnionLocal
 		LEFT OUTER JOIN hg_schedule t6 ON t6.idSchedule = t1.idSchedule
 		LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idScheduleOccupation = t1.idScheduleOccupation
 		
-		WHERE   t1.is_deleted = 0
+		WHERE   t1.Deleted = 0
 		ORDER BY
 		  		htgPayCode,
 			  	multiplier,

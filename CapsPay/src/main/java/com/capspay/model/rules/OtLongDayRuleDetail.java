@@ -59,7 +59,7 @@ public class OtLongDayRuleDetail implements Serializable {
 	@Column(name = "hol_penalty")
 	private String holidayPenalty;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 
 	

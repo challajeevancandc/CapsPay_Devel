@@ -25,7 +25,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "Hg_Rest_Violation_Rule")
+@Table(name = "hg_rest_violation_rule")
 public class RestViolationRule implements Serializable {
 
 	private static final long serialVersionUID = -3962332905070495126L;
@@ -35,28 +35,28 @@ public class RestViolationRule implements Serializable {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Hg_Rest_Violation_Rule_Id")
+	@Column(name = "idhg_rest_violation_rule")
 	private Long restViolationRuleId;
 	
-	@Column(name = "Rule_Name")
+	@Column(name = "rule_name")
 	private String ruleName;
 	
-	@Column(name = "Description")
+	@Column(name = "description")
 	private String description;
 	
-	@Column(name = "Is_Active")
+	@Column(name = "is_active")
 	private Integer isActive;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
-	@Column(name = "Update_Count")
+	@Column(name = "update_count")
 	private Integer updateCount = 0;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 	
 	/*@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)

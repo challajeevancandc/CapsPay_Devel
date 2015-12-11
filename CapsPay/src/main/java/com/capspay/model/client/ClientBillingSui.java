@@ -34,7 +34,7 @@ public class ClientBillingSui implements Serializable {
 	@Column(name = "idClient")
 	private Long clientId;
 	
-	@Column(name = "eor_id")
+	@Column(name = "ideor")
 	private Long eorId;
 	
 	@Column(name = "state")
@@ -49,7 +49,7 @@ public class ClientBillingSui implements Serializable {
 	@Column(name = "effective_date")
 	private String effectiveDate;
 	
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 	
 	@Column(name = "include_other_state_sui_wages_in_ytd")
@@ -61,13 +61,13 @@ public class ClientBillingSui implements Serializable {
 	@Column(name = "import_file_name")
 	private String importFileName;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 	
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 	
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 	
 	@Column(name = "create_datetime", updatable = false)

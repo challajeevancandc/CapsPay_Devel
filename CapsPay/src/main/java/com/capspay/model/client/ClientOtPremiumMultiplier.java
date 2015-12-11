@@ -56,16 +56,16 @@ public class ClientOtPremiumMultiplier implements Serializable {
 	@Column(name = "ot_prem_mult_dec", precision = 9, scale = 2)
 	private BigDecimal otPremiumMultiplierDecimal;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 
 	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getClientOtPremiumMultiplierId() {

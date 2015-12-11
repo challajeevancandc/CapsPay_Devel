@@ -36,7 +36,7 @@ public class Client implements Serializable {
 	@Column(name = "client_type")
 	private String clientType;
 
-	@Column(name = "Tracking_Key_Set_Id")
+	@Column(name = "idTracking_key_set")
 	private Integer trackingKeySetId;
 
 	@Column(name = "wcomp_type_code")
@@ -129,7 +129,7 @@ public class Client implements Serializable {
 	@Column(name = "credit_limit")
 	private String creditLimit;
 
-	@Column(name = "eor_id")
+	@Column(name = "ideor")
 	private Long eorId;
 
 	@Column(name = "idClient_Parent")
@@ -183,16 +183,16 @@ public class Client implements Serializable {
 	@Column(name = "is_sick_time_accrual")
 	private Integer isSickTimeAccrual;
 
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 	
 	

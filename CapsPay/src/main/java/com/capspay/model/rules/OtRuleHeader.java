@@ -69,16 +69,16 @@ public class OtRuleHeader implements Serializable {
 	@Column(name = "default_200x", precision = 5, scale = 2)
 	private BigDecimal default200x;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "deleted")
 	private Integer deleted = 0;
 	
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 //	@OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)

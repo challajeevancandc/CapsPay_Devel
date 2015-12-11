@@ -70,7 +70,7 @@ public class EmployeeType implements Serializable {
 	@Column(name = "display_order")
 	private Integer displayOrder;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
 	@Column(name = "update_count")
@@ -79,10 +79,10 @@ public class EmployeeType implements Serializable {
 	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 	
 }

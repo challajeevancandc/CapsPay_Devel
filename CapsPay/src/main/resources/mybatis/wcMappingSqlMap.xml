@@ -5,18 +5,18 @@
 <mapper namespace="wcMappingSqlMap">
     
     <select id="getWcMappingList" parameterType="java.lang.Long" resultType="com.capspay.dto.system.WcMappingDto">
-      SELECT    t1.ax_work_comp_mapping_id AS workersCompenastionMappingId,
-                t1.ax_work_comp_def_id AS workersCompensationId,
+      SELECT    t1.idax_work_comp_mapping AS workersCompenastionMappingId,
+                t1.idax_work_comp_def AS workersCompensationId,
                 t1.state AS state,
                 t1.am_wcomp_code AS workersCompensationCode,
-                t1.is_deleted AS deleted,
+                t1.deleted AS deleted,
                 t1.update_count AS updateCount,
                 t2.user_id AS userId,
-                t1.updated_on AS updateDatetime
-      FROM      capspay.ax_work_comp_mapping t1
-      LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
-      WHERE     t1.ax_work_comp_def_id = #{workersCompensationId}
-                AND t1.is_deleted = 0
+                t1.update_datetime AS updateDatetime
+      FROM      ax_work_comp_mapping t1
+      LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+      WHERE     t1.idax_work_comp_def = #{workersCompensationId}
+                AND t1.deleted = 0
       ORDER BY  t1.state,
                 t1.am_wcomp_code;
 

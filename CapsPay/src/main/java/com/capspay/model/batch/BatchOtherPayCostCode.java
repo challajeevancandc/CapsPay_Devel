@@ -30,7 +30,7 @@ public class BatchOtherPayCostCode implements Serializable {
 	@Column(name = "effective_date")
 	private String effectiveDate;
 
-	@Column(name = "Contract_Id")
+	@Column(name = "idContract")
 	private Long contractId;
 
 	@Column(name = "idUnionContract")
@@ -87,16 +87,16 @@ public class BatchOtherPayCostCode implements Serializable {
 	@Column(name = "tk10_val")
 	private String tk10Value;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private int deleted;
 
 	@Column(name = "update_count")
 	private int updateCount;
 
-	@Column(name = "Updated_On")
+	@Column(name = "update_datetime")
 	private Date updateDatetime;
 
-	@Column(name = "Updated_By")
+	@Column(name = "update_user")
 	private Long updateUser;
 
 	public Long getBatchOtherPayCostCodeId() {

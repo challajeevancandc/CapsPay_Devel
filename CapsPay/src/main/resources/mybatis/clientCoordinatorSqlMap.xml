@@ -9,19 +9,19 @@
 			,CONCAT(t2.last_name,' ',t2.first_name) AS clientCoordinatorName
 			,t3.idClient AS clientId
 			,t3.Client_Name AS clientName
-			,t2.security_user_id AS securityUserId
-			,t1.is_deleted AS is_deleted
-			,t1.updated_on AS updateDatetime
+			,t2.idSecurity_user AS securityUserId
+			,t1.deleted AS deleted
+			,t1.update_datetime AS updateDatetime
 			,t2.user_id AS userId
 			FROM cl_client_coordinators t1
 		LEFT JOIN
 			sys_security_user t2 ON
-				t1.coordinator_user_id=t2.security_user_id AND
-				t2.is_deleted=0
+				t1.coordinator_user_id=t2.idSecurity_user AND
+				t2.deleted=0
 		INNER JOIN
 			cl_client t3 ON t1.client_id=t3.idClient AND
-				t3.is_deleted=0
-		AND t1.is_deleted=0
+				t3.deleted=0
+		AND t1.deleted=0
 		WHERE t3.idClient= #{clientId}
     </select>
    <select id="checkDuplicateCoOrdinator" parameterType="java.util.Map" resultType="java.lang.Integer">
@@ -29,7 +29,7 @@
 		FROM cl_client_coordinators cc
 		WHERE cc.coordinator_user_id = #{securityUserId} 
 			AND cc.client_id = #{clientId} 
-			AND cc.is_deleted=0
+			AND cc.deleted=0
      </select>
     
 </mapper>

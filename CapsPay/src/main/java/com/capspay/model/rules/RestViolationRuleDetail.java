@@ -11,7 +11,7 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "Hg_Rest_Violation_Rule_Detail")
+@Table(name = "hg_rest_violation_rule_detail")
 public class RestViolationRuleDetail implements Serializable {
 
 	private static final long serialVersionUID = 6720872407557941109L;
@@ -132,7 +132,7 @@ public class RestViolationRuleDetail implements Serializable {
 	@Column(name = "effective_date")
 	private String effectiveDate;
 	
-	@Column(name = "Is_Deleted")
+	@Column(name = "Deleted")
 	private Integer deleted;
 
 	public Long getRestViolationRuleDetailId() {
