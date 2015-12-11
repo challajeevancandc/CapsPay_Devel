@@ -27,18 +27,18 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
 			if (selectedRecord.get('clientId') != '' && selectedRecord.get('clientId') != null) {
-				me.lookupReference('refClient').setValue(selectedRecord.get('clientName'));
 				me.lookupReference('cbIsAttachToClient').setValue(true);
 				me.lookupReference('cbIsAttachToClient').enable();
+				me.lookupReference('refClient').setValue(selectedRecord.get('clientName'));
 			} else {
 				/*me.lookupReference('cbIsAttachToClient').disable();*/
 				me.lookupReference('cbIsAttachToClient').setValue(false);
 			}
 			
 			if (selectedRecord.get('projectId') != '' && selectedRecord.get('projectId') != null) {
-				me.lookupReference('projectNameDisplayField').setValue(selectedRecord.get('projectName'));
 				me.lookupReference('lockToProjectCheckBox').setValue(true);
 				me.lookupReference('lockToProjectCheckBox').enable();
+				me.lookupReference('projectNameDisplayField').setValue(selectedRecord.get('projectName'));
 			} else {
 				me.lookupReference('lockToProjectCheckBox').disable();
 				me.lookupReference('lockToProjectCheckBox').setValue(false);
@@ -85,6 +85,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 			deleteBtn.setDisabled(true);
 		}
 		this.lookupReference('usersForm').reset();
+		this.clientRenderer();
 		//load all roles list
 		this.getRoleList(null);
 	},
@@ -92,6 +93,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		this.reloadGrid(this.lookupReference('usersGrid'),	this.lookupReference('usersForm'));
+		this.clientRenderer();
 		this.getRoleList(null);
 	},
 	
@@ -264,6 +266,8 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 //		 var projectCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		 if (clientCmb.getValue() != null) {
 			 me.lookupReference('cbIsAttachToClient').setDisabled(false);
+		 } else {
+			 me.lookupReference('cbIsAttachToClient').setDisabled(true);
 		 }
 	},
 	onClientChecked : function(checkbox, newValue, oldValue, eOpts) {

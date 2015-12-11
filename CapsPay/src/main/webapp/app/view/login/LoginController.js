@@ -170,15 +170,25 @@ Ext.define('CapsPay.view.login.LoginController', {
         }
     },
     
-    onForgetPasswordClick : function(){
+    onForgetPasswordClick : function() {
     	var formPanel = this.lookupReference('loginform');
    	 	var user = formPanel.down('textfield[name=userId]');
        if (user.isValid()) {
 	    	this.getView().destroy();
-			// Add the Change Password
-			Ext.widget('forget-password');
+			// Add the Forget Password
+	    	var forgetPasswordView	= Ext.widget('forget-password');
 			Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user.getValue(), 25, false));
+			this.populateSecurityQuestions(forgetPasswordView, user.getValue());
        }
+    },
+    
+    populateSecurityQuestions : function(forgetPasswordView, userId) {    	
+    	var forgetPasswordController = forgetPasswordView.getController();
+    	var securityQuestionStore = forgetPasswordController.lookupReference('securityQuestionCmb');
+    	securityQuestionStore.getStore().getProxy().setExtraParams({
+			'userId' : userId
+		});
+    	securityQuestionStore.getStore().load();
     }
 
 });
