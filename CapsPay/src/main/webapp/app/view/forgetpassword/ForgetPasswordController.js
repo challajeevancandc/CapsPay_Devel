@@ -21,6 +21,7 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
     		var me=this;
     		var forgetPasswordForm = forgetPasswordFormPanel.getValues(); 
     		forgetPasswordForm.userId = this.lookupReference('fpUserId').getValue();
+    		forgetPasswordForm.securityQuestion = this.lookupReference('securityQuestionCmb').getRawValue();
 
     	    Ext.Ajax.request({
     	        url: 'loginController/forgetPassword',
@@ -28,27 +29,39 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
 	    	    jsonData: forgetPasswordForm,
 	    	    success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
-					/*if (!result) { 
-						result = {};
-						result.loginSuccess = false;
-						result.errorMessage = conn.responseText;
+					
+					if (result) {
+						Ext.Msg.show({
+			    			title : 'Success',
+			    			msg : 'Your password was reset successfully. One Time Password sent to your mail.',
+			    			buttons : Ext.Msg.OK,
+//			    			icon : Ext.Msg.Error,
+			    			fn : function(btn) {
+			    				me.getView().destroy();
+			    				// Open login window
+			    				Ext.widget('login');
+			    			}
+			    		});
+					} else {
+						Ext.Msg.show({
+			    			title : 'Failed',
+			    			msg : 'Your password reset has failed.',
+			    			buttons : Ext.Msg.OK,
+			    			icon : Ext.Msg.ERROR,
+			    			fn : function(btn) {
+			    				me.getView().destroy();
+			    				// Open login window
+			    				Ext.widget('login');
+			    			}
+			    		});
 					}
-
-					if (result.loginSuccess) { 
-						// Remove Login Window
-						me.getView().destroy();
-											
-						
-					} */
-					me.getView().destroy();
-					Ext.widget('login');
 					
 				},
 				failure : function(conn, response, options, eOpts) {
 					
 					Ext.Msg.show({
 						title : 'Error',
-						msg: 'Invalid username or password',
+						msg: 'Invalid UserId',
 						icon : Ext.Msg.ERROR,
 						buttons : Ext.Msg.OK
 					});
