@@ -198,11 +198,6 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.client.clientemployee.ClientEmployee',
               'CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
               'CapsPay.view.mainview.client.projects.Projects',
-              'CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDate',
-              'CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCode',
-              'CapsPay.view.mainview.client.clientbillingcontact.ClientBillingContact',
-              'CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCostCode',
-              'CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayCostCode',
               /*Batch*/
               'CapsPay.view.mainview.batch.timecards.Timecard',
               'CapsPay.view.mainview.batch.batchfee.BatchFee',
