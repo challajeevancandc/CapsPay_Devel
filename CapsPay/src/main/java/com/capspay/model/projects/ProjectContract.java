@@ -11,32 +11,32 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "cl_project_contract")
+@Table(name = "Cl_Project_Contract")
 public class ProjectContract implements Serializable {
 
 	private static final long serialVersionUID = -2787092151244547664L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idproject_contract")
+	@Column(name = "Project_Contract_Id")
 	private Long projectContractId;
-	
-	@Column(name = "idproject")
+
+	@Column(name = "Project_Id")
 	private Long projectId;
-	
-	@Column(name = "idContract")
+
+	@Column(name = "Contract_Id")
 	private Long contractId;
-	
-	@Column(name = "Deleted")
+
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
-	
+
 	@Column(name = "Update_Count")
 	private Integer updateCount;
-	
-	@Column(name = "update_datetime")
+
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
-	
-	@Column(name = "update_user")
+
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getProjectContractId() {
@@ -94,5 +94,5 @@ public class ProjectContract implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
 }

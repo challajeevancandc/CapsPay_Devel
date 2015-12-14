@@ -15,65 +15,65 @@ import javax.persistence.Table;
  * @author apuppala
  */
 @Entity
-@Table(name = "tc_timecard_deduction")
+@Table(name = "Tc_Timecard_Deduction")
 public class TimecardDeduction implements Serializable {
 
 	private static final long serialVersionUID = -1102685658447610281L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idtimecard_deduction")
+	@Column(name = "Timecard_Deduction_Id")
 	private Long timecardDeductionId;
 	
-	@Column(name = "idtimecard_header")
+	@Column(name = "Timecard_Header_Id")
 	private Long timecardHeaderId;
 	
-	@Column(name = "idDeduction_type")
+	@Column(name = "Deduction_Type_Id")
 	private Long deductionTypeId;
 	
-	@Column(name = "ideor_employee_deduction")
+	@Column(name = "Eor_Employee_Deduction_Id")
 	private Long eorEmployeeDeductionId;
 	
-	@Column(name = "idunion_contract_deduction")
+	@Column(name = "Union_Contract_Deduction_Id")
 	private Long contractUnionDeductionId;
 	
 	@Column(name = "idbatch_deduction")
 	private Long batchDeductionId;
 	
-	@Column(name = "ideor_employee_garnishment")
+	@Column(name = "Eor_Employee_Garnishment_Id")
 	private Long eorEmployeeGarnishmentId;
 	
-	@Column(name = "ideor_employee_minor_trust_fund")
+	@Column(name = "Eor_Employee_Minor_Trust_Fund_Id")
 	private Long eorEmployeeMinorTrustFundId;
 	
-	@Column(name = "idclient_prod_job_num")
+	@Column(name = "Client_Prod_Job_Num_Id")
 	private Long clientProductionJobNumberId;
 	
-	@Column(name = "deduction_date")
+	@Column(name = "Deduction_Date")
 	private Date deductionDate;
 	
-	@Column(name = "amount", precision = 21, scale = 2)
+	@Column(name = "Amount", precision = 21, scale = 2)
 	private BigDecimal amount;
 	
-	@Column(name = "calculated_on", precision = 21, scale = 4)
+	@Column(name = "Amount_Calculated_On", precision = 21, scale = 4)
 	private BigDecimal calculatedOn;
 	
-	@Column(name = "is_not_taken")
+	@Column(name = "Is_Not_Taken")
 	private Integer isNotTaken;
 	
-	@Column(name = "is_one_time_deduction")
+	@Column(name = "Is_One_Time_Deduction")
 	private Integer isOneTimeDeduction;
 	
-	@Column(name = "zero_net")
+	@Column(name = "Is_Zero_Net")
 	private Integer isZeroNetCheck;
 	
-	@Column(name = "calc_by")
+	@Column(name = "Calc_By")
 	private String calculateBy;
 	
-	@Column(name = "calc_rate", precision = 16, scale = 4)
+	@Column(name = "Calc_Rate", precision = 16, scale = 4)
 	private BigDecimal calculateRate;
 	
-	@Column(name = "idpr_vendor")
+	@Column(name = "Pr_Vendor_Id")
 	private Long vendorId;
 	
 	@Column(name = "Tk1_Val")
@@ -106,28 +106,27 @@ public class TimecardDeduction implements Serializable {
 	@Column(name = "Tk10_Val")
 	private String tk10Value;
 	
-	@Column(name = "note")
+	@Column(name = "Note")
 	private String note;
 	
-	@Column(name = "bank_account")
+/*	@Column(name = "bank_account")
 	private String bankAccount;
 	
 	@Column(name = "bank_route")
-	private String bankRoute;
+	private String bankRoute;*/
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 	
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 	
-	@Column(name = "create_datetime")
 	private Date createDatetime;
 	
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getTimecardDeductionId() {
@@ -362,7 +361,7 @@ public class TimecardDeduction implements Serializable {
 		this.note = note;
 	}
 
-	public String getBankAccount() {
+	/*public String getBankAccount() {
 		return bankAccount;
 	}
 
@@ -376,7 +375,7 @@ public class TimecardDeduction implements Serializable {
 
 	public void setBankRoute(String bankRoute) {
 		this.bankRoute = bankRoute;
-	}
+	}*/
 
 	public Integer getDeleted() {
 		return deleted;
