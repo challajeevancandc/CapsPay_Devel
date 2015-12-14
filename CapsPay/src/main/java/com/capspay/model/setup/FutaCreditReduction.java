@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up FutaCreditReduction
  * 
  * @author pdevi
  * 
@@ -24,7 +23,7 @@ import javax.persistence.Table;
 	})
 
 @Entity
-@Table(name = "pr_futa_credit_reduction_billing")
+@Table(name = "Pr_Futa_Credit_Reduction_Billing")
 public class FutaCreditReduction implements Serializable {
 
 	private static final long serialVersionUID = -2792541879744772801L;
@@ -32,7 +31,7 @@ public class FutaCreditReduction implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idfuta_credit_reduction_billing")
+	@Column(name = "Futa_Credit_Reduction_Billing_Id")
 	private Long futaCreditReductionBillingId;
 
 	@Column(name = "State")
@@ -47,7 +46,7 @@ public class FutaCreditReduction implements Serializable {
 	@Column(name = "Effective_Date")
 	private String effectiveDate;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
@@ -56,14 +55,12 @@ public class FutaCreditReduction implements Serializable {
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
-	
-	
 	public Long getFutaCreditReductionBillingId() {
 		return futaCreditReductionBillingId;
 	}

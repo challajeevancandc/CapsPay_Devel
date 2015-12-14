@@ -14,32 +14,32 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "pr_deduction_limit")
+@Table(name = "Pr_Deduction_Limit")
 public class DeductionLimit implements Serializable {
 
 	private static final long serialVersionUID = -1410801125067120620L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "iddeduction_limit")
+	@Column(name = "Deduction_Limit_Id")
 	private Long deductionLimitId;
 	
-	@Column(name = "symmetry_tax_id")
+	@Column(name = "Symmetry_Tax_Id")
 	private Long symmetryTaxId;
 	
 	@Column(name = "Year")
 	private Integer year;
 	
-	@Column(name = "ytd_limit", precision = 16, scale = 2)
+	@Column(name = "Ytd_Limit", precision = 16, scale = 2)
 	private BigDecimal ytdLimit;
 	
-	@Column(name = "min_age_for_top_up")
+	@Column(name = "Min_Age_For_Top_Up")
 	private Integer minimumAgeForCatchUp;
 	
-	@Column(name = "top_up_limit", precision = 16, scale = 2)
+	@Column(name = "Top_Up_Limit", precision = 16, scale = 2)
 	private BigDecimal catchUpLimit;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
@@ -48,10 +48,10 @@ public class DeductionLimit implements Serializable {
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 	
 	

@@ -8,102 +8,85 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up SignatoryMaintenance
  * 
  * @author apuppala
  * 
  */
 
-@NamedQueries({
-	@NamedQuery(name = "SignatoryMaintenance.getSignatoryMaintenanceList", 
-							query = "SELECT s FROM SignatoryMaintenance s WHERE s.deleted = 0  AND s.eorId = :eorId  ") 
-})
-
-
 @Entity
-@Table(name = "aa_signatory")
+@Table(name = "Aa_Signatory")
 public class SignatoryMaintenance implements Serializable {
 
 	private static final long serialVersionUID = -6128219060430113425L;
-	
-	public static final String GET_SIGNATORY_MAINTENANCE_LIST = "SignatoryMaintenance.getSignatoryMaintenanceList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idsignatory")
+	@Column(name = "Signatory_Id")
 	private Long signatoryId;
 
-	@Column(name = "ideor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 
-	@Column(name = "signatory_number")
+	@Column(name = "Signatory_Number")
 	private String signatoryNumber;
 
-	@Column(name = "signatory_name")
+	@Column(name = "Signatory_Name")
 	private String signatoryName;
 
-	@Column(name = "address_1")
+	@Column(name = "Addr_Line_1")
 	private String address1;
 
-	@Column(name = "address_2")
+	@Column(name = "Addr_Line_2")
 	private String address2;
 
-	@Column(name = "city")
+	@Column(name = "City")
 	private String city;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "zip")
+	@Column(name = "Zip")
 	private String zip;
 
-	@Column(name = "country")
+	@Column(name = "Country")
 	private String country;
 
-	@Column(name = "phone1")
+	@Column(name = "Phone1")
 	private String phone1;
 
-	@Column(name = "phone2")
+	@Column(name = "Phone2")
 	private String phone2;
 
-	@Column(name = "fax")
+	@Column(name = "Fax")
 	private String fax;
 
-	@Column(name = "email")
+	@Column(name = "Email")
 	private String email;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted = 0;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount = 0;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime = new Date();
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
-	
 	public Long getSignatoryId() {
 		return signatoryId;
 	}
 
 	public void setSignatoryId(Long signatoryId) {
-		if(signatoryId == null){
-			this.signatoryId=0L;
-		}else{
-			this.signatoryId = signatoryId;
-		}
-		
+		this.signatoryId = signatoryId;
 	}
 
 	public Long getEorId() {
@@ -215,11 +198,7 @@ public class SignatoryMaintenance implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -227,11 +206,7 @@ public class SignatoryMaintenance implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getCreateDatetime() {
@@ -247,12 +222,7 @@ public class SignatoryMaintenance implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

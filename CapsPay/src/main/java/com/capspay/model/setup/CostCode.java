@@ -12,71 +12,68 @@ import javax.persistence.Table;
 
 /**
  * @author jgosala
- *
+ * 
  */
 @Entity
-@Table(name = "cc_cost_code")
+@Table(name = "Cc_Cost_Code")
 public class CostCode implements Serializable {
-	
-	/**
-	 * 
-	 */
+
 	private static final long serialVersionUID = -4921016964897667927L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idcost_code")
+	@Column(name = "Cost_Code_Id")
 	private Long costCodeId;
-	
+
 	@Column(name = "Eor_Id")
 	private Long eorId;
-	
+
 	@Column(name = "Tk1_Val")
 	private String tk1Value;
-	
+
 	@Column(name = "Tk2_Val")
 	private String tk2Value;
-	
+
 	@Column(name = "Tk3_Val")
 	private String tk3Value;
-	
+
 	@Column(name = "Tk4_Val")
 	private String tk4Value;
-	
+
 	@Column(name = "Tk5_Val")
 	private String tk5Value;
-	
+
 	@Column(name = "Tk6_Val")
 	private String tk6Value;
-	
+
 	@Column(name = "Tk7_Val")
 	private String tk7Value;
-	
+
 	@Column(name = "Tk8_Val")
 	private String tk8Value;
-	
+
 	@Column(name = "Tk9_Val")
 	private String tk9Value;
-	
+
 	@Column(name = "Tk10_Val")
 	private String tk10Value;
-	
+
 	@Column(name = "Description")
 	private String description;
-	
-	@Column(name = "acct_type")
+
+	@Column(name = "Acct_Type")
 	private String accountType;
-	
+
 	@Column(name = "Deleted")
 	private int deleted;
-	
+
 	@Column(name = "Update_Count")
 	private int updateCount;
-	
-	@Column(name = "update_datetime")
+
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
-	
-	@Column(name = "update_user")
+
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getCostCodeId() {
@@ -222,5 +219,5 @@ public class CostCode implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
 }

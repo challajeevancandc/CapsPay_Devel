@@ -10,20 +10,20 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "cl_client_billing_pool")
+@Table(name = "Cl_Client_Billing_Pool")
 public class ClientBillingPool implements Serializable {
 
 	private static final long serialVersionUID = -4661803915985910236L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idClient_billing_pool")
+	@Column(name = "Client_Billing_Pool_Id")
 	private Long clientBillingPoolId;
 
 	@Column(name = "Eor_Id")
 	private Long eorId;
 
-	@Column(name = "pool_name")
+	@Column(name = "Pool_Name")
 	private String poolName;
 
 	@Column(name = "Description")
@@ -32,16 +32,16 @@ public class ClientBillingPool implements Serializable {
 	@Column(name = "Is_Active")
 	private String isActive;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getClientBillingPoolId() {

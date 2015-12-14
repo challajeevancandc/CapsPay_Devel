@@ -8,78 +8,55 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up Cost Group
  * 
  * @author apuppala
  * 
  */
-@NamedQueries({
-	@NamedQuery(name = "CostGroup.getCostGroupListByEor",
-			query = "SELECT c FROM CostGroup c WHERE c.deleted = 0 AND c.eorId = :eorId ORDER BY c.costGroup, c.description, c.accountType "),
-	@NamedQuery(name = "CostGroup.getCostGroupComboListByEor",
-			query = "SELECT c.costGroupId,c.costGroup FROM CostGroup c WHERE c.deleted = 0 AND c.eorId = :eorId ORDER BY c.costGroup ") 
-})
-
 
 @Entity
-@Table(name = "cc_cost_group")
+@Table(name = "Cc_Cost_Group")
 public class CostGroup implements Serializable {
 
 	private static final long serialVersionUID = 271664276512419297L;
-	
-	public static final String GET_COST_GROUP_LIST_BY_EOR = "CostGroup.getCostGroupListByEor";
-	public static final String GET_COST_GROUP_COMBO_LIST_BY_EOR = "CostGroup.getCostGroupComboListByEor";
-	
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idcost_group")
+	@Column(name = "Cost_Group_Id")
 	private Long costGroupId;
 
 	@Column(name = "Eor_Id")
 	private Long eorId;
 
-	@Column(name = "cost_group")
+	@Column(name = "Cost_Group")
 	private String costGroup;
 
 	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "acct_type")
+	@Column(name = "Acct_Type")
 	private String accountType;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
-
-//	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
-//	@JoinColumn(name="idcost_group")
-//	List<CostGroupDetail> costGroupDetails;
 
 	public Long getCostGroupId() {
 		return costGroupId;
 	}
 
 	public void setCostGroupId(Long costGroupId) {
-		if(costGroupId==null){
-			this.costGroupId=0L;	
-		}
-		else{
 		this.costGroupId = costGroupId;
-		}
 	}
 
 	public Long getEorId() {
@@ -106,17 +83,12 @@ public class CostGroup implements Serializable {
 		this.description = description;
 	}
 
-
 	public Integer getDeleted() {
 		return deleted;
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -124,11 +96,7 @@ public class CostGroup implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -136,12 +104,7 @@ public class CostGroup implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {
@@ -159,13 +122,5 @@ public class CostGroup implements Serializable {
 	public void setAccountType(String accountType) {
 		this.accountType = accountType;
 	}
-//
-//	public List<CostGroupDetail> getCostGroupDetails() {
-//		return costGroupDetails;
-//	}
-//
-//	public void setCostGroupDetails(List<CostGroupDetail> costGroupDetails) {
-//		this.costGroupDetails = costGroupDetails;
-//	}
 
 }

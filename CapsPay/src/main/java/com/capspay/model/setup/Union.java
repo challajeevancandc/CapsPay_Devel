@@ -8,92 +8,80 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up Union
  * 
  * @author pdevi
  * 
  */
-@NamedQueries({
-	@NamedQuery(name = "Union.getUnionList", 
-				            query = "SELECT u FROM Union u WHERE u.deleted = 0 ORDER BY u.unionId , u.description , u.parentUnion "),
-	@NamedQuery(name = "Union.getUnionComboList", 
-		                    query = "SELECT u.unionId, u.unionLocalId , u.parentUnion , u.description FROM Union u WHERE u.deleted = 0 ORDER BY u.unionId ") 
-		
-})
 
 @Entity
-@Table(name = "ax_union_local")
+@Table(name = "Ax_Union_Local")
 public class Union implements Serializable {
 
 	private static final long serialVersionUID = -1886606832187395987L;
-	public static final String GET_UNION_LIST = "Union.getUnionList";
-	public static final String GET_UNION_COMBO_LIST = "Union.getUnionComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idUnionLocal")
+	@Column(name = "Union_Local_Id")
 	private Long unionLocalId;
 
-	@Column(name = "union_id")
+	@Column(name = "Union_Id")
 	private String unionId;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "parent_union")
+	@Column(name = "Parent_Union")
 	private String parentUnion;
 
-	@Column(name = "non_union")
+	@Column(name = "Is_Non_Union")
 	private Integer nonUnion;
 
-	@Column(name = "allow_ot_premium")
+	@Column(name = "Is_Allow_Ot_Premium")
 	private Integer allowOtPremium;
 
-	@Column(name = "address_1")
+	@Column(name = "Addr_Line_1")
 	private String address1;
 
-	@Column(name = "address_2")
+	@Column(name = "Addr_Line_2")
 	private String address2;
 
-	@Column(name = "city")
+	@Column(name = "City")
 	private String city;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "zip")
+	@Column(name = "Zip")
 	private String zip;
 
-	@Column(name = "country")
+	@Column(name = "Country")
 	private String country;
 
-	@Column(name = "phone1")
+	@Column(name = "Phone1")
 	private String phone1;
 
-	@Column(name = "phone2")
+	@Column(name = "Phone2")
 	private String phone2;
 
-	@Column(name = "fax")
+	@Column(name = "Fax")
 	private String fax;
 
-	@Column(name = "email")
+	@Column(name = "Email")
 	private String email;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted = 0;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
-	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	@Column(name = "Updated_On")
+	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getUnionLocalId() {

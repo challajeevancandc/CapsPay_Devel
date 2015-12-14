@@ -11,17 +11,17 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "hg_min_call_assignment")
+@Table(name = "Hg_Min_Call_Assignment")
 public class MinimumCallSetup implements Serializable {
 
 	private static final long serialVersionUID = -6470610749234748043L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_min_call_assignment")
+	@Column(name = "Hg_Min_Call_Assignment_Id")
 	private Long minimumCallSetupId;
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Day_Type")
@@ -42,8 +42,8 @@ public class MinimumCallSetup implements Serializable {
 	@Column(name = "Schedule_Occupation_Id")
 	private Long contractUnionScheduleOccupationId;
 
-	@Column(name = "idUnion_jurisdiction")
-	private Long unionJurisdictionId;
+/*	@Column(name = "idUnion_jurisdiction")
+	private Long unionJurisdictionId;*/
 
 	@Column(name = "Contract_Type")
 	private String contractType;
@@ -63,30 +63,29 @@ public class MinimumCallSetup implements Serializable {
 	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
 
-	@Column(name = "number_of_days_worked")
+	@Column(name = "Number_Of_Days_Worked")
 	private Integer numberOfDaysWorked;
 
-	@Column(name = "min_call_hours", precision = 9, scale = 2)
+	@Column(name = "Min_Call_Hours", precision = 9, scale = 2)
 	private BigDecimal minimumCallHours;
 
-	@Column(name = "rpv_min_call_hours", precision = 9, scale = 2)
+	@Column(name = "Rpv_Min_Call_Hours", precision = 9, scale = 2)
 	private BigDecimal rpvMinimumCallHours;
 
-	@Column(name = "rpv_min_call_mult")
+	@Column(name = "Rpv_Min_Call_Mult")
 	private Integer rpvMinimumCallMult;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
-
 
 	public Long getContractId() {
 		return contractId;
@@ -140,8 +139,7 @@ public class MinimumCallSetup implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -161,13 +159,13 @@ public class MinimumCallSetup implements Serializable {
 		this.rpvMinimumCallMult = rpvMinimumCallMult;
 	}
 
-	public Long getUnionJurisdictionId() {
+/*	public Long getUnionJurisdictionId() {
 		return unionJurisdictionId;
 	}
 
 	public void setUnionJurisdictionId(Long unionJurisdictionId) {
 		this.unionJurisdictionId = unionJurisdictionId;
-	}
+	}*/
 
 	public String getContractType() {
 		return contractType;
@@ -232,7 +230,7 @@ public class MinimumCallSetup implements Serializable {
 	public void setMinimumCallHours(BigDecimal minimumCallHours) {
 		this.minimumCallHours = minimumCallHours;
 	}
-	
+
 	public Integer getDeleted() {
 		return deleted;
 	}

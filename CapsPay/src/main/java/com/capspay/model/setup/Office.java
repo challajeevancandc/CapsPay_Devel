@@ -12,7 +12,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up office
  * 
  * @author pdevi
  * 
@@ -26,9 +25,8 @@ import javax.persistence.Table;
 		
 })
 
-
 @Entity
-@Table(name = "ax_office")
+@Table(name = "Ax_Office")
 public class Office implements Serializable {
 
 	private static final long serialVersionUID = -6510368946599596199L;
@@ -37,17 +35,17 @@ public class Office implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idOffice")
+	@Column(name = "Office_Id")
 	private Long officeId;
 
 	@Column(name = "Process_Center_Name")
 	private String officeName;
 
 	@Column(name = "Addr_Line_1")
-	private String addressLine1 ;
+	private String addressLine1;
 
 	@Column(name = "Addr_Line_2")
-	private String addressLine2 ;
+	private String addressLine2;
 
 	@Column(name = "Addr_City")
 	private String city;
@@ -61,48 +59,42 @@ public class Office implements Serializable {
 	@Column(name = "Addr_Country")
 	private String country;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "office_abrev")
+	@Column(name = "Office_Abrev")
 	private String officeAbbreviation;
 
-	@Column(name = "phone")
+	@Column(name = "Phone")
 	private String phone;
 
-	@Column(name = "fax")
+	@Column(name = "Fax")
 	private String fax;
 
-	@Column(name = "email")
-	private String email;
+/*	@Column(name = "email")
+	private String email;*/
 
-	@Column(name = "is_virtual_office")
-	private Integer isVirtualOffice = 0;
+	@Column(name = "Is_Virtual_Office")
+	private Integer isVirtualOffice;
 
-	@Column(name = "check_memo")
+	@Column(name = "Check_Memo")
 	private String checkMemo;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
-
-	
 
 	public Long getOfficeId() {
 		return officeId;
 	}
 
 	public void setOfficeId(Long officeId) {
-		if(officeId == null){
-			this.officeId = 0L;
-		}else{
-			this.officeId = officeId;
-		}
+		this.officeId = officeId;
 	}
 
 	public String getOfficeName() {
@@ -166,11 +158,7 @@ public class Office implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -178,11 +166,7 @@ public class Office implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -190,12 +174,7 @@ public class Office implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public String getPhone() {
@@ -214,13 +193,13 @@ public class Office implements Serializable {
 		this.fax = fax;
 	}
 
-	public String getEmail() {
+/*	public String getEmail() {
 		return email;
 	}
 
 	public void setEmail(String email) {
 		this.email = email;
-	}
+	}*/
 
 	public Integer getIsVirtualOffice() {
 		return isVirtualOffice;

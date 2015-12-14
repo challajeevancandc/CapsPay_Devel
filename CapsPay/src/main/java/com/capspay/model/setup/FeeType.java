@@ -12,145 +12,146 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "cf_fee_type")
+@Table(name = "Cf_Fee_Type")
 public class FeeType implements Serializable {
 
 	private static final long serialVersionUID = 8612523731895071205L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idfee_type")
+	@Column(name = "Fee_Type_Id")
 	private Long feeTypeId;
-	
-	@Column(name = "fee_type")
+
+	@Column(name = "Fee_Type")
 	private String feeType;
-	
+
 	@Column(name = "Description")
 	private String description;
-	
-	@Column(name = "acct_id")
-	private String accountId;
-	
-	@Column(name = "is_gl_breakdown")
+
+	/*
+	 * @Column(name = "acct_id") 
+	 * private String accountId;
+	 */
+
+	@Column(name = "Is_Gl_Breakdown")
 	private Integer isGlBreakdown;
-	
+
 	@Column(name = "Rate")
 	private BigDecimal rate;
-	
-	@Column(name = "ratetype")
+
+	@Column(name = "Rate_Type")
 	private String rateType;
-	
-	@Column(name = "employee_type")
+
+	@Column(name = "Fee_Employee_Type")
 	private String employeeType;
-	
-	@Column(name = "idoverhead_type")
+
+	@Column(name = "Overhead_Type_Id")
 	private Long overheadTypeId;
-	
-	@Column(name = "idOverhead_type_cc")
+
+	@Column(name = "Overhead_Type_Cc_Id")
 	private Long costCodeOverheadTypeId;
-	
-	@Column(name = "idOverhead_type_uf")
+
+	@Column(name = "Overhead_Type_Uf_Id")
 	private Long uploadFilesOverheadTypeId;
-	
-	@Column(name = "idContract")
+
+	@Column(name = "Contract_Id")
 	private Long contractId;
-	
-	@Column(name = "idUnionLocal")
+
+	@Column(name = "Union_Local_Id")
 	private Long unionLocalId;
-	
-	@Column(name = "is_based_on_wcomp")
+
+	@Column(name = "Is_Based_On_Wcomp")
 	private Integer isBasedOnWorkersCompensationType;
-	
-	@Column(name = "is_exclude_wcomp")
+
+	@Column(name = "Is_Exclude_Wcomp")
 	private Integer isExcludeWorkersCompensationType;
-	
-	@Column(name = "is_replace_billing_taxes")
+
+	@Column(name = "Is_Replace_Billing_Taxes")
 	private Integer isReplaceBillingTaxes;
-	
-	@Column(name = "is_based_on_location")
+
+	@Column(name = "Is_Based_On_Location")
 	private Integer isBasedOnLocation;
-	
-	@Column(name = "is_calc_on_gross_taxable")
+
+	@Column(name = "Is_Calc_On_Gross_Taxable")
 	private Integer isCalculateOnTaxableGross;
-	
-	@Column(name = "is_calc_on_gross_nontaxable")
+
+	@Column(name = "Is_Calc_On_Gross_Nontaxable")
 	private Integer isCalculateOnNonTaxableGross;
-	
-	@Column(name = "is_calc_on_expense_taxable")
+
+	@Column(name = "Is_Calc_On_Expense_Taxable")
 	private Integer isCalculateOnTaxableExpenses;
-	
-	@Column(name = "is_calc_on_expense_nontaxable")
+
+	@Column(name = "Is_Calc_On_Expense_Nontaxable")
 	private Integer isCalculateOnNonTaxableExpenses;
-	
-	@Column(name = "is_calc_on_fringes")
+
+	@Column(name = "Is_Calc_On_Fringes")
 	private Integer isCalculateOnFringes;
-	
-	@Column(name = "is_calc_on_wcomp")
+
+	@Column(name = "Is_Calc_On_Wcomp")
 	private Integer isCalculateOnWorkersCompensation;
-	
-	@Column(name = "is_calc_on_taxes")
+
+	@Column(name = "Is_Calc_On_Taxes")
 	private Integer isCalculateOnTaxes;
-	
-	@Column(name = "is_calc_on_invoice_total")
+
+	@Column(name = "Is_Calc_On_Invoice_Total")
 	private Integer isCalculateOnInvoiceTotal;
-	
-	@Column(name = "is_allow_for_batch")
+
+	@Column(name = "Is_Allow_For_Batch")
 	private Integer isAllowForBatch;
-	
-	@Column(name = "status")
+
+	@Column(name = "Status")
 	private String status;
-	
-	@Column(name = "not_before_client_total_gross")
+
+	@Column(name = "Not_Before_Client_Total_Gross")
 	private BigDecimal notBeforeClientTotalGross;
-	
-	@Column(name = "not_before_client_payroll_weeks")
+
+	@Column(name = "Not_Before_Client_Payroll_Weeks")
 	private Integer notBeforeClientPayrollWeeks;
-	
-	@Column(name = "not_before_pay_date")
+
+	@Column(name = "Not_Before_Pay_Date")
 	private String notBeforePayDate;
-	
-	@Column(name = "min_invoice_amt")
+
+	@Column(name = "Min_Invoice_Amt")
 	private BigDecimal minInvoiceAmount;
-	
-	@Column(name = "min_person_invoice_amt")
+
+	@Column(name = "Min_Person_Invoice_Amt")
 	private BigDecimal minPersonInvoiceAmount;
-	
-	@Column(name = "cap_person_invoice_amt")
+
+	@Column(name = "Cap_Person_Invoice_Amt")
 	private BigDecimal capPersonInvoiceAmount;
-	
-	@Column(name = "min_person_day_invoice_amt")
+
+	@Column(name = "Min_Person_Day_Invoice_Amt")
 	private BigDecimal minPersonDayInvoiceAmount;
-	
-	@Column(name = "cap_person_day_invoice_amt")
+
+	@Column(name = "Cap_Person_Day_Invoice_Amt")
 	private BigDecimal capPersonDayInvoiceAmount;
-	
-	@Column(name = "min_person_period_invoice_amt")
+
+	@Column(name = "Min_Person_Period_Invoice_Amt")
 	private BigDecimal minPersonPeriodInvoiceAmount;
-	
-	@Column(name = "cap_person_period_invoice_amt")
+
+	@Column(name = "Cap_Person_Period_Invoice_Amt")
 	private BigDecimal capPersonPeriodInvoiceAmount;
-	
-	@Column(name = "cap_total_invoice_amt")
+
+	@Column(name = "Cap_Total_Invoice_Amt")
 	private BigDecimal capTotalInvoiceAmount;
-	
-	@Column(name = "cap_ytd_limit_amt")
+
+	@Column(name = "Cap_Ytd_Limit_Amt")
 	private BigDecimal capPersonYTDAmount;
-	
+
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
-	
-	@Column(name = "Deleted")
+
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
-	
+
 	@Column(name = "Update_Count")
 	private Integer updateCount;
-	
-	@Column(name = "update_datetime")
-	private Date updateDatetime;
-	
-	@Column(name = "update_user")
-	private Long updateUser;
 
+	@Column(name = "Updated_On")
+	private Date updateDatetime;
+
+	@Column(name = "Updated_By")
+	private Long updateUser;
 
 	public Long getFeeTypeId() {
 		return feeTypeId;
@@ -176,13 +177,13 @@ public class FeeType implements Serializable {
 		this.description = description;
 	}
 
-	public String getAccountId() {
+	/*public String getAccountId() {
 		return accountId;
 	}
 
 	public void setAccountId(String accountId) {
 		this.accountId = accountId;
-	}
+	}*/
 
 	public Integer getIsGlBreakdown() {
 		return isGlBreakdown;
@@ -302,7 +303,8 @@ public class FeeType implements Serializable {
 		return isCalculateOnNonTaxableGross;
 	}
 
-	public void setIsCalculateOnNonTaxableGross(Integer isCalculateOnNonTaxableGross) {
+	public void setIsCalculateOnNonTaxableGross(
+			Integer isCalculateOnNonTaxableGross) {
 		this.isCalculateOnNonTaxableGross = isCalculateOnNonTaxableGross;
 	}
 
@@ -310,7 +312,8 @@ public class FeeType implements Serializable {
 		return isCalculateOnTaxableExpenses;
 	}
 
-	public void setIsCalculateOnTaxableExpenses(Integer isCalculateOnTaxableExpenses) {
+	public void setIsCalculateOnTaxableExpenses(
+			Integer isCalculateOnTaxableExpenses) {
 		this.isCalculateOnTaxableExpenses = isCalculateOnTaxableExpenses;
 	}
 
@@ -376,7 +379,8 @@ public class FeeType implements Serializable {
 		return notBeforeClientTotalGross;
 	}
 
-	public void setNotBeforeClientTotalGross(BigDecimal notBeforeClientTotalGross) {
+	public void setNotBeforeClientTotalGross(
+			BigDecimal notBeforeClientTotalGross) {
 		this.notBeforeClientTotalGross = notBeforeClientTotalGross;
 	}
 
@@ -384,7 +388,8 @@ public class FeeType implements Serializable {
 		return notBeforeClientPayrollWeeks;
 	}
 
-	public void setNotBeforeClientPayrollWeeks(Integer notBeforeClientPayrollWeeks) {
+	public void setNotBeforeClientPayrollWeeks(
+			Integer notBeforeClientPayrollWeeks) {
 		this.notBeforeClientPayrollWeeks = notBeforeClientPayrollWeeks;
 	}
 
@@ -424,7 +429,8 @@ public class FeeType implements Serializable {
 		return minPersonDayInvoiceAmount;
 	}
 
-	public void setMinPersonDayInvoiceAmount(BigDecimal minPersonDayInvoiceAmount) {
+	public void setMinPersonDayInvoiceAmount(
+			BigDecimal minPersonDayInvoiceAmount) {
 		this.minPersonDayInvoiceAmount = minPersonDayInvoiceAmount;
 	}
 
@@ -432,7 +438,8 @@ public class FeeType implements Serializable {
 		return capPersonDayInvoiceAmount;
 	}
 
-	public void setCapPersonDayInvoiceAmount(BigDecimal capPersonDayInvoiceAmount) {
+	public void setCapPersonDayInvoiceAmount(
+			BigDecimal capPersonDayInvoiceAmount) {
 		this.capPersonDayInvoiceAmount = capPersonDayInvoiceAmount;
 	}
 
@@ -509,5 +516,5 @@ public class FeeType implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
 }

@@ -11,108 +11,107 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 /**
- * model for set up PaymentType
  * 
  * @author pdevi
  * 
  */
 
 @Entity
-@Table(name = "pr_pay_type")
+@Table(name = "Pr_Pay_Type")
 public class PaymentType implements Serializable {
 
 	private static final long serialVersionUID = -6919380619953338237L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idPay_type")
+	@Column(name = "Pay_Type_Id")
 	private Long paymentTypeId;
 
-	@Column(name = "pay_type")
+	@Column(name = "Pay_Type")
 	private String paymentType;
 
 	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "sort_order")
+	@Column(name = "Sort_Order")
 	private Integer sortOrder;
 
-	@Column(name = "is_multiple")
+	@Column(name = "Is_Multiple")
 	private Integer isMultiple;
 
-	@Column(name = "is_usage")
+	@Column(name = "Is_Usage")
 	private Integer isUsage;
 
-	@Column(name = "is_session")
+	@Column(name = "Is_Session")
 	private Integer isSession;
 
-	@Column(name = "scale")
+	@Column(name = "Scale")
 	private Double scale;
 
-	@Column(name = "is_vacation")
+	@Column(name = "Is_Vacation")
 	private Integer isVacation;
 
-	@Column(name = "is_holiday")
+	@Column(name = "Is_Holiday")
 	private Integer isHoliday;
 
-	@Column(name = "is_misc")
+	@Column(name = "Is_Misc")
 	private Integer isMisc;
 
-	@Column(name = "is_expense")
+	@Column(name = "Is_Expense")
 	private Integer isExpense;
 
-	@Column(name = "is_taxable")
+	@Column(name = "Is_Taxable")
 	private Integer isTaxable;
 
-	@Column(name = "is_compable")
+	@Column(name = "Is_Compable")
 	private Integer isCompable;
 
-	@Column(name = "is_fringeable")
+	@Column(name = "Is_Fringeable")
 	private Integer isFringeable;
 
-	@Column(name = "is_commissionable")
+	@Column(name = "Is_Commissionable")
 	private Integer isCommissionable;
 
-	@Column(name = "is_feesable")
+	@Column(name = "Is_Feesable")
 	private Integer isFeesable;
 
-	@Column(name = "is_regular_pay")
+	@Column(name = "Is_Regular_Pay")
 	private Integer isRegularPay;
 
-	@Column(name = "is_overtime_pay")
+	@Column(name = "Is_Overtime_Pay")
 	private Integer isOvertimePay;
 
-	@Column(name = "is_supplemental_pay")
+	@Column(name = "Is_Supplemental_Pay")
 	private Integer isSupplementalPay;
 
-	@Column(name = "rev_mask")
+	@Column(name = "Rev_Mask")
 	private String revenueMask;
 
-	@Column(name = "exp_mask")
+	@Column(name = "Exp_Mask")
 	private String expenseMask;
 
-	@Column(name = "rev_mask_corp")
+	@Column(name = "Rev_Mask_Corp")
 	private String revenueMaskCorp;
 
-	@Column(name = "exp_mask_corp")
+	@Column(name = "Exp_Mask_Corp")
 	private String expenseMaskCorp;
 
-	@Column(name = "status")
+	@Column(name = "Status")
 	private String status;
 
-	@Column(name = "is_artist")
+	@Column(name = "Is_Artist")
 	private Integer isArtist;
 
-	@Column(name = "is_show_hours")
+	@Column(name = "Is_Show_Hours")
 	private Integer isShowHours;
 
-	@Column(name = "is_show_location")
+	@Column(name = "Is_Show_Location")
 	private Integer isShowLocation;
 
-	@Column(name = "is_sicktime_accrual")
+	@Column(name = "Is_Sicktime_Accrual")
 	private Integer isSickTimeAccrual;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
@@ -121,10 +120,10 @@ public class PaymentType implements Serializable {
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getPaymentTypeId() {
@@ -134,7 +133,7 @@ public class PaymentType implements Serializable {
 	public void setPaymentTypeId(Long paymentTypeId) {
 		this.paymentTypeId = paymentTypeId;
 	}
-	
+
 	public String getPaymentType() {
 		return paymentType;
 	}
@@ -364,11 +363,7 @@ public class PaymentType implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -376,11 +371,7 @@ public class PaymentType implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -388,12 +379,7 @@ public class PaymentType implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Date getCreateDatetime() {

@@ -16,36 +16,36 @@ import javax.persistence.Table;
 import com.capspay.model.system.HolidayDefinition;
 
 @Entity
-@Table(name = "su_holiday_date")
+@Table(name = "Su_Holiday_Date")
 public class HolidayDate implements Serializable {
 
 	private static final long serialVersionUID = 2132223311101434033L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idHoliday_date")
+	@Column(name = "Holiday_Date_Id")
 	private Long holidayDateId;
 
-	@Column(name = "holiday_date")
+	@Column(name = "Holiday_Date")
 	private String holidayDate;
 
-	@Column(name = "idHoliday_def")
+	@Column(name = "Holiday_Def_Id")
 	private Long holidayDefinitionId;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 
 	@Column(name = "Update_Count")
 	private int updateCount;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idholiday_def", updatable = false, insertable = false)
+	@JoinColumn(name = "Holiday_Def_Id", updatable = false, insertable = false)
 	HolidayDefinition holidayDefinitions;
 
 	public Long getHolidayDateId() {

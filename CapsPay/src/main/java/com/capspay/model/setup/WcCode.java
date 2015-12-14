@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up WcCode
  * 
  * @author bpatil
  * 
@@ -28,7 +27,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "cf_wc_code")
+@Table(name = "Cf_Wc_Code")
 public class WcCode implements Serializable {
 
 	private static final long serialVersionUID = -1317945505018898124L;
@@ -36,42 +35,35 @@ public class WcCode implements Serializable {
 	public static final String GET_WC_CODE_LIST = "WcCode.getWcCodeList";
 	public static final String GET_WC_CODE_COMBO_LIST = "WcCode.getWcCodeComboList";
 
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idwc_code")
+	@Column(name = "Wc_Code_Id")
 	private Long wcCodeId;
 
-	@Column(name = "wc_code")
+	@Column(name = "Wc_Code")
 	private String wcCode;
 
 	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
-
-	
 
 	public Long getWcCodeId() {
 		return wcCodeId;
 	}
 
 	public void setWcCodeId(Long wcCodeId) {
-		 if(wcCodeId == null){
-            this.wcCodeId =0L;
-       }else{
-    	   this.wcCodeId = wcCodeId;
-       }
+		this.wcCodeId = wcCodeId;
 	}
 
 	public String getWcCode() {
@@ -95,11 +87,7 @@ public class WcCode implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -107,11 +95,7 @@ public class WcCode implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -119,12 +103,7 @@ public class WcCode implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

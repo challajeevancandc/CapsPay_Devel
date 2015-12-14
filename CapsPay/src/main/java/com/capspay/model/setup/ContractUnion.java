@@ -10,52 +10,52 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 
-/*@NamedQueries({
+@NamedQueries({
 	@NamedQuery(name = "ContractUnion.getContractUnionList", 
 				            query = "SELECT c FROM ContractUnion c WHERE c.deleted = 0 AND c.contractId = :contractId  ORDER BY c.unionLocalId")
 		
-})*/
+})
 
 @Entity
-@Table(name = "hg_union_contract")
+@Table(name = "Hg_Union_Contract")
 public class ContractUnion implements Serializable {
 
 	private static final long serialVersionUID = -3374875618531030350L;
-	
-//	public static final String GET_CONTRACT_UNION_LIST = "ContractUnion.getContractUnionList";
-	
+
+	public static final String GET_CONTRACT_UNION_LIST = "ContractUnion.getContractUnionList";
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name ="idUnionContract")
+	@Column(name = "Union_Contract_Id")
 	private Long contractUnionId;
-	
-	@Column(name ="idContract")
+
+	@Column(name = "Contract_Id")
 	private Long contractId;
-	
-	@Column(name ="idUnionLocal")
+
+	@Column(name = "Union_Local_Id")
 	private Long unionLocalId;
-	
-	@Column(name ="Deleted")
+
+	@Column(name = "Is_Deleted")
 	private int deleted;
-	
-	@Column(name ="update_count")
+
+	@Column(name = "Update_Count")
 	private int updateCount;
-	
-	@Column(name ="update_datetime")
+
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
-	
-	@Column(name ="update_user")
+
+	@Column(name = "Updated_By")
 	private long updateUser;
-	
-	//@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
+
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name="idUnionLocal",insertable = false,updatable = false)
+	@JoinColumn(name = "Union_Local_Id", insertable = false, updatable = false)
 	Union union;
-	//List<Union> unionList;
 
 	public Long getContractId() {
 		return contractId;
@@ -104,7 +104,7 @@ public class ContractUnion implements Serializable {
 	public void setUpdateUser(long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
 	public Union getUnion() {
 		return union;
 	}
@@ -119,9 +119,7 @@ public class ContractUnion implements Serializable {
 
 	public void setContractUnionId(Long contractUnionId) {
 		this.contractUnionId = contractUnionId;
-		
+
 	}
-	
-	
 
 }

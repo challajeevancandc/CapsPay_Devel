@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up Overhead Type
  * 
  * @author pdevi
  * 
@@ -26,7 +25,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "cc_overhead_type")
+@Table(name = "Cc_Overhead_Type")
 public class OverheadType implements Serializable {
 
 	private static final long serialVersionUID = -2412633387918183957L;
@@ -35,41 +34,37 @@ public class OverheadType implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idoverhead_type")
+	@Column(name = "Overhead_Type_Id")
 	private Long overheadTypeId;
 
 	@Column(name = "Eor_Id")
 	private Long eorId;
 
-	@Column(name = "overhead_type")
+	@Column(name = "Overhead_Type")
 	private String overheadType;
 
 	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
+
 
 	public Long getOverheadTypeId() {
 		return overheadTypeId;
 	}
 
 	public void setOverheadTypeId(Long overheadTypeId) {
-		if(overheadTypeId == null){
-			this.overheadTypeId = 0L;
-		}else{
-			this.overheadTypeId = overheadTypeId;
-		}
-		
+		this.overheadTypeId = overheadTypeId;
 	}
 
 	public Long getEorId() {
@@ -101,11 +96,7 @@ public class OverheadType implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -113,11 +104,7 @@ public class OverheadType implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -125,12 +112,7 @@ public class OverheadType implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {
