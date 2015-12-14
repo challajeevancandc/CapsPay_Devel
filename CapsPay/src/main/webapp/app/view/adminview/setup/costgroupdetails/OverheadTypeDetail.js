@@ -173,6 +173,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			xtype : 'customtextfield',
 			anchor : '100%',
 			maxWidth : 200,
+			maxLength : 20,
 			fieldLabel : 'TK1',
 			name : 'tk1Value'
 		}, {

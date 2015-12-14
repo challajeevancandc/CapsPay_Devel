@@ -152,6 +152,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 				reference : 'txtTk1Value',
 				allowBlank : false,
 				name : 'tk1Value',
+				maxLength : 20,
 				listeners : {
 					specialkey : 'onTk1ValueEnterClick'
 				}
