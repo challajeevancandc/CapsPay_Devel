@@ -14,7 +14,9 @@
 		 WHERE  t1.is_deleted = 0
 		        AND t2.is_deleted = 0
 		        AND t1.contract_id = #{contractId}
-		 ORDER BY t2.union_id ,
+		 ORDER BY t2.union_id,
+		 		  t2.description
+		 
     </select>
     <select id="getContractUnionList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.ContractUnionDto">
     

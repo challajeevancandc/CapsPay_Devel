@@ -49,7 +49,7 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 		Query query = entityManager.createNativeQuery("SELECT DISTINCT"
 				+ " cl.year, cl.is_deleted "
 				+ " FROM    capspay.cl_client_sui cl"
-				+ " WHERE   cl.is_deleted = 0 AND cl.eor_id =: eorId"
+				+ " WHERE   cl.is_deleted = 0 AND cl.eor_id =:eorId"
 				+ " ORDER BY cl.year;");
 		query.setParameter("eorId", eorId);
 		List<Object[]> yearList = query.getResultList();

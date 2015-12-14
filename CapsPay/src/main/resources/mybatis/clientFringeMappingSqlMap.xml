@@ -76,7 +76,7 @@
 				su.user_id AS userId,
 				t1.updated_on AS updateDatetime 
 		FROM capspay.fr_fringe_mapping t1
-		INNER JOIN capspay.fr_fringe_type frt ON frt.fr_fringe_type_id = t1.idfr_fringe_type_id AND frt.is_deleted = 0
+		INNER JOIN capspay.fr_fringe_type frt ON frt.fr_fringe_type_id = t1.fr_fringe_type_id AND frt.is_deleted = 0
 		LEFT JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by AND su.is_deleted =0
 		WHERE t1.client_id = #{clientId}
 			AND t1.fr_fringe_rule_id = #{fringeRuleId}
