@@ -4,16 +4,17 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.ClientBillingPoolDao;
 import com.capspay.dto.combo.ClientBillingPoolComboDto;
+import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.setup.ClientBillingPoolDto;
 import com.capspay.model.setup.ClientBillingPool;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -28,7 +29,7 @@ public class ClientBillingPoolServiceImpl extends ConcurrencyControllServiceUtil
 	ClientBillingPoolDao clientBillingPoolDao;
 
 	@Override
-	public List<ClientBillingPoolDto> getClientBillingPoolList(Long eorId) {
+	public List<ClientBillingPoolDto> getClientBillingPoolList(Integer eorId) {
 		logger.info("ClientBillingPoolServiceImpl -> getClientBillingPoolList");
 		List<ClientBillingPoolDto> clientBillingPoolList = clientBillingPoolDao.getClientBillingPoolList(eorId);
 		return clientBillingPoolList;
@@ -56,6 +57,14 @@ public class ClientBillingPoolServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			clientBillingPool.setUpdateDatetime(new Date());
 			clientBillingPool = this.clientBillingPoolDao.saveOrUpdateClientBillingPool(clientBillingPool);
+			
+			if (clientBillingPoolDto.getUnSubscribedCleintList() != null && !clientBillingPoolDto.getUnSubscribedCleintList().isEmpty()) {
+				// Remove client billing pool from list of unsubscribed clients
+			}
+			
+			if (clientBillingPoolDto.getSubscribedCleintList() != null && !clientBillingPoolDto.getSubscribedCleintList().isEmpty()) {
+				// Remove client billing pool from list of unsubscribed clients
+			}
 			BeanUtils.copyProperties(clientBillingPool, clientBillingPoolDto);
 			return clientBillingPoolDto;
 		} catch (BeansException e) {
@@ -66,17 +75,45 @@ public class ClientBillingPoolServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Override
-	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Long eorId) throws Exception {
+	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(final Integer eorId) throws Exception {
 		logger.info("ClientBillingPoolServiceImpl -> getClientBillingPoolComboList");
 		List<ClientBillingPoolComboDto> clientBillingPoolComboList = new ArrayList<ClientBillingPoolComboDto>();
 		try {
 			clientBillingPoolComboList = this.clientBillingPoolDao.getClientBillingPoolComboList(eorId);
 		} catch (Exception e) {
+			logger.error(e.getMessage());
+			e.printStackTrace();
 			throw e;
 		}
 		return clientBillingPoolComboList;
 	}
+	
+	
+	@Override
+	public List<ClientComboDto> getSubscribedClientList(final Integer clientBillingPoolId, final Integer eorId) throws Exception {
+		logger.info("ClientBillingPoolServiceImpl -> getSubscribedClientList");
+		try {
+			return clientBillingPoolDao.getSubscribedClientList(clientBillingPoolId, eorId);
+		} catch (Exception e) {
+			logger.error(e.getMessage());
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
+	@Override
+	public List<ClientComboDto> getUnSubscribedClientList(final Integer eorId) throws Exception {
+		logger.info("ClientBillingPoolServiceImpl -> getUnsubscribedClientList");
+		try {
+			return clientBillingPoolDao.getUnSubscribedClientList(eorId);
+		} catch (Exception e) {
+			logger.error(e.getMessage());
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	
 	public void setClientBillingPoolDao(ClientBillingPoolDao clientBillingPoolDao) {
 		this.clientBillingPoolDao = clientBillingPoolDao;
 	}

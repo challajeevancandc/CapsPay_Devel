@@ -4,7 +4,7 @@
 
 <mapper namespace="clientBillingPoolSqlMap">
     
-    <select id="getClientBillingPoolList" parameterType="com.capspay.dto.setup.ClientBillingPoolDto" resultType="com.capspay.dto.setup.ClientBillingPoolDto">
+    <select id="getClientBillingPoolList" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.ClientBillingPoolDto">
     	 SELECT
            t1.idClient_billing_pool as clientBillingPoolId
           ,t1.pool_name as poolName
@@ -27,7 +27,7 @@
           t1.is_active;
     </select>
     
-    <select id="getClientBillingPoolComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ClientBillingPoolComboDto">
+    <select id="getClientBillingPoolComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientBillingPoolComboDto">
 		SELECT  t1.idClient_billing_pool AS clientBillingPoolId ,
 		        t1.pool_name AS poolName ,
 		        t1.ideor AS eorId ,
@@ -38,5 +38,27 @@
 		WHERE   Deleted = 0
 		        AND ideor = #{eorId}
 		ORDER BY t1.pool_name;
+    </select>
+    
+    <select id="getSubscribedClientList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientComboDto">
+		SELECT idClient AS clientId,
+		       Client_Name AS clientName,
+		       am_customer_num AS amCustomerNum,
+		       idTracking_key_set AS trackingKeySetId
+		FROM   dbo.cl_client
+		WHERE  deleted = 0
+			   AND ideor = #{eorId}
+		       AND idClient_billing_pool = #{clientBillingPoolId}; 
+    </select>
+    
+    <select id="getUnSubscribedClientList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientComboDto">
+		SELECT idClient AS clientId,
+		       Client_Name AS clientName,
+		       am_customer_num AS amCustomerNum,
+		       idTracking_key_set AS trackingKeySetId
+		FROM   dbo.cl_client
+		WHERE  deleted = 0
+			   AND ideor = #{eorId}
+		       AND idClient_billing_pool IS NULL; 
     </select>
 </mapper>

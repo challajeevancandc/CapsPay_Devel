@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ClientBillingPoolComboDto;
+import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.setup.ClientBillingPoolDto;
 import com.capspay.service.setup.ClientBillingPoolService;
 
@@ -32,7 +33,7 @@ public class ClientBillingPoolController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/clientBillingPoolController/getClientBillingPoolList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientBillingPoolDto> getClientBillingPoolList(Long eorId) throws Exception {
+	List<ClientBillingPoolDto> getClientBillingPoolList(Integer eorId) throws Exception {
 		logger.info("ClientBillingPoolController -> getClientBillingPoolList");
 		List<ClientBillingPoolDto> clientBillingPoolList = new ArrayList<ClientBillingPoolDto>();
 		try {
@@ -55,23 +56,23 @@ public class ClientBillingPoolController extends ErrorHandlingController {
 		return clientBillingPoolDto;
 	}
 
-	@RequestMapping(value = "/clientBillingPoolController/getSubscribedAndUnsubscribedClientList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientBillingPoolController/getSubscribedClientList", method = RequestMethod.GET)
 	public @ResponseBody
-	ClientBillingPoolDto getSubscribedAndUnsubscribedClientList(Long clientBillingPoolId, Long eorId) throws Exception {
+	List<ClientComboDto> getSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception {
 		logger.info("ClientBillingPoolController -> getSubscribedAndUnsubscribedClientList");
-		ClientBillingPoolDto clientBillingPoolDto = new ClientBillingPoolDto();
-		try {
-			// clientBillingPoolDto =
-			// this.clientBillingPoolService.getSubscribedAndUnsubscribedClientList(clientBillingPoolDto);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return clientBillingPoolDto;
+		return clientBillingPoolService.getSubscribedClientList(clientBillingPoolId, eorId);
+	}
+	
+	@RequestMapping(value = "/clientBillingPoolController/getUnSubscribedClientList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ClientComboDto> getUnSubscribedClientList(Integer eorId) throws Exception {
+		logger.info("ClientBillingPoolController -> getSubscribedAndUnsubscribedClientList");
+		return clientBillingPoolService.getUnSubscribedClientList(eorId);
 	}
 
 	@RequestMapping(value = "/clientBillingPoolController/getClientBillingPoolComboList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Long eorId) throws Exception {
+	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Integer eorId) throws Exception {
 		logger.info("ClientBillingPoolController -> getClientBillingPoolComboList");
 		List<ClientBillingPoolComboDto> clientBillingPoolComboList = new ArrayList<ClientBillingPoolComboDto>();
 		try {

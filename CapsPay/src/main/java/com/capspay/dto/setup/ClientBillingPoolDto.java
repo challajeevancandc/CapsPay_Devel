@@ -4,8 +4,6 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
-import com.capspay.dto.client.ClientDto;
-
 public class ClientBillingPoolDto implements Serializable {
 
 	private static final long serialVersionUID = 8886622946457312977L;
@@ -19,8 +17,9 @@ public class ClientBillingPoolDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
-	private List<Long> subscribedClientIds;
-	private List<ClientDto> unsubscribedClientList;
+
+	List<Integer> subscribedCleintList;
+	List<Integer> unSubscribedCleintList;
 
 	public Long getClientBillingPoolId() {
 		return clientBillingPoolId;
@@ -94,22 +93,20 @@ public class ClientBillingPoolDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public List<Long> getSubscribedClientIds() {
-		return subscribedClientIds;
+	public List<Integer> getSubscribedCleintList() {
+		return subscribedCleintList;
 	}
 
-	public void setSubscribedClientIds(List<Long> subscribedClientIds) {
-		this.subscribedClientIds = subscribedClientIds;
+	public void setSubscribedCleintList(List<Integer> subscribedCleintList) {
+		this.subscribedCleintList = subscribedCleintList;
 	}
 
-	public List<ClientDto> getUnsubscribedClientList() {
-		return unsubscribedClientList;
+	public List<Integer> getUnSubscribedCleintList() {
+		return unSubscribedCleintList;
 	}
 
-	public void setUnsubscribedClientList(List<ClientDto> unsubscribedClientList) {
-		this.unsubscribedClientList = unsubscribedClientList;
+	public void setUnSubscribedCleintList(List<Integer> unSubscribedCleintList) {
+		this.unSubscribedCleintList = unSubscribedCleintList;
 	}
-	
-	
 
 }

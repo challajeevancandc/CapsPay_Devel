@@ -1,7 +1,9 @@
 package com.capspay.dao.setup.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ClientBillingPoolDao;
 import com.capspay.dto.combo.ClientBillingPoolComboDto;
+import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.setup.ClientBillingPoolDto;
 import com.capspay.model.setup.ClientBillingPool;
 
@@ -29,12 +32,10 @@ public class ClientBillingPoolDaoImpl implements ClientBillingPoolDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ClientBillingPoolDto> getClientBillingPoolList(Long eorId) {
+	public List<ClientBillingPoolDto> getClientBillingPoolList(Integer eorId) {
 		List<ClientBillingPoolDto> clientBillingPoolList = new ArrayList<ClientBillingPoolDto>();
 		logger.info("ClientBillingPoolDaoImpl -> getClientBillingPoolList");
-		ClientBillingPoolDto clientBillingPool = new ClientBillingPoolDto();
-		clientBillingPool.setEorId(eorId);
-		clientBillingPoolList = sessionTemplate.selectList("clientBillingPoolSqlMap.getClientBillingPoolList", clientBillingPool);
+		clientBillingPoolList = sessionTemplate.selectList("clientBillingPoolSqlMap.getClientBillingPoolList", eorId);
 		return clientBillingPoolList;
 	}
 
@@ -46,13 +47,31 @@ public class ClientBillingPoolDaoImpl implements ClientBillingPoolDao {
 	}
 
 	@Override
-	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Long eorId) {
+	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Integer eorId) {
 		logger.info("ClientBillingPoolDaoImpl -> getClientBillingPoolComboList");
 		List<ClientBillingPoolComboDto> clientBillingPoolComboList = new ArrayList<ClientBillingPoolComboDto>();
 		clientBillingPoolComboList = sessionTemplate.selectList("clientBillingPoolSqlMap.getClientBillingPoolComboList", eorId);
 		return clientBillingPoolComboList;
 	}
 
+	@Override
+	public List<ClientComboDto> getSubscribedClientList(final Integer clientBillingPoolId, final Integer eorId) throws Exception {
+		Map<String, Integer> params = new HashMap<String, Integer>();
+		params.put("eorId", eorId);
+		params.put("clientBillingPoolId", clientBillingPoolId);
+		return sessionTemplate.selectList("clientBillingPoolSqlMap.getSubscribedClientList", params);
+	}
+
+	@Override
+	public List<ClientComboDto> getUnSubscribedClientList(final Integer eorId) throws Exception {
+		return sessionTemplate.selectList("clientBillingPoolSqlMap.getUnSubscribedClientList", eorId);
+	}
+	
+	@Override
+	public void unSubscribeClients(final Integer clientBillingPoolId, List<Integer> clientList) {
+		
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
