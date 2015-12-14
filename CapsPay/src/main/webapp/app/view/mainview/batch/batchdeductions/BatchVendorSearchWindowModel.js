@@ -4,11 +4,11 @@
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.mainview.batch.batchdeductions.VendorSearchWindowModel',
+Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchVendorSearchWindowModel',
 		{
 			extend : 'Ext.app.ViewModel',
 			requires : [ 'CapsPay.model.common.Vendor' ],
-			alias : 'viewmodel.batch-batchdeductions-vendorsearch-viewmodel',
+			alias : 'viewmodel.batch-batchdeductions-batchvendorsearch-viewmodel',
 			stores : {
 				/* vendor store declaration */
 				vendorSearchList : {

@@ -4,10 +4,10 @@
  * @author apuppala
  */
 
-Ext.define('CapsPay.view.mainview.batch.batchdeductions.VendorSearchWindowController',
+Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchVendorSearchWindowController',
 				{
 					extend : 'Ext.app.ViewController',
-					alias : 'controller.batch-batchdeductions-vendorsearch-viewctrl',
+					alias : 'controller.batch-batchdeductions-batchvendorsearch-viewctrl',
 					parentViewController : null,
 					onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 						var me = this;
