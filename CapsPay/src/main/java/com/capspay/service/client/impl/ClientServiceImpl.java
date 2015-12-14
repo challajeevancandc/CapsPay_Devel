@@ -78,7 +78,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					sortParams.append("t1.client_type " + sortOrder + ", t1.client_name");
 				}
 				else {
-					sortParams.append("t1.am_dept " + sortOrder + ", t1.client_name");
+					sortParams.append(/*"t1.am_dept " + sortOrder + ",*/ " t1.client_name");
 				}
 			}
 
@@ -132,6 +132,10 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client.setUpdateCount(0);
 			} else {
 				client.setUpdateCount(clientDto.getUpdateCount() + 1);
+			}
+			
+			if (client.getClientBillingPoolId() == null || client.getClientBillingPoolId() == 0) {
+				client.setClientBillingPoolId(null);
 			}
 			
 			/*if (client.getCalcFringes() == null) {

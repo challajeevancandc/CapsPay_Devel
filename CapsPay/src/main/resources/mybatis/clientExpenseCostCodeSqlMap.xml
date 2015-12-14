@@ -10,7 +10,6 @@
 			t1.work_zone AS workZone,
 			t1.is_prod AS prod,
 			t1.budget AS budget,
-			t1.contract_type AS contractType,
 			COALESCE(t1.union_contract_id, '') AS contractUnionId,
 			COALESCE(t5.union_id, '') AS unionId,
 			COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
@@ -18,14 +17,14 @@
 			COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
 			COALESCE(t7.occ_code, '') AS occupationCode,
 			COALESCE(t1.union_jurisdiction_id, '') AS hireLocationId,
-			t1.idexpense_definition AS expenseDefinitionId,
+			t1.expense_definition_id AS expenseDefinitionId,
 			t2.expense_code AS expenseCode,
 			t1.is_deleted AS deleted,
 			t1.update_count AS updateCount,
 			t1.updated_on AS updateDatetime,
 			su.user_id AS userId,
 			t1.updated_by AS updateUser,
-			t1.idexpense_assignment AS clientExpenseCostCodeId,
+			t1.expense_assignment_id AS clientExpenseCostCodeId,
 			COALESCE(t1.tk1_val, '') AS tk1Value,
 			COALESCE(t1.tk2_val, '') AS tk2Value,
 			COALESCE(t1.tk3_val, '') AS tk3Value,
@@ -36,15 +35,15 @@
 			COALESCE(t1.tk8_val, '') AS tk8Value,
 			COALESCE(t1.tk9_val, '') AS tk9Value,
 			COALESCE(t1.tk10_val, '') AS tk10Value
-	FROM as_expense_assignment t1
-		INNER JOIN as_expense_definition t2 ON t1.idexpense_definition = t2.idexpense_definition AND t2.is_deleted = 0
-		LEFT OUTER JOIN hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id AND t4.is_deleted = 0
-		LEFT OUTER JOIN ax_union_local t5 ON t4.union_local_id = t5.union_local_id AND t5.is_deleted = 0
-		LEFT OUTER JOIN hg_schedule t6 ON t6.schedule_id = t1.schedule_id AND t6.is_deleted = 0
-		LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id AND t7.is_deleted = 0
+	FROM capspay.as_expense_assignment t1
+		INNER JOIN capspay.as_expense_definition t2 ON t1.expense_definition_id = t2.expense_definition_id AND t2.is_deleted = 0
+		LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id AND t4.is_deleted = 0
+		LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id AND t5.is_deleted = 0
+		LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id AND t6.is_deleted = 0
+		LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id AND t7.is_deleted = 0
 		LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by 
 	WHERE t1.is_deleted = 0 
-			AND t1.idexpense_assignment = #{clientExpenseCostCodeId}
+			AND t1.expense_assignment_id = #{clientExpenseCostCodeId}
 
 </select>
 

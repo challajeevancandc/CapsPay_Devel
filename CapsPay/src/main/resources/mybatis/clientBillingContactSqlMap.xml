@@ -23,7 +23,9 @@
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
-		        su.user_id AS userId
+		        su.user_id AS userId,
+		        t1.Contact_First_Name AS contactFirst,
+			    t1.Contact_Last_Name AS contactLast
 		FROM    capspay.cl_client_billing_contact t1
 		        LEFT OUTER JOIN capspay.sys_security_user su ON t1.updated_by = su.security_user_id
 		WHERE   t1.is_deleted = 0

@@ -8,6 +8,7 @@
 		        t1.client_prod_job_num_id AS clientProductionJobNumberId,
 		        t1.client_id AS clientId,
 		        t1.prod_job_num AS productionJobNumber,
+		        t2.user_id AS userId,
 		        CONCAT(t1.prod_job_num, ' : ',t1.description) AS description
 		FROM    capspay.cl_client_prod_job_num t1
 		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by

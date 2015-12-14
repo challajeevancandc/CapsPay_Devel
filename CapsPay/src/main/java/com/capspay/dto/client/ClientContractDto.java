@@ -20,7 +20,7 @@ public class ClientContractDto implements Serializable {
 	private boolean isCopyTargetOverwrite = false;
 	private boolean isCopyTargetHasContracts = false;
 	private String message = "";
-	
+	private String userId;
 
 	public Long getClientId() {
 		return clientId;
@@ -124,6 +124,14 @@ public class ClientContractDto implements Serializable {
 
 	public void setMessage(String message) {
 		this.message = message;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
