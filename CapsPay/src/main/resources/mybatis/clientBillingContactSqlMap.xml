@@ -4,16 +4,12 @@
 
 <mapper namespace="clientBillingContactSqlMap">
     <select id="getClientBillingContactList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientBillingContactDto">
-    	SELECT  t1.idClient_billing_contact AS clientBillingContactId,
-		        t1.idClient AS clientId,
-		        t1.Client_Name AS clientName,
+    	SELECT  t1.client_billing_contact_id AS clientBillingContactId,
+		        t1.client_id AS clientId,
 		        t1.production_company AS productionCompany,
-		        t1.contact_dear AS contactDear,
-		        t1.contact_first AS contactFirst,
-		        t1.contact_last AS contactLast,
 		        t1.contact_title AS contactTitle,
-		        t1.address_1 AS address1,
-		        t1.address_2 AS address2,
+		        t1.addr_line_1 AS address1,
+		        t1.addr_line_2 AS address2,
 		        t1.addr_type AS addressType,
 		        t1.city AS city,
 		        t1.state AS state,
@@ -23,23 +19,19 @@
 		        t1.phone2 AS phone2,
 		        t1.fax AS fax,
 		        t1.email AS email,
-		        t1.update_datetime AS updateDatetime,
-		        t1.DELETED AS deleted,
+		        t1.updated_on AS updateDatetime,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_user AS updateUser,
+		        t1.updated_by AS updateUser,
 		        su.user_id AS userId
-		FROM    cl_client_billing_contact t1
-		        LEFT OUTER JOIN sys_security_user su ON t1.update_user = su.idSecurity_user
-		WHERE   t1.Deleted = 0
-		        AND t1.idClient = #{clientId}
-		ORDER BY t1.Client_Name,
-		        t1.production_company,
-		        t1.contact_dear,
-		        t1.contact_first,
-		        t1.contact_last,
+		FROM    capspay.cl_client_billing_contact t1
+		        LEFT OUTER JOIN capspay.sys_security_user su ON t1.updated_by = su.security_user_id
+		WHERE   t1.is_deleted = 0
+		        AND t1.client_id = #{clientId}
+		ORDER BY t1.production_company,
 		        t1.contact_title,
-		        t1.address_1,
-		        t1.address_2,
+		        t1.addr_line_1,
+		        t1.addr_line_2,
 		        t1.addr_type,
 		        t1.city,
 		        t1.state,
@@ -52,37 +44,33 @@
     </select>
     
     <select id="getClientBillingContactComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientBillingContactDto">
-    	SELECT  t1.idClient_billing_contact AS clientBillingContactId,
-		        t1.idClient AS clientId,
+    
+    	SELECT  t1.client_billing_contact_id AS clientBillingContactId,
+		        t1.client_id AS clientId,
 		        t1.addr_type AS addressType,
-		        t1.Client_Name AS clientName,
-		        t1.address_1 AS address1,
-		        t1.address_2 AS address2,
+		        t1.addr_line_1 AS address1,
+		        t1.addr_line_2 AS address2,
 		        t1.city AS city,
 		        t1.state AS state,
 		        t1.zip AS zip,
 		        t1.country AS country,
 		        t1.contact_title AS contactTitle,
-		        t1.contact_dear AS contactDear,
-		        t1.contact_first AS contactFirst,
-		        CONCAT(t1.contact_last, ' , ', t1.contact_first) AS contactLast,
 		        t1.phone1 AS phone1,
 		        t1.phone2 AS phone2,
 		        t1.fax AS fax,
 		        t1.email AS email,
 		        t1.production_company AS productionCompany,
-		        t1.Deleted AS deleted,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_datetime AS updateDatetime,
-		        t1.update_user AS updateUser,
+		        t1.updated_on AS updateDatetime,
+		        t1.updated_by AS updateUser,
 		        t1.am_customer_num AS amCustomerNumber,
 		        t2.user_id AS userid
-		FROM    cl_client_billing_contact t1
-		        LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
-		WHERE   t1.deleted = 0
-		        AND t1.idClient = #{clientId}
-		ORDER BY t1.contact_last,
-		        t1.contact_first;
+		FROM    capspay.cl_client_billing_contact t1
+		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0
+		        AND t1.client_id = #{clientId}
+		
     </select>
 </mapper>
 

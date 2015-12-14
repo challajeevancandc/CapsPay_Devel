@@ -6,7 +6,7 @@
 
 	<select id="getClientGrossCostCodeList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientGrossCostCodeDto">
 		
-		SELECT t1.idclient_costcode_mapping AS clientGrossCostCodeId,
+		SELECT t1.client_costcode_mapping_id AS clientGrossCostCodeId,
 				COALESCE(t1.htg_pay_code, '') AS htgPayCode,
 				COALESCE(t1.g_mult, '') AS multiplier,
 				COALESCE(t1.tk1_val, '') AS tk1Value,
@@ -21,27 +21,27 @@
 				COALESCE(t1.tk10_val, '') AS tk10Value,
 				COALESCE(t1.day_number, '') AS dayNumber,
 				COALESCE(t1.day_of_week, '') AS dayOfWeek,
-				COALESCE(t1.idcontract, '') AS contractId,
+				COALESCE(t1.contract_id, '') AS contractId,
 				COALESCE(t3.contract_name, '') AS contractName,
-				COALESCE(t1.idunioncontract, '') AS contractUnionId,
+				COALESCE(t1.union_contract_id, '') AS contractUnionId,
 				COALESCE(t5.union_id, '') AS unionId,
-				COALESCE(t1.idschedule, '') AS contractUnionScheduleId,
+				COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
 				COALESCE(t6.schedule_name, '') AS scheduleName,
-				COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
+				COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
 				COALESCE(t7.occ_code, '') AS occupationCode,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
+				t1.updated_by AS updateUser,
 				su.user_id AS userId
-		FROM cl_client_costcode_mapping t1
-				LEFT OUTER JOIN hg_contract t3 ON t3.idcontract = t1.idcontract
-				LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
-				LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
-				LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
-				LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
-				LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
-		WHERE t1.idclient = #{clientId}
-				AND t1.deleted = 0
+		FROM    capspay.cl_client_costcode_mapping t1
+				LEFT OUTER JOIN capspay.hg_contract t3 ON t3.contract_id = t1.contract_id
+				LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
+				LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
+				LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
+				LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
+				LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+		WHERE t1.client_id = #{clientId}
+				AND t1.is_deleted = 0
 		ORDER BY htgPayCode,
 				multiplier,
 				contractName,
@@ -52,7 +52,7 @@
 	</select>
 	<select id="getClientGrossCostCodeListById" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientGrossCostCodeDto">
 		
-		SELECT t1.idclient_costcode_mapping AS clientGrossCostCodeId,
+		SELECT t1.client_costcode_mapping_id AS clientGrossCostCodeId,
 				COALESCE(t1.htg_pay_code, '') AS htgPayCode,
 				COALESCE(t1.g_mult, '') AS multiplier,
 				COALESCE(t1.tk1_val, '') AS tk1Value,
@@ -67,27 +67,27 @@
 				COALESCE(t1.tk10_val, '') AS tk10Value,
 				COALESCE(t1.day_number, '') AS dayNumber,
 				COALESCE(t1.day_of_week, '') AS dayOfWeek,
-				COALESCE(t1.idcontract, '') AS contractId,
+				COALESCE(t1.contract_id, '') AS contractId,
 				COALESCE(t3.contract_name, '') AS contractName,
-				COALESCE(t1.idunioncontract, '') AS contractUnionId,
+				COALESCE(t1.union_contract_id, '') AS contractUnionId,
 				COALESCE(t5.union_id, '') AS unionId,
-				COALESCE(t1.idschedule, '') AS contractUnionScheduleId,
+				COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
 				COALESCE(t6.schedule_name, '') AS scheduleName,
-				COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
+				COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
 				COALESCE(t7.occ_code, '') AS occupationCode,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
+				t1.updated_by AS updateUser,
 				su.user_id AS userId
-		FROM cl_client_costcode_mapping t1
-				LEFT OUTER JOIN hg_contract t3 ON t3.idcontract = t1.idcontract
-				LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
-				LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
-				LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
-				LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
-				LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
-		WHERE t1.idclient_costcode_mapping = #{clientGrossCostCodeId}
-				AND t1.deleted = 0
+		FROM capspay.cl_client_costcode_mapping t1
+				LEFT OUTER JOIN capspay.hg_contract t3 ON t3.contract_id = t1.contract_id
+				LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
+				LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
+				LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
+				LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
+				LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+		WHERE t1.client_costcode_mapping_id = #{clientGrossCostCodeId}
+				AND t1.is_deleted = 0
 		ORDER BY htgPayCode,
 				multiplier,
 				contractName,

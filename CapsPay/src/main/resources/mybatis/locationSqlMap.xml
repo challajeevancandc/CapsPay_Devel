@@ -5,12 +5,12 @@
 <mapper namespace="locationSqlMap">
     
     <select id="getLocationList" resultType="com.capspay.dto.system.LocationDto">
-		SELECT  t1.idLocation AS locationId,
+		SELECT  t1.location_id AS locationId,
 				t1.loc_code AS locationCode,
 				t1.loc_name AS locationName,
 				t1.loc_state AS locationState,
 				t1.loc_local_tax_code AS locationLocalTaxCode,
-				t1.address_1 AS address1,
+				t1.addr_line_1 AS address1,
 				t1.city AS city,
 				t1.state AS state,
 				t1.zip AS zip,
@@ -20,13 +20,13 @@
 				t1.school_district_code AS schoolDistrictCode,
 				t1.transit_district_code AS transitDistrictCode,
 				t1.is_hide_on_external AS isHideOnExternal,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
 				su.user_id AS userId,
-				t1.update_datetime AS updateDatetime
-		FROM su_location t1
-		LEFT OUTER JOIN sys_security_user su ON su.idSecurity_user = t1.update_user
-		WHERE t1.deleted = 0
+				t1.updated_on AS updateDatetime
+		FROM capspay.su_location t1
+		LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+		WHERE t1.is_deleted = 0
 		ORDER BY t1.loc_code,
 				t1.loc_name,
 				t1.loc_state,

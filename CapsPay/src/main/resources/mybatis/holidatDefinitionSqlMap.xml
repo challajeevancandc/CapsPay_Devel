@@ -5,17 +5,17 @@
 <mapper namespace="holidayDefinitionSqlMap">
     
     <select id="getHolidayDefinitionList" resultType="com.capspay.dto.system.HolidayDefinitionDto">
-      SELECT    t1.idHoliday_def AS holidayDefinitionId,
+      SELECT    t1.holiday_def_id AS holidayDefinitionId,
                 t1.holiday_code AS holidayCode,
                 t1.holiday_name AS holidayName,
                 t1.holiday_order AS holidayOrder,
                 t1.holiday_group AS holidayGroup,
-                t1.deleted AS deleted,
+                t1.is_deleted AS deleted,
                 t1.update_count AS updateCount,
                 t2.user_id AS userId
-      FROM      su_holiday_def t1
-      LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
-      WHERE     t1.deleted = 0
+      FROM      capspay.su_holiday_def t1
+      LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+      WHERE     t1.is_deleted = 0
       ORDER BY  t1.holiday_order;
 
     </select>

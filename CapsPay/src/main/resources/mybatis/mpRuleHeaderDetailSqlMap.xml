@@ -6,42 +6,42 @@
 
 	<select id="getMpRuleHeaderDetailListById" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.MpRuleHeaderDetailDto">
 	
-			SELECT  t1.idmeal_penalty_meal AS mpRuleMealId,
+			SELECT  t1.meal_penalty_meal_id AS mpRuleMealId,
 					t1.meal_number AS mealNumber,
 					t1.meal_elapsed_min AS mealElapsedMinimum,
 					t1.meal_elapsed_max AS mealElapsedMaximum,
 					t1.meal_intervals AS mealIntervals,
 					t1.meal_interval_1_amt AS mealInterval1Amount,
 					t1.meal_interval_1_code AS mealInterval1Code,
-					t1.meal_interval_1_pay_hour AS mealInterval1PayHour,
+					t1.is_meal_interval_1_pay_hour AS mealInterval1PayHour,
 					t1.meal_interval_2_amt AS mealInterval2Amount,
 					t1.meal_interval_2_code AS mealInterval2Code,
-					t1.meal_interval_2_pay_hour AS mealInterval2PayHour,
+					t1.is_meal_interval_2_pay_hour AS mealInterval2PayHour,
 					t1.meal_interval_3_amt AS mealInterval3Amount,
 					t1.meal_interval_3_code AS mealInterval3Code,
-					t1.meal_interval_3_pay_hour AS mealInterval3PayHour,
+					t1.is_meal_interval_3_pay_hour AS mealInterval3PayHour,
 					t1.meal_interval_4_amt AS mealInterval4Amount,
 					t1.meal_interval_4_code AS mealInterval4Code,
-					t1.meal_interval_4_pay_hour AS mealInterval4PayHour,
+					t1.is_meal_interval_4_pay_hour AS mealInterval4PayHour,
 					t1.meal_interval_5_amt AS mealInterval5Amount,
 					t1.meal_interval_5_code AS mealInterval5Code,
-					t1.meal_interval_5_pay_hour AS mealInterval5PayHour,
+					t1.is_meal_interval_5_pay_hour AS mealInterval5PayHour,
 					t1.meal_interval_x_max AS mealIntervalXMaximum,
 					t1.meal_late_flat AS mealLateFlat,
 					t1.meal_missed_flat AS mealMissedFlat,
-					t1.idmeal_penalty_detail AS mpRuleDetailId,
-					t1.deleted AS deleted,
+					t1.meal_penalty_detail_id AS mpRuleDetailId,
+					t1.is_deleted AS deleted,
 					t1.update_count AS updateCount,
-					t1.update_user AS updateUser
-			FROM hg_meal_penalty_meal t1
-			WHERE idmeal_penalty_detail = #{mpRuleDetailId} AND t1.deleted = 0
+					t1.updated_by AS updateUser
+			FROM capspay.hg_meal_penalty_meal t1
+			WHERE meal_penalty_detail_id = #{mpRuleDetailId} AND t1.is_deleted = 0
 			ORDER BY t1.meal_number; 
 
 	</select>
 	
 	<select id="getMpRuleHeader" parameterType="java.util.Map" resultType="com.capspay.dto.rules.MpRuleHeaderDto">
 
-			SELECT t1.idmeal_penalty_detail AS mpRuleDetailId,
+			SELECT t1.meal_penalty_detail_id AS mpRuleDetailId,
 			       t1.effective_date AS effectiveDate,
 			       t1.meal_len_min AS mealLengthMinimum,
 			       t1.meal_len_max AS mealLengthMaximum,
@@ -51,61 +51,61 @@
 			       t1.only_1_meal_within_amt AS only1MealWithinAmount,
 			       t1.last_meal_total_work_min AS lastMealTotalWorkMinimum,
 			       t1.grace_period AS gracePeriod,
-			       t1.grace_period_2_diff AS gracePeriod2Diff,
+			       t1.is_grace_period_2_diff AS gracePeriod2Diff,
 			       t1.grace_period_2 AS gracePeriod2,
 			       t1.wrap_grace_period AS wrapGracePeriod,
 			       t1.interval_mins AS intervalMinutes,
 			       t1.interval_mins_2 AS intervalMinutes2,
 			       t1.max_meals_with_penalty AS maximumMealsWithPenalty,
-			       t1.meal_2_same_as_meal_1 AS meal2SameAsMeal1,
+			       t1.is_meal_2_same_as_meal_1 AS meal2SameAsMeal1,
 			       t1.pay_last_meal_time_code AS payLastMealTimeCode,
-			       t1.last_meal_walking_allowed AS lastMealWalkingAllowed,
+			       t1.is_last_meal_walking_allowed AS lastMealWalkingAllowed,
 			       t1.last_meal_walking_grace_period AS lastMealWalkingGracePeriod,
-			       t1.allow_french_hours AS allowFrenchHours,
-			       t1.meal_nd_in_gold_time AS mealNdInGoldTime,
-			       t1.subtract_meal_in_gold_time AS subtractMealInGoldTime,
-			       t1.meals_nd AS mealsNd,
+			       t1.is_allow_french_hours AS allowFrenchHours,
+			       t1.is_meal_nd_in_gold_time AS mealNdInGoldTime,
+			       t1.is_subtract_meal_in_gold_time AS subtractMealInGoldTime,
+			       t1.is_meals_nd AS mealsNd,
 			       t1.mp_buyout_amt AS mpBuyoutAmount,
 			       t1.penalty_time_min AS penaltyTimeMinimum,
 			       t1.penalty_time_max AS penaltyTimeMaximum,
 			       t1.penalty_increment_mins AS penaltyIncrementMinutes,
 			       t1.penalty_meal_1_code AS penaltyMeal1Code,
 			       t1.penalty_meal_1_rate AS penaltyMeal1Rate,
-			       t1.idmeal_penalty AS mpRuleId,
+			       t1.meal_penalty_id AS mpRuleId,
 			       COALESCE(t1.ndb_cutoff_interval, 0) AS ndbCutoffInterval,
-			       COALESCE(t1.portal_to_portal, 0) AS portalToPortal,
-			       t1.incl_travel_am AS includeTravelAM,
-			       t1.incl_travel_pm AS includeTravelPM,
-			       t1.incl_mkup_am AS includeMakeupAM,
-			       t1.incl_mkup_pm AS includeMakeupPM,
-			       t1.deleted AS deleted,
+			       COALESCE(t1.is_portal_to_portal, 0) AS portalToPortal,
+			       t1.is_incl_travel_am AS includeTravelAM,
+			       t1.is_incl_travel_pm AS includeTravelPM,
+			       t1.is_incl_mkup_am AS includeMakeupAM,
+			       t1.is_incl_mkup_pm AS includeMakeupPM,
+			       t1.is_deleted AS deleted,
 			       t1.update_count AS updateCount,
-			       t1.update_user AS updateUser
-		FROM   hg_meal_penalty_detail t1
-		WHERE  t1.idmeal_penalty = #{mpRuleId}
-		       AND t1.deleted = 0
+			       t1.updated_by AS updateUser
+		FROM capspay.hg_meal_penalty_detail t1
+		WHERE  t1.meal_penalty_id = #{mpRuleId}
+		       AND t1.is_deleted = 0
 		       AND t1.effective_date = <![CDATA[ (SELECT MAX(effective_date)
-		                                FROM   hg_meal_penalty_detail
-		                                WHERE  idmeal_penalty = #{mpRuleId}
-		                                       AND deleted = 0
+		                                FROM   CapsPay.Hg_Meal_Penalty_Detail
+		                                WHERE  meal_penalty_id = #{mpRuleId}
+		                                       AND is_deleted = 0
 		                                       AND effective_date <= #{effectiveDate}) ]]>
 		ORDER  BY
 		  t1.effective_date; 
 	</select>
 	<select id="getMpRulesList" resultType="com.capspay.dto.rules.MpRuleDto">
 
-		SELECT  t1.idmeal_penalty AS mpRuleId,
+		SELECT  t1.meal_penalty_id AS mpRuleId,
 				t1.mp_name AS mpName,
 				t1.description AS description,
 				t1.mp_rule_num AS mpRuleNum,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
+				t1.updated_by AS updateUser,
 				t2.user_id AS userId,
-				t1.update_datetime AS updateDatetime
-		FROM hg_meal_penalty t1
-		LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
-		WHERE t1.deleted = 0
+				t1.updated_on AS updateDatetime
+		FROM capspay.hg_meal_penalty t1
+		LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
+		WHERE t1.is_deleted = 0
 		ORDER BY t1.mp_name,
 			t1.description,
 			t1.mp_rule_num; 

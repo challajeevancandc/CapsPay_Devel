@@ -5,16 +5,16 @@
 <mapper namespace="hireLocationSqlMap">
     
     <select id="getHireLocationList" resultType="com.capspay.dto.system.HireLocationDto">
-      SELECT    t1.idUnion_jurisdiction AS hireLocationId,
+      SELECT    t1.union_jurisdiction_id AS hireLocationId,
                 t1.uj_code AS hireLocationCode,
                 t1.uj_name AS hireLocationName,
-                t1.deleted AS deleted,
+                t1.is_deleted AS deleted,
                 t1.update_count AS updateCount,
                 t2.user_id AS userId,
-				t1.update_datetime AS updateDatetime
-      FROM      su_union_jurisdiction t1
-      LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
-      WHERE  t1.deleted = 0
+				t1.updated_on AS updateDatetime
+      FROM      capspay.su_union_jurisdiction t1
+      LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+      WHERE  t1.is_deleted = 0
   
       ORDER BY  t1.uj_code,
                 t1.uj_name;

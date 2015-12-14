@@ -5,17 +5,17 @@
 <mapper namespace="otRuleAssignmentSqlMap">
     
     <select id="getOTRuleAssignmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.OTRuleAssignmentDto">
-			SELECT t1.idcontract AS contractId,
+			SELECT t1.contract_id AS contractId,
 					t1.work_zone AS workZone,
 					t1.work_state AS workState,
-					t1.prod AS prod,
+					t1.is_prod AS prod,
 					t1.budget AS budget,
 					COALESCE(t1.project_category, '') AS projectCategory,
-					COALESCE(t1.idunioncontract, '') AS contractUnionId,
+					COALESCE(t1.union_contract_id, '') AS contractUnionId,
 					COALESCE(t5.union_id, '') AS unionId,
-					COALESCE(t1.idschedule, '') AS contractUnionScheduleId,
+					COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
 					COALESCE(t6.schedule_name, '') AS scheduleName,
-					COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
+					COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
 					COALESCE(t7.occ_code, '') AS occupationCode,
 					COALESCE(t1.project_special_rule, '') AS projectSpecialRule,
 					COALESCE(t1.number_of_days_worked, 0) AS numberOfDaysWorked,
@@ -24,37 +24,36 @@
 					COALESCE(t1.holiday_code, '') AS holidayCode,
 					COALESCE(t1.day_type, '') AS dayType,
 					COALESCE(t1.work_status_desc, '') AS workStatusDescription,
-					t1.deleted AS deleted,
+					t1.is_deleted AS deleted,
 					t1.update_count AS updateCount,
-					t1.update_user AS updateUser,
-					t1.idhg_rule_assignment AS otRuleAssignmentId,
-					t1.idhg_rule AS otRuleId,
+					t1.updated_by AS updateUser,
+					t1.Hg_Ot_Rule_Assignment_Id AS otRuleAssignmentId,
+					t1.hg_ot_rule_id AS otRuleId,
 					t3.rule_name AS otRuleName,
 					t1.effective_date AS effectiveDate,
 					ssu.user_id AS userId
-			FROM hg_rule_assignment t1
-				INNER JOIN hg_rule t3 ON t1.idhg_rule = t3.idhg_rule
-				LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
-				LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
-				LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
-				LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation =t1.idscheduleoccupation
-				LEFT JOIN dbo.sys_security_user ssu ON ssu.idSecurity_user = t1.update_user AND ssu.Deleted = 0
-			WHERE t1.deleted = 0
-				AND t1.idcontract = #{contractId}
-			ORDER BY
-				COALESCE(t5.union_id, ''),
-				COALESCE(t6.schedule_name, ''),
-				COALESCE(t7.occ_code, ''),
-				t1.budget,
-				COALESCE(t1.project_special_rule, ''),
-				COALESCE(t1.holiday_code, ''),
-				COALESCE(t1.number_of_days_worked, ''),
-				COALESCE(t1.day_number, ''),
-				t1.work_state,
-				COALESCE(t1.project_category, ''),
-				t1.work_zone,
-				t1.prod,
-				t3.rule_name;
+			FROM 	capspay.hg_ot_rule_assignment t1
+					INNER JOIN capspay.hg_ot_rule t3 ON t1.hg_ot_rule_id = t3.hg_ot_rule_id
+					LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
+					LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
+					LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
+					LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id =t1.schedule_occupation_id
+					LEFT JOIN capspay.sys_security_user ssu ON ssu.security_user_id = t1.updated_by AND ssu.is_deleted = 0
+			WHERE 	t1.is_deleted = 0
+					AND t1.contract_id = #{contractId}
+			ORDER BY COALESCE(t5.union_id, ''),
+					COALESCE(t6.schedule_name, ''),
+					COALESCE(t7.occ_code, ''),
+					t1.budget,
+					COALESCE(t1.project_special_rule, ''),
+					COALESCE(t1.holiday_code, ''),
+					COALESCE(t1.number_of_days_worked, ''),
+					COALESCE(t1.day_number, ''),
+					t1.work_state,
+					COALESCE(t1.project_category, ''),
+					t1.work_zone,
+					t1.is_prod,
+					t3.rule_name;
 	</select>
 </mapper>
 

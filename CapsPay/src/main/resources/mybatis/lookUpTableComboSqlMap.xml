@@ -6,15 +6,15 @@
     
     <select id="getLookUpTableComboList" resultType="com.capspay.dto.combo.LookupComboDto" parameterType="java.lang.String">
     	
-    	SELECT t1.idLookup AS lookupId,
+    	SELECT t1.lookup_id AS lookupId,
 		       t1.lookup_name AS lookupName,
 		       t1.value AS value,
 		       t1.description AS description,
-		       t1.Deleted AS deleted,
+		       t1.is_deleted AS deleted,
 		       t1.update_count AS updateCount,
-		       t1.update_user AS updateUser
-		FROM   su_lookup t1
-		WHERE  Deleted = 0
+		       t1.updated_by AS updateUser
+		FROM   capspay.su_lookup t1
+		WHERE  is_deleted = 0
 		       AND lookup_name = #{lookupName}
 		ORDER BY
 			   t1.lookup_name,

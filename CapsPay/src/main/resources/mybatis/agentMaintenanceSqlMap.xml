@@ -5,11 +5,11 @@
 <mapper namespace="agentMaintenanceSqlMap">
     
     <select id="getAgentMaintenanceList" parameterType ="java.util.Map" resultType="com.capspay.dto.eor.AgentMaintenanceDto">
-          SELECT    t1.idagent AS agentId,
+          SELECT    t1.agent_id AS agentId,
                     t1.agent_num AS agentNumber,
                     t1.agent_name AS agentName,
-                    t1.address1 AS address1,
-                    t1.address2 AS address2,
+                    t1.addr_line_1 AS address1,
+                    t1.addr_line_2 AS address2,
                     t1.city AS city,
                     t1.state AS state,
                     t1.country AS country,
@@ -19,22 +19,22 @@
                     t1.phone2 AS phone2,
                     t1.fax AS fax,
                     t1.is_active AS isActive,
-                    t1.create_datetime AS createDatetime,
-                    t1.update_datetime AS updateDatetime,
-                    t1.deleted AS deleted,
+                    t1.created_on AS createDatetime,
+                    t1.updated_on AS updateDatetime,
+                    t1.is_deleted AS deleted,
                     t1.update_count AS updateCount,
                     t2.user_id AS userId
-          FROM      ax_agent t1
-                    LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idSecurity_user
-          WHERE     t1.deleted = 0
+          FROM      capspay.ax_agent t1
+                    LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
+          WHERE     t1.is_deleted = 0
           ORDER BY  ${orderCols}
           OFFSET #{startIndex} ROWS
 		  FETCH NEXT 100 ROWS ONLY;
     </select>
 
  	<select id="getTotalAgentMaintenance" resultType="java.lang.Long">
-    	SELECT  COUNT(t1.idagent)
-		FROM    ax_agent t1
-		WHERE   t1.deleted = 0
+    	SELECT  COUNT(t1.agent_id)
+		FROM    capspay.ax_agent t1
+		WHERE   t1.is_deleted = 0
     </select>
 </mapper>

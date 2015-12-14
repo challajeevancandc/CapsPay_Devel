@@ -5,69 +5,67 @@
 <mapper namespace="batchHeaderComboSqlMap">
     
     <select id="getProjectHeaderComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
-    	SELECT t1.idProject AS projectId,
-    		   t1.idBatch AS batchId,
-    		   t1.Batch_Type AS batchType,
-    		   t1.Batch_Status AS batchStatus,
-    		   cl.ideor AS eorId,
+    	SELECT t1.project_id AS projectId,
+    		   t1.batch_id AS batchId,
+    		   t1.batch_type AS batchType,
+    		   t1.batch_status AS batchStatus,
+    		   cl.eor_id AS eorId,
     		   CASE WHEN cl.client_type = 'VENUE'
-    		   		THEN CONCAT(t1.idBatch, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10))
-    		   		ELSE CONCAT(t1.idBatch, ' - ',FORMAT(t1.work_start_date, '%M/%d/%y')) 
+    		   		THEN CONCAT(t1.batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10))
+    		   		ELSE CONCAT(t1.batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d/%y')) 
     		   END AS batchDescription,
-    		   t1.Deleted as deleted,
+    		   t1.is_deleted AS deleted,
     		   t1.update_count as updateCount,
-    		   t1.update_user as updateUser
-      	FROM   pa_batch t1
-      	INNER JOIN cl_project pr ON t1.idProject = pr.idProject
-      	INNER JOIN cl_client cl ON pr.idClient = cl.idClient
-      	WHERE t1.Deleted = 0
-      		  AND t1.idProject = #{projectId} 
-      	ORDER BY t1.idBatch DESC;	
+    		   t1.updated_by as updateUser
+      	FROM   capspay.pa_batch t1
+      	INNER JOIN capspay.cl_project pr ON t1.project_id = pr.project_id
+      	INNER JOIN capspay.cl_client cl ON pr.client_id = cl.client_id
+      	WHERE t1.is_deleted = 0
+      		  AND t1.project_id = #{projectId} 
+      	ORDER BY t1.batch_id DESC;	
     </select>
     
     <select id="getProjectHeaderComboListOpenBatch" parameterType="java.util.Map" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
-     	SELECT t1.idProject AS projectId,
-     		   t1.idBatch AS batchId,
-     		   t1.Batch_Type AS batchType,
-     		   t1.Batch_Status AS batchStatus,
+     	SELECT t1.project_id AS projectId,
+     		   t1.batch_id AS batchId,
+     		   t1.batch_type AS batchType,
+     		   t1.batch_status AS batchStatus,
      		   0 AS eorId,
-     		   CONCAT(idBatch, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10)) as batchDescription,
-     		   t1.Deleted as deleted,
+     		   CONCAT(batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10)) as batchDescription,
+     		   t1.is_deleted AS deleted,
      		   t1.update_count as updateCount,
-     		   t1.update_user as updateUser
-      	FROM   pa_batch t1
-      	WHERE  Deleted = 0
-               AND idProject = #{projectId}
+     		   t1.updated_by as updateUser
+      	FROM   capspay.pa_batch t1
+      	WHERE  is_deleted = 0
+               AND project_id = #{projectId}
                AND batch_status = 'Open'
                AND batch_type = #{batchType}
-      	ORDER BY t1.idBatch DESC;
+      	ORDER BY t1.batch_id DESC;
     </select>
         
     <select id="getBatchHeaderComboByBatchNumber" parameterType="java.util.Map" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
-     	 SELECT
-           t2.idClient as clientId
-          ,t3.client_name as clientName
-          ,t1.idProject as projectId
-          ,t1.idBatch as batchId
-          ,t3.ideor as eorId
-          ,t1.Batch_Type as batchType
-          ,t1.Batch_Description as batchDescription
-          ,t1.Batch_Status AS batchStatus
-          ,t1.Deleted as deleted
-          ,t1.update_count as updateCount
-          ,t1.update_user as updateUser
-      FROM 
-          pa_batch t1
-          inner join cl_project t2 on t1.idProject = t2.idProject
-          inner join cl_client t3 on t3.idClient = t2.idClient
-      WHERE
-          t1.Deleted = 0
-          AND t2.Deleted = 0
-          AND t1.idBatch = #{batchId}
-          and t3.ideor = #{eorId}
-          and (t2.idClient = #{clientId} or 0 = #{clientId})
-      ORDER BY
-          t1.idBatch;
+		 SELECT t2.client_id AS clientId,
+		        t3.client_name AS clientName,
+		        t1.project_id AS projectId,
+		        t1.batch_id AS batchId,
+		        t3.eor_id AS eorId,
+		        t1.Batch_Type AS batchType,
+		        t1.Batch_Description AS batchDescription,
+		        t1.Batch_Status AS batchStatus,
+		        t1.is_deleted AS is_deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser
+		 FROM   capspay.pa_batch t1
+		        INNER JOIN capspay.cl_project t2 ON t1.project_id = t2.project_id
+		        INNER JOIN capspay.cl_client t3 ON t3.client_id = t2.client_id
+		 WHERE  t1.is_deleted = 0
+		        AND t2.is_deleted = 0
+		        AND t1.batch_id = #{batchId}
+		        AND t3.eor_id = 1
+		        AND ( t2.client_id = #{clientId}
+		              OR 0 = #{clientId}
+		            )
+		 ORDER BY t1.batch_id;
     </select>
 </mapper>
 

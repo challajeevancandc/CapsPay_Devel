@@ -6,113 +6,125 @@
     
     <select id="getBatchFeeList" parameterType="java.util.Map" resultType="com.capspay.dto.batch.BatchFeeDto">
     	
-		SELECT  ft.fee_type AS feeType,
-		        ft.idfee_type AS feeTypeId,
-		        COALESCE(CASE WHEN bf.is_default = 0 THEN bf.min_invoice_amt
-		                      WHEN COALESCE(cf.is_default, 1) = 1
-		                      THEN ft.min_invoice_amt
-		                      ELSE cf.min_invoice_amt END, 0) AS minimumBatchAmount,
-		        COALESCE(CASE WHEN bf.is_default = 0 THEN bf.min_person_invoice_amt
-		                      WHEN COALESCE(cf.is_default, 1) = 1
-		                      THEN ft.min_person_invoice_amt
-		                      ELSE cf.min_person_invoice_amt END, 0) AS minimumPersonBatchAmount,
-		        COALESCE(CASE WHEN bf.is_default = 0 THEN bf.cap_person_invoice_amt
-		                      WHEN COALESCE(cf.is_default, 1) = 1
-		                      THEN ft.cap_person_invoice_amt
-		                      ELSE cf.cap_person_invoice_amt END, 0) AS capPersonBatchAmount,
-		        COALESCE(CASE WHEN bf.is_default = 0
-		                      THEN bf.cap_person_day_invoice_amt
-		                      WHEN COALESCE(cf.is_default, 1) = 1
-		                      THEN ft.cap_person_day_invoice_amt
-		                      ELSE cf.cap_person_day_invoice_amt END, 0) AS capPersonDayBatchAmount,
-		        COALESCE(CASE WHEN bf.is_default = 0
-		                      THEN bf.min_person_day_invoice_amt
-		                      WHEN COALESCE(cf.is_default, 1) = 1
-		                      THEN ft.min_person_day_invoice_amt
-		                      ELSE cf.min_person_day_invoice_amt END, 0) AS minimumPersonDayBatchAmount,
-		        COALESCE(CASE WHEN bf.is_default = 0
-		                      THEN bf.cap_person_period_invoice_amt
-		                      WHEN COALESCE(cf.is_default, 1) = 1
-		                      THEN ft.cap_person_period_invoice_amt
-		                      ELSE cf.cap_person_period_invoice_amt END, 0) AS capPersonPeriodBatchAmount,
-		        COALESCE(CASE WHEN bf.is_default = 0
-		                      THEN bf.min_person_period_invoice_amt
-		                      WHEN COALESCE(cf.is_default, 1) = 1
-		                      THEN ft.min_person_period_invoice_amt
-		                      ELSE cf.min_person_period_invoice_amt END, 0) AS minimumPersonPeriodBatchAmount,
-		        COALESCE(CASE WHEN bf.is_default = 0 THEN bf.cap_total_invoice_amt
-		                      WHEN COALESCE(cf.is_default, 1) = 1
-		                      THEN ft.cap_total_invoice_amt
-		                      ELSE cf.cap_total_invoice_amt END, 0) AS capTotalBatchAmount,
-		        COALESCE(bf.rate, cf.rate, ft.rate, 0) AS rate,
-		        bf.is_default AS isDefault,
-		        bf.is_flat_fee_for_batch AS isFlatFeeForBatch,
-		        bf.idBatch_fee AS batchFeeId,
-		        bf.create_datetime AS createDatetime,
-		        bf.update_datetime AS updateDatetime,
-		        bf.update_count AS updateCount,
-		        usr.user_id AS userId,
-		        bf.deleted AS deleted,
-		        bf.idBatch AS batchId,
-		        ft.ratetype AS rateType,
-		        COALESCE(bf.tk1_val, '') AS tk1Value,
-		        COALESCE(bf.tk2_val, '') AS tk2Value,
-		        COALESCE(bf.tk3_val, '') AS tk3Value,
-		        COALESCE(bf.tk4_val, '') AS tk4Value,
-		        COALESCE(bf.tk5_val, '') AS tk5Value,
-		        COALESCE(bf.tk6_val, '') AS tk6Value,
-		        COALESCE(bf.tk7_val, '') AS tk7Value,
-		        COALESCE(bf.tk8_val, '') AS tk8Value,
-		        COALESCE(bf.tk9_val, '') AS tk9Value,
-		        COALESCE(bf.tk10_val, '') AS tk10Value,
-		        COALESCE(tks.TK1_name, '') AS tk1Name,
-		        COALESCE(tks.TK2_name, '') AS tk2Name,
-		        COALESCE(tks.TK3_name, '') AS tk3Name,
-		        COALESCE(tks.TK4_name, '') AS tk4Name,
-		        COALESCE(tks.TK5_name, '') AS tk5Name,
-		        COALESCE(tks.TK6_name, '') AS tk6Name,
-		        COALESCE(tks.TK7_name, '') AS tk7Name,
-		        COALESCE(tks.TK8_name, '') AS tk8Name,
-		        COALESCE(tks.TK9_name, '') AS tk9Name,
-		        COALESCE(tks.TK10_name, '') AS tk10Name,
-		        COALESCE(tks.TK1_Allow, '0') AS tk1Allow,
-		        COALESCE(tks.TK2_Allow, '0') AS tk2Allow,
-		        COALESCE(tks.TK3_Allow, '0') AS tk3Allow,
-		        COALESCE(tks.TK4_Allow, '0') AS tk4Allow,
-		        COALESCE(tks.TK5_Allow, '0') AS tk5Allow,
-		        COALESCE(tks.TK6_Allow, '0') AS tk6Allow,
-		        COALESCE(tks.TK7_Allow, '0') AS tk7Allow,
-		        COALESCE(tks.TK8_Allow, '0') AS tk8Allow,
-		        COALESCE(tks.TK9_Allow, '0') AS tk9Allow,
-		        COALESCE(tks.TK10_Allow, '0') AS tk10Allow,
-		        COALESCE(tks.TK1_Req, '0') AS tk1Required,
-		        COALESCE(tks.TK2_Req, '0') AS tk2Required,
-		        COALESCE(tks.TK3_Req, '0') AS tk3Required,
-		        COALESCE(tks.TK4_Req, '0') AS tk4Required,
-		        COALESCE(tks.TK5_Req, '0') AS tk5Required,
-		        COALESCE(tks.TK6_Req, '0') AS tk6Required,
-		        COALESCE(tks.TK7_Req, '0') AS tk7Required,
-		        COALESCE(tks.TK8_Req, '0') AS tk8Required,
-		        COALESCE(tks.TK9_Req, '0') AS tk9Required,
-		        COALESCE(tks.TK10_Req, '0') AS tk10Required,
-		        ba.batch_status AS batchStatus
-		FROM    pa_batch_fee bf
-		        INNER JOIN pa_batch ba ON bf.idBatch = ba.idBatch
-		        INNER JOIN cl_project pr ON ba.idProject = pr.idProject
-		        INNER JOIN cl_client clc ON clc.idClient = pr.idClient
-		        INNER JOIN cf_fee_type ft ON bf.idFee_type = ft.idfee_type
-		                                     AND ft.deleted = 0
-		        LEFT OUTER JOIN cl_client_fee cf ON cf.idfee_type = bf.idFee_type
-		                                            AND cf.idClient = pr.idClient
-		                                            AND cf.deleted = 0
-		        LEFT OUTER JOIN sys_security_user usr ON bf.update_user = usr.idSecurity_user
-		        LEFT OUTER JOIN su_tracking_key_set tks ON clc.idTracking_key_set = tks.idTracking_key_set
-		                                                   AND tks.deleted = 0
-		WHERE   bf.deleted = 0
-		        AND bf.idBatch = #{batchId}
-		ORDER BY ft.fee_type,
-		        bf.rate,
-        		bf.idFee_type;  	
+          SELECT    ft.fee_type AS feeType,
+                    ft.fee_type_id AS feeTypeId,
+                    COALESCE(CASE WHEN bf.is_default = 0
+                                  THEN bf.min_invoice_amt
+                                  WHEN COALESCE(cf.is_default, 1) = 1
+                                  THEN ft.min_invoice_amt
+                                  ELSE cf.min_invoice_amt
+                             END, 0) AS minimumBatchAmount,
+                    COALESCE(CASE WHEN bf.is_default = 0
+                                  THEN bf.min_person_invoice_amt
+                                  WHEN COALESCE(cf.is_default, 1) = 1
+                                  THEN ft.min_person_invoice_amt
+                                  ELSE cf.min_person_invoice_amt
+                             END, 0) AS minimumPersonBatchAmount,
+                    COALESCE(CASE WHEN bf.is_default = 0
+                                  THEN bf.cap_person_invoice_amt
+                                  WHEN COALESCE(cf.is_default, 1) = 1
+                                  THEN ft.cap_person_invoice_amt
+                                  ELSE cf.cap_person_invoice_amt
+                             END, 0) AS capPersonBatchAmount,
+                    COALESCE(CASE WHEN bf.is_default = 0
+                                  THEN bf.cap_person_day_invoice_amt
+                                  WHEN COALESCE(cf.is_default, 1) = 1
+                                  THEN ft.cap_person_day_invoice_amt
+                                  ELSE cf.cap_person_day_invoice_amt
+                             END, 0) AS capPersonDayBatchAmount,
+                    COALESCE(CASE WHEN bf.is_default = 0
+                                  THEN bf.min_person_day_invoice_amt
+                                  WHEN COALESCE(cf.is_default, 1) = 1
+                                  THEN ft.min_person_day_invoice_amt
+                                  ELSE cf.min_person_day_invoice_amt
+                             END, 0) AS minimumPersonDayBatchAmount,
+                    COALESCE(CASE WHEN bf.is_default = 0
+                                  THEN bf.cap_person_period_invoice_amt
+                                  WHEN COALESCE(cf.is_default, 1) = 1
+                                  THEN ft.cap_person_period_invoice_amt
+                                  ELSE cf.cap_person_period_invoice_amt
+                             END, 0) AS capPersonPeriodBatchAmount,
+                    COALESCE(CASE WHEN bf.is_default = 0
+                                  THEN bf.min_person_period_invoice_amt
+                                  WHEN COALESCE(cf.is_default, 1) = 1
+                                  THEN ft.min_person_period_invoice_amt
+                                  ELSE cf.min_person_period_invoice_amt
+                             END, 0) AS minimumPersonPeriodBatchAmount,
+                    COALESCE(CASE WHEN bf.is_default = 0
+                                  THEN bf.cap_total_invoice_amt
+                                  WHEN COALESCE(cf.is_default, 1) = 1
+                                  THEN ft.cap_total_invoice_amt
+                                  ELSE cf.cap_total_invoice_amt
+                             END, 0) AS capTotalBatchAmount,
+                    COALESCE(bf.rate, cf.rate, ft.rate, 0) AS rate,
+                    bf.is_default AS isDefault,
+                    bf.is_flat_fee_for_batch AS isFlatFeeForBatch,
+                    bf.batch_fee_id AS batchFeeId,
+                    bf.created_on AS createDatetime,
+                    bf.updated_on AS updateDatetime,
+                    bf.update_count AS updateCount,
+                    usr.user_id AS userId,
+                    bf.is_deleted AS deleted,
+                    bf.batch_id AS batchId,
+                    ft.rate_type AS rateType,
+                    COALESCE(bf.tk1_val, '') AS tk1Value,
+                    COALESCE(bf.tk2_val, '') AS tk2Value,
+                    COALESCE(bf.tk3_val, '') AS tk3Value,
+                    COALESCE(bf.tk4_val, '') AS tk4Value,
+                    COALESCE(bf.tk5_val, '') AS tk5Value,
+                    COALESCE(bf.tk6_val, '') AS tk6Value,
+                    COALESCE(bf.tk7_val, '') AS tk7Value,
+                    COALESCE(bf.tk8_val, '') AS tk8Value,
+                    COALESCE(bf.tk9_val, '') AS tk9Value,
+                    COALESCE(bf.tk10_val, '') AS tk10Value,
+                    COALESCE(tks.TK1_name, '') AS tk1Name,
+                    COALESCE(tks.TK2_name, '') AS tk2Name,
+                    COALESCE(tks.TK3_name, '') AS tk3Name,
+                    COALESCE(tks.TK4_name, '') AS tk4Name,
+                    COALESCE(tks.TK5_name, '') AS tk5Name,
+                    COALESCE(tks.TK6_name, '') AS tk6Name,
+                    COALESCE(tks.TK7_name, '') AS tk7Name,
+                    COALESCE(tks.TK8_name, '') AS tk8Name,
+                    COALESCE(tks.TK9_name, '') AS tk9Name,
+                    COALESCE(tks.TK10_name, '') AS tk10Name,
+                    COALESCE(tks.is_TK1_Allow, '0') AS tk1Allow,
+                    COALESCE(tks.is_TK2_Allow, '0') AS tk2Allow,
+                    COALESCE(tks.is_TK3_Allow, '0') AS tk3Allow,
+                    COALESCE(tks.is_TK4_Allow, '0') AS tk4Allow,
+                    COALESCE(tks.is_TK5_Allow, '0') AS tk5Allow,
+                    COALESCE(tks.is_TK6_Allow, '0') AS tk6Allow,
+                    COALESCE(tks.is_TK7_Allow, '0') AS tk7Allow,
+                    COALESCE(tks.is_TK8_Allow, '0') AS tk8Allow,
+                    COALESCE(tks.is_TK9_Allow, '0') AS tk9Allow,
+                    COALESCE(tks.is_TK10_Allow, '0') AS tk10Allow,
+                    COALESCE(tks.is_TK1_Req, '0') AS tk1Required,
+                    COALESCE(tks.is_TK2_Req, '0') AS tk2Required,
+                    COALESCE(tks.is_TK3_Req, '0') AS tk3Required,
+                    COALESCE(tks.is_TK4_Req, '0') AS tk4Required,
+                    COALESCE(tks.is_TK5_Req, '0') AS tk5Required,
+                    COALESCE(tks.is_TK6_Req, '0') AS tk6Required,
+                    COALESCE(tks.is_TK7_Req, '0') AS tk7Required,
+                    COALESCE(tks.is_TK8_Req, '0') AS tk8Required,
+                    COALESCE(tks.is_TK9_Req, '0') AS tk9Required,
+                    COALESCE(tks.is_TK10_Req, '0') AS tk10Required,
+                    ba.batch_status AS batchStatus
+          FROM      CapsPay.pa_batch_fee bf
+                    INNER JOIN capspay.pa_batch ba ON bf.batch_id = ba.batch_id
+                    INNER JOIN capspay.cl_project pr ON ba.project_id = pr.project_id
+                    INNER JOIN capspay.cl_client clc ON clc.client_id = pr.client_id
+                    INNER JOIN capspay.cf_fee_type ft ON bf.fee_type_id = ft.fee_type_id
+                                                         AND ft.is_deleted = 0
+                    LEFT OUTER JOIN capspay.cl_client_fee cf ON cf.fee_type_id = bf.fee_type_id
+                                                              AND cf.client_id = pr.client_id
+                                                              AND cf.is_deleted = 0
+                    LEFT OUTER JOIN capspay.sys_security_user usr ON bf.updated_by = usr.security_user_id
+                    LEFT OUTER JOIN capspay.su_tracking_key_set tks ON clc.tracking_key_set_id = tks.tracking_key_set_id
+                                                              AND tks.is_deleted = 0
+          WHERE     bf.is_deleted = 0
+                    AND bf.batch_id =  #{batch_id}
+          ORDER BY  ft.fee_type,
+                    bf.rate,
+                    bf.fee_type_id;  	  	
     </select>
     
 </mapper>

@@ -6,36 +6,35 @@
     
     <select id="getFeeWcCompList" parameterType ="java.lang.Long" resultType="com.capspay.dto.setup.FeeWorkersCompensationDto">
     
-    	SELECT t1.idfee_wcomp AS feeWorkersCompensationId
+    	SELECT t1.fee_wcomp_id AS feeWorkersCompensationId
             ,t1.work_comp_type AS workersCompensationType
             ,t1.update_count AS updateCount
       FROM 
-           cf_fee_wcomp t1
+           capspay.cf_fee_wcomp t1
       WHERE
-          t1.deleted = 0
-      AND t1.idfee_type = #{feeTypeId}
+          t1.is_deleted = 0
+      AND t1.fee_type_id = #{feeTypeId}
       ORDER BY t1.work_comp_type;
       
     </select>
      
     <update id="deleteAllFeeWorkersCompensations">
     	UPDATE cf_fee_wcomp 
-    	SET deleted = 1
+    	SET is_deleted = 1
     	WHERE idfee_type = #{feeTypeId}
     </update>
     
     <select id="getFeeTypeList" parameterType ="java.util.Map" resultType="com.capspay.dto.setup.FeeTypeDto">
     
-		SELECT t1.idfee_type AS feeTypeId,
+		SELECT  t1.fee_type_id AS feeTypeId,
 				t1.fee_type AS feeType,
 				t1.description AS description,
-				t1.acct_id AS accountId,
 				COALESCE(t1.rate, 0) AS rate,
-				t1.ratetype AS rateType,
-				t1.employee_type AS employeeType,
+				t1.rate_type AS rateType,
+				t1.Fee_Employee_Type AS employeeType,
 				t4.overhead_type AS overheadType,
-				t1.idoverhead_type AS overheadTypeId,
-				COALESCE(t1.idunionlocal, '') AS unionLocalId,
+				t1.overhead_type_id AS overheadTypeId,
+				COALESCE(t1.union_local_id, '') AS unionLocalId,
 				COALESCE(t1.not_before_client_payroll_weeks, 0) AS notBeforeClientPayrollWeeks,
 				COALESCE(t1.not_before_client_total_gross, 0) AS notBeforeClientTotalGross,
 				COALESCE(t1.min_invoice_amt, 0) AS minInvoiceAmount,
@@ -63,32 +62,32 @@
 				t1.is_based_on_wcomp AS isBasedOnWorkersCompensationType,
 				COALESCE(t1.is_gl_breakdown, 0) AS isGlBreakdown,
 				COALESCE(t1.is_allow_for_batch, 0) AS isAllowForBatch,
-				t1.idcontract AS contractId,
+				t1.contract_id AS contractId,
 				t1.not_before_pay_date AS notBeforePayDate,
-				t1.update_datetime AS updateDatetime,
-				t1.deleted AS deleted,
+				t1.updated_on AS updateDatetime,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
 				t2.user_id AS userId,
-				t1.idoverhead_type_cc costCodeOverheadTypeId,
-				t1.idoverhead_type_uf uploadFilesOverheadTypeId,
+				t1.overhead_type_cc_id costCodeOverheadTypeId,
+				t1.overhead_type_uf_id uploadFilesOverheadTypeId,
 				t5.overhead_type AS costCodeOverheadType,
 				t6.overhead_type AS uploadFilesOverheadType,
-				t1.update_user AS updateUser
-		FROM cf_fee_type t1
-			LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
-			LEFT OUTER JOIN cc_overhead_type t4 ON t1.idoverhead_type = t4.idoverhead_type AND t4.deleted = 0
-			LEFT OUTER JOIN cc_overhead_type t5 ON t1.idoverhead_type_cc = t5.idoverhead_type AND t5.deleted = 0
-			LEFT OUTER JOIN cc_overhead_type t6 ON t1.idoverhead_type_uf = t6.idoverhead_type AND t6.deleted = 0
-			WHERE t1.deleted = 0
+				t1.updated_by AS updateUser
+		FROM 	capspay.cf_fee_type t1
+				LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
+				LEFT OUTER JOIN capspay.cc_overhead_type t4 ON t1.overhead_type_id = t4.overhead_type_id AND t4.is_deleted = 0
+				LEFT OUTER JOIN capspay.cc_overhead_type t5 ON t1.overhead_type_cc_id = t5.overhead_type_id AND t5.is_deleted = 0
+				LEFT OUTER JOIN capspay.cc_overhead_type t6 ON t1.overhead_type_uf_id = t6.overhead_type_id AND t6.is_deleted = 0
+		WHERE t1.is_deleted = 0
 		<!-- and t1.fee_type like #feetype:varchar# local filter enabled-->
 		ORDER BY ${orderCols}
 		OFFSET #{startIndex} ROWS FETCH NEXT 100 ROWS ONLY
 	      
     </select>
     <select id="getTotalFeeType" resultType="java.lang.Long">
-    	SELECT  COUNT(t1.idfee_type)
-		FROM    cf_fee_type t1
-		WHERE   t1.deleted = 0
+    	SELECT  COUNT(t1.fee_type_id)
+		FROM    capspay.cf_fee_type t1
+		WHERE   t1.is_deleted = 0
     </select>
 </mapper>
 

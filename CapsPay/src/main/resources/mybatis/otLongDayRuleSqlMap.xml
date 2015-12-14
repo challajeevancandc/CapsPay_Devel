@@ -6,23 +6,23 @@
 
     <select id="getOTLongDayRuleList" resultType="com.capspay.dto.rules.OtLongDayRuleDto">
 	
-		SELECT  t1.idrule_long_day AS otLongDayRuleId,
+		SELECT  t1.rule_long_day_id AS otLongDayRuleId,
 				t1.long_day_name AS longDayName,
 				t1.description AS description,
 				t1.is_active AS isActive,
 				t1.number_of_hours AS numberOfHours,
 				COALESCE(t1.penalty_start_hours, 0.00) AS penaltyStartHours,
-				t1.elapsed_hours AS elapsedHours,
-				t1.include_travel AS includeTravel,
-				COALESCE(t1.replace_hours_after_penalty, 0) AS replaceHoursAfterPenalty,
-				t1.deleted AS deleted,
+				t1.is_elapsed_hours AS elapsedHours,
+				t1.is_include_travel AS includeTravel,
+				COALESCE(t1.is_replace_hours_after_penalty, 0) AS replaceHoursAfterPenalty,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
-				t1.update_datetime AS updateDatetime,
+				t1.updated_by AS updateUser,
+				t1.updated_on AS updateDatetime,
            		t2.user_id AS userId
-		FROM hg_rule_long_day t1
-			INNER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
-		WHERE t1.deleted = 0
+		FROM capspay.hg_rule_long_day t1
+			INNER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
+		WHERE t1.is_deleted = 0
 		ORDER BY t1.long_day_name
 	    	
     </select>
@@ -30,9 +30,9 @@
     <select id="getOtLongDayRuleEfectiveDateList" parameterType ="java.lang.Long" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
 
 		SELECT DISTINCT t1.effective_date AS effectiveDate
-		FROM hg_rule_long_day_detail t1
-		WHERE t1.idrule_long_day = #{otLongDayRuleId}
-			AND deleted = 0
+		FROM capspay.hg_rule_long_day_detail t1
+		WHERE t1.rule_long_day_id = #{otLongDayRuleId}
+			AND is_deleted = 0
 		ORDER BY t1.effective_date DESC
 		OFFSET 0 ROWS FETCH NEXT 50 ROWS ONLY 
 		
@@ -40,7 +40,7 @@
     
     <select id="getOTLongDayRuleDetailList" parameterType ="java.util.Map" resultType="com.capspay.dto.rules.OtLongDayRuleDetailDto">
 
-		SELECT  t1.idrule_long_day_detail AS otLongDayRuleDetailId,
+		SELECT  t1.rule_long_day_detail_id AS otLongDayRuleDetailId,
 				t1.effective_date AS effectiveDate,
 				t1.intervals AS intervals,
 				t1.length_mins AS lengthInMinutes,
@@ -52,23 +52,23 @@
 				t1.day_7_penalty AS day7Penalty,
 				t1.hol_type AS holidayType,
 				t1.hol_penalty AS holidayPenalty,
-				t1.idrule_long_day AS otLongDayRuleId,
+				t1.rule_long_day_id AS otLongDayRuleId,
 				t1.band_num AS bandNumber,
-				t1.deleted AS deleted
-		FROM hg_rule_long_day_detail t1
-		WHERE t1.idrule_long_day = #{otLongDayRuleId}
-		AND t1.deleted = 0
+				t1.is_deleted AS is_deleted
+		FROM capspay.hg_rule_long_day_detail t1
+		WHERE t1.rule_long_day_id = #{otLongDayRuleId}
+		AND t1.is_deleted = 0
 		AND t1.effective_date =
 	            <![CDATA[
 		           (SELECT MAX(effective_date)
-		            FROM   hg_rule_long_day_detail
-		            WHERE  idrule_long_day = #{otLongDayRuleId}
-		                   AND deleted = 0
+		            FROM   capspay.hg_rule_long_day_detail
+		            WHERE  rule_long_day_id = #{otLongDayRuleId}
+		                   AND is_deleted = 0
 		                   AND effective_date <= #{effectiveDate}
 		           )
 	           ]]>
 		ORDER BY
-		t1.idrule_long_day,
+		t1.rule_long_day_id,
 		t1.band_num; 
      	
      </select>

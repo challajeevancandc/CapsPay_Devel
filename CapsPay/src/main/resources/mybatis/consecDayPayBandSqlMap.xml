@@ -6,51 +6,50 @@
 
 	<select id="getConsecDayPayBandDetailList" resultType="com.capspay.dto.rules.ConsecDayPayBandDetailDto">
     
-		SELECT  t1.idconsec_day_pay_band_detail AS consecutiveDayPayBandDetailId,
-				t1.band_num AS bandNumber,
-				t1.effective_date AS effectiveDate,
-				t1.band_repeat_count AS bandRepeatCount,
-				t1.elapsed_hrs AS elapsedHours,
-				t1.pay_code AS payCode,
-				t1.pay_rate_src AS payRateSrc,
-				t1.pay_hours AS payHours,
-				t1.pension_code AS pensionCode,
-				t1.pension_hours AS pensionHours,
-				t1.idconsec_day_pay_band AS consecutiveDayPayBandId,
-				t1.deleted AS deleted
-		FROM hg_consec_day_pay_band_detail t1
-		WHERE t1.idconsec_day_pay_band = #{consecutiveDayPayBandId}
-			AND t1.deleted = 0
-			AND t1.effective_date = <![CDATA[
-			           (SELECT MAX(effective_date)
-			            FROM   hg_consec_day_pay_band_detail
-			            WHERE  idconsec_day_pay_band = #{consecutiveDayPayBandId}
-			                   AND deleted = 0
-			                   AND effective_date <= #{effectiveDate}
-			           )
-	        		]]>
-		ORDER BY
-			t1.idconsec_day_pay_band,
-			t1.band_num; 
+		
+          SELECT    t1.consec_day_pay_band_detail_id AS consecutiveDayPayBandDetailId,
+                    t1.band_num AS bandNumber,
+                    t1.effective_date AS effectiveDate,
+                    t1.band_repeat_count AS bandRepeatCount,
+                    t1.elapsed_hrs AS elapsedHours,
+                    t1.pay_code AS payCode,
+                    t1.pay_rate_src AS payRateSrc,
+                    t1.pay_hours AS payHours,
+                    t1.pension_code AS pensionCode,
+                    t1.pension_hours AS pensionHours,
+                    t1.consec_day_pay_band_id AS consecutiveDayPayBandId,
+                    t1.is_deleted AS is_deleted
+          FROM      capspay.hg_consec_day_pay_band_detail t1
+          WHERE     t1.consec_day_pay_band_id = #{consecutiveDayPayBandId}
+                    AND t1.is_deleted = 0
+                    AND t1.effective_date = <![CDATA[( SELECT    MAX(effective_date)
+                                              FROM      capspay.hg_consec_day_pay_band_detail
+                                              WHERE     consec_day_pay_band_id = #{consecutiveDayPayBandId}
+                                                        AND is_deleted = 0
+                                                        AND effective_date <= #{effectiveDate}
+                                            )]]>
+          ORDER BY  t1.consec_day_pay_band_id,
+                    t1.band_num; 
+    	
     	
     </select>
     
     <select id="getConsecDayPayBandList" resultType="com.capspay.dto.rules.ConsecDayPayBandDto">
 
-		SELECT  t1.idconsec_day_pay_band AS consecutiveDayPayBandId,
+		SELECT  t1.consec_day_pay_band_id AS consecutiveDayPayBandId,
 				t1.pay_band_name AS payBandName,
 				t1.description AS description,
 				t1.is_active AS isActive,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
-				t1.update_datetime AS updateDatetime,
+				t1.updated_by AS updateUser,
+				t1.updated_on AS updateDatetime,
 				t2.user_id AS userId,
 				row_number ()
 		         OVER(ORDER BY PAY_BAND_NAME ASC) - 1 AS detailIndex
-		FROM hg_consec_day_pay_band t1
-			INNER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
-		WHERE t1.deleted = 0
+		FROM capspay.hg_consec_day_pay_band t1
+			INNER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
+		WHERE t1.is_deleted = 0
 		ORDER BY t1.pay_band_name; 
 
     	
@@ -60,9 +59,9 @@
 
 		SELECT DISTINCT
 			t1.effective_date AS effectiveDate
-		FROM hg_consec_day_pay_band_detail t1
-		WHERE t1.idconsec_day_pay_band = #{consecutiveDayPayBandId}
-			AND deleted = 0
+		FROM capspay.hg_consec_day_pay_band_detail t1
+		WHERE t1.consec_day_pay_band_id = #{consecutiveDayPayBandId}
+			AND is_deleted = 0
 		ORDER BY t1.effective_date DESC
 		OFFSET 0 ROWS FETCH NEXT 50 ROWS only ;
     

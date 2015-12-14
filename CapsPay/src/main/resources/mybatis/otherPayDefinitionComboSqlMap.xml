@@ -6,11 +6,11 @@
     
     <select id="getOtherPayComboList" resultType="com.capspay.dto.system.OtherPayDefinitionComboDto">
     
-	SELECT t1.idother_pay_definition AS otherPayDefinitionId,
+	SELECT t1.other_pay_definition_id AS otherPayDefinitionId,
 			t1.other_pay_code AS otherPayCode,
 			t1.description AS description
-	FROM as_other_pay_definition t1 WITH (NOLOCK)
-	WHERE deleted = 0
+	FROM capspay.as_other_pay_definition t1 WITH (NOLOCK)
+	WHERE is_deleted = 0
 	ORDER BY t1.other_pay_code; 
     
     </select>

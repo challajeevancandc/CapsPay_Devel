@@ -5,39 +5,39 @@
 <mapper namespace="projectHeaderComboSqlMap">
     
     <select id="getProjectHeaderComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ProjectHeaderComboDto">
-     	SELECT  t1.idProject AS projectId,
+     	SELECT  t1.project_id AS projectId,
 		        t1.Proj_Name AS projectName,
-		        t1.idTracking_key_set AS trackingKeySetId,
+		        t1.tracking_key_set_id AS trackingKeySetId,
 		        t1.contract_type AS contractType,
-		        t1.idClient AS clientId,
-		        t1.Deleted AS deleted,
+		        t1.client_id AS clientId,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_user AS updateUser
-		FROM    cl_project t1
-		        INNER JOIN ( SELECT pr.idProject,
-		                            MAX(CASE WHEN pr.update_datetime > COALESCE(ba.update_datetime, GETDATE())
-		                                     THEN pr.update_datetime
-		                                     ELSE COALESCE(ba.update_datetime, GETDATE())
+		        t1.updated_by AS updateUser
+		FROM    capspay.cl_project t1
+		        INNER JOIN ( SELECT pr.project_id,
+		                            MAX(CASE WHEN pr.updated_on > COALESCE(ba.updated_on, GETDATE())
+		                                     THEN pr.updated_on
+		                                     ELSE COALESCE(ba.updated_on, GETDATE())
 		                                END) batch_work_date
-		                     FROM   cl_project pr
-		                            LEFT OUTER JOIN pa_batch ba ON pr.idProject = ba.idProject
-		                                                           AND ba.deleted = 0
-		                     WHERE  pr.idClient = #{clientId}
-		                            AND pr.deleted = 0
-		                     GROUP BY pr.idProject
+		                     FROM   capspay.cl_project pr
+		                            LEFT OUTER JOIN capspay.pa_batch ba ON pr.project_id = ba.project_id
+		                                                           AND ba.is_deleted = 0
+		                     WHERE  pr.client_id = #{clientId}
+		                            AND pr.is_deleted = 0
+		                     GROUP BY pr.project_id
 		                     ORDER BY batch_work_date DESC,
-		                            pr.idProject
+		                            pr.project_id
 		                            OFFSET 0 ROWS FETCH NEXT 1000 ROWS ONLY
-		                   ) t2 ON t1.idProject = t2.idProject
-		WHERE   Deleted = 0
-		        AND t1.idClient = #{clientId}
-		        AND ( 0 = #{projectId} OR t1.idProject = #{projectId})
-		ORDER BY t1.Proj_Name,
-		        t1.idProject;
+		                   ) t2 ON t1.project_id = t2.project_id
+		WHERE   is_deleted = 0
+		        AND t1.client_id = #{clientId}
+		        AND ( 0 = #{projectId} OR t1.project_id = #{projectId})
+		ORDER BY t1.proj_name,
+		        t1.project_id;
     </select>
     
     <select id="getRecentProjectHeaderComboListByClientId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ProjectHeaderComboDto">
-    	EXEC rp_get_recent_projects #idclient:integer#  
+    	EXEC rp_get_recent_projects #{clientId}  
     </select>
 
 </mapper>

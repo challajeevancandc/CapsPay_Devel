@@ -5,12 +5,11 @@
 <mapper namespace="nonSymmetryTaxSqlMap">
 <select id="getNonSymmetryTaxList" resultType="com.capspay.dto.system.NonSymmetryTaxDto">
 
-	SELECT t1.idtax_non_symmetry AS nonSymmetryTaxId,
-           t1.idTax_type AS taxTypeId,
-           t1.idTax_type_to_replace AS taxTypeToReplaceId,
-           t1.idEor AS eorId,
+		SELECT t1.tax_non_symmetry_id AS nonSymmetryTaxId,
+           t1.tax_type_id AS taxTypeId,
+           t1.tax_type_to_replace_id AS taxTypeToReplaceId,
            t1.is_all_employee_types_except_corps AS isAllEmployeeTypesExceptCorporation,
-           t1.idemployee_type AS employeeTypeId,
+           t1.employee_type_id AS employeeTypeId,
            t1.effective_date AS effectiveDate,
            t1.calc_on AS calculateOn,
            t1.calc_by AS calculateBy,
@@ -44,54 +43,50 @@
            prtt.description AS taxTypeDescription,
            prtt.tax_type AS taxType,
            COALESCE(prtt2.tax_type, '') AS replaceTaxType,
-           COALESCE(eor.corp_code, '') AS corpCode,
-           COALESCE(clc.client_name, '') AS clientName,
            COALESCE(emType.employee_type, '') AS employeeType,
            t1.is_exclude_client AS isExcludeClient,
            t1.is_active AS isActive,
-           t1.Deleted AS deleted,
+           t1.is_deleted AS deleted,
            t1.update_count AS updateCount,
-           t1.update_datetime AS updateDatetime,
-           t1.update_user AS updateUser,
-           t2.USER_ID AS userId
-    FROM   pr_tax_non_symmetry t1
-	INNER JOIN pr_tax_type prtt ON prtt.idTax_type = t1.idTax_type
-	LEFT JOIN  sys_security_user t2 ON t2.idSecurity_user = t1.update_user
-	LEFT JOIN  aa_eor eor ON eor.ideor = t1.idEor
-	LEFT JOIN  cl_client clc ON clc.idClient = t1.idClient
-               AND clc.deleted = 0
-	LEFT JOIN  pr_tax_type prtt2 ON prtt2.idTax_type = t1.idTax_type_to_replace
-	LEFT JOIN  aa_employee_type emType ON emType.idemployee_type = t1.idemployee_type
-               AND emType.deleted = 0
-	WHERE t1.deleted = 0
+           t1.updated_on AS updateDatetime,
+           t1.updated_by AS updateUser,
+           t2.user_id AS userId
+    FROM   capspay.pr_tax_non_symmetry t1
+	INNER JOIN capspay.pr_tax_type prtt ON prtt.tax_type_id = t1.tax_type_id
+	LEFT JOIN  capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+	LEFT JOIN  capspay.pr_tax_type prtt2 ON prtt2.tax_type_id = t1.Tax_Type_To_Replace_Id
+	LEFT JOIN  capspay.aa_employee_type emType ON emType.employee_type_id = t1.employee_type_id
+               AND emType.is_deleted = 0
+	WHERE t1.is_deleted = 0
 	ORDER BY prtt.sort_order,
   			 t1.effective_date; 
 </select>
 
 <select id="getNonSymmetryTaxClientListForTax" parameterType="java.lang.Long" resultType="com.capspay.dto.system.NonSymmetryTaxClientDto">
-	SELECT  t1.idtax_non_symmetry_client AS nonSymmetryTaxClientId,
-	        t1.idtax_non_symmetry AS nonSymmetryTaxId,
-	        t1.idclient AS clientId,
+
+	SELECT  t1.tax_non_symmetry_client_id AS nonSymmetryTaxClientId,
+	        t1.tax_non_symmetry_id AS nonSymmetryTaxId,
+	        t1.client_id AS clientId,
 	        cl.Client_Name AS clientName,
 	        cl.am_customer_num AS amCustomerNum,
-	        t1.Deleted AS deleted,
+	        t1.is_deleted AS deleted,
 	        t1.update_count AS updateCount,
-	        t1.update_datetime AS updateDatetime,
-	        t1.update_user AS updateUser
-	FROM    pr_tax_non_symmetry_client t1
-	LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
-	INNER JOIN cl_client cl ON cl.idClient = t1.idclient
-	           AND cl.deleted = 0
-	WHERE   t1.deleted = 0
-	        AND t1.idtax_non_symmetry = #{nonSymmetryTaxId};
+	        t1.updated_on AS updateDatetime,
+	        t1.updated_by AS updateUser
+	FROM    capspay.pr_tax_non_symmetry_client t1
+	LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+	INNER JOIN capspay.cl_client cl ON cl.client_id = t1.client_id
+	           AND cl.is_deleted = 0
+	WHERE   t1.is_deleted = 0
+	        AND t1.tax_non_symmetry_id = #{nonSymmetryTaxId};
 </select>
 
 <update id="deleteNonSymmetryTaxClientListForTax" parameterType="java.util.Map">
-    UPDATE  pr_tax_non_symmetry_client
-	SET     Deleted = 1,
+    UPDATE  capspay.pr_tax_non_symmetry_client
+	SET     is_deleted = 1,
 	        update_count = update_count + 1,
-	        update_datetime = GETDATE(),
-	        update_user = #{updateUser}
+	        updated_on = GETDATE(),
+	        updated_by = #{updateUser}
 	WHERE   idtax_non_symmetry = #{nonSymmetryTaxId};
 </update>
 </mapper>

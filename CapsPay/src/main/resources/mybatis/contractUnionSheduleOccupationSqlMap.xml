@@ -4,136 +4,149 @@
 
 <mapper namespace="contractUnionSheduleOccupationSqlMap">
     <select id="getContractUnionScheduleOccupationComboListByScheduleId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto">
-		<![CDATA[
-	   SELECT distinct 
-           t1.IDSCHEDULE AS contractUnionScheduleId
-          ,t1.OCC_CODE AS occupationCode
-          ,t1.DESCRIPTION AS description
-          ,CASE WHEN ( t1.GUARANTEE_DAYS > 0 OR t1.GUARANTEE_HOURS > 0 )
-                THEN t1.GUARANTEE_DAYS
-                ELSE s.GUARANTEE_DAYS END AS guaranteeDays
-          ,CASE WHEN ( t1.GUARANTEE_DAYS > 0 OR t1.GUARANTEE_HOURS > 0 )
-                THEN t1.GUARANTEE_HOURS
-                ELSE s.GUARANTEE_HRS END AS guaranteeHours
-          ,CASE WHEN ( t1.DISTANT_GUARANTEE_DAYS > 0 OR t1.DISTANT_GUARANTEE_HOURS > 0 )
-                THEN t1.DISTANT_GUARANTEE_DAYS
-                ELSE s.DISTANT_GUARANTEE_DAYS END AS distantGuaranteeDays
-          ,CASE WHEN ( t1.DISTANT_GUARANTEE_DAYS > 0 OR t1.DISTANT_GUARANTEE_HOURS > 0 )
-                THEN t1.DISTANT_GUARANTEE_HOURS
-                ELSE s.DISTANT_GUARANTEE_HRS END AS distantGuaranteeHours
-          ,COALESCE(t2.work_zone,'') AS workZone
-          ,COALESCE(t2.SCALE_RATE,0) AS scaleRate
-          ,COALESCE(t2.DISTANT_SCALE_RATE,0) AS distantScaleRate
-          ,COALESCE(t2.HOURLY_SCALE_RATE,0) AS hourlyScaleRate
-          ,COALESCE(t2.HOURLY_SCALE_OT_RATE,0) AS hourlyScaleOtRate
-          ,COALESCE(t2.DISTANT_HOURLY_SCALE_OT_RATE,0) AS distantHourlyScaleOtRate
-          ,COALESCE(t2.RATE_UNITS,'0') AS rateUnits
-          ,CASE WHEN s.pay_prod_fee = 0 THEN 0 ELSE COALESCE(t2.scale_prod_fee,0) END AS scaleProdFee
-          ,CASE WHEN s.pay_prod_fee = 0 THEN '' ELSE COALESCE(t2.scale_prod_fee_units,'') END AS scaleProdFeeUnits
-          ,CASE WHEN s.pay_prod_fee = 0 THEN 0 ELSE COALESCE(t2.distant_scale_prod_fee,0) END AS distantScaleProdFee
-          ,t1.IDSCHEDULEOCCUPATION AS contractUnionScheduleOccupationId
-          ,t1.DELETED AS deleted
-          ,t1.UPDATE_COUNT AS updateCount
-          ,t1.UPDATE_USER AS updateUser
-      FROM 
-          hg_schedule_occupation t1
-          INNER JOIN hg_schedule s ON t1.idschedule = s.idschedule AND s.deleted = 0
-          LEFT OUTER JOIN hg_scale_rate t2 
-          ON t1.idScheduleOccupation = t2.idScheduleOccupation
-          AND t2.Deleted = 0
-          AND t1.Deleted = 0
-          AND t1.is_active = 1
-	  LEFT OUTER JOIN (
-		SELECT dr.idScheduleOccupation, MAX(effective_date) AS effective_date
-		FROM hg_scale_rate dr
-		inner join hg_schedule_occupation drso 
-		      on dr.idScheduleOccupation = drso.idScheduleOccupation
-		      and drso.idSchedule = #{contractUnionScheduleId}
-		      and drso.deleted = 0
-		      and dr.deleted = 0
-	                WHERE dr.effective_date < GETDATE() 
-			GROUP BY dr.idScheduleOccupation
-		) srmax
-          ON srmax.idScheduleOccupation = t1.idScheduleOccupation
-      WHERE
-          t1.IDSCHEDULE = #{contractUnionScheduleId}
-          AND (srmax.effective_date IS NULL OR t2.effective_date = srmax.effective_date)
-          AND t1.Deleted = 0
-      ORDER BY
-          t1.OCC_CODE,
-          t1.DESCRIPTION;
-          ]]>     
+<!-- 		 -->
+			   SELECT DISTINCT
+		        t1.schedule_id AS contractUnionScheduleId ,
+		        t1.occ_code AS occupationCode ,
+		        t1.description AS description ,
+		        CASE WHEN ( t1.guarantee_days > 0
+		                    OR t1.guarantee_hours > 0
+		                  ) THEN t1.guarantee_days
+		             ELSE s.guarantee_days
+		        END AS guaranteeDays ,
+		        CASE WHEN ( t1.guarantee_days > 0
+		                    OR t1.guarantee_hours > 0
+		                  ) THEN t1.guarantee_hours
+		             ELSE s.guarantee_hrs
+		        END AS guaranteeHours ,
+		        CASE WHEN ( t1.distant_guarantee_days > 0
+		                    OR t1.distant_guarantee_hours > 0
+		                  ) THEN t1.distant_guarantee_days
+		             ELSE s.distant_guarantee_days
+		        END AS distantGuaranteeDays ,
+		        CASE WHEN ( t1.distant_guarantee_days > 0
+		                    OR t1.distant_guarantee_hours > 0
+		                  ) THEN t1.distant_guarantee_hours
+		             ELSE s.distant_guarantee_hrs
+		        END AS distantGuaranteeHours ,
+		        COALESCE(t2.work_zone, '') AS workZone ,
+		        COALESCE(t2.scale_rate, 0) AS scaleRate ,
+		        COALESCE(t2.distant_scale_rate, 0) AS distantScaleRate ,
+		        COALESCE(t2.hourly_scale_rate, 0) AS hourlyScaleRate ,
+		        COALESCE(t2.hourly_scale_ot_rate, 0) AS hourlyScaleOtRate ,
+		        COALESCE(t2.distant_hourly_scale_ot_rate, 0) AS distantHourlyScaleOtRate ,
+		        COALESCE(t2.rate_units, '0') AS rateUnits ,
+		        CASE WHEN s.is_pay_prod_fee = 0 THEN 0
+		             ELSE COALESCE(t2.scale_prod_fee, 0)
+		        END AS scaleProdFee ,
+		        CASE WHEN s.is_pay_prod_fee = 0 THEN ''
+		             ELSE COALESCE(t2.scale_prod_fee_units, '')
+		        END AS scaleProdFeeUnits ,
+		        CASE WHEN s.is_pay_prod_fee = 0 THEN 0
+		             ELSE COALESCE(t2.distant_scale_prod_fee, 0)
+		        END AS distantScaleProdFee ,
+		        t1.schedule_occupation_id AS contractUnionScheduleOccupationId ,
+		        t1.is_deleted AS is_deleted ,
+		        t1.update_count AS updateCount ,
+		        t1.updated_by AS updateUser
+		 FROM   capspay.hg_schedule_occupation t1
+		        INNER JOIN capspay.hg_schedule s ON t1.schedule_id = s.schedule_id
+		                                    AND s.is_deleted = 0
+		        LEFT OUTER JOIN capspay.hg_scale_rate t2 ON t1.schedule_occupation_id = t2.schedule_occupation_id
+		                                            AND t2.is_deleted = 0
+		                                            AND t1.is_deleted = 0
+		                                            AND t1.is_active = 1
+		        LEFT OUTER JOIN <![CDATA[( SELECT    dr.schedule_occupation_id ,
+		                                    MAX(effective_date) AS effective_date
+		                          FROM      capspay.hg_scale_rate dr
+		                                    INNER JOIN capspay.hg_schedule_occupation drso ON dr.schedule_occupation_id = drso.schedule_occupation_id
+		                                                              AND drso.schedule_id = #{contractUnionScheduleId}
+		                                                              AND drso.is_deleted = 0
+		                                                              AND dr.is_deleted = 0
+		                          WHERE     dr.effective_date < GETDATE()
+		                          GROUP BY  dr.schedule_occupation_id
+		                        )]]> srmax ON srmax.schedule_occupation_id = t1.schedule_occupation_id
+		 WHERE  t1.schedule_id = #{contractUnionScheduleId}
+		        AND ( srmax.effective_date IS NULL
+		              OR t2.effective_date = srmax.effective_date
+		            )
+		        AND t1.is_deleted = 0
+		 ORDER BY t1.OCC_CODE ,
+		        t1.DESCRIPTION;
     </select>
     
      <select id="getContractUnionScheduleOccupationList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationDto">
-           SELECT
-           t1.IDSCHEDULEOCCUPATION as contractUnionScheduleOccupationId
-          ,t1.OCC_CODE as occupationCode
-          ,t1.DESCRIPTION as description
-
-          ,CASE WHEN ( t1.GUARANTEE_DAYS > 0 OR t1.GUARANTEE_HOURS > 0 )
-                THEN t1.GUARANTEE_DAYS
-                ELSE s.GUARANTEE_DAYS END AS guaranteeDays
-          ,CASE WHEN ( t1.GUARANTEE_DAYS > 0 OR t1.GUARANTEE_HOURS > 0 )
-                THEN t1.GUARANTEE_HOURS
-                ELSE s.GUARANTEE_HRS END AS guaranteeHours
-          ,CASE WHEN ( t1.DISTANT_GUARANTEE_DAYS > 0 OR t1.DISTANT_GUARANTEE_HOURS > 0 )
-                THEN t1.DISTANT_GUARANTEE_DAYS
-                ELSE s.DISTANT_GUARANTEE_DAYS END AS distantGuaranteeDays
-          ,CASE WHEN ( t1.DISTANT_GUARANTEE_DAYS > 0 OR t1.DISTANT_GUARANTEE_HOURS > 0 )
-                THEN t1.DISTANT_GUARANTEE_HOURS
-                ELSE s.DISTANT_GUARANTEE_HRS END AS distantGuaranteeHours
-
-          ,t1.AM_OCC_CODE as amOccCode
-          ,t1.wcomp_type_code as workersCompensationTypeCode
-          ,t1.wcomp_fee_override as workersCompensationFeeOverride
-          ,t1.union_occ_code as unionOccupationCode
-          ,t1.IDSCHEDULE as contractUnionScheduleId
-          ,coalesce(t1.calc_prod_fee, s.pay_prod_fee, 0) as isCalcProdFee
-          ,t1.is_allowed_for_corp as isAllowedForCorp
-          ,t1.is_talent as isTalent
-          ,t1.is_active as isActive
-          ,t1.DELETED as deleted
-          ,t1.UPDATE_COUNT as updateCount
-          ,t1.UPDATE_USER as updateUser
-          ,t1.update_datetime as updateDatetime
-          ,t1.is_NYMTF AS isNyMtf
-      FROM 
-          hg_schedule_occupation t1
-          INNER JOIN hg_schedule s ON t1.idschedule = s.idschedule AND s.deleted = 0
-      WHERE
-          t1.IDSCHEDULE = #{contractUnionScheduleId}
-          AND t1.Deleted = 0
-          AND t1.is_active = #{isActive} 
-      ORDER BY
-          t1.OCC_CODE;
+		SELECT  t1.schedule_occupation_id AS contractUnionScheduleOccupationId,
+		        t1.occ_code AS occupationCode,
+		        t1.description AS description,
+		        CASE WHEN ( t1.guarantee_days > 0
+		                    OR t1.guarantee_hours > 0
+		                  ) THEN t1.guarantee_days
+		             ELSE s.guarantee_days
+		        END AS guaranteeDays,
+		        CASE WHEN ( t1.guarantee_days > 0
+		                    OR t1.guarantee_hours > 0
+		                  ) THEN t1.guarantee_hours
+		             ELSE s.guarantee_hrs
+		        END AS guaranteeHours,
+		        CASE WHEN ( t1.distant_guarantee_days > 0
+		                    OR t1.distant_guarantee_hours > 0
+		                  ) THEN t1.distant_guarantee_days
+		             ELSE s.distant_guarantee_days
+		        END AS distantGuaranteeDays,
+		        CASE WHEN ( t1.distant_guarantee_days > 0
+		                    OR t1.distant_guarantee_hours > 0
+		                  ) THEN t1.distant_guarantee_hours
+		             ELSE s.distant_guarantee_hrs
+		        END AS distantGuaranteeHours,
+		        t1.am_occ_code AS amOccCode,
+		        t1.wcomp_type_code AS workersCompensationTypeCode,
+		        t1.wcomp_fee_override AS workersCompensationFeeOverride,
+		        t1.union_occ_code AS unionOccupationCode,
+		        t1.schedule_id AS contractUnionScheduleId,
+		        COALESCE(t1.is_calc_prod_fee, s.is_pay_prod_fee, 0) AS isCalcProdFee,
+		        t1.is_allowed_for_corp AS isAllowedForCorp,
+		        t1.is_talent AS isTalent,
+		        t1.is_active AS isActive,
+		        t1.is_deleted AS is_deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
+		        t1.updated_on AS updateDatetime,
+		        t1.is_nymtf AS isNyMtf
+		FROM    capspay.hg_schedule_occupation t1
+		        INNER JOIN capspay.hg_schedule s ON t1.schedule_id = s.schedule_id
+		                                            AND s.is_deleted = 0
+		WHERE   t1.schedule_id = #{contractUnionScheduleId}
+		        AND t1.Is_Deleted = 0
+		        AND t1.Is_Active = 1
+		ORDER BY t1.occ_code;
      </select>
      
     <select id="checkScheduleOccupationInUseInPayCard" parameterType="java.lang.Long" resultType="java.lang.Long">
-     	SELECT MAX(t1.idBatch) AS inUse 
-      	FROM 
-          pc_pay_card t1
-		  INNER JOIN em_occupation t5 ON t5.idOccupation = t1.idOccupation AND t5.Deleted = 0
-      	WHERE
-          t5.idScheduleOccupation = #{contractUnionScheduleOccupationId}
-          AND t1.Deleted = 0;
+		SELECT  MAX(t1.batch_id) AS inUse
+		FROM    capspay.tc_timecard_header t1
+		        INNER JOIN capspay.em_occupation t5 ON t5.occupation_id = t1.occupation_id
+		                                               AND t5.is_deleted = 0
+		WHERE   t5.schedule_occupation_id = #{contractUnionScheduleOccupationId}
+		        AND t1.is_deleted = 0;
+          
   	</select>
   
    	<select id="checkScheduleOccupationInUseOnDay" parameterType="java.lang.Long" resultType="java.lang.Long">
-      SELECT MAX(t2.idBatch) AS inUse 
-      FROM 
-          tc_timecard_day t1
-          INNER JOIN pc_pay_card t2 ON t1.idTimecard_header = t2.idTimecard_header AND t2.Deleted = 0
-	  INNER JOIN hg_schedule_occupation t5 ON t5.idScheduleOccupation = t1.idScheduleOccupation AND t5.Deleted = 0
-      WHERE
-          t5.idScheduleOccupation = #{contractUnionScheduleOccupationId}
-          AND t1.Deleted = 0;
+		SELECT    MAX(t2.batch_id) AS inUse
+		FROM      capspay.tc_timecard_day t1
+		          INNER JOIN capspay.tc_timecard_header t2 ON t1.timecard_header_id = t2.timecard_header_id
+		                                                      AND t2.is_deleted = 0
+		          INNER JOIN capspay.hg_schedule_occupation t5 ON t5.schedule_occupation_id = t1.schedule_occupation_id
+		                                                        AND t5.is_deleted = 0
+		WHERE     t5.schedule_occupation_id = #{contractUnionScheduleOccupationId}
+		          AND t1.is_deleted = 0;
   	</select>
   
   	<select id="getContractUnionScheduleOccupationListByColumns" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationDto">
   		SELECT  DISTINCT
-		        t1.idScheduleOccupation AS contractUnionScheduleOccupationId,
-		        t1.idSchedule AS contractUnionScheduleId,
+		        t1.schedule_occupation_id AS contractUnionScheduleOccupationId,
+		        t1.schedule_id AS contractUnionScheduleId,
 		        t1.occ_code AS occupationCode,
 		        t1.description AS description,
 		        t1.am_occ_code AS amOccCode,
@@ -141,28 +154,28 @@
 		        t1.distant_guarantee_hours AS distantGuaranteeHours,
 		        t1.guarantee_days AS guaranteeDays,
 		        t1.distant_guarantee_days AS distantGuaranteeDays,
-		        t1.calc_prod_fee AS isCalcProdFee,
+		        t1.is_calc_prod_fee AS isCalcProdFee,
 		        t1.wcomp_type_code AS workersCompensationTypeCode,
 		        t1.wcomp_fee_override AS workersCompensationFeeOverride,
 		        t1.union_occ_code AS unionOccupationCode,
 		        t1.is_talent AS isTalent,
 		        t1.is_active AS isActive,
-		        t1.Deleted AS deleted,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_datetime AS updateDatetime,
-		        t1.update_user AS updateUser,
+		        t1.updated_on AS updateDatetime,
+		        t1.updated_by AS updateUser,
 		        t2.user_id AS userId,
 		        hgc.contract_name AS contractName,
 		        ul.union_id AS unionId
-		FROM    hg_schedule_occupation t1
-		        LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
-		        INNER JOIN hg_schedule hgs ON hgs.idSchedule = t1.idSchedule
-		                                      AND hgs.deleted = 0
-		        INNER JOIN hg_union_contract hguc ON hguc.idUnionContract = hgs.idUnionContract
-		                                             AND hguc.deleted = 0
-		        INNER JOIN hg_contract hgc ON hgc.idContract = hguc.idContract
-		        INNER JOIN ax_union_local ul ON ul.idunionlocal = hguc.idunionlocal
-		WHERE   t1.deleted = 0
+		FROM    capspay.hg_schedule_occupation t1
+		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		        INNER JOIN capspay.hg_schedule hgs ON hgs.schedule_id = t1.schedule_id
+		                                      AND hgs.is_deleted = 0
+		        INNER JOIN capspay.hg_union_contract hguc ON hguc.union_contract_id = hgs.union_contract_id
+		                                             AND hguc.is_deleted = 0
+		        INNER JOIN capspay.hg_contract hgc ON hgc.contract_id = hguc.contract_id
+		        INNER JOIN capspay.ax_union_local ul ON ul.union_local_id = hguc.union_local_id
+		WHERE   t1.is_deleted = 0
 		        AND t1.is_active = 1
 		        ${whereClause}
 		ORDER BY t1.description;

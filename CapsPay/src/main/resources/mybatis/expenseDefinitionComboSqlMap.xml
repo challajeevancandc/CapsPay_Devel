@@ -4,12 +4,12 @@
 
 <mapper namespace="expenseDefinitionComboSqlMap">
     <select id="getexpenseDefinitionComboList" resultType="com.capspay.dto.system.ExpenseDefinitionDto">
-	SELECT  t1.idexpense_definition AS expenseDefinitionId,
-			t1.expense_code AS expenseCode,
-			t1.expense_description AS expenseDescription
-	FROM as_expense_definition t1 WITH (NOLOCK)
-	WHERE deleted = 0
-	ORDER BY t1.expense_name,
-			 t1.expense_code; 
+		SELECT  t1.expense_definition_id AS expenseDefinitionId,
+				t1.expense_code AS expenseCode,
+				t1.expense_description AS expenseDescription
+		FROM capspay.as_expense_definition t1 WITH (NOLOCK)
+		WHERE is_deleted = 0
+		ORDER BY t1.expense_name,
+				 t1.expense_code; 
     </select>
 </mapper>

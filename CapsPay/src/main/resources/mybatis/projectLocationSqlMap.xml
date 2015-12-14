@@ -6,12 +6,12 @@
     
     <select id="getProjectLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
     
-     SELECT t1.idProject_location AS projectLocationId ,
+     SELECT t1.project_location_id AS projectLocationId ,
             t2.loc_code AS locationCode ,
             t2.loc_name AS locationName ,
-            t1.idLocation AS locationId ,
-            t1.idProject AS projectId ,
-            t1.address_1 AS address1 ,
+            t1.location_id AS locationId ,
+            t1.project_id AS projectId ,
+            t1.addr_line_1 AS address1 ,
             t1.city AS city ,
             t1.state AS state ,
             t1.country AS country ,
@@ -22,19 +22,19 @@
             END AS municipalitycode ,
             CASE WHEN t1.geocode IS NOT NULL THEN t1.school_district_code
                  ELSE t2.school_district_code
-            END AS schooldistrictcode ,
+            END AS schoolDistrictCode ,
             CASE WHEN t1.geocode IS NOT NULL THEN t1.transit_district_code
                  ELSE t2.transit_district_code
-            END AS transitdistrictcode ,
-            t1.deleted AS deleted ,
+            END AS transitDistrictCode ,
+            t1.is_deleted AS deleted ,
             t1.update_count AS updateCount ,
             t3.user_id AS userId,
-            t1.update_datetime AS updateDatetime
-     FROM   cl_project_location t1
-            INNER JOIN su_location t2 ON t1.idLocation = t2.idLocation
-            LEFT JOIN sys_security_user t3 ON t3.idSecurity_user = t1.update_user
-     WHERE  t1.deleted = 0
-            AND t1.idProject = #{projectId}
+            t1.updated_on AS updateDatetime
+     FROM   capspay.cl_project_location t1
+            INNER JOIN capspay.su_location t2 ON t1.location_id = t2.location_id
+            LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+     WHERE  t1.is_deleted = 0
+            AND t1.project_id = #{projectId}
             AND ( #{isExternalUser} = 0
                   OR t2.is_hide_on_external = 0
                 )
@@ -51,18 +51,18 @@
      	SELECT  DISTINCT
 		        loc.loc_name AS locationName,
 		        loc.loc_code AS locationCode,
-		        loc.idLocation AS locationId,
+		        loc.location_id AS locationId,
 		        loc.zip AS zip,
 		        loc.geocode AS geocode,
 		        loc.loc_state AS state,
 		        loc.country AS country
-		FROM    cl_client_contract cc
-		        INNER JOIN hg_contract_work_location cwl ON cc.idContract = cwl.idContract
-		                                                    AND cwl.deleted = 0
-		        INNER JOIN su_location loc ON cwl.idLocation = loc.idLocation
-		                                      AND loc.deleted = 0
-		WHERE   cc.idClient = #{clientId}
-		        AND cc.Deleted = 0
+		FROM    capspay.cl_client_contract cc
+		        INNER JOIN capspay.hg_contract_work_location cwl ON cc.contract_id = cwl.contract_id
+		                                                    AND cwl.is_deleted = 0
+		        INNER JOIN capspay.su_location loc ON cwl.location_id = loc.location_id
+		                                      AND loc.is_deleted = 0
+		WHERE   cc.client_id = #{clientId}
+		        AND cc.is_deleted = 0
 		        AND ( #{isExternalUser} = 0 OR loc.is_hide_on_external = 0 )
 		ORDER BY loc.loc_name;
      </select>
@@ -70,11 +70,11 @@
      <select id="checkIsExistingZip" parameterType="java.util.Map" resultType="java.lang.Integer">
      
         SELECT  COUNT(cpl.zip) AS zip
-        FROM    cl_project_location cpl
-        WHERE   cpl.idProject = #{projectId}
+        FROM    capspay.cl_project_location cpl
+        WHERE   cpl.project_id = #{projectId}
                 AND cpl.zip = #{zip}
-                AND idProject_location ! = #{projectLocationId}
-                AND cpl.deleted = 0;
+                AND project_location_id ! = #{projectLocationId}
+                AND cpl.is_deleted = 0;
                 
 		</select>
 </mapper>

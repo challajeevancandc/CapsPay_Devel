@@ -5,27 +5,27 @@
 <mapper namespace="clientOtPremiumMultiplierSqlMap">
     
     <select id="getClientOtPremiumMultiplierList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientOtPremiumMultiplierDto">
-		SELECT t1.idclient_ot_prem_mult AS clientOtPremiumMultiplierId,
-			t1.g_mult AS htgMultiplier,
-			t1.ot_prem_mult AS otPremiumMultiplier,
-			t1.ot_prem_mult_dec AS otPremiumMultiplierDecimal,
-			t1.idclient AS clientId,
-			t1.ot_premium_based_on AS otPremiumBasedOn,
-			t1.deleted AS deleted,
-			t1.update_count AS updateCount,
-			t1.update_user AS updateUser,
-			su.user_id AS userId,
-			t1.update_datetime AS updateDatetime
-		FROM cl_client_ot_prem_mult t1
-		LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
-		WHERE t1.idclient = #{clientId}
-			AND t1.ot_premium_based_on = #{otPremiumBasedOn}
-			AND t1.deleted = 0
-		ORDER BY t1.idclient_ot_prem_mult,
-			t1.g_mult,
-			t1.ot_prem_mult; 
-
-    </select>
+		SELECT  t1.client_ot_prem_mult_id AS clientOtPremiumMultiplierId,
+		        t1.g_mult AS htgMultiplier,
+		        t1.ot_prem_mult AS otPremiumMultiplier,
+		        t1.ot_prem_mult_dec AS otPremiumMultiplierDecimal,
+		        t1.client_id AS clientId,
+		        t1.ot_premium_based_on AS otPremiumBasedOn,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
+		        su.user_id AS userId,
+		        t1.updated_on AS updateDatetime
+		FROM    capspay.cl_client_ot_prem_mult t1
+		        LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+		WHERE   t1.client_id = #{clientId}
+		        AND t1.ot_premium_based_on = #{otPremiumBasedOn}
+		        AND t1.is_deleted = 0
+		ORDER BY t1.client_ot_prem_mult_id,
+		        t1.g_mult,
+		        t1.ot_prem_mult; 
+        
+      </select>
     
 </mapper>
 

@@ -6,36 +6,37 @@
     
     <select id="getFringeLineComboListByFringeRule" parameterType= "java.lang.Long"  resultType= "com.capspay.dto.combo.FringeTypeComboDto">
 		
-		SELECT t1.idfr_fringe_type AS fringeTypeId,
-			t1.fringe_type AS fringeType,
-			t1.fringe_sub_type AS fringeSubType
-		FROM fr_fringe_type t1 WITH (nolock)
-			INNER JOIN fr_fringe_line frl WITH (nolock) ON frl.idfr_fringe_type = t1.idfr_fringe_type AND frl.deleted = 0
-		WHERE t1.deleted = 0
-			AND frl.idfr_fringe_rule = #{fringeRuleId}
-		ORDER BY t1.fringe_type,
-		t1.fringe_sub_type 
-		
+	     SELECT t1.fr_fringe_type_id AS fringeTypeId,
+	            t1.fringe_type AS fringeType,
+	            t1.fringe_sub_type AS fringeSubType
+	     FROM   capspay.fr_fringe_type t1 WITH ( NOLOCK )
+	            INNER JOIN capspay.fr_fringe_line frl WITH ( NOLOCK ) ON frl.fr_fringe_type_id = t1.fr_fringe_type_id
+	                                                              AND frl.is_deleted = 0
+	     WHERE  t1.is_deleted = 0
+	            AND frl.fr_fringe_rule_id = #{fringeRuleId}
+	     ORDER BY t1.fringe_type,
+	            t1.fringe_sub_type; 
+	         
     </select>
     
     <select id="checkForDuplicateSet" resultType= "java.lang.Integer" parameterType= "com.capspay.dto.client.ClientFringeMappingDto">
     
-		SELECT COUNT(t1.idfr_fringe_mapping) AS clientFringeMappingId
-			FROM fr_fringe_mapping t1
-		WHERE t1.deleted = 0
-			AND t1.idclient = #{clientId}
-			AND t1.idfr_fringe_rule = #{fringeRuleId}
-			AND idfr_fringe_type = #{fringeTypeId}
+		SELECT COUNT(t1.fr_fringe_mapping_id) AS clientFringeMappingId
+			FROM capspay.fr_fringe_mapping t1
+		WHERE t1.is_deleted = 0
+			AND t1.client_id = #{clientId}
+			AND t1.fr_fringe_rule_id = #{fringeRuleId}
+			AND fr_fringe_type_id = #{fringeTypeId}
 			AND day_keys = #{dayKeys}
-			AND t1.idfr_fringe_mapping != #{clientFringeMappingId}
+			AND t1.fr_fringe_type_id  != #{clientFringeMappingId}
     
     </select>
      <select id="getAllClientFringeMappingList" resultType= "java.util.Map" parameterType= "com.capspay.dto.client.ClientFringeMappingDto">
 
-		SELECT  t1.idfr_fringe_mapping AS clientFringeMappingId,
-				t1.idclient AS clientId,
-				t1.idfr_fringe_rule AS fringeRuleId,
-				t1.idfr_fringe_type AS fringeTypeId,
+		SELECT  t1.fr_fringe_mapping_id AS clientFringeMappingId,
+				t1.client_id AS clientId,
+				t1.fr_fringe_rule_id AS fringeRuleId,
+				t1.fr_fringe_type_id AS fringeTypeId,
 				frt.fringe_type AS fringeType,
 				t1.day_keys AS dayKeys,
 				t1.tk1_from AS tk1From,
@@ -69,18 +70,18 @@
 				t1.tk8_val AS tk8Val,
 				t1.tk9_val AS tk9Val,
 				t1.tk10_val AS tk10Val,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
+				t1.updated_by AS updateUser,
 				su.user_id AS userId,
-				t1.update_datetime AS updateDatetime 
-		FROM fr_fringe_mapping t1
-		INNER JOIN fr_fringe_type frt ON frt.idfr_fringe_type = t1.idfr_fringe_type AND frt.deleted = 0
-		LEFT JOIN sys_security_user su ON su.idSecurity_user = t1.update_user AND su.deleted =0
-		WHERE t1.idclient = #{clientId}
-			AND t1.idfr_fringe_rule = #{fringeRuleId}
-			AND t1.deleted = 0
-		ORDER BY t1.idfr_fringe_type,
+				t1.updated_on AS updateDatetime 
+		FROM capspay.fr_fringe_mapping t1
+		INNER JOIN capspay.fr_fringe_type frt ON frt.fr_fringe_type_id = t1.idfr_fringe_type_id AND frt.is_deleted = 0
+		LEFT JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by AND su.is_deleted =0
+		WHERE t1.client_id = #{clientId}
+			AND t1.fr_fringe_rule_id = #{fringeRuleId}
+			AND t1.is_deleted = 0
+		ORDER BY t1.fr_fringe_rule_id,
 			t1.day_keys,
 			t1.map_type,
 			t1.tk1_val,
@@ -99,6 +100,5 @@
 			t1.tk4_from,
 			t1.tk5_from 
 
-    
     </select>
     </mapper>

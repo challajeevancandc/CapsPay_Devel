@@ -5,14 +5,14 @@
 <mapper namespace="clientProdJobNumberSqlMap">
     <select id="getClientProdJobNumberComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientProdJobNumberDto">
     	SELECT 	DISTINCT
-		        t1.idclient_prod_job_num AS clientProductionJobNumberId,
-		        t1.idclient AS clientId,
+		        t1.client_prod_job_num_id AS clientProductionJobNumberId,
+		        t1.client_id AS clientId,
 		        t1.prod_job_num AS productionJobNumber,
 		        CONCAT(t1.prod_job_num, ' : ',t1.description) AS description
-		FROM    cl_client_prod_job_num t1
-		        LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
-		WHERE   t1.deleted = 0
-		        AND t1.idclient = #{clientId};
+		FROM    capspay.cl_client_prod_job_num t1
+		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0
+		        AND t1.client_id= #{clientId};
     </select>
 
 </mapper>
