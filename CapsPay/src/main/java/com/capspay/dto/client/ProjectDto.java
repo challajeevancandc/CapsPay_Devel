@@ -88,31 +88,39 @@ public class ProjectDto implements Serializable {
 	
 	private String projectUserId;
 	private String userId;
-	private String numBatches;
+	private String numberOfBatches;
 	
 	private Long projectLocationId1;
 	private Long locationId1;
 	private String locationState1;
 	private String locationZip1;
 	private String locationGeocode1;
+	private String locationCountry1;
+	private int projectLocationUpdateCount1;
 	
 	private Long projectLocationId2;
 	private Long locationId2;
 	private String locationState2;
 	private String locationZip2;
 	private String locationGeocode2;
+	private String locationCountry2;
+	private int projectLocationUpdateCount2;
 
 	private Long projectLocationId3;
 	private Long locationId3;
 	private String locationState3;
 	private String locationZip3;
 	private String locationGeocode3;
+	private String locationCountry3;
+	private int projectLocationUpdateCount3;
 	
 	private Long projectLocationId4;
 	private Long locationId4;
 	private String locationState4;
 	private String locationZip4;
 	private String locationGeocode4;
+	private String locationCountry4;
+	private int projectLocationUpdateCount4;
 	
 	private String userIdPrefix;
 	private String clientName;
@@ -695,12 +703,12 @@ public class ProjectDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public String getNumBatches() {
-		return numBatches;
+	public String getNumberOfBatches() {
+	    return numberOfBatches;
 	}
 
-	public void setNumBatches(String numBatches) {
-		this.numBatches = numBatches;
+	public void setNumberOfBatches(String numberOfBatches) {
+	    this.numberOfBatches = numberOfBatches;
 	}
 
 	public Long getProjectLocationId1() {
@@ -861,6 +869,70 @@ public class ProjectDto implements Serializable {
 
 	public void setLocationGeocode4(String locationGeocode4) {
 		this.locationGeocode4 = locationGeocode4;
+	}
+
+	public String getLocationCountry1() {
+	    return locationCountry1;
+	}
+
+	public void setLocationCountry1(String locationCountry1) {
+	    this.locationCountry1 = locationCountry1;
+	}
+
+	public String getLocationCountry2() {
+	    return locationCountry2;
+	}
+
+	public void setLocationCountry2(String locationCountry2) {
+	    this.locationCountry2 = locationCountry2;
+	}
+
+	public String getLocationCountry3() {
+	    return locationCountry3;
+	}
+
+	public void setLocationCountry3(String locationCountry3) {
+	    this.locationCountry3 = locationCountry3;
+	}
+
+	public String getLocationCountry4() {
+	    return locationCountry4;
+	}
+
+	public void setLocationCountry4(String locationCountry4) {
+	    this.locationCountry4 = locationCountry4;
+	}
+
+	public int getProjectLocationUpdateCount1() {
+	    return projectLocationUpdateCount1;
+	}
+
+	public void setProjectLocationUpdateCount1(int projectLocationUpdateCount1) {
+	    this.projectLocationUpdateCount1 = projectLocationUpdateCount1;
+	}
+
+	public int getProjectLocationUpdateCount2() {
+	    return projectLocationUpdateCount2;
+	}
+
+	public void setProjectLocationUpdateCount2(int projectLocationUpdateCount2) {
+	    this.projectLocationUpdateCount2 = projectLocationUpdateCount2;
+	}
+
+	public int getProjectLocationUpdateCount3() {
+	    return projectLocationUpdateCount3;
+	}
+
+	public void setProjectLocationUpdateCount3(int projectLocationUpdateCount3) {
+	    this.projectLocationUpdateCount3 = projectLocationUpdateCount3;
+	}
+
+	public int getProjectLocationUpdateCount4() {
+	    return projectLocationUpdateCount4;
+	}
+
+	public void setProjectLocationUpdateCount4(int projectLocationUpdateCount4) {
+	    this.projectLocationUpdateCount4 = projectLocationUpdateCount4;
 	}
 
 	public String getUserIdPrefix() {

@@ -12,7 +12,7 @@ public interface ProjectDao {
 	
 	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(final Long clientId);
 	
-	List<Object[]> getCurrentProjectDetailByProjectId(final Long projectId);
+	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Long projectId);
 	
 	List<ProjectDto> getProjectList(Long clientId);
 	

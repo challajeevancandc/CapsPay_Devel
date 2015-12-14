@@ -62,9 +62,9 @@ public class ProjectController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/projectController/getCurrentProjectDetailByProjectId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getCurrentProjectDetailByProjectId(final Long projectId) throws Exception {
+	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Long projectId) throws Exception {
 		logger.info("projectController -> getCurrentProjectDetailByProjectId");
-		List<Object[]> currentProjectDetailByProjectId = new ArrayList<Object[]>();
+		List<ProjectHeaderComboDto> currentProjectDetailByProjectId = new ArrayList<ProjectHeaderComboDto>();
 		try {
 			currentProjectDetailByProjectId = this.projectService.getCurrentProjectDetailByProjectId(projectId);
 		} catch (Exception e) {

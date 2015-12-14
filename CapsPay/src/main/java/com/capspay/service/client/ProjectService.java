@@ -11,7 +11,7 @@ public interface ProjectService {
 	
 	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(final Long clientId) throws Exception;
 	
-	List<Object[]> getCurrentProjectDetailByProjectId(final Long projectId) throws Exception;
+	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Long projectId) throws Exception;
 	
 	List<ProjectDto> getProjectList(Long clientId) throws Exception;
 	
