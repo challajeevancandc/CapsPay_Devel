@@ -5,18 +5,18 @@
  */
 
 Ext.define(
-				'CapsPay.view.mainview.batch.batchdeductions.VendorSearchWindow',
+				'CapsPay.view.mainview.batch.batchdeductions.BatchVendorSearchWindow',
 				{
 					extend : 'Ext.window.Window',
 					requires : [
-							'CapsPay.view.mainview.batch.batchdeductions.VendorSearchWindowController',
-							'CapsPay.view.mainview.batch.batchdeductions.VendorSearchWindowModel' ],
-					controller : 'batch-batchdeductions-vendorsearch-viewctrl',
+							'CapsPay.view.mainview.batch.batchdeductions.BatchVendorSearchWindowController',
+							'CapsPay.view.mainview.batch.batchdeductions.BatchVendorSearchWindowModel' ],
+					controller : 'batch-batchdeductions-batchvendorsearch-viewctrl',
 					viewModel : {
-						type : 'batch-batchdeductions-vendorsearch-viewmodel'
+						type : 'batch-batchdeductions-batchvendorsearch-viewmodel'
 					},
-					xtype : 'deductionVendorSearchWindow',
-					gridReference : 'deductionVendorSearchGrid',
+					xtype : 'batchVendorSearchWindow',
+					gridReference : 'batchVendorSearchGrid',
 					layout : 'border',
 					modal : true,
 					autoShow : true,
@@ -64,7 +64,7 @@ Ext.define(
 						} ]
 					}, {
 						xtype : 'grid',
-						reference : 'deductionVendorSearchGrid',
+						reference : 'batchVendorSearchGrid',
 						modelName : 'CapsPay.model.common.Vendor',
 						flex : 1,
 						autoScroll : true,

@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					requires : [ 'CapsPay.view.mainview.batch.batchdeductions.VendorSearchWindow' ],
+					requires : [ 'CapsPay.view.mainview.batch.batchdeductions.BatchVendorSearchWindow' ],
 					populateDeductionListBasedOnBatchId : function() {
 						var me = this;
 						var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 					onFindVendorBtnClick : function(btn) {
 						//To Open the vendor search window
 						var me = this ; 
-						var vendorSearchWindow = Ext.create('CapsPay.view.mainview.batch.batchdeductions.VendorSearchWindow');
+						var vendorSearchWindow = Ext.create('CapsPay.view.mainview.batch.batchdeductions.BatchVendorSearchWindow');
 						var vendorSearchViewController = vendorSearchWindow.getController();
 						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 						if (me.lookupReference('txtVendorNumber').getValue()) {
