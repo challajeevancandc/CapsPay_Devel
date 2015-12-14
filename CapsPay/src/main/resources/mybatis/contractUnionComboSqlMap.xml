@@ -5,50 +5,48 @@
 <mapper namespace="contractUnionComboSqlMap">
         
     <select id="getContractUnionComboListByContractId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ContractUnionComboDto">
-	    SELECT
-           t1.IDUNIONCONTRACT as contractUnionId
-          ,t2.UNION_ID as unionId
-          ,t2.DESCRIPTION as description
-          ,t1.idUnionLocal as unionLocalId
-      	FROM 
-          hg_union_contract t1
-          inner join ax_union_local t2 on t1.idUnionLocal = t2.idUnionLocal
-      	WHERE
-          t1.Deleted = 0
-          and t2.Deleted = 0
- 	      and t1.idContract = #{contractId}
-      	ORDER BY
-          t2.UNION_ID,
-          t2.DESCRIPTION;
+		 SELECT t1.union_contract_id AS contractUnionId ,
+		        t2.union_id AS unionId ,
+		        t2.description AS description ,
+		        t1.union_local_id AS unionLocalId
+		 FROM   capspay.hg_union_contract t1
+		        INNER JOIN capspay.ax_union_local t2 ON t1.union_local_id = t2.union_local_id
+		 WHERE  t1.is_deleted = 0
+		        AND t2.is_deleted = 0
+		        AND t1.contract_id = #{contractId}
+		 ORDER BY t2.union_id ,
     </select>
     <select id="getContractUnionList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.ContractUnionDto">
     
-		SELECT  t1.idunioncontract AS contractUnionId,
-				t1.idunionlocal AS unionLocalId,
-				t2.union_id AS unionId,
-				t2.description AS description,
-				t2.parent_union AS parentUnion,
-				t1.idcontract AS contractId,
-				t1.deleted AS deleted,
-				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
-				t1.update_datetime AS updateDatetime,
-				su.user_id AS userId
-		FROM hg_union_contract t1
-		INNER JOIN ax_union_local t2 ON t1.idunionlocal = t2.idunionlocal
-		LEFT JOIN sys_security_user su ON su.idsecurity_user = t1.update_user AND su.deleted = 0 
-		WHERE t1.idcontract = #{contractId}
-			AND t1.deleted = 0
-		ORDER BY t1.idunionlocal; 
+		SELECT  t1.union_contract_id AS contractUnionId ,
+		        t1.union_local_id AS unionLocalId ,
+		        t2.union_id AS unionId ,
+		        t2.description AS description ,
+		        t2.parent_union AS parentUnion ,
+		        t1.contract_id AS contractId ,
+		        t1.is_deleted AS deleted ,
+		        t1.update_count AS updateCount ,
+		        t1.updated_by AS updateUser ,
+		        t1.updated_on AS updateDatetime ,
+		        su.user_id AS userId
+		FROM    capspay.hg_union_contract t1
+		        INNER JOIN capspay.ax_union_local t2 ON t1.union_local_id = t2.union_local_id
+		        LEFT JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+		                                                  AND su.is_deleted = 0
+		WHERE   t1.contract_id = #{contractId}
+		        AND t1.is_deleted = 0
+		ORDER BY t1.union_local_id; 
 
     </select>
     
      <select id="checkContractUnionExistsOrNot" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT COUNT(*) AS count
-		FROM hg_union_contract
-		WHERE deleted = 0
-			AND idcontract = #{contractId}
-			AND idunionlocal = #{unionLocalId} 
+     
+			SELECT  COUNT(*) AS count
+			FROM    capspay.hg_union_contract
+			WHERE   Is_Deleted = 0
+			        AND Contract_Id = #{contractId}
+			        AND Union_Local_Id = #{unionLocalId} ;
+			        
     </select>
 </mapper>
 

@@ -6,35 +6,34 @@
 
 	<select id="getConsecDayRuleList" resultType="com.capspay.dto.rules.ConsecDayRulesDto">
 	
-		SELECT t1.idhg_consec_day_rule AS consecutiveDayRuleId,
+		SELECT t1.hg_consec_day_rule_id AS consecutiveDayRuleId,
 				t1.rule_name AS consecutiveDayRuleName,
 				t1.description AS description,
-				t1.any_2_idle_days_break_wk AS any2IdleDaysBreakWk,
+				t1.is_any_2_idle_days_break_wk AS any2IdleDaysBreakWk,
 				COALESCE(t1.must_work_before, 0) AS mustWorkBefore,
 				COALESCE(t1.must_work_after, 0) AS mustWorkAfter,
-				COALESCE(idle_before_after_ok, 0) AS idleBeforeAfterOk,
-				COALESCE(t1.must_be_day_1_5, 0) AS mustBeDay15,
+				COALESCE(is_idle_before_after_ok, 0) AS idleBeforeAfterOk,
+				COALESCE(t1.is_must_be_day_1_5, 0) AS mustBeDay15,
 				COALESCE(t1.rounding_mins, 0) AS roundingMins,
 				t1.is_active AS isActive,
 				COALESCE(t1.is_work, 0) AS isWork,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
+				t1.updated_by AS updateUser,
 				t2.user_id AS userId,
-				t1.update_datetime AS updateDatetime
-		FROM hg_consec_day_rule t1
-		LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
-		WHERE t1.deleted = 0
+				t1.updated_on AS updateDatetime
+		FROM capspay.hg_consec_day_rule t1
+		LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
+		WHERE t1.is_deleted = 0
 		ORDER BY t1.rule_name; 
-	
 	</select>
 	<select id="getConsecDayRuleEfectiveDateList" parameterType ="java.lang.Long" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
 
 		SELECT DISTINCT
 			t1.effective_date AS effectiveDate
-		FROM hg_consec_day_rule_detail t1
-		WHERE t1.idhg_consec_day_rule = #{consecutiveDayRuleId}
-			AND deleted = 0
+		FROM capspay.hg_consec_day_rule_detail t1
+		WHERE t1.hg_consec_day_rule_id = #{consecutiveDayRuleId}
+			AND is_deleted = 0
 		ORDER BY t1.effective_date DESC
 		OFFSET 0 ROWS 
 			FETCH NEXT 50 ROWS ONLY
@@ -43,39 +42,38 @@
 	
 	<select id="getConsecDayRuleHeaderDetailsList" parameterType ="java.util.Map" resultType="com.capspay.dto.rules.ConsecDayRulesDetailDto">
 		
-		SELECT  t1.idhg_consec_day_rule_detail AS consecutiveDayRuleDetailId,
-				t1.day_type AS dayType,
-				t1.effective_date AS effectiveDate,
-				t1.counts_to_consec AS countsToConsec,
-				t1.counts_to_workweek AS countsToWorkweek,
-				t1.counts_to_2_consec_idle AS countsTo2ConsecIdle,
-				COALESCE(t1.include_in_wkly_ot_total, 0) AS includeInWklyOtTotal,
-				COALESCE(t1.include_day_in_wkly_guar, 0) AS includeDayInWklyGuar,
-				COALESCE(t1.idconsec_day_pay_band, 0) AS consecutiveDayPayBandId,
-				t1.pay_code AS payCode,
-				t1.pay_rate_src AS payRateSrc,
-				t1.pay_hours AS payHours,
-				t1.ot_premium AS otPremium,
-				t1.pension_code AS pensionCode,
-				t1.pension_hours AS pensionHours,
-				t1.idhg_consec_day_rule AS consecutiveDayRuleId,
-				t1.deleted AS deleted
-		FROM hg_consec_day_rule_detail t1
-		INNER JOIN (
-		       <![CDATA[
-		            SELECT idhg_consec_day_rule, 
-		            	   effective_date
-		            FROM hg_consec_day_rule_detail
-		            WHERE idhg_consec_day_rule = #{consecutiveDayRuleId}
-			            AND deleted = 0
-			            AND effective_date <= #{effectiveDate}
-		            ORDER BY effective_date DESC
-				    OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
-		           ]]> ) t2 ON t1.effective_date = t2.effective_date
-		WHERE t1.idhg_consec_day_rule = #{consecutiveDayRuleId}
-			AND t1.deleted = 0
-		ORDER BY t1.idhg_consec_day_rule,
-			t1.day_type;
+		SELECT  t1.hg_consec_day_rule_detail_id AS consecutiveDayRuleDetailId,
+		        t1.day_type AS dayType,
+		        t1.effective_date AS effectiveDate,
+		        t1.is_counts_to_consec AS countsToConsec,
+		        t1.is_counts_to_workweek AS countsToWorkweek,
+		        t1.is_counts_to_2_consec_idle AS countsTo2ConsecIdle,
+		        COALESCE(t1.is_include_in_wkly_ot_total, 0) AS includeInWklyOtTotal,
+		        COALESCE(t1.is_include_day_in_wkly_guar, 0) AS includeDayInWklyGuar,
+		        COALESCE(t1.consec_day_pay_band_id, 0) AS consecutiveDayPayBandId,
+		        t1.pay_code AS payCode,
+		        t1.pay_rate_src AS payRateSrc,
+		        t1.pay_hours AS payHours,
+		        t1.ot_premium AS otPremium,
+		        t1.pension_code AS pensionCode,
+		        t1.pension_hours AS pensionHours,
+		        t1.hg_consec_day_rule_id AS consecutiveDayRuleId,
+		        t1.is_deleted AS is_deleted
+		FROM    capspay.hg_consec_day_rule_detail t1
+		        INNER JOIN ( <![CDATA[ SELECT hg_consec_day_rule_id,
+		                            effective_date
+		                     FROM   capspay.hg_consec_day_rule_detail
+		                     WHERE  hg_consec_day_rule_id = #{consecutiveDayRuleId}
+		                            AND is_deleted = 0
+		                            AND effective_date <= #{effectiveDate}
+		                     ORDER BY effective_date DESC
+		                            OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+		                  ]]> ) t2 ON t1.effective_date = t2.effective_date
+		WHERE   t1.hg_consec_day_rule_id = #{consecutiveDayRuleId}
+		        AND t1.is_deleted = 0
+		ORDER BY t1.hg_consec_day_rule_id,
+		        t1.day_type;
+		
 		
 	</select>
 	

@@ -6,69 +6,69 @@
     
     <select id="getProjectContractList" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ProjectContractDto">
 		
-		SELECT  t1.idproject_contract AS projectContractId,
+		SELECT  t1.project_contract_id AS projectContractId,
 		        t2.contract_name AS contractName,
 		        t2.contract_type AS contractType,
-		        t1.idContract AS contractId,
-		        t1.idproject AS projectId,
-		        t1.deleted AS deleted,
+		        t1.contract_id AS contractId,
+		        t1.project_id AS projectId,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_user AS updateUser,
-		        t1.update_datetime AS updateDatetime,
+		        t1.updated_by AS updateUser,
+		        t1.updated_on AS updateDatetime,
 		        su.user_id AS userId
-		FROM    cl_project_contract t1
-		        INNER JOIN hg_contract t2 ON t1.idContract = t2.idContract
-		        LEFT OUTER JOIN dbo.sys_security_user su ON su.idSecurity_user = t1.update_user
-		                                                    AND t2.deleted = 0
-		WHERE   t1.deleted = 0
-		        AND t1.idproject = #{projectId}
+		FROM    capspay.cl_project_contract t1
+		        INNER JOIN capspay.hg_contract t2 ON t1.contract_id = t2.contract_id
+		        LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+		                                                    AND t2.is_deleted = 0
+		WHERE   t1.is_deleted = 0
+		        AND t1.project_id = #{projectId}
 		ORDER BY t2.contract_name; 
 
     </select>
     
     <select id = "checkTargetProjectHasContracts" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
 		SELECT  COUNT(*) AS inUse
-		FROM    cl_project_contract cx
-		WHERE   cx.idproject = #{copyToProjectId}
-		        AND cx.deleted = 0;
+		FROM    capspay.cl_project_contract cx
+		WHERE   cx.project_id = #{copyToProjectId}
+		        AND cx.is_deleted = 0;
     </select>
     
     <select id = "checkDuplicateProjectContracts" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
 		SELECT  COUNT(*) AS inUse
-		FROM    cl_project_contract t1
-		WHERE   t1.idContract = #{contractId}
-		        AND t1.idproject = #{projectId}
-		        AND t1.deleted = 0;
+		FROM    capspay.cl_project_contract t1
+		WHERE   t1.contract_id = #{contractId}
+		        AND t1.project_id = #{projectId}
+		        AND t1.is_deleted = 0;
     </select>
     
     <update id = "deleteTargetContracts" parameterType="java.lang.Long">
-		UPDATE  cl_project_contract
-		SET     deleted = 1
-		WHERE   idproject = #{copyToProjectId}
-		        AND deleted = 0
+		UPDATE  capspay.cl_project_contract
+		SET     is_deleted = 1
+		WHERE   project_id = #{copyToProjectId}
+		        AND is_deleted = 0
     </update>
     
     <insert id="copyContracts" parameterType="java.util.Map">
-    	INSERT  INTO cl_project_contract
-        ( idcontract,
-          idproject,
-          deleted,
+    	INSERT  INTO capspay.cl_project_contract
+        ( contract_id,
+          project_id,
+          is_deleted,
           update_count,
-          update_datetime,
-          update_user
+          updated_on,
+          updated_by
         )
-        SELECT  cc.idcontract,
+        SELECT  cc.contract_id,
                 #{copyToProjectId},
                 0,
                 0,
                 GETDATE(),
                 #{updateUser}
-        FROM    cl_project_contract cc
-                LEFT OUTER JOIN cl_project_contract cx ON cc.idcontract = cx.idcontract
-                                                          AND cx.deleted = 0
-                                                          AND cx.idproject = #{copyToProjectId}
-        WHERE   cc.idproject = #{projectId}
-                AND cc.deleted = 0
-                AND cx.idproject_contract IS NULL;
+        FROM    capspay.cl_project_contract cc
+                LEFT OUTER JOIN capspay.cl_project_contract cx ON cc.contract_id = cx.contract_id
+                                                          AND cx.is_deleted = 0
+                                                          AND cx.project_id = #{copyToProjectId}
+        WHERE   cc.project_id = #{projectId}
+                AND cc.is_deleted = 0
+                AND cx.project_id_contract IS NULL;
     </insert>
 </mapper>

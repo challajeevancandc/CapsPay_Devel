@@ -4,117 +4,111 @@
 
 <mapper namespace="contractUnionSheduleSqlMap">
     <select id="getContractUnionScheduleList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.ContractUnionScheduleDto">
-	    SELECT t1.idschedule AS contractUnionScheduleId,
-	       t1.idunioncontract AS contractUnionId,
-	       t1.schedule_code AS scheduleCode,
-	       t1.schedule_name AS scheduleName,
-	       t1.description AS description,
-	       t1.exempt_ind AS isExemptInd,
-	       COALESCE(t1.on_call_ind, '0') AS isOnCallInd,
-	       COALESCE(t1.on_call_pay_same_as_non_exempt, '0') AS isOnCallPaySameAsNonExempt,
-	       COALESCE(t1.on_call_pay_gold_ot_only, '0') AS isPayGoldOTOnly,
-	       COALESCE(t1.on_call_pay_mp, '0') AS isOnCallPayMealPenalty,
-	       COALESCE(t1.on_call_pay_np, '0') AS isOnCallPayNP,
-	       COALESCE(t1.on_call_pay_rv, '0') AS isOnCallPayRV,
-	       COALESCE(t1.on_call_pay_ld, '0') AS isOnCallPayLD,
-	       COALESCE(t1.scale_OT_ind, '0') AS isUseScaleOTRate,
-	       t1.min_call_hrs AS minimumCallHours,
-	       t1.guarantee_days AS guaranteeDays,
-	       t1.guarantee_hrs AS guaranteeHours,
-	       t1.distant_guarantee_hrs AS distantGuaranteeHours,
-	       t1.distant_guarantee_days AS distantGuaranteeDays,
-	       COALESCE(t1.timecard_type, '') AS timeCardType,
-	       COALESCE(t1.waive_2_of_150, '0') AS isWaive2Of150,
-	       COALESCE(t1.weekly_ot, '0') AS isWeeklyOT,
-	       COALESCE(t1.ot_hourly_cap, '0.00') AS hourlyOTRateCap,
-	       COALESCE(t1.max_mult_when_ot_cap_reached, '0.00') AS maximumMultiplierWhenOTCapReached,
-	       COALESCE(t1.prem_cap_day_6, '0.00') AS premiumCapForDay6,
-	       COALESCE(t1.prem_cap_day_7, '0.00') AS premiumCapForDay7,
-	       COALESCE(t1.weekly_cap, '0.00') AS weeklyCap,
-	       COALESCE(t1.max_basic_hourly_rate, '0.00') AS maximumBasicHourlyRate,
-	       COALESCE(t1.sum_to_total, '') AS sumToTotal,
-	       COALESCE(t1.gold_time_paid_gap_interval, '0.00') AS goldTimePaidGap,
-	       COALESCE(t1.gold_time_unpaid_gap_interval, '0.00') AS goldTimeUnPaidGap,
-	       t1.pay_prod_fee AS isPayProdFee,
-	       t1.pay_short_week_studio AS isPayShortWeekStudio,
-	       t1.hide_guarantee_hrs AS isHideGuaranteeHours,
-	       COALESCE(t1.pay_at_scale_rate, 0) AS isPayAtScaleRate,
-	       COALESCE(t1.venue_high_time, 0) AS isVenueHighTime,
-	       COALESCE(t1.venue_rigging_time, 0) AS isVenueRiggingTime,
-	       COALESCE(t1.venue_const_time, 0) AS isVenueConstTime,
-	       COALESCE(t1.venue_loading_time, 0) AS isVenueLoadingTime,
-	       COALESCE(t1.venue_maint_costcode_time, 0) AS isVenueMaintCostCodeTime,
-	       COALESCE(t1.venue_maint_costcode_value, '') AS venueMaintCostCodeValue,
-	       COALESCE(t1.venue_job_title_day_split, 0) AS isVenueJobTitleDaySplit,
-	       COALESCE(t1.pay_2nd_meal, 0) AS isPaySecondMeal,
-	       COALESCE(t1.pay_wkly_unworked_hrs_at_1x, 0) AS isPayWeeklyUnWorkedHoursAt1x,
-	       COALESCE(t1.auto_apply_wrap_grace, 0) AS isAutoApplyWrapGrace,
-	       COALESCE(t1.suppress_daily_guar_for_wkly, 0) AS isSupressDailyGuaranteeForWeekly,
-	       COALESCE(t1.display_mp_msg, 0) AS isDisplayMPMessage,
-	       COALESCE(t1.suppress_mp_waived_msg, 0) AS isSuppressMPWaivedMessage,
-	       COALESCE(t1.stay_on_day7_until_break, 0) AS isStayOnDay7UntilBreak,
-	       COALESCE(t1.[set_2x_after_8hrs_1.5x], 0) AS isSet200After8Hours150x,
-	       COALESCE(t1.one_idle_breaks_wk, 0) AS isOneIdleDayBreaksWeek,
-	       t1.disallow_pay_hourly AS isDisallowPayHourlyOnTimeCard,
-	       t1.disallow_pay_daily AS isDisallowPayDailyOnTimeCard,
-	       t1.disallow_pay_weekly AS isDisallowPayWeeklyOnTimeCard,
-	       t1.disallow_hourly_guarantee AS isDisallowPayHourlyGuaranteesOnTimeCard,
-	       t1.is_hide_drive_time AS isHideDriveTime,
-	       t1.deleted AS deleted,
-	       t1.update_count AS updateCount,
-	       t1.update_datetime AS updateDatetime,
-	       t1.update_user AS updateUser,
-		   su.user_id AS userId
-		FROM   hg_schedule t1
-			LEFT OUTER JOIN sys_security_user su ON t1.update_user = su.idsecurity_user AND su.deleted =0 
-		WHERE  t1.idunioncontract = #{contractUnionId}
-	    	AND t1.deleted = 0
+	    SELECT t1.schedule_id AS contractUnionScheduleId,
+		       t1.union_contract_id AS contractUnionId,
+		       t1.schedule_code AS scheduleCode,
+		       t1.schedule_name AS scheduleName,
+		       t1.description AS description,
+		       t1.is_exempt_ind AS isExemptInd,
+		       COALESCE(t1.is_on_call_ind, '0') AS isOnCallInd,
+		       COALESCE(t1.is_on_call_pay_same_as_non_exempt, '0') AS isOnCallPaySameAsNonExempt,
+		       COALESCE(t1.is_on_call_pay_gold_ot_only, '0') AS isPayGoldOTOnly,
+		       COALESCE(t1.is_on_call_pay_mp, '0') AS isOnCallPayMealPenalty,
+		       COALESCE(t1.is_on_call_pay_np, '0') AS isOnCallPayNP,
+		       COALESCE(t1.is_on_call_pay_rv, '0') AS isOnCallPayRV,
+		       COALESCE(t1.is_on_call_pay_ld, '0') AS isOnCallPayLD,
+		       COALESCE(t1.is_scale_OT_ind, '0') AS isUseScaleOTRate,
+		       t1.min_call_hrs AS minimumCallHours,
+		       t1.guarantee_days AS guaranteeDays,
+		       t1.guarantee_hrs AS guaranteeHours,
+		       t1.distant_guarantee_hrs AS distantGuaranteeHours,
+		       t1.distant_guarantee_days AS distantGuaranteeDays,
+		       COALESCE(t1.Is_Waive_2_Of_150, '0') AS isWaive2Of150,
+		       COALESCE(t1.is_weekly_ot, '0') AS isWeeklyOT,
+		       COALESCE(t1.ot_hourly_cap, '0.00') AS hourlyOTRateCap,
+		       COALESCE(t1.max_mult_when_ot_cap_reached, '0.00') AS maximumMultiplierWhenOTCapReached,
+		       COALESCE(t1.prem_cap_day_6, '0.00') AS premiumCapForDay6,
+		       COALESCE(t1.prem_cap_day_7, '0.00') AS premiumCapForDay7,
+		       COALESCE(t1.weekly_cap, '0.00') AS weeklyCap,
+		       COALESCE(t1.max_basic_hourly_rate, '0.00') AS maximumBasicHourlyRate,
+		       COALESCE(t1.sum_to_total, '') AS sumToTotal,
+		       COALESCE(t1.gold_time_paid_gap_interval, '0.00') AS goldTimePaidGap,
+		       COALESCE(t1.gold_time_unpaid_gap_interval, '0.00') AS goldTimeUnPaidGap,
+		       t1.is_pay_prod_fee AS isPayProdFee,
+		       t1.is_pay_short_week_studio AS isPayShortWeekStudio,
+		       t1.is_hide_guarantee_hrs AS isHideGuaranteeHours,
+		       COALESCE(t1.is_pay_at_scale_rate, 0) AS isPayAtScaleRate,
+		       COALESCE(t1.is_venue_high_time, 0) AS isVenueHighTime,
+		       COALESCE(t1.is_venue_rigging_time, 0) AS isVenueRiggingTime,
+		       COALESCE(t1.is_venue_const_time, 0) AS isVenueConstTime,
+		       COALESCE(t1.is_venue_loading_time, 0) AS isVenueLoadingTime,
+		       COALESCE(t1.is_venue_maint_costcode_time, 0) AS isVenueMaintCostCodeTime,
+		       COALESCE(t1.venue_maint_costcode_value, '') AS venueMaintCostCodeValue,
+		       COALESCE(t1.is_venue_job_title_day_split, 0) AS isVenueJobTitleDaySplit,
+		       COALESCE(t1.is_pay_2nd_meal, 0) AS isPaySecondMeal,
+		       COALESCE(t1.is_pay_wkly_unworked_hrs_at_1x, 0) AS isPayWeeklyUnWorkedHoursAt1x,
+		       COALESCE(t1.is_auto_apply_wrap_grace, 0) AS isAutoApplyWrapGrace,
+		       COALESCE(t1.is_suppress_daily_guar_for_wkly, 0) AS isSupressDailyGuaranteeForWeekly,
+		       COALESCE(t1.is_display_mp_msg, 0) AS isDisplayMPMessage,
+		       COALESCE(t1.is_suppress_mp_waived_msg, 0) AS isSuppressMPWaivedMessage,
+		       COALESCE(t1.is_stay_on_day7_until_break, 0) AS isStayOnDay7UntilBreak,
+		       COALESCE(t1.is_2x_after_8hrs_1_pnt_5x, 0) AS isSet200After8Hours150x,
+		       COALESCE(t1.is_one_idle_breaks_wk, 0) AS isOneIdleDayBreaksWeek,
+		       t1.is_disallow_pay_hourly AS isDisallowPayHourlyOnTimeCard,
+		       t1.is_disallow_pay_daily AS isDisallowPayDailyOnTimeCard,
+		       t1.is_disallow_pay_weekly AS isDisallowPayWeeklyOnTimeCard,
+		       t1.is_disallow_hourly_guarantee AS isDisallowPayHourlyGuaranteesOnTimeCard,
+		       t1.is_hide_drive_time AS isHideDriveTime,
+		       t1.is_deleted AS deleted,
+		       t1.update_count AS updateCount,
+		       t1.updated_on AS updateDatetime,
+		       t1.updated_by AS updateUser,
+			   su.user_id AS userId
+		FROM   capspay.hg_schedule t1
+				LEFT OUTER JOIN capspay.sys_security_user su ON t1.updated_by = su.security_user_id AND su.is_deleted =0 
+		WHERE  t1.union_contract_id = #{contractUnionId}
+	    		AND t1.is_deleted = 0
 		ORDER  BY t1.schedule_code,
-	  	    t1.schedule_name;  
+	  	   	   t1.schedule_name;  
     
     </select>
     
         
     <select id="getContractUnionScheduleComboListByContractUnionId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ContractUnionScheduleComboDto">
-		 SELECT
-           t1.IDSCHEDULE as contractUnionScheduleId
-          ,t1.SCHEDULE_CODE as scheduleCode
-          ,t1.SCHEDULE_NAME as scheduleName
-          ,t1.GUARANTEE_DAYS as guaranteeDays
-          ,t1.GUARANTEE_HRS as guaranteeHours
-          ,t1.DISTANT_GUARANTEE_DAYS as distantGuaranteeDays
-          ,t1.DISTANT_GUARANTEE_HRS as distantGuaranteeHours
-          ,t1.IDUNIONCONTRACT as contractUnionId
-          ,t1.exempt_ind as isExemptInd
-          ,t1.scale_OT_ind as isUseScaleOTRate
-          ,t1.pay_prod_fee as isPayProdFee
-          ,t1.hide_guarantee_hrs as isHideGuaranteeHours
-          ,t1.disallow_pay_hourly         as isDisallowPayHourlyOnTimeCard        
-          ,t1.disallow_pay_daily          as isDisallowPayDailyOnTimeCard       
-          ,t1.disallow_pay_weekly         as isDisallowPayWeeklyOnTimeCard         
-          ,t1.disallow_hourly_guarantee   as isDisallowPayHourlyGuaranteesOnTimeCard 
-          ,t1.DELETED as deleted
-          ,t1.UPDATE_COUNT as updateCount
-          ,t1.UPDATE_USER as updateUser
-      	FROM 
-          hg_schedule t1
-      	WHERE
-          Deleted = 0
-          AND IDUNIONCONTRACT = #{contractUnionId}
-      	ORDER BY
-          t1.SCHEDULE_CODE,
-          t1.SCHEDULE_NAME;
+		SELECT  t1.schedule_id AS contractUnionScheduleId ,
+		        t1.schedule_code AS scheduleCode ,
+		        t1.schedule_name AS scheduleName ,
+		        t1.guarantee_days AS guaranteeDays ,
+		        t1.guarantee_hrs AS guaranteeHours ,
+		        t1.distant_guarantee_days AS distantGuaranteeDays ,
+		        t1.distant_guarantee_hrs AS distantGuaranteeHours ,
+		        t1.union_contract_id AS contractUnionId ,
+		        t1.is_exempt_ind AS isExemptInd ,
+		        t1.is_scale_ot_ind AS isUseScaleOTRate ,
+		        t1.is_pay_prod_fee AS isPayProdFee ,
+		        t1.is_hide_guarantee_hrs AS isHideGuaranteeHours ,
+		        t1.is_disallow_pay_hourly AS isDisallowPayHourlyOnTimeCard ,
+		        t1.is_disallow_pay_daily AS isDisallowPayDailyOnTimeCard ,
+		        t1.is_disallow_pay_weekly AS isDisallowPayWeeklyOnTimeCard ,
+		        t1.is_disallow_hourly_guarantee AS isDisallowPayHourlyGuaranteesOnTimeCard ,
+		        t1.is_deleted AS is_deleted ,
+		        t1.update_count AS updateCount ,
+		        t1.updated_by AS updateUser
+		FROM    capspay.hg_schedule t1
+		WHERE   is_deleted = 0
+		        AND t1.union_contract_id = #{contractUnionId}
+		ORDER BY t1.schedule_code ,
+		        t1.schedule_name;
     </select>
     
     <select id="checkContractUnionScheduleIsInUseOrNot" parameterType="java.lang.Long" resultType="java.lang.Long">
-	  SELECT MAX(t1.idBatch) AS inUse 
-      FROM 
-          pc_pay_card t1
-	  INNER JOIN em_occupation t5 ON t5.idOccupation = t1.idOccupation AND t5.Deleted = 0
-	  INNER JOIN hg_schedule_occupation t6 ON t6.idScheduleOccupation = t5.idScheduleOccupation AND t6.Deleted = 0
+	  SELECT MAX(t1.batch_id) AS inUse 
+      FROM 	capspay.tc_timecard_header t1
+		  	INNER JOIN capspay.em_occupation t5 ON t5.occupation_id = t1.occupation_id AND t5.is_deleted = 0
+		    INNER JOIN capspay.hg_schedule_occupation t6 ON t6.schedule_occupation_id = t5.schedule_occupation_id AND t6.is_deleted = 0
       WHERE
-          t6.idSchedule = #{contractUnionScheduleId}
-      AND t1.Deleted = 0;
+          t6.schedule_id = #{contractUnionScheduleId}
+      AND t1.is_deleted = 0;
     </select>
     
     </mapper>

@@ -4,21 +4,21 @@
 
 <mapper namespace="deductionLimitSqlMap">
     <select id="getDeductionLimitList" resultType="com.capspay.dto.setup.DeductionLimitDto">
-		SELECT dedlim.iddeduction_limit AS deductionLimitId,
+		SELECT dedlim.deduction_limit_id AS deductionLimitId,
 				dedlim.symmetry_tax_id AS symmetryTaxId,
 				dedc.description AS description,
 				dedlim.year AS year,
 				dedlim.ytd_limit AS ytdLimit,
 				dedlim.min_age_for_top_up AS minimumAgeForCatchUp,
 				dedlim.top_up_limit AS catchUpLimit,
-				dedlim.deleted AS deleted,
+				dedlim.is_deleted AS deleted,
 				dedlim.update_count AS updateCount,
-				dedlim.update_user AS updateUser,
+				dedlim.updated_by AS updateUser,
 				ssu.user_id AS userId
-		FROM pr_deduction_limit dedlim
-		INNER JOIN pr_deduction_class dedc ON dedlim.symmetry_tax_id = dedc.symmetry_tax_id AND dedc.deleted = 0
-		LEFT JOIN dbo.sys_security_user ssu ON ssu.idsecurity_user = dedlim.update_user AND ssu.deleted = 0
-			WHERE dedlim.deleted = 0
+		FROM 	capspay.pr_deduction_limit dedlim
+				INNER JOIN capspay.pr_deduction_class dedc ON dedlim.symmetry_tax_id = dedc.symmetry_tax_id AND dedc.is_deleted = 0
+				LEFT JOIN capspay.sys_security_user ssu ON ssu.security_user_id = dedlim.updated_by AND ssu.is_deleted = 0
+		WHERE dedlim.is_deleted = 0
 		ORDER BY dedlim.year,
 			dedc.description,
 			dedlim.ytd_limit; 

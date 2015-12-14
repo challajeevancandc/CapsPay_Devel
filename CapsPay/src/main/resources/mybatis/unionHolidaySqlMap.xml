@@ -5,77 +5,76 @@
 <mapper namespace="unionHolidaySqlMap">
     
     <select id="getUnionHolidayList" resultType="com.capspay.dto.setup.UnionHolidayDto">
-    	SELECT
-          t1.idunionholiday AS unionHolidayId,
-          t1.idholiday_def AS holidayDefinitionId,
+    	SELECT t1.union_holiday_id AS unionHolidayId,
+          t1.holiday_def_id AS holidayDefinitionId,
           t2.holiday_code AS holidayCode,
           t2.holiday_name AS holidayName,
-          t1.idcontract AS contractId,
-          t1.idunionlocal AS unionLocalId,
-          t1.deleted AS deleted,
+          t1.contract_id AS contractId,
+          t1.union_local_id AS unionLocalId,
+          t1.is_deleted AS deleted,
           t1.update_count AS updateCount,
           su.user_id AS userId,
-          t1.update_user AS updateUser,
-          t1.update_datetime AS updateDatetime
+          t1.updated_by AS updateUser,
+          t1.updated_on AS updateDatetime
       FROM 
-          ax_union_holiday t1
-          INNER JOIN su_holiday_def t2 ON t1.idholiday_def = t2.idholiday_def
-          LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
+          capspay.ax_union_holiday t1
+          INNER JOIN capspay.su_holiday_def t2 ON t1.holiday_def_id = t2.holiday_def_id
+          LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
       WHERE
-          t1.deleted = 0
-          AND t1.idcontract = #{contractId}
-          AND t1.idunionlocal = #{unionLocalId}
+          t1.is_deleted = 0
+          AND t1.contract_id = #{contractId}
+          AND t1.union_local_id = #{unionLocalId}
       ORDER BY
           t2.holiday_code;
     </select>
     
     <select id="getUnionHolidayListById" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.UnionHolidayDto">
     	SELECT
-          t1.idunionholiday AS unionHolidayId,
-          t1.idholiday_def AS holidayDefinitionId,
+          t1.union_holiday_id AS unionHolidayId,
+          t1.holiday_def_id AS holidayDefinitionId,
           t2.holiday_code AS holidayCode,
           t2.holiday_name AS holidayName,
-          t1.idcontract AS contractId,
-          t1.idunionlocal AS unionLocalId,
-          t1.deleted AS deleted,
+          t1.contract_id AS contractId,
+          t1.union_local_id AS unionLocalId,
+          t1.is_deleted AS deleted,
           t1.update_count AS updateCount,
           su.user_id AS userId,
-          t1.update_user AS updateUser,
-          t1.update_datetime AS updateDatetime
+          t1.updated_by AS updateUser,
+          t1.updated_on AS updateDatetime
       FROM 
-          ax_union_holiday t1
-          INNER JOIN su_holiday_def t2 ON t1.idholiday_def = t2.idholiday_def
-          LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
+          capspay.ax_union_holiday t1
+          INNER JOIN capspay.su_holiday_def t2 ON t1.holiday_def_id = t2.holiday_def_id
+          LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
       WHERE
-          t1.deleted = 0
-          AND t1.idunionholiday = #{unionHolidayId}
+          t1.is_deleted = 0
+          AND t1.union_holiday_id = #{unionHolidayId}
       ORDER BY
           t2.holiday_code;
     </select>
     <insert id="addHolidayGroup" parameterType="java.util.Map">
-		INSERT INTO ax_union_holiday
-			(idholiday_def,
-			idcontract,
-			idunionlocal,
-			deleted,
+		INSERT INTO capspay.ax_union_holiday
+			(holiday_def_id,
+			contract_id,
+			union_local_id,
+			is_deleted,
 			update_count,
-			update_datetime,
-			update_user)
-			SELECT t1.idholiday_def,
+			updated_on,
+			updated_by)
+			SELECT t1.holiday_def_id,
 			#{contractId},
 			#{unionLocalId},
 			0,
 			0,
 			GETDATE(),
 			0
-		FROM su_holiday_def t1
-		WHERE t1.deleted = 0
+		FROM capspay.su_holiday_def t1
+		WHERE t1.is_deleted = 0
 			AND t1.holiday_group = #{holidayGroup}
-			AND t1.idholiday_def NOT IN (SELECT t2.idholiday_def 
-											FROM ax_union_holiday t2
-											WHERE t2.deleted = 0
-											AND t2.idcontract = #{contractId}
-											AND t2.idunionlocal = #{unionLocalId}
+			AND t1.holiday_def_id NOT IN (SELECT t2.holiday_def_id 
+											FROM capspay.ax_union_holiday t2
+											WHERE t2.is_deleted = 0
+											AND t2.contract_id = #{contractId}
+											AND t2.union_local_id = #{unionLocalId}
 										 )
 		ORDER BY
 		holiday_code; 

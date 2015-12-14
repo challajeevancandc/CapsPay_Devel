@@ -5,192 +5,192 @@
 <mapper namespace="projectEmployeeSqlMap">
     
     <select id="getProjectEmployeeList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
-    	SELECT  t1.idProject_employee AS projectEmployeeId,
-		        t2.Last_Name AS lastName,
-		        t2.First_Name AS firstName,
-		        t2.SSN AS ssn,
-		        t4.union_id AS unionId,
-		        t5.schedule_code AS scheduleCode,
-		        t1.idEmployee AS employeeId,
-		        t1.idContract AS contractId,
-		        t1.idUnionContract AS contractUnionId,
-		        COALESCE(t1.idUnion_jurisdiction, '') AS hireLocationId,
-		        t1.idSchedule AS contractUnionScheduleId,
-		        t1.wcomp_type_code AS workersCompensationType,
-		        t1.on_producer_week AS isOnProducerWeek,
-		        t1.overtime_exempt AS isOvertimeExempt,
-		        t1.restrict_to_8_per_day AS isRestrictTo8PerDay,
-		        t1.idProject AS projectId,
-		        t1.allow_pay_below_scale AS isAllowPayBelowScale,
-		        COALESCE(t1.is_pay_expense_sep_check, 0) AS isPayExpenseSepCheck,
-		        t1.am_dept AS amDepartment,
-		        COALESCE(t1.card_number, '') AS cardNumber,
-		        t1.is_active AS isActive,
-		        t1.DELETED AS deleted,
-		        t1.update_count AS updateCount,
-		        t1.update_user AS updateUser,
-		        COALESCE(co.contract_name, '') AS contractName,
-		        COALESCE(occ.idOccupation, 0) AS projectEmployeeOccupationId,
-		        COALESCE(occ.occ_code, '') AS occupationCode,
-		        COALESCE(occ.idScheduleOccupation, 0) AS contractUnionScheduleOccupationId,
-		        COALESCE(occ.pay_rate, 0) AS payRate,
-		        COALESCE(occ.rate_units, '') AS rateUnits,
-		        COALESCE(occ.hourly_pay_rate, 0) AS hourlyPayRate,
-		        COALESCE(occ.hourly_OT_rate, 0) AS hourlyOTRate,
-		        COALESCE(occ.pay_premium_ot, 0) AS isPayPremiumOT,
-		        COALESCE(occ.ot_premium_based_on, 0) AS payPremiumOTBasedOn,
-		        COALESCE(occ.min_call_hrs, 0) AS minimumCallHours,
-		        COALESCE(occ.guarantee_days, 0) AS guaranteeDays,
-		        COALESCE(occ.guarantee_hours, 0) AS guaranteeHours,
-		        COALESCE(occ.prod_fee, 0) AS productionFee,
-		        COALESCE(occ.prod_fee_cap, 0) AS productionFeeCap,
-		        COALESCE(occ.prod_fee_units, '') AS productionFeeUnits,
-		        COALESCE(occ.TK1_default, '') AS tk1Default,
-		        COALESCE(occ.TK2_default, '') AS tk2Default,
-		        COALESCE(occ.TK3_default, '') AS tk3Default,
-		        COALESCE(occ.TK4_default, '') AS tk4Default,
-		        COALESCE(occ.TK5_default, '') AS tk5Default,
-		        COALESCE(occ.TK6_default, '') AS tk6Default,
-		        COALESCE(occ.TK7_default, '') AS tk7Default,
-		        COALESCE(occ.TK8_default, '') AS tk8Default,
-		        COALESCE(occ.TK9_default, '') AS tk9Default,
-		        COALESCE(occ.TK10_default, '') AS tk10Default,
-		        COALESCE(occ.distant_pay_rate, 0) AS distantPayRate,
-		        COALESCE(occ.distant_hourly_pay_rate, 0) AS distantHourlyPayRate,
-		        COALESCE(occ.distant_hourly_OT_rate, 0) AS distantHourlyOTRate,
-		        COALESCE(occ.distant_ot_premium_based_on, 0) AS distantPayPremiumOTBasedOn,
-		        COALESCE(occ.distant_guarantee_days, 0) AS distantGuaranteeDays,
-		        COALESCE(occ.distant_guarantee_hours, 0) AS distantGuaranteeHours,
-		        COALESCE(occ.distant_prod_fee, 0) AS distantProductionFee,
-		        COALESCE(occ.distant_prod_fee_cap, 0) AS distantProductionFeeCap,
-		        COALESCE(occ.distant_TK1_default, '') AS distantTk1Default,
-		        COALESCE(occ.distant_TK2_default, '') AS distantTk2Default,
-		        COALESCE(occ.distant_TK3_default, '') AS distantTk3Default,
-		        COALESCE(occ.distant_TK4_default, '') AS distantTk4Default,
-		        COALESCE(occ.distant_TK5_default, '') AS distantTk5Default,
-		        COALESCE(occ.distant_TK6_default, '') AS distantTk6Default,
-		        COALESCE(occ.distant_TK7_default, '') AS distantTk7Default,
-		        COALESCE(occ.distant_TK8_default, '') AS distantTk8Default,
-		        COALESCE(occ.distant_TK9_default, '') AS distantTk9Default,
-		        COALESCE(occ.distant_TK10_default, '') AS distantTk10Default,
-		        COALESCE(occ.update_count, 0) AS occUpdateCount
-		FROM    em_project_employee t1
-		        INNER JOIN em_employee t2 ON t1.idEmployee = t2.idEmployee
-		                                     AND t2.Deleted = 0
-		        INNER JOIN hg_union_contract t3 ON t1.idUnionContract = t3.idUnionContract
-		                                           AND t3.Deleted = 0
-		        INNER JOIN ax_union_local t4 ON t4.idUnionLocal = t3.idUnionLocal
-		                                        AND t4.Deleted = 0
-		        LEFT OUTER JOIN hg_contract co ON co.idContract = t3.idContract
-		        LEFT OUTER JOIN hg_schedule t5 ON t5.idSchedule = t1.idSchedule
-		                                          AND t5.Deleted = 0
-		        LEFT OUTER JOIN ( SELECT    iocc.idProject_employee,
-		                                    MIN(idOccupation) AS IDOCCUPATION
-		                          FROM      em_occupation iocc
-		                                    INNER JOIN em_project_employee iemp ON iemp.idProject_employee = iocc.idProject_employee
-		                          WHERE     ( ( 0 = #{projectEmployeeId}
-		                                        AND iemp.idProject = #{projectId}
-		                                      )
-		                                      OR iemp.idProject_employee = #{projectEmployeeId} 
-		                                    )
-		                                    AND iocc.deleted = 0
-		                                    AND iemp.deleted = 0
-		                          GROUP BY  iocc.idProject_employee
-		                        ) tz ON tz.idProject_employee = t1.idProject_employee
-		        LEFT OUTER JOIN ( SELECT    tx1.idOccupation,
-		                                    tx1.effective_date,
-		                                    tx2.occ_code,
-		                                    tx1.idScheduleOccupation,
-		                                    tx1.pay_rate,
-		                                    tx1.rate_units,
-		                                    tx1.hourly_pay_rate,
-		                                    tx1.hourly_OT_rate,
-		                                    tx1.pay_premium_ot,
-		                                    tx1.ot_premium_based_on,
-		                                    tx1.min_call_hrs,
-		                                    tx1.guarantee_days,
-		                                    tx1.guarantee_hours,
-		                                    tx1.prod_fee,
-		                                    tx1.prod_fee_cap,
-		                                    tx1.prod_fee_units,
-		                                    tx1.TK1_default,
-		                                    tx1.TK2_default,
-		                                    tx1.TK3_default,
-		                                    tx1.TK4_default,
-		                                    tx1.TK5_default,
-		                                    tx1.TK6_default,
-		                                    tx1.TK7_default,
-		                                    tx1.TK8_default,
-		                                    tx1.TK9_default,
-		                                    tx1.TK10_default,
-		                                    tx1.distant_pay_rate,
-		                                    tx1.distant_hourly_pay_rate,
-		                                    tx1.distant_hourly_OT_rate,
-		                                    tx1.distant_ot_premium_based_on,
-		                                    tx1.distant_guarantee_days,
-		                                    tx1.distant_guarantee_hours,
-		                                    tx1.distant_prod_fee,
-		                                    tx1.distant_prod_fee_cap,
-		                                    tx1.distant_TK1_default,
-		                                    tx1.distant_TK2_default,
-		                                    tx1.distant_TK3_default,
-		                                    tx1.distant_TK4_default,
-		                                    tx1.distant_TK5_default,
-		                                    tx1.distant_TK6_default,
-		                                    tx1.distant_TK7_default,
-		                                    tx1.distant_TK8_default,
-		                                    tx1.distant_TK9_default,
-		                                    tx1.distant_TK10_default,
-		                                    tx1.idProject_employee,
-		                                    tx1.update_count
-		                          FROM      em_occupation tx1
-		                                    INNER JOIN hg_schedule_occupation tx2 ON tx1.idScheduleOccupation = tx2.idScheduleOccupation
-		                                    INNER JOIN em_project_employee tx3 ON tx1.idProject_employee = tx3.idProject_employee
-		                                                              AND tx3.idProject = #{projectId}
-		                          WHERE     tx1.Deleted = 0
-		                                    AND tx2.Deleted = 0
-		                        ) occ ON occ.idProject_employee = t1.idProject_employee
-		                                 AND occ.idOccupation = tz.IDOCCUPATION
-		WHERE   t1.Deleted = 0
-		        AND ( (0 = #{projectEmployeeId}
-		              AND t1.idProject = #{projectId}
-		              OR t1.idProject_employee = #{projectEmployeeId})
-		            )
-		ORDER BY ${orderCols}
-		        OFFSET #{startIndex} ROWS
-				FETCH NEXT 100 ROWS ONLY;
+	    SELECT      t1.project_employee_id AS projectEmployeeId,
+			        t2.last_name AS lastName,
+			        t2.first_name AS firstName,
+			        t2.ssn AS ssn,
+			        t4.union_id AS unionId,
+			        t5.schedule_code AS scheduleCode,
+			        t1.employee_id AS employeeId,
+			        t1.contract_id AS contractId,
+			        t1.union_contract_id AS contractUnionId,
+			        COALESCE(t1.union_jurisdiction_id, '') AS hireLocationId,
+			        t1.schedule_id AS contractUnionScheduleId,
+			        t1.wcomp_type_code AS workersCompensationType,
+			        t1.is_on_producer_week AS isOnProducerWeek,
+			        t1.is_overtime_exempt AS isOvertimeExempt,
+			        t1.is_restrict_to_8_per_day AS isRestrictTo8PerDay,
+			        t1.project_id AS projectId,
+			        t1.is_allow_pay_below_scale AS isAllowPayBelowScale,
+			        COALESCE(t1.is_pay_expense_sep_check, 0) AS isPayExpenseSepCheck,
+			        COALESCE(t1.card_number, '') AS cardNumber,
+			        t1.is_active AS isActive,
+			        t1.is_deleted AS deleted,
+			        t1.update_count AS updateCount,
+			        t1.updated_by AS updateUser,
+			        COALESCE(co.contract_name, '') AS contractName,
+			        COALESCE(occ.occupation_id, 0) AS projectEmployeeOccupationId,
+			        COALESCE(occ.occ_code, '') AS occupationCode,
+			        COALESCE(occ.schedule_occupation_id, 0) AS contractUnionScheduleOccupationId,
+			        COALESCE(occ.pay_rate, 0) AS payRate,
+			        COALESCE(occ.rate_units, '') AS rateUnits,
+			        COALESCE(occ.hourly_pay_rate, 0) AS hourlyPayRate,
+			        COALESCE(occ.hourly_OT_rate, 0) AS hourlyOTRate,
+			        COALESCE(occ.is_pay_premium_ot, 0) AS isPayPremiumOT,
+			        COALESCE(occ.ot_premium_based_on, 0) AS payPremiumOTBasedOn,
+			        COALESCE(occ.min_call_hrs, 0) AS minimumCallHours,
+			        COALESCE(occ.guarantee_days, 0) AS guaranteeDays,
+			        COALESCE(occ.guarantee_hours, 0) AS guaranteeHours,
+			        COALESCE(occ.prod_fee, 0) AS productionFee,
+			        COALESCE(occ.prod_fee_cap, 0) AS productionFeeCap,
+			        COALESCE(occ.prod_fee_units, '') AS productionFeeUnits,
+			        COALESCE(occ.tk1_default, '') AS tk1Default,
+			        COALESCE(occ.tk2_default, '') AS tk2Default,
+			        COALESCE(occ.tk3_default, '') AS tk3Default,
+			        COALESCE(occ.tk4_default, '') AS tk4Default,
+			        COALESCE(occ.tk5_default, '') AS tk5Default,
+			        COALESCE(occ.tk6_default, '') AS tk6Default,
+			        COALESCE(occ.tk7_default, '') AS tk7Default,
+			        COALESCE(occ.tk8_default, '') AS tk8Default,
+			        COALESCE(occ.tk9_default, '') AS tk9Default,
+			        COALESCE(occ.tk10_default, '') AS tk10Default,
+			        COALESCE(occ.distant_pay_rate, 0) AS distantPayRate,
+			        COALESCE(occ.distant_hourly_pay_rate, 0) AS distantHourlyPayRate,
+			        COALESCE(occ.distant_hourly_OT_rate, 0) AS distantHourlyOTRate,
+			        COALESCE(occ.distant_ot_premium_based_on, 0) AS distantPayPremiumOTBasedOn,
+			        COALESCE(occ.distant_guarantee_days, 0) AS distantGuaranteeDays,
+			        COALESCE(occ.distant_guarantee_hours, 0) AS distantGuaranteeHours,
+			        COALESCE(occ.distant_prod_fee, 0) AS distantProductionFee,
+			        COALESCE(occ.distant_prod_fee_cap, 0) AS distantProductionFeeCap,
+			        COALESCE(occ.distant_tk1_default, '') AS distantTk1Default,
+			        COALESCE(occ.distant_tk2_default, '') AS distantTk2Default,
+			        COALESCE(occ.distant_tk3_default, '') AS distantTk3Default,
+			        COALESCE(occ.distant_tk4_default, '') AS distantTk4Default,
+			        COALESCE(occ.distant_tk5_default, '') AS distantTk5Default,
+			        COALESCE(occ.distant_tk6_default, '') AS distantTk6Default,
+			        COALESCE(occ.distant_tk7_default, '') AS distantTk7Default,
+			        COALESCE(occ.distant_tk8_default, '') AS distantTk8Default,
+			        COALESCE(occ.distant_tk9_default, '') AS distantTk9Default,
+			        COALESCE(occ.distant_tk10_default, '') AS distantTk10Default,
+			        COALESCE(occ.update_count, 0) AS occUpdateCount
+			FROM    capspay.em_project_employee t1
+			        INNER JOIN capspay.em_employee t2 ON t1.employee_id = t2.employee_id
+			                                     AND t2.is_deleted = 0
+			        INNER JOIN capspay.hg_union_contract t3 ON t1.union_contract_id = t3.union_contract_id
+			                                           AND t3.is_deleted = 0
+			        INNER JOIN capspay.ax_union_local t4 ON t4.union_local_id = t3.union_local_id
+			                                        AND t4.is_deleted = 0
+			        LEFT OUTER JOIN capspay.hg_contract co ON co.contract_id = t3.contract_id
+			        LEFT OUTER JOIN capspay.hg_schedule t5 ON t5.schedule_id = t1.schedule_id
+			                                          AND t5.is_deleted = 0
+			        LEFT OUTER JOIN ( SELECT    iocc.project_employee_id,
+			                                    MIN(occupation_id) AS occupation_id
+			                          FROM      capspay.em_occupation iocc
+			                                    INNER JOIN capspay.em_project_employee iemp ON iemp.project_employee_id = iocc.project_employee_id
+			                          WHERE     ( ( 0 = #{projectEmployeeId}
+			                                        AND iemp.project_id = #{projectId}
+			                                      )
+			                                      OR iemp.project_employee_id = #{projectEmployeeId}
+			                                    )
+			                                    AND iocc.is_deleted = 0
+			                                    AND iemp.is_deleted = 0
+			                          GROUP BY  iocc.project_employee_id
+			                        ) tz ON tz.project_employee_id = t1.project_employee_id
+			        LEFT OUTER JOIN ( SELECT    tx1.occupation_id,
+			                                    tx1.effective_date,
+			                                    tx2.occ_code,
+			                                    tx1.schedule_occupation_id,
+			                                    tx1.pay_rate,
+			                                    tx1.rate_units,
+			                                    tx1.hourly_pay_rate,
+			                                    tx1.hourly_OT_rate,
+			                                    tx1.is_pay_premium_ot,
+			                                    tx1.ot_premium_based_on,
+			                                    tx1.min_call_hrs,
+			                                    tx1.guarantee_days,
+			                                    tx1.guarantee_hours,
+			                                    tx1.prod_fee,
+			                                    tx1.prod_fee_cap,
+			                                    tx1.prod_fee_units,
+			                                    tx1.tk1_default,
+			                                    tx1.tk2_default,
+			                                    tx1.tk3_default,
+			                                    tx1.tk4_default,
+			                                    tx1.tk5_default,
+			                                    tx1.tk6_default,
+			                                    tx1.tk7_default,
+			                                    tx1.tk8_default,
+			                                    tx1.tk9_default,
+			                                    tx1.tk10_default,
+			                                    tx1.distant_pay_rate,
+			                                    tx1.distant_hourly_pay_rate,
+			                                    tx1.distant_hourly_OT_rate,
+			                                    tx1.distant_ot_premium_based_on,
+			                                    tx1.distant_guarantee_days,
+			                                    tx1.distant_guarantee_hours,
+			                                    tx1.distant_prod_fee,
+			                                    tx1.distant_prod_fee_cap,
+			                                    tx1.distant_tk1_default,
+			                                    tx1.distant_tk2_default,
+			                                    tx1.distant_tk3_default,
+			                                    tx1.distant_tk4_default,
+			                                    tx1.distant_tk5_default,
+			                                    tx1.distant_tk6_default,
+			                                    tx1.distant_tk7_default,
+			                                    tx1.distant_tk8_default,
+			                                    tx1.distant_tk9_default,
+			                                    tx1.distant_tk10_default,
+			                                    tx1.project_employee_id,
+			                                    tx1.update_count
+			                          FROM      capspay.em_occupation tx1
+			                                    INNER JOIN capspay.hg_schedule_occupation tx2 ON tx1.schedule_occupation_id = tx2.schedule_occupation_id
+			                                    INNER JOIN capspay.em_project_employee tx3 ON tx1.project_employee_id = tx3.project_employee_id
+			                                                              AND tx3.project_id = #{projectId}
+			                          WHERE     tx1.is_deleted = 0
+			                                    AND tx2.is_deleted = 0
+			                        ) occ ON occ.project_employee_id = t1.project_employee_id
+			                                 AND occ.occupation_id = tz.occupation_id
+			WHERE   t1.is_deleted = 0
+			        AND ( (0 = #{projectEmployeeId}
+			              AND t1.project_id = #{projectId}
+			              OR t1.project_employee_id = #{projectEmployeeId})
+			            )
+			ORDER BY ${orderCols}
+			        OFFSET #{startIndex} ROWS
+					FETCH NEXT 100 ROWS ONLY;
     </select>
     
     <select id="getTotalProjectEmployee" parameterType="java.lang.Long" resultType="java.lang.Long">
-    	SELECT  COUNT(t1.idProject_employee)
-		FROM    em_project_employee t1
-		WHERE   t1.deleted = 0
-				AND t1.idProject = #{projectId};
+    	SELECT  COUNT(t1.project_employee_id)
+		FROM    capspay.em_project_employee t1
+		WHERE   t1.is_deleted = 0
+				AND t1.project_id = #{projectId};
     </select>
     
     <select id="getProjectEmployeeExpenseList" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ProjectEmployeeExpenseDto">
-    	SELECT  t1.idProject_employee_expense AS projectEmployeeExpenseId,
-		        t1.idProject_employee AS projectEmployeeId,
-		        t1.idExpense_Definition AS expenseDefinitionId,
-		        t2.Expense_Code AS expenseCode,
-		        t2.Expense_Name AS expenseName,
-		        t1.Expense_Taxable AS expenseTaxable,
-		        t1.Expense_quantity AS expenseQuantity,
+    	
+    	SELECT  t1.project_employee_expense_id AS projectEmployeeExpenseId,
+		        t1.project_employee_id AS projectEmployeeId,
+		        t1.expense_definition_id AS expenseDefinitionId,
+		        t2.expense_code AS expenseCode,
+		        t2.expense_name AS expenseName,
+		        t1.expense_taxable AS expenseTaxable,
+		        t1.expense_quantity AS expenseQuantity,
 		        t1.expense_rate AS expenseRate,
 		        COALESCE(t1.tk1_val, '') AS tk1Value,
 		        COALESCE(t1.tk2_val, '') AS tk2Value,
 		        COALESCE(t1.tk3_val, '') AS tk3Value,
 		        COALESCE(t1.tk4_val, '') AS tk4Value,
 		        COALESCE(t1.tk5_val, '') AS tk5Value,
-		        t1.DELETED AS deleted,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_user AS updateUser
-		FROM    em_project_employee_expense t1
-		        INNER JOIN as_expense_definition t2 ON t1.idExpense_Definition = t2.idExpense_Definition
-		WHERE   t1.idProject_employee = #{projectEmployeeId} 
-		        AND t1.Deleted = 0
-		ORDER BY t2.Expense_Code,
-		        t1.idExpense_Definition,
+		        t1.updated_by AS updateUser
+		FROM    capspay.em_project_employee_expense t1
+		        INNER JOIN capspay.as_expense_definition t2 ON t1.expense_definition_id = t2.expense_definition_id
+		WHERE   t1.project_employee_id = #{projectEmployeeId} 
+		        AND t1.is_deleted = 0
+		ORDER BY t2.expense_code,
+		        t1.expense_definition_id,
 		        t1.Expense_Taxable;
     </select>
 </mapper>

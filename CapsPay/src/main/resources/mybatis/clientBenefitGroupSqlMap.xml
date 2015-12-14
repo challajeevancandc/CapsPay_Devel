@@ -4,23 +4,24 @@
 
 <mapper namespace="clientBenefitGroupSqlMap">
     <select id="getClientBenefitGroupList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientBenefitGroupDto">
-    
-		SELECT t1.idclient AS clientId,
-				t1.idclient_benefit_grp AS clientBenefitGroupId,
-				t1.idbenefit_group AS benefitGroupId,
-				bg.description AS description,
-				bg.benefit_group AS benefitGroup,
-				t1.benefit_grp_id AS benefitGrpId,
-				su.user_id AS userId,
-				t1.update_count AS updateCount,
-				t1.update_datetime AS updateDatetime
-		FROM cl_client_benefit_grp t1
-			INNER JOIN cc_benefit_group bg ON t1.idbenefit_group = bg.idbenefit_group AND bg.deleted = 0
-			LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
-		WHERE t1.deleted = 0
-			AND t1.idclient = #{clientId}
+		    
+		SELECT  t1.client_id AS clientId,
+		        t1.client_benefit_grp_id AS clientBenefitGroupId,
+		        t1.benefit_group_id AS benefitGroupId,
+		        bg.description AS description,
+		        bg.benefit_group AS benefitGroup,
+		        t1.benefit_grp_id AS benefitGrpId,
+		        su.user_id AS userId,
+		        t1.update_count AS updateCount,
+		        t1.updated_on AS updateDatetime
+		FROM    capspay.cl_client_benefit_grp t1
+		        INNER JOIN capspay.cc_benefit_group bg ON t1.Benefit_Group_Id = bg.Benefit_Group_Id
+		                                                  AND bg.is_deleted = 0
+		        LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0
+		        AND t1.client_id = #{clientId}
 		ORDER BY bg.benefit_group,
-			t1.benefit_grp_id;  
+		        t1.benefit_grp_id;  
 			
     </select>
 </mapper>

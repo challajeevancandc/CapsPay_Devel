@@ -5,18 +5,18 @@
 <mapper namespace="costGroupComboSqlMap">
     
     <select id="getCostGroupComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.CostGroupComboDto">
-    	SELECT t1.idcost_group AS costGroupId,
+    	SELECT t1.cost_group_id AS costGroupId,
     		   t1.cost_group AS costGroup,
     		   t1.description AS costGroupDescription,
 		       t1.acct_type AS accountType,
-		       t1.Deleted AS deleted,
+		       t1.is_deleted AS deleted,
 		       t1.update_count AS updateCount,
-		       COALESCE(t1.update_user, 0) AS updateUser
-		FROM   cc_cost_group t1
-		WHERE  idEor = #{eorId}
-		       AND Deleted = 0
+		       COALESCE(t1.updated_by, 0) AS updateUser
+		FROM   capspay.cc_cost_group t1
+		WHERE  eor_id = #{eorId}
+		       AND is_deleted = 0
 			   AND (#{costGroup} = '' OR t1.cost_group >= #{costGroup})
-			   AND (#{costGroupId} = 0 OR t1.idcost_group = #{costGroupId})
+			   AND (#{costGroupId} = 0 OR t1.cost_group_id = #{costGroupId})
 		ORDER BY
 		  	   t1.cost_group; 
     	

@@ -5,75 +5,71 @@
 <mapper namespace="batchGrossCostCodeSqlMap">
 
 	<select id="getBatchGrossCostCodeList" parameterType="java.lang.Long" resultType="com.capspay.dto.batch.BatchGrossCostCodeDto">
-	SELECT  t1.idbatch_gross_costcode_mapping AS batchGrossCostCodeId,
-        COALESCE(t1.htg_pay_code, '') AS htgPayCode,
-        COALESCE(t1.g_mult, '') AS multiplier,
-        COALESCE(t1.tk1_val, '') AS tk1Value,
-        COALESCE(t1.tk2_val, '') AS tk2Value,
-        COALESCE(t1.tk3_val, '') AS tk3Value,
-        COALESCE(t1.tk4_val, '') AS tk4Value,
-        COALESCE(t1.tk5_val, '') AS tk5Value,
-        COALESCE(t1.tk6_val, '') AS tk6Value,
-        COALESCE(t1.tk7_val, '') AS tk7Value,
-        COALESCE(t1.tk8_val, '') AS tk8Value,
-        COALESCE(t1.tk9_val, '') AS tk9Value,
-        COALESCE(t1.tk10_val, '') AS tk10value,
-        COALESCE(t1.day_number, '') AS dayNumber,
-        COALESCE(t1.day_of_week, '') AS dayOfWeek,
-        COALESCE(t1.idbatch, '') AS batchId,
-        COALESCE(t1.idcontract, '') AS contractId,
-        COALESCE(t3.Contract_Name, '') AS contractName,
-        COALESCE(t1.idunioncontract, '') AS contractUnionId,
-        COALESCE(t5.Union_Id, '') AS unionId,
-        COALESCE(t1.idschedule, '') AS contractUnionScheduleId,
-        COALESCE(t6.Schedule_Name, '') AS scheduleName,
-        COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
-        COALESCE(t7.Occ_Code, '') AS occupationCode,
-        t1.deleted AS deleted,
-        t1.Update_Count AS updateCount,
-        t1.update_user AS updateUser,
-        su.User_Id AS userId,
-        t1.update_datetime AS updateDatetime
-FROM    pa_batch_gross_costcode_mapping t1
-        LEFT OUTER JOIN Hg_Contract t3 ON t3.idcontract = t1.idcontract
-        LEFT OUTER JOIN Hg_Union_Contract t4 ON t4.idunioncontract = t1.idunioncontract
-        LEFT OUTER JOIN Ax_Union_Local t5 ON t4.idunionlocal = t5.idunionlocal
-        LEFT OUTER JOIN Hg_Schedule t6 ON t6.idschedule = t1.idschedule
-        LEFT OUTER JOIN Hg_Schedule_Occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
-        LEFT OUTER JOIN Sys_Security_User su ON su.idsecurity_user = t1.update_user
-WHERE   t1.idbatch = #{batchId}
-        AND t1.deleted = 0
-ORDER BY htgPayCode,
-        multiplier,
-        contractName,
-        userId,
-        scheduleName,
-        occupationCode,
-        tk1Value;	
+		SELECT  t1.batch_gross_costcode_mapping_id AS batchGrossCostCodeId,
+		        COALESCE(t1.htg_pay_code, '') AS htgPayCode,
+		        COALESCE(t1.tk1_val, '') AS tk1Value,
+		        COALESCE(t1.tk2_val, '') AS tk2Value,
+		        COALESCE(t1.tk3_val, '') AS tk3Value,
+		        COALESCE(t1.tk4_val, '') AS tk4Value,
+		        COALESCE(t1.tk5_val, '') AS tk5Value,
+		        COALESCE(t1.tk6_val, '') AS tk6Value,
+		        COALESCE(t1.tk7_val, '') AS tk7Value,
+		        COALESCE(t1.tk8_val, '') AS tk8Value,
+		        COALESCE(t1.tk9_val, '') AS tk9Value,
+		        COALESCE(t1.tk10_val, '') AS tk10value,
+		        COALESCE(t1.batch_id, '') AS batchId,
+		        COALESCE(t1.contract_id, '') AS contractId,
+		        COALESCE(t3.Contract_Name, '') AS contractName,
+		        COALESCE(t1.union_contract_id, '') AS contractUnionId,
+		        COALESCE(t5.union_id, '') AS unionId,
+		        COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
+		        COALESCE(t6.schedule_name, '') AS scheduleName,
+		        COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
+		        COALESCE(t7.occ_code, '') AS occupationCode,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
+		        su.User_Id AS userId,
+		        t1.updated_on AS updateDatetime
+		FROM    capspay.pa_batch_gross_costcode_mapping t1
+		        LEFT OUTER JOIN capspay.hg_contract t3 ON t3.contract_id = t1.contract_id
+		        LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
+		        LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
+		        LEFT OUTER JOIN capspay.Hg_Schedule t6 ON t6.schedule_id = t1.schedule_id
+		        LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
+		        LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+		WHERE   t1.batch_id = #{batchId}
+		        AND t1.is_deleted = 0
+		ORDER BY htgPayCode,
+		        contractName,
+		        userId,
+		        scheduleName,
+		        occupationCode,
+		        tk1Value;	
 		
 	</select>
 	<!-- <select id="checkDuplicateBatchGrossCostCode" parameterType="java.lang.Long" resultType="com.capspay.dto.batch.BatchGrossCostCodeDto">
 		
-    SELECT  COALESCE(htg_pay_code, '') AS htgPayCode,
-            COALESCE(g_Mult, '') AS multiplier,
-            COALESCE(idContract, '') AS contractId,
-            COALESCE(idUnionContract, '') AS contractUnionId,
-            COALESCE(idSchedule, '') AS contractUnionScheduleId,
-            COALESCE(idScheduleOccupation, '') AS contractUnionScheduleOccupationId,
-            COALESCE(day_number, '') AS dayNumber,
-            COALESCE(day_of_week, '') AS dayOfWeek
-    FROM    pa_batch_gross_costcode_mapping
-    WHERE   idbatch = #{batchId}
-            AND pa_batch_gross_costcode_mapping.deleted = 0
-    GROUP BY COALESCE(htg_pay_code, '') ,
-            COALESCE(g_Mult, '') ,
-            COALESCE(idcontract, '') ,
-            COALESCE(idunioncontract, '') ,
-            COALESCE(idschedule, '') ,
-            COALESCE(idscheduleoccupation, '') ,
-            COALESCE(day_number, '') ,
-            COALESCE(day_of_week, '')
-    HAVING  COUNT(*) > 1;
+		    SELECT  COALESCE(htg_pay_code, '') AS htgPayCode,
+		            COALESCE(g_Mult, '') AS multiplier,
+		            COALESCE(contract_id, '') AS contractId,
+		            COALESCE(idUnionContract, '') AS contractUnionId,
+		            COALESCE(idSchedule, '') AS contractUnionScheduleId,
+		            COALESCE(idScheduleOccupation, '') AS contractUnionScheduleOccupationId,
+		            COALESCE(day_number, '') AS dayNumber,
+		            COALESCE(day_of_week, '') AS dayOfWeek
+		    FROM    pa_batch_gross_costcode_mapping
+		    WHERE   idbatch = #{batchId}
+		            AND pa_batch_gross_costcode_mapping.is_deleted = 0
+		    GROUP BY COALESCE(htg_pay_code, '') ,
+		            COALESCE(g_Mult, '') ,
+		            COALESCE(contract_id, '') ,
+		            COALESCE(idunioncontract, '') ,
+		            COALESCE(idschedule, '') ,
+		            COALESCE(idscheduleoccupation, '') ,
+		            COALESCE(day_number, '') ,
+		            COALESCE(day_of_week, '')
+		    HAVING  COUNT(*) > 1;
     
 	</select> -->
 </mapper>

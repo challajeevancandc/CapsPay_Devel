@@ -5,19 +5,19 @@
 <mapper namespace="costGroupSqlMap">
   
     <select id="getCostGroupList" parameterType ="java.util.Map" resultType="com.capspay.dto.setup.CostGroupDto">
-		SELECT  t1.idcost_group AS costGroupId,
+		SELECT  t1.cost_group_id AS costGroupId,
 		        t1.cost_group AS costGroup,
 		        t1.description AS description,
 		        t1.acct_type AS accountType,
-		        t1.DELETED AS deleted,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_user AS updateUser,
+		        t1.updated_by AS updateUser,
 		        t2.user_id AS userId,
-		        t1.update_datetime AS updateDatetime
-		FROM    cc_cost_group t1
-		        LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idSecurity_user
-		WHERE   t1.Deleted = 0
-		        AND t1.idEor = #{eorId}
+		        t1.updated_on AS updateDatetime
+		FROM    capspay.cc_cost_group t1
+		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
+		WHERE   t1.is_deleted = 0
+		        AND t1.eor_id = #{eorId}
 		ORDER BY t1.cost_group,
 		        t1.description,
 		        t1.acct_type
@@ -26,10 +26,10 @@
     </select>
     
     <select id="getTotalCostGroup" parameterType ="java.lang.Long" resultType="java.lang.Long">
-    	SELECT  COUNT(idcost_group)
-		FROM    cc_cost_group
-		WHERE   Deleted = 0
-				AND idEor = #{eorId}
+    	SELECT  COUNT(cost_group_id)
+		FROM    capspay.cc_cost_group
+		WHERE   is_deleted = 0
+				AND eor_id = #{eorId}
     </select>
 </mapper>
 

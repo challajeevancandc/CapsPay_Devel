@@ -4,96 +4,100 @@
 
 <mapper namespace="contractSqlMap">
     <select id="getContractInUse" parameterType="java.lang.String" resultType="java.lang.String">
-      SELECT MAX(epe.idContract) as inUse
-      FROM hg_contract t1
-      INNER JOIN em_project_employee epe  ON t1.idcontract=epe.idContract
+      SELECT MAX(epe.contract_id) as inUse
+      FROM capspay.hg_contract t1
+      INNER JOIN capspay.em_project_employee epe  ON t1.contract_id=epe.contract_id
       WHERE
-          t1.idContract = #{contractId}
-          AND t1.Deleted = 0;
+          t1.contract_id = #{contractId}
+          AND t1.is_deleted = 0;
   	</select>
 	
 	 <select id="getContractList" resultType="com.capspay.dto.setup.ContractDto">
 
-        SELECT  t1.idcontract AS contractId,
+        SELECT  t1.contract_id AS contractId,
                 t1.contract_name AS contractName,
                 t1.description AS description,
                 t1.contract_type AS contractType,
-                t1.gold_time_supported AS goldTimeSupported,
+                t1.is_gold_time_supported AS goldTimeSupported,
                 t1.time_rounding_day_mins AS timeRoundingDayMins,
                 t1.time_rounding_punch_mins AS timeRoundingPunchMins,
                 t1.ot_rounding_mins AS otRoundingMins,
                 t1.travel_hours_min AS travelHoursMin,
                 t1.travel_hours_max AS travelHoursMax,
                 t1.am_contract_type AS amContractType,
-                COALESCE(t1.prev_wk_consec_days, '0') AS isPrevWeekConsecDays,
-                COALESCE(t1.sunday_is_day_7, '0') AS isSundayIsDay7,
-                t1.calc_fringes AS isCalcFringes,
-                t1.does_not_require_hire_locations AS isDoesNotRequireHireLocations,
-                t1.same_bump_on_premium_day AS isSameBumpOnPremiumDays,
-                COALESCE(t1.ndb_allowed, 0) AS isNdbAllowed,
+                COALESCE(t1.is_prev_wk_consec_days, '0') AS isPrevWeekConsecDays,
+                COALESCE(t1.is_sunday_is_day_7, '0') AS isSundayIsDay7,
+                t1.is_calc_fringes AS isCalcFringes,
+                t1.is_hire_locations_not_required AS isDoesNotRequireHireLocations,
+                t1.is_same_bump_on_premium_day AS isSameBumpOnPremiumDays,
+                COALESCE(t1.is_ndb_allowed, 0) AS isNdbAllowed,
                 COALESCE(is_force_prem_ot_based_10, 0) AS isForcePremOtBased10,
                 is_hide_drive_time AS isHideDriveTime,
                 is_half_day_allowed AS isHalfDayAllowed,
-                t1.deleted AS deleted,
+                t1.is_deleted AS deleted,
                 t1.update_count AS updateCount,
-                t1.update_user AS updateUser,
+                t1.updated_by AS updateUser,
                 su.user_id AS userId,
                 t1.is_non_union isNonUnion
-        FROM hg_contract t1
-            LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
-        WHERE t1.deleted = 0
-            AND su.deleted = 0
+        FROM capspay.hg_contract t1
+            LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+        WHERE t1.is_deleted = 0
+            AND su.is_deleted = 0
         ORDER BY t1.contract_name,
             t1.description;
 
     </select>
     
 	<select id="getContractComboListForClient" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ContractComboDto">
-		SELECT t1.IDCONTRACT         AS contractId,
-		       t1.CONTRACT_NAME      AS contractName,
-		       t1.CONTRACT_TYPE      AS contractType,
-		       t1.is_hide_drive_time AS isHideDriveTime,
-		       t1.DELETED            AS deleted,
-		       t1.UPDATE_COUNT       AS updateCount,
-		       t1.UPDATE_USER        AS updateUser
-		FROM   hg_contract t1
-		       INNER JOIN cl_client_contract t2
-		               ON t1.idContract = t2.idContract
-		WHERE  t1.Deleted = 0
-		       AND t2.Deleted = 0
-		       AND t2.idClient = #{clientId}
-		       AND ( t1.contract_type = #{contractType} OR '' = #{contractType} )
+		SELECT  t1.contract_id AS contractId ,
+		        t1.contract_name AS contractName ,
+		        t1.contract_type AS contractType ,
+		        t1.is_hide_drive_time AS isHideDriveTime ,
+		        t1.is_deleted AS deleted ,
+		        t1.update_count AS updateCount ,
+		        t1.updated_by AS updateUser
+		FROM    capspay.hg_contract t1
+		        INNER JOIN capspay.cl_client_contract t2 ON t1.contract_id = t2.contract_id
+		WHERE   t1.is_deleted = 0
+		        AND t2.is_deleted = 0
+		        AND t2.client_id = #{clientId}
+		        AND ( t1.contract_type = #{contractType}
+		              OR '' = #{contractType}
+		            )
 		UNION
-		SELECT t1.IDCONTRACT         AS contractId,
-		       t1.CONTRACT_NAME      AS contractName,
-		       t1.CONTRACT_TYPE      AS contractType,
-		       t1.is_hide_drive_time AS isHideDriveTime,
-		       t1.DELETED            AS deleted,
-		       t1.UPDATE_COUNT       AS updateCount,
-		       t1.UPDATE_USER        AS updateUser
-		FROM   hg_contract t1
-		       INNER JOIN cl_project_contract t2
-		               ON t1.idContract = t2.idContract
-		WHERE  t1.Deleted = 0
-		       AND t2.Deleted = 0
-		       AND t2.idProject = #{projectId}
-		       AND ( t1.contract_type = #{contractType} OR '' = #{contractType} )
-		ORDER  BY contractName,
-		          contractType;
+		SELECT  t1.contract_id AS contractId ,
+		        t1.contract_name AS contractName ,
+		        t1.contract_type AS contractType ,
+		        t1.is_hide_drive_Time AS isHideDriveTime ,
+		        t1.is_deleted AS deleted ,
+		        t1.update_count AS updateCount ,
+		        t1.updated_by AS updateUser
+		FROM    capspay.hg_contract t1
+		        INNER JOIN capspay.cl_project_contract t2 ON t1.contract_id = t2.contract_id
+		WHERE   t1.is_deleted = 0
+		        AND t2.is_deleted = 0
+		        AND t2.project_id = #{projectId}
+		        AND ( t1.contract_type = #{contractType}
+		              OR '' = #{contractType}
+		            )
+		ORDER BY contractName ,
+		        contractType;
 	</select>
 	
 	<select id="getContractTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ContractTypeComboDto">
 		SELECT  DISTINCT
 		        co.contract_type AS contractType
-		FROM    hg_contract co
-		        LEFT OUTER JOIN cl_client_contract cc ON cc.idContract = co.idContract
-		                                                 AND cc.deleted = 0
-		                                                 AND cc.idClient = #{clientId}
-		        LEFT OUTER JOIN cl_project_contract pc ON pc.idContract = co.idContract
-		                                                  AND pc.deleted = 0
-		                                                  AND pc.idproject = #{projectId}
-		WHERE   co.Deleted = 0
-		        AND ( cc.idContract IS NOT NULL OR pc.idContract IS NOT NULL )
+		FROM    capspay.hg_contract co
+		        LEFT OUTER JOIN capspay.cl_client_contract cc ON cc.contract_id = co.contract_id
+		                                                         AND cc.is_deleted = 0
+		                                                         AND cc.client_id = #{clientId}
+		        LEFT OUTER JOIN capspay.cl_project_contract pc ON pc.contract_id = co.Contract_Id
+		                                                          AND pc.is_deleted = 0
+		                                                          AND pc.project_id = #{projectId}
+		WHERE   co.is_deleted = 0
+		        AND ( cc.contract_id IS NOT NULL
+		              OR pc.contract_id IS NOT NULL
+		            )
 		ORDER BY co.contract_type;
 	</select>
 </mapper>

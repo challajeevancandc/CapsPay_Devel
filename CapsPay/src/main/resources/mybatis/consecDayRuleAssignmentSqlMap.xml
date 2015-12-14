@@ -6,52 +6,52 @@
     
     <select id="getConsecutiveDayRuleAssignmentList" resultType="com.capspay.dto.rules.ConsecDayRuleAssignmentDto">
     	
-    		SELECT t1.idcontract AS contractId,
-					t1.unworked_day_type AS dayType,
-					t1.day_number AS dayNumber,
-					t1.day_of_week AS dayOfWeek,
-					t1.work_zone AS workZone,
-					t1.prod AS prod,
-					t1.budget AS budget,
-					COALESCE(t1.project_category, '') AS projectCategory,
-					COALESCE(t1.work_status_desc, '') AS workStatusDescription,
-					COALESCE(t1.idunioncontract, '') AS contractUnionId,
-					COALESCE(t5.union_id, '') AS unionId,
-					COALESCE(t1.idschedule, '') AS contractUnionScheduleId,
-					COALESCE(t6.schedule_name, '') AS scheduleName,
-					COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
-					COALESCE(t7.occ_code, '') AS occupationCode,
-					COALESCE(t1.project_special_rule, '') AS projectSpecialRule,
-					t1.deleted AS deleted,
-					t1.update_count AS updateCount,
-					t1.update_user AS updateUser,
-					t1.idhg_consec_day_rule_assignment AS consecutiveDayRuleAssignmentId,
-					t1.idhg_consec_day_rule AS consecutiveDayRuleId,
-					t3.rule_name AS consecutiveDayRuleName,
-					su.user_id AS userId
-			FROM hg_consec_day_rule_assignment t1
-				INNER JOIN hg_consec_day_rule t3 ON t1.idhg_consec_day_rule = t3.idhg_consec_day_rule
-				LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
-				LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
-				LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
-				LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
-				LEFT OUTER JOIN dbo.sys_security_user su ON t1.update_user = su.idsecurity_user AND su.deleted = 0
-			WHERE t1.deleted = 0
-			AND t1.idcontract = #{contractId}
-			ORDER BY 
-				COALESCE(t5.union_id, ''),
-				COALESCE(t6.schedule_name, ''),
-				COALESCE(t7.occ_code, ''),
-				t1.budget,
-				COALESCE(t1.project_category, ''),
-				COALESCE(t1.project_special_rule, ''),
-				t1.work_zone,
-				t1.prod,
-				t1.unworked_day_type,
-				COALESCE(t1.work_status_desc, ''),
-				t1.day_number,
-				t1.day_of_week,
-				t3.rule_name; 
+		SELECT  t1.contract_id AS contractId,
+		        t1.unworked_day_type AS dayType,
+		        t1.day_number AS dayNumber,
+		        t1.day_of_week AS dayOfWeek,
+		        t1.work_zone AS workZone,
+		        t1.is_prod AS prod,
+		        t1.budget AS budget,
+		        COALESCE(t1.project_category, '') AS projectCategory,
+		        COALESCE(t1.work_status_desc, '') AS workStatusDescription,
+		        COALESCE(t1.union_contract_id, '') AS contractUnionId,
+		        COALESCE(t5.union_id, '') AS unionId,
+		        COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
+		        COALESCE(t6.schedule_name, '') AS scheduleName,
+		        COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
+		        COALESCE(t7.occ_code, '') AS occupationCode,
+		        COALESCE(t1.project_special_rule, '') AS projectSpecialRule,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
+		        t1.hg_consec_day_rule_assignment_id AS consecutiveDayRuleAssignmentId,
+		        t1.hg_consec_day_rule_id AS consecutiveDayRuleId,
+		        t3.rule_name AS consecutiveDayRuleName,
+		        su.user_id AS userId
+		FROM    capspay.hg_consec_day_rule_assignment t1
+		        INNER JOIN capspay.hg_consec_day_rule t3 ON t1.hg_consec_day_rule_id = t3.hg_consec_day_rule_id
+		        LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
+		        LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
+		        LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
+		        LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
+		        LEFT OUTER JOIN capspay.sys_security_user su ON t1.updated_by = su.security_user_id
+		                                                        AND su.is_deleted = 0
+		WHERE   t1.is_deleted = 0
+		        AND t1.contract_id = #{contractId}
+		ORDER BY COALESCE(t5.union_id, ''),
+		        COALESCE(t6.schedule_name, ''),
+		        COALESCE(t7.occ_code, ''),
+		        t1.budget,
+		        COALESCE(t1.project_category, ''),
+		        COALESCE(t1.project_special_rule, ''),
+		        t1.work_zone,
+		        t1.is_prod,
+		        t1.unworked_day_type,
+		        COALESCE(t1.work_status_desc, ''),
+		        t1.day_number,
+		        t1.day_of_week,
+		        t3.rule_name; 
     </select>
 </mapper>
 

@@ -5,26 +5,25 @@
 <mapper namespace="batchExpenseCostCodeSqlMap">
 <select id="getBatchExpenseCostCodeList" parameterType="java.util.Map" resultType="com.capspay.dto.batch.BatchExpenseCostCodeDto">
 
-    SELECT  t1.idContract AS contractId,
-            t1.idbatch AS batchId,
+    SELECT  t1.contract_id AS contractId,
+            t1.batch_id AS batchId,
             t1.work_zone AS workZone,
-            t1.prod AS prod,
+            t1.is_prod AS prod,
             t1.budget AS budget,
             t1.contract_type AS contractType,
-            COALESCE(t1.idUnionContract, '') AS contractUnionId,
+            COALESCE(t1.union_contract_id, '') AS contractUnionId,
             COALESCE(t5.union_id, '') AS unionId,
-            COALESCE(t1.idSchedule, '') AS contractUnionScheduleId,
+            COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
             COALESCE(t6.schedule_name, '') AS scheduleName,
-            COALESCE(t1.idScheduleOccupation, '') AS contractUnionScheduleOccupationId,
+            COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
             COALESCE(t7.occ_code, '') AS occupationCode,
-            COALESCE(t1.idUnion_jurisdiction, '') AS hireLocationId,
-            t1.idExpense_Definition AS expenseDefinitionId,
+            t1.expense_Definition_id AS expenseDefinitionId,
             t2.Expense_Code AS expenseCode,
-            t1.deleted AS deleted,
+            t1.is_deleted AS deleted,
             t1.update_count AS updateCount,
-            t1.update_datetime AS updateDatetime,
+            t1.updated_on AS updateDatetime,
             su.user_id AS userId,
-            t1.idbatch_expense_costcode_mapping AS batchExpenseCostCodeId,
+            t1.batch_expense_costcode_mapping_id AS batchExpenseCostCodeId,
             COALESCE(t1.tk1_val, '') AS tk1Value,
             COALESCE(t1.tk2_val, '') AS tk2Value,
             COALESCE(t1.tk3_val, '') AS tk3Value,
@@ -35,28 +34,28 @@
             COALESCE(t1.tk8_val, '') AS tk8Value,
             COALESCE(t1.tk9_val, '') AS tk9Value,
             COALESCE(t1.tk10_val, '') AS tk10Value
-    FROM    pa_batch_expense_costcode_mapping t1
-            INNER JOIN as_expense_definition t2 ON t1.idExpense_Definition = t2.idExpense_Definition
-                                                   AND t2.deleted = 0
-            LEFT OUTER JOIN hg_union_contract t4 ON t4.idUnionContract = t1.idUnionContract
-                                                    AND t4.deleted = 0
-            LEFT OUTER JOIN ax_union_local t5 ON t4.idUnionLocal = t5.idUnionLocal
-                                                 AND t5.deleted = 0
-            LEFT OUTER JOIN hg_schedule t6 ON t6.idSchedule = t1.idSchedule
-                                              AND t6.deleted = 0
-            LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idScheduleOccupation = t1.idScheduleOccupation
-                                                         AND t7.deleted = 0
-            LEFT OUTER JOIN sys_security_user su ON su.idSecurity_user = t1.update_user
-    WHERE   t1.deleted = 0
-            AND t1.idContract = #{contractId}
-            AND t1.idbatch = #{batchId}
+    FROM    capspay.pa_batch_expense_costcode_mapping t1
+            INNER JOIN capspay.as_expense_definition t2 ON t1.Expense_Definition_id = t2.Expense_Definition_id
+                                                   AND t2.is_deleted = 0
+            LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
+                                                    AND t4.is_deleted = 0
+            LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
+                                                 AND t5.is_deleted = 0
+            LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
+                                              AND t6.is_deleted = 0
+            LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
+                                                         AND t7.is_deleted = 0
+            LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+    WHERE   t1.is_deleted = 0
+            AND t1.contract_id = #{contractId}
+            AND t1.batch_id = #{batchId}
     ORDER BY COALESCE(t5.union_id, ''),
             COALESCE(t6.schedule_name, ''),
             COALESCE(t7.occ_code, ''),
             t1.contract_type,
             t1.budget,
             t1.work_zone,
-            t1.prod;
+            t1.is_prod;
 
 </select>
 

@@ -5,18 +5,18 @@
 <mapper namespace="lookupSqlMap">
     
     <select id="getLookupList" resultType="com.capspay.dto.system.LookupDto">
-     SELECT t1.idLookup AS lookupId,
+     SELECT t1.lookup_id AS lookupId,
             t1.lookup_name AS lookupName,
             t1.value AS value,
             t1.value_number AS valueNumber,
             t1.description AS description,
-            t1.deleted AS deleted,
+            t1.is_deleted AS deleted,
             t1.update_count AS updateCount,
-            t1.update_datetime AS updateDatetime,
+            t1.updated_on AS updateDatetime,
             t2.user_id AS userId
-     FROM   su_lookup t1
-     LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
-     WHERE  t1.deleted = 0
+     FROM   capspay.su_lookup t1
+     LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+     WHERE  t1.is_deleted = 0
      ORDER BY t1.lookup_name,
             t1.value,
             t1.value_number,

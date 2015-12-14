@@ -5,33 +5,33 @@
 <mapper namespace="categoryTypeComboSqlMap">
     
     <select id="getCategoryTypeComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.CategoryTypeComboDto">
-    	SELECT t1.idcat_type AS categoryTypeId,
+    	SELECT t1.cat_type_id AS categoryTypeId,
        		   t1.cat_type AS categoryType,
        		   CONCAT(t1.cat_type, ' - ', t1.description) AS description
-		FROM   cc_cat_type t1
-		WHERE  Deleted = 0
-       		   AND t1.idEor = #{eorId}
+		FROM   capspay.cc_cat_type t1
+		WHERE  is_deleted = 0
+       		   AND t1.eor_id = #{eorId}
 		ORDER BY
 			   t1.cat_type,
   			   t1.description; 
     </select>
     
     <select id="getCategoryTypeComboListByCostGroup" parameterType="java.util.Map" resultType="com.capspay.dto.combo.CategoryTypeComboDto">
-    	SELECT     DISTINCT
-		           t5.idcat_type AS categoryTypeId,
-		           t5.cat_type AS categoryType,
-		           CONCAT(t5.cat_type, ' - ', t5.description) AS description,
-		           t5.description
-		FROM       cc_cat_type t5
-		INNER JOIN cc_cost_group_detail t1 ON t1.idCat_type = t5.idcat_type
-		           AND t1.idcost_group = #{costGroupId}
-		           AND t1.Deleted = 0
-		           AND t5.Deleted = 0
-		WHERE      t5.idEor = #{eorId}
-		ORDER BY
-				   t5.cat_type,
-				   t5.description; 
-    	
+
+	     SELECT     DISTINCT
+	            t5.cat_type_id AS categoryTypeId,
+	            t5.cat_type AS categoryType,
+	            CONCAT(t5.cat_type, ' - ', t5.description) AS description,
+	            t5.description
+	     FROM   capspay.cc_cat_type t5
+	            INNER JOIN capspay.cc_cost_group_detail t1 ON t1.cat_type_id = t5.cat_type_id
+	                                                          AND t1.cost_group_id = #{costGroupId}
+	                                                          AND t1.is_deleted = 0
+	                                                          AND t5.is_deleted = 0
+	     WHERE  t5.eor_id = #{eorId}
+	     ORDER BY t5.cat_type,
+	            t5.description; 
+	
     </select>
 </mapper>
 

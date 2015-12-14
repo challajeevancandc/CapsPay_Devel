@@ -5,8 +5,9 @@
 <mapper namespace="batchDeductionSqlMap">
     
     <select id="getDeductionTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.DeductionTypeDto">
-		SELECT  t1.idDeduction_type AS deductionTypeId,
-		        t1.iddeduction_class AS deductionClassId,
+    
+		SELECT  t1.deduction_type_id AS deductionTypeId,
+		        t1.deduction_class_id AS deductionClassId,
 		        t1.deduction_type AS deductionType,
 		        t1.description AS description,
 		        t1.short_description AS shortDescription,
@@ -32,13 +33,13 @@
 		        CASE WHEN sul.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP' THEN 1
 		             ELSE 0
 		        END AS isRecoup
-		FROM    pr_deduction_type t1
-		        LEFT JOIN pr_deduction_class t2 ON t2.iddeduction_class = t1.iddeduction_class
-		                                           AND t2.deleted = 0
-		        LEFT JOIN su_lookup sul ON sul.value = t1.deduction_type
-		                                   AND sul.deleted = 0
-		        LEFT JOIN sys_security_user t3 ON t3.idsecurity_user = t1.update_user
-		WHERE   t1.deleted = 0
+		FROM    capspay.pr_deduction_type t1
+		        LEFT JOIN capspay.pr_deduction_class t2 ON t2.deduction_class_id = t1.deduction_class_id
+		                                           AND t2.is_deleted = 0
+		        LEFT JOIN capspay.su_lookup sul ON sul.value = t1.deduction_type
+		                                   AND sul.is_deleted = 0
+		        LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0
 				<if test="isUnionDeduction != null">
 				  AND t1.is_union_deduction  = #{isUnionDeduction}
 				</if>
@@ -56,21 +57,21 @@
     
     <select id="getBatchDeductionList" parameterType="java.lang.Long" resultType="com.capspay.dto.batch.BatchDeductionDto">
 		
-		SELECT  t1.idbatch_deduction AS batchDeductionId,
-		        t1.idBatch AS batchId,
-		        t1.idDeduction_type AS deductionTypeId,
+		SELECT  t1.batch_deduction_id AS batchDeductionId,
+		        t1.batch_id AS batchId,
+		        t1.deduction_type_id AS deductionTypeId,
 		        t1.deduction_date AS deductionDate,
 		        t1.is_billable_deduction AS isBillableDeduction,
 		        t1.calc_by AS calculateBy,
 		        t1.calc_rate AS calculateRate,
-		        t1.idpr_vendor AS vendorId,
-		        t1.deleted AS deleted,
+		        t1.pr_vendor_id AS vendorId,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_datetime AS updateDatetime,
-		        t1.update_user AS updateUser,
+		        t1.updated_on AS updateDatetime,
+		        t1.updated_by AS updateUser,
 		        COALESCE(t2.am_vendor_no, '') AS vendorNumber,
 	            COALESCE(t2.vendor_name, '') AS vendorName,
-	            COALESCE(t2.address_1, '') AS vendorAddress,
+	            COALESCE(t2.addr_line_1, '') AS vendorAddress,
 	            COALESCE(t2.city, '') AS vendorCity,
 	            COALESCE(t2.state, '') AS vendorState,
 	            COALESCE(t2.zip, '') AS vendorZip,
@@ -90,35 +91,35 @@
 		        t1.tk9_val AS tk9Value,
 		        t1.tk10_val AS tk10Value,
 		        t5.batch_status AS batchStatus
-		FROM    pa_batch_deduction t1
-		        LEFT JOIN pr_vendor t2 ON t2.idpr_vendor = t1.idpr_vendor
-		        LEFT JOIN sys_security_user t3 ON t3.idsecurity_user = t1.update_user
-		        LEFT JOIN pr_deduction_type t4 ON t4.iddeduction_type = t1.iddeduction_type
-		        LEFT JOIN pa_batch t5 ON t5.idbatch = t1.idbatch
-		WHERE   t1.idbatch = #{batchId}
-		        AND t1.deleted = 0
-		ORDER BY t1.iddeduction_type;
+		FROM    capspay.pa_batch_deduction t1
+		        LEFT JOIN capspay.pr_vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id
+		        LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		        LEFT JOIN capspay.pr_deduction_type t4 ON t4.deduction_type_id = t1.deduction_type_id
+		        LEFT JOIN capspay.pa_batch t5 ON t5.batch_id = t1.batch_id
+		WHERE   t1.batch_id = #{batchId}
+		        AND t1.is_deleted = 0
+		ORDER BY t1.deduction_type_id;
 		
     </select>
     
     <insert id="insertTimecardFlatRateDeduction" parameterType="com.capspay.dto.batch.TimecardDeductionDto">
-		INSERT  INTO tc_timecard_deduction
-		        ( idtimecard_header,
-		          iddeduction_type,
-		          idbatch_deduction,
+		INSERT INTO capspay.tc_timecard_deduction
+		        ( timecard_header_id,
+		          deduction_type_id,
+		          drop_drop_batch_deduction_id,
 		          deduction_date,
 		          amount,
-		          calculated_on,
+		          amount_calculated_on,
 		          calc_by,
 		          calc_rate,
-		          idpr_vendor,
-		          deleted,
+		          pr_vendor_id,
+		          is_deleted,
 		          update_count,
-		          create_datetime,
-		          update_datetime,
-		          update_user
+		          created_on,
+		          updated_on,
+		          updated_by
 		        )
-		        SELECT  t2.idtimecard_header,
+		        SELECT  t2.timecard_header_id,
 		                #{deductionTypeId},
 		                #{batchDeductionId},
 		                #{deductionDate},
@@ -132,46 +133,49 @@
 		                GETDATE(),
 		                GETDATE(),
 		                #{updateUser}
-		        FROM    tc_timecard_header t2
-		        WHERE   t2.idTimecard_header IN ( SELECT    t3.idtimecard_header
-		                                          FROM      pc_pay_card t3
-		                                          WHERE     t3.idbatch = #{batchId} );
+		        FROM    capspay.tc_timecard_header t2
+		        WHERE   t2.batch_id = #{batchId}
+		        		AND t2.is_deleted =0
+		        
+		        <!-- WHERE   t2.timecard_header_id IN ( SELECT    t3.timecard_header_id
+		                                          FROM      capspay.tc_timecard_header t3
+		                                          WHERE     t3.batch_id = #{batchId} ); -->
     </insert>
     <update id="updateTimecardFlatRateDeduction" parameterType="com.capspay.dto.batch.TimecardDeductionDto">
-		UPDATE  tc_timecard_deduction
-		SET     iddeduction_type =  #{deductionTypeId},
+		UPDATE  capspay.tc_timecard_deduction
+		SET     deduction_type_id =  #{deductionTypeId},
 		        deduction_date = #{deductionDate},
 		        amount = #{calculateRate},
-		        calculated_on = 0 ,
+		        amount_calculated_on = 0 ,
 		        calc_by = #{calculateBy},
 		        calc_rate = 0 ,
-		        idpr_vendor = #{vendorId},
-		        deleted =  #{deleted},
-		        update_datetime = GETDATE() ,
-		        update_user = #{updateUser}
-		WHERE   idbatch_deduction = #{batchDeductionId}
+		        pr_vendor_id = #{vendorId},
+		        is_deleted =  #{is_deleted},
+		        updated_on = GETDATE() ,
+		        updated_by = #{updateUser}
+		WHERE   drop_drop_batch_deduction_id = #{batchDeductionId}
 		        AND update_count = 0
-		        AND deleted = 0;
+		        AND is_deleted = 0;
     </update>
     
      <insert id="insertTimecardPercentageRateDeduction" parameterType="com.capspay.dto.batch.TimecardDeductionDto">
-		INSERT  INTO tc_timecard_deduction
-		        ( idtimecard_header,
-		          iddeduction_type,
-		          idbatch_deduction,
+		INSERT  INTO capspay.tc_timecard_deduction
+		        ( timecard_header_id,
+		          deduction_type_id,
+		          drop_drop_batch_deduction_id,
 		          deduction_date,
 		          amount,
-		          calculated_on,
+		          amount_calculated_on,
 		          calc_by,
 		          calc_rate,
-		          idpr_vendor,
-		          deleted,
+		          pr_vendor_id,
+		          is_deleted,
 		          update_count,
-		          create_datetime,
-		          update_datetime,
-		          update_user
+		          created_on,
+		          updated_on,
+		          updated_by
 		        )
-		        SELECT  t2.idtimecard_header,
+		        SELECT  t2.timecard_header_id,
 		                #{deductionTypeId},
 		                #{batchDeductionId},
 		                #{deductionDate},
@@ -185,29 +189,32 @@
 		                GETDATE(),
 		                GETDATE(),
 		                #{updateUser}
-		        FROM    tc_timecard_header t2
-		        WHERE   t2.idtimecard_header IN ( SELECT    t3.idtimecard_header
+		        FROM    capspay.tc_timecard_header t2
+		         WHERE   t2.batch_id = #{batchId}
+		         AND t2.is_deleted =0
+		         
+		        <!-- WHERE   t2.idtimecard_header IN ( SELECT    t3.idtimecard_header
 		                                          FROM      pc_pay_card t3
-		                                          WHERE     t3.idbatch = #{batchId} );
+		                                          WHERE     t3.batch_id = #{batchId} ); -->
 		    
     </insert>
     <update id="updateTimecardPercentageRateDeduction" parameterType="com.capspay.dto.batch.TimecardDeductionDto">
-		UPDATE  tc_timecard_deduction
-        SET     iddeduction_type = #{deductionTypeId},
+		UPDATE  capspay.tc_timecard_deduction
+        SET     deduction_type_id = #{deductionTypeId},
                 deduction_date = #{deductionDate},
                 amount = ROUND(t2.total_Gross * 0 / 100, 2),
-                calculated_on = t2.total_Gross,
+                amount_calculated_on = t2.total_Gross,
                 calc_by = #{calculateBy},
                 calc_rate = #{calculateRate},
-                idpr_vendor = #{vendorId},
-                deleted = #{deleted},
-                update_datetime = GETDATE(),
-                update_user = #{updateUser}
-        FROM    tc_timecard_deduction t1
-                INNER JOIN tc_timecard_header t2 ON t1.idtimecard_header = t2.idtimecard_header
+                pr_vendor_id = #{vendorId},
+                is_deleted = #{is_deleted},
+                updated_on = GETDATE(),
+                updated_by = #{updateUser}
+        FROM    capspay.tc_timecard_deduction t1
+                INNER JOIN capspay.tc_timecard_header t2 ON t1.timecard_header_id = t2.timecard_header_id
                                                     AND t1.update_count = 0
-                                                    AND t1.idbatch_deduction = #{batchDeductionId}
-                                                    AND t1.deleted = 0
+                                                    AND t1.drop_drop_batch_deduction_id = #{batchDeductionId}
+                                                    AND t1.is_deleted = 0
     </update>
    
 </mapper>

@@ -6,9 +6,9 @@
   
     <select id="getProjectBenefitGroupList" parameterType ="java.lang.Long" resultType="com.capspay.dto.projects.ProjectBenefitGroupDto">
 		
-		SELECT  t1.idproject_benefit_grp AS projectBenefitGroupId,
-		        t1.idProject AS projectId,
-		        t1.idbenefit_group AS benefitGroupId,
+		SELECT  t1.project_benefit_grp_id AS projectBenefitGroupId,
+		        t1.project_id AS projectId,
+		        t1.benefit_group_id AS benefitGroupId,
 		        bg.description AS description,
 		        bg.benefit_group AS benefitGroup,
 		        t1.benefit_grp_id AS benefitgrpId,
@@ -16,17 +16,17 @@
 		        t1.other_rate AS otherRate,
 		        t1.benefit_project AS benefitProject,
 		        t1.benefit_sub_project AS benefitSubProject,
-		        t1.update_datetime AS updateDatetime,
-		        t1.deleted AS deleted,
+		        t1.updated_on AS updateDatetime,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_user AS updateUser,
-			    t1.update_datetime AS updateDatetime,
+		        t1.updated_by AS updateUser,
+			    t1.updated_on AS updateDatetime,
 		        su.user_id AS userId
-		FROM    cl_project_benefit_grp t1
-		        INNER JOIN cc_benefit_group bg ON t1.idbenefit_group = bg.idbenefit_group AND bg.deleted = 0
-		        LEFT OUTER JOIN dbo.sys_security_user su ON su.idSecurity_user = t1.update_user 
-		WHERE   t1.deleted = 0
-		        AND t1.idproject = #{projectId}
+		FROM    capspay.cl_project_benefit_grp t1
+		        INNER JOIN capspay.cc_benefit_group bg ON t1.benefit_group_id = bg.benefit_group_id AND bg.is_deleted = 0
+		        LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by 
+		WHERE   t1.is_deleted = 0
+		        AND t1.project_id = #{projectId}
 		ORDER BY bg.benefit_group,
 		        t1.benefit_project,
 		        t1.benefit_sub_project

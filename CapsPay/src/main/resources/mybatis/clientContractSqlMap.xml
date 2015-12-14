@@ -5,63 +5,64 @@
 <mapper namespace="clientContractSqlMap">
 
 	<select id="getClientContractsList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientContractDto">
-		SELECT t1.idclient_contract AS clientContractId,
+		SELECT t1.client_contract_id AS clientContractId,
 				t2.contract_name AS contractName,
 				t2.contract_type AS contractType,
-				t1.idcontract AS contractId,
-				t1.idclient AS clientId,
-				t1.deleted AS deleted,
+				t1.contract_id AS contractId,
+				t1.client_id AS clientId,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser
-		FROM cl_client_contract t1
-		INNER JOIN hg_contract t2 ON t1.idcontract = t2.idcontract AND t2.deleted = 0
-		WHERE t1.deleted = 0 AND t1.idclient = #{clientId}
+				t1.updated_by AS updateUser,
+				t1.Updated_On AS updateDatetime
+		FROM capspay.cl_client_contract t1
+		INNER JOIN capspay.hg_contract t2 ON t1.contract_id = t2.contract_id AND t2.is_deleted = 0
+		WHERE t1.is_deleted = 0 AND t1.client_id = #{clientId}
 		ORDER BY t2.contract_name; 
 	</select>
 	<select id="checkTargetClientContracts" parameterType="com.capspay.dto.client.ClientContractDto" resultType="java.lang.Long">
 		SELECT COUNT(*) AS inUse
-			FROM cl_client_contract cx
+			FROM capspay.cl_client_contract cx
 		WHERE
-			cx.idclient = #{copyToClientId}
-			AND cx.deleted = 0;
+			cx.client_id = #{copyToClientId}
+			AND cx.is_deleted = 0;
 	</select>
 	<update id="deleteTargetClientContracts" parameterType="com.capspay.dto.client.ClientContractDto">
-		UPDATE cl_client_contract
-			SET DELETED = 1
-		WHERE idclient = #{copyToClientId}
-			AND deleted = 0;
+		UPDATE capspay.cl_client_contract
+			SET is_deleted = 1
+		WHERE client_id = #{copyToClientId}
+			AND is_deleted = 0;
 	</update>
 	<insert id="copyClientContracts" parameterType="com.capspay.dto.client.ClientContractDto">
-		INSERT INTO cl_client_contract
+		INSERT INTO capspay.cl_client_contract
 		(
-			idcontract,
-			idclient,
-			deleted,
+			contract_id,
+			client_id,
+			is_deleted,
 			update_count,
-			update_datetime,
-			update_user
+			updated_on,
+			updated_by
 		)
 		SELECT 
-			cc.idcontract,
+			cc.contract_id,
 			#{copyToClientId},
 			0,
 			0,
 			GETDATE(),
 			#{updateUser}
-		FROM cl_client_contract cc
-		LEFT OUTER JOIN cl_client_contract cx ON cc.idcontract = cx.idcontract
-			AND cx.deleted = 0
-			AND cx.idclient = #{copyToClientId}
-		WHERE cc.idclient = #{clientId}
-			AND cc.deleted = 0
-			AND cx.idclient_contract IS NULL 
+		FROM capspay.cl_client_contract cc
+		LEFT OUTER JOIN capspay.cl_client_contract cx ON cc.contract_id = cx.contract_id
+			AND cx.is_deleted = 0
+			AND cx.client_id = #{copyToClientId}
+		WHERE cc.client_id = #{clientId}
+			AND cc.is_deleted = 0
+			AND cx.client_contract_id IS NULL 
 	</insert>
 	<select id="checkDuplicate" resultType="java.lang.Integer" parameterType="java.util.Map">
 		SELECT COUNT(*)
-		FROM cl_client_contract cc
-		WHERE cc.idcontract = #{contractId}
-			AND cc.idclient = #{clientId}
-			AND cc.deleted = 0;
+		FROM capspay.cl_client_contract cc
+		WHERE cc.contract_id = #{contractId}
+			AND cc.client_id = #{clientId}
+			AND cc.is_deleted = 0;
 	</select>
 	
 </mapper>

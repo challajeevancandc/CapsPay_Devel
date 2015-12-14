@@ -5,138 +5,121 @@
 <mapper namespace="clientSqlMap">
     
     <select id="getClientList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientDto">
-		SELECT    
-    		t1.idclient AS clientId,
-			t1.client_name AS clientName,
-			t1.client_type AS clientType,
-			t1.idtracking_key_set AS trackingKeySetId,
-			t1.wcomp_type_code AS wcompTypeCode,
-			t1.am_dept AS amDept,
-			t1.user_id_prefix AS userIdPrefix,
-			t1.time_card_sow AS timeCardSow,
-			t1.producers_week_sow AS producersWeekSow,
-			t1.client_coordinator_email AS clientCoordinatorEmail,
-			t1.am_customer_num AS amCustomerNum,
-			t1.waive_MP AS waiveMp,
-			t1.ignore_premium_OT AS ignorePremiumOt,
-			t1.incl_gold_hrs_in_weekly_gty AS inclGoldHrsInWeeklyGty,         
-			t1.calc_fringes AS calcFringes,
-			t1.calc_taxes AS calcTaxes,
-			t1.use_costcode_mapping AS useCostcodeMapping,
-			t1.allow_client_use AS allowClientUse,
-			t1.project_special_rule AS projectSpecialRule,
-			t1.hide_gross_from_project_user AS hideGrossFromProjectUser,
-			t1.start_of_producers_week AS startOfProducersWeek,
-			t1.start_of_work_period AS startOfProducersWeek,
-			t1.unlock_comm_occ_pay_rates AS unlockCommercialOccPayRates,
-			t1.is_auto_timecard_refresh AS isAutoTimecardRefresh,
-			t1.is_allow_employee_punches AS isAllowEmployeePunch,
-			t1.is_force_sui_on_res AS isForceSuiOnRes,
-			t1.is_force_wc_on_res AS isForceWcOnRes,
-			t1.is_force_no_fringe_calc AS isForceNoFringeCalc,
-			t1.is_no_billing_cutoffs AS isNoBillingCutoffs,
-			t1.is_no_bill_futa_cr AS isNoBillFutaCr,
-			t1.is_send_check_to_client AS isSendCheckToClient,
-			t1.check_stub_detail AS checkStubDetail,
-			t1.credit_terms AS creditTerms,
-			t1.credit_limit AS creditLimit,
-			t1.ideor AS eorId,
-			t1.idclient_parent AS clientParentId,
-			t1.is_use_show_maint AS isUseShowMaint,
-			t1.is_calc_flat_percent AS isCalcFlatPercent,
-			t1.is_active AS isActive,
-			t1.idreport_group AS reportGroupId,
-			t1.iddisk_format AS diskFormatId,
-			t1.idcost_group AS costGroupId,
-			t1.idproduct_line AS productLineId,
-			t1.idwc_group AS wcGroupId,
-			t1.idpay_type_group,
-			t1.idtax_type_group,
-			t1.idfee_type_group,
-			t1.home_venue AS homeVenue,
-			t1.external_client_id AS externalClientId,
-			t1.external_client_id_len AS externalClientIdLen,
-			t1.idclient_billing_pool AS clientBillingPoolId,
-			t1.iddeduction_type_group,
-			t1.max_invoice_amt,
-			t1.create_date AS createDate,
-			t1.deleted AS deleted,
-			t1.update_count AS updateCount,
-			t1.update_user AS updateUser,
-			t1.update_datetime AS updateDatetime,
-			t1.zz_cwcgr,
-			t1.zz_cprodline,
-			t1.zz_ccostgrp,
-			t1.zz_ccostcoderpt,
-			t1.zz_crptgrpid,
-			t1.idclient_r10,
-			t1.idclient_r12,
-			t1.idclient_prod,
-			t1.wage_base_per_client AS wageBasePerClient,
-			t1.fein_number AS feinNumber,
-			t1.is_sick_time_accrual AS isSickTimeAccrual,
-			t1.is_egnyte,
-			t2.user_id AS updateUserId,
-			ISNULL(t3.projectCount, 0) AS projectCount,
-			ISNULL(t4.invoicecount, 0) AS invoiceCount
-		FROM      cl_client t1 WITH (NOLOCK)
-		LEFT JOIN sys_security_user t2 WITH (NOLOCK) ON t1.update_user = t2.idsecurity_user
-		LEFT JOIN (SELECT     cl.idclient,
-		                      COUNT(1) AS projectCount
-		           FROM       dbo.cl_project cp
-		           INNER JOIN dbo.cl_client cl ON cl.idclient = cp.idclient
-		           WHERE      cp.deleted = 0
-		                      AND cl.deleted = 0
-		                      AND cl.ideor = 1
-		           GROUP      BY
-		            cl.idclient) t3 ON t3.idclient = t1.idclient
-		LEFT JOIN (SELECT ig.idclient,
-		                  COUNT(1) AS invoiceCount
-		           FROM   dbo.pr_invoice_group ig
-		           WHERE  ig.deleted = 0
-		           GROUP  BY
-		            ig.idclient
-		          ) t4 ON t4.idclient = t1.idclient
-		WHERE     t1.deleted = 0
-		          AND t1.ideor = #{eorId}
-		          ${filterParams}
-		ORDER BY ${sortParams}
-		OFFSET #{startIndex} ROWS      
- 		FETCH NEXT 100 ROWS ONLY;
+          SELECT    t1.client_id AS clientId,
+                    t1.client_name AS clientName,
+                    t1.client_type AS clientType,
+                    t1.tracking_key_set_id AS trackingKeySetId,
+                    t1.wcomp_type_code AS wcompTypeCode,
+                    t1.user_id_prefix AS userIdPrefix,
+                    t1.time_card_sow AS timeCardSow,
+                    t1.producers_week_sow AS producersWeekSow,
+                    t1.client_coordinator_email AS clientCoordinatorEmail,
+                    t1.am_customer_num AS amCustomerNum,
+                    t1.is_waive_MP AS waiveMp,
+                    t1.ignore_premium_OT AS ignorePremiumOt,
+                    t1.is_calc_taxes AS calcTaxes,
+                    t1.is_use_costcode_mapping AS useCostcodeMapping,
+                    t1.is_allow_client_use AS allowClientUse,
+                    t1.project_special_rule AS projectSpecialRule,
+                    t1.is_hide_gross_from_project_user AS hideGrossFromProjectUser,
+                    t1.start_of_producers_week AS startOfProducersWeek,
+                    t1.start_of_work_period AS startOfProducersWeek,
+                    t1.is_unlock_comm_occ_pay_rates AS unlockCommercialOccPayRates,
+                    t1.is_auto_timecard_refresh AS isAutoTimecardRefresh,
+                    t1.is_allow_employee_punches AS isAllowEmployeePunch,
+                    t1.is_force_sui_on_res AS isForceSuiOnRes,
+                    t1.is_force_wc_on_res AS isForceWcOnRes,
+                    t1.is_force_no_fringe_calc AS isForceNoFringeCalc,
+                    t1.is_no_billing_cutoffs AS isNoBillingCutoffs,
+                    t1.is_no_bill_futa_cr AS isNoBillFutaCr,
+                    t1.is_send_check_to_client AS isSendCheckToClient,
+                    t1.check_stub_detail AS checkStubDetail,
+                    t1.credit_terms AS creditTerms,
+                    t1.credit_limit AS creditLimit,
+                    t1.eor_id AS eorId,
+                    t1.client_parent_id AS clientParentId,
+                    t1.is_active AS isActive,
+                    t1.report_group_id AS reportGroupId,
+                    t1.disk_format_id AS diskFormatId,
+                    t1.cost_group_id AS costGroupId,
+                    t1.product_line_id AS productLineId,
+                    t1.wc_group_id AS wcGroupId,
+                    t1.home_venue AS homeVenue,
+                    t1.external_client_id AS externalClientId,
+                    t1.external_client_id_len AS externalClientIdLen,
+                    t1.client_billing_pool_id AS clientBillingPoolId,
+                    t1.max_invoice_amt AS maxInvoiceAmt,
+                    t1.Created_On AS createDate,
+                    t1.is_deleted AS deleted,
+                    t1.update_count AS updateCount,
+                    t1.updated_by AS updateUser,
+                    t1.updated_on AS updateDatetime,
+                    t1.client_r10_id,
+                    t1.client_prod_id,
+                    t1.is_wage_base_per_client AS wageBasePerClient,
+                    t1.fein_number AS feinNumber,
+                    t1.is_sick_time_accrual AS isSickTimeAccrual,
+                    t1.is_egnyte,
+                    t2.user_id AS updateUserId,
+                    ISNULL(t3.projectCount, 0) AS projectCount,
+                    ISNULL(t4.invoicecount, 0) AS invoiceCount
+          FROM      capspay.cl_client t1 WITH ( NOLOCK )
+                    LEFT JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON t1.updated_by = t2.security_user_id
+                    LEFT JOIN ( SELECT  cl.client_id,
+                                        COUNT(1) AS projectCount
+                                FROM    capspay.cl_project cp
+                                        INNER JOIN capspay.cl_client cl ON cl.client_id = cp.client_id
+                                WHERE   cp.is_deleted = 0
+                                        AND cl.is_deleted = 0
+                                        AND cl.eor_id = 1
+                                GROUP BY cl.client_id
+                              ) t3 ON t3.client_id = t1.client_id
+                    LEFT JOIN ( SELECT  ig.client_id,
+                                        COUNT(1) AS invoiceCount
+                                FROM    capspay.pr_invoice_group ig
+                                WHERE   ig.is_deleted = 0
+                                GROUP BY ig.client_id
+                              ) t4 ON t4.client_id = t1.client_id
+          WHERE     t1.is_deleted = 0
+                    AND t1.eor_id = #{eorId};
+			          ${filterParams}
+		  ORDER BY ${sortParams}
+		  OFFSET #{startIndex} ROWS      
+ 	      FETCH NEXT 100 ROWS ONLY;
     </select>
     
     <select id="getTotalClients" parameterType="java.util.Map" resultType="java.lang.Long">
-    	SELECT  COUNT(t1.idclient)
-		FROM    cl_client t1
-		WHERE   t1.deleted = 0
-		        AND t1.ideor = #{eorId}
+    	SELECT  COUNT(t1.client_id)
+		FROM    capspay.cl_client t1
+		WHERE   t1.is_deleted = 0
+		        AND t1.eor_id = #{eorId}
 		        ${filterParams};
     </select>
     
     <select id="getClientItemSelectorList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ClientComboDto">
-		SELECT  t1.idclient AS clientId ,
+		SELECT  t1.client_id AS clientId ,
 		        CONCAT(COALESCE(t1.client_name, ''), ' - ', COALESCE(t1.am_customer_num, '')) AS clientName ,
-		        t1.idtracking_key_set AS trackingKeySetId
-		FROM    cl_client t1
-		WHERE   deleted = 0
+		        t1.tracking_key_set_id AS trackingKeySetId
+		FROM    capspay.cl_client t1
+		WHERE   is_deleted = 0
 		        AND t1.is_active = 1
-		        AND t1.ideor = #{eorId}
+		        AND t1.eor_id = #{eorId}
 		ORDER BY t1.client_name
     </select>
     
      <select id="getBillingPoolClientItemSelectorList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientComboDto">
-    	SELECT t1.idclient as clientId,
+    	SELECT t1.client_id as clientId,
 	           t1.client_name as clientName,
 	           t1.am_customer_num as amCustomerNum,
 	           t1.update_count as updateCount
 	      FROM 
-	          cl_client t1
-	          LEFT JOIN cl_client_billing_pool t2 ON t2.idClient_billing_pool = t1.idClient_billing_pool
+	          capspay.cl_client t1
+	          LEFT JOIN capspay.cl_client_billing_pool t2 ON t2.client_billing_pool_id = t1.client_billing_pool_id
 	      WHERE
-	          t1.deleted = 0
-	          AND (t2.idclient_billing_pool IS NULL OR t2.deleted = 1 OR t2.is_active = 0)
-	          AND (t1.idclient_billing_pool != #{clientBillingPoolId} OR t1.idclient_billing_pool IS NULL)
-	          AND t1.ideor = #{eorId}         
+	          t1.is_deleted = 0
+	          AND (t2.client_billing_pool_id IS NULL OR t2.is_deleted = 1 OR t2.is_active = 0)
+	          AND (t1.client_billing_pool_id != #{clientBillingPoolId} OR t1.client_billing_pool_id IS NULL)
+	          AND t1.eor_id = #{eorId}         
 	      ORDER BY clientName
     </select>
 </mapper>

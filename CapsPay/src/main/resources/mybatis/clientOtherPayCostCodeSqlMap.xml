@@ -6,79 +6,82 @@
     
     <select id="getclientOtherPayCostCodeList" resultType="com.capspay.dto.client.ClientOtherPayCostCodeDto">
     
-	SELECT  t1.idcontract AS contractId,
-			t1.idclient AS clientId,
-			t1.work_zone AS workZone,
-			t1.prod AS prod,
-			t1.budget AS budget,
-			t1.contract_type AS contractType,
-			COALESCE(t1.idunioncontract, '') AS contractUnionId,
-			COALESCE(t5.union_id, '') AS unionId,
-			COALESCE(t1.idschedule, '') AS contractUnionScheduleId,
-			COALESCE(t6.schedule_name, '') AS scheduleName,
-			COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
-			COALESCE(t7.occ_code, '') AS occupationCode,
-			COALESCE(t1.idunion_jurisdiction, '') AS hireLocationId,
-			t1.idother_pay_definition AS otherPayDefinitionId,
-			t2.other_pay_code AS otherPayCode,
-			t1.deleted AS deleted,
-			t1.update_count AS updateCount,
-			t1.update_user AS updateUser,
-			su.user_id AS userId,
-			t1.update_user AS updateUser,
-			t1.idother_pay_assignment AS clientOtherPayCostCodeId,
-			COALESCE(t1.tk1_val, '') AS tk1Value,
-			COALESCE(t1.tk2_val, '') AS tk2Value,
-			COALESCE(t1.tk3_val, '') AS tk3Value,
-			COALESCE(t1.tk4_val, '') AS tk4Value,
-			COALESCE(t1.tk5_val, '') AS tk5Value,
-			COALESCE(t1.tk6_val, '') AS tk6Value,
-			COALESCE(t1.tk7_val, '') AS tk7Value,
-			COALESCE(t1.tk8_val, '') AS tk8Value,
-			COALESCE(t1.tk9_val, '') AS tk9Value,
-			COALESCE(t1.tk10_val, '') AS tk10Value
-	FROM as_other_pay_assignment t1
-		INNER JOIN as_other_pay_definition t2 ON t1.idother_pay_definition = t2.idother_pay_definition AND t2.deleted = 0
-		LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract AND t4.deleted = 0
-		LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal AND t5.deleted = 0
-		LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule AND t6.deleted = 0
-		LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation AND t7.deleted = 0
-		LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
-	WHERE t1.deleted = 0
-		AND t1.idcontract = #{contractId}
-		AND t1.idclient = #{clientId}
-	ORDER BY COALESCE(t5.union_id, ''),
-		COALESCE(t6.schedule_name, ''),
-		COALESCE(t7.occ_code, ''),
-		t1.contract_type,
-		t1.budget,
-		t1.work_zone,
-		t1.prod; 
+		     SELECT t1.contract_id AS contractId,
+		            t1.client_id AS clientId,
+		            t1.work_zone AS workZone,
+		            t1.is_prod AS prod,
+		            t1.budget AS budget,
+		            COALESCE(t1.union_contract_id, '') AS contractUnionId,
+		            COALESCE(t5.union_id, '') AS unionId,
+		            COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
+		            COALESCE(t6.schedule_name, '') AS scheduleName,
+		            COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
+		            COALESCE(t7.occ_code, '') AS occupationCode,
+		            t1.other_pay_definition_id AS otherPayDefinitionId,
+		            t2.other_pay_code AS otherPayCode,
+		            t1.is_deleted AS deleted,
+		            t1.update_count AS updateCount,
+		            t1.updated_by AS updateUser,
+		            su.user_id AS userId,
+		            t1.updated_by AS updateUser,
+		            t1.other_pay_assignment_id AS clientOtherPayCostCodeId,
+		            COALESCE(t1.tk1_val, '') AS tk1Value,
+		            COALESCE(t1.tk2_val, '') AS tk2Value,
+		            COALESCE(t1.tk3_val, '') AS tk3Value,
+		            COALESCE(t1.tk4_val, '') AS tk4Value,
+		            COALESCE(t1.tk5_val, '') AS tk5Value,
+		            COALESCE(t1.tk6_val, '') AS tk6Value,
+		            COALESCE(t1.tk7_val, '') AS tk7Value,
+		            COALESCE(t1.tk8_val, '') AS tk8Value,
+		            COALESCE(t1.tk9_val, '') AS tk9Value,
+		            COALESCE(t1.tk10_val, '') AS tk10Value
+		     FROM   capspay.as_other_pay_assignment t1
+		            INNER JOIN capspay.as_other_pay_definition t2 ON t1.other_pay_definition_id = t2.other_pay_definition_id
+		                                                             AND t2.is_deleted = 0
+		            LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
+		                                                            AND t4.is_deleted = 0
+		            LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
+		                                                         AND t5.is_deleted = 0
+		            LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
+		                                                      AND t6.is_deleted = 0
+		            LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
+		                                                              AND t7.is_deleted = 0
+		            LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+		     WHERE  t1.is_deleted = 0
+		            AND t1.contract_id = #{contractId}
+		            AND t1.client_id = #{clientId}
+		     ORDER BY COALESCE(t5.union_id, ''),
+		            COALESCE(t6.schedule_name, ''),
+		            COALESCE(t7.occ_code, ''),
+		            t1.budget,
+		            t1.work_zone,
+		            t1.is_prod; 
+
 
     </select>
     
     <select id="getclientOtherPayCostCodeListById" parameterType = "java.lang.Long" resultType="com.capspay.dto.client.ClientOtherPayCostCodeDto">
     
-	SELECT  t1.idcontract AS contractId,
+	SELECT  t1.contract_id AS contractId,
 			t1.idclient AS clientId,
 			t1.work_zone AS workZone,
 			t1.prod AS prod,
 			t1.budget AS budget,
 			t1.contract_type AS contractType,
-			COALESCE(t1.idunioncontract, '') AS contractUnionId,
+			COALESCE(t1.union_contract_id, '') AS contractUnionId,
 			COALESCE(t5.union_id, '') AS unionId,
-			COALESCE(t1.idschedule, '') AS contractUnionScheduleId,
+			COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
 			COALESCE(t6.schedule_name, '') AS scheduleName,
-			COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
+			COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
 			COALESCE(t7.occ_code, '') AS occupationCode,
-			COALESCE(t1.idunion_jurisdiction, '') AS hireLocationId,
+			COALESCE(t1.union_jurisdiction_id, '') AS hireLocationId,
 			t1.idother_pay_definition AS otherPayDefinitionId,
 			t2.other_pay_code AS otherPayCode,
-			t1.deleted AS deleted,
+			t1.is_deleted AS deleted,
 			t1.update_count AS updateCount,
-			t1.update_user AS updateUser,
+			t1.updated_by AS updateUser,
 			su.user_id AS userId,
-			t1.update_user AS updateUser,
+			t1.updated_by AS updateUser,
 			t1.idother_pay_assignment AS clientOtherPayCostCodeId,
 			COALESCE(t1.tk1_val, '') AS tk1Value,
 			COALESCE(t1.tk2_val, '') AS tk2Value,
@@ -91,13 +94,13 @@
 			COALESCE(t1.tk9_val, '') AS tk9Value,
 			COALESCE(t1.tk10_val, '') AS tk10Value
 	FROM as_other_pay_assignment t1
-		INNER JOIN as_other_pay_definition t2 ON t1.idother_pay_definition = t2.idother_pay_definition AND t2.deleted = 0
-		LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract AND t4.deleted = 0
-		LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal AND t5.deleted = 0
-		LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule AND t6.deleted = 0
-		LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation AND t7.deleted = 0
-		LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
-	WHERE t1.deleted = 0
+		INNER JOIN as_other_pay_definition t2 ON t1.idother_pay_definition = t2.idother_pay_definition AND t2.is_deleted = 0
+		LEFT OUTER JOIN hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id AND t4.is_deleted = 0
+		LEFT OUTER JOIN ax_union_local t5 ON t4.union_local_id = t5.union_local_id AND t5.is_deleted = 0
+		LEFT OUTER JOIN hg_schedule t6 ON t6.schedule_id = t1.schedule_id AND t6.is_deleted = 0
+		LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id AND t7.is_deleted = 0
+		LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+	WHERE t1.is_deleted = 0
 		AND t1.idother_pay_assignment = #{clientOtherPayCostCodeId}
 	ORDER BY COALESCE(t5.union_id, ''),
 		COALESCE(t6.schedule_name, ''),

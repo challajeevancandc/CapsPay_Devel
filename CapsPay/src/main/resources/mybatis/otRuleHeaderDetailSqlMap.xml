@@ -6,41 +6,41 @@
     
      <select id="getOtRuleHeader" parameterType="java.util.Map" resultType="com.capspay.dto.rules.OtRuleHeaderDto">
 		SELECT 
-			t1.idhg_rule_header AS otRuleHeaderId,
-			t1.idhg_rule AS otRuleId,
-			t1.idrule_long_day AS otRuleLongDayId,
+			t1.hg_ot_rule_header_id AS otRuleHeaderId,
+			t1.hg_ot_rule_id AS otRuleId,
+			t1.rule_long_day_id AS otRuleLongDayId,
 			t1.effective_date AS effectiveDate,
 			t1.wk_tot_1x AS weekTotal1x,
 			t1.wk_tot_calc_method AS weekTotalCalcMethod,
 			t1.rule_calc_method AS ruleCalcMethod,
-			t1.OT_calc_elapsed AS otCalcElapsed,
-			t1.gold_calc_elapsed AS goldCalcElapsed,
-			t1.prev_wk_consec_days AS previousWorkConsecutiveDays,
-			t1.sunday_is_day_7 AS isSundayDay7,
+			t1.is_OT_calc_elapsed AS otCalcElapsed,
+			t1.is_gold_calc_elapsed AS goldCalcElapsed,
+			t1.is_prev_wk_consec_days AS previousWorkConsecutiveDays,
+			t1.is_sunday_is_day_7 AS isSundayDay7,
 			t1.wk_tot_days_to_count AS weekTotalDaysToCount,
-			t1.wk_tot_include_travel AS weekTotalIncludeTravel, 
+			t1.is_wk_tot_include_travel AS weekTotalIncludeTravel, 
 			COALESCE(t1.daily_unpaid_travel, 0.00) AS dailyUnPaidTravel,
 			COALESCE(t1.default_100x, '0') AS default100x,
 			COALESCE(t1.default_150x, '0') AS default150x,
 			COALESCE(t1.default_200x, '0') AS default200x,
-			t1.Deleted AS deleted, 
+			t1.is_deleted AS deleted, 
 			t1.update_count AS updateCount,
-			t1.update_datetime AS updateDatetime,
-			t1.update_user AS updateUser
-		FROM   hg_rule_header t1
-		WHERE  t1.deleted = 0
-		       AND t1.idhg_rule = #{otRuleId}      
+			t1.updated_on AS updateDatetime,
+			t1.updated_by AS updateUser
+		FROM   CapsPay.Hg_Ot_Rule_Header t1
+		WHERE  t1.is_deleted = 0
+		       AND t1.hg_ot_rule_id = #{otRuleId}  
 		       AND t1.effective_date = <![CDATA[ (SELECT MAX(effective_date)
-		                                FROM   hg_rule_header
-		                                WHERE  idhg_rule = #{otRuleId}
-		                                       AND deleted = 0
+		                                FROM   CapsPay.Hg_Ot_Rule_Header
+		                                WHERE  hg_ot_rule_id = #{otRuleId}
+		                                       AND is_deleted = 0
 		                                       AND effective_date <= #{effectiveDate}) ]]>
     </select>
     
     <select id="getOtRuleHeaderDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.OtRuleHeaderDetailDto">
 		SELECT 
-			idhg_rule_detail AS otRuleDetailId,
-			t1.idhg_rule_header AS otRuleHeaderId,
+			hg_ot_rule_detail_id AS otRuleDetailId,
+			t1.hg_ot_rule_header_id AS otRuleHeaderId,
 			t1.day_code AS dayCode,
 			t1.r1_100x AS r1100x,
 			t1.r2_150x AS r2150x,
@@ -56,22 +56,22 @@
 			t1.r8_mult AS r8Multiplier,
 			t1.r8_hours AS r8Hours,
 			t1.gold_time_after AS goldTimeAfter,
-			COALESCE(t1.gold_time_meal_ded_ind, 0) AS goldTimeMealDeductionIndicator,
-			COALESCE(t1.gold_time_round_1st_hour, 0) AS isGoldTimeRound1stHour,			
-			COALESCE(t1.apply_ot_ceiling, 0) AS isApplyOtCeiling,
+			COALESCE(t1.Is_Gold_Time_Meal_Ded, 0) AS goldTimeMealDeductionIndicator,
+			COALESCE(t1.is_gold_time_round_1st_hour, 0) AS isGoldTimeRound1stHour,			
+			COALESCE(t1.is_apply_ot_ceiling, 0) AS isApplyOtCeiling,
 			COALESCE(t1.midnight_change_in, 0) AS isMidNightChangeIn,
 			COALESCE(t1.midnight_change_out, 0) AS isMidNightChangeOut,
 			COALESCE(t1.past_midnight_percent, 0) AS pastMidNightPercent,
 			COALESCE(t1.travel_min_mult, 0) AS travelMinMultiplier,
 			COALESCE(t1.travel_max_mult, 0) AS travelMaxMultiplier,
-			COALESCE(t1.travel_in_min_call, 0) AS travelMinCall,
+			COALESCE(t1.is_travel_in_min_call, 0) AS travelMinCall,
 			COALESCE(t1.ot_premium, 0) AS otPremium,
 			COALESCE(t1.travel_outside_mc_counts_to_gold, 0) AS travelOutsideMcCountsToGold,
 			COALESCE(t1.short_week_proration_percent, 0) AS shortWorkProrationPercent,			
-			t1.has_multi_gold_time_rule AS hasMultiGoldTimeRule
-		FROM   dbo.hg_rule_detail t1
-		WHERE  t1.deleted = 0
-		       AND t1.idhg_rule_header = #{otRuleHeaderId}
+			t1.is_multi_gold_time_rule AS hasMultiGoldTimeRule
+		FROM   capspay.hg_ot_rule_detail t1
+		WHERE  t1.is_deleted = 0
+		       AND t1.hg_ot_rule_header_id = #{otRuleHeaderId}
 		ORDER BY t1.day_code
     </select>
 </mapper>

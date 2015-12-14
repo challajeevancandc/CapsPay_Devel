@@ -5,7 +5,7 @@
 <mapper namespace="fringeTypeSqlMap">
 	<select id="getFringeTypeList" resultType="com.capspay.dto.rules.FringeTypeDto">
 
-		SELECT  t1.idfr_fringe_type AS fringeTypeId,
+		SELECT  t1.fr_fringe_type_id AS fringeTypeId,
 				t1.fringe_type AS fringeType,
 				t1.fringe_sub_type AS fringeSubType,
 				t1.print_order AS printOrder,
@@ -18,14 +18,14 @@
 				t1.is_401k AS is401k,
 				t1.description AS description,
 				t1.lia_gl_acct AS liableGLAccount,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
+				t1.updated_by AS updateUser,
 				COALESCE(t2.user_id, '') AS userId,
-				t1.update_datetime AS updateDatetime
-		FROM fr_fringe_type t1
-			LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
-		WHERE t1.deleted = 0
+				t1.updated_on AS updateDatetime
+		FROM    capspay.fr_fringe_type t1
+				LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
+		WHERE t1.is_deleted = 0
 		ORDER BY t1.fringe_type,
 			t1.fringe_sub_type,
 			t1.print_order; 
