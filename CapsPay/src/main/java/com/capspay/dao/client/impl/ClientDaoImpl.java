@@ -1,13 +1,11 @@
 package com.capspay.dao.client.impl;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -28,7 +26,6 @@ import com.capspay.model.client.Client;
  * 
  */
 @Repository
-@SuppressWarnings("unchecked")
 public class ClientDaoImpl implements ClientDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(ClientDaoImpl.class);
@@ -74,51 +71,9 @@ public class ClientDaoImpl implements ClientDao {
 	}
 	
 	@Override
-	public List<Object[]> getCurrentClientDetailByClientId(final Long clientId) {
+	public List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Long clientId) {
 		logger.info("ClientDaoIpml -> getCurrentClientDetailByClientId");
-		List<Object[]> resultList = new ArrayList<Object[]>();
-		Query resultQuery = null;
-		resultQuery = entityManager.createNativeQuery("SELECT t1.idclient, t1.client_name, t1.client_type, t1.idtracking_key_set, "
-					+ "t1.wcomp_type_code, t1.am_dept, t1.user_id_prefix, t1.time_card_sow, t1.waive_mp, t1.ignore_premium_ot, "
-					+ "t1.calc_fringes, t1.calc_taxes, t1.allow_client_use, t1.project_special_rule, t1.am_customer_num, "
-					+ "t1.client_coordinator_email, COALESCE(t1.idclient_parent,'') AS idclientParent, "
-					+ "t1.producers_week_sow, t1.incl_gold_hrs_in_weekly_gty, t1.use_costcode_mapping, "
-					+ "COALESCE(t1.hide_gross_from_project_user,0) AS hideGrossFromProjectUser, "
-					+ "COALESCE(t1.start_of_producers_week, '') AS startOfProducersWeek, "
-					+ "COALESCE(t1.unlock_comm_occ_pay_rates,0) AS unlockCommOccPayRates, "
-					+ "COALESCE(t1.ideor, '') AS ideor, "
-					+ "COALESCE(t1.idclient_billing_pool, '') AS idClientBillingPool, "
-					+ "COALESCE(t1.idreport_group, '') AS idreportGroup, "
-					+ "COALESCE(t1.iddisk_format, '') AS iddiskFormat, "
-					+ "COALESCE(t1.idcost_group, '') AS idcostGroup, "
-					+ "COALESCE(t1.idproduct_line, '') AS idproductLine, "
-					+ "COALESCE(t1.idwc_group, '') AS idwcGroup, "
-					+ "COALESCE(t1.home_venue,'') AS homeVenue, "
-					+ "COALESCE(t1.is_auto_timecard_refresh, 0) AS isAutoTimecardRefresh, "
-					+ "COALESCE(t1.is_use_show_maint, 0) AS isUseShowMaint, "
-					+ "COALESCE(t1.is_send_check_to_client, 0) AS isSendCheckToClient, "
-					+ "COALESCE(t1.check_stub_detail, 'none') AS checkStubDetail, "
-					+ "COALESCE(t1.is_no_billing_cutoffs, 0) AS isNoBillingCutoffs, "
-					+ "t1.is_calc_flat_percent, t1.is_allow_employee_punches, t1.is_force_sui_on_res, t1.is_force_wc_on_res, "
-					+ "t1.is_force_no_fringe_calc, t1.is_no_bill_futa_cr, t1.is_active, t1.external_client_id, t1.external_client_id_len, "
-					+ "COALESCE(t1.credit_limit, 0) AS creditLimit, "
-					+ "COALESCE(t1.credit_terms, '') AS creditTerms, "
-					+ "COALESCE(convert(varchar,t1.create_date,121), 'UNKNOWN') AS createDate, "
-					+ "COALESCE(t1.start_of_work_period, '') AS startOfWorkPeriod, "
-					+ "t1.deleted, t1.update_count, t2.user_id, "
-					+ "COALESCE(t1.update_datetime, '') AS updateDatetime, "
-					+ "(SELECT count(*) FROM cl_project p WHERE p.idclient = t1.idclient AND p.deleted = 0) AS projectCount, "
-					+ "t1.wage_base_per_client, t1.fein_number, "
-					+ "(SELECT COALESCE(COUNT(idinvoice_group), '0') FROM pr_invoice_group ig "
-					+ "WHERE ig.idclient = t1.idclient AND ig.deleted = 0 AND ig.is_finalized = 1 ) AS invoiceGroupCount, "
-					+ "t1.is_sick_time_accrual AS isSickTimeAccrual "
-					+ "FROM cl_client t1   WITH (NOLOCK) "
-					+ "LEFT OUTER JOIN sys_security_user t2   WITH (NOLOCK) ON t1.update_user = t2.idsecurity_user "
-					+ "WHERE t1.deleted = 0 AND t1.idclient = :clientId ");
-			
-			resultQuery.setParameter("clientId", clientId);
-			resultList = (List<Object[]>) resultQuery.getResultList();
-		    return resultList;
+		return sessionTemplate.selectList("clientHeaderComboSqlMap.getCurrentClientDetailByClientId", clientId);
 	}
 	
 	@Override

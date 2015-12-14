@@ -10,7 +10,7 @@ public interface ClientService {
 
 	List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) throws Exception;
 
-	List<Object[]> getCurrentClientDetailByClientId(Long clientId)  throws Exception;
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(Long clientId)  throws Exception;
 	
 	ClientDto saveOrUpdateClient(ClientDto clientDto) throws Exception;
 
