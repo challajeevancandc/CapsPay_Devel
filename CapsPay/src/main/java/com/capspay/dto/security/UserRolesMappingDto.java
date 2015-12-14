@@ -14,7 +14,13 @@ public class UserRolesMappingDto implements Serializable {
 	private Integer updateCount;
 	private Long updateUser;
 	private Date updateDatetime;
-
+	
+	public UserRolesMappingDto(Long securityRoleId, Integer updateCount, Long updateUser) {
+		this.securityRoleId = securityRoleId;
+		this.updateCount = updateCount;
+		this.updateUser = updateUser;
+	}
+	
 	public Long getSecurityUserRoleId() {
 		return securityUserRoleId;
 	}
