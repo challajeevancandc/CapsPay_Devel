@@ -11,20 +11,20 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "pa_batch_gross_costcode_mapping")
+@Table(name = "Pa_Batch_Gross_Costcode_Mapping")
 public class BatchGrossCostCode implements Serializable {
 
 	private static final long serialVersionUID = 7569941455810890102L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idbatch_gross_costcode_mapping")
+	@Column(name = "Batch_Gross_Costcode_Mapping_Id")
 	private Long batchGrossCostCodeId;
 
-	@Column(name = "idbatch")
+	@Column(name = "Batch_Id")
 	private Long batchId;
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Union_Contract_Id")
@@ -39,8 +39,8 @@ public class BatchGrossCostCode implements Serializable {
 	@Column(name = "Htg_Pay_Code")
 	private String htgPayCode;
 
-	@Column(name = "g_Mult")
-	private int multiplier;
+/*	@Column(name = "g_Mult")
+	private int multiplier;*/
 
 	@Column(name = "Day_Number")
 	private String dayNumber;
@@ -78,19 +78,19 @@ public class BatchGrossCostCode implements Serializable {
 	@Column(name = "Tk10_Val")
 	private String tk10Value;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 
 	@Column(name = "Update_Count")
 	private int updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
-	@Column(name = "not_null_count")
+	@Column(name = "Not_Null_Count")
 	private int notNullCount;
 
 	public Long getBatchGrossCostCodeId() {
@@ -150,13 +150,13 @@ public class BatchGrossCostCode implements Serializable {
 		this.htgPayCode = htgPayCode;
 	}
 
-	public int getMultiplier() {
+/*	public int getMultiplier() {
 		return multiplier;
 	}
 
 	public void setMultiplier(int multiplier) {
 		this.multiplier = multiplier;
-	}
+	}*/
 
 	public String getDayNumber() {
 		return dayNumber;

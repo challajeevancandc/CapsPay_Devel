@@ -11,19 +11,19 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "cl_project_location")
+@Table(name = "Cl_Project_Location")
 public class ProjectLocation implements Serializable {
 
 	private static final long serialVersionUID = 7095115085528624355L;
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idProject_location")
+	@Column(name = "Project_Location_Id")
 	private Long projectLocationId;
 
-	@Column(name = "idLocation")
+	@Column(name = "Location_Id")
 	private Long locationId;
 
-	@Column(name = "idProject")
+	@Column(name = "Project_Id")
 	private Long projectId;
 
 	@Column(name = "Addr_Line_1")
@@ -41,28 +41,28 @@ public class ProjectLocation implements Serializable {
 	@Column(name = "Country")
 	private String country;
 
-	@Column(name = "geocode")
+	@Column(name = "Geocode")
 	private String geocode;
 
-	@Column(name = "municipality_code")
+	@Column(name = "Municipality_Code")
 	private String municipalityCode;
 
-	@Column(name = "school_district_code")
+	@Column(name = "School_District_Code")
 	private String schoolDistrictCode;
 
-	@Column(name = "transit_district_code")
+	@Column(name = "Transit_District_Code")
 	private String transitDistrictCode;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getProjectLocationId() {

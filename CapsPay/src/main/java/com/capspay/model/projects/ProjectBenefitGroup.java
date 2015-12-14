@@ -11,53 +11,53 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "cl_project_benefit_grp")
+@Table(name = "Cl_Project_Benefit_Grp")
 public class ProjectBenefitGroup implements Serializable {
 
 	private static final long serialVersionUID = 3153491027586046314L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idproject_benefit_grp")
+	@Column(name = "Project_Benefit_Grp_Id")
 	private Long projectBenefitGroupId;
-	
-	@Column(name = "idProject")
+
+	@Column(name = "Project_Id")
 	private Long projectId;
-	
-	@Column(name = "idbenefit_group")
+
+	@Column(name = "Benefit_Group_Id")
 	private Long benefitGroupId; // Should be int
-	
-	@Column(name = "zz_benefit_grp")
+
+/*	@Column(name = "zz_benefit_grp")
 	private String benefitGroup;
-	
-	@Column(name = "benefit_grp_id")
+*/
+	@Column(name = "Benefit_Grp_Id")
 	private String benefitGrpId; // Should be Long/Int
-	
-	@Column(name = "picture_length")
+
+	@Column(name = "Picture_Length")
 	private String pictureLength; // Should be int
-	
-	@Column(name = "other_rate")
+
+	@Column(name = "Other_Rate")
 	private String otherRate;
-	
-	@Column(name = "benefit_project")
+
+	@Column(name = "Benefit_Project")
 	private String benefitProject;
-	
-	@Column(name = "benefit_sub_project")
+
+	@Column(name = "Benefit_Sub_Project")
 	private String benefitSubProject;
-	
-	@Column(name = "Deleted")
+
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
-	
+
 	@Column(name = "Update_Count")
 	private Integer updateCount;
-	
-	@Column(name = "create_datetime")
+
+	@Column(name = "Created_On")
 	private Date createDatetime;
-	
-	@Column(name = "update_datetime")
+
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
-	
-	@Column(name = "update_user")
+
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getProjectBenefitGroupId() {
@@ -84,14 +84,14 @@ public class ProjectBenefitGroup implements Serializable {
 		this.benefitGroupId = benefitGroupId;
 	}
 
-	public String getBenefitGroup() {
+	/*public String getBenefitGroup() {
 		return benefitGroup;
 	}
 
 	public void setBenefitGroup(String benefitGroup) {
 		this.benefitGroup = benefitGroup;
 	}
-
+*/
 	public String getBenefitGrpId() {
 		return benefitGrpId;
 	}
