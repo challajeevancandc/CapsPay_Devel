@@ -103,8 +103,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 		,
 		currentClientDetailByClientId : {
 			//model:'CapsPay.model.project.Batches',
-			fields : [{name : 'clientId',type : 'int'},{name : 'clientName',type : 'string'}
-			,
+			fields : [{name : 'clientId',type : 'int'},{name : 'clientName',type : 'string'},
 			          {name : 'clientType',type : 'string'},{name : 'trackingKeySetId',type : 'int'}//,
 			        /*  {name : 'wcomp_type_code',type :'string'},{name : 'amDept',type  : 'string'},
 	               	{name : 'userIdPrefix',type : 'string'},{name : 'timeCardSow',type : 'string'},
@@ -142,7 +141,8 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 				type : 'ajax',
 				url : 'clientsController/getCurrentClientDetailByClientId',
 				reader : {
-					type : 'array'
+					type : 'json',
+					rootProperty : ''
 				}
 			}
 		}

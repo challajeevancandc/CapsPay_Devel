@@ -70,7 +70,7 @@ public class ClientController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientsController/getCurrentClientDetailByClientId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getCurrentClientDetailByClientId(final Long clientId) throws Exception {
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Long clientId) throws Exception {
 		logger.info("clientController -> getCurrentClientDetailByClientId");
 		return clientService.getCurrentClientDetailByClientId(clientId);
 	}
