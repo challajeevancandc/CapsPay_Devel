@@ -14,53 +14,52 @@ import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 /**
- * Reports - ReportParam Model
  * 
  * @author kshahu
  *
  */
 
 @Entity
-@Table(name = "rp_report_param")
+@Table(name = "Rp_Report_Param")
 public class ReportParam implements Serializable {
 
 	private static final long serialVersionUID = 3092622075980948568L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idreport_param")
+	@Column(name = "Report_Param_Id")
 	private Long reportParameterId;
 
-	@Column(name = "idreport")
+	@Column(name = "Report_Id")
 	private Long reportId;
 
-	@Column(name = "idParam")
+	@Column(name = "Param_Id")
 	private Long parameterId;
 
-	@Column(name = "display_order")
+	@Column(name = "Display_Order")
 	private Integer displayOrder;
 
-	@Column(name = "param_prompt")
+	@Column(name = "Param_Prompt")
 	private String parameterPrompt;
 
-	@Column(name = "source_sql")
+	@Column(name = "Source_Sql")
 	private String sourceSql;
 
-	@Column(name = "ignore_if_empty")
+	@Column(name = "Is_Ignore_If_Empty")
 	private Integer ignoreIfEmpty;
 
-	@Column(name = "default_sql")
+	@Column(name = "Default_Sql")
 	private String defaultSql;
 
 	@Column(name = "deleted")
 	private Integer deleted;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "idParam", referencedColumnName = "idParam", insertable = false, updatable = false)
+	@JoinColumn(name = "Param_Id", referencedColumnName = "Param_Id", insertable = false, updatable = false)
 	private Param param;
 
 	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "idreport", referencedColumnName = "idreport", insertable = false, updatable = false)
+	@JoinColumn(name = "Report_Id", referencedColumnName = "Report_Id", insertable = false, updatable = false)
 	private Report report;
 
 	public Long getReportParameterId() {

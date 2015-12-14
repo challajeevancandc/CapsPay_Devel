@@ -26,19 +26,19 @@ public class ProjectLocation implements Serializable {
 	@Column(name = "idProject")
 	private Long projectId;
 
-	@Column(name = "address_1")
+	@Column(name = "Addr_Line_1")
 	private String address1;
 
-	@Column(name = "city")
+	@Column(name = "City")
 	private String city;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "zip")
+	@Column(name = "Zip")
 	private String zip;
 
-	@Column(name = "country")
+	@Column(name = "Country")
 	private String country;
 
 	@Column(name = "geocode")
@@ -56,7 +56,7 @@ public class ProjectLocation implements Serializable {
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")

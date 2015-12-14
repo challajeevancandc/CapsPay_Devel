@@ -42,10 +42,10 @@ public class WcGroupDetail implements Serializable {
 	@Column(name = "idwc_code")
 	private Long wcCodeId;
 	
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 	
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
 	
 	@Column(name = "import_datetime")
@@ -67,13 +67,13 @@ public class WcGroupDetail implements Serializable {
 	private BigDecimal limit;
 	
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;

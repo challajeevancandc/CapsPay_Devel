@@ -11,56 +11,55 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "hg_consec_day_pay_band_detail")
+@Table(name = "Hg_Consec_Day_Pay_Band_Detail")
 public class ConsecDayPayBandDetail implements Serializable {
 
 	private static final long serialVersionUID = -6379547472346784389L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idconsec_day_pay_band_detail")
+	@Column(name = "Consec_Day_Pay_Band_Detail_Id")
 	private Long consecutiveDayPayBandDetailId;
-	
-	@Column(name = "idconsec_day_pay_band")
+
+	@Column(name = "Consec_Day_Pay_Band_Id")
 	private Long consecutiveDayPayBandId;
-	
-	@Column(name = "effective_date")
+
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
-	
-	@Column(name = "band_num")
+
+	@Column(name = "Band_Num")
 	private Integer bandNumber;
-	
-	@Column(name = "band_repeat_count")
+
+	@Column(name = "Band_Repeat_Count")
 	private Integer bandRepeatCount;
-	
-	@Column(name = "elapsed_hrs")
+
+	@Column(name = "Elapsed_Hrs")
 	private BigDecimal elapsedHours;
-	
-	@Column(name = "from_time")
+
+	@Column(name = "From_Time")
 	private BigDecimal fromTime;
-	
-	@Column(name = "to_time")
+
+	@Column(name = "To_Time")
 	private BigDecimal toTime;
-	
-	@Column(name = "pay_code")
+
+	@Column(name = "Pay_Code")
 	private String payCode;
-	
-	@Column(name = "pay_rate_src")
+
+	@Column(name = "Pay_Rate_Src")
 	private String payRateSrc;
-	
-	@Column(name = "pay_hours")
+
+	@Column(name = "Pay_Hours")
 	private BigDecimal payHours;
-	
-	@Column(name = "pension_code")
+
+	@Column(name = "Pension_Code")
 	private String pensionCode;
-	
-	@Column(name = "pension_hours")
+
+	@Column(name = "Pension_Hours")
 	private BigDecimal pensionHours;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	
 	public Long getConsecutiveDayPayBandDetailId() {
 		return consecutiveDayPayBandDetailId;
 	}
@@ -172,7 +171,5 @@ public class ConsecDayPayBandDetail implements Serializable {
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
-	
-	
 
 }

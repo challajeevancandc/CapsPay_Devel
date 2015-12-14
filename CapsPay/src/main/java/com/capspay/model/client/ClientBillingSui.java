@@ -19,7 +19,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "cl_client_sui")
+@Table(name = "Cl_Client_Sui")
 public class ClientBillingSui implements Serializable {
 	
 	private static final long serialVersionUID = 5727102161217564270L;
@@ -28,49 +28,49 @@ public class ClientBillingSui implements Serializable {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idClient_sui")
+	@Column(name = "Client_Sui_Id")
 	private Long clientBillingSuiId;
 	
-	@Column(name = "idClient")
+	@Column(name = "Client_Id")
 	private Long clientId;
 	
-	@Column(name = "ideor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 	
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 	
-	@Column(name = "rate")
+	@Column(name = "Rate")
 	private Double rate;
 	
-	@Column(name = "year")
+	@Column(name = "Year")
 	private Integer year;
 	
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
 	
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
-	@Column(name = "include_other_state_sui_wages_in_ytd")
+	@Column(name = "Is_Include_Other_State_Sui_Wages_In_Ytd")
 	private Integer isIncludeOtherStateSuiWagesInYtd;
 	
-	@Column(name = "import_datetime")
+	@Column(name = "Import_Datetime")
 	private Date importDateTime;
 	
-	@Column(name = "import_file_name")
+	@Column(name = "Import_File_Name")
 	private String importFileName;
 	
-	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
 	
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 	
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 	
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 	
 	public Long getClientId() {
@@ -86,11 +86,7 @@ public class ClientBillingSui implements Serializable {
 	}
 
 	public void setClientBillingSuiId(Long clientBillingSuiId) {
-		if (clientBillingSuiId == null) {
-			this.clientBillingSuiId = 0L;
-		} else {
-			this.clientBillingSuiId = clientBillingSuiId;
-		}
+		this.clientBillingSuiId = clientBillingSuiId;
 	}
 
 	public Long getEorId() {
@@ -133,25 +129,11 @@ public class ClientBillingSui implements Serializable {
 		this.effectiveDate = effectiveDate;
 	}
 
-	public Date getUpdateDatetime() {
-		return updateDatetime;
-	}
-
-	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
-	}
-
 	public Integer getIsIncludeOtherStateSuiWagesInYtd() {
 		return isIncludeOtherStateSuiWagesInYtd;
 	}
 
-	public void setIsIncludeOtherStateSuiWagesInYtd(
-			Integer isIncludeOtherStateSuiWagesInYtd) {
+	public void setIsIncludeOtherStateSuiWagesInYtd(Integer isIncludeOtherStateSuiWagesInYtd) {
 		this.isIncludeOtherStateSuiWagesInYtd = isIncludeOtherStateSuiWagesInYtd;
 	}
 
@@ -179,16 +161,20 @@ public class ClientBillingSui implements Serializable {
 		this.deleted = deleted;
 	}
 
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
 	public Integer getUpdateCount() {
 		return updateCount;
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Long getUpdateUser() {

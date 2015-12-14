@@ -13,73 +13,66 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for rules - ConsecDayRules
  * 
  * @author svangara
  * 
  */
 @NamedQueries({
   	@NamedQuery(name="ConsecDayRules.getConsecDayRulesComboListByRules" , 
-  	                      query="SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY consecutiveDayRuleName "),
-  	@NamedQuery(name="ConsecDayRules.getConsecDayRuleList" , 
-	                      query="SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY consecutiveDayRuleName ")
-})
-
+  	                      query="SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY consecutiveDayRuleName ")
+  	})
 
 @Entity
-@Table(name = "hg_consec_day_rule")
+@Table(name = "Hg_Consec_Day_Rule")
 public class ConsecDayRules implements Serializable {
 
 	private static final long serialVersionUID = 3642837262218458153L;
 
 	public static final String GET_CONSEC_DAY_RULES_COMBO_LIST_BY_RULES = "ConsecDayRules.getConsecDayRulesComboListByRules";
-	
-	public static final String GET_CONSEC_DAY_RULE_LIST = "ConsecDayRules.getConsecDayRuleList";
-	
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_consec_day_rule")
+	@Column(name = "Hg_Consec_Day_Rule_Id")
 	private Long consecutiveDayRuleId;
-	
-	@Column(name = "rule_name")
+
+	@Column(name = "Rule_Name")
 	private String consecutiveDayRuleName;
-	
-	@Column(name = "description")
+
+	@Column(name = "Description")
 	private String description;
-	
-	@Column(name = "any_2_idle_days_break_wk")
+
+	@Column(name = "Is_Any_2_Idle_Days_Break_Wk")
 	private Integer any2IdleDaysBreakWk;
-	
-	@Column(name = "must_work_before")
+
+	@Column(name = "Must_Work_Before")
 	private Integer mustWorkBefore;
-	
-	@Column(name = "must_work_after")
+
+	@Column(name = "Is_Must_Work_After")
 	private Integer mustWorkAfter;
-	
-	@Column(name = "idle_before_after_ok")
+
+	@Column(name = "Is_Idle_Before_After_Ok")
 	private Integer idleBeforeAfterOK;
-	
-	@Column(name = "must_be_day_1_5")
+
+	@Column(name = "Is_Must_Be_Day_1_5")
 	private Integer mustBeDay15;
-	
-	@Column(name = "rounding_mins")
+
+	@Column(name = "Rounding_Mins")
 	private Integer roundingMins;
-	
-	@Column(name = "is_work")
+
+	@Column(name = "Is_Work")
 	private Integer isWork;
-	
-	@Column(name = "is_active")
+
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;

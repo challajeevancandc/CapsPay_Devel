@@ -11,104 +11,104 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "hg_rule_detail")
+@Table(name = "Hg_Ot_Rule_Detail")
 public class OtRuleHeaderDetail implements Serializable {
 
 	private static final long serialVersionUID = -6025633637795283632L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_rule_detail")
+	@Column(name = "Hg_Ot_Rule_Detail_Id")
 	private Long otRuleDetailId;
 
-	@Column(name = "idhg_rule_header")
+	@Column(name = "Hg_Ot_Rule_Header_Id")
 	private Long otRuleHeaderId;
 
-	@Column(name = "day_code")
+	@Column(name = "Day_Code")
 	private String dayCode;
 
-	@Column(name = "r1_100x", precision = 5, scale = 2)
+	@Column(name = "R1_100X", precision = 5, scale = 2)
 	private BigDecimal r1100x;
 
-	@Column(name = "r2_150x", precision = 5, scale = 2)
+	@Column(name = "R2_150X", precision = 5, scale = 2)
 	private BigDecimal r2150x;
 
-	@Column(name = "r3_200x", precision = 5, scale = 2)
+	@Column(name = "R3_200X", precision = 5, scale = 2)
 	private BigDecimal r3200x;
 
-	@Column(name = "r4_mult")
+	@Column(name = "R4_Mult")
 	private Integer r4Multiplier;
 
-	@Column(name = "r4_hours", precision = 5, scale = 2)
+	@Column(name = "R4_Hours", precision = 5, scale = 2)
 	private BigDecimal r4Hours;
 
-	@Column(name = "r5_mult")
+	@Column(name = "R5_Mult")
 	private Integer r5Multiplier;
 
-	@Column(name = "r5_hours", precision = 5, scale = 2)
+	@Column(name = "R5_Hours", precision = 5, scale = 2)
 	private BigDecimal r5Hours;
 
-	@Column(name = "r6_mult")
+	@Column(name = "R6_Mult")
 	private Integer r6Multiplier;
 
-	@Column(name = "r6_hours", precision = 5, scale = 2)
+	@Column(name = "R6_Hours", precision = 5, scale = 2)
 	private BigDecimal r6Hours;
 
-	@Column(name = "r7_mult")
+	@Column(name = "R7_Mult")
 	private Integer r7Multiplier;
 
-	@Column(name = "r7_hours", precision = 5, scale = 2)
+	@Column(name = "R7_Hours", precision = 5, scale = 2)
 	private BigDecimal r7Hours;
 
-	@Column(name = "r8_mult")
+	@Column(name = "R8_Mult")
 	private Integer r8Multiplier;
 
-	@Column(name = "r8_hours", precision = 5, scale = 2)
+	@Column(name = "R8_Hours", precision = 5, scale = 2)
 	private BigDecimal r8Hours;
 
-	@Column(name = "gold_time_after", precision = 9, scale = 2)
+	@Column(name = "Gold_Time_After", precision = 9, scale = 2)
 	private BigDecimal goldTimeAfter;
 
-	@Column(name = "gold_time_round_1st_hour")
+	@Column(name = "Is_Gold_Time_Round_1St_Hour")
 	private Integer isGoldTimeRound1stHour;
 
-	@Column(name = "gold_time_meal_ded_ind")
+	@Column(name = "Is_Gold_Time_Meal_Ded")
 	private String goldTimeMealDeductionIndicator;
 
-	@Column(name = "apply_ot_ceiling")
+	@Column(name = "Is_Apply_Ot_Ceiling")
 	private Integer isApplyOtCeiling;
 
-	@Column(name = "midnight_change_in")
+	@Column(name = "Midnight_Change_In")
 	private Integer isMidNightChangeIn;
 
-	@Column(name = "midnight_change_out")
+	@Column(name = "Midnight_Change_Out")
 	private Integer isMidNightChangeOut;
 
-	@Column(name = "past_midnight_percent")
+	@Column(name = "Past_Midnight_Percent")
 	private BigDecimal pastMidNightPercent;
 
-	@Column(name = "travel_min_mult")
+	@Column(name = "Travel_Min_Mult")
 	private Integer travelMinMultiplier;
 
-	@Column(name = "travel_max_mult")
+	@Column(name = "Travel_Max_Mult")
 	private Integer travelMaxMultiplier;
 
-	@Column(name = "travel_in_min_call")
+	@Column(name = "Is_Travel_In_Min_Call")
 	private Integer travelMinCall;
 
-	@Column(name = "ot_premium", precision = 7, scale = 6)
+	@Column(name = "Ot_Premium", precision = 7, scale = 6)
 	private BigDecimal otPremium;
 
-	@Column(name = "travel_outside_MC_counts_to_gold")
+	@Column(name = "Travel_Outside_Mc_Counts_To_Gold")
 	private Integer travelOutsideMcCountsToGold;
 
-	@Column(name = "short_week_proration_percent", precision = 9, scale = 6)
+	@Column(name = "Short_Week_Proration_Percent", precision = 9, scale = 6)
 	private BigDecimal shortWorkProrationPercent;
 
 	@Column(name = "deleted")
 	private Integer deleted;
 
-	@Column(name = "has_multi_gold_time_rule")
+	@Column(name = "Is_Multi_Gold_Time_Rule")
 	private Integer hasMultiGoldTimeRule;
 
 	public Long getOtRuleDetailId() {
@@ -259,8 +259,7 @@ public class OtRuleHeaderDetail implements Serializable {
 		return goldTimeMealDeductionIndicator;
 	}
 
-	public void setGoldTimeMealDeductionIndicator(
-			String goldTimeMealDeductionIndicator) {
+	public void setGoldTimeMealDeductionIndicator(String goldTimeMealDeductionIndicator) {
 		this.goldTimeMealDeductionIndicator = goldTimeMealDeductionIndicator;
 	}
 
@@ -332,8 +331,7 @@ public class OtRuleHeaderDetail implements Serializable {
 		return travelOutsideMcCountsToGold;
 	}
 
-	public void setTravelOutsideMcCountsToGold(
-			Integer travelOutsideMcCountsToGold) {
+	public void setTravelOutsideMcCountsToGold(Integer travelOutsideMcCountsToGold) {
 		this.travelOutsideMcCountsToGold = travelOutsideMcCountsToGold;
 	}
 
@@ -341,8 +339,7 @@ public class OtRuleHeaderDetail implements Serializable {
 		return shortWorkProrationPercent;
 	}
 
-	public void setShortWorkProrationPercent(
-			BigDecimal shortWorkProrationPercent) {
+	public void setShortWorkProrationPercent(BigDecimal shortWorkProrationPercent) {
 		this.shortWorkProrationPercent = shortWorkProrationPercent;
 	}
 

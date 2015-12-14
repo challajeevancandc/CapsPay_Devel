@@ -18,33 +18,33 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "aa_eor_status")
+@Table(name = "Aa_Eor_Status")
 public class EorStatus implements Serializable {
 
-	private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = -8942409436840980675L;
 
 	public static String GET_EOR_STATUS_LIST = "EorStatus.getEorStatusList";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "w2_eor_status_id")
+	@Column(name = "W2_Eor_Status_Id")
 	private Long eorStatusId;
-	
-	@Column(name = "ideor")
+
+	@Column(name = "Eor_Id")
 	private Long eorId;
-	
-	@Column(name = "eor_year")
+
+	@Column(name = "Eor_Year")
 	private String eorYear;
-	
-	@Column(name = "eor_status")
+
+	@Column(name = "Eor_Status")
 	private String status;
-	
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
-	
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime;
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
 

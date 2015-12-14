@@ -30,7 +30,7 @@ public class ProjectContract implements Serializable {
 	@Column(name = "Deleted")
 	private Integer deleted;
 	
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 	
 	@Column(name = "update_datetime")

@@ -10,59 +10,58 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "hg_rule_long_day_detail")
+@Table(name = "Hg_Rule_Long_Day_Detail")
 public class OtLongDayRuleDetail implements Serializable {
 
 	private static final long serialVersionUID = -2773721193672939884L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idrule_long_day_detail")
+	@Column(name = "Rule_Long_Day_Detail_Id")
 	private Long otLongDayRuleDetailId;
-	
-	@Column(name = "idrule_long_day")
+
+	@Column(name = "Rule_Long_Day_Id")
 	private Long otLongDayRuleId;
-	
-	@Column(name = "effective_date")
+
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
-	
-	@Column(name = "band_num")
+
+	@Column(name = "Band_Num")
 	private Integer bandNumber;
-	
-	@Column(name = "intervals")
+
+	@Column(name = "Intervals")
 	private Integer intervals;
-	
-	@Column(name = "length_mins")
+
+	@Column(name = "Length_Mins")
 	private Integer lengthInMinutes;
-	
-	@Column(name = "day_5_type")
+
+	@Column(name = "Day_5_Type")
 	private String day5Type;
-	
-	@Column(name = "day_5_penalty")
+
+	@Column(name = "Day_5_Penalty")
 	private String day5Penalty;
-	
-	@Column(name = "day_6_type")
+
+	@Column(name = "Day_6_Type")
 	private String day6Type;
-	
-	@Column(name = "day_6_penalty")
+
+	@Column(name = "Day_6_Penalty")
 	private String day6Penalty;
-	
-	@Column(name = "day_7_type")
+
+	@Column(name = "Day_7_Type")
 	private String day7Type;
-	
-	@Column(name = "day_7_penalty")
+
+	@Column(name = "Day_7_Penalty")
 	private String day7Penalty;
-	
-	@Column(name = "hol_type")
+
+	@Column(name = "Hol_Type")
 	private String holidayType;
-	
-	@Column(name = "hol_penalty")
+
+	@Column(name = "Hol_Penalty")
 	private String holidayPenalty;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	
 	public Long getOtLongDayRuleDetailId() {
 		return otLongDayRuleDetailId;
 	}
@@ -182,5 +181,5 @@ public class OtLongDayRuleDetail implements Serializable {
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
-	
+
 }

@@ -10,66 +10,66 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "hg_prod_fee_assignment")
+@Table(name = "Hg_Prod_Fee_Assignment")
 public class ProductionFeeAssignment implements Serializable {
 
 	private static final long serialVersionUID = -7304798800658210556L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idprod_fee_assignment")
+	@Column(name = "Prod_Fee_Assignment_Id")
 	private Long productionFeeAssignemntId;
-	
+
 	@Column(name = "idContract")
 	private Long contractId;
-	
-	@Column(name = "work_status")
-	private String workStatus;
-	
-	@Column(name = "work_status_desc")
-	private String workStatusDescription;
-	
-	@Column(name = "day_number")
-	private String dayNumber;
-	
-	@Column(name = "day_of_week")
-	private String dayOfWeek;
-	
-	@Column(name = "idUnionContract")
-	private Long contractUnionId;
-	
-	@Column(name = "idSchedule")
-	private Long contractUnionScheduleId;
-	
-	@Column(name = "idScheduleOccupation")
-	private Long contractUnionScheduleOccupationId;
-		
-	@Column(name = "work_zone")
-	private String workZone;
-	
-	@Column(name = "prod")
-	private String prod;
-	
-	@Column(name = "budget")
-	private String budget;
-	
-	@Column(name = "project_category")
-	private String projectCategory;
-	
-	@Column(name = "project_special_rule")
-	private String projectSpecialRule;
-	
-	@Column(name = "pay_prod_fee")
-	private Integer payProductionFee;
-	
-	@Column(name = "Deleted")
-	private Integer deleted = 0;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Work_Status")
+	private String workStatus;
+
+	@Column(name = "Work_Status_Desc")
+	private String workStatusDescription;
+
+	@Column(name = "Day_Number")
+	private String dayNumber;
+
+	@Column(name = "Day_Of_Week")
+	private String dayOfWeek;
+
+	@Column(name = "Union_Contract_Id")
+	private Long contractUnionId;
+
+	@Column(name = "Schedule_Id")
+	private Long contractUnionScheduleId;
+
+	@Column(name = "Schedule_Occupation_Id")
+	private Long contractUnionScheduleOccupationId;
+
+	@Column(name = "Work_Zone")
+	private String workZone;
+
+	@Column(name = "Is_Prod")
+	private String prod;
+
+	@Column(name = "Budget")
+	private String budget;
+
+	@Column(name = "Project_Category")
+	private String projectCategory;
+
+	@Column(name = "Project_Special_Rule")
+	private String projectSpecialRule;
+
+	@Column(name = "Is_Pay_Prod_Fee")
+	private Integer payProductionFee;
+
+	@Column(name = "Deleted")
+	private Integer deleted;
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -142,8 +142,7 @@ public class ProductionFeeAssignment implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -226,6 +225,5 @@ public class ProductionFeeAssignment implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
 
 }

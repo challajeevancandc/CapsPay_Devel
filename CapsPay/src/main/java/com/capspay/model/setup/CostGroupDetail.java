@@ -31,7 +31,7 @@ public class CostGroupDetail implements Serializable {
 	@Column(name = "idcost_code")
 	private Long costCodeId;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
 	@Column(name = "idCat_type")
@@ -49,7 +49,7 @@ public class CostGroupDetail implements Serializable {
 	@Column(name = "Deleted")
 	private int Deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private int updateCount;
 
 	@Column(name = "update_datetime")

@@ -23,60 +23,54 @@ import javax.persistence.Table;
   	                      query="SELECT ot FROM OtLongDayRule ot WHERE ot.deleted = 0 ORDER BY longDayName, description ")	                      
 })
 
-
 @Entity
-@Table(name = "hg_rule_long_day")
+@Table(name = "Hg_Rule_Long_Day")
 public class OtLongDayRule implements Serializable {
 
 	private static final long serialVersionUID = 4224142993718574179L;
 
 	public static final String GET_OT_LONG_DAY_RULE_COMBO_LIST_BY_RULES = "OtLongDayRule.getOtLongDayRuleComboListByRules";
-	
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idrule_long_day")
+	@Column(name = "Rule_Long_Day_Id")
 	private Long otLongDayRuleId;
 
-	@Column(name = "long_day_name")
+	@Column(name = "Long_Day_Name")
 	private String longDayName;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "number_of_hours")
+	@Column(name = "Number_Of_Hours")
 	private Double numberOfHours;
 
-	@Column(name = "penalty_start_hours")
+	@Column(name = "Penalty_Start_Hours")
 	private Double penaltyStartHours;
 
-	@Column(name = "elapsed_hours")
+	@Column(name = "Is_Elapsed_Hours")
 	private Integer elapsedHours;
 
-	@Column(name = "include_travel")
+	@Column(name = "Is_Include_Travel")
 	private Integer includeTravel;
 
-	@Column(name = "replace_hours_after_penalty")
+	@Column(name = "Is_Replace_Hours_After_Penalty")
 	private Integer replaceHoursAfterPenalty;
 
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
-	/*@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)
-	@JoinColumn(name="idrule_long_day")
-	List<OtLongDayRuleDetail> otLongDayRuleDetailList;*/
 
 	public Long getOtLongDayRuleId() {
 		return otLongDayRuleId;
@@ -182,11 +176,4 @@ public class OtLongDayRule implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	/*public List<OtLongDayRuleDetail> getOtLongDayRuleDetailList() {
-		return otLongDayRuleDetailList;
-	}
-
-	public void setOtLongDayRuleDetailList (List<OtLongDayRuleDetail> otLongDayRuleDetailList) {
-		this.otLongDayRuleDetailList = otLongDayRuleDetailList;
-	}*/
 }

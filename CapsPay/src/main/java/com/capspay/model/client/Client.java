@@ -11,164 +11,161 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 /**
- * model for client - Clients
  * 
  * @author bpatil
  * 
  */
 
 @Entity
-@Table(name = "cl_client")
+@Table(name = "Cl_Client")
 public class Client implements Serializable {
 
 	private static final long serialVersionUID = 7888339999725263381L;
-	
-	public static String GET_ALL_CLIENTS = "Client.getAllClients";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idClient")
+	@Column(name = "Client_Id")
 	private Long clientId;
 
 	@Column(name = "Client_Name")
 	private String clientName;
 
-	@Column(name = "client_type")
+	@Column(name = "Client_Type")
 	private String clientType;
 
-	@Column(name = "idTracking_key_set")
+	@Column(name = "Tracking_Key_Set_Id")
 	private Integer trackingKeySetId;
 
-	@Column(name = "wcomp_type_code")
+	@Column(name = "Wcomp_Type_Code")
 	private String wcompTypeCode;
 
-	@Column(name = "am_dept")
-	private String amDept;
+/*	@Column(name = "am_dept")
+	private String amDept;*/
 
-	@Column(name = "user_id_prefix")
+	@Column(name = "User_Id_Prefix")
 	private String userIdPrefix;
 
-	@Column(name = "time_card_sow")
+	@Column(name = "Time_Card_Sow")
 	private String timeCardSow;
 
-	@Column(name = "producers_week_sow")
+	@Column(name = "Producers_Week_Sow")
 	private String producersWeekSow;
 
-	@Column(name = "client_coordinator_email")
+	@Column(name = "Client_Coordinator_Email")
 	private String clientCoordinatorEmail;
 
-	@Column(name = "am_customer_num")
+	@Column(name = "Am_Customer_Num")
 	private String amCustomerNum;
 
-	@Column(name = "waive_MP")
+	@Column(name = "Is_Waive_Mp")
 	private Integer waiveMp;
 
-	@Column(name = "ignore_premium_OT")
+	@Column(name = "Ignore_Premium_Ot")
 	private Integer ignorePremiumOt;
 
-	@Column(name = "incl_gold_hrs_in_weekly_gty")
+/*	@Column(name = "incl_gold_hrs_in_weekly_gty")
 	private Integer inclGoldHrsInWeeklyGty;
 
 	@Column(name = "calc_fringes")
-	private Integer calcFringes;
+	private Integer calcFringes;*/
 
-	@Column(name = "calc_taxes")
+	@Column(name = "Is_Calc_Taxes")
 	private Integer calcTaxes;
 
-	@Column(name = "use_costcode_mapping")
+	@Column(name = "Is_Use_Costcode_Mapping")
 	private Integer useCostcodeMapping;
 
-	@Column(name = "allow_client_use")
+	@Column(name = "Is_Allow_Client_Use")
 	private Integer allowClientUse;
 
-	@Column(name = "project_special_rule")
+	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
 
-	@Column(name = "hide_gross_from_project_user")
+	@Column(name = "Is_Hide_Gross_From_Project_User")
 	private Integer hideGrossFromProjectUser;
 
-	@Column(name = "start_of_producers_week")
+	@Column(name = "Start_Of_Producers_Week")
 	private Date startOfProducersWeek;
 
-	@Column(name = "start_of_work_period")
+	@Column(name = "Start_Of_Work_Period")
 	private Date startOfWorkPeriod;
 
-	@Column(name = "unlock_comm_occ_pay_rates")
+	@Column(name = "Is_Unlock_Comm_Occ_Pay_Rates")
 	private Integer unlockCommercialOccPayRates;
 
-	@Column(name = "is_auto_timecard_refresh")
+	@Column(name = "Is_Auto_Timecard_Refresh")
 	private Integer isAutoTimecardRefresh;
 
-	@Column(name = "is_allow_employee_punches")
+	@Column(name = "Is_Allow_Employee_Punches")
 	private Integer isAllowEmployeePunch;
 
-	@Column(name = "is_force_sui_on_res")
+	@Column(name = "Is_Force_Sui_On_Res")
 	private Integer isForceSuiOnRes;
 
-	@Column(name = "is_force_wc_on_res")
+	@Column(name = "Is_Force_Wc_On_Res")
 	private Integer isForceWcOnRes;
 
-	@Column(name = "is_force_no_fringe_calc")
+	@Column(name = "Is_Force_No_Fringe_Calc")
 	private Integer isForceNoFringeCalc;
 
-	@Column(name = "is_no_billing_cutoffs")
+	@Column(name = "Is_No_Billing_Cutoffs")
 	private Integer isNoBillingCutoffs;
 
-	@Column(name = "is_no_bill_futa_cr")
+	@Column(name = "Is_No_Bill_Futa_Cr")
 	private Integer isNoBillFutaCr;
 
-	@Column(name = "is_send_check_to_client")
+	@Column(name = "Is_Send_Check_To_Client")
 	private Integer isSendCheckToClient;
 
-	@Column(name = "check_stub_detail")
+	@Column(name = "Check_Stub_Detail")
 	private String checkStubDetail;
 
-	@Column(name = "credit_terms")
+	@Column(name = "Credit_Terms")
 	private String creditTerms;
 
-	@Column(name = "credit_limit")
+	@Column(name = "Credit_Limit")
 	private String creditLimit;
 
-	@Column(name = "ideor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 
-	@Column(name = "idClient_Parent")
+	@Column(name = "Client_Parent_Id")
 	private Long clientParentId;
 
-	@Column(name = "is_use_show_maint")
+/*	@Column(name = "is_use_show_maint")
 	private Integer isUseShowMaint;
 
 	@Column(name = "is_calc_flat_percent")
-	private Integer isCalcFlatPercent;
+	private Integer isCalcFlatPercent;*/
 
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
-	@Column(name = "idreport_group")
+	@Column(name = "Report_Group_Id")
 	private Long reportGroupId;
 
-	@Column(name = "iddisk_format")
+	@Column(name = "Disk_Format_Id")
 	private Long diskFormatId;
 
-	@Column(name = "idcost_group")
+	@Column(name = "Cost_Group_Id")
 	private Long costGroupId;
 
-	@Column(name = "idproduct_line")
+	@Column(name = "Product_Line_Id")
 	private Long productLineId;
 
-	@Column(name = "idwc_group")
+	@Column(name = "Wc_Group_Id")
 	private Long wcGroupId;
 
-	@Column(name = "home_venue")
+	@Column(name = "Home_Venue")
 	private String homeVenue;
 
-	@Column(name = "external_client_id")
+	@Column(name = "External_Client_Id")
 	private String externalClientId;
 
-	@Column(name = "external_client_id_len")
+	@Column(name = "External_Client_Id_Len")
 	private Integer externalClientIdLen;
 
-	@Column(name = "idClient_billing_pool")
+	@Column(name = "Client_Billing_Pool_Id")
 	private Long clientBillingPoolId;
 
 	@Column(name = "create_date")
@@ -183,22 +180,21 @@ public class Client implements Serializable {
 	@Column(name = "is_sick_time_accrual")
 	private Integer isSickTimeAccrual;
 
-	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
-	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	@Column(name = "Updated_On")
+	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
-	
-	
+
 	@Column(name = "is_egnyte")
-	private Integer isEgnyte = 0;
-	
+	private Integer isEgnyte;
+
 	public Long getClientId() {
 		return clientId;
 	}
@@ -239,13 +235,13 @@ public class Client implements Serializable {
 		this.wcompTypeCode = wcompTypeCode;
 	}
 
-	public String getAmDept() {
+/*	public String getAmDept() {
 		return amDept;
 	}
 
 	public void setAmDept(String amDept) {
 		this.amDept = amDept;
-	}
+	}*/
 
 	public String getUserIdPrefix() {
 		return userIdPrefix;
@@ -303,7 +299,7 @@ public class Client implements Serializable {
 		this.ignorePremiumOt = ignorePremiumOt;
 	}
 
-	public Integer getInclGoldHrsInWeeklyGty() {
+/*	public Integer getInclGoldHrsInWeeklyGty() {
 		return inclGoldHrsInWeeklyGty;
 	}
 
@@ -317,7 +313,7 @@ public class Client implements Serializable {
 
 	public void setCalcFringes(Integer calcFringes) {
 		this.calcFringes = calcFringes;
-	}
+	}*/
 
 	public Integer getCalcTaxes() {
 		return calcTaxes;
@@ -379,7 +375,8 @@ public class Client implements Serializable {
 		return unlockCommercialOccPayRates;
 	}
 
-	public void setUnlockCommercialOccPayRates(Integer unlockCommercialOccPayRates) {
+	public void setUnlockCommercialOccPayRates(
+			Integer unlockCommercialOccPayRates) {
 		this.unlockCommercialOccPayRates = unlockCommercialOccPayRates;
 	}
 
@@ -487,7 +484,7 @@ public class Client implements Serializable {
 		this.clientParentId = clientParentId;
 	}
 
-	public Integer getIsUseShowMaint() {
+/*	public Integer getIsUseShowMaint() {
 		return isUseShowMaint;
 	}
 
@@ -501,7 +498,7 @@ public class Client implements Serializable {
 
 	public void setIsCalcFlatPercent(Integer isCalcFlatPercent) {
 		this.isCalcFlatPercent = isCalcFlatPercent;
-	}
+	}*/
 
 	public Integer getIsActive() {
 		return isActive;
@@ -635,7 +632,7 @@ public class Client implements Serializable {
 		return updateDatetime;
 	}
 
-	public void setUpdateDatetime(Date updateDatetime) {		
+	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
 
@@ -655,20 +652,15 @@ public class Client implements Serializable {
 		this.isEgnyte = isEgnyte;
 	}
 
-	/*public Long getProjectCount() {
-		return projectCount;
-	}
-
-	public void setProjectCount(Long projectCount) {
-		this.projectCount = projectCount;
-	}
-
-	public Long getInvoiceCount() {
-		return invoiceCount;
-	}
-
-	public void setInvoiceCount(Long invoiceCount) {
-		this.invoiceCount = invoiceCount;
-	}
-*/
+	/*
+	 * public Long getProjectCount() { return projectCount; }
+	 * 
+	 * public void setProjectCount(Long projectCount) { this.projectCount =
+	 * projectCount; }
+	 * 
+	 * public Long getInvoiceCount() { return invoiceCount; }
+	 * 
+	 * public void setInvoiceCount(Long invoiceCount) { this.invoiceCount =
+	 * invoiceCount; }
+	 */
 }

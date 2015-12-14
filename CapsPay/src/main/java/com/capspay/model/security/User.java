@@ -29,7 +29,7 @@ import javax.persistence.Table;
 
 })
 @Entity
-@Table(name = "sys_security_user")
+@Table(name = "Sys_Security_User")
 public class User implements Serializable {
 
 	private static final long serialVersionUID = 1121568341929974081L;
@@ -39,104 +39,104 @@ public class User implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idSecurity_user")
+	@Column(name = "Security_User_Id")
 	private Long securityUserId;
 
-	@Column(name = "idOffice")
-	private Long officeId;
+	@Column(name = "Office_Id")
+	private Integer officeId;
 
-	@Column(name = "idClient")
+	@Column(name = "Client_Id")
 	private Long clientId;
 
-	@Column(name = "idProject")
+	@Column(name = "Project_Id")
 	private Long projectId;
 
-	@Column(name = "user_id")
+	@Column(name = "User_Id")
 	private String userId;
 
-	@Column(name = "first_name")
+	@Column(name = "First_Name")
 	private String firstName;
 
-	@Column(name = "last_name")
+	@Column(name = "Last_Name")
 	private String lastName;
 
-	@Column(name = "email")
+	@Column(name = "Email")
 	private String email;
 
-	@Column(name = "phone")
-	private String phone;
+	/*@Column(name = "phone")
+	private String phone;*/
 
-	@Column(name = "is_supervisor_flag")
+	@Column(name = "Is_Supervisor_Flag")
 	private Integer isSupervisorFlag;
 
-	@Column(name = "is_client_coordinator")
+	@Column(name = "Is_Client_Coordinator")
 	private Integer isClientCoordinator;
 
-	@Column(name = "supervisor_user_key")
+	@Column(name = "Supervisor_User_Key")
 	private Integer supervisorUserKey;
 
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
-	@Column(name = "is_enforce_password_expire")
+	@Column(name = "Is_Enforce_Password_Expire")
 	private Integer isEnforcePasswordExpire;
 
-	@Column(name = "is_internal_ops")
+	@Column(name = "Is_Internal_Ops")
 	private Integer isInternalOps;
 
-	@Column(name = "is_locked")
+	@Column(name = "Is_Locked")
 	private Integer isLocked;
 
-	@Column(name = "last_pwd_updated_date")
+	@Column(name = "Last_Pwd_Updated_Date")
 	private Date lastPasswordUpdatedDate;
 
-	@Column(name = "num_of_failed_attempts")
+	@Column(name = "Num_Of_Failed_Attempts")
 	private Integer numOfFailedAttempts;
 
-	@Column(name = "password_expiry_date")
+	@Column(name = "Password_Expiry_Date")
 	private Date passwordExpiryDate;
 
-	@Column(name = "salt")
+	@Column(name = "Salt")
 	private String salt;
 
-	@Column(name = "password_hash")
+	@Column(name = "Password_Hash")
 	private String passwordHash;
 
-	@Column(name = "Security_question_1_id")
+	@Column(name = "Security_Question_1_Id")
 	private Integer securityQuestionId1;
 
-	@Column(name = "Security_question_2_id")
+	@Column(name = "Security_Question_2_Id")
 	private Integer securityQuestionId2;
 
-	@Column(name = "Security_question_3_id")
+	@Column(name = "Security_Question_3_Id")
 	private Integer securityQuestionId3;
 
-	@Column(name = "Security_answer_salt")
+	@Column(name = "Security_Answer_Salt")
 	private String securityAnswerSalt;
 
-	@Column(name = "Security_answer_1_hash")
+	@Column(name = "Security_Answer_1_Hash")
 	private String securityAnswer1;
 
-	@Column(name = "Security_answer_2_hash")
+	@Column(name = "Security_Answer_2_Hash")
 	private String securityAnswer2;
 
-	@Column(name = "Security_answer_3_hash")
+	@Column(name = "Security_Answer_3_Hash")
 	private String securityAnswer3;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	@Column(name = "Updated_On")
+	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	@OneToMany(fetch = FetchType.LAZY)
-	@JoinColumn(name = "idSecurity_user")
+	@JoinColumn(name = "Security_User_Id")
 	List<UserRolesMapping> userRoleMappingList;
 
 	public Long getSecurityUserId() {
@@ -147,11 +147,11 @@ public class User implements Serializable {
 		this.securityUserId = securityUserId;
 	}
 
-	public Long getOfficeId() {
+	public Integer getOfficeId() {
 		return officeId;
 	}
 
-	public void setOfficeId(Long officeId) {
+	public void setOfficeId(Integer officeId) {
 		this.officeId = officeId;
 	}
 
@@ -201,14 +201,6 @@ public class User implements Serializable {
 
 	public void setEmail(String email) {
 		this.email = email;
-	}
-
-	public String getPhone() {
-		return phone;
-	}
-
-	public void setPhone(String phone) {
-		this.phone = phone;
 	}
 
 	public Integer getIsSupervisorFlag() {

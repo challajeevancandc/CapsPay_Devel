@@ -12,7 +12,6 @@ import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 /**
- * model for System Work Zone
  * 
  * @author svangara
  * 
@@ -25,43 +24,43 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "su_work_zone")
+@Table(name = "Su_Work_Zone")
 public class WorkZone implements Serializable {
 
 	private static final long serialVersionUID = -3045664667396767099L;
-	
+
 	public static final String GET_WORK_ZONE_LIST = "WorkZone.getWorkZoneList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idWork_zone")
+	@Column(name = "Work_Zone_Id")
 	private Long workZoneId;
-	
-	@Column(name = "contract_type")
+
+	@Column(name = "Contract_Type")
 	private String contractType;
-	
-	@Column(name = "idUnionLocal")
+
+	@Column(name = "Union_Local_Id")
 	private Long unionLocalId;
-	
-	@Column(name = "work_zone")
+
+	@Column(name = "Work_Zone")
 	private String workZone;
-	
-	@Column(name = "work_zone_desc")
+
+	@Column(name = "Work_Zone_Desc")
 	private String workZoneDescription;
-	
-	@Column(name = "work_zone_order")
+
+	@Column(name = "Work_Zone_Order")
 	private Integer workZoneOrder;
-	
-	@Column(name = "Deleted")
+
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
-	
-	@Column(name = "update_count")
+
+	@Column(name = "Update_Count")
 	private Integer updateCount;
-	
-	@Column(name = "update_datetime")
+
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
-	
-	@Column(name = "update_user")
+
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getWorkZoneId() {
@@ -143,5 +142,5 @@ public class WorkZone implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
 }

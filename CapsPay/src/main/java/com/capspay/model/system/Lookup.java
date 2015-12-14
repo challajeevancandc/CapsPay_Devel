@@ -9,52 +9,41 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for System Lookup Table
  * 
  * @author svangara
  * 
  */
 
-
-@NamedQueries({
-  	@NamedQuery(name="Lookup.getLookupComboListByLookupName" , 
-  	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0 AND l.lookupName = :lookupName ORDER BY l.lookupName, l.value ")	                      
-})
-
 @Entity
-@Table(name = "SU_LOOKUP")
+@Table(name = "Su_Lookup")
 public class Lookup implements Serializable {
 	private static final long serialVersionUID = -6858006300379165373L;
-	
-	public static final String GET_LOOK_UP_COMBO_LIST_BY_LOOKUPNAME = "Lookup.getLookupComboListByLookupName";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idlookup")
+	@Column(name = "Lookup_Id")
 	private Long lookupId;
 
-	@Column(name = "lookup_name")
+	@Column(name = "Lookup_Name")
 	private String lookupName;
 
-	@Column(name = "value")
+	@Column(name = "Value")
 	private String value;
 
-	@Column(name = "value_number", precision = 12, scale = 6)
+	@Column(name = "Value_Number", precision = 12, scale = 6)
 	private BigDecimal valueNumber;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
 	@Column(name = "deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
 	private Date updateDatetime;

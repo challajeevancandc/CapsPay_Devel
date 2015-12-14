@@ -12,99 +12,99 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "fr_fringe_line_detail")
+@Table(name = "Fr_Fringe_Line_Detail")
 public class FringeRuleLineDetail implements Serializable {
 
 	private static final long serialVersionUID = 3860714289328092074L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idfr_fringe_line_detail")
+	@Column(name = "Fr_Fringe_Line_Detail_Id")
 	private Long fringeLineDetailId;
 
-	@Column(name = "idfr_fringe_line")
+	@Column(name = "Fr_Fringe_Line_Id")
 	private Long fringeLineId;
 
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
 
-	@Column(name = "expiry_date")
+	@Column(name = "Expiry_Date")
 	private String expiryDate;
 
-	@Column(name = "idpr_vendor")
+	@Column(name = "Pr_Vendor_Id")
 	private Long vendorId;
 
-	@Column(name = "amount")
+	@Column(name = "Amount")
 	private BigDecimal amount;
 
-	@Column(name = "multiplier_code")
+	@Column(name = "Multiplier_Code")
 	private String multiplierCode;
 
-	@Column(name = "rounding_code")
+	@Column(name = "Rounding_Code")
 	private String roundingCode;
 
-	@Column(name = "min_units")
+	@Column(name = "Min_Units")
 	private BigDecimal minimumUnits;
 
 	@Column(name = "max_units")
 	private BigDecimal maximumUnits;
 
-	@Column(name = "max_units_daily")
+	@Column(name = "Max_Units_Daily")
 	private BigDecimal maximumUnitsDaily;
 
-	@Column(name = "cap_daily")
+	@Column(name = "Cap_Daily")
 	private BigDecimal capDaily;
 
-	@Column(name = "cap_episode")
+	@Column(name = "Cap_Episode")
 	private BigDecimal capEpisode;
 
-	@Column(name = "cap_project")
+	@Column(name = "Cap_Project")
 	private BigDecimal capProject;
 
-	@Column(name = "cap_annual")
+	@Column(name = "Cap_Annual")
 	private BigDecimal capAnnual;
 
-	@Column(name = "cap_annual_per_client")
+	@Column(name = "Cap_Annual_Per_Client")
 	private BigDecimal capAnnualPerClient;
 
-	@Column(name = "tk1_val")
+	@Column(name = "Tk1_Val")
 	private String tk1Value;
 
-	@Column(name = "tk2_val")
+	@Column(name = "Tk2_Val")
 	private String tk2Value;
 
-	@Column(name = "tk3_val")
+	@Column(name = "Tk3_Val")
 	private String tk3Value;
 
-	@Column(name = "tk4_val")
+	@Column(name = "Tk4_Val")
 	private String tk4Value;
 
-	@Column(name = "tk5_val")
+	@Column(name = "Tk5_Val")
 	private String tk5Value;
 
-	@Column(name = "tk6_val")
+	@Column(name = "Tk6_Val")
 	private String tk6Value;
 
-	@Column(name = "tk7_val")
+	@Column(name = "Tk7_Val")
 	private String tk7Value;
 
-	@Column(name = "tk8_val")
+	@Column(name = "Tk8_Val")
 	private String tk8Value;
 
-	@Column(name = "tk9_val")
+	@Column(name = "Tk9_Val")
 	private String tk9Value;
 
-	@Column(name = "tk10_val")
+	@Column(name = "Tk10_Val")
 	private String tk10Value;
 
 	@Column(name = "Deleted")
-	private int deleted = 0;
+	private int deleted;
 
-	@Column(name = "update_count")
-	private int updateCount = 0;
+	@Column(name = "Update_Count")
+	private int updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;

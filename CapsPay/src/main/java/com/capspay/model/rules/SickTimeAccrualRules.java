@@ -22,7 +22,7 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "sick_time_accrual_rule")
+@Table(name = "Sick_Time_Accrual_Rule")
 public class SickTimeAccrualRules implements Serializable {
 
 	private static final long serialVersionUID = -1550816591305916944L;
@@ -31,68 +31,68 @@ public class SickTimeAccrualRules implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "rule_id")
+	@Column(name = "Rule_Id")
 	private Long sickTimeAccrualRuleId;
 	
-	@Column(name = "rule_name")
+	@Column(name = "Rule_Name")
 	private String ruleName;
 	
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 	
-	@Column(name = "city")
+	@Column(name = "City")
 	private String city;
 	
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
 	
-	@Column(name = "employee_min_work_hours")
+	@Column(name = "Employee_Min_Work_Hours")
 	private Integer employeeMinimumWorkHours;
 	
-	@Column(name = "employee_min_work_days")
+	@Column(name = "Employee_Min_Work_Days")
 	private Integer employeeMinimumWorkDays;
 	
-	@Column(name = "employee_min_weekly_work_hours")
+	@Column(name = "Employee_Min_Weekly_Work_Hours")
 	private Integer employeeMinimumWeeklyWorkHours;
 	
-	@Column(name = "min_employees_count")
+	@Column(name = "Min_Employees_Count")
 	private Integer minimumEmployeeCount;
 	
-	@Column(name = "max_employee_count")
+	@Column(name = "Max_Employee_Count")
 	private Integer maximumEmployeeCount;
 	
-	@Column(name = "accrual_min_hours")
+	@Column(name = "Accrual_Min_Hours")
 	private Integer accrualMinimumHours;
 	
-	@Column(name = "accrual_rate")
+	@Column(name = "Accrual_Rate")
 	private Integer accrualRate;
 	
-	@Column(name = "max_accrual_per_year")
+	@Column(name = "Max_Accrual_Per_Year")
 	private Integer maximumAccrualPerYear;
 	
-	@Column(name = "is_balance_carry_over")
+	@Column(name = "Is_Balance_Carry_Over")
 	private Integer isBalanceCarryOver;
 	
-	@Column(name = "is_payout")
+	@Column(name = "Is_Payout")
 	private Integer isPayout;
 	
-	@Column(name = "is_carry_on_rehire")
+	@Column(name = "Is_Carry_On_Rehire")
 	private Integer isCarryOnRehire;
 	
-	@Column(name = "rehired_months")
+	@Column(name = "Rehired_Months")
 	private Integer rehiredMonths;
 	
-	@Column(name = "wait_period_days")
+	@Column(name = "Wait_Period_Days")
 	private Integer waitPeriodDays;
 	
-	@Column(name = "rule_order")
+	@Column(name = "Rule_Order")
 	private Integer ruleOrder;
 	
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 	
 	@Column(name = "deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
 	public Long getSickTimeAccrualRuleId() {
 		return sickTimeAccrualRuleId;
@@ -154,8 +154,7 @@ public class SickTimeAccrualRules implements Serializable {
 		return employeeMinimumWeeklyWorkHours;
 	}
 
-	public void setEmployeeMinimumWeeklyWorkHours(
-			Integer employeeMinimumWeeklyWorkHours) {
+	public void setEmployeeMinimumWeeklyWorkHours(Integer employeeMinimumWeeklyWorkHours) {
 		this.employeeMinimumWeeklyWorkHours = employeeMinimumWeeklyWorkHours;
 	}
 

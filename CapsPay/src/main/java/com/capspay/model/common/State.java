@@ -29,7 +29,7 @@ public class State implements Serializable {
 	@Column(name = "state_num")
 	private Long id;
 	
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 	
 	@Column(name = "name")

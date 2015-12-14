@@ -13,56 +13,48 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for rules - MpRules
  * 
  * @author svangara
  * 
  */
 @NamedQueries({
   	@NamedQuery(name="MpRule.getMpRulesComboList" , 
-  	                      query="SELECT mp FROM MpRule mp WHERE mp.deleted = 0 ORDER BY mp.mpRuleId, mp.mpName, mp.description "),
-  	@NamedQuery(name="MpRule.getMpRulesList" , 
-	                      query="SELECT mp FROM MpRule mp WHERE mp.deleted = 0 ORDER BY mp.mpName, mp.description, mp.mpRuleNum ")
+  	                      query="SELECT mp FROM MpRule mp WHERE mp.deleted = 0 ORDER BY mp.mpRuleId, mp.mpName, mp.description ")
 })
 
 @Entity
-@Table(name = "hg_meal_penalty")
+@Table(name = "Hg_Meal_Penalty")
 public class MpRule implements Serializable {
 
 	private static final long serialVersionUID = -4350255799729862323L;
 
 	public static final String GET_MP_RULES_COMBO_LIST = "MpRule.getMpRulesComboList";
-	public static final String GET_MP_RULES_LIST = "MpRule.getMpRulesList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idMeal_penalty")
+	@Column(name = "Meal_Penalty_Id")
 	private Long mpRuleId;
 
-	@Column(name = "MP_rule_num")
+	@Column(name = "Mp_Rule_Num")
 	private Integer mpRuleNum;
 
-	@Column(name = "MP_name")
+	@Column(name = "Mp_Name")
 	private String mpName;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
-	/*@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)
-	@JoinColumn(name="idMeal_penalty")
-	List<MpRuleHeader> mpRuleHeaderList;*/
 
 	public Long getMpRuleId() {
 		return mpRuleId;
@@ -127,13 +119,5 @@ public class MpRule implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-
-	/*public List<MpRuleHeader> getMpRuleHeaderList() {
-		return mpRuleHeaderList;
-	}
-
-	public void setMpRuleHeaderList(List<MpRuleHeader> mpRuleHeaderList) {
-		this.mpRuleHeaderList = mpRuleHeaderList;
-	}*/
 
 }

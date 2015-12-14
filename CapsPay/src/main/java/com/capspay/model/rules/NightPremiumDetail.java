@@ -26,75 +26,74 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "hg_night_premium_detail")
+@Table(name = "Hg_Night_Premium_Detail")
 public class NightPremiumDetail implements Serializable {
 
 	private static final long serialVersionUID = -9100571399530959822L;
-	
+
 	public static final String GET_NIGHT_PREMIUM_DETAIL_LIST_BY_NIGHT_PREMIUM = "NightPremiumDetail.getNightPremiumDetailListByNightPremium";
-	
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idnight_premium_detail")
+	@Column(name = "Night_Premium_Detail_Id")
 	private Long nightPremiumDetailId;
 
-	@Column(name = "idnight_premium")
+	@Column(name = "Night_Premium_Id")
 	private Long nightPremiumId;
 
-	@Column(name = "called_to_work_begin")
+	@Column(name = "Called_To_Work_Begin")
 	private String calledToWorkBegin;
 
-	@Column(name = "called_to_work_end")
+	@Column(name = "Called_To_Work_End")
 	private String calledToWorkEnd;
 
-	@Column(name = "work_day_start_begin")
+	@Column(name = "Work_Day_Start_Begin")
 	private String workDayStartBegin;
 
-	@Column(name = "work_day_start_end")
+	@Column(name = "Work_Day_Start_End")
 	private String workDayStartEnd;
 
-	@Column(name = "premium_percentage")
+	@Column(name = "Premium_Percentage")
 	private String premiumPercentage;
 
-	@Column(name = "pay_on_1x_only")
+	@Column(name = "Is_Pay_On_1X_Only")
 	private Integer payOn1xOnly;
 
-	@Column(name = "pay_at_1x_only")
+	@Column(name = "Is_Pay_At_1X_Only")
 	private Integer payAt1xOnly;
 
-	@Column(name = "pay_worked_only")
+	@Column(name = "Is_Pay_Worked_Only")
 	private Integer payWorkedOnly;
 
-	@Column(name = "pay_on_gold_time")
+	@Column(name = "Is_Pay_On_Gold_Time")
 	private Integer payOnGoldTime;
 
-	@Column(name = "max_hourly_rate")
+	@Column(name = "Max_Hourly_Rate")
 	private String maximumHourlyRate;
 
-	@Column(name = "incl_travel_AM")
+	@Column(name = "Is_Incl_Travel_Am")
 	private Integer includeTravelAM;
 
-	@Column(name = "incl_travel_PM")
+	@Column(name = "Is_Incl_Travel_Pm")
 	private Integer includeTravelPM;
 
-	@Column(name = "incl_mkup_AM")
+	@Column(name = "Is_Incl_Mkup_Am")
 	private Integer includeMakeupAM;
 
-	@Column(name = "incl_mkup_PM")
+	@Column(name = "Is_Incl_Mkup_Pm")
 	private Integer includeMakeupPM;
 
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private Date effectiveDate;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -104,11 +103,7 @@ public class NightPremiumDetail implements Serializable {
 	}
 
 	public void setNightPremiumDetailId(Long nightPremiumDetailId) {
-		if (nightPremiumDetailId == null) {
-			this.nightPremiumDetailId = 0L;
-		} else {
-			this.nightPremiumDetailId = nightPremiumDetailId;
-		}
+		this.nightPremiumDetailId = nightPremiumDetailId;
 	}
 
 	public Long getNightPremiumId() {
@@ -244,11 +239,7 @@ public class NightPremiumDetail implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -256,11 +247,7 @@ public class NightPremiumDetail implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -268,12 +255,7 @@ public class NightPremiumDetail implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

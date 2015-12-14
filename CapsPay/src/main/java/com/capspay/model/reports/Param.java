@@ -13,56 +13,56 @@ import javax.persistence.Table;
  * Reports - Param Model
  * 
  * @author kshahu
- *
+ * 
  */
 
 @Entity
-@Table(name = "rp_param")
+@Table(name = "Rp_Param")
 public class Param implements Serializable {
 
 	private static final long serialVersionUID = 1547913844791095110L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idparam")
+	@Column(name = "Param_Id")
 	private Long parameterId;
 
-	@Column(name = "param_name")
+	@Column(name = "Param_Name")
 	private String parameterName;
 
-	@Column(name = "param_type")
+	@Column(name = "Param_Type")
 	private String parameterType;
 
-	@Column(name = "param_prompt")
+	@Column(name = "Param_Prompt")
 	private String parameterPrompt;
 
-	@Column(name = "source_sql")
+	@Column(name = "Source_Sql")
 	private String sourceSql;
 
-	@Column(name = "source_table")
+	@Column(name = "Source_Table")
 	private String sourceTable;
 
-	@Column(name = "source_display_value")
+	@Column(name = "Source_Display_Value")
 	private String sourceDisplayValue;
 
-	@Column(name = "source_report_value")
+	@Column(name = "Source_Report_Value")
 	private String sourceReportValue;
 
-	@Column(name = "filter")
+	@Column(name = "Filter")
 	private String filter;
 
-	@Column(name = "param_dependent")
+	@Column(name = "Param_Dependent")
 	private String parameterDependency;
 
-	@Column(name = "is_fixed_dependent")
+	@Column(name = "Is_Fixed_Dependent")
 	private Integer isFixedDependent;
 
-	@Column(name = "ignore_if_empty")
+	@Column(name = "Is_Ignore_If_Empty")
 	private Integer ignoreIfEmpty;
 
-	@Column(name = "default_sql")
+	@Column(name = "Default_Sql")
 	private String defaultSql;
-	
+
 	@Column(name = "deleted")
 	private Integer deleted;
 

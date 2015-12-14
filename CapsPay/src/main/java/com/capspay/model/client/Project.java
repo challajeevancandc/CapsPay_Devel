@@ -12,50 +12,50 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "cl_project")
+@Table(name = "Cl_Project")
 public class Project implements Serializable {
 
 	private static final long serialVersionUID = -4704880350868689412L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idProject")
+	@Column(name = "Project_Id")
 	private Long projectId;
 
-	@Column(name = "idClient")
+	@Column(name = "Client_Id")
 	private Long clientId;
 
 	@Column(name = "idTracking_key_set")
 	private Long trackingKeySetId;
 
-	@Column(name = "idReport_group")
+	@Column(name = "Report_Group_Id")
 	private Long reportGroupId;
 
-	@Column(name = "idclient_prod_job_num")
+	@Column(name = "Client_Prod_Job_Num_Id")
 	private Long clientProductionJobNumberId;
 
-	@Column(name = "idClient_billing_contact")
+	@Column(name = "Client_Billing_Contact_Id")
 	private Long clientBillingContactId;
 
-	@Column(name = "idwc_group")
+	@Column(name = "Wc_Group_Id")
 	private Long wcGroupId;
 
-	@Column(name = "idcost_group")
+	@Column(name = "Cost_Group_Id")
 	private Long costGroupId;
 
 	@Column(name = "Proj_Name")
 	private String projectName;
 
-	@Column(name = "job_number")
+	@Column(name = "Job_Number")
 	private String jobNumber;
 
-	@Column(name = "signatory_number")
+	@Column(name = "Signatory_Number")
 	private String signatoryNumber;
 
 	@Column(name = "Contact_Name")
 	private String contactName;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
 	@Column(name = "Contact_Phone")
@@ -64,164 +64,164 @@ public class Project implements Serializable {
 	@Column(name = "Contact_Email")
 	private String contactEmail;
 
-	@Column(name = "contract_type")
+	@Column(name = "Contract_Type")
 	private String contractType;
 
-	@Column(name = "budget")
+	@Column(name = "Budget")
 	private String budget;
 
-	@Column(name = "project_category")
+	@Column(name = "Project_Category")
 	private String projectCategory;
 
-	@Column(name = "project_special_rule")
+	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
-	
-	@Column(name = "start_of_producers_week")
+
+	@Column(name = "Start_Of_Producers_Week")
 	private String startOfProducersWeek;
 
-	@Column(name = "principal_photo_start_date")
+	@Column(name = "Principal_Photo_Start_Date")
 	private String principalPhotoStartDate;
-	
-	@Column(name = "use_french_hours")
+
+	@Column(name = "Is_Use_French_Hours")
 	private int isUseFrenchHours;
 
-	@Column(name = "allow_walking_meals")
+	@Column(name = "Is_Allow_Walking_Meals")
 	private int isAllowWalkingMeals;
 
-	@Column(name = "option_to_waive_MP")
+	@Column(name = "Is_Option_To_Waive_Mp")
 	private int isOptionToWaiveMP;
 
-	@Column(name = "waive_MP")
+	@Column(name = "Is_Waive_Mp")
 	private int isWaiveMP;
 
-	@Column(name = "ignore_premium_OT")
+	@Column(name = "Is_Ignore_Premium_Ot")
 	private int isIgnorePremiumOT;
 
-	@Column(name = "travel_at_OT_prem_rate")
+	@Column(name = "Is_Travel_At_Ot_Prem_Rate")
 	private int isTravelAtOTpremiumRate;
 
-	@Column(name = "force_zero_scale")
+	@Column(name = "Is_Force_Zero_Scale")
 	private int isForceZeroScale;
-	
-	@Column(name = "am_job_num")
+
+	@Column(name = "Am_Job_Num")
 	private Long amJobNumber;
 
-	@Column(name = "idUnion_jurisdiction")
+	@Column(name = "Union_Jurisdiction_Id")
 	private Long hireLocationId;// Location Id
 
-	@Column(name = "wcomp_type_code")
+	@Column(name = "Wcomp_Type_Code")
 	private String workersCompensationTypeCode;
 
-	@Column(name = "allow_pay_below_scale")
+	@Column(name = "Is_Allow_Pay_Below_Scale")
 	private int isAllowPayBelowScale;
 
-	@Column(name = "use_costcode_mapping")
+	@Column(name = "Is_Use_Costcode_Mapping")
 	private int isUseCostCodeMapping;
-	
-	@Column(name = "am_dept")
-	private String amDepartment;
-	
-	@Column(name = "default_work_zone")
+
+/*	@Column(name = "am_dept")
+	private String amDepartment;*/
+
+	@Column(name = "Default_Work_Zone")
 	private String defaultWorkZone;
-	
-	@Column(name = "default_on_prod")
+
+	@Column(name = "Is_Default_On_Prod")
 	private int isDefaulOnProd;
 
-	@Column(name = "default_time_in")
+	@Column(name = "Default_Time_In")
 	private BigDecimal defaultTimeIn;
 
-	@Column(name = "default_time_m1_out")
+	@Column(name = "Default_Time_M1_Out")
 	private BigDecimal defaultTimeM1Out;
 
-	@Column(name = "default_time_m1_in")
+	@Column(name = "Default_Time_M1_In")
 	private BigDecimal defaultTimeM1In;
 
-	@Column(name = "default_time_out")
+	@Column(name = "Default_Time_Out")
 	private BigDecimal defaultTimeOut;
-	
-	@Column(name = "default_tk1_val")
+
+	@Column(name = "Default_Tk1_Val")
 	private String defaultTK1Value;
 
-	@Column(name = "default_tk2_val")
+	@Column(name = "Default_Tk2_Val")
 	private String defaultTK2Value;
 
-	@Column(name = "default_tk3_val")
+	@Column(name = "Default_Tk3_Val")
 	private String defaultTK3Value;
 
-	@Column(name = "default_tk4_val")
+	@Column(name = "Default_Tk4_Val")
 	private String defaultTK4Value;
 
-	@Column(name = "default_tk5_val")
+	@Column(name = "Default_Tk5_Val")
 	private String defaultTK5Value;
 
-	@Column(name = "default_tk6_val")
+	@Column(name = "Default_Tk6_Val")
 	private String defaultTK6Value;
 
-	@Column(name = "default_tk7_val")
+	@Column(name = "Default_Tk7_Val")
 	private String defaultTK7Value;
 
-	@Column(name = "default_tk8_val")
+	@Column(name = "Default_Tk8_Val")
 	private String defaultTK8Value;
 
-	@Column(name = "default_tk9_val")
+	@Column(name = "Default_Tk9_Val")
 	private String defaultTK9Value;
 
-	@Column(name = "default_tk10_val")
+	@Column(name = "Default_Tk10_Val")
 	private String defaultTK10Value;
-	
-	@Column(name = "allow_client_use")
+
+	@Column(name = "Is_Allow_Client_Use")
 	private int isAllowClientUse;
 
-	@Column(name = "is_default_sui_on_res")
+	@Column(name = "Is_Default_Sui_On_Res")
 	private int isDefaultSUIOnResident;
 
-	@Column(name = "is_default_wc_on_res")
+	@Column(name = "Is_Default_Wc_On_Res")
 	private int isDefaultWCOnResident;
 
-	@Column(name = "is_no_billing_cutoffs")
+	@Column(name = "Is_No_Billing_Cutoffs")
 	private int isNoBillingCutOffs;
 
-	@Column(name = "is_send_check_to_client")
+	@Column(name = "Is_Send_Check_To_Client")
 	private int isSendCheckToClient;
 
-	@Column(name = "check_stub_detail")
+	@Column(name = "Check_Stub_Detail")
 	private String checkStubDetail;
 
-	@Column(name = "is_email_reports_to_client")
+	@Column(name = "Is_Email_Reports_To_Client")
 	private int isEmailReportsToClient;
 
-	@Column(name = "is_zip_reports")
+/*	@Column(name = "is_zip_reports")
 	private int isZipReports;
 
 	@Column(name = "is_calc_flat_percent")
-	private int isCalculateFlatPercent;
+	private int isCalculateFlatPercent;*/
 
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private int isActive;
 
-	@Column(name = "is_internal_use")
+	@Column(name = "Is_Internal_Use")
 	private int isInternalUse;
-	
-	@Column(name = "is_session")
+
+	@Column(name = "Is_Session")
 	private int isSession;
 
-	@Column(name = "is_cfwt_exempt")
+	@Column(name = "Is_Cfwt_Exempt")
 	private int isCFWTExempt;
 
-	@Column(name = "is_sick_time_accrual")
+	@Column(name = "Is_Sick_Time_Accrual")
 	private int isSickTimeAccrual;
-	
-	@Column(name = "credit_terms")
-	private String creditTerms;
-	
-	@Column(name = "iddisk_format")
-	private Long diskFormatId;
-	
-	@Column(name = "Deleted")
-	private int deleted = 0;
 
-	@Column(name = "update_count")
-	private int updateCount = 0;
+	@Column(name = "Credit_Terms")
+	private String creditTerms;
+
+	@Column(name = "Disk_Format_Id")
+	private Long diskFormatId;
+
+	@Column(name = "Deleted")
+	private int deleted;
+
+	@Column(name = "Update_Count")
+	private int updateCount;
 
 	@Column(name = "update_datetime")
 	private Date updateDatetime;
@@ -473,7 +473,8 @@ public class Project implements Serializable {
 		return workersCompensationTypeCode;
 	}
 
-	public void setWorkersCompensationTypeCode(String workersCompensationTypeCode) {
+	public void setWorkersCompensationTypeCode(
+			String workersCompensationTypeCode) {
 		this.workersCompensationTypeCode = workersCompensationTypeCode;
 	}
 
@@ -493,13 +494,13 @@ public class Project implements Serializable {
 		this.isUseCostCodeMapping = isUseCostCodeMapping;
 	}
 
-	public String getAmDepartment() {
+/*	public String getAmDepartment() {
 		return amDepartment;
 	}
 
 	public void setAmDepartment(String amDepartment) {
 		this.amDepartment = amDepartment;
-	}
+	}*/
 
 	public String getDefaultWorkZone() {
 		return defaultWorkZone;
@@ -685,7 +686,7 @@ public class Project implements Serializable {
 		this.isEmailReportsToClient = isEmailReportsToClient;
 	}
 
-	public int getIsZipReports() {
+/*	public int getIsZipReports() {
 		return isZipReports;
 	}
 
@@ -699,7 +700,7 @@ public class Project implements Serializable {
 
 	public void setIsCalculateFlatPercent(int isCalculateFlatPercent) {
 		this.isCalculateFlatPercent = isCalculateFlatPercent;
-	}
+	}*/
 
 	public int getIsActive() {
 		return isActive;

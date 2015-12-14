@@ -12,89 +12,81 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "hg_rule_header")
+@Table(name = "Hg_Ot_Rule_Header")
 public class OtRuleHeader implements Serializable {
 	private static final long serialVersionUID = -2483390192370241536L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_rule_header")
+	@Column(name = "Hg_Ot_Rule_Header_Id")
 	private Long otRuleHeaderId;
-	
-	@Column(name = "idhg_rule")
+
+	@Column(name = "Hg_Ot_Rule_Id")
 	private Long otRuleId;
-	
-	@Column(name = "idrule_long_day")
+
+	@Column(name = "Rule_Long_Day_Id")
 	private Long otRuleLongDayId;
-	
-	@Column(name = "effective_date")
+
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
-	
-	@Column(name = "wk_tot_1x", precision = 9, scale = 2)
+
+	@Column(name = "Wk_Tot_1X", precision = 9, scale = 2)
 	private BigDecimal weekTotal1x;
-	
-	@Column(name = "wk_tot_calc_method")
+
+	@Column(name = "Wk_Tot_Calc_Method")
 	private String weekTotalCalcMethod;
-	
-	@Column(name = "rule_calc_method")
+
+	@Column(name = "Rule_Calc_Method")
 	private String ruleCalcMethod;
-	
-	@Column(name = "ot_calc_elapsed")
+
+	@Column(name = "Is_Ot_Calc_Elapsed")
 	private Integer otCalcElapsed;
-	
-	@Column(name = "gold_calc_elapsed")
+
+	@Column(name = "Is_Gold_Calc_Elapsed")
 	private Integer goldCalcElapsed;
-	
-	@Column(name = "prev_wk_consec_days")
+
+	@Column(name = "Is_Prev_Wk_Consec_Days")
 	private Integer previousWorkConsecutiveDays;
-	
-	@Column(name = "wk_tot_include_travel")
+
+	@Column(name = "Is_Wk_Tot_Include_Travel")
 	private Integer weekTotalIncludeTravel;
-	
-	@Column(name = "sunday_is_day_7")
+
+	@Column(name = "Is_Sunday_Is_Day_7")
 	private Integer isSundayDay7;
-	
-	@Column(name = "wk_tot_days_to_count")
+
+	@Column(name = "Wk_Tot_Days_To_Count")
 	private String weekTotalDaysToCount;
 
-	@Column(name = "daily_unpaid_travel", precision = 9, scale = 2)
+	@Column(name = "Daily_Unpaid_Travel", precision = 9, scale = 2)
 	private BigDecimal dailyUnPaidTravel;
-	
-	@Column(name = "default_100x", precision = 5, scale = 2)
+
+	@Column(name = "Default_100X", precision = 5, scale = 2)
 	private BigDecimal default100x;
-	
-	@Column(name = "default_150x", precision = 5, scale = 2)
+
+	@Column(name = "Default_150X", precision = 5, scale = 2)
 	private BigDecimal default150x;
-	
-	@Column(name = "default_200x", precision = 5, scale = 2)
+
+	@Column(name = "Default_200X", precision = 5, scale = 2)
 	private BigDecimal default200x;
-	
-	@Column(name = "deleted")
-	private Integer deleted = 0;
-	
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
 
-	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
 
-	@Column(name = "update_user")
+	@Column(name = "Update_Count")
+	private Integer updateCount;
+
+	@Column(name = "Updated_On")
+	private Date updateDatetime;
+
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
-//	@OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-//	@JoinColumn(name="idhg_rule_header")
-//	List<OtRuleHeaderDetail> otRuleHeaderDetailList;
-	
 	public Long getOtRuleHeaderId() {
 		return otRuleHeaderId;
 	}
 
 	public void setOtRuleHeaderId(Long otRuleHeaderId) {
-		if(otRuleHeaderId == null) {
-			this.otRuleHeaderId = 0L;
-		} else {
-			this.otRuleHeaderId = otRuleHeaderId;
-		}
+		this.otRuleHeaderId = otRuleHeaderId;
 	}
 
 	public Long getOtRuleId() {
@@ -165,7 +157,8 @@ public class OtRuleHeader implements Serializable {
 		return previousWorkConsecutiveDays;
 	}
 
-	public void setPreviousWorkConsecutiveDays(Integer previousWorkConsecutiveDays) {
+	public void setPreviousWorkConsecutiveDays(
+			Integer previousWorkConsecutiveDays) {
 		this.previousWorkConsecutiveDays = previousWorkConsecutiveDays;
 	}
 
@@ -184,6 +177,7 @@ public class OtRuleHeader implements Serializable {
 	public void setIsSundayDay7(Integer isSundayDay7) {
 		this.isSundayDay7 = isSundayDay7;
 	}
+
 	public BigDecimal getWeekTotal1x() {
 		return weekTotal1x;
 	}
@@ -280,12 +274,4 @@ public class OtRuleHeader implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	/*public List<OtRuleHeaderDetail> getOtRuleHeaderDetailList() {
-		return otRuleHeaderDetailList;
-	}
-
-	public void setOtRuleHeaderDetailList(
-			List<OtRuleHeaderDetail> otRuleHeaderDetailList) {
-		this.otRuleHeaderDetailList = otRuleHeaderDetailList;
-	}*/
 }

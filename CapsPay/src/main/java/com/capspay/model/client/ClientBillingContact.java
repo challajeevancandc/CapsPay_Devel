@@ -8,8 +8,6 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -19,104 +17,93 @@ import javax.persistence.Table;
  * 
  */
 
-@NamedQueries({
-	@NamedQuery(name="ClientBillingContact.getClientBillingContactListByClient" , 
-	                      query="SELECT c FROM ClientBillingContact c WHERE c.deleted = 0 AND c.clientId = :clientId ")
-})
-
-
 @Entity
 @Table(name = "cl_client_billing_contact")
 public class ClientBillingContact implements Serializable {
 
 	private static final long serialVersionUID = 7570432489253746762L;
 
-	public static final String GET_CLIENT_BILLING_CONTACT_LIST_BY_CLIENT = "ClientBillingContact.getClientBillingContactListByClient";
-	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idClient_billing_contact")
+	@Column(name = "Client_Billing_Contact_Id")
 	private Long clientBillingContactId;
 
-	@Column(name = "idClient")
+	@Column(name = "Client_Id")
 	private Long clientId;
 
-	@Column(name = "addr_type")
+	@Column(name = "Addr_Type")
 	private String addressType;
 
-	@Column(name = "Client_Name")
-	private String clientName;
+/*	@Column(name = "Client_Name")
+	private String clientName;*/
 
-	@Column(name = "address_1")
+	@Column(name = "Addr_Line_1")
 	private String address1;
 
-	@Column(name = "address_2")
+	@Column(name = "Addr_Line_2")
 	private String address2;
 
-	@Column(name = "city")
+	@Column(name = "City")
 	private String city;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "zip")
+	@Column(name = "Zip")
 	private String zip;
 
-	@Column(name = "country")
+	@Column(name = "Country")
 	private String country;
 
-	@Column(name = "contact_title")
+	@Column(name = "Contact_Title")
 	private String contactTitle;
 
-	@Column(name = "contact_dear")
-	private String contactDear;
+/*	@Column(name = "contact_dear")
+	private String contactDear;*/
 
-	@Column(name = "contact_first")
+	@Column(name = "Contact_First_Name")
 	private String contactFirst;
 
-	@Column(name = "contact_last")
+	@Column(name = "Contact_Last_Name")
 	private String contactLast;
 
-	@Column(name = "phone1")
+	@Column(name = "Phone1")
 	private String phone1;
 
-	@Column(name = "phone2")
+	@Column(name = "Phone2")
 	private String phone2;
 
-	@Column(name = "fax")
+	@Column(name = "Fax")
 	private String fax;
 
-	@Column(name = "email")
+	@Column(name = "Email")
 	private String email;
 
-	@Column(name = "production_company")
+	@Column(name = "Production_Company")
 	private String productionCompany;
 
-	@Column(name = "am_customer_num")
+	@Column(name = "Am_Customer_Num")
 	private String amCustomerNumber;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
 
+	
 	public Long getClientBillingContactId() {
 		return clientBillingContactId;
 	}
 
 	public void setClientBillingContactId(Long clientBillingContactId) {
-		if(clientBillingContactId == null){
-			this.clientBillingContactId = 0L;
-		}else{
-			this.clientBillingContactId = clientBillingContactId;
-		}
+		this.clientBillingContactId = clientBillingContactId;
 	}
 
 	public Long getClientId() {
@@ -135,13 +122,13 @@ public class ClientBillingContact implements Serializable {
 		this.addressType = addressType;
 	}
 
-	public String getClientName() {
+/*	public String getClientName() {
 		return clientName;
 	}
 
 	public void setClientName(String clientName) {
 		this.clientName = clientName;
-	}
+	}*/
 
 	public String getAddress1() {
 		return address1;
@@ -199,13 +186,13 @@ public class ClientBillingContact implements Serializable {
 		this.contactTitle = contactTitle;
 	}
 
-	public String getContactDear() {
+/*	public String getContactDear() {
 		return contactDear;
 	}
 
 	public void setContactDear(String contactDear) {
 		this.contactDear = contactDear;
-	}
+	}*/
 
 	public String getContactFirst() {
 		return contactFirst;
@@ -276,11 +263,7 @@ public class ClientBillingContact implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -288,11 +271,7 @@ public class ClientBillingContact implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -300,12 +279,7 @@ public class ClientBillingContact implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

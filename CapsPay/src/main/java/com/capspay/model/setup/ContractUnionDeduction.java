@@ -12,108 +12,108 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "hg_union_contract_deduction")
+@Table(name = "Hg_Union_Contract_Deduction")
 public class ContractUnionDeduction implements Serializable {
 
 	private static final long serialVersionUID = 4027812919406212998L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idunion_contract_deduction")
+	@Column(name = "Union_Contract_Deduction_Id")
 	private Long contractUnionDeductionId;
 
-	@Column(name = "idUnionContract")
+	@Column(name = "Union_Contract_Id")
 	private Long contractUnionId;
 
-	@Column(name = "idDeduction_type")
+	@Column(name = "Deduction_Type_Id")
 	private Long deductionTypeId;
 
-	@Column(name = "is_billable_deduction")
+	@Column(name = "Is_Billable_Deduction")
 	private Integer isBillableDeduction;
 
-	@Column(name = "is_reduce_pensionable_wages")
+	@Column(name = "Is_Reduce_Pensionable_Wages")
 	private Integer isReducePensionableWages;
 
-	@Column(name = "is_exclude_vac")
+	@Column(name = "Is_Exclude_Vac")
 	private Integer isExcludeVacationPay;
 
-	@Column(name = "is_exclude_hol")
+	@Column(name = "Is_Exclude_Hol")
 	private Integer isExcludeHolidayPay;
 
-	@Column(name = "calc_by")
+	@Column(name = "Calc_By")
 	private String calculateBy;
 
-	@Column(name = "calc_on")
+	@Column(name = "Calc_On")
 	private String calculateOn;
 
-	@Column(name = "calc_rate", precision = 16, scale = 4)
+	@Column(name = "Calc_Rate", precision = 16, scale = 4)
 	private BigDecimal calculateRate;
 
-	@Column(name = "pay_cycle")
+	@Column(name = "Pay_Cycle")
 	private String payCycle;
 
-	@Column(name = "cap_lifetime_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Lifetime_Amt", precision = 16, scale = 2)
 	private BigDecimal capLifetimeAmount;
 
-	@Column(name = "cap_ytd_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Ytd_Amt", precision = 16, scale = 2)
 	private BigDecimal capYtdAmount;
 
-	@Column(name = "cap_work_period_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Work_Period_Amt", precision = 16, scale = 2)
 	private BigDecimal capWorkPeriodAmount;
 
-	@Column(name = "cap_month_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Month_Amt", precision = 16, scale = 2)
 	private BigDecimal capMonthAmount;
 
-	@Column(name = "cap_check_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Check_Amt", precision = 16, scale = 2)
 	private BigDecimal capCheckAmount;
 
-	@Column(name = "idpr_vendor")
+	@Column(name = "Pr_Vendor_Id")
 	private Long vendorId;
 
-	@Column(name = "bank_account")
+/*	@Column(name = "bank_account")
 	private String bankAccount;
 
 	@Column(name = "bank_route")
-	private String bankRoute;
+	private String bankRoute;*/
 
-	@Column(name = "net_check_min", precision = 16, scale = 2)
+	@Column(name = "Net_Check_Min", precision = 16, scale = 2)
 	private BigDecimal netCheckMinimum;
 
-	@Column(name = "inactive_reason")
+	@Column(name = "Inactive_Reason")
 	private String inActiveReason;
 
-	@Column(name = "priority")
+	@Column(name = "Priority")
 	private Integer priority;
 
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
 
-	@Column(name = "cap_ytd_catchup_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Ytd_Catchup_Amt", precision = 16, scale = 2)
 	private BigDecimal capYtdCatchupAmount;
 
-	@Column(name = "zero_net")
+	@Column(name = "Is_Zero_Net")
 	private Integer zeroNet;
 
-	@Column(name = "emp_match_pct", precision = 16, scale = 4)
+	@Column(name = "Emp_Match_Pct", precision = 16, scale = 4)
 	private BigDecimal employerMatchPercent;
 
-	@Column(name = "emp_match_amt", precision = 16, scale = 2)
+	@Column(name = "Emp_Match_Amt", precision = 16, scale = 2)
 	private BigDecimal employerMatchAmount;
 
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -246,7 +246,7 @@ public class ContractUnionDeduction implements Serializable {
 		this.capCheckAmount = capCheckAmount;
 	}
 
-	public String getBankAccount() {
+	/*public String getBankAccount() {
 		return bankAccount;
 	}
 
@@ -260,7 +260,7 @@ public class ContractUnionDeduction implements Serializable {
 
 	public void setBankRoute(String bankRoute) {
 		this.bankRoute = bankRoute;
-	}
+	}*/
 
 	public BigDecimal getNetCheckMinimum() {
 		return netCheckMinimum;

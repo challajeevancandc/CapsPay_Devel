@@ -11,68 +11,67 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "hg_consec_day_rule_detail")
+@Table(name = "Hg_Consec_Day_Rule_Detail")
 public class ConsecDayRulesDetail implements Serializable {
 
 	private static final long serialVersionUID = 2257461235375373472L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_consec_day_rule_detail")
+	@Column(name = "Hg_Consec_Day_Rule_Detail_Id")
 	private Long consecutiveDayRuleDetailId;
-	
-	@Column(name = "idhg_consec_day_rule")
-	private Long consecutiveDayRuleId;
-	
-	@Column(name = "day_type")
-	private Integer dayType;
-	
-	@Column(name = "effective_date")
-	private String effectiveDate;
-	
-	@Column(name = "counts_to_consec")
-	private Integer countsToConsec;
-	
-	@Column(name = "counts_to_workweek")
-	private Integer countsToWorkweek;
-	
-	@Column(name = "counts_to_2_consec_idle")
-	private Integer countsTo2ConsecIdle;
-	
-	@Column(name = "include_in_wkly_ot_total")
-	private Integer includeInWklyOtTotal;
-	
-	@Column(name = "include_day_in_wkly_guar")
-	private Integer includeDayInWklyGuar;
-	
-	@Column(name = "idconsec_day_pay_band")
-	private Long consecutiveDayPayBandId;
-	
-	@Column(name = "pay_code")
-	private String payCode;
-	
-	@Column(name = "pay_rate_src")
-	private String payRateSrc;
-	
-	@Column(name = "pay_hours")
-	private BigDecimal payHours;
-	
-	@Column(name = "ot_premium")
-	private BigDecimal otPremium ;
-	
-	@Column(name = "pension_code")
-	private String pensionCode;
-	
-	@Column(name = "pension_hours")
-	private BigDecimal pensionHours;
-	
-	@Column(name = "Deleted")
-	private Integer deleted = 0;
-	
-	@Column(name = "one_idle_breaks_wk")
-	private Integer oneIdleBreaksWeek;
 
-	
+	@Column(name = "Hg_Consec_Day_Rule_Id")
+	private Long consecutiveDayRuleId;
+
+	@Column(name = "Day_Type")
+	private Integer dayType;
+
+	@Column(name = "Effective_Date")
+	private String effectiveDate;
+
+	@Column(name = "Is_Counts_To_Consec")
+	private Integer countsToConsec;
+
+	@Column(name = "Is_Counts_To_Workweek")
+	private Integer countsToWorkweek;
+
+	@Column(name = "Is_Counts_To_2_Consec_Idle")
+	private Integer countsTo2ConsecIdle;
+
+	@Column(name = "Is_Include_In_Wkly_Ot_Total")
+	private Integer includeInWklyOtTotal;
+
+	@Column(name = "Is_Include_Day_In_Wkly_Guar")
+	private Integer includeDayInWklyGuar;
+
+	@Column(name = "Consec_Day_Pay_Band_Id")
+	private Long consecutiveDayPayBandId;
+
+	@Column(name = "Pay_Code")
+	private String payCode;
+
+	@Column(name = "Pay_Rate_Src")
+	private String payRateSrc;
+
+	@Column(name = "Pay_Hours")
+	private BigDecimal payHours;
+
+	@Column(name = "Ot_Premium")
+	private BigDecimal otPremium;
+
+	@Column(name = "Pension_Code")
+	private String pensionCode;
+
+	@Column(name = "Pension_Hours")
+	private BigDecimal pensionHours;
+
+	@Column(name = "Deleted")
+	private Integer deleted;
+
+/*	@Column(name = "one_idle_breaks_wk")
+	private Integer oneIdleBreaksWeek;*/
+
 	public Long getConsecutiveDayRuleDetailId() {
 		return consecutiveDayRuleDetailId;
 	}
@@ -209,12 +208,12 @@ public class ConsecDayRulesDetail implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public Integer getOneIdleBreaksWeek() {
+/*	public Integer getOneIdleBreaksWeek() {
 		return oneIdleBreaksWeek;
 	}
 
 	public void setOneIdleBreaksWeek(Integer oneIdleBreaksWeek) {
 		this.oneIdleBreaksWeek = oneIdleBreaksWeek;
-	}
+	}*/
 
 }

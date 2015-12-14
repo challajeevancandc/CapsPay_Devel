@@ -15,7 +15,6 @@ import javax.persistence.Table;
 
 
 /**
- * model for System - State Minimum Wages
  * 
  * @author pdevi
  * 

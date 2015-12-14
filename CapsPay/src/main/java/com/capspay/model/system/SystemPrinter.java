@@ -23,47 +23,47 @@ import com.capspay.model.setup.Office;
 })
 
 @Entity
-@Table(name = "sys_printer")
+@Table(name = "Sys_Printer")
 public class SystemPrinter implements Serializable {
 
 	private static final long serialVersionUID = -3288411861411322770L;
-	
+
 	public static final String GET_ALL_SYSTEM_PRINTERS_LIST = "SystemPrinter.getSystemPrinterList";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idPrinter")
+	@Column(name = "Printer_Id")
 	private Long printerId;
-	
-	@Column(name = "printer_name")
+
+	@Column(name = "Printer_Name")
 	private String printerName;
-	
-	@Column(name = "idOffice")
+
+	@Column(name = "Office_Id")
 	private Long officeId;
-	
-	@Column(name = "report_printer")
+
+	@Column(name = "Is_Report_Printer")
 	private int reportPrinter;
-	
-	@Column(name = "check_printer")
+
+	@Column(name = "Is_Check_Printer")
 	private int checkPrinter;
-	
+
 	@Column(name = "Deleted")
 	private int deleted;
-	
-	@Column(name = "create_datetime", updatable = false)
+
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
-	
-	@Column(name = "update_count")
+
+	@Column(name = "Update_Count")
 	private int updateCount;
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime;
-	
+
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idOffice", updatable = false, insertable = false)
+	@JoinColumn(name = "Office_Id", updatable = false, insertable = false)
 	Office officeObj;
 
 	public Long getPrinterId() {
@@ -73,7 +73,7 @@ public class SystemPrinter implements Serializable {
 	public void setPrinterId(Long printerId) {
 		this.printerId = printerId;
 	}
-	
+
 	public Long getOfficeId() {
 		return officeId;
 	}

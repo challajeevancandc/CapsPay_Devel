@@ -8,21 +8,13 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for rules - RestViolationRules
  * 
  * @author svangara
  * 
  */
-@NamedQueries({
-  	@NamedQuery(name="RestViolationRule.getRestViolationRulesList" , 
-  	                      query="SELECT r FROM RestViolationRule r WHERE r.deleted = 0 ORDER BY ruleName ")	                      
-})
-
 
 @Entity
 @Table(name = "hg_rest_violation_rule")
@@ -30,39 +22,32 @@ public class RestViolationRule implements Serializable {
 
 	private static final long serialVersionUID = -3962332905070495126L;
 
-	public static final String GET_REST_VIOLATION_RULES_LIST = "RestViolationRule.getRestViolationRulesList";
-	
-	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idhg_rest_violation_rule")
 	private Long restViolationRuleId;
-	
+
 	@Column(name = "rule_name")
 	private String ruleName;
-	
+
 	@Column(name = "description")
 	private String description;
-	
+
 	@Column(name = "is_active")
 	private Integer isActive;
-	
+
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
 	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
-	/*@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)
-	@JoinColumn(name="idhg_rest_violation_rule")
-	List<RestViolationRuleDetail> restViolationRuleDetailList;*/
-	
+
 	public Long getRestViolationRuleId() {
 		return restViolationRuleId;
 	}
@@ -127,14 +112,4 @@ public class RestViolationRule implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	/*public List<RestViolationRuleDetail> getRestViolationRuleDetailList() {
-		return restViolationRuleDetailList;
-	}
-
-	public void setRestViolationRuleDetailList(
-			List<RestViolationRuleDetail> restViolationRuleDetailList) {
-		this.restViolationRuleDetailList = restViolationRuleDetailList;
-	}*/
-	
-	
 }

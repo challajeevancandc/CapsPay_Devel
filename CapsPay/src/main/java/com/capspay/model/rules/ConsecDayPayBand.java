@@ -23,41 +23,40 @@ import javax.persistence.Table;
   	                      query="SELECT cpb FROM ConsecDayPayBand cpb WHERE cpb.deleted = 0 ORDER BY consecutiveDayPayBandId, payBandName, description ")
 })
 
-
 @Entity
-@Table(name = "hg_consec_day_pay_band")
+@Table(name = "Hg_Consec_Day_Pay_Band")
 public class ConsecDayPayBand implements Serializable {
 
 	private static final long serialVersionUID = 455605796696167995L;
 
 	public static final String GET_CONSEC_DAY_PAY_BAND_COMBO_LIST_BY_RULES = "ConsecDayPayBand.getConsecDayPayBandComboListByRules";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idconsec_day_pay_band")
+	@Column(name = "Consec_Day_Pay_Band_Id")
 	private Long consecutiveDayPayBandId;
-	
-	@Column(name = "pay_band_name")
+
+	@Column(name = "Pay_Band_Name")
 	private String payBandName;
-	
-	@Column(name = "description")
+
+	@Column(name = "Description")
 	private String description;
-	
-	@Column(name = "is_active")
+
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	public Long getConsecutiveDayPayBandId() {
 		return consecutiveDayPayBandId;
 	}
@@ -95,11 +94,7 @@ public class ConsecDayPayBand implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -107,11 +102,7 @@ public class ConsecDayPayBand implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -119,7 +110,7 @@ public class ConsecDayPayBand implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-			this.updateDatetime = updateDatetime;
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

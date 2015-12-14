@@ -13,29 +13,29 @@ import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 @Entity
-@Table(name ="pr_tax_non_symmetry_location")
+@Table(name ="Pr_Tax_Non_Symmetry_Location")
 public class NonSymmetryTaxLocation implements Serializable {
 
 	private static final long serialVersionUID = -601905396964889723L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idtax_non_symmetry_location")
+	@Column(name = "Tax_Non_Symmetry_Location_Id")
 	private Long nonSymmetryTaxLocationId;
 	
-	@Column(name = "idtax_non_symmetry")
+	@Column(name = "Tax_Non_Symmetry_Id")
 	private Long nonSymmetryTaxId;
 	
-	@Column(name = "idLocation")
+	@Column(name = "Location_Id")
 	private Long locationId;
 	
-	@Column(name = "location_level")
+	@Column(name = "Location_Level")
 	private int locationLevel;
 	
 	@Column(name = "Deleted")
 	private int deleted;
 	
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private int updateCount;
 	
 	@Column(name = "update_datetime")
@@ -45,7 +45,7 @@ public class NonSymmetryTaxLocation implements Serializable {
 	private Integer updateUser;
 	
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "nonSymmetryTaxId", updatable = false, insertable = false)
+	@JoinColumn(name = "Tax_Non_Symmetry_Id", updatable = false, insertable = false)
 	NonSymmetryTax nonSymmetryTaxObj;
 
 	public Long getNonSymmetryTaxLocationId() {

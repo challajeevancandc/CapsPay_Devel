@@ -12,60 +12,60 @@ import javax.persistence.Table;
 
 /**
  * @author apuppala
- *
+ * 
  */
 
 @Entity
-@Table(name = "em_employee")
+@Table(name = "Em_Employee")
 public class ClientEmployee implements Serializable {
 
 	private static final long serialVersionUID = -3723197110555361453L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idEmployee")
+	@Column(name = "Employee_Id")
 	private Long clientEmployeeId;
-	
-	@Column(name = "idClient")
+
+	@Column(name = "Client_Id")
 	private Long clientId;
-	
+
 	@Column(name = "Last_Name")
 	private String lastName;
-	
+
 	@Column(name = "First_Name")
 	private String firstName;
-	
-	@Column(name = "SSN")
+
+	@Column(name = "Ssn")
 	private String ssn;
-	
-	@Column(name = "wcomp_type_code")
+
+	@Column(name = "Wcomp_Type_Code")
 	private String workersCompTypeCode;
-	
-	@Column(name = "am_employee_num")
+
+	@Column(name = "Am_Employee_Num")
 	private String amEmployeeNumber;
-	
-	@Column(name = "email")
+
+	@Column(name = "Email")
 	private String email;
-	
-	@Column(name = "SUTA_state")
+
+	@Column(name = "Suta_State")
 	private String sutaState;
-	
-	@Column(name = "is_Corp_ind")
+
+	@Column(name = "Is_Corp_Ind")
 	private Integer isCorpInd;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted;
-	
-	@Column(name = "update_count")
+
+	@Column(name = "Update_Count")
 	private Integer updateCount;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime;
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
-	
-	@Column(name = "ideor_employee")
+
+	@Column(name = "Eor_Employee_Id")
 	private Long eorEmployeeId;
 
 	public Long getClientEmployeeId() {
@@ -187,5 +187,5 @@ public class ClientEmployee implements Serializable {
 	public void setEorEmployeeId(Long eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
-	
+
 }

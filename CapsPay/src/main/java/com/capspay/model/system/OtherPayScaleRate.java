@@ -11,32 +11,32 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "as_other_pay_scale_rate")
+@Table(name = "As_Other_Pay_Scale_Rate")
 public class OtherPayScaleRate implements Serializable {
-	
+
 	private static final long serialVersionUID = 6151397260532957584L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idother_pay_scale_rate")
-	private Long	otherPayScaleRateId;
-	
-	@Column(name = "idother_pay_definition")
-	private Long	otherPayDefinitionId;
-	
+	@Column(name = "Other_Pay_Scale_Rate_Id")
+	private Long otherPayScaleRateId;
+
+	@Column(name = "Other_Pay_Definition_Id")
+	private Long otherPayDefinitionId;
+
 	@Column(name = "idContract")
-	private Long 	contractId;
-	
-	@Column(name = "scale_rate")
-	private Double	scaleRate;
-	
-	@Column(name = "affects_OT_rate")
+	private Long contractId;
+
+	@Column(name = "Scale_Rate")
+	private Double scaleRate;
+
+	@Column(name = "Is_Affects_Ot_Rate")
 	private Integer isAffectsOtRate;
-	
+
 	@Column(name = "deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")

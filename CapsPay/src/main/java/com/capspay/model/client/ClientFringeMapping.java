@@ -10,149 +10,140 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 import com.capspay.model.rules.FringeType;
 
-@NamedQueries({
-	@NamedQuery(name = "ClientFringeMapping.getAllClientFringeMappingList", 
-			query="SELECT c FROM ClientFringeMapping c WHERE c.deleted = 0 AND c.clientId=:clientId AND c.fringeRuleId =:fringeRuleId") 
-})
-
 @Entity
-@Table(name = "fr_fringe_mapping")
+@Table(name = "Fr_Fringe_Mapping")
 public class ClientFringeMapping implements Serializable {
 
 	private static final long serialVersionUID = -8381608887537568694L;
-	
-	public static String  GET_ALL_CLIENT_FINGE_MAPPING_LIST = "ClientFringeMapping.getAllClientFringeMappingList";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idfr_fringe_mapping")
+	@Column(name = "Fr_Fringe_Mapping_Id")
 	private Long clientFringeMappingId;
-	
-	@Column(name = "idClient")
+
+	@Column(name = "Client_Id")
 	private Long clientId;
-	
-	@Column(name = "idfr_fringe_rule")
+
+	@Column(name = "Fr_Fringe_Rule_Id")
 	private Long fringeRuleId;
-	
-	@Column(name = "idfr_fringe_type")
+
+	@Column(name = "Fr_Fringe_Type_Id")
 	private Long fringeTypeId;
-	
-	@Column(name = "day_keys")
+
+	@Column(name = "Day_Keys")
 	private String dayKeys;
-	
-	@Column(name = "tk1_from")
+
+	@Column(name = "Tk1_From")
 	private String tk1From;
-	
-	@Column(name = "tk2_from")
+
+	@Column(name = "Tk2_From")
 	private String tk2From;
-	
-	@Column(name = "tk3_from")
+
+	@Column(name = "Tk3_From")
 	private String tk3From;
-	
-	@Column(name = "tk4_from")
+
+	@Column(name = "Tk4_From")
 	private String tk4From;
-	
-	@Column(name = "tk5_from")
+
+	@Column(name = "Tk5_From")
 	private String tk5From;
-	
-	@Column(name = "tk6_from")
+
+	@Column(name = "Tk6_From")
 	private String tk6From;
-	
-	@Column(name = "tk7_from")
+
+	@Column(name = "Tk7_From")
 	private String tk7From;
-	
-	@Column(name = "tk8_from")
+
+	@Column(name = "Tk8_From")
 	private String tk8From;
-	
-	@Column(name = "tk9_from")
+
+	@Column(name = "Tk9_From")
 	private String tk9From;
-	
-	@Column(name = "tk10_from")
+
+	@Column(name = "Tk10_From")
 	private String tk10From;
-	
-	@Column(name = "tk1_to")
+
+	@Column(name = "Tk1_To")
 	private String tk1To;
-	
-	@Column(name = "tk2_to")
+
+	@Column(name = "Tk2_To")
 	private String tk2To;
-	
-	@Column(name = "tk3_to")
+
+	@Column(name = "Tk3_To")
 	private String tk3To;
-	
-	@Column(name = "tk4_to")
+
+	@Column(name = "Tk4_To")
 	private String tk4To;
-	
-	@Column(name = "tk5_to")
+
+	@Column(name = "Tk5_To")
 	private String tk5To;
-	
-	@Column(name = "tk6_to")
+
+	@Column(name = "Tk6_To")
 	private String tk6To;
-	
-	@Column(name = "tk7_to")
+
+	@Column(name = "Tk7_To")
 	private String tk7To;
-	
-	@Column(name = "tk8_to")
+
+	@Column(name = "Tk8_To")
 	private String tk8To;
-	
-	@Column(name = "tk9_to")
+
+	@Column(name = "Tk9_To")
 	private String tk9To;
-	
-	@Column(name = "tk10_to")
+
+	@Column(name = "Tk10_To")
 	private String tk10To;
-	
-	@Column(name = "map_type")
+
+	@Column(name = "Map_Type")
 	private String mapType;
-	
-	@Column(name = "tk1_val")
+
+	@Column(name = "Tk1_Val")
 	private String tk1Val;
-	
-	@Column(name = "tk2_val")
+
+	@Column(name = "Tk2_Val")
 	private String tk2Val;
-	
-	@Column(name = "tk3_val")
+
+	@Column(name = "Tk3_Val")
 	private String tk3Val;
-	
-	@Column(name = "tk4_val")
+
+	@Column(name = "Tk4_Val")
 	private String tk4Val;
-	
-	@Column(name = "tk5_val")
+
+	@Column(name = "Tk5_Val")
 	private String tk5Val;
-	
-	@Column(name = "tk6_val")
+
+	@Column(name = "Tk6_Val")
 	private String tk6Val;
-	
-	@Column(name = "tk7_val")
+
+	@Column(name = "Tk7_Val")
 	private String tk7Val;
-	
-	@Column(name = "tk8_val")
+
+	@Column(name = "Tk8_Val")
 	private String tk8Val;
-	
-	@Column(name = "tk9_val")
+
+	@Column(name = "Tk9_Val")
 	private String tk9Val;
-	
-	@Column(name = "tk10_val")
+
+	@Column(name = "Tk10_Val")
 	private String tk10Val;
-	
+
 	@Column(name = "Deleted")
-	private int deleted = 0;
-	
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
-	
+	private int deleted;
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
+
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
-	
+	private Date updateDatetime;
+
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	@ManyToOne
-	@JoinColumn(name = "idfr_fringe_type", insertable = false, updatable = false)
+	@JoinColumn(name = "Fr_Fringe_Type_Id", insertable = false, updatable = false)
 	private FringeType fringeType;
 
 	public Long getClientFringeMappingId() {

@@ -11,197 +11,193 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
-
 @Entity
-@Table(name = "hg_schedule")
+@Table(name = "Hg_Schedule")
 public class ContractUnionSchedule implements Serializable {
 
 	private static final long serialVersionUID = 6556283319135110639L;
-	
-	public static final String GET_UNION_SHEDULE_LIST = "ContractUnionSchedule.getContractUnionScheduleList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idSchedule")
+	@Column(name = "Schedule_Id")
 	private Long contractUnionScheduleId;
-	
-	@Column(name = "idUnionContract")
+
+	@Column(name = "Union_Contract_Id")
 	private Long contractUnionId;
-	
-	@Column(name = "schedule_code")
+
+	@Column(name = "Schedule_Code")
 	private String scheduleCode;
-	
-	@Column(name = "schedule_name")
+
+	@Column(name = "Schedule_Name")
 	private String scheduleName;
-	
-	@Column(name = "description")
+
+	@Column(name = "Description")
 	private String description;
-	
-	@Column(name = "min_call_hrs", precision = 9, scale = 2)
+
+	@Column(name = "Min_Call_Hrs", precision = 9, scale = 2)
 	private BigDecimal minimumCallHours;
-	
-	@Column(name = "guarantee_hrs", precision = 9, scale = 2)
+
+	@Column(name = "Guarantee_Hrs", precision = 9, scale = 2)
 	private BigDecimal guaranteeHours;
-	
-	@Column(name = "guarantee_days")
+
+	@Column(name = "Guarantee_Days")
 	private Integer guaranteeDays;
-	
-	@Column(name = "distant_guarantee_hrs", precision = 9, scale = 2)
+
+	@Column(name = "Distant_Guarantee_Hrs", precision = 9, scale = 2)
 	private BigDecimal distantGuaranteeHours;
-	
-	@Column(name = "distant_guarantee_days")
+
+	@Column(name = "Distant_Guarantee_Days")
 	private Integer distantGuaranteeDays;
-	
-	@Column(name = "exempt_ind")
+
+	@Column(name = "Is_Exempt_Ind")
 	private Integer isExemptInd;
-	
-	@Column(name = "on_call_ind")
-	private Integer isOnCallInd = 0;
-	
-	@Column(name = "weekly_ot")
-	private Integer isWeeklyOT = 0;
-	
-	@Column(name = "pay_prod_fee")
-	private Integer isPayProdFee = 0;
-	
-	@Column(name = "pay_short_week_studio")
-	private Integer isPayShortWeekStudio = 0;
-	
-	@Column(name = "on_call_pay_same_as_non_exempt")
-	private Integer isOnCallPaySameAsNonExempt = 0;
-	
-	@Column(name = "on_call_pay_gold_ot_only")
-	private Integer isPayGoldOTOnly = 0;
-	
-	@Column(name = "on_call_pay_mp")
-	private Integer isOnCallPayMealPenalty = 0;
-	
-	@Column(name = "on_call_pay_np")
-	private Integer isOnCallPayNP = 0;
-	
-	@Column(name = "on_call_pay_rv")
-	private Integer isOnCallPayRV = 0;
-	
-	@Column(name = "on_call_pay_ld")
-	private Integer isOnCallPayLD = 0;
-	
-	@Column(name = "timecard_type")
-	private String timeCardType = "";
-	
-	@Column(name = "waive_2_of_150")
-	private Integer isWaive2Of150 = 0;
-	
-	@Column(name = "ot_hourly_cap", precision = 20, scale = 6)
-	private BigDecimal hourlyOTRateCap = new BigDecimal(0.00);
-	
-	@Column(name = "max_mult_when_ot_cap_reached", precision = 4, scale = 2)
-	private BigDecimal maximumMultiplierWhenOTCapReached = new BigDecimal(0.00);
-	
-	@Column(name = "prem_cap_day_6", precision = 9, scale = 2)
-	private BigDecimal premiumCapForDay6 = new BigDecimal(0.00);
-	
-	@Column(name = "prem_cap_day_7", precision = 9, scale = 2)
-	private BigDecimal premiumCapForDay7 = new BigDecimal(0.00);
-	
-	@Column(name = "weekly_cap", precision = 9, scale = 2)
-	private BigDecimal weeklyCap = new BigDecimal(0.00);
-	
-	@Column(name = "max_basic_hourly_rate", precision = 20, scale = 6)
-	private BigDecimal maximumBasicHourlyRate = new BigDecimal(0.00);
-	
-	@Column(name = "sum_to_total")
+
+	@Column(name = "Is_On_Call_Ind")
+	private Integer isOnCallInd;
+
+	@Column(name = "Is_Weekly_Ot")
+	private Integer isWeeklyOT;
+
+	@Column(name = "Is_Pay_Prod_Fee")
+	private Integer isPayProdFee;
+
+	@Column(name = "Is_Pay_Short_Week_Studio")
+	private Integer isPayShortWeekStudio;
+
+	@Column(name = "Is_On_Call_Pay_Same_As_Non_Exempt")
+	private Integer isOnCallPaySameAsNonExempt;
+
+	@Column(name = "Is_On_Call_Pay_Gold_Ot_Only")
+	private Integer isPayGoldOTOnly;
+
+	@Column(name = "Is_On_Call_Pay_Mp")
+	private Integer isOnCallPayMealPenalty;
+
+	@Column(name = "Is_On_Call_Pay_Np")
+	private Integer isOnCallPayNP;
+
+	@Column(name = "Is_On_Call_Pay_Rv")
+	private Integer isOnCallPayRV;
+
+	@Column(name = "Is_On_Call_Pay_Ld")
+	private Integer isOnCallPayLD;
+
+/*	@Column(name = "timecard_type")
+	private String timeCardType = "";*/
+
+	@Column(name = "Is_Waive_2_Of_150")
+	private Integer isWaive2Of150;
+
+	@Column(name = "Ot_Hourly_Cap", precision = 20, scale = 6)
+	private BigDecimal hourlyOTRateCap;
+
+	@Column(name = "Max_Mult_When_Ot_Cap_Reached", precision = 4, scale = 2)
+	private BigDecimal maximumMultiplierWhenOTCapReached;
+
+	@Column(name = "Prem_Cap_Day_6", precision = 9, scale = 2)
+	private BigDecimal premiumCapForDay6;
+
+	@Column(name = "Prem_Cap_Day_7", precision = 9, scale = 2)
+	private BigDecimal premiumCapForDay7;
+
+	@Column(name = "Weekly_Cap", precision = 9, scale = 2)
+	private BigDecimal weeklyCap;
+
+	@Column(name = "Max_Basic_Hourly_Rate", precision = 20, scale = 6)
+	private BigDecimal maximumBasicHourlyRate;
+
+	@Column(name = "Sum_To_Total")
 	private String sumToTotal = "";
-	
-	@Column(name = "gold_time_paid_gap_interval", precision = 9, scale = 2)
-	private BigDecimal goldTimePaidGap = new BigDecimal(0.00);
-	
-	@Column(name = "gold_time_unpaid_gap_interval", precision = 9, scale = 2)
-	private BigDecimal goldTimeUnPaidGap = new BigDecimal(0.00);
-	
-	@Column(name = "scale_OT_ind")
-	private Integer isUseScaleOTRate = 0;
-	
-	@Column(name = "hide_guarantee_hrs")
-	private Integer isHideGuaranteeHours = 0;
-	
-	@Column(name = "pay_at_scale_rate")
-	private Integer isPayAtScaleRate = 0;
-	
-	@Column(name = "venue_high_time")
-	private Integer isVenueHighTime = 0;
-	
-	@Column(name = "venue_rigging_time")
-	private Integer isVenueRiggingTime = 0;
-	
-	@Column(name = "venue_const_time")
-	private Integer isVenueConstTime = 0;
-	
-	@Column(name = "venue_loading_time")
-	private Integer isVenueLoadingTime = 0;
-	
-	@Column(name = "venue_maint_costcode_time")
-	private Integer isVenueMaintCostCodeTime = 0;
-	
-	@Column(name = "venue_maint_costcode_value")
+
+	@Column(name = "Gold_Time_Paid_Gap_Interval", precision = 9, scale = 2)
+	private BigDecimal goldTimePaidGap;
+
+	@Column(name = "Gold_Time_Unpaid_Gap_Interval", precision = 9, scale = 2)
+	private BigDecimal goldTimeUnPaidGap;
+
+	@Column(name = "Is_Scale_Ot_Ind")
+	private Integer isUseScaleOTRate;
+
+	@Column(name = "Is_Hide_Guarantee_Hrs")
+	private Integer isHideGuaranteeHours;
+
+	@Column(name = "Is_Pay_At_Scale_Rate")
+	private Integer isPayAtScaleRate;
+
+	@Column(name = "Is_Venue_High_Time")
+	private Integer isVenueHighTime;
+
+	@Column(name = "Is_Venue_Rigging_Time")
+	private Integer isVenueRiggingTime;
+
+	@Column(name = "Is_Venue_Const_Time")
+	private Integer isVenueConstTime;
+
+	@Column(name = "Is_Venue_Loading_Time")
+	private Integer isVenueLoadingTime;
+
+	@Column(name = "Is_Venue_Maint_Costcode_Time")
+	private Integer isVenueMaintCostCodeTime;
+
+	@Column(name = "Venue_Maint_Costcode_Value")
 	private String venueMaintCostCodeValue;
-	
-	@Column(name = "[set_2x_after_8hrs_1.5x]")
-	private Integer isSet200After8Hours150x = 0;
-	
-	@Column(name = "pay_2nd_meal")
-	private Integer isPaySecondMeal = 0;
-	
-	@Column(name = "pay_wkly_unworked_hrs_at_1x")
-	private Integer isPayWeeklyUnWorkedHoursAt1x = 0;
-	
-	@Column(name = "auto_apply_wrap_grace")
-	private Integer isAutoApplyWrapGrace = 0;
-	
-	@Column(name = "suppress_daily_guar_for_wkly")
-	private Integer isSupressDailyGuaranteeForWeekly = 0;
-	
-	@Column(name = "display_mp_msg")
-	private Integer isDisplayMPMessage = 0;
-	
-	@Column(name = "suppress_mp_waived_msg")
-	private Integer isSuppressMPWaivedMessage = 0;
-	
-	@Column(name = "stay_on_day7_until_break")
-	private Integer isStayOnDay7UntilBreak = 0;
-	
-	@Column(name = "one_idle_breaks_wk")
-	private Integer isOneIdleDayBreaksWeek = 0;
-	
-	@Column(name = "venue_job_title_day_split")
-	private Integer isVenueJobTitleDaySplit = 0;
-	
-	@Column(name = "disallow_pay_hourly")
-	private Integer isDisallowPayHourlyOnTimeCard = 0;
-	
-	@Column(name = "disallow_pay_daily")
-	private Integer isDisallowPayDailyOnTimeCard = 0;
-	
-	@Column(name = "disallow_pay_weekly")
-	private Integer isDisallowPayWeeklyOnTimeCard = 0;
-	
-	@Column(name = "disallow_hourly_guarantee")
-	private Integer isDisallowPayHourlyGuaranteesOnTimeCard = 0;
-	
-	@Column(name = "is_hide_drive_time")
-	private Integer isHideDriveTime = 0;
-	
+
+	@Column(name = "Is_2X_After_8Hrs_1_Pnt_5X")
+	private Integer isSet200After8Hours150x;
+
+	@Column(name = "Is_Pay_2Nd_Meal")
+	private Integer isPaySecondMeal;
+
+	@Column(name = "Is_Pay_Wkly_Unworked_Hrs_At_1X")
+	private Integer isPayWeeklyUnWorkedHoursAt1x;
+
+	@Column(name = "Is_Auto_Apply_Wrap_Grace")
+	private Integer isAutoApplyWrapGrace;
+
+	@Column(name = "Is_Suppress_Daily_Guar_For_Wkly")
+	private Integer isSupressDailyGuaranteeForWeekly;
+
+	@Column(name = "Is_Display_Mp_Msg")
+	private Integer isDisplayMPMessage;
+
+	@Column(name = "Is_Suppress_Mp_Waived_Msg")
+	private Integer isSuppressMPWaivedMessage;
+
+	@Column(name = "Is_Stay_On_Day7_Until_Break")
+	private Integer isStayOnDay7UntilBreak;
+
+	@Column(name = "Is_One_Idle_Breaks_Wk")
+	private Integer isOneIdleDayBreaksWeek;
+
+	@Column(name = "Is_Venue_Job_Title_Day_Split")
+	private Integer isVenueJobTitleDaySplit;
+
+	@Column(name = "Is_Disallow_Pay_Hourly")
+	private Integer isDisallowPayHourlyOnTimeCard;
+
+	@Column(name = "Is_Disallow_Pay_Daily")
+	private Integer isDisallowPayDailyOnTimeCard;
+
+	@Column(name = "Is_Disallow_Pay_Weekly")
+	private Integer isDisallowPayWeeklyOnTimeCard;
+
+	@Column(name = "Is_Disallow_Hourly_Guarantee")
+	private Integer isDisallowPayHourlyGuaranteesOnTimeCard;
+
+	@Column(name = "Is_Hide_Drive_Time")
+	private Integer isHideDriveTime;
+
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
-	
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
-	
+	private Integer deleted;
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
+
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
-	
+	private Date updateDatetime;
+
 	@Column(name = "update_user")
 	private Long updateUser;
-
 
 	public Long getContractUnionScheduleId() {
 		return contractUnionScheduleId;
@@ -371,13 +367,13 @@ public class ContractUnionSchedule implements Serializable {
 		this.isOnCallPayLD = isOnCallPayLD;
 	}
 
-	public String getTimeCardType() {
+/*	public String getTimeCardType() {
 		return timeCardType;
 	}
 
 	public void setTimeCardType(String timeCardType) {
 		this.timeCardType = timeCardType;
-	}
+	}*/
 
 	public Integer getIsWaive2Of150() {
 		return isWaive2Of150;
@@ -399,8 +395,7 @@ public class ContractUnionSchedule implements Serializable {
 		return maximumMultiplierWhenOTCapReached;
 	}
 
-	public void setMaximumMultiplierWhenOTCapReached(
-			BigDecimal maximumMultiplierWhenOTCapReached) {
+	public void setMaximumMultiplierWhenOTCapReached(BigDecimal maximumMultiplierWhenOTCapReached) {
 		this.maximumMultiplierWhenOTCapReached = maximumMultiplierWhenOTCapReached;
 	}
 
@@ -523,6 +518,7 @@ public class ContractUnionSchedule implements Serializable {
 	public void setIsVenueMaintCostCodeTime(Integer isVenueMaintCostCodeTime) {
 		this.isVenueMaintCostCodeTime = isVenueMaintCostCodeTime;
 	}
+
 	public String getVenueMaintCostCodeValue() {
 		return venueMaintCostCodeValue;
 	}
@@ -571,8 +567,7 @@ public class ContractUnionSchedule implements Serializable {
 		return isSupressDailyGuaranteeForWeekly;
 	}
 
-	public void setIsSupressDailyGuaranteeForWeekly(
-			Integer isSupressDailyGuaranteeForWeekly) {
+	public void setIsSupressDailyGuaranteeForWeekly(Integer isSupressDailyGuaranteeForWeekly) {
 		this.isSupressDailyGuaranteeForWeekly = isSupressDailyGuaranteeForWeekly;
 	}
 
@@ -620,7 +615,8 @@ public class ContractUnionSchedule implements Serializable {
 		return isDisallowPayHourlyOnTimeCard;
 	}
 
-	public void setIsDisallowPayHourlyOnTimeCard(Integer isDisallowPayHourlyOnTimeCard) {
+	public void setIsDisallowPayHourlyOnTimeCard(
+			Integer isDisallowPayHourlyOnTimeCard) {
 		this.isDisallowPayHourlyOnTimeCard = isDisallowPayHourlyOnTimeCard;
 	}
 
@@ -691,5 +687,5 @@ public class ContractUnionSchedule implements Serializable {
 	public static long getSerialversionuid() {
 		return serialVersionUID;
 	}
-	
+
 }

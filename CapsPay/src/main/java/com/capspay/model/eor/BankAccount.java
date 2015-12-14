@@ -9,165 +9,158 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 
-/**
- * model for Eor - Bank Account
+/** 
  * 
  * @author pdevi
  * 
  */
 
-@NamedQueries({
-	@NamedQuery(name = "BankAccount.getBankAccountList", 
-			query="SELECT c FROM BankAccount c WHERE c.eorId = :eorId and c.deleted = 0") 
-	                      
-})
+
 @Entity
-@Table(name = "aa_bank")
+@Table(name = "Aa_Bank")
 public class BankAccount implements Serializable {
 
 	private static final long serialVersionUID = 47053493412329700L;
-	public static String GET_BANK_ACCOUNT_LIST = "BankAccount.getBankAccountList";
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idBank")
+	@Column(name = "Bank_Id")
 	private Long bankAccountId;
 
-	@Column(name = "ideor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 	
-	@Column(name = "bank_no")
+	@Column(name = "Bank_No")
 	private String bankNumber;
 	
-	@Column(name = "disbursement_type")
+	@Column(name = "Disbursement_Type")
 	private String disbursementType;
 	
-	@Column(name = "bank_name")
+	@Column(name = "Bank_Name")
 	private String bankName;
 	
-	@Column(name = "bank_account")
+	@Column(name = "Bank_Account")
 	private String bankAccountNumber;
 	
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String accountDescription;
 	
-	@Column(name = "bank_route")
+	@Column(name = "Bank_Route")
 	private String bankRouteNumber;
 	
-	@Column(name = "gl_acc")
+	@Column(name = "Gl_Acct")
 	private String glAccount;
 	
-	@Column(name = "acct_type")
+	@Column(name = "Acct_Type")
 	private String accountType;
 	
-	@Column(name = "curr_code")
+	@Column(name = "Curr_Code")
 	private String currencyCode;
 	
-	@Column(name = "stmt_begin")
+	@Column(name = "Stmt_Begin")
 	private Date statementBegin;
 	
-	@Column(name = "next_comp")
+	@Column(name = "Next_Comp")
 	private Integer nextComputerWrittenCheckNumber;
 	
-	@Column(name = "next_hand")
+	@Column(name = "Next_Hand")
 	private Integer nextHandWrittenCheckNumber;
 	
-	@Column(name = "next_trs_no")
+	@Column(name = "Next_Trs_No")
 	private Integer nextDepositNumber;
 	
-	@Column(name = "is_auto_dep_no")
+	@Column(name = "Is_Auto_Dep_No")
 	private Integer isUseSystemGeneratedDepositNumber;
 	
-	@Column(name = "is_share")
+	@Column(name = "Is_Share")
 	private Integer isShare;
 	
-	@Column(name = "is_use_ap")
+	@Column(name = "Is_Use_Ap")
 	private Integer isAccountPayable;
 	
-	@Column(name = "is_use_pr")
+	@Column(name = "Is_Use_Pr")
 	private Integer isPayroll;
 	
-	@Column(name = "is_use_ar_so")
+	@Column(name = "Is_Use_Ar_So")
 	private Integer isSalesOrderAndReceivables;
 	
-	@Column(name = "max_comp")
+	@Column(name = "Max_Comp")
 	private BigDecimal maxComputerWrittenCheck;
 	
-	@Column(name = "max_hand")
+	@Column(name = "Max_Hand")
 	private BigDecimal maxHandWrittenCheck;
 	
-	@Column(name = "branch_no")
+	@Column(name = "Branch_No")
 	private String branchNumber;
 	
-	@Column(name = "address1")
+/*	@Column(name = "address1")
 	private String address1;
 	
 	@Column(name = "address2")
-	private String address2;
+	private String address2;*/
 	
-	@Column(name = "city")
+	@Column(name = "City")
 	private String city;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "zip")
+	@Column(name = "Zip")
 	private String zip;
 	
-	@Column(name = "country")
+	@Column(name = "Country")
 	private String country;
 	
-	@Column(name = "trace_no")
+	@Column(name = "Trace_No")
 	private String traceNo;
 	
-	@Column(name = "chk_format")
+	@Column(name = "Chk_Format")
 	private String checkFormat;
 	
-	@Column(name = "full_name")
-	private String fullName;
+/*	@Column(name = "full_name")
+	private String fullName;*/
 	
-	@Column(name = "signature")
+	@Column(name = "Signature")
 	private String bankSignature;
 	
-	@Column(name = "pos_pay")
+	@Column(name = "Pos_Pay")
 	private String positivePayFormat;
 	
-	@Column(name = "next_batch")
+	@Column(name = "Next_Batch")
 	private Integer nextPositivePayBatch;
 	
-	@Column(name = "export_dir_ap")
+	@Column(name = "Export_Dir_Ap")
 	private String apPositivePayDirectory;
 	
-	@Column(name = "export_dir_pr")
+	@Column(name = "Export_Dir_Pr")
 	private String prPositivePayDirectory;
 	
-	@Column(name = "ach_dir")
+	@Column(name = "Ach_Dir")
 	private String directDepositDirectory;
 	
-	@Column(name = "is_ach_offset")
+	@Column(name = "Is_Ach_Offset")
 	private Integer includeOffsetDebitInDirectDepositFile;
 	
-	@Column(name = "ach_route")
+	@Column(name = "Ach_Route")
 	private String directDepositingRouteNumber;
 	
-	@Column(name = "is_ach_zero_debit")
+	@Column(name = "Is_Ach_Zero_Debit")
 	private Integer isUseZeroDebitInDirectDeposit;
 	
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 	
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -356,7 +349,7 @@ public class BankAccount implements Serializable {
 		this.branchNumber = branchNumber;
 	}
 
-	public String getAddress1() {
+/*	public String getAddress1() {
 		return address1;
 	}
 
@@ -370,7 +363,7 @@ public class BankAccount implements Serializable {
 
 	public void setAddress2(String address2) {
 		this.address2 = address2;
-	}
+	}*/
 
 	public String getCity() {
 		return city;
@@ -420,13 +413,13 @@ public class BankAccount implements Serializable {
 		this.checkFormat = checkFormat;
 	}
 
-	public String getFullName() {
+/*	public String getFullName() {
 		return fullName;
 	}
 
 	public void setFullName(String fullName) {
 		this.fullName = fullName;
-	}
+	}*/
 	
 	public String getBankSignature() {
 		return bankSignature;
@@ -541,6 +534,5 @@ public class BankAccount implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
 		
 }

@@ -12,93 +12,93 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "hg_meal_penalty_meal")
+@Table(name = "Hg_Meal_Penalty_Meal")
 public class MpRuleHeaderDetail implements Serializable {
 
 	private static final long serialVersionUID = 6518951914013218270L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idMeal_penalty_meal")
+	@Column(name = "Meal_Penalty_Meal_Id")
 	private Long mpRuleMealId;
 
-	@Column(name = "idMeal_penalty_detail")
+	@Column(name = "Meal_Penalty_Detail_Id")
 	private Long mpRuleDetailId;
 
-	@Column(name = "meal_number")
+	@Column(name = "Meal_Number")
 	private Integer mealNumber;
 
-	@Column(name = "meal_intervals")
+	@Column(name = "Meal_Intervals")
 	private Integer mealIntervals;
 
-	@Column(name = "meal_interval_1_code")
+	@Column(name = "Meal_Interval_1_Code")
 	private String mealInterval1Code;
 
-	@Column(name = "meal_interval_1_amt", precision = 9, scale = 2)
+	@Column(name = "Meal_Interval_1_Amt", precision = 9, scale = 2)
 	private BigDecimal mealInterval1Amount;
 
-	@Column(name = "meal_interval_1_pay_hour")
+	@Column(name = "Is_Meal_Interval_1_Pay_Hour")
 	private Integer mealInterval1PayHour;
 
-	@Column(name = "meal_interval_2_code")
+	@Column(name = "Meal_Interval_2_Code")
 	private String mealInterval2Code;
 
-	@Column(name = "meal_interval_2_amt", precision = 9, scale = 2)
+	@Column(name = "Meal_Interval_2_Amt", precision = 9, scale = 2)
 	private BigDecimal mealInterval2Amount;
 
-	@Column(name = "meal_interval_2_pay_hour")
+	@Column(name = "Is_Meal_Interval_2_Pay_Hour")
 	private Integer mealInterval2PayHour;
 
-	@Column(name = "meal_interval_3_code")
+	@Column(name = "Meal_Interval_3_Code")
 	private String mealInterval3Code;
 
-	@Column(name = "meal_interval_3_amt", precision = 9, scale = 2)
+	@Column(name = "Meal_Interval_3_Amt", precision = 9, scale = 2)
 	private BigDecimal mealInterval3Amount;
 
-	@Column(name = "meal_interval_3_pay_hour")
+	@Column(name = "Is_Meal_Interval_3_Pay_Hour")
 	private Integer mealInterval3PayHour;
 
-	@Column(name = "meal_interval_4_code")
+	@Column(name = "Meal_Interval_4_Code")
 	private String mealInterval4Code;
 
-	@Column(name = "meal_interval_4_amt", precision = 9, scale = 2)
+	@Column(name = "Meal_Interval_4_Amt", precision = 9, scale = 2)
 	private BigDecimal mealInterval4Amount;
 
-	@Column(name = "meal_interval_4_pay_hour")
+	@Column(name = "Is_Meal_Interval_4_Pay_Hour")
 	private Integer mealInterval4PayHour;
 
-	@Column(name = "meal_interval_5_code")
+	@Column(name = "Meal_Interval_5_Code")
 	private String mealInterval5Code;
 
-	@Column(name = "meal_interval_5_amt", precision = 9, scale = 2)
+	@Column(name = "Meal_Interval_5_Amt", precision = 9, scale = 2)
 	private BigDecimal mealInterval5Amount;
 
-	@Column(name = "meal_interval_5_pay_hour")
+	@Column(name = "Is_Meal_Interval_5_Pay_Hour")
 	private Integer mealInterval5PayHour;
 
-	@Column(name = "meal_interval_x_max")
+	@Column(name = "Meal_Interval_X_Max")
 	private Integer mealIntervalXMaximum;
 
-	@Column(name = "meal_elapsed_min", precision = 9, scale = 2)
+	@Column(name = "Meal_Elapsed_Min", precision = 9, scale = 2)
 	private BigDecimal mealElapsedMinimum;
 
-	@Column(name = "meal_elapsed_max", precision = 9, scale = 2)
+	@Column(name = "Meal_Elapsed_Max", precision = 9, scale = 2)
 	private BigDecimal mealElapsedMaximum;
 
-	@Column(name = "meal_late_flat", precision = 9, scale = 2)
+	@Column(name = "Meal_Late_Flat", precision = 9, scale = 2)
 	private BigDecimal mealLateFlat;
 
-	@Column(name = "meal_missed_flat", precision = 9, scale = 2)
+	@Column(name = "Meal_Missed_Flat", precision = 9, scale = 2)
 	private BigDecimal mealMissedFlat;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;

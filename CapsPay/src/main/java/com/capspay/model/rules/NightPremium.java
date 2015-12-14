@@ -13,48 +13,43 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for rules - NightPremium
  * 
  * @author svangara
  * 
  */
 @NamedQueries({
-	@NamedQuery(name="NightPremium.getNightPremiumList" , 
-	                      query="SELECT n FROM NightPremium n WHERE n.deleted = 0 ORDER BY n.ruleName, n.description "),
   	@NamedQuery(name="NightPremium.getNightPremiumComboList" , 
   	                      query="SELECT n FROM NightPremium n WHERE n.deleted = 0 ORDER BY n.ruleName ")	                      
 })
 
 
 @Entity
-@Table(name = "hg_night_premium")
+@Table(name = "Hg_Night_Premium")
 public class NightPremium implements Serializable {
 
 	private static final long serialVersionUID = -5002948860928867795L;
-	
-	public static final String GET_NIGHT_PREMIUM_LIST = "NightPremium.getNightPremiumList";
+
 	public static final String GET_NIGHT_PREMIUM_COMBO_LIST = "NightPremium.getNightPremiumComboList";
-	
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idnight_premium")
+	@Column(name = "Night_Premium_Id")
 	private Long nightPremiumId;
-	
-	@Column(name = "NP_name")
+
+	@Column(name = "Np_Name")
 	private String ruleName;
-	
-	@Column(name = "description")
+
+	@Column(name = "Description")
 	private String description;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -64,11 +59,7 @@ public class NightPremium implements Serializable {
 	}
 
 	public void setNightPremiumId(Long nightPremiumId) {
-		if (nightPremiumId == null) {
-			this.nightPremiumId = 0L;
-		} else {
-			this.nightPremiumId = nightPremiumId;
-		}
+		this.nightPremiumId = nightPremiumId;
 	}
 
 	public String getRuleName() {

@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up BenefitGroup
  * 
  * @author apuppala
  * 
@@ -26,79 +25,74 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "cc_benefit_group")
+@Table(name = "Cc_Benefit_Group")
 public class BenefitGroup implements Serializable {
 
 	private static final long serialVersionUID = -958251371501648570L;
-	
+
 	public static final String GET_BENEFIT_GROUP_LIST = "BenefitGroup.getBenefitGroupList";
 	public static final String GET_BENEFIT_GROUP_COMBO_LIST = "BenefitGroup.getBenefitGroupComboList";
 
-	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idbenefit_group")
+	@Column(name = "Benefit_Group_Id")
 	private Long benefitGroupId;
 
-	@Column(name = "benefit_group")
+	@Column(name = "Benefit_Group")
 	private String benefitGroup;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "address_1")
+	@Column(name = "Addr_Line_1")
 	private String address1;
 
-	@Column(name = "address_2")
-	private String address2;
+/*	@Column(name = "address_2")
+	private String address2;*/
 
-	@Column(name = "city")
+	@Column(name = "City")
 	private String city;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "zip")
+	@Column(name = "Zip")
 	private String zip;
 
-	@Column(name = "country")
+	@Column(name = "Country")
 	private String country;
 
-	@Column(name = "phone1")
+	@Column(name = "Phone1")
 	private String phone1;
 
-	@Column(name = "phone2")
+/*	@Column(name = "phone2")
 	private String phone2;
 
 	@Column(name = "fax")
-	private String fax;
+	private String fax;*/
 
-	@Column(name = "email")
+	@Column(name = "Email")
 	private String email;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
+
 
 	public Long getBenefitGroupId() {
 		return benefitGroupId;
 	}
 
-	public void setBenefitGroupId(Long benefitGroupid) {
-		if(benefitGroupid == null){
-			this.benefitGroupId =0L;
-		}else{
-			this.benefitGroupId = benefitGroupid;
-		}
-		
+	public void setBenefitGroupId(Long benefitGroupId) {
+		this.benefitGroupId = benefitGroupId;
 	}
 
 	public String getBenefitGroup() {
@@ -125,13 +119,13 @@ public class BenefitGroup implements Serializable {
 		this.address1 = address1;
 	}
 
-	public String getAddress2() {
+/*	public String getAddress2() {
 		return address2;
 	}
 
 	public void setAddress2(String address2) {
 		this.address2 = address2;
-	}
+	}*/
 
 	public String getCity() {
 		return city;
@@ -173,7 +167,7 @@ public class BenefitGroup implements Serializable {
 		this.phone1 = phone1;
 	}
 
-	public String getPhone2() {
+/*	public String getPhone2() {
 		return phone2;
 	}
 
@@ -188,7 +182,7 @@ public class BenefitGroup implements Serializable {
 	public void setFax(String fax) {
 		this.fax = fax;
 	}
-
+*/
 	public String getEmail() {
 		return email;
 	}
@@ -202,11 +196,7 @@ public class BenefitGroup implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -214,11 +204,7 @@ public class BenefitGroup implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -226,12 +212,7 @@ public class BenefitGroup implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

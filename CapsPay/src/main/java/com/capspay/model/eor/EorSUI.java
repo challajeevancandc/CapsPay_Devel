@@ -27,56 +27,55 @@ import javax.persistence.Table;
   	                      query="SELECT  DISTINCT e.year , e.deleted FROM EorSUI e WHERE e.deleted = 0 AND e.eorId = :eorId ORDER BY e.year ")	                      
 })
 
-
 @Entity
-@Table(name = "aa_eor_sui")
+@Table(name = "Aa_Eor_Sui")
 public class EorSUI implements Serializable {
 
 	private static final long serialVersionUID = 5365199205198371714L;
-	
+
 	public static final String GET_EOR_SUI_LIST_BY_EOR = "EorSUI.getEorSuiListByEor";
 	public static final String GET_Eor_SUI_YEAR_COMBO_LIST_BY_EOR = "EorSUI.getYearComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "ideor_sui")
+	@Column(name = "Eor_Sui_Id")
 	private Long eorSuiId;
 
-	@Column(name = "ideor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "year")
+	@Column(name = "Year")
 	private Integer year;
 
-	@Column(name = "rate")
+	@Column(name = "Rate")
 	private Double rate;
 
-	@Column(name = "include_other_state_sui_wages_in_ytd")
+	@Column(name = "Is_Include_Other_State_Sui_Wages_In_Ytd")
 	private Integer includeOtherStateSuiWagesInYtd;
 
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
 
-	@Column(name = "import_datetime")
+	@Column(name = "Import_Datetime")
 	private Date importDatetime;
 
-	@Column(name = "import_file_name")
+	@Column(name = "Import_File_Name")
 	private String importFileName;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -86,11 +85,7 @@ public class EorSUI implements Serializable {
 	}
 
 	public void setEorSuiId(Long eorSuiId) {
-		if(eorSuiId == null){
-			this.eorSuiId = 0L;
-		}else{
-			this.eorSuiId = eorSuiId;
-		}
+		this.eorSuiId = eorSuiId;
 	}
 
 	public Long getEorId() {
@@ -129,8 +124,7 @@ public class EorSUI implements Serializable {
 		return includeOtherStateSuiWagesInYtd;
 	}
 
-	public void setIncludeOtherStateSuiWagesInYtd(
-			Integer includeOtherStateSuiWagesInYtd) {
+	public void setIncludeOtherStateSuiWagesInYtd(Integer includeOtherStateSuiWagesInYtd) {
 		this.includeOtherStateSuiWagesInYtd = includeOtherStateSuiWagesInYtd;
 	}
 
@@ -158,30 +152,6 @@ public class EorSUI implements Serializable {
 		this.importFileName = importFileName;
 	}
 
-	public Integer getDeleted() {
-		return deleted;
-	}
-
-	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
-	}
-
-	public Integer getUpdateCount() {
-		return updateCount;
-	}
-
-	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
-	}
-
 	public Date getCreateDatetime() {
 		return createDatetime;
 	}
@@ -190,17 +160,28 @@ public class EorSUI implements Serializable {
 		this.createDatetime = createDatetime;
 	}
 
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

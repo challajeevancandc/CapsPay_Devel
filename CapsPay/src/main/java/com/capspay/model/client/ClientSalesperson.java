@@ -20,7 +20,6 @@ import com.capspay.model.setup.Salesperson;
 
 
 /**
- * model for client - Client Sales Person
  * 
  * @author pdevi
  * 
@@ -32,59 +31,59 @@ import com.capspay.model.setup.Salesperson;
 })
 
 @Entity
-@Table(name = "cl_client_salesperson")
+@Table(name = "Cl_Client_Salesperson")
 public class ClientSalesperson implements Serializable {
-	
+
 	private static final long serialVersionUID = -7828404938747098098L;
-	
+
 	public static String GET_CLIENT_SALES_PERSON_LIST = "ClientSalesperson.getClientSalespersonList";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idClient_salesperson")
+	@Column(name = "Client_Sales_Person_Id")
 	private Long clientSalespersonId;
 
-	@Column(name = "idClient")
+	@Column(name = "Client_Id")
 	private Long clientId;
-	
-	@Column(name = "idSalesperson")
+
+	@Column(name = "Sales_Person_Id")
 	private Long salespersonId;
-	
-	@Column(name = "salesperson_code")
+
+	@Column(name = "Salesperson_Code")
 	private String salespersonCode;
-	
-	@Column(name = "am_customer_num")
+
+	@Column(name = "Am_Customer_Num")
 	private String customerNumber;
-	
-	@Column(name = "rate_year_1",precision = 9, scale = 2)
+
+	@Column(name = "Rate_Year_1", precision = 9, scale = 2)
 	private BigDecimal rateYear1;
-	
-	@Column(name = "rate_year_2",precision = 9, scale = 2)
+
+	@Column(name = "Rate_Year_2", precision = 9, scale = 2)
 	private BigDecimal rateYear2;
-	
-	@Column(name = "rate_year_3",precision = 9, scale = 2)
+
+	@Column(name = "Rate_Year_3", precision = 9, scale = 2)
 	private BigDecimal rateYear3;
-	
-	@Column(name = "effective_date")
+
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
-	
+
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
-	
+
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idSalesperson", updatable = false, insertable = false)
+	@JoinColumn(name = "Sales_Person_Id", updatable = false, insertable = false)
 	Salesperson salesperson;
 
 	public Long getClientSalespersonId() {
@@ -206,5 +205,5 @@ public class ClientSalesperson implements Serializable {
 	public void setSalesperson(Salesperson salesperson) {
 		this.salesperson = salesperson;
 	}
-	
+
 }

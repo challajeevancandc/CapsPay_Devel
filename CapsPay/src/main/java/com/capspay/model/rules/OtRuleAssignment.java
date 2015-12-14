@@ -10,105 +10,97 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
-
 /**
  * @author apuppala
- *
+ * 
  */
 @Entity
-@Table(name = "hg_rule_assignment")
+@Table(name = "Hg_Ot_Rule_Assignment")
 public class OtRuleAssignment implements Serializable {
 
 	private static final long serialVersionUID = -1163330242889049604L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_rule_assignment")
+	@Column(name = "Hg_Ot_Rule_Assignment_Id")
 	private Long otRuleAssignmentId;
-	
+
 	@Column(name = "idContract")
 	private Long contractId;
-	
-	@Column(name = "effective_date")
+
+	@Column(name = "Effective_Date")
 	private Date effectiveDate;
-	
-	@Column(name = "idUnionContract")
+
+	@Column(name = "Union_Contract_Id")
 	private Long contractUnionId;
-	
-	@Column(name = "idSchedule")
+
+	@Column(name = "Schedule_Id")
 	private Long contractUnionScheduleId;
-	
-	@Column(name = "idScheduleOccupation")
+
+	@Column(name = "Schedule_Occupation_Id")
 	private Long contractUnionScheduleOccupationId;
-	
-	/*@Column(name = "idUnion_jurisdiction")
-	private Long hireLocationId;*/
-	
-	@Column(name = "contract_type")
+
+	@Column(name = "Contract_Type")
 	private String contractType;
-	
-	@Column(name = "holiday_code")
+
+	@Column(name = "Holiday_Code")
 	private String holidayCode;
-	
-	@Column(name = "work_zone")
+
+	@Column(name = "Work_Zone")
 	private String workZone;
-	
-	@Column(name = "work_state")
+
+	@Column(name = "Work_State")
 	private String workState;
-	
-	@Column(name = "prod")
+
+	@Column(name = "Is_Prod")
 	private String prod;
-	
-	@Column(name = "budget")
+
+	@Column(name = "Budget")
 	private String budget;
-	
-	@Column(name = "project_category")
+
+	@Column(name = "Project_Category")
 	private String projectCategory;
-	
-	@Column(name = "project_special_rule")
+
+	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
-	
-	@Column(name = "number_of_days_worked")
+
+	@Column(name = "Number_Of_Days_Worked")
 	private Integer numberOfDaysWorked;
-	
-	@Column(name = "day_number")
+
+	@Column(name = "Day_Number")
 	private String dayNumber;
-	
-	@Column(name = "day_of_week")
+
+	@Column(name = "Day_Of_Week")
 	private String dayOfWeek;
-	
-	@Column(name = "day_type")
+
+	@Column(name = "Day_Type")
 	private String dayType;
-	
-	@Column(name = "work_status_desc")
+
+	@Column(name = "Work_Status_Desc")
 	private String workStatusDescription;
-	
-	@Column(name = "idhg_rule")
+
+	@Column(name = "Hg_Ot_Rule_Id")
 	private Long otRuleId;
-	
+
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
-	
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
-	
+	private Integer deleted;
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
+
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
-	
+	private Date updateDatetime;
+
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	
+
 	public Long getOtRuleAssignmentId() {
 		return otRuleAssignmentId;
 	}
 
 	public void setOtRuleAssignmentId(Long otRuleAssignmentId) {
-		if(otRuleAssignmentId == null){
-			this.otRuleAssignmentId = 0L;
-		}else{
-			this.otRuleAssignmentId = otRuleAssignmentId;
-		}
+		this.otRuleAssignmentId = otRuleAssignmentId;
 	}
 
 	public Long getContractId() {
@@ -147,18 +139,9 @@ public class OtRuleAssignment implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
-
-	/*public Long getHireLocationId() {
-		return hireLocationId;
-	}
-
-	public void setHireLocationId(Long hireLocationId) {
-		this.hireLocationId = hireLocationId;
-	}*/
 
 	public String getContractType() {
 		return contractType;

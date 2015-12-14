@@ -25,10 +25,10 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "su_holiday_def")
+@Table(name = "Su_Holiday_Def")
 public class HolidayDefinition implements Serializable {
 	private static final long serialVersionUID = -4562945954549137454L;
-	
+
 	public static final String GET_HOLIDAY_DEFINITION_COMBO_LIST = "HolidayDefinition.getHolidayDefinitionComboList";
 
 	@Id
@@ -36,22 +36,22 @@ public class HolidayDefinition implements Serializable {
 	@Column(name = "idHoliday_def")
 	private Long holidayDefinitionId;
 
-	@Column(name = "holiday_code")
+	@Column(name = "Holiday_Code")
 	private String holidayCode;
 
-	@Column(name = "holiday_name")
+	@Column(name = "Holiday_Name")
 	private String holidayName;
 
-	@Column(name = "holiday_order")
+	@Column(name = "Holiday_Order")
 	private String holidayOrder;
 
-	@Column(name = "holiday_group")
+	@Column(name = "Holiday_Group")
 	private String holidayGroup;
 
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")
@@ -67,7 +67,7 @@ public class HolidayDefinition implements Serializable {
 	public void setHolidayDefinitionId(Long holidayDefinitionId) {
 		this.holidayDefinitionId = holidayDefinitionId;
 	}
-	
+
 	public String getHolidayCode() {
 		return holidayCode;
 	}

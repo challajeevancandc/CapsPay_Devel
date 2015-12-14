@@ -117,7 +117,7 @@ public class Batch implements Serializable {
 	@Column(name = "french_hours_day_7")
 	private Date frenchHoursDay7;
 
-	@Column(name = "project_special_rule")
+	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
 
 	@Column(name = "suppress_reg_pay")
@@ -154,15 +154,15 @@ public class Batch implements Serializable {
 	private Integer isCfwtExempt;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
 	private Date updateDatetime;
 	
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
 	@Column(name = "update_user")

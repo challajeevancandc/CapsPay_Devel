@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for System Hire Location
  * 
  * @author svangara
  * 
@@ -25,28 +24,28 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "su_union_jurisdiction")
+@Table(name = "Su_Union_Jurisdiction")
 public class HireLocation implements Serializable {
 
 	private static final long serialVersionUID = -8113413928059938016L;
-	
+
 	public static final String GET_HIRE_LOCATION_COMBO_LIST = "HireLocation.getHireLocationComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idUnion_jurisdiction")
+	@Column(name = "Union_Jurisdiction_Id")
 	private Long hireLocationId;
 
-	@Column(name = "uj_code")
+	@Column(name = "Uj_Code")
 	private String hireLocationCode;
 
-	@Column(name = "uj_name")
+	@Column(name = "Uj_Name")
 	private String hireLocationName;
 
 	@Column(name = "deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")
@@ -54,7 +53,6 @@ public class HireLocation implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
-
 
 	public Long getHireLocationId() {
 		return hireLocationId;

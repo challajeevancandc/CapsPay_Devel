@@ -11,7 +11,6 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 /**
- * model for System WcType
  * 
  * @author svangara
  * 

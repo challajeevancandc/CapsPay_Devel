@@ -18,7 +18,6 @@ import javax.persistence.Table;
 import com.capspay.model.system.HireLocation;
 
 /**
- * model for set up Contract Hire Location
  * 
  * @author svangara
  * 
@@ -29,7 +28,7 @@ import com.capspay.model.system.HireLocation;
 })
 
 @Entity
-@Table(name = "hg_contract_hire_location")
+@Table(name = "Hg_Contract_Hire_Location")
 public class ContractHireLocation implements Serializable {
 
 	private static final long serialVersionUID = -5914936624669612288L;
@@ -37,29 +36,29 @@ public class ContractHireLocation implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idcontract_hire_location")
+	@Column(name = "Contract_Hire_Location_Id")
 	private Long contractHireLocationId;
 
-	@Column(name = "idUnion_jurisdiction")
+	@Column(name = "Union_Jurisdiction_Id")
 	private Long hireLocationId;
 
 	@Column(name = "idContract")
 	private Long contractId;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idUnion_jurisdiction", updatable = false, insertable = false)
+	@JoinColumn(name = "Union_Jurisdiction_Id", updatable = false, insertable = false)
 	HireLocation hireLocationObj;
 
 	public Long getContractHireLocationId() {

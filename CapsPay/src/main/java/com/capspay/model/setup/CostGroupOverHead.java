@@ -24,7 +24,7 @@ public class CostGroupOverHead implements Serializable {
 	@Column(name = "idcost_group")
 	private Long costGroupId;
 	
-	@Column(name = "idEor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 	
 	@Column(name = "idCat_type")
@@ -33,29 +33,29 @@ public class CostGroupOverHead implements Serializable {
 	@Column(name = "idoverhead_type")
 	private Long overheadTypeId;
 	
-	@Column(name = "tk1_val")
+	@Column(name = "Tk1_Val")
 	private String tk1Value;
 	
-	@Column(name = "tk2_val")
+	@Column(name = "Tk2_Val")
 	private String tk2Value;
 	
-	@Column(name = "tk3_val")
+	@Column(name = "Tk3_Val")
 	private String tk3Value;
 	
-	@Column(name = "tk4_val")
+	@Column(name = "Tk4_Val")
 	private String tk4Value;
 	
-	@Column(name = "tk5_val")
+	@Column(name = "Tk5_Val")
 	private String tk5Value;
 	
 	@Column(name = "Deleted")
-	private int Deleted = 0;
+	private int deleted;
 
-	@Column(name = "update_count")
-	private int updateCount = 0;
+	@Column(name = "Update_Count")
+	private int updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
