@@ -69,7 +69,7 @@ public class MpRuleDaoImpl implements MpRuleDao {
 		logger.info("MpRuleDaoImpl -> getMpRulesEffectiveDateList");
 		List<Object> resultList = new ArrayList<Object>();
 		try {
-			Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM hg_meal_penalty_detail WHERE deleted = 0 AND idMeal_penalty = :mpRuleId ORDER BY effective_date DESC ");
+			Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM capspay.hg_meal_penalty_detail WHERE is_deleted = 0 AND meal_penalty_id = :mpRuleId ORDER BY effective_date DESC ");
 			resultQuery.setParameter("mpRuleId", mpRuleId);
 			resultList = (List<Object>) resultQuery.getResultList();
 		} catch (Exception e) {

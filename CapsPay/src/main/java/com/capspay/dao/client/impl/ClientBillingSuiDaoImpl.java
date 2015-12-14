@@ -46,7 +46,11 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 	public List<Object[]> getClientBillingSuiYearComboList(final Long eorId, final String filterParam) {
 		logger.info("ClientBillingSuiDaoImpl -> getClientBillingSuiYearComboList");
 		ArrayList<Object[]> clientBillingSuiYearComboList = new ArrayList<Object[]>();
-		Query query = entityManager.createNativeQuery("SELECT DISTINCT cl.year, cl.deleted FROM cl_client_sui cl WHERE cl.deleted = 0 AND cl.ideor =:eorId ORDER BY cl.year ");
+		Query query = entityManager.createNativeQuery("SELECT DISTINCT"
+				+ " cl.year, cl.is_deleted "
+				+ " FROM    capspay.cl_client_sui cl"
+				+ " WHERE   cl.is_deleted = 0 AND cl.eor_id =: eorId"
+				+ " ORDER BY cl.year;");
 		query.setParameter("eorId", eorId);
 		List<Object[]> yearList = query.getResultList();
 		Iterator<Object[]> it = yearList.iterator();
