@@ -15,123 +15,123 @@ import javax.persistence.Table;
 public class RestViolationRuleDetail implements Serializable {
 
 	private static final long serialVersionUID = 6720872407557941109L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_rest_violation_rule_detail")
+	@Column(name = "Hg_Rest_Violation_Rule_Detail_Id")
 	private Long restViolationRuleDetailId;
-	
-	@Column(name = "idhg_rest_violation_rule")
+
+	@Column(name = "Hg_Rest_Violation_Rule_Id")
 	private Long restViolationRuleId;
-	
-	@Column(name = "band_1_daily")
+
+	@Column(name = "Band_1_Daily")
 	private BigDecimal band1Daily;
-	
-	@Column(name = "interval")
+
+	@Column(name = "Interval")
 	private Integer interval;
-	
-	@Column(name = "band_2_daily")
+
+	@Column(name = "Band_2_Daily")
 	private BigDecimal band2Daily;
-	
-	@Column(name = "band_3_daily")
+
+	@Column(name = "Band_3_Daily")
 	private BigDecimal band3Daily;
-	
-	@Column(name = "rule_1_payment_daily")
+
+	@Column(name = "Rule_1_Payment_Daily")
 	private String rule1PaymentDaily;
-	
-	@Column(name = "rule_1_duration_daily")
+
+	@Column(name = "Rule_1_Duration_Daily")
 	private String rule1DurationDaily;
-	
-	@Column(name = "rule_2_payment_daily")
+
+	@Column(name = "Rule_2_Payment_Daily")
 	private String rule2PaymentDaily;
-	
-	@Column(name = "rule_2_duration_daily")
+
+	@Column(name = "Rule_2_Duration_Daily")
 	private String rule2DurationDaily;
-	
-	@Column(name = "rule_3_payment_daily")
+
+	@Column(name = "Rule_3_Payment_Daily")
 	private String rule3PaymentDaily;
-	
-	@Column(name = "rule_3_duration_daily")
+
+	@Column(name = "Rule_3_Duration_Daily")
 	private String rule3DurationDaily;
-	
-	@Column(name = "weekly_day1_start_time")
+
+	@Column(name = "Weekly_Day1_Start_Time")
 	private BigDecimal weeklyDay1StartTime;
-	
-	@Column(name = "weekly_5day_payment_band1")
+
+	@Column(name = "Weekly_5Day_Payment_Band1")
 	private String weekly5DayPaymentBand1;
-	
-	@Column(name = "weekly_5day_duration_band1")
+
+	@Column(name = "Weekly_5Day_Duration_Band1")
 	private String weekly5DayDurationBand1;
-	
-	@Column(name = "weekly_5day_weekend_len_band1")
+
+	@Column(name = "Weekly_5Day_Weekend_Len_Band1")
 	private BigDecimal weekly5DayWeekendLengthBand1;
-	
-	@Column(name = "weekly_5day_payment_band2")
+
+	@Column(name = "Weekly_5Day_Payment_Band2")
 	private String weekly5DayPaymentBand2;
-	
-	@Column(name = "weekly_5day_duration_band2")
+
+	@Column(name = "Weekly_5Day_Duration_Band2")
 	private String weekly5DayDurationBand2;
-	
-	@Column(name = "weekly_5day_weekend_len_band2")
+
+	@Column(name = "Weekly_5Day_Weekend_Len_Band2")
 	private BigDecimal weekly5DayWeekendLenthBand2;
-	
-	@Column(name = "weekly_6day_payment")
+
+	@Column(name = "Weekly_6Day_Payment")
 	private String weekly6DayPayment;
-	
-	@Column(name = "weekly_6day_duration")
+
+	@Column(name = "Weekly_6Day_Duration")
 	private String weekly6DayDuration;
-	
-	@Column(name = "weekly_6day_weekend_len")
+
+	@Column(name = "Weekly_6Day_Weekend_Len")
 	private BigDecimal weekly6DayWeekendLength;
-	
-	@Column(name = "weekly_7day_payment")
+
+	@Column(name = "Weekly_7Day_Payment")
 	private String weekly7DayPayment;
-	
-	@Column(name = "weekly_7day_duration")
+
+	@Column(name = "Weekly_7Day_Duration")
 	private String weekly7DayDuration;
-	
-	@Column(name = "weekly_7day_weekend_len")
+
+	@Column(name = "Weekly_7Day_Weekend_Len")
 	private BigDecimal weekly7DayWeekendLength;
-	
-	@Column(name = "rv_total_cap")
+
+	@Column(name = "Rv_Total_Cap")
 	private BigDecimal rvTotalCap;
-	
-	@Column(name = "rv_multiplier_cap")
+
+	@Column(name = "Rv_Multiplier_Cap")
 	private Integer rvMultiplierCap;
-	
-	@Column(name = "AM_adjustment_hrs")
+
+	@Column(name = "Am_Adjustment_Hrs")
 	private BigDecimal amAdjustmentHours;
-	
-	@Column(name = "PM_adjustment_hrs")
+
+	@Column(name = "Pm_Adjustment_Hrs")
 	private BigDecimal pmAdjustmentHours;
-	
-	@Column(name = "portal_to_portal")
+
+	@Column(name = "Is_Portal_To_Portal")
 	private Integer portalToPortal;
-	
-	@Column(name = "is_multi_band")
+
+	@Column(name = "Is_Multi_Band")
 	private Integer isMultiBand;
-	
-	@Column(name = "incl_travel_AM")
+
+	@Column(name = "Is_Incl_Travel_Am")
 	private Integer includeTravelAm;
-	
-	@Column(name = "incl_travel_PM")
+
+	@Column(name = "Is_Incl_Travel_Pm")
 	private Integer includeTravelPm;
-	
-	@Column(name = "incl_mkup_AM")
+
+	@Column(name = "Is_Incl_Mkup_Am")
 	private Integer includeMakeupAm;
-	
-	@Column(name = "incl_mkup_PM")
+
+	@Column(name = "Is_Incl_Mkup_Pm")
 	private Integer includeMakeupPm;
-	
-	@Column(name = "allow_overrides")
+
+	@Column(name = "Is_Allow_Overrides")
 	private Integer allowOverrides;
-	
-	@Column(name = "calc_on_elapsed")
+
+	@Column(name = "Is_Calc_On_Elapsed")
 	private Integer calcOnElapsed;
-	
-	@Column(name = "effective_date")
+
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted;
 
@@ -448,5 +448,5 @@ public class RestViolationRuleDetail implements Serializable {
 	public void setCalcOnElapsed(Integer calcOnElapsed) {
 		this.calcOnElapsed = calcOnElapsed;
 	}
-	
+
 }

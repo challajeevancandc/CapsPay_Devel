@@ -90,7 +90,7 @@ public class TaxType implements Serializable {
 	private String wageBaseType;
 	
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 	
 	@Column(name = "update_count")
 	private Integer updateCount;

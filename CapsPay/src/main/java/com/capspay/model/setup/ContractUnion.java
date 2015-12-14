@@ -40,10 +40,10 @@ public class ContractUnion implements Serializable {
 	private Long unionLocalId;
 	
 	@Column(name ="Deleted")
-	private int deleted = 0;
+	private int deleted;
 	
 	@Column(name ="update_count")
-	private int updateCount = 0;
+	private int updateCount;
 	
 	@Column(name ="update_datetime")
 	private Date updateDatetime;

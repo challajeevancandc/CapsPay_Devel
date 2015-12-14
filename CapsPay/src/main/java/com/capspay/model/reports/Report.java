@@ -28,67 +28,64 @@ import com.capspay.model.security.User;
   	                      query="SELECT r FROM Report r WHERE r.deleted = 0  ORDER BY r.reportName ")	                      
 })
 
-
 @Entity
-@Table(name = "rp_report")
+@Table(name = "Rp_Report")
 public class Report implements Serializable {
 
 	private static final long serialVersionUID = 5158496055752954903L;
 
 	public static final String GET_REPORT_COMBO_LIST_BY_REPORTS = "Report.getReportComboList";
-	
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idreport")
+	@Column(name = "Report_Id")
 	private Long reportId;
 
-	@Column(name = "report_code")
+	@Column(name = "Report_Code")
 	private String reportCode;
 
-	@Column(name = "report_name")
+	@Column(name = "Report_Name")
 	private String reportName;
 
-	@Column(name = "is_kodak_report")
+	@Column(name = "Is_Kodak_Report")
 	private Integer isKodakReport;
 
-	@Column(name = "is_usercol")
+	@Column(name = "Is_Usercol")
 	private Integer isUserColumn;
 
-	@Column(name = "is_exportPDF")
+	@Column(name = "Is_Exportpdf")
 	private Integer isExportPdf;
 
-	@Column(name = "export_dir")
+	@Column(name = "Export_Dir")
 	private String exportDirectory;
-	
-	@Column(name = "IS_CRYSTAL")
+
+	@Column(name = "Is_Crystal")
 	private Integer isCrystal;
-	
-	@Column(name = "FILE_NAME")
+
+	@Column(name = "File_Name")
 	private String fileName;
-	
-	@Column(name = "reportFormats")
+
+	@Column(name = "Report_Formats")
 	private String reportFormats;
-	
-	@Column(name = "sproc")
+
+	@Column(name = "Sproc")
 	private String storeProcedureName;
 
-	@Column(name = "deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	@Column(name = "UPDATE_COUNT")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
-	
-	@Column(name = "UPDATE_USER")
+
+	@Column(name = "Updated_By")
 	private Long updateUser;
-		
-	@Column(name = "UPDATE_DATETIME")
+
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
-	
+
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "update_user", referencedColumnName = "idSecurity_user", insertable = false, updatable = false )
+	@JoinColumn(name = "Updated_By", referencedColumnName = "Security_User_Id", insertable = false, updatable = false)
 	private User user;
-	
 
 	public Integer getDeleted() {
 		return deleted;

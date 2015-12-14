@@ -11,51 +11,48 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "hg_change_of_day_rule_detail")
+@Table(name = "Hg_Change_Of_Day_Rule_Detail")
 public class ChangeOfDayRuleDetail implements Serializable {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = -83311764893716483L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_change_of_day_rule_detail")
+	@Column(name = "Hg_Change_Of_Day_Rule_Detail_Id")
 	private Long changeOfDayRuleDetailId;
-	
-	@Column(name = "idhg_change_of_day_rule")
+
+	@Column(name = "Hg_Change_Of_Day_Rule_Id")
 	private Long changeOfDayRuleId;
-	
-	@Column(name = "effective_date")
+
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
-	
-	@Column(name = "change_into")
+
+	@Column(name = "Is_Change_Into")
 	private int isChangeInto;
-	
-	@Column(name = "in_time_of_day", precision = 9, scale = 2)
+
+	@Column(name = "In_Time_Of_Day", precision = 9, scale = 2)
 	private BigDecimal inTimeOfDay;
-	
-	@Column(name = "elapsed_hrs")
+
+	@Column(name = "Elapsed_Hrs")
 	private int elapsedHours;
-	
-	@Column(name = "elapsed_hrs_condition")
+
+	@Column(name = "Elapsed_Hrs_Condition")
 	private String elapsedHoursCondition;
-	
-	@Column(name = "affects_current_day")
+
+	@Column(name = "Is_Affects_Current_Day")
 	private int isAffectsCurrentDay;
-	
-	@Column(name = "process_option")
+
+	@Column(name = "Process_Option")
 	private String processOption;
-	
-	@Column(name = "change_out")
+
+	@Column(name = "Is_Change_Out")
 	private int isChangeOut;
-	
-	@Column(name = "out_time_of_day", precision = 9, scale = 2)
+
+	@Column(name = "Out_Time_Of_Day", precision = 9, scale = 2)
 	private BigDecimal outTimeOfDay;
-	
+
 	@Column(name = "Deleted")
-	private int deleted = 0;
+	private int deleted;
 
 	public Long getChangeOfDayRuleDetailId() {
 		return changeOfDayRuleDetailId;

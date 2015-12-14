@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for rules - OTRules
  * 
  * @author svangara
  * 
@@ -23,48 +22,43 @@ import javax.persistence.Table;
       query="SELECT ot FROM OtRule ot WHERE ot.deleted = 0 ORDER BY ruleName ")
 })
 
-
 @Entity
-@Table(name = "hg_rule")
+@Table(name = "Hg_Ot_Rule")
 public class OtRule implements Serializable {
 
 	private static final long serialVersionUID = -9160397323391209881L;
-	
+
 	public static final String GET_OT_RULE_LIST = "OtRule.getOtRuleList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_rule")
+	@Column(name = "Hg_Ot_Rule_Id")
 	private Long otRuleId;
-	
-	@Column(name = "rule_name")
+
+	@Column(name = "Rule_Name")
 	private String ruleName;
-	
-	@Column(name = "description")
+
+	@Column(name = "Description")
 	private String description;
-	
-	@Column(name = "is_standard_rule")
+
+	@Column(name = "Is_Standard_Rule")
 	private Integer isStandardRule;
-	
-	@Column(name = "is_active")
+
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	/*@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)
-	@JoinColumn(name="idhg_rule")
-	List<OtRuleHeader> otRuleHeaderList;*/
-	
 	public Long getOtRuleId() {
 		return otRuleId;
 	}
@@ -137,11 +131,4 @@ public class OtRule implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	/*public List<OtRuleHeader> getOtRuleHeaderList() {
-		return otRuleHeaderList;
-	}
-
-	public void setOtRuleHeaderList(List<OtRuleHeader> otRuleHeaderList) {
-		this.otRuleHeaderList = otRuleHeaderList;
-	}*/
 }

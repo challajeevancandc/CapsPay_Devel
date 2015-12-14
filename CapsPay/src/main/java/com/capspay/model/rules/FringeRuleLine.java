@@ -11,78 +11,78 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "fr_fringe_line")
+@Table(name = "Fr_Fringe_Line")
 public class FringeRuleLine implements Serializable {
 
 	private static final long serialVersionUID = 1999549113236075464L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idfr_fringe_line")
+	@Column(name = "Fr_Fringe_Line_Id")
 	private Long fringeLineId;
 
-	@Column(name = "idfr_fringe_rule")
+	@Column(name = "Fr_Fringe_Rule_Id")
 	private Long fringeRuleId;
 
-	@Column(name = "idfr_fringe_type")
+	@Column(name = "Fr_Fringe_Type_Id")
 	private Long fringeTypeId;
 
-	@Column(name = "overhead_type")
+	@Column(name = "Overhead_Type")
 	private String overheadType;
 
-	@Column(name = "pay_to_employee")
+	@Column(name = "Is_Pay_To_Employee")
 	private Integer payToEmployee;
 
-	@Column(name = "bill_to_client")
+	@Column(name = "Is_Bill_To_Client")
 	private Integer billToClient;
 
-	@Column(name = "send_to_AM")
+	@Column(name = "Is_Send_To_Am")
 	private Integer sentToAm;
 
-	@Column(name = "pay_type_code")
+	@Column(name = "Pay_Type_Code")
 	private String payTypeCode;
 
-	@Column(name = "include_mp")
+	@Column(name = "Is_Include_Mp")
 	private Integer includeMp;
 
-	@Column(name = "include_np")
+	@Column(name = "Is_Include_Np")
 	private Integer includeNp;
 
-	@Column(name = "include_ld")
+	@Column(name = "Is_Include_Ld")
 	private Integer includeLd;
 
-	@Column(name = "include_rv")
+	@Column(name = "Is_Include_Rv")
 	private Integer includeRv;
 
-	@Column(name = "include_pf")
+	@Column(name = "Is_Include_Pf")
 	private Integer includePf;
 
-	@Column(name = "incl_gross")
+	@Column(name = "Is_Incl_Gross")
 	private Integer includeGross;
 
-	@Column(name = "incl_holiday")
+	@Column(name = "Is_Incl_Holiday")
 	private Integer includeHoliday;
 
-	@Column(name = "incl_vacation")
+	@Column(name = "Is_Incl_Vacation")
 	private Integer includeVacation;
 
-	@Column(name = "incl_travel_day")
+	@Column(name = "Is_Incl_Travel_Day")
 	private Integer includeTravelday;
 
-	@Column(name = "incl_idle_day")
+	@Column(name = "Is_Incl_Idle_Day")
 	private Integer includeIdleDay;
 
-	@Column(name = "include_expenses")
+	@Column(name = "Is_Include_Expenses")
 	private Integer includeExpense;
 
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;

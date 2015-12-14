@@ -22,56 +22,56 @@ import javax.persistence.Table;
 	})
 
 @Entity
-@Table(name = "as_expense_definition")
+@Table(name = "As_Expense_Definition")
 public class ExpenseDefinition implements Serializable {
-	
+
 	private static final long serialVersionUID = -9207705371927589080L;
-	
+
 	public static final String GET_EXPENSE_DEFINITION_LIST = "ExpenseDefinition.getExpenseDefinitionList";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idExpense_Definition")
-	private Long	expenseDefinitionId;
-	
+	@Column(name = "Expense_Definition_Id")
+	private Long expenseDefinitionId;
+
 	@Column(name = "Expense_Code")
-	private String	expenseCode;
-	
+	private String expenseCode;	
+
 	@Column(name = "Expense_Name")
-	private String	expenseName;
-	
+	private String expenseName;
+
 	@Column(name = "Expense_Description")
-	private String	expenseDescription;
-	
-	@Column(name = "am_pay_code")
-	private String	amPayCode;
-	
-	@Column(name = "scale_rate")
-	private Double	scaleRate;
-	
-	@Column(name = "taxable", columnDefinition="INT(1)")
-	private Integer	isTaxable;
-	
-	@Column(name = "fringeable")
+	private String expenseDescription;
+
+	@Column(name = "Am_Pay_Code")
+	private String amPayCode;
+
+	@Column(name = "Scale_Rate")
+	private Double scaleRate;
+
+	@Column(name = "Is_Taxable", columnDefinition = "INT(1)")
+	private Integer isTaxable;
+
+	@Column(name = "Is_Fringeable")
 	private Integer isFringeable;
-	
-	@Column(name = "is_allow_pay_sep_check")
+
+	@Column(name = "Is_Allow_Pay_Sep_Check")
 	private Integer isAllowPaySepCheck;
-	
+
 	@Column(name = "deleted")
 	private Integer deleted;
-	
-	@Column(name = "update_count")
+
+	@Column(name = "Update_Count")
 	private Integer updateCount;
-	
+
 	@Column(name = "update_datetime")
-	private Date 	updateDatetime;
-	
+	private Date updateDatetime;
+
 	@Column(name = "update_user")
-	private Integer	updateUser;
-	
+	private Integer updateUser;
+
 	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name="idExpense_Definition")
+	@JoinColumn(name = "Expense_Definition_Id")
 	List<ExpenseScaleRate> expenseScaleRates;
 
 	public Long getExpenseDefinitionId() {

@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for BillingSui
  * 
  * @author svangara
  * 
@@ -27,71 +26,67 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "cl_client_sui")
+@Table(name = "Cl_Client_Sui")
 public class BillingSui implements Serializable {
 
 	private static final long serialVersionUID = -7310451678450931898L;
-	
+
 	public static final String GET_BILLING_SUI_YEAR_COMBO_LIST_BY_EOR = "BillingSui.getBillingSuiComboListByEor";
 	public static final String GET_BILLING_SUI_LIST_BY_YEAR = "BillingSui.getBillingSuiListByYear";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idClient_sui")
+	@Column(name = "Client_Sui_Id")
 	private Long billingSuiId;
 
-	@Column(name = "ideor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 
-	@Column(name = "idClient")
+	@Column(name = "Client_Id")
 	private Long clientId;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "year")
+	@Column(name = "Year")
 	private Integer year;
 
-	@Column(name = "rate")
+	@Column(name = "Rate")
 	private Double rate;
 
-	@Column(name = "include_other_state_sui_wages_in_ytd")
+	@Column(name = "Is_Include_Other_State_Sui_Wages_In_Ytd")
 	private Integer includeOtherStateSuiWagesInYtd;
 
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
 
-	@Column(name = "import_datetime")
+	@Column(name = "Import_Datetime")
 	private Date importDateTime;
 
-	@Column(name = "import_file_name")
+	@Column(name = "Import_File_Name")
 	private String importFileName;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	public Long getBillingSuiId() {
 		return billingSuiId;
 	}
 
 	public void setBillingSuiId(Long billingSuiId) {
-		if(billingSuiId == null){
-			this.billingSuiId = 0L;
-		}else{
-			this.billingSuiId = billingSuiId;
-		}
+		this.billingSuiId = billingSuiId;
 	}
 
 	public Long getEorId() {
@@ -138,8 +133,7 @@ public class BillingSui implements Serializable {
 		return includeOtherStateSuiWagesInYtd;
 	}
 
-	public void setIncludeOtherStateSuiWagesInYtd(
-			Integer includeOtherStateSuiWagesInYtd) {
+	public void setIncludeOtherStateSuiWagesInYtd(Integer includeOtherStateSuiWagesInYtd) {
 		this.includeOtherStateSuiWagesInYtd = includeOtherStateSuiWagesInYtd;
 	}
 
@@ -171,24 +165,24 @@ public class BillingSui implements Serializable {
 		return deleted;
 	}
 
-	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
-	}
-
 	public Integer getUpdateCount() {
 		return updateCount;
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
 	}
 
 	public Date getCreateDatetime() {
@@ -197,19 +191,6 @@ public class BillingSui implements Serializable {
 
 	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
-	}
-
-	public Date getUpdateDatetime() {
-		return updateDatetime;
-	}
-
-	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
 	}
 
 	public Long getUpdateUser() {

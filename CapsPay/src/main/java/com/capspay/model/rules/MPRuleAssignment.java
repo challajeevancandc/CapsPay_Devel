@@ -17,80 +17,77 @@ import javax.persistence.Table;
  */
 
 @Entity
-@Table(name = "hg_meal_penalty_assignment")
+@Table(name = "Hg_Meal_Penalty_Assignment")
 public class MPRuleAssignment implements Serializable {
 
 	private static final long serialVersionUID = 2192062673849205885L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idmeal_penalty_assignment")
+	@Column(name = "Meal_Penalty_Assignment_Id")
 	private Long mealPenaltyAssignmentId;
 	
 	@Column(name = "idContract")
 	private Long contractId;
 	
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private Date effectiveDate;
 	
-	@Column(name = "idUnionContract")
+	@Column(name = "Union_Contract_Id")
 	private Long contractUnionId;
 	
-	@Column(name = "idSchedule")
+	@Column(name = "Schedule_Id")
 	private Long contractUnionScheduleId;
 	
-	@Column(name = "idScheduleOccupation")
+	@Column(name = "Schedule_Occupation_Id")
 	private Long contractUnionScheduleOccupationId;
 	
 	/*@Column(name = "idUnion_jurisdiction")
 	private Long hireLocationId;*/
 	
-	@Column(name = "contract_type")
+	@Column(name = "Contract_Type")
 	private String contractType;
 	
-	@Column(name = "work_zone")
+	@Column(name = "Work_Zone")
 	private String workZone;
 	
-	@Column(name = "work_state")
+	@Column(name = "Work_State")
 	private String workState;
 	
-	@Column(name = "prod")
+	@Column(name = "Is_Prod")
 	private String prod;
 	
-	@Column(name = "budget")
+	@Column(name = "Budget")
 	private String budget;
 	
-	@Column(name = "project_category")
+	@Column(name = "Project_Category")
 	private String projectCategory;
 	
-	@Column(name = "project_special_rule")
+	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
 	
-	@Column(name = "idMeal_penalty")
+	@Column(name = "Meal_Penalty_Id")
 	private Long mpRuleId;
 	
 	@Column(name = "Deleted")
 	private int deleted;
 	
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private int updateCount;
 	
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 	
 	@Column(name = "update_user")
 	private Long updateUser;
 
+	
 	public Long getMealPenaltyAssignmentId() {
 		return mealPenaltyAssignmentId;
 	}
 
 	public void setMealPenaltyAssignmentId(Long mealPenaltyAssignmentId) {
-		if(mealPenaltyAssignmentId == null){
-			this.mealPenaltyAssignmentId = 0L;
-		}else{
-			this.mealPenaltyAssignmentId = mealPenaltyAssignmentId;
-		}
+		this.mealPenaltyAssignmentId = mealPenaltyAssignmentId;
 	}
 
 	public Long getContractId() {
@@ -129,8 +126,7 @@ public class MPRuleAssignment implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 

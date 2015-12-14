@@ -41,7 +41,7 @@ public class ProductLine implements Serializable {
 	@Column(name = "product_line")
 	private String productLine;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
 	@Column(name = "status")
@@ -51,16 +51,16 @@ public class ProductLine implements Serializable {
 	private String accountMask;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;

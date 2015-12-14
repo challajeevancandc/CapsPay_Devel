@@ -24,43 +24,43 @@ public class MinimumCallSetup implements Serializable {
 	@Column(name = "idContract")
 	private Long contractId;
 
-	@Column(name = "day_type")
+	@Column(name = "Day_Type")
 	private String dayType;
 
-	@Column(name = "day_number")
+	@Column(name = "Day_Number")
 	private String dayNumber;
 
-	@Column(name = "day_of_week")
+	@Column(name = "Day_Of_Week")
 	private String dayOfWeek;
 
-	@Column(name = "idUnionContract")
+	@Column(name = "Union_Contract_Id")
 	private Long unionContractId;
 
-	@Column(name = "idSchedule")
+	@Column(name = "Schedule_Id")
 	private Long contractUnionScheduleId;
 
-	@Column(name = "idScheduleOccupation")
+	@Column(name = "Schedule_Occupation_Id")
 	private Long contractUnionScheduleOccupationId;
 
 	@Column(name = "idUnion_jurisdiction")
 	private Long unionJurisdictionId;
 
-	@Column(name = "contract_type")
+	@Column(name = "Contract_Type")
 	private String contractType;
 
-	@Column(name = "work_zone")
+	@Column(name = "Work_Zone")
 	private String workZone;
 
-	@Column(name = "prod")
+	@Column(name = "Is_Prod")
 	private String prod;
 
-	@Column(name = "budget")
+	@Column(name = "Budget")
 	private String budget;
 
-	@Column(name = "project_category")
+	@Column(name = "Project_Category")
 	private String projectCategory;
 
-	@Column(name = "project_special_rule")
+	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
 
 	@Column(name = "number_of_days_worked")
@@ -76,13 +76,13 @@ public class MinimumCallSetup implements Serializable {
 	private Integer rpvMinimumCallMult;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;

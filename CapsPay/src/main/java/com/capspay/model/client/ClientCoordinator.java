@@ -10,64 +10,51 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 import com.capspay.model.security.User;
 
-
-
 /**
- * model for Client Coordinator
  * 
  * @author pdevi
  * 
  */
 
-@NamedQueries({
-	@NamedQuery(name = "ClientCoordinator.getClientCoordinatorList", 
-			query="SELECT c FROM ClientCoordinator c WHERE c.deleted = 0 AND c.clientId=:clientId") 
-	                      
-})
-
 @Entity
-@Table(name = "cl_client_coordinators")
-public class ClientCoordinator implements Serializable{
+@Table(name = "Cl_Client_Coordinators")
+public class ClientCoordinator implements Serializable {
 
 	private static final long serialVersionUID = 8370968643997784744L;
-	
-	public static String GET_CLIENT_COORDINATOR_LIST = "ClientCoordinator.getClientCoordinatorList";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "coordinator_id")
+	@Column(name = "Coordinator_Id")
 	private Long clientCoordinatorId;
-	
-	@Column(name = "client_id")
+
+	@Column(name = "Client_Id")
 	private Long clientId;
 
-	@Column(name = "coordinator_user_id")
+	@Column(name = "Coordinator_User_Id")
 	private Long securityUserId;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "coordinator_user_id", updatable = false, insertable = false)
+	@JoinColumn(name = "Coordinator_User_Id", updatable = false, insertable = false)
 	User userObj;
-	
+
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "client_id", updatable = false, insertable = false)
+	@JoinColumn(name = "Client_Id", updatable = false, insertable = false)
 	Client clientObj;
-	
+
 	public Long getClientCoordinatorId() {
 		return clientCoordinatorId;
 	}
@@ -131,5 +118,5 @@ public class ClientCoordinator implements Serializable{
 	public void setClientObj(Client clientObj) {
 		this.clientObj = clientObj;
 	}
-	
+
 }

@@ -14,7 +14,6 @@ import javax.persistence.Table;
 
 
 /**
- * model for client - Client Production Job number
  * 
  * @author pdevi
  * 
@@ -27,37 +26,37 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "cl_client_prod_job_num")
+@Table(name = "Cl_Client_Prod_Job_Num")
 public class ClientProdJobNumber implements Serializable {
 
 	private static final long serialVersionUID = -5855875126572758973L;
-	
+
 	public static String GET_CLIENT_PROD_JOB_NUM_LIST = "ClientProdJobNumber.getClientProdJobNumberList";
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idclient_prod_job_num")
+	@Column(name = "Client_Prod_Job_Num_Id")
 	private Long clientProductionJobNumberId;
-	
-	@Column(name = "idClient")
+
+	@Column(name = "Client_Id")
 	private Long clientId;
 
-	@Column(name = "prod_job_num")
+	@Column(name = "Prod_Job_Num")
 	private String productionJobNumber;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
-    
+
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
-	
+
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -133,5 +132,5 @@ public class ClientProdJobNumber implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
 }

@@ -10,80 +10,80 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "su_gross_mapping")
+@Table(name = "Su_Gross_Mapping")
 public class PayTypeMapping implements Serializable {
 
 	private static final long serialVersionUID = 6965844964669010027L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idgross_mapping")
+	@Column(name = "Gross_Mapping_Id")
 	private Long grossMappingId;
 
 	@Column(name = "idContract")
 	private Long contractId;
 
-	@Column(name = "idUnionContract")
+	@Column(name = "Union_Contract_Id")
 	private Long contractUnionId;
 
-	@Column(name = "idSchedule")
+	@Column(name = "Schedule_Id")
 	private Long contractUnionScheduleId;
 
-	@Column(name = "idScheduleOccupation")
+	@Column(name = "Schedule_Occupation_Id")
 	private Long contractUnionScheduleOccupationId;
 
-	@Column(name = "htg_pay_code")
+	@Column(name = "Htg_Pay_Code")
 	private String htgPayCode;
 
-	@Column(name = "pay_type_code")
+	@Column(name = "Pay_Type_Code")
 	private String payTypeCode;
 
-	@Column(name = "sort_order")
+	@Column(name = "Sort_Order")
 	private Integer sortOrder;
 
-	@Column(name = "meal_penalty")
+	@Column(name = "Meal_Penalty")
 	private Integer mealPenalty;
 
-	@Column(name = "g_Mult")
+	@Column(name = "G_Mult")
 	private Integer multiplier;
 
-	@Column(name = "work_status_desc")
+	@Column(name = "Work_Status_Desc")
 	private String workStatusDescription;
 
-	@Column(name = "actual_work")
+/*	@Column(name = "actual_work")
 	private Integer actualWork;
 
 	@Column(name = "pensionable")
-	private Integer pensionable;
+	private Integer pensionable;*/
 
-	@Column(name = "compable")
+	@Column(name = "Is_Compable")
 	private Integer compable;
 
-	@Column(name = "billable")
+	@Column(name = "Is_Billable")
 	private Integer billable;
 
-	@Column(name = "holidayable")
+	@Column(name = "Is_Holidayable")
 	private Integer holidayable;
 
-	@Column(name = "vacationable")
+	@Column(name = "Is_Vacationable")
 	private Integer vacationable;
 
-	@Column(name = "taxable")
+	@Column(name = "Is_Taxable")
 	private Integer taxable;
 
-	@Column(name = "day_number")
+	@Column(name = "Day_Number")
 	private String dayNumber;
 
-	@Column(name = "incl_gold_hrs_in_weekly_gty")
+	@Column(name = "Incl_Gold_Hrs_In_Weekly_Gty")
 	private String includeGoldHrsInWeeklyGty;
 
-	@Column(name = "not_null_count")
+	@Column(name = "Not_Null_Count")
 	private Integer notNullCount;
 
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")
@@ -180,7 +180,7 @@ public class PayTypeMapping implements Serializable {
 		this.workStatusDescription = workStatusDescription;
 	}
 
-	public Integer getActualWork() {
+/*	public Integer getActualWork() {
 		return actualWork;
 	}
 
@@ -194,7 +194,7 @@ public class PayTypeMapping implements Serializable {
 
 	public void setPensionable(Integer pensionable) {
 		this.pensionable = pensionable;
-	}
+	}*/
 
 	public Integer getCompable() {
 		return compable;

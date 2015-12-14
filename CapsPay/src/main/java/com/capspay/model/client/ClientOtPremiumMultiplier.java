@@ -9,8 +9,6 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -20,46 +18,36 @@ import javax.persistence.Table;
  * 
  */
 
-@NamedQueries({
-	@NamedQuery(name="ClientOtPremiumMultiplier.getClientOtPremiumMultiplierListByOT" , 
-	                      query="SELECT c FROM ClientOtPremiumMultiplier c WHERE c.deleted = 0"
-	                      		+ " AND c.clientId = :clientId AND c.otPremiumBasedOn = :otPremiumBasedOn "
-	                      		+ "ORDER BY c.clientOtPremiumMultiplierId, c.htgMultiplier, c.otPremiumMultiplier ")
-})
-
-
 @Entity
-@Table(name = "cl_client_ot_prem_mult")
+@Table(name = "Cl_Client_Ot_Prem_Mult")
 public class ClientOtPremiumMultiplier implements Serializable {
 
 	private static final long serialVersionUID = 6764187436579279957L;
 
-	public static final String GET_CLIENT_OT_PREMIUM_MULTIPLIER_LIST_BY_OT = "ClientOtPremiumMultiplier.getClientOtPremiumMultiplierListByOT";
-	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idClient_ot_prem_mult")
+	@Column(name = "Client_Ot_Prem_Mult_Id")
 	private Long clientOtPremiumMultiplierId;
-	
-	@Column(name = "idClient")
+
+	@Column(name = "Client_Id")
 	private Long clientId;
-	
-	@Column(name = "ot_premium_based_on")
+
+	@Column(name = "Ot_Premium_Based_On")
 	private Integer otPremiumBasedOn;
-	
-	@Column(name = "g_mult")
+
+	@Column(name = "G_Mult")
 	private Integer htgMultiplier;
-	
-	@Column(name = "ot_prem_mult")
+
+	@Column(name = "Ot_Prem_Mult")
 	private Integer otPremiumMultiplier;
-	
-	@Column(name = "ot_prem_mult_dec", precision = 9, scale = 2)
+
+	@Column(name = "Ot_Prem_Mult_Dec", precision = 9, scale = 2)
 	private BigDecimal otPremiumMultiplierDecimal;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")
@@ -73,11 +61,7 @@ public class ClientOtPremiumMultiplier implements Serializable {
 	}
 
 	public void setClientOtPremiumMultiplierId(Long clientOtPremiumMultiplierId) {
-		if (clientOtPremiumMultiplierId == null) {
-			this.clientOtPremiumMultiplierId = 0L;
-		} else {
-			this.clientOtPremiumMultiplierId = clientOtPremiumMultiplierId;
-		}
+		this.clientOtPremiumMultiplierId = clientOtPremiumMultiplierId;
 	}
 
 	public Long getClientId() {

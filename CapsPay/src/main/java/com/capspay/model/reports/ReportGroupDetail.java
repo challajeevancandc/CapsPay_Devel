@@ -23,51 +23,51 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "rp_report_group_detail")
+@Table(name = "Rp_Report_Group_Detail")
 public class ReportGroupDetail implements Serializable {
 
 	private static final long serialVersionUID = 2504639523349551887L;
 
 	public static String GET_REPORT_GROUP_DETAIL_LIST_BY_REPORT_GROUP = "ReportGroupDetail.getReportGroupDetailListByReportGroup";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idReport_group_detail")
+	@Column(name = "Report_Group_Detail_Id")
 	private Long reportGroupDetailId;
 
-	@Column(name = "idReport_group")
+	@Column(name = "Report_Group_Id")
 	private Long reportGroupId;
 
-	@Column(name = "idReport")
+	@Column(name = "Report_Id")
 	private Long reportId;
 
-	@Column(name = "report_order")
+	@Column(name = "Report_Order")
 	private Integer reportOrder;
 
-	@Column(name = "is_break_cost_code")
+	@Column(name = "Is_Break_Cost_Code")
 	private Integer isBreakOnCostCode;
 
-	@Column(name = "edit_copies")
+	@Column(name = "Is_Edit_Copies")
 	private Integer editCopies;
 
-	@Column(name = "invoice_copies")
+	@Column(name = "Invoice_Copies")
 	private Integer invoiceCopies;
 
-	@Column(name = "batch_copies")
+	@Column(name = "Is_Batch_Copies")
 	private Integer batchCopies;
 
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "idreport", updatable = false, insertable = false)
 	Report reportObj;

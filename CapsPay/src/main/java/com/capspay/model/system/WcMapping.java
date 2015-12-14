@@ -10,9 +10,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
-/**
- * model for System WcMapping
- * 
+/** 
  * @author apuppala
  * 
  */
@@ -40,7 +38,7 @@ public class WcMapping implements Serializable {
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")

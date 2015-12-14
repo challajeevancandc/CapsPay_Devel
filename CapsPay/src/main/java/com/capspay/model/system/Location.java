@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for System Location
  * 
  * @author svangara
  * 
@@ -24,7 +23,7 @@ import javax.persistence.Table;
 		})
 
 @Entity
-@Table(name = "su_location")
+@Table(name = "Su_Location")
 public class Location implements Serializable {
 	private static final long serialVersionUID = 2055626922012384863L;
 
@@ -32,55 +31,55 @@ public class Location implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idLocation")
+	@Column(name = "Location_Id")
 	private Long locationId;
 
-	@Column(name = "loc_code")
+	@Column(name = "Loc_Code")
 	private String locationCode;
 
-	@Column(name = "loc_name")
+	@Column(name = "Loc_Name")
 	private String locationName;
 
-	@Column(name = "loc_state")
+	@Column(name = "Loc_State")
 	private String locationState;
 
-	@Column(name = "loc_local_tax_code")
+	@Column(name = "Loc_Local_Tax_Code")
 	private String locationLocalTaxCode;
 
-	@Column(name = "address_1")
+	@Column(name = "Addr_Line_1")
 	private String address1;
 
-	@Column(name = "city")
+	@Column(name = "City")
 	private String city;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "zip")
+	@Column(name = "Zip")
 	private String zip;
 
-	@Column(name = "country")
+	@Column(name = "Country")
 	private String country;
 
-	@Column(name = "geocode")
+	@Column(name = "Geocode")
 	private String geocode;
 
-	@Column(name = "municipality_code")
+	@Column(name = "Municipality_Code")
 	private String municipalityCode;
 
-	@Column(name = "school_district_code")
+	@Column(name = "School_District_Code")
 	private String schoolDistrictCode;
 
-	@Column(name = "transit_district_code")
+	@Column(name = "Transit_District_Code")
 	private String transitDistrictCode;
 
-	@Column(name = "is_hide_on_external")
+	@Column(name = "Is_Hide_On_External")
 	private Integer isHideOnExternal;
 
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")

@@ -11,62 +11,62 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "ax_agent")
+@Table(name = "Ax_Agent")
 public class AgentMaintenance implements Serializable {
 
 	private static final long serialVersionUID = -5646359762778217927L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idagent")
+	@Column(name = "Agent_Id")
 	private Long agentId;
 
-	@Column(name = "agent_num")
+	@Column(name = "Agent_Num")
 	private String agentNumber;
 
-	@Column(name = "agent_name")
+	@Column(name = "Agent_Name")
 	private String agentName;
 
-	@Column(name = "address1")
+	@Column(name = "Addr_Line_1")
 	private String address1;
 
-	@Column(name = "address2")
+	@Column(name = "Addr_Line_2")
 	private String address2;
 
-	@Column(name = "city")
+	@Column(name = "City")
 	private String city;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "zip")
+	@Column(name = "Zip")
 	private String zip;
 
-	@Column(name = "country")
+	@Column(name = "Country")
 	private String country;
 
-	@Column(name = "phone1")
+	@Column(name = "Phone1")
 	private String phone1;
 
-	@Column(name = "phone2")
+	@Column(name = "Phone2")
 	private String phone2;
 
-	@Column(name = "fax")
+	@Column(name = "Fax")
 	private String fax;
 
-	@Column(name = "email")
+	@Column(name = "Email")
 	private String email;
 
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
 	@Column(name = "Deleted")
 	private int deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private int updateCount;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
 	@Column(name = "update_datetime")

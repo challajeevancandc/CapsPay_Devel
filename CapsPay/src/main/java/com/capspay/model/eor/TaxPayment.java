@@ -12,70 +12,70 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "pr_tax_payment")
+@Table(name = "Pr_Tax_Payment")
 public class TaxPayment implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idtax_payment")
+	@Column(name = "Tax_Payment_Id")
 	private Long taxPaymentId;
-	
-	@Column(name = "idTax_type")
+
+	@Column(name = "Tax_Type_Id")
 	private Long taxTypeId;
-	
-	@Column(name = "idBank")
+
+	@Column(name = "Bank_Id")
 	private Long bankId;
-	
-	@Column(name = "ideor")
+
+	@Column(name = "Eor_Id")
 	private Long eorId;
-	
-	@Column(name = "amount")
+
+	@Column(name = "Amount")
 	private BigDecimal taxDue;
-	
-	@Column(name = "tax_year_month")
+
+	@Column(name = "Tax_Year_Month")
 	private Integer taxYearMonth;
-	
-	@Column(name = "pmt_year_month")
+
+	@Column(name = "Pmt_Year_Month")
 	private Integer paymentYearMonth;
-	
-	@Column(name = "check_type")
+
+	@Column(name = "Check_Type")
 	private String checkType;
-	
-	@Column(name = "check_number")
+
+	@Column(name = "Check_Number")
 	private String checkNumber;
-	
-	@Column(name = "check_date")
+
+	@Column(name = "Check_Date")
 	private Date settlementDate;
-	
-	@Column(name = "liability_date")
+
+	@Column(name = "Liability_Date")
 	private Date liabilityDate;
-	
-	@Column(name = "payment_comment")
+
+	@Column(name = "Payment_Comment")
 	private String paymentComment;
-	
-	@Column(name = "send_to_gl")
+
+	@Column(name = "Is_Send_To_Gl")
 	private Integer sendToGl;
-	
-	@Column(name = "sent_to_gl")
+
+	@Column(name = "Is_Sent_To_Gl")
 	private Integer sentToGl;
-	
+
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	public Long getTaxPaymentId() {
 		return taxPaymentId;
 	}

@@ -12,62 +12,62 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "cl_client_fee")
+@Table(name = "Cl_Client_Fee")
 public class ClientFees implements Serializable {
 
 	private static final long serialVersionUID = -829950669986761403L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idClient_fee")
+	@Column(name = "Client_Fee_Id")
 	private Long clientFeeId;
 	
-	@Column(name = "idClient")
+	@Column(name = "Client_Id")
 	private Long clientId;
 	
-	@Column(name = "tk1_val")
+	@Column(name = "Tk1_Val")
 	private String costCode;
 		
-	@Column(name = "idfee_type")
+	@Column(name = "Fee_Type_Id")
 	private Long feeTypeId;
 	
-	@Column(name = "min_invoice_amt", precision = 16, scale = 2)
+	@Column(name = "Min_Invoice_Amt", precision = 16, scale = 2)
 	private BigDecimal minimumInvoiceAmount;
 	
-	@Column(name = "min_person_invoice_amt", precision = 16, scale = 2)
+	@Column(name = "Min_Person_Invoice_Amt", precision = 16, scale = 2)
 	private BigDecimal minimumPersonInvoiceAmount;
 	
-	@Column(name = "not_before_client_payroll_weeks")
+	@Column(name = "Not_Before_Client_Payroll_Weeks")
 	private int notBeforeClientPayrollWeeks;
 	
-	@Column(name = "not_before_client_total_gross", precision = 16, scale = 2)
+	@Column(name = "Not_Before_Client_Total_Gross", precision = 16, scale = 2)
 	private BigDecimal notBeforeClientTotalGross;
 	
-	@Column(name = "cap_person_day_invoice_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Person_Day_Invoice_Amt", precision = 16, scale = 2)
 	private BigDecimal capPersonDayInvoiceAmt;
 	
-	@Column(name = "min_person_day_invoice_amt", precision = 16, scale = 2)
+	@Column(name = "Min_Person_Day_Invoice_Amt", precision = 16, scale = 2)
 	private BigDecimal minimumPersonDayInvoiceAmount;
 	
-	@Column(name = "cap_person_period_invoice_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Person_Period_Invoice_Amt", precision = 16, scale = 2)
 	private BigDecimal capPersonPeriodInvoiceAmount;
 	
-	@Column(name = "min_person_period_invoice_amt", precision = 16, scale = 2)
+	@Column(name = "Min_Person_Period_Invoice_Amt", precision = 16, scale = 2)
 	private BigDecimal minimumPersonPeriodInvoiceAmount;
 	
-	@Column(name = "cap_ytd_limit_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Ytd_Limit_Amt", precision = 16, scale = 2)
 	private BigDecimal capPersonYTDAmount;
 	
-	@Column(name = "cap_person_invoice_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Person_Invoice_Amt", precision = 16, scale = 2)
 	private BigDecimal capPersonInvoiceAmount;
 	
-	@Column(name = "cap_total_invoice_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Total_Invoice_Amt", precision = 16, scale = 2)
 	private BigDecimal capTotalInvoiceAmount;
 	
-	@Column(name = "rate", precision = 16, scale = 4)
+	@Column(name = "Rate", precision = 16, scale = 4)
 	private BigDecimal rate;
 	
-	@Column(name = "is_default")
+	@Column(name = "Is_Default")
 	private int isDefault;
 	
 	@Column(name = "create_datetime")
@@ -79,13 +79,13 @@ public class ClientFees implements Serializable {
 	@Column(name = "Deleted")
 	private int deleted;
 	
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private int updateCount;
 	
 	@Column(name = "update_user")
 	private int updateUser;
 	
-	@Column(name = "not_before_pay_date")
+	@Column(name = "Not_Before_Pay_Date")
 	private String notBeforePayDate;
 
 	public Long getClientFeeId() {

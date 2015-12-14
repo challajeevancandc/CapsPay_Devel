@@ -13,56 +13,50 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for GLAccount
  * 
  * @author svangara
  * 
  */
 
 @NamedQueries({
-	@NamedQuery(name="GLAccount.getGLAccountListByEor" , 
-	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0  "),
-	@NamedQuery(name="GLAccount.getGLAccountList" , 
-	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0  "),
+
   	@NamedQuery(name="GLAccount.getGLAccountComboList" , 
   	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0 ORDER BY g.glAccount, g.description ")
 })
 
 @Entity
-@Table(name = "pr_gl_acct")
+@Table(name = "Pr_Gl_Acct")
 public class GLAccount implements Serializable {
 
 	private static final long serialVersionUID = -6357317823198387167L;
-	
-	public static final String GET_GLACCOUNT_LIST_BY_EOR = "GLAccount.getGLAccountListByEor";
-	public static final String GET_GLACCOUNT_LIST = "GLAccount.getGLAccountList";
+
 	public static final String GET_GLACCOUNT_COMBO_LIST_BY_EOR = "GLAccount.getGLAccountComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idglacct")
+	@Column(name = "Glacct_Id")
 	private Long glAccountId;
 
-	@Column(name = "ideor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 
-	@Column(name = "gl_acct")
+	@Column(name = "Gl_Acct")
 	private String glAccount;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "idoverhead_type")
+	@Column(name = "Overhead_Type_Id")
 	private Long overheadTypeId;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -72,11 +66,7 @@ public class GLAccount implements Serializable {
 	}
 
 	public void setGlAccountId(Long glAccountId) {
-		if (glAccountId == null) {
-			this.glAccountId = 0L;
-		} else {
-			this.glAccountId = glAccountId;
-		}
+		this.glAccountId = glAccountId;
 	}
 
 	public Long getEorId() {
@@ -116,11 +106,7 @@ public class GLAccount implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -128,11 +114,7 @@ public class GLAccount implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -140,12 +122,7 @@ public class GLAccount implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

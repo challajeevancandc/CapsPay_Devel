@@ -20,7 +20,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "aa_eor")
+@Table(name = "Aa_Eor")
 public class Eor implements Serializable {
 
 	private static final long serialVersionUID = -7362318275350034038L;
@@ -29,76 +29,76 @@ public class Eor implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "ideor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 
-	@Column(name = "corp_code")
+	@Column(name = "Corp_Code")
 	private String corpCode;
 
-	@Column(name = "corp_name")
+	@Column(name = "Corp_Name")
 	private String corpName;
 	
-	@Column(name = "mastertax_code")
+	@Column(name = "Mastertax_Code")
 	private String mastertaxCode;
 	
-	@Column(name = "dba_name")
-	private String dbaName;
+/*	@Column(name = "dba_name")
+	private String dbaName;*/
 	
-	@Column(name = "fed_id")
+	@Column(name = "Fed_Id")
 	private String fedId;
 	
-	@Column(name = "accountmate_db")
+	@Column(name = "Accountmate_Db")
 	private String accountmateDb;
 
-	@Column(name = "address_1")
+	@Column(name = "Addr_Line_1")
 	private String address1;
 	
-	@Column(name = "address_2")
-	private String address2;
+/*	@Column(name = "address_2")
+	private String address2;*/
 	
-	@Column(name = "city")
+	@Column(name = "City")
 	private String city;
 	
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 	
-	@Column(name = "zip")
+	@Column(name = "Zip")
 	private String zip;
 	
-	@Column(name = "country")
+	@Column(name = "Country")
 	private String country;
 	
-	@Column(name = "last_invoice_num")
+	@Column(name = "Last_Invoice_Num")
 	private Long lastInvoiceNum;
 	
-	@Column(name = "max_pmt_amt", precision = 9, scale = 2)
+	@Column(name = "Max_Pmt_Amt", precision = 9, scale = 2)
 	private BigDecimal maximumPaymentAmount;
 	
-	@Column(name = "logo_path")
+	@Column(name = "Logo_Path")
 	private String logoPath;
 	
-	@Column(name = "export_path")
+	@Column(name = "Export_Path")
 	private String exportDirectory;
 	
-	@Column(name = "employer_number")
+	@Column(name = "Employer_Number")
 	private String employerNumber;
 	
-	@Column(name = "is_force_sui_on_res")
+	@Column(name = "Is_Force_Sui_On_Res")
 	private Integer isForceSuiOnRes;
 	
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 	
-	@Column(name = "deleted")
-	private Integer deleted = 0;
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 	
-	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	@Column(name = "Updated_On")
+	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getEorId() {
@@ -141,13 +141,13 @@ public class Eor implements Serializable {
 		this.mastertaxCode = mastertaxCode;
 	}
 
-	public String getDbaName() {
+/*	public String getDbaName() {
 		return dbaName;
 	}
 
 	public void setDbaName(String dbaName) {
 		this.dbaName = dbaName;
-	}
+	}*/
 
 	public String getFedId() {
 		return fedId;
@@ -165,13 +165,13 @@ public class Eor implements Serializable {
 		this.address1 = address1;
 	}
 
-	public String getAddress2() {
+/*	public String getAddress2() {
 		return address2;
 	}
 
 	public void setAddress2(String address2) {
 		this.address2 = address2;
-	}
+	}*/
 
 	public String getCity() {
 		return city;

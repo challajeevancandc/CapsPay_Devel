@@ -27,70 +27,70 @@ public class BatchOtherPayCostCode implements Serializable {
 	@Column(name = "idother_pay_definition")
 	private Long otherPayDefinitionId;
 
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
 
 	@Column(name = "idContract")
 	private Long contractId;
 
-	@Column(name = "idUnionContract")
+	@Column(name = "Union_Contract_Id")
 	private Long contractUnionId;
 
-	@Column(name = "idSchedule")
+	@Column(name = "Schedule_Id")
 	private Long contractUnionScheduleId;
 
-	@Column(name = "idScheduleOccupation")
+	@Column(name = "Schedule_Occupation_Id")
 	private Long contractUnionScheduleOccupationId;
 
 	@Column(name = "idUnion_jurisdiction")
 	private Long hireLocationId;
 
-	@Column(name = "contract_type")
+	@Column(name = "Contract_Type")
 	private String contractType;
 
-	@Column(name = "work_zone")
+	@Column(name = "Work_Zone")
 	private String workZone;
 
-	@Column(name = "prod")
+	@Column(name = "Is_Prod")
 	private String prod;
 
-	@Column(name = "budget")
+	@Column(name = "Budget")
 	private String budget;
 
-	@Column(name = "tk1_val")
+	@Column(name = "Tk1_Val")
 	private String tk1Value;
 
-	@Column(name = "tk2_val")
+	@Column(name = "Tk2_Val")
 	private String tk2Value;
 
-	@Column(name = "tk3_val")
+	@Column(name = "Tk3_Val")
 	private String tk3Value;
 
-	@Column(name = "tk4_val")
+	@Column(name = "Tk4_Val")
 	private String tk4Value;
 
-	@Column(name = "tk5_val")
+	@Column(name = "Tk5_Val")
 	private String tk5Value;
 
-	@Column(name = "tk6_val")
+	@Column(name = "Tk6_Val")
 	private String tk6Value;
 
-	@Column(name = "tk7_val")
+	@Column(name = "Tk7_Val")
 	private String tk7Value;
 
-	@Column(name = "tk8_val")
+	@Column(name = "Tk8_Val")
 	private String tk8Value;
 
-	@Column(name = "tk9_val")
+	@Column(name = "Tk9_Val")
 	private String tk9Value;
 
-	@Column(name = "tk10_val")
+	@Column(name = "Tk10_Val")
 	private String tk10Value;
 	
 	@Column(name = "Deleted")
 	private int deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private int updateCount;
 
 	@Column(name = "update_datetime")

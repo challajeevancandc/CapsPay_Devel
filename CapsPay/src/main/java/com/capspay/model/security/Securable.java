@@ -24,13 +24,13 @@ public class Securable implements Serializable {
 	@Column(name = "secureable_name")
 	private String securableName;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
 	@Column(name = "Deleted")
-	private int deleted = 0;
+	private int deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private int updateCount;
 
 	@Column(name = "update_user")

@@ -8,141 +8,130 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for System Tracking Key Set
  * 
  * @author svangara
  * 
  */
 
-@NamedQueries({
-	@NamedQuery(name="TrackingKeySet.getTrackingKeySetListByTrackingKeySet" , 
-	                      query="SELECT t FROM TrackingKeySet t WHERE t.deleted = 0 AND trackingKeySetId =:trackingKeySetId")
-})
-
 @Entity
-@Table(name = "su_tracking_key_set")
+@Table(name = "Su_Tracking_Key_Set")
 public class TrackingKeySet implements Serializable {
 
 	private static final long serialVersionUID = -3573968378427817694L;
 
-	public static final String GET_TRACKING_KEY_SET_LIST_BY_CLIENT_TRACKING_KEY_SET_ID = "TrackingKeySet.getTrackingKeySetListByTrackingKeySet";
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idTracking_key_set")
+	@Column(name = "Tracking_Key_Set_Id")
 	private Long trackingKeySetId;
 
-	@Column(name = "set_name")
+	@Column(name = "Set_Name")
 	private String setName;
 
-	@Column(name = "TK1_name")
+	@Column(name = "Tk1_Name")
 	private String tk1Name;
 
-	@Column(name = "TK2_name")
+	@Column(name = "Tk2_Name")
 	private String tk2Name;
 
-	@Column(name = "TK3_name")
+	@Column(name = "Tk3_Name")
 	private String tk3Name;
 
-	@Column(name = "TK4_name")
+	@Column(name = "Tk4_Name")
 	private String tk4Name;
 
-	@Column(name = "TK5_name")
+	@Column(name = "Tk5_Name")
 	private String tk5Name;
 
-	@Column(name = "TK6_name")
+	@Column(name = "Tk6_Name")
 	private String tk6Name;
 
-	@Column(name = "TK7_name")
+	@Column(name = "Tk7_Name")
 	private String tk7Name;
 
-	@Column(name = "TK8_name")
+	@Column(name = "Tk8_Name")
 	private String tk8Name;
 
-	@Column(name = "TK9_name")
+	@Column(name = "Tk9_Name")
 	private String tk9Name;
 
-	@Column(name = "TK10_name")
+	@Column(name = "Tk10_Name")
 	private String tk10Name;
 
-	@Column(name = "TK1_Allow")
+	@Column(name = "Is_Tk1_Allow")
 	private Integer tk1Allow;
 
-	@Column(name = "TK2_Allow")
+	@Column(name = "Is_TK2_Allow")
 	private Integer tk2Allow;
 
-	@Column(name = "TK3_Allow")
+	@Column(name = "Is_TK3_Allow")
 	private Integer tk3Allow;
 
-	@Column(name = "TK4_Allow")
+	@Column(name = "Is_TK4_Allow")
 	private Integer tk4Allow;
 
-	@Column(name = "TK5_Allow")
+	@Column(name = "Is_TK5_Allow")
 	private Integer tk5Allow;
 
-	@Column(name = "TK6_Allow")
+	@Column(name = "Is_TK6_Allow")
 	private Integer tk6Allow;
 
-	@Column(name = "TK7_Allow")
+	@Column(name = "Is_TK7_Allow")
 	private Integer tk7Allow;
 
-	@Column(name = "TK8_Allow")
+	@Column(name = "Is_TK8_Allow")
 	private Integer tk8Allow;
 
-	@Column(name = "TK9_Allow")
+	@Column(name = "Is_TK9_Allow")
 	private Integer tk9Allow;
 
-	@Column(name = "TK10_Allow")
+	@Column(name = "Is_TK10_Allow")
 	private Integer tk10Allow;
 
-	@Column(name = "TK1_Req")
+	@Column(name = "Is_TK1_Req")
 	private Integer tk1Req;
 
-	@Column(name = "TK2_Req")
+	@Column(name = "Is_TK2_Req")
 	private Integer tk2Req;
 
-	@Column(name = "TK3_Req")
+	@Column(name = "Is_TK3_Req")
 	private Integer tk3Req;
 
-	@Column(name = "TK4_Req")
+	@Column(name = "Is_TK4_Req")
 	private Integer tk4Req;
 
-	@Column(name = "TK5_Req")
+	@Column(name = "Is_TK5_Req")
 	private Integer tk5Req;
 
-	@Column(name = "TK6_Req")
+	@Column(name = "Is_TK6_Req")
 	private Integer tk6Req;
 
-	@Column(name = "TK7_Req")
+	@Column(name = "Is_TK7_Req")
 	private Integer tk7Req;
 
-	@Column(name = "TK8_Req")
+	@Column(name = "Is_TK8_Req")
 	private Integer tk8Req;
 
-	@Column(name = "TK9_Req")
+	@Column(name = "Is_TK9_Req")
 	private Integer tk9Req;
 
-	@Column(name = "TK10_Req")
+	@Column(name = "Is_TK10_Req")
 	private Integer tk10Req;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
-	
-	
+
 	public Long getTrackingKeySetId() {
 		return trackingKeySetId;
 	}

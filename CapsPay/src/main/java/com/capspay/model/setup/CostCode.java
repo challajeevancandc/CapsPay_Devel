@@ -28,40 +28,40 @@ public class CostCode implements Serializable {
 	@Column(name = "idcost_code")
 	private Long costCodeId;
 	
-	@Column(name = "idEor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 	
-	@Column(name = "tk1_val")
+	@Column(name = "Tk1_Val")
 	private String tk1Value;
 	
-	@Column(name = "tk2_val")
+	@Column(name = "Tk2_Val")
 	private String tk2Value;
 	
-	@Column(name = "tk3_val")
+	@Column(name = "Tk3_Val")
 	private String tk3Value;
 	
-	@Column(name = "tk4_val")
+	@Column(name = "Tk4_Val")
 	private String tk4Value;
 	
-	@Column(name = "tk5_val")
+	@Column(name = "Tk5_Val")
 	private String tk5Value;
 	
-	@Column(name = "tk6_val")
+	@Column(name = "Tk6_Val")
 	private String tk6Value;
 	
-	@Column(name = "tk7_val")
+	@Column(name = "Tk7_Val")
 	private String tk7Value;
 	
-	@Column(name = "tk8_val")
+	@Column(name = "Tk8_Val")
 	private String tk8Value;
 	
-	@Column(name = "tk9_val")
+	@Column(name = "Tk9_Val")
 	private String tk9Value;
 	
-	@Column(name = "tk10_val")
+	@Column(name = "Tk10_Val")
 	private String tk10Value;
 	
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 	
 	@Column(name = "acct_type")
@@ -70,7 +70,7 @@ public class CostCode implements Serializable {
 	@Column(name = "Deleted")
 	private int deleted;
 	
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private int updateCount;
 	
 	@Column(name = "update_datetime")

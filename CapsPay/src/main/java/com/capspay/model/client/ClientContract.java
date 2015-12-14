@@ -8,42 +8,33 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
-@NamedQueries({ 
-	@NamedQuery(name = "ClientContract.getClientContractsList", 
-			query = "SELECT c FROM ClientContract c WHERE c.deleted = 0 AND c.clientId=:clientId") 
-	})
-
 @Entity
-@Table(name = "cl_client_contract")
+@Table(name = "Cl_Client_Contract")
 public class ClientContract implements Serializable {
 
 	private static final long serialVersionUID = -2254167258027027210L;
 
-	public static String GET_CLIENT_CONTRACT_LIST = "ClientContract.getClientContractsList";
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idClient_contract")
+	@Column(name = "Client_Contract_Id")
 	private Long clientContractId;
 
-	@Column(name = "idClient")
+	@Column(name = "Client_Id")
 	private Long clientId;
 
 	@Column(name = "idContract")
 	private Long contractId;
 
 	@Column(name = "Deleted")
-	private int deleted = 0;
+	private int deleted;
 
-	@Column(name = "update_count")
-	private int updateCount = 0;
+	@Column(name = "Update_Count")
+	private int updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -53,11 +44,7 @@ public class ClientContract implements Serializable {
 	}
 
 	public void setClientContractId(Long clientContractId) {
-		if(clientContractId == null){
-			this.clientContractId = 0L;
-		}else{
-			this.clientContractId = clientContractId;
-		}
+		this.clientContractId = clientContractId;
 	}
 
 	public Long getClientId() {

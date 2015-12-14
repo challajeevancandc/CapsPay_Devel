@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for rules - Fringe Type
  * 
  * @author svangara
  * 
@@ -22,8 +21,9 @@ import javax.persistence.Table;
 	@NamedQuery(name = "FringeType.getFringeTypeComboList", 
 					query = "SELECT f FROM FringeType f WHERE f.deleted = 0 ORDER BY f.fringeType, f.fringeSubType ") 
 })
+
 @Entity
-@Table(name = "fr_fringe_type")
+@Table(name = "Fr_Fringe_Type")
 public class FringeType implements Serializable {
 
 	private static final long serialVersionUID = 8278414424838695680L;
@@ -32,96 +32,88 @@ public class FringeType implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idfr_fringe_type")
+	@Column(name = "Fr_Fringe_Type_Id")
 	private Long fringeTypeId;
 
-	@Column(name = "fringe_type")
+	@Column(name = "Fringe_Type")
 	private String fringeType;
 
-	@Column(name = "fringe_sub_type")
+	@Column(name = "Fringe_Sub_Type")
 	private String fringeSubType;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "lia_gl_acct")
+	@Column(name = "Lia_Gl_Acct")
 	private String liableGLAccount;
 
-	@Column(name = "print_order")
+	@Column(name = "Print_Order")
 	private Integer printOrder;
 
-	@Column(name = "calc_order")
+	@Column(name = "Calc_Order")
 	private Integer calcOrder;
 
-	@Column(name = "is_holiday")
+	@Column(name = "Is_Holiday")
 	private Integer isHoliday;
 
-	@Column(name = "is_vacation")
+	@Column(name = "Is_Vacation")
 	private Integer isVacation;
 
-	@Column(name = "is_pension")
+	@Column(name = "Is_Pension")
 	private Integer isPension;
 
-	@Column(name = "is_welfare")
+	@Column(name = "Is_Welfare")
 	private Integer isWelfare;
 
-	@Column(name = "is_annuity")
+	@Column(name = "Is_Annuity")
 	private Integer isAnnuity;
 
-	@Column(name = "is_401k")
+	@Column(name = "Is_401K")
 	private Integer is401k;
 
-	@Column(name = "tk1_val")
+	@Column(name = "Tk1_Val")
 	private String tk1Val;
 
-	@Column(name = "tk2_val")
+	@Column(name = "Tk2_Val")
 	private String tk2Val;
 
-	@Column(name = "tk3_val")
+	@Column(name = "Tk3_Val")
 	private String tk3Val;
 
-	@Column(name = "tk4_val")
+	@Column(name = "Tk4_Val")
 	private String tk4Val;
 
-	@Column(name = "tk5_val")
+	@Column(name = "Tk5_Val")
 	private String tk5Val;
 
-	@Column(name = "tk6_val")
+	@Column(name = "Tk6_Val")
 	private String tk6Val;
-	
-	@Column(name = "tk7_val")
-	private String tk7Val;
-	
-	@Column(name = "tk8_val")
-	private String tk8Val;
-	
-	@Column(name = "tk9_val")
-	private String tk9Val;
-	
-	@Column(name = "tk10_val")
-	private String tk10Val;
-	
-	@Column(name = "Deleted")
-	private Integer deleted = 0;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Tk7_Val")
+	private String tk7Val;
+
+	@Column(name = "Tk8_Val")
+	private String tk8Val;
+
+	@Column(name = "Tk9_Val")
+	private String tk9Val;
+
+	@Column(name = "Tk10_Val")
+	private String tk10Val;
+
+	@Column(name = "Deleted")
+	private Integer deleted;
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	/*public BigInteger getFringeTypeId() {
-		return fringeTypeId;
-	}
 
-	public void setFringeTypeId(BigInteger fringeTypeId) {
-		this.fringeTypeId = fringeTypeId;
-	}*/
-
-	
 	public String getFringeType() {
 		return fringeType;
 	}
@@ -309,18 +301,6 @@ public class FringeType implements Serializable {
 		this.tk10Val = tk10Val;
 	}
 
-	public Integer getDeleted() {
-		return deleted;
-	}
-
-	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
-	}
-
 	public Integer getUpdateCount() {
 		return updateCount;
 	}
@@ -329,17 +309,20 @@ public class FringeType implements Serializable {
 		this.updateCount = updateCount;
 	}
 
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

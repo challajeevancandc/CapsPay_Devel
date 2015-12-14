@@ -12,75 +12,74 @@ import javax.persistence.Table;
 
 /**
  * @author apuppala
- *
+ * 
  */
 
 @Entity
-@Table(name = "hg_consec_day_rule_assignment")
+@Table(name = "Hg_Consec_Day_Rule_Assignment")
 public class ConsecDayRuleAssignment implements Serializable {
 
-	
 	private static final long serialVersionUID = 6718001154893605989L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_consec_day_rule_assignment")
+	@Column(name = "Hg_Consec_Day_Rule_Assignment_Id")
 	private Long consecutiveDayRuleAssignmentId;
-	
+
 	@Column(name = "idContract")
 	private Long contractId;
-	
-	@Column(name = "unworked_day_type")
+
+	@Column(name = "Unworked_Day_Type")
 	private String dayType;
-	
-	@Column(name = "work_status_desc")
+
+	@Column(name = "Work_Status_Desc")
 	private String workStatusDescription;
-	
-	@Column(name = "day_number")
+
+	@Column(name = "Day_Number")
 	private String dayNumber;
-	
-	@Column(name = "day_of_week")
+
+	@Column(name = "Day_Of_Week")
 	private String dayOfWeek;
-	
-	@Column(name = "idUnionContract")
+
+	@Column(name = "Union_Contract_Id")
 	private Long contractUnionId;
-	
-	@Column(name = "idSchedule")
+
+	@Column(name = "Schedule_Id")
 	private Long contractUnionScheduleId;
-	
-	@Column(name = "idScheduleOccupation")
+
+	@Column(name = "Schedule_Occupation_Id")
 	private Long contractUnionScheduleOccupationId;
-	
-	@Column(name = "contract_type")
+
+	@Column(name = "Contract_Type")
 	private String contractType;
-	
-	@Column(name = "work_zone")
+
+	@Column(name = "Work_Zone")
 	private String workZone;
-	
-	@Column(name = "prod")
+
+	@Column(name = "Is_Prod")
 	private String prod;
-	
-	@Column(name = "budget")
+
+	@Column(name = "Budget")
 	private String budget;
-	
-	@Column(name = "project_category")
+
+	@Column(name = "Project_Category")
 	private String projectCategory;
-	
-	@Column(name = "project_special_rule")
+
+	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
-	
-	@Column(name = "idhg_consec_day_rule")
+
+	@Column(name = "Hg_Consec_Day_Rule_Id")
 	private Long consecutiveDayRuleId;
-	
+
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
-	
+	private Integer deleted;
+
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date(); 
-	
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
-	
+	private Date updateDatetime;
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
+
 	@Column(name = "update_user")
 	private Long updateUser;
 

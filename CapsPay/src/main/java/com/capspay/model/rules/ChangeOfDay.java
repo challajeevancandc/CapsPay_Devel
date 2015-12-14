@@ -25,35 +25,33 @@ import javax.persistence.Table;
 	                      query="SELECT c FROM ChangeOfDay c WHERE c.deleted = 0 ORDER BY c.ruleName, c.description ")
 })
 
-
 @Entity
-@Table(name = "hg_change_of_day_rule")
+@Table(name = "Hg_Change_Of_Day_Rule")
 public class ChangeOfDay implements Serializable {
 
 	private static final long serialVersionUID = 5718465548263712175L;
 
 	public static final String GET_CHANGE_OF_DAY_COMBO_LIST_BY_RULES = "ChangeOfDay.getChangeOfDayComboListByRules";
 	public static final String GET_CHANGE_OF_DAY_LIST = "ChangeOfDay.getChangeOfDayList";
-	
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_change_of_day_rule")
+	@Column(name = "Hg_Change_Of_Day_Rule_Id")
 	private Long changeOfDayRuleId;
 
-	@Column(name = "rule_name")
+	@Column(name = "Rule_Name")
 	private String ruleName;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description = "";
 
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")
@@ -61,11 +59,6 @@ public class ChangeOfDay implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
-
-//	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-//	@JoinColumn(name="idhg_change_of_day_rule")
-//	List<ChangeOfDayRuleDetail> changeofDayDetailList;
-	
 
 	public String getRuleName() {
 		return ruleName;
@@ -104,7 +97,7 @@ public class ChangeOfDay implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-	
+
 		this.deleted = deleted;
 	}
 
@@ -114,7 +107,7 @@ public class ChangeOfDay implements Serializable {
 
 	public void setUpdateCount(Integer updateCount) {
 
-			this.updateCount = updateCount;
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -133,14 +126,5 @@ public class ChangeOfDay implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	/*public List<ChangeOfDayRuleDetail> getChangeofDayDetailList() {
-		return changeofDayDetailList;
-	}
 
-	public void setChangeofDayDetailList(
-			List<ChangeOfDayRuleDetail> changeofDayDetailList) {
-		this.changeofDayDetailList = changeofDayDetailList;
-	}*/
-
-	
 }

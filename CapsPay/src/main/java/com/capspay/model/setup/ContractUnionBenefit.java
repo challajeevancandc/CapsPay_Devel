@@ -22,53 +22,53 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "hg_union_contract_benefit_group")
+@Table(name = "Hg_Union_Contract_Benefit_Group")
 public class ContractUnionBenefit implements Serializable {
 
 	private static final long serialVersionUID = -7622800287536192442L;
-	
+
 	public static final String GET_CONTRACT_UNION_BENEFIT_LIST = "ContractUnionBenefit.getContractUnionBenefitList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idunion_contract_benefit_group")
+	@Column(name = "Union_Contract_Benefit_Group_Id")
 	private Long contractUnionBenefitId;
-	
-	@Column(name = "idUnionContract")
+
+	@Column(name = "Union_Contract_Id")
 	private Long contractUnionId;
-	
-	@Column(name = "idbenefit_group")
+
+	@Column(name = "Benefit_Group_Id")
 	private Long benefitGroupId;
-	
-	@Column(name = "effective_date")
+
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
-	
-	@Column(name = "union_code")
+
+	@Column(name = "Union_Code")
 	private String unionCode;
-	
-	@Column(name = "rate_group")
+
+	@Column(name = "Rate_Group")
 	private String rateGroup;
-	
-	@Column(name = "production_code")
+
+	@Column(name = "Production_Code")
 	private String productionCode;
-	
+
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
-	
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
-	
+	private Integer deleted;
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
+
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
-	
-	@Column(name = "create_datetime", updatable = false)
+	private Date updateDatetime;
+
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idbenefit_group", updatable = false, insertable = false)
+	@JoinColumn(name = "Benefit_Group_Id", updatable = false, insertable = false)
 	BenefitGroup benefitGroupObj;
 
 	public Long getContractUnionBenefitId() {
@@ -174,5 +174,5 @@ public class ContractUnionBenefit implements Serializable {
 	public void setBenefitGroupObj(BenefitGroup benefitGroupObj) {
 		this.benefitGroupObj = benefitGroupObj;
 	}
-	
+
 }

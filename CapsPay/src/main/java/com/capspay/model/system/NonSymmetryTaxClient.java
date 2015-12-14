@@ -11,26 +11,26 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "pr_tax_non_symmetry_client")
+@Table(name = "Pr_Tax_Non_Symmetry_Client")
 public class NonSymmetryTaxClient implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idtax_non_symmetry_client")
+	@Column(name = "Tax_Non_Symmetry_Client_Id")
 	private Long nonSymmetryTaxClientId;
 
-	@Column(name = "idtax_non_symmetry")
+	@Column(name = "Tax_Non_Symmetry_Id")
 	private Long nonSymmetryTaxId;
-	
-	@Column(name = "idclient")
+
+	@Column(name = "Client_Id")
 	private Long clientId;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")

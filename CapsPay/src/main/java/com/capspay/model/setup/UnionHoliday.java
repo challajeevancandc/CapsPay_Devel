@@ -33,7 +33,7 @@ public class UnionHoliday implements Serializable {
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
 	
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount = 0;
 	
 	@Column(name = "update_datetime")

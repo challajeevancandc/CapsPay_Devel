@@ -12,131 +12,133 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "pr_tax_non_symmetry")
+@Table(name = "Pr_Tax_Non_Symmetry")
 public class NonSymmetryTax implements Serializable {
 
 	private static final long serialVersionUID = 6645214309684350773L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idtax_non_symmetry")
+	@Column(name = "Tax_Non_Symmetry_Id")
 	private Long nonSymmetryTaxId;
 
-	@Column(name = "idTax_type")
+	@Column(name = "Tax_Type_Id")
 	private Long taxTypeId;
 
-	@Column(name = "idTax_type_to_replace")
+	@Column(name = "Tax_Type_To_Replace_Id")
 	private Long taxTypeToReplaceId;
 
-	@Column(name = "idEor")
-	private Long eorId;
+	/*
+	 * @Column(name = "Eor_Id") 
+	 * private Long eorId;
+	 */
 
-	@Column(name = "is_all_employee_types_except_corps")
+	@Column(name = "Is_All_Employee_Types_Except_Corps")
 	private Integer isAllEmployeeTypesExceptCorporation;
 
-	@Column(name = "idemployee_type")
+	@Column(name = "Employee_Type_Id")
 	private Long employeeTypeId;
 
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
 
-	@Column(name = "calc_on")
+	@Column(name = "Calc_On")
 	private String calculateOn;
 
-	@Column(name = "calc_by")
+	@Column(name = "Calc_By")
 	private String calculateBy;
 
-	@Column(name = "is_flat")
+	@Column(name = "Is_Flat")
 	private Integer isFlat;
 
-	@Column(name = "is_eor_tax")
+	@Column(name = "Is_Eor_Tax")
 	private Integer isEorTax;
 
-	@Column(name = "is_billing_tax")
+	@Column(name = "Is_Billing_Tax")
 	private Integer isBillingTax;
 
-	@Column(name = "is_exclude_client")
+	@Column(name = "Is_Exclude_Client")
 	private Integer isExcludeClient;
 
-	@Column(name = "tax_rate", precision = 9, scale = 6)
+	@Column(name = "Tax_Rate", precision = 9, scale = 6)
 	private BigDecimal taxRate;
 
-	@Column(name = "wage_min_d", precision = 9, scale = 2)
+	@Column(name = "Wage_Min_D", precision = 9, scale = 2)
 	private BigDecimal wageMinimumDay;
 
-	@Column(name = "wage_min_w", precision = 9, scale = 2)
+	@Column(name = "Wage_Min_W", precision = 9, scale = 2)
 	private BigDecimal wageMinimumWeek;
 
-	@Column(name = "wage_min_bw", precision = 9, scale = 2)
+	@Column(name = "Wage_Min_Bw", precision = 9, scale = 2)
 	private BigDecimal wageMinimumByWeekly;
 
-	@Column(name = "wage_min_sm", precision = 9, scale = 2)
+	@Column(name = "Wage_Min_Sm", precision = 9, scale = 2)
 	private BigDecimal wageMinimumSemiMonthly;
 
-	@Column(name = "wage_min_m", precision = 9, scale = 2)
+	@Column(name = "Wage_Min_M", precision = 9, scale = 2)
 	private BigDecimal wageMinimumMonthly;
 
-	@Column(name = "wage_min_q", precision = 9, scale = 2)
+	@Column(name = "Wage_Min_Q", precision = 9, scale = 2)
 	private BigDecimal wageMinimumQuarterly;
 
-	@Column(name = "wage_min_sa", precision = 9, scale = 2)
+	@Column(name = "Wage_Min_Sa", precision = 9, scale = 2)
 	private BigDecimal wageMinimumSemiAnnual;
 
-	@Column(name = "wage_min_a", precision = 9, scale = 2)
+	@Column(name = "Wage_Min_A", precision = 9, scale = 2)
 	private BigDecimal wageMinimumAnnual;
 
-	@Column(name = "wage_base_d", precision = 9, scale = 2)
+	@Column(name = "Wage_Base_D", precision = 9, scale = 2)
 	private BigDecimal wageBaseDay;
 
-	@Column(name = "wage_base_w", precision = 9, scale = 2)
+	@Column(name = "Wage_Base_W", precision = 9, scale = 2)
 	private BigDecimal wageBaseWeek;
 
-	@Column(name = "wage_base_bw", precision = 9, scale = 2)
+	@Column(name = "Wage_Base_Bw", precision = 9, scale = 2)
 	private BigDecimal wageBaseByWeekly;
 
-	@Column(name = "wage_base_sm", precision = 9, scale = 2)
+	@Column(name = "Wage_Base_Sm", precision = 9, scale = 2)
 	private BigDecimal wageBaseSemiMonthly;
 
-	@Column(name = "wage_base_m", precision = 9, scale = 2)
+	@Column(name = "Wage_Base_M", precision = 9, scale = 2)
 	private BigDecimal wageBaseMonthly;
 
-	@Column(name = "wage_base_q", precision = 9, scale = 2)
+	@Column(name = "Wage_Base_Q", precision = 9, scale = 2)
 	private BigDecimal wageBaseQuarterly;
 
-	@Column(name = "wage_base_sa", precision = 9, scale = 2)
+	@Column(name = "Wage_Base_Sa", precision = 9, scale = 2)
 	private BigDecimal wageBaseSemiAnnual;
 
-	@Column(name = "wage_base_a", precision = 9, scale = 2)
+	@Column(name = "Wage_Base_A", precision = 9, scale = 2)
 	private BigDecimal wageBaseAnnual;
 
-	@Column(name = "is_based_on_location")
+	@Column(name = "Is_Based_On_Location")
 	private Integer isBasedOnLocation;
 
-	@Column(name = "is_credit_FWT")
+	@Column(name = "Is_Credit_Fwt")
 	private Integer isCreditFWT;
 
-	@Column(name = "is_replace_other_local_tax")
+	@Column(name = "Is_Replace_Other_Local_Tax")
 	private Integer isReplaceOtherLocalTax;
 
-	@Column(name = "country")
+	@Column(name = "Country")
 	private String country;
 
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 
-	@Column(name = "wcomp_type_code")
+	@Column(name = "Wcomp_Type_Code")
 	private String workersCompensationTypeCode;
 
-	@Column(name = "exclude_wcomp_type_code")
+	@Column(name = "Exclude_Wcomp_Type_Code")
 	private String excludeWorkersCompensationTypeCode;
 
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
 	@Column(name = "Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")
@@ -169,19 +171,20 @@ public class NonSymmetryTax implements Serializable {
 		this.taxTypeToReplaceId = taxTypeToReplaceId;
 	}
 
-	public Long getEorId() {
+/*	public Long getEorId() {
 		return eorId;
 	}
 
 	public void setEorId(Long eorId) {
 		this.eorId = eorId;
-	}
+	}*/
 
 	public Integer getIsAllEmployeeTypesExceptCorporation() {
 		return isAllEmployeeTypesExceptCorporation;
 	}
 
-	public void setIsAllEmployeeTypesExceptCorporation(Integer isAllEmployeeTypesExceptCorporation) {
+	public void setIsAllEmployeeTypesExceptCorporation(
+			Integer isAllEmployeeTypesExceptCorporation) {
 		this.isAllEmployeeTypesExceptCorporation = isAllEmployeeTypesExceptCorporation;
 	}
 
@@ -429,7 +432,8 @@ public class NonSymmetryTax implements Serializable {
 		return workersCompensationTypeCode;
 	}
 
-	public void setWorkersCompensationTypeCode(String workersCompensationTypeCode) {
+	public void setWorkersCompensationTypeCode(
+			String workersCompensationTypeCode) {
 		this.workersCompensationTypeCode = workersCompensationTypeCode;
 	}
 
@@ -437,7 +441,8 @@ public class NonSymmetryTax implements Serializable {
 		return excludeWorkersCompensationTypeCode;
 	}
 
-	public void setExcludeWorkersCompensationTypeCode(String excludeWorkersCompensationTypeCode) {
+	public void setExcludeWorkersCompensationTypeCode(
+			String excludeWorkersCompensationTypeCode) {
 		this.excludeWorkersCompensationTypeCode = excludeWorkersCompensationTypeCode;
 	}
 

@@ -20,13 +20,13 @@ public class ContractUnionScheduleOccupation implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idScheduleOccupation")
+	@Column(name = "Schedule_Occupation_Id")
 	private Long contractUnionScheduleOccupationId;
 	
-	@Column(name = "idSchedule")
+	@Column(name = "Schedule_Id")
 	private Long contractUnionScheduleId;
 	
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 	
 	@Column(name = "occ_code")
@@ -59,7 +59,7 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	@Column(name = "union_occ_code")
 	private String unionOccupationCode;
 	
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 	
 	@Column(name = "is_talent")
@@ -77,7 +77,7 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 	
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 	
 	@Column(name = "Deleted")

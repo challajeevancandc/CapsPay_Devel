@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up contracts
  * 
  * @author pdevi
  * 
@@ -26,11 +25,11 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "hg_contract")
+@Table(name = "Hg_Contract")
 public class Contract implements Serializable {
 
 	private static final long serialVersionUID = -2747109586129976240L;
-	
+
 	public static final String GET_CONTRACT_COMBO_LIST = "Contract.getContractComboList";
 
 	@Id
@@ -38,77 +37,77 @@ public class Contract implements Serializable {
 	@Column(name = "idContract")
 	private Long contractId;
 
-	@Column(name = "contract_name")
+	@Column(name = "Contract_Name")
 	private String contractName;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "contract_type")
+	@Column(name = "Contract_Type")
 	private String contractType;
 
-	@Column(name = "gold_time_supported")
-	private Integer goldTimeSupported = 0;
+	@Column(name = "Is_Gold_Time_Supported")
+	private Integer goldTimeSupported;
 
-	@Column(name = "time_rounding_day_mins")
-	private Integer timeRoundingDayMins = 0;
+	@Column(name = "Time_Rounding_Day_Mins")
+	private Integer timeRoundingDayMins;
 
-	@Column(name = "time_rounding_punch_mins")
-	private Integer timeRoundingPunchMins = 0;
+	@Column(name = "Time_Rounding_Punch_Mins")
+	private Integer timeRoundingPunchMins;
 
-	@Column(name = "ot_rounding_mins")
-	private Integer otRoundingMins = 0;
+	@Column(name = "Ot_Rounding_Mins")
+	private Integer otRoundingMins;
 
-	@Column(name = "travel_hours_min")
+	@Column(name = "Travel_Hours_Min")
 	private String travelHoursMin;
 
-	@Column(name = "travel_hours_max")
+	@Column(name = "Travel_Hours_Max")
 	private String travelHoursMax;
 
-	@Column(name = "am_contract_type")
+	@Column(name = "Am_Contract_Type")
 	private String amContractType;
 
-	@Column(name = "prev_wk_consec_days")
-	private Integer isPrevWeekConsecDays = 0;
+	@Column(name = "Is_Prev_Wk_Consec_Days")
+	private Integer isPrevWeekConsecDays;
 
-	@Column(name = "sunday_is_day_7")
-	private Integer isSundayIsDay7 = 0;
+	@Column(name = "Is_Sunday_Is_Day_7")
+	private Integer isSundayIsDay7;
 
-	@Column(name = "calc_fringes")
-	private Integer isCalcFringes = 0;
+	@Column(name = "Is_Calc_Fringes")
+	private Integer isCalcFringes;
 
-	@Column(name = "does_not_require_hire_locations")
-	private Integer isDoesNotRequireHireLocations = 0;
+	@Column(name = "Is_Hire_Locations_Not_Required")
+	private Integer isDoesNotRequireHireLocations;
 
-	@Column(name = "same_bump_on_premium_day")
-	private Integer isSameBumpOnPremiumDays = 0;
+	@Column(name = "Is_Same_Bump_On_Premium_Day")
+	private Integer isSameBumpOnPremiumDays;
 
-	@Column(name = "ndb_allowed")
-	private Integer isNdbAllowed = 0;
+	@Column(name = "Is_Ndb_Allowed")
+	private Integer isNdbAllowed;
 
-	@Column(name = "is_half_day_allowed")
-	private Integer isHalfDayAllowed = 0;
+	@Column(name = "Is_Half_Day_Allowed")
+	private Integer isHalfDayAllowed;
 
-	@Column(name = "is_force_prem_ot_based_10")
-	private Integer isForcePremOtBased10 = 0;
+	@Column(name = "Is_Force_Prem_Ot_Based_10")
+	private Integer isForcePremOtBased10;
 
-	@Column(name = "is_hide_drive_time")
-	private Integer isHideDriveTime = 0;
+	@Column(name = "Is_Hide_Drive_Time")
+	private Integer isHideDriveTime;
 
-	@Column(name = "is_non_union")
-	private Integer isNonUnion = 0;
+	@Column(name = "Is_Non_Union")
+	private Integer isNonUnion;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
 	public Long getContractId() {
 		return contractId;
@@ -146,8 +145,7 @@ public class Contract implements Serializable {
 		return isDoesNotRequireHireLocations;
 	}
 
-	public void setIsDoesNotRequireHireLocations(
-			Integer isDoesNotRequireHireLocations) {
+	public void setIsDoesNotRequireHireLocations(Integer isDoesNotRequireHireLocations) {
 		this.isDoesNotRequireHireLocations = isDoesNotRequireHireLocations;
 	}
 

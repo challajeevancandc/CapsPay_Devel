@@ -13,29 +13,29 @@ import javax.persistence.Table;
 @Entity
 @Table(name = "sys_system_status")
 public class SystemStatus implements Serializable {
-	
-	private static final long serialVersionUID = 1L;
+
+	private static final long serialVersionUID = -8871794287895807928L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idsystem_status")
+	@Column(name = "System_Status_Id")
 	private Long systemStatusId;
-	
-	@Column(name = "is_system_down")
+
+	@Column(name = "Is_System_Down")
 	private Integer isSystemDown;
-	
-	@Column(name = "system_message")
+
+	@Column(name = "System_Message")
 	private String systemMessage;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted;
-	
-	@Column(name = "update_count")
+
+	@Column(name = "Update_Count")
 	private Integer updateCount;
-	
+
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
-	
+	private Date updateDatetime;
+
 	@Column(name = "update_user")
 	private Long updateUser;
 
@@ -94,5 +94,5 @@ public class SystemStatus implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
 }

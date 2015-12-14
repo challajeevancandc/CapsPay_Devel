@@ -33,7 +33,7 @@ public class RoleSecurablesMapping implements Serializable {
 	@Column(name = "Deleted")
 	private int deleted = 0;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private int updateCount;
 
 	@Column(name = "update_user")

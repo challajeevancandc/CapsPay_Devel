@@ -21,78 +21,78 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "hg_scale_rate")
+@Table(name = "Hg_Scale_Rate")
 public class ContractUnionScheduleOccupationScale implements Serializable {
 
 	private static final long serialVersionUID = 7676544399357183838L;
 
 	public static final String GET_CONTRACT_UNION_SCHEDULE_OCCUPATION_SCALE_LIST = "ContractUnionScheduleOccupationScale.getContractUnionScheduleOccupationScaleList";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idScale_rate")
+	@Column(name = "Scale_Rate_Id")
 	private Long contractUnionScheduleOccupationScaleId;
-	
-	@Column(name = "idScheduleOccupation")
+
+	@Column(name = "Schedule_Occupation_Id")
 	private Long contractUnionScheduleOccupationId;
-	
-	@Column(name = "prod")
+
+	@Column(name = "Is_Prod")
 	private String prod;
-	
-	@Column(name = "contract_type")
+
+	@Column(name = "Contract_Type")
 	private String contractType;
-	
-	@Column(name = "scale_rate", precision = 20, scale = 6)
+
+	@Column(name = "Scale_Rate", precision = 20, scale = 6)
 	private BigDecimal scaleRate;
-	
-	@Column(name = "distant_scale_rate", precision = 20, scale = 6)
+
+	@Column(name = "Distant_Scale_Rate", precision = 20, scale = 6)
 	private BigDecimal distantScaleRate;
-	
-	@Column(name = "rate_units")
+
+	@Column(name = "Rate_Units")
 	private String rateUnits;
-	
-	@Column(name = "hourly_scale_rate", precision = 20, scale = 6)
+
+	@Column(name = "Hourly_Scale_Rate", precision = 20, scale = 6)
 	private BigDecimal hourlyScaleRate;
-	
-	@Column(name = "distant_hourly_scale_rate", precision = 20, scale = 6)
+
+	@Column(name = "Distant_Hourly_Scale_Rate", precision = 20, scale = 6)
 	private BigDecimal distantHourlyScaleRate;
-	
-	@Column(name = "benefit_hourly_scale_rate", precision = 20, scale = 6)
+
+	@Column(name = "Benefit_Hourly_Scale_Rate", precision = 20, scale = 6)
 	private BigDecimal benefitHourlyScaleRate;
-	
-	@Column(name = "hourly_scale_OT_rate", precision = 9, scale = 2)
+
+	@Column(name = "Hourly_Scale_Ot_Rate", precision = 9, scale = 2)
 	private BigDecimal hourlyScaleOtRate;
-	
-	@Column(name = "distant_hourly_scale_OT_rate", precision = 9, scale = 2)
+
+	@Column(name = "Distant_Hourly_Scale_Ot_Rate", precision = 9, scale = 2)
 	private BigDecimal distantHourlyScaleOtRate;
-	
-	@Column(name = "scale_prod_fee", precision = 9, scale = 2)
+
+	@Column(name = "Scale_Prod_Fee", precision = 9, scale = 2)
 	private BigDecimal scaleProdFee;
-	
-	@Column(name = "distant_scale_prod_fee", precision = 9, scale = 2)
+
+	@Column(name = "Distant_Scale_Prod_Fee", precision = 9, scale = 2)
 	private BigDecimal distantScaleProdFee;
-	
-	@Column(name = "scale_prod_fee_units")
+
+	@Column(name = "Scale_Prod_Fee_Units")
 	private String scaleProdFeeUnits;
-	
-	@Column(name = "effective_date")
+
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
-	
-	@Column(name = "import_datetime")
+
+	@Column(name = "Import_Datetime")
 	private Date importDatetime;
-	
-	@Column(name = "import_file_name")
+
+	@Column(name = "Import_File_Name")
 	private String importFileName;
-	
+
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
-	
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
-	
+	private Integer deleted;
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
+
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
-	
+	private Date updateDatetime;
+
 	@Column(name = "update_user")
 	private Long updateUser;
 

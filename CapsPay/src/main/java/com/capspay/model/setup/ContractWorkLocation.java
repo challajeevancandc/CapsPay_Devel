@@ -18,7 +18,6 @@ import javax.persistence.Table;
 import com.capspay.model.system.Location;
 
 /**
- * model for set up Contract Work Location
  * 
  * @author svangara
  * 
@@ -33,9 +32,9 @@ import com.capspay.model.system.Location;
 public class ContractWorkLocation implements Serializable {
 
 	private static final long serialVersionUID = 6669989610937487808L;
-	
+
 	public static final String GET_CONTRACT_WORK_LOCATION_LIST = "ContractWorkLocation.getContractWorkLocationsList";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idContract_work_location")
@@ -48,13 +47,13 @@ public class ContractWorkLocation implements Serializable {
 	private Long contractId;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -126,5 +125,5 @@ public class ContractWorkLocation implements Serializable {
 	public void setLocationObj(Location locationObj) {
 		this.locationObj = locationObj;
 	}
-	
+
 }

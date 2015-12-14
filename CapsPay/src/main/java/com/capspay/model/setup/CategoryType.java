@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up CategoryType
  * 
  * @author apuppala
  * 
@@ -22,56 +21,49 @@ import javax.persistence.Table;
 		@NamedQuery(name = "CategoryType.getCategoryTypeList",
 								query = "SELECT c FROM CategoryType c WHERE c.deleted = 0 AND c.eorId = :eorId ORDER BY c.categoryType") 
 		})
+
 @Entity
-@Table(name = "cc_cat_type")
+@Table(name = "Cc_Cat_Type")
 public class CategoryType implements Serializable {
 
 	private static final long serialVersionUID = 3390364342172578954L;
-	
+
 	public static final String GET_CATEGORY_TYPE_LIST = "CategoryType.getCategoryTypeList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idcat_type")
+	@Column(name = "Cat_Type_Id")
 	private Long categoryTypeId;
 
-	@Column(name = "idEor")
+	@Column(name = "Eor_Id")
 	private Long eorId;
 
-	@Column(name = "cat_type")
+	@Column(name = "Cat_Type")
 	private String categoryType;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	
-	
 	public Long getCategoryTypeId() {
 		return categoryTypeId;
 	}
 
 	public void setCategoryTypeId(Long categoryTypeId) {
-		 if(categoryTypeId == null){
-             this.categoryTypeId =0L;
-        }else{
 		this.categoryTypeId = categoryTypeId;
-        }
 	}
 
-	
-	
 	public Long getEorId() {
 		return eorId;
 	}
@@ -91,13 +83,9 @@ public class CategoryType implements Serializable {
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
-	
-	public void setUpdateDatetime(Date updateDateTime) {
-		if (updateDateTime == null) {
-			this.updateDatetime = new Date();
-		} else {
-			this.updateDatetime = updateDateTime;
-		}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
 	public String getDescription() {
@@ -113,11 +101,7 @@ public class CategoryType implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -125,22 +109,9 @@ public class CategoryType implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
-	/*public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
-	}
-*/
 	public Long getUpdateUser() {
 		return updateUser;
 	}

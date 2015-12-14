@@ -6,91 +6,91 @@ import java.util.Date;
 import javax.persistence.Column;
 
 //@Entity
-//@Table(name = "pr_tax_type")
+//@Table(name = "Pr_Tax_Type")
 public class TaxType implements Serializable {
 
 	private static final long serialVersionUID = 6987740888994978208L;
 	
-	@Column(name = "idTax_type")
+	@Column(name = "Tax_Type_Id")
 	private Long taxTypeId;
 	
-	@Column(name = "tax_type")
+	@Column(name = "Tax_Type")
 	private String taxType;
 	
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 	
-	@Column(name = "idSymmetry")
+	@Column(name = "Symmetry_Id")
 	private Long symmetryId;
 	
-	@Column(name = "overhead_type")
+	@Column(name = "Overhead_Type")
 	private String overheadType;
 	
-	@Column(name = "overhead_type_cc")
+	@Column(name = "Overhead_Type_Cc")
 	private String overheadTypeCc;
 	
-	@Column(name = "overhead_type_uf")
+	@Column(name = "Overhead_Type_Uf")
 	private String overheadTypeUf;
 	
-	@Column(name = "state")
+	@Column(name = "State")
 	private String state;
 	
-	@Column(name = "is_employer")
+	@Column(name = "Is_Employer")
 	private int isEmployer = 0;
 	
-	@Column(name = "is_fed")
+	@Column(name = "Is_Fed")
 	private int isFed = 0;
 	
-	@Column(name = "is_state")
+	@Column(name = "Is_State")
 	private int isState = 0;
 	
-	@Column(name = "is_local")
+	@Column(name = "Is_Local")
 	private int isLocal = 0;
 	
-	@Column(name = "is_symmetry")
+	@Column(name = "Is_Symmetry")
 	private int isSymmetry = 1;
 	
-	@Column(name = "is_rate_available")
+	@Column(name = "Is_Rate_Available")
 	private int isRateAvailable = 0;
 	
-	@Column(name = "exclude_billing")
+	@Column(name = "Is_Exclude_Billing")
 	private int excludeBilling = 0;
 	
-	@Column(name = "exclude_eor")
+	@Column(name = "Is_Exclude_Eor")
 	private int excludeEor = 0;
 	
-	@Column(name = "sort_order")
+	@Column(name = "Sort_Order")
 	private int sortOrder = 0;	
 	
-	@Column(name = "rev_gl_acct")
+	@Column(name = "Rev_Gl_Acct")
 	private String revGlAcct;
 	
-	@Column(name = "exp_gl_acct")
+	@Column(name = "Exp_Gl_Acct")
 	private String expGlAcct;
 	
-	@Column(name = "lia_gl_acct")
+	@Column(name = "Lia_Gl_Acct")
 	private String liaGlAcct;
 	
-	@Column(name = "mastertax_code")
+	@Column(name = "Mastertax_Code")
 	private String masterTaxCode;
 	
-	@Column(name = "wage_base_type")
+	@Column(name = "Wage_Base_Type")
 	private String wageBaseType;
 	
 	@Column(name = "Deleted")
-	private int deleted = 0;
+	private int deleted;
 	
-	@Column(name = "update_count")
-	private int updateCount = 0;
+	@Column(name = "Update_Count")
+	private int updateCount;
 	
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime = new Date();
 	
 	@Column(name = "user_id")
 	private String updateUserid;
 	
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 	
 	@Column(name = "update_user")
 	private Integer updateUser;

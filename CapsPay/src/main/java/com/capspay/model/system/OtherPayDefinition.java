@@ -18,51 +18,47 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name = "OtherPayDefinition.getOtherPayDefinitionList", 
-						 	query = "SELECT o FROM OtherPayDefinition o WHERE o.deleted = 0 ORDER BY o.description"),
-	@NamedQuery(name = "OtherPayDefinition.getOtherPayDefinitionListById", 
-						 	query = "SELECT o FROM OtherPayDefinition o WHERE o.deleted = 0 AND o.otherPayDefinitionId =:otherPayDefinitionId")
+						 	query = "SELECT o FROM OtherPayDefinition o WHERE o.deleted = 0 ORDER BY o.description")
 })
 
 @Entity
-@Table(name = "as_other_pay_definition")
+@Table(name = "As_Other_Pay_Definition")
 public class OtherPayDefinition implements Serializable {
-	
+
 	private static final long serialVersionUID = -9207705371927589080L;
 
 	public static final String GET_OTHER_PAY_DEFINITION_LIST = "OtherPayDefinition.getOtherPayDefinitionList";
-	
-	public static final String GET_OTHER_PAY_DEFINITION_LIST_BY_ID = "OtherPayDefinition.getOtherPayDefinitionListById";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idother_pay_definition")
+	@Column(name = "Other_Pay_Definition_Id")
 	private Long otherPayDefinitionId;
 
-	@Column(name = "other_pay_code")
+	@Column(name = "Other_Pay_Code")
 	private String otherPayCode;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
-
+/*
 	@Column(name = "OtherPay_Description")
-	private String otherPayDescription;
+	private String otherPayDescription;*/
 
-	@Column(name = "am_pay_code")
+	@Column(name = "Am_Pay_Code")
 	private String amPayCode;
 
-	@Column(name = "scale_rate")
+	@Column(name = "Scale_Rate")
 	private Double scaleRate;
 
-	@Column(name = "affects_OT_rate")
+	@Column(name = "Is_Affects_Ot_Rate")
 	private Integer isAffectsOtRate;
 
-	@Column(name = "pay_using_occ_scale_rate")
+	@Column(name = "Is_Pay_Using_Occ_Scale_Rate")
 	private Integer isPayUsingOccScaleRate;
 
 	@Column(name = "deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")
@@ -71,11 +67,11 @@ public class OtherPayDefinition implements Serializable {
 	@Column(name = "update_user")
 	private Integer updateUser;
 
-	@Column(name = "is_supplemental_pay")
+	@Column(name = "Is_Supplemental_Pay")
 	private Integer isSupplementalPay;
 
 	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idother_pay_definition")
+	@JoinColumn(name = "Other_Pay_Definition_Id")
 	List<OtherPayScaleRate> otherPayScaleRates;
 
 	public Long getOtherPayDefinitionId() {
@@ -102,13 +98,13 @@ public class OtherPayDefinition implements Serializable {
 		this.description = description;
 	}
 
-	public String getOtherPayDescription() {
+/*	public String getOtherPayDescription() {
 		return otherPayDescription;
 	}
 
 	public void setOtherPayDescription(String otherPayDescription) {
 		this.otherPayDescription = otherPayDescription;
-	}
+	}*/
 
 	public String getAmPayCode() {
 		return amPayCode;

@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for rules - Fringe Rule
  * 
  * @author svangara
  * 
@@ -25,52 +24,44 @@ import javax.persistence.Table;
   	                      query="SELECT fr FROM FringeRule fr WHERE fr.deleted = 0 ORDER BY fringeCode ")	                      
 })
 
-
 @Entity
-@Table(name = "fr_fringe_rule")
+@Table(name = "Fr_Fringe_Rule")
 public class FringeRule implements Serializable {
 
 	private static final long serialVersionUID = -1748504269596692504L;
-	
+
 	public static final String GET_FRINGE_RULE_LIST_BY_RULES = "FringeRule.getFringeRuleListByRules";
 	public static final String GET_FRINGE_RULE_COMBO_LIST_BY_RULES = "FringeRule.getFringeRuleComboListByRules";
-	
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idfr_fringe_rule")
+	@Column(name = "Fr_Fringe_Rule_Id")
 	private Long fringeRuleId;
 
-	@Column(name = "fringe_code")
+	@Column(name = "Fringe_Code")
 	private String fringeCode;
 
-	@Column(name = "fringe_description")
+	@Column(name = "Fringe_Description")
 	private String fringeDescription;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-
 
 	public Long getFringeRuleId() {
 		return fringeRuleId;
 	}
 
 	public void setFringeRuleId(Long fringeRuleId) {
-	   if(fringeRuleId==null){
-		   this.fringeRuleId=0L; 
-	   }
-	   else{
 		this.fringeRuleId = fringeRuleId;
-	   }
 	}
 
 	public String getFringeCode() {
@@ -94,11 +85,7 @@ public class FringeRule implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -106,9 +93,7 @@ public class FringeRule implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-	
-			this.updateCount = updateCount;
-	
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -116,12 +101,7 @@ public class FringeRule implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

@@ -27,7 +27,7 @@ public class DeductionLimit implements Serializable {
 	@Column(name = "symmetry_tax_id")
 	private Long symmetryTaxId;
 	
-	@Column(name = "year")
+	@Column(name = "Year")
 	private Integer year;
 	
 	@Column(name = "ytd_limit", precision = 16, scale = 2)
@@ -40,16 +40,16 @@ public class DeductionLimit implements Serializable {
 	private BigDecimal catchUpLimit;
 	
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
-	@Column(name = "create_datetime", updatable = false)
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;

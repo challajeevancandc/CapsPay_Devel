@@ -35,7 +35,7 @@ public class HolidayDate implements Serializable {
 	@Column(name = "Deleted")
 	private int deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private int updateCount;
 
 	@Column(name = "update_user")

@@ -12,93 +12,90 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "tc_fringe")
+@Table(name = "Tc_Fringe")
 public class AccruedFringe implements Serializable {
 
 	private static final long serialVersionUID = 2149277269004353489L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idtc_fringe")
+	@Column(name = "Tc_Fringe_Id")
 	private Long accruedFringeId;
 
-	@Column(name = "idfr_fringe_line")
+	@Column(name = "Fr_Fringe_Line_Id")
 	private Long fringeLineId;
 
-	@Column(name = "idTimecard_header")
+	@Column(name = "Timecard_Header_Id")
 	private Long timecardHeaderId;
 
-	@Column(name = "idTimecard_day")
+	@Column(name = "Timecard_Day_Id")
 	private Long timecardDayId;
 
-	@Column(name = "idScheduleOccupation")
+	@Column(name = "Schedule_Occupation_Id")
 	private Long scheduleOccupationId;
 
-	@Column(name = "multiplier_code")
+	@Column(name = "Multiplier_Code")
 	private String multiplierCode;
 
-	@Column(name = "fringe_rate")
+	@Column(name = "Fringe_Rate")
 	private BigDecimal fringeRate;
 
-	@Column(name = "calc_by")
+	@Column(name = "Calc_By")
 	private String calcBy;
 
-	@Column(name = "fringe_quantity")
+	@Column(name = "Fringe_Quantity")
 	private BigDecimal fringeQuantity;
 
-	@Column(name = "fringe_amount")
+	@Column(name = "Fringe_Amount")
 	private BigDecimal fringeAmount;
 
-	@Column(name = "idclient_prod_job_num")
+	@Column(name = "Client_Prod_Job_Num_Id")
 	private Long clientProdJobNumberId;
 
-	@Column(name = "tk1_val_fringe")
+	@Column(name = "Tk1_Val_Fringe")
 	private String tk1ValueFringe;
 
-	@Column(name = "tk1_val")
+	@Column(name = "Tk1_Val")
 	private String tk1Value;
 
-	@Column(name = "tk2_val")
+	@Column(name = "Tk2_Val")
 	private String tk2Value;
 
-	@Column(name = "tk3_val")
+	@Column(name = "Tk3_Val")
 	private String tk3Value;
 
-	@Column(name = "tk4_val")
+	@Column(name = "Tk4_Val")
 	private String tk4Value;
 
-	@Column(name = "tk5_val")
+	@Column(name = "Tk5_Val")
 	private String tk5Value;
 
-	@Column(name = "tk6_val")
+	@Column(name = "Tk6_Val")
 	private String tk6Value;
 
-	@Column(name = "tk7_val")
+	@Column(name = "Tk7_Val")
 	private String tk7Value;
 
-	@Column(name = "tk8_val")
+	@Column(name = "Tk8_Val")
 	private String tk8Value;
 
-	@Column(name = "tk9_val")
+	@Column(name = "Tk9_Val")
 	private String tk9Value;
 
-	@Column(name = "tk10_val")
+	@Column(name = "Tk10_Val")
 	private String tk10Value;
 
-	@Column(name = "payout_pending")
+	@Column(name = "Payout_Pending")
 	private Integer payoutPending;
 
-	@Column(name = "fringe_effective_date")
+	@Column(name = "Fringe_Effective_Date")
 	private String fringeEffectiveDate;
 
 	@Column(name = "Deleted")
 	private int deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private int updateCount;
-
-	@Column(name = "create_datetime", updatable = false)
-	private Date createDatetime;
 
 	@Column(name = "update_datetime")
 	private Date updateDatetime;
@@ -312,14 +309,6 @@ public class AccruedFringe implements Serializable {
 
 	public void setUpdateCount(int updateCount) {
 		this.updateCount = updateCount;
-	}
-
-	public Date getCreateDatetime() {
-		return createDatetime;
-	}
-
-	public void setCreateDatetime(Date createDatetime) {
-		this.createDatetime = createDatetime;
 	}
 
 	public Date getUpdateDatetime() {

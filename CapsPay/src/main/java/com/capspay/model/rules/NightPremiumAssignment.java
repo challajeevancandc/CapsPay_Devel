@@ -10,66 +10,64 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
-
-
 @Entity
-@Table(name = "hg_night_premium_assignment")
+@Table(name = "Hg_Night_Premium_Assignment")
 public class NightPremiumAssignment implements Serializable {
 
 	private static final long serialVersionUID = -5007975074923894402L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idnight_premium_assignment")
+	@Column(name = "Night_Premium_Assignment_Id")
 	private Long nightPremiumAssignmentId;
-	
+
 	@Column(name = "idContract")
 	private Long contractId;
-	
-	@Column(name = "effective_date")
+
+	@Column(name = "Effective_Date")
 	private Date effectiveDate;
-	
-	@Column(name = "idUnionContract")
+
+	@Column(name = "Union_Contract_Id")
 	private Long contractUnionId;
-	
-	@Column(name = "idSchedule")
+
+	@Column(name = "Schedule_Id")
 	private Long contractUnionScheduleId;
-	
-	@Column(name = "idScheduleOccupation")
+
+	@Column(name = "Schedule_Occupation_Id")
 	private Long contractUnionScheduleOccupationId;
-	
-	@Column(name = "idnight_premium")
+
+	@Column(name = "Night_Premium_Id")
 	private Long nightPremiumId;
-	
-	@Column(name = "contract_type")
+
+	@Column(name = "Contract_Type")
 	private String contractType;
-	
-	@Column(name = "work_zone")
+
+	@Column(name = "Work_Zone")
 	private String workZone;
-	
-	@Column(name = "work_state")
+
+	@Column(name = "Work_State")
 	private String workState;
 
-	@Column(name = "prod")
+	@Column(name = "Is_Prod")
 	private String prod;
-	
-	@Column(name = "budget")
-	private String budget;
-	
-	@Column(name = "project_category")
-	private String projectCategory;
-	
-	@Column(name = "project_special_rule")
-	private String projectSpecialRule;
-	
-	@Column(name = "Deleted")
-	private Integer deleted = 0;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Budget")
+	private String budget;
+
+	@Column(name = "Project_Category")
+	private String projectCategory;
+
+	@Column(name = "Project_Special_Rule")
+	private String projectSpecialRule;
+
+	@Column(name = "Deleted")
+	private Integer deleted;
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -118,8 +116,7 @@ public class NightPremiumAssignment implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -218,7 +215,5 @@ public class NightPremiumAssignment implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
-
 
 }

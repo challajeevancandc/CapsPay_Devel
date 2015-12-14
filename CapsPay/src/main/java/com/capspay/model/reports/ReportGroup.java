@@ -23,44 +23,42 @@ import javax.persistence.Table;
 	                      query="SELECT r FROM ReportGroup r WHERE r.deleted = 0 ORDER BY r.reportGroupCode, r.description, r.editCopies, r.invoiceCopies ")                  
 })
 
-
 @Entity
-@Table(name = "rp_report_group")
+@Table(name = "Rp_Report_Group")
 public class ReportGroup implements Serializable {
 
 	private static final long serialVersionUID = 6846005569907247160L;
 
 	public static final String GET_REPORT_GROUP_LIST_BY_REPORTS = "ReportGroup.getReportGroupListByReports";
-	
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idReport_group")
+	@Column(name = "Report_Group_Id")
 	private Long reportGroupId;
 
-	@Column(name = "report_group_code")
+	@Column(name = "Report_Group_Code")
 	private String reportGroupCode;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "edit_copies")
+	@Column(name = "Is_Edit_Copies")
 	private Integer editCopies;
 
-	@Column(name = "invoice_copies")
+	@Column(name = "Invoice_Copies")
 	private Integer invoiceCopies;
 
-	@Column(name = "is_break_on_cpjn")
+	@Column(name = "Is_Break_On_Cpjn")
 	private Integer isBreakOnCpjn;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -70,12 +68,7 @@ public class ReportGroup implements Serializable {
 	}
 
 	public void setReportGroupId(Long reportGroupId) {
-		if(reportGroupId == null){
-			this.reportGroupId = 0L; 
-		}else{
-			this.reportGroupId = reportGroupId;
-		}
-		
+		this.reportGroupId = reportGroupId;
 	}
 
 	public String getReportGroupCode() {
@@ -131,11 +124,7 @@ public class ReportGroup implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -143,12 +132,7 @@ public class ReportGroup implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

@@ -12,140 +12,135 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "hg_meal_penalty_detail")
+@Table(name = "Hg_Meal_Penalty_Detail")
 public class MpRuleHeader implements Serializable {
 
 	private static final long serialVersionUID = -1972055062840691687L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idMeal_penalty_detail")
+	@Column(name = "Meal_Penalty_Detail_Id")
 	private Long mpRuleDetailId;
 
-	@Column(name = "idMeal_penalty")
+	@Column(name = "Meal_Penalty_Id")
 	private Long mpRuleId;
 
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
 
-	@Column(name = "meal_len_min", precision = 9, scale = 2)
+	@Column(name = "Meal_Len_Min", precision = 9, scale = 2)
 	private BigDecimal mealLengthMinimum;
 
-	@Column(name = "meal_len_max", precision = 9, scale = 2)
+	@Column(name = "Meal_Len_Max", precision = 9, scale = 2)
 	private BigDecimal mealLengthMaximum;
 
-	@Column(name = "only_1_meal_within_code")
+	@Column(name = "Only_1_Meal_Within_Code")
 	private String only1MealWithinCode;
 
-	@Column(name = "only_1_meal_within_amt", precision = 9, scale = 2)
+	@Column(name = "Only_1_Meal_Within_Amt", precision = 9, scale = 2)
 	private BigDecimal only1MealWithinAmount;
 
-	@Column(name = "max_meals_with_penalty")
+	@Column(name = "Max_Meals_With_Penalty")
 	private Integer maximumMealsWithPenalty;
 
-	@Column(name = "last_meal_min_hrs_code")
+	@Column(name = "Last_Meal_Min_Hrs_Code")
 	private String lastMealMinimumHoursCode;
 
-	@Column(name = "last_meal_min_hrs_amt", precision = 9, scale = 2)
+	@Column(name = "Last_Meal_Min_Hrs_Amt", precision = 9, scale = 2)
 	private BigDecimal lastMealMinimumHoursAmount;
 
-	@Column(name = "last_meal_total_work_min", precision = 9, scale = 2)
+	@Column(name = "Last_Meal_Total_Work_Min", precision = 9, scale = 2)
 	private BigDecimal lastMealTotalWorkMinimum;
 
-	@Column(name = "grace_period")
+	@Column(name = "Grace_Period")
 	private Integer gracePeriod;
 
-	@Column(name = "grace_period_2_diff")
+	@Column(name = "Is_Grace_Period_2_Diff")
 	private Integer gracePeriod2Diff;
 
-	@Column(name = "grace_period_2")
+	@Column(name = "Grace_Period_2")
 	private Integer gracePeriod2;
 
-	@Column(name = "wrap_grace_period")
+	@Column(name = "Wrap_Grace_Period")
 	private Integer wrapGracePeriod;
 
-	@Column(name = "interval_mins")
+	@Column(name = "Interval_Mins")
 	private Integer intervalMinutes;
 
-	@Column(name = "interval_mins_2")
+	@Column(name = "Interval_Mins_2")
 	private Integer intervalMinutes2;
 
-	@Column(name = "meal_2_same_as_meal_1")
+	@Column(name = "Is_Meal_2_Same_As_Meal_1")
 	private Integer meal2SameAsMeal1;
 
-	@Column(name = "allow_french_hours")
+	@Column(name = "Is_Allow_French_Hours")
 	private Integer allowFrenchHours;
 
-	@Column(name = "last_meal_walking_allowed")
+	@Column(name = "Is_Last_Meal_Walking_Allowed")
 	private Integer lastMealWalkingAllowed;
 
-	@Column(name = "last_meal_walking_grace_period", precision = 9, scale = 2)
+	@Column(name = "Last_Meal_Walking_Grace_Period", precision = 9, scale = 2)
 	private BigDecimal lastMealWalkingGracePeriod;
 
-	@Column(name = "pay_last_meal_time_code")
+	@Column(name = "Pay_Last_Meal_Time_Code")
 	private String payLastMealTimeCode;
 
-	@Column(name = "meals_ND")
+	@Column(name = "Is_Meals_Nd")
 	private Integer mealsNd;
 
-	@Column(name = "meal_ND_in_gold_time")
+	@Column(name = "Is_Meal_Nd_In_Gold_Time")
 	private Integer mealNdInGoldTime;
 
-	@Column(name = "subtract_meal_in_gold_time")
+	@Column(name = "Is_Subtract_Meal_In_Gold_Time")
 	private Integer subtractMealInGoldTime;
 
-	@Column(name = "MP_buyout_amt", precision = 9, scale = 2)
+	@Column(name = "Mp_Buyout_Amt", precision = 9, scale = 2)
 	private BigDecimal mpBuyoutAmount;
 
-	@Column(name = "penalty_time_min", precision = 9, scale = 2)
+	@Column(name = "Penalty_Time_Min", precision = 9, scale = 2)
 	private BigDecimal penaltyTimeMinimum;
 
-	@Column(name = "penalty_time_max", precision = 9, scale = 2)
+	@Column(name = "Penalty_Time_Max", precision = 9, scale = 2)
 	private BigDecimal penaltyTimeMaximum;
 
-	@Column(name = "penalty_increment_mins")
+	@Column(name = "Penalty_Increment_Mins")
 	private Integer penaltyIncrementMinutes;
 
-	@Column(name = "penalty_meal_1_rate", precision = 9, scale = 2)
+	@Column(name = "Penalty_Meal_1_Rate", precision = 9, scale = 2)
 	private BigDecimal penaltyMeal1Rate;
 
-	@Column(name = "penalty_meal_1_code")
+	@Column(name = "Penalty_Meal_1_Code")
 	private String penaltyMeal1Code;
 
-	@Column(name = "ndb_cutoff_interval", precision = 4, scale = 2)
+	@Column(name = "Ndb_Cutoff_Interval", precision = 4, scale = 2)
 	private BigDecimal ndbCutoffInterval;
 
-	@Column(name = "portal_to_portal")
+	@Column(name = "Is_Portal_To_Portal")
 	private Integer portalToPortal;
 
-	@Column(name = "incl_travel_AM")
+	@Column(name = "Is_Incl_Travel_Am")
 	private Integer includeTravelAM;
 
-	@Column(name = "incl_travel_PM")
+	@Column(name = "Is_Incl_Travel_Pm")
 	private Integer includeTravelPM;
 
-	@Column(name = "incl_mkup_AM")
+	@Column(name = "Is_Incl_Mkup_Am")
 	private Integer includeMakeupAM;
 
-	@Column(name = "incl_mkup_PM")
+	@Column(name = "Is_Incl_Mkup_Pm")
 	private Integer includeMakeupPM;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
-	/*@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-	@JoinColumn(name="mpRuleDetailId")
-	List<MpRuleHeaderDetail> mpRuleHeaderDetailList;
-*/
 
 	public Long getMpRuleDetailId() {
 		return mpRuleDetailId;
@@ -476,13 +471,5 @@ public class MpRuleHeader implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-
-	/*public List<MpRuleHeaderDetail> getMpRuleHeaderDetailList() {
-		return mpRuleHeaderDetailList;
-	}
-
-	public void setMpRuleHeaderDetailList(List<MpRuleHeaderDetail> mpRuleHeaderDetailList) {
-		this.mpRuleHeaderDetailList = mpRuleHeaderDetailList;
-	}*/
 
 }

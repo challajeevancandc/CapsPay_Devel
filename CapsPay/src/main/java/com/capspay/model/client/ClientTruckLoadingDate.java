@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for client - Client Truck Loading Date
  * 
  * @author svangara
  * 
@@ -26,46 +25,42 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "cl_client_venue_load_date")
+@Table(name = "Cl_Client_Venue_Load_Detail")
 public class ClientTruckLoadingDate implements Serializable {
 
 	private static final long serialVersionUID = -4800949768341880025L;
 
 	public static final String GET_CLIENT_TRUCK_LOADING_DATE_LIST_BY_YEAR = "ClientTruckLoadingDate.getClientTruckLoadingDateListByYear";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idClientVenueLoadDate")
+	@Column(name = "Client_Venue_Load_Date_Id")
 	private Long clientTruckLoadingDateId;
-	
-	@Column(name = "idClient")
-	private Long clientId;
-	
-	@Column(name = "load_date")
-	private String loadDate;
-	
-	@Column(name = "Deleted")
-	private Integer deleted = 0;
 
-	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	@Column(name = "Client_Id")
+	private Long clientId;
+
+	@Column(name = "Load_Date")
+	private String loadDate;
+
+	@Column(name = "Deleted")
+	private Integer deleted;
+
+	@Column(name = "Update_Count")
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	public Long getClientTruckLoadingDateId() {
 		return clientTruckLoadingDateId;
 	}
 
 	public void setClientTruckLoadingDateId(Long clientTruckLoadingDateId) {
-		if (clientTruckLoadingDateId == null) {
-			this.clientTruckLoadingDateId = 0L;
-		} else {
-			this.clientTruckLoadingDateId = clientTruckLoadingDateId;
-		}
+		this.clientTruckLoadingDateId = clientTruckLoadingDateId;
 	}
 
 	public Long getClientId() {
@@ -89,11 +84,7 @@ public class ClientTruckLoadingDate implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -101,11 +92,7 @@ public class ClientTruckLoadingDate implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -113,12 +100,7 @@ public class ClientTruckLoadingDate implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {
