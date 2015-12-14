@@ -132,7 +132,7 @@ public class RestViolationRuleDetail implements Serializable {
 	@Column(name = "Effective_Date")
 	private String effectiveDate;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	public Long getRestViolationRuleDetailId() {

@@ -10,17 +10,17 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "sys_security_question")
+@Table(name = "Sys_Security_Question")
 public class SystemSecurityQuestion implements Serializable {
 
 	private static final long serialVersionUID = -7517186954591240846L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Security_question_id")
+	@Column(name = "Security_Question_Id")
 	private Integer securityQuestionId;
 	
-	@Column(name = "Security_question_text")
+	@Column(name = "Security_Question_Text")
 	private String securityQuestion;
 
 	public Integer getSecurityQuestionId() {

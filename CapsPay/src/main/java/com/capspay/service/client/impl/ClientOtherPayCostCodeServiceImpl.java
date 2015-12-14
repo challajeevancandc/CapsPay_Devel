@@ -65,13 +65,13 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 			} else {
 				clientOtherPayCostCode.setUpdateCount(clientOtherPayCostCodeDto.getUpdateCount() + 1);
 			}
-			if (clientOtherPayCostCode.getContractType() == null) {
+			/*if (clientOtherPayCostCode.getContractType() == null) {
 				clientOtherPayCostCode.setContractType(ApplicationConstants.EMPTY_STRING);
 			}
 
 			if (clientOtherPayCostCode.getHireLocationId() == null || clientOtherPayCostCode.getHireLocationId().toString() == ApplicationConstants.EMPTY_STRING || clientOtherPayCostCode.getHireLocationId() <= 0) {
 				clientOtherPayCostCode.setHireLocationId(null);
-			}
+			}*/
 
 			if (clientOtherPayCostCode.getContractUnionScheduleId() == null || clientOtherPayCostCode.getContractUnionScheduleId().toString() == ApplicationConstants.EMPTY_STRING || clientOtherPayCostCode.getContractUnionScheduleId() <= 0) {
 				clientOtherPayCostCode.setContractUnionScheduleId(null);

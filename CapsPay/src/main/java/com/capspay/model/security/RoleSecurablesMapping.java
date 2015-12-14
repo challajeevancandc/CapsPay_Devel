@@ -14,32 +14,32 @@ import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "sys_security_role_securable")
+@Table(name = "Sys_Security_Role_Securable")
 public class RoleSecurablesMapping implements Serializable {
 
 	private static final long serialVersionUID = 1330908823487660551L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idSys_security_role_securable")
+	@Column(name = "Sys_Security_Role_Securable_Id")
 	private Long securableRoleId;
 
-	@Column(name = "idSecurity_role")
+	@Column(name = "Security_Role_Id")
 	private Long securityRoleId;
 
-	@Column(name = "idSecurity_securable")
+	@Column(name = "Security_Securable_Id")
 	private Long securableId;
 
-	@Column(name = "Deleted")
-	private int deleted = 0;
+	@Column(name = "Is_Deleted")
+	private int deleted;
 
-	@Column(name = "Update_Count")
+	@Column(name = "Update_count")
 	private int updateCount;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
 	@ManyToOne(fetch = FetchType.LAZY)

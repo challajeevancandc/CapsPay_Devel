@@ -18,71 +18,220 @@ import javax.persistence.Table;
  */
 
 @Entity
-@Table(name = "aa_employee_type")
+@Table(name = "Aa_Employee_Type")
 public class EmployeeType implements Serializable {
 
 	private static final long serialVersionUID = -3732182883868934867L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idemployee_type")
+	@Column(name = "Employee_Type_Id")
 	private Long employeeTypeId;
 	
-	@Column(name = "employee_type")
+	@Column(name = "Employee_Type")
 	private String employeeType;
 	
 	@Column(name = "Description")
 	private String employeeTypeDescription;
 	
-	@Column(name = "is_corp")
-	private Integer isCorporation;
-	
-	@Column(name = "exempt_fwt")
+	@Column(name = "Is_Exempt_Fwt")
 	private Integer exemptFwt;
 	
-	@Column(name = "exempt_swt")
+	@Column(name = "Is_Exempt_Swt")
 	private Integer exemptSwt;
 	
-	@Column(name = "exempt_lwt")
+	@Column(name = "Is_Exempt_Lwt")
 	private Integer exemptLwt;
 	
-	@Column(name = "exempt_fica")
+	@Column(name = "Is_Exempt_Fica")
 	private Integer exemptFica;
 	
-	@Column(name = "exempt_medi")
+	@Column(name = "Is_Exempt_Medi")
 	private Integer exemptMedi;
 	
-	@Column(name = "exempt_futa")
+	@Column(name = "Is_Exempt_Futa")
 	private Integer exemptFuta;
 	
-	@Column(name = "exempt_suta")
+	@Column(name = "Is_Exempt_Suta")
 	private Integer exemptSuta;
 	
-	@Column(name = "exempt_sdi")
+	@Column(name = "Is_Exempt_Sdi")
 	private Integer exemptSdi;
 	
-	@Column(name = "symmetry_nra")
+	@Column(name = "Is_Symmetry_Nra")
 	private Integer symmetryNra;
 	
-	@Column(name = "allow_fed_w4_override")
+	@Column(name = "Is_Allow_Fed_W4_Override")
 	private Integer allowFedW4Override;
 	
-	@Column(name = "display_order")
+	@Column(name = "Display_Order")
 	private Integer displayOrder;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Created_On", updatable = false)
+	private Date createDatetime;
+
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "Created_On", updatable = false)
-	private Date createDatetime;
-
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
+
+	public Long getEmployeeTypeId() {
+		return employeeTypeId;
+	}
+
+	public void setEmployeeTypeId(Long employeeTypeId) {
+		this.employeeTypeId = employeeTypeId;
+	}
+
+	public String getEmployeeType() {
+		return employeeType;
+	}
+
+	public void setEmployeeType(String employeeType) {
+		this.employeeType = employeeType;
+	}
+
+	public String getEmployeeTypeDescription() {
+		return employeeTypeDescription;
+	}
+
+	public void setEmployeeTypeDescription(String employeeTypeDescription) {
+		this.employeeTypeDescription = employeeTypeDescription;
+	}
+
+	public Integer getExemptFwt() {
+		return exemptFwt;
+	}
+
+	public void setExemptFwt(Integer exemptFwt) {
+		this.exemptFwt = exemptFwt;
+	}
+
+	public Integer getExemptSwt() {
+		return exemptSwt;
+	}
+
+	public void setExemptSwt(Integer exemptSwt) {
+		this.exemptSwt = exemptSwt;
+	}
+
+	public Integer getExemptLwt() {
+		return exemptLwt;
+	}
+
+	public void setExemptLwt(Integer exemptLwt) {
+		this.exemptLwt = exemptLwt;
+	}
+
+	public Integer getExemptFica() {
+		return exemptFica;
+	}
+
+	public void setExemptFica(Integer exemptFica) {
+		this.exemptFica = exemptFica;
+	}
+
+	public Integer getExemptMedi() {
+		return exemptMedi;
+	}
+
+	public void setExemptMedi(Integer exemptMedi) {
+		this.exemptMedi = exemptMedi;
+	}
+
+	public Integer getExemptFuta() {
+		return exemptFuta;
+	}
+
+	public void setExemptFuta(Integer exemptFuta) {
+		this.exemptFuta = exemptFuta;
+	}
+
+	public Integer getExemptSuta() {
+		return exemptSuta;
+	}
+
+	public void setExemptSuta(Integer exemptSuta) {
+		this.exemptSuta = exemptSuta;
+	}
+
+	public Integer getExemptSdi() {
+		return exemptSdi;
+	}
+
+	public void setExemptSdi(Integer exemptSdi) {
+		this.exemptSdi = exemptSdi;
+	}
+
+	public Integer getSymmetryNra() {
+		return symmetryNra;
+	}
+
+	public void setSymmetryNra(Integer symmetryNra) {
+		this.symmetryNra = symmetryNra;
+	}
+
+	public Integer getAllowFedW4Override() {
+		return allowFedW4Override;
+	}
+
+	public void setAllowFedW4Override(Integer allowFedW4Override) {
+		this.allowFedW4Override = allowFedW4Override;
+	}
+
+	public Integer getDisplayOrder() {
+		return displayOrder;
+	}
+
+	public void setDisplayOrder(Integer displayOrder) {
+		this.displayOrder = displayOrder;
+	}
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
 	
 }

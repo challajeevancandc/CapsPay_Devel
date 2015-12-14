@@ -62,9 +62,9 @@ public class BatchExpenseCostCodeServiceImpl extends ConcurrencyControllServiceU
 			if (batchExpenseCostCode.getContractType() == null) {
 				batchExpenseCostCode.setContractType(ApplicationConstants.EMPTY_STRING);
 			}
-			if (batchExpenseCostCode.getHireLocationId() == null || batchExpenseCostCode.getHireLocationId().toString() == ApplicationConstants.EMPTY_STRING || batchExpenseCostCode.getHireLocationId() <= 0) {
+			/*if (batchExpenseCostCode.getHireLocationId() == null || batchExpenseCostCode.getHireLocationId().toString() == ApplicationConstants.EMPTY_STRING || batchExpenseCostCode.getHireLocationId() <= 0) {
 				batchExpenseCostCode.setHireLocationId(null);
-			}
+			}*/
 			if (batchExpenseCostCode.getContractUnionScheduleId() == null || batchExpenseCostCode.getContractUnionScheduleId().toString() == ApplicationConstants.EMPTY_STRING || batchExpenseCostCode.getContractUnionScheduleId() <= 0) {
 				batchExpenseCostCode.setContractUnionScheduleId(null);
 			}
@@ -72,7 +72,7 @@ public class BatchExpenseCostCodeServiceImpl extends ConcurrencyControllServiceU
 				batchExpenseCostCode.setContractUnionScheduleOccupationId(null);
 			}
 			//set effective date value
-			batchExpenseCostCode.setEffectiveDate("2008-01-01");
+//			batchExpenseCostCode.setEffectiveDate("2008-01-01");
 			batchExpenseCostCode = batchExpenseCostCodeDao.saveOrUpdateBatchExpenseCostCode(batchExpenseCostCode);
 			BeanUtils.copyProperties(batchExpenseCostCode, batchExpenseCostCodeDto);
 			return batchExpenseCostCodeDto;

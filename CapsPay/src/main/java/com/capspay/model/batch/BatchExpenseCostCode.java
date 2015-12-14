@@ -11,25 +11,25 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "pa_batch_expense_costcode_mapping")
+@Table(name = "Pa_Batch_Expense_Costcode_Mapping")
 public class BatchExpenseCostCode implements Serializable {
 
 	private static final long serialVersionUID = -8536388531169337693L;
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idbatch_expense_costcode_mapping")
+	@Column(name = "Batch_Expense_Costcode_Mapping_Id")
 	private Long batchExpenseCostCodeId;
 
-	@Column(name = "idbatch")
+	@Column(name = "Batch_Id")
 	private Long batchId;
 
-	@Column(name = "idExpense_Definition")
+	@Column(name = "Expense_Definition_Id")
 	private Long expenseDefinitionId;
 
-	@Column(name = "Effective_Date")
-	private String effectiveDate;
+	/*@Column(name = "Effective_Date")
+	private String effectiveDate;*/
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Union_Contract_Id")
@@ -41,8 +41,8 @@ public class BatchExpenseCostCode implements Serializable {
 	@Column(name = "Schedule_Occupation_Id")
 	private Long contractUnionScheduleOccupationId;
 
-	@Column(name = "idUnion_jurisdiction")
-	private Long hireLocationId;
+	/*@Column(name = "idUnion_jurisdiction")
+	private Long hireLocationId;*/
 
 	@Column(name = "Contract_Type")
 	private String contractType;
@@ -85,16 +85,16 @@ public class BatchExpenseCostCode implements Serializable {
 
 	@Column(name = "Tk10_Val")
 	private String tk10Value;
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 
 	@Column(name = "Update_Count")
 	private int updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getBatchExpenseCostCodeId() {
@@ -121,13 +121,13 @@ public class BatchExpenseCostCode implements Serializable {
 		this.expenseDefinitionId = expenseDefinitionId;
 	}
 
-	public String getEffectiveDate() {
+	/*public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
 	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
-	}
+	}*/
 
 	public Long getContractId() {
 		return contractId;
@@ -162,13 +162,13 @@ public class BatchExpenseCostCode implements Serializable {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
-	public Long getHireLocationId() {
+	/*public Long getHireLocationId() {
 		return hireLocationId;
 	}
 
 	public void setHireLocationId(Long hireLocationId) {
 		this.hireLocationId = hireLocationId;
-	}
+	}*/
 
 	public String getContractType() {
 		return contractType;

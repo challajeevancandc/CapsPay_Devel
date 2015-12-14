@@ -20,7 +20,7 @@ public class PayTypeMapping implements Serializable {
 	@Column(name = "Gross_Mapping_Id")
 	private Long grossMappingId;
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Union_Contract_Id")
@@ -80,16 +80,16 @@ public class PayTypeMapping implements Serializable {
 	@Column(name = "Not_Null_Count")
 	private Integer notNullCount;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getGrossMappingId() {

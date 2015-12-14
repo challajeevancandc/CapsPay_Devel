@@ -11,32 +11,32 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "sys_security_securable")
+@Table(name = "Sys_Security_Securable")
 public class Securable implements Serializable {
 
 	private static final long serialVersionUID = -5683918885606017429L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idSecurity_securable")
+	@Column(name = "Security_Securable_Id")
 	private Long securableId;
 
-	@Column(name = "secureable_name")
+	@Column(name = "Securable_Name")
 	private String securableName;
 
 	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 
-	@Column(name = "Update_Count")
+	@Column(name = "Update_count")
 	private int updateCount;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
 	public Long getSecurableId() {

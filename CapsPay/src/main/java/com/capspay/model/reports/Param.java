@@ -63,7 +63,7 @@ public class Param implements Serializable {
 	@Column(name = "Default_Sql")
 	private String defaultSql;
 
-	@Column(name = "deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	public Long getParameterId() {

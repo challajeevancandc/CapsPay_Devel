@@ -77,7 +77,7 @@ public class TaxType implements Serializable {
 	@Column(name = "Wage_Base_Type")
 	private String wageBaseType;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 	
 	@Column(name = "Update_Count")
@@ -89,10 +89,10 @@ public class TaxType implements Serializable {
 	@Column(name = "user_id")
 	private String updateUserid;
 	
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Integer updateUser;
 
 	public Long getTaxTypeId() {

@@ -25,7 +25,7 @@ public class OtRuleAssignment implements Serializable {
 	@Column(name = "Hg_Ot_Rule_Assignment_Id")
 	private Long otRuleAssignmentId;
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Effective_Date")
@@ -82,16 +82,16 @@ public class OtRuleAssignment implements Serializable {
 	@Column(name = "Hg_Ot_Rule_Id")
 	private Long otRuleId;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 

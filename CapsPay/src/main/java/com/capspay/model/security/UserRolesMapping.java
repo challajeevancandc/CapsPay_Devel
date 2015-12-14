@@ -14,40 +14,40 @@ import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "sys_security_user_role")
+@Table(name = "Sys_Security_User_Role")
 public class UserRolesMapping implements Serializable {
 
 	private static final long serialVersionUID = 1254680130856543982L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idSecurity_user_role")
+	@Column(name = "Security_User_Role_Id")
 	private Long securityUserRoleId;
 
-	@Column(name = "idSecurity_user")
+	@Column(name = "Security_User_Id")
 	private Long securityUserId;
 
-	@Column(name = "idSecurity_role")
+	@Column(name = "Security_Role_Id")
 	private Long securityRoleId;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int roleDeleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "idSecurity_user", insertable = false, updatable = false)
+	@JoinColumn(name = "Security_User_Id", insertable = false, updatable = false)
 	User user;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "idSecurity_role", insertable = false, updatable = false)
+	@JoinColumn(name = "Security_Role_Id", insertable = false, updatable = false)
 	Role role;
 	
 	public Long getSecurityUserRoleId() {

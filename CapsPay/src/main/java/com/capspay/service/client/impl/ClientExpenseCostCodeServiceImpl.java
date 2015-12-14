@@ -67,9 +67,9 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 				clientExpenseCostCode.setUpdateCount(clientExpenseCostCodeDto.getUpdateCount() + 1);
 			}
 			clientExpenseCostCode.setUpdateDatetime(new Date());
-			if (clientExpenseCostCode.getContractType() == null) {
+			/*if (clientExpenseCostCode.getContractType() == null) {
 				clientExpenseCostCode.setContractType(ApplicationConstants.EMPTY_STRING);
-			}
+			}*/
 			if (clientExpenseCostCode.getHireLocationId() == null || clientExpenseCostCode.getHireLocationId().toString() == ApplicationConstants.EMPTY_STRING || clientExpenseCostCode.getHireLocationId() <= 0) {
 				clientExpenseCostCode.setHireLocationId(null);
 			}

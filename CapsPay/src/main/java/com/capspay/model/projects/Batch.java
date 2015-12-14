@@ -11,44 +11,44 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "pa_batch")
+@Table(name = "Pa_Batch")
 public class Batch implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idBatch")
+	@Column(name = "Batch_Id")
 	private Long batchId;
 
-	@Column(name = "idProject")
+	@Column(name = "Project_Id")
 	private Long projectId;
 	
-	@Column(name = "idOffice")
+	@Column(name = "Office_Id")
 	private Long officeId;
 	
-	@Column(name = "idOffice_Invoice")
+	@Column(name = "Office_Invoice_Id")
 	private Long officeInvoiceId;
 	
-	@Column(name = "idLocation")
+	@Column(name = "Location_Id")
 	private Long locationId;
 	
-	@Column(name = "idProject_location")
+	@Column(name = "Project_Location_Id")
 	private Long projectLocationId;
 	
-	@Column(name = "idclient_prod_job_num")
+	@Column(name = "Client_Prod_Job_Num_Id")
 	private Long clientProdJobNumId;
 	
-	@Column(name = "idInvoice")
+	@Column(name = "Invoice_Id")
 	private Long invoiceId;
 	
-	@Column(name = "idInvoice_group")
-	private Long invoiceGroupId;
+	/*@Column(name = "idInvoice_group")
+	private Long invoiceGroupId;*/
 
-	@Column(name = "signatory_number")
+	@Column(name = "Signatory_Number")
 	private String signatoryNumber;
 	
-	@Column(name = "signatory_account")
+	@Column(name = "Signatory_Account")
 	private String signatoryAccount;
 	
 	@Column(name = "Batch_Type")
@@ -60,112 +60,112 @@ public class Batch implements Serializable {
 	@Column(name = "Batch_Status")
 	private String batchStatus;
 	
-	@Column(name = "pre_consol_status")
+	@Column(name = "Pre_Consol_Status")
 	private String preConsolStatus;
 
 	@Column(name = "Pay_Date")
 	private Date payDate;
 
-	@Column(name = "due_date")
+	@Column(name = "Due_Date")
 	private Date dueDate;
 
 	@Column(name = "Work_Start_Date")
 	private Date workStartDate;
 	
-	@Column(name = "use_french_hours")
+	@Column(name = "Is_Use_French_Hours")
 	private Integer useFrenchHours;
 	
-	@Column(name = "allow_walking_meals")
+	@Column(name = "Is_Allow_Walking_Meals")
 	private Integer allowWalkingMeals;
 	
-	@Column(name = "waive_MP")
+	@Column(name = "Is_Waive_Mp")
 	private Integer waiveMp;
 	
-	@Column(name = "ignore_premium_OT")
+	@Column(name = "Is_Ignore_Premium_Ot")
 	private Integer ignorePremiumOt;
 	
-	@Column(name = "allow_premium_OT")
+	@Column(name = "Is_Allow_Premium_Ot")
 	private Integer payPremiumOt;
 	
-	@Column(name = "travel_at_OT_prem_rate")
+	@Column(name = "Is_Travel_At_Ot_Prem_Rate")
 	private Integer travelAtOtPremRate;
 	
-	@Column(name = "ignore_producers_week")
+	@Column(name = "Is_Ignore_Producers_Week")
 	private Integer ignoreProducersWeek;
 
-	@Column(name = "am_transaction_num")
+	@Column(name = "Am_Transaction_Num")
 	private String amTransactionNum;
 	
-	@Column(name = "french_hours_day_1")
+	@Column(name = "French_Hours_Day_1")
 	private Date frenchHoursDay1;
 
-	@Column(name = "french_hours_day_2")
+	@Column(name = "French_Hours_Day_2")
 	private Date frenchHoursDay2;
 
-	@Column(name = "french_hours_day_3")
+	@Column(name = "French_Hours_Day_3")
 	private Date frenchHoursDay3;
 
-	@Column(name = "french_hours_day_4")
+	@Column(name = "French_Hours_Day_4")
 	private Date frenchHoursDay4;
 
-	@Column(name = "french_hours_day_5")
+	@Column(name = "French_Hours_Day_5")
 	private Date frenchHoursDay5;
 
-	@Column(name = "french_hours_day_6")
+	@Column(name = "French_Hours_Day_6")
 	private Date frenchHoursDay6;
 
-	@Column(name = "french_hours_day_7")
+	@Column(name = "French_Hours_Day_7")
 	private Date frenchHoursDay7;
 
 	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
 
-	@Column(name = "suppress_reg_pay")
+	@Column(name = "Is_Suppress_Reg_Pay")
 	private Integer suppressRegPay;
 
-	@Column(name = "default_work_zone")
+	@Column(name = "Default_Work_Zone")
 	private String workZone;
 
-	@Column(name = "default_on_prod")
+	@Column(name = "Is_Default_On_Prod")
 	private Integer defaultOnProd;
 
-	@Column(name = "process_status")
+	@Column(name = "Process_Status")
 	private String processStatus;
 
-	@Column(name = "check_memo")
+	@Column(name = "Check_Memo")
 	private String checkMemo;
 
-	@Column(name = "check_pay_period_override")
+	@Column(name = "Check_Pay_Period_Override")
 	private String checkPayPeriodOverride;
 
-	@Column(name = "is_internal_use")
+	@Column(name = "Is_Internal_Use")
 	private Integer isInternalUse;
 
-	@Column(name = "is_rxd_from_client")
+	@Column(name = "Is_Rxd_From_Client")
 	private Integer isRxdFromClient;
 
-	@Column(name = "is_etc_batch")
+	@Column(name = "Is_Etc_Batch")
 	private Integer isEtcBatch;
 
-	@Column(name = "is_reviewed")
+	@Column(name = "Is_Reviewed")
 	private Integer isReviewed;
 
-	@Column(name = "is_cfwt_exempt")
+	@Column(name = "Is_Cfwt_Exempt")
 	private Integer isCfwtExempt;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getBatchId() {
@@ -232,13 +232,13 @@ public class Batch implements Serializable {
 		this.invoiceId = invoiceId;
 	}
 
-	public Long getInvoiceGroupId() {
+	/*public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
 
 	public void setInvoiceGroupId(Long invoiceGroupId) {
 		this.invoiceGroupId = invoiceGroupId;
-	}
+	}*/
 
 	public String getSignatoryNumber() {
 		return signatoryNumber;

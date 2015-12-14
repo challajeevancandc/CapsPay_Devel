@@ -55,16 +55,16 @@ public class OtherPayDefinition implements Serializable {
 	@Column(name = "Is_Pay_Using_Occ_Scale_Rate")
 	private Integer isPayUsingOccScaleRate;
 
-	@Column(name = "deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Integer updateUser;
 
 	@Column(name = "Is_Supplemental_Pay")

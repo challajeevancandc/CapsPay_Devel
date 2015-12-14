@@ -18,13 +18,12 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name = "WcGroupDetail.getWcGroupDetailListByWcGroup", 
-			query="SELECT wc FROM WcGroupDetail wc WHERE wc.deleted = 0 AND wc.wcGroupId = :wcGroupId AND wc.state = :state "
-					+ "ORDER BY wc.state, wc.effectiveDate ") 
+			query="SELECT wc FROM WcGroupDetail wc WHERE wc.deleted = 0 AND wc.wcGroupId = :wcGroupId AND wc.state = :state ORDER BY wc.state, wc.effectiveDate ") 
 	                      
 })
 
 @Entity
-@Table(name = "cf_wc_state")
+@Table(name = "Cf_Wc_State")
 public class WcGroupDetail implements Serializable {
 
 	private static final long serialVersionUID = -2745180043033316823L;
@@ -33,13 +32,13 @@ public class WcGroupDetail implements Serializable {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idwc_state")
+	@Column(name = "Wc_State_Id")
 	private Long wcGroupDetailId;
 	
-	@Column(name = "idwc_group")
+	@Column(name = "Wc_Group_Id")
 	private Long wcGroupId;
 	
-	@Column(name = "idwc_code")
+	@Column(name = "Wc_Code_Id")
 	private Long wcCodeId;
 	
 	@Column(name = "State")
@@ -48,38 +47,38 @@ public class WcGroupDetail implements Serializable {
 	@Column(name = "Effective_Date")
 	private String effectiveDate;
 	
-	@Column(name = "import_datetime")
+	@Column(name = "Import_Datetime")
 	private Date importDatetime;
 	
-	@Column(name = "import_file_name")
+	@Column(name = "Import_File_Name")
 	private String importFileName;
 	
-	@Column(name = "is_based_on_hours")
+	@Column(name = "Is_Based_On_Hours")
 	private Integer isBasedOnHours;
 	
-	@Column(name = "is_exclude_corp")
+	@Column(name = "Is_Exclude_Corp")
 	private Integer isExcludeCorporations;
 	
-	@Column(name = "rate", precision = 9, scale = 2)
+	@Column(name = "Rate", precision = 9, scale = 2)
 	private BigDecimal rate;
 	
-	@Column(name = "limit", precision = 9, scale = 2)
+	@Column(name = "Limit", precision = 9, scale = 2)
 	private BigDecimal limit;
 	
-	@Column(name = "Deleted")
-	private Integer deleted;
+	@Column(name = "Is_Deleted")
+	private Integer deleted = 0;
 
 	@Column(name = "Update_Count")
-	private Integer updateCount;
+	private Integer updateCount = 0;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idwc_code", updatable = false, insertable = false)
+	@JoinColumn(name = "Wc_Code_Id", updatable = false, insertable = false)
 	WcCode wcCodeObj;
 	
 	public Long getWcGroupDetailId() {

@@ -21,7 +21,7 @@ public class NightPremiumAssignment implements Serializable {
 	@Column(name = "Night_Premium_Assignment_Id")
 	private Long nightPremiumAssignmentId;
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Effective_Date")
@@ -60,16 +60,16 @@ public class NightPremiumAssignment implements Serializable {
 	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getNightPremiumAssignmentId() {

@@ -19,7 +19,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "sys_iso_country")
+@Table(name = "Sys_Iso_Country")
 public class Country implements Serializable {
 
 	private static final long serialVersionUID = 4113771064316503662L;
@@ -28,16 +28,16 @@ public class Country implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idiso_country")
+	@Column(name = "Iso_Country_Id")
 	private Long id;
 
-	@Column(name = "display_order")
+	@Column(name = "Display_Order")
 	private String displayOrder;
 
-	@Column(name = "iso")
+	@Column(name = "Iso")
 	private String iso;
 
-	@Column(name = "name")
+	@Column(name = "Country")
 	private String name;
 
 	public Long getId() {
