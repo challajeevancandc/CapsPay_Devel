@@ -34,7 +34,7 @@ public class Contract implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Contract_Name")
@@ -97,17 +97,17 @@ public class Contract implements Serializable {
 	@Column(name = "Is_Non_Union")
 	private Integer isNonUnion;
 
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
+
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
-
-	@Column(name = "Deleted")
-	private Integer deleted;
 
 	public Long getContractId() {
 		return contractId;

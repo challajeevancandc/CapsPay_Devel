@@ -53,16 +53,16 @@ public class ClientEmployee implements Serializable {
 	@Column(name = "Is_Corp_Ind")
 	private Integer isCorpInd;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	@Column(name = "Eor_Employee_Id")

@@ -17,7 +17,7 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "pr_tax_states")
+@Table(name = "Pr_Tax_States")
 public class State implements Serializable {
 
 	private static final long serialVersionUID = 6008944594536669518L;
@@ -26,14 +26,17 @@ public class State implements Serializable {
 	
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	@Column(name = "state_num")
+	@Column(name = "State_Num")
 	private Long id;
 	
-	@Column(name = "State")
+	@Column(name = "State_Code")
 	private String state;
 	
-	@Column(name = "name")
+	@Column(name = "State_Name")
 	private String name;
+	
+	@Column(name = "Is_Default_Fed_W4")
+	private int isDefaultFedW4;
 		
 	public Long getId() {
 		return id;
@@ -52,7 +55,6 @@ public class State implements Serializable {
 	}
 
 	public String getName() {
-		
 		return this.state+" - "+name;
 	}
 
@@ -60,4 +62,12 @@ public class State implements Serializable {
 		this.name = name;
 	}
 
+	public int getIsDefaultFedW4() {
+		return isDefaultFedW4;
+	}
+
+	public void setIsDefaultFedW4(int isDefaultFedW4) {
+		this.isDefaultFedW4 = isDefaultFedW4;
+	}
+ 
 }

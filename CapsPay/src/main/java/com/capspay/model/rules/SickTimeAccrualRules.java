@@ -91,7 +91,7 @@ public class SickTimeAccrualRules implements Serializable {
 	@Column(name = "Is_Active")
 	private Integer isActive;
 	
-	@Column(name = "deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	public Long getSickTimeAccrualRuleId() {

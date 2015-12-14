@@ -52,19 +52,19 @@ public class ContractUnionBenefit implements Serializable {
 	@Column(name = "Production_Code")
 	private String productionCode;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)

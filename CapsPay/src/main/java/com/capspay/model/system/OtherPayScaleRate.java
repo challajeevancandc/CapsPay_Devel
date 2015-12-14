@@ -24,7 +24,7 @@ public class OtherPayScaleRate implements Serializable {
 	@Column(name = "Other_Pay_Definition_Id")
 	private Long otherPayDefinitionId;
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Scale_Rate")
@@ -33,16 +33,16 @@ public class OtherPayScaleRate implements Serializable {
 	@Column(name = "Is_Affects_Ot_Rate")
 	private Integer isAffectsOtRate;
 
-	@Column(name = "deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getOtherPayScaleRateId() {

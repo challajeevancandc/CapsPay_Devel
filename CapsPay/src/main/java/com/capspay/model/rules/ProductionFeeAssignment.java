@@ -20,7 +20,7 @@ public class ProductionFeeAssignment implements Serializable {
 	@Column(name = "Prod_Fee_Assignment_Id")
 	private Long productionFeeAssignemntId;
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Work_Status")
@@ -62,16 +62,16 @@ public class ProductionFeeAssignment implements Serializable {
 	@Column(name = "Is_Pay_Prod_Fee")
 	private Integer payProductionFee;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getProductionFeeAssignemntId() {

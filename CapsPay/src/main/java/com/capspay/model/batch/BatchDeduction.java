@@ -12,26 +12,26 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "pa_batch_deduction")
+@Table(name = "Pa_Batch_Deduction")
 public class BatchDeduction implements Serializable {
 
     private static final long serialVersionUID = 4121740290761513580L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "idbatch_deduction")
+    @Column(name = "Batch_Deduction_Id")
     private Long batchDeductionId;
 
-    @Column(name = "idBatch")
+    @Column(name = "Batch_Id")
     private Long batchId;
 
-    @Column(name = "idDeduction_type")
+    @Column(name = "Deduction_Type_Id")
     private Long deductionTypeId;
 
-    @Column(name = "deduction_date")
+    @Column(name = "Deduction_Date")
     private Date deductionDate;
 
-    @Column(name = "is_billable_deduction")
+    @Column(name = "Is_Billable_Deduction")
     private Integer isBillableDeduction;
 
     @Column(name = "Tk1_Val")
@@ -64,31 +64,31 @@ public class BatchDeduction implements Serializable {
     @Column(name = "Tk10_Val")
     private String tk10Value;
 
-    @Column(name = "calc_by")
+    @Column(name = "Calc_By")
     private String calculateBy;
 
-    @Column(name = "calc_rate", precision = 16, scale = 4)
+    @Column(name = "Calc_Rate", precision = 16, scale = 4)
     private BigDecimal calculateRate;
 
-    @Column(name = "idpr_vendor")
+    @Column(name = "Pr_Vendor_Id")
     private Long vendorId;
 
-    @Column(name = "note")
+    @Column(name = "Note")
     private String note;
 
-    @Column(name = "Deleted")
+    @Column(name = "Is_Deleted")
     private Integer deleted;
 
     @Column(name = "Update_Count")
     private Integer updateCount;
 
-    @Column(name = "create_datetime")
+    @Column(name = "Created_On")
     private Date createDatetime;
 
-    @Column(name = "update_datetime")
+    @Column(name = "Updated_On")
     private Date updateDatetime;
 
-    @Column(name = "update_user")
+    @Column(name = "Updated_By")
     private Long updateUser;
 
     public Long getBatchDeductionId() {

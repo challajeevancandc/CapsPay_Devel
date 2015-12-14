@@ -217,16 +217,16 @@ public class Project implements Serializable {
 	@Column(name = "Disk_Format_Id")
 	private Long diskFormatId;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 
 	@Column(name = "Update_Count")
 	private int updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getProjectId() {

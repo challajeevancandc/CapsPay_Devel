@@ -74,16 +74,16 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	@Column(name = "is_NYMTF")
 	private Integer isNyMtf;
 	
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 	
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 	
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
 	public Long getContractUnionScheduleOccupationId() {

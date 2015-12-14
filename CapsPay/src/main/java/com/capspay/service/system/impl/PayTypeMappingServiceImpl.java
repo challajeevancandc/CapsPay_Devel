@@ -59,12 +59,12 @@ public class PayTypeMappingServiceImpl extends ConcurrencyControllServiceUtility
 			if (payTypeMapping.getMealPenalty() == null) {
 				payTypeMapping.setMealPenalty(0);
 			}
-			if (payTypeMapping.getActualWork() == null) {
+			/*if (payTypeMapping.getActualWork() == null) {
 				payTypeMapping.setActualWork(0);
 			}
 			if (payTypeMapping.getPensionable() == null) {
 				payTypeMapping.setPensionable(0);
-			}
+			}*/
 			if (payTypeMapping.getCompable() == null) {
 				payTypeMapping.setCompable(0);
 			}

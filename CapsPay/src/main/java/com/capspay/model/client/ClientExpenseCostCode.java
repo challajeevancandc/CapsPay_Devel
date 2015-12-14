@@ -33,7 +33,7 @@ public class ClientExpenseCostCode implements Serializable {
 	@Column(name = "Effective_Date")
 	private Date effectiveDate;
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Union_Contract_Id")
@@ -91,16 +91,16 @@ public class ClientExpenseCostCode implements Serializable {
 	@Column(name = "Tk10_Val")
 	private String tk10Value;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 
 	@Column(name = "Update_Count")
 	private int updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getClientExpenseCostCodeId() {

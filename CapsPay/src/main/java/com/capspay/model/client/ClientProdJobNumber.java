@@ -46,7 +46,7 @@ public class ClientProdJobNumber implements Serializable {
 	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
@@ -55,10 +55,10 @@ public class ClientProdJobNumber implements Serializable {
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getClientProductionJobNumberId() {

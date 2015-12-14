@@ -25,7 +25,7 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "pr_deduction_class")
+@Table(name = "Pr_Deduction_Class")
 public class DeductionClass implements Serializable {
 
 	private static final long serialVersionUID = 1997858561097915631L;
@@ -34,28 +34,28 @@ public class DeductionClass implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "iddeduction_class")
+	@Column(name = "Deduction_Class_Id")
 	private Long deductionClassId;
 
-	@Column(name = "symmetry_tax_id")
+	@Column(name = "Symmetry_Tax_Id")
 	private Long symmetryTaxId;
 
 	@Column(name = "Description")
 	private String description;
+	
+	@Column(name = "Created_On", updatable = false)
+	private Date createDatetime;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "Created_On", updatable = false)
-	private Date createDatetime;
-
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getDeductionClassId() {

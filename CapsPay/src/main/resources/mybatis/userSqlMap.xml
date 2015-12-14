@@ -75,7 +75,7 @@
 
 	<select id="getSecurablesByUserName" resultType="java.lang.String" parameterType="java.lang.String">
 		SELECT     DISTINCT
-		        t5.secureable_name
+		        t5.securable_name
 		FROM    capspay.sys_security_user t1
 		        INNER JOIN capspay.sys_security_user_role t2 ON t2.security_user_id = t1.security_user_id
 		        INNER JOIN capspay.sys_security_role t3 ON t3.security_role_id = t2.security_role_id

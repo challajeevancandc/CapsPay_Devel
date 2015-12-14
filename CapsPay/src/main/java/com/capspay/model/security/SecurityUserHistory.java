@@ -11,26 +11,26 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "sys_security_user_history")
+@Table(name = "Sys_Security_User_History")
 public class SecurityUserHistory implements Serializable {
 
 	private static final long serialVersionUID = 2062851605022360283L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "security_user_history_id")
+	@Column(name = "Security_User_History_Id")
 	private Long securityUserHistoryId;
 
-	@Column(name = "security_user_id")
+	@Column(name = "Security_User_Id")
 	private Long securityUserId;
 
-	@Column(name = "salt")
+	@Column(name = "Salt")
 	private String salt;
 
-	@Column(name = "password")
+	@Column(name = "Password")
 	private String password;
 
-	@Column(name = "created_date_time")
+	@Column(name = "Created_On")
 	private Date createdDateTime;
 
 	public Long getSecurityUserHistoryId() {

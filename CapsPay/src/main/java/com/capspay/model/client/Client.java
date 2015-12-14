@@ -168,16 +168,16 @@ public class Client implements Serializable {
 	@Column(name = "Client_Billing_Pool_Id")
 	private Long clientBillingPoolId;
 
-	@Column(name = "create_date")
+	@Column(name = "Created_On")
 	private Date createDate;
 
-	@Column(name = "wage_base_per_client")
+	@Column(name = "Is_Wage_Base_Per_Project")
 	private Integer wageBasePerClient;
 
-	@Column(name = "fein_number")
+	@Column(name = "Fein_Number")
 	private String feinNumber;
 
-	@Column(name = "is_sick_time_accrual")
+	@Column(name = "Is_Sick_Time_Accrual")
 	private Integer isSickTimeAccrual;
 
 	@Column(name = "Is_Deleted")
@@ -192,7 +192,7 @@ public class Client implements Serializable {
 	@Column(name = "Updated_By")
 	private Long updateUser;
 
-	@Column(name = "is_egnyte")
+	@Column(name = "Is_Egnyte")
 	private Integer isEgnyte;
 
 	public Long getClientId() {

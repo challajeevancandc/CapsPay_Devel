@@ -70,19 +70,19 @@ public class ClientFees implements Serializable {
 	@Column(name = "Is_Default")
 	private int isDefault;
 	
-	@Column(name = "create_datetime")
+	@Column(name = "Created_On")
 	private Date createDatetime;
 	
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 	
 	@Column(name = "Update_Count")
 	private int updateCount;
 	
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private int updateUser;
 	
 	@Column(name = "Not_Before_Pay_Date")

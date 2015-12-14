@@ -47,7 +47,7 @@ public class SystemPrinter implements Serializable {
 	@Column(name = "Is_Check_Printer")
 	private int checkPrinter;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 
 	@Column(name = "Created_On", updatable = false)
@@ -56,10 +56,10 @@ public class SystemPrinter implements Serializable {
 	@Column(name = "Update_Count")
 	private int updateCount;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)

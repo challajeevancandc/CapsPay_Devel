@@ -91,16 +91,16 @@ public class MpRuleHeaderDetail implements Serializable {
 	@Column(name = "Meal_Missed_Flat", precision = 9, scale = 2)
 	private BigDecimal mealMissedFlat;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 	
 

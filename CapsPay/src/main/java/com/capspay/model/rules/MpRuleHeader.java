@@ -130,16 +130,16 @@ public class MpRuleHeader implements Serializable {
 	@Column(name = "Is_Incl_Mkup_Pm")
 	private Integer includeMakeupPM;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getMpRuleDetailId() {

@@ -20,7 +20,7 @@ public class ChangeOfDayAssignment implements Serializable {
 	@Column(name = "Hg_Change_Of_Day_Rule_Assignment_Id")
 	private Long changeOfDayRuleAssignmentId;
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Work_Status")
@@ -65,16 +65,16 @@ public class ChangeOfDayAssignment implements Serializable {
 	@Column(name = "Hg_Change_Of_Day_Rule_Id")
 	private Long changeOfDayRuleId;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getChangeOfDayRuleAssignmentId() {

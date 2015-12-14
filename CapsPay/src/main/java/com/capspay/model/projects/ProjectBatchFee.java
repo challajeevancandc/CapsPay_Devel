@@ -12,38 +12,38 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "cl_project_batch_fee")
+@Table(name = "Cl_Project_Batch_Fee")
 public class ProjectBatchFee implements Serializable {
 
 	private static final long serialVersionUID = 5127324855863268926L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idproject_batch_fee")
+	@Column(name = "Project_Batch_Fee_Id")
 	private Long projectBatchFeeId;
 	
-	@Column(name = "idProject")
+	@Column(name = "Project_Id")
 	private Long projectId;
 	
-	@Column(name = "idFee_type")
+	@Column(name = "Fee_Type_Id")
 	private Long feeTypeId;
 	
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 	
-	@Column(name = "idUnionLocal")
+	@Column(name = "Union_Local_Id")
 	private Long unionLocalId;
 	
-	@Column(name = "is_flat_fee_for_batch")
+	@Column(name = "Is_Flat_Fee_For_Batch")
 	private Integer isFlatFeeForBatch;
 	
-	@Column(name = "is_default")
+	@Column(name = "Is_Default")
 	private Integer isDefault;
 	
-	@Column(name = "rate", precision = 16, scale = 4)
+	@Column(name = "Rate", precision = 16, scale = 4)
 	private BigDecimal rate;
 	
-	@Column(name = "amount", precision = 16, scale = 2)
+	@Column(name = "Amount", precision = 16, scale = 2)
 	private BigDecimal amount;
 	
 	@Column(name = "Min_Invoice_Amt", precision = 16, scale = 2)
@@ -100,19 +100,19 @@ public class ProjectBatchFee implements Serializable {
 	@Column(name = "Tk10_Val")
 	private String tk10Value;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 	
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 	
-	@Column(name = "create_datetime")
+	@Column(name = "Created_On")
 	private Date createDatetime;
 	
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	

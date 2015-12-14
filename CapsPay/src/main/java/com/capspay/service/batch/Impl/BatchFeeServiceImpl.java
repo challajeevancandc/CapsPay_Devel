@@ -56,13 +56,12 @@ public class BatchFeeServiceImpl extends ConcurrencyControllServiceUtility imple
 			} else {
 				batchFee.setUpdateCount(batchFeeDto.getUpdateCount() + 1);
 			}
-			
-			if (batchFeeDto.getUnionLocalId() == null || batchFeeDto.getUnionLocalId() == 0) {
+			/*if (batchFeeDto.getUnionLocalId() == null || batchFeeDto.getUnionLocalId() == 0) {
 				batchFee.setUnionLocalId(null);
 			}
 			if (batchFeeDto.getContractId() == null || batchFeeDto.getContractId() == 0) {
 				batchFee.setContractId(null);
-			}
+			}*/
 			
 			batchFee.setUpdateDatetime(new Date());
 			batchFee = this.batchFeeDao.saveOrUpdateBatchFee(batchFee);

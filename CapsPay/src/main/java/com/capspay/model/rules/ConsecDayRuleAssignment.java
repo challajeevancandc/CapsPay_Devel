@@ -26,7 +26,7 @@ public class ConsecDayRuleAssignment implements Serializable {
 	@Column(name = "Hg_Consec_Day_Rule_Assignment_Id")
 	private Long consecutiveDayRuleAssignmentId;
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
 	@Column(name = "Unworked_Day_Type")
@@ -71,16 +71,16 @@ public class ConsecDayRuleAssignment implements Serializable {
 	@Column(name = "Hg_Consec_Day_Rule_Id")
 	private Long consecutiveDayRuleId;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getConsecutiveDayRuleAssignmentId() {

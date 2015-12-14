@@ -134,7 +134,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client.setUpdateCount(clientDto.getUpdateCount() + 1);
 			}
 			
-			if (client.getCalcFringes() == null) {
+			/*if (client.getCalcFringes() == null) {
 				client.setCalcFringes(1);
 			}
 			if (client.getCalcTaxes() == null) {
@@ -142,7 +142,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			if (client.getIsCalcFlatPercent() == null) {
 				client.setIsCalcFlatPercent(0);
-			}
+			}*/
 			if (client.getIsSendCheckToClient() == null) {
 				client.setIsSendCheckToClient(0);
 			}
@@ -152,9 +152,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (client.getWaiveMp() == null) {
 				client.setWaiveMp(0);
 			}
-			if (client.getIsUseShowMaint() == null) {
+			/*if (client.getIsUseShowMaint() == null) {
 				client.setIsUseShowMaint(0);
-			}
+			}*/
 			client.setUpdateDatetime(new Date());
 			client = this.clientDao.saveOrUpdateClient(client);
 			BeanUtils.copyProperties(client, clientDto);

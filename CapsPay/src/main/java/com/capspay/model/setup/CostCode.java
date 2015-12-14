@@ -64,7 +64,7 @@ public class CostCode implements Serializable {
 	@Column(name = "Acct_Type")
 	private String accountType;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 
 	@Column(name = "Update_Count")
