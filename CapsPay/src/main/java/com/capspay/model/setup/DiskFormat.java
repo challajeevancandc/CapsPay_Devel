@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up DiskFormat
  * 
  * @author svangara
  * 
@@ -24,9 +23,8 @@ import javax.persistence.Table;
 							query = "SELECT d FROM DiskFormat d WHERE d.deleted = 0 ORDER BY d.diskFormat, d.amCustomerNumber ") 
 	})
 
-
 @Entity
-@Table(name = "ax_disk_format")
+@Table(name = "Ax_Disk_Format")
 public class DiskFormat implements Serializable {
 
 	private static final long serialVersionUID = -4170488235785232599L;
@@ -34,25 +32,25 @@ public class DiskFormat implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idDisk_format")
+	@Column(name = "Disk_Format_Id")
 	private Long diskFormatId;
 
-	@Column(name = "disk_format")
+	@Column(name = "Disk_Format")
 	private String diskFormat;
 
-	@Column(name = "am_customer_num")
+	@Column(name = "Am_Customer_Num")
 	private String amCustomerNumber;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getDiskFormatId() {
@@ -84,11 +82,7 @@ public class DiskFormat implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -96,11 +90,7 @@ public class DiskFormat implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -108,12 +98,7 @@ public class DiskFormat implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

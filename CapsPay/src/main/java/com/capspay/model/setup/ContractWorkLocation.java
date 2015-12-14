@@ -28,7 +28,7 @@ import com.capspay.model.system.Location;
 	})
 
 @Entity
-@Table(name = "hg_contract_work_location")
+@Table(name = "Hg_Contract_Work_Location")
 public class ContractWorkLocation implements Serializable {
 
 	private static final long serialVersionUID = 6669989610937487808L;
@@ -37,29 +37,29 @@ public class ContractWorkLocation implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idContract_work_location")
+	@Column(name = "Contract_Work_Location_Id")
 	private Long contractWorkLocationId;
 
-	@Column(name = "idLocation")
+	@Column(name = "Location_Id")
 	private Long locationId;
 
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idLocation", updatable = false, insertable = false)
+	@JoinColumn(name = "Location_Id", updatable = false, insertable = false)
 	Location locationObj;
 
 	public Long getContractWorkLocationId() {

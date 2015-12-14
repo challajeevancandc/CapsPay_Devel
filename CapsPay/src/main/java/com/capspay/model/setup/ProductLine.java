@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up Product Line
  * 
  * @author apuppala
  * 
@@ -26,7 +25,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "ax_product_line")
+@Table(name = "Ax_Product_Line")
 public class ProductLine implements Serializable {
 
 	private static final long serialVersionUID = 346625109022104391L;
@@ -35,22 +34,22 @@ public class ProductLine implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idProduct_line")
+	@Column(name = "Product_Line_Id")
 	private Long productLineId;
 
-	@Column(name = "product_line")
+	@Column(name = "Product_Line")
 	private String productLine;
 
 	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "status")
+	@Column(name = "Status")
 	private String status;
 
-	@Column(name = "acct_mask")
+	@Column(name = "Acct_Mask")
 	private String accountMask;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
@@ -59,10 +58,10 @@ public class ProductLine implements Serializable {
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	

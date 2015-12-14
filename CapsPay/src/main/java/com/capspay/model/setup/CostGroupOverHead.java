@@ -11,53 +11,53 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "cc_cost_group_overhead")
+@Table(name = "Cc_Cost_Group_Overhead")
 public class CostGroupOverHead implements Serializable {
 
 	private static final long serialVersionUID = -5628593348247979102L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idcost_overhead")
+	@Column(name = "Cost_Overhead_Id")
 	private Long costGroupOverheadTypeId;
-	
-	@Column(name = "idcost_group")
+
+	@Column(name = "Cost_Group_Id")
 	private Long costGroupId;
-	
+
 	@Column(name = "Eor_Id")
 	private Long eorId;
-	
-	@Column(name = "idCat_type")
+
+	@Column(name = "Cat_Type_Id")
 	private Long categoryTypeId;
-	
-	@Column(name = "idoverhead_type")
+
+	@Column(name = "Overhead_Type_Id")
 	private Long overheadTypeId;
-	
+
 	@Column(name = "Tk1_Val")
 	private String tk1Value;
-	
+
 	@Column(name = "Tk2_Val")
 	private String tk2Value;
-	
+
 	@Column(name = "Tk3_Val")
 	private String tk3Value;
-	
+
 	@Column(name = "Tk4_Val")
 	private String tk4Value;
-	
+
 	@Column(name = "Tk5_Val")
 	private String tk5Value;
-	
-	@Column(name = "Deleted")
+
+	@Column(name = "Is_Deleted")
 	private int deleted;
 
 	@Column(name = "Update_Count")
 	private int updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getCostGroupOverheadTypeId() {
@@ -141,11 +141,11 @@ public class CostGroupOverHead implements Serializable {
 	}
 
 	public int getDeleted() {
-		return Deleted;
+		return deleted;
 	}
 
 	public void setDeleted(int deleted) {
-		Deleted = deleted;
+		this.deleted = deleted;
 	}
 
 	public int getUpdateCount() {
@@ -171,5 +171,5 @@ public class CostGroupOverHead implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
 }

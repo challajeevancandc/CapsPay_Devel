@@ -15,56 +15,41 @@ import javax.persistence.Table;
  * 
  */
 @Entity
-@Table(name = "cc_cost_group_detail")
+@Table(name = "Cc_Cost_Group_Detail")
 public class CostGroupDetail implements Serializable {
 
 	private static final long serialVersionUID = 69047939483754083L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idcost_group_detail")
+	@Column(name = "Cost_Group_Detail_Id")
 	private Long costGroupDetailId;
 
-	@Column(name = "idcost_group")
+	@Column(name = "Cost_Group_Id")
 	private Long costGroupId;
 
-	@Column(name = "idcost_code")
+	@Column(name = "Cost_Code_Id")
 	private Long costCodeId;
 
 	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "idCat_type")
+	@Column(name = "Cat_Type_Id")
 	private Long categoryTypeId;
-//
-//	@Column(name = "zz_ccostgrp")
-//	private String costGroup;
-//
-//	@Column(name = "zz_ccostcode")
-//	private String costCode;
-//
-//	@Column(name = "zz_ccattype")
-//	private String categoryType;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int Deleted;
 
 	@Column(name = "Update_Count")
 	private int updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
-//	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-//	@JoinColumn(name = "idcost_code", updatable = false, insertable = false)
-//	CostCode costCodeObj;
-//
-//	@ManyToOne(fetch = FetchType.LAZY)
-//	@JoinColumn(name = "idCat_type", updatable = false, insertable = false)
-//	CategoryType categoryTypeObj;
+
 
 	public Long getCostGroupDetailId() {
 		return costGroupDetailId;
@@ -106,29 +91,6 @@ public class CostGroupDetail implements Serializable {
 		this.categoryTypeId = categoryTypeId;
 	}
 
-//	public String getCostGroup() {
-//		return costGroup;
-//	}
-//
-//	public void setCostGroup(String costGroup) {
-//		this.costGroup = costGroup;
-//	}
-//
-//	public String getCostCode() {
-//		return costCode;
-//	}
-//
-//	public void setCostCode(String costCode) {
-//		this.costCode = costCode;
-//	}
-//
-//	public String getCategoryType() {
-//		return categoryType;
-//	}
-//
-//	public void setCategoryType(String categoryType) {
-//		this.categoryType = categoryType;
-//	}
 
 	public int getDeleted() {
 		return Deleted;
@@ -161,21 +123,5 @@ public class CostGroupDetail implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-
-//	public CostCode getCostCodeObj() {
-//		return costCodeObj;
-//	}
-//
-//	public void setCostCodeObj(CostCode costCodeObj) {
-//		this.costCodeObj = costCodeObj;
-//	}
-//
-//	public CategoryType getCategoryTypeObj() {
-//		return categoryTypeObj;
-//	}
-//
-//	public void setCategoryTypeObj(CategoryType categoryTypeObj) {
-//		this.categoryTypeObj = categoryTypeObj;
-//	}
 	
 }

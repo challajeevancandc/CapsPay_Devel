@@ -12,71 +12,71 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "pr_deduction_type")
+@Table(name = "Pr_Deduction_Type")
 public class DeductionType implements Serializable {
 
 	private static final long serialVersionUID = -4308153829848450977L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idDeduction_type")
+	@Column(name = "Deduction_Type_Id")
 	private Long deductionTypeId;
 
-	@Column(name = "iddeduction_class")
+	@Column(name = "Deduction_Class_Id")
 	private Long deductionClassId;
 
-	@Column(name = "deduction_type")
+	@Column(name = "Deduction_Type")
 	private String deductionType;
 
 	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "short_description")
+	@Column(name = "Short_Description")
 	private String shortDescription;
 
-	@Column(name = "calc_by")
+	@Column(name = "Calc_By")
 	private String calculateBy;
 
-	@Column(name = "calc_on")
+	@Column(name = "Calc_On")
 	private String calculateOn;
 
-	@Column(name = "calc_rate", precision = 16, scale = 4)
+	@Column(name = "Calc_Rate", precision = 16, scale = 4)
 	private BigDecimal calculateRate;
 
-	@Column(name = "gl_acct")
+	@Column(name = "Gl_Acct")
 	private String payableAccount;
 
-	@Column(name = "cap_lifetime_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Lifetime_Amt", precision = 16, scale = 2)
 	private BigDecimal capLifeTimeAmount;
 
-	@Column(name = "cap_ytd_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Ytd_Amt", precision = 16, scale = 2)
 	private BigDecimal capYtdAmount;
 
-	@Column(name = "cap_work_period_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Work_Period_Amt", precision = 16, scale = 2)
 	private BigDecimal capWorkPeriodAmount;
 
-	@Column(name = "cap_month_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Month_Amt", precision = 16, scale = 2)
 	private BigDecimal capMonthAmount;
 
-	@Column(name = "cap_check_amt", precision = 16, scale = 2)
+	@Column(name = "Cap_Check_Amt", precision = 16, scale = 2)
 	private BigDecimal capCheckAmount;
 
-	@Column(name = "is_union_deduction")
+	@Column(name = "Is_Union_Deduction")
 	private Integer isUnionDeduction;
 
-	@Column(name = "is_allow_for_batch")
+	@Column(name = "Is_Allow_For_Batch")
 	private Integer isAllowForBatch;
 
-	@Column(name = "is_allow_for_tc")
+	@Column(name = "Is_Allow_For_Tc")
 	private Integer isAllowForTc;
 
-	@Column(name = "is_billable_deduction")
+	@Column(name = "Is_Billable_Deduction")
 	private Integer isBillableDeduction;
 
-	@Column(name = "is_dga_ee_pension")
+	@Column(name = "Is_Dga_Ee_Pension")
 	private Integer isDgaEmployeePension;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
@@ -85,10 +85,10 @@ public class DeductionType implements Serializable {
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getDeductionTypeId() {

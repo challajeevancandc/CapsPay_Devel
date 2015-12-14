@@ -11,41 +11,41 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "cf_fee_wcomp")
+@Table(name = "Cf_Fee_Wcomp")
 public class FeeWorkersCompensation implements Serializable {
 
 	private static final long serialVersionUID = 3559335124908380268L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idfee_wcomp")
+	@Column(name = "Fee_Wcomp_Id")
 	private Long feeWorkersCompensationId;
-	
+
 	@Column(name = "Eor_Id")
 	private Long eorId;
-	
-	@Column(name = "idfee_type")
+
+	@Column(name = "Fee_Type_Id")
 	private Long feeTypeId;
-	
+
 	@Column(name = "Client_Id")
 	private Long clientId;
-	
-	@Column(name = "work_comp_type")
+
+	@Column(name = "Work_Comp_Type")
 	private String workersCompensationType;
-	
-	@Column(name = "Deleted")
+
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
-	
+
 	@Column(name = "Update_Count")
 	private Integer updateCount;
-	
+
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
-	
-	@Column(name = "update_datetime")
+
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
-	
-	@Column(name = "update_user")
+
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getFeeWorkersCompensationId() {
@@ -127,5 +127,5 @@ public class FeeWorkersCompensation implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
 }

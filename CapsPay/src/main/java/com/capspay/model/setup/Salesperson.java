@@ -13,7 +13,6 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
- * model for set up Salesperson
  * 
  * @author apuppala
  * 
@@ -27,7 +26,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "ax_salesperson")
+@Table(name = "Ax_Sales_Person")
 public class Salesperson implements Serializable {
 
 	private static final long serialVersionUID = 6133259940667012450L;
@@ -37,20 +36,20 @@ public class Salesperson implements Serializable {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idSalesperson")
+	@Column(name = "Sales_Person_Id")
 	private Long salespersonId;
 
-	@Column(name = "salesperson_code")
+	@Column(name = "Salesperson_Code")
 	private String salespersonCode;
 
-	@Column(name = "name")
+	@Column(name = "Sales_Person_Name")
 	private String name;
 
 	@Column(name = "Is_Active")
 	private Integer isActive;
 
-	@Column(name = "Deleted")
-	private Integer deleted ;
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
@@ -58,10 +57,10 @@ public class Salesperson implements Serializable {
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getSalespersonId() {
