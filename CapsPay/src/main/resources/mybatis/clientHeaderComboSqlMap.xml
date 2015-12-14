@@ -5,104 +5,99 @@
 <mapper namespace="clientHeaderComboSqlMap">
     
     <select id="getClientHeaderComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientHeaderComboDto">
-     SELECT t1.idclient AS clientId,
-            CONCAT(COALESCE(t1.client_name,''),' - ', COALESCE(t1.am_customer_num,'')) AS clientName,
-            t1.client_type AS clientType,
-            t1.user_id_prefix AS userIdPrefix,
-            t1.idtracking_key_set AS trackingKeySetId,
-            t1.is_sick_time_accrual AS isSickTimeAccrual,
-            t1.is_use_show_maint AS isUseShowMaint,
-            t1.use_costcode_mapping AS useCostcodeMapping,
-            t1.ignore_premium_ot AS ignorePremiumOt,
-            t1.am_dept AS amDept,
-            t1.idreport_group AS reportGroupId,
-            t1.iddisk_format AS diskFormatId
-     FROM   cl_client t1
-     WHERE  deleted = 0
-          	AND t1.is_active = 1
-         	AND t1.ideor = #{eorId}
-          	AND (t1.client_name like #{clientName}
-          	OR t1.am_customer_num like #{clientName}
-          	OR t1.idclient = #{clientId}
-          	)
-     ORDER BY t1.client_name
-      		OFFSET 0 ROWS 
-	  		FETCH NEXT 101 ROWS ONLY;
+		 SELECT t1.client_id AS clientId,
+		        CONCAT(COALESCE(t1.client_name, ''), ' - ',
+		               COALESCE(t1.am_customer_num, '')) AS clientName,
+		        t1.client_type AS clientType,
+		        t1.user_id_prefix AS userIdPrefix,
+		        t1.tracking_key_set_id AS trackingKeySetId,
+		        t1.is_sick_time_accrual AS isSickTimeAccrual,
+		        t1.ignore_premium_ot AS ignorePremiumOt,
+		        t1.report_group_id AS reportGroupId,
+		        t1.disk_format_id AS diskFormatId
+		 FROM   capspay.cl_client t1
+		 WHERE  is_deleted = 0
+		        AND t1.is_active = 1
+		        AND t1.eor_id = #{eorId}
+		        AND ( t1.client_name LIKE #{clientName}
+		              OR t1.am_customer_num LIKE #{clientName}
+		              OR t1.client_id = 8289
+		            )
+		 ORDER BY t1.client_name
+		        OFFSET 0 ROWS 
+			  		FETCH NEXT 101 ROWS ONLY;
     	
     </select>
-    
-    <select id="getCurrentClientDetailByClientId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ClientHeaderComboDto">
-    	SELECT  t1.idClient AS clientId,
-		        t1.Client_Name AS clientName,
-		        t1.client_type AS clientType,
-		        t1.idTracking_key_set AS trackingKeySetId,
-		        t1.wcomp_type_code AS wcompTypeCode,
-		        t1.am_dept AS amDept,
-		        t1.user_id_prefix AS userIdPrefix,
-		        t1.time_card_sow AS timeCardSow,
-		        t1.waive_MP AS waiveMp,
-		        t1.ignore_premium_OT AS ignorePremiumOt,
-		        t1.calc_fringes AS calcFringes,
-		        t1.calc_taxes AS calcTaxes,
-		        t1.allow_client_use AS allowClientUse,
-		        t1.project_special_rule AS projectSpecialRule,
-		        t1.am_customer_num AS amCustomerNum,
-		        t1.client_coordinator_email AS clientCoordinatorEmail,
-		        COALESCE(t1.idClient_Parent, '') AS clientParentId,
-		        t1.producers_week_sow AS producersWeekSow,
-		        t1.incl_gold_hrs_in_weekly_gty AS inclGoldHrsInWeeklyGty,
-		        t1.use_costcode_mapping AS useCostcodeMapping,
-		        COALESCE(t1.hide_gross_from_project_user, 0) AS hideGrossFromProjectUser,
-		        COALESCE(t1.start_of_producers_week, '') AS startOfProducersWeek,
-		        COALESCE(t1.unlock_comm_occ_pay_rates, 0) AS unlockCommercialOccPayRates,
-		        COALESCE(t1.ideor, '') AS eorId,
-		        COALESCE(t1.idClient_billing_pool, '') AS clientBillingPoolId,
-		        COALESCE(t1.idreport_group, '') AS reportGroupId,
-		        COALESCE(t1.iddisk_format, '') AS diskFormatId,
-		        COALESCE(t1.idcost_group, '') AS costGroupId,
-		        COALESCE(t1.idproduct_line, '') AS productLineId,
-		        COALESCE(t1.idwc_group, '') AS wcGroupId,
-		        COALESCE(t1.home_venue, '') AS homeVenue,
-		        COALESCE(t1.is_auto_timecard_refresh, 0) AS isAutoTimecardRefresh,
-		        COALESCE(t1.is_use_show_maint, 0) AS isUseShowMaint,
-		        COALESCE(t1.is_send_check_to_client, 0) AS isSendCheckToClient,
-		        COALESCE(t1.check_stub_detail, 'none') AS checkStubDetail,
-		        COALESCE(t1.is_no_billing_cutoffs, 0) AS isNoBillingCutoffs,
-		        t1.is_calc_flat_percent AS isCalcFlatPercent,
-		        t1.is_allow_employee_punches AS isAllowEmployeePunch,
-		        t1.is_force_sui_on_res AS isForceSuiOnRes,
-		        t1.is_force_wc_on_res AS isForceWcOnRes,
-		        t1.is_force_no_fringe_calc AS isForceNoFringeCalc,
-		        t1.is_no_bill_futa_cr AS isNoBillFutaCr,
-		        t1.is_active AS isActive,
-		        t1.external_client_id AS externalClientId,
-		        t1.external_client_id_len AS externalClientIdLen,
-		        COALESCE(t1.credit_limit, 0) AS creditLimit,
-		        COALESCE(t1.credit_terms, '') AS creditTerms,
-		        COALESCE(CONVERT(VARCHAR, t1.create_date, 121), 'UNKNOWN') AS createDate ,
-		        COALESCE(t1.start_of_work_period, '') AS startOfWorkPeriod,
-		        t1.deleted AS deleted,
-		        t1.update_count AS updateCount,
-		        t2.user_id AS updateUserId,
-		        COALESCE(t1.update_datetime, '') AS updateDatetime,
-		        ( SELECT    COUNT(*)
-		          FROM      cl_project p
-		          WHERE     p.idClient = t1.idClient
-		                    AND p.deleted = 0
-		        ) AS projectCount,
-		        t1.wage_base_per_client AS wageBasePerClient,
-		        t1.fein_number AS feinNumber,
-		        ( SELECT    COALESCE(COUNT(idInvoice_group), '0')
-		          FROM      pr_invoice_group ig
-		          WHERE     ig.idClient = t1.idClient
-		                    AND ig.deleted = 0
-		                    AND ig.is_finalized = 1
-		        ) AS invoiceGroupCount ,
-		        t1.is_sick_time_accrual AS isSickTimeAccrual
-		FROM    cl_client t1 WITH ( NOLOCK )
-		        LEFT OUTER JOIN sys_security_user t2 WITH ( NOLOCK ) ON t1.update_user = t2.idSecurity_user
-		WHERE   t1.deleted = 0
-		        AND t1.idClient = #{clientId};
+	
+	<select id="getCurrentClientDetailByClientId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ClientHeaderComboDto">
+	   
+	    	SELECT  t1.client_id AS clientId,
+	        t1.client_name AS clientName,
+	        t1.client_type AS clientType,
+	        t1.tracking_key_set_id AS trackingKeySetId,
+	        t1.wcomp_type_code AS wcompTypeCode,
+	        t1.user_id_prefix AS userIdPrefix,
+	        t1.time_card_sow AS timeCardSow,
+	        t1.is_waive_MP AS waiveMp,
+	        t1.ignore_premium_ot AS ignorePremiumOt,
+	        t1.is_calc_taxes AS calcTaxes,
+	        t1.is_allow_client_use AS allowClientUse,
+	        t1.project_special_rule AS projectSpecialRule,
+	        t1.am_customer_num AS amCustomerNum,
+	        t1.client_coordinator_email AS clientCoordinatorEmail,
+	        COALESCE(t1.client_Parent_id, '') AS clientParentId,
+	        t1.producers_week_sow AS producersWeekSow,
+	        t1.is_use_costcode_mapping AS useCostcodeMapping,
+	        COALESCE(t1.is_hide_gross_from_project_user, 0) AS hideGrossFromProjectUser,
+	        COALESCE(t1.start_of_producers_week, '') AS startOfProducersWeek,
+	        COALESCE(t1.is_unlock_comm_occ_pay_rates, 0) AS unlockCommercialOccPayRates,
+	        COALESCE(t1.eor_id, '') AS eorId,
+	        COALESCE(t1.client_billing_pool_id, '') AS clientBillingPoolId,
+	        COALESCE(t1.report_group_id, '') AS reportGroupId,
+	        COALESCE(t1.disk_format_id, '') AS diskFormatId,
+	        COALESCE(t1.cost_group_id, '') AS costGroupId,
+	        COALESCE(t1.product_line_id, '') AS productLineId,
+	        COALESCE(t1.wc_group_id, '') AS wcGroupId,
+	        COALESCE(t1.home_venue, '') AS homeVenue,
+	        COALESCE(t1.is_auto_timecard_refresh, 0) AS isAutoTimecardRefresh,
+	        COALESCE(t1.is_send_check_to_client, 0) AS isSendCheckToClient,
+	        COALESCE(t1.check_stub_detail, 'none') AS checkStubDetail,
+	        COALESCE(t1.is_no_billing_cutoffs, 0) AS isNoBillingCutoffs,
+	        t1.is_allow_employee_punches AS isAllowEmployeePunch,
+	        t1.is_force_sui_on_res AS isForceSuiOnRes,
+	        t1.is_force_wc_on_res AS isForceWcOnRes,
+	        t1.is_force_no_fringe_calc AS isForceNoFringeCalc,
+	        t1.is_no_bill_futa_cr AS isNoBillFutaCr,
+	        t1.is_active AS isActive,
+	        t1.external_client_id AS externalClientId,
+	        t1.external_client_id_len AS externalClientIdLen,
+	        COALESCE(t1.credit_limit, 0) AS creditLimit,
+	        COALESCE(t1.credit_terms, '') AS creditTerms,
+	        COALESCE(CONVERT(VARCHAR, t1.created_on, 121), 'UNKNOWN') AS createDate,
+	        COALESCE(t1.start_of_work_period, '') AS startOfWorkPeriod,
+	        t1.is_deleted AS deleted,
+	        t1.update_count AS updateCount,
+	        t2.user_id AS updateUserId,
+	        COALESCE(t1.updated_on, '') AS updateDatetime,
+	        ( SELECT    COUNT(*)
+	          FROM      capspay.cl_project p
+	          WHERE     p.client_id = t1.client_id
+	                    AND p.is_deleted = 0
+	        ) AS projectCount,
+	        t1.is_wage_base_per_client AS wageBasePerClient,
+	        t1.fein_number AS feinNumber,
+	        ( SELECT    COALESCE(COUNT(invoice_group_id), '0')
+	          FROM      capspay.pr_invoice_group ig
+	          WHERE     ig.client_id = t1.client_id
+	                    AND ig.is_deleted = 0
+	                    AND ig.is_finalized = 1
+	        ) AS invoiceGroupCount,
+	        t1.is_sick_time_accrual AS isSickTimeAccrual
+	FROM    capspay.cl_client t1 WITH ( NOLOCK )
+	        LEFT OUTER JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON t1.updated_by = t2.security_user_id
+	WHERE   t1.is_deleted = 0
+	        AND t1.client_id = #{clientId};
+	        
     </select>
 </mapper>
 
