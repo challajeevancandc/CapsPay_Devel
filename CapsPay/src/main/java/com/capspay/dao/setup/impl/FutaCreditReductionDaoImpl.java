@@ -38,7 +38,6 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 
 	@Override
 	public FutaCreditReduction saveOrUpdateFutaCreditReduction(FutaCreditReduction futaCreditReduction) {
-
 		logger.info("FutaCreditReductionDaoImpl -> saveOrUpdateFutaCreditReduction");
 		if (futaCreditReduction.getDeleted() == 1) {
 			futaCreditReduction = entityManager.merge(futaCreditReduction);
@@ -59,22 +58,21 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 
 		Query query = null;
 		if (futaCreditReduction.getFutaCreditReductionBillingId() == null || futaCreditReduction.getFutaCreditReductionBillingId() < 1) {
-			query = entityManager.createNativeQuery("SELECT COUNT(*) FROM pr_futa_credit_reduction_billing t1 "
-							+ "WHERE t1.STATE = :state AND t1.YEAR = :year AND t1.EFFECTIVE_DATE = :effectiveDate "
-							+ "AND t1.IDFUTA_CREDIT_REDUCTION_BILLING IS NOT NULL AND t1.DELETED = 0 ");
+			query = entityManager.createNativeQuery("SELECT COUNT(*) FROM capspay.pr_futa_credit_reduction_billing t1 "
+							+ "WHERE t1.state = :state AND t1.year = :year AND t1.effective_date = :effectiveDate "
+							+ "AND t1.futa_credit_reduction_billing_id IS NOT NULL AND t1.is_deleted = 0 ");
 		} else {
-			query = entityManager.createNativeQuery("SELECT COUNT(*) FROM pr_futa_credit_reduction_billing t1 "
-							+ "WHERE t1.STATE = :state AND t1.YEAR = :year AND t1.EFFECTIVE_DATE = :effectiveDate "
-							+ "AND t1.IDFUTA_CREDIT_REDUCTION_BILLING <> :futaCreditReductionBillingId AND t1.DELETED = 0 ");
+			query = entityManager.createNativeQuery("SELECT COUNT(*) FROM capspay.pr_futa_credit_reduction_billing t1 "
+							+ "WHERE t1.state = :state AND t1.year = :year AND t1.effective_date = :effectiveDate "
+							+ "AND t1.futa_credit_reduction_billing_id <> :futaCreditReductionBillingId AND t1.is_deleted = 0 ");
 
-			query.setParameter("futaCreditReductionBillingId",
-					futaCreditReduction.getFutaCreditReductionBillingId());
+			query.setParameter("futaCreditReductionBillingId", futaCreditReduction.getFutaCreditReductionBillingId());
 		}
 
 		query.setParameter("state", futaCreditReduction.getState());
 		query.setParameter("year", futaCreditReduction.getYear());
-		String datestring = futaCreditReduction.getEffectiveDate();
-		query.setParameter("effectiveDate", datestring);
+		String dateString = futaCreditReduction.getEffectiveDate();
+		query.setParameter("effectiveDate", dateString);
 		cnt = ((Number) query.getSingleResult()).longValue();
 		return cnt;
 	}

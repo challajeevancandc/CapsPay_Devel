@@ -34,10 +34,17 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 	public List<Object[]> getReportComboList() {
 		logger.info("ReportGroupDetailDaoImpl -> getReportComboList");
 		List<Object[]> resultList = new ArrayList<Object[]>();
-		Query resultQuery = entityManager.createNativeQuery("SELECT t1.idreport, t1.report_code, t1.report_name, t1.is_kodak_report FROM rp_param p "
-						+ "inner join rp_report_param rp on p.idparam = rp.idParam and rp.Deleted = 0 "
-						+ "inner join rp_report t1 on t1.idreport = rp.idreport and t1.Deleted = 0 "
-						+ "WHERE p.param_name = 'pInvoiceGroup' and p.Deleted = 0  ORDER BY t1.report_name;");
+		Query resultQuery = entityManager.createNativeQuery(" SELECT  t1.report_id,"
+						+ " t1.report_code,"
+						+ " t1.report_name,"
+						+ " t1.is_kodak_report"
+						+ " FROM    capspay.rp_param p"
+						+ " INNER JOIN capspay.rp_report_param rp ON p.param_id = rp.param_id"
+						+ " AND rp.is_deleted = 0"
+						+ " INNER JOIN capspay.rp_report t1 ON t1.report_id = rp.report_id"
+						+ " AND t1.is_deleted = 0"
+						+ " WHERE   p.param_name = 'pInvoiceGroup'"
+						+ " AND p.is_deleted = 0" + " ORDER BY t1.report_name");
 		resultList = (List<Object[]>) resultQuery.getResultList();
 		return resultList;
 	}

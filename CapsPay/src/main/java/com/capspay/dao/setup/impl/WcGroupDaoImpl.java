@@ -63,9 +63,9 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		Long cnt = 0L;
 		Query query = null;
 		if (wcGroup.getWcGroupId() == null || wcGroup.getWcGroupId() < 1) {
-			query = entityManager.createNativeQuery("SELECT count(*) FROM cf_wc_group	WHERE wc_group = :wcGroup AND DELETED = 0");
+			query = entityManager.createNativeQuery("SELECT COUNT(*) FROM capspay.cf_wc_group WHERE wc_group = :wcGroup AND is_deleted = 0");
 		} else {
-			query = entityManager.createNativeQuery("SELECT count(*) FROM cf_wc_group	WHERE wc_group = :wcGroup AND IDWC_GROUP <> :wcGroupId AND DELETED = 0");
+			query = entityManager.createNativeQuery("SELECT COUNT(*) FROM capspay.cf_wc_group WHERE wc_group = :wcGroup AND wc_group_id <> :wcGroupId AND is_deleted = 0");
 			query.setParameter("wcGroupId", wcGroup.getWcGroupId());
 		}
 		query.setParameter("wcGroup", wcGroup.getWcGroup());

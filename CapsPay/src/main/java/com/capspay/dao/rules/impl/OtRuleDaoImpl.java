@@ -47,7 +47,7 @@ public class OtRuleDaoImpl implements OtRuleDao {
 	@Override
 	public List<Object> getOtRuleEffectiveDateList(final Long otRuleId) {
 		logger.info("OTRulesDaoImpl -> getOTRulesComboList");
-		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM hg_rule_header WHERE deleted = 0 AND idhg_rule = :otRuleId ORDER BY effective_date DESC ");
+		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM capspay.hg_ot_rule_header WHERE is_deleted = 0 AND hg_ot_rule_id = :otRuleId ORDER BY effective_date DESC ");
 		resultQuery.setParameter("otRuleId", otRuleId);
 		return (List<Object>) resultQuery.getResultList();
 	}

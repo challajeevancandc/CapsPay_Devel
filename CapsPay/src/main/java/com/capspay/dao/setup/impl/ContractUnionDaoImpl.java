@@ -56,9 +56,9 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 		logger.info("ContractUnionDaoImpl -> checkContractUnionExistsOrNot");
 		Long cnt = 0L;
 		Query query = entityManager
-				.createNativeQuery("SELECT COUNT(*) AS count FROM hg_union_contract  WHERE deleted = 0 "
-						+ "AND idcontract = :contractId "
-						+ "AND idunionlocal = :unionLocalId");
+				.createNativeQuery("SELECT COUNT(*) AS count FROM capspay.hg_union_contract  WHERE is_deleted = 0 "
+						+ "AND contract_id = :contractId "
+						+ "AND union_local_id = :unionLocalId");
 		query.setParameter("contractId", contractId);
 		query.setParameter("unionLocalId", unionLocalId);
 		Number count = (Number) query.getSingleResult();
@@ -72,14 +72,14 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 		logger.info("ContractUnionDaoImpl -> checkContractUnionIsInUseOrNot");
 		Long cnt = 0L;
 		Query query = entityManager
-				.createNativeQuery("SELECT MAX(t1.idunionlocal) "
-						+ "FROM ax_union_local t1 "
-						+ "INNER JOIN hg_union_contract t2 ON t2.idunionlocal=t1.idunionlocal AND t2.Deleted=0 "
-						+ "INNER JOIN em_project_employee t3 ON t3.idcontract=t2.idcontract AND t3.idunioncontract=t2.idunioncontract "
-						+ "AND t3.deleted=0 "
-						+ "WHERE t1.idunionlocal = :unionLocalId "
-						+ "AND t2.idcontract = :contractId "
-						+ "AND t1.deleted=0");
+				.createNativeQuery("SELECT MAX(t1.union_local_id) "
+						+ "FROM capspay.ax_union_local t1 "
+						+ "INNER JOIN capspay.hg_union_contract t2 ON t2.union_local_id=t1.union_local_id AND t2.is_deleted=0 "
+						+ "INNER JOIN capspay.em_project_employee t3 ON t3.contract_id=t2.contract_id AND t3.union_contract_id=t2.union_contract_id "
+						+ "AND t3.is_deleted=0 "
+						+ "WHERE t1.union_local_id = :unionLocalId "
+						+ "AND t2.contract_id = :contractId "
+						+ "AND t1.is_deleted=0");
 		query.setParameter("unionLocalId", unionLocalId);
 		query.setParameter("contractId", contractId);
 		Number count = (Number) query.getSingleResult();
@@ -93,11 +93,17 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 	public List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId) {
 		logger.info("ContractUnionDaoImpl -> getMissingContractUnionComboList");
 		List<Object[]> missingContractUnionComboList = new ArrayList<Object[]>();
-		Query query = entityManager.createNativeQuery("SELECT 0 AS idunioncontract ,t2.UNION_ID AS unionId "
-						+ ",t2.DESCRIPTION AS description, t2.idUnionLocal AS idunionlocal FROM ax_union_local t2"
-						+ " LEFT OUTER JOIN hg_union_contract t1"
-						+ " ON t1.idUnionLocal = t2.idUnionLocal AND t1.Deleted = 0 AND t1.idContract = :contractId"
-						+ " WHERE t2.Deleted = 0 AND t1.idUnionLocal IS NULL ORDER BY t2.UNION_ID, t2.DESCRIPTION ");
+		Query query = entityManager.createNativeQuery("SELECT  0 AS idunioncontract,"
+						+ " t2.union_id AS unionId,"
+						+ " t2.description AS description,"
+						+ " t2.union_local_id AS idunionlocal"
+						+ " FROM    capspay.ax_union_local t2"
+						+ " LEFT OUTER JOIN capspay.hg_union_contract t1 ON t1.union_local_id = t2.union_local_id"
+						+ " AND t1.is_deleted = 0"
+						+ " AND t1.contract_id = :contractId"
+						+ " WHERE   t2.is_deleted = 0"
+						+ " AND t1.union_local_id IS NULL"
+						+ " ORDER BY t2.union_id," + " t2.description;");
 		query.setParameter("contractId", contractId);
 		missingContractUnionComboList = query.getResultList();
 		return missingContractUnionComboList;
