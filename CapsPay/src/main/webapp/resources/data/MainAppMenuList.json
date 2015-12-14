@@ -17,13 +17,13 @@
 {'text':"Client",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'client-category',
 	'children':[
 	{'text':"Clients",'leaf':true,'iconCls':"table-icon","xtype":'client-client',securableName : "ClClient", categoryName : 'client-category'},
-	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon","xtype":'client-clientbillingcontact',securableName : "ClClientBillingContact", categoryName : 'client-category'},
-	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientexpensecostcode',securableName : "AsExpenseAssignment", categoryName : 'client-category'},
-	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientotherpaycostcode',securableName : "AsOtherPayAssignment", categoryName : 'client-category'},
-	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientgrosscostcode',securableName : "ClClientGrossCCMapping", categoryName : 'client-category'},
+	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbillingcontactdetail',securableName : "ClClientBillingContact", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientexpensecostcodedetail',securableName : "AsExpenseAssignment", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotherpaycostcodedetail',securableName : "AsOtherPayAssignment", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientgrosscostcodedetail',securableName : "ClClientGrossCCMapping", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Projects",'leaf':true,'iconCls':"projects-icon","xtype":'client-projects',securableName : "ClProject", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true},
 	{'text':"Client Employees",'leaf':true,'iconCls':"table-icon","xtype":'client-clientemployee',securableName : "EmEmployee", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true},
-	{'text':"Truck Loading Dates",'leaf':true,'iconCls':"table-icon","xtype":'client-truckloadingdate',securableName : "VenueLoadDate", categoryName : 'client-category'},
+	{'text':"Truck Loading Dates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clienttruckloadingdate',securableName : "VenueLoadDate", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
 	{'text':"Accrued Fringes",'leaf':true,'iconCls':"table-icon","xtype":'client-accruedfringes',securableName : "TcFringeAccrual", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true}
 	]
 },
