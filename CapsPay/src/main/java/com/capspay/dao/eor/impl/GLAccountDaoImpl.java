@@ -34,30 +34,22 @@ public class GLAccountDaoImpl implements GLAccountDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex,Integer pageSize, String sortColumn, String sortDirection,String filter) {
+	public List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex, Integer pageSize, String sortParams, String filterParams) {
 		logger.info("GLAccountDaoImpl -> getGLAccountList");
-		if ((sortColumn == null) || (sortColumn.length() < 1)) {
-			sortColumn = "t1.GL_ACCT ";
-		}
-		if ((sortDirection == null) || (sortDirection.length() < 1)) {
-			sortDirection = "ASC";
-		}
-		String orderCols = null;
-		if ("Description".equalsIgnoreCase(sortColumn)) {
-			orderCols = "t1.DESCRIPTION "+ sortDirection;
-		} else {
-			orderCols = "t1.GL_ACCT " + sortDirection;
-		} 
+		
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
-		parameterMap.put("orderCols", orderCols);
+		parameterMap.put("sortParams", sortParams);
 		parameterMap.put("startIndex", startIndex);
+		parameterMap.put("filterParams", filterParams);
 		return sessionTemplate.selectList("glAccountSqlMap.getGLAccountList", parameterMap);
 	}
 
 	@Override
-	public Long getTotalGLAccount() {
+	public Long getTotalGLAccount(String filterParams) {
 		logger.info("GLAccountDaoImpl -> getTotalGLAccount");
-		return sessionTemplate.selectOne("glAccountSqlMap.getTotalGLAccount");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("filterParams", filterParams);
+		return sessionTemplate.selectOne("glAccountSqlMap.getTotalGLAccount", params);
 	}
 
 	/**
