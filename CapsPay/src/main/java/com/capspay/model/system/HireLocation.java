@@ -24,7 +24,7 @@ import javax.persistence.Table;
 })
 
 @Entity
-@Table(name = "Su_Union_Jurisdiction")
+@Table(name = "Su_Hire_Location")
 public class HireLocation implements Serializable {
 
 	private static final long serialVersionUID = -8113413928059938016L;
@@ -33,13 +33,13 @@ public class HireLocation implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Union_Jurisdiction_Id")
+	@Column(name = "Hire_Location_Id")
 	private Long hireLocationId;
 
-	@Column(name = "Uj_Code")
+	@Column(name = "Hire_Location_Code")
 	private String hireLocationCode;
 
-	@Column(name = "Uj_Name")
+	@Column(name = "Hire_Location_Name")
 	private String hireLocationName;
 
 	@Column(name = "Is_Deleted")

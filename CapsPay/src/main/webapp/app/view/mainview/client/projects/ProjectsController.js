@@ -18,7 +18,17 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     	// pass parent controller to pop up window
 		signatorySearchViewController.parentViewController = me;
 	},
-    
+	
+	onClearBtnClick : function(btn) {
+		this.resetFormFields(this.lookupReference('projectsForm'));
+		this.setDefaultValue();
+	},
+	
+	onRefreshBtnClick : function(btn) {
+		this.reloadGrid(this.lookupReference('projectsGrid'), this.lookupReference('projectsForm'));
+		this.setDefaultValue();
+	},
+	
 	onProjectTypeSelect : function(cmb, record, eOpts) {
 		var contractType = this.lookupReference('contractTypeCmb').getRawValue();
 		if (contractType == "COMMERCIAL") {
@@ -40,6 +50,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			me.lookupReference('isOptionToWaiveMPCb').setDisabled(false);
 		}
     },
+    
     onTrackingKeySetSelect : function(cmb, rec, eOpts) {
     	var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
     	var localIdTrackingKeySet = "";
@@ -208,7 +219,30 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		formFieldValues.clientId = clientCmb.getValue();
 		formFieldValues.clientName = clientName;
 		formFieldValues.userIdPrefix = userIdPrefix;
-		
+		//Project Location 1 record
+		if (me.lookupReference('cmbLocationId1').getSelectedRecord()) {
+			formFieldValues.locationState1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('state');
+			formFieldValues.locationGeocode1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('country');
+		}
+		//Project Location 2 record
+		if (me.lookupReference('cmbLocationId2').getSelectedRecord()) {
+			formFieldValues.locationState2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('state');
+			formFieldValues.locationGeocode2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('country');
+		}
+		//Project Location 3 record
+		if (me.lookupReference('cmbLocationId3').getSelectedRecord()) {
+			formFieldValues.locationState3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('state');
+			formFieldValues.locationGeocode3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('country');
+		}
+		//Project Location 4 record
+		if (me.lookupReference('cmbLocationId4').getSelectedRecord()) {
+			formFieldValues.locationState4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('state');
+			formFieldValues.locationGeocode4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('country');
+		}
 		if (me.currentForm.isValid()) {
 			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);

@@ -222,122 +222,122 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			hidden : true
 		// flex : 1,
 		}, {
-			text : 'IdLocation1',
-			dataIndex : '',
+			text : 'Location Id 1',
+			dataIndex : 'locationId1',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
-			text : 'IdLocation2',
-			dataIndex : '',
+			text : 'Location Id 2',
+			dataIndex : 'locationId2',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
-			text : 'IdLocation3',
-			dataIndex : '',
+			text : 'Location Id 3',
+			dataIndex : 'locationId3',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
-			text : 'IdLocation4',
-			dataIndex : '',
+			text : 'Location Id 4',
+			dataIndex : 'locationId4',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
-			text : 'IdProjectLocation1',
-			dataIndex : '',
+			text : 'ProjectLocation Id 1',
+			dataIndex : 'projectLocationId1',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
-			text : 'IdProjectLocation2',
-			dataIndex : '',
+			text : 'ProjectLocation Id 2',
+			dataIndex : 'projectLocationId2',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
-			text : 'IdProjectLocation3',
-			dataIndex : '',
+			text : 'ProjectLocation Id 3',
+			dataIndex : 'projectLocationId3',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
-			text : 'IdProjectLocation4',
-			dataIndex : '',
+			text : 'ProjectLocation Id 4',
+			dataIndex : 'projectLocationId4',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationState1',
-			dataIndex : '',
+			dataIndex : 'locationState1',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationState2',
-			dataIndex : '',
+			dataIndex : 'locationState2',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationState3',
-			dataIndex : '',
+			dataIndex : 'locationState3',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationState4',
-			dataIndex : '',
+			dataIndex : 'locationState4',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationZip1',
-			dataIndex : '',
+			dataIndex : 'locationZip1',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationZip2',
-			dataIndex : '',
+			dataIndex : 'locationZip2',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationZip3',
-			dataIndex : '',
+			dataIndex : 'locationZip3',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationZip4',
-			dataIndex : '',
+			dataIndex : 'locationZip4',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationGeocode1',
-			dataIndex : '',
+			dataIndex : 'locationGeocode1',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationGeocode2',
-			dataIndex : '',
+			dataIndex : 'locationGeocode2',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationGeocode3',
-			dataIndex : '',
+			dataIndex : 'locationGeocode3',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'LocationGeocode4',
-			dataIndex : '',
+			dataIndex : 'locationGeocode4',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
@@ -679,7 +679,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		// flex : 1,
 		}, {
 			text : 'isSickTimeAccrualForClient',
-			dataIndex : '',
+			dataIndex : 'isSickTimeAccrualForClient',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,

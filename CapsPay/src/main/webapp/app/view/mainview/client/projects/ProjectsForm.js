@@ -135,6 +135,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		layout : 'hbox',
 		margin : '0 0 5 0',
 		items : [{
+			xtype : 'hiddenfield',
+			fieldLabel : 'projectLocation Id 1',
+			name : 'projectLocationId1'
+		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'PL Update Count',
+			name : 'projectLocationUpdateCount1'
+		},{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Project Location 1',
@@ -150,8 +158,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{projectLocationComboList}'
 			},
-			reference : 'cmbProjectLocationId1',
-			name : 'projectLocationId1'
+			reference : 'cmbLocationId1',
+			name : 'locationId1'
     	}, {
     		xtype : 'numberfield',
 			fieldLabel : 'Zip1',
@@ -164,6 +172,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			margin : '0 0 0 10',
 			name : 'locationZip1'
 		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'projectLocation Id 2',
+			name : 'projectLocationId2'
+		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'PL Update Count',
+			name : 'projectLocationUpdateCount2'
+		},{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Project Location 2',
@@ -181,8 +197,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{projectLocationComboList}'
 			},
-			reference : 'cmbProjectLocationId2',
-			name : 'projectLocationId2'
+			reference : 'cmbLocationId2',
+			name : 'locationId2'
     	}, {
     		xtype : 'numberfield',
 			fieldLabel : 'Zip2',
@@ -200,6 +216,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		items : [{
+			xtype : 'hiddenfield',
+			fieldLabel : 'projectLocation Id 3',
+			name : 'projectLocationId3'
+		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'PL Update Count',
+			name : 'projectLocationUpdateCount3'
+		},{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Project Location 3',
@@ -215,8 +239,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{projectLocationComboList}'
 			},
-			reference : 'cmbProjectLocationId3',
-			name : 'projectLocationId3'
+			reference : 'cmbLocationId3',
+			name : 'locationId3'
     	}, {
     		xtype : 'numberfield',
 			fieldLabel : 'Zip3',
@@ -229,6 +253,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			margin : '0 0 0 10',
 			name : 'locationZip3'
 		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'projectLocation Id 4',
+			name : 'projectLocationId4'
+		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'PL Update Count',
+			name : 'projectLocationUpdateCount4'
+		},{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Project Location 4',
@@ -246,8 +278,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{projectLocationComboList}'
 			},
-			reference : 'cmbProjectLocationId4',
-			name : 'projectLocationId4'
+			reference : 'cmbLocationId4',
+			name : 'locationId4'
     	}, {
     		xtype : 'numberfield',
 			fieldLabel : 'Zip4',
@@ -663,7 +695,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				store : '{amDepartmentList}'
 			},
 			reference : 'amDepartmentCmb',
-			name : 'amDepartment'
+			name : 'departmentId'
 		}, {
 			fieldLabel : 'Category',
 			selectOnFocus : true,

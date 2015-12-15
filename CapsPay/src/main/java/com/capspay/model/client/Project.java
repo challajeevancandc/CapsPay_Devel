@@ -106,7 +106,7 @@ public class Project implements Serializable {
 	@Column(name = "Am_Job_Num")
 	private Long amJobNumber;
 
-	@Column(name = "Union_Jurisdiction_Id")
+	@Column(name = "Hire_Location_Id")
 	private Long hireLocationId;// Location Id
 
 	@Column(name = "Wcomp_Type_Code")

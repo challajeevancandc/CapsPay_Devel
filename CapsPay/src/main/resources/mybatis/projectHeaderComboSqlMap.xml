@@ -40,5 +40,79 @@
     	EXEC rp_get_recent_projects #{clientId}  
     </select>
 
+	<select id="getCurrentProjectDetailByProjectId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ProjectHeaderComboDto">
+		SELECT  t1.project_id AS projectId,
+		        t1.Proj_Name AS projectName,
+		        t1.description AS description,
+		        t1.contract_type AS contractType,
+		        t1.budget AS budget,
+		        COALESCE(t1.is_allow_walking_meals, 1) AS isAllowWalkingMeals,
+		        t1.is_waive_MP AS isWaiveMP,
+		        t1.is_no_billing_cutoffs AS isNoBillingCutOffs,
+		        t1.is_email_reports_to_client AS isEmailReportsToClient,
+		        t1.is_zip_reports AS isZipReports,
+		        t1.is_send_check_to_client AS isSendCheckToClient,
+		        t1.check_stub_detail AS checkStubDetail,
+		        t1.is_option_to_waive_MP AS isOptionToWaiveMP,
+		        t1.job_number AS jobNumber,
+		        t1.is_use_french_hours AS isUseFrenchHours,
+		        t1.is_ignore_premium_OT AS isIgnorePremiumOT,
+		        t1.is_force_zero_scale AS isForceZeroScale,
+		        t1.is_active AS isActive,
+		        t1.Contact_Name AS contactName,
+		        t1.Contact_Email AS contactEmail,
+		        t1.Contact_Phone AS contactPhone,
+		        t1.start_of_producers_week AS startOfProducersWeek,
+		        t1.am_job_num AS amJobNumber,
+		        t1.tracking_key_set_id AS trackingKeySetId,
+		        t1.client_id AS clientId,
+		        COALESCE(t1.hire_location_Id, '') AS hireLocationId,
+		        t1.wcomp_type_code AS workersCompensationTypeCode,
+		        t1.is_allow_pay_below_scale AS isAllowPayBelowScale,
+		        <!-- t1.am_dept AS amDepartment, -->
+		        COALESCE(t1.default_work_zone, '') AS defaultWorkZone,
+		        COALESCE(t1.is_default_on_prod, '0') AS isDefaulOnProd,
+		        COALESCE(t1.default_time_in, '0') AS defaultTimeIn,
+		        COALESCE(t1.default_time_m1_out, '0') AS defaultTimeM1Out,
+		        COALESCE(t1.default_time_m1_in, '0') AS defaultTimeM1In,
+		        COALESCE(t1.default_time_out, '0') AS defaultTimeOut,
+		        COALESCE(t1.default_tk1_val, '') AS defaultTK1Value,
+		        COALESCE(t1.default_tk2_val, '') AS defaultTK2Value,
+		        COALESCE(t1.default_tk3_val, '') AS defaultTK3Value,
+		        COALESCE(t1.default_tk4_val, '') AS defaultTK4Value,
+		        COALESCE(t1.default_tk5_val, '') AS defaultTK5Value,
+		        COALESCE(tks.tk1_name, '') AS tk1Name,
+		        COALESCE(tks.is_tk1_allow, '0') AS tk1Allow,
+		        COALESCE(tks.tk2_name, '') AS tk2Name,
+		        COALESCE(tks.is_tk2_allow, '0') AS tk2Allow,
+		        COALESCE(tks.tk3_name, '') AS tk3Name,
+		        COALESCE(tks.is_tk3_allow, '0') AS tk3Allow,
+		        COALESCE(tks.tk4_name, '') AS tk4Name,
+		        COALESCE(tks.is_tk4_allow, '0') AS tk4Allow,
+		        COALESCE(tks.tk5_name, '') AS tk5Name,
+		        COALESCE(tks.is_tk5_allow, '0') AS tk5Allow,
+		        COALESCE(t1.project_category, '') AS projectCategory,
+		        COALESCE(t1.project_special_rule, '') AS projectSpecialRule,
+		        '' AS projectUserId,
+		        COALESCE(pl.location_id, '') AS locationId,
+		        t1.is_use_costcode_mapping AS isUseCostCodeMapping,
+		        t1.is_travel_at_ot_prem_rate AS isTravelAtOTpremiumRate,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.update_datetime AS updateDatetime,
+		        COALESCE(sys.user_id, '') AS userId,
+		        COALESCE(t1.report_group_id, '0') AS reportGroupId
+		FROM    capspay.cl_project t1
+		        LEFT OUTER JOIN capspay.cl_project_location pl ON t1.project_id = pl.project_id
+		                                                  AND pl.is_deleted = 0
+		        LEFT OUTER JOIN capspay.sys_security_user sys ON sys.security_user_id = t1.updated_by
+		        LEFT OUTER JOIN capspay.su_tracking_key_set tks ON t1.Tracking_Key_Set_Id = tks.Tracking_Key_Set_Id
+		                                                   AND tks.is_deleted = 0
+		WHERE   t1.is_deleted = 0
+		        AND t1.project_id = #{projectId}
+		ORDER BY pl.project_location_id
+		        OFFSET 0 ROWS
+		        FETCH NEXT 1 ROWS ONLY;
+	</select>
 </mapper>
 
