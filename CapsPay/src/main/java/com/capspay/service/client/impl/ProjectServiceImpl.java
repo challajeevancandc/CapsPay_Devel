@@ -167,7 +167,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
 			securityUserDto.setUpdateUser(projectDto.getUpdateUser());
 
 			List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
-			userRolesMappingList.add(new UserRolesMappingDto(7L, 0, projectDto.getUpdateUser()));
+			UserRolesMappingDto userRoles = new UserRolesMappingDto();
+			userRoles.setSecurityRoleId(7L);
+			userRoles.setUpdateCount(0);
+			userRoles.setUpdateUser(projectDto.getUpdateUser());
+			userRolesMappingList.add(userRoles);
+
 			securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
 
 			userService.saveOrUpdateUserRoles(securityUserDto);
