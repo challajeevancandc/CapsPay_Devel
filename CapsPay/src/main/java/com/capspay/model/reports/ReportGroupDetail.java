@@ -33,13 +33,13 @@ public class ReportGroupDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Report_Group_Detail_Id")
-	private Long reportGroupDetailId;
+	private Integer reportGroupDetailId;
 
 	@Column(name = "Report_Group_Id")
-	private Long reportGroupId;
+	private Integer reportGroupId;
 
 	@Column(name = "Report_Id")
-	private Long reportId;
+	private Integer reportId;
 
 	@Column(name = "Report_Order")
 	private Integer reportOrder;
@@ -66,33 +66,33 @@ public class ReportGroupDetail implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "idreport", updatable = false, insertable = false)
 	Report reportObj;
 
-	public Long getReportGroupDetailId() {
+	public Integer getReportGroupDetailId() {
 		return reportGroupDetailId;
 	}
 
-	public void setReportGroupDetailId(Long reportGroupDetailId) {
+	public void setReportGroupDetailId(Integer reportGroupDetailId) {
 		this.reportGroupDetailId = reportGroupDetailId;
 	}
 
-	public Long getReportGroupId() {
+	public Integer getReportGroupId() {
 		return reportGroupId;
 	}
 
-	public void setReportGroupId(Long reportGroupId) {
+	public void setReportGroupId(Integer reportGroupId) {
 		this.reportGroupId = reportGroupId;
 	}
 
-	public Long getReportId() {
+	public Integer getReportId() {
 		return reportId;
 	}
 
-	public void setReportId(Long reportId) {
+	public void setReportId(Integer reportId) {
 		this.reportId = reportId;
 	}
 
@@ -160,11 +160,11 @@ public class ReportGroupDetail implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -14,7 +14,7 @@ public class ReportGroupDto implements Serializable {
 
 	private static final long serialVersionUID = 5517943363981935478L;
 
-	private Long reportGroupId;
+	private Integer reportGroupId;
 	private String reportGroupCode;
 	private String description;
 	private Integer editCopies;
@@ -23,14 +23,14 @@ public class ReportGroupDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private Boolean success = false;
 
-	public Long getReportGroupId() {
+	public Integer getReportGroupId() {
 		return reportGroupId;
 	}
 
-	public void setReportGroupId(Long reportGroupId) {
+	public void setReportGroupId(Integer reportGroupId) {
 		this.reportGroupId = reportGroupId;
 	}
 
@@ -98,11 +98,11 @@ public class ReportGroupDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -34,7 +34,7 @@ public class HireLocation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hire_Location_Id")
-	private Long hireLocationId;
+	private Integer hireLocationId;
 
 	@Column(name = "Hire_Location_Code")
 	private String hireLocationCode;
@@ -52,13 +52,13 @@ public class HireLocation implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getHireLocationId() {
+	public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
-	public void setHireLocationId(Long hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}
 
@@ -102,11 +102,11 @@ public class HireLocation implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 }

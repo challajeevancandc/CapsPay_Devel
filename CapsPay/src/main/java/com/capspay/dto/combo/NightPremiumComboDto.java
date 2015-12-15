@@ -6,15 +6,15 @@ public class NightPremiumComboDto implements Serializable {
 
 	private static final long serialVersionUID = 6831869285426532046L;
 
-	private Long nightPremiumId;
+	private Integer nightPremiumId;
 	private String ruleName;
 	private String description;
 
-	public Long getNightPremiumId() {
+	public Integer getNightPremiumId() {
 		return nightPremiumId;
 	}
 
-	public void setNightPremiumId(Long nightPremiumId) {
+	public void setNightPremiumId(Integer nightPremiumId) {
 		this.nightPremiumId = nightPremiumId;
 	}
 

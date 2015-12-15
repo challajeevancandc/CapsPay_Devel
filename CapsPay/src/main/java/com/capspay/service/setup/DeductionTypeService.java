@@ -7,7 +7,7 @@ import com.capspay.dto.setup.DeductionTypeDto;
 
 public interface DeductionTypeService {
 
-	List<DeductionTypeDto> getDeductionTypeList(Long deductionClassId) throws Exception;
+	List<DeductionTypeDto> getDeductionTypeList(Integer deductionClassId) throws Exception;
 
 	DeductionTypeDto saveOrUpateDeductionType(DeductionTypeDto deductionTypeDto) throws Exception;
 

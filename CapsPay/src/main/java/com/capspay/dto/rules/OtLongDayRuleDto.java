@@ -8,7 +8,7 @@ public class OtLongDayRuleDto implements Serializable {
 
 	private static final long serialVersionUID = 8711618636155717382L;
 
-	private Long otLongDayRuleId;
+	private Integer otLongDayRuleId;
 	private String longDayName;
 	private String description;
 	private Double numberOfHours;
@@ -20,18 +20,18 @@ public class OtLongDayRuleDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	private Boolean success = false;
 	
 	List<OtLongDayRuleDetailDto> otLongDayRuleDetailDtoList;
 
 
-	public Long getOtLongDayRuleId() {
+	public Integer getOtLongDayRuleId() {
 		return otLongDayRuleId;
 	}
 
-	public void setOtLongDayRuleId(Long otLongDayRuleId) {
+	public void setOtLongDayRuleId(Integer otLongDayRuleId) {
 		this.otLongDayRuleId = otLongDayRuleId;
 	}
 
@@ -123,11 +123,11 @@ public class OtLongDayRuleDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -8,22 +8,22 @@ public class HolidayDateDto implements Serializable {
 	private static final long serialVersionUID = 4127547981449063408L;
 
 	// private Date yearKey;
-	private Long holidayDateId;
+	private Integer holidayDateId;
 	private String holidayDate;
-	private Long holidayDefinitionId;
+	private Integer holidayDefinitionId;
 	private String holidayOrder;
 	private String holidayName;
 	private int deleted;
 	private int updateCount;
-	private Long updateUser;
+	private Integer updateUser;
 	private Date updateDatetime;
 	private String userId;
 
-	public Long getHolidayDateId() {
+	public Integer getHolidayDateId() {
 		return holidayDateId;
 	}
 
-	public void setHolidayDateId(Long holidayDateId) {
+	public void setHolidayDateId(Integer holidayDateId) {
 		this.holidayDateId = holidayDateId;
 	}
 
@@ -35,11 +35,11 @@ public class HolidayDateDto implements Serializable {
 		this.holidayDate = holidayDate;
 	}
 
-	public Long getHolidayDefinitionId() {
+	public Integer getHolidayDefinitionId() {
 		return holidayDefinitionId;
 	}
 
-	public void setHolidayDefinitionId(Long holidayDefinitionId) {
+	public void setHolidayDefinitionId(Integer holidayDefinitionId) {
 		this.holidayDefinitionId = holidayDefinitionId;
 	}
 
@@ -75,11 +75,11 @@ public class HolidayDateDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

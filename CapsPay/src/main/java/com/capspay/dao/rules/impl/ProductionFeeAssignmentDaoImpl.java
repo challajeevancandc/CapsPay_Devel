@@ -29,7 +29,7 @@ public class ProductionFeeAssignmentDaoImpl implements ProductionFeeAssignmentDa
 	 * Get Production Fee Assignment List
 	 */
 	@Override
-	public List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Long contractId) {
+	public List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Integer contractId) {
 		logger.info("ProductionFeeAssignmentDaoImpl -> getProductionFeeAssignmentList");
 		List<ProductionFeeAssignmentDto> productionFeeAssignmentList = new ArrayList<ProductionFeeAssignmentDto>();
 		try {

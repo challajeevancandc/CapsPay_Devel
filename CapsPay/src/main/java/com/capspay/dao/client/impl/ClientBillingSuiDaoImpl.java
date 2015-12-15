@@ -25,7 +25,7 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<ClientBillingSui> getClientBillingSuiList(final Long eorId,final Long clientId, final Integer year) {
+	public List<ClientBillingSui> getClientBillingSuiList(final Integer eorId,final Integer clientId, final Integer year) {
 		logger.info("ClientBillingSuiDaoImpl -> getClientBillingSuiList");
 		List<ClientBillingSui> clientBillingSuiList = new ArrayList<ClientBillingSui>();
 		Query query = entityManager.createNamedQuery(ClientBillingSui.GET_CLIENT_BILLING_SUI_LIST);
@@ -43,7 +43,7 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 	 */
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getClientBillingSuiYearComboList(final Long eorId, final String filterParam) {
+	public List<Object[]> getClientBillingSuiYearComboList(final Integer eorId, final String filterParam) {
 		logger.info("ClientBillingSuiDaoImpl -> getClientBillingSuiYearComboList");
 		ArrayList<Object[]> clientBillingSuiYearComboList = new ArrayList<Object[]>();
 		Query query = entityManager.createNativeQuery("SELECT DISTINCT"

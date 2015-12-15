@@ -7,12 +7,12 @@ import com.capspay.dto.setup.CostGroupDto;
 
 public interface CostGroupService {
 
-	List<CostGroupDto> getCostGroupList(Long eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
+	List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
 
-	Long getTotalCostGroup(Long eorId) throws Exception;
+	Integer getTotalCostGroup(Integer eorId) throws Exception;
 
 	CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto) throws Exception;
 
-	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupId) throws Exception;
+	List<CostGroupComboDto> getCostGroupComboList(Integer eorId, String costGroup, Integer costGroupId) throws Exception;
 
 }

@@ -34,7 +34,7 @@ public class ContractUnionScheduleController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionScheduleController/getContractUnionScheduleList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId) throws Exception {
+	List<ContractUnionScheduleDto> getContractUnionScheduleList(final Integer contractUnionId) throws Exception {
 		logger.info("ContractUnionScheduleController -> getContractUnionScheduleList");
 		List<ContractUnionScheduleDto> contractUnionScheduleDtoList = new ArrayList<ContractUnionScheduleDto>();
 		try {
@@ -74,7 +74,7 @@ public class ContractUnionScheduleController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionScheduleController/getContractUnionScheduleComboListByUnionId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) throws Exception {
+	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Integer contractUnionId) throws Exception {
 		logger.info("contractUnionScheduleController -> getContractUnionScheduleComboListByUnionId");
 		List<ContractUnionScheduleComboDto> contractUnionScheduleComboListByUnionId = new ArrayList<ContractUnionScheduleComboDto>();
 		try {

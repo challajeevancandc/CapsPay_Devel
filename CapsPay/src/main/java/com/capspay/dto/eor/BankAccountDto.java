@@ -8,8 +8,8 @@ public class BankAccountDto implements Serializable {
 
 	private static final long serialVersionUID = -1010021403591119320L;
 
-	private Long bankAccountId;
-	private Long eorId;
+	private Integer bankAccountId;
+	private Integer eorId;
 	private String bankNumber;
 	private String disbursementType;
 	private String bankName;
@@ -53,22 +53,22 @@ public class BankAccountDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
-	public Long getBankAccountId() {
+	public Integer getBankAccountId() {
 		return bankAccountId;
 	}
 
-	public void setBankAccountId(Long bankAccountId) {
+	public void setBankAccountId(Integer bankAccountId) {
 		this.bankAccountId = bankAccountId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -421,11 +421,11 @@ public class BankAccountDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -19,13 +19,13 @@ public class OtherPayScaleRate implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Other_Pay_Scale_Rate_Id")
-	private Long otherPayScaleRateId;
+	private Integer otherPayScaleRateId;
 
 	@Column(name = "Other_Pay_Definition_Id")
-	private Long otherPayDefinitionId;
+	private Integer otherPayDefinitionId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Scale_Rate")
 	private Double scaleRate;
@@ -43,29 +43,29 @@ public class OtherPayScaleRate implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getOtherPayScaleRateId() {
+	public Integer getOtherPayScaleRateId() {
 		return otherPayScaleRateId;
 	}
 
-	public void setOtherPayScaleRateId(Long otherPayScaleRateId) {
+	public void setOtherPayScaleRateId(Integer otherPayScaleRateId) {
 		this.otherPayScaleRateId = otherPayScaleRateId;
 	}
 
-	public Long getOtherPayDefinitionId() {
+	public Integer getOtherPayDefinitionId() {
 		return otherPayDefinitionId;
 	}
 
-	public void setOtherPayDefinitionId(Long otherPayDefinitionId) {
+	public void setOtherPayDefinitionId(Integer otherPayDefinitionId) {
 		this.otherPayDefinitionId = otherPayDefinitionId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -109,11 +109,11 @@ public class OtherPayScaleRate implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 }

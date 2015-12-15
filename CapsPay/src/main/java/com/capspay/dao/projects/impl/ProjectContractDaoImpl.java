@@ -29,7 +29,7 @@ public class ProjectContractDaoImpl implements ProjectContractDao {
 	SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ProjectContractDto> getProjectContractList(Long projectId) {
+	public List<ProjectContractDto> getProjectContractList(Integer projectId) {
 		logger.info("ProjectContractServiceImpl -> getProjectContractList");
 		return sessionTemplate.selectList("projectContractSqlMap.getProjectContractList", projectId);
 	}
@@ -41,20 +41,20 @@ public class ProjectContractDaoImpl implements ProjectContractDao {
 	}
 	
 	@Override
-	public Integer checkTargetProjectHasContracts(Long copyToProjectId) {
+	public Integer checkTargetProjectHasContracts(Integer copyToProjectId) {
 		logger.info("ProjectContractServiceImpl -> checkTargetProjectHasContracts");
 		return sessionTemplate.selectOne("projectContractSqlMap.checkTargetProjectHasContracts", copyToProjectId);
 	}
 	
 	@Override
-	public ProjectContractDto deleteTargetContracts(Long copyToProjectId) {
+	public ProjectContractDto deleteTargetContracts(Integer copyToProjectId) {
 		logger.info("ProjectContractServiceImpl -> deleteTargetContracts");
 		sessionTemplate.update("projectContractSqlMap.deleteTargetContracts", copyToProjectId);
 		return null;
 	}
 	
 	@Override
-	public void copyContracts(Long copyToProjectId, Long updateUser, Long projectId) {
+	public void copyContracts(Integer copyToProjectId, Integer updateUser, Integer projectId) {
 		logger.info("ProjectContractServiceImpl -> copyContracts");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("copyToProjectId", copyToProjectId);
@@ -64,7 +64,7 @@ public class ProjectContractDaoImpl implements ProjectContractDao {
 	}
 	
 	@Override
-	public Integer checkDuplicateProjectContracts(Long projectId, Long contractId) {
+	public Integer checkDuplicateProjectContracts(Integer projectId, Integer contractId) {
 		logger.info("ProjectContractServiceImpl -> checkDuplicateProjectContracts");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);

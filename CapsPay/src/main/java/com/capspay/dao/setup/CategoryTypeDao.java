@@ -7,11 +7,11 @@ import com.capspay.model.setup.CategoryType;
 
 public interface CategoryTypeDao {
 
-	List<CategoryType> getCategoryTypeList(Long eorId);
+	List<CategoryType> getCategoryTypeList(Integer eorId);
 
 	CategoryType saveOrUpdateCategoryType(CategoryType categoryType);
 
-	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId);
+	List<CategoryTypeComboDto> getCategoryTypeComboList(Integer eorId);
 
-	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId);
+	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Integer eorId, Integer costGroupId);
 }

@@ -25,7 +25,7 @@ public class WcGroupDetailDaoImpl implements WcGroupDetailDao {
 	private EntityManager entityManager;
 
 	@Override
-	public List<WcGroupDetail> getWcGroupDetailList(Long wcGroupId, String state) {
+	public List<WcGroupDetail> getWcGroupDetailList(Integer wcGroupId, String state) {
 		logger.info("WcGroupDetailDaoImpl -> getWcGroupDetailList");
 		List<WcGroupDetail> wcGroupDetails = new ArrayList<WcGroupDetail>();
 		Query resultQuery = null;
@@ -44,7 +44,7 @@ public class WcGroupDetailDaoImpl implements WcGroupDetailDao {
 	}
 
 	@Override
-	public WcCode getWcCodeById(final Long wcCodeId) {
+	public WcCode getWcCodeById(final Integer wcCodeId) {
 		logger.info("WcGroupDetailDaoImpl -> getWcCodeById");
 		WcCode wcCode = new WcCode();
 		wcCode = (WcCode) entityManager.find(WcCode.class, wcCodeId);

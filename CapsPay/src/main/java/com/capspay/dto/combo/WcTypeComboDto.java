@@ -6,14 +6,14 @@ public class WcTypeComboDto implements Serializable {
 
 	private static final long serialVersionUID = -738780589223046999L;
 
-	private Long workersCompensationId;
+	private Integer workersCompensationId;
 	private String workersCompensationType;
 
-	public Long getWorkersCompensationId() {
+	public Integer getWorkersCompensationId() {
 		return workersCompensationId;
 	}
 
-	public void setWorkersCompensationId(Long workersCompensationId) {
+	public void setWorkersCompensationId(Integer workersCompensationId) {
 		this.workersCompensationId = workersCompensationId;
 	}
 

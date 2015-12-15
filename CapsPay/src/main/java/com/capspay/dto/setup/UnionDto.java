@@ -7,7 +7,7 @@ public class UnionDto implements Serializable {
 
 	private static final long serialVersionUID = -1117373531154693509L;
 
-	private Long unionLocalId;
+	private Integer unionLocalId;
 	private String unionId;
 	private String description;
 	private String parentUnion;
@@ -26,16 +26,16 @@ public class UnionDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String message = "";
 	private String updateUserId; //Login name
 
 	
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -183,11 +183,11 @@ public class UnionDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

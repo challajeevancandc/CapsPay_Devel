@@ -45,7 +45,7 @@ public class UnionDaoImpl implements UnionDao {
 		return entityManager.merge(union);
 	}
 
-	public Integer checkUnionIsInUseOrNot(final Long unionLocalId) {
+	public Integer checkUnionIsInUseOrNot(final Integer unionLocalId) {
 		logger.info("UnionDaoImpl -> checkUnionIsInUseOrNot");
 		return sessionTemplate.selectOne("unionSqlMap.checkUnionIsInUseOrNot", unionLocalId);
 	}

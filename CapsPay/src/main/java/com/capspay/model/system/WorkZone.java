@@ -34,13 +34,13 @@ public class WorkZone implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Work_Zone_Id")
-	private Long workZoneId;
+	private Integer workZoneId;
 
 	@Column(name = "Contract_Type")
 	private String contractType;
 
 	@Column(name = "Union_Local_Id")
-	private Long unionLocalId;
+	private Integer unionLocalId;
 
 	@Column(name = "Work_Zone")
 	private String workZone;
@@ -61,13 +61,13 @@ public class WorkZone implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getWorkZoneId() {
+	public Integer getWorkZoneId() {
 		return workZoneId;
 	}
 
-	public void setWorkZoneId(Long workZoneId) {
+	public void setWorkZoneId(Integer workZoneId) {
 		this.workZoneId = workZoneId;
 	}
 
@@ -79,11 +79,11 @@ public class WorkZone implements Serializable {
 		this.contractType = contractType;
 	}
 
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -135,11 +135,11 @@ public class WorkZone implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

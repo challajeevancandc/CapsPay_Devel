@@ -19,25 +19,25 @@ public class NightPremiumAssignment implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Night_Premium_Assignment_Id")
-	private Long nightPremiumAssignmentId;
+	private Integer nightPremiumAssignmentId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Effective_Date")
 	private Date effectiveDate;
 
 	@Column(name = "Union_Contract_Id")
-	private Long contractUnionId;
+	private Integer contractUnionId;
 
 	@Column(name = "Schedule_Id")
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleId;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 	@Column(name = "Night_Premium_Id")
-	private Long nightPremiumId;
+	private Integer nightPremiumId;
 
 	@Column(name = "Contract_Type")
 	private String contractType;
@@ -70,21 +70,21 @@ public class NightPremiumAssignment implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getNightPremiumAssignmentId() {
+	public Integer getNightPremiumAssignmentId() {
 		return nightPremiumAssignmentId;
 	}
 
-	public void setNightPremiumAssignmentId(Long nightPremiumAssignmentId) {
+	public void setNightPremiumAssignmentId(Integer nightPremiumAssignmentId) {
 		this.nightPremiumAssignmentId = nightPremiumAssignmentId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -96,35 +96,35 @@ public class NightPremiumAssignment implements Serializable {
 		this.effectiveDate = effectiveDate;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
-	public Long getNightPremiumId() {
+	public Integer getNightPremiumId() {
 		return nightPremiumId;
 	}
 
-	public void setNightPremiumId(Long nightPremiumId) {
+	public void setNightPremiumId(Integer nightPremiumId) {
 		this.nightPremiumId = nightPremiumId;
 	}
 
@@ -208,11 +208,11 @@ public class NightPremiumAssignment implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

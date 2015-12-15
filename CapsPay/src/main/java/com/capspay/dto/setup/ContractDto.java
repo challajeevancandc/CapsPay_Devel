@@ -14,7 +14,7 @@ public class ContractDto implements Serializable {
 
 	private static final long serialVersionUID = -217819670432492557L;
 
-	private Long contractId;
+	private Integer contractId;
 	private String contractName;
 	private String description;
 	private String contractType;
@@ -37,15 +37,15 @@ public class ContractDto implements Serializable {
 	private Integer isNonUnion = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private Integer deleted = 0;
 	private String message = "";
 	private Integer isCopyContract;
-	private Long fromContractId;
+	private Integer fromContractId;
 	private String userId;
 	
 		
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
@@ -81,7 +81,7 @@ public class ContractDto implements Serializable {
 		this.isSameBumpOnPremiumDays = isSameBumpOnPremiumDays;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -221,11 +221,11 @@ public class ContractDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -253,11 +253,11 @@ public class ContractDto implements Serializable {
 		this.message = message;
 	}
 
-	public Long getFromContractId() {
+	public Integer getFromContractId() {
 		return fromContractId;
 	}
 
-	public void setFromContractId(Long fromContractId) {
+	public void setFromContractId(Integer fromContractId) {
 		this.fromContractId = fromContractId;
 	}
 

@@ -26,7 +26,7 @@ public class AccruedFringeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/accruedFringeController/getAccruedFringeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<AccruedFringeDto> getAccruedFringeList(@RequestParam Long eorId, @RequestParam Long clientId, @RequestParam Long fringeTypeId, @RequestParam Integer isPending) throws Exception {
+	List<AccruedFringeDto> getAccruedFringeList(@RequestParam Integer eorId, @RequestParam Integer clientId, @RequestParam Integer fringeTypeId, @RequestParam Integer isPending) throws Exception {
 		logger.info("AccruedFringeController -> getAccruedFringeList");
 		List<AccruedFringeDto> accruedFringeDtoList = new ArrayList<AccruedFringeDto>();
 		accruedFringeDtoList = accruedFringeService.getAccruedFringeList(eorId, clientId, fringeTypeId, isPending);

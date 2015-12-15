@@ -35,7 +35,7 @@ public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServic
 	ClientTruckLoadingDateDao clientTruckLoadingDateDao;
 
 	@Override
-	public List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Long clientId, Integer yearKey) throws Exception {
+	public List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Integer clientId, Integer yearKey) throws Exception {
 		logger.info("ClientTruckLoadingDateServiceImpl -> getClientTruckLoadingDateList");
 		try {
 			List<ClientTruckLoadingDate> clientTruckLoadingDateList = clientTruckLoadingDateDao.getClientTruckLoadingDateList(clientId, yearKey);

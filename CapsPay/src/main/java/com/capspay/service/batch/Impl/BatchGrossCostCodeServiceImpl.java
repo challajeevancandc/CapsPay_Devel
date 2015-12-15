@@ -27,7 +27,7 @@ public class BatchGrossCostCodeServiceImpl extends ConcurrencyControllServiceUti
 	BatchGrossCostCodeDao batchGrossCostCodeDao;
 
 	@Override
-	public List<BatchGrossCostCodeDto> getBatchGrossCostCodeList(Long batchId) throws Exception {
+	public List<BatchGrossCostCodeDto> getBatchGrossCostCodeList(Integer batchId) throws Exception {
 		logger.info("BatchGrossCostCodeServiceImpl -> getBatchGrossCostCodeList");
 		List<BatchGrossCostCodeDto> batchGrossCostCodeDtoList = new ArrayList<BatchGrossCostCodeDto>();
 		try {

@@ -32,7 +32,7 @@ public class OTRuleAssignmentDaoImpl implements OTRuleAssignmentDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<OTRuleAssignmentDto> getOTRuleAssignmentList(Long contractId) {
+	public List<OTRuleAssignmentDto> getOTRuleAssignmentList(Integer contractId) {
 		logger.info("OTRuleAssignmentDaoImpl -> getOTRuleAssignmentList");
 		List<OTRuleAssignmentDto> otRuleAssignmentDtoList = new ArrayList<OTRuleAssignmentDto>(); 
 		otRuleAssignmentDtoList = sessionTemplate.selectList("otRuleAssignmentSqlMap.getOTRuleAssignmentList", contractId);

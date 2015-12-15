@@ -101,11 +101,11 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 	 * @throws Exception
 	 */
 	@Override
-	public List<SecurableDto> getSecurableList(Long securityRoleId) throws Exception {
+	public List<SecurableDto> getSecurableList(Integer securityRoleId) throws Exception {
 		logger.info("RoleServiceImpl -> getSecurableList");
 		try {
 			if (securityRoleId == null || securityRoleId <= 0) {
-				securityRoleId = 0L;
+				securityRoleId = 0;
 			}
 			return roleDao.getSecurableList(securityRoleId);
 		} catch (Exception e) {

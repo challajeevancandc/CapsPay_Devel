@@ -28,7 +28,7 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 	WcGroupDetailDao wcGroupDetailDao;
 
 	@Override
-	public List<WcGroupDetailDto> getWcGroupDetailList(Long wcGroupId, String state) throws Exception {
+	public List<WcGroupDetailDto> getWcGroupDetailList(Integer wcGroupId, String state) throws Exception {
 		logger.info("WcGroupDetailServiceImpl -> getWcGroupDetailList");
 		try {
 			List<WcGroupDetail> wcGroupDetailList = wcGroupDetailDao.getWcGroupDetailList(wcGroupId, state);

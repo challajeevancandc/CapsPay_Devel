@@ -7,21 +7,21 @@ public class WcTypeDto implements Serializable {
 
 	private static final long serialVersionUID = -4675540217515981386L;
 
-	private Long workersCompensationId;
+	private Integer workersCompensationId;
 	private String workersCompensationType;
 	private String description;
 	private String contractType;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
-	public Long getWorkersCompensationId() {
+	public Integer getWorkersCompensationId() {
 		return workersCompensationId;
 	}
 
-	public void setWorkersCompensationId(Long workersCompensationId) {
+	public void setWorkersCompensationId(Integer workersCompensationId) {
 		this.workersCompensationId = workersCompensationId;
 	}
 
@@ -73,11 +73,11 @@ public class WcTypeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

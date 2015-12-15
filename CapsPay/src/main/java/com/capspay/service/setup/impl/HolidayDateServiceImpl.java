@@ -37,7 +37,7 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			if (isCopyPreviousYear) {
 				//Copying Previous year Holidays
-				holidayDateDao.insertPreviousYearHolidayDates(0L, year);
+				holidayDateDao.insertPreviousYearHolidayDates(0, year);
 			}
 			//Reading Holiday dates
 			return holidayDateDao.getHolidayDateList(year);

@@ -59,7 +59,7 @@ public class OtRulesController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/otRulesController/getOtRuleEfectiveDateList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDates(final Long otRuleId) throws Exception {
+	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDates(final Integer otRuleId) throws Exception {
 		logger.info("OTRulesController -> getOtRuleEfectiveDateList");
 		// otRuleId = 228l;
 		List<RulesEffectiveDateComboDto> otRuleDtos = this.otRuleService.getOtRuleEffectiveDateList(otRuleId);
@@ -68,7 +68,7 @@ public class OtRulesController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/otRulesController/getOtRuleHeaderDetails", method = RequestMethod.GET)
 	public @ResponseBody
-	OtRuleHeaderDto getOtRuleHeaderDetails(final Long otRuleId, final String effectiveDate) throws Exception {
+	OtRuleHeaderDto getOtRuleHeaderDetails(final Integer otRuleId, final String effectiveDate) throws Exception {
 		logger.info("OTRulesController -> getOtRuleHeaderDetails");
 		return this.otRuleService.getOtHeaderDetailsList(otRuleId, effectiveDate);
 	}

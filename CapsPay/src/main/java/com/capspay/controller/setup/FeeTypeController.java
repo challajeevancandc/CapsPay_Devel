@@ -40,11 +40,11 @@ public class FeeTypeController extends ErrorHandlingController {
 		try {
 			logger.info("FeeTypeController -> getFeeTypeList");
 			List<FeeTypeDto> feeTypeDtos = feeTypeService.getFeeTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
-			Long totalRecords = feeTypeService.getTotalFeeType(filter);
+			Integer totalRecords = feeTypeService.getTotalFeeType(filter);
 			ResponseList<List<FeeTypeDto>> response = new ResponseList<List<FeeTypeDto>>(feeTypeDtos, totalRecords, true);
 			return response;
 		} catch (Exception e) {
-			return new ResponseList<List<FeeTypeDto>>(null, 0L, false);
+			return new ResponseList<List<FeeTypeDto>>(null, 0, false);
 		}
 	}
 
@@ -62,7 +62,7 @@ public class FeeTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/feeTypeController/getFeeTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Long feeTypeId, Integer isGlBreakdown) throws Exception {
+	List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown) throws Exception {
 		logger.info("FeeTypeController -> getFeeTypeComboList");
 		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
 		try {
@@ -76,7 +76,7 @@ public class FeeTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/feeTypeController/getFeeWcCompList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<FeeWorkersCompensationDto> getFeeWcCompList(final Long feeTypeId) throws Exception {
+	List<FeeWorkersCompensationDto> getFeeWcCompList(final Integer feeTypeId) throws Exception {
 		logger.info("FeeTypeController -> getFeeWcCompList");
 		return feeTypeService.getFeeWcCompList(feeTypeId);
 	}

@@ -28,13 +28,13 @@ public class ReportParam implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Report_Param_Id")
-	private Long reportParameterId;
+	private Integer reportParameterId;
 
 	@Column(name = "Report_Id")
-	private Long reportId;
+	private Integer reportId;
 
 	@Column(name = "Param_Id")
-	private Long parameterId;
+	private Integer parameterId;
 
 	@Column(name = "Display_Order")
 	private Integer displayOrder;
@@ -62,27 +62,27 @@ public class ReportParam implements Serializable {
 	@JoinColumn(name = "Report_Id", referencedColumnName = "Report_Id", insertable = false, updatable = false)
 	private Report report;
 
-	public Long getReportParameterId() {
+	public Integer getReportParameterId() {
 		return reportParameterId;
 	}
 
-	public void setReportParameterId(Long reportParameterId) {
+	public void setReportParameterId(Integer reportParameterId) {
 		this.reportParameterId = reportParameterId;
 	}
 
-	public Long getReportId() {
+	public Integer getReportId() {
 		return reportId;
 	}
 
-	public void setReportId(Long reportId) {
+	public void setReportId(Integer reportId) {
 		this.reportId = reportId;
 	}
 
-	public Long getParameterId() {
+	public Integer getParameterId() {
 		return parameterId;
 	}
 
-	public void setParameterId(Long parameterId) {
+	public void setParameterId(Integer parameterId) {
 		this.parameterId = parameterId;
 	}
 

@@ -7,7 +7,7 @@ public class PaymentTypeDto implements Serializable {
 
 	private static final long serialVersionUID = -3322818979678751082L;
 
-	private Long paymentTypeId;
+	private Integer paymentTypeId;
 	
 	private String paymentType;
 	
@@ -73,14 +73,14 @@ public class PaymentTypeDto implements Serializable {
 	
 	private Date createDatetime;
 	
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
-	public Long getPaymentTypeId() {
+	public Integer getPaymentTypeId() {
 		return paymentTypeId;
 	}
 
-	public void setPaymentTypeId(Long paymentTypeId) {
+	public void setPaymentTypeId(Integer paymentTypeId) {
 		this.paymentTypeId = paymentTypeId;
 	}
 
@@ -340,11 +340,11 @@ public class PaymentTypeDto implements Serializable {
 		this.createDatetime = createDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

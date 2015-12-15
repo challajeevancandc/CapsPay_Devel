@@ -86,7 +86,7 @@ public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVe
 
 				/*if (addressVerificationData.isPrintDebugLines()) {
 
-					System.out.println("Lat/Long look-up");
+					System.out.println("Lat/Integer look-up");
 					System.out.println("Geo Coded: " + serviceLocationCodeV2.getIsGeocoded()); 
 					System.out.println("Normalized Address: " + serviceLocationCodeV2.getAddressNormalized() 
 					        + " City: " + serviceLocationCodeV2.getCityName() 

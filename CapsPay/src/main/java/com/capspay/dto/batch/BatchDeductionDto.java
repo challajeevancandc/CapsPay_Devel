@@ -8,9 +8,9 @@ public class BatchDeductionDto implements Serializable {
 
     private static final long serialVersionUID = 3863304501277911250L;
 
-    private Long batchDeductionId;
-    private Long batchId;
-    private Long deductionTypeId;
+    private Integer batchDeductionId;
+    private Integer batchId;
+    private Integer deductionTypeId;
     private Date deductionDate;
     private Integer isBillableDeduction;
     private String tk1Value;
@@ -25,13 +25,13 @@ public class BatchDeductionDto implements Serializable {
     private String tk10Value;
     private String calculateBy;
     private BigDecimal calculateRate;
-    private Long vendorId;
+    private Integer vendorId;
     private String note;
     private Integer deleted;
     private Integer updateCount;
     private Date createDatetime;
     private Date updateDatetime;
-    private Long updateUser;
+    private Integer updateUser;
     private String userId;
 
     private String description;
@@ -45,27 +45,27 @@ public class BatchDeductionDto implements Serializable {
     private String deductionType;
     private String batchStatus;
 
-    public Long getBatchDeductionId() {
+    public Integer getBatchDeductionId() {
 	return batchDeductionId;
     }
 
-    public void setBatchDeductionId(Long batchDeductionId) {
+    public void setBatchDeductionId(Integer batchDeductionId) {
 	this.batchDeductionId = batchDeductionId;
     }
 
-    public Long getBatchId() {
+    public Integer getBatchId() {
 	return batchId;
     }
 
-    public void setBatchId(Long batchId) {
+    public void setBatchId(Integer batchId) {
 	this.batchId = batchId;
     }
 
-    public Long getDeductionTypeId() {
+    public Integer getDeductionTypeId() {
 	return deductionTypeId;
     }
 
-    public void setDeductionTypeId(Long deductionTypeId) {
+    public void setDeductionTypeId(Integer deductionTypeId) {
 	this.deductionTypeId = deductionTypeId;
     }
 
@@ -181,11 +181,11 @@ public class BatchDeductionDto implements Serializable {
 	this.calculateRate = calculateRate;
     }
 
-    public Long getVendorId() {
+    public Integer getVendorId() {
 	return vendorId;
     }
 
-    public void setVendorId(Long vendorId) {
+    public void setVendorId(Integer vendorId) {
 	this.vendorId = vendorId;
     }
 
@@ -229,11 +229,11 @@ public class BatchDeductionDto implements Serializable {
 	this.updateDatetime = updateDatetime;
     }
 
-    public Long getUpdateUser() {
+    public Integer getUpdateUser() {
 	return updateUser;
     }
 
-    public void setUpdateUser(Long updateUser) {
+    public void setUpdateUser(Integer updateUser) {
 	this.updateUser = updateUser;
     }
 

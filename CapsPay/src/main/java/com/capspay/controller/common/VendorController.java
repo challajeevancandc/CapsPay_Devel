@@ -24,7 +24,7 @@ public class VendorController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/vendorController/getVendorList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception {
+	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Integer eorId) throws Exception {
 		logger.info("VendorController -> getVendorList");
 		return vendorService.getVendorList(vendorName, vendorNumber, eorId);
 	}

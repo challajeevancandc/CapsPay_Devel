@@ -32,7 +32,7 @@ public class UnionHolidayController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/unionHolidayController/getUnionHolidayList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<UnionHolidayDto> getUnionHolidayList(final Long contractId, final Long unionLocalId) throws Exception {
+	List<UnionHolidayDto> getUnionHolidayList(final Integer contractId, final Integer unionLocalId) throws Exception {
 		logger.info("UnionHolidayController -> getUnionHolidayList");
 		List<UnionHolidayDto> unionHolidayDtoList = new ArrayList<UnionHolidayDto>();
 		try {
@@ -59,7 +59,7 @@ public class UnionHolidayController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/unionHolidayController/addHolidayGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	void addHolidayGroup(final Long contractId, final Long unionLocalId, final Integer holidayGroup) throws Exception {
+	void addHolidayGroup(final Integer contractId, final Integer unionLocalId, final Integer holidayGroup) throws Exception {
 		logger.info("UnionHolidayController -> addHolidayGroup");
 		try {
 			unionHolidayService.addHolidayGroup(contractId, unionLocalId, holidayGroup);

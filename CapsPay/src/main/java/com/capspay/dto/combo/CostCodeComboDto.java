@@ -6,21 +6,21 @@ public class CostCodeComboDto implements Serializable {
 
 	private static final long serialVersionUID = 6007967309530834149L;
 
-	private Long costCodeId;
+	private Integer costCodeId;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
 	private String tk4Value;
 	private String tk5Value;
 	private String description;
-	private Long categoryTypeId;
+	private Integer categoryTypeId;
 	private Integer updateCount;
 
-	public Long getCostCodeId() {
+	public Integer getCostCodeId() {
 		return costCodeId;
 	}
 
-	public void setCostCodeId(Long costCodeId) {
+	public void setCostCodeId(Integer costCodeId) {
 		this.costCodeId = costCodeId;
 	}
 
@@ -72,11 +72,11 @@ public class CostCodeComboDto implements Serializable {
 		this.description = description;
 	}
 
-	public Long getCategoryTypeId() {
+	public Integer getCategoryTypeId() {
 		return categoryTypeId;
 	}
 
-	public void setCategoryTypeId(Long categoryTypeId) {
+	public void setCategoryTypeId(Integer categoryTypeId) {
 		this.categoryTypeId = categoryTypeId;
 	}
 

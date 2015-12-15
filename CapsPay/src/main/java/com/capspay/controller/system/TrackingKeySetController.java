@@ -54,7 +54,7 @@ public class TrackingKeySetController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId", method = RequestMethod.GET)
 	@ResponseBody
-	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(final Long trackingKeySetId) throws Exception {
+	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(final Integer trackingKeySetId) throws Exception {
 		logger.info("TrackingKeySetController -> getCurrentTrackingKeySetDetailByTrackingKeySetId");
 		List<TrackingKeySetDto> currentTrackingKeySetDtos = trackingKeySetService.getCurrentTrackingKeySetDetailByTrackingKeySetId(trackingKeySetId);
 		return currentTrackingKeySetDtos;

@@ -10,8 +10,8 @@ import com.capspay.dto.rules.RestViolationRuleDto;
 public interface RestViolationRuleService {
 	List<RestViolationRuleComboDto> getRestViolationRuleComboList() throws Exception;
 	List<RestViolationRuleDto> getRestViolationRuleList() throws Exception;
-	List<RulesEffectiveDateComboDto> getRestViolationRuleEffectiveDateList(Long restViolationRuleId) throws Exception;
+	List<RulesEffectiveDateComboDto> getRestViolationRuleEffectiveDateList(Integer restViolationRuleId) throws Exception;
 	RestViolationRuleDto saveOrUpdatRestViolationRule(RestViolationRuleDto restViolationRulesDto) throws Exception;
-	RestViolationRuleDetailDto getRestViolationRuleDetailsList(final Long restViolationRuleId, String effectiveDate) throws Exception;
+	RestViolationRuleDetailDto getRestViolationRuleDetailsList(final Integer restViolationRuleId, String effectiveDate) throws Exception;
 	
 }

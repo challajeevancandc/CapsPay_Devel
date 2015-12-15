@@ -8,8 +8,8 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 	
-	private Long contractUnionScheduleOccupationId;
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleId;
 	private String description;
 	private String occupationCode;
 	private BigDecimal guaranteeHours;
@@ -26,7 +26,7 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	private Integer isAllowedForCorp;
 	private Integer isExecutive;
 	private Integer isNyMtf;
-	private Long updateUser;
+	private Integer updateUser;
 	private Integer updateCount;
 	private Integer deleted;
 	private Date updateDatetime;
@@ -34,17 +34,17 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	private String unionId;
 	private String message = "";
 	
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 	public String getDescription() {
@@ -138,10 +138,10 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	public void setIsNyMtf(Integer isNyMtf) {
 		this.isNyMtf = isNyMtf;
 	}
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 	public Integer getUpdateCount() {

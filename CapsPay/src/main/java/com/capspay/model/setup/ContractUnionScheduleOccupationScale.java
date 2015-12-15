@@ -31,10 +31,10 @@ public class ContractUnionScheduleOccupationScale implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Scale_Rate_Id")
-	private Long contractUnionScheduleOccupationScaleId;
+	private Integer contractUnionScheduleOccupationScaleId;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 	@Column(name = "Is_Prod")
 	private String prod;
@@ -94,21 +94,21 @@ public class ContractUnionScheduleOccupationScale implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getContractUnionScheduleOccupationScaleId() {
+	public Integer getContractUnionScheduleOccupationScaleId() {
 		return contractUnionScheduleOccupationScaleId;
 	}
 
-	public void setContractUnionScheduleOccupationScaleId(Long contractUnionScheduleOccupationScaleId) {
+	public void setContractUnionScheduleOccupationScaleId(Integer contractUnionScheduleOccupationScaleId) {
 		this.contractUnionScheduleOccupationScaleId = contractUnionScheduleOccupationScaleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -264,11 +264,11 @@ public class ContractUnionScheduleOccupationScale implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

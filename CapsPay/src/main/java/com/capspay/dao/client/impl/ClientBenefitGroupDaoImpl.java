@@ -31,7 +31,7 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 	 * Get Clients benefit group list 
 	 */
 	@Override
-	public List<ClientBenefitGroupDto> getClientBenefitGroupList(Long clientId) {
+	public List<ClientBenefitGroupDto> getClientBenefitGroupList(Integer clientId) {
 		logger.info("ClientBenefitGroupDaoImpl -> getClientBenefitGroupList");
 		return sessionTemplate.selectList("clientBenefitGroupSqlMap.getClientBenefitGroupList", clientId);
 	}
@@ -50,7 +50,7 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 	 * Get benefit group information based upon benefitGroupId
 	 */
 	@Override
-	public BenefitGroup getBenefitGroupById(final Long benefitGroupId) {
+	public BenefitGroup getBenefitGroupById(final Integer benefitGroupId) {
 		logger.info("ClientBenefitGroupDaoImpl -> getBenefitGroupById");
 		return entityManager.find(BenefitGroup.class, benefitGroupId);
 	}

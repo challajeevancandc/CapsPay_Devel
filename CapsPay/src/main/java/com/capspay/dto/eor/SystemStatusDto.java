@@ -7,19 +7,19 @@ public class SystemStatusDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long systemStatusId;
+	private Integer systemStatusId;
 	private Integer isSystemDown;
 	private String systemMessage;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getSystemStatusId() {
+	public Integer getSystemStatusId() {
 		return systemStatusId;
 	}
 
-	public void setSystemStatusId(Long systemStatusId) {
+	public void setSystemStatusId(Integer systemStatusId) {
 		this.systemStatusId = systemStatusId;
 	}
 
@@ -63,11 +63,11 @@ public class SystemStatusDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

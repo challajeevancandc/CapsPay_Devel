@@ -7,7 +7,7 @@ public class DeductionTypeComboDto implements Serializable {
 
 	private static final long serialVersionUID = 7047424525215603891L;
 
-	private Long deductionTypeId;
+	private Integer deductionTypeId;
 	private String deductionType;
 	private String description;
 	private String deductionTypeDescription;
@@ -26,11 +26,11 @@ public class DeductionTypeComboDto implements Serializable {
 	private Integer isAllowForTc;
 	private Integer isDgaEmployeePension;
 	
-	public Long getDeductionTypeId() {
+	public Integer getDeductionTypeId() {
 		return deductionTypeId;
 	}
 
-	public void setDeductionTypeId(Long deductionTypeId) {
+	public void setDeductionTypeId(Integer deductionTypeId) {
 		this.deductionTypeId = deductionTypeId;
 	}
 

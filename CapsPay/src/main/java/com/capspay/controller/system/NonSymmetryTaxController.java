@@ -49,7 +49,7 @@ public class NonSymmetryTaxController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/nonSymmetryTaxController/getNonSymmetryTaxClientListForTax", method = RequestMethod.GET)
 	public @ResponseBody
-	List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Long nonSymmetryTaxId) throws Exception {
+	List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Integer nonSymmetryTaxId) throws Exception {
 		logger.info("NonSymmetryTaxController -> getNonSymmetryTaxClientListForTax");
 		List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList = new ArrayList<NonSymmetryTaxClientDto>();
 		try {

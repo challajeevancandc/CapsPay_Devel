@@ -18,13 +18,13 @@ public class ProjectLocation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Project_Location_Id")
-	private Long projectLocationId;
+	private Integer projectLocationId;
 
 	@Column(name = "Location_Id")
-	private Long locationId;
+	private Integer locationId;
 
 	@Column(name = "Project_Id")
-	private Long projectId;
+	private Integer projectId;
 
 	@Column(name = "Addr_Line_1")
 	private String address1;
@@ -63,29 +63,29 @@ public class ProjectLocation implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getProjectLocationId() {
+	public Integer getProjectLocationId() {
 		return projectLocationId;
 	}
 
-	public void setProjectLocationId(Long projectLocationId) {
+	public void setProjectLocationId(Integer projectLocationId) {
 		this.projectLocationId = projectLocationId;
 	}
 
-	public Long getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Long locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
@@ -185,11 +185,11 @@ public class ProjectLocation implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

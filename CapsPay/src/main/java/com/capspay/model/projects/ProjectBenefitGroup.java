@@ -19,13 +19,13 @@ public class ProjectBenefitGroup implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Project_Benefit_Grp_Id")
-	private Long projectBenefitGroupId;
+	private Integer projectBenefitGroupId;
 
 	@Column(name = "Project_Id")
-	private Long projectId;
+	private Integer projectId;
 
 	@Column(name = "Benefit_Group_Id")
-	private Long benefitGroupId; // Should be int
+	private Integer benefitGroupId; // Should be int
 
 /*	@Column(name = "zz_benefit_grp")
 	private String benefitGroup;
@@ -58,29 +58,29 @@ public class ProjectBenefitGroup implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getProjectBenefitGroupId() {
+	public Integer getProjectBenefitGroupId() {
 		return projectBenefitGroupId;
 	}
 
-	public void setProjectBenefitGroupId(Long projectBenefitGroupId) {
+	public void setProjectBenefitGroupId(Integer projectBenefitGroupId) {
 		this.projectBenefitGroupId = projectBenefitGroupId;
 	}
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
-	public Long getBenefitGroupId() {
+	public Integer getBenefitGroupId() {
 		return benefitGroupId;
 	}
 
-	public void setBenefitGroupId(Long benefitGroupId) {
+	public void setBenefitGroupId(Integer benefitGroupId) {
 		this.benefitGroupId = benefitGroupId;
 	}
 
@@ -164,11 +164,11 @@ public class ProjectBenefitGroup implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

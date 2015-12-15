@@ -85,7 +85,7 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getMPRulesEffectiveDates(Long mpRuleId) throws Exception {
+	public List<RulesEffectiveDateComboDto> getMPRulesEffectiveDates(Integer mpRuleId) throws Exception {
 		
 		logger.info("MPRulesServiceImpl -> getMPRulesEffectiveDates");
 		try {
@@ -106,7 +106,7 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public MpRuleHeaderDto getMpHeaderDetailsList(Long mpRuleId, String effectiveDate) throws Exception {
+	public MpRuleHeaderDto getMpHeaderDetailsList(Integer mpRuleId, String effectiveDate) throws Exception {
 		logger.info("MpRuleServiceImpl -> getMpHeaderDetailsList");
 		try {
 			String dbEffectiveDate = null;

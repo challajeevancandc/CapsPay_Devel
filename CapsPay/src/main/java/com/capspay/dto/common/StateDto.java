@@ -6,15 +6,15 @@ public class StateDto implements Serializable {
 
 	private static final long serialVersionUID = -7978838650764419994L;
 
-	private Long id;
+	private Integer id;
 	private String state;
 	private String name;
 
-	public Long getId() {
+	public Integer getId() {
 		return id;
 	}
 
-	public void setId(Long id) {
+	public void setId(Integer id) {
 		this.id = id;
 	}
 

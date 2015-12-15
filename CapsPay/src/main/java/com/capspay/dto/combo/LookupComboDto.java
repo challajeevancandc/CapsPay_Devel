@@ -6,16 +6,16 @@ public class LookupComboDto implements Serializable {
 
 	private static final long serialVersionUID = -2688735417569147415L;
 
-	private Long lookupId;
+	private Integer lookupId;
 	private String lookupName;
 	private String value;
 	private String description;
 
-	public Long getLookupId() {
+	public Integer getLookupId() {
 		return lookupId;
 	}
 
-	public void setLookupId(Long lookupId) {
+	public void setLookupId(Integer lookupId) {
 		this.lookupId = lookupId;
 	}
 

@@ -35,7 +35,7 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 	ClientOtherPayCostCodeDao clientOtherPayCostCodeDao;
 
 	@Override
-	public List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Long clientId, Long contractId) throws Exception {
+	public List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Integer clientId, Integer contractId) throws Exception {
 		logger.info("ClientOtherPayCostCodeServiceImpl -> getClientOtherPayCostCodeList");
 		List<ClientOtherPayCostCodeDto> clientOtherPayCostCodeDto = new ArrayList<ClientOtherPayCostCodeDto>();
 		try {

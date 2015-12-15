@@ -8,7 +8,7 @@ public class EorDto implements Serializable {
 
 	private static final long serialVersionUID = 3306151670891795224L;
 
-	private Long eorId;
+	private Integer eorId;
 	private String corpCode;
 	private String corpName;
 	private String mastertaxCode;
@@ -21,7 +21,7 @@ public class EorDto implements Serializable {
 	private String state;
 	private String zip;
 	private String country;
-	private Long lastInvoiceNum;
+	private Integer lastInvoiceNum;
 	private BigDecimal maximumPaymentAmount;
 	private String logoPath;
 	private String exportDirectory;
@@ -32,13 +32,13 @@ public class EorDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -138,11 +138,11 @@ public class EorDto implements Serializable {
 		this.country = country;
 	}
 
-	public Long getLastInvoiceNum() {
+	public Integer getLastInvoiceNum() {
 		return lastInvoiceNum;
 	}
 
-	public void setLastInvoiceNum(Long lastInvoiceNum) {
+	public void setLastInvoiceNum(Integer lastInvoiceNum) {
 		this.lastInvoiceNum = lastInvoiceNum;
 	}
 
@@ -218,11 +218,11 @@ public class EorDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

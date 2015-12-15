@@ -6,7 +6,7 @@ import com.capspay.model.client.ClientTruckLoadingDate;
 
 public interface ClientTruckLoadingDateDao {
 
-	List<ClientTruckLoadingDate> getClientTruckLoadingDateList(Long clientId, Integer yearKey);
+	List<ClientTruckLoadingDate> getClientTruckLoadingDateList(Integer clientId, Integer yearKey);
 	
 	ClientTruckLoadingDate saveOrUpdateClientTruckLoadingDate(ClientTruckLoadingDate clientTruckLoadingDate);
 }

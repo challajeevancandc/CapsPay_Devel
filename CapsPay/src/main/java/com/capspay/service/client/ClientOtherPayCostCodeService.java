@@ -6,7 +6,7 @@ import com.capspay.dto.client.ClientOtherPayCostCodeDto;
 
 public interface ClientOtherPayCostCodeService {
 	
-	List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Long clientId, Long contractId) throws Exception;
+	List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Integer clientId, Integer contractId) throws Exception;
 	
 	ClientOtherPayCostCodeDto saveOrUpdateClientExpenseCostCode(ClientOtherPayCostCodeDto clientOtherPayCostCodeDto) throws Exception;
 

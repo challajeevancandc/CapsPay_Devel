@@ -30,7 +30,7 @@ public class FringeRuleAssignmentDaoImpl implements FringeRuleAssignmentDao {
 	 * Get Fringe Rule Assignment List
 	 */
 	@Override
-	public List<FringeRuleAssignmentDto> getFringeRuleAssignmentList(Long contractId) {
+	public List<FringeRuleAssignmentDto> getFringeRuleAssignmentList(Integer contractId) {
 		logger.info("FringeRuleAssignmentDaoImpl -> getFringeRuleAssignmentList");
 		List<FringeRuleAssignmentDto> fringeRuleAssignmentList = new ArrayList<FringeRuleAssignmentDto>();
 		fringeRuleAssignmentList = sessionTemplate.selectList("fringeRuleAssignmentSqlMap.getFringeRuleAssignmentList",contractId);

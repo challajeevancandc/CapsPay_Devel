@@ -34,7 +34,7 @@ public class ClientExpenseCostCodeDaoImpl implements ClientExpenseCostCodeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(Long clientId, Long contractId) {
+	public List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(Integer clientId, Integer contractId) {
 		logger.info("ClientExpenseCostCodeDaoImpl -> getClientExpenseCostCodeList");
 		List<ClientExpenseCostCodeDto> clientExpenseCostCodeDtoList = new ArrayList<ClientExpenseCostCodeDto>();
 		Map<String, Object> parms = new HashMap<String, Object>();
@@ -52,7 +52,7 @@ public class ClientExpenseCostCodeDaoImpl implements ClientExpenseCostCodeDao {
 	}
 	
 	@Override
-	public ClientExpenseCostCodeDto getClientExpenseCostCodeListById(Long clientExpenseCostCodeId) {
+	public ClientExpenseCostCodeDto getClientExpenseCostCodeListById(Integer clientExpenseCostCodeId) {
 		logger.info("ClientExpenseCostCodeDaoImpl -> getClientExpenseCostCodeListById");
 		ClientExpenseCostCodeDto clientExpenseCostCodeDto = new ClientExpenseCostCodeDto(); 
 		clientExpenseCostCodeDto = sessionTemplate.selectOne("clientExpenseCostCodeSqlMap.getClientExpenseCostCodeListById", clientExpenseCostCodeId);

@@ -30,13 +30,13 @@ public class ClientCoordinator implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Coordinator_Id")
-	private Long clientCoordinatorId;
+	private Integer clientCoordinatorId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Coordinator_User_Id")
-	private Long securityUserId;
+	private Integer securityUserId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -45,7 +45,7 @@ public class ClientCoordinator implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Coordinator_User_Id", updatable = false, insertable = false)
@@ -55,27 +55,27 @@ public class ClientCoordinator implements Serializable {
 	@JoinColumn(name = "Client_Id", updatable = false, insertable = false)
 	Client clientObj;
 
-	public Long getClientCoordinatorId() {
+	public Integer getClientCoordinatorId() {
 		return clientCoordinatorId;
 	}
 
-	public void setClientCoordinatorId(Long clientCoordinatorId) {
+	public void setClientCoordinatorId(Integer clientCoordinatorId) {
 		this.clientCoordinatorId = clientCoordinatorId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getSecurityUserId() {
+	public Integer getSecurityUserId() {
 		return securityUserId;
 	}
 
-	public void setSecurityUserId(Long securityUserId) {
+	public void setSecurityUserId(Integer securityUserId) {
 		this.securityUserId = securityUserId;
 	}
 
@@ -95,11 +95,11 @@ public class ClientCoordinator implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -36,7 +36,7 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 		return sessionTemplate.selectList("paymentTypeSqlMap.getPaymentTypeList", startIndex);
 	}
 
-	public Long getTotalPaymentType() {
+	public Integer getTotalPaymentType() {
 		logger.info("PaymentTypeDaoImpl -> getTotalPaymentType");
 		return sessionTemplate.selectOne("paymentTypeSqlMap.getTotalPaymentType");
 	}

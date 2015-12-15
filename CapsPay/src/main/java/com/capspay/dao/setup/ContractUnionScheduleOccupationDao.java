@@ -8,15 +8,15 @@ import com.capspay.model.setup.ContractUnionScheduleOccupation;
 
 public interface ContractUnionScheduleOccupationDao {
 
-	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Long contractUnionScheduleId);
+	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Integer contractUnionScheduleId);
 
-	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive);
+	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Integer contractUnionScheduleId, final int isActive);
 
 	ContractUnionScheduleOccupation saveOrUpdateContractUnionScheduleOccupation(ContractUnionScheduleOccupation contractUnionScheduleOccupation);
 
-	Long checkScheduleOccupationInUseInPayCard(final Long contractUnionScheduleOccupationId);
+	Integer checkScheduleOccupationInUseInPayCard(final Integer contractUnionScheduleOccupationId);
 
-	Long checkScheduleOccupationInUseOnDay(final Long contractUnionScheduleOccupationId);
+	Integer checkScheduleOccupationInUseOnDay(final Integer contractUnionScheduleOccupationId);
 
 	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String occupationType);
 }

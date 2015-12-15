@@ -12,8 +12,8 @@ public class ClientEmployeeDto implements Serializable {
 
 	private static final long serialVersionUID = -743099722557039445L;
 
-	private Long clientEmployeeId;
-	private Long clientId;
+	private Integer clientEmployeeId;
+	private Integer clientId;
 	private String lastName;
 	private String firstName;
 	private String ssn;
@@ -25,23 +25,23 @@ public class ClientEmployeeDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
-	private Long eorEmployeeId;
+	private Integer updateUser;
+	private Integer eorEmployeeId;
 	private String userId;
 
-	public Long getClientEmployeeId() {
+	public Integer getClientEmployeeId() {
 		return clientEmployeeId;
 	}
 
-	public void setClientEmployeeId(Long clientEmployeeId) {
+	public void setClientEmployeeId(Integer clientEmployeeId) {
 		this.clientEmployeeId = clientEmployeeId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -133,19 +133,19 @@ public class ClientEmployeeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
-	public Long getEorEmployeeId() {
+	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
 
-	public void setEorEmployeeId(Long eorEmployeeId) {
+	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 

@@ -33,7 +33,7 @@ public class ClientGrossCostCodeDaoImpl implements ClientGrossCostCodeDao {
 	 * @return ClientGrossCostCodeDto
 	 */
 	@Override
-	public List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Long clientId) {
+	public List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Integer clientId) {
 		logger.info("ClientGrossCostCodeDaoImpl -> getClientGrossCostCodeList");
 		List<ClientGrossCostCodeDto> clientGrossCostCodeDtoList = new ArrayList<ClientGrossCostCodeDto>();
 		clientGrossCostCodeDtoList = sessionTemplate.selectList("clientGrossCostCodeSqlMap.getClientGrossCostCodeList", clientId);
@@ -51,7 +51,7 @@ public class ClientGrossCostCodeDaoImpl implements ClientGrossCostCodeDao {
 	}
 	
 	@Override
-	public ClientGrossCostCodeDto getClientGrossCostCodeListById(Long clientGrossCostCodeId) {
+	public ClientGrossCostCodeDto getClientGrossCostCodeListById(Integer clientGrossCostCodeId) {
 		logger.info("ClientGrossCostCodeDaoImpl -> getClientGrossCostCodeListById");
 		ClientGrossCostCodeDto clientGrossCostCodeDto = new ClientGrossCostCodeDto();
 		clientGrossCostCodeDto = sessionTemplate.selectOne("clientGrossCostCodeSqlMap.getClientGrossCostCodeListById", clientGrossCostCodeId);

@@ -31,7 +31,7 @@ public class TaxPaymentDaoImpl implements TaxPaymentDao {
 	
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@Override
-	public List<TaxPaymentDto> getTaxPaymentList(Long eorId, String state,Integer taxYear, Integer taxQuarter) {
+	public List<TaxPaymentDto> getTaxPaymentList(Integer eorId, String state,Integer taxYear, Integer taxQuarter) {
 		logger.info("TaxPaymentDaoImpl -> getTaxPaymentList");
 		List<TaxPaymentDto> resultList = new ArrayList<TaxPaymentDto>();
 		Map parameterMap = new HashMap();

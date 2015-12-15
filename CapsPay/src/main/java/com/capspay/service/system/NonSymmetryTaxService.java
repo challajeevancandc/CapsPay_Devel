@@ -9,7 +9,7 @@ public interface NonSymmetryTaxService {
 
 	List<NonSymmetryTaxDto> getNonSymmetryTaxList() throws Exception;
 
-	List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Long nonSymmetryTaxId) throws Exception;
+	List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Integer nonSymmetryTaxId) throws Exception;
 
 	NonSymmetryTaxDto saveOrUpdateNonSymmetryTax(NonSymmetryTaxDto nonSymmetryTaxDto) throws Exception;
 

@@ -19,10 +19,10 @@ public class ConsecDayRulesDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hg_Consec_Day_Rule_Detail_Id")
-	private Long consecutiveDayRuleDetailId;
+	private Integer consecutiveDayRuleDetailId;
 
 	@Column(name = "Hg_Consec_Day_Rule_Id")
-	private Long consecutiveDayRuleId;
+	private Integer consecutiveDayRuleId;
 
 	@Column(name = "Day_Type")
 	private Integer dayType;
@@ -46,7 +46,7 @@ public class ConsecDayRulesDetail implements Serializable {
 	private Integer includeDayInWklyGuar;
 
 	@Column(name = "Consec_Day_Pay_Band_Id")
-	private Long consecutiveDayPayBandId;
+	private Integer consecutiveDayPayBandId;
 
 	@Column(name = "Pay_Code")
 	private String payCode;
@@ -72,19 +72,19 @@ public class ConsecDayRulesDetail implements Serializable {
 /*	@Column(name = "one_idle_breaks_wk")
 	private Integer oneIdleBreaksWeek;*/
 
-	public Long getConsecutiveDayRuleDetailId() {
+	public Integer getConsecutiveDayRuleDetailId() {
 		return consecutiveDayRuleDetailId;
 	}
 
-	public void setConsecutiveDayRuleDetailId(Long consecutiveDayRuleDetailId) {
+	public void setConsecutiveDayRuleDetailId(Integer consecutiveDayRuleDetailId) {
 		this.consecutiveDayRuleDetailId = consecutiveDayRuleDetailId;
 	}
 
-	public Long getConsecutiveDayRuleId() {
+	public Integer getConsecutiveDayRuleId() {
 		return consecutiveDayRuleId;
 	}
 
-	public void setConsecutiveDayRuleId(Long consecutiveDayRuleId) {
+	public void setConsecutiveDayRuleId(Integer consecutiveDayRuleId) {
 		this.consecutiveDayRuleId = consecutiveDayRuleId;
 	}
 
@@ -144,11 +144,11 @@ public class ConsecDayRulesDetail implements Serializable {
 		this.includeDayInWklyGuar = includeDayInWklyGuar;
 	}
 
-	public Long getConsecutiveDayPayBandId() {
+	public Integer getConsecutiveDayPayBandId() {
 		return consecutiveDayPayBandId;
 	}
 
-	public void setConsecutiveDayPayBandId(Long consecutiveDayPayBandId) {
+	public void setConsecutiveDayPayBandId(Integer consecutiveDayPayBandId) {
 		this.consecutiveDayPayBandId = consecutiveDayPayBandId;
 	}
 

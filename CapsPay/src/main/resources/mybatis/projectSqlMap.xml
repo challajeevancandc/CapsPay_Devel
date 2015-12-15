@@ -193,7 +193,7 @@
     </select>
     
     <insert id="insertProjectDefaults"  parameterType="java.util.Map">
-    	exec usp_new_project_defaults #{projectId}, #{updateUser};
+    	exec capspay.usp_new_project_defaults #{projectId}, #{updateUser};
     </insert>
     
     <select id="checkProjectInUse" parameterType="java.lang.Long" resultType="java.lang.String">

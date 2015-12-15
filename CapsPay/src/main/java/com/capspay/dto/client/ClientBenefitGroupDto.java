@@ -6,9 +6,9 @@ import java.util.Date;
 public class ClientBenefitGroupDto implements Serializable {
 
 	private static final long serialVersionUID = 3070238321235359716L;
-	private Long clientBenefitGroupId;
-	private Long clientId;
-	private Long benefitGroupId;
+	private Integer clientBenefitGroupId;
+	private Integer clientId;
+	private Integer benefitGroupId;
 	private String benefitGroup;
 	private String benefitGrpId;
 	private String description;
@@ -16,30 +16,30 @@ public class ClientBenefitGroupDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
-	public Long getClientBenefitGroupId() {
+	public Integer getClientBenefitGroupId() {
 		return clientBenefitGroupId;
 	}
 
-	public void setClientBenefitGroupId(Long clientBenefitGroupId) {
+	public void setClientBenefitGroupId(Integer clientBenefitGroupId) {
 		this.clientBenefitGroupId = clientBenefitGroupId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getBenefitGroupId() {
+	public Integer getBenefitGroupId() {
 		return benefitGroupId;
 	}
 
-	public void setBenefitGroupId(Long benefitGroupId) {
+	public void setBenefitGroupId(Integer benefitGroupId) {
 		this.benefitGroupId = benefitGroupId;
 	}
 
@@ -91,11 +91,11 @@ public class ClientBenefitGroupDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

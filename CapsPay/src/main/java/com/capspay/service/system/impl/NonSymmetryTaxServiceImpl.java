@@ -46,7 +46,7 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
-	public List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Long nonSymmetryTaxId) throws Exception {
+	public List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Integer nonSymmetryTaxId) throws Exception {
 		logger.info("NonSymmetryTaxServiceImpl -> getNonSymmetryTaxClientListForTax");
 		try {
 			return nonSymmetryTaxDao.getNonSymmetryTaxClientListForTax(nonSymmetryTaxId);

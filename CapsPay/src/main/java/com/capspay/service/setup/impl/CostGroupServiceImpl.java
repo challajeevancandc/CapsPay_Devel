@@ -33,7 +33,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 	CostGroupDao costGroupDao;
 
 	@Override
-	public List<CostGroupDto> getCostGroupList(Long eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
+	public List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("CostGroupServiceImpl -> getCostGroupList");
 		try {
 			return costGroupDao.getCostGroupList(eorId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
@@ -44,7 +44,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 	}
 
 	@Override
-	public Long getTotalCostGroup(Long eorId) throws Exception {
+	public Integer getTotalCostGroup(Integer eorId) throws Exception {
 		logger.info("CostGroupServiceImpl -> getTotalCostGroup");
 		try {
 			return costGroupDao.getTotalCostGroup(eorId);
@@ -57,7 +57,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 	@Override
 	public CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto) throws Exception {
 		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
-		Long oldCostGroupId = costGroupDto.getCostGroupId();
+		Integer oldCostGroupId = costGroupDto.getCostGroupId();
 		try {
 			CostGroup costGroup = new CostGroup();
 			//Concurrency control
@@ -96,7 +96,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 	}
 
 	@Override
-	public List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupId) throws Exception {
+	public List<CostGroupComboDto> getCostGroupComboList(Integer eorId, String costGroup, Integer costGroupId) throws Exception {
 		logger.info("CostGroupServiceImpl -> getCostGroupComboList");
 		try {
 			if (costGroup == null) {
@@ -105,7 +105,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 				costGroup.trim();
 			}
 			if (costGroupId == null) {
-				costGroupId = 0L;
+				costGroupId = 0;
 			}
 			List<CostGroupComboDto> costGroupComboDtoList = this.costGroupDao.getCostGroupComboList(eorId, costGroup, costGroupId);
 			return costGroupComboDtoList;

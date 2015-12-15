@@ -27,10 +27,10 @@ public class ClientOtPremiumMultiplier implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Client_Ot_Prem_Mult_Id")
-	private Long clientOtPremiumMultiplierId;
+	private Integer clientOtPremiumMultiplierId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Ot_Premium_Based_On")
 	private Integer otPremiumBasedOn;
@@ -54,21 +54,21 @@ public class ClientOtPremiumMultiplier implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getClientOtPremiumMultiplierId() {
+	public Integer getClientOtPremiumMultiplierId() {
 		return clientOtPremiumMultiplierId;
 	}
 
-	public void setClientOtPremiumMultiplierId(Long clientOtPremiumMultiplierId) {
+	public void setClientOtPremiumMultiplierId(Integer clientOtPremiumMultiplierId) {
 		this.clientOtPremiumMultiplierId = clientOtPremiumMultiplierId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -128,11 +128,11 @@ public class ClientOtPremiumMultiplier implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

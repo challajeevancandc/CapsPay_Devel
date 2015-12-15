@@ -18,31 +18,31 @@ public class BatchExpenseCostCode implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Batch_Expense_Costcode_Mapping_Id")
-	private Long batchExpenseCostCodeId;
+	private Integer batchExpenseCostCodeId;
 
 	@Column(name = "Batch_Id")
-	private Long batchId;
+	private Integer batchId;
 
 	@Column(name = "Expense_Definition_Id")
-	private Long expenseDefinitionId;
+	private Integer expenseDefinitionId;
 
 	/*@Column(name = "Effective_Date")
 	private String effectiveDate;*/
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Union_Contract_Id")
-	private Long contractUnionId;
+	private Integer contractUnionId;
 
 	@Column(name = "Schedule_Id")
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleId;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 	/*@Column(name = "idUnion_jurisdiction")
-	private Long hireLocationId;*/
+	private Integer hireLocationId;*/
 
 	@Column(name = "Contract_Type")
 	private String contractType;
@@ -95,29 +95,29 @@ public class BatchExpenseCostCode implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getBatchExpenseCostCodeId() {
+	public Integer getBatchExpenseCostCodeId() {
 		return batchExpenseCostCodeId;
 	}
 
-	public void setBatchExpenseCostCodeId(Long batchExpenseCostCodeId) {
+	public void setBatchExpenseCostCodeId(Integer batchExpenseCostCodeId) {
 		this.batchExpenseCostCodeId = batchExpenseCostCodeId;
 	}
 
-	public Long getBatchId() {
+	public Integer getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Long batchId) {
+	public void setBatchId(Integer batchId) {
 		this.batchId = batchId;
 	}
 
-	public Long getExpenseDefinitionId() {
+	public Integer getExpenseDefinitionId() {
 		return expenseDefinitionId;
 	}
 
-	public void setExpenseDefinitionId(Long expenseDefinitionId) {
+	public void setExpenseDefinitionId(Integer expenseDefinitionId) {
 		this.expenseDefinitionId = expenseDefinitionId;
 	}
 
@@ -129,44 +129,44 @@ public class BatchExpenseCostCode implements Serializable {
 		this.effectiveDate = effectiveDate;
 	}*/
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
-	/*public Long getHireLocationId() {
+	/*public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
-	public void setHireLocationId(Long hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}*/
 
@@ -306,11 +306,11 @@ public class BatchExpenseCostCode implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

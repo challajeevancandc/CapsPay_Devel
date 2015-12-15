@@ -7,30 +7,30 @@ public class GLAccountDto implements Serializable {
 
 	private static final long serialVersionUID = 4178503375072272763L;
 
-	private Long glAccountId;
-	private Long eorId;
+	private Integer glAccountId;
+	private Integer eorId;
 	private String glAccount;
 	private String description;
-	private Long overheadTypeId;
+	private Integer overheadTypeId;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String glAccountName;
 
-	public Long getGlAccountId() {
+	public Integer getGlAccountId() {
 		return glAccountId;
 	}
 
-	public void setGlAccountId(Long glAccountId) {
+	public void setGlAccountId(Integer glAccountId) {
 		this.glAccountId = glAccountId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -50,11 +50,11 @@ public class GLAccountDto implements Serializable {
 		this.description = description;
 	}
 
-	public Long getOverheadTypeId() {
+	public Integer getOverheadTypeId() {
 		return overheadTypeId;
 	}
 
-	public void setOverheadTypeId(Long overheadTypeId) {
+	public void setOverheadTypeId(Integer overheadTypeId) {
 		this.overheadTypeId = overheadTypeId;
 	}
 
@@ -82,11 +82,11 @@ public class GLAccountDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

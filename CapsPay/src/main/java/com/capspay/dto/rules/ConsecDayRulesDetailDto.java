@@ -7,8 +7,8 @@ public class ConsecDayRulesDetailDto implements Serializable {
 	
 	private static final long serialVersionUID = 1L;
 	
-	private Long consecutiveDayRuleDetailId;
-	private Long consecutiveDayRuleId;
+	private Integer consecutiveDayRuleDetailId;
+	private Integer consecutiveDayRuleId;
 	private Integer dayType;
 	private String effectiveDate;
 	private Integer countsToConsec;
@@ -16,7 +16,7 @@ public class ConsecDayRulesDetailDto implements Serializable {
 	private Integer countsTo2ConsecIdle;
 	private Integer includeInWklyOtTotal;
 	private Integer includeDayInWklyGuar;
-	private Long consecutiveDayPayBandId;
+	private Integer consecutiveDayPayBandId;
 	private String payCode;
 	private String payRateSrc;
 	private BigDecimal payHours;
@@ -27,19 +27,19 @@ public class ConsecDayRulesDetailDto implements Serializable {
 	private Integer oneIdleBreaksWeek;
 	
 	
-	public Long getConsecutiveDayRuleDetailId() {
+	public Integer getConsecutiveDayRuleDetailId() {
 		return consecutiveDayRuleDetailId;
 	}
 
-	public void setConsecutiveDayRuleDetailId(Long consecutiveDayRuleDetailId) {
+	public void setConsecutiveDayRuleDetailId(Integer consecutiveDayRuleDetailId) {
 		this.consecutiveDayRuleDetailId = consecutiveDayRuleDetailId;
 	}
 
-	public Long getConsecutiveDayRuleId() {
+	public Integer getConsecutiveDayRuleId() {
 		return consecutiveDayRuleId;
 	}
 
-	public void setConsecutiveDayRuleId(Long consecutiveDayRuleId) {
+	public void setConsecutiveDayRuleId(Integer consecutiveDayRuleId) {
 		this.consecutiveDayRuleId = consecutiveDayRuleId;
 	}
 
@@ -99,11 +99,11 @@ public class ConsecDayRulesDetailDto implements Serializable {
 		this.includeDayInWklyGuar = includeDayInWklyGuar;
 	}
 
-	public Long getConsecutiveDayPayBandId() {
+	public Integer getConsecutiveDayPayBandId() {
 		return consecutiveDayPayBandId;
 	}
 
-	public void setConsecutiveDayPayBandId(Long consecutiveDayPayBandId) {
+	public void setConsecutiveDayPayBandId(Integer consecutiveDayPayBandId) {
 		this.consecutiveDayPayBandId = consecutiveDayPayBandId;
 	}
 

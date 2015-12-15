@@ -16,9 +16,9 @@ public interface ConsecDayRulesDao {
 	
 	ConsecDayRules saveOrUpdateConsecDayRules(ConsecDayRules consecDayRules);
 	
-	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(Long consecutiveDayRuleId);
+	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(Integer consecutiveDayRuleId);
 	
-	List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Long consecutiveDayRuleId, String effectiveDate);
+	List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Integer consecutiveDayRuleId, String effectiveDate);
 	
 	ConsecDayRulesDetail saveOrUpdateConsecDayRuleHeaderDetails(ConsecDayRulesDetail consecDayRules);
 	

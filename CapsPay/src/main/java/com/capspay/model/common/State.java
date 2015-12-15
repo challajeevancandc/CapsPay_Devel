@@ -27,7 +27,7 @@ public class State implements Serializable {
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
 	@Column(name = "State_Num")
-	private Long id;
+	private Integer id;
 	
 	@Column(name = "State_Code")
 	private String state;
@@ -38,11 +38,11 @@ public class State implements Serializable {
 	@Column(name = "Is_Default_Fed_W4")
 	private int isDefaultFedW4;
 		
-	public Long getId() {
+	public Integer getId() {
 		return id;
 	}
 
-	public void setId(Long id) {
+	public void setId(Integer id) {
 		this.id = id;
 	}
 

@@ -37,7 +37,7 @@
     </select>
     
     <select id="getRecentProjectHeaderComboListByClientId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ProjectHeaderComboDto">
-    	EXEC rp_get_recent_projects #{clientId}  
+    	EXEC capspay.rp_get_recent_projects #{clientId}  
     </select>
 
 	<select id="getCurrentProjectDetailByProjectId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ProjectHeaderComboDto">

@@ -31,7 +31,7 @@ public class ContractUnionBenefitController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionBenefitController/getContractUnionBenefitList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionBenefitDto> getContractUnionBenefitList(final Long contractUnionId) throws Exception {
+	List<ContractUnionBenefitDto> getContractUnionBenefitList(final Integer contractUnionId) throws Exception {
 		logger.info("ContractUnionBenefitController -> getContractUnionBenefitList");
 		List<ContractUnionBenefitDto> contractUnionBenefitDto = new ArrayList<ContractUnionBenefitDto>();
 		contractUnionBenefitDto = contractUnionBenefitService.getContractUnionBenefitList(contractUnionId);

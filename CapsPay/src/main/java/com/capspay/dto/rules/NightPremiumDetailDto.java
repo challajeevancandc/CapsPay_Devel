@@ -7,8 +7,8 @@ public class NightPremiumDetailDto implements Serializable {
 
 	private static final long serialVersionUID = -4175815896118505600L;
 
-	private Long nightPremiumDetailId;
-	private Long nightPremiumId;
+	private Integer nightPremiumDetailId;
+	private Integer nightPremiumId;
 	
 	private String calledToWorkBegin; 
 	private String calledToWorkEnd;
@@ -33,21 +33,21 @@ public class NightPremiumDetailDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getNightPremiumDetailId() {
+	public Integer getNightPremiumDetailId() {
 		return nightPremiumDetailId;
 	}
 
-	public void setNightPremiumDetailId(Long nightPremiumDetailId) {
+	public void setNightPremiumDetailId(Integer nightPremiumDetailId) {
 		this.nightPremiumDetailId = nightPremiumDetailId;
 	}
 
-	public Long getNightPremiumId() {
+	public Integer getNightPremiumId() {
 		return nightPremiumId;
 	}
 
-	public void setNightPremiumId(Long nightPremiumId) {
+	public void setNightPremiumId(Integer nightPremiumId) {
 		this.nightPremiumId = nightPremiumId;
 	}
 
@@ -195,11 +195,11 @@ public class NightPremiumDetailDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

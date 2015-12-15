@@ -21,7 +21,7 @@ public class VendorServiceImpl extends ConcurrencyControllServiceUtility impleme
 	VendorDao vendorDao;
 	
 	@Override
-	public List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception {
+	public List<VendorDto> getVendorList(String vendorName, String vendorNumber, Integer eorId) throws Exception {
 		logger.info("VendorServiceImpl -> getVendorList");
 		try {
 			if( vendorName == null){

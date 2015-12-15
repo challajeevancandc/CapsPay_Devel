@@ -32,7 +32,7 @@ public class ClientTruckLoadingDateDaoImpl implements ClientTruckLoadingDateDao 
 	 */
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ClientTruckLoadingDate> getClientTruckLoadingDateList(Long clientId, Integer yearKey) {
+	public List<ClientTruckLoadingDate> getClientTruckLoadingDateList(Integer clientId, Integer yearKey) {
 		logger.info("ClientTruckLoadingDateDaoImpl -> getClientTruckLoadingDateList");
 		List<ClientTruckLoadingDate> clientTruckLoadingDateList = new ArrayList<ClientTruckLoadingDate>();
 		Query resultQuery = entityManager.createNamedQuery(ClientTruckLoadingDate.GET_CLIENT_TRUCK_LOADING_DATE_LIST_BY_YEAR);

@@ -35,7 +35,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 	ContractUnionDao contractUnionDao;
 
 	@Override
-	public List<ContractUnionDto> getContractUnionList(Long contractId) throws Exception {
+	public List<ContractUnionDto> getContractUnionList(Integer contractId) throws Exception {
 		logger.info("ContractUnionServiceImpl -> getContractUnionList");
 		try {
 			return contractUnionDao.getContractUnionList(contractId);
@@ -50,8 +50,8 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 		logger.info("ContractUnionServiceImpl -> saveOrUpdateContractUnion");
 		try {
 			ContractUnion contractUnion = new ContractUnion();
-			Long cnt = 0L;
-			Long isExistingcount = 0L;
+			Integer cnt = 0;
+			Integer isExistingcount = 0;
 			
 			//Checking Whether Contract-Union is in use Or not
 			if (contractUnionDto.getDeleted() == 1) {
@@ -94,7 +94,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 	}
 
 	@Override
-	public List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId) throws Exception {
+	public List<Object[]> getMissingContractUnionComboListByContractId(final Integer contractId) throws Exception {
 		logger.info("ContractUnionServiceImpl -> getMissingContractUnionComboListByContractId");
 		List<Object[]> missingContractUnionList = new ArrayList<Object[]>();
 		try {
@@ -108,7 +108,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 	}
 
 	@Override
-	public ContractUnionDto copyUnion(Long contractId, Long unionLocalId, Long contractIdTo, Long unionLocalIdTo, Long updateUser) throws Exception {
+	public ContractUnionDto copyUnion(Integer contractId, Integer unionLocalId, Integer contractIdTo, Integer unionLocalIdTo, Integer updateUser) throws Exception {
 		logger.info("ContractUnionServiceImpl -> copyUnion");
 		try {
 			contractUnionDao.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
@@ -120,7 +120,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 	}
 
 	@Override
-	public List<ContractUnionComboDto> getContractUnionComboListByContractId(Long contractId) throws Exception {
+	public List<ContractUnionComboDto> getContractUnionComboListByContractId(Integer contractId) throws Exception {
 		logger.info("ContractUnionServiceImpl -> getContractUnionComboListByContractId");
 		try {
 			List<ContractUnionComboDto> contractUnionComboListByContractId = contractUnionDao.getContractUnionComboListByContractId(contractId);

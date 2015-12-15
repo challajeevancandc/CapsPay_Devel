@@ -78,7 +78,7 @@ public class OTLongDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 	}
 	
 	@Override
-	public List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(String effectiveDate, Long otLongDayRuleId) throws Exception {
+	public List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(String effectiveDate, Integer otLongDayRuleId) throws Exception {
 		logger.info("OTLongDayRuleServiceImpl -> getOTLongDayRuleDetailList");
 		try {
 			Date dbEffectiveDate = null;
@@ -95,7 +95,7 @@ public class OTLongDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 	}
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(Long otLongDayRuleId) throws Exception {
+	public List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(Integer otLongDayRuleId) throws Exception {
 		logger.info("OTLongDayRuleServiceImpl -> getOtLongDayRuleEfectiveDateList");
 		try {
 			return otLongDayRuleDao.getOtLongDayRuleEfectiveDateList(otLongDayRuleId);

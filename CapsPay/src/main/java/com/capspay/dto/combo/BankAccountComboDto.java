@@ -6,17 +6,17 @@ public class BankAccountComboDto implements Serializable {
 
 	private static final long serialVersionUID = -5288711425059623054L;
 
-	private Long bankAccountId;
+	private Integer bankAccountId;
 	private String bankNumber;
 	private String city;
 	private String bankName;
 	private String bankAccountNumber;
 
-	public Long getBankAccountId() {
+	public Integer getBankAccountId() {
 		return bankAccountId;
 	}
 
-	public void setBankAccountId(Long bankAccountId) {
+	public void setBankAccountId(Integer bankAccountId) {
 		this.bankAccountId = bankAccountId;
 	}
 

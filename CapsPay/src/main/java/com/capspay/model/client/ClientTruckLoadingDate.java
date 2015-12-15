@@ -35,10 +35,10 @@ public class ClientTruckLoadingDate implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Client_Venue_Load_Date_Id")
-	private Long clientTruckLoadingDateId;
+	private Integer clientTruckLoadingDateId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Load_Date")
 	private String loadDate;
@@ -53,21 +53,21 @@ public class ClientTruckLoadingDate implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getClientTruckLoadingDateId() {
+	public Integer getClientTruckLoadingDateId() {
 		return clientTruckLoadingDateId;
 	}
 
-	public void setClientTruckLoadingDateId(Long clientTruckLoadingDateId) {
+	public void setClientTruckLoadingDateId(Integer clientTruckLoadingDateId) {
 		this.clientTruckLoadingDateId = clientTruckLoadingDateId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -103,11 +103,11 @@ public class ClientTruckLoadingDate implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

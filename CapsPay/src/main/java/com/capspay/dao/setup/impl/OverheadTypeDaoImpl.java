@@ -34,7 +34,7 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<OverheadType> getOverheadTypeList(Long eorId) {
+	public List<OverheadType> getOverheadTypeList(Integer eorId) {
 		logger.info("OverheadTypeDaoImpl -> getOverheadTypeList");
 		List<OverheadType> overheadTypeList = new ArrayList<OverheadType>();
 		Query resultQuery = entityManager.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_LIST);
@@ -51,7 +51,7 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 	}
 
 	@Override
-	public List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId) {
+	public List<OverheadTypeComboDto> getOverheadTypeComboList(Integer eorId) {
 		logger.info("OverheadTypeDaoImpl -> getOverheadTypeComboList");
 		List<OverheadTypeComboDto> overheadTypeComboDtoList = new ArrayList<OverheadTypeComboDto>();
 		overheadTypeComboDtoList = sessionTemplate.selectList("overheadTypeComboSqlMap.getOverheadTypeComboList", eorId);

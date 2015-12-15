@@ -29,7 +29,7 @@ public class ContractUnionDeductionDaoImpl implements ContractUnionDeductionDao 
 
 	@Override
 	public List<ContractUnionDeductionDto> getContractUnionDeductionList(
-			Long contractUnionId) {
+			Integer contractUnionId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionDeductionList");
 		List<ContractUnionDeductionDto> contractUnionDeductionDtoList = new ArrayList<ContractUnionDeductionDto>();
 		contractUnionDeductionDtoList = sessionTemplate.selectList(

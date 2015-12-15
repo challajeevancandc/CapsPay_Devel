@@ -6,7 +6,7 @@ import com.capspay.dto.rules.MPRuleAssignmentDto;
 
 public interface MPRuleAssignmentService {
 	
-	List<MPRuleAssignmentDto> getMPRuleAssignmentList(Long contractId) throws Exception;
+	List<MPRuleAssignmentDto> getMPRuleAssignmentList(Integer contractId) throws Exception;
 	
 	MPRuleAssignmentDto saveOrUpdateMPRuleAssignment(MPRuleAssignmentDto mpRuleAssignmentDto) throws Exception;
 

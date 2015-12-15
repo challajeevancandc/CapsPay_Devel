@@ -7,16 +7,16 @@ import com.capspay.model.projects.ProjectContract;
 
 public interface ProjectContractDao {
 	
-	public List<ProjectContractDto> getProjectContractList(Long projectId);
+	public List<ProjectContractDto> getProjectContractList(Integer projectId);
 	
 	public ProjectContract saveOrUpdateProjectContract(ProjectContract projectContract);
 
-	public Integer checkTargetProjectHasContracts(Long copyToProjectId);
+	public Integer checkTargetProjectHasContracts(Integer copyToProjectId);
 
-	public ProjectContractDto deleteTargetContracts(Long copyToProjectId);
+	public ProjectContractDto deleteTargetContracts(Integer copyToProjectId);
 
-	public void copyContracts(Long copyToProjectId, Long updateUser, Long projectId);
+	public void copyContracts(Integer copyToProjectId, Integer updateUser, Integer projectId);
 	
-	public Integer checkDuplicateProjectContracts(Long projectId, Long contractId);
+	public Integer checkDuplicateProjectContracts(Integer projectId, Integer contractId);
 
 }

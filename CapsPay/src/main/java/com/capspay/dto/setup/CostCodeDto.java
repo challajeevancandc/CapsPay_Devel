@@ -14,8 +14,8 @@ public class CostCodeDto implements Serializable {
 	 */
 	private static final long serialVersionUID = 4864956458342279842L;
 
-	private Long costCodeId;
-	private Long eorId;
+	private Integer costCodeId;
+	private Integer eorId;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
@@ -28,25 +28,25 @@ public class CostCodeDto implements Serializable {
 	private String tk10Value;
 	private String description;
 	private String accountType;
-	private Long categoryTypeId;
+	private Integer categoryTypeId;
 	private int deleted;
 	private int updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getCostCodeId() {
+	public Integer getCostCodeId() {
 		return costCodeId;
 	}
 
-	public void setCostCodeId(Long costCodeId) {
+	public void setCostCodeId(Integer costCodeId) {
 		this.costCodeId = costCodeId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -146,11 +146,11 @@ public class CostCodeDto implements Serializable {
 		this.accountType = accountType;
 	}
 
-	public Long getCategoryTypeId() {
+	public Integer getCategoryTypeId() {
 		return categoryTypeId;
 	}
 
-	public void setCategoryTypeId(Long categoryTypeId) {
+	public void setCategoryTypeId(Integer categoryTypeId) {
 		this.categoryTypeId = categoryTypeId;
 	}
 
@@ -178,11 +178,11 @@ public class CostCodeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 }

@@ -17,7 +17,7 @@ public class ReportParamsDto implements Serializable {
 
 	private String reportCode;
 
-	private Long parameterId;
+	private Integer parameterId;
 
 	private Integer displayOrder;
 
@@ -61,11 +61,11 @@ public class ReportParamsDto implements Serializable {
 		this.reportCode = reportCode;
 	}
 
-	public Long getParameterId() {
+	public Integer getParameterId() {
 		return parameterId;
 	}
 
-	public void setParameterId(Long parameterId) {
+	public void setParameterId(Integer parameterId) {
 		this.parameterId = parameterId;
 	}
 

@@ -7,15 +7,15 @@ public class BatchOtherPayCostCodeDto implements Serializable {
 
 	private static final long serialVersionUID = 53544803653111511L;
 
-	private Long batchOtherPayCostCodeId;
-	private Long batchId;
-	private Long otherPayDefinitionId;
+	private Integer batchOtherPayCostCodeId;
+	private Integer batchId;
+	private Integer otherPayDefinitionId;
 	private String effectiveDate;
-	private Long contractId;
-	private Long contractUnionId;
-	private Long contractUnionScheduleId;
-	private Long contractUnionScheduleOccupationId;
-	private Long hireLocationId;
+	private Integer contractId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
+	private Integer hireLocationId;
 	private String contractType;
 	private String workZone;
 	private String prod;
@@ -33,7 +33,7 @@ public class BatchOtherPayCostCodeDto implements Serializable {
 	private int deleted;
 	private int updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
 	private String unionId;
 	private String scheduleName;
@@ -41,27 +41,27 @@ public class BatchOtherPayCostCodeDto implements Serializable {
 	private String otherPayCode;
 	private String userId;
 
-	public Long getBatchOtherPayCostCodeId() {
+	public Integer getBatchOtherPayCostCodeId() {
 		return batchOtherPayCostCodeId;
 	}
 
-	public void setBatchOtherPayCostCodeId(Long batchOtherPayCostCodeId) {
+	public void setBatchOtherPayCostCodeId(Integer batchOtherPayCostCodeId) {
 		this.batchOtherPayCostCodeId = batchOtherPayCostCodeId;
 	}
 
-	public Long getBatchId() {
+	public Integer getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Long batchId) {
+	public void setBatchId(Integer batchId) {
 		this.batchId = batchId;
 	}
 
-	public Long getOtherPayDefinitionId() {
+	public Integer getOtherPayDefinitionId() {
 		return otherPayDefinitionId;
 	}
 
-	public void setOtherPayDefinitionId(Long otherPayDefinitionId) {
+	public void setOtherPayDefinitionId(Integer otherPayDefinitionId) {
 		this.otherPayDefinitionId = otherPayDefinitionId;
 	}
 
@@ -73,44 +73,44 @@ public class BatchOtherPayCostCodeDto implements Serializable {
 		this.effectiveDate = effectiveDate;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
-	public Long getHireLocationId() {
+	public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
-	public void setHireLocationId(Long hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}
 
@@ -250,11 +250,11 @@ public class BatchOtherPayCostCodeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -15,11 +15,11 @@ public interface ContractDao {
 
 	List<Contract> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2);
 
-	void copyContract(Long fromContractId, Long toContractId, Long updateUser);
+	void copyContract(Integer fromContractId, Integer toContractId, Integer updateUser);
 
-	Integer isContractInUse(Long contractId);
+	Integer isContractInUse(Integer contractId);
 
-	List<ContractComboDto> getContractComboListForClient(Long clientId, String contractType, Long projectId);
+	List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId);
 	
-	List<ContractTypeComboDto> getContractTypeComboList(Long clientId, Long projectId);
+	List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId);
 }

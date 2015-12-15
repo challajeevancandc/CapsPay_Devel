@@ -8,9 +8,9 @@ import com.capspay.model.setup.BenefitGroup;
 
 public interface ClientBenefitGroupDao {
 	
-	List<ClientBenefitGroupDto> getClientBenefitGroupList(final Long clientId);
+	List<ClientBenefitGroupDto> getClientBenefitGroupList(final Integer clientId);
 
 	ClientBenefitGroup saveOrUpdateClientBenefitGroup(ClientBenefitGroup clientBenefitGroup);
 
-	BenefitGroup getBenefitGroupById(final Long benefitGroupId);
+	BenefitGroup getBenefitGroupById(final Integer benefitGroupId);
 }

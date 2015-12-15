@@ -7,16 +7,16 @@ import com.capspay.model.client.ClientContract;
 
 public interface ClientContractDao {
 	
-	List<ClientContractDto> getClientContractsList(Long clientId);
+	List<ClientContractDto> getClientContractsList(Integer clientId);
 	
 	ClientContract saveOrUpdateClientContracts(ClientContract clientContract);
 	
-	Long checkTargetClientContracts(ClientContractDto clientContractDto);
+	Integer checkTargetClientContracts(ClientContractDto clientContractDto);
 	
-	void deleteTargetClientContracts(Long copyToClientId);
+	void deleteTargetClientContracts(Integer copyToClientId);
 
 	void copyClientContracts(ClientContractDto clientContractDto);
 	
-	Integer checkDuplicate(Long clientId, Long contractId);
+	Integer checkDuplicate(Integer clientId, Integer contractId);
 
 }

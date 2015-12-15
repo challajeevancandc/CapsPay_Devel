@@ -7,7 +7,7 @@ import com.capspay.dto.system.WorkStatusDto;
 
 public interface WorkStatusService {
 
-	List<WorkStatusDto> getWorkStatusList(String contractType, Long unionLocalId) throws Exception;
+	List<WorkStatusDto> getWorkStatusList(String contractType, Integer unionLocalId) throws Exception;
 
 	WorkStatusDto saveOrUpateWorkStatus(WorkStatusDto workStatusDto) throws Exception;
 

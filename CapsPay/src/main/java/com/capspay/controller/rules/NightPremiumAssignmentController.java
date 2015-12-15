@@ -36,7 +36,7 @@ public class NightPremiumAssignmentController extends ErrorHandlingController {
 	 */
 
 	@RequestMapping(value = "/nightPremiumAssignmentController/getNightPremiumAssignmentList", method = RequestMethod.GET)
-	List<NightPremiumAssignmentDto> getNightPremiumAssignmentList(Long contractId) throws Exception {
+	List<NightPremiumAssignmentDto> getNightPremiumAssignmentList(Integer contractId) throws Exception {
 		logger.info("NightPremiumAssignmentController -> getNightPremiumAssignmentList");
 		return nightPremiumAssignmentService.getNightPremiumAssignmentList(contractId);
 	}

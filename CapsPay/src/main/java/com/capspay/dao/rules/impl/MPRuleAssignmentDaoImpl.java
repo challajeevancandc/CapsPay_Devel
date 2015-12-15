@@ -32,7 +32,7 @@ private static final Logger logger = LoggerFactory.getLogger(MPRuleAssignmentDao
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<MPRuleAssignmentDto> getMPRuleAssignmentList(Long contractId) {
+	public List<MPRuleAssignmentDto> getMPRuleAssignmentList(Integer contractId) {
 		logger.info("MPRuleAssignmentDaoImpl -> getMPRuleAssignmentList");
 		List<MPRuleAssignmentDto> mpRuleAssignmentDtoList = new ArrayList<MPRuleAssignmentDto>();
 		mpRuleAssignmentDtoList = sessionTemplate.selectList("mpRuleAssignmentSqlMap.getMpRuleAssignmentList", contractId);

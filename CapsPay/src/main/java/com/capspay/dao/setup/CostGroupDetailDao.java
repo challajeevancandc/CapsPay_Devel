@@ -15,17 +15,17 @@ import com.capspay.model.setup.CostGroupOverHead;
  */
 public interface CostGroupDetailDao {
 
-	List<CostGroupDetailDto> getCostGroupDetailList(Long eorId, Long costGroupId, String tk1Value, Long categoryTypeId, String tk2Value, String tk3Value, String tk4Value, String tk5Value);
+	List<CostGroupDetailDto> getCostGroupDetailList(Integer eorId, Integer costGroupId, String tk1Value, Integer categoryTypeId, String tk2Value, String tk3Value, String tk4Value, String tk5Value);
 
-	List<CostGroupOverHeadDto> getCostGroupOverHeadList(Long costGroupId, Long eorId, Long categoryTypeId);
+	List<CostGroupOverHeadDto> getCostGroupOverHeadList(Integer costGroupId, Integer eorId, Integer categoryTypeId);
 
 	CostGroupOverHead saveOrUpdateCostGroupOverHead(CostGroupOverHead costGroupOverHead);
 
 	CostGroupDetail saveOrUpdateCostGroupDetail(CostGroupDetail CostGroupDetail);
 
-	Long checkCostGroupDetailAlternateKey(Long costCodeId, Long costGroupId);
+	Integer checkCostGroupDetailAlternateKey(Integer costCodeId, Integer costGroupId);
 
-	CostCodeDto checkCostCodeId(Long eorId, String tk1Value, String accountType);
+	CostCodeDto checkCostCodeId(Integer eorId, String tk1Value, String accountType);
 
 	CostCode saveOrUpdateCostCode(CostCode costCode);
 }

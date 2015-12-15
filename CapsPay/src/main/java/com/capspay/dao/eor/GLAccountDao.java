@@ -9,7 +9,7 @@ public interface GLAccountDao {
 
 	List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex, Integer pageSize, String sortParams, String filterParams);
 
-	Long getTotalGLAccount(String filterParams);
+	Integer getTotalGLAccount(String filterParams);
 
 	GLAccount saveOrUpdateGLAccount(GLAccount glAccount);
 

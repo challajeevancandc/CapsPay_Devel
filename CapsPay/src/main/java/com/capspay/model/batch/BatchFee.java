@@ -27,19 +27,19 @@ public class BatchFee implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Batch_Fee_Id")
-	private Long batchFeeId;
+	private Integer batchFeeId;
 	
 	@Column(name = "Batch_Id")
-	private Long batchId;
+	private Integer batchId;
 	
 	@Column(name = "Fee_Type_Id")
-	private Long feeTypeId;
+	private Integer feeTypeId;
 	
 	/*@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 	
 	@Column(name = "idUnionLocal")
-	private Long unionLocalId;*/
+	private Integer unionLocalId;*/
 	
 	@Column(name = "Is_Flat_Fee_For_Batch")
 	private Integer isFlatFeeForBatch;
@@ -120,45 +120,45 @@ public class BatchFee implements Serializable {
 	private Date updateDatetime;
 	
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getBatchFeeId() {
+	public Integer getBatchFeeId() {
 		return batchFeeId;
 	}
 
-	public void setBatchFeeId(Long batchFeeId) {
+	public void setBatchFeeId(Integer batchFeeId) {
 		this.batchFeeId = batchFeeId;
 	}
 
-	public Long getBatchId() {
+	public Integer getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Long batchId) {
+	public void setBatchId(Integer batchId) {
 		this.batchId = batchId;
 	}
 
-	public Long getFeeTypeId() {
+	public Integer getFeeTypeId() {
 		return feeTypeId;
 	}
 
-	public void setFeeTypeId(Long feeTypeId) {
+	public void setFeeTypeId(Integer feeTypeId) {
 		this.feeTypeId = feeTypeId;
 	}
 
-	/*public Long getContractId() {
+	/*public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}*/
 
@@ -306,11 +306,11 @@ public class BatchFee implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -28,7 +28,7 @@ public class BatchExpenseCostCodeServiceImpl extends ConcurrencyControllServiceU
 	BatchExpenseCostCodeDao batchExpenseCostCodeDao;
 
 	@Override
-	public List<BatchExpenseCostCodeDto> getBatchExpenseCostCodeList(Long batchId, Long contractId) throws Exception {
+	public List<BatchExpenseCostCodeDto> getBatchExpenseCostCodeList(Integer batchId, Integer contractId) throws Exception {
 		logger.info("BatchExpenseCostCodeServiceImpl -> getBatchExpenseCostCodeList");
 		List<BatchExpenseCostCodeDto> batchExpenseCostCodeDtoList = new ArrayList<BatchExpenseCostCodeDto>();
 		try {

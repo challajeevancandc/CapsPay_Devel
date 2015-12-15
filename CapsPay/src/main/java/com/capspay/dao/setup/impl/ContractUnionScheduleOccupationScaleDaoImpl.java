@@ -29,7 +29,7 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ContractUnionScheduleOccupationScale> getContractUnionScheduleOccupationScaleList(Long contractUnionScheduleOccupationId) {
+	public List<ContractUnionScheduleOccupationScale> getContractUnionScheduleOccupationScaleList(Integer contractUnionScheduleOccupationId) {
 		logger.info("ContractUnionScheduleOccupationScaleDaoImpl -> getContractUnionScheduleOccupationScaleList");
 		List<ContractUnionScheduleOccupationScale> occupationScaleList = new ArrayList<ContractUnionScheduleOccupationScale>();
 		Query resultQuery = entityManager.createNamedQuery(ContractUnionScheduleOccupationScale.GET_CONTRACT_UNION_SCHEDULE_OCCUPATION_SCALE_LIST);

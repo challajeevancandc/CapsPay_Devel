@@ -26,7 +26,7 @@ public class ChangeOfDayAssignmentDaoImpl implements ChangeOfDayAssignmentDao {
 	 * Get Change Of Day Assignment List
 	 */
 	@Override
-	public List<ChangeOfDayAssignmentDto> getChangeOfDayAssignmentList(Long contractId) {
+	public List<ChangeOfDayAssignmentDto> getChangeOfDayAssignmentList(Integer contractId) {
 		logger.info("ChangeOfDayAssignmentDaoImpl -> getChangeOfDayAssignmentList");
 		List<ChangeOfDayAssignmentDto> changeOfDayAssignmentList = new ArrayList<ChangeOfDayAssignmentDto>();
 		changeOfDayAssignmentList = sessionTemplate.selectList("changeOfDayAssignmentSqlMap.getChangeOfDayAssignmentList",contractId);

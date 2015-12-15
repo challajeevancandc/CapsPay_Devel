@@ -40,7 +40,7 @@ public class ClientDaoImpl implements ClientDao {
 	 * Get Clients list for combo
 	 */
 	@Override
-	public List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) {
+	public List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) {
 		logger.info("ClientDaoIpml -> getClientHeaderComboList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
@@ -50,7 +50,7 @@ public class ClientDaoImpl implements ClientDao {
 	}
 	
 	@Override
-	public List<ClientDto> getClientList(Long eorId, Integer page, Integer startIndex, Integer pageSize, String sortParams, String filterParams) {
+	public List<ClientDto> getClientList(Integer eorId, Integer page, Integer startIndex, Integer pageSize, String sortParams, String filterParams) {
 		logger.info("ClientDaoIpml -> getClientList");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -62,7 +62,7 @@ public class ClientDaoImpl implements ClientDao {
 	}
 
 	@Override
-	public Long getTotalClients(final Long eorId, final String filterParams) {
+	public Integer getTotalClients(final Integer eorId, final String filterParams) {
 		logger.info("ClientDaoIpml -> getTotalClients");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
@@ -71,7 +71,7 @@ public class ClientDaoImpl implements ClientDao {
 	}
 	
 	@Override
-	public List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Long clientId) {
+	public List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId) {
 		logger.info("ClientDaoIpml -> getCurrentClientDetailByClientId");
 		return sessionTemplate.selectList("clientHeaderComboSqlMap.getCurrentClientDetailByClientId", clientId);
 	}
@@ -84,13 +84,13 @@ public class ClientDaoImpl implements ClientDao {
 	}
 	
 	@Override
-	public List<ClientComboDto> getClientItemSelectorList(Long eorId) {
+	public List<ClientComboDto> getClientItemSelectorList(Integer eorId) {
 		logger.info("ClientDaoIpml -> getClientItemSelectorList");
 		return sessionTemplate.selectList("clientSqlMap.getClientItemSelectorList", eorId);
 	}
 
 	@Override
-	public List<ClientComboDto> getBillingPoolClientItemSelectorList(Long eorId, Long clientBillingPoolId) {
+	public List<ClientComboDto> getBillingPoolClientItemSelectorList(Integer eorId, Integer clientBillingPoolId) {
 		logger.info("ClientDaoIpml -> getBillingPoolClientItemSelectorList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);

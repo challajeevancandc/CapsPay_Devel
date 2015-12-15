@@ -63,7 +63,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	 * @throws Exception
 	 */
 	@Override
-	public List<RoleMappingDto> getUserRoleList(Long securityUserId) throws Exception {
+	public List<RoleMappingDto> getUserRoleList(Integer securityUserId) throws Exception {
 		logger.info("UserServiceImpl -> getUserRoleList");
 		try {
 			return userDao.getUserRoleList(securityUserId);

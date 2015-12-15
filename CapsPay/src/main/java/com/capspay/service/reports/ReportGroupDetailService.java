@@ -9,7 +9,7 @@ public interface ReportGroupDetailService {
 	
 	List<ReportsComboDto> getReportComboList() throws Exception;
 
-	List<ReportGroupDetailDto> getReportGroupDetailList(Long reportGroupId) throws Exception;
+	List<ReportGroupDetailDto> getReportGroupDetailList(Integer reportGroupId) throws Exception;
 
 	ReportGroupDetailDto saveOrUpateReportGroupDetail(ReportGroupDetailDto reportGroupDetailDto) throws Exception;
 

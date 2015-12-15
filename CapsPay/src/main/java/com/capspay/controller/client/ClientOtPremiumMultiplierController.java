@@ -37,7 +37,7 @@ public class ClientOtPremiumMultiplierController extends ErrorHandlingController
 	 */
 	@RequestMapping(value = "/clientOtPremiumMultiplierController/getClientOtPremiumMultiplierList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(Long clientId, Integer otPremiumBasedOn) throws Exception {
+	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(Integer clientId, Integer otPremiumBasedOn) throws Exception {
 		logger.info("ClientOtPremiumMultiplierController -> getClientOtPremiumMultiplierList");
 		List<ClientOtPremiumMultiplierDto> clientOtPremiumMultiplierDtos = null;
 		try {

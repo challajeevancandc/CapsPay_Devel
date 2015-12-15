@@ -89,7 +89,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Long otRuleId) throws Exception {
+	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Integer otRuleId) throws Exception {
 		logger.info("OTRuleServiceImpl -> getOtRuleEffectiveDateList");
 		try {
 			List<RulesEffectiveDateComboDto> otRuleEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
@@ -109,7 +109,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public OtRuleHeaderDto getOtHeaderDetailsList(final Long otRuleId, String effectiveDate) throws Exception {
+	public OtRuleHeaderDto getOtHeaderDetailsList(final Integer otRuleId, String effectiveDate) throws Exception {
 		logger.info("OtRuleServiceImpl -> getOtHeaderDetailsList");
 		try {
 			String dbEffectiveDate = null;

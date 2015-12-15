@@ -42,7 +42,7 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public Long getTotalPaymentType() throws Exception {
+	public Integer getTotalPaymentType() throws Exception {
 		logger.info("PaymentTypeServiceImpl -> getTotalPaymentType");
 		try {
 			return paymentTypeDao.getTotalPaymentType();

@@ -7,22 +7,22 @@ public class WorkZoneDto implements Serializable {
 
 	private static final long serialVersionUID = -6757491976259632479L;
 
-	private Long workZoneId;
+	private Integer workZoneId;
 	private String contractType;
-	private Long unionLocalId;
+	private Integer unionLocalId;
 	private String workZone;
 	private String workZoneDescription;
 	private Integer workZoneOrder;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getWorkZoneId() {
+	public Integer getWorkZoneId() {
 		return workZoneId;
 	}
 
-	public void setWorkZoneId(Long workZoneId) {
+	public void setWorkZoneId(Integer workZoneId) {
 		this.workZoneId = workZoneId;
 	}
 
@@ -34,11 +34,11 @@ public class WorkZoneDto implements Serializable {
 		this.contractType = contractType;
 	}
 
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -90,11 +90,11 @@ public class WorkZoneDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

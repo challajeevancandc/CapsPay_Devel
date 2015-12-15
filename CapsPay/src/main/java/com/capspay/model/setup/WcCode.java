@@ -38,7 +38,7 @@ public class WcCode implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Wc_Code_Id")
-	private Long wcCodeId;
+	private Integer wcCodeId;
 
 	@Column(name = "Wc_Code")
 	private String wcCode;
@@ -56,13 +56,13 @@ public class WcCode implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getWcCodeId() {
+	public Integer getWcCodeId() {
 		return wcCodeId;
 	}
 
-	public void setWcCodeId(Long wcCodeId) {
+	public void setWcCodeId(Integer wcCodeId) {
 		this.wcCodeId = wcCodeId;
 	}
 
@@ -106,11 +106,11 @@ public class WcCode implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

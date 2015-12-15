@@ -7,11 +7,11 @@ import com.capspay.dto.setup.CategoryTypeDto;
 
 public interface CategoryTypeService {
 
-	List<CategoryTypeDto> getCategoryTypeList(Long eorId) throws Exception;
+	List<CategoryTypeDto> getCategoryTypeList(Integer eorId) throws Exception;
 
 	CategoryTypeDto saveOrUpdateCategoryType(CategoryTypeDto categoryTypeDto) throws Exception;
 
-	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) throws Exception;
+	List<CategoryTypeComboDto> getCategoryTypeComboList(Integer eorId) throws Exception;
 
-	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId) throws Exception;
+	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Integer eorId, Integer costGroupId) throws Exception;
 }

@@ -8,23 +8,23 @@ public class RestViolationRuleDto implements Serializable {
 
 	private static final long serialVersionUID = 3563787167049221738L;
 
-	private Long restViolationRuleId;
+	private Integer restViolationRuleId;
 	private String ruleName;
 	private String description;
 	private Integer isActive;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private Boolean success = false;
 	private String userId;
 	private List<RestViolationRuleDetailDto> restViolationRuleDetailDtoList;
 
-	public Long getRestViolationRuleId() {
+	public Integer getRestViolationRuleId() {
 		return restViolationRuleId;
 	}
 
-	public void setRestViolationRuleId(Long restViolationRuleId) {
+	public void setRestViolationRuleId(Integer restViolationRuleId) {
 		this.restViolationRuleId = restViolationRuleId;
 	}
 
@@ -76,11 +76,11 @@ public class RestViolationRuleDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

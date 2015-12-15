@@ -7,35 +7,35 @@ public class UserRolesMappingDto implements Serializable {
 
 	private static final long serialVersionUID = 2058467907799250756L;
 	
-	private Long securityUserRoleId;
-	private Long securityUserId;
-	private Long securityRoleId;
+	private Integer securityUserRoleId;
+	private Integer securityUserId;
+	private Integer securityRoleId;
 	private int deleted;
 	private Integer updateCount;
-	private Long updateUser;
+	private Integer updateUser;
 	private Date updateDatetime;
 		
-	public Long getSecurityUserRoleId() {
+	public Integer getSecurityUserRoleId() {
 		return securityUserRoleId;
 	}
 
-	public void setSecurityUserRoleId(Long securityUserRoleId) {
+	public void setSecurityUserRoleId(Integer securityUserRoleId) {
 		this.securityUserRoleId = securityUserRoleId;
 	}
 
-	public Long getSecurityUserId() {
+	public Integer getSecurityUserId() {
 		return securityUserId;
 	}
 
-	public void setSecurityUserId(Long securityUserId) {
+	public void setSecurityUserId(Integer securityUserId) {
 		this.securityUserId = securityUserId;
 	}
 
-	public Long getSecurityRoleId() {
+	public Integer getSecurityRoleId() {
 		return securityRoleId;
 	}
 
-	public void setSecurityRoleId(Long securityRoleId) {
+	public void setSecurityRoleId(Integer securityRoleId) {
 		this.securityRoleId = securityRoleId;
 	}
 
@@ -55,11 +55,11 @@ public class UserRolesMappingDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

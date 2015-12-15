@@ -10,11 +10,11 @@ public interface FeeTypeService {
 
 	List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
 
-	Long getTotalFeeType(String filter) throws Exception;
+	Integer getTotalFeeType(String filter) throws Exception;
 
 	FeeTypeDto saveOrUpdateFeeType(FeeTypeDto feeTypeDto) throws Exception;
 	
-	List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Long feeTypeId, Integer isGlBreakdown) throws Exception;
+	List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown) throws Exception;
 	
-	List<FeeWorkersCompensationDto> getFeeWcCompList(Long feeTypeId) throws Exception;
+	List<FeeWorkersCompensationDto> getFeeWcCompList(Integer feeTypeId) throws Exception;
 }

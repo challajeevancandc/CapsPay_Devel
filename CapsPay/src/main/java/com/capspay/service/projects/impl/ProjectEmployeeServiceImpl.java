@@ -27,11 +27,11 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
     ProjectEmployeeDao projectEmployeeDao;
 
     @Override
-    public List<ProjectEmployeeDto> getProjectEmployeeList(Long projectId, Long projectEmployeeId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
+    public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer projectEmployeeId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 	logger.info("ProjectEmployeeServiceImpl -> getProjectEmployeeList");
 	try {
 	    if (projectEmployeeId == null) {
-		projectEmployeeId = 0L;
+		projectEmployeeId = 0;
 	    }
 	    List<ProjectEmployeeDto> projectEmployeeList = projectEmployeeDao.getProjectEmployeeList(projectId, projectEmployeeId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
 	    return projectEmployeeList;
@@ -42,7 +42,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
     }
 
     @Override
-    public Long getTotalProjectEmployee(Long projectId) throws Exception {
+    public Integer getTotalProjectEmployee(Integer projectId) throws Exception {
 	logger.info("ProjectEmployeeServiceImpl -> getTotalProjectEmployee");
 	try {
 	    return projectEmployeeDao.getTotalProjectEmployee(projectId);
@@ -53,7 +53,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
     }
 
     @Override
-    public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Long projectEmployeeId) throws Exception {
+    public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) throws Exception {
 	logger.info("ProjectEmployeeServiceImpl -> getProjectEmployeeList");
 	try {
 	    List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeDao.getProjectEmployeeExpenseList(projectEmployeeId);

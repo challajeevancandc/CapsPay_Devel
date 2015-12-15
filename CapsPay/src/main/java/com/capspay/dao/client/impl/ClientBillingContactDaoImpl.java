@@ -35,7 +35,7 @@ public class ClientBillingContactDaoImpl implements ClientBillingContactDao {
 	 * Get Client Billing Contact list
 	 */
 	@Override
-	public List<ClientBillingContactDto> getClientBillingContactList(Long clientId) {
+	public List<ClientBillingContactDto> getClientBillingContactList(Integer clientId) {
 		logger.info("ClientBillingContactDaoImpl -> getClientBillingContactList");
 		return sessionTemplate.selectList("clientBillingContactSqlMap.getClientBillingContactList", clientId);
 	}
@@ -51,7 +51,7 @@ public class ClientBillingContactDaoImpl implements ClientBillingContactDao {
 	}
 
 	@Override
-	public List<ClientBillingContactDto> getClientBillingContactComboList(Long clientId) {
+	public List<ClientBillingContactDto> getClientBillingContactComboList(Integer clientId) {
 		logger.info("ClientBillingContactDaoImpl -> getClientBillingContactComboList");
 		return sessionTemplate.selectList("clientBillingContactSqlMap.getClientBillingContactComboList", clientId);
 	}

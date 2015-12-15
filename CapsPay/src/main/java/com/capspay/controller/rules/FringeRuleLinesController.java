@@ -27,21 +27,21 @@ public class FringeRuleLinesController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLineList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<FringeRuleLineDto> getFringeRuleLineList(final Long fringeRuleId) throws Exception {
+	List<FringeRuleLineDto> getFringeRuleLineList(final Integer fringeRuleId) throws Exception {
 		logger.info("FringeRuleLinesController -> getFringeRuleLineList");
 		return fringeRuleLineService.getFringeRuleLineList(fringeRuleId);
 	}
 	
 	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLineDetails", method = RequestMethod.GET)
 	public @ResponseBody
-	FringeRuleLineDetailDto getFringeRuleLineDetails(final Long fringeLineId, final String effectiveDate) throws Exception {
+	FringeRuleLineDetailDto getFringeRuleLineDetails(final Integer fringeLineId, final String effectiveDate) throws Exception {
 		logger.info("FringeRuleLinesController -> getFringeRuleLineDetails");
 		return fringeRuleLineService.getFringeRuleLineDetails(fringeLineId, effectiveDate);
 	}
 	
 	@RequestMapping(value = "/fringeRuleLinesController/getOtRuleEffectiveDateList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Long fringeLineId) throws Exception {
+	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer fringeLineId) throws Exception {
 		logger.info("FringeRuleLinesController -> getOtRuleEffectiveDateList");
 		return fringeRuleLineService.getOtRuleEffectiveDateList(fringeLineId);
 	}

@@ -29,7 +29,7 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 	
 	
 	@Override
-	public List<ClientFeesDto> getClientFeesList(final Long clientId) throws Exception {
+	public List<ClientFeesDto> getClientFeesList(final Integer clientId) throws Exception {
 		logger.info("ClientFeesServiceImpl -> getClientFeesList");
 		List<ClientFeesDto> clientFeesDtoList = new ArrayList<ClientFeesDto>();
 		try {

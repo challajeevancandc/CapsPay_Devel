@@ -7,7 +7,7 @@ import com.capspay.model.projects.ProjectBenefitGroup;
 
 public interface ProjectBenefitGroupDao {
 	
-	public List<ProjectBenefitGroupDto> getProjectBenefitGroupList(Long projectId);
+	public List<ProjectBenefitGroupDto> getProjectBenefitGroupList(Integer projectId);
 	
 	public ProjectBenefitGroup saveOrUpdateProjectBenefitGroup(ProjectBenefitGroup projectBenefitGroup);
 }

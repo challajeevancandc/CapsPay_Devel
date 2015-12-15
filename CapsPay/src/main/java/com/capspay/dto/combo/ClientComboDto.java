@@ -6,16 +6,16 @@ public class ClientComboDto implements Serializable {
 
 	private static final long serialVersionUID = -6649253854199410527L;
 
-	private Long clientId;
+	private Integer clientId;
 	private String clientName;
 	private String amCustomerNum;
 	private Integer trackingKeySetId;
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 

@@ -20,7 +20,7 @@ public class FeeType implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Fee_Type_Id")
-	private Long feeTypeId;
+	private Integer feeTypeId;
 
 	@Column(name = "Fee_Type")
 	private String feeType;
@@ -46,19 +46,19 @@ public class FeeType implements Serializable {
 	private String employeeType;
 
 	@Column(name = "Overhead_Type_Id")
-	private Long overheadTypeId;
+	private Integer overheadTypeId;
 
 	@Column(name = "Overhead_Type_Cc_Id")
-	private Long costCodeOverheadTypeId;
+	private Integer costCodeOverheadTypeId;
 
 	@Column(name = "Overhead_Type_Uf_Id")
-	private Long uploadFilesOverheadTypeId;
+	private Integer uploadFilesOverheadTypeId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Union_Local_Id")
-	private Long unionLocalId;
+	private Integer unionLocalId;
 
 	@Column(name = "Is_Based_On_Wcomp")
 	private Integer isBasedOnWorkersCompensationType;
@@ -151,13 +151,13 @@ public class FeeType implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getFeeTypeId() {
+	public Integer getFeeTypeId() {
 		return feeTypeId;
 	}
 
-	public void setFeeTypeId(Long feeTypeId) {
+	public void setFeeTypeId(Integer feeTypeId) {
 		this.feeTypeId = feeTypeId;
 	}
 
@@ -217,43 +217,43 @@ public class FeeType implements Serializable {
 		this.employeeType = employeeType;
 	}
 
-	public Long getOverheadTypeId() {
+	public Integer getOverheadTypeId() {
 		return overheadTypeId;
 	}
 
-	public void setOverheadTypeId(Long overheadTypeId) {
+	public void setOverheadTypeId(Integer overheadTypeId) {
 		this.overheadTypeId = overheadTypeId;
 	}
 
-	public Long getCostCodeOverheadTypeId() {
+	public Integer getCostCodeOverheadTypeId() {
 		return costCodeOverheadTypeId;
 	}
 
-	public void setCostCodeOverheadTypeId(Long costCodeOverheadTypeId) {
+	public void setCostCodeOverheadTypeId(Integer costCodeOverheadTypeId) {
 		this.costCodeOverheadTypeId = costCodeOverheadTypeId;
 	}
 
-	public Long getUploadFilesOverheadTypeId() {
+	public Integer getUploadFilesOverheadTypeId() {
 		return uploadFilesOverheadTypeId;
 	}
 
-	public void setUploadFilesOverheadTypeId(Long uploadFilesOverheadTypeId) {
+	public void setUploadFilesOverheadTypeId(Integer uploadFilesOverheadTypeId) {
 		this.uploadFilesOverheadTypeId = uploadFilesOverheadTypeId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -509,11 +509,11 @@ public class FeeType implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

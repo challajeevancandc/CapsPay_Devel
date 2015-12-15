@@ -17,10 +17,10 @@ public interface RoleDao {
 
 	Role saveOrUpdateRole(Role role);
 	
-	List<SecurableDto> getSecurableList(Long securityRoleId);
+	List<SecurableDto> getSecurableList(Integer securityRoleId);
 	
 	RoleSecurablesMapping saveOrUpdateRoleSecurables(RoleSecurablesMapping roleSecurablesMapping);
 	
-	void deleteSecurables(Long securityRoleId);
+	void deleteSecurables(Integer securityRoleId);
 
 }

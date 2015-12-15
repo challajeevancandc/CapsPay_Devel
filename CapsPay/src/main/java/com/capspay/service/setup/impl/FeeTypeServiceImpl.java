@@ -47,7 +47,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public Long getTotalFeeType(String filter) throws Exception {
+	public Integer getTotalFeeType(String filter) throws Exception {
 		logger.info("FeeTypeServiceImpl -> getTotalFeeType");
 		try {
 			return feeTypeDao.getTotalFeeType(filter);
@@ -118,7 +118,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Long feeTypeId, Integer isGlBreakdown) throws Exception {
+	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown) throws Exception {
 		logger.info("FeeTypeServiceImpl -> getFeeTypeComboList");
 		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
 		try {
@@ -134,7 +134,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public List<FeeWorkersCompensationDto> getFeeWcCompList(Long feeTypeId) throws Exception {
+	public List<FeeWorkersCompensationDto> getFeeWcCompList(Integer feeTypeId) throws Exception {
 		logger.info("FeeTypeServiceImpl -> getFeeWcCompList");
 		try {
 			return feeTypeDao.getFeeWcCompList(feeTypeId);

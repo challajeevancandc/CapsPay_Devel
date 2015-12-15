@@ -32,7 +32,7 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/wcGroupDetailsController/getWcGroupDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WcGroupDetailDto> getWcGroupDetailList(Long wcGroupId, String state) throws Exception {
+	List<WcGroupDetailDto> getWcGroupDetailList(Integer wcGroupId, String state) throws Exception {
 		logger.info("WcGroupDetailController -> getWcGroupDetailList");
 		List<WcGroupDetailDto> wcGroupDetailDtoList = new ArrayList<WcGroupDetailDto>();
 		try {

@@ -6,16 +6,16 @@ public class CountryDto implements Serializable {
 
 	private static final long serialVersionUID = 358175425820888826L;
 
-	private Long id;
+	private Integer id;
 	private String displayOrder;
 	private String iso;
 	private String name;
 
-	public Long getId() {
+	public Integer getId() {
 		return id;
 	}
 
-	public void setId(Long id) {
+	public void setId(Integer id) {
 		this.id = id;
 	}
 

@@ -9,12 +9,12 @@ public class NonSymmetryTaxDto implements Serializable {
 
 	private static final long serialVersionUID = 8244538907723014989L;
 
-	private Long nonSymmetryTaxId;
-	private Long taxTypeId;
-	private Long taxTypeToReplaceId;
-	private Long eorId;
+	private Integer nonSymmetryTaxId;
+	private Integer taxTypeId;
+	private Integer taxTypeToReplaceId;
+	private Integer eorId;
 	private Integer isAllEmployeeTypesExceptCorporation;
-	private Long employeeTypeId;
+	private Integer employeeTypeId;
 	private String effectiveDate;
 	private String calculateOn;
 	private String calculateBy;
@@ -54,8 +54,8 @@ public class NonSymmetryTaxDto implements Serializable {
 	private Date updateDatetime = new Date();
 	private Integer updateUser;
 
-	private Long currentTaxTypeId;
-	private Long currentTaxTypeToReplaceId;
+	private Integer currentTaxTypeId;
+	private Integer currentTaxTypeToReplaceId;
 	private String taxTypeDescription;
 	private String taxType;
 	private String replaceTaxType;
@@ -65,35 +65,35 @@ public class NonSymmetryTaxDto implements Serializable {
 
 	private List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList;
 
-	public Long getNonSymmetryTaxId() {
+	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
 	}
 
-	public void setNonSymmetryTaxId(Long nonSymmetryTaxId) {
+	public void setNonSymmetryTaxId(Integer nonSymmetryTaxId) {
 		this.nonSymmetryTaxId = nonSymmetryTaxId;
 	}
 
-	public Long getTaxTypeId() {
+	public Integer getTaxTypeId() {
 		return taxTypeId;
 	}
 
-	public void setTaxTypeId(Long taxTypeId) {
+	public void setTaxTypeId(Integer taxTypeId) {
 		this.taxTypeId = taxTypeId;
 	}
 
-	public Long getTaxTypeToReplaceId() {
+	public Integer getTaxTypeToReplaceId() {
 		return taxTypeToReplaceId;
 	}
 
-	public void setTaxTypeToReplaceId(Long taxTypeToReplaceId) {
+	public void setTaxTypeToReplaceId(Integer taxTypeToReplaceId) {
 		this.taxTypeToReplaceId = taxTypeToReplaceId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -106,11 +106,11 @@ public class NonSymmetryTaxDto implements Serializable {
 		this.isAllEmployeeTypesExceptCorporation = isAllEmployeeTypesExceptCorporation;
 	}
 
-	public Long getEmployeeTypeId() {
+	public Integer getEmployeeTypeId() {
 		return employeeTypeId;
 	}
 
-	public void setEmployeeTypeId(Long employeeTypeId) {
+	public void setEmployeeTypeId(Integer employeeTypeId) {
 		this.employeeTypeId = employeeTypeId;
 	}
 
@@ -404,19 +404,19 @@ public class NonSymmetryTaxDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public Long getCurrentTaxTypeId() {
+	public Integer getCurrentTaxTypeId() {
 		return currentTaxTypeId;
 	}
 
-	public void setCurrentTaxTypeId(Long currentTaxTypeId) {
+	public void setCurrentTaxTypeId(Integer currentTaxTypeId) {
 		this.currentTaxTypeId = currentTaxTypeId;
 	}
 
-	public Long getCurrentTaxTypeToReplaceId() {
+	public Integer getCurrentTaxTypeToReplaceId() {
 		return currentTaxTypeToReplaceId;
 	}
 
-	public void setCurrentTaxTypeToReplaceId(Long currentTaxTypeToReplaceId) {
+	public void setCurrentTaxTypeToReplaceId(Integer currentTaxTypeToReplaceId) {
 		this.currentTaxTypeToReplaceId = currentTaxTypeToReplaceId;
 	}
 

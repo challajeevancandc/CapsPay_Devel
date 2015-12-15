@@ -11,15 +11,15 @@ public class TimecardDeductionDto implements Serializable {
 
     private static final long serialVersionUID = 421523029137670403L;
 
-    private Long timecardDeductionId;
-    private Long timecardHeaderId;
-    private Long deductionTypeId;
-    private Long eorEmployeeDeductionId;
-    private Long contractUnionDeductionId;
-    private Long batchDeductionId;
-    private Long eorEmployeeGarnishmentId;
-    private Long eorEmployeeMinorTrustFundId;
-    private Long clientProductionJobNumberId;
+    private Integer timecardDeductionId;
+    private Integer timecardHeaderId;
+    private Integer deductionTypeId;
+    private Integer eorEmployeeDeductionId;
+    private Integer contractUnionDeductionId;
+    private Integer batchDeductionId;
+    private Integer eorEmployeeGarnishmentId;
+    private Integer eorEmployeeMinorTrustFundId;
+    private Integer clientProductionJobNumberId;
     private Date deductionDate;
     private BigDecimal amount;
     private BigDecimal calculatedOn;
@@ -28,7 +28,7 @@ public class TimecardDeductionDto implements Serializable {
     private Integer isZeroNetCheck;
     private String calculateBy;
     private BigDecimal calculateRate;
-    private Long vendorId;
+    private Integer vendorId;
     private String tk1Value;
     private String tk2Value;
     private String tk3Value;
@@ -46,79 +46,79 @@ public class TimecardDeductionDto implements Serializable {
     private Integer updateCount;
     private Date createDatetime;
     private Date updateDatetime;
-    private Long updateUser;
+    private Integer updateUser;
     private String userId;
-    private Long batchId;
+    private Integer batchId;
 
-    public Long getTimecardDeductionId() {
+    public Integer getTimecardDeductionId() {
 	return timecardDeductionId;
     }
 
-    public void setTimecardDeductionId(Long timecardDeductionId) {
+    public void setTimecardDeductionId(Integer timecardDeductionId) {
 	this.timecardDeductionId = timecardDeductionId;
     }
 
-    public Long getTimecardHeaderId() {
+    public Integer getTimecardHeaderId() {
 	return timecardHeaderId;
     }
 
-    public void setTimecardHeaderId(Long timecardHeaderId) {
+    public void setTimecardHeaderId(Integer timecardHeaderId) {
 	this.timecardHeaderId = timecardHeaderId;
     }
 
-    public Long getDeductionTypeId() {
+    public Integer getDeductionTypeId() {
 	return deductionTypeId;
     }
 
-    public void setDeductionTypeId(Long deductionTypeId) {
+    public void setDeductionTypeId(Integer deductionTypeId) {
 	this.deductionTypeId = deductionTypeId;
     }
 
-    public Long getEorEmployeeDeductionId() {
+    public Integer getEorEmployeeDeductionId() {
 	return eorEmployeeDeductionId;
     }
 
-    public void setEorEmployeeDeductionId(Long eorEmployeeDeductionId) {
+    public void setEorEmployeeDeductionId(Integer eorEmployeeDeductionId) {
 	this.eorEmployeeDeductionId = eorEmployeeDeductionId;
     }
 
-    public Long getContractUnionDeductionId() {
+    public Integer getContractUnionDeductionId() {
 	return contractUnionDeductionId;
     }
 
-    public void setContractUnionDeductionId(Long contractUnionDeductionId) {
+    public void setContractUnionDeductionId(Integer contractUnionDeductionId) {
 	this.contractUnionDeductionId = contractUnionDeductionId;
     }
 
-    public Long getBatchDeductionId() {
+    public Integer getBatchDeductionId() {
 	return batchDeductionId;
     }
 
-    public void setBatchDeductionId(Long batchDeductionId) {
+    public void setBatchDeductionId(Integer batchDeductionId) {
 	this.batchDeductionId = batchDeductionId;
     }
 
-    public Long getEorEmployeeGarnishmentId() {
+    public Integer getEorEmployeeGarnishmentId() {
 	return eorEmployeeGarnishmentId;
     }
 
-    public void setEorEmployeeGarnishmentId(Long eorEmployeeGarnishmentId) {
+    public void setEorEmployeeGarnishmentId(Integer eorEmployeeGarnishmentId) {
 	this.eorEmployeeGarnishmentId = eorEmployeeGarnishmentId;
     }
 
-    public Long getEorEmployeeMinorTrustFundId() {
+    public Integer getEorEmployeeMinorTrustFundId() {
 	return eorEmployeeMinorTrustFundId;
     }
 
-    public void setEorEmployeeMinorTrustFundId(Long eorEmployeeMinorTrustFundId) {
+    public void setEorEmployeeMinorTrustFundId(Integer eorEmployeeMinorTrustFundId) {
 	this.eorEmployeeMinorTrustFundId = eorEmployeeMinorTrustFundId;
     }
 
-    public Long getClientProductionJobNumberId() {
+    public Integer getClientProductionJobNumberId() {
 	return clientProductionJobNumberId;
     }
 
-    public void setClientProductionJobNumberId(Long clientProductionJobNumberId) {
+    public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 	this.clientProductionJobNumberId = clientProductionJobNumberId;
     }
 
@@ -186,11 +186,11 @@ public class TimecardDeductionDto implements Serializable {
 	this.calculateRate = calculateRate;
     }
 
-    public Long getVendorId() {
+    public Integer getVendorId() {
 	return vendorId;
     }
 
-    public void setVendorId(Long vendorId) {
+    public void setVendorId(Integer vendorId) {
 	this.vendorId = vendorId;
     }
 
@@ -330,11 +330,11 @@ public class TimecardDeductionDto implements Serializable {
 	this.updateDatetime = updateDatetime;
     }
 
-    public Long getUpdateUser() {
+    public Integer getUpdateUser() {
 	return updateUser;
     }
 
-    public void setUpdateUser(Long updateUser) {
+    public void setUpdateUser(Integer updateUser) {
 	this.updateUser = updateUser;
     }
 
@@ -346,11 +346,11 @@ public class TimecardDeductionDto implements Serializable {
 	this.userId = userId;
     }
 
-    public Long getBatchId() {
+    public Integer getBatchId() {
 	return batchId;
     }
 
-    public void setBatchId(Long batchId) {
+    public void setBatchId(Integer batchId) {
 	this.batchId = batchId;
     }
 

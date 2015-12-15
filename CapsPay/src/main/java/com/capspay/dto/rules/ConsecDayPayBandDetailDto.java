@@ -7,8 +7,8 @@ public class ConsecDayPayBandDetailDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long consecutiveDayPayBandDetailId;
-	private Long consecutiveDayPayBandId;
+	private Integer consecutiveDayPayBandDetailId;
+	private Integer consecutiveDayPayBandId;
 	private String effectiveDate;
 	private Integer bandNumber;
 	private Integer bandRepeatCount;
@@ -22,19 +22,19 @@ public class ConsecDayPayBandDetailDto implements Serializable {
 	private BigDecimal pensionHours;
 	private Integer deleted = 0;
 
-	public Long getConsecutiveDayPayBandDetailId() {
+	public Integer getConsecutiveDayPayBandDetailId() {
 		return consecutiveDayPayBandDetailId;
 	}
 
-	public void setConsecutiveDayPayBandDetailId(Long consecutiveDayPayBandDetailId) {
+	public void setConsecutiveDayPayBandDetailId(Integer consecutiveDayPayBandDetailId) {
 		this.consecutiveDayPayBandDetailId = consecutiveDayPayBandDetailId;
 	}
 
-	public Long getConsecutiveDayPayBandId() {
+	public Integer getConsecutiveDayPayBandId() {
 		return consecutiveDayPayBandId;
 	}
 
-	public void setConsecutiveDayPayBandId(Long consecutiveDayPayBandId) {
+	public void setConsecutiveDayPayBandId(Integer consecutiveDayPayBandId) {
 		this.consecutiveDayPayBandId = consecutiveDayPayBandId;
 	}
 

@@ -6,28 +6,28 @@ public class BatchHeaderComboDto implements Serializable {
 
 	private static final long serialVersionUID = 8969082386938297837L;
 
-	private Long batchId;
-	private Long projectId;
+	private Integer batchId;
+	private Integer projectId;
 	private String batchType;
 	private String batchDescription;
 	private String batchStatus;
-	private Long clientId;
+	private Integer clientId;
 	private String clientName;
-	private Long eorId;
+	private Integer eorId;
 
-	public Long getBatchId() {
+	public Integer getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Long batchId) {
+	public void setBatchId(Integer batchId) {
 		this.batchId = batchId;
 	}
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
@@ -55,11 +55,11 @@ public class BatchHeaderComboDto implements Serializable {
 	    this.batchStatus = batchStatus;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -71,11 +71,11 @@ public class BatchHeaderComboDto implements Serializable {
 		this.clientName = clientName;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 

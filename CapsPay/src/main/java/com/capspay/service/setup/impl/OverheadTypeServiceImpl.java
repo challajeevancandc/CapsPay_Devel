@@ -33,7 +33,7 @@ public class OverheadTypeServiceImpl extends ConcurrencyControllServiceUtility i
 	OverheadTypeDao overheadTypeDao;
 
 	@Override
-	public List<OverheadTypeDto> getOverheadTypeList(Long eorId) throws Exception {
+	public List<OverheadTypeDto> getOverheadTypeList(Integer eorId) throws Exception {
 		logger.info("OverheadTypeServiceImpl -> getOverheadTypeList");
 		try {
 			List<OverheadType> overheadTypeList = overheadTypeDao.getOverheadTypeList(eorId);
@@ -81,7 +81,7 @@ public class OverheadTypeServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId) throws Exception {
+	public List<OverheadTypeComboDto> getOverheadTypeComboList(Integer eorId) throws Exception {
 		logger.info("OverheadTypeServiceImpl -> getOverheadTypeComboList");
 		try {
 			List<OverheadTypeComboDto> overheadTypeComboDtoList = overheadTypeDao.getOverheadTypeComboList(eorId);

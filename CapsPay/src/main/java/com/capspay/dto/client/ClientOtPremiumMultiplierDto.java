@@ -8,8 +8,8 @@ public class ClientOtPremiumMultiplierDto implements Serializable {
 
 	private static final long serialVersionUID = 3808996284092248442L;
 	
-	private Long clientOtPremiumMultiplierId;
-	private Long clientId;
+	private Integer clientOtPremiumMultiplierId;
+	private Integer clientId;
 	private Integer otPremiumBasedOn;
 	private Integer htgMultiplier;
 	private Integer otPremiumMultiplier;
@@ -17,23 +17,23 @@ public class ClientOtPremiumMultiplierDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	
 
-	public Long getClientOtPremiumMultiplierId() {
+	public Integer getClientOtPremiumMultiplierId() {
 		return clientOtPremiumMultiplierId;
 	}
 
-	public void setClientOtPremiumMultiplierId(Long clientOtPremiumMultiplierId) {
+	public void setClientOtPremiumMultiplierId(Integer clientOtPremiumMultiplierId) {
 		this.clientOtPremiumMultiplierId = clientOtPremiumMultiplierId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -93,11 +93,11 @@ public class ClientOtPremiumMultiplierDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

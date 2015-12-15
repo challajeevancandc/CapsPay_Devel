@@ -27,7 +27,7 @@ public class ProjectBatchFeeDaoImpl implements ProjectBatchFeeDao {
 	SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ProjectBatchFeeDto> getProjectBatchFeeList(final Long projectId) throws Exception {
+	public List<ProjectBatchFeeDto> getProjectBatchFeeList(final Integer projectId) throws Exception {
 		logger.info("ProjectBatchFeeDaoImpl -> getProjectBatchFeeList");
 		return sessionTemplate.selectList("projectBatchFeeSqlMap.getProjectBatchFeeList", projectId);
 	}

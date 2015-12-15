@@ -9,10 +9,10 @@ public interface ReportGroupDetailDao {
 
 	List<Object[]> getReportComboList();
 
-	List<ReportGroupDetail> getReportGroupDetailList(Long reportGroupId);
+	List<ReportGroupDetail> getReportGroupDetailList(Integer reportGroupId);
 	
 	ReportGroupDetail saveOrUpateReportGroupDetail(ReportGroupDetail reportGroupDetail);
 	
-	Report getReportById(final Long reportId);
+	Report getReportById(final Integer reportId);
 
 }

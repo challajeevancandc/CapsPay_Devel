@@ -8,10 +8,10 @@ public class TaxPaymentDto implements Serializable {
 
 	private static final long serialVersionUID = -1779443815095005715L;
 
-	private Long taxPaymentId;
-	private Long taxTypeId;
-	private Long bankId;
-	private Long eorId;
+	private Integer taxPaymentId;
+	private Integer taxTypeId;
+	private Integer bankId;
+	private Integer eorId;
 	private String state;
 	private String taxType;
 	private String description;
@@ -36,37 +36,37 @@ public class TaxPaymentDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getTaxPaymentId() {
+	public Integer getTaxPaymentId() {
 		return taxPaymentId;
 	}
 
-	public void setTaxPaymentId(Long taxPaymentId) {
+	public void setTaxPaymentId(Integer taxPaymentId) {
 		this.taxPaymentId = taxPaymentId;
 	}
 
-	public Long getTaxTypeId() {
+	public Integer getTaxTypeId() {
 		return taxTypeId;
 	}
 
-	public void setTaxTypeId(Long taxTypeId) {
+	public void setTaxTypeId(Integer taxTypeId) {
 		this.taxTypeId = taxTypeId;
 	}
 
-	public Long getBankId() {
+	public Integer getBankId() {
 		return bankId;
 	}
 
-	public void setBankId(Long bankId) {
+	public void setBankId(Integer bankId) {
 		this.bankId = bankId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -254,11 +254,11 @@ public class TaxPaymentDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 	

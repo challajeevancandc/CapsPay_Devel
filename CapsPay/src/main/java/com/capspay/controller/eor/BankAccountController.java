@@ -39,7 +39,7 @@ public class BankAccountController extends ErrorHandlingController {
 	 */
 
 	@RequestMapping(value = "/bankAccountController/getBankAccountList", method = RequestMethod.GET)
-	public @ResponseBody List<BankAccountDto> getBankAccountList(@RequestParam Long eorId) throws Exception {
+	public @ResponseBody List<BankAccountDto> getBankAccountList(@RequestParam Integer eorId) throws Exception {
 		logger.info("BankAccountController -> getBankAccountList");
 		List<BankAccountDto> bankAccountList = null;
 		try {
@@ -51,7 +51,7 @@ public class BankAccountController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/bankAccountController/getBankAccountComboListAP", method = RequestMethod.GET)
-	public @ResponseBody List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber) throws Exception {
+	public @ResponseBody List<BankAccountComboDto> getBankAccountComboListAP(Integer eorId, String bankNumber) throws Exception {
 		logger.info("BankAccountController -> getBankAccountComboListAP");
 		List<BankAccountComboDto> bankAccountList = null;
 		try {

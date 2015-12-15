@@ -19,10 +19,10 @@ public class MinimumCallSetup implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hg_Min_Call_Assignment_Id")
-	private Long minimumCallSetupId;
+	private Integer minimumCallSetupId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Day_Type")
 	private String dayType;
@@ -34,16 +34,16 @@ public class MinimumCallSetup implements Serializable {
 	private String dayOfWeek;
 
 	@Column(name = "Union_Contract_Id")
-	private Long unionContractId;
+	private Integer unionContractId;
 
 	@Column(name = "Schedule_Id")
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleId;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 /*	@Column(name = "idUnion_jurisdiction")
-	private Long unionJurisdictionId;*/
+	private Integer unionJurisdictionId;*/
 
 	@Column(name = "Contract_Type")
 	private String contractType;
@@ -85,13 +85,13 @@ public class MinimumCallSetup implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -119,27 +119,27 @@ public class MinimumCallSetup implements Serializable {
 		this.dayOfWeek = dayOfWeek;
 	}
 
-	public Long getUnionContractId() {
+	public Integer getUnionContractId() {
 		return unionContractId;
 	}
 
-	public void setUnionContractId(Long unionContractId) {
+	public void setUnionContractId(Integer unionContractId) {
 		this.unionContractId = unionContractId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -159,11 +159,11 @@ public class MinimumCallSetup implements Serializable {
 		this.rpvMinimumCallMult = rpvMinimumCallMult;
 	}
 
-/*	public Long getUnionJurisdictionId() {
+/*	public Integer getUnionJurisdictionId() {
 		return unionJurisdictionId;
 	}
 
-	public void setUnionJurisdictionId(Long unionJurisdictionId) {
+	public void setUnionJurisdictionId(Integer unionJurisdictionId) {
 		this.unionJurisdictionId = unionJurisdictionId;
 	}*/
 
@@ -255,19 +255,19 @@ public class MinimumCallSetup implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
-	public Long getMinimumCallSetupId() {
+	public Integer getMinimumCallSetupId() {
 		return minimumCallSetupId;
 	}
 
-	public void setMinimumCallSetupId(Long minimumCallSetupId) {
+	public void setMinimumCallSetupId(Integer minimumCallSetupId) {
 		this.minimumCallSetupId = minimumCallSetupId;
 	}
 

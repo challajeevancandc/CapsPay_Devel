@@ -26,7 +26,7 @@ public class EmployeeType implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Employee_Type_Id")
-	private Long employeeTypeId;
+	private Integer employeeTypeId;
 	
 	@Column(name = "Employee_Type")
 	private String employeeType;
@@ -80,13 +80,13 @@ public class EmployeeType implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getEmployeeTypeId() {
+	public Integer getEmployeeTypeId() {
 		return employeeTypeId;
 	}
 
-	public void setEmployeeTypeId(Long employeeTypeId) {
+	public void setEmployeeTypeId(Integer employeeTypeId) {
 		this.employeeTypeId = employeeTypeId;
 	}
 
@@ -226,11 +226,11 @@ public class EmployeeType implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 	

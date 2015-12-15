@@ -31,7 +31,7 @@ public class MinimumCallSetupController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/minimumCallSetupController/getMinimumCallSetupList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<MinimumCallSetupDto> getMinimumCallSetupList(Long contractId) throws Exception {
+	List<MinimumCallSetupDto> getMinimumCallSetupList(Integer contractId) throws Exception {
 		logger.info("MinimumCallSetupController -> getMinimumCallSetupList");
 		List<MinimumCallSetupDto> minimumCallSetupDto = new ArrayList<MinimumCallSetupDto>();
 		try {

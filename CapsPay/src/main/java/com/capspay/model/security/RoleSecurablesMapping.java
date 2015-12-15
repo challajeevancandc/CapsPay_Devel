@@ -22,13 +22,13 @@ public class RoleSecurablesMapping implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Sys_Security_Role_Securable_Id")
-	private Long securableRoleId;
+	private Integer securableRoleId;
 
 	@Column(name = "Security_Role_Id")
-	private Long securityRoleId;
+	private Integer securityRoleId;
 
 	@Column(name = "Security_Securable_Id")
-	private Long securableId;
+	private Integer securableId;
 
 	@Column(name = "Is_Deleted")
 	private int deleted;
@@ -37,7 +37,7 @@ public class RoleSecurablesMapping implements Serializable {
 	private int updateCount;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
@@ -50,27 +50,27 @@ public class RoleSecurablesMapping implements Serializable {
 	@JoinColumn(name = "idSecurity_role", insertable = false, updatable = false)
 	Role role;
 
-	public Long getSecurableRoleId() {
+	public Integer getSecurableRoleId() {
 		return securableRoleId;
 	}
 
-	public void setSecurableRoleId(Long securableRoleId) {
+	public void setSecurableRoleId(Integer securableRoleId) {
 		this.securableRoleId = securableRoleId;
 	}
 
-	public Long getSecurityRoleId() {
+	public Integer getSecurityRoleId() {
 		return securityRoleId;
 	}
 
-	public void setSecurityRoleId(Long securityRoleId) {
+	public void setSecurityRoleId(Integer securityRoleId) {
 		this.securityRoleId = securityRoleId;
 	}
 
-	public Long getSecurableId() {
+	public Integer getSecurableId() {
 		return securableId;
 	}
 
-	public void setSecurableId(Long securableId) {
+	public void setSecurableId(Integer securableId) {
 		this.securableId = securableId;
 	}
 
@@ -90,11 +90,11 @@ public class RoleSecurablesMapping implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

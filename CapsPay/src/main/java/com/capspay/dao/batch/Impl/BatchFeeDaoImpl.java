@@ -27,7 +27,7 @@ public class BatchFeeDaoImpl implements BatchFeeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<BatchFeeDto> getBatchFeeList(final Long batchId) {
+	public List<BatchFeeDto> getBatchFeeList(final Integer batchId) {
 		logger.info("BatchFeeDaoImpl -> getBatchFeeList");
 		return sessionTemplate.selectList("batchFeeSqlMap.getBatchFeeList", batchId);
 	}

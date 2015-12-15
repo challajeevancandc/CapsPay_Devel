@@ -6,17 +6,17 @@ public class ContractComboDto implements Serializable {
 
 	private static final long serialVersionUID = 7827531356841099420L;
 
-	private Long contractId;
+	private Integer contractId;
 	private String contractName;
 	private String contractType;
 	private Integer isHideDriveTime = 0;
 
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 

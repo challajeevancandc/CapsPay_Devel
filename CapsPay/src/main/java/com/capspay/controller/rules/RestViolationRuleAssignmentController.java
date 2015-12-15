@@ -39,7 +39,7 @@ public class RestViolationRuleAssignmentController extends ErrorHandlingControll
 
 	@RequestMapping(value = "/restViolationRuleAssignmentController/getRestViolationRuleAssignmentList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Long contractId) throws Exception {
+	List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Integer contractId) throws Exception {
 		logger.info("RestViolationRuleAssignmentController -> getRestViolationRuleAssignmentList");
 		return restViolationRuleAssignmentService.getRestViolationRuleAssignmentList(contractId);
 	}

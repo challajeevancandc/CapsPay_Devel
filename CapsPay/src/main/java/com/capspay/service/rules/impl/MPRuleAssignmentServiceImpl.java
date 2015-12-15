@@ -35,7 +35,7 @@ public class MPRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 	SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-M-dd");
 
 	@Override
-	public List<MPRuleAssignmentDto> getMPRuleAssignmentList(Long contractId) throws Exception {
+	public List<MPRuleAssignmentDto> getMPRuleAssignmentList(Integer contractId) throws Exception {
 		logger.info("OTRuleAssignmentServiceImpl -> getMPRuleAssignmentList");
 		try {
 			return this.mpRuleAssignmentDao.getMPRuleAssignmentList(contractId);

@@ -26,7 +26,7 @@ public class ProjectBenefitGroupController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/projectBenefitGroupController/getProjectBenefitGroupList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectBenefitGroupDto> getProjectBenefitGroupList(@RequestParam Long projectId) throws Exception {
+	List<ProjectBenefitGroupDto> getProjectBenefitGroupList(@RequestParam Integer projectId) throws Exception {
 		logger.info("ProjectBenefitGroupController -> getProjectBenefitGroupList");
 		return this.projectBenefitGroupService.getProjectBenefitGroupList(projectId);
 		

@@ -34,7 +34,7 @@ public class OtLongDayRule implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Rule_Long_Day_Id")
-	private Long otLongDayRuleId;
+	private Integer otLongDayRuleId;
 
 	@Column(name = "Long_Day_Name")
 	private String longDayName;
@@ -70,13 +70,13 @@ public class OtLongDayRule implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getOtLongDayRuleId() {
+	public Integer getOtLongDayRuleId() {
 		return otLongDayRuleId;
 	}
 
-	public void setOtLongDayRuleId(Long otLongDayRuleId) {
+	public void setOtLongDayRuleId(Integer otLongDayRuleId) {
 		this.otLongDayRuleId = otLongDayRuleId;
 	}
 
@@ -168,11 +168,11 @@ public class OtLongDayRule implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

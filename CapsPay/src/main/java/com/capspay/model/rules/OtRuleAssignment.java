@@ -23,22 +23,22 @@ public class OtRuleAssignment implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hg_Ot_Rule_Assignment_Id")
-	private Long otRuleAssignmentId;
+	private Integer otRuleAssignmentId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Effective_Date")
 	private Date effectiveDate;
 
 	@Column(name = "Union_Contract_Id")
-	private Long contractUnionId;
+	private Integer contractUnionId;
 
 	@Column(name = "Schedule_Id")
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleId;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 	@Column(name = "Contract_Type")
 	private String contractType;
@@ -80,7 +80,7 @@ public class OtRuleAssignment implements Serializable {
 	private String workStatusDescription;
 
 	@Column(name = "Hg_Ot_Rule_Id")
-	private Long otRuleId;
+	private Integer otRuleId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -92,22 +92,22 @@ public class OtRuleAssignment implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 
-	public Long getOtRuleAssignmentId() {
+	public Integer getOtRuleAssignmentId() {
 		return otRuleAssignmentId;
 	}
 
-	public void setOtRuleAssignmentId(Long otRuleAssignmentId) {
+	public void setOtRuleAssignmentId(Integer otRuleAssignmentId) {
 		this.otRuleAssignmentId = otRuleAssignmentId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -119,27 +119,27 @@ public class OtRuleAssignment implements Serializable {
 		this.effectiveDate = effectiveDate;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -247,11 +247,11 @@ public class OtRuleAssignment implements Serializable {
 		this.workStatusDescription = workStatusDescription;
 	}
 
-	public Long getOtRuleId() {
+	public Integer getOtRuleId() {
 		return otRuleId;
 	}
 
-	public void setOtRuleId(Long otRuleId) {
+	public void setOtRuleId(Integer otRuleId) {
 		this.otRuleId = otRuleId;
 	}
 
@@ -279,11 +279,11 @@ public class OtRuleAssignment implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

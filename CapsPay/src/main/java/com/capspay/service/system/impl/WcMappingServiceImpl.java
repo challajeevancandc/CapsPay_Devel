@@ -31,7 +31,7 @@ public class WcMappingServiceImpl extends ConcurrencyControllServiceUtility impl
 	WcMappingDao wcMappingDao;
 
 	@Override
-	public List<WcMappingDto> getAllWcMappingList(Long workersCompensationId) throws Exception {
+	public List<WcMappingDto> getAllWcMappingList(Integer workersCompensationId) throws Exception {
 		try {
 			logger.info("WcMappingServiceImpl -> getAllWcMappingList");
 			List<WcMappingDto> wcMappingsList = wcMappingDao.getAllWcMappingList(workersCompensationId);

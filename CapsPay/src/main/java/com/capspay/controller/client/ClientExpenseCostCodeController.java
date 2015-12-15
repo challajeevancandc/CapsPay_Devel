@@ -41,7 +41,7 @@ public class ClientExpenseCostCodeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/clientExpenseCostCodeController/getClientExpenseCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(@RequestParam Long clientId, @RequestParam Long contractId) throws Exception {
+	List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(@RequestParam Integer clientId, @RequestParam Integer contractId) throws Exception {
 		logger.info("ClientExpenseCostCodeController -> getClientExpenseCostCodeList");
 		List<ClientExpenseCostCodeDto> ClientExpenseCostCodeDtoList = new ArrayList<ClientExpenseCostCodeDto>();
 		try {

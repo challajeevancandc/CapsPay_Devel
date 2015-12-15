@@ -35,7 +35,7 @@ public class ClientProdJobNumberController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/clientProdJobNumberController/getclientProdJobNumberList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientProdJobNumberDto> getclientProdJobNumberList(final Long clientId) throws Exception {
+	public List<ClientProdJobNumberDto> getclientProdJobNumberList(final Integer clientId) throws Exception {
 		logger.info("ClientProdJobNumberController -> getClientProdJobNumberList");
 		List<ClientProdJobNumberDto> clientProdJobNumberDtos = new ArrayList<ClientProdJobNumberDto>();
 		try {
@@ -63,7 +63,7 @@ public class ClientProdJobNumberController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientProdJobNumberController/getClientProdJobNumberComboList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Long clientId) throws Exception {
+	public List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Integer clientId) throws Exception {
 		logger.info("ClientProdJobNumberController -> getClientProdJobNumberComboList");
 		List<ClientProdJobNumberDto> clientProdJobNumberDtoList = null;
 		try {

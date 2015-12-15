@@ -46,7 +46,7 @@ public class UserController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/userController/getUserRoleList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<RoleMappingDto> getUserRoleList(final Long securityUserId) throws Exception {
+	public List<RoleMappingDto> getUserRoleList(final Integer securityUserId) throws Exception {
 		logger.info("UserController -> getUserRoleList");
 		return userService.getUserRoleList(securityUserId);
 	}

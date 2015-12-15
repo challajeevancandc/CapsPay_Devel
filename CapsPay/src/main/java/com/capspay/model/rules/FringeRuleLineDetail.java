@@ -20,10 +20,10 @@ public class FringeRuleLineDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Fr_Fringe_Line_Detail_Id")
-	private Long fringeLineDetailId;
+	private Integer fringeLineDetailId;
 
 	@Column(name = "Fr_Fringe_Line_Id")
-	private Long fringeLineId;
+	private Integer fringeLineId;
 
 	@Column(name = "Effective_Date")
 	private String effectiveDate;
@@ -32,7 +32,7 @@ public class FringeRuleLineDetail implements Serializable {
 	private String expiryDate;
 
 	@Column(name = "Pr_Vendor_Id")
-	private Long vendorId;
+	private Integer vendorId;
 
 	@Column(name = "Amount")
 	private BigDecimal amount;
@@ -107,21 +107,21 @@ public class FringeRuleLineDetail implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getFringeLineDetailId() {
+	public Integer getFringeLineDetailId() {
 		return fringeLineDetailId;
 	}
 
-	public void setFringeLineDetailId(Long fringeLineDetailId) {
+	public void setFringeLineDetailId(Integer fringeLineDetailId) {
 		this.fringeLineDetailId = fringeLineDetailId;
 	}
 
-	public Long getFringeLineId() {
+	public Integer getFringeLineId() {
 		return fringeLineId;
 	}
 
-	public void setFringeLineId(Long fringeLineId) {
+	public void setFringeLineId(Integer fringeLineId) {
 		this.fringeLineId = fringeLineId;
 	}
 
@@ -141,11 +141,11 @@ public class FringeRuleLineDetail implements Serializable {
 		this.expiryDate = expiryDate;
 	}
 
-	public Long getVendorId() {
+	public Integer getVendorId() {
 		return vendorId;
 	}
 
-	public void setVendorId(Long vendorId) {
+	public void setVendorId(Integer vendorId) {
 		this.vendorId = vendorId;
 	}
 
@@ -341,11 +341,11 @@ public class FringeRuleLineDetail implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 }

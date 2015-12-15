@@ -18,10 +18,10 @@ public class OtLongDayRuleDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Rule_Long_Day_Detail_Id")
-	private Long otLongDayRuleDetailId;
+	private Integer otLongDayRuleDetailId;
 
 	@Column(name = "Rule_Long_Day_Id")
-	private Long otLongDayRuleId;
+	private Integer otLongDayRuleId;
 
 	@Column(name = "Effective_Date")
 	private String effectiveDate;
@@ -62,19 +62,19 @@ public class OtLongDayRuleDetail implements Serializable {
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	public Long getOtLongDayRuleDetailId() {
+	public Integer getOtLongDayRuleDetailId() {
 		return otLongDayRuleDetailId;
 	}
 
-	public void setOtLongDayRuleDetailId(Long otLongDayRuleDetailId) {
+	public void setOtLongDayRuleDetailId(Integer otLongDayRuleDetailId) {
 		this.otLongDayRuleDetailId = otLongDayRuleDetailId;
 	}
 
-	public Long getOtLongDayRuleId() {
+	public Integer getOtLongDayRuleId() {
 		return otLongDayRuleId;
 	}
 
-	public void setOtLongDayRuleId(Long otLongDayRuleId) {
+	public void setOtLongDayRuleId(Integer otLongDayRuleId) {
 		this.otLongDayRuleId = otLongDayRuleId;
 	}
 

@@ -33,7 +33,7 @@ public class WcMappingDaoImpl implements WcMappingDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<WcMappingDto> getAllWcMappingList(Long workersCompensationId) {
+	public List<WcMappingDto> getAllWcMappingList(Integer workersCompensationId) {
 		logger.info("WcMappingDaoImpl -> getAllWcMappingList");
 		List<WcMappingDto> wcMappingList = new ArrayList<WcMappingDto>();
 		wcMappingList = sessionTemplate.selectList("wcMappingSqlMap.getWcMappingList", workersCompensationId);

@@ -28,7 +28,7 @@ public class ContractHireLocationServiceImpl extends ConcurrencyControllServiceU
 	ContractHireLocationDao contractHireLocationDao;
 
 	@Override
-	public List<ContractHireLocationDto> getContractHireLocationsList(Long contractId) throws Exception {
+	public List<ContractHireLocationDto> getContractHireLocationsList(Integer contractId) throws Exception {
 		logger.info("ContractHireLocationServiceImpl -> getContractHireLocationsList");
 		try {
 			List<ContractHireLocation> contractHireLocationList = contractHireLocationDao.getContractHireLocationsList(contractId);

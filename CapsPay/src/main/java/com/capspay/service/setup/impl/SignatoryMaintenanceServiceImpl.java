@@ -30,7 +30,7 @@ public class SignatoryMaintenanceServiceImpl extends ConcurrencyControllServiceU
 	SignatoryMaintenanceDao signatoryMaintenanceDao;
 
 	@Override
-	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long eorId) throws Exception {
+	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Integer eorId) throws Exception {
 		logger.info("SignatoryMaintenanceServiceImpl -> getSignatoryMaintenanceList");
 		try {
 			List<SignatoryMaintenanceDto> signatoryMaintenanceDtoList =  signatoryMaintenanceDao.getSignatoryMaintenanceList(eorId);

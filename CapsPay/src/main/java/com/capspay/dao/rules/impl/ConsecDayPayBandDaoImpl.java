@@ -78,7 +78,7 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 	}
 	
 	@Override
-	public List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(Long consecutiveDayPayBandId, Date effectiveDate) {
+	public List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(Integer consecutiveDayPayBandId, Date effectiveDate) {
 		
 		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandDetailList");
 		List<ConsecDayPayBandDetailDto> consecDayPayBandDetailDtoList = new ArrayList<ConsecDayPayBandDetailDto>();
@@ -93,7 +93,7 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 	}
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getConsecDayPayBandRuleEfectiveDateList(Long consecutiveDayPayBandId) {
+	public List<RulesEffectiveDateComboDto> getConsecDayPayBandRuleEfectiveDateList(Integer consecutiveDayPayBandId) {
 		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandDetailList");
 		return sessiontemplate.selectList("consecDayPayBandSqlMap.getConsecDayPayBandRuleEfectiveDateList", consecutiveDayPayBandId);
 	}

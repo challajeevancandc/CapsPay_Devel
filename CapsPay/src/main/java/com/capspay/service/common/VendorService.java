@@ -6,6 +6,6 @@ import com.capspay.dto.common.VendorDto;
 
 public interface VendorService {
 
-	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception;
+	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Integer eorId) throws Exception;
 
 }

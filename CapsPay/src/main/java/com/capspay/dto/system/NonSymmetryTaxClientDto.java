@@ -7,9 +7,9 @@ public class NonSymmetryTaxClientDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long nonSymmetryTaxClientId;
-	private Long nonSymmetryTaxId;
-	private Long clientId;
+	private Integer nonSymmetryTaxClientId;
+	private Integer nonSymmetryTaxId;
+	private Integer clientId;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime = new Date();
@@ -17,27 +17,27 @@ public class NonSymmetryTaxClientDto implements Serializable {
 
 	private String clientName;
 
-	public Long getNonSymmetryTaxClientId() {
+	public Integer getNonSymmetryTaxClientId() {
 		return nonSymmetryTaxClientId;
 	}
 
-	public void setNonSymmetryTaxClientId(Long nonSymmetryTaxClientId) {
+	public void setNonSymmetryTaxClientId(Integer nonSymmetryTaxClientId) {
 		this.nonSymmetryTaxClientId = nonSymmetryTaxClientId;
 	}
 
-	public Long getNonSymmetryTaxId() {
+	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
 	}
 
-	public void setNonSymmetryTaxId(Long nonSymmetryTaxId) {
+	public void setNonSymmetryTaxId(Integer nonSymmetryTaxId) {
 		this.nonSymmetryTaxId = nonSymmetryTaxId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 

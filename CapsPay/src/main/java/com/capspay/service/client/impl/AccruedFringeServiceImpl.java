@@ -23,7 +23,7 @@ public class AccruedFringeServiceImpl implements AccruedFringeService {
 	AccruedFringeDao accruedFringeDao;
 
 	@Override
-	public List<AccruedFringeDto> getAccruedFringeList(Long eorId, Long clientId, Long fringeTypeId, Integer isPending) throws Exception {
+	public List<AccruedFringeDto> getAccruedFringeList(Integer eorId, Integer clientId, Integer fringeTypeId, Integer isPending) throws Exception {
 		logger.info("AccruedFringeServiceImpl -> getAccruedFringeList");
 		List<AccruedFringeDto> accruedFringeDtoList = new ArrayList<AccruedFringeDto>();
 		try {

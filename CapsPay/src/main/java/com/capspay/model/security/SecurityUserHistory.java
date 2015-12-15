@@ -19,10 +19,10 @@ public class SecurityUserHistory implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Security_User_History_Id")
-	private Long securityUserHistoryId;
+	private Integer securityUserHistoryId;
 
 	@Column(name = "Security_User_Id")
-	private Long securityUserId;
+	private Integer securityUserId;
 
 	@Column(name = "Salt")
 	private String salt;
@@ -33,19 +33,19 @@ public class SecurityUserHistory implements Serializable {
 	@Column(name = "Created_On")
 	private Date createdDateTime;
 
-	public Long getSecurityUserHistoryId() {
+	public Integer getSecurityUserHistoryId() {
 		return securityUserHistoryId;
 	}
 
-	public void setSecurityUserHistoryId(Long securityUserHistoryId) {
+	public void setSecurityUserHistoryId(Integer securityUserHistoryId) {
 		this.securityUserHistoryId = securityUserHistoryId;
 	}
 
-	public Long getSecurityUserId() {
+	public Integer getSecurityUserId() {
 		return securityUserId;
 	}
 
-	public void setSecurityUserId(Long securityUserId) {
+	public void setSecurityUserId(Integer securityUserId) {
 		this.securityUserId = securityUserId;
 	}
 

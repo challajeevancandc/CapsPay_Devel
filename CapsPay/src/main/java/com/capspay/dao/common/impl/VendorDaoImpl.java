@@ -28,7 +28,7 @@ public class VendorDaoImpl implements VendorDao {
 	SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId) {
+	public List<VendorDto> getVendorList(String vendorName, String vendorNumber, Integer eorId) {
 		logger.info("VendorDaoImpl -> getVendorList");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("vendorName", vendorName);

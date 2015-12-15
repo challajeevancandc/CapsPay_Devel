@@ -24,7 +24,7 @@ public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 	private EntityManager entityManager;
 
 	@Override
-	public List<ContractWorkLocation> getContractWorkLocationList(Long contractId) {
+	public List<ContractWorkLocation> getContractWorkLocationList(Integer contractId) {
 		logger.info("ContractWorkLocationDaoImpl -> getContractWorkLocationList");
 		List<ContractWorkLocation> contractWorkLocationList = new ArrayList<ContractWorkLocation>();
 		Query resultQuery = entityManager.createNamedQuery(ContractWorkLocation.GET_CONTRACT_WORK_LOCATION_LIST);
@@ -41,7 +41,7 @@ public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 	}
 
 	@Override
-	public Location getLocationById(final Long locationId) {
+	public Location getLocationById(final Integer locationId) {
 		logger.info("ContractWorkLocationDaoImpl -> getLocationById");
 		Location location = new Location();
 		location = (Location) entityManager.find(Location.class, locationId);

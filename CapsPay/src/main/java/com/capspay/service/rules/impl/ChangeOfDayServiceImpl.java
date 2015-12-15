@@ -84,7 +84,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getChangeOfDayEffectiveDateList(Long changeOfDayRuleId) throws Exception {
+	public List<RulesEffectiveDateComboDto> getChangeOfDayEffectiveDateList(Integer changeOfDayRuleId) throws Exception {
 		logger.info("ChangeOfDayServiceImpl -> getChangeOfDayEffectiveDateList");
 		try {
 			List<RulesEffectiveDateComboDto> changeOfDayEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
@@ -103,7 +103,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
-	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRuleDetailList(Long changeOfDayRuleId, String effectiveDate) throws Exception {
+	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRuleDetailList(Integer changeOfDayRuleId, String effectiveDate) throws Exception {
 		logger.info("ChangeOfDayServiceImpl -> getChangeOfDayList");
 		try {
 			String dbEffectiveDate = null;

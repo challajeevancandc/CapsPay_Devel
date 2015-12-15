@@ -19,31 +19,31 @@ public class Batch implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Batch_Id")
-	private Long batchId;
+	private Integer batchId;
 
 	@Column(name = "Project_Id")
-	private Long projectId;
+	private Integer projectId;
 	
 	@Column(name = "Office_Id")
-	private Long officeId;
+	private Integer officeId;
 	
 	@Column(name = "Office_Invoice_Id")
-	private Long officeInvoiceId;
+	private Integer officeInvoiceId;
 	
 	@Column(name = "Location_Id")
-	private Long locationId;
+	private Integer locationId;
 	
 	@Column(name = "Project_Location_Id")
-	private Long projectLocationId;
+	private Integer projectLocationId;
 	
 	@Column(name = "Client_Prod_Job_Num_Id")
-	private Long clientProdJobNumId;
+	private Integer clientProdJobNumId;
 	
 	@Column(name = "Invoice_Id")
-	private Long invoiceId;
+	private Integer invoiceId;
 	
 	/*@Column(name = "idInvoice_group")
-	private Long invoiceGroupId;*/
+	private Integer invoiceGroupId;*/
 
 	@Column(name = "Signatory_Number")
 	private String signatoryNumber;
@@ -166,77 +166,77 @@ public class Batch implements Serializable {
 	private Date createDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getBatchId() {
+	public Integer getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Long batchId) {
+	public void setBatchId(Integer batchId) {
 		this.batchId = batchId;
 	}
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
-	public Long getOfficeId() {
+	public Integer getOfficeId() {
 		return officeId;
 	}
 
-	public void setOfficeId(Long officeId) {
+	public void setOfficeId(Integer officeId) {
 		this.officeId = officeId;
 	}
 
-	public Long getOfficeInvoiceId() {
+	public Integer getOfficeInvoiceId() {
 		return officeInvoiceId;
 	}
 
-	public void setOfficeInvoiceId(Long officeInvoiceId) {
+	public void setOfficeInvoiceId(Integer officeInvoiceId) {
 		this.officeInvoiceId = officeInvoiceId;
 	}
 
-	public Long getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Long locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 
-	public Long getProjectLocationId() {
+	public Integer getProjectLocationId() {
 		return projectLocationId;
 	}
 
-	public void setProjectLocationId(Long projectLocationId) {
+	public void setProjectLocationId(Integer projectLocationId) {
 		this.projectLocationId = projectLocationId;
 	}
 
-	public Long getClientProdJobNumId() {
+	public Integer getClientProdJobNumId() {
 		return clientProdJobNumId;
 	}
 
-	public void setClientProdJobNumId(Long clientProdJobNumId) {
+	public void setClientProdJobNumId(Integer clientProdJobNumId) {
 		this.clientProdJobNumId = clientProdJobNumId;
 	}
 
-	public Long getInvoiceId() {
+	public Integer getInvoiceId() {
 		return invoiceId;
 	}
 
-	public void setInvoiceId(Long invoiceId) {
+	public void setInvoiceId(Integer invoiceId) {
 		this.invoiceId = invoiceId;
 	}
 
-	/*public Long getInvoiceGroupId() {
+	/*public Integer getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
 
-	public void setInvoiceGroupId(Long invoiceGroupId) {
+	public void setInvoiceGroupId(Integer invoiceGroupId) {
 		this.invoiceGroupId = invoiceGroupId;
 	}*/
 
@@ -560,11 +560,11 @@ public class Batch implements Serializable {
 		this.createDatetime = createDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 	

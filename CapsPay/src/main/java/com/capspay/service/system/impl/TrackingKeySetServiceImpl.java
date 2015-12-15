@@ -101,7 +101,7 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
-	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) throws Exception {
+	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Integer trackingKeySetId) throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> getCurrentTrackingKeySetDetailByClientId");
 		try {
 			List<TrackingKeySetDto> trackingKeySetList = trackingKeySetDao.getCurrentTrackingKeySetDetailByTrackingKeySetId(trackingKeySetId);

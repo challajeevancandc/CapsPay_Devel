@@ -6,15 +6,15 @@ public class FringeRuleComboDto implements Serializable {
 
 	private static final long serialVersionUID = -2927182536976770151L;
 
-	private Long fringeRuleId;
+	private Integer fringeRuleId;
 	private String fringeCode;
 	private String fringeDescription;
 
-	public Long getFringeRuleId() {
+	public Integer getFringeRuleId() {
 		return fringeRuleId;
 	}
 
-	public void setFringeRuleId(Long fringeRuleId) {
+	public void setFringeRuleId(Integer fringeRuleId) {
 		this.fringeRuleId = fringeRuleId;
 	}
 

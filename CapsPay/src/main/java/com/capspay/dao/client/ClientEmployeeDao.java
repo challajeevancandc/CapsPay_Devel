@@ -7,11 +7,11 @@ import com.capspay.model.client.ClientEmployee;
 
 public interface ClientEmployeeDao {
 
-    public List<ClientEmployeeDto> getClientEmployeeList(Long clientId, String lastName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam);
+    public List<ClientEmployeeDto> getClientEmployeeList(Integer clientId, String lastName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam);
 
     public ClientEmployee saveOrUpdateClientEmployee(ClientEmployee clientEmployee);
 
-    public Long getTotalClientEmployees(Long clientId, String lastName);
+    public Integer getTotalClientEmployees(Integer clientId, String lastName);
 
-    public List<ClientEmployeeDto> getClientEmployeeSearchList(Long clientId, Long projectId, String lastName, String firstName, String ssn);
+    public List<ClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn);
 }

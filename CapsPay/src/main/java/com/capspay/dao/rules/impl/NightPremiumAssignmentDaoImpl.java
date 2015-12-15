@@ -27,7 +27,7 @@ public class NightPremiumAssignmentDaoImpl implements NightPremiumAssignmentDao 
 	 * Get Night Premium Assignment List
 	 */
 	@Override
-	public List<NightPremiumAssignmentDto> getNightPremiumAssignmentList(Long contractId) {
+	public List<NightPremiumAssignmentDto> getNightPremiumAssignmentList(Integer contractId) {
 		logger.info("NightPremiumAssignmentDaoImpl -> getNightPremiumAssignmentList");
 		List<NightPremiumAssignmentDto> nightPremiumAssignmentList = new ArrayList<NightPremiumAssignmentDto>();
 		nightPremiumAssignmentList = sessionTemplate.selectList("nightPremiumAssignmentSqlMap.getNightPremiumAssignmentList",contractId);

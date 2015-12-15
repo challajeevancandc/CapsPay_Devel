@@ -15,7 +15,7 @@ public interface ConsecDayRulesService {
 	
 	ConsecDayRulesDto saveOrUpdateConsecDayRules(ConsecDayRulesDto consecDayRulesDto) throws Exception;
 
-	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(Long consecutiveDayRuleId) throws Exception;
+	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(Integer consecutiveDayRuleId) throws Exception;
 	
-	List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Long consecutiveDayRuleId, String effectiveDate) throws Exception;
+	List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Integer consecutiveDayRuleId, String effectiveDate) throws Exception;
 }

@@ -8,23 +8,23 @@ public class ChangeOfDayDto implements Serializable {
 
 	private static final long serialVersionUID = 1332949323467774241L;
 
-	private Long changeOfDayRuleId;
+	private Integer changeOfDayRuleId;
 	private String ruleName;
 	private String description;
 	private Integer isActive;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private Boolean success = false;
 	private List<ChangeOfDayRuleDetailDto> changeOfDayRuleDetailDtoList;
 
 	
-	public Long getChangeOfDayRuleId() {
+	public Integer getChangeOfDayRuleId() {
 		return changeOfDayRuleId;
 	}
 
-	public void setChangeOfDayRuleId(Long changeOfDayRuleId) {
+	public void setChangeOfDayRuleId(Integer changeOfDayRuleId) {
 		this.changeOfDayRuleId = changeOfDayRuleId;
 	}
 
@@ -76,11 +76,11 @@ public class ChangeOfDayDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

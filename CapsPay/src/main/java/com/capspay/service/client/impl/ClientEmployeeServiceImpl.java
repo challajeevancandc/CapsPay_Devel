@@ -26,7 +26,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
     private ClientEmployeeDao clientEmployeeDao;
 
     @Override
-    public List<ClientEmployeeDto> getClientEmployeeList(final Long clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) throws Exception {
+    public List<ClientEmployeeDto> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) throws Exception {
 	logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
 	try {
 	    return this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
@@ -37,7 +37,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
     }
 
     @Override
-    public Long getTotalClientEmployees(Long clientId, String lastName) throws Exception {
+    public Integer getTotalClientEmployees(Integer clientId, String lastName) throws Exception {
 	logger.info("ClientEmployeeServiceImpl -> getTotalClientEmployees");
 	try {
 	    return this.clientEmployeeDao.getTotalClientEmployees(clientId, lastName);
@@ -80,7 +80,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
     }
 
     @Override
-    public List<ClientEmployeeDto> getClientEmployeeSearchList(Long clientId, Long projectId, String lastName, String firstName, String ssn) throws Exception {
+    public List<ClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception {
 	logger.info("ClientEmployeeServiceImpl -> getClientEmployeeSearchList");
 	try {
 	    return this.clientEmployeeDao.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, ssn);

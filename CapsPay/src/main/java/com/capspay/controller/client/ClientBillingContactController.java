@@ -36,7 +36,7 @@ public class ClientBillingContactController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/clientBillingContactController/getClientBillingContactList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientBillingContactDto> getClientBillingContactList(Long clientId) throws Exception {
+	public List<ClientBillingContactDto> getClientBillingContactList(Integer clientId) throws Exception {
 		logger.info("ClientBillingContactController -> getClientBillingContactList");
 		List<ClientBillingContactDto> clientBillingContactDtos = null;
 		try {
@@ -65,7 +65,7 @@ public class ClientBillingContactController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/clientBillingContactController/getClientBillingContactComboList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientBillingContactDto> getClientBillingContactComboList(Long clientId) throws Exception {
+	public List<ClientBillingContactDto> getClientBillingContactComboList(Integer clientId) throws Exception {
 		logger.info("ClientBillingContactController -> getClientBillingContactComboList");
 		List<ClientBillingContactDto> clientBillingContactComboDto = null;
 		try {

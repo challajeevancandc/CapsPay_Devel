@@ -6,15 +6,15 @@ public class OtLongDayRuleComboDto implements Serializable {
 
 	private static final long serialVersionUID = -4089261802243043532L;
 
-	private Long id;
+	private Integer id;
 	private String longDayName;
 	private String description;
 
-	public Long getId() {
+	public Integer getId() {
 		return id;
 	}
 
-	public void setId(Long id) {
+	public void setId(Integer id) {
 		this.id = id;
 	}
 

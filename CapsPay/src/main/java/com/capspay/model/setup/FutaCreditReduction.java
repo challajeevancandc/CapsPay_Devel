@@ -32,7 +32,7 @@ public class FutaCreditReduction implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Futa_Credit_Reduction_Billing_Id")
-	private Long futaCreditReductionBillingId;
+	private Integer futaCreditReductionBillingId;
 
 	@Column(name = "State")
 	private String state;
@@ -59,13 +59,13 @@ public class FutaCreditReduction implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getFutaCreditReductionBillingId() {
+	public Integer getFutaCreditReductionBillingId() {
 		return futaCreditReductionBillingId;
 	}
 
-	public void setFutaCreditReductionBillingId(Long futaCreditReductionBillingId) {
+	public void setFutaCreditReductionBillingId(Integer futaCreditReductionBillingId) {
 		this.futaCreditReductionBillingId = futaCreditReductionBillingId;
 	}
 
@@ -133,11 +133,11 @@ public class FutaCreditReduction implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

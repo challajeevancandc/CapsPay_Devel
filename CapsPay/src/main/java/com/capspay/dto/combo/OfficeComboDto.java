@@ -6,17 +6,17 @@ public class OfficeComboDto implements Serializable {
 
 	private static final long serialVersionUID = -7013375258906295942L;
 
-	private Long officeId;
+	private Integer officeId;
 	private String officeName;
 	private String officeAbbreviation;
 	private Integer isVirtualOffice = 0;
 
 
-	public Long getOfficeId() {
+	public Integer getOfficeId() {
 		return officeId;
 	}
 
-	public void setOfficeId(Long officeId) {
+	public void setOfficeId(Integer officeId) {
 		this.officeId = officeId;
 	}
 

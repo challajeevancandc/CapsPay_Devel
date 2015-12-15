@@ -38,7 +38,7 @@ public class ConsecDayRuleAssignmentController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/consecDayRuleAssignmentController/getConsecDayRuleAssignmentList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Long contractId) throws Exception {
+	List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Integer contractId) throws Exception {
 		logger.info("ConsecDayRuleAssignmentController -> getConsecDayRuleAssignmentList");
 		return this.consecDayRuleAssignmentService.getConsecDayRuleAssignmentList(contractId);
 	}

@@ -8,32 +8,32 @@ public class ClientBillingPoolDto implements Serializable {
 
 	private static final long serialVersionUID = 8886622946457312977L;
 
-	private Long clientBillingPoolId;
-	private Long eorId;
+	private Integer clientBillingPoolId;
+	private Integer eorId;
 	private String poolName;
 	private String description;
 	private String isActive;
 	private Integer deleted = 0;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
 	List<Integer> subscribedCleintList;
 	List<Integer> unSubscribedCleintList;
 
-	public Long getClientBillingPoolId() {
+	public Integer getClientBillingPoolId() {
 		return clientBillingPoolId;
 	}
 
-	public void setClientBillingPoolId(Long clientBillingPoolId) {
+	public void setClientBillingPoolId(Integer clientBillingPoolId) {
 		this.clientBillingPoolId = clientBillingPoolId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -85,11 +85,11 @@ public class ClientBillingPoolDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

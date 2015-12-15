@@ -29,7 +29,7 @@ public class ClientBenefitGroupServiceImpl extends ConcurrencyControllServiceUti
 
 	
 	@Override
-	public List<ClientBenefitGroupDto> getClientBenefitGroupList(final Long clientId) throws Exception {
+	public List<ClientBenefitGroupDto> getClientBenefitGroupList(final Integer clientId) throws Exception {
 		logger.info("ClientBenefitGroupServiceImpl -> getClientBenefitGroupList");
 		try {
 			//Reading Client Benefit Group List

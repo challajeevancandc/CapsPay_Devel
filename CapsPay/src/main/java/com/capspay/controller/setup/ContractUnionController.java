@@ -35,7 +35,7 @@ public class ContractUnionController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionController/getContractUnionList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionDto> getContractUnionList(final Long contractId) throws Exception {
+	List<ContractUnionDto> getContractUnionList(final Integer contractId) throws Exception {
 		logger.info("ContractUnionController -> getContractUnionList");
 		List<ContractUnionDto> contractUnionDtoList = new ArrayList<ContractUnionDto>();
 		try {
@@ -73,7 +73,7 @@ public class ContractUnionController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionController/getMissingContractUnionComboListByContractId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId) throws Exception {
+	List<Object[]> getMissingContractUnionComboListByContractId(final Integer contractId) throws Exception {
 		logger.info("ContractUnionController -> getMissingContractUnionComboListByContractId");
 		List<Object[]> missingContractUnionComboList = new ArrayList<Object[]>();
 		try {
@@ -86,7 +86,7 @@ public class ContractUnionController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionController/copyUnion", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionDto copyUnion(Long contractId, Long unionLocalId, Long contractIdTo, Long unionLocalIdTo, Long updateUser) throws Exception {
+	ContractUnionDto copyUnion(Integer contractId, Integer unionLocalId, Integer contractIdTo, Integer unionLocalIdTo, Integer updateUser) throws Exception {
 		logger.info("ContractUnionController -> copyUnion");
 		ContractUnionDto contractUnionDto = new ContractUnionDto();
 		contractUnionDto = contractUnionService.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
@@ -95,7 +95,7 @@ public class ContractUnionController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionController/getContractUnionComboListByContractId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionComboDto> getContractUnionComboListByContractId(final Long contractId) throws Exception {
+	List<ContractUnionComboDto> getContractUnionComboListByContractId(final Integer contractId) throws Exception {
 		logger.info("contractUnionController -> getContractUnionComboListByContractId");
 		List<ContractUnionComboDto> contractUnionComboListByContractId = new ArrayList<ContractUnionComboDto>();
 		try {

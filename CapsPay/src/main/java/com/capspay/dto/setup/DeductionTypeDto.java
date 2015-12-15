@@ -8,8 +8,8 @@ public class DeductionTypeDto implements Serializable {
 
 	private static final long serialVersionUID = 230626636369633364L;
 
-	private Long deductionTypeId;
-	private Long deductionClassId;
+	private Integer deductionTypeId;
+	private Integer deductionClassId;
 	private String deductionClass;
 	private String deductionType;
 	private String description;
@@ -32,26 +32,26 @@ public class DeductionTypeDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	
 	private Integer isRestrictToClient;
 	private Integer isRecoup;
 	private Integer is401K;
 
-	public Long getDeductionTypeId() {
+	public Integer getDeductionTypeId() {
 		return deductionTypeId;
 	}
 
-	public void setDeductionTypeId(Long deductionTypeId) {
+	public void setDeductionTypeId(Integer deductionTypeId) {
 		this.deductionTypeId = deductionTypeId;
 	}
 
-	public Long getDeductionClassId() {
+	public Integer getDeductionClassId() {
 		return deductionClassId;
 	}
 
-	public void setDeductionClassId(Long deductionClassId) {
+	public void setDeductionClassId(Integer deductionClassId) {
 		this.deductionClassId = deductionClassId;
 	}
 
@@ -231,11 +231,11 @@ public class DeductionTypeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

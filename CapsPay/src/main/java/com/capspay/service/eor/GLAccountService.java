@@ -9,7 +9,7 @@ public interface GLAccountService {
 
 	List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
 
-	Long getTotalGLAccount(String filter) throws Exception;
+	Integer getTotalGLAccount(String filter) throws Exception;
 
 	GLAccountDto saveOrUpdateGLAccount(GLAccountDto glAccountDto) throws Exception;
 	

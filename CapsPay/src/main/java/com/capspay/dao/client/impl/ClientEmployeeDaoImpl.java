@@ -37,7 +37,7 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<ClientEmployeeDto> getClientEmployeeList(Long clientId, String lastName, Integer page,  Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) {
+	public List<ClientEmployeeDto> getClientEmployeeList(Integer clientId, String lastName, Integer page,  Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) {
 		
 		logger.info("ClientEmployeeDaoImpl -> getClientEmployeeList");
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -73,7 +73,7 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	}
 	
 	@Override
-	public Long getTotalClientEmployees(Long clientId, String lastName) {
+	public Integer getTotalClientEmployees(Integer clientId, String lastName) {
 		logger.info("ClientEmployeeDaoImpl -> getTotalClientEmployees");
 		if (lastName == null) {
 		    lastName = "%";
@@ -93,7 +93,7 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	}
 
 	@Override
-	public List<ClientEmployeeDto> getClientEmployeeSearchList(Long clientId, Long projectId, String lastName, String firstName, String ssn) {
+	public List<ClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) {
 		logger.info("ClientEmployeeDaoImpl -> getClientEmployeeSearchList");
 		if (lastName == null) {
 			lastName = "%";

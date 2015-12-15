@@ -6,7 +6,7 @@ import com.capspay.dto.rules.ChangeOfDayAssignmentDto;
 
 public interface ChangeOfDayAssignmentService {
 
-	List<ChangeOfDayAssignmentDto> getChangeOfDayAssignmentList(Long contractId) throws Exception;
+	List<ChangeOfDayAssignmentDto> getChangeOfDayAssignmentList(Integer contractId) throws Exception;
 
 	ChangeOfDayAssignmentDto saveOrUpdateChangeOfDayAssignment(ChangeOfDayAssignmentDto changeOfDayAssignmentDto) throws Exception;
 }

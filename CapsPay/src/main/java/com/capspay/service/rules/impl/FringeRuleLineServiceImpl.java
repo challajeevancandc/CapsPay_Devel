@@ -29,7 +29,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 	FringeRuleLineDao fringeRuleLineDao;
 	
 	@Override
-	public List<FringeRuleLineDto> getFringeRuleLineList(Long fringeRuleId) throws Exception {
+	public List<FringeRuleLineDto> getFringeRuleLineList(Integer fringeRuleId) throws Exception {
 		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineList");
 		try {
 			return fringeRuleLineDao.getFringeRuleLineList(fringeRuleId);
@@ -40,7 +40,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
-	public FringeRuleLineDetailDto getFringeRuleLineDetails(final Long fringeLineId, String effectiveDate) throws Exception {
+	public FringeRuleLineDetailDto getFringeRuleLineDetails(final Integer fringeLineId, String effectiveDate) throws Exception {
 		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineDetails");
 		try {
 			Date dbEffectiveDate = null;
@@ -123,7 +123,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
-	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Long fringeLineId) throws Exception {
+	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Integer fringeLineId) throws Exception {
 		try {
 			logger.info("FringeRuleLineServiceImpl -> getOtRuleEffectiveDateList");
 			return fringeRuleLineDao.getFringeLineEffectiveDateList(fringeLineId);

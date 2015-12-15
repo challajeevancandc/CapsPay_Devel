@@ -21,13 +21,13 @@ public class NonSymmetryTaxLocation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Tax_Non_Symmetry_Location_Id")
-	private Long nonSymmetryTaxLocationId;
+	private Integer nonSymmetryTaxLocationId;
 	
 	@Column(name = "Tax_Non_Symmetry_Id")
-	private Long nonSymmetryTaxId;
+	private Integer nonSymmetryTaxId;
 	
 	@Column(name = "Location_Id")
-	private Long locationId;
+	private Integer locationId;
 	
 	@Column(name = "Location_Level")
 	private int locationLevel;
@@ -48,27 +48,27 @@ public class NonSymmetryTaxLocation implements Serializable {
 	@JoinColumn(name = "Tax_Non_Symmetry_Id", updatable = false, insertable = false)
 	NonSymmetryTax nonSymmetryTaxObj;
 
-	public Long getNonSymmetryTaxLocationId() {
+	public Integer getNonSymmetryTaxLocationId() {
 		return nonSymmetryTaxLocationId;
 	}
 
-	public void setNonSymmetryTaxLocationId(Long nonSymmetryTaxLocationId) {
+	public void setNonSymmetryTaxLocationId(Integer nonSymmetryTaxLocationId) {
 		this.nonSymmetryTaxLocationId = nonSymmetryTaxLocationId;
 	}
 
-	public Long getNonSymmetryTaxId() {
+	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
 	}
 
-	public void setNonSymmetryTaxId(Long nonSymmetryTaxId) {
+	public void setNonSymmetryTaxId(Integer nonSymmetryTaxId) {
 		this.nonSymmetryTaxId = nonSymmetryTaxId;
 	}
 
-	public Long getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Long locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 

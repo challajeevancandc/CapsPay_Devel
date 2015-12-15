@@ -9,7 +9,7 @@ public interface BatchDeductionService {
 	
 	public List<DeductionTypeDto> getDeductionTypeComboList(String lookup, Integer isUnionDeduction, Integer isAllowForBatch, Integer isAllowForTc, Integer isRestrictToClient) throws Exception;
 	
-	public List<BatchDeductionDto> getBatchDeductionList(Long batchId) throws Exception;
+	public List<BatchDeductionDto> getBatchDeductionList(Integer batchId) throws Exception;
 	
 	public BatchDeductionDto saveOrUpdateBatchDeduction(BatchDeductionDto batchDeductionDto) throws Exception;
 }

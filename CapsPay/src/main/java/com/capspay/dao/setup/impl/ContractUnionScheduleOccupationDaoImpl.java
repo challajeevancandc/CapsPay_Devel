@@ -35,7 +35,7 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Long contractUnionScheduleId) {
+	public List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Integer contractUnionScheduleId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionScheduleOccupationComboListByScheduleId");
 		List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = new ArrayList<ContractUnionScheduleOccupationComboDto>();
 		contractUnionScheduleOccupationComboList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationComboListByScheduleId", contractUnionScheduleId);
@@ -43,7 +43,7 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	}
 
 	@Override
-	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive) {
+	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Integer contractUnionScheduleId, final int isActive) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionScheduleOccupationList");
 		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationList = new ArrayList<ContractUnionScheduleOccupationDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -61,13 +61,13 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	}
 
 	@Override
-	public Long checkScheduleOccupationInUseInPayCard(final Long contractUnionScheduleOccupationId) {
+	public Integer checkScheduleOccupationInUseInPayCard(final Integer contractUnionScheduleOccupationId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> checkScheduleOccupationInUseInPayCard");
 		return sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseInPayCard", contractUnionScheduleOccupationId);
 	}
 
 	@Override
-	public Long checkScheduleOccupationInUseOnDay(final Long contractUnionScheduleOccupationId) {
+	public Integer checkScheduleOccupationInUseOnDay(final Integer contractUnionScheduleOccupationId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> checkScheduleOccupationInUseOnDay");
 		return sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseOnDay", contractUnionScheduleOccupationId);
 	}

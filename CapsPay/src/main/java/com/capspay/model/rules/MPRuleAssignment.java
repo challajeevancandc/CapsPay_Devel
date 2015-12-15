@@ -25,25 +25,25 @@ public class MPRuleAssignment implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Meal_Penalty_Assignment_Id")
-	private Long mealPenaltyAssignmentId;
+	private Integer mealPenaltyAssignmentId;
 	
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 	
 	@Column(name = "Effective_Date")
 	private Date effectiveDate;
 	
 	@Column(name = "Union_Contract_Id")
-	private Long contractUnionId;
+	private Integer contractUnionId;
 	
 	@Column(name = "Schedule_Id")
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleId;
 	
 	@Column(name = "Schedule_Occupation_Id")
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 	
 	/*@Column(name = "idUnion_jurisdiction")
-	private Long hireLocationId;*/
+	private Integer hireLocationId;*/
 	
 	@Column(name = "Contract_Type")
 	private String contractType;
@@ -67,7 +67,7 @@ public class MPRuleAssignment implements Serializable {
 	private String projectSpecialRule;
 	
 	@Column(name = "Meal_Penalty_Id")
-	private Long mpRuleId;
+	private Integer mpRuleId;
 	
 	@Column(name = "Is_Deleted")
 	private int deleted;
@@ -79,22 +79,22 @@ public class MPRuleAssignment implements Serializable {
 	private Date updateDatetime;
 	
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	
-	public Long getMealPenaltyAssignmentId() {
+	public Integer getMealPenaltyAssignmentId() {
 		return mealPenaltyAssignmentId;
 	}
 
-	public void setMealPenaltyAssignmentId(Long mealPenaltyAssignmentId) {
+	public void setMealPenaltyAssignmentId(Integer mealPenaltyAssignmentId) {
 		this.mealPenaltyAssignmentId = mealPenaltyAssignmentId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -106,35 +106,35 @@ public class MPRuleAssignment implements Serializable {
 		this.effectiveDate = effectiveDate;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
-	/*public Long getHireLocationId() {
+	/*public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
-	public void setHireLocationId(Long hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}*/
 
@@ -194,11 +194,11 @@ public class MPRuleAssignment implements Serializable {
 		this.projectSpecialRule = projectSpecialRule;
 	}
 
-	public Long getMpRuleId() {
+	public Integer getMpRuleId() {
 		return mpRuleId;
 	}
 
-	public void setMpRuleId(Long mpRuleId) {
+	public void setMpRuleId(Integer mpRuleId) {
 		this.mpRuleId = mpRuleId;
 	}
 
@@ -226,11 +226,11 @@ public class MPRuleAssignment implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 	

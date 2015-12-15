@@ -34,7 +34,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 	ClientProdJobNumberDao clientProdJobNumberDao;
 
 	@Override
-	public List<ClientProdJobNumberDto> getClientProdJobNumberList(final Long clientId) throws Exception {
+	public List<ClientProdJobNumberDto> getClientProdJobNumberList(final Integer clientId) throws Exception {
 		logger.info("ClientProdJobNumberServiceImpl -> getClientProdJobNumberList");
 		try {
 			List<ClientProdJobNumber> clientProdJobNumberList = clientProdJobNumberDao.getClientProdJobNumberList(clientId);
@@ -82,7 +82,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 	}
 
 	@Override
-	public List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Long clientId) throws Exception {
+	public List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Integer clientId) throws Exception {
 		logger.info("ClientProdJobNumberServiceImpl -> getClientProdJobNumberComboList");
 		List<ClientProdJobNumberDto> clientProdJobNumberList = new ArrayList<ClientProdJobNumberDto>();
 		try {

@@ -7,7 +7,7 @@ import com.capspay.model.client.ClientFees;
 
 public interface ClientFeesDao {
 	
-	List<ClientFeesDto> getClientFeesList(Long clientId);
+	List<ClientFeesDto> getClientFeesList(Integer clientId);
 	
 	ClientFees saveOrUpdateClientFees(ClientFees clientFees); 
 

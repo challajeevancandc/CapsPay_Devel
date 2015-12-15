@@ -24,13 +24,13 @@ public class HolidayDate implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Holiday_Date_Id")
-	private Long holidayDateId;
+	private Integer holidayDateId;
 
 	@Column(name = "Holiday_Date")
 	private String holidayDate;
 
 	@Column(name = "Holiday_Def_Id")
-	private Long holidayDefinitionId;
+	private Integer holidayDefinitionId;
 
 	@Column(name = "Is_Deleted")
 	private int deleted;
@@ -39,7 +39,7 @@ public class HolidayDate implements Serializable {
 	private int updateCount;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
@@ -48,11 +48,11 @@ public class HolidayDate implements Serializable {
 	@JoinColumn(name = "Holiday_Def_Id", updatable = false, insertable = false)
 	HolidayDefinition holidayDefinitions;
 
-	public Long getHolidayDateId() {
+	public Integer getHolidayDateId() {
 		return holidayDateId;
 	}
 
-	public void setHolidayDateId(Long holidayDateId) {
+	public void setHolidayDateId(Integer holidayDateId) {
 		this.holidayDateId = holidayDateId;
 	}
 
@@ -64,11 +64,11 @@ public class HolidayDate implements Serializable {
 		this.holidayDate = holidayDate;
 	}
 
-	public Long getHolidayDefinitionId() {
+	public Integer getHolidayDefinitionId() {
 		return holidayDefinitionId;
 	}
 
-	public void setHolidayDefinitionId(Long holidayDefinitionId) {
+	public void setHolidayDefinitionId(Integer holidayDefinitionId) {
 		this.holidayDefinitionId = holidayDefinitionId;
 	}
 
@@ -88,11 +88,11 @@ public class HolidayDate implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

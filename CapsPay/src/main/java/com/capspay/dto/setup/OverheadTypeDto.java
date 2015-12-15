@@ -7,28 +7,28 @@ public class OverheadTypeDto implements Serializable {
 
 	private static final long serialVersionUID = -2887952816402336690L;
 
-	private Long overheadTypeId;
-	private Long eorId;
+	private Integer overheadTypeId;
+	private Integer eorId;
 	private String overheadType;
 	private String description;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getOverheadTypeId() {
+	public Integer getOverheadTypeId() {
 		return overheadTypeId;
 	}
 
-	public void setOverheadTypeId(Long overheadTypeId) {
+	public void setOverheadTypeId(Integer overheadTypeId) {
 		this.overheadTypeId = overheadTypeId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -72,11 +72,11 @@ public class OverheadTypeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

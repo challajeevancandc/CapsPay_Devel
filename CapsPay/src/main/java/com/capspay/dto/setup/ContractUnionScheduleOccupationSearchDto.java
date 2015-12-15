@@ -6,25 +6,25 @@ public class ContractUnionScheduleOccupationSearchDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-//	private Long contractUnionScheduleOccupationId;
-//	private Long contractUnionScheduleId;
+//	private Integer contractUnionScheduleOccupationId;
+//	private Integer contractUnionScheduleId;
 	private String description;
 	private String occupationCode;
 	private String contractName;
 
-//	public Long getContractUnionScheduleOccupationId() {
+//	public Integer getContractUnionScheduleOccupationId() {
 //		return contractUnionScheduleOccupationId;
 //	}
 //
-//	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+//	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 //		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 //	}
 //
-//	public Long getContractUnionScheduleId() {
+//	public Integer getContractUnionScheduleId() {
 //		return contractUnionScheduleId;
 //	}
 //
-//	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+//	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 //		this.contractUnionScheduleId = contractUnionScheduleId;
 //	}
 

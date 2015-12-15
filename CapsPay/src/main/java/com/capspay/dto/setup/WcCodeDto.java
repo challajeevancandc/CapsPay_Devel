@@ -7,22 +7,22 @@ public class WcCodeDto implements Serializable {
 
 	private static final long serialVersionUID = -3755974183564982769L;
 
-	private Long wcCodeId;
+	private Integer wcCodeId;
 	private String wcCode;
 	private String description;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private Boolean success = false;
 
 	
 
-	public Long getWcCodeId() {
+	public Integer getWcCodeId() {
 		return wcCodeId;
 	}
 
-	public void setWcCodeId(Long wcCodeId) {
+	public void setWcCodeId(Integer wcCodeId) {
 		this.wcCodeId = wcCodeId;
 	}
 
@@ -66,11 +66,11 @@ public class WcCodeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

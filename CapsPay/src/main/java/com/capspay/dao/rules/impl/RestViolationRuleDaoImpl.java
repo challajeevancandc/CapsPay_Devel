@@ -39,7 +39,7 @@ public class RestViolationRuleDaoImpl implements RestViolationRuleDao {
 	}
 
 	@Override
-	public List<Object> geRestViolationRuleEffectiveDateList(final Long restViolationRuleId) {
+	public List<Object> geRestViolationRuleEffectiveDateList(final Integer restViolationRuleId) {
 		logger.info("RestViolationRuleDaoImpl -> geRestViolationRuleEffectiveDateList");
 		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM capspay.hg_rest_violation_rule_detail WHERE is_deleted = 0 AND hg_rest_violation_rule_id = :restViolationRuleId ORDER BY effective_date DESC ");
 		resultQuery.setParameter("restViolationRuleId", restViolationRuleId);
@@ -47,7 +47,7 @@ public class RestViolationRuleDaoImpl implements RestViolationRuleDao {
 	}
 
 	@Override
-	public RestViolationRuleDetailDto getRestViolationRuleDetail(Long restViolationRuleId,String effectiveDate) {
+	public RestViolationRuleDetailDto getRestViolationRuleDetail(Integer restViolationRuleId,String effectiveDate) {
 		logger.info("RestViolationRuleDaoImpl -> getRestViolationRuleDetail");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("restViolationRuleId", restViolationRuleId);

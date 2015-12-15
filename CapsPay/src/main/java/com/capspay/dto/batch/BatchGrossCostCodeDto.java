@@ -7,12 +7,12 @@ public class BatchGrossCostCodeDto implements Serializable {
 
 	private static final long serialVersionUID = -1377509186583363230L;
 
-	private Long batchGrossCostCodeId;
-	private Long batchId;
-	private Long contractId;
-	private Long contractUnionId;
-	private Long contractUnionScheduleId;
-	private Long contractUnionScheduleOccupationId;
+	private Integer batchGrossCostCodeId;
+	private Integer batchId;
+	private Integer contractId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
 	private String htgPayCode;
 	private int multiplier;
 	private String dayNumber;
@@ -30,7 +30,7 @@ public class BatchGrossCostCodeDto implements Serializable {
 	private int deleted;
 	private int updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private int notNullCount;
 
 	private String contractName;
@@ -40,52 +40,52 @@ public class BatchGrossCostCodeDto implements Serializable {
 	private String userId;
 	private String message;
 
-	public Long getBatchGrossCostCodeId() {
+	public Integer getBatchGrossCostCodeId() {
 		return batchGrossCostCodeId;
 	}
 
-	public void setBatchGrossCostCodeId(Long batchGrossCostCodeId) {
+	public void setBatchGrossCostCodeId(Integer batchGrossCostCodeId) {
 		this.batchGrossCostCodeId = batchGrossCostCodeId;
 	}
 
-	public Long getBatchId() {
+	public Integer getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Long batchId) {
+	public void setBatchId(Integer batchId) {
 		this.batchId = batchId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -225,11 +225,11 @@ public class BatchGrossCostCodeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

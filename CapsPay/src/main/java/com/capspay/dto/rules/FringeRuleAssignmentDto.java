@@ -7,15 +7,15 @@ public class FringeRuleAssignmentDto implements Serializable {
 
 	private static final long serialVersionUID = 4122180704114849570L;
 
-	private Long fringeRuleAssignmentId;
-	private Long contractId;
+	private Integer fringeRuleAssignmentId;
+	private Integer contractId;
 	private String dayType;
 	private String workStatusDescription;
 	private String dayNumber;
 	private String dayOfWeek;
-	private Long contractUnionId;
-	private Long contractUnionScheduleId;
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
 	private String contractType;
 	private String subContractType;
 	private String workZone;
@@ -27,7 +27,7 @@ public class FringeRuleAssignmentDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 
 	private String userId;
 	private String scheduleName;
@@ -35,19 +35,19 @@ public class FringeRuleAssignmentDto implements Serializable {
 	private String fringeCode;
 	private String unionId;
 
-	public Long getFringeRuleAssignmentId() {
+	public Integer getFringeRuleAssignmentId() {
 		return fringeRuleAssignmentId;
 	}
 
-	public void setFringeRuleAssignmentId(Long fringeRuleAssignmentId) {
+	public void setFringeRuleAssignmentId(Integer fringeRuleAssignmentId) {
 		this.fringeRuleAssignmentId = fringeRuleAssignmentId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -83,28 +83,28 @@ public class FringeRuleAssignmentDto implements Serializable {
 		this.dayOfWeek = dayOfWeek;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -196,11 +196,11 @@ public class FringeRuleAssignmentDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -32,7 +32,7 @@ public class RestViolationRuleAssignmentServiceImpl extends ConcurrencyControllS
 	 * @return
 	 */
 	@Override
-	public List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Long contractId) throws Exception {
+	public List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Integer contractId) throws Exception {
 		logger.info("RestViolationRuleAssignmentServiceImpl -> getRestViolationRuleAssignmentList");
 		try {
 			return this.restViolationRuleAssignmentDao.getRestViolationRuleAssignmentList(contractId);

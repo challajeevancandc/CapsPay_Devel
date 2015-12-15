@@ -32,7 +32,7 @@ public class ContractUnionDeductionServiceImpl extends ConcurrencyControllServic
 	ContractUnionDeductionDao contractUnionDeductionDao;
 
 	@Override
-	public List<ContractUnionDeductionDto> getContractUnionDeductionList(Long contractUnionId) throws Exception {
+	public List<ContractUnionDeductionDto> getContractUnionDeductionList(Integer contractUnionId) throws Exception {
 		logger.info("ContractUnionDeductionServiceImpl -> getContractUnionDeductionList");
 		try {
 			List<ContractUnionDeductionDto> contractUnionDeductionDtoList = contractUnionDeductionDao.getContractUnionDeductionList(contractUnionId);

@@ -30,7 +30,7 @@ public class FringeRuleAssignmentServiceImpl extends ConcurrencyControllServiceU
 	 * FringeRule Assignment Dto.
 	 */
 	@Override
-	public List<FringeRuleAssignmentDto> getFringeRuleAssignmentList(Long contractId) throws Exception {
+	public List<FringeRuleAssignmentDto> getFringeRuleAssignmentList(Integer contractId) throws Exception {
 		logger.info("FringeRuleAssignmentServiceImpl -> getFringeRuleAssignmentList");
 		try {
 			List<FringeRuleAssignmentDto> fringeRuleAssignmentList = fringeRuleAssignmentDao.getFringeRuleAssignmentList(contractId);

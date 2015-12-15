@@ -7,9 +7,9 @@ import com.capspay.model.setup.OverheadType;
 
 public interface OverheadTypeDao {
 
-	List<OverheadType> getOverheadTypeList(Long eorId);
+	List<OverheadType> getOverheadTypeList(Integer eorId);
 
 	OverheadType saveOrUpdateOverheadType(OverheadType overheadType);
 
-	List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId);
+	List<OverheadTypeComboDto> getOverheadTypeComboList(Integer eorId);
 }

@@ -33,7 +33,7 @@ public class ConsecDayRules implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hg_Consec_Day_Rule_Id")
-	private Long consecutiveDayRuleId;
+	private Integer consecutiveDayRuleId;
 
 	@Column(name = "Rule_Name")
 	private String consecutiveDayRuleName;
@@ -75,13 +75,13 @@ public class ConsecDayRules implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getConsecutiveDayRuleId() {
+	public Integer getConsecutiveDayRuleId() {
 		return consecutiveDayRuleId;
 	}
 
-	public void setConsecutiveDayRuleId(Long consecutiveDayRuleId) {
+	public void setConsecutiveDayRuleId(Integer consecutiveDayRuleId) {
 		this.consecutiveDayRuleId = consecutiveDayRuleId;
 	}
 
@@ -189,11 +189,11 @@ public class ConsecDayRules implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

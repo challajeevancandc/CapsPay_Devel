@@ -37,7 +37,7 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 	@Autowired
 	private SqlSessionTemplate sessiontemplate;
 	
-	public List<BillingSuiDto> getBillingSuiList(Long eorId, Integer year) {
+	public List<BillingSuiDto> getBillingSuiList(Integer eorId, Integer year) {
 		logger.info("BillingSuiDaoImpl -> getBillingSuiList");
 		Map<String, Object> parameter = new HashMap<String, Object>();
 		parameter.put("eorId", eorId);
@@ -62,7 +62,7 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 	 */
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getYearBillingSuiComboList(final Long eorId, final String filterParam) {
+	public List<Object[]> getYearBillingSuiComboList(final Integer eorId, final String filterParam) {
 
 		logger.info("BillingSuiDaoImpl -> getYearBillingSuiComboList");
 		ArrayList<Object[]> billingSuiComboList = new ArrayList<Object[]>();

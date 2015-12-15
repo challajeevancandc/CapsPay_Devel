@@ -28,7 +28,7 @@ public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUt
 	ClientGrossCostCodeDao clientGrossCostCodeDao;
 
 	@Override
-	public List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Long clientId) throws Exception {
+	public List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Integer clientId) throws Exception {
 		logger.info("ClientGrossCostCodeServiceImpl -> getClientGrossCostCodeList");
 		List<ClientGrossCostCodeDto> clientGrossCostCodeDtoList = new ArrayList<ClientGrossCostCodeDto>();
 		try {

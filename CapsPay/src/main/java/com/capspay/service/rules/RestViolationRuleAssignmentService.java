@@ -6,7 +6,7 @@ import com.capspay.dto.rules.RestViolationRuleAssignmentDto;
 
 public interface RestViolationRuleAssignmentService {
 	
-	List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Long contractId) throws Exception;
+	List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Integer contractId) throws Exception;
 	
 	RestViolationRuleAssignmentDto saveOrUpdateRestViolationRuleAssignment(RestViolationRuleAssignmentDto restViolationRuleAssignmentDto) throws Exception;
 

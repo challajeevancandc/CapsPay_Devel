@@ -7,9 +7,9 @@ public class ContractUnionBenefitDto implements Serializable {
 
 	private static final long serialVersionUID = 8429586788306265081L;
 
-	private Long contractUnionBenefitId;
-	private Long contractUnionId;
-	private Long benefitGroupId;
+	private Integer contractUnionBenefitId;
+	private Integer contractUnionId;
+	private Integer benefitGroupId;
 	private String benefitGroup;
 	private String description;
 	private String effectiveDate;
@@ -20,29 +20,29 @@ public class ContractUnionBenefitDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Date createDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getContractUnionBenefitId() {
+	public Integer getContractUnionBenefitId() {
 		return contractUnionBenefitId;
 	}
 
-	public void setContractUnionBenefitId(Long contractUnionBenefitId) {
+	public void setContractUnionBenefitId(Integer contractUnionBenefitId) {
 		this.contractUnionBenefitId = contractUnionBenefitId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getBenefitGroupId() {
+	public Integer getBenefitGroupId() {
 		return benefitGroupId;
 	}
 
-	public void setBenefitGroupId(Long benefitGroupId) {
+	public void setBenefitGroupId(Integer benefitGroupId) {
 		this.benefitGroupId = benefitGroupId;
 	}
 
@@ -126,11 +126,11 @@ public class ContractUnionBenefitDto implements Serializable {
 		this.createDatetime = createDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

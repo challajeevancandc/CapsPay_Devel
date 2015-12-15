@@ -11,26 +11,26 @@ public class ConsecDayRuleAssignmentDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long consecutiveDayRuleAssignmentId;
-	private Long contractId;
+	private Integer consecutiveDayRuleAssignmentId;
+	private Integer contractId;
 	private String dayType;
 	private String workStatusDescription;
 	private String dayNumber;
 	private String dayOfWeek;
-	private Long contractUnionId;
-	private Long contractUnionScheduleId;
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
 	private String contractType;
 	private String workZone;
 	private String prod;
 	private String budget;
 	private String projectCategory;
 	private String projectSpecialRule;
-	private Long consecutiveDayRuleId;
+	private Integer consecutiveDayRuleId;
 	private Integer deleted = 0;
 	private Date updateDatetime = new Date();
 	private Integer updateCount = 0;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
 	private String unionId;
@@ -39,19 +39,19 @@ public class ConsecDayRuleAssignmentDto implements Serializable {
 	private String consecutiveDayRuleName;
 	private String consecutiveDayRuleDescription;
 
-	public Long getConsecutiveDayRuleAssignmentId() {
+	public Integer getConsecutiveDayRuleAssignmentId() {
 		return consecutiveDayRuleAssignmentId;
 	}
 
-	public void setConsecutiveDayRuleAssignmentId(Long consecutiveDayRuleAssignmentId) {
+	public void setConsecutiveDayRuleAssignmentId(Integer consecutiveDayRuleAssignmentId) {
 		this.consecutiveDayRuleAssignmentId = consecutiveDayRuleAssignmentId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -87,27 +87,27 @@ public class ConsecDayRuleAssignmentDto implements Serializable {
 		this.dayOfWeek = dayOfWeek;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -159,11 +159,11 @@ public class ConsecDayRuleAssignmentDto implements Serializable {
 		this.projectSpecialRule = projectSpecialRule;
 	}
 
-	public Long getConsecutiveDayRuleId() {
+	public Integer getConsecutiveDayRuleId() {
 		return consecutiveDayRuleId;
 	}
 
-	public void setConsecutiveDayRuleId(Long consecutiveDayRuleId) {
+	public void setConsecutiveDayRuleId(Integer consecutiveDayRuleId) {
 		this.consecutiveDayRuleId = consecutiveDayRuleId;
 	}
 
@@ -191,11 +191,11 @@ public class ConsecDayRuleAssignmentDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

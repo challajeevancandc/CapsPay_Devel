@@ -40,7 +40,7 @@ public class EorSUIController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/eorSUIController/getEorSUIList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<EorSUIDto> getEorSUIList(Long eorId, Integer year) throws Exception {
+	public List<EorSUIDto> getEorSUIList(Integer eorId, Integer year) throws Exception {
 		logger.info("EorSUIController -> getEorSUIList");
 		List<EorSUIDto> eorSUIDtos = new ArrayList<EorSUIDto>();
 		try {
@@ -77,11 +77,11 @@ public class EorSUIController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/eorSUIController/getYearComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getYearComboList(Long eorId, String filterParam) throws Exception {
+	List<Object[]> getYearComboList(Integer eorId, String filterParam) throws Exception {
 		logger.info("eorSUIController -> getYearComboList");
 		
 		if (eorId == null || eorId < 1) {
-			eorId = 1l;
+			eorId = 1;
 		}
 		return this.eorSUIService.getYearComboList(eorId, filterParam);
 	}

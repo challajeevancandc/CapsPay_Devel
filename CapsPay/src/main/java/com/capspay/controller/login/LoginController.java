@@ -71,9 +71,9 @@ public class LoginController implements Serializable {
 		resetPasswordDetails.setChangeSecurityQuestions(Boolean.parseBoolean(strPasswordDetails.getIsChangeSecurityQuestions()));
 		
 		if (strPasswordDetails.getIsChangeSecurityQuestions() == "true") {
-			resetPasswordDetails.setSecurityQuestionId1(Long.parseLong(strPasswordDetails.getSecurityQuestionId1()));
-			resetPasswordDetails.setSecurityQuestionId2(Long.parseLong(strPasswordDetails.getSecurityQuestionId2()));
-			resetPasswordDetails.setSecurityQuestionId3(Long.parseLong(strPasswordDetails.getSecurityQuestionId3()));
+			resetPasswordDetails.setSecurityQuestionId1(Integer.parseInt(strPasswordDetails.getSecurityQuestionId1()));
+			resetPasswordDetails.setSecurityQuestionId2(Integer.parseInt(strPasswordDetails.getSecurityQuestionId2()));
+			resetPasswordDetails.setSecurityQuestionId3(Integer.parseInt(strPasswordDetails.getSecurityQuestionId3()));
 			resetPasswordDetails.setSecurityAnswer1(strPasswordDetails.getSecurityAnswer1());
 			resetPasswordDetails.setSecurityAnswer2(strPasswordDetails.getSecurityAnswer2());
 			resetPasswordDetails.setSecurityAnswer3(strPasswordDetails.getSecurityAnswer3());

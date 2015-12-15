@@ -7,9 +7,9 @@ import com.capspay.model.system.Location;
 
 public interface ContractWorkLocationDao {
 
-	List<ContractWorkLocation> getContractWorkLocationList(Long contractId);
+	List<ContractWorkLocation> getContractWorkLocationList(Integer contractId);
 
 	ContractWorkLocation saveOrUpdateContractWorkLocation(ContractWorkLocation contractWorkLocation);
 
-	Location getLocationById(final Long locationId);
+	Location getLocationById(final Integer locationId);
 }

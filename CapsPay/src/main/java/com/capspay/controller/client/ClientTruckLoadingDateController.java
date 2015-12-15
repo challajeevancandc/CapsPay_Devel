@@ -39,7 +39,7 @@ public class ClientTruckLoadingDateController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/clientTruckLoadingDateController/getClientTruckLoadingDateList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Long clientId, Integer yearKey) throws Exception {
+	public List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Integer clientId, Integer yearKey) throws Exception {
 		logger.info("ClientTruckLoadingDateController -> getClientTruckLoadingDateList");
 		List<ClientTruckLoadingDateDto> clientTruckLoadingDateDtos = null;
 		try {

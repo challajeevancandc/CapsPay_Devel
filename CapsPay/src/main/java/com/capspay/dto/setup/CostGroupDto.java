@@ -8,32 +8,32 @@ public class CostGroupDto implements Serializable {
 
 	private static final long serialVersionUID = 4308930145953730965L;
 
-	private Long costGroupId;
-	private Long eorId;
+	private Integer costGroupId;
+	private Integer eorId;
 	private String costGroup;
 	private String description;
 	private String accountType;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	private boolean isCopyCostGroup = false;
 //	private List<CostGroupDetailDto> costGroupDetails;
 
-	public Long getCostGroupId() {
+	public Integer getCostGroupId() {
 		return costGroupId;
 	}
 
-	public void setCostGroupId(Long costGroupId) {
+	public void setCostGroupId(Integer costGroupId) {
 		this.costGroupId = costGroupId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -85,11 +85,11 @@ public class CostGroupDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

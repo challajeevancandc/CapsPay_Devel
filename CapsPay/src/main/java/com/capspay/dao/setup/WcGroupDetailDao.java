@@ -7,9 +7,9 @@ import com.capspay.model.setup.WcGroupDetail;
 
 public interface WcGroupDetailDao {
 
-	List<WcGroupDetail> getWcGroupDetailList(Long wcGroupId, String state);
+	List<WcGroupDetail> getWcGroupDetailList(Integer wcGroupId, String state);
 
 	WcGroupDetail saveOrUpateWcGroupDetail(WcGroupDetail wcGroupDetail);
 
-	WcCode getWcCodeById(final Long wcCodeId);
+	WcCode getWcCodeById(final Integer wcCodeId);
 }

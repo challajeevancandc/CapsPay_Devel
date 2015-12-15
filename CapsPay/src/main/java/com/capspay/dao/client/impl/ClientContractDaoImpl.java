@@ -33,7 +33,7 @@ public class ClientContractDaoImpl implements ClientContractDao {
 	 */
 
 	@Override
-	public List<ClientContractDto> getClientContractsList(Long clientId) {
+	public List<ClientContractDto> getClientContractsList(Integer clientId) {
 		logger.info("ClientContractDaoImpl -> getClientContractsList");
 		return sessionTemplate.selectList("clientContractSqlMap.getClientContractsList", clientId);
 	}
@@ -48,13 +48,13 @@ public class ClientContractDaoImpl implements ClientContractDao {
 	}
 
 	@Override
-	public Long checkTargetClientContracts(ClientContractDto clientContractDto) {
+	public Integer checkTargetClientContracts(ClientContractDto clientContractDto) {
 		logger.info("ClientContractDaoImpl -> checkTargetClientContracts");
 		return sessionTemplate.selectOne("clientContractSqlMap.checkTargetClientContracts", clientContractDto);
 	}
 
 	@Override
-	public void deleteTargetClientContracts(Long copyToClientId) {
+	public void deleteTargetClientContracts(Integer copyToClientId) {
 		logger.info("ClientContractDaoImpl -> deleteTargetClientContracts");
 		sessionTemplate.update("clientContractSqlMap.deleteTargetClientContracts", copyToClientId);
 	}
@@ -66,7 +66,7 @@ public class ClientContractDaoImpl implements ClientContractDao {
 	}
 
 	@Override
-	public Integer checkDuplicate(Long clientId, Long contractId) {
+	public Integer checkDuplicate(Integer clientId, Integer contractId) {
 		logger.info("ClientContractDaoImpl -> checkDuplicate");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);

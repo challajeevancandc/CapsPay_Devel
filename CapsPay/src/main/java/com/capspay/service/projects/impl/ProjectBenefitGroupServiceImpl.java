@@ -26,7 +26,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 	ProjectBenefitGroupDao projectBenefitGroupDao;
 
 	@Override
-	public List<ProjectBenefitGroupDto> getProjectBenefitGroupList(Long projectId) throws Exception {
+	public List<ProjectBenefitGroupDto> getProjectBenefitGroupList(Integer projectId) throws Exception {
 		logger.info("ProjectBenefitGroupServiceImpl -> getProjectBenefitGroupList");
 		try {
 			return this.projectBenefitGroupDao.getProjectBenefitGroupList(projectId);

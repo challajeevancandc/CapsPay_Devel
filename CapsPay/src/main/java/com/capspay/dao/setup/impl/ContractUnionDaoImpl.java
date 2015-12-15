@@ -31,7 +31,7 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ContractUnionDto> getContractUnionList(final Long contractId) {
+	public List<ContractUnionDto> getContractUnionList(final Integer contractId) {
 		logger.info("ContractUnionDaoImpl -> getContractUnionList");
 		return sessionTemplate.selectList("contractUnionComboSqlMap.getContractUnionList", contractId);
 	}
@@ -44,7 +44,7 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 	}
 
 	@Override
-	public Union getUnionByUnionLocalId(final Long unionLocalId) {
+	public Union getUnionByUnionLocalId(final Integer unionLocalId) {
 		logger.info("ContractUnionDaoImpl -> getUnionByUnionLocalId");
 		Union union = new Union();
 		union = entityManager.find(Union.class, unionLocalId);
@@ -52,25 +52,23 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 	}
 
 	@Override
-	public Long checkContractUnionExistsOrNot(final Long unionLocalId, final Long contractId) {
+	public Integer checkContractUnionExistsOrNot(final Integer unionLocalId, final Integer contractId) {
 		logger.info("ContractUnionDaoImpl -> checkContractUnionExistsOrNot");
-		Long cnt = 0L;
 		Query query = entityManager
 				.createNativeQuery("SELECT COUNT(*) AS count FROM capspay.hg_union_contract  WHERE is_deleted = 0 "
 						+ "AND contract_id = :contractId "
 						+ "AND union_local_id = :unionLocalId");
 		query.setParameter("contractId", contractId);
 		query.setParameter("unionLocalId", unionLocalId);
-		Number count = (Number) query.getSingleResult();
-		if (count != null)
-			cnt = count.longValue();
-		return cnt;
+		Integer count = (Integer) query.getSingleResult();
+		/*if (count != null)
+			cnt = count.longValue();*/
+		return count;
 	}
 
 	@Override
-	public Long checkContractUnionIsInUseOrNot(final Long unionLocalId, final Long contractId) {
+	public Integer checkContractUnionIsInUseOrNot(final Integer unionLocalId, final Integer contractId) {
 		logger.info("ContractUnionDaoImpl -> checkContractUnionIsInUseOrNot");
-		Long cnt = 0L;
 		Query query = entityManager
 				.createNativeQuery("SELECT MAX(t1.union_local_id) "
 						+ "FROM capspay.ax_union_local t1 "
@@ -82,15 +80,15 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 						+ "AND t1.is_deleted=0");
 		query.setParameter("unionLocalId", unionLocalId);
 		query.setParameter("contractId", contractId);
-		Number count = (Number) query.getSingleResult();
-		if (count != null)
-			cnt = count.longValue();
-		return cnt;
+		Integer count =  (Integer) query.getSingleResult();
+		/*if (count != null)
+			cnt = count.longValue();*/
+		return count;
 	}
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId) {
+	public List<Object[]> getMissingContractUnionComboListByContractId(final Integer contractId) {
 		logger.info("ContractUnionDaoImpl -> getMissingContractUnionComboList");
 		List<Object[]> missingContractUnionComboList = new ArrayList<Object[]>();
 		Query query = entityManager.createNativeQuery("SELECT  0 AS idunioncontract,"
@@ -110,10 +108,10 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 	}
 
 	@Override
-	public ContractUnion copyUnion(Long contractId, Long unionLocalId,Long contractIdTo, Long unionLocalIdTo, Long updateUser) {
+	public ContractUnion copyUnion(Integer contractId, Integer unionLocalId,Integer contractIdTo, Integer unionLocalIdTo, Integer updateUser) {
 		logger.info("ContractUnionDaoImpl -> copyUnion");
 		ContractUnion contractUnion = new ContractUnion();
-		Query query = entityManager.createNativeQuery("EXEC usp_copy_union :contractId, :unionLocalId, :contractIdTo, :unionLocalIdTo, :updateUser");
+		Query query = entityManager.createNativeQuery("EXEC capspay.usp_copy_union :contractId, :unionLocalId, :contractIdTo, :unionLocalIdTo, :updateUser");
 		query.setParameter("contractId", contractId);
 		query.setParameter("unionLocalId", unionLocalId);
 		query.setParameter("contractIdTo", contractIdTo);
@@ -124,7 +122,7 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 	}
 
 	@Override
-	public List<ContractUnionComboDto> getContractUnionComboListByContractId(Long contractId) {
+	public List<ContractUnionComboDto> getContractUnionComboListByContractId(Integer contractId) {
 		logger.info("ContractUnionDaoImpl -> getContractUnionComboListByContractId");
 		List<ContractUnionComboDto> contractUnionComboListByContractId = new ArrayList<ContractUnionComboDto>();
 		contractUnionComboListByContractId = sessionTemplate.selectList("contractUnionComboSqlMap.getContractUnionComboListByContractId", contractId);

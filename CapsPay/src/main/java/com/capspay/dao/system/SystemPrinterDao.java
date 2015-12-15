@@ -11,5 +11,5 @@ public interface SystemPrinterDao {
 
 	SystemPrinter saveOrUpateSystemPrinters(SystemPrinter systemPrinter);
 
-	Office getOfficeById(final Long officeId);
+	Office getOfficeById(final Integer officeId);
 }

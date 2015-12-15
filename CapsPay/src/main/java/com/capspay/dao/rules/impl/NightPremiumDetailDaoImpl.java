@@ -32,7 +32,7 @@ public class NightPremiumDetailDaoImpl implements NightPremiumDetailDao {
 	 */
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<NightPremiumDetail> getNightPremiumDetailList(Long nightPremiumId) {
+	public List<NightPremiumDetail> getNightPremiumDetailList(Integer nightPremiumId) {
 		logger.info("NightPremiumDetailDaoImpl -> getNightPremiumDetailList");
 		List<NightPremiumDetail> nightPremiumDetailList = new ArrayList<NightPremiumDetail>();
 		try {

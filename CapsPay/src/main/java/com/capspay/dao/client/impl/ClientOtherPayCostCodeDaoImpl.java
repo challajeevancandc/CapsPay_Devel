@@ -39,7 +39,7 @@ public class ClientOtherPayCostCodeDaoImpl implements ClientOtherPayCostCodeDao 
 	 * @return ClientOtherPayCostCodeDto
 	 */
 	@Override
-	public List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Long clientId, Long contractId) {
+	public List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Integer clientId, Integer contractId) {
 		logger.info("ClientOtherPayCostCodeDaoImpl -> getClientOtherPayCostCodeList");
 		List<ClientOtherPayCostCodeDto> clientOtherPayCostCodeDto = new ArrayList<ClientOtherPayCostCodeDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -60,7 +60,7 @@ public class ClientOtherPayCostCodeDaoImpl implements ClientOtherPayCostCodeDao 
 		return clientOtherPayCostCode;
 	}
 	
-	public ClientOtherPayCostCodeDto getClientOtherPayCostCodeListById(Long clientOtherPayCostCodeId) {
+	public ClientOtherPayCostCodeDto getClientOtherPayCostCodeListById(Integer clientOtherPayCostCodeId) {
 		logger.info("ClientOtherPayCostCodeDaoImpl -> getClientOtherPayCostCodeListById");
 		ClientOtherPayCostCodeDto clientOtherPayCostCodeDto = new ClientOtherPayCostCodeDto();
 		clientOtherPayCostCodeDto = sessionTemplate.selectOne("clientOtherPayCostCodeSqlMap.getclientOtherPayCostCodeListById", clientOtherPayCostCodeId);

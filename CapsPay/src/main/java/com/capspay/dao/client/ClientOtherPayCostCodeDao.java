@@ -7,10 +7,10 @@ import com.capspay.model.client.ClientOtherPayCostCode;
 
 public interface ClientOtherPayCostCodeDao {
 	
-	List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Long clientId, Long contractId);
+	List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Integer clientId, Integer contractId);
 	
 	ClientOtherPayCostCode saveOrUpdateClientExpenseCostCode(ClientOtherPayCostCode clientOtherPayCostCode);
 	
-	ClientOtherPayCostCodeDto getClientOtherPayCostCodeListById(Long clientOtherPayCostCodeId);
+	ClientOtherPayCostCodeDto getClientOtherPayCostCodeListById(Integer clientOtherPayCostCodeId);
 
 }

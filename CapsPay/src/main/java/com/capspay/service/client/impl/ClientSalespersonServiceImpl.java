@@ -29,7 +29,7 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 	ClientSalespersonDao clientSalespersonDao;
 
 	@Override
-	public List<ClientSalespersonDto> getClientSalespersonList(final Long clientId) throws Exception {
+	public List<ClientSalespersonDto> getClientSalespersonList(final Integer clientId) throws Exception {
 		logger.info("ClientSalespersonServiceImpl -> getClientSalespersonList");
 		try {
 			List<ClientSalesperson> clientSalespersonList = clientSalespersonDao.getClientSalespersonList(clientId);

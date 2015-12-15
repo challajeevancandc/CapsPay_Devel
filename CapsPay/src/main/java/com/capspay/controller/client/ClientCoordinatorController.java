@@ -42,7 +42,7 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientCoordinatorDto> getClientCoordinatorList(@Param("clientId") Long clientId) throws Exception {
+	List<ClientCoordinatorDto> getClientCoordinatorList(@Param("clientId") Integer clientId) throws Exception {
 		logger.info("ClientCoordinatorController -> getClientCoordinatorList");
 		List<ClientCoordinatorDto> clientCoordinatorDto = new ArrayList<ClientCoordinatorDto>();
 		try {

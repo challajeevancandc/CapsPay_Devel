@@ -6,7 +6,7 @@ import com.capspay.dto.projects.ProjectBatchFeeDto;
 
 public interface ProjectBatchFeeService {
 	
-	public List<ProjectBatchFeeDto> getProjectBatchFeeList(Long projectId) throws Exception;
+	public List<ProjectBatchFeeDto> getProjectBatchFeeList(Integer projectId) throws Exception;
 	
 	public ProjectBatchFeeDto saveOrUpdateProjectBatchFee(ProjectBatchFeeDto projectBatchFeeDto) throws Exception;
 }

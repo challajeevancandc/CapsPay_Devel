@@ -27,7 +27,7 @@ public class ProjectBenefitGroupDaoImpl implements ProjectBenefitGroupDao {
 	SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ProjectBenefitGroupDto> getProjectBenefitGroupList(Long projectId) {
+	public List<ProjectBenefitGroupDto> getProjectBenefitGroupList(Integer projectId) {
 		logger.info("ProjectBenefitGroupDaoImpl -> getProjectBenefitGroupList");
 		return sessionTemplate.selectList("projectBenefitGroupSqlMap.getProjectBenefitGroupList", projectId);
 	}

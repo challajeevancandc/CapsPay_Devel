@@ -40,7 +40,7 @@ public class MPRulesAssignmentController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/mpRulesAssignmentController/getMPRuleAssignmentList", method = RequestMethod.GET)
 	public @ResponseBody
-	 List<MPRuleAssignmentDto> getMPRuleAssignmentList(Long contractId) throws Exception {
+	 List<MPRuleAssignmentDto> getMPRuleAssignmentList(Integer contractId) throws Exception {
 		logger.info("MPRulesAssignmentController -> getMPRuleAssignmentList");
 		return this.mpRuleAssignmentService.getMPRuleAssignmentList(contractId);
 	}

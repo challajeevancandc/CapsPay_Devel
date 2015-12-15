@@ -20,10 +20,10 @@ public class DeductionType implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Deduction_Type_Id")
-	private Long deductionTypeId;
+	private Integer deductionTypeId;
 
 	@Column(name = "Deduction_Class_Id")
-	private Long deductionClassId;
+	private Integer deductionClassId;
 
 	@Column(name = "Deduction_Type")
 	private String deductionType;
@@ -89,21 +89,21 @@ public class DeductionType implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getDeductionTypeId() {
+	public Integer getDeductionTypeId() {
 		return deductionTypeId;
 	}
 
-	public void setDeductionTypeId(Long deductionTypeId) {
+	public void setDeductionTypeId(Integer deductionTypeId) {
 		this.deductionTypeId = deductionTypeId;
 	}
 
-	public Long getDeductionClassId() {
+	public Integer getDeductionClassId() {
 		return deductionClassId;
 	}
 
-	public void setDeductionClassId(Long deductionClassId) {
+	public void setDeductionClassId(Integer deductionClassId) {
 		this.deductionClassId = deductionClassId;
 	}
 
@@ -275,11 +275,11 @@ public class DeductionType implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -35,7 +35,7 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 	ClientExpenseCostCodeDao clientExpenseCostCodeDao;
 
 	@Override
-	public List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(Long clientId, Long contractId) throws Exception {
+	public List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(Integer clientId, Integer contractId) throws Exception {
 		logger.info("ClientExpenseCostCodeServiceImpl -> getClientExpenseCostCodeList");
 		List<ClientExpenseCostCodeDto> ClientExpenseCostCodeDtoList = new ArrayList<ClientExpenseCostCodeDto>();
 		try {

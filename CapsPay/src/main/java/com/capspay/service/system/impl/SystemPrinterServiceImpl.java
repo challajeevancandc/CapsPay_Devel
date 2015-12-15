@@ -72,7 +72,7 @@ public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			systemPrinter.setUpdateDatetime(new Date());
 			if (systemPrinter.getOfficeId() == null) {
-				systemPrinter.setOfficeId(0L);
+				systemPrinter.setOfficeId(0);
 			}
 			systemPrinter = this.systemPrinterDao.saveOrUpateSystemPrinters(systemPrinter);
 			BeanUtils.copyProperties(systemPrinter, systemPrinterDto);

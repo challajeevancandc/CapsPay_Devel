@@ -29,7 +29,7 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
     private SqlSessionTemplate sessionTemplate;
 
     @Override
-    public List<ProjectEmployeeDto> getProjectEmployeeList(Long projectId, Long projectEmployeeId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
+    public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer projectEmployeeId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
 	logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeList");
 
 	if ((sortColumn == null) || (sortColumn.length() < 1)) {
@@ -59,13 +59,13 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
     }
 
     @Override
-    public Long getTotalProjectEmployee(Long projectId) {
+    public Integer getTotalProjectEmployee(Integer projectId) {
 	logger.info("ProjectEmployeeDaoImpl -> getTotalProjectEmployee");
 	return sessionTemplate.selectOne("projectEmployeeSqlMap.getTotalProjectEmployee", projectId);
     }
 
     @Override
-    public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Long projectEmployeeId) {
+    public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) {
 	logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeExpenseList");
 	return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeExpenseList", projectEmployeeId);
     }

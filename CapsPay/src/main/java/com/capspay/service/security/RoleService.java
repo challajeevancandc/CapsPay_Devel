@@ -12,6 +12,6 @@ public interface RoleService {
 	
 	SecurityRoleDto saveOrUpdateRoleSecurables(SecurityRoleDto securityRoleDto) throws Exception;
 	
-	List<SecurableDto> getSecurableList(Long securityRoleId) throws Exception;
+	List<SecurableDto> getSecurableList(Integer securityRoleId) throws Exception;
 
 }

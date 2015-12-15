@@ -19,13 +19,13 @@ public class ExpenseScaleRate implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Expense_Scale_Rate_Id")
-	private Long expenseScaleRateId;
+	private Integer expenseScaleRateId;
 
 	@Column(name = "Expense_Definition_Id")
-	private Long expenseDefinitionId;
+	private Integer expenseDefinitionId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Scale_Rate")
 	private Double scaleRate;
@@ -40,29 +40,29 @@ public class ExpenseScaleRate implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getExpenseScaleRateId() {
+	public Integer getExpenseScaleRateId() {
 		return expenseScaleRateId;
 	}
 
-	public void setExpenseScaleRateId(Long expenseScaleRateId) {
+	public void setExpenseScaleRateId(Integer expenseScaleRateId) {
 		this.expenseScaleRateId = expenseScaleRateId;
 	}
 
-	public Long getExpenseDefinitionId() {
+	public Integer getExpenseDefinitionId() {
 		return expenseDefinitionId;
 	}
 
-	public void setExpenseDefinitionId(Long expenseDefinitionId) {
+	public void setExpenseDefinitionId(Integer expenseDefinitionId) {
 		this.expenseDefinitionId = expenseDefinitionId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -98,11 +98,11 @@ public class ExpenseScaleRate implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 }

@@ -24,10 +24,10 @@ public class ConsecDayRuleAssignment implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hg_Consec_Day_Rule_Assignment_Id")
-	private Long consecutiveDayRuleAssignmentId;
+	private Integer consecutiveDayRuleAssignmentId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Unworked_Day_Type")
 	private String dayType;
@@ -42,13 +42,13 @@ public class ConsecDayRuleAssignment implements Serializable {
 	private String dayOfWeek;
 
 	@Column(name = "Union_Contract_Id")
-	private Long contractUnionId;
+	private Integer contractUnionId;
 
 	@Column(name = "Schedule_Id")
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleId;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 	@Column(name = "Contract_Type")
 	private String contractType;
@@ -69,7 +69,7 @@ public class ConsecDayRuleAssignment implements Serializable {
 	private String projectSpecialRule;
 
 	@Column(name = "Hg_Consec_Day_Rule_Id")
-	private Long consecutiveDayRuleId;
+	private Integer consecutiveDayRuleId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -81,21 +81,21 @@ public class ConsecDayRuleAssignment implements Serializable {
 	private Integer updateCount;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getConsecutiveDayRuleAssignmentId() {
+	public Integer getConsecutiveDayRuleAssignmentId() {
 		return consecutiveDayRuleAssignmentId;
 	}
 
-	public void setConsecutiveDayRuleAssignmentId(Long consecutiveDayRuleAssignmentId) {
+	public void setConsecutiveDayRuleAssignmentId(Integer consecutiveDayRuleAssignmentId) {
 		this.consecutiveDayRuleAssignmentId = consecutiveDayRuleAssignmentId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -131,27 +131,27 @@ public class ConsecDayRuleAssignment implements Serializable {
 		this.dayOfWeek = dayOfWeek;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -203,11 +203,11 @@ public class ConsecDayRuleAssignment implements Serializable {
 		this.projectSpecialRule = projectSpecialRule;
 	}
 
-	public Long getConsecutiveDayRuleId() {
+	public Integer getConsecutiveDayRuleId() {
 		return consecutiveDayRuleId;
 	}
 
-	public void setConsecutiveDayRuleId(Long consecutiveDayRuleId) {
+	public void setConsecutiveDayRuleId(Integer consecutiveDayRuleId) {
 		this.consecutiveDayRuleId = consecutiveDayRuleId;
 	}
 
@@ -235,11 +235,11 @@ public class ConsecDayRuleAssignment implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

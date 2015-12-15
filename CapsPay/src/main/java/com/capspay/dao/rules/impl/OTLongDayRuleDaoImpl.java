@@ -40,7 +40,7 @@ public class OTLongDayRuleDaoImpl implements OTLongDayRuleDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	/**
-	 * Get OT Long Day Rule list for combo
+	 * Get OT Integer Day Rule list for combo
 	 */
 	@Override
 	@SuppressWarnings("unchecked")
@@ -56,13 +56,13 @@ public class OTLongDayRuleDaoImpl implements OTLongDayRuleDao {
 	}
 
 	@Override
-	public List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(final Long otLongDayRuleId) {
+	public List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(final Integer otLongDayRuleId) {
 		logger.info("OTLongDayRuleDaoImpl -> getOtLongDayRuleEfectiveDateList");
 		return sessionTemplate.selectList("otLongDayRuleSqlMap.getOtLongDayRuleEfectiveDateList", otLongDayRuleId);
 	}
 	
 	@Override
-	public List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(final Date effectiveDate, final Long otLongDayRuleId) {
+	public List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(final Date effectiveDate, final Integer otLongDayRuleId) {
 		logger.info("OTLongDayRuleDaoImpl -> getOTLongDayRuleDetailList");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("effectiveDate", effectiveDate);

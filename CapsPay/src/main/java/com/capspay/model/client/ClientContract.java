@@ -19,13 +19,13 @@ public class ClientContract implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Client_Contract_Id")
-	private Long clientContractId;
+	private Integer clientContractId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Is_Deleted")
 	private int deleted;
@@ -37,21 +37,21 @@ public class ClientContract implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getClientContractId() {
+	public Integer getClientContractId() {
 		return clientContractId;
 	}
 
-	public void setClientContractId(Long clientContractId) {
+	public void setClientContractId(Integer clientContractId) {
 		this.clientContractId = clientContractId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
@@ -67,15 +67,15 @@ public class ClientContract implements Serializable {
 		return updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -91,7 +91,7 @@ public class ClientContract implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

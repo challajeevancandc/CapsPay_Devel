@@ -6,7 +6,7 @@ import java.util.Date;
 public class ClientDto implements Serializable {
 	private static final long serialVersionUID = 2756616980932534265L;
 
-	private Long 	clientId;
+	private Integer 	clientId;
 	private String 	clientName;
 	private String 	clientType;
 	private Integer trackingKeySetId;
@@ -40,20 +40,20 @@ public class ClientDto implements Serializable {
 	private String 	checkStubDetail;
 	private String 	creditTerms;
 	private String 	creditLimit;
-	private Long 	eorId;
-	private Long 	clientParentId;
+	private Integer 	eorId;
+	private Integer 	clientParentId;
 	private Integer isUseShowMaint;
 	private Integer isCalcFlatPercent;
 	private Integer isActive;
-	private Long 	reportGroupId;
-	private Long 	diskFormatId;
-	private Long 	costGroupId;
-	private Long 	productLineId;
-	private Long 	wcGroupId;
+	private Integer 	reportGroupId;
+	private Integer 	diskFormatId;
+	private Integer 	costGroupId;
+	private Integer 	productLineId;
+	private Integer 	wcGroupId;
 	private String 	homeVenue;
 	private String 	externalClientId;
 	private Integer externalClientIdLen;
-	private Long 	clientBillingPoolId;
+	private Integer 	clientBillingPoolId;
 	private Date 	createDate;
 	private Integer wageBasePerClient;
 	private String 	feinNumber;
@@ -61,17 +61,17 @@ public class ClientDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date 	updateDatetime = new Date();
-	private Long 	updateUser;
-	private Long 	projectCount;
-	private Long 	invoiceCount;
+	private Integer 	updateUser;
+	private Integer 	projectCount;
+	private Integer 	invoiceCount;
 	private Integer isEgnyte = 0;
 	private String  updateUserId;
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -340,19 +340,19 @@ public class ClientDto implements Serializable {
 		this.creditLimit = creditLimit;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
-	public Long getClientParentId() {
+	public Integer getClientParentId() {
 		return clientParentId;
 	}
 
-	public void setClientParentId(Long clientParentId) {
+	public void setClientParentId(Integer clientParentId) {
 		this.clientParentId = clientParentId;
 	}
 
@@ -380,43 +380,43 @@ public class ClientDto implements Serializable {
 		this.isActive = isActive;
 	}
 
-	public Long getReportGroupId() {
+	public Integer getReportGroupId() {
 		return reportGroupId;
 	}
 
-	public void setReportGroupId(Long reportGroupId) {
+	public void setReportGroupId(Integer reportGroupId) {
 		this.reportGroupId = reportGroupId;
 	}
 
-	public Long getDiskFormatId() {
+	public Integer getDiskFormatId() {
 		return diskFormatId;
 	}
 
-	public void setDiskFormatId(Long diskFormatId) {
+	public void setDiskFormatId(Integer diskFormatId) {
 		this.diskFormatId = diskFormatId;
 	}
 
-	public Long getCostGroupId() {
+	public Integer getCostGroupId() {
 		return costGroupId;
 	}
 
-	public void setCostGroupId(Long costGroupId) {
+	public void setCostGroupId(Integer costGroupId) {
 		this.costGroupId = costGroupId;
 	}
 
-	public Long getProductLineId() {
+	public Integer getProductLineId() {
 		return productLineId;
 	}
 
-	public void setProductLineId(Long productLineId) {
+	public void setProductLineId(Integer productLineId) {
 		this.productLineId = productLineId;
 	}
 
-	public Long getWcGroupId() {
+	public Integer getWcGroupId() {
 		return wcGroupId;
 	}
 
-	public void setWcGroupId(Long wcGroupId) {
+	public void setWcGroupId(Integer wcGroupId) {
 		this.wcGroupId = wcGroupId;
 	}
 
@@ -444,11 +444,11 @@ public class ClientDto implements Serializable {
 		this.externalClientIdLen = externalClientIdLen;
 	}
 
-	public Long getClientBillingPoolId() {
+	public Integer getClientBillingPoolId() {
 		return clientBillingPoolId;
 	}
 
-	public void setClientBillingPoolId(Long clientBillingPoolId) {
+	public void setClientBillingPoolId(Integer clientBillingPoolId) {
 		this.clientBillingPoolId = clientBillingPoolId;
 	}
 
@@ -508,27 +508,27 @@ public class ClientDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
-	public Long getProjectCount() {
+	public Integer getProjectCount() {
 		return projectCount;
 	}
 
-	public void setProjectCount(Long projectCount) {
+	public void setProjectCount(Integer projectCount) {
 		this.projectCount = projectCount;
 	}
 
-	public Long getInvoiceCount() {
+	public Integer getInvoiceCount() {
 		return invoiceCount;
 	}
 
-	public void setInvoiceCount(Long invoiceCount) {
+	public void setInvoiceCount(Integer invoiceCount) {
 		this.invoiceCount = invoiceCount;
 	}
 

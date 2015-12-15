@@ -72,7 +72,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 			BeanUtils.copyProperties(expenseDefinitionDto, expenseDefinition);
 
 			if (expenseDefinition.getExpenseDefinitionId() == null || expenseDefinition.getExpenseDefinitionId() <= 0) {
-				expenseDefinition.setExpenseDefinitionId(0L);
+				expenseDefinition.setExpenseDefinitionId(0);
 				expenseDefinition.setUpdateCount(0);
 			} else {
 				expenseDefinition.setUpdateCount(expenseDefinitionDto.getUpdateCount() + 1);

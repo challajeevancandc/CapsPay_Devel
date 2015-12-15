@@ -29,13 +29,13 @@ public class ClientBillingSui implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Client_Sui_Id")
-	private Long clientBillingSuiId;
+	private Integer clientBillingSuiId;
 	
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 	
 	@Column(name = "Eor_Id")
-	private Long eorId;
+	private Integer eorId;
 	
 	@Column(name = "State")
 	private String state;
@@ -68,32 +68,32 @@ public class ClientBillingSui implements Serializable {
 	private Integer updateCount;
 	
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 	
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 	
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getClientBillingSuiId() {
+	public Integer getClientBillingSuiId() {
 		return clientBillingSuiId;
 	}
 
-	public void setClientBillingSuiId(Long clientBillingSuiId) {
+	public void setClientBillingSuiId(Integer clientBillingSuiId) {
 		this.clientBillingSuiId = clientBillingSuiId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -177,11 +177,11 @@ public class ClientBillingSui implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

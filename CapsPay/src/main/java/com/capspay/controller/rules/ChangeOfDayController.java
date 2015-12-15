@@ -55,7 +55,7 @@ public class ChangeOfDayController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/changeOfDayController/getChangeOfDayEfectiveDateComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getChangeOfDayEfectiveDateComboList(final Long changeOfDayRuleId) throws Exception {
+	List<RulesEffectiveDateComboDto> getChangeOfDayEfectiveDateComboList(final Integer changeOfDayRuleId) throws Exception {
 		logger.info("ChangeOfDayController -> getChangeOfDayEfectiveDateComboList");
 		List<RulesEffectiveDateComboDto> changeOfDayRuleDto = this.changeOfDayService.getChangeOfDayEffectiveDateList(changeOfDayRuleId);
 		return changeOfDayRuleDto;
@@ -71,7 +71,7 @@ public class ChangeOfDayController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/changeOfDayController/getChangeOfDayRulesDetailsList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetailsList(final Long changeOfDayRuleId, final  String effectiveDate) throws Exception {
+	List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetailsList(final Integer changeOfDayRuleId, final  String effectiveDate) throws Exception {
 		logger.info("ChangeOfDayController -> getChangeOfDayRulesDetailsList");
 		List<ChangeOfDayRuleDetailDto> changeOfDayRuleDetailDtoList = this.changeOfDayService.getChangeOfDayRuleDetailList(changeOfDayRuleId, effectiveDate);
 		return changeOfDayRuleDetailDtoList;

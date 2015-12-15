@@ -22,10 +22,10 @@ public class DeductionLimit implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Deduction_Limit_Id")
-	private Long deductionLimitId;
+	private Integer deductionLimitId;
 	
 	@Column(name = "Symmetry_Tax_Id")
-	private Long symmetryTaxId;
+	private Integer symmetryTaxId;
 	
 	@Column(name = "Year")
 	private Integer year;
@@ -52,22 +52,22 @@ public class DeductionLimit implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 	
 	
-	public Long getDeductionLimitId() {
+	public Integer getDeductionLimitId() {
 		return deductionLimitId;
 	}
 
-	public void setDeductionLimitId(Long deductionLimitId) {
+	public void setDeductionLimitId(Integer deductionLimitId) {
 		this.deductionLimitId = deductionLimitId;
 	}
 
-	public Long getSymmetryTaxId() {
+	public Integer getSymmetryTaxId() {
 		return symmetryTaxId;
 	}
 
-	public void setSymmetryTaxId(Long symmetryTaxId) {
+	public void setSymmetryTaxId(Integer symmetryTaxId) {
 		this.symmetryTaxId = symmetryTaxId;
 	}
 
@@ -135,11 +135,11 @@ public class DeductionLimit implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -7,8 +7,8 @@ public class EorSUIDto implements Serializable {
 
 	private static final long serialVersionUID = -7209188524098139600L;
 
-	private Long eorSuiId;
-	private Long eorId;
+	private Integer eorSuiId;
+	private Integer eorId;
 	private String state;
 	private Integer year;
 	private Double rate;
@@ -20,22 +20,22 @@ public class EorSUIDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private Boolean success = false;
 
-	public Long getEorSuiId() {
+	public Integer getEorSuiId() {
 		return eorSuiId;
 	}
 
-	public void setEorSuiId(Long eorSuiId) {
+	public void setEorSuiId(Integer eorSuiId) {
 		this.eorSuiId = eorSuiId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -128,11 +128,11 @@ public class EorSUIDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

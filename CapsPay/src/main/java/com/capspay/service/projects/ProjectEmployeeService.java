@@ -7,11 +7,11 @@ import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 
 public interface ProjectEmployeeService {
 
-    List<ProjectEmployeeDto> getProjectEmployeeList(Long projectId, Long projectEmployeeId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
+    List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer projectEmployeeId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
 
-    Long getTotalProjectEmployee(Long projectId) throws Exception;
+    Integer getTotalProjectEmployee(Integer projectId) throws Exception;
 
-    List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Long projectEmployeeId) throws Exception;
+    List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) throws Exception;
 
     ProjectEmployeeExpenseDto saveOrUpdateProjectEmployeeExpense(ProjectEmployeeExpenseDto projectEmployeeExpenseDto) throws Exception;
 }

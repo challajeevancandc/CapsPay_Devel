@@ -11,11 +11,11 @@ public interface NonSymmetryTaxDao {
 
 	List<NonSymmetryTaxDto> getNonSymmetryTaxList();
 
-	List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Long nonSymmetryTaxId);
+	List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Integer nonSymmetryTaxId);
 
 	NonSymmetryTax saveOrUpdateNonSymmetryTax(NonSymmetryTax nonSymmetryTax);
 
-	void deleteNonSymmetryTaxClientListForTax(Long nonSymmetryTaxId,Integer updateUser);
+	void deleteNonSymmetryTaxClientListForTax(Integer nonSymmetryTaxId,Integer updateUser);
 
 	NonSymmetryTaxClient saveNonSymmetryTaxClient(NonSymmetryTaxClient nonSymmetryTaxClient);
 }

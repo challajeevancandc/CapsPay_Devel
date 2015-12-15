@@ -12,10 +12,10 @@ public class ClientFeesDto implements Serializable {
 
 	private static final long serialVersionUID = -982964397055767872L;
 
-	private Long clientFeeId;
-	private Long clientId;
+	private Integer clientFeeId;
+	private Integer clientId;
 	private String costCode;
-	private Long feeTypeId;
+	private Integer feeTypeId;
 	private BigDecimal minimumInvoiceAmount;
 	private BigDecimal minimumPersonInvoiceAmount;
 	private int notBeforeClientPayrollWeeks;
@@ -40,19 +40,19 @@ public class ClientFeesDto implements Serializable {
 	private BigDecimal defaultRate;
 	private String description;
 
-	public Long getClientFeeId() {
+	public Integer getClientFeeId() {
 		return clientFeeId;
 	}
 
-	public void setClientFeeId(Long clientFeeId) {
+	public void setClientFeeId(Integer clientFeeId) {
 		this.clientFeeId = clientFeeId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -64,11 +64,11 @@ public class ClientFeesDto implements Serializable {
 		this.costCode = costCode;
 	}
 
-	public Long getFeeTypeId() {
+	public Integer getFeeTypeId() {
 		return feeTypeId;
 	}
 
-	public void setFeeTypeId(Long feeTypeId) {
+	public void setFeeTypeId(Integer feeTypeId) {
 		this.feeTypeId = feeTypeId;
 	}
 

@@ -30,7 +30,7 @@ public class ContractUnionScheduleOccupationScaleController extends ErrorHandlin
 
 	@RequestMapping(value = "/contractUnionScheduleOccupationScaleController/getContractUnionScheduleOccupationScaleList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(Long contractUnionScheduleOccupationId) throws Exception {
+	List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(Integer contractUnionScheduleOccupationId) throws Exception {
 		List<ContractUnionScheduleOccupationScaleDto> occupationScaleDtoList = null;
 		logger.info("ContractUnionScheduleOccupationScaleController -> getContractUnionScheduleOccupationScaleList");
 		try {

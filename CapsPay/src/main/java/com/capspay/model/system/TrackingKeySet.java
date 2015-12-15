@@ -25,7 +25,7 @@ public class TrackingKeySet implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Tracking_Key_Set_Id")
-	private Long trackingKeySetId;
+	private Integer trackingKeySetId;
 
 	@Column(name = "Set_Name")
 	private String setName;
@@ -130,13 +130,13 @@ public class TrackingKeySet implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getTrackingKeySetId() {
+	public Integer getTrackingKeySetId() {
 		return trackingKeySetId;
 	}
 
-	public void setTrackingKeySetId(Long trackingKeySetId) {
+	public void setTrackingKeySetId(Integer trackingKeySetId) {
 		this.trackingKeySetId = trackingKeySetId;
 	}
 
@@ -412,11 +412,11 @@ public class TrackingKeySet implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

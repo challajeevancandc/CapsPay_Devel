@@ -19,5 +19,5 @@ public interface EorDao {
 
 	List<Eor> getEorComboList(String filterParam);
 	
-	List<EorStatus> getEorStatusList(Long eorId);
+	List<EorStatus> getEorStatusList(Integer eorId);
 }

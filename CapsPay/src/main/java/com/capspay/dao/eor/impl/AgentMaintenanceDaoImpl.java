@@ -57,7 +57,7 @@ public class AgentMaintenanceDaoImpl implements AgentMaintenanceDao {
 	}
 
 	@Override
-	public Long getTotalAgentMaintenance() {
+	public Integer getTotalAgentMaintenance() {
 		logger.info("AgentMaintenanceDaoImpl -> getTotalAgentMaintenance");
 		return sessionTemplate.selectOne("agentMaintenanceSqlMap.getTotalAgentMaintenance");
 	}

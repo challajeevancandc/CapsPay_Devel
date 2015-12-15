@@ -7,11 +7,11 @@ public class ReportGroupDetailDto implements Serializable {
 
 	private static final long serialVersionUID = 3999124220098002190L;
 
-	private Long reportGroupDetailId;
+	private Integer reportGroupDetailId;
 
-	private Long reportGroupId;
+	private Integer reportGroupId;
 
-	private Long reportId;
+	private Integer reportId;
 
 	private String reportName;
 
@@ -33,7 +33,7 @@ public class ReportGroupDetailDto implements Serializable {
 
 	private Date updateDatetime;
 
-	private Long updateUser;
+	private Integer updateUser;
 
 	private String userId;
 
@@ -71,27 +71,27 @@ public class ReportGroupDetailDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public Long getReportGroupDetailId() {
+	public Integer getReportGroupDetailId() {
 		return reportGroupDetailId;
 	}
 
-	public void setReportGroupDetailId(Long reportGroupDetailId) {
+	public void setReportGroupDetailId(Integer reportGroupDetailId) {
 		this.reportGroupDetailId = reportGroupDetailId;
 	}
 
-	public Long getReportGroupId() {
+	public Integer getReportGroupId() {
 		return reportGroupId;
 	}
 
-	public void setReportGroupId(Long reportGroupId) {
+	public void setReportGroupId(Integer reportGroupId) {
 		this.reportGroupId = reportGroupId;
 	}
 
-	public Long getReportId() {
+	public Integer getReportId() {
 		return reportId;
 	}
 
-	public void setReportId(Long reportId) {
+	public void setReportId(Integer reportId) {
 		this.reportId = reportId;
 	}
 
@@ -159,11 +159,11 @@ public class ReportGroupDetailDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

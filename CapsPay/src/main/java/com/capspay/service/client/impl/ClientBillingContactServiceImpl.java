@@ -36,7 +36,7 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 	ClientBillingContactDao clientBillingContactDao;
 
 	@Override
-	public List<ClientBillingContactDto> getClientBillingContactList(Long clientId) throws Exception {
+	public List<ClientBillingContactDto> getClientBillingContactList(Integer clientId) throws Exception {
 		logger.info("ClientBillingContactServiceImpl -> getClientBillingContactList");
 		List<ClientBillingContactDto> clientBillingContactList = new ArrayList<ClientBillingContactDto>();
 		try {
@@ -81,7 +81,7 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 	}
 
 	@Override
-	public List<ClientBillingContactDto> getClientBillingContactComboList(Long clientId) throws Exception {
+	public List<ClientBillingContactDto> getClientBillingContactComboList(Integer clientId) throws Exception {
 		logger.info("ClientBillingContactServiceImpl -> getClientBillingContactComboList");
 		List<ClientBillingContactDto> clientBillingContactComboList = new ArrayList<ClientBillingContactDto>();
 		try {

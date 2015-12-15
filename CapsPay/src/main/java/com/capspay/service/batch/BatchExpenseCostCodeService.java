@@ -6,7 +6,7 @@ import com.capspay.dto.batch.BatchExpenseCostCodeDto;
 
 public interface BatchExpenseCostCodeService {
 
-	List<BatchExpenseCostCodeDto> getBatchExpenseCostCodeList(Long batchId, Long contractId) throws Exception;
+	List<BatchExpenseCostCodeDto> getBatchExpenseCostCodeList(Integer batchId, Integer contractId) throws Exception;
 
 	BatchExpenseCostCodeDto saveOrUpdateBatchExpenseCostCode(BatchExpenseCostCodeDto batchExpenseCostCodeDto) throws Exception;
 }

@@ -28,7 +28,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 	WorkZoneDao workZoneDao;
 
 	@Override
-	public List<WorkZoneDto> getWorkZoneList(String contractType, Long unionLocalId) throws Exception {
+	public List<WorkZoneDto> getWorkZoneList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneList");
 		try {
 			List<WorkZone> workZoneList = workZoneDao.getWorkZoneList(contractType, unionLocalId);
@@ -65,7 +65,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 				workZone.setUpdateCount(workZoneDto.getUpdateCount() + 1);
 			}
 			if (workZone.getUnionLocalId() == null) {
-				workZone.setUnionLocalId(0L);
+				workZone.setUnionLocalId(0);
 			}
 			workZone.setUpdateDatetime(new Date());
 			workZone = this.workZoneDao.saveOrUpateWorkZone(workZone);
@@ -78,7 +78,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId) throws Exception {
+	public List<WorkZoneDto> getWorkZoneComboList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneComboList");
 		try {
 			List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
@@ -86,7 +86,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 				contractType = ApplicationConstants.EMPTY_STRING;
 			}
 			if (unionLocalId == null) {
-				unionLocalId = 0L;
+				unionLocalId = 0;
 			}
 			WorkZoneDtoList = workZoneDao.getWorkZoneComboList(contractType, unionLocalId);
 			return WorkZoneDtoList;

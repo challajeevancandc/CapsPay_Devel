@@ -33,13 +33,13 @@ public class WcGroupDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Wc_State_Id")
-	private Long wcGroupDetailId;
+	private Integer wcGroupDetailId;
 	
 	@Column(name = "Wc_Group_Id")
-	private Long wcGroupId;
+	private Integer wcGroupId;
 	
 	@Column(name = "Wc_Code_Id")
-	private Long wcCodeId;
+	private Integer wcCodeId;
 	
 	@Column(name = "State")
 	private String state;
@@ -75,33 +75,33 @@ public class WcGroupDetail implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Wc_Code_Id", updatable = false, insertable = false)
 	WcCode wcCodeObj;
 	
-	public Long getWcGroupDetailId() {
+	public Integer getWcGroupDetailId() {
 		return wcGroupDetailId;
 	}
 
-	public void setWcGroupDetailId(Long wcGroupDetailId) {
+	public void setWcGroupDetailId(Integer wcGroupDetailId) {
 		this.wcGroupDetailId = wcGroupDetailId;
 	}
 
-	public Long getWcGroupId() {
+	public Integer getWcGroupId() {
 		return wcGroupId;
 	}
 
-	public void setWcGroupId(Long wcGroupId) {
+	public void setWcGroupId(Integer wcGroupId) {
 		this.wcGroupId = wcGroupId;
 	}
 
-	public Long getWcCodeId() {
+	public Integer getWcCodeId() {
 		return wcCodeId;
 	}
 
-	public void setWcCodeId(Long wcCodeId) {
+	public void setWcCodeId(Integer wcCodeId) {
 		this.wcCodeId = wcCodeId;
 	}
 
@@ -193,11 +193,11 @@ public class WcGroupDetail implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

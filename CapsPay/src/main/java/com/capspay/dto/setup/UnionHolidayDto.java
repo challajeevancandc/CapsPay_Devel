@@ -7,47 +7,47 @@ public class UnionHolidayDto implements Serializable {
 
 	private static final long serialVersionUID = -946006839395202468L;
 
-	private Long unionHolidayId;
-	private Long holidayDefinitionId;
-	private Long contractId;
-	private Long unionLocalId;
+	private Integer unionHolidayId;
+	private Integer holidayDefinitionId;
+	private Integer contractId;
+	private Integer unionLocalId;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	private String holidayCode;
 	private String holidayName;
 	private String userId;
 
-	public Long getUnionHolidayId() {
+	public Integer getUnionHolidayId() {
 		return unionHolidayId;
 	}
 
-	public void setUnionHolidayId(Long unionHolidayId) {
+	public void setUnionHolidayId(Integer unionHolidayId) {
 		this.unionHolidayId = unionHolidayId;
 	}
 
-	public Long getHolidayDefinitionId() {
+	public Integer getHolidayDefinitionId() {
 		return holidayDefinitionId;
 	}
 
-	public void setHolidayDefinitionId(Long holidayDefinitionId) {
+	public void setHolidayDefinitionId(Integer holidayDefinitionId) {
 		this.holidayDefinitionId = holidayDefinitionId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -75,11 +75,11 @@ public class UnionHolidayDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

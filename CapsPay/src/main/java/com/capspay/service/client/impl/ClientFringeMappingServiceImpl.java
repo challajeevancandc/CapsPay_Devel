@@ -33,7 +33,7 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 	ClientFringeMappingDao clientFringeMappingDao;
 
 	@Override
-	public List<ClientFringeMappingDto> getAllClientFringeMappingList(Long clientId, Long fringeRuleId) throws Exception {
+	public List<ClientFringeMappingDto> getAllClientFringeMappingList(Integer clientId, Integer fringeRuleId) throws Exception {
 		logger.info("ClientFringeMappingServiceImpl-> getAllClientFringeMappingList");
 		try {
 			return clientFringeMappingDao.getAllClientFringeMappingList(clientId, fringeRuleId);
@@ -58,7 +58,7 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 			if (clientFringeMappingDto.getDayKeys().equalsIgnoreCase("All")) {
 				if (clientFringeMappingDto.getDeleted() == 0) {
 					if (clientFringeMappingDto.getClientFringeMappingId() == null || clientFringeMappingDto.getClientFringeMappingId().equals(ApplicationConstants.EMPTY_STRING) || clientFringeMappingDto.getClientFringeMappingId() <= 0) {
-						clientFringeMappingDto.setClientFringeMappingId(0L);
+						clientFringeMappingDto.setClientFringeMappingId(0);
 					}
 					Integer duplicateSet = this.clientFringeMappingDao.checkForDuplicateSet(clientFringeMappingDto);
 					if (duplicateSet != null && duplicateSet > 0) {
@@ -89,7 +89,7 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 	}
 
 	@Override
-	public List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Long fringeRuleId) throws Exception {
+	public List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Integer fringeRuleId) throws Exception {
 		logger.info("ClientFringeMappingServiceImpl->getFringeLineComboListByFringeRule");
 		try {
 			return clientFringeMappingDao.getFringeLineComboListByFringeRule(fringeRuleId);

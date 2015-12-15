@@ -35,7 +35,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	 * Get Client Coordinators list
 	 */
 	@Override
-	public List<ClientCoordinatorDto> getClientCoordinatorList(final Long clientId) {
+	public List<ClientCoordinatorDto> getClientCoordinatorList(final Integer clientId) {
 		logger.info("ClientCoordinatorDaoIpml -> getClientsComboList");
 		return sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorList", clientId);
 	}
@@ -64,7 +64,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	 */
 	
 	@Override
-	public User getUserById(final Long securityUserId){
+	public User getUserById(final Integer securityUserId){
 		logger.info("ClientCoordinatorsDaoImpl -> getUserById");
 		return entityManager.find(User.class, securityUserId);
 	}
@@ -74,7 +74,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	 */
 	
 	@Override
-	public Client getClientById(final Long clientId){
+	public Client getClientById(final Integer clientId){
 		logger.info("ClientCoordinatorsDaoImpl -> getClientById");
 		return entityManager.find(Client.class, clientId);
 	}
@@ -83,7 +83,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	 * To check Duplicate Coordinator
 	 */
 	@Override
-	public Integer checkDuplicateCoOrdinator(Long clientId, Long securityUserId) {
+	public Integer checkDuplicateCoOrdinator(Integer clientId, Integer securityUserId) {
 		logger.info("ClientCoordinatorsDaoImpl -> checkDuplicateCoOrdinator");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);

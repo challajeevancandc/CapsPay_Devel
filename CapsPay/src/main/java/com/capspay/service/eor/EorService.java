@@ -14,5 +14,5 @@ public interface EorService {
 
 	EorDto saveOrUpdateEor(EorDto eorDto) throws Exception;
 
-	List<EorStatusDto> getEorStatusList(Long eorId) throws Exception;
+	List<EorStatusDto> getEorStatusList(Integer eorId) throws Exception;
 }

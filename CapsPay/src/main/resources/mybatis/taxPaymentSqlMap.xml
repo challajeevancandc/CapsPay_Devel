@@ -4,7 +4,7 @@
 
 <mapper namespace="taxPaymentSqlMap">
     <select id="getTaxPaymentList" resultType="com.capspay.dto.eor.TaxPaymentDto" parameterType="java.util.Map">
-    	  EXEC usp_pr_tax_payments #{eorId},  #{state}, #{taxYear}, #{taxQuarter}
+    	  EXEC capspay.usp_pr_tax_payments #{eorId},  #{state}, #{taxYear}, #{taxQuarter}
     </select>
 </mapper>
 

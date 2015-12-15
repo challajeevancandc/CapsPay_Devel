@@ -33,7 +33,7 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 	CategoryTypeDao categoryTypeDao;
 
 	@Override
-	public List<CategoryTypeDto> getCategoryTypeList(Long eorId) throws Exception {
+	public List<CategoryTypeDto> getCategoryTypeList(Integer eorId) throws Exception {
 		logger.info("CategoryTypeServiceImpl -> getCategoryTypeList");
 		try {
 			List<CategoryType> categoryTypeList = categoryTypeDao.getCategoryTypeList(eorId);
@@ -81,7 +81,7 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long ideor) throws Exception {
+	public List<CategoryTypeComboDto> getCategoryTypeComboList(Integer ideor) throws Exception {
 		logger.info("CategoryTypeServiceImpl -> getCategoryTypeComboList");
 		try {
 			List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboList(ideor);
@@ -93,7 +93,7 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId) throws Exception {
+	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Integer eorId, Integer costGroupId) throws Exception {
 		logger.info("CategoryTypeServiceImpl -> getCategoryTypeComboListByCostGroup");
 		try {
 			List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboListByCostGroup(eorId, costGroupId);

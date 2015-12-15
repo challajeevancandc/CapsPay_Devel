@@ -29,7 +29,7 @@ public class Country implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Iso_Country_Id")
-	private Long id;
+	private Integer id;
 
 	@Column(name = "Display_Order")
 	private String displayOrder;
@@ -40,11 +40,11 @@ public class Country implements Serializable {
 	@Column(name = "Country")
 	private String name;
 
-	public Long getId() {
+	public Integer getId() {
 		return id;
 	}
 
-	public void setId(Long id) {
+	public void setId(Integer id) {
 		this.id = id;
 	}
 

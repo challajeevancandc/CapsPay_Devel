@@ -35,7 +35,7 @@ public class OTRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 	SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-M-dd");
 
 	@Override
-	public List<OTRuleAssignmentDto> getOTRuleAssignmentList(Long contractId) throws Exception {
+	public List<OTRuleAssignmentDto> getOTRuleAssignmentList(Integer contractId) throws Exception {
 		logger.info("OTRuleAssignmentServiceImpl -> getOTRuleAssignmentList");
 		try {
 			List<OTRuleAssignmentDto> otRuleAssignmentDtoList = new ArrayList<OTRuleAssignmentDto>(); 

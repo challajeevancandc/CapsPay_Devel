@@ -27,7 +27,7 @@ public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility 
 	DeductionTypeDao deductionTypeDao;
 
 	@Override
-	public List<DeductionTypeDto> getDeductionTypeList(Long deductionClassId) throws Exception {
+	public List<DeductionTypeDto> getDeductionTypeList(Integer deductionClassId) throws Exception {
 		logger.info("DeductionTypeServiceImpl -> getDeductionTypeList");
 		try {
 			List<DeductionTypeDto> deductionTypeList = this.deductionTypeDao.getDeductionTypeList(deductionClassId);

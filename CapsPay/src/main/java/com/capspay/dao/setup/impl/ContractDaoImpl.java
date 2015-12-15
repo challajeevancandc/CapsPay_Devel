@@ -48,9 +48,9 @@ public class ContractDaoImpl implements ContractDao {
 	}
 
 	@Override
-	public Integer isContractInUse(final Long contractId) {
+	public Integer isContractInUse(final Integer contractId) {
 		logger.info("ContractDaoImpl -> isContractInUse");
-		return sessiontemplate.selectOne("contractSqlMap.isContractInUse", contractId);
+		return sessiontemplate.selectOne("contractSqlMap.getContractInUse", contractId);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -61,9 +61,9 @@ public class ContractDaoImpl implements ContractDao {
 	}
 
 	@Override
-	public void copyContract(Long fromContractId, Long toContractId, Long updateUser) {
+	public void copyContract(Integer fromContractId, Integer toContractId, Integer updateUser) {
 		logger.info("ContractDaoImpl -> copyContract");
-		Query query = entityManager.createNativeQuery("EXEC usp_copy_contract :fromContractId, :toContractId, :updateUser");
+		Query query = entityManager.createNativeQuery("EXEC capspay.usp_copy_contract :fromContractId, :toContractId, :updateUser");
 		query.setParameter("fromContractId", fromContractId);
 		query.setParameter("toContractId", toContractId);
 		query.setParameter("updateUser", updateUser);
@@ -71,7 +71,7 @@ public class ContractDaoImpl implements ContractDao {
 	}
 
 	@Override
-	public List<ContractComboDto> getContractComboListForClient(Long clientId, String contractType, Long projectId) {
+	public List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId) {
 		logger.info("ContractDaoImpl -> getContractComboListForClient");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("clientId", clientId);
@@ -81,7 +81,7 @@ public class ContractDaoImpl implements ContractDao {
 	}
 	
 	@Override
-	public List<ContractTypeComboDto> getContractTypeComboList(Long clientId, Long projectId) {
+	public List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId) {
 		logger.info("ContractDaoImpl -> getContractTypeComboList");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("clientId", clientId);

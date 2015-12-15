@@ -34,7 +34,7 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 	ClientContractDao clientContractDao;
 
 	@Override
-	public List<ClientContractDto> getClientContractsList(final Long clientId) throws Exception {
+	public List<ClientContractDto> getClientContractsList(final Integer clientId) throws Exception {
 		logger.info("ClientContractServiceImpl -> gtClientContractsList");
 		try {
 			return this.clientContractDao.getClientContractsList(clientId);
@@ -110,7 +110,7 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 		logger.info("ClientContractServiceImpl -> checkTargetClientContracts");
 		try {
 			if (clientContractDto.getCopyToClientId() != null && clientContractDto.getCopyToClientId() > 0) {
-				Long inUse = this.clientContractDao.checkTargetClientContracts(clientContractDto);
+				Integer inUse = this.clientContractDao.checkTargetClientContracts(clientContractDto);
 				if (inUse != null && inUse > 0) {
 					clientContractDto.setMessage("The target client already has contracts. If you click OK, they will be deleted and these will be copied.");
 					clientContractDto.setCopyTargetHasContracts(true);
@@ -133,7 +133,7 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 		logger.info("ClientContractServiceImpl -> copyClientContracts");
 		try {
 			if (clientContractDto.getCopyToClientId() != null && clientContractDto.getCopyToClientId() > 0 && !clientContractDto.isCopyTargetOverwrite()) {
-				Long inUse = this.clientContractDao.checkTargetClientContracts(clientContractDto);
+				Integer inUse = this.clientContractDao.checkTargetClientContracts(clientContractDto);
 				if (inUse != null && inUse > 0) {
 					clientContractDto.setMessage("The target client already has contracts. If you click OK, they will be deleted and these will be copied.");
 					clientContractDto.setCopyTargetHasContracts(true);

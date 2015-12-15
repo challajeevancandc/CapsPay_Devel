@@ -37,7 +37,7 @@ public class Salesperson implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Sales_Person_Id")
-	private Long salespersonId;
+	private Integer salespersonId;
 
 	@Column(name = "Salesperson_Code")
 	private String salespersonCode;
@@ -61,13 +61,13 @@ public class Salesperson implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getSalespersonId() {
+	public Integer getSalespersonId() {
 		return salespersonId;
 	}
 
-	public void setSalespersonId(Long salespersonId) {
+	public void setSalespersonId(Integer salespersonId) {
 		this.salespersonId = salespersonId;
 	}
 
@@ -127,11 +127,11 @@ public class Salesperson implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

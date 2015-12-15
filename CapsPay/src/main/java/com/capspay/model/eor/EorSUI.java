@@ -39,10 +39,10 @@ public class EorSUI implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Eor_Sui_Id")
-	private Long eorSuiId;
+	private Integer eorSuiId;
 
 	@Column(name = "Eor_Id")
-	private Long eorId;
+	private Integer eorId;
 
 	@Column(name = "State")
 	private String state;
@@ -78,21 +78,21 @@ public class EorSUI implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getEorSuiId() {
+	public Integer getEorSuiId() {
 		return eorSuiId;
 	}
 
-	public void setEorSuiId(Long eorSuiId) {
+	public void setEorSuiId(Integer eorSuiId) {
 		this.eorSuiId = eorSuiId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -184,11 +184,11 @@ public class EorSUI implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

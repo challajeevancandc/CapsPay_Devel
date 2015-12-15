@@ -31,7 +31,7 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long eorId) {
+	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Integer eorId) {
 		logger.info("SignatoryMaintenanceDaoImpl -> getSignatoryMaintenanceList");
 		return sessionTemplate.selectList("signatoryMaintenanceSqlMap.getSignatoryMaintenanceList", eorId);
 	}
