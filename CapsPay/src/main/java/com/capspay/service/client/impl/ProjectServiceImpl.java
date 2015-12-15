@@ -210,12 +210,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
 
 	    if (project.getDeleted() != 1) {
 		ProjectLocationDto projectLocationDto = new ProjectLocationDto();
-
-		if (projectDto.getLocationId1() < 0) {
+		// Project Location 1
+		if (projectDto.getLocationId1() != null) {
 		    if (projectDto.getProjectLocationId1() == null || projectDto.getProjectLocationId1() <= 0) {
 			projectLocationDto.setProjectLocationId(null);
 			projectLocationDto.setUpdateCount(0);
 		    } else {
+			projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId1());
 			projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount1());
 		    }
 
@@ -227,6 +228,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
 		    projectLocationDto.setGeocode(projectDto.getLocationGeocode1());
 		    projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
 		    projectLocationDto.setUpdateDatetime(new Date());
+		    projectLocationDto.setDeleted(0);
 		    
 		    projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 		    
@@ -236,6 +238,99 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
 		    } else {
 			projectDto.setProjectLocationId1(projectLocationDto.getProjectLocationId());
 			projectDto.setProjectLocationUpdateCount1(projectLocationDto.getUpdateCount());
+		    }
+		}
+		
+		// Project Location 2
+		if (projectDto.getLocationId2() != null) {
+		    if (projectDto.getProjectLocationId2() == null || projectDto.getProjectLocationId2() <= 0) {
+			projectLocationDto.setProjectLocationId(null);
+			projectLocationDto.setUpdateCount(0);
+		    } else {
+			projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId2());
+			projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount2());
+		    }
+
+		    projectLocationDto.setProjectId(projectDto.getProjectId());
+		    projectLocationDto.setLocationId(projectDto.getLocationId2());
+		    projectLocationDto.setZip(projectDto.getLocationZip2());
+		    projectLocationDto.setState(projectDto.getLocationState2());
+		    projectLocationDto.setCountry(projectDto.getLocationCountry2());
+		    projectLocationDto.setGeocode(projectDto.getLocationGeocode2());
+		    projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
+		    projectLocationDto.setUpdateDatetime(new Date());
+		    projectLocationDto.setDeleted(0);
+		    
+		    projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+		    
+		    if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {
+			projectDto.setMessage("Project Location 2 ERROR");
+			return projectDto;
+		    } else {
+			projectDto.setProjectLocationId2(projectLocationDto.getProjectLocationId());
+			projectDto.setProjectLocationUpdateCount2(projectLocationDto.getUpdateCount());
+		    }
+		}
+		
+		// Project Location 3
+		if (projectDto.getLocationId3() != null) {
+		    if (projectDto.getProjectLocationId3() == null || projectDto.getProjectLocationId3() <= 0) {
+			projectLocationDto.setProjectLocationId(null);
+			projectLocationDto.setUpdateCount(0);
+		    } else {
+			projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId3());
+			projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount3());
+		    }
+
+		    projectLocationDto.setProjectId(projectDto.getProjectId());
+		    projectLocationDto.setLocationId(projectDto.getLocationId3());
+		    projectLocationDto.setZip(projectDto.getLocationZip3());
+		    projectLocationDto.setState(projectDto.getLocationState3());
+		    projectLocationDto.setCountry(projectDto.getLocationCountry3());
+		    projectLocationDto.setGeocode(projectDto.getLocationGeocode3());
+		    projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
+		    projectLocationDto.setUpdateDatetime(new Date());
+		    projectLocationDto.setDeleted(0);
+		    
+		    projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+		    
+		    if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {
+			projectDto.setMessage("Project Location 3 ERROR");
+			return projectDto;
+		    } else {
+			projectDto.setProjectLocationId3(projectLocationDto.getProjectLocationId());
+			projectDto.setProjectLocationUpdateCount3(projectLocationDto.getUpdateCount());
+		    }
+		}
+		
+		// Project Location 4
+		if (projectDto.getLocationId4() != null) {
+		    if (projectDto.getProjectLocationId4() == null || projectDto.getProjectLocationId4() <= 0) {
+			projectLocationDto.setProjectLocationId(null);
+			projectLocationDto.setUpdateCount(0);
+		    } else {
+			projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId4());
+			projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount4());
+		    }
+
+		    projectLocationDto.setProjectId(projectDto.getProjectId());
+		    projectLocationDto.setLocationId(projectDto.getLocationId4());
+		    projectLocationDto.setZip(projectDto.getLocationZip4());
+		    projectLocationDto.setState(projectDto.getLocationState4());
+		    projectLocationDto.setCountry(projectDto.getLocationCountry4());
+		    projectLocationDto.setGeocode(projectDto.getLocationGeocode4());
+		    projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
+		    projectLocationDto.setUpdateDatetime(new Date());
+		    projectLocationDto.setDeleted(0);
+		    
+		    projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+		    
+		    if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {
+			projectDto.setMessage("Project Location 4 ERROR");
+			return projectDto;
+		    } else {
+			projectDto.setProjectLocationId4(projectLocationDto.getProjectLocationId());
+			projectDto.setProjectLocationUpdateCount4(projectLocationDto.getUpdateCount());
 		    }
 		}
 

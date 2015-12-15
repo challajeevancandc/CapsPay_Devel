@@ -2,13 +2,11 @@ package com.capspay.dao.client.impl;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -29,7 +27,6 @@ import com.capspay.model.client.Project;
  */
 
 @Repository
-@SuppressWarnings("unchecked")
 public class ProjectDaoImpl implements ProjectDao {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ProjectDaoImpl.class);

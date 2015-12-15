@@ -93,6 +93,7 @@ public class LoginController implements Serializable {
 	@RequestMapping(value = "/loginController/forgetPassword", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public boolean forgetPassword(@RequestBody ForgotPasswordDto forgotPasswordDto) throws Exception {
+	    logger.info("LoginController -> forgetPassword");
 		return loginService.forgotPassword(forgotPasswordDto);
 	}
 }

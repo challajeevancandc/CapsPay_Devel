@@ -45,7 +45,8 @@ public class ProjectDto implements Serializable {
 	private String workersCompensationTypeCode;
 	private int isAllowPayBelowScale;
 	private int isUseCostCodeMapping;
-
+	
+	private int departmentId;
 	private String amDepartment;
 	private String defaultWorkZone;
 	private int isDefaulOnProd;
@@ -389,6 +390,14 @@ public class ProjectDto implements Serializable {
 
 	public void setIsUseCostCodeMapping(int isUseCostCodeMapping) {
 		this.isUseCostCodeMapping = isUseCostCodeMapping;
+	}
+
+	public int getDepartmentId() {
+	    return departmentId;
+	}
+
+	public void setDepartmentId(int departmentId) {
+	    this.departmentId = departmentId;
 	}
 
 	public String getAmDepartment() {

@@ -176,6 +176,7 @@ public class LoginServiceImpl implements LoginService {
 	
 	@Override
 	public boolean forgotPassword(ForgotPasswordDto forgotPasswordDto) throws Exception {
+	    logger.info("LoginServiceImpl -> forgotPassword");
 		User user = loginDao.forgotPassword(forgotPasswordDto.getUserId(), forgotPasswordDto.getSecurityQuestionId());
 		
 		if (user != null) {
