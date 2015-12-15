@@ -8,7 +8,7 @@ public class ExpenseDefinitionDto implements Serializable {
 
 	private static final long serialVersionUID = 3387681670284729480L;
 
-	private Long expenseDefinitionId;
+	private Integer expenseDefinitionId;
 	private String expenseCode;
 	private String expenseName;
 	private String expenseDescription;
@@ -24,11 +24,11 @@ public class ExpenseDefinitionDto implements Serializable {
 
 	private List<ExpenseScaleRateDto> expenseScaleRateList;
 
-	public Long getExpenseDefinitionId() {
+	public Integer getExpenseDefinitionId() {
 		return expenseDefinitionId;
 	}
 
-	public void setExpenseDefinitionId(Long expenseDefinitionId) {
+	public void setExpenseDefinitionId(Integer expenseDefinitionId) {
 		this.expenseDefinitionId = expenseDefinitionId;
 	}
 

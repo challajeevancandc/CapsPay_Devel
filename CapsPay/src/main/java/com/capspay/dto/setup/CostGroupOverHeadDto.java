@@ -7,11 +7,11 @@ public class CostGroupOverHeadDto implements Serializable {
 
 	private static final long serialVersionUID = -3460020117984565140L;
 
-	private Long costGroupOverheadTypeId;
-	private Long costGroupId;
-	private Long eorId;
-	private Long categoryTypeId;
-	private Long overheadTypeId;
+	private Integer costGroupOverheadTypeId;
+	private Integer costGroupId;
+	private Integer eorId;
+	private Integer categoryTypeId;
+	private Integer overheadTypeId;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
@@ -20,7 +20,7 @@ public class CostGroupOverHeadDto implements Serializable {
 	private int Deleted = 0;
 	private int updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String categoryType;
 	private String overheadType;
 	private String costGroup;
@@ -28,43 +28,43 @@ public class CostGroupOverHeadDto implements Serializable {
 	private String overheadDescription;
 	private String userId;
 
-	public Long getCostGroupOverheadTypeId() {
+	public Integer getCostGroupOverheadTypeId() {
 		return costGroupOverheadTypeId;
 	}
 
-	public void setCostGroupOverheadTypeId(Long costGroupOverheadTypeId) {
+	public void setCostGroupOverheadTypeId(Integer costGroupOverheadTypeId) {
 		this.costGroupOverheadTypeId = costGroupOverheadTypeId;
 	}
 
-	public Long getCostGroupId() {
+	public Integer getCostGroupId() {
 		return costGroupId;
 	}
 
-	public void setCostGroupId(Long costGroupId) {
+	public void setCostGroupId(Integer costGroupId) {
 		this.costGroupId = costGroupId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
-	public Long getCategoryTypeId() {
+	public Integer getCategoryTypeId() {
 		return categoryTypeId;
 	}
 
-	public void setCategoryTypeId(Long categoryTypeId) {
+	public void setCategoryTypeId(Integer categoryTypeId) {
 		this.categoryTypeId = categoryTypeId;
 	}
 
-	public Long getOverheadTypeId() {
+	public Integer getOverheadTypeId() {
 		return overheadTypeId;
 	}
 
-	public void setOverheadTypeId(Long overheadTypeId) {
+	public void setOverheadTypeId(Integer overheadTypeId) {
 		this.overheadTypeId = overheadTypeId;
 	}
 
@@ -132,11 +132,11 @@ public class CostGroupOverHeadDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

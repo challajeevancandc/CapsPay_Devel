@@ -15,7 +15,7 @@ public class ConcurrencyControllServiceUtility  {
 	@Autowired
 	CommonDao commonDao;
 	
-	public <T>  T getEntityById(Class<T> entityName, final Long id) throws Exception {		
+	public <T>  T getEntityById(Class<T> entityName, final Integer id) throws Exception {		
 		return commonDao.getEntityById(entityName, id);		
 	}
 	

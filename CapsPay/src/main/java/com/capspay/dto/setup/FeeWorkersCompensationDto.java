@@ -7,46 +7,46 @@ public class FeeWorkersCompensationDto implements Serializable {
 
 	private static final long serialVersionUID = -5326065106132397574L;
 
-	private Long feeWorkersCompensationId;
-	private Long eorId;
-	private Long feeTypeId;
-	private Long clientId;
+	private Integer feeWorkersCompensationId;
+	private Integer eorId;
+	private Integer feeTypeId;
+	private Integer clientId;
 	private String workersCompensationType;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getFeeWorkersCompensationId() {
+	public Integer getFeeWorkersCompensationId() {
 		return feeWorkersCompensationId;
 	}
 
-	public void setFeeWorkersCompensationId(Long feeWorkersCompensationId) {
+	public void setFeeWorkersCompensationId(Integer feeWorkersCompensationId) {
 		this.feeWorkersCompensationId = feeWorkersCompensationId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
-	public Long getFeeTypeId() {
+	public Integer getFeeTypeId() {
 		return feeTypeId;
 	}
 
-	public void setFeeTypeId(Long feeTypeId) {
+	public void setFeeTypeId(Integer feeTypeId) {
 		this.feeTypeId = feeTypeId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -90,11 +90,11 @@ public class FeeWorkersCompensationDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

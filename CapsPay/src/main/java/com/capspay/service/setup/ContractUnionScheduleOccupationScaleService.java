@@ -6,7 +6,7 @@ import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
 
 public interface ContractUnionScheduleOccupationScaleService {
 
-	List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(Long contractUnionScheduleOccupationId) throws Exception;
+	List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(Integer contractUnionScheduleOccupationId) throws Exception;
 
 	ContractUnionScheduleOccupationScaleDto saveOrUpdateContractUnionScheduleOccupationScale(ContractUnionScheduleOccupationScaleDto occupationScaleDto) throws Exception;
 }

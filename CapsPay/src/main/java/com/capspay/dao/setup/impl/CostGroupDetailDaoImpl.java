@@ -37,7 +37,7 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<CostGroupDetailDto> getCostGroupDetailList(Long eorId, Long costGroupId, String tk1Value, Long categoryTypeId, String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
+	public List<CostGroupDetailDto> getCostGroupDetailList(Integer eorId, Integer costGroupId, String tk1Value, Integer categoryTypeId, String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
 		logger.info("CostGroupDetailDaoImpl -> getCostGroupDetailList");
 		List<CostGroupDetailDto> costGroupDetailList = new ArrayList<CostGroupDetailDto>();
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
@@ -54,7 +54,7 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 	}
 
 	@Override
-	public List<CostGroupOverHeadDto> getCostGroupOverHeadList(Long costGroupId, Long eorId, Long categoryTypeId) {
+	public List<CostGroupOverHeadDto> getCostGroupOverHeadList(Integer costGroupId, Integer eorId, Integer categoryTypeId) {
 		logger.info("CostGroupDetailDaoImpl -> getCostGroupOverHeadList");
 		List<CostGroupOverHeadDto> costGroupOverHeadList = new ArrayList<CostGroupOverHeadDto>();
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
@@ -80,20 +80,20 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 	}
 
 	@Override
-	public Long checkCostGroupDetailAlternateKey(Long costCodeId, Long costGroupId) {
+	public Integer checkCostGroupDetailAlternateKey(Integer costCodeId, Integer costGroupId) {
 		logger.info("CostGroupDetailDaoImpl -> checkCostGroupDetailAlternateKey");
-		Long dupCount = 0L;
+		Integer dupCount = 0;
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("costGroupId", costGroupId);
 		parameterMap.put("costCodeId", costCodeId);
 		dupCount = sessionTemplate.selectOne("costGroupDetailSqlMap.checkCostGroupDetailAlternateKey", parameterMap);
-		if (dupCount != null)
-			dupCount = dupCount.longValue();
+		/*if (dupCount != null)
+			dupCount = dupCount.longValue();*/
 		return dupCount;
 	}
 
 	@Override
-	public CostCodeDto checkCostCodeId(Long eorId, String tk1Value, String accountType) {
+	public CostCodeDto checkCostCodeId(Integer eorId, String tk1Value, String accountType) {
 		logger.info("CostGroupDetailDaoImpl -> checkCostCodeId");
 		CostCodeDto costCodeList = new CostCodeDto();
 		Map<String, Object> parameterMap = new HashMap<String, Object>();

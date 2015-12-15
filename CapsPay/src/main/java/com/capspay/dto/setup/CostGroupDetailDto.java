@@ -11,17 +11,17 @@ public class CostGroupDetailDto implements Serializable {
 
 	private static final long serialVersionUID = 6311332121781492666L;
 
-	private Long costGroupDetailId;
-	private Long costGroupId;
-	private Long costCodeId;
+	private Integer costGroupDetailId;
+	private Integer costGroupId;
+	private Integer costCodeId;
 	private String description;
-	private Long categoryTypeId;
+	private Integer categoryTypeId;
 	private int Deleted = 0;
 	private int updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	
-	private Long eorId;
+	private Integer eorId;
 	private String costGroup;
 	private String accountType;
 	
@@ -35,27 +35,27 @@ public class CostGroupDetailDto implements Serializable {
 	private String userId;
 	private String message;
 
-	public Long getCostGroupDetailId() {
+	public Integer getCostGroupDetailId() {
 		return costGroupDetailId;
 	}
 
-	public void setCostGroupDetailId(Long costGroupDetailId) {
+	public void setCostGroupDetailId(Integer costGroupDetailId) {
 		this.costGroupDetailId = costGroupDetailId;
 	}
 
-	public Long getCostGroupId() {
+	public Integer getCostGroupId() {
 		return costGroupId;
 	}
 
-	public void setCostGroupId(Long costGroupId) {
+	public void setCostGroupId(Integer costGroupId) {
 		this.costGroupId = costGroupId;
 	}
 
-	public Long getCostCodeId() {
+	public Integer getCostCodeId() {
 		return costCodeId;
 	}
 
-	public void setCostCodeId(Long costCodeId) {
+	public void setCostCodeId(Integer costCodeId) {
 		this.costCodeId = costCodeId;
 	}
 
@@ -67,11 +67,11 @@ public class CostGroupDetailDto implements Serializable {
 		this.description = description;
 	}
 
-	public Long getCategoryTypeId() {
+	public Integer getCategoryTypeId() {
 		return categoryTypeId;
 	}
 
-	public void setCategoryTypeId(Long categoryTypeId) {
+	public void setCategoryTypeId(Integer categoryTypeId) {
 		this.categoryTypeId = categoryTypeId;
 	}
 
@@ -99,19 +99,19 @@ public class CostGroupDetailDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 

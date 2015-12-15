@@ -12,11 +12,11 @@ public class BatchFeeDto implements Serializable {
 
 	private static final long serialVersionUID = 6204894648181962308L;
 
-	private Long batchFeeId;
-	private Long batchId;
-	private Long feeTypeId;
-	private Long contractId;
-	private Long unionLocalId;
+	private Integer batchFeeId;
+	private Integer batchId;
+	private Integer feeTypeId;
+	private Integer contractId;
+	private Integer unionLocalId;
 	private Integer isFlatFeeForBatch;
 	private Integer isDefault;
 	private BigDecimal rate;
@@ -35,7 +35,7 @@ public class BatchFeeDto implements Serializable {
 	private Integer updateCount;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	
 	private String rateType;
@@ -91,43 +91,43 @@ public class BatchFeeDto implements Serializable {
 	private BigDecimal capPersonPeriodInvoiceAmount;
 	private BigDecimal capTotalInvoiceAmount;*/
 	
-	public Long getBatchFeeId() {
+	public Integer getBatchFeeId() {
 		return batchFeeId;
 	}
 
-	public void setBatchFeeId(Long batchFeeId) {
+	public void setBatchFeeId(Integer batchFeeId) {
 		this.batchFeeId = batchFeeId;
 	}
 
-	public Long getBatchId() {
+	public Integer getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Long batchId) {
+	public void setBatchId(Integer batchId) {
 		this.batchId = batchId;
 	}
 
-	public Long getFeeTypeId() {
+	public Integer getFeeTypeId() {
 		return feeTypeId;
 	}
 
-	public void setFeeTypeId(Long feeTypeId) {
+	public void setFeeTypeId(Integer feeTypeId) {
 		this.feeTypeId = feeTypeId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -275,11 +275,11 @@ public class BatchFeeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

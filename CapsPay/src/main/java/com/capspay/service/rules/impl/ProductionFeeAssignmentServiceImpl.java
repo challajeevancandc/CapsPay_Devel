@@ -30,7 +30,7 @@ public class ProductionFeeAssignmentServiceImpl extends ConcurrencyControllServi
 	 * ProductionFeeAssignment Dto.
 	 */
 	@Override
-	public List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Long contractId) throws Exception {
+	public List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Integer contractId) throws Exception {
 		logger.info("ProductionFeeAssignmentServiceImpl -> getProductionFeeAssignmentList");
 		try {
 			List<ProductionFeeAssignmentDto> productionFeeAssignmentList = productionFeeAssignmentDao.getProductionFeeAssignmentList(contractId);	

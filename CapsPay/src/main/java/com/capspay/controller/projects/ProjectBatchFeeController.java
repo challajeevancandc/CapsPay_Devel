@@ -26,7 +26,7 @@ public class ProjectBatchFeeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/projectBatchFeeController/getProjectBatchFeeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectBatchFeeDto> getProjectBatchFeeList(@RequestParam final Long projectId) throws Exception {
+	List<ProjectBatchFeeDto> getProjectBatchFeeList(@RequestParam final Integer projectId) throws Exception {
 		logger.info("ProjectBatchFeeController -> getProjectBatchFeeList");
 		return this.projectBatchFeeService.getProjectBatchFeeList(projectId);
 	}

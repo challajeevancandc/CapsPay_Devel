@@ -32,7 +32,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 	ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao;
 
 	@Override
-	public List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(final Long contractUnionScheduleId) throws Exception {
+	public List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(final Integer contractUnionScheduleId) throws Exception {
 		logger.info("ContractUnionScheduleOccupationServiceImpl -> getContractUnionScheduleOccupationComboListByScheduleId");
 		try {
 			List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationComboListByScheduleId(contractUnionScheduleId);
@@ -44,7 +44,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 	}
 
 	@Override
-	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive) throws Exception {
+	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Integer contractUnionScheduleId, final int isActive) throws Exception {
 		logger.info("ContractUnionScheduleOccupationServiceImpl -> getContractUnionScheduleOccupationList");
 		try {
 			List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationList(contractUnionScheduleId, isActive);
@@ -58,8 +58,8 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 	@Override
 	public ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception {
 		logger.info("ContractUnionScheduleOccupationServiceImpl -> saveOrUpdateContractUnionScheduleOccupation");
-		Long batchIdInPayCard = 0L;
-		Long batchIdInDay = 0L;
+		Integer batchIdInPayCard = 0;
+		Integer batchIdInDay = 0;
 		try {
 			ContractUnionScheduleOccupation contractUnionScheduleOccupation = new ContractUnionScheduleOccupation();
 			

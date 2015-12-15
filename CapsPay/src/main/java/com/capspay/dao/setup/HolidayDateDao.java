@@ -11,6 +11,6 @@ public interface HolidayDateDao {
 
 	HolidayDate saveOrUpdateHolidayDate(HolidayDate holidayDate);
 
-	void insertPreviousYearHolidayDates(Long updateUser, Integer year);
+	void insertPreviousYearHolidayDates(Integer updateUser, Integer year);
 
 }

@@ -24,7 +24,7 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<ContractHireLocation> getContractHireLocationsList(Long contractId) {
+	public List<ContractHireLocation> getContractHireLocationsList(Integer contractId) {
 		logger.info("ContractHireLocationDaoImpl -> getContractHireLocationsList");
 		List<ContractHireLocation> contractHireLocationList = new ArrayList<ContractHireLocation>();
 		Query resultQuery = entityManager.createNamedQuery(ContractHireLocation.GET_CONTRACT_HIRE_LOCATION_LIST);
@@ -42,7 +42,7 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 	}
 
 	@Override
-	public HireLocation getHireLocationById(final Long hireLocationId) {
+	public HireLocation getHireLocationById(final Integer hireLocationId) {
 		logger.info("ContractHireLocationDaoImpl -> getHireLocationById");
 		HireLocation hireLocation = new HireLocation();
 		hireLocation = (HireLocation) entityManager.find(HireLocation.class, hireLocationId);

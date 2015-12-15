@@ -29,7 +29,7 @@ public class BatchDaoImpl implements BatchDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Long projectId, final String batchStatus, final String batchType) {
+	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType) {
 		logger.info("BatchDaoImpl -> getBatchHeaderComboList");
 		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -52,7 +52,7 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Long clientId) {
+	public List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Integer batchId, final Integer eorId, final Integer clientId) {
 		logger.info("BatchDaoImpl -> getBatchHeaderComboByBatchNumber");
 		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();

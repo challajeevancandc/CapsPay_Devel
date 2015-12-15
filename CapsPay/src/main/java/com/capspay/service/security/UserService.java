@@ -10,7 +10,7 @@ public interface UserService {
 	
 	 List<UserDto> getUserList(Integer isShowClientUser) throws Exception;
 	 
-	 List<RoleMappingDto> getUserRoleList(Long securityUserId) throws Exception;
+	 List<RoleMappingDto> getUserRoleList(Integer securityUserId) throws Exception;
 
 	 SecurityUserDto saveOrUpdateUserRoles(SecurityUserDto securityUserDto) throws Exception;
 

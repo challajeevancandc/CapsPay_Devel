@@ -27,7 +27,7 @@ public class BatchOtherPayCostCodeServiceImpl extends ConcurrencyControllService
 	BatchOtherPayCostCodeDao batchOtherPayCostCodeDao;
 
 	@Override
-	public List<BatchOtherPayCostCodeDto> getBatchOtherPayCostCodeList(Long batchId, Long contractId) throws Exception {
+	public List<BatchOtherPayCostCodeDto> getBatchOtherPayCostCodeList(Integer batchId, Integer contractId) throws Exception {
 		logger.info("BatchOtherPayCostCodeServiceImpl -> getBatchOtherPayCostCodeList");
 		List<BatchOtherPayCostCodeDto> batchOtherPayCostCodeDtoList = new ArrayList<BatchOtherPayCostCodeDto>();
 		try {

@@ -7,13 +7,13 @@ import com.capspay.dto.combo.ProjectHeaderComboDto;
 
 public interface ProjectService {
 	
-	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Long clientId, final Long projectId) throws Exception;
+	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId) throws Exception;
 	
-	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(final Long clientId) throws Exception;
+	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(final Integer clientId) throws Exception;
 	
-	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Long projectId) throws Exception;
+	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Integer projectId) throws Exception;
 	
-	List<ProjectDto> getProjectList(Long clientId) throws Exception;
+	List<ProjectDto> getProjectList(Integer clientId) throws Exception;
 	
 	ProjectDto saveOrUpdateProject(ProjectDto projectDto) throws Exception;
 }

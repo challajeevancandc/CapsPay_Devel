@@ -11,12 +11,12 @@ public class ClientGrossCostCodeDto implements Serializable {
 
 	private static final long serialVersionUID = -299978188543487663L;
 
-	private Long clientGrossCostCodeId;
-	private Long clientId;
-	private Long contractId;
-	private Long contractUnionId;
-	private Long contractUnionScheduleId;
-	private Long contractUnionScheduleOccupationId;
+	private Integer clientGrossCostCodeId;
+	private Integer clientId;
+	private Integer contractId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
 	private String htgPayCode;
 	private int multiplier;
 	private String dayNumber;
@@ -34,7 +34,7 @@ public class ClientGrossCostCodeDto implements Serializable {
 	private int deleted = 0;
 	private int updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	private int notNullCount;
 
 	private String contractName;
@@ -43,51 +43,51 @@ public class ClientGrossCostCodeDto implements Serializable {
 	private String occupationCode;
 	private String userId;
 
-	public Long getClientGrossCostCodeId() {
+	public Integer getClientGrossCostCodeId() {
 		return clientGrossCostCodeId;
 	}
 
-	public void setClientGrossCostCodeId(Long clientGrossCostCodeId) {
+	public void setClientGrossCostCodeId(Integer clientGrossCostCodeId) {
 		this.clientGrossCostCodeId = clientGrossCostCodeId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -227,11 +227,11 @@ public class ClientGrossCostCodeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

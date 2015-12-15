@@ -3,10 +3,10 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="contractSqlMap">
-    <select id="getContractInUse" parameterType="java.lang.String" resultType="java.lang.String">
+    <select id="getContractInUse" parameterType="java.lang.Long" resultType="java.lang.Integer">
       SELECT MAX(epe.contract_id) as inUse
       FROM capspay.hg_contract t1
-      INNER JOIN capspay.em_project_employee epe  ON t1.contract_id=epe.contract_id
+      INNER JOIN capspay.em_project_employee epe  ON t1.contract_id = epe.contract_id
       WHERE
           t1.contract_id = #{contractId}
           AND t1.is_deleted = 0;

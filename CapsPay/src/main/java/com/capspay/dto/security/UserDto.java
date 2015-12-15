@@ -8,10 +8,10 @@ public class UserDto implements Serializable {
 
 	private static final long serialVersionUID = 5563404975730575354L;
 
-	private Long securityUserId;// userId
-	private Long officeId;
-	private Long clientId;
-	private Long projectId;
+	private Integer securityUserId;// userId
+	private Integer officeId;
+	private Integer clientId;
+	private Integer projectId;
 	private String userId; // userName
 	private String firstName;
 	private String lastName;
@@ -35,13 +35,13 @@ public class UserDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
 	// Security Questions
 	private String securityAnswerSalt;
-	private Long securityQuestionId1;
-	private Long securityQuestionId2;
-	private Long securityQuestionId3;
+	private Integer securityQuestionId1;
+	private Integer securityQuestionId2;
+	private Integer securityQuestionId3;
 	private String securityAnswer1;
 	private String securityAnswer2;
 	private String securityAnswer3;
@@ -63,35 +63,35 @@ public class UserDto implements Serializable {
 	
 	private String securedToken;
 
-	public Long getSecurityUserId() {
+	public Integer getSecurityUserId() {
 		return securityUserId;
 	}
 
-	public void setSecurityUserId(Long securityUserId) {
+	public void setSecurityUserId(Integer securityUserId) {
 		this.securityUserId = securityUserId;
 	}
 
-	public Long getOfficeId() {
+	public Integer getOfficeId() {
 		return officeId;
 	}
 
-	public void setOfficeId(Long officeId) {
+	public void setOfficeId(Integer officeId) {
 		this.officeId = officeId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
@@ -279,11 +279,11 @@ public class UserDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -295,27 +295,27 @@ public class UserDto implements Serializable {
 		this.securityAnswerSalt = securityAnswerSalt;
 	}
 
-	public Long getSecurityQuestionId1() {
+	public Integer getSecurityQuestionId1() {
 		return securityQuestionId1;
 	}
 
-	public void setSecurityQuestionId1(Long securityQuestionId1) {
+	public void setSecurityQuestionId1(Integer securityQuestionId1) {
 		this.securityQuestionId1 = securityQuestionId1;
 	}
 
-	public Long getSecurityQuestionId2() {
+	public Integer getSecurityQuestionId2() {
 		return securityQuestionId2;
 	}
 
-	public void setSecurityQuestionId2(Long securityQuestionId2) {
+	public void setSecurityQuestionId2(Integer securityQuestionId2) {
 		this.securityQuestionId2 = securityQuestionId2;
 	}
 
-	public Long getSecurityQuestionId3() {
+	public Integer getSecurityQuestionId3() {
 		return securityQuestionId3;
 	}
 
-	public void setSecurityQuestionId3(Long securityQuestionId3) {
+	public void setSecurityQuestionId3(Integer securityQuestionId3) {
 		this.securityQuestionId3 = securityQuestionId3;
 	}
 

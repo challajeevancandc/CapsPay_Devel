@@ -7,7 +7,7 @@ import java.util.Date;
 public class LookupDto implements Serializable {
 	private static final long serialVersionUID = 3222689464348508796L;
 
-	private Long lookupId;
+	private Integer lookupId;
 	private String lookupName;
 	private String value;
 	private BigDecimal valueNumber;
@@ -15,14 +15,14 @@ public class LookupDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
-	public Long getLookupId() {
+	public Integer getLookupId() {
 		return lookupId;
 	}
 
-	public void setLookupId(Long lookupId) {
+	public void setLookupId(Integer lookupId) {
 		this.lookupId = lookupId;
 	}
 
@@ -82,11 +82,11 @@ public class LookupDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

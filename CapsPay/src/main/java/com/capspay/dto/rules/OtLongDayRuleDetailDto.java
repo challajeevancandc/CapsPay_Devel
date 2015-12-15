@@ -6,8 +6,8 @@ public class OtLongDayRuleDetailDto implements Serializable {
 
 	private static final long serialVersionUID = 6791153716110457588L;
 	
-	private Long otLongDayRuleDetailId;
-	private Long otLongDayRuleId;
+	private Integer otLongDayRuleDetailId;
+	private Integer otLongDayRuleId;
 	private String effectiveDate;
 	private Integer bandNumber;
 	private Integer intervals;
@@ -22,19 +22,19 @@ public class OtLongDayRuleDetailDto implements Serializable {
 	private String holidayPenalty;
 	private Integer deleted;
 	
-	public Long getOtLongDayRuleDetailId() {
+	public Integer getOtLongDayRuleDetailId() {
 		return otLongDayRuleDetailId;
 	}
 
-	public void setOtLongDayRuleDetailId(Long otLongDayRuleDetailId) {
+	public void setOtLongDayRuleDetailId(Integer otLongDayRuleDetailId) {
 		this.otLongDayRuleDetailId = otLongDayRuleDetailId;
 	}
 
-	public Long getOtLongDayRuleId() {
+	public Integer getOtLongDayRuleId() {
 		return otLongDayRuleId;
 	}
 
-	public void setOtLongDayRuleId(Long otLongDayRuleId) {
+	public void setOtLongDayRuleId(Integer otLongDayRuleId) {
 		this.otLongDayRuleId = otLongDayRuleId;
 	}
 

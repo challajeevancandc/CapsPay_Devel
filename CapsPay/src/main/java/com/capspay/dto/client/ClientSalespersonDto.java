@@ -8,9 +8,9 @@ public class ClientSalespersonDto implements Serializable {
 
 	private static final long serialVersionUID = -5783515211242570887L;
 
-	private Long clientSalespersonId;
-	private Long clientId;
-	private Long salespersonId;
+	private Integer clientSalespersonId;
+	private Integer clientId;
+	private Integer salespersonId;
 	private String salespersonName;
 	private String salespersonCode;
 	private String customerNumber;
@@ -22,29 +22,29 @@ public class ClientSalespersonDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getClientSalespersonId() {
+	public Integer getClientSalespersonId() {
 		return clientSalespersonId;
 	}
 
-	public void setClientSalespersonId(Long clientSalespersonId) {
+	public void setClientSalespersonId(Integer clientSalespersonId) {
 		this.clientSalespersonId = clientSalespersonId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getSalespersonId() {
+	public Integer getSalespersonId() {
 		return salespersonId;
 	}
 
-	public void setSalespersonId(Long salespersonId) {
+	public void setSalespersonId(Integer salespersonId) {
 		this.salespersonId = salespersonId;
 	}
 
@@ -136,11 +136,11 @@ public class ClientSalespersonDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

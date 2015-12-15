@@ -28,7 +28,7 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 	ClientBillingSuiDao clientBillingSuiDao;
 
 	@Override
-	public List<ClientBillingSuiDto> getClientBillingSuiList(final Long clientId, final Long eorId, final Integer year) throws Exception {
+	public List<ClientBillingSuiDto> getClientBillingSuiList(final Integer clientId, final Integer eorId, final Integer year) throws Exception {
 		logger.info("ClientBillingSuiServiceImpl -> getClientBillingSuiList");
 		try {
 			List<ClientBillingSui> clientBillingSuiList = clientBillingSuiDao.getClientBillingSuiList(eorId, clientId, year);
@@ -74,7 +74,7 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 	}
 
 	@Override
-	public List<Object[]> getClientBillingSuiYearComboList(final Long eorId, final String filterParam) throws Exception {
+	public List<Object[]> getClientBillingSuiYearComboList(final Integer eorId, final String filterParam) throws Exception {
 		logger.info("ClientBillingSuiServiceImpl -> getClientBillingSuiYearComboList");
 		try {
 			return clientBillingSuiDao.getClientBillingSuiYearComboList(eorId, filterParam);

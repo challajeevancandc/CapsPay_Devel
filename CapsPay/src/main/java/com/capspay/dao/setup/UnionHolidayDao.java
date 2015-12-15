@@ -7,11 +7,11 @@ import com.capspay.model.setup.UnionHoliday;
 
 public interface UnionHolidayDao {
 
-	List<UnionHolidayDto> getUnionHolidayList(Long contractId, Long unionLocalId);
+	List<UnionHolidayDto> getUnionHolidayList(Integer contractId, Integer unionLocalId);
 
 	UnionHoliday saveOrUpdateUnionHoliday(UnionHoliday unionHoliday);
 
-	UnionHolidayDto getUnionHolidayListById(Long unionHolidayId);
+	UnionHolidayDto getUnionHolidayListById(Integer unionHolidayId);
 
-	UnionHolidayDto addHolidayGroup(Long contractId, Long unionLocalId, Integer holidayGroup);
+	UnionHolidayDto addHolidayGroup(Integer contractId, Integer unionLocalId, Integer holidayGroup);
 }

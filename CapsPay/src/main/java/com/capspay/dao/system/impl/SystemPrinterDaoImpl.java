@@ -42,7 +42,7 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 	}
 
 	@Override
-	public Office getOfficeById(final Long officeId) {
+	public Office getOfficeById(final Integer officeId) {
 		logger.info("SystemPrinterDaoImpl -> getOfficeById");
 		Office office = new Office();
 		office = (Office) entityManager.find(Office.class, officeId);

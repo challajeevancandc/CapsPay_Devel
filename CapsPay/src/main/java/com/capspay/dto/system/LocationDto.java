@@ -6,7 +6,7 @@ public class LocationDto implements Serializable {
 
 	private static final long serialVersionUID = 4498128237127791498L;
 
-	private Long locationId;
+	private Integer locationId;
 	private String locationCode;
 	private String locationName;
 	private String locationState;
@@ -24,15 +24,15 @@ public class LocationDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private String updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private Boolean success = false;
 	private String userId;
 
-	public Long getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Long locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 
@@ -180,11 +180,11 @@ public class LocationDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

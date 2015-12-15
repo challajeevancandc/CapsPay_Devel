@@ -40,7 +40,7 @@ public class NightPremiumDetailServiceImpl extends ConcurrencyControllServiceUti
 	 * NightPremiumDetail dtos.
 	 */
 	@Override
-	public List<NightPremiumDetailDto> getNightPremiumDetailList(Long nightPremiumId)  throws Exception {
+	public List<NightPremiumDetailDto> getNightPremiumDetailList(Integer nightPremiumId)  throws Exception {
 		logger.info("NightPremiumDetailServiceImpl -> getNightPremiumDetailList");
 		List<NightPremiumDetail> nightPremiumDetailList = nightPremiumDetailDao.getNightPremiumDetailList(nightPremiumId);
 		try {

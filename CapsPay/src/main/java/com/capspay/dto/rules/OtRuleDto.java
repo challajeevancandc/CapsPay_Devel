@@ -7,7 +7,7 @@ public class OtRuleDto implements Serializable {
 
 	private static final long serialVersionUID = -2961506552294945987L;
 
-	private Long otRuleId;
+	private Integer otRuleId;
 	private String ruleName;
 	private String description;
 	private Integer isStandardRule;
@@ -15,14 +15,14 @@ public class OtRuleDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private OtRuleHeaderDto otRuleHeaderDto;
 
-	public Long getOtRuleId() {
+	public Integer getOtRuleId() {
 		return otRuleId;
 	}
 
-	public void setOtRuleId(Long otRuleId) {
+	public void setOtRuleId(Integer otRuleId) {
 		this.otRuleId = otRuleId;
 	}
 
@@ -82,11 +82,11 @@ public class OtRuleDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

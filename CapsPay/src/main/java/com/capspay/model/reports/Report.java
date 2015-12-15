@@ -39,7 +39,7 @@ public class Report implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Report_Id")
-	private Long reportId;
+	private Integer reportId;
 
 	@Column(name = "Report_Code")
 	private String reportCode;
@@ -78,7 +78,7 @@ public class Report implements Serializable {
 	private Integer updateCount;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
@@ -95,11 +95,11 @@ public class Report implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public Long getReportId() {
+	public Integer getReportId() {
 		return reportId;
 	}
 
-	public void setReportId(Long reportId) {
+	public void setReportId(Integer reportId) {
 		this.reportId = reportId;
 	}
 

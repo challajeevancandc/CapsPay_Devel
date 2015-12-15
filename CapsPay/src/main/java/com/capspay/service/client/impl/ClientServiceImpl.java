@@ -37,11 +37,11 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	ClientDao clientDao;
 
 	@Override
-	public List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) throws Exception {
+	public List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
 		logger.info("ClientServiceImpl -> getClientHeaderComboList");
 		try {
 			if (clientId == null) {
-				clientId = 0L;
+				clientId = 0;
 			}
 			if (clientName == null) {
 				clientName = "%";
@@ -56,7 +56,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public List<ClientDto> getClientLists(Long eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) throws Exception {
+	public List<ClientDto> getClientLists(Integer eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) throws Exception {
 		logger.info("ClientServiceImpl -> getClientLists");
 		
 		try {
@@ -92,7 +92,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public Long getTotalClients(final Long eorId, final String filterParam) throws Exception {
+	public Integer getTotalClients(final Integer eorId, final String filterParam) throws Exception {
 		logger.info("ClientServiceImpl -> getTotalClients");
 		try {
 			StringBuilder filterParams = getFilterParams(filterParam);
@@ -105,7 +105,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Long clientId) throws Exception {
+	public List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId) throws Exception {
 		logger.info("ClientServiceImpl -> getCurrentClientDetailByClientId");
 		try {
 			return clientDao.getCurrentClientDetailByClientId(clientId);
@@ -170,7 +170,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public List<ClientComboDto> getClientItemSelectorList(Long eorId) throws Exception {
+	public List<ClientComboDto> getClientItemSelectorList(Integer eorId) throws Exception {
 		logger.info("ClientServiceImpl -> getClientItemSelectorList");
 		try {
 			return this.clientDao.getClientItemSelectorList(eorId);
@@ -181,7 +181,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public List<ClientComboDto> getBillingPoolClientItemSelectorList(Long eorId, Long clientBillingPoolId) throws Exception {
+	public List<ClientComboDto> getBillingPoolClientItemSelectorList(Integer eorId, Integer clientBillingPoolId) throws Exception {
 		logger.info("ClientServiceImpl -> getBillingPoolClientItemSelectorList");
 		try {
 			return this.clientDao.getBillingPoolClientItemSelectorList(eorId, clientBillingPoolId);

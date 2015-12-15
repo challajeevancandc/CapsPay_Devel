@@ -108,5 +108,9 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
+			},
+			{
+				name : 'userId',
+				type : 'string'
 			} ]
 });

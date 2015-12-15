@@ -31,7 +31,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	SymmetryAddressVerificationService addressVerificationService;
 
 	@Override
-	public List<ProjectLocationDto> getProjectLocationList(Long projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
+	public List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> getProjectLocationList");
 		try {
 			if (isCopyLocations) {
@@ -118,7 +118,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	@Override
-	public List<LocationComboDto> getClientWorkLocationList(Long clientId, Integer isExternalUser) throws Exception {
+	public List<LocationComboDto> getClientWorkLocationList(Integer clientId, Integer isExternalUser) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> getClientWorkLocationList");
 		try {
 			isExternalUser = 0;

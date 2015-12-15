@@ -8,11 +8,11 @@ import com.capspay.model.setup.ContractUnionSchedule;
 
 public interface ContractUnionScheduleDao {
 
-	List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId);
+	List<ContractUnionScheduleDto> getContractUnionScheduleList(final Integer contractUnionId);
 
 	ContractUnionSchedule saveOrUpdateContractUnionSchedule(ContractUnionSchedule contractUnionSchedule);
 
-	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(final Long contractUnionId);
+	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(final Integer contractUnionId);
 
-	Long checkContractUnionScheduleIsInUseOrNot(final Long contractUnionScheduleId);
+	Integer checkContractUnionScheduleIsInUseOrNot(final Integer contractUnionScheduleId);
 }

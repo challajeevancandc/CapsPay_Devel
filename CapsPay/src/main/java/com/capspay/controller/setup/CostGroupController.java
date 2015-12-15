@@ -35,16 +35,16 @@ public class CostGroupController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/costGroupController/getCostGroupList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<CostGroupDto>> getCostGroupList(@RequestParam Long eorId,@RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
+	ResponseList<List<CostGroupDto>> getCostGroupList(@RequestParam Integer eorId,@RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
 		logger.info("CostGroupController -> getCostGroupList");
 		try {
 			List<CostGroupDto> costGroupDtos = costGroupService.getCostGroupList(eorId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
-			Long totalRecords = costGroupService.getTotalCostGroup(eorId);
+			Integer totalRecords = costGroupService.getTotalCostGroup(eorId);
 			ResponseList<List<CostGroupDto>> response = new ResponseList<List<CostGroupDto>>(costGroupDtos, totalRecords, true);
 			return response;
 
 		} catch (Exception e) {
-			return new ResponseList<List<CostGroupDto>>(null, 0L, false);
+			return new ResponseList<List<CostGroupDto>>(null, 0, false);
 		}
 	}
 
@@ -62,8 +62,8 @@ public class CostGroupController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/costGroupController/getCostGroupComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup,
-			Long costGroupId) throws Exception {
+	List<CostGroupComboDto> getCostGroupComboList(Integer eorId, String costGroup,
+			Integer costGroupId) throws Exception {
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
 		logger.info("CostGroupController -> getCostGroupComboList");
 		try {

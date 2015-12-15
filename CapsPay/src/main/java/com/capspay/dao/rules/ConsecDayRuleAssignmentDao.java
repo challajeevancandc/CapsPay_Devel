@@ -7,7 +7,7 @@ import com.capspay.model.rules.ConsecDayRuleAssignment;
 
 public interface ConsecDayRuleAssignmentDao {
 	
-	List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Long contractId);
+	List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Integer contractId);
 	
 	ConsecDayRuleAssignment saveOrUpdateConsecDayRuleAssignment(ConsecDayRuleAssignment consecDayRuleAssignment);
 

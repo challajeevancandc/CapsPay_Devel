@@ -28,7 +28,7 @@ public class CostGroupDetailController {
 
 	@RequestMapping(value = "/costGroupDetailController/getCostGroupCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostGroupDetailDto> getCostGroupCostCodeList(Long eorId, Long costGroupId, String tk1Value, Long categoryTypeId) {
+	List<CostGroupDetailDto> getCostGroupCostCodeList(Integer eorId, Integer costGroupId, String tk1Value, Integer categoryTypeId) {
 		logger.info("CostGroupDetailController -> getCostGroupCostCodeList");
 		List<CostGroupDetailDto> costGroupDetailDtoList = new ArrayList<CostGroupDetailDto>();
 		try {
@@ -41,7 +41,7 @@ public class CostGroupDetailController {
 
 	@RequestMapping(value = "/costGroupDetailController/getCostGroupOverheadTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostGroupOverHeadDto> getCostGroupOverheadTypeList(Long costGroupId, Long eorId, Long categoryTypeId) {
+	List<CostGroupOverHeadDto> getCostGroupOverheadTypeList(Integer costGroupId, Integer eorId, Integer categoryTypeId) {
 		logger.info("CostGroupDetailController -> getCostGroupOverheadTypeList");
 		List<CostGroupOverHeadDto> costGroupOverHeadList = new ArrayList<CostGroupOverHeadDto>();
 		try {

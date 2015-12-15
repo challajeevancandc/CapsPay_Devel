@@ -23,10 +23,10 @@ public class CostCode implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Cost_Code_Id")
-	private Long costCodeId;
+	private Integer costCodeId;
 
 	@Column(name = "Eor_Id")
-	private Long eorId;
+	private Integer eorId;
 
 	@Column(name = "Tk1_Val")
 	private String tk1Value;
@@ -74,21 +74,21 @@ public class CostCode implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getCostCodeId() {
+	public Integer getCostCodeId() {
 		return costCodeId;
 	}
 
-	public void setCostCodeId(Long costCodeId) {
+	public void setCostCodeId(Integer costCodeId) {
 		this.costCodeId = costCodeId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -212,11 +212,11 @@ public class CostCode implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

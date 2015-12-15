@@ -36,7 +36,7 @@ public class BankAccountDaoImpl implements BankAccountDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<BankAccountDto> getBankAccountList(Long eorId) {
+	public List<BankAccountDto> getBankAccountList(Integer eorId) {
 		logger.info("BankAccountDaoImpl -> getBankAccountList");
 		List<BankAccountDto> bankAccountList = new ArrayList<BankAccountDto>();
 		BankAccountDto bankAccount = new BankAccountDto();
@@ -46,7 +46,7 @@ public class BankAccountDaoImpl implements BankAccountDao {
 	}
 	
 	@Override
-	public List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber) {
+	public List<BankAccountComboDto> getBankAccountComboListAP(Integer eorId, String bankNumber) {
 		logger.info("BankAccountDaoImpl -> getBankAccountComboListAP");
 		List<BankAccountComboDto> bankAccountList = new ArrayList<BankAccountComboDto>();
 		Map<String, Object> parameterMap = new HashMap<String, Object>();

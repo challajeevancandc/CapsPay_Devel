@@ -33,7 +33,7 @@ public class NightPremiumAssignmentServiceImpl extends ConcurrencyControllServic
 	 * NightPremium Assignment Dto.
 	 */
 	@Override
-	public List<NightPremiumAssignmentDto> getNightPremiumAssignmentList(Long contractId) throws Exception {
+	public List<NightPremiumAssignmentDto> getNightPremiumAssignmentList(Integer contractId) throws Exception {
 		logger.info("NightPremiumAssignmentServiceImpl -> getNightPremiumAssignmentList");
 		try {
 			List<NightPremiumAssignmentDto> nightPremiumAssignmentList = nightPremiumAssignmentDao.getNightPremiumAssignmentList(contractId);

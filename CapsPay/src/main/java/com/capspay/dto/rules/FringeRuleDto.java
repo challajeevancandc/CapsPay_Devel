@@ -7,20 +7,20 @@ public class FringeRuleDto implements Serializable {
 
 	private static final long serialVersionUID = 2778620558566327416L;
 
-	private Long fringeRuleId;
+	private Integer fringeRuleId;
 	private String fringeCode;
 	private String fringeDescription;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private Boolean success = false;
 
-	public Long getFringeRuleId() {
+	public Integer getFringeRuleId() {
 		return fringeRuleId;
 	}
 
-	public void setFringeRuleId(Long fringeRuleId) {
+	public void setFringeRuleId(Integer fringeRuleId) {
 		this.fringeRuleId = fringeRuleId;
 	}
 
@@ -64,11 +64,11 @@ public class FringeRuleDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

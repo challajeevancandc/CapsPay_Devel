@@ -29,7 +29,7 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 	ContractUnionBenefitDao contractUnionBenefitDao;
 
 	@Override
-	public List<ContractUnionBenefitDto> getContractUnionBenefitList(final Long contractUnionId) throws Exception {
+	public List<ContractUnionBenefitDto> getContractUnionBenefitList(final Integer contractUnionId) throws Exception {
 		logger.info("ContractUnionBenefitServiceImpl -> getContractUnionBenefitList");
 		try {
 			List<ContractUnionBenefit> contractUnionBenefitList = contractUnionBenefitDao.getContractUnionBenefitList(contractUnionId);

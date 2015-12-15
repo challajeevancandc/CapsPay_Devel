@@ -81,7 +81,7 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 	}
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(Long consecutiveDayRuleId) throws Exception {
+	public List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(Integer consecutiveDayRuleId) throws Exception {
 		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRuleEfectiveDateList");
 		try {
 			return consecDayRulesDao.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
@@ -92,7 +92,7 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 	}
 	
 	@Override
-	public List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Long consecutiveDayRuleId, String effectiveDate) throws Exception {
+	public List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Integer consecutiveDayRuleId, String effectiveDate) throws Exception {
 		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRuleHeaderDetailsList");
 		try {
 			System.out.println("effectiveDate:: "+effectiveDate);

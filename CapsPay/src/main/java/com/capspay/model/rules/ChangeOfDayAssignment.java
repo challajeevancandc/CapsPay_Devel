@@ -18,10 +18,10 @@ public class ChangeOfDayAssignment implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hg_Change_Of_Day_Rule_Assignment_Id")
-	private Long changeOfDayRuleAssignmentId;
+	private Integer changeOfDayRuleAssignmentId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Work_Status")
 	private String dayType;
@@ -36,13 +36,13 @@ public class ChangeOfDayAssignment implements Serializable {
 	private String dayOfWeek;
 
 	@Column(name = "Union_Contract_Id")
-	private Long contractUnionId;
+	private Integer contractUnionId;
 
 	@Column(name = "Schedule_Id")
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleId;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 /*	@Column(name = "Contract_Type")
 	private String contractType;*/
@@ -63,7 +63,7 @@ public class ChangeOfDayAssignment implements Serializable {
 	private String projectSpecialRule;*/
 
 	@Column(name = "Hg_Change_Of_Day_Rule_Id")
-	private Long changeOfDayRuleId;
+	private Integer changeOfDayRuleId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -75,21 +75,21 @@ public class ChangeOfDayAssignment implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getChangeOfDayRuleAssignmentId() {
+	public Integer getChangeOfDayRuleAssignmentId() {
 		return changeOfDayRuleAssignmentId;
 	}
 
-	public void setChangeOfDayRuleAssignmentId(Long changeOfDayRuleAssignmentId) {
+	public void setChangeOfDayRuleAssignmentId(Integer changeOfDayRuleAssignmentId) {
 		this.changeOfDayRuleAssignmentId = changeOfDayRuleAssignmentId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -117,28 +117,28 @@ public class ChangeOfDayAssignment implements Serializable {
 		this.dayOfWeek = dayOfWeek;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -190,11 +190,11 @@ public class ChangeOfDayAssignment implements Serializable {
 		this.projectSpecialRule = projectSpecialRule;
 	}*/
 
-	public Long getChangeOfDayRuleId() {
+	public Integer getChangeOfDayRuleId() {
 		return changeOfDayRuleId;
 	}
 
-	public void setChangeOfDayRuleId(Long changeOfDayRuleId) {
+	public void setChangeOfDayRuleId(Integer changeOfDayRuleId) {
 		this.changeOfDayRuleId = changeOfDayRuleId;
 	}
 
@@ -222,11 +222,11 @@ public class ChangeOfDayAssignment implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

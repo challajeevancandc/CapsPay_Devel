@@ -7,34 +7,34 @@ public class ClientContractDto implements Serializable {
 
 	private static final long serialVersionUID = 4635382762991746156L;
 
-	private Long clientContractId;
-	private Long clientId;
-	private Long contractId;
+	private Integer clientContractId;
+	private Integer clientId;
+	private Integer contractId;
 	private int deleted = 0;
 	private int updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	private String contractName;
 	private String contractType;
-	private Long copyToClientId;
+	private Integer copyToClientId;
 	private boolean isCopyTargetOverwrite = false;
 	private boolean isCopyTargetHasContracts = false;
 	private String message = "";
 	private String userId;
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public Long getClientContractId() {
+	public Integer getClientContractId() {
 		return clientContractId;
 	}
 
-	public void setClientContractId(Long clientContractId) {
+	public void setClientContractId(Integer clientContractId) {
 		this.clientContractId = clientContractId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
@@ -50,15 +50,15 @@ public class ClientContractDto implements Serializable {
 		return updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -74,7 +74,7 @@ public class ClientContractDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -94,11 +94,11 @@ public class ClientContractDto implements Serializable {
 		this.contractType = contractType;
 	}
 
-	public Long getCopyToClientId() {
+	public Integer getCopyToClientId() {
 		return copyToClientId;
 	}
 
-	public void setCopyToClientId(Long copyToClientId) {
+	public void setCopyToClientId(Integer copyToClientId) {
 		this.copyToClientId = copyToClientId;
 	}
 

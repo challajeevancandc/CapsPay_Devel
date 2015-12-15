@@ -35,7 +35,7 @@ public class ProductLine implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Product_Line_Id")
-	private Long productLineId;
+	private Integer productLineId;
 
 	@Column(name = "Product_Line")
 	private String productLine;
@@ -62,21 +62,15 @@ public class ProductLine implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	
-
-	public Long getProductLineId() {
+	public Integer getProductLineId() {
 		return productLineId;
 	}
 
-	public void setProductLineId(Long productLineId) {
-		if(productLineId == null){
-			this.productLineId=0L;
-		}
-		else{
+	public void setProductLineId(Integer productLineId) {
 		this.productLineId = productLineId;
-		}
 	}
 
 	public String getProductLine() {
@@ -117,23 +111,7 @@ public class ProductLine implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
-	}
-
-	public Integer getUpdateCount() {
-		return updateCount;
-	}
-
-	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.deleted = deleted;
 	}
 
 	public Date getCreateDatetime() {
@@ -144,24 +122,27 @@ public class ProductLine implements Serializable {
 		this.createDatetime = createDatetime;
 	}
 
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

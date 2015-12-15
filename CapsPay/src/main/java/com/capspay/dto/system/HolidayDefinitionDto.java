@@ -6,7 +6,7 @@ import java.util.Date;
 public class HolidayDefinitionDto implements Serializable {
 	private static final long serialVersionUID = 4958108431279550246L;
 
-	private Long holidayDefinitionId;
+	private Integer holidayDefinitionId;
 	private String holidayCode;
 	private String holidayName;
 	private String holidayOrder;
@@ -14,14 +14,14 @@ public class HolidayDefinitionDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
-	public Long getHolidayDefinitionId() {
+	public Integer getHolidayDefinitionId() {
 		return holidayDefinitionId;
 	}
 
-	public void setHolidayDefinitionId(Long holidayDefinitionId) {
+	public void setHolidayDefinitionId(Integer holidayDefinitionId) {
 		this.holidayDefinitionId = holidayDefinitionId;
 	}
 
@@ -81,11 +81,11 @@ public class HolidayDefinitionDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

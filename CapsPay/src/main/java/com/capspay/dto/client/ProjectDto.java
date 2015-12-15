@@ -8,14 +8,14 @@ public class ProjectDto implements Serializable {
 
 	private static final long serialVersionUID = 7590142152229422617L;
 
-	private Long projectId;
-	private Long clientId;
-	private Long trackingKeySetId;
-	private Long reportGroupId;
-	private Long clientProductionJobNumberId;
-	private Long clientBillingContactId;
-	private Long wcGroupId;
-	private Long costGroupId;
+	private Integer projectId;
+	private Integer clientId;
+	private Integer trackingKeySetId;
+	private Integer reportGroupId;
+	private Integer clientProductionJobNumberId;
+	private Integer clientBillingContactId;
+	private Integer wcGroupId;
+	private Integer costGroupId;
 
 	private String projectName;
 	private String jobNumber;
@@ -40,8 +40,8 @@ public class ProjectDto implements Serializable {
 	private int isTravelAtOTpremiumRate;
 	private int isForceZeroScale;
 
-	private Long amJobNumber;
-	private Long hireLocationId;
+	private Integer amJobNumber;
+	private Integer hireLocationId;
 	private String workersCompensationTypeCode;
 	private int isAllowPayBelowScale;
 	private int isUseCostCodeMapping;
@@ -80,43 +80,43 @@ public class ProjectDto implements Serializable {
 	private int isCFWTExempt;
 	private int isSickTimeAccrual;
 	private String creditTerms;
-	private Long diskFormatId;
+	private Integer diskFormatId;
 
 	private int deleted;
 	private int updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	
 	private String projectUserId;
 	private String userId;
 	private String numberOfBatches;
 	
-	private Long projectLocationId1;
-	private Long locationId1;
+	private Integer projectLocationId1;
+	private Integer locationId1;
 	private String locationState1;
 	private String locationZip1;
 	private String locationGeocode1;
 	private String locationCountry1;
 	private int projectLocationUpdateCount1;
 	
-	private Long projectLocationId2;
-	private Long locationId2;
+	private Integer projectLocationId2;
+	private Integer locationId2;
 	private String locationState2;
 	private String locationZip2;
 	private String locationGeocode2;
 	private String locationCountry2;
 	private int projectLocationUpdateCount2;
 
-	private Long projectLocationId3;
-	private Long locationId3;
+	private Integer projectLocationId3;
+	private Integer locationId3;
 	private String locationState3;
 	private String locationZip3;
 	private String locationGeocode3;
 	private String locationCountry3;
 	private int projectLocationUpdateCount3;
 	
-	private Long projectLocationId4;
-	private Long locationId4;
+	private Integer projectLocationId4;
+	private Integer locationId4;
 	private String locationState4;
 	private String locationZip4;
 	private String locationGeocode4;
@@ -128,67 +128,67 @@ public class ProjectDto implements Serializable {
 	
 	private String message;
 	
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getTrackingKeySetId() {
+	public Integer getTrackingKeySetId() {
 		return trackingKeySetId;
 	}
 
-	public void setTrackingKeySetId(Long trackingKeySetId) {
+	public void setTrackingKeySetId(Integer trackingKeySetId) {
 		this.trackingKeySetId = trackingKeySetId;
 	}
 
-	public Long getReportGroupId() {
+	public Integer getReportGroupId() {
 		return reportGroupId;
 	}
 
-	public void setReportGroupId(Long reportGroupId) {
+	public void setReportGroupId(Integer reportGroupId) {
 		this.reportGroupId = reportGroupId;
 	}
 
-	public Long getClientProductionJobNumberId() {
+	public Integer getClientProductionJobNumberId() {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(Long clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
-	public Long getClientBillingContactId() {
+	public Integer getClientBillingContactId() {
 		return clientBillingContactId;
 	}
 
-	public void setClientBillingContactId(Long clientBillingContactId) {
+	public void setClientBillingContactId(Integer clientBillingContactId) {
 		this.clientBillingContactId = clientBillingContactId;
 	}
 
-	public Long getWcGroupId() {
+	public Integer getWcGroupId() {
 		return wcGroupId;
 	}
 
-	public void setWcGroupId(Long wcGroupId) {
+	public void setWcGroupId(Integer wcGroupId) {
 		this.wcGroupId = wcGroupId;
 	}
 
-	public Long getCostGroupId() {
+	public Integer getCostGroupId() {
 		return costGroupId;
 	}
 
-	public void setCostGroupId(Long costGroupId) {
+	public void setCostGroupId(Integer costGroupId) {
 		this.costGroupId = costGroupId;
 	}
 
@@ -352,19 +352,19 @@ public class ProjectDto implements Serializable {
 		this.isForceZeroScale = isForceZeroScale;
 	}
 
-	public Long getAmJobNumber() {
+	public Integer getAmJobNumber() {
 		return amJobNumber;
 	}
 
-	public void setAmJobNumber(Long amJobNumber) {
+	public void setAmJobNumber(Integer amJobNumber) {
 		this.amJobNumber = amJobNumber;
 	}
 
-	public Long getHireLocationId() {
+	public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
-	public void setHireLocationId(Long hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}
 
@@ -656,11 +656,11 @@ public class ProjectDto implements Serializable {
 		this.creditTerms = creditTerms;
 	}
 
-	public Long getDiskFormatId() {
+	public Integer getDiskFormatId() {
 		return diskFormatId;
 	}
 
-	public void setDiskFormatId(Long diskFormatId) {
+	public void setDiskFormatId(Integer diskFormatId) {
 		this.diskFormatId = diskFormatId;
 	}
 
@@ -688,11 +688,11 @@ public class ProjectDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -720,19 +720,19 @@ public class ProjectDto implements Serializable {
 	    this.numberOfBatches = numberOfBatches;
 	}
 
-	public Long getProjectLocationId1() {
+	public Integer getProjectLocationId1() {
 		return projectLocationId1;
 	}
 
-	public void setProjectLocationId1(Long projectLocationId1) {
+	public void setProjectLocationId1(Integer projectLocationId1) {
 		this.projectLocationId1 = projectLocationId1;
 	}
 
-	public Long getLocationId1() {
+	public Integer getLocationId1() {
 		return locationId1;
 	}
 
-	public void setLocationId1(Long locationId1) {
+	public void setLocationId1(Integer locationId1) {
 		this.locationId1 = locationId1;
 	}
 
@@ -760,19 +760,19 @@ public class ProjectDto implements Serializable {
 		this.locationGeocode1 = locationGeocode1;
 	}
 
-	public Long getProjectLocationId2() {
+	public Integer getProjectLocationId2() {
 		return projectLocationId2;
 	}
 
-	public void setProjectLocationId2(Long projectLocationId2) {
+	public void setProjectLocationId2(Integer projectLocationId2) {
 		this.projectLocationId2 = projectLocationId2;
 	}
 
-	public Long getLocationId2() {
+	public Integer getLocationId2() {
 		return locationId2;
 	}
 
-	public void setLocationId2(Long locationId2) {
+	public void setLocationId2(Integer locationId2) {
 		this.locationId2 = locationId2;
 	}
 
@@ -800,19 +800,19 @@ public class ProjectDto implements Serializable {
 		this.locationGeocode2 = locationGeocode2;
 	}
 
-	public Long getProjectLocationId3() {
+	public Integer getProjectLocationId3() {
 		return projectLocationId3;
 	}
 
-	public void setProjectLocationId3(Long projectLocationId3) {
+	public void setProjectLocationId3(Integer projectLocationId3) {
 		this.projectLocationId3 = projectLocationId3;
 	}
 
-	public Long getLocationId3() {
+	public Integer getLocationId3() {
 		return locationId3;
 	}
 
-	public void setLocationId3(Long locationId3) {
+	public void setLocationId3(Integer locationId3) {
 		this.locationId3 = locationId3;
 	}
 
@@ -840,19 +840,19 @@ public class ProjectDto implements Serializable {
 		this.locationGeocode3 = locationGeocode3;
 	}
 
-	public Long getProjectLocationId4() {
+	public Integer getProjectLocationId4() {
 		return projectLocationId4;
 	}
 
-	public void setProjectLocationId4(Long projectLocationId4) {
+	public void setProjectLocationId4(Integer projectLocationId4) {
 		this.projectLocationId4 = projectLocationId4;
 	}
 
-	public Long getLocationId4() {
+	public Integer getLocationId4() {
 		return locationId4;
 	}
 
-	public void setLocationId4(Long locationId4) {
+	public void setLocationId4(Integer locationId4) {
 		this.locationId4 = locationId4;
 	}
 

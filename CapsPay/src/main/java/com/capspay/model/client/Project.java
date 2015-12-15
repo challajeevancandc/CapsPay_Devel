@@ -20,28 +20,28 @@ public class Project implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Project_Id")
-	private Long projectId;
+	private Integer projectId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "idTracking_key_set")
-	private Long trackingKeySetId;
+	private Integer trackingKeySetId;
 
 	@Column(name = "Report_Group_Id")
-	private Long reportGroupId;
+	private Integer reportGroupId;
 
 	@Column(name = "Client_Prod_Job_Num_Id")
-	private Long clientProductionJobNumberId;
+	private Integer clientProductionJobNumberId;
 
 	@Column(name = "Client_Billing_Contact_Id")
-	private Long clientBillingContactId;
+	private Integer clientBillingContactId;
 
 	@Column(name = "Wc_Group_Id")
-	private Long wcGroupId;
+	private Integer wcGroupId;
 
 	@Column(name = "Cost_Group_Id")
-	private Long costGroupId;
+	private Integer costGroupId;
 
 	@Column(name = "Proj_Name")
 	private String projectName;
@@ -104,10 +104,10 @@ public class Project implements Serializable {
 	private int isForceZeroScale;
 
 	@Column(name = "Am_Job_Num")
-	private Long amJobNumber;
+	private Integer amJobNumber;
 
 	@Column(name = "Hire_Location_Id")
-	private Long hireLocationId;// Location Id
+	private Integer hireLocationId;// Location Id
 
 	@Column(name = "Wcomp_Type_Code")
 	private String workersCompensationTypeCode;
@@ -215,7 +215,7 @@ public class Project implements Serializable {
 	private String creditTerms;
 
 	@Column(name = "Disk_Format_Id")
-	private Long diskFormatId;
+	private Integer diskFormatId;
 
 	@Column(name = "Is_Deleted")
 	private int deleted;
@@ -227,69 +227,69 @@ public class Project implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getTrackingKeySetId() {
+	public Integer getTrackingKeySetId() {
 		return trackingKeySetId;
 	}
 
-	public void setTrackingKeySetId(Long trackingKeySetId) {
+	public void setTrackingKeySetId(Integer trackingKeySetId) {
 		this.trackingKeySetId = trackingKeySetId;
 	}
 
-	public Long getReportGroupId() {
+	public Integer getReportGroupId() {
 		return reportGroupId;
 	}
 
-	public void setReportGroupId(Long reportGroupId) {
+	public void setReportGroupId(Integer reportGroupId) {
 		this.reportGroupId = reportGroupId;
 	}
 
-	public Long getClientProductionJobNumberId() {
+	public Integer getClientProductionJobNumberId() {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(Long clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
-	public Long getClientBillingContactId() {
+	public Integer getClientBillingContactId() {
 		return clientBillingContactId;
 	}
 
-	public void setClientBillingContactId(Long clientBillingContactId) {
+	public void setClientBillingContactId(Integer clientBillingContactId) {
 		this.clientBillingContactId = clientBillingContactId;
 	}
 
-	public Long getWcGroupId() {
+	public Integer getWcGroupId() {
 		return wcGroupId;
 	}
 
-	public void setWcGroupId(Long wcGroupId) {
+	public void setWcGroupId(Integer wcGroupId) {
 		this.wcGroupId = wcGroupId;
 	}
 
-	public Long getCostGroupId() {
+	public Integer getCostGroupId() {
 		return costGroupId;
 	}
 
-	public void setCostGroupId(Long costGroupId) {
+	public void setCostGroupId(Integer costGroupId) {
 		this.costGroupId = costGroupId;
 	}
 
@@ -453,19 +453,19 @@ public class Project implements Serializable {
 		this.isForceZeroScale = isForceZeroScale;
 	}
 
-	public Long getAmJobNumber() {
+	public Integer getAmJobNumber() {
 		return amJobNumber;
 	}
 
-	public void setAmJobNumber(Long amJobNumber) {
+	public void setAmJobNumber(Integer amJobNumber) {
 		this.amJobNumber = amJobNumber;
 	}
 
-	public Long getHireLocationId() {
+	public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
-	public void setHireLocationId(Long hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}
 
@@ -750,11 +750,11 @@ public class Project implements Serializable {
 		this.creditTerms = creditTerms;
 	}
 
-	public Long getDiskFormatId() {
+	public Integer getDiskFormatId() {
 		return diskFormatId;
 	}
 
-	public void setDiskFormatId(Long diskFormatId) {
+	public void setDiskFormatId(Integer diskFormatId) {
 		this.diskFormatId = diskFormatId;
 	}
 
@@ -782,11 +782,11 @@ public class Project implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

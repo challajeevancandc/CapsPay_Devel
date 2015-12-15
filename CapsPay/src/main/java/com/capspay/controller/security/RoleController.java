@@ -45,7 +45,7 @@ public class RoleController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/roleController/getSecurableList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<SecurableDto> getSecurableList(Long securityRoleId) throws Exception {
+	public List<SecurableDto> getSecurableList(Integer securityRoleId) throws Exception {
 		logger.info("RoleController -> getSecurableList");
 		return roleService.getSecurableList(securityRoleId);
 	}

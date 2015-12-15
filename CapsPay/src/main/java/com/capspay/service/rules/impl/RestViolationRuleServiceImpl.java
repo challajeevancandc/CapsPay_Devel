@@ -82,7 +82,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Override
-	public List<RulesEffectiveDateComboDto> getRestViolationRuleEffectiveDateList(Long restViolationRuleId) throws Exception {
+	public List<RulesEffectiveDateComboDto> getRestViolationRuleEffectiveDateList(Integer restViolationRuleId) throws Exception {
 		logger.info("RestViolationRulesServiceImpl -> getRestViolationRuleEffectiveDateList");
 		try {
 			List<RulesEffectiveDateComboDto> restViolationRulEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
@@ -102,7 +102,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Override
-	public RestViolationRuleDetailDto getRestViolationRuleDetailsList(final Long restViolationRuleId, String effectiveDate) throws Exception {
+	public RestViolationRuleDetailDto getRestViolationRuleDetailsList(final Integer restViolationRuleId, String effectiveDate) throws Exception {
 		logger.info("RestViolationRulesServiceImpl -> getRestViolationRuleDetailsList");
 		try {
 			String dbEffectiveDate = null;

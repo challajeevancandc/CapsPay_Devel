@@ -40,5 +40,8 @@ Ext.define('CapsPay.model.client.ClientProdJobNumber', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
-			} ]
+			},{
+				name : 'userId',
+				type : 'string'
+			}]
 });

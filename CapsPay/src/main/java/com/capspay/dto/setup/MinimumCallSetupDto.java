@@ -8,18 +8,18 @@ public class MinimumCallSetupDto implements Serializable {
 
 	private static final long serialVersionUID = 4274533111796656670L;
 	
-	private Long minimumCallSetupId;
-	private Long contractId;
+	private Integer minimumCallSetupId;
+	private Integer contractId;
 	private String dayType;
 	private String dayNumber;
 	private String dayOfWeek;
-	private Long unionContractId;
+	private Integer unionContractId;
 	private String unionId;
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleId;
 	private String scheduleCode;
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 	private String occupationCode;
-//	private Long unionJurisdictionId;
+//	private Integer unionJurisdictionId;
 //	private String contractType;
 	private String workZone;
 	private String prod;
@@ -33,20 +33,20 @@ public class MinimumCallSetupDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	private String scheduleName;
 	private String userId;
 	
-	public Long getMinimumCallSetupId() {
+	public Integer getMinimumCallSetupId() {
 		return minimumCallSetupId;
 	}
-	public void setMinimumCallSetupId(Long minimumCallSetupId) {
+	public void setMinimumCallSetupId(Integer minimumCallSetupId) {
 		this.minimumCallSetupId = minimumCallSetupId;
 	}
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 	public String getDayType() {
@@ -67,10 +67,10 @@ public class MinimumCallSetupDto implements Serializable {
 	public void setDayOfWeek(String dayOfWeek) {
 		this.dayOfWeek = dayOfWeek;
 	}
-	public Long getUnionContractId() {
+	public Integer getUnionContractId() {
 		return unionContractId;
 	}
-	public void setUnionContractId(Long unionContractId) {
+	public void setUnionContractId(Integer unionContractId) {
 		this.unionContractId = unionContractId;
 	}
 	public String getUnionId() {
@@ -79,10 +79,10 @@ public class MinimumCallSetupDto implements Serializable {
 	public void setUnionId(String unionId) {
 		this.unionId = unionId;
 	}
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 	public String getScheduleCode() {
@@ -91,10 +91,10 @@ public class MinimumCallSetupDto implements Serializable {
 	public void setScheduleCode(String scheduleCode) {
 		this.scheduleCode = scheduleCode;
 	}
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 	public String getOccupationCode() {
@@ -181,16 +181,16 @@ public class MinimumCallSetupDto implements Serializable {
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
-	/*public Long getUnionJurisdictionId() {
+	/*public Integer getUnionJurisdictionId() {
 		return unionJurisdictionId;
 	}
-	public void setUnionJurisdictionId(Long unionJurisdictionId) {
+	public void setUnionJurisdictionId(Integer unionJurisdictionId) {
 		this.unionJurisdictionId = unionJurisdictionId;
 	}*/
 	

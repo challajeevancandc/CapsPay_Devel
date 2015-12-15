@@ -6,9 +6,9 @@ import com.capspay.dto.system.WorkZoneDto;
 
 public interface WorkZoneService {
 
-	List<WorkZoneDto> getWorkZoneList(String contractType, Long unionLocalId) throws Exception;
+	List<WorkZoneDto> getWorkZoneList(String contractType, Integer unionLocalId) throws Exception;
 
 	WorkZoneDto saveOrUpateWorkZone(WorkZoneDto workZoneDto) throws Exception;
 
-	List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId) throws Exception;
+	List<WorkZoneDto> getWorkZoneComboList(String contractType, Integer unionLocalId) throws Exception;
 }

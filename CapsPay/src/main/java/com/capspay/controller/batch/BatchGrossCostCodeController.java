@@ -27,7 +27,7 @@ public class BatchGrossCostCodeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/batchGrossCostCodeController/getBatchGrossCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchGrossCostCodeDto> getBatchGrossCostCodeList(@RequestParam Long batchId) throws Exception {
+	List<BatchGrossCostCodeDto> getBatchGrossCostCodeList(@RequestParam Integer batchId) throws Exception {
 		logger.info("BatchGrossCostCodeController -> getBatchGrossCostCodeList");
 		List<BatchGrossCostCodeDto> batchGrossCostCodeDtoList = new ArrayList<BatchGrossCostCodeDto>();
 		try {

@@ -10,8 +10,8 @@ import com.capspay.model.rules.RestViolationRuleDetail;
 public interface RestViolationRuleDao {
 
 	List<RestViolationRuleDto> getRestViolationRuleList();
-	List<Object> geRestViolationRuleEffectiveDateList(final Long restViolationRuleId);
-	RestViolationRuleDetailDto getRestViolationRuleDetail(Long restViolationRuleId,String effectiveDate);
+	List<Object> geRestViolationRuleEffectiveDateList(final Integer restViolationRuleId);
+	RestViolationRuleDetailDto getRestViolationRuleDetail(Integer restViolationRuleId,String effectiveDate);
 	RestViolationRule saveOrUpdateRestViolationRule(RestViolationRule restViolationRule);
 	RestViolationRuleDetail saveOrUpdateRestViolationRuleDetail(RestViolationRuleDetail restViolationRuleDetail);
 	

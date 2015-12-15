@@ -10,16 +10,16 @@ public class OtherPayDefinitionComboDto implements Serializable {
 
 	private static final long serialVersionUID = -3452877920981082021L;
 
-	private Long otherPayDefinitionId;
+	private Integer otherPayDefinitionId;
 	private String otherPayCode;
 	private String description;
 	private Integer deleted;
 
-	public Long getOtherPayDefinitionId() {
+	public Integer getOtherPayDefinitionId() {
 		return otherPayDefinitionId;
 	}
 
-	public void setOtherPayDefinitionId(Long otherPayDefinitionId) {
+	public void setOtherPayDefinitionId(Integer otherPayDefinitionId) {
 		this.otherPayDefinitionId = otherPayDefinitionId;
 	}
 

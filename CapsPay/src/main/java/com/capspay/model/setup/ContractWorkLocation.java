@@ -38,13 +38,13 @@ public class ContractWorkLocation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Contract_Work_Location_Id")
-	private Long contractWorkLocationId;
+	private Integer contractWorkLocationId;
 
 	@Column(name = "Location_Id")
-	private Long locationId;
+	private Integer locationId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -56,33 +56,33 @@ public class ContractWorkLocation implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Location_Id", updatable = false, insertable = false)
 	Location locationObj;
 
-	public Long getContractWorkLocationId() {
+	public Integer getContractWorkLocationId() {
 		return contractWorkLocationId;
 	}
 
-	public void setContractWorkLocationId(Long contractWorkLocationId) {
+	public void setContractWorkLocationId(Integer contractWorkLocationId) {
 		this.contractWorkLocationId = contractWorkLocationId;
 	}
 
-	public Long getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Long locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -110,11 +110,11 @@ public class ContractWorkLocation implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

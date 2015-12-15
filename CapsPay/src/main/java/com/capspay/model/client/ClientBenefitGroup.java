@@ -33,13 +33,13 @@ public class ClientBenefitGroup implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Client_Benefit_Grp_Id")
-	private Long clientBenefitGroupId;
+	private Integer clientBenefitGroupId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Benefit_Group_Id")
-	private Long benefitGroupId;
+	private Integer benefitGroupId;
 
 	@Column(name = "Benefit_Grp_Id")
 	private String benefitGrpId;
@@ -57,33 +57,33 @@ public class ClientBenefitGroup implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Benefit_Group_Id", updatable = false, insertable = false)
 	BenefitGroup benefitGroupObj;
 
-	public Long getClientBenefitGroupId() {
+	public Integer getClientBenefitGroupId() {
 		return clientBenefitGroupId;
 	}
 
-	public void setClientBenefitGroupId(Long clientBenefitGroupId) {
+	public void setClientBenefitGroupId(Integer clientBenefitGroupId) {
 		this.clientBenefitGroupId = clientBenefitGroupId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getBenefitGroupId() {
+	public Integer getBenefitGroupId() {
 		return benefitGroupId;
 	}
 
-	public void setBenefitGroupId(Long benefitGroupId) {
+	public void setBenefitGroupId(Integer benefitGroupId) {
 		this.benefitGroupId = benefitGroupId;
 	}
 
@@ -127,11 +127,11 @@ public class ClientBenefitGroup implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

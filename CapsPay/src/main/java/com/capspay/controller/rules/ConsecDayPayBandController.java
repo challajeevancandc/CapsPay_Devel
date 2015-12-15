@@ -69,7 +69,7 @@ public class ConsecDayPayBandController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandEfectiveDateComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getConsecDayPayBandEfectiveDateComboList(final Long consecutiveDayPayBandId) throws Exception {
+	List<RulesEffectiveDateComboDto> getConsecDayPayBandEfectiveDateComboList(final Integer consecutiveDayPayBandId) throws Exception {
 		logger.info("ConsecDayPayBandController -> getConsecDayPayBandEfectiveDateComboList");
 		List<RulesEffectiveDateComboDto> consecDayRuleEffectiveDateList = this.consecDayPayBandService.getConsecDayPayBandRuleEfectiveDateList(consecutiveDayPayBandId);
 		return consecDayRuleEffectiveDateList;
@@ -82,7 +82,7 @@ public class ConsecDayPayBandController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(final Long consecutiveDayPayBandId, final String effectiveDate) throws Exception {
+	List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(final Integer consecutiveDayPayBandId, final String effectiveDate) throws Exception {
 		logger.info("ConsecDayPayBandController -> getConsecDayPayBandDetailList");
 		return this.consecDayPayBandService.getConsecDayPayBandDetailList(consecutiveDayPayBandId, effectiveDate);
 	}

@@ -6,15 +6,15 @@ public class CategoryTypeComboDto implements Serializable {
 
 	private static final long serialVersionUID = -1086464772116187930L;
 
-	private Long categoryTypeId;
+	private Integer categoryTypeId;
 	private String categoryType;
 	private String description;
 
-	public Long getCategoryTypeId() {
+	public Integer getCategoryTypeId() {
 		return categoryTypeId;
 	}
 
-	public void setCategoryTypeId(Long categoryTypeId) {
+	public void setCategoryTypeId(Integer categoryTypeId) {
 		this.categoryTypeId = categoryTypeId;
 	}
 

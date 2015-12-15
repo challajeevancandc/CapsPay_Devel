@@ -19,10 +19,10 @@ public class ChangeOfDayRuleDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hg_Change_Of_Day_Rule_Detail_Id")
-	private Long changeOfDayRuleDetailId;
+	private Integer changeOfDayRuleDetailId;
 
 	@Column(name = "Hg_Change_Of_Day_Rule_Id")
-	private Long changeOfDayRuleId;
+	private Integer changeOfDayRuleId;
 
 	@Column(name = "Effective_Date")
 	private String effectiveDate;
@@ -54,19 +54,19 @@ public class ChangeOfDayRuleDetail implements Serializable {
 	@Column(name = "Is_Deleted")
 	private int deleted;
 
-	public Long getChangeOfDayRuleDetailId() {
+	public Integer getChangeOfDayRuleDetailId() {
 		return changeOfDayRuleDetailId;
 	}
 
-	public void setChangeOfDayRuleDetailId(Long changeOfDayRuleDetailId) {
+	public void setChangeOfDayRuleDetailId(Integer changeOfDayRuleDetailId) {
 		this.changeOfDayRuleDetailId = changeOfDayRuleDetailId;
 	}
 
-	public Long getChangeOfDayRuleId() {
+	public Integer getChangeOfDayRuleId() {
 		return changeOfDayRuleId;
 	}
 
-	public void setChangeOfDayRuleId(Long changeOfDayRuleId) {
+	public void setChangeOfDayRuleId(Integer changeOfDayRuleId) {
 		this.changeOfDayRuleId = changeOfDayRuleId;
 	}
 

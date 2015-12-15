@@ -12,24 +12,24 @@ public class ConsecDayPayBandDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long consecutiveDayPayBandId;
+	private Integer consecutiveDayPayBandId;
 	private String payBandName;
 	private String description;
 	private Integer isActive;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
-	private Long detailIndex;
+	private Integer detailIndex;
 	
 	private List<ConsecDayPayBandDetailDto> consecDayPayBandDetailDto;
 
-	public Long getConsecutiveDayPayBandId() {
+	public Integer getConsecutiveDayPayBandId() {
 		return consecutiveDayPayBandId;
 	}
 
-	public void setConsecutiveDayPayBandId(Long consecutiveDayPayBandId) {
+	public void setConsecutiveDayPayBandId(Integer consecutiveDayPayBandId) {
 		this.consecutiveDayPayBandId = consecutiveDayPayBandId;
 	}
 
@@ -81,11 +81,11 @@ public class ConsecDayPayBandDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -105,11 +105,11 @@ public class ConsecDayPayBandDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public Long getDetailIndex() {
+	public Integer getDetailIndex() {
 		return detailIndex;
 	}
 
-	public void setDetailIndex(Long detailIndex) {
+	public void setDetailIndex(Integer detailIndex) {
 		this.detailIndex = detailIndex;
 	}
 	

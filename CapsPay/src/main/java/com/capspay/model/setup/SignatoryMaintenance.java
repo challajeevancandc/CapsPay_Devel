@@ -25,10 +25,10 @@ public class SignatoryMaintenance implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Signatory_Id")
-	private Long signatoryId;
+	private Integer signatoryId;
 
 	@Column(name = "Eor_Id")
-	private Long eorId;
+	private Integer eorId;
 
 	@Column(name = "Signatory_Number")
 	private String signatoryNumber;
@@ -79,21 +79,21 @@ public class SignatoryMaintenance implements Serializable {
 	private Date updateDatetime = new Date();
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getSignatoryId() {
+	public Integer getSignatoryId() {
 		return signatoryId;
 	}
 
-	public void setSignatoryId(Long signatoryId) {
+	public void setSignatoryId(Integer signatoryId) {
 		this.signatoryId = signatoryId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -225,11 +225,11 @@ public class SignatoryMaintenance implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

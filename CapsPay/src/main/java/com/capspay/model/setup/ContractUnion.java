@@ -33,13 +33,13 @@ public class ContractUnion implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Union_Contract_Id")
-	private Long contractUnionId;
+	private Integer contractUnionId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Union_Local_Id")
-	private Long unionLocalId;
+	private Integer unionLocalId;
 
 	@Column(name = "Is_Deleted")
 	private int deleted;
@@ -51,25 +51,25 @@ public class ContractUnion implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private long updateUser;
+	private Integer updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Union_Local_Id", insertable = false, updatable = false)
 	Union union;
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -97,11 +97,11 @@ public class ContractUnion implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -113,11 +113,11 @@ public class ContractUnion implements Serializable {
 		this.union = union;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 
 	}

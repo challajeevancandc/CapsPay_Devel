@@ -56,7 +56,7 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 
 	
 	@Override
-	public List<ReportGroupDetail> getReportGroupDetailList(Long reportGroupId) {
+	public List<ReportGroupDetail> getReportGroupDetailList(Integer reportGroupId) {
 		logger.info("ReportGroupDetailDaoImpl -> getReportGroupDetailList");
 		List<ReportGroupDetail> reportGroupDetailList = new ArrayList<ReportGroupDetail>();
 		Query resultQuery = null;
@@ -82,7 +82,7 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 	 */
 	
 	@Override
-	public Report getReportById(final Long reportId){
+	public Report getReportById(final Integer reportId){
 		logger.info("ReportGroupDetailDaoImpl -> getReportById");
 		Report report = new Report();
 		report = (Report) entityManager.find(Report.class, reportId);

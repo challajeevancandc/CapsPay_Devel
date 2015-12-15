@@ -36,7 +36,7 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Long clientId, final Long projectId) throws Exception {
+	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId) throws Exception {
 		logger.info("ProjectController -> getProjectHeaderComboList");
 		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
 		try {
@@ -49,7 +49,7 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/projectController/getRecentProjectHeaderComboListByClientId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(Long clientId) throws Exception {
+	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(Integer clientId) throws Exception {
 		logger.info("ProjectController -> getRecentProjectHeaderComboListByClientId");
 		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
 		try {
@@ -62,7 +62,7 @@ public class ProjectController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/projectController/getCurrentProjectDetailByProjectId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Long projectId) throws Exception {
+	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Integer projectId) throws Exception {
 		logger.info("projectController -> getCurrentProjectDetailByProjectId");
 		List<ProjectHeaderComboDto> currentProjectDetailByProjectId = new ArrayList<ProjectHeaderComboDto>();
 		try {
@@ -75,7 +75,7 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/projectController/getProjectList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectDto> getProjectList(@RequestParam Long clientId) throws Exception {
+	List<ProjectDto> getProjectList(@RequestParam Integer clientId) throws Exception {
 		logger.info("projectController -> getProjectList");
 		List<ProjectDto> projectDtoList = new ArrayList<ProjectDto>();
 		try {

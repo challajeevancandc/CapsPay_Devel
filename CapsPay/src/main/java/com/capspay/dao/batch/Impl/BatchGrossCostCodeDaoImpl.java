@@ -29,7 +29,7 @@ private static final Logger logger = LoggerFactory.getLogger(BatchGrossCostCodeD
 	
 
 	@Override
-	public List<BatchGrossCostCodeDto> getBatchGrossCostCodeList(Long batchId) {
+	public List<BatchGrossCostCodeDto> getBatchGrossCostCodeList(Integer batchId) {
 		logger.info("BatchGrossCostCodeDaoImpl -> getBatchGrossCostCodeList");
 		List<BatchGrossCostCodeDto> batchGrossCostCodeDtoList = new ArrayList<BatchGrossCostCodeDto>();
 		batchGrossCostCodeDtoList = sessionTemplate.selectList("batchGrossCostCodeSqlMap.getBatchGrossCostCodeList", batchId);
@@ -44,7 +44,7 @@ private static final Logger logger = LoggerFactory.getLogger(BatchGrossCostCodeD
 	}
 	
 	/*@Override
-	public Integer checkDuplicateBatchGrossCostCode(Long batchId) {
+	public Integer checkDuplicateBatchGrossCostCode(Integer batchId) {
 		logger.info("BatchGrossCostCodeDaoImpl -> checkDuplicateBatchGrossCostCode");
 		return sessionTemplate.selectOne("batchGrossCostCodeSqlMap.checkDuplicateBatchGrossCostCode", batchId);
 	}	*/

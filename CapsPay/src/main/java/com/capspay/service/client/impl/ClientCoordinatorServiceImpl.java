@@ -29,7 +29,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	ClientCoordinatorDao clientCoordinatorDao;
 
 	@Override
-	public List<ClientCoordinatorDto> getClientCoordinatorList(final Long clientId) throws Exception {
+	public List<ClientCoordinatorDto> getClientCoordinatorList(final Integer clientId) throws Exception {
 		logger.info("ClientCoordinatorServiceImpl -> getClientCoordinatorList");
 		try {
 			List<ClientCoordinatorDto> clientCoordinatorList = this.clientCoordinatorDao.getClientCoordinatorList(clientId);

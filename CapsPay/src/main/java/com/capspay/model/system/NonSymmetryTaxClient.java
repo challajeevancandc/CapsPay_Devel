@@ -19,13 +19,13 @@ public class NonSymmetryTaxClient implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Tax_Non_Symmetry_Client_Id")
-	private Long nonSymmetryTaxClientId;
+	private Integer nonSymmetryTaxClientId;
 
 	@Column(name = "Tax_Non_Symmetry_Id")
-	private Long nonSymmetryTaxId;
+	private Integer nonSymmetryTaxId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -39,27 +39,27 @@ public class NonSymmetryTaxClient implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
-	public Long getNonSymmetryTaxClientId() {
+	public Integer getNonSymmetryTaxClientId() {
 		return nonSymmetryTaxClientId;
 	}
 
-	public void setNonSymmetryTaxClientId(Long nonSymmetryTaxClientId) {
+	public void setNonSymmetryTaxClientId(Integer nonSymmetryTaxClientId) {
 		this.nonSymmetryTaxClientId = nonSymmetryTaxClientId;
 	}
 
-	public Long getNonSymmetryTaxId() {
+	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
 	}
 
-	public void setNonSymmetryTaxId(Long nonSymmetryTaxId) {
+	public void setNonSymmetryTaxId(Integer nonSymmetryTaxId) {
 		this.nonSymmetryTaxId = nonSymmetryTaxId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 

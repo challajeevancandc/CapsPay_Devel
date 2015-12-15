@@ -7,26 +7,26 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 
 	private static final long serialVersionUID = -1313054895309456749L;
 
-	private Long changeOfDayRuleAssignmentId;
-	private Long contractId;
+	private Integer changeOfDayRuleAssignmentId;
+	private Integer contractId;
 	private String dayType;
 	private String workStatusDescription;
 	private String dayNumber;
 	private String dayOfWeek;
-	private Long contractUnionId;
-	private Long contractUnionScheduleId;
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
 	private String contractType;
 	private String workZone;
 	private String prod;
 	private String budget;
 	private String projectCategory;
 	private String projectSpecialRule;
-	private Long changeOfDayRuleId;
+	private Integer changeOfDayRuleId;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	
 
@@ -35,19 +35,19 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 	private String occupationCode;
 	private String ruleName;
 
-	public Long getChangeOfDayRuleAssignmentId() {
+	public Integer getChangeOfDayRuleAssignmentId() {
 		return changeOfDayRuleAssignmentId;
 	}
 
-	public void setChangeOfDayRuleAssignmentId(Long changeOfDayRuleAssignmentId) {
+	public void setChangeOfDayRuleAssignmentId(Integer changeOfDayRuleAssignmentId) {
 		this.changeOfDayRuleAssignmentId = changeOfDayRuleAssignmentId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -75,28 +75,28 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 		this.dayOfWeek = dayOfWeek;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -148,11 +148,11 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 		this.projectSpecialRule = projectSpecialRule;
 	}
 
-	public Long getChangeOfDayRuleId() {
+	public Integer getChangeOfDayRuleId() {
 		return changeOfDayRuleId;
 	}
 
-	public void setChangeOfDayRuleId(Long changeOfDayRuleId) {
+	public void setChangeOfDayRuleId(Integer changeOfDayRuleId) {
 		this.changeOfDayRuleId = changeOfDayRuleId;
 	}
 
@@ -180,11 +180,11 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

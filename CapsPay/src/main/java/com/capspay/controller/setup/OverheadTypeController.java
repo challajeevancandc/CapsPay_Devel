@@ -33,7 +33,7 @@ public class OverheadTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/overheadTypeController/getOverheadTypeList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<OverheadTypeDto> getOverheadTypeList(Long eorId) throws Exception {
+	public List<OverheadTypeDto> getOverheadTypeList(Integer eorId) throws Exception {
 		logger.info("OverheadTypeController -> getOverheadTypeList");
 		List<OverheadTypeDto> overheadTypeDtoList = new ArrayList<OverheadTypeDto>();
 		try {
@@ -58,7 +58,7 @@ public class OverheadTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/overheadTypeController/getOverheadTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId) throws Exception {
+	List<OverheadTypeComboDto> getOverheadTypeComboList(Integer eorId) throws Exception {
 		logger.info("OverheadTypeController -> getOverheadTypeComboList");
 		List<OverheadTypeComboDto> overheadTypeComboDtoList = new ArrayList<OverheadTypeComboDto>();
 		try {

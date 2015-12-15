@@ -9,11 +9,11 @@ public class FringeRuleLineDetailDto implements Serializable {
 	private static final long serialVersionUID = 3356617249798596027L;
 
 	
-	private Long fringeLineDetailId;
-	private Long fringeLineId;
+	private Integer fringeLineDetailId;
+	private Integer fringeLineId;
 	private String effectiveDate;
 	private String expiryDate;
-	private Long vendorId;
+	private Integer vendorId;
 	private BigDecimal amount;
 	private String multiplierCode;
 	private String roundingCode;
@@ -38,33 +38,33 @@ public class FringeRuleLineDetailDto implements Serializable {
 	private int deleted = 0;
 	private int updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	
 	private String vendorName;
 	private String vendorNumber;
 	
 
-	public Long getFringeLineDetailId() {
+	public Integer getFringeLineDetailId() {
 		return fringeLineDetailId;
 	}
 
-	public void setFringeLineDetailId(Long fringeLineDetailId) {
+	public void setFringeLineDetailId(Integer fringeLineDetailId) {
 		this.fringeLineDetailId = fringeLineDetailId;
 	}
 
-	public Long getFringeLineId() {
+	public Integer getFringeLineId() {
 		return fringeLineId;
 	}
 
-	public void setFringeLineId(Long fringeLineId) {
+	public void setFringeLineId(Integer fringeLineId) {
 		this.fringeLineId = fringeLineId;
 	}
 
-	public Long getVendorId() {
+	public Integer getVendorId() {
 		return vendorId;
 	}
 
-	public void setVendorId(Long vendorId) {
+	public void setVendorId(Integer vendorId) {
 		this.vendorId = vendorId;
 	}
 
@@ -252,11 +252,11 @@ public class FringeRuleLineDetailDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

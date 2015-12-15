@@ -7,7 +7,7 @@ import com.capspay.model.rules.ProductionFeeAssignment;
 
 public interface ProductionFeeAssignmentDao {
 
-	List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Long contractId);
+	List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Integer contractId);
 
 	ProductionFeeAssignment saveOrUpdateProductionFeeAssignment(ProductionFeeAssignment productionFeeAssignment);
 	

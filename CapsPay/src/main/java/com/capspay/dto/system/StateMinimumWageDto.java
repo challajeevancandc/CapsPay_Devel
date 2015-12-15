@@ -14,23 +14,23 @@ public class StateMinimumWageDto implements Serializable {
 
 	private static final long serialVersionUID = 2944619201974196739L;
 
-	private Long stateMinimumWageId;
+	private Integer stateMinimumWageId;
 	private String stateCode;
-	private Long locationId;
+	private Integer locationId;
 	private String effectiveDate;
 	private BigDecimal minimumWage;
 	private String locationCode;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
-	public Long getStateMinimumWageId() {
+	public Integer getStateMinimumWageId() {
 		return stateMinimumWageId;
 	}
 
-	public void setStateMinimumWageId(Long stateMinimumWageId) {
+	public void setStateMinimumWageId(Integer stateMinimumWageId) {
 		this.stateMinimumWageId = stateMinimumWageId;
 	}
 
@@ -42,11 +42,11 @@ public class StateMinimumWageDto implements Serializable {
 		this.stateCode = stateCode;
 	}
 
-	public Long getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Long locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 
@@ -98,11 +98,11 @@ public class StateMinimumWageDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -24,10 +24,10 @@ public class WcMapping implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idax_work_comp_mapping")
-	private Long workersCompenastionMappingId;
+	private Integer workersCompenastionMappingId;
 
 	@Column(name = "idax_work_comp_def")
-	private Long workersCompensationId;
+	private Integer workersCompensationId;
 
 	@Column(name = "state")
 	private String state;
@@ -45,21 +45,21 @@ public class WcMapping implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getWorkersCompenastionMappingId() {
+	public Integer getWorkersCompenastionMappingId() {
 		return workersCompenastionMappingId;
 	}
 
-	public void setWorkersCompenastionMappingId(Long workersCompenastionMappingId) {
+	public void setWorkersCompenastionMappingId(Integer workersCompenastionMappingId) {
 		this.workersCompenastionMappingId = workersCompenastionMappingId;
 	}
 
-	public Long getWorkersCompensationId() {
+	public Integer getWorkersCompensationId() {
 		return workersCompensationId;
 	}
 
-	public void setWorkersCompensationId(Long workersCompensationId) {
+	public void setWorkersCompensationId(Integer workersCompensationId) {
 		this.workersCompensationId = workersCompensationId;
 	}
 
@@ -103,11 +103,11 @@ public class WcMapping implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

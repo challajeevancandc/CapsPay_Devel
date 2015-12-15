@@ -29,7 +29,7 @@ public class WcMappingController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/wcMappingController/getAllWcMappingList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<WcMappingDto> getAllWcMappingList(Long workersCompensationId) throws Exception {
+	public List<WcMappingDto> getAllWcMappingList(Integer workersCompensationId) throws Exception {
 		logger.info("WcMappingController -> getAllWcMappingList");
 		List<WcMappingDto> wcMappingDtos = wcMappingService.getAllWcMappingList(workersCompensationId);
 		return wcMappingDtos;

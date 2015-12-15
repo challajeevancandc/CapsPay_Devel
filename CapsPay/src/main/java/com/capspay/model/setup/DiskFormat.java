@@ -33,7 +33,7 @@ public class DiskFormat implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Disk_Format_Id")
-	private Long diskFormatId;
+	private Integer diskFormatId;
 
 	@Column(name = "Disk_Format")
 	private String diskFormat;
@@ -51,13 +51,13 @@ public class DiskFormat implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getDiskFormatId() {
+	public Integer getDiskFormatId() {
 		return diskFormatId;
 	}
 
-	public void setDiskFormatId(Long diskFormatId) {
+	public void setDiskFormatId(Integer diskFormatId) {
 		this.diskFormatId = diskFormatId;
 	}
 
@@ -101,11 +101,11 @@ public class DiskFormat implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

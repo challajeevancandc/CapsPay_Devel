@@ -7,7 +7,7 @@ public class AgentMaintenanceDto implements Serializable {
 
 	private static final long serialVersionUID = -6835401568922790120L;
 
-	private Long agentId;
+	private Integer agentId;
 	private String agentNumber;
 	private String agentName;
 	private String address1;
@@ -25,14 +25,14 @@ public class AgentMaintenanceDto implements Serializable {
 	private int updateCount;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
-	public Long getAgentId() {
+	public Integer getAgentId() {
 		return agentId;
 	}
 
-	public void setAgentId(Long agentId) {
+	public void setAgentId(Integer agentId) {
 		this.agentId = agentId;
 	}
 
@@ -172,11 +172,11 @@ public class AgentMaintenanceDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

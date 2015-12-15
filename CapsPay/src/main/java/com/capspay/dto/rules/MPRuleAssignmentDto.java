@@ -11,12 +11,12 @@ public class MPRuleAssignmentDto implements Serializable {
 
 	private static final long serialVersionUID = 7191827410254444958L;
 	
-	private Long mealPenaltyAssignmentId;
-	private Long contractId;
+	private Integer mealPenaltyAssignmentId;
+	private Integer contractId;
 	private Date effectiveDate;
-	private Long contractUnionId;
-	private Long contractUnionScheduleId;
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
 	private String contractType;
 	private String workZone;
 	private String workState;
@@ -24,11 +24,11 @@ public class MPRuleAssignmentDto implements Serializable {
 	private String budget;
 	private String projectCategory;
 	private String projectSpecialRule;
-	private Long mpRuleId;
+	private Integer mpRuleId;
 	private int deleted;
 	private int updateCount;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	
 	//Joined Table Columns
@@ -38,19 +38,19 @@ public class MPRuleAssignmentDto implements Serializable {
 	private String mpName;
 	private String mpRuleDescription;
 
-	public Long getMealPenaltyAssignmentId() {
+	public Integer getMealPenaltyAssignmentId() {
 		return mealPenaltyAssignmentId;
 	}
 
-	public void setMealPenaltyAssignmentId(Long mealPenaltyAssignmentId) {
+	public void setMealPenaltyAssignmentId(Integer mealPenaltyAssignmentId) {
 		this.mealPenaltyAssignmentId = mealPenaltyAssignmentId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -62,27 +62,27 @@ public class MPRuleAssignmentDto implements Serializable {
 		this.effectiveDate = effectiveDate;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -142,11 +142,11 @@ public class MPRuleAssignmentDto implements Serializable {
 		this.projectSpecialRule = projectSpecialRule;
 	}
 
-	public Long getMpRuleId() {
+	public Integer getMpRuleId() {
 		return mpRuleId;
 	}
 
-	public void setMpRuleId(Long mpRuleId) {
+	public void setMpRuleId(Integer mpRuleId) {
 		this.mpRuleId = mpRuleId;
 	}
 
@@ -174,11 +174,11 @@ public class MPRuleAssignmentDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -62,7 +62,7 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 	 * Get Consec Day Rule details list
 	 */
 	@Override
-	public List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Long consecutiveDayRuleId, String effectiveDate) {
+	public List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Integer consecutiveDayRuleId, String effectiveDate) {
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("consecutiveDayRuleId", consecutiveDayRuleId);
 		param.put("effectiveDate", effectiveDate);
@@ -76,7 +76,7 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 	 * Get EffectiveDate List
 	 */
 	@Override
-	public List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(final Long consecutiveDayRuleId) {
+	public List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(final Integer consecutiveDayRuleId) {
 		logger.info("ConsecDayRulesDaoImpl -> getConsecDayRuleEfectiveDateList"); // change to MyBatis
 		return sessionTemplate.selectList("consecDayRuleSqlMap.getConsecDayRuleEfectiveDateList", consecutiveDayRuleId);
 	}

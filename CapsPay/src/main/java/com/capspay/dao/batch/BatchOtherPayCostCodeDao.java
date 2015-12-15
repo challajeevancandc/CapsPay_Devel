@@ -7,7 +7,7 @@ import com.capspay.model.batch.BatchOtherPayCostCode;
 
 public interface BatchOtherPayCostCodeDao {
 	
-	List<BatchOtherPayCostCodeDto> getBatchOtherPayCostCodeList(Long batchId, Long contractId);
+	List<BatchOtherPayCostCodeDto> getBatchOtherPayCostCodeList(Integer batchId, Integer contractId);
 
 	BatchOtherPayCostCode saveOrUpdateBatchOtherPayCostCode(BatchOtherPayCostCode batchOtherPayCostCode);
 }

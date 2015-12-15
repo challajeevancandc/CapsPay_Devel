@@ -38,7 +38,7 @@ public class ClientFeesController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/clientFeesController/getClientFeesList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientFeesDto> getClientFeesList(@RequestParam("clientId") Long clientId) throws Exception {
+	List<ClientFeesDto> getClientFeesList(@RequestParam("clientId") Integer clientId) throws Exception {
 		logger.info("ClientFeesController -> getClientFeesList");
 		List<ClientFeesDto> clientFeesDtoList = new ArrayList<ClientFeesDto>();
 		try {

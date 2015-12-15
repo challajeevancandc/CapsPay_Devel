@@ -7,31 +7,31 @@ public class ClientCoordinatorDto implements Serializable {
 
 	private static final long serialVersionUID = -1600544727012302730L;
 
-	private Long clientCoordinatorId;
-	private Long clientId;
+	private Integer clientCoordinatorId;
+	private Integer clientId;
 	private String clientName;
-	private Long securityUserId;
+	private Integer securityUserId;
 	private String clientCoordinatorName;
 	private Integer deleted = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	private String message = "";
 	private Integer updateCount = 0;
 
-	public Long getClientCoordinatorId() {
+	public Integer getClientCoordinatorId() {
 		return clientCoordinatorId;
 	}
 
-	public void setClientCoordinatorId(Long clientCoordinatorId) {
+	public void setClientCoordinatorId(Integer clientCoordinatorId) {
 		this.clientCoordinatorId = clientCoordinatorId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -43,11 +43,11 @@ public class ClientCoordinatorDto implements Serializable {
 		this.clientName = clientName;
 	}
 
-	public Long getSecurityUserId() {
+	public Integer getSecurityUserId() {
 		return securityUserId;
 	}
 
-	public void setSecurityUserId(Long securityUserId) {
+	public void setSecurityUserId(Integer securityUserId) {
 		this.securityUserId = securityUserId;
 	}
 
@@ -75,11 +75,11 @@ public class ClientCoordinatorDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

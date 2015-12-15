@@ -28,7 +28,7 @@ public class ClientSalespersonDaoImpl implements ClientSalespersonDao {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<ClientSalesperson> getClientSalespersonList(final Long clientId) {
+	public List<ClientSalesperson> getClientSalespersonList(final Integer clientId) {
 		logger.info("ClientSalespersonDaoIpml -> getClientSalespersonList");
 		List<ClientSalesperson> clientSalespersonList = new ArrayList<ClientSalesperson>();
 		Query resultQuery = entityManager.createNamedQuery(ClientSalesperson.GET_CLIENT_SALES_PERSON_LIST);
@@ -52,7 +52,7 @@ public class ClientSalespersonDaoImpl implements ClientSalespersonDao {
 	 * Get salesperson information based upon salespersonId
 	 */
 	@Override
-	public Salesperson getSalespersonById(final Long salespersonId) {
+	public Salesperson getSalespersonById(final Integer salespersonId) {
 		logger.info("ClientSalespersonDaoImpl -> getSalespersonById");
 		return entityManager.find(Salesperson.class, salespersonId);
 	}

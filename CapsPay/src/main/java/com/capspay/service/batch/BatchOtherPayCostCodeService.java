@@ -6,7 +6,7 @@ import com.capspay.dto.batch.BatchOtherPayCostCodeDto;
 
 public interface BatchOtherPayCostCodeService {
 
-	List<BatchOtherPayCostCodeDto> getBatchOtherPayCostCodeList(Long batchId, Long contractId) throws Exception;
+	List<BatchOtherPayCostCodeDto> getBatchOtherPayCostCodeList(Integer batchId, Integer contractId) throws Exception;
 
 	BatchOtherPayCostCodeDto saveOrUpdateBatchOtherPayCostCode(BatchOtherPayCostCodeDto batchOtherPayCostCodeDto) throws Exception;
 }

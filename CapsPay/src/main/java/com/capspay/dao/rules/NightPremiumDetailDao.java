@@ -6,7 +6,7 @@ import com.capspay.model.rules.NightPremiumDetail;
 
 public interface NightPremiumDetailDao {
 
-	List<NightPremiumDetail> getNightPremiumDetailList(Long nightPremiumId);
+	List<NightPremiumDetail> getNightPremiumDetailList(Integer nightPremiumId);
 
 	NightPremiumDetail saveOrUpdateNightPremiumDetail(NightPremiumDetail nightPremiumDetail);
 }

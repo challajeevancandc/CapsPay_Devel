@@ -29,7 +29,7 @@ public class DeductionTypeDaoImpl implements DeductionTypeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<DeductionTypeDto> getDeductionTypeList(Long deductionClassId) {
+	public List<DeductionTypeDto> getDeductionTypeList(Integer deductionClassId) {
 		logger.info("DeductionTypeDaoImpl -> getDeductionTypeList");
 		List<DeductionTypeDto> deductionTypeList = new ArrayList<DeductionTypeDto>();
 		deductionTypeList = sessionTemplate.selectList("deductionTypeSqlMap.getDeductionTypeList", deductionClassId);

@@ -9,17 +9,17 @@ import com.capspay.model.client.Client;
 
 public interface ClientDao {
 	
-	List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName);
+	List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName);
 
-	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Long clientId);
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId);
 	
 	Client saveOrUpdateClient(Client client);
 
-	List<ClientDto> getClientList(Long eorId, Integer page, Integer startIndex,Integer pageSize, String sortParams, String filterParams);
+	List<ClientDto> getClientList(Integer eorId, Integer page, Integer startIndex,Integer pageSize, String sortParams, String filterParams);
 	
-	Long getTotalClients(Long eorId, String filterParams);
+	Integer getTotalClients(Integer eorId, String filterParams);
 	
-	List<ClientComboDto> getClientItemSelectorList(Long eorId);
+	List<ClientComboDto> getClientItemSelectorList(Integer eorId);
 	
-	List<ClientComboDto> getBillingPoolClientItemSelectorList(Long eorId, Long clientBillingPoolId);
+	List<ClientComboDto> getBillingPoolClientItemSelectorList(Integer eorId, Integer clientBillingPoolId);
 }

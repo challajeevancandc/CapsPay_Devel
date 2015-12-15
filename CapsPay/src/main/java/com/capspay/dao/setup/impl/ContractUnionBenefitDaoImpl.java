@@ -25,7 +25,7 @@ public class ContractUnionBenefitDaoImpl implements ContractUnionBenefitDao {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<ContractUnionBenefit> getContractUnionBenefitList(final Long contractUnionId) {
+	public List<ContractUnionBenefit> getContractUnionBenefitList(final Integer contractUnionId) {
 		logger.info("ContractUnionBenefitDaoIpml -> getContractUnionBenefitList");
 		List<ContractUnionBenefit> contractUnionBenefitList = new ArrayList<ContractUnionBenefit>();
 		Query resultQuery = entityManager.createNamedQuery(ContractUnionBenefit.GET_CONTRACT_UNION_BENEFIT_LIST);
@@ -43,7 +43,7 @@ public class ContractUnionBenefitDaoImpl implements ContractUnionBenefitDao {
 	}
 
 	@Override
-	public BenefitGroup getBenefitGroupById(final Long getBenefitGroupById) {
+	public BenefitGroup getBenefitGroupById(final Integer getBenefitGroupById) {
 		logger.info("ContractUnionBenefitDaoImpl -> getBenefitGroupById");
 		BenefitGroup benefitGroup = new BenefitGroup();
 		benefitGroup = (BenefitGroup) entityManager.find(BenefitGroup.class, getBenefitGroupById);

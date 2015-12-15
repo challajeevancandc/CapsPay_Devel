@@ -8,17 +8,17 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 
 public interface ClientService {
 
-	List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) throws Exception;
+	List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception;
 
-	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(Long clientId)  throws Exception;
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(Integer clientId)  throws Exception;
 	
 	ClientDto saveOrUpdateClient(ClientDto clientDto) throws Exception;
 
-	List<ClientDto> getClientLists(Long eorId, Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortOrder, String filterParam) throws Exception;
+	List<ClientDto> getClientLists(Integer eorId, Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortOrder, String filterParam) throws Exception;
 	
-	Long getTotalClients(Long eorId, String filterParam) throws Exception;
+	Integer getTotalClients(Integer eorId, String filterParam) throws Exception;
 	
-	List<ClientComboDto> getClientItemSelectorList(Long eorId) throws Exception;
+	List<ClientComboDto> getClientItemSelectorList(Integer eorId) throws Exception;
 	
-	List<ClientComboDto> getBillingPoolClientItemSelectorList(Long eorId, Long clientBillingPoolId) throws Exception;
+	List<ClientComboDto> getBillingPoolClientItemSelectorList(Integer eorId, Integer clientBillingPoolId) throws Exception;
 }

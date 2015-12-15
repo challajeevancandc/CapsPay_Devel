@@ -10,14 +10,14 @@ public class FeeTypeComboDto implements Serializable {
 
 	private static final long serialVersionUID = -960406703968387669L;
 	
-	private Long feeTypeId;
+	private Integer feeTypeId;
 	private String feeType;
 	private String description;
 	
-	public Long getFeeTypeId() {
+	public Integer getFeeTypeId() {
 		return feeTypeId;
 	}
-	public void setFeeTypeId(Long feeTypeId) {
+	public void setFeeTypeId(Integer feeTypeId) {
 		this.feeTypeId = feeTypeId;
 	}
 	public String getFeeType() {

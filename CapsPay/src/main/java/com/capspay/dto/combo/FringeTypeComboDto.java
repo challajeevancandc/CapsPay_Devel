@@ -6,16 +6,16 @@ public class FringeTypeComboDto implements Serializable {
 
 	private static final long serialVersionUID = -614856683412173654L;
 
-	private Long fringeTypeId;
+	private Integer fringeTypeId;
 	private String fringeType;
 	private String fringeSubType;
 	private String fringeTypes;
 
-	public Long getFringeTypeId() {
+	public Integer getFringeTypeId() {
 		return fringeTypeId;
 	}
 
-	public void setFringeTypeId(Long fringeTypeId) {
+	public void setFringeTypeId(Integer fringeTypeId) {
 		this.fringeTypeId = fringeTypeId;
 	}
 

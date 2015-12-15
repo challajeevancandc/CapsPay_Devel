@@ -34,7 +34,7 @@ public class NightPremium implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Night_Premium_Id")
-	private Long nightPremiumId;
+	private Integer nightPremiumId;
 
 	@Column(name = "Np_Name")
 	private String ruleName;
@@ -52,13 +52,13 @@ public class NightPremium implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getNightPremiumId() {
+	public Integer getNightPremiumId() {
 		return nightPremiumId;
 	}
 
-	public void setNightPremiumId(Long nightPremiumId) {
+	public void setNightPremiumId(Integer nightPremiumId) {
 		this.nightPremiumId = nightPremiumId;
 	}
 
@@ -102,11 +102,11 @@ public class NightPremium implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

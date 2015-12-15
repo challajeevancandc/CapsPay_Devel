@@ -37,7 +37,7 @@ public class ClientOtPremiumMultiplierDaoImpl implements ClientOtPremiumMultipli
 	 * Get Client Truck Loading Date list
 	 */
 	@Override
-	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(final Long clientId, final Integer otPremiumBasedOn) {
+	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(final Integer clientId, final Integer otPremiumBasedOn) {
 		logger.info("ClientOtPremiumMultiplierDaoImpl -> getClientOtPremiumMultiplierList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);

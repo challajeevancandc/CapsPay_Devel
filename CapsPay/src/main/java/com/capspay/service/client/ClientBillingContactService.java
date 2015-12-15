@@ -6,9 +6,9 @@ import com.capspay.dto.client.ClientBillingContactDto;
 
 public interface ClientBillingContactService {
 
-	List<ClientBillingContactDto> getClientBillingContactList(Long clientId) throws Exception;
+	List<ClientBillingContactDto> getClientBillingContactList(Integer clientId) throws Exception;
 
 	ClientBillingContactDto saveOrUpdateClientBillingContact(ClientBillingContactDto clientBillingContactDto) throws Exception;
 	
-	List<ClientBillingContactDto> getClientBillingContactComboList(Long clientId) throws Exception;
+	List<ClientBillingContactDto> getClientBillingContactComboList(Integer clientId) throws Exception;
 }

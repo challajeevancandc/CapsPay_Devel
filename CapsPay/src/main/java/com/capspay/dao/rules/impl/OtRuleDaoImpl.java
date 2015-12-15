@@ -45,7 +45,7 @@ public class OtRuleDaoImpl implements OtRuleDao {
 	}
 
 	@Override
-	public List<Object> getOtRuleEffectiveDateList(final Long otRuleId) {
+	public List<Object> getOtRuleEffectiveDateList(final Integer otRuleId) {
 		logger.info("OTRulesDaoImpl -> getOTRulesComboList");
 		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM capspay.hg_ot_rule_header WHERE is_deleted = 0 AND hg_ot_rule_id = :otRuleId ORDER BY effective_date DESC ");
 		resultQuery.setParameter("otRuleId", otRuleId);
@@ -53,7 +53,7 @@ public class OtRuleDaoImpl implements OtRuleDao {
 	}
 
 	@Override
-	public OtRuleHeaderDto getOtHeader(Long otRuleId, String effectiveDate) {
+	public OtRuleHeaderDto getOtHeader(Integer otRuleId, String effectiveDate) {
 		logger.info("OTRulesDaoImpl -> getOtHeader");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("otRuleId", otRuleId);
@@ -62,7 +62,7 @@ public class OtRuleDaoImpl implements OtRuleDao {
 	}
 
 	@Override
-	public List<OtRuleHeaderDetailDto> getOtHeaderDetails(final Long otRuleHeaderId) {
+	public List<OtRuleHeaderDetailDto> getOtHeaderDetails(final Integer otRuleHeaderId) {
 		logger.info("OTRulesDaoImpl -> getOtHeaderDetailsList");
 		return sessionTemplate.selectList("otRuleHeaderDetailSqlMap.getOtRuleHeaderDetails", otRuleHeaderId);
 	}

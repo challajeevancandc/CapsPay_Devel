@@ -11,7 +11,7 @@ public interface BatchDeductionDao {
 	
 	public List<DeductionTypeDto> getDeductionTypeComboList(String lookup, Integer isUnionDeduction, Integer isAllowForBatch, Integer isAllowForTc, Integer isRestrictToClient);
 	
-	public List<BatchDeductionDto> getBatchDeductionList(Long batchId);
+	public List<BatchDeductionDto> getBatchDeductionList(Integer batchId);
 	
 	public BatchDeduction saveOrUpdateBatchDeduction(BatchDeduction batchDeduction);
 	

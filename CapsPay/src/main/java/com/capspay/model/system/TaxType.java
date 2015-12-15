@@ -12,7 +12,7 @@ public class TaxType implements Serializable {
 	private static final long serialVersionUID = 6987740888994978208L;
 	
 	@Column(name = "Tax_Type_Id")
-	private Long taxTypeId;
+	private Integer taxTypeId;
 	
 	@Column(name = "Tax_Type")
 	private String taxType;
@@ -21,7 +21,7 @@ public class TaxType implements Serializable {
 	private String description;
 	
 	@Column(name = "Symmetry_Id")
-	private Long symmetryId;
+	private Integer symmetryId;
 	
 	@Column(name = "Overhead_Type")
 	private String overheadType;
@@ -95,11 +95,11 @@ public class TaxType implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
-	public Long getTaxTypeId() {
+	public Integer getTaxTypeId() {
 		return taxTypeId;
 	}
 
-	public void setTaxTypeId(Long taxTypeId) {
+	public void setTaxTypeId(Integer taxTypeId) {
 		this.taxTypeId = taxTypeId;
 	}
 
@@ -119,11 +119,11 @@ public class TaxType implements Serializable {
 		this.description = description;
 	}
 
-	public Long getSymmetryId() {
+	public Integer getSymmetryId() {
 		return symmetryId;
 	}
 
-	public void setSymmetryId(Long symmetryId) {
+	public void setSymmetryId(Integer symmetryId) {
 		this.symmetryId = symmetryId;
 	}
 

@@ -16,5 +16,5 @@ public interface UnionDao {
 
 	List<UnionComboDto> getUnionComboListByContractType(String contractType);
 
-	Integer checkUnionIsInUseOrNot(Long unionLocalId);
+	Integer checkUnionIsInUseOrNot(Integer unionLocalId);
 }

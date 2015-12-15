@@ -10,15 +10,15 @@ import com.capspay.model.security.User;
 
 public interface ClientCoordinatorDao {
 
-	List<ClientCoordinatorDto> getClientCoordinatorList(Long clientId);
+	List<ClientCoordinatorDto> getClientCoordinatorList(Integer clientId);
 	
 	ClientCoordinator saveOrUpdateClientCoordinator(ClientCoordinator clientCoordinator);
 	
 	List<UserClientCoordinatorComboDto> getClientCoordinatorComboList();
 	
-	User getUserById(final Long securityUserId);
+	User getUserById(final Integer securityUserId);
 	
-	Client getClientById(final Long clientId);
+	Client getClientById(final Integer clientId);
 	
-	Integer checkDuplicateCoOrdinator(Long clientId, Long securityUserId);
+	Integer checkDuplicateCoOrdinator(Integer clientId, Integer securityUserId);
 }

@@ -21,10 +21,10 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Schedule_Occupation_Id")
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 	
 	@Column(name = "Schedule_Id")
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleId;
 	
 	@Column(name = "Description")
 	private String description;
@@ -75,7 +75,7 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	private Integer isNyMtf;
 	
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 	
 	@Column(name = "Update_Count")
 	private Integer updateCount;
@@ -86,20 +86,20 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
@@ -232,11 +232,11 @@ public class ContractUnionScheduleOccupation implements Serializable {
 		this.isNyMtf = isNyMtf;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

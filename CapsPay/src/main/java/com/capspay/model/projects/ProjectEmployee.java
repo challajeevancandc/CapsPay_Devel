@@ -8,13 +8,13 @@ public class ProjectEmployee implements Serializable {
 
 	private static final long serialVersionUID = -5991817574137421511L;
 
-	private Long projectEmployeeId;
-	private Long projectId;
-	private Long employeeId;
-	private Long contractId;
-	private Long contractUnionId;
-	private Long contractUnionScheduleId;
-	private Long hireLocationId;
+	private Integer projectEmployeeId;
+	private Integer projectId;
+	private Integer employeeId;
+	private Integer contractId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private Integer hireLocationId;
 	private String workersCompensationType;
 	private Integer isOnProducerWeek;
 	private Integer isOvertimeExempt;
@@ -28,61 +28,61 @@ public class ProjectEmployee implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getProjectEmployeeId() {
+	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
 
-	public void setProjectEmployeeId(Long projectEmployeeId) {
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
 	}
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
-	public Long getEmployeeId() {
+	public Integer getEmployeeId() {
 		return employeeId;
 	}
 
-	public void setEmployeeId(Long employeeId) {
+	public void setEmployeeId(Integer employeeId) {
 		this.employeeId = employeeId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getHireLocationId() {
+	public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
-	public void setHireLocationId(Long hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}
 
@@ -190,11 +190,11 @@ public class ProjectEmployee implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

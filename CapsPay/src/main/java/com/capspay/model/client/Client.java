@@ -25,7 +25,7 @@ public class Client implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Client_Name")
 	private String clientName;
@@ -127,10 +127,10 @@ public class Client implements Serializable {
 	private String creditLimit;
 
 	@Column(name = "Eor_Id")
-	private Long eorId;
+	private Integer eorId;
 
 	@Column(name = "Client_Parent_Id")
-	private Long clientParentId;
+	private Integer clientParentId;
 
 /*	@Column(name = "is_use_show_maint")
 	private Integer isUseShowMaint;
@@ -142,19 +142,19 @@ public class Client implements Serializable {
 	private Integer isActive;
 
 	@Column(name = "Report_Group_Id")
-	private Long reportGroupId;
+	private Integer reportGroupId;
 
 	@Column(name = "Disk_Format_Id")
-	private Long diskFormatId;
+	private Integer diskFormatId;
 
 	@Column(name = "Cost_Group_Id")
-	private Long costGroupId;
+	private Integer costGroupId;
 
 	@Column(name = "Product_Line_Id")
-	private Long productLineId;
+	private Integer productLineId;
 
 	@Column(name = "Wc_Group_Id")
-	private Long wcGroupId;
+	private Integer wcGroupId;
 
 	@Column(name = "Home_Venue")
 	private String homeVenue;
@@ -166,7 +166,7 @@ public class Client implements Serializable {
 	private Integer externalClientIdLen;
 
 	@Column(name = "Client_Billing_Pool_Id")
-	private Long clientBillingPoolId;
+	private Integer clientBillingPoolId;
 
 	@Column(name = "Created_On")
 	private Date createDate;
@@ -190,16 +190,16 @@ public class Client implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@Column(name = "Is_Egnyte")
 	private Integer isEgnyte;
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -468,19 +468,19 @@ public class Client implements Serializable {
 		this.creditLimit = creditLimit;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
-	public Long getClientParentId() {
+	public Integer getClientParentId() {
 		return clientParentId;
 	}
 
-	public void setClientParentId(Long clientParentId) {
+	public void setClientParentId(Integer clientParentId) {
 		this.clientParentId = clientParentId;
 	}
 
@@ -508,43 +508,43 @@ public class Client implements Serializable {
 		this.isActive = isActive;
 	}
 
-	public Long getReportGroupId() {
+	public Integer getReportGroupId() {
 		return reportGroupId;
 	}
 
-	public void setReportGroupId(Long reportGroupId) {
+	public void setReportGroupId(Integer reportGroupId) {
 		this.reportGroupId = reportGroupId;
 	}
 
-	public Long getDiskFormatId() {
+	public Integer getDiskFormatId() {
 		return diskFormatId;
 	}
 
-	public void setDiskFormatId(Long diskFormatId) {
+	public void setDiskFormatId(Integer diskFormatId) {
 		this.diskFormatId = diskFormatId;
 	}
 
-	public Long getCostGroupId() {
+	public Integer getCostGroupId() {
 		return costGroupId;
 	}
 
-	public void setCostGroupId(Long costGroupId) {
+	public void setCostGroupId(Integer costGroupId) {
 		this.costGroupId = costGroupId;
 	}
 
-	public Long getProductLineId() {
+	public Integer getProductLineId() {
 		return productLineId;
 	}
 
-	public void setProductLineId(Long productLineId) {
+	public void setProductLineId(Integer productLineId) {
 		this.productLineId = productLineId;
 	}
 
-	public Long getWcGroupId() {
+	public Integer getWcGroupId() {
 		return wcGroupId;
 	}
 
-	public void setWcGroupId(Long wcGroupId) {
+	public void setWcGroupId(Integer wcGroupId) {
 		this.wcGroupId = wcGroupId;
 	}
 
@@ -572,11 +572,11 @@ public class Client implements Serializable {
 		this.externalClientIdLen = externalClientIdLen;
 	}
 
-	public Long getClientBillingPoolId() {
+	public Integer getClientBillingPoolId() {
 		return clientBillingPoolId;
 	}
 
-	public void setClientBillingPoolId(Long clientBillingPoolId) {
+	public void setClientBillingPoolId(Integer clientBillingPoolId) {
 		this.clientBillingPoolId = clientBillingPoolId;
 	}
 
@@ -636,11 +636,11 @@ public class Client implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -653,14 +653,14 @@ public class Client implements Serializable {
 	}
 
 	/*
-	 * public Long getProjectCount() { return projectCount; }
+	 * public Integer getProjectCount() { return projectCount; }
 	 * 
-	 * public void setProjectCount(Long projectCount) { this.projectCount =
+	 * public void setProjectCount(Integer projectCount) { this.projectCount =
 	 * projectCount; }
 	 * 
-	 * public Long getInvoiceCount() { return invoiceCount; }
+	 * public Integer getInvoiceCount() { return invoiceCount; }
 	 * 
-	 * public void setInvoiceCount(Long invoiceCount) { this.invoiceCount =
+	 * public void setInvoiceCount(Integer invoiceCount) { this.invoiceCount =
 	 * invoiceCount; }
 	 */
 }

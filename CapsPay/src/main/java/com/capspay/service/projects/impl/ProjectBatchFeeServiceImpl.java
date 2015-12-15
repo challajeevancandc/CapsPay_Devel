@@ -26,7 +26,7 @@ public class ProjectBatchFeeServiceImpl extends ConcurrencyControllServiceUtilit
 	private ProjectBatchFeeDao projectBatchFeeDao;
 
 	@Override
-	public List<ProjectBatchFeeDto> getProjectBatchFeeList(final Long projectId) throws Exception {
+	public List<ProjectBatchFeeDto> getProjectBatchFeeList(final Integer projectId) throws Exception {
 		logger.info("ProjectBatchFeeServiceImpl -> getProjectBatchFeeList");
 		try {
 			return this.projectBatchFeeDao.getProjectBatchFeeList(projectId);

@@ -7,10 +7,10 @@ import com.capspay.model.client.ClientGrossCostCode;
 
 public interface ClientGrossCostCodeDao {
 	
-	List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Long clientId);
+	List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Integer clientId);
 	
 	ClientGrossCostCode saveOrUpdateClientGrossCostCode(ClientGrossCostCode clientGrossCostCode);
 	
-	ClientGrossCostCodeDto getClientGrossCostCodeListById(Long clientGrossCostCodeId);
+	ClientGrossCostCodeDto getClientGrossCostCodeListById(Integer clientGrossCostCodeId);
 
 }

@@ -6,7 +6,7 @@ import com.capspay.dto.rules.ConsecDayRuleAssignmentDto;
 
 public interface ConsecDayRuleAssignmentService {
 	
-	List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Long contractId) throws Exception;
+	List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Integer contractId) throws Exception;
 	
 	ConsecDayRuleAssignmentDto saveOrUpdateConsecDayRuleAssignment(ConsecDayRuleAssignmentDto consecDayRuleAssignmentDto) throws Exception;
 

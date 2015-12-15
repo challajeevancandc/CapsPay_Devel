@@ -19,13 +19,13 @@ public class FringeRuleLine implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Fr_Fringe_Line_Id")
-	private Long fringeLineId;
+	private Integer fringeLineId;
 
 	@Column(name = "Fr_Fringe_Rule_Id")
-	private Long fringeRuleId;
+	private Integer fringeRuleId;
 
 	@Column(name = "Fr_Fringe_Type_Id")
-	private Long fringeTypeId;
+	private Integer fringeTypeId;
 
 	@Column(name = "Overhead_Type")
 	private String overheadType;
@@ -85,29 +85,29 @@ public class FringeRuleLine implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getFringeLineId() {
+	public Integer getFringeLineId() {
 		return fringeLineId;
 	}
 
-	public void setFringeLineId(Long fringeLineId) {
+	public void setFringeLineId(Integer fringeLineId) {
 		this.fringeLineId = fringeLineId;
 	}
 
-	public Long getFringeRuleId() {
+	public Integer getFringeRuleId() {
 		return fringeRuleId;
 	}
 
-	public void setFringeRuleId(Long fringeRuleId) {
+	public void setFringeRuleId(Integer fringeRuleId) {
 		this.fringeRuleId = fringeRuleId;
 	}
 
-	public Long getFringeTypeId() {
+	public Integer getFringeTypeId() {
 		return fringeTypeId;
 	}
 
-	public void setFringeTypeId(Long fringeTypeId) {
+	public void setFringeTypeId(Integer fringeTypeId) {
 		this.fringeTypeId = fringeTypeId;
 	}
 
@@ -255,11 +255,11 @@ public class FringeRuleLine implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

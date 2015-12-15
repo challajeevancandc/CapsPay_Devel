@@ -8,12 +8,12 @@ import com.capspay.dto.rules.FringeRuleLineDto;
 
 public interface FringeRuleLineService {
 
-	List<FringeRuleLineDto> getFringeRuleLineList(Long fringeRuleId) throws Exception;
+	List<FringeRuleLineDto> getFringeRuleLineList(Integer fringeRuleId) throws Exception;
 
-	FringeRuleLineDetailDto getFringeRuleLineDetails(Long fringeLineId, String effectiveDate) throws Exception;
+	FringeRuleLineDetailDto getFringeRuleLineDetails(Integer fringeLineId, String effectiveDate) throws Exception;
 
 	FringeRuleLineDto saveOrUpdateFringeRuleLine(FringeRuleLineDto fringeRuleLineDto) throws Exception;
 	
-	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Long fringeLineId) throws Exception;
+	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer fringeLineId) throws Exception;
 
 }

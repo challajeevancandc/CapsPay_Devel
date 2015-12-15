@@ -95,6 +95,7 @@
 		<mapper resource="mybatis/signatoryMaintenanceSqlMap.xml"/>
 		<mapper resource="mybatis/clientBillingContactSqlMap.xml"/>
 		<mapper resource="mybatis/clientProdJobNumberSqlMap.xml"/>
+		<mapper resource="mybatis/contractHireLocationSqlMap.xml"/>
 					<!-- 	Main   -->
 		<mapper resource="mybatis/agentMaintenanceSqlMap.xml"/>
 		<mapper resource="mybatis/projectContractSqlMap.xml"/>

@@ -19,7 +19,7 @@ import com.capspay.dto.rules.OtLongDayRuleDto;
 import com.capspay.service.rules.OTLongDayRuleService;
 
 /**
- * Rules - OT Long Day Rule Controller
+ * Rules - OT Integer Day Rule Controller
  * 
  * @author svangara
  * 
@@ -58,7 +58,7 @@ public class OtLongDayRuleController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/otLongDayRuleController/getOTLongDayRuleDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(String effectiveDate, Long otLongDayRuleId) throws Exception {
+	List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(String effectiveDate, Integer otLongDayRuleId) throws Exception {
 		logger.info("OTLongDayRuleController -> getOTLongDayRuleDetailList");
 		return this.otLongDayRuleService.getOTLongDayRuleDetailList(effectiveDate, otLongDayRuleId);
 		
@@ -66,7 +66,7 @@ public class OtLongDayRuleController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/otLongDayRuleController/getOtLongDayRuleEfectiveDateList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(Long otLongDayRuleId) throws Exception {
+	List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(Integer otLongDayRuleId) throws Exception {
 		logger.info("OTLongDayRuleController -> getOtLongDayRuleEfectiveDateList");
 		return this.otLongDayRuleService.getOtLongDayRuleEfectiveDateList(otLongDayRuleId);
 	}

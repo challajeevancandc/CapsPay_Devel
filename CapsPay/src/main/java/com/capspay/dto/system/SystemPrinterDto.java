@@ -7,19 +7,19 @@ public class SystemPrinterDto implements Serializable {
 
 	private static final long serialVersionUID = -609283948790566494L;
 
-	private Long printerId;
+	private Integer printerId;
 	private String printerName;
-	private Long officeId;
+	private Integer officeId;
 	private int reportPrinter;
 	private int checkPrinter;
 	private int deleted = 0;
 	private Date createDatetime;
 	private int updateCount = 0;
-	private Long updateUser;
+	private Integer updateUser;
 	private Date updateDatetime;
 	private String officeName;
 
-	public Long getPrinterId() {
+	public Integer getPrinterId() {
 		return printerId;
 	}
 
@@ -27,7 +27,7 @@ public class SystemPrinterDto implements Serializable {
 		return printerName;
 	}
 
-	public Long getOfficeId() {
+	public Integer getOfficeId() {
 		return officeId;
 	}
 
@@ -51,7 +51,7 @@ public class SystemPrinterDto implements Serializable {
 		return updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
@@ -59,7 +59,7 @@ public class SystemPrinterDto implements Serializable {
 		return updateDatetime;
 	}
 
-	public void setPrinterId(Long printerId) {
+	public void setPrinterId(Integer printerId) {
 		this.printerId = printerId;
 	}
 
@@ -67,7 +67,7 @@ public class SystemPrinterDto implements Serializable {
 		this.printerName = printerName;
 	}
 
-	public void setOfficeId(Long officeId) {
+	public void setOfficeId(Integer officeId) {
 		this.officeId = officeId;
 	}
 
@@ -91,7 +91,7 @@ public class SystemPrinterDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

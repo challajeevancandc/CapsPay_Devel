@@ -35,10 +35,10 @@ public class ClientProdJobNumber implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Client_Prod_Job_Num_Id")
-	private Long clientProductionJobNumberId;
+	private Integer clientProductionJobNumberId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Prod_Job_Num")
 	private String productionJobNumber;
@@ -59,21 +59,21 @@ public class ClientProdJobNumber implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getClientProductionJobNumberId() {
+	public Integer getClientProductionJobNumberId() {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(Long clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -125,11 +125,11 @@ public class ClientProdJobNumber implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

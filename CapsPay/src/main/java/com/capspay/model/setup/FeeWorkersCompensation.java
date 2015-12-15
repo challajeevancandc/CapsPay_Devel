@@ -19,16 +19,16 @@ public class FeeWorkersCompensation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Fee_Wcomp_Id")
-	private Long feeWorkersCompensationId;
+	private Integer feeWorkersCompensationId;
 
 	@Column(name = "Eor_Id")
-	private Long eorId;
+	private Integer eorId;
 
 	@Column(name = "Fee_Type_Id")
-	private Long feeTypeId;
+	private Integer feeTypeId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Work_Comp_Type")
 	private String workersCompensationType;
@@ -46,37 +46,37 @@ public class FeeWorkersCompensation implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getFeeWorkersCompensationId() {
+	public Integer getFeeWorkersCompensationId() {
 		return feeWorkersCompensationId;
 	}
 
-	public void setFeeWorkersCompensationId(Long feeWorkersCompensationId) {
+	public void setFeeWorkersCompensationId(Integer feeWorkersCompensationId) {
 		this.feeWorkersCompensationId = feeWorkersCompensationId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
-	public Long getFeeTypeId() {
+	public Integer getFeeTypeId() {
 		return feeTypeId;
 	}
 
-	public void setFeeTypeId(Long feeTypeId) {
+	public void setFeeTypeId(Integer feeTypeId) {
 		this.feeTypeId = feeTypeId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -120,11 +120,11 @@ public class FeeWorkersCompensation implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

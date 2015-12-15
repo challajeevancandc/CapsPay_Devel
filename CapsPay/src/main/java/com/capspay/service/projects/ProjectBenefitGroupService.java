@@ -6,7 +6,7 @@ import com.capspay.dto.projects.ProjectBenefitGroupDto;
 
 public interface ProjectBenefitGroupService {
 	
-	public List<ProjectBenefitGroupDto> getProjectBenefitGroupList(Long projectId) throws Exception;
+	public List<ProjectBenefitGroupDto> getProjectBenefitGroupList(Integer projectId) throws Exception;
 	
 	public ProjectBenefitGroupDto saveOrUpdateProjectBenefitGroup(ProjectBenefitGroupDto projectBenefitGroupDto) throws Exception;
 

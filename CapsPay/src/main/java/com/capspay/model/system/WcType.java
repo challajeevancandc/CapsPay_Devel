@@ -25,7 +25,7 @@ public class WcType implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idax_work_comp_def")
-	private Long workersCompensationId;
+	private Integer workersCompensationId;
 
 	@Column(name = "work_comp_type")
 	private String workersCompensationType;
@@ -46,7 +46,7 @@ public class WcType implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 
 	public String getDescription() {
@@ -57,11 +57,11 @@ public class WcType implements Serializable {
 		this.description = description;
 	}
 
-	public Long getWorkersCompensationId() {
+	public Integer getWorkersCompensationId() {
 		return workersCompensationId;
 	}
 
-	public void setWorkersCompensationId(Long workersCompensationId) {
+	public void setWorkersCompensationId(Integer workersCompensationId) {
 		this.workersCompensationId = workersCompensationId;
 	}
 
@@ -105,11 +105,11 @@ public class WcType implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

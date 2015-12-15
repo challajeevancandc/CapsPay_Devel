@@ -7,10 +7,10 @@ import com.capspay.model.client.ClientExpenseCostCode;
 
 public interface ClientExpenseCostCodeDao {
 	
-	List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(Long clientId, Long contractId);
+	List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(Integer clientId, Integer contractId);
 	
 	ClientExpenseCostCode saveOrUpdateClientExpenseCostCode(ClientExpenseCostCode clientExpenseCostCode);
 		
-	ClientExpenseCostCodeDto getClientExpenseCostCodeListById(Long clientExpenseCostCodeId);
+	ClientExpenseCostCodeDto getClientExpenseCostCodeListById(Integer clientExpenseCostCodeId);
 	
 }

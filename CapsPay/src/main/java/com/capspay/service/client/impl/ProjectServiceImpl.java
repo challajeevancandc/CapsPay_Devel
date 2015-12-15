@@ -40,11 +40,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
     ProjectLocationService projectLocationService;
 
     @Override
-    public List<ProjectHeaderComboDto> getProjectHeaderComboList(Long clientId, Long projectId) throws Exception {
+    public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId) throws Exception {
 	logger.info("ProjectServiceImpl -> getProjectHeaderComboList");
 	try {
 	    if (projectId == null) {
-		projectId = 0L;
+		projectId = 0;
 	    }
 	    List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getProjectHeaderComboList(clientId, projectId);
 	    return projectHeaderComboDto;
@@ -55,7 +55,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
     }
 
     @Override
-    public List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(Long clientId) throws Exception {
+    public List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(Integer clientId) throws Exception {
 	logger.info("ProjectServiceImpl -> getRecentProjectHeaderComboListByClientId");
 	try {
 	    List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getRecentProjectHeaderComboListByClientId(clientId);
@@ -67,7 +67,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
     }
 
     @Override
-    public List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Long projectId) throws Exception {
+    public List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Integer projectId) throws Exception {
 	logger.info("ProjectServiceImpl -> getCurrentProjectDetailByProjectId");
 	try {
 	    return projectDao.getCurrentProjectDetailByProjectId(projectId);
@@ -78,7 +78,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
     }
 
     @Override
-    public List<ProjectDto> getProjectList(Long clientId) throws Exception {
+    public List<ProjectDto> getProjectList(Integer clientId) throws Exception {
 	logger.info("ProjectServiceImpl -> getProjectList");
 	try {
 	    return this.projectDao.getProjectList(clientId);
@@ -119,7 +119,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
 	    }
 
 	    if (project.getAmJobNumber() == null) {
-		project.setAmJobNumber(0L);
+		project.setAmJobNumber(0);
 	    }
 
 	    // Save/Update
@@ -168,7 +168,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
 
 			List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
 			UserRolesMappingDto userRoles = new UserRolesMappingDto();
-			userRoles.setSecurityRoleId(7L);
+			userRoles.setSecurityRoleId(7);
 			userRoles.setUpdateCount(0);
 			userRoles.setUpdateUser(projectDto.getUpdateUser());
 			userRolesMappingList.add(userRoles);

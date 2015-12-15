@@ -7,9 +7,9 @@ import com.capspay.model.system.WorkZone;
 
 public interface WorkZoneDao {
 
-	List<WorkZone> getWorkZoneList(String contractType, Long unionLocalId);
+	List<WorkZone> getWorkZoneList(String contractType, Integer unionLocalId);
 
 	WorkZone saveOrUpateWorkZone(WorkZone workZone);
 
-	List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId);
+	List<WorkZoneDto> getWorkZoneComboList(String contractType, Integer unionLocalId);
 }

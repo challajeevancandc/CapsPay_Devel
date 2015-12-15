@@ -33,13 +33,13 @@ public class SystemPrinter implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Printer_Id")
-	private Long printerId;
+	private Integer printerId;
 
 	@Column(name = "Printer_Name")
 	private String printerName;
 
 	@Column(name = "Office_Id")
-	private Long officeId;
+	private Integer officeId;
 
 	@Column(name = "Is_Report_Printer")
 	private int reportPrinter;
@@ -57,7 +57,7 @@ public class SystemPrinter implements Serializable {
 	private int updateCount;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
@@ -66,19 +66,19 @@ public class SystemPrinter implements Serializable {
 	@JoinColumn(name = "Office_Id", updatable = false, insertable = false)
 	Office officeObj;
 
-	public Long getPrinterId() {
+	public Integer getPrinterId() {
 		return printerId;
 	}
 
-	public void setPrinterId(Long printerId) {
+	public void setPrinterId(Integer printerId) {
 		this.printerId = printerId;
 	}
 
-	public Long getOfficeId() {
+	public Integer getOfficeId() {
 		return officeId;
 	}
 
-	public void setOfficeId(Long officeId) {
+	public void setOfficeId(Integer officeId) {
 		this.officeId = officeId;
 	}
 
@@ -130,11 +130,11 @@ public class SystemPrinter implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

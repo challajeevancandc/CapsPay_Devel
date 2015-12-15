@@ -32,7 +32,7 @@ public class ClientFeesDaoImpl implements ClientFeesDao {
 	 */
 
 	@Override
-	public List<ClientFeesDto> getClientFeesList(final Long clientId) {
+	public List<ClientFeesDto> getClientFeesList(final Integer clientId) {
 		logger.info("ClientFeesDaoImpl -> getClientFeesList");
 		List<ClientFeesDto> clientFeesList = new ArrayList<ClientFeesDto>();
 		clientFeesList = sessionTemplate.selectList("clientFeeSqlMap.getclientFeeList", clientId);

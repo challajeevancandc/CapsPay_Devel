@@ -19,10 +19,10 @@ public class ConsecDayPayBandDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Consec_Day_Pay_Band_Detail_Id")
-	private Long consecutiveDayPayBandDetailId;
+	private Integer consecutiveDayPayBandDetailId;
 
 	@Column(name = "Consec_Day_Pay_Band_Id")
-	private Long consecutiveDayPayBandId;
+	private Integer consecutiveDayPayBandId;
 
 	@Column(name = "Effective_Date")
 	private String effectiveDate;
@@ -60,19 +60,19 @@ public class ConsecDayPayBandDetail implements Serializable {
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	public Long getConsecutiveDayPayBandDetailId() {
+	public Integer getConsecutiveDayPayBandDetailId() {
 		return consecutiveDayPayBandDetailId;
 	}
 
-	public void setConsecutiveDayPayBandDetailId(Long consecutiveDayPayBandDetailId) {
+	public void setConsecutiveDayPayBandDetailId(Integer consecutiveDayPayBandDetailId) {
 		this.consecutiveDayPayBandDetailId = consecutiveDayPayBandDetailId;
 	}
 
-	public Long getConsecutiveDayPayBandId() {
+	public Integer getConsecutiveDayPayBandId() {
 		return consecutiveDayPayBandId;
 	}
 
-	public void setConsecutiveDayPayBandId(Long consecutiveDayPayBandId) {
+	public void setConsecutiveDayPayBandId(Integer consecutiveDayPayBandId) {
 		this.consecutiveDayPayBandId = consecutiveDayPayBandId;
 	}
 

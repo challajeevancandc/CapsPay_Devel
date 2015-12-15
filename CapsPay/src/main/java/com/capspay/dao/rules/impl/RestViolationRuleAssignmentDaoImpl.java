@@ -36,7 +36,7 @@ public class RestViolationRuleAssignmentDaoImpl implements RestViolationRuleAssi
 	 * @return
 	 */
 	@Override
-	public List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Long contractId) {
+	public List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Integer contractId) {
 		logger.info("RestViolationRuleAssignmentDaoImpl -> getRestViolationRuleAssignmentList");
 		return sessionTemplate.selectList("restViolationRuleAssignmentSqlMap.getRestViolationRuleAssignmentList", contractId);
 	}

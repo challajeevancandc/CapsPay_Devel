@@ -13,15 +13,15 @@ public class ClientProdJobNumberDto implements Serializable {
 
 	private static final long serialVersionUID = 3856197402638040624L;
 
-	private Long clientProductionJobNumberId;
+	private Integer clientProductionJobNumberId;
 	private String productionJobNumber;
 	private String description;
-	private Long clientId;
+	private Integer clientId;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
 	public String getUserId() {
@@ -32,19 +32,19 @@ public class ClientProdJobNumberDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getClientProductionJobNumberId() {
+	public Integer getClientProductionJobNumberId() {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(Long clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
@@ -96,11 +96,11 @@ public class ClientProdJobNumberDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

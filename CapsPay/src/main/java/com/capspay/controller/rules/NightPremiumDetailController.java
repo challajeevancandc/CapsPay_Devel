@@ -36,7 +36,7 @@ public class NightPremiumDetailController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/nightPremiumDetailController/getNightPremiumDetailList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<NightPremiumDetailDto> getNightPremiumDetailList(Long nightPremiumId) throws Exception {
+	public List<NightPremiumDetailDto> getNightPremiumDetailList(Integer nightPremiumId) throws Exception {
 		logger.info("NightPremiumDetailController -> getNightPremiumDetailList");
 		List<NightPremiumDetailDto> nightPremiumDetailDtos = nightPremiumDetailService.getNightPremiumDetailList(nightPremiumId);
 		return nightPremiumDetailDtos;

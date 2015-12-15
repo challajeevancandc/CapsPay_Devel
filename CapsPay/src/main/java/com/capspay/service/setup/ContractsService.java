@@ -14,7 +14,7 @@ public interface ContractsService {
 
 	List<ContractComboDto> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2) throws Exception;
 
-	List<ContractComboDto> getContractComboListForClient(Long clientId, String contractType, Long projectId) throws Exception;
+	List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId) throws Exception;
 	
-	List<ContractTypeComboDto> getContractTypeComboList(Long clientId, Long projectId) throws Exception;
+	List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId) throws Exception;
 }

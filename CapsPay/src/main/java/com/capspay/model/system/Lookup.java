@@ -25,7 +25,7 @@ public class Lookup implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Lookup_Id")
-	private Long lookupId;
+	private Integer lookupId;
 
 	@Column(name = "Lookup_Name")
 	private String lookupName;
@@ -49,13 +49,13 @@ public class Lookup implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getLookupId() {
+	public Integer getLookupId() {
 		return lookupId;
 	}
 
-	public void setLookupId(Long lookupId) {
+	public void setLookupId(Integer lookupId) {
 		this.lookupId = lookupId;
 	}
 
@@ -115,11 +115,11 @@ public class Lookup implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

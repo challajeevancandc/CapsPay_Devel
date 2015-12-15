@@ -32,7 +32,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 	UnionHolidayDao unionHolidayDao;
 
 	@Override
-	public List<UnionHolidayDto> getUnionHolidayList(final Long contractId, final Long unionLocalId) throws Exception {
+	public List<UnionHolidayDto> getUnionHolidayList(final Integer contractId, final Integer unionLocalId) throws Exception {
 		logger.info("UnionHolidayServiceImpl -> getUnionHolidayList");
 		List<UnionHolidayDto> unionHolidayDtoList = new ArrayList<UnionHolidayDto>();
 		try {
@@ -80,7 +80,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public void addHolidayGroup(Long contractId, Long unionLocalId, Integer holidayGroup) throws Exception {
+	public void addHolidayGroup(Integer contractId, Integer unionLocalId, Integer holidayGroup) throws Exception {
 		logger.info("UnionHolidayServiceImpl -> addHolidayGroup");
 		try {
 			if (holidayGroup > 0) {

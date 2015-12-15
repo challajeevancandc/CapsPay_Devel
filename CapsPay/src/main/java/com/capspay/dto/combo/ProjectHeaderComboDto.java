@@ -6,16 +6,16 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	private static final long serialVersionUID = 8969082386938297837L;
 
-	private Long projectId;
+	private Integer projectId;
 	private String projectName;
 	private Integer trackingKeySetId;
 	private String contractType;
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 

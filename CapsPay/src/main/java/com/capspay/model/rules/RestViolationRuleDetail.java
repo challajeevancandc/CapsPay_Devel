@@ -19,10 +19,10 @@ public class RestViolationRuleDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hg_Rest_Violation_Rule_Detail_Id")
-	private Long restViolationRuleDetailId;
+	private Integer restViolationRuleDetailId;
 
 	@Column(name = "Hg_Rest_Violation_Rule_Id")
-	private Long restViolationRuleId;
+	private Integer restViolationRuleId;
 
 	@Column(name = "Band_1_Daily")
 	private BigDecimal band1Daily;
@@ -135,19 +135,19 @@ public class RestViolationRuleDetail implements Serializable {
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	public Long getRestViolationRuleDetailId() {
+	public Integer getRestViolationRuleDetailId() {
 		return restViolationRuleDetailId;
 	}
 
-	public void setRestViolationRuleDetailId(Long restViolationRuleDetailId) {
+	public void setRestViolationRuleDetailId(Integer restViolationRuleDetailId) {
 		this.restViolationRuleDetailId = restViolationRuleDetailId;
 	}
 
-	public Long getRestViolationRuleId() {
+	public Integer getRestViolationRuleId() {
 		return restViolationRuleId;
 	}
 
-	public void setRestViolationRuleId(Long restViolationRuleId) {
+	public void setRestViolationRuleId(Integer restViolationRuleId) {
 		this.restViolationRuleId = restViolationRuleId;
 	}
 

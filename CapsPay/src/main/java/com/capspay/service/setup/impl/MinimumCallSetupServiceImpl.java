@@ -24,7 +24,7 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 	MinimumCallSetupDao minimumCallSetupDao;
 
 	@Override
-	public List<MinimumCallSetupDto> getMinimumCallSetupList(Long contractId) throws Exception {
+	public List<MinimumCallSetupDto> getMinimumCallSetupList(Integer contractId) throws Exception {
 		logger.info("MinimumCallSetupServiceImpl -> getMinimumCallSetupList");
 		try {
 			List<MinimumCallSetupDto> minimumCallSetupList = minimumCallSetupDao.getMinimumCallSetupList(contractId);

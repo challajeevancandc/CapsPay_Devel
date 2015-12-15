@@ -6,10 +6,10 @@ import com.capspay.model.setup.MinimumCallSetup;
 
 public interface MinimumCallSetupDao {
 
-	List<MinimumCallSetupDto> getMinimumCallSetupList(Long contractId);
+	List<MinimumCallSetupDto> getMinimumCallSetupList(Integer contractId);
 
 	MinimumCallSetup saveOrUpdateMinimumCallSetup(MinimumCallSetup MinimumCallSetup);
 
-	MinimumCallSetupDto getMinimumCallSetupListById(Long hgMinCallAssignmentId);
+	MinimumCallSetupDto getMinimumCallSetupListById(Integer hgMinCallAssignmentId);
 
 }

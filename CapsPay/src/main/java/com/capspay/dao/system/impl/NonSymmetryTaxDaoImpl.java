@@ -42,7 +42,7 @@ public class NonSymmetryTaxDaoImpl implements NonSymmetryTaxDao {
 	}
 
 	@Override
-	public List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Long nonSymmetryTaxId) {
+	public List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Integer nonSymmetryTaxId) {
 		logger.info("NonSymmetryTaxDaoImpl -> getNonSymmetryTaxClientListForTax");
 		List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList = new ArrayList<NonSymmetryTaxClientDto>();
 		nonSymmetryTaxClientDtoList = sessionTemplate.selectList("nonSymmetryTaxSqlMap.getNonSymmetryTaxClientListForTax",nonSymmetryTaxId);
@@ -57,7 +57,7 @@ public class NonSymmetryTaxDaoImpl implements NonSymmetryTaxDao {
 	}
 
 	@Override
-	public void deleteNonSymmetryTaxClientListForTax(final Long nonSymmetryTaxId, Integer updateUser) {
+	public void deleteNonSymmetryTaxClientListForTax(final Integer nonSymmetryTaxId, Integer updateUser) {
 		logger.info("NonSymmetryTaxDaoImpl -> deleteNonSymmetryTaxClientListForTax");
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("nonSymmetryTaxId", nonSymmetryTaxId);

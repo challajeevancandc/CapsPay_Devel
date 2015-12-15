@@ -37,7 +37,7 @@ public class BillingSuiController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/billingSuiController/getBillingSuiList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<BillingSuiDto> getBillingSuiList(Long eorId, Integer year) throws Exception {
+	public List<BillingSuiDto> getBillingSuiList(Integer eorId, Integer year) throws Exception {
 		logger.info("BillingSuiController -> getBillingSuiList");
 		List<BillingSuiDto> billingSuiDto = billingSuiService.getBillingSuiList(eorId, year);
 		return billingSuiDto;
@@ -70,11 +70,11 @@ public class BillingSuiController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/billingSuiController/getYearBillingSuiComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getYearBillingSuiComboList(Long eorId, String filterParam) throws Exception {
+	List<Object[]> getYearBillingSuiComboList(Integer eorId, String filterParam) throws Exception {
 		logger.info("billingSuiController -> getYearBillingSuiComboList");
 		
 		if(eorId == null || eorId < 1){
-			eorId = 1l;
+			eorId = 1;
 		}
 		return this.billingSuiService.getYearBillingSuiComboList(eorId, filterParam);
 	}

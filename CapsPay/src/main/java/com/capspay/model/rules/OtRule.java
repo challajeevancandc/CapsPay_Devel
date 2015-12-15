@@ -33,7 +33,7 @@ public class OtRule implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hg_Ot_Rule_Id")
-	private Long otRuleId;
+	private Integer otRuleId;
 
 	@Column(name = "Rule_Name")
 	private String ruleName;
@@ -57,13 +57,13 @@ public class OtRule implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getOtRuleId() {
+	public Integer getOtRuleId() {
 		return otRuleId;
 	}
 
-	public void setOtRuleId(Long otRuleId) {
+	public void setOtRuleId(Integer otRuleId) {
 		this.otRuleId = otRuleId;
 	}
 
@@ -123,11 +123,11 @@ public class OtRule implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

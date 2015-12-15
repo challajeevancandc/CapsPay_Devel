@@ -38,7 +38,7 @@ public class ProductionFeeAssignmentController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/productionFeeAssignmentController/getProductionFeeAssignmentList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Long contractId) throws Exception {
+	List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Integer contractId) throws Exception {
 		logger.info("ProductionFeeAssignmentController -> getProductionFeeAssignmentList");
 		return productionFeeAssignmentService.getProductionFeeAssignmentList(contractId);
 	}

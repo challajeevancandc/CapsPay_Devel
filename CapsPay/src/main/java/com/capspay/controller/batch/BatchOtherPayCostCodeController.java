@@ -26,7 +26,7 @@ public class BatchOtherPayCostCodeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/batchOtherPayCostCodeController/getBatchOtherPayCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchOtherPayCostCodeDto> getBatchOtherPayCostCodeList(@RequestParam Long batchId, @RequestParam Long contractId) throws Exception {
+	List<BatchOtherPayCostCodeDto> getBatchOtherPayCostCodeList(@RequestParam Integer batchId, @RequestParam Integer contractId) throws Exception {
 		logger.info("BatchOtherPayCostCodeController -> getBatchOtherPayCostCodeList");
 		List<BatchOtherPayCostCodeDto> batchOtherPayCostCodeDtoList = new ArrayList<BatchOtherPayCostCodeDto>();
 		try {

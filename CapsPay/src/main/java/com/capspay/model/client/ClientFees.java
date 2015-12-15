@@ -20,16 +20,16 @@ public class ClientFees implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Client_Fee_Id")
-	private Long clientFeeId;
+	private Integer clientFeeId;
 	
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 	
 	@Column(name = "Tk1_Val")
 	private String costCode;
 		
 	@Column(name = "Fee_Type_Id")
-	private Long feeTypeId;
+	private Integer feeTypeId;
 	
 	@Column(name = "Min_Invoice_Amt", precision = 16, scale = 2)
 	private BigDecimal minimumInvoiceAmount;
@@ -88,19 +88,19 @@ public class ClientFees implements Serializable {
 	@Column(name = "Not_Before_Pay_Date")
 	private String notBeforePayDate;
 
-	public Long getClientFeeId() {
+	public Integer getClientFeeId() {
 		return clientFeeId;
 	}
 
-	public void setClientFeeId(Long clientFeeId) {
+	public void setClientFeeId(Integer clientFeeId) {
 		this.clientFeeId = clientFeeId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -112,11 +112,11 @@ public class ClientFees implements Serializable {
 		this.costCode = costCode;
 	}
 
-	public Long getFeeTypeId() {
+	public Integer getFeeTypeId() {
 		return feeTypeId;
 	}
 
-	public void setFeeTypeId(Long feeTypeId) {
+	public void setFeeTypeId(Integer feeTypeId) {
 		this.feeTypeId = feeTypeId;
 	}
 

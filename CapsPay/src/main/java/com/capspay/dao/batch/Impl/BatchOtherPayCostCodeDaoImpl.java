@@ -29,7 +29,7 @@ public class BatchOtherPayCostCodeDaoImpl implements BatchOtherPayCostCodeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<BatchOtherPayCostCodeDto> getBatchOtherPayCostCodeList(Long batchId, Long contractId) {
+	public List<BatchOtherPayCostCodeDto> getBatchOtherPayCostCodeList(Integer batchId, Integer contractId) {
 		logger.info("BatchOtherPayCostCodeDaoImpl -> getBatchOtherPayCostCodeList");
 		List<BatchOtherPayCostCodeDto> batchOtherPayCostCodeDtoList = new ArrayList<BatchOtherPayCostCodeDto>();
 		Map<String, Object> parms = new HashMap<String, Object>();

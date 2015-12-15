@@ -31,7 +31,7 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive) throws Exception {
+	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Integer contractUnionScheduleId, final int isActive) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationList");
 		return contractUnionScheduleOccupationService.getContractUnionScheduleOccupationList(contractUnionScheduleId, isActive);
 	}
@@ -45,7 +45,7 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Long contractUnionScheduleId) throws Exception {
+	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Integer contractUnionScheduleId) throws Exception {
 		logger.info("contractUnionScheduleController -> getContractUnionScheduleOccupationComboListByScheduleId");
 		return this.contractUnionScheduleOccupationService.getContractUnionScheduleOccupationComboListByScheduleId(contractUnionScheduleId);
 	}

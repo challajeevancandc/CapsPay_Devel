@@ -34,7 +34,7 @@ public class ClientContractsController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/clientContractsController/getClientContractsList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientContractDto> getClientContractsList(final Long clientId) throws Exception {
+	List<ClientContractDto> getClientContractsList(final Integer clientId) throws Exception {
 		logger.info("ClientContractsController -> getClientContractsList");
 		return clientContractService.getClientContractsList(clientId); 
 	}

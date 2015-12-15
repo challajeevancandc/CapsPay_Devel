@@ -13,9 +13,9 @@ public interface OtRuleService {
 
 	List<OtRuleDto> getOtRuleList() throws Exception;
 	
-	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Long otRuleId) throws Exception;
+	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer otRuleId) throws Exception;
 	
-	OtRuleHeaderDto getOtHeaderDetailsList(Long otRuleId, String effectiveDate) throws Exception;
+	OtRuleHeaderDto getOtHeaderDetailsList(Integer otRuleId, String effectiveDate) throws Exception;
 	
 	OtRuleDto saveOrUpdateOtRule(OtRuleDto otRuleDto) throws Exception;
 }

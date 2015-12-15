@@ -6,17 +6,17 @@ public class EmployeeTypeComboDto implements Serializable {
 
 	private static final long serialVersionUID = 7187553376157352627L;
 
-	private Long employeeTypeId;
+	private Integer employeeTypeId;
 	private String employeeType;
 	private String employeeTypeDescription;
 	private Integer isCorporation;
 	private Integer allowFedW4Override;
 
-	public Long getEmployeeTypeId() {
+	public Integer getEmployeeTypeId() {
 		return employeeTypeId;
 	}
 
-	public void setEmployeeTypeId(Long employeeTypeId) {
+	public void setEmployeeTypeId(Integer employeeTypeId) {
 		this.employeeTypeId = employeeTypeId;
 	}
 

@@ -39,7 +39,7 @@ public class ClientFringeMappingDaoImpl implements ClientFringeMappingDao {
 	 * @return List of ClientFringeMapping
 	 */
 	@Override
-	public List<ClientFringeMappingDto> getAllClientFringeMappingList(Long clientId, Long fringeRuleId) {
+	public List<ClientFringeMappingDto> getAllClientFringeMappingList(Integer clientId, Integer fringeRuleId) {
 		logger.info("ClientFringeMappingDaoImpl -> getAllClientFringeMappingList");
 		Map<String, Object> parameter = new HashMap<String, Object>();
 		parameter.put("clientId", clientId);
@@ -58,7 +58,7 @@ public class ClientFringeMappingDaoImpl implements ClientFringeMappingDao {
 	}
 
 	@Override
-	public List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Long fringeRuleId) {
+	public List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Integer fringeRuleId) {
 		logger.info("ClientFringeMappingDaoImpl -> getFringeLineComboListByFringeRule");
 		return sessionTemplate.selectList("clientFringeMappingSqlMap.getFringeLineComboListByFringeRule", fringeRuleId);
 	}

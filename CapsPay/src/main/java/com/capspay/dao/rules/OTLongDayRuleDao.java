@@ -15,9 +15,9 @@ public interface OTLongDayRuleDao {
 	
 	List<OtLongDayRuleDto> getOTLongDayRuleList();
 	
-	List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(Long otLongDayRuleId);
+	List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(Integer otLongDayRuleId);
 	
-	List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(Date effectiveDate, Long otLongDayRuleId);
+	List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(Date effectiveDate, Integer otLongDayRuleId);
 	
 	OtLongDayRule saveOrUpdateOtLongDayRule(OtLongDayRule otLongDayRule);
 	

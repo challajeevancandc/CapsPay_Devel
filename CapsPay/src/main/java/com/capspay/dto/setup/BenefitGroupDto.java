@@ -7,7 +7,7 @@ public class BenefitGroupDto implements Serializable {
 
 	private static final long serialVersionUID = 1242739385314998085L;
 
-	private Long benefitGroupId;
+	private Integer benefitGroupId;
 	private String benefitGroup;
 	private String description;
 	private String address1;
@@ -23,14 +23,14 @@ public class BenefitGroupDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private Boolean success = false;
 	
-	public Long getBenefitGroupId() {
+	public Integer getBenefitGroupId() {
 		return benefitGroupId;
 	}
 
-	public void setBenefitGroupId(Long benefitGroupId) {
+	public void setBenefitGroupId(Integer benefitGroupId) {
 		this.benefitGroupId = benefitGroupId;
 	}
 
@@ -155,11 +155,11 @@ public class BenefitGroupDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -34,7 +34,7 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 	EorSUIDao eorSUIDao;
 
 	@Override
-	public List<EorSUIDto> getEorSUIList(Long eorId, Integer year) throws Exception {
+	public List<EorSUIDto> getEorSUIList(Integer eorId, Integer year) throws Exception {
 		logger.info("EorSUIServiceImpl -> getEorSUIList");
 		try {
 			//Reading EOR SUI List 
@@ -83,7 +83,7 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public List<Object[]> getYearComboList(final Long eorId, final String filterParam) throws Exception {
+	public List<Object[]> getYearComboList(final Integer eorId, final String filterParam) throws Exception {
 		logger.info("EorSUIServiceImpl -> getYearComboList");
 		try {
 			//Reading EOR SUI List for Combo

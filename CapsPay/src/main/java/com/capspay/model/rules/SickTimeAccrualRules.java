@@ -32,7 +32,7 @@ public class SickTimeAccrualRules implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Rule_Id")
-	private Long sickTimeAccrualRuleId;
+	private Integer sickTimeAccrualRuleId;
 	
 	@Column(name = "Rule_Name")
 	private String ruleName;
@@ -94,11 +94,11 @@ public class SickTimeAccrualRules implements Serializable {
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	public Long getSickTimeAccrualRuleId() {
+	public Integer getSickTimeAccrualRuleId() {
 		return sickTimeAccrualRuleId;
 	}
 
-	public void setSickTimeAccrualRuleId(Long sickTimeAccrualRuleId) {
+	public void setSickTimeAccrualRuleId(Integer sickTimeAccrualRuleId) {
 		this.sickTimeAccrualRuleId = sickTimeAccrualRuleId;
 	}
 

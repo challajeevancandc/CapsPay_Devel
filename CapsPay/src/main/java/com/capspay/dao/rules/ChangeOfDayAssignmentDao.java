@@ -7,7 +7,7 @@ import com.capspay.model.rules.ChangeOfDayAssignment;
 
 public interface ChangeOfDayAssignmentDao {
 
-	List<ChangeOfDayAssignmentDto> getChangeOfDayAssignmentList(Long contractId);
+	List<ChangeOfDayAssignmentDto> getChangeOfDayAssignmentList(Integer contractId);
 
 	ChangeOfDayAssignment saveOrUpdateChangeOfDayAssignment(ChangeOfDayAssignment  changeOfDayAssignment);
 }

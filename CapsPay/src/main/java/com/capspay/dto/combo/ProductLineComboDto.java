@@ -6,17 +6,17 @@ public class ProductLineComboDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long productLineId;
+	private Integer productLineId;
 	private String productLine;
 	private Integer deleted;
 	private Integer updateCount;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getProductLineId() {
+	public Integer getProductLineId() {
 		return productLineId;
 	}
 
-	public void setProductLineId(Long productLineId) {
+	public void setProductLineId(Integer productLineId) {
 		this.productLineId = productLineId;
 	}
 
@@ -44,11 +44,11 @@ public class ProductLineComboDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

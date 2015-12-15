@@ -12,9 +12,9 @@ public interface ChangeOfDayDao {
 	
 	List<ChangeOfDay> getChangeOfDayList();
 	
-	List<Object> getChangeOfDayEffectiveDateList(Long changeOfDayRuleId);
+	List<Object> getChangeOfDayEffectiveDateList(Integer changeOfDayRuleId);
 	
-	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Long changeOfDayRuleId, String effectiveDate);
+	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Integer changeOfDayRuleId, String effectiveDate);
 	
 	ChangeOfDay saveOrUpdateChangeOfDay(ChangeOfDay changeOfDay);
 	

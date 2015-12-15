@@ -6,7 +6,7 @@ import com.capspay.model.rules.NightPremiumAssignment;
 
 public interface NightPremiumAssignmentDao {
 
-	List<NightPremiumAssignmentDto> getNightPremiumAssignmentList(Long contractId);
+	List<NightPremiumAssignmentDto> getNightPremiumAssignmentList(Integer contractId);
 
 	NightPremiumAssignment saveOrUpdateNightPremiumAssignment(NightPremiumAssignment nightPremiumAssignment);
 }

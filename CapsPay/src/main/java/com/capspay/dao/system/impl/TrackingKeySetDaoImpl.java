@@ -50,7 +50,7 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 	}
 
 	@Override
-	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) {
+	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Integer trackingKeySetId) {
 		logger.info("TrackingKeySetDaoImpl -> getCurrentTrackingKeySetDetailByTrackingKeySetId");
 		TrackingKeySetDto trackingKeySet = new TrackingKeySetDto();
 		trackingKeySet.setTrackingKeySetId(trackingKeySetId);

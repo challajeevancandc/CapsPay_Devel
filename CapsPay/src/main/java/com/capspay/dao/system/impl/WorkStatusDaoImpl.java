@@ -39,7 +39,7 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<WorkStatus> getWorkStatusList(String contractType,Long unionLocalId) {
+	public List<WorkStatus> getWorkStatusList(String contractType,Integer unionLocalId) {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusList");
 		List<WorkStatus> workStatusList = new ArrayList<WorkStatus>();
 		Query query = null;

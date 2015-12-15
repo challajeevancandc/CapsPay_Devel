@@ -36,7 +36,7 @@ public class Office implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Office_Id")
-	private Long officeId;
+	private Integer officeId;
 
 	@Column(name = "Process_Center_Name")
 	private String officeName;
@@ -87,13 +87,13 @@ public class Office implements Serializable {
 	private String checkMemo;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getOfficeId() {
+	public Integer getOfficeId() {
 		return officeId;
 	}
 
-	public void setOfficeId(Long officeId) {
+	public void setOfficeId(Integer officeId) {
 		this.officeId = officeId;
 	}
 
@@ -217,11 +217,11 @@ public class Office implements Serializable {
 		this.checkMemo = checkMemo;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -6,24 +6,24 @@ public class ContractUnionComboDto implements Serializable {
 
 	private static final long serialVersionUID = 4075174379441511122L;
 
-	private Long contractUnionId;
-	private Long unionLocalId;
+	private Integer contractUnionId;
+	private Integer unionLocalId;
 	private String unionId;
 	private String description;
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 

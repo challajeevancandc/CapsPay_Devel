@@ -36,7 +36,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<CategoryType> getCategoryTypeList(Long eorId) {
+	public List<CategoryType> getCategoryTypeList(Integer eorId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeList");
 		List<CategoryType> categoryTypeList = new ArrayList<CategoryType>();
 		Query resultQuery = entityManager.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_LIST);
@@ -53,7 +53,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	}
 
 	@Override
-	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) {
+	public List<CategoryTypeComboDto> getCategoryTypeComboList(Integer eorId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboList");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboList", eorId);
@@ -61,7 +61,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	}
 
 	@Override
-	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId) {
+	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Integer eorId, Integer costGroupId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboListByCostGroup");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();

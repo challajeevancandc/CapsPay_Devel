@@ -65,7 +65,7 @@ public class ConsecDayRulesController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleEfectiveDateComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateComboList(final Long consecutiveDayRuleId) throws Exception {
+	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateComboList(final Integer consecutiveDayRuleId) throws Exception {
 		logger.info("ConsecDayRulesController -> getConsecDayRuleEfectiveDateComboList");
 		List<RulesEffectiveDateComboDto> consecDayRuleEffectiveDateList = this.consecDayRulesService.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
 		return consecDayRuleEffectiveDateList;
@@ -78,7 +78,7 @@ public class ConsecDayRulesController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleHeaderDetailsList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(final Long consecutiveDayRuleId, final String effectiveDate) throws Exception {
+	List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(final Integer consecutiveDayRuleId, final String effectiveDate) throws Exception {
 		logger.info("ConsecDayRulesController -> getConsecDayRuleDetails");
 		return this.consecDayRulesService.getConsecDayRuleHeaderDetailsList(consecutiveDayRuleId, effectiveDate);
 	}

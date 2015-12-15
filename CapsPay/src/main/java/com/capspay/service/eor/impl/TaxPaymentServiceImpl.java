@@ -25,7 +25,7 @@ public class TaxPaymentServiceImpl extends ConcurrencyControllServiceUtility imp
 	TaxPaymentDao taxPaymentDao;
 
 	@Override
-	public List<TaxPaymentDto> getTaxPaymentList(Long eorId, String state, Integer taxYear, Integer taxQuarter) throws Exception {
+	public List<TaxPaymentDto> getTaxPaymentList(Integer eorId, String state, Integer taxYear, Integer taxQuarter) throws Exception {
 		logger.info("TaxPaymentServiceImpl -> getTaxPaymentList");
 		// Reading Tax payment List
 		if (state == "FED") {

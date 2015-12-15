@@ -7,7 +7,7 @@ import com.capspay.model.client.ClientOtPremiumMultiplier;
 
 public interface ClientOtPremiumMultiplierDao {
 
-	List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(Long clientId, Integer otPremiumBasedOn);
+	List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(Integer clientId, Integer otPremiumBasedOn);
 	
 	ClientOtPremiumMultiplier saveOrUpdateClientOtPremiumMultiplier(ClientOtPremiumMultiplier clientOtPremiumMultiplier);
 }

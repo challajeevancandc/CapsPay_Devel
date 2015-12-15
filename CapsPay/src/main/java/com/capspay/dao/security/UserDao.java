@@ -17,7 +17,7 @@ public interface UserDao {
 	
 	List<UserDto> getUserList(Integer isShowClientUser);
 	
-	List<RoleMappingDto> getUserRoleList(Long securityUserId);
+	List<RoleMappingDto> getUserRoleList(Integer securityUserId);
 	
 	User saveOrUpdateUser(User user);
 
@@ -25,13 +25,13 @@ public interface UserDao {
 	
 	Integer checkUniqueUser(String userId);
 	
-	void deleteUserRoles(Long securityUserId);
+	void deleteUserRoles(Integer securityUserId);
 
 	void resetPassword(User user);
 
-	User loadUserById(Long securityUserId);
+	User loadUserById(Integer securityUserId);
 
 	void saveSecurityUserHistory(SecurityUserHistory securityUserHistory);
 	
-	List<PasswordHistoryDto> getLoginPasswordHistory(Long securityUserId);
+	List<PasswordHistoryDto> getLoginPasswordHistory(Integer securityUserId);
 }

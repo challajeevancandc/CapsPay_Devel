@@ -7,7 +7,7 @@ public class TrackingKeySetDto implements Serializable {
 
 	private static final long serialVersionUID = 4143067694598349241L;
 
-	private Long trackingKeySetId;
+	private Integer trackingKeySetId;
 	private String setName;
 	private String tk1Name;
 	private String tk2Name;
@@ -45,15 +45,15 @@ public class TrackingKeySetDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private Boolean success = true;
 	private String userId;
 
-	public Long getTrackingKeySetId() {
+	public Integer getTrackingKeySetId() {
 		return trackingKeySetId;
 	}
 
-	public void setTrackingKeySetId(Long trackingKeySetId) {
+	public void setTrackingKeySetId(Integer trackingKeySetId) {
 		this.trackingKeySetId = trackingKeySetId;
 	}
 
@@ -337,11 +337,11 @@ public class TrackingKeySetDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

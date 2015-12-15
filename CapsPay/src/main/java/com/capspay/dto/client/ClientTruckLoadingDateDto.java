@@ -7,27 +7,27 @@ public class ClientTruckLoadingDateDto implements Serializable {
 
 	private static final long serialVersionUID = -2073352161153842115L;
 	
-	private Long clientTruckLoadingDateId;
-	private Long clientId;
+	private Integer clientTruckLoadingDateId;
+	private Integer clientId;
 	private String loadDate;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getClientTruckLoadingDateId() {
+	public Integer getClientTruckLoadingDateId() {
 		return clientTruckLoadingDateId;
 	}
 
-	public void setClientTruckLoadingDateId(Long clientTruckLoadingDateId) {
+	public void setClientTruckLoadingDateId(Integer clientTruckLoadingDateId) {
 		this.clientTruckLoadingDateId = clientTruckLoadingDateId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -63,11 +63,11 @@ public class ClientTruckLoadingDateDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

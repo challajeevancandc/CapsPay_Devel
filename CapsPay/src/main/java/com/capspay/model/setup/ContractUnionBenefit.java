@@ -32,13 +32,13 @@ public class ContractUnionBenefit implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Union_Contract_Benefit_Group_Id")
-	private Long contractUnionBenefitId;
+	private Integer contractUnionBenefitId;
 
 	@Column(name = "Union_Contract_Id")
-	private Long contractUnionId;
+	private Integer contractUnionId;
 
 	@Column(name = "Benefit_Group_Id")
-	private Long benefitGroupId;
+	private Integer benefitGroupId;
 
 	@Column(name = "Effective_Date")
 	private String effectiveDate;
@@ -65,33 +65,33 @@ public class ContractUnionBenefit implements Serializable {
 	private Date createDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Benefit_Group_Id", updatable = false, insertable = false)
 	BenefitGroup benefitGroupObj;
 
-	public Long getContractUnionBenefitId() {
+	public Integer getContractUnionBenefitId() {
 		return contractUnionBenefitId;
 	}
 
-	public void setContractUnionBenefitId(Long contractUnionBenefitId) {
+	public void setContractUnionBenefitId(Integer contractUnionBenefitId) {
 		this.contractUnionBenefitId = contractUnionBenefitId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getBenefitGroupId() {
+	public Integer getBenefitGroupId() {
 		return benefitGroupId;
 	}
 
-	public void setBenefitGroupId(Long benefitGroupId) {
+	public void setBenefitGroupId(Integer benefitGroupId) {
 		this.benefitGroupId = benefitGroupId;
 	}
 
@@ -159,11 +159,11 @@ public class ContractUnionBenefit implements Serializable {
 		this.createDatetime = createDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

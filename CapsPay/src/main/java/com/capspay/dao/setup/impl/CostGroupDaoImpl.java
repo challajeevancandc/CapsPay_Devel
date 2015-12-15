@@ -34,7 +34,7 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<CostGroupDto> getCostGroupList(Long eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
+	public List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
 		logger.info("CostGroupDaoImpl -> getCostGroupList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
@@ -42,7 +42,7 @@ public class CostGroupDaoImpl implements CostGroupDao {
 		return sessionTemplate.selectList("costGroupSqlMap.getCostGroupList", params);
 	}
 
-	public Long getTotalCostGroup(Long eorId) {
+	public Integer getTotalCostGroup(Integer eorId) {
 		logger.info("CostGroupDaoImpl -> getTotalCostGroup");
 		return sessionTemplate.selectOne("costGroupSqlMap.getTotalCostGroup", eorId);
 	}
@@ -56,7 +56,7 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	}
 
 	@Override
-	public List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupId) {
+	public List<CostGroupComboDto> getCostGroupComboList(Integer eorId, String costGroup, Integer costGroupId) {
 		logger.info("CostGroupDaoImpl -> getCostGroupComboList");
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -68,9 +68,9 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	}
 
 	@Override
-	public void copyCostGroup(Long oldCostCodeGroupId, Long costCodeGroupId, Long updateUser) {
+	public void copyCostGroup(Integer oldCostCodeGroupId, Integer costCodeGroupId, Integer updateUser) {
 		logger.info("CostGroupDaoImpl -> copyCostGroup");
-		Query query = entityManager.createNativeQuery("EXEC usp_copy_costcode :oldCostCodeGroupId, :costCodeGroupId, :updateUser");
+		Query query = entityManager.createNativeQuery("EXEC capspay.usp_copy_costcode :oldCostCodeGroupId, :costCodeGroupId, :updateUser");
 		query.setParameter("oldCostCodeGroupId", oldCostCodeGroupId);
 		query.setParameter("costCodeGroupId", costCodeGroupId);
 		query.setParameter("updateUser", updateUser);

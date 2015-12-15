@@ -12,11 +12,11 @@ public class RestViolationRuleAssignmentDto implements Serializable {
 
 	private static final long serialVersionUID = -5646786874504792810L;
 
-	private Long restViolationRuleAssignmentId;
-	private Long contractId;
-	private Long contractUnionId;
-	private Long contractUnionScheduleId;
-	private Long contractUnionScheduleOccupationId;
+	private Integer restViolationRuleAssignmentId;
+	private Integer contractId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
 	private String contractType;
 	private String workZone;
 	private String prod;
@@ -26,11 +26,11 @@ public class RestViolationRuleAssignmentDto implements Serializable {
 	private String projectSpecialRule;
 	private String dayNumber;
 	private String dayOfWeek;
-	private Long restViolationRuleId;
+	private Integer restViolationRuleId;
 	private Integer deleted = 0;
 	private int updateCount;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
 	private String unionId;
@@ -39,43 +39,43 @@ public class RestViolationRuleAssignmentDto implements Serializable {
 	private String ruleName;
 	private String restViolationRuleDescription;
 
-	public Long getRestViolationRuleAssignmentId() {
+	public Integer getRestViolationRuleAssignmentId() {
 		return restViolationRuleAssignmentId;
 	}
 
-	public void setRestViolationRuleAssignmentId(Long restViolationRuleAssignmentId) {
+	public void setRestViolationRuleAssignmentId(Integer restViolationRuleAssignmentId) {
 		this.restViolationRuleAssignmentId = restViolationRuleAssignmentId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -151,11 +151,11 @@ public class RestViolationRuleAssignmentDto implements Serializable {
 		this.dayOfWeek = dayOfWeek;
 	}
 
-	public Long getRestViolationRuleId() {
+	public Integer getRestViolationRuleId() {
 		return restViolationRuleId;
 	}
 
-	public void setRestViolationruleId(Long restViolationRuleId) {
+	public void setRestViolationruleId(Integer restViolationRuleId) {
 		this.restViolationRuleId = restViolationRuleId;
 	}
 
@@ -183,11 +183,11 @@ public class RestViolationRuleAssignmentDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -223,7 +223,7 @@ public class RestViolationRuleAssignmentDto implements Serializable {
 		this.ruleName = ruleName;
 	}
 
-	public void setRestViolationRuleId(Long restViolationRuleId) {
+	public void setRestViolationRuleId(Integer restViolationRuleId) {
 		this.restViolationRuleId = restViolationRuleId;
 	}
 

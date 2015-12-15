@@ -8,21 +8,21 @@ import com.capspay.model.client.Project;
 
 public interface ProjectDao {
  
-	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Long clientId, final Long projectId);
+	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId);
 	
-	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(final Long clientId);
+	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(final Integer clientId);
 	
-	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Long projectId);
+	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Integer projectId);
 	
-	List<ProjectDto> getProjectList(Long clientId);
+	List<ProjectDto> getProjectList(Integer clientId);
 	
 	Project saveOrUpdateProject(Project project);
 	
-	String checkForDuplicateProjectName(Long clientId, String projectName, Long projectId);
+	String checkForDuplicateProjectName(Integer clientId, String projectName, Integer projectId);
 	
-	String checkForDuplicateJobNumber(Long clientId, String jobNumber, Long projectId);
+	String checkForDuplicateJobNumber(Integer clientId, String jobNumber, Integer projectId);
 	
-	void insertProjectDefaults(Long projectId, Long updateUser);
+	void insertProjectDefaults(Integer projectId, Integer updateUser);
 	
-	String checkProjectInUse(Long projectId);
+	String checkProjectInUse(Integer projectId);
 }

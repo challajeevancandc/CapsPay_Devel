@@ -7,7 +7,7 @@ import com.capspay.model.rules.FringeRuleAssignment;
 
 public interface FringeRuleAssignmentDao {
 
-	List<FringeRuleAssignmentDto> getFringeRuleAssignmentList(Long contractId);
+	List<FringeRuleAssignmentDto> getFringeRuleAssignmentList(Integer contractId);
 
 	 FringeRuleAssignment saveOrUpdateFringeRuleAssignment(FringeRuleAssignment  fringeRuleAssignment);
 }

@@ -112,7 +112,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public List<ContractComboDto> getContractComboListForClient(Long clientId, String contractType, Long projectId) throws Exception {
+	public List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId) throws Exception {
 		logger.info("contractsServiceImpl -> getContractComboListForClient");
 		try {
 			List<ContractComboDto> contractComboDto = contractDao.getContractComboListForClient(clientId, contractType, projectId);
@@ -124,7 +124,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	}
 	
 	@Override
-	public List<ContractTypeComboDto> getContractTypeComboList(Long clientId, Long projectId) throws Exception {
+	public List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId) throws Exception {
 		logger.info("contractsServiceImpl -> getContractTypeComboList");
 		try {
 			List<ContractTypeComboDto> contractTypeComboDto = contractDao.getContractTypeComboList(clientId, projectId);

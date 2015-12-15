@@ -7,8 +7,8 @@ public class VendorDto implements Serializable {
 
 	private static final long serialVersionUID = -3976831031281248800L;
 	
-	private Long vendorId;
-	private Long eorId;
+	private Integer vendorId;
+	private Integer eorId;
 	private String vendorNumber;
 	private String vendorName;
 	private String address1;
@@ -26,19 +26,19 @@ public class VendorDto implements Serializable {
 
 	private String updateUserId;
 	
-	public Long getVendorId() {
+	public Integer getVendorId() {
 		return vendorId;
 	}
 
-	public void setVendorId(Long vendorId) {
+	public void setVendorId(Integer vendorId) {
 		this.vendorId = vendorId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 

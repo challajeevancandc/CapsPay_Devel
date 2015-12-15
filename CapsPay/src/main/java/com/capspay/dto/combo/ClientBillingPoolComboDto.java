@@ -6,26 +6,26 @@ public class ClientBillingPoolComboDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long clientBillingPoolId;
-	private Long eorId;
+	private Integer clientBillingPoolId;
+	private Integer eorId;
 	private String poolName;
 	private Integer deleted;
 	private Integer updateCount;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getClientBillingPoolId() {
+	public Integer getClientBillingPoolId() {
 		return clientBillingPoolId;
 	}
 
-	public void setClientBillingPoolId(Long clientBillingPoolId) {
+	public void setClientBillingPoolId(Integer clientBillingPoolId) {
 		this.clientBillingPoolId = clientBillingPoolId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -53,11 +53,11 @@ public class ClientBillingPoolComboDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

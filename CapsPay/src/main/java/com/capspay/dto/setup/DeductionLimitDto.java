@@ -8,8 +8,8 @@ public class DeductionLimitDto implements Serializable {
 
 	private static final long serialVersionUID = 2598576812616106994L;
 
-	private Long deductionLimitId;
-	private Long symmetryTaxId;
+	private Integer deductionLimitId;
+	private Integer symmetryTaxId;
 	private String description;
 	private Integer year;
 	private BigDecimal ytdLimit;
@@ -19,22 +19,22 @@ public class DeductionLimitDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
-	public Long getDeductionLimitId() {
+	public Integer getDeductionLimitId() {
 		return deductionLimitId;
 	}
 
-	public void setDeductionLimitId(Long deductionLimitId) {
+	public void setDeductionLimitId(Integer deductionLimitId) {
 		this.deductionLimitId = deductionLimitId;
 	}
 
-	public Long getSymmetryTaxId() {
+	public Integer getSymmetryTaxId() {
 		return symmetryTaxId;
 	}
 
-	public void setSymmetryTaxId(Long symmetryTaxId) {
+	public void setSymmetryTaxId(Integer symmetryTaxId) {
 		this.symmetryTaxId = symmetryTaxId;
 	}
 
@@ -110,11 +110,11 @@ public class DeductionLimitDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -6,7 +6,7 @@ public class ClientHeaderComboDto implements Serializable {
 
 	private static final long serialVersionUID = -3906755894687096063L;
 
-	private Long clientId;
+	private Integer clientId;
 	private String clientName;
 	private String clientType;
 	private Integer trackingKeySetId;
@@ -16,14 +16,14 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer useCostcodeMapping;
 	private Integer ignorePremiumOt;
 	private String amDept;
-	private Long diskFormatId;
-	private Long reportGroupId;
+	private Integer diskFormatId;
+	private Integer reportGroupId;
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -99,19 +99,19 @@ public class ClientHeaderComboDto implements Serializable {
 		this.amDept = amDept;
 	}
 
-	public Long getDiskFormatId() {
+	public Integer getDiskFormatId() {
 		return diskFormatId;
 	}
 
-	public void setDiskFormatId(Long diskFormatId) {
+	public void setDiskFormatId(Integer diskFormatId) {
 		this.diskFormatId = diskFormatId;
 	}
 
-	public Long getReportGroupId() {
+	public Integer getReportGroupId() {
 		return reportGroupId;
 	}
 
-	public void setReportGroupId(Long reportGroupId) {
+	public void setReportGroupId(Integer reportGroupId) {
 		this.reportGroupId = reportGroupId;
 	}
 

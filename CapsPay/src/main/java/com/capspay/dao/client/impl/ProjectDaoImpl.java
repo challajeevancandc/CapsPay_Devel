@@ -38,7 +38,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<ProjectHeaderComboDto> getProjectHeaderComboList(final Long clientId, final Long projectId) {
+	public List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId) {
 		logger.info("ProjectDaoImpl -> getProjectHeaderComboList");
 		List<ProjectHeaderComboDto> projectHeaderComboDto = new ArrayList<ProjectHeaderComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -53,7 +53,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 
 	@Override
-	public List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(final Long clientId) {
+	public List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(final Integer clientId) {
 		logger.info("ProjectDaoImpl -> getRecentProjectListByClientId");
 		List<ProjectHeaderComboDto> projectHeaderComboDto = new ArrayList<ProjectHeaderComboDto>();
 		try {
@@ -65,13 +65,13 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 
 	@Override
-	public List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Long projectId) {
+	public List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Integer projectId) {
 		logger.info("ProjectDaoImpl -> getCurrentProjectDetailByProjectId");
 		return sessionTemplate.selectList("projectHeaderComboSqlMap.getCurrentProjectDetailByProjectId", projectId);
 	}
 	
 	@Override
-	public List<ProjectDto> getProjectList(Long clientId) {
+	public List<ProjectDto> getProjectList(Integer clientId) {
 		logger.info("ProjectDaoImpl -> getProjectList");
 		return sessionTemplate.selectList("projectSqlMap.getProjectList", clientId);
 	}
@@ -84,11 +84,11 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
-	public String checkForDuplicateProjectName(Long clientId, String projectName, Long projectId) {
+	public String checkForDuplicateProjectName(Integer clientId, String projectName, Integer projectId) {
 		logger.info("ProjectDaoIpml -> checkForDuplicateProjectName");
 		String idCheck = "";
 		if (projectId == null) {
-			projectId = 0L;
+			projectId = 0;
 		}
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("clientId", clientId);
@@ -101,11 +101,11 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
-	public String checkForDuplicateJobNumber(Long clientId, String jobNumber, Long projectId) {
+	public String checkForDuplicateJobNumber(Integer clientId, String jobNumber, Integer projectId) {
 		logger.info("ProjectDaoIpml -> checkForDuplicateJobNumber");
 		String idCheck = "";
 		if (projectId == null) {
-			projectId = 0L;
+			projectId = 0;
 		}
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("clientId", clientId);
@@ -118,7 +118,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
-	public void insertProjectDefaults(Long projectId, Long updateUser) {
+	public void insertProjectDefaults(Integer projectId, Integer updateUser) {
 		logger.info("ProjectDaoIpml -> insertProjectDefaults");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("updateUser", updateUser);
@@ -127,7 +127,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
-	public String checkProjectInUse(Long projectId) {
+	public String checkProjectInUse(Integer projectId) {
 		logger.info("ProjectDaoIpml -> checkProjectInUse");
 		String inUse = "";
 		inUse = sessionTemplate.selectOne("projectSqlMap.checkProjectInUse", projectId);

@@ -99,7 +99,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	}
 
 	@Override
-	public <T> T  getEntityById(Class<T> entity, Long id) {
+	public <T> T  getEntityById(Class<T> entity, Integer id) {
 		return entityManager.find(entity, id);
 	}
 

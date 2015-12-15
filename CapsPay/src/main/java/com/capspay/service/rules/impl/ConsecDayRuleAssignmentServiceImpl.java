@@ -33,7 +33,7 @@ public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServi
 	 * @return
 	 */
 	@Override
-	public List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Long contractId) throws Exception {
+	public List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Integer contractId) throws Exception {
 		logger.info("ConsecDayRuleAssignmentServiceImpl -> getConsecDayRuleAssignmentList");
 		try {
 			List<ConsecDayRuleAssignmentDto> consecDayRuleAssignmentDtoList = new ArrayList<ConsecDayRuleAssignmentDto>();

@@ -33,7 +33,7 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId) {
+	public List<ContractUnionScheduleDto> getContractUnionScheduleList(final Integer contractUnionId) {
 		logger.info("ContractUnionScheduleDaoImpl -> getContractUnionScheduleList");
 		List<ContractUnionScheduleDto> contractUnionScheduleDtoList = new ArrayList<ContractUnionScheduleDto>();
 		contractUnionScheduleDtoList = sessionTemplate.selectList("contractUnionSheduleSqlMap.getContractUnionScheduleList", contractUnionId);
@@ -48,7 +48,7 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	}
 
 	@Override
-	public List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) {
+	public List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Integer contractUnionId) {
 		logger.info("ContractUnionScheduleDaoImpl -> getContractUnionScheduleComboListByUnionId");
 		List<ContractUnionScheduleComboDto> contractUnionScheduleComboListByUnionId = new ArrayList<ContractUnionScheduleComboDto>();
 		contractUnionScheduleComboListByUnionId = sessionTemplate.selectList("contractUnionSheduleSqlMap.getContractUnionScheduleComboListByContractUnionId", contractUnionId);
@@ -56,12 +56,12 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	}
 
 	@Override
-	public Long checkContractUnionScheduleIsInUseOrNot(final Long contractUnionScheduleId) {
+	public Integer checkContractUnionScheduleIsInUseOrNot(final Integer contractUnionScheduleId) {
 		logger.info("ContractUnionScheduleDaoImpl -> checkContractUnionScheduleIsInUseOrNot");
-		Long cnt = 0L;
+		Integer cnt = 0;
 		cnt = sessionTemplate.selectOne("contractUnionSheduleSqlMap.checkContractUnionScheduleIsInUseOrNot", contractUnionScheduleId);
-		if (cnt != null)
-			cnt = cnt.longValue();
+//		if (cnt != null)
+//			cnt = cnt.longValue();
 		return cnt;
 	}
 

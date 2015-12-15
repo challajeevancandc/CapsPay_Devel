@@ -38,7 +38,7 @@ public class ClientOtherPayCostCodeController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/clientOtherPayCostCodeController/getClientOtherPayCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(@RequestParam Long clientId, @RequestParam Long contractId) throws Exception {
+	List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(@RequestParam Integer clientId, @RequestParam Integer contractId) throws Exception {
 		logger.info("ClientOtherPayCostCodeController -> getClientOtherPayCostCodeList");
 		List<ClientOtherPayCostCodeDto> ClientOtherPayCostCodeDtoList = new ArrayList<ClientOtherPayCostCodeDto>();
 		try {

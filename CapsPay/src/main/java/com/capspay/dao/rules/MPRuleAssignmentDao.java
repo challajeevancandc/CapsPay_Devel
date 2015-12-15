@@ -11,7 +11,7 @@ import com.capspay.model.rules.MPRuleAssignment;
  */
 public interface MPRuleAssignmentDao {
 	
-	List<MPRuleAssignmentDto> getMPRuleAssignmentList(Long contractId);
+	List<MPRuleAssignmentDto> getMPRuleAssignmentList(Integer contractId);
 	
 	MPRuleAssignment saveOrUpdateMPRuleAssignment(MPRuleAssignment mpRuleAssignment);
 

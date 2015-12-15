@@ -69,7 +69,7 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 		return sessionTemplate.selectList("feeTypeSqlMap.getFeeTypeList", parameterMap);
 	}
 
-	public Long getTotalFeeType(String filter) {
+	public Integer getTotalFeeType(String filter) {
 		logger.info("FeeTypeDaoImpl -> getTotalFeeType");
 		return sessionTemplate.selectOne("feeTypeSqlMap.getTotalFeeType");
 
@@ -83,7 +83,7 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	}
 
 	@Override
-	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Long feeTypeId, Integer isGlBreakdown) {
+	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown) {
 		logger.info("FeeTypeDaoImpl -> getFeeTypeComboList");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("feeType", feeType);
@@ -93,7 +93,7 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	}
 
 	@Override
-	public void deleteAllFeeWorkersCompensations(final Long feeTypeId) {
+	public void deleteAllFeeWorkersCompensations(final Integer feeTypeId) {
 		logger.info("FeeTypeDaoImpl -> deleteAllFeeWorkersCompensations");
 		sessionTemplate.update("feeTypeSqlMap.deleteAllFeeWorkersCompensations", feeTypeId);
 	}
@@ -106,7 +106,7 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	}
 
 	@Override
-	public List<FeeWorkersCompensationDto> getFeeWcCompList(Long feeTypeId) {
+	public List<FeeWorkersCompensationDto> getFeeWcCompList(Integer feeTypeId) {
 		logger.info("FeeTypeDaoImpl -> getFeeWcCompList");
 		return sessionTemplate.selectList("feeTypeSqlMap.getFeeWcCompList", feeTypeId);
 	}

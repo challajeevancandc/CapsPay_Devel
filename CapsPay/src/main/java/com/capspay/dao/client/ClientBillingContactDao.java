@@ -7,9 +7,9 @@ import com.capspay.model.client.ClientBillingContact;
 
 public interface ClientBillingContactDao {
 
-	List<ClientBillingContactDto> getClientBillingContactList(Long clientId);
+	List<ClientBillingContactDto> getClientBillingContactList(Integer clientId);
 	
 	ClientBillingContact saveOrUpdateClientBillingContact(ClientBillingContact clientBillingContact);
 	
-	List<ClientBillingContactDto> getClientBillingContactComboList(Long clientId);
+	List<ClientBillingContactDto> getClientBillingContactComboList(Integer clientId);
 }

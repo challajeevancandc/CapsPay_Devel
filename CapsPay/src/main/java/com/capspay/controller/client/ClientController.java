@@ -40,23 +40,23 @@ public class ClientController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/clientController/clientHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) throws Exception {
+	List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
 		logger.info("ClientController -> getClientHeaderComboList");
 		return this.clientService.getClientHeaderComboList(eorId, clientId, clientName);
 	}
 	
 	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<ClientDto>> getClientsLists(@RequestParam Long eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, 
+	ResponseList<List<ClientDto>> getClientsLists(@RequestParam Integer eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, 
 				@RequestParam String sortColumn, @RequestParam String sortOrder,  String filter) {
 		logger.info("ClientController -> getClientsLists");
 		try {
 			List<ClientDto> clientDtoList = this.clientService.getClientLists(eorId, page, startIndex, pageSize, sortColumn, sortOrder, filter);
-			Long totalRecords = this.clientService.getTotalClients(eorId, filter);
+			Integer totalRecords = this.clientService.getTotalClients(eorId, filter);
 			ResponseList<List<ClientDto>> response = new ResponseList<List<ClientDto>>(clientDtoList, totalRecords, true);
 			return response;
 		} catch (Exception e) {
-			return new ResponseList<List<ClientDto>>(null, 0L, false);
+			return new ResponseList<List<ClientDto>>(null, 0, false);
 		}
 	}
 	
@@ -70,14 +70,14 @@ public class ClientController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientsController/getCurrentClientDetailByClientId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Long clientId) throws Exception {
+	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId) throws Exception {
 		logger.info("clientController -> getCurrentClientDetailByClientId");
 		return clientService.getCurrentClientDetailByClientId(clientId);
 	}
 
 	@RequestMapping(value = "/clientsController/getClientItemSelectorList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientComboDto> getClientItemSelectorList(Long eorId) throws Exception {
+	public List<ClientComboDto> getClientItemSelectorList(Integer eorId) throws Exception {
 		logger.info("ClientController -> getClientItemSelectorList");
 		List<ClientComboDto> clientComboDtoList = null;
 		try {
@@ -90,7 +90,7 @@ public class ClientController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientsController/getBillingPoolClientItemSelectorList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientComboDto> getBillingPoolClientItemSelectorList(Long eorId, Long clientBillingPoolId) throws Exception {
+	public List<ClientComboDto> getBillingPoolClientItemSelectorList(Integer eorId, Integer clientBillingPoolId) throws Exception {
 		logger.info("ClientController -> getBillingPoolClientItemSelectorList");
 		List<ClientComboDto> clientItemSelectorList = null;
 		try {

@@ -8,7 +8,7 @@ import com.capspay.model.setup.DeductionType;
 
 public interface DeductionTypeDao {
 
-	List<DeductionTypeDto> getDeductionTypeList(Long deductionClassId);
+	List<DeductionTypeDto> getDeductionTypeList(Integer deductionClassId);
 
 	DeductionType saveOrUpateDeductionType(DeductionType deductionType);
 

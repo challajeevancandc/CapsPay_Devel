@@ -33,7 +33,7 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 	ContractUnionScheduleDao contractUnionScheduleDao;
 
 	@Override
-	public List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId) throws Exception {
+	public List<ContractUnionScheduleDto> getContractUnionScheduleList(final Integer contractUnionId) throws Exception {
 		logger.info("ContractUnionScheduleServiceImpl -> getContractUnionScheduleList");
 		try {
 			List<ContractUnionScheduleDto> contractUnionScheduleDtoList = this.contractUnionScheduleDao.getContractUnionScheduleList(contractUnionId);
@@ -47,7 +47,7 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 	@Override
 	public ContractUnionScheduleDto saveOrUpdateContractUnionSchedule(ContractUnionScheduleDto contractUnionScheduleDto) throws Exception {
 		logger.info("ContractUnionScheduleServiceImpl -> saveOrUpdateContractUnionSchedule");
-		Long cnt = 0L;
+		Integer cnt = 0;
 		try {
 			ContractUnionSchedule contractUnionSchedule = new ContractUnionSchedule();
 			
@@ -112,7 +112,7 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 	}
 
 	@Override
-	public List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) throws Exception {
+	public List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Integer contractUnionId) throws Exception {
 		logger.info("ContractUnionScheduleServiceImpl -> getContractUnionScheduleComboListByUnionId");
 		try {
 			List<ContractUnionScheduleComboDto> contractUnionScheduleComboListByUnionId = contractUnionScheduleDao.getContractUnionScheduleComboListByUnionId(contractUnionId);

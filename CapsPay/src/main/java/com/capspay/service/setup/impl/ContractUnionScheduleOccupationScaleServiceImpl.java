@@ -34,7 +34,7 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 	ContractUnionScheduleOccupationScaleDao occupationScaleDao;
 
 	@Override
-	public List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(Long contractUnionScheduleOccupationId) throws Exception {
+	public List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(Integer contractUnionScheduleOccupationId) throws Exception {
 		logger.info("ContractUnionScheduleOccupationScaleServiceImpl -> getContractUnionScheduleOccupationScaleList");
 		try {
 			List<ContractUnionScheduleOccupationScale> occupationScaleList = occupationScaleDao.getContractUnionScheduleOccupationScaleList(contractUnionScheduleOccupationId);

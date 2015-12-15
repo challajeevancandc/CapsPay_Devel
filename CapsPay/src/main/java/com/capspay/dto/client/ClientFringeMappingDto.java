@@ -9,10 +9,10 @@ public class ClientFringeMappingDto implements Serializable {
 
 	private static final long serialVersionUID = 5333990346204772273L;
 	
-	private Long clientFringeMappingId;
-	private Long clientId;
-	private Long fringeRuleId;
-	private Long fringeTypeId;
+	private Integer clientFringeMappingId;
+	private Integer clientId;
+	private Integer fringeRuleId;
+	private Integer fringeTypeId;
 	private String dayKeys;
 	private String tk1From;
 	private String tk2From;
@@ -48,42 +48,42 @@ public class ClientFringeMappingDto implements Serializable {
 	private int deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	private String fringeType;
 	private String userId;
 	
 	private String message ;
 	private FringeTypeDto fringeTypeDto;
 	
-	public Long getClientFringeMappingId() {
+	public Integer getClientFringeMappingId() {
 		return clientFringeMappingId;
 	}
 
-	public void setClientFringeMappingId(Long clientFringeMappingId) {
+	public void setClientFringeMappingId(Integer clientFringeMappingId) {
 		this.clientFringeMappingId = clientFringeMappingId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getFringeRuleId() {
+	public Integer getFringeRuleId() {
 		return fringeRuleId;
 	}
 
-	public void setFringeRuleId(Long fringeRuleId) {
+	public void setFringeRuleId(Integer fringeRuleId) {
 		this.fringeRuleId = fringeRuleId;
 	}
 
-	public Long getFringeTypeId() {
+	public Integer getFringeTypeId() {
 		return fringeTypeId;
 	}
 
-	public void setFringeTypeId(Long fringeTypeId) {
+	public void setFringeTypeId(Integer fringeTypeId) {
 		this.fringeTypeId = fringeTypeId;
 	}
 
@@ -367,11 +367,11 @@ public class ClientFringeMappingDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

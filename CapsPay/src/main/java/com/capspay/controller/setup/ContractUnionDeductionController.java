@@ -32,7 +32,7 @@ public class ContractUnionDeductionController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionDeductionController/getContractUnionDeductionList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionDeductionDto> getContractUnionDeductionList(Long contractUnionId) throws Exception {
+	List<ContractUnionDeductionDto> getContractUnionDeductionList(Integer contractUnionId) throws Exception {
 		logger.info("ContractUnionDeductionController -> getContractUnionDeductionList");
 		List<ContractUnionDeductionDto> contractUnionDeductionList = null;
 		contractUnionDeductionList = contractUnionDeductionService.getContractUnionDeductionList(contractUnionId);

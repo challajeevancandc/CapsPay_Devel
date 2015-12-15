@@ -38,7 +38,7 @@ public class TaxPaymentController {
 	
 	@RequestMapping(value = "/taxPaymentController/getTaxPaymentList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<TaxPaymentDto> getTaxPaymentList(final Long eorId, final String state, final Integer taxYear, final Integer taxQuarter) {
+	List<TaxPaymentDto> getTaxPaymentList(final Integer eorId, final String state, final Integer taxYear, final Integer taxQuarter) {
 		List<TaxPaymentDto>  results = new ArrayList<TaxPaymentDto>();
 		try {
 			logger.info("TaxPaymentController -> getTaxPaymentList");

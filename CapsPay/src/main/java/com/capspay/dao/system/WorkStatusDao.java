@@ -7,7 +7,7 @@ import com.capspay.model.system.WorkStatus;
 
 public interface WorkStatusDao {
 
-	List<WorkStatus> getWorkStatusList(String contractType, Long unionLocalId);
+	List<WorkStatus> getWorkStatusList(String contractType, Integer unionLocalId);
 
 	WorkStatus saveOrUpateWorkStatus(WorkStatus workStatus);
 

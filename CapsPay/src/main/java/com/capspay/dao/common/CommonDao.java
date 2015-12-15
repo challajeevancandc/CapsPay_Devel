@@ -17,5 +17,5 @@ public interface CommonDao {
 	
 	List<EmployeeTypeComboDto> getEmployeeTypeComboList();
 	
-	<T> T getEntityById(Class<T> entity, Long id);
+	<T> T getEntityById(Class<T> entity, Integer id);
 }

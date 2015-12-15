@@ -28,7 +28,7 @@ public class AccruedFringeDaoImpl implements AccruedFringeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<AccruedFringeDto> getAccruedFringeList(Long eorId, Long clientId, Long fringeTypeId) {
+	public List<AccruedFringeDto> getAccruedFringeList(Integer eorId, Integer clientId, Integer fringeTypeId) {
 		logger.info("AccruedFringeDaoImpl -> getAccruedFringeList");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("eorId", eorId);
@@ -38,7 +38,7 @@ public class AccruedFringeDaoImpl implements AccruedFringeDao {
 	}
 
 	@Override
-	public List<AccruedFringeDto> getPendingAccruedFringeList(Long eorId, Long clientId, Long fringeTypeId) {
+	public List<AccruedFringeDto> getPendingAccruedFringeList(Integer eorId, Integer clientId, Integer fringeTypeId) {
 		logger.info("AccruedFringeDaoImpl -> getAccruedFringeList");
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("eorId", eorId);

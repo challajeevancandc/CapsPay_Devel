@@ -32,7 +32,7 @@ public class OtherPayDefinition implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Other_Pay_Definition_Id")
-	private Long otherPayDefinitionId;
+	private Integer otherPayDefinitionId;
 
 	@Column(name = "Other_Pay_Code")
 	private String otherPayCode;
@@ -74,11 +74,11 @@ public class OtherPayDefinition implements Serializable {
 	@JoinColumn(name = "Other_Pay_Definition_Id")
 	List<OtherPayScaleRate> otherPayScaleRates;
 
-	public Long getOtherPayDefinitionId() {
+	public Integer getOtherPayDefinitionId() {
 		return otherPayDefinitionId;
 	}
 
-	public void setOtherPayDefinitionId(Long otherPayDefinitionId) {
+	public void setOtherPayDefinitionId(Integer otherPayDefinitionId) {
 		this.otherPayDefinitionId = otherPayDefinitionId;
 	}
 

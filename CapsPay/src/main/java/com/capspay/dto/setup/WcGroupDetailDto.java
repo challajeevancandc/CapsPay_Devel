@@ -8,9 +8,9 @@ public class WcGroupDetailDto implements Serializable {
 
 	private static final long serialVersionUID = -9155720011395391776L;
 
-	private Long wcGroupDetailId;
-	private Long wcGroupId;
-	private Long wcCodeId;
+	private Integer wcGroupDetailId;
+	private Integer wcGroupId;
+	private Integer wcCodeId;
 	private String wcCode;
 	private String state;
 	private String effectiveDate;
@@ -23,29 +23,29 @@ public class WcGroupDetailDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getWcGroupDetailId() {
+	public Integer getWcGroupDetailId() {
 		return wcGroupDetailId;
 	}
 
-	public void setWcGroupDetailId(Long wcGroupDetailId) {
+	public void setWcGroupDetailId(Integer wcGroupDetailId) {
 		this.wcGroupDetailId = wcGroupDetailId;
 	}
 
-	public Long getWcGroupId() {
+	public Integer getWcGroupId() {
 		return wcGroupId;
 	}
 
-	public void setWcGroupId(Long wcGroupId) {
+	public void setWcGroupId(Integer wcGroupId) {
 		this.wcGroupId = wcGroupId;
 	}
 
-	public Long getWcCodeId() {
+	public Integer getWcCodeId() {
 		return wcCodeId;
 	}
 
-	public void setWcCodeId(Long wcCodeId) {
+	public void setWcCodeId(Integer wcCodeId) {
 		this.wcCodeId = wcCodeId;
 	}
 
@@ -145,11 +145,11 @@ public class WcGroupDetailDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

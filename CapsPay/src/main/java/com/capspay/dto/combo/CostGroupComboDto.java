@@ -6,16 +6,16 @@ public class CostGroupComboDto implements Serializable {
 
 	private static final long serialVersionUID = -6007967309530834149L;
 
-	private Long costGroupId;
+	private Integer costGroupId;
 	private String costGroup;
 	private String costGroupDescription;
 	private String accountType;
 
-	public Long getCostGroupId() {
+	public Integer getCostGroupId() {
 		return costGroupId;
 	}
 
-	public void setCostGroupid(Long costGroupId) {
+	public void setCostGroupid(Integer costGroupId) {
 		this.costGroupId = costGroupId;
 	}
 

@@ -6,7 +6,7 @@ import com.capspay.dto.rules.ProductionFeeAssignmentDto;
 
 public interface ProductionFeeAssignmentService {
 
-	List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Long contractId) throws Exception;
+	List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Integer contractId) throws Exception;
 
 	ProductionFeeAssignmentDto saveOrUpdateProductionFeeAssignment(ProductionFeeAssignmentDto productionFeeAssignmentDto) throws Exception;
 	

@@ -7,36 +7,36 @@ public class ExpenseScaleRateDto implements Serializable {
 
 	private static final long serialVersionUID = -5811659349652012847L;
 
-	private Long expenseScaleRateId;
-	private Long expenseDefinitionId;
-	private Long contractId;
+	private Integer expenseScaleRateId;
+	private Integer expenseDefinitionId;
+	private Integer contractId;
 	private Double scaleRate;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getExpenseScaleRateId() {
+	public Integer getExpenseScaleRateId() {
 		return expenseScaleRateId;
 	}
 
-	public void setExpenseScaleRateId(Long expenseScaleRateId) {
+	public void setExpenseScaleRateId(Integer expenseScaleRateId) {
 		this.expenseScaleRateId = expenseScaleRateId;
 	}
 
-	public Long getExpenseDefinitionId() {
+	public Integer getExpenseDefinitionId() {
 		return expenseDefinitionId;
 	}
 
-	public void setExpenseDefinitionId(Long expenseDefinitionId) {
+	public void setExpenseDefinitionId(Integer expenseDefinitionId) {
 		this.expenseDefinitionId = expenseDefinitionId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -72,11 +72,11 @@ public class ExpenseScaleRateDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 }

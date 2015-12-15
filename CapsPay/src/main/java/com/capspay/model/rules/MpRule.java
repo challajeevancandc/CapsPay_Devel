@@ -33,7 +33,7 @@ public class MpRule implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Meal_Penalty_Id")
-	private Long mpRuleId;
+	private Integer mpRuleId;
 
 	@Column(name = "Mp_Rule_Num")
 	private Integer mpRuleNum;
@@ -54,13 +54,13 @@ public class MpRule implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getMpRuleId() {
+	public Integer getMpRuleId() {
 		return mpRuleId;
 	}
 
-	public void setMpRuleId(Long mpRuleId) {
+	public void setMpRuleId(Integer mpRuleId) {
 		this.mpRuleId = mpRuleId;
 	}
 
@@ -112,11 +112,11 @@ public class MpRule implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

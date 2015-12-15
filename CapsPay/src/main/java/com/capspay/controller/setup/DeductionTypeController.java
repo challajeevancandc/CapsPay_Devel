@@ -33,7 +33,7 @@ public class DeductionTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/deductionTypeController/getDeductionTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<DeductionTypeDto> getDeductionTypeList(@Param("deductionClassId") Long deductionClassId) throws Exception {
+	List<DeductionTypeDto> getDeductionTypeList(@Param("deductionClassId") Integer deductionClassId) throws Exception {
 		logger.info("DeductionTypeController -> getDeductionTypeList");
 		List<DeductionTypeDto> deductionTypeListDto = new ArrayList<DeductionTypeDto>();
 		try {

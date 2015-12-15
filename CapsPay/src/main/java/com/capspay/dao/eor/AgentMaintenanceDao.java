@@ -9,7 +9,7 @@ public interface AgentMaintenanceDao {
 	
 	List<AgentMaintenanceDto> getAgentMaintenanceList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
 	
-	Long getTotalAgentMaintenance();
+	Integer getTotalAgentMaintenance();
 
 	AgentMaintenance saveOrUpdateAgentMaintenance(AgentMaintenance agentMaintenance);
 }

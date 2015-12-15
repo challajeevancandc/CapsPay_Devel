@@ -33,7 +33,7 @@ public class ChangeOfDayAssignmentServiceImpl extends ConcurrencyControllService
 	 * FringeRule Assignment Dto.
 	 */
 	@Override
-	public List<ChangeOfDayAssignmentDto> getChangeOfDayAssignmentList(Long contractId) throws Exception {
+	public List<ChangeOfDayAssignmentDto> getChangeOfDayAssignmentList(Integer contractId) throws Exception {
 		logger.info("ChangeOfDayAssignmentServiceImpl -> getFringeRuleAssignmentList");
 		try {
 			List<ChangeOfDayAssignmentDto> changeOfDayAssignmentList = changeOfDayAssignmentDao.getChangeOfDayAssignmentList(contractId);

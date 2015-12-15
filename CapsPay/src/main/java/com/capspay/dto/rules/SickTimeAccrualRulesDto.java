@@ -6,7 +6,7 @@ public class SickTimeAccrualRulesDto implements Serializable {
 
 	private static final long serialVersionUID = 8558230733492566159L;
 
-	private Long sickTimeAccrualRuleId;
+	private Integer sickTimeAccrualRuleId;
 	private String ruleName;
 	private String state;
 	private String city;
@@ -27,13 +27,13 @@ public class SickTimeAccrualRulesDto implements Serializable {
 	private Integer ruleOrder;
 	private Integer isActive;
 	private Integer deleted = 0;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getSickTimeAccrualRuleId() {
+	public Integer getSickTimeAccrualRuleId() {
 		return sickTimeAccrualRuleId;
 	}
 
-	public void setSickTimeAccrualRuleId(Long sickTimeAccrualRuleId) {
+	public void setSickTimeAccrualRuleId(Integer sickTimeAccrualRuleId) {
 		this.sickTimeAccrualRuleId = sickTimeAccrualRuleId;
 	}
 
@@ -198,11 +198,11 @@ public class SickTimeAccrualRulesDto implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -7,9 +7,9 @@ import com.capspay.model.setup.Salesperson;
 
 public interface ClientSalespersonDao {
 	
-	List<ClientSalesperson> getClientSalespersonList(final Long clientId);
+	List<ClientSalesperson> getClientSalespersonList(final Integer clientId);
 
 	ClientSalesperson saveOrUpdateClientSalesperson(ClientSalesperson clientSalesperson);
 	
-	Salesperson getSalespersonById(final Long salespersonId);
+	Salesperson getSalespersonById(final Integer salespersonId);
 }

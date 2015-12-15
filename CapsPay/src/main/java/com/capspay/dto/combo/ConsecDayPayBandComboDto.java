@@ -6,16 +6,16 @@ public class ConsecDayPayBandComboDto implements Serializable {
 
 	private static final long serialVersionUID = 8358415574067607121L;
 
-	private Long consecutiveDayPayBandId;
+	private Integer consecutiveDayPayBandId;
 	private String payBandName;
 	private String description;
 
 
-	public Long getConsecutiveDayPayBandId() {
+	public Integer getConsecutiveDayPayBandId() {
 		return consecutiveDayPayBandId;
 	}
 
-	public void setConsecutiveDayPayBandId(Long consecutiveDayPayBandId) {
+	public void setConsecutiveDayPayBandId(Integer consecutiveDayPayBandId) {
 		this.consecutiveDayPayBandId = consecutiveDayPayBandId;
 	}
 

@@ -25,7 +25,7 @@ public class PaymentType implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Pay_Type_Id")
-	private Long paymentTypeId;
+	private Integer paymentTypeId;
 
 	@Column(name = "Pay_Type")
 	private String paymentType;
@@ -124,13 +124,13 @@ public class PaymentType implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getPaymentTypeId() {
+	public Integer getPaymentTypeId() {
 		return paymentTypeId;
 	}
 
-	public void setPaymentTypeId(Long paymentTypeId) {
+	public void setPaymentTypeId(Integer paymentTypeId) {
 		this.paymentTypeId = paymentTypeId;
 	}
 
@@ -390,11 +390,11 @@ public class PaymentType implements Serializable {
 		this.createDatetime = createDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

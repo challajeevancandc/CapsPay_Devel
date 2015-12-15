@@ -23,19 +23,19 @@ public class CostGroupDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Cost_Group_Detail_Id")
-	private Long costGroupDetailId;
+	private Integer costGroupDetailId;
 
 	@Column(name = "Cost_Group_Id")
-	private Long costGroupId;
+	private Integer costGroupId;
 
 	@Column(name = "Cost_Code_Id")
-	private Long costCodeId;
+	private Integer costCodeId;
 
 	@Column(name = "Description")
 	private String description;
 
 	@Column(name = "Cat_Type_Id")
-	private Long categoryTypeId;
+	private Integer categoryTypeId;
 
 	@Column(name = "Is_Deleted")
 	private int Deleted;
@@ -47,31 +47,31 @@ public class CostGroupDetail implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 
 
-	public Long getCostGroupDetailId() {
+	public Integer getCostGroupDetailId() {
 		return costGroupDetailId;
 	}
 
-	public void setCostGroupDetailId(Long costGroupDetailId) {
+	public void setCostGroupDetailId(Integer costGroupDetailId) {
 		this.costGroupDetailId = costGroupDetailId;
 	}
 
-	public Long getCostGroupId() {
+	public Integer getCostGroupId() {
 		return costGroupId;
 	}
 
-	public void setCostGroupId(Long costGroupId) {
+	public void setCostGroupId(Integer costGroupId) {
 		this.costGroupId = costGroupId;
 	}
 
-	public Long getCostCodeId() {
+	public Integer getCostCodeId() {
 		return costCodeId;
 	}
 
-	public void setCostCodeId(Long costCodeId) {
+	public void setCostCodeId(Integer costCodeId) {
 		this.costCodeId = costCodeId;
 	}
 
@@ -83,11 +83,11 @@ public class CostGroupDetail implements Serializable {
 		this.description = description;
 	}
 
-	public Long getCategoryTypeId() {
+	public Integer getCategoryTypeId() {
 		return categoryTypeId;
 	}
 
-	public void setCategoryTypeId(Long categoryTypeId) {
+	public void setCategoryTypeId(Integer categoryTypeId) {
 		this.categoryTypeId = categoryTypeId;
 	}
 
@@ -116,11 +116,11 @@ public class CostGroupDetail implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 	

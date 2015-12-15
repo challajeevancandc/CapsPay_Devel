@@ -6,15 +6,15 @@ public class OtRuleComboDto implements Serializable {
 
 	private static final long serialVersionUID = -2113690103671207864L;
 
-	private Long otRuleId;
+	private Integer otRuleId;
 	private String otRuleName;
 	private String description;
 	
-	public Long getOtRuleId() {
+	public Integer getOtRuleId() {
 		return otRuleId;
 	}
 
-	public void setOtRuleId(Long otRuleId) {
+	public void setOtRuleId(Integer otRuleId) {
 		this.otRuleId = otRuleId;
 	}
 

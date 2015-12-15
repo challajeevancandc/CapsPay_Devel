@@ -19,13 +19,13 @@ public class ProjectContract implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Project_Contract_Id")
-	private Long projectContractId;
+	private Integer projectContractId;
 
 	@Column(name = "Project_Id")
-	private Long projectId;
+	private Integer projectId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -37,29 +37,29 @@ public class ProjectContract implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getProjectContractId() {
+	public Integer getProjectContractId() {
 		return projectContractId;
 	}
 
-	public void setProjectContractId(Long projectContractId) {
+	public void setProjectContractId(Integer projectContractId) {
 		this.projectContractId = projectContractId;
 	}
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -87,11 +87,11 @@ public class ProjectContract implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

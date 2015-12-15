@@ -11,15 +11,15 @@ public class ClientOtherPayCostCodeDto implements Serializable {
 
 	private static final long serialVersionUID = -8818992154511261838L;
 
-	private Long clientOtherPayCostCodeId;
-	private Long clientId;
-	private Long otherPayDefinitionId;
+	private Integer clientOtherPayCostCodeId;
+	private Integer clientId;
+	private Integer otherPayDefinitionId;
 	private Date effectiveDate;
-	private Long contractId;
-	private Long contractUnionId;
-	private Long contractUnionScheduleId;
-	private Long contractUnionScheduleOccupationId;
-	private Long hireLocationId;
+	private Integer contractId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
+	private Integer hireLocationId;
 	private String contractType;
 	private String workZone;
 	private String prod;
@@ -37,7 +37,7 @@ public class ClientOtherPayCostCodeDto implements Serializable {
 	private int deleted = 0;
 	private int updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 
 	private String unionId;
 	private String scheduleName;
@@ -45,27 +45,27 @@ public class ClientOtherPayCostCodeDto implements Serializable {
 	private String otherPayCode;
 	private String userId; // logged in Name
 
-	public Long getClientOtherPayCostCodeId() {
+	public Integer getClientOtherPayCostCodeId() {
 		return clientOtherPayCostCodeId;
 	}
 
-	public void setClientOtherPayCostCodeId(Long clientOtherPayCostCodeId) {
+	public void setClientOtherPayCostCodeId(Integer clientOtherPayCostCodeId) {
 		this.clientOtherPayCostCodeId = clientOtherPayCostCodeId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getOtherPayDefinitionId() {
+	public Integer getOtherPayDefinitionId() {
 		return otherPayDefinitionId;
 	}
 
-	public void setOtherPayDefinitionId(Long otherPayDefinitionId) {
+	public void setOtherPayDefinitionId(Integer otherPayDefinitionId) {
 		this.otherPayDefinitionId = otherPayDefinitionId;
 	}
 
@@ -77,43 +77,43 @@ public class ClientOtherPayCostCodeDto implements Serializable {
 		this.effectiveDate = effectiveDate;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
-	public Long getHireLocationId() {
+	public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
-	public void setHireLocationId(Long hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}
 
@@ -253,11 +253,11 @@ public class ClientOtherPayCostCodeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

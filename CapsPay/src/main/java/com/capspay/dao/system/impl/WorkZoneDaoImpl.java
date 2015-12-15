@@ -32,7 +32,7 @@ public class WorkZoneDaoImpl implements WorkZoneDao {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<WorkZone> getWorkZoneList(String contractType, Long unionLocalId) {
+	public List<WorkZone> getWorkZoneList(String contractType, Integer unionLocalId) {
 		logger.info("WorkZoneDaoImpl -> getWorkZoneList");
 		List<WorkZone> workZoneList = new ArrayList<WorkZone>();
 		Query query = null;
@@ -55,7 +55,7 @@ public class WorkZoneDaoImpl implements WorkZoneDao {
 	}
 
 	@Override
-	public List<WorkZoneDto> getWorkZoneComboList(final String contractType, final Long unionLocalId) {
+	public List<WorkZoneDto> getWorkZoneComboList(final String contractType, final Integer unionLocalId) {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneComboList");
 		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 		Map<String, Object> params = new HashMap<String, Object>();

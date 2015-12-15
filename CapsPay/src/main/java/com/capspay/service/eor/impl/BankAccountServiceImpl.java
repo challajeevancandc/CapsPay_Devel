@@ -31,7 +31,7 @@ public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility im
 	BankAccountDao bankAccountDao;
 
 	@Override
-	public List<BankAccountDto> getBankAccountList(Long eorId) throws Exception {
+	public List<BankAccountDto> getBankAccountList(Integer eorId) throws Exception {
 		logger.info("BankAccountServiceImpl -> getBankAccountList");
 		try {
 			//Reading bank Account List
@@ -44,7 +44,7 @@ public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber) throws Exception {
+	public List<BankAccountComboDto> getBankAccountComboListAP(Integer eorId, String bankNumber) throws Exception {
 		logger.info("BankAccountServiceImpl -> getBankAccountComboListAP");
 		try {
 			if (bankNumber == null) {

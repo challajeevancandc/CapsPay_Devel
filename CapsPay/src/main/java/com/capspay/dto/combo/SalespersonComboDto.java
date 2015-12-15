@@ -6,15 +6,15 @@ public class SalespersonComboDto implements Serializable {
 
 	private static final long serialVersionUID = 6271410860412848077L;
 
-	private Long salespersonId;
+	private Integer salespersonId;
 	private String salespersonCode;
 	private String name;
 
-	public Long getSalespersonId() {
+	public Integer getSalespersonId() {
 		return salespersonId;
 	}
 
-	public void setSalespersonId(Long salespersonId) {
+	public void setSalespersonId(Integer salespersonId) {
 		this.salespersonId = salespersonId;
 	}
 

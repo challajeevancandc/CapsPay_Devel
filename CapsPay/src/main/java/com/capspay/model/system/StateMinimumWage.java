@@ -29,13 +29,13 @@ public class StateMinimumWage implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idState_min_wage")
-	private Long stateMinimumWageId;
+	private Integer stateMinimumWageId;
 	
 	@Column(name = "state_code")
 	private String stateCode;
 	
 	@Column(name = "idLocation")
-	private Long locationId;
+	private Integer locationId;
 	
 	@Column(name = "effective_date")
 	private String effectiveDate;
@@ -53,17 +53,17 @@ public class StateMinimumWage implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 	
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "idLocation", updatable = false, insertable = false, nullable = true)
 	Location locationObj;
 
-	public Long getStateMinimumWageId() {
+	public Integer getStateMinimumWageId() {
 		return stateMinimumWageId;
 	}
 
-	public void setStateMinimumWageId(Long stateMinimumWageId) {
+	public void setStateMinimumWageId(Integer stateMinimumWageId) {
 		this.stateMinimumWageId = stateMinimumWageId;
 	}
 
@@ -75,11 +75,11 @@ public class StateMinimumWage implements Serializable {
 		this.stateCode = stateCode;
 	}
 
-	public Long getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Long locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 
@@ -123,11 +123,11 @@ public class StateMinimumWage implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -8,7 +8,7 @@ public interface PaymentTypeService {
 
 	List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
 
-	Long getTotalPaymentType() throws Exception;
+	Integer getTotalPaymentType() throws Exception;
 
 	PaymentTypeDto saveOrUpdatePaymentType(PaymentTypeDto paymentTypeDto) throws Exception;
 }

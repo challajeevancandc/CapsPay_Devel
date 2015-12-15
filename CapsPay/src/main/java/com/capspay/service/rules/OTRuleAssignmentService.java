@@ -6,7 +6,7 @@ import com.capspay.dto.rules.OTRuleAssignmentDto;
 
 public interface OTRuleAssignmentService {
 	
-	List<OTRuleAssignmentDto> getOTRuleAssignmentList(Long contractId) throws Exception;
+	List<OTRuleAssignmentDto> getOTRuleAssignmentList(Integer contractId) throws Exception;
 	
 	OTRuleAssignmentDto saveOrUpdateOTRuleAssignment(OTRuleAssignmentDto otRuleAssignmentDto) throws Exception;
 

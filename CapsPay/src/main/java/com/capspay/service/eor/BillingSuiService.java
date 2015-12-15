@@ -6,9 +6,9 @@ import com.capspay.dto.eor.BillingSuiDto;
 
 public interface BillingSuiService {
 
-	List<BillingSuiDto> getBillingSuiList(Long eorId, Integer year) throws Exception;
+	List<BillingSuiDto> getBillingSuiList(Integer eorId, Integer year) throws Exception;
 
 	BillingSuiDto saveOrUpdateBillingSui(BillingSuiDto billingSuiDto)throws Exception;
 
-	List<Object[]> getYearBillingSuiComboList(Long eorId, String filterParam)throws Exception;
+	List<Object[]> getYearBillingSuiComboList(Integer eorId, String filterParam)throws Exception;
 }

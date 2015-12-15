@@ -7,27 +7,27 @@ public class EorStatusDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long eorStatusId;
-	private Long eorId;
+	private Integer eorStatusId;
+	private Integer eorId;
 	private String eorYear;
 	private String status;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getEorStatusId() {
+	public Integer getEorStatusId() {
 		return eorStatusId;
 	}
 
-	public void setEorStatusId(Long eorStatusId) {
+	public void setEorStatusId(Integer eorStatusId) {
 		this.eorStatusId = eorStatusId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -63,11 +63,11 @@ public class EorStatusDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

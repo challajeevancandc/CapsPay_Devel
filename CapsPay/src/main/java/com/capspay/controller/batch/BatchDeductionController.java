@@ -33,7 +33,7 @@ public class BatchDeductionController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchDeductionController/getBatchDeductionList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchDeductionDto> getBatchDeductionList(Long batchId) throws Exception {
+	List<BatchDeductionDto> getBatchDeductionList(Integer batchId) throws Exception {
 		logger.info("BatchDeductionController -> getBatchDeductionList");
 		return this.batchDeductionService.getBatchDeductionList(batchId);
 	}

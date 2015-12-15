@@ -7,43 +7,43 @@ public class ProjectContractDto implements Serializable {
 
 	private static final long serialVersionUID = 6723332662189846296L;
 
-	private Long projectContractId;
-	private Long projectId;
-	private Long contractId;
+	private Integer projectContractId;
+	private Integer projectId;
+	private Integer contractId;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	private String contractName;
 	private String contractType;
 	
-	private Long copyToProjectId;
+	private Integer copyToProjectId;
 	private boolean isCopyTargetOverwrite;
 	private boolean isCopyTargetHasContracts;
 	private String message;
 
-	public Long getProjectContractId() {
+	public Integer getProjectContractId() {
 		return projectContractId;
 	}
 
-	public void setProjectContractId(Long projectContractId) {
+	public void setProjectContractId(Integer projectContractId) {
 		this.projectContractId = projectContractId;
 	}
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -71,11 +71,11 @@ public class ProjectContractDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -103,11 +103,11 @@ public class ProjectContractDto implements Serializable {
 		this.contractType = contractType;
 	}
 
-	public Long getCopyToProjectId() {
+	public Integer getCopyToProjectId() {
 		return copyToProjectId;
 	}
 
-	public void setCopyToProjectId(Long copyToProjectId) {
+	public void setCopyToProjectId(Integer copyToProjectId) {
 		this.copyToProjectId = copyToProjectId;
 	}
 

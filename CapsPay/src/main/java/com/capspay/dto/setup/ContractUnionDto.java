@@ -7,24 +7,24 @@ public class ContractUnionDto implements Serializable {
 
 	private static final long serialVersionUID = 5041094747182662680L;
 
-	private Long contractUnionId;
+	private Integer contractUnionId;
 	private String unionId;
-	private Long contractId;
-	private Long unionLocalId;
+	private Integer contractId;
+	private Integer unionLocalId;
 	private String parentUnion;
 	private String description;
 	private int deleted = 0;
 	private int updateCount = 0;
 	private Date updateDatetime;
-	private long updateUser;
+	private Integer updateUser;
 	private String message;
 	private String userId;
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
@@ -44,19 +44,19 @@ public class ContractUnionDto implements Serializable {
 		this.parentUnion = parentUnion;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -84,11 +84,11 @@ public class ContractUnionDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

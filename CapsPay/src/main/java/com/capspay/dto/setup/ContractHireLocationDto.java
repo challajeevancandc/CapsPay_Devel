@@ -7,21 +7,21 @@ public class ContractHireLocationDto implements Serializable {
 
 	private static final long serialVersionUID = -5089227871412995005L;
 
-	private Long contractHireLocationId;
+	private Integer contractHireLocationId;
 	private String hireLocationCode;
 	private String hireLocationName;
-	private Long hireLocationId;
-	private Long contractId;
+	private Integer hireLocationId;
+	private Integer contractId;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getContractHireLocationId() {
+	public Integer getContractHireLocationId() {
 		return contractHireLocationId;
 	}
 
-	public void setContractHireLocationId(Long contractHireLocationId) {
+	public void setContractHireLocationId(Integer contractHireLocationId) {
 		this.contractHireLocationId = contractHireLocationId;
 	}
 
@@ -41,19 +41,19 @@ public class ContractHireLocationDto implements Serializable {
 		this.hireLocationName = hireLocationName;
 	}
 
-	public Long getHireLocationId() {
+	public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
-	public void setHireLocationId(Long hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -81,11 +81,11 @@ public class ContractHireLocationDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

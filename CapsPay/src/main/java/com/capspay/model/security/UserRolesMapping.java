@@ -22,13 +22,13 @@ public class UserRolesMapping implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Security_User_Role_Id")
-	private Long securityUserRoleId;
+	private Integer securityUserRoleId;
 
 	@Column(name = "Security_User_Id")
-	private Long securityUserId;
+	private Integer securityUserId;
 
 	@Column(name = "Security_Role_Id")
-	private Long securityRoleId;
+	private Integer securityRoleId;
 
 	@Column(name = "Is_Deleted")
 	private int roleDeleted;
@@ -37,7 +37,7 @@ public class UserRolesMapping implements Serializable {
 	private Integer updateCount;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
@@ -50,27 +50,27 @@ public class UserRolesMapping implements Serializable {
 	@JoinColumn(name = "Security_Role_Id", insertable = false, updatable = false)
 	Role role;
 	
-	public Long getSecurityUserRoleId() {
+	public Integer getSecurityUserRoleId() {
 		return securityUserRoleId;
 	}
 
-	public void setSecurityUserRoleId(Long securityUserRoleId) {
+	public void setSecurityUserRoleId(Integer securityUserRoleId) {
 		this.securityUserRoleId = securityUserRoleId;
 	}
 
-	public Long getSecurityUserId() {
+	public Integer getSecurityUserId() {
 		return securityUserId;
 	}
 
-	public void setSecurityUserId(Long securityUserId) {
+	public void setSecurityUserId(Integer securityUserId) {
 		this.securityUserId = securityUserId;
 	}
 
-	public Long getSecurityRoleId() {
+	public Integer getSecurityRoleId() {
 		return securityRoleId;
 	}
 
-	public void setSecurityRoleId(Long securityRoleId) {
+	public void setSecurityRoleId(Integer securityRoleId) {
 		this.securityRoleId = securityRoleId;
 	}
 
@@ -90,11 +90,11 @@ public class UserRolesMapping implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

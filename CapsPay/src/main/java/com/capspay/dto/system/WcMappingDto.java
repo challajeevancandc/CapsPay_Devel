@@ -7,30 +7,30 @@ public class WcMappingDto implements Serializable {
 
 	private static final long serialVersionUID = -3295124501222541738L;
 
-	private Long workersCompenastionMappingId;
-	private Long workersCompensationId;
+	private Integer workersCompenastionMappingId;
+	private Integer workersCompensationId;
 	private String state;
 	private String workersCompensationCode;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
-	public Long getWorkersCompenastionMappingId() {
+	public Integer getWorkersCompenastionMappingId() {
 		return workersCompenastionMappingId;
 	}
 
 	public void setWorkersCompenastionMappingId(
-			Long workersCompenastionMappingId) {
+			Integer workersCompenastionMappingId) {
 		this.workersCompenastionMappingId = workersCompenastionMappingId;
 	}
 
-	public Long getWorkersCompensationId() {
+	public Integer getWorkersCompensationId() {
 		return workersCompensationId;
 	}
 
-	public void setWorkersCompensationId(Long workersCompensationId) {
+	public void setWorkersCompensationId(Integer workersCompensationId) {
 		this.workersCompensationId = workersCompensationId;
 	}
 
@@ -74,11 +74,11 @@ public class WcMappingDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

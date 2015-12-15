@@ -7,9 +7,9 @@ public class NonSymmetryTaxLocationDto implements Serializable {
 
 	private static final long serialVersionUID = -9088552390920515745L;
 
-	private Long nonSymmetryTaxLocationId;
-	private Long nonSymmetryTaxId;
-	private Long locationId;
+	private Integer nonSymmetryTaxLocationId;
+	private Integer nonSymmetryTaxId;
+	private Integer locationId;
 	private int locationLevel = 0;
 	private int deleted = 0;
 	private int updateCount = 0;
@@ -21,27 +21,27 @@ public class NonSymmetryTaxLocationDto implements Serializable {
 	private String locationState;
 	private String userId; // login userId
 
-	public Long getNonSymmetryTaxLocationId() {
+	public Integer getNonSymmetryTaxLocationId() {
 		return nonSymmetryTaxLocationId;
 	}
 
-	public void setNonSymmetryTaxLocationId(Long nonSymmetryTaxLocationId) {
+	public void setNonSymmetryTaxLocationId(Integer nonSymmetryTaxLocationId) {
 		this.nonSymmetryTaxLocationId = nonSymmetryTaxLocationId;
 	}
 
-	public Long getNonSymmetryTaxId() {
+	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
 	}
 
-	public void setNonSymmetryTaxId(Long nonSymmetryTaxId) {
+	public void setNonSymmetryTaxId(Integer nonSymmetryTaxId) {
 		this.nonSymmetryTaxId = nonSymmetryTaxId;
 	}
 
-	public Long getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Long locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 

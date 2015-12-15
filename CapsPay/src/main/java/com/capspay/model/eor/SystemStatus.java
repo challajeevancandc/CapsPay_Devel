@@ -19,7 +19,7 @@ public class SystemStatus implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "System_Status_Id")
-	private Long systemStatusId;
+	private Integer systemStatusId;
 
 	@Column(name = "Is_System_Down")
 	private Integer isSystemDown;
@@ -37,13 +37,13 @@ public class SystemStatus implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getSystemStatusId() {
+	public Integer getSystemStatusId() {
 		return systemStatusId;
 	}
 
-	public void setSystemStatusId(Long systemStatusId) {
+	public void setSystemStatusId(Integer systemStatusId) {
 		this.systemStatusId = systemStatusId;
 	}
 
@@ -87,11 +87,11 @@ public class SystemStatus implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -7,37 +7,37 @@ public class OtherPayScaleRateDto implements Serializable {
 
 	private static final long serialVersionUID = -6359661402300835137L;
 
-	private Long otherPayScaleRateId;
-	private Long otherPayDefinitionId;
-	private Long contractId;
+	private Integer otherPayScaleRateId;
+	private Integer otherPayDefinitionId;
+	private Integer contractId;
 	private Double scaleRate;
 	private Integer isAffectsOtRate;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getOtherPayScaleRateId() {
+	public Integer getOtherPayScaleRateId() {
 		return otherPayScaleRateId;
 	}
 
-	public void setOtherPayScaleRateId(Long otherPayScaleRateId) {
+	public void setOtherPayScaleRateId(Integer otherPayScaleRateId) {
 		this.otherPayScaleRateId = otherPayScaleRateId;
 	}
 
-	public Long getOtherPayDefinitionId() {
+	public Integer getOtherPayDefinitionId() {
 		return otherPayDefinitionId;
 	}
 
-	public void setOtherPayDefinitionId(Long otherPayDefinitionId) {
+	public void setOtherPayDefinitionId(Integer otherPayDefinitionId) {
 		this.otherPayDefinitionId = otherPayDefinitionId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -81,11 +81,11 @@ public class OtherPayScaleRateDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 }

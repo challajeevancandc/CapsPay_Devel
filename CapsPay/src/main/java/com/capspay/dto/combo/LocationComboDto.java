@@ -6,7 +6,7 @@ public class LocationComboDto implements Serializable {
 
 	private static final long serialVersionUID = 1170880850713159363L;
 
-	private Long locationId;
+	private Integer locationId;
 	private String locationCode;
 	private String locationName;
 	private String city;
@@ -15,11 +15,11 @@ public class LocationComboDto implements Serializable {
 	private String country;
 	private String geocode;
 
-	public Long getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Long locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 

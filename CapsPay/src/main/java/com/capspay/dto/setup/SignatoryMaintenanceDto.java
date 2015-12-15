@@ -7,8 +7,8 @@ public class SignatoryMaintenanceDto implements Serializable {
 
 	private static final long serialVersionUID = 2333373054486109006L;
 
-	private Long signatoryId;
-	private Long eorId;
+	private Integer signatoryId;
+	private Integer eorId;
 	private String signatoryNumber;
 	private String signatoryName;
 	private String address1;
@@ -25,23 +25,23 @@ public class SignatoryMaintenanceDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	private Boolean success = false;
 
-	public Long getSignatoryId() {
+	public Integer getSignatoryId() {
 		return signatoryId;
 	}
 
-	public void setSignatoryId(Long signatoryId) {
+	public void setSignatoryId(Integer signatoryId) {
 		this.signatoryId = signatoryId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
@@ -173,11 +173,11 @@ public class SignatoryMaintenanceDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

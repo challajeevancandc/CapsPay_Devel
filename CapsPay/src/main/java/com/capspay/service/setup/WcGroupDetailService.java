@@ -6,7 +6,7 @@ import com.capspay.dto.setup.WcGroupDetailDto;
 
 public interface WcGroupDetailService {
 
-	List<WcGroupDetailDto> getWcGroupDetailList(Long wcGroupId, String state) throws Exception;
+	List<WcGroupDetailDto> getWcGroupDetailList(Integer wcGroupId, String state) throws Exception;
 
 	WcGroupDetailDto saveOrUpateWcGroupDetail(WcGroupDetailDto wcGroupDetailDto) throws Exception;
 

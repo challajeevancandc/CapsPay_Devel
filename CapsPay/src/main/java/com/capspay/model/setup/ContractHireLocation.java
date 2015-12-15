@@ -37,13 +37,13 @@ public class ContractHireLocation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Contract_Hire_Location_Id")
-	private Long contractHireLocationId;
+	private Integer contractHireLocationId;
 
 	@Column(name = "Union_Jurisdiction_Id")
-	private Long hireLocationId;
+	private Integer hireLocationId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -55,33 +55,33 @@ public class ContractHireLocation implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Union_Jurisdiction_Id", updatable = false, insertable = false)
 	HireLocation hireLocationObj;
 
-	public Long getContractHireLocationId() {
+	public Integer getContractHireLocationId() {
 		return contractHireLocationId;
 	}
 
-	public void setContractHireLocationId(Long contractHireLocationId) {
+	public void setContractHireLocationId(Integer contractHireLocationId) {
 		this.contractHireLocationId = contractHireLocationId;
 	}
 
-	public Long getHireLocationId() {
+	public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
-	public void setHireLocationId(Long hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -109,11 +109,11 @@ public class ContractHireLocation implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

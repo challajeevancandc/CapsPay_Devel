@@ -25,7 +25,7 @@ public class RestViolationRule implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idhg_rest_violation_rule")
-	private Long restViolationRuleId;
+	private Integer restViolationRuleId;
 
 	@Column(name = "rule_name")
 	private String ruleName;
@@ -46,13 +46,13 @@ public class RestViolationRule implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getRestViolationRuleId() {
+	public Integer getRestViolationRuleId() {
 		return restViolationRuleId;
 	}
 
-	public void setRestViolationRuleId(Long restViolationRuleId) {
+	public void setRestViolationRuleId(Integer restViolationRuleId) {
 		this.restViolationRuleId = restViolationRuleId;
 	}
 
@@ -104,11 +104,11 @@ public class RestViolationRule implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

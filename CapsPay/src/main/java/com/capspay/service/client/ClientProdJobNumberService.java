@@ -6,9 +6,9 @@ import com.capspay.dto.client.ClientProdJobNumberDto;
 
 public interface ClientProdJobNumberService {
 	
-	List<ClientProdJobNumberDto> getClientProdJobNumberList(final Long clientId) throws Exception;
+	List<ClientProdJobNumberDto> getClientProdJobNumberList(final Integer clientId) throws Exception;
 
 	ClientProdJobNumberDto saveOrUpdateClientProdJobNumber(ClientProdJobNumberDto clientProdJobNumberDto) throws Exception;
 	
-	List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Long clientId) throws Exception;
+	List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Integer clientId) throws Exception;
 }

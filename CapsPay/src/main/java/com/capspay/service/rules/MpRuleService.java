@@ -13,9 +13,9 @@ public interface MpRuleService {
 
 	List<MpRuleDto> getMPRulesList() throws Exception;
 
-	List<RulesEffectiveDateComboDto> getMPRulesEffectiveDates(Long mpRuleId) throws Exception;
+	List<RulesEffectiveDateComboDto> getMPRulesEffectiveDates(Integer mpRuleId) throws Exception;
 
-	MpRuleHeaderDto getMpHeaderDetailsList(Long mpRuleId, String effectiveDate) throws Exception;
+	MpRuleHeaderDto getMpHeaderDetailsList(Integer mpRuleId, String effectiveDate) throws Exception;
 
 	MpRuleDto saveOrUpdateMpRule(MpRuleDto mpRuleDto) throws Exception;
 

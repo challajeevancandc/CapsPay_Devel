@@ -14,7 +14,7 @@ public class ReportComboDto implements Serializable {
 	
 	private static final long serialVersionUID = 8038620491540354101L;
 
-	private Long reportId;
+	private Integer reportId;
 	
 	private String reportCode;
 	
@@ -38,7 +38,7 @@ public class ReportComboDto implements Serializable {
 	
 	private Integer updateCount;
 	
-	private Long updateUser;
+	private Integer updateUser;
 	
 	private Date updateDatetime;
 	
@@ -46,11 +46,11 @@ public class ReportComboDto implements Serializable {
 	
 	private Integer deleted;
 
-	public Long getReportId() {
+	public Integer getReportId() {
 		return reportId;
 	}
 
-	public void setReportId(Long reportId) {
+	public void setReportId(Integer reportId) {
 		this.reportId = reportId;
 	}
 
@@ -142,11 +142,11 @@ public class ReportComboDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

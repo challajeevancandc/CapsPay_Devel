@@ -32,7 +32,7 @@ public class ClientProdJobNumberDaoImpl implements ClientProdJobNumberDao {
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<ClientProdJobNumber> getClientProdJobNumberList(final Long clientId) {
+	public List<ClientProdJobNumber> getClientProdJobNumberList(final Integer clientId) {
 		logger.info("ClientProdJobNumberDaoIpml -> getClientProdJobNumberList");
 		List<ClientProdJobNumber> clientProdJobNumberList = new ArrayList<ClientProdJobNumber>();
 		Query resultQuery = entityManager.createNamedQuery(ClientProdJobNumber.GET_CLIENT_PROD_JOB_NUM_LIST);
@@ -48,7 +48,7 @@ public class ClientProdJobNumberDaoImpl implements ClientProdJobNumberDao {
 	}
 	
 	@Override
-	public List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Long clientId) {
+	public List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Integer clientId) {
 		logger.info("ClientProdJobNumberDaoImpl -> getClientProdJobNumberComboList");
 		return sessionTemplate.selectList("clientProdJobNumberSqlMap.getClientProdJobNumberComboList", clientId);
 	}

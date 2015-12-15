@@ -7,7 +7,7 @@ import com.capspay.model.rules.OtRuleAssignment;
 
 public interface OTRuleAssignmentDao {
 	
-	List<OTRuleAssignmentDto> getOTRuleAssignmentList(Long contractId);
+	List<OTRuleAssignmentDto> getOTRuleAssignmentList(Integer contractId);
 	
 	OtRuleAssignment saveOrUpdateOTRuleAssignment(OtRuleAssignment otRuleAssignment);
 }

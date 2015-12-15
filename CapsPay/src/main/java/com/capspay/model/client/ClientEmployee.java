@@ -24,10 +24,10 @@ public class ClientEmployee implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Employee_Id")
-	private Long clientEmployeeId;
+	private Integer clientEmployeeId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Last_Name")
 	private String lastName;
@@ -63,24 +63,24 @@ public class ClientEmployee implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@Column(name = "Eor_Employee_Id")
-	private Long eorEmployeeId;
+	private Integer eorEmployeeId;
 
-	public Long getClientEmployeeId() {
+	public Integer getClientEmployeeId() {
 		return clientEmployeeId;
 	}
 
-	public void setClientEmployeeId(Long clientEmployeeId) {
+	public void setClientEmployeeId(Integer clientEmployeeId) {
 		this.clientEmployeeId = clientEmployeeId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -172,19 +172,19 @@ public class ClientEmployee implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
-	public Long getEorEmployeeId() {
+	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
 
-	public void setEorEmployeeId(Long eorEmployeeId) {
+	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 

@@ -7,8 +7,8 @@ public class OtRuleHeaderDetailDto implements Serializable {
 
 	private static final long serialVersionUID = -4848505977359223874L;
 
-	private Long otRuleDetailId;
-	private Long otRuleHeaderId;
+	private Integer otRuleDetailId;
+	private Integer otRuleHeaderId;
 	private String dayCode;
 	private BigDecimal r1100x;
 	private BigDecimal r2150x;
@@ -39,19 +39,19 @@ public class OtRuleHeaderDetailDto implements Serializable {
 	private Integer deleted;
 	private Integer hasMultiGoldTimeRule;
 
-	public Long getOtRuleDetailId() {
+	public Integer getOtRuleDetailId() {
 		return otRuleDetailId;
 	}
 
-	public void setOtRuleDetailId(Long otRuleDetailId) {
+	public void setOtRuleDetailId(Integer otRuleDetailId) {
 		this.otRuleDetailId = otRuleDetailId;
 	}
 
-	public Long getOtRuleHeaderId() {
+	public Integer getOtRuleHeaderId() {
 		return otRuleHeaderId;
 	}
 
-	public void setOtRuleHeaderId(Long otRuleHeaderId) {
+	public void setOtRuleHeaderId(Integer otRuleHeaderId) {
 		this.otRuleHeaderId = otRuleHeaderId;
 	}
 

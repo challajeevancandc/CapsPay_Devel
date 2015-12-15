@@ -36,7 +36,7 @@ public class ConsecDayRuleAssignmentDaoImpl implements ConsecDayRuleAssignmentDa
 	 * @return
 	 */
 	@Override
-	public List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Long contractId) {
+	public List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Integer contractId) {
 		logger.info("ConsecDayRuleAssignmentDaoImpl -> getConsecDayRuleAssignmentList");
 		return sessionTemplate.selectList("consecDayRuleAssignmentSqlMap.getConsecutiveDayRuleAssignmentList", contractId);
 	}

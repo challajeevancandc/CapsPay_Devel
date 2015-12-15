@@ -9,7 +9,7 @@ public class FeeTypeDto implements Serializable {
 
 	private static final long serialVersionUID = 9002790755128393248L;
 
-	private Long feeTypeId;
+	private Integer feeTypeId;
 	private String feeType;
 	private String description;
 	private String accountId;
@@ -17,11 +17,11 @@ public class FeeTypeDto implements Serializable {
 	private BigDecimal rate;
 	private String rateType;
 	private String employeeType;
-	private Long overheadTypeId;
-	private Long costCodeOverheadTypeId;
-	private Long uploadFilesOverheadTypeId;
-	private Long contractId;
-	private Long unionLocalId;
+	private Integer overheadTypeId;
+	private Integer costCodeOverheadTypeId;
+	private Integer uploadFilesOverheadTypeId;
+	private Integer contractId;
+	private Integer unionLocalId;
 	private Integer isBasedOnWorkersCompensationType;
 	private Integer isExcludeWorkersCompensationType;
 	private Integer isReplaceBillingTaxes;
@@ -52,7 +52,7 @@ public class FeeTypeDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 
 	private List<FeeWorkersCompensationDto> feeWorkersCompensationDtoList;
@@ -61,11 +61,11 @@ public class FeeTypeDto implements Serializable {
 	private String costCodeOverheadType;
 	private String uploadFilesOverheadType;
 
-	public Long getFeeTypeId() {
+	public Integer getFeeTypeId() {
 		return feeTypeId;
 	}
 
-	public void setFeeTypeId(Long feeTypeId) {
+	public void setFeeTypeId(Integer feeTypeId) {
 		this.feeTypeId = feeTypeId;
 	}
 
@@ -125,43 +125,43 @@ public class FeeTypeDto implements Serializable {
 		this.employeeType = employeeType;
 	}
 
-	public Long getOverheadTypeId() {
+	public Integer getOverheadTypeId() {
 		return overheadTypeId;
 	}
 
-	public void setOverheadTypeId(Long overheadTypeId) {
+	public void setOverheadTypeId(Integer overheadTypeId) {
 		this.overheadTypeId = overheadTypeId;
 	}
 
-	public Long getCostCodeOverheadTypeId() {
+	public Integer getCostCodeOverheadTypeId() {
 		return costCodeOverheadTypeId;
 	}
 
-	public void setCostCodeOverheadTypeId(Long costCodeOverheadTypeId) {
+	public void setCostCodeOverheadTypeId(Integer costCodeOverheadTypeId) {
 		this.costCodeOverheadTypeId = costCodeOverheadTypeId;
 	}
 
-	public Long getUploadFilesOverheadTypeId() {
+	public Integer getUploadFilesOverheadTypeId() {
 		return uploadFilesOverheadTypeId;
 	}
 
-	public void setUploadFilesOverheadTypeId(Long uploadFilesOverheadTypeId) {
+	public void setUploadFilesOverheadTypeId(Integer uploadFilesOverheadTypeId) {
 		this.uploadFilesOverheadTypeId = uploadFilesOverheadTypeId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -415,11 +415,11 @@ public class FeeTypeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -7,7 +7,7 @@ import com.capspay.model.rules.RestViolationRuleAssignment;
 
 public interface RestViolationRuleAssignmentDao {
 	
-	List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Long contractId);
+	List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Integer contractId);
 	
 	RestViolationRuleAssignment saveOrUpdateRestViolationRuleAssignment(RestViolationRuleAssignment restViolationRuleAssignment);
 

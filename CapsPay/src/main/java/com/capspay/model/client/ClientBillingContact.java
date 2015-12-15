@@ -26,10 +26,10 @@ public class ClientBillingContact implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Client_Billing_Contact_Id")
-	private Long clientBillingContactId;
+	private Integer clientBillingContactId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Addr_Type")
 	private String addressType;
@@ -95,22 +95,22 @@ public class ClientBillingContact implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	
-	public Long getClientBillingContactId() {
+	public Integer getClientBillingContactId() {
 		return clientBillingContactId;
 	}
 
-	public void setClientBillingContactId(Long clientBillingContactId) {
+	public void setClientBillingContactId(Integer clientBillingContactId) {
 		this.clientBillingContactId = clientBillingContactId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -282,11 +282,11 @@ public class ClientBillingContact implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -7,9 +7,9 @@ import com.capspay.dto.setup.ContractUnionScheduleDto;
 
 public interface ContractUnionScheduleService {
 	
-	List<ContractUnionScheduleDto> getContractUnionScheduleList(Long contractUnionId) throws Exception;
+	List<ContractUnionScheduleDto> getContractUnionScheduleList(Integer contractUnionId) throws Exception;
 
 	ContractUnionScheduleDto saveOrUpdateContractUnionSchedule(ContractUnionScheduleDto contractUnionScheduleDto) throws Exception;
 
-	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) throws Exception;
+	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Integer contractUnionId) throws Exception;
 }

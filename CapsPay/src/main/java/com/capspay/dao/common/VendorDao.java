@@ -6,5 +6,5 @@ import com.capspay.dto.common.VendorDto;
 
 public interface VendorDao {
 	
-	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId);
+	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Integer eorId);
 }

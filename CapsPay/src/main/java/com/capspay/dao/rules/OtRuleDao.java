@@ -11,9 +11,9 @@ import com.capspay.model.rules.OtRuleHeaderDetail;
 public interface OtRuleDao {
 	
 	List<OtRule> getOTRuleList();
-	List<Object> getOtRuleEffectiveDateList(Long otRuleId);
-	List<OtRuleHeaderDetailDto> getOtHeaderDetails(Long otRuleHeaderId);
-	OtRuleHeaderDto getOtHeader(Long otRuleId, String effectiveDate);
+	List<Object> getOtRuleEffectiveDateList(Integer otRuleId);
+	List<OtRuleHeaderDetailDto> getOtHeaderDetails(Integer otRuleHeaderId);
+	OtRuleHeaderDto getOtHeader(Integer otRuleId, String effectiveDate);
 	OtRule saveOrUpdateOtRule(OtRule otRule);
 	OtRuleHeader saveOrUpdateOtRuleHeader(OtRuleHeader otRuleHeader);
 	OtRuleHeaderDetail saveOrUpdateOtRuleHeaderDetail(OtRuleHeaderDetail otRuleHeaderDetail);

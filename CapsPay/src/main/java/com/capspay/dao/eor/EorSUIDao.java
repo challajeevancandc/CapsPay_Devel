@@ -7,9 +7,9 @@ import com.capspay.model.eor.EorSUI;
 
 public interface EorSUIDao {
 
-	List<EorSUI> getEorSUIList(Long eorId, Integer year);
+	List<EorSUI> getEorSUIList(Integer eorId, Integer year);
 
 	EorSUI saveOrUpdateEorSUI(EorSUI eorSUI);
 
-	List<Object[]> getYearComboList(Long ideor, String filterParam);
+	List<Object[]> getYearComboList(Integer ideor, String filterParam);
 }

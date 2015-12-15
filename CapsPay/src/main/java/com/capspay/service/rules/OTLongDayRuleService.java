@@ -12,12 +12,12 @@ public interface OTLongDayRuleService {
 
 	List<OtLongDayRuleComboDto> getOTLongDayRuleComboList() throws Exception;
 	
-	List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(Long otLongDayRuleId) throws Exception;
+	List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(Integer otLongDayRuleId) throws Exception;
 	
 	List<OtLongDayRuleDto> getOTLongDayRuleList() throws Exception;
 	
 	OtLongDayRuleDto saveOrUpdateOtLongDayRule(OtLongDayRuleDto otLongDayRuleDto) throws Exception;
 	
-	List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(String effectiveDate, Long otLongDayRuleId) throws Exception;
+	List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(String effectiveDate, Integer otLongDayRuleId) throws Exception;
 	
 }

@@ -32,7 +32,7 @@ public class SignatoryMaintenanceController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/signatoryMaintenanceController/getSignatoryMaintenanceList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long eorId) throws Exception {
+	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Integer eorId) throws Exception {
 		logger.info("SignatoryMaintenanceController -> getSignatoryMaintenanceList");
 		List<SignatoryMaintenanceDto> signatoryMaintenanceDtoList = new ArrayList<SignatoryMaintenanceDto>();
 		try {

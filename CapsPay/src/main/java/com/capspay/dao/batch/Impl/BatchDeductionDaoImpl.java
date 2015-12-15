@@ -53,7 +53,7 @@ public class BatchDeductionDaoImpl implements BatchDeductionDao {
     }
 
     @Override
-    public List<BatchDeductionDto> getBatchDeductionList(final Long batchId) {
+    public List<BatchDeductionDto> getBatchDeductionList(final Integer batchId) {
 	logger.info("BatchDeductionDaoImpl -> getBatchDeductionList");
 	return sessionTemplate.selectList("batchDeductionSqlMap.getBatchDeductionList", batchId);
     }

@@ -7,9 +7,9 @@ import com.capspay.model.system.HireLocation;
 
 public interface ContractHireLocationDao {
 
-	List<ContractHireLocation> getContractHireLocationsList(Long contractId);
+	List<ContractHireLocation> getContractHireLocationsList(Integer contractId);
 
 	ContractHireLocation saveOrUpdateContractHireLocation(ContractHireLocation contractHireLocation);
 
-	HireLocation getHireLocationById(final Long hireLocationId);
+	HireLocation getHireLocationById(final Integer hireLocationId);
 }

@@ -9,7 +9,7 @@ public interface PaymentTypeDao {
 
 	List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
 
-	Long getTotalPaymentType();
+	Integer getTotalPaymentType();
 
 	PaymentType saveOrUpdatePaymentType(PaymentType paymentType);
 }

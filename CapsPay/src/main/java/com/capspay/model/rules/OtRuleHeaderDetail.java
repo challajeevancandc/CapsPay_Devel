@@ -19,10 +19,10 @@ public class OtRuleHeaderDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hg_Ot_Rule_Detail_Id")
-	private Long otRuleDetailId;
+	private Integer otRuleDetailId;
 
 	@Column(name = "Hg_Ot_Rule_Header_Id")
-	private Long otRuleHeaderId;
+	private Integer otRuleHeaderId;
 
 	@Column(name = "Day_Code")
 	private String dayCode;
@@ -111,19 +111,19 @@ public class OtRuleHeaderDetail implements Serializable {
 	@Column(name = "Is_Multi_Gold_Time_Rule")
 	private Integer hasMultiGoldTimeRule;
 
-	public Long getOtRuleDetailId() {
+	public Integer getOtRuleDetailId() {
 		return otRuleDetailId;
 	}
 
-	public void setOtRuleDetailId(Long otRuleDetailId) {
+	public void setOtRuleDetailId(Integer otRuleDetailId) {
 		this.otRuleDetailId = otRuleDetailId;
 	}
 
-	public Long getOtRuleHeaderId() {
+	public Integer getOtRuleHeaderId() {
 		return otRuleHeaderId;
 	}
 
-	public void setOtRuleHeaderId(Long otRuleHeaderId) {
+	public void setOtRuleHeaderId(Integer otRuleHeaderId) {
 		this.otRuleHeaderId = otRuleHeaderId;
 	}
 

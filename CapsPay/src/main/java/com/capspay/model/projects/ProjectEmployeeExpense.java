@@ -20,13 +20,13 @@ public class ProjectEmployeeExpense implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Project_Employee_Expense_Id")
-	private Long projectEmployeeExpenseId;
+	private Integer projectEmployeeExpenseId;
 
 	@Column(name = "Expense_Definition_Id")
-	private Long expenseDefinitionId;
+	private Integer expenseDefinitionId;
 
 	@Column(name = "Project_Employee_Id")
-	private Long projectEmployeeId;
+	private Integer projectEmployeeId;
 
 	@Column(name = "Tk1_Val")
 	private String tk1Value;
@@ -77,29 +77,29 @@ public class ProjectEmployeeExpense implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getProjectEmployeeExpenseId() {
+	public Integer getProjectEmployeeExpenseId() {
 		return projectEmployeeExpenseId;
 	}
 
-	public void setProjectEmployeeExpenseId(Long projectEmployeeExpenseId) {
+	public void setProjectEmployeeExpenseId(Integer projectEmployeeExpenseId) {
 		this.projectEmployeeExpenseId = projectEmployeeExpenseId;
 	}
 
-	public Long getExpenseDefinitionId() {
+	public Integer getExpenseDefinitionId() {
 		return expenseDefinitionId;
 	}
 
-	public void setExpenseDefinitionId(Long expenseDefinitionId) {
+	public void setExpenseDefinitionId(Integer expenseDefinitionId) {
 		this.expenseDefinitionId = expenseDefinitionId;
 	}
 
-	public Long getProjectEmployeeId() {
+	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
 
-	public void setProjectEmployeeId(Long projectEmployeeId) {
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
 	}
 
@@ -231,11 +231,11 @@ public class ProjectEmployeeExpense implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

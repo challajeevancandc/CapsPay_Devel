@@ -6,17 +6,17 @@ public class HolidayDefinitionComboDto implements Serializable {
 
 	private static final long serialVersionUID = 8834608386752994607L;
 
-	private Long holidayDefinitionId;
+	private Integer holidayDefinitionId;
 	private String holidayCode;
 	private String holidayName;
 	private String holidayOrder;
 
 
-	public Long getHolidayDefinitionId() {
+	public Integer getHolidayDefinitionId() {
 		return holidayDefinitionId;
 	}
 
-	public void setHolidayDefinitionId(Long holidayDefinitionId) {
+	public void setHolidayDefinitionId(Integer holidayDefinitionId) {
 		this.holidayDefinitionId = holidayDefinitionId;
 	}
 

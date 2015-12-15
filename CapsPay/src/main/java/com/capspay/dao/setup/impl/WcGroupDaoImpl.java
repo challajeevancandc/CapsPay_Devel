@@ -48,7 +48,7 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		if (wcGroup.getDeleted() == 1) {
 			wcGroup = entityManager.merge(wcGroup);
 		} else {
-			Long cnt = checkWcGroupExistsOrNot(wcGroup);
+			Integer cnt = checkWcGroupExistsOrNot(wcGroup);
 			if (cnt > 0) {
 				wcGroup.setUpdateCount(-1);
 			} else {
@@ -58,9 +58,9 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		return wcGroup;
 	}
 
-	public Long checkWcGroupExistsOrNot(WcGroup wcGroup) {
+	public Integer checkWcGroupExistsOrNot(WcGroup wcGroup) {
 		logger.info("WcGroupDaoImpl -> checkWcGroupExistsOrNot");
-		Long cnt = 0L;
+		Integer cnt = 0;
 		Query query = null;
 		if (wcGroup.getWcGroupId() == null || wcGroup.getWcGroupId() < 1) {
 			query = entityManager.createNativeQuery("SELECT COUNT(*) FROM capspay.cf_wc_group WHERE wc_group = :wcGroup AND is_deleted = 0");
@@ -69,7 +69,7 @@ public class WcGroupDaoImpl implements WcGroupDao {
 			query.setParameter("wcGroupId", wcGroup.getWcGroupId());
 		}
 		query.setParameter("wcGroup", wcGroup.getWcGroup());
-		cnt = ((Number) query.getSingleResult()).longValue();
+		cnt = (Integer) query.getSingleResult();
 		return cnt;
 	}
 

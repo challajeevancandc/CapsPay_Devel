@@ -8,7 +8,7 @@ public class OtherPayDefinitionDto implements Serializable {
 
 	private static final long serialVersionUID = 6930228007874833527L;
 
-	private Long otherPayDefinitionId;
+	private Integer otherPayDefinitionId;
 	private String otherPayCode;
 	private String description;
 	private String otherPayDescription;
@@ -24,11 +24,11 @@ public class OtherPayDefinitionDto implements Serializable {
 
 	private List<OtherPayScaleRateDto> otherPayScaleRateList;
 
-	public Long getOtherPayDefinitionId() {
+	public Integer getOtherPayDefinitionId() {
 		return otherPayDefinitionId;
 	}
 
-	public void setOtherPayDefinitionId(Long otherPayDefinitionId) {
+	public void setOtherPayDefinitionId(Integer otherPayDefinitionId) {
 		this.otherPayDefinitionId = otherPayDefinitionId;
 	}
 

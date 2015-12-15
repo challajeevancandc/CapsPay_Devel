@@ -6,15 +6,15 @@ public class UserClientCoordinatorComboDto implements Serializable {
 
 	private static final long serialVersionUID = -1705129769514345077L;
 
-	private Long securityUserId;
+	private Integer securityUserId;
 	private String firstName;
 	private String lastName;
 
-	public Long getSecurityUserId() {
+	public Integer getSecurityUserId() {
 		return securityUserId;
 	}
 
-	public void setSecurityUserId(Long securityUserId) {
+	public void setSecurityUserId(Integer securityUserId) {
 		this.securityUserId = securityUserId;
 	}
 

@@ -12,13 +12,13 @@ public class OTRuleAssignmentDto implements Serializable {
 	
 	private static final long serialVersionUID = 1688163293854131325L;
 	
-	private Long otRuleAssignmentId;
-	private Long contractId;
-	private Long contractUnionId;
+	private Integer otRuleAssignmentId;
+	private Integer contractId;
+	private Integer contractUnionId;
 	private Date effectiveDate;
-	private Long contractUnionScheduleId;
-	private Long contractUnionScheduleOccupationId;
-//	private Long hireLocationId;
+	private Integer contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
+//	private Integer hireLocationId;
 	private String contractType;
 	private String holidayCode;
 	private String workZone;
@@ -32,11 +32,11 @@ public class OTRuleAssignmentDto implements Serializable {
 	private String dayOfWeek;
 	private String dayType;
 	private String workStatusDescription;
-	private Long otRuleId;
+	private Integer otRuleId;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	
 	private String unionId;
@@ -45,22 +45,22 @@ public class OTRuleAssignmentDto implements Serializable {
 	private String otRuleName;
 	
 	
-	public Long getOtRuleAssignmentId() {
+	public Integer getOtRuleAssignmentId() {
 		return otRuleAssignmentId;
 	}
-	public void setOtRuleAssignmentId(Long otRuleAssignmentId) {
+	public void setOtRuleAssignmentId(Integer otRuleAssignmentId) {
 		this.otRuleAssignmentId = otRuleAssignmentId;
 	}
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 	public Date getEffectiveDate() {
@@ -69,23 +69,23 @@ public class OTRuleAssignmentDto implements Serializable {
 	public void setEffectiveDate(Date effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
-	/*public Long getHireLocationId() {
+	/*public Integer getHireLocationId() {
 		return hireLocationId;
 	}
-	public void setHireLocationId(Long hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}*/
 	public String getContractType() {
@@ -166,10 +166,10 @@ public class OTRuleAssignmentDto implements Serializable {
 	public void setWorkStatusDescription(String workStatusDescription) {
 		this.workStatusDescription = workStatusDescription;
 	}
-	public Long getOtRuleId() {
+	public Integer getOtRuleId() {
 		return otRuleId;
 	}
-	public void setOtRuleId(Long otRuleId) {
+	public void setOtRuleId(Integer otRuleId) {
 		this.otRuleId = otRuleId;
 	}
 	public Integer getDeleted() {
@@ -190,10 +190,10 @@ public class OTRuleAssignmentDto implements Serializable {
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 	public String getUnionId() {

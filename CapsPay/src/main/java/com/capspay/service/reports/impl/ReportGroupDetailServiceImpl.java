@@ -53,7 +53,7 @@ public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Override
-	public List<ReportGroupDetailDto> getReportGroupDetailList(Long reportGroupId) throws Exception {
+	public List<ReportGroupDetailDto> getReportGroupDetailList(Integer reportGroupId) throws Exception {
 		logger.info("ReportGroupDetailServiceImpl -> getReportGroupDetailList");
 		try {
 			List<ReportGroupDetail> reportGroupDetailList = reportGroupDetailDao.getReportGroupDetailList(reportGroupId);

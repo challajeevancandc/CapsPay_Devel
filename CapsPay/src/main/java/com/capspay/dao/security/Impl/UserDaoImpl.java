@@ -49,7 +49,7 @@ public class UserDaoImpl implements UserDao {
 	 * To get Role List for Users
 	 */
 	@Override
-	public List<RoleMappingDto> getUserRoleList(Long securityUserId) {
+	public List<RoleMappingDto> getUserRoleList(Integer securityUserId) {
 		logger.info("UserDaoImpl -> getUserRoleList");
 		return sessionTemplate.selectList("userSqlMap.getUserRoleList", securityUserId);
 	}
@@ -79,7 +79,7 @@ public class UserDaoImpl implements UserDao {
 	}
 	
 	@Override
-	public void deleteUserRoles(Long securityUserId) {
+	public void deleteUserRoles(Integer securityUserId) {
 		logger.info("UserDaoImpl -> deleteUserRoles");
 		sessionTemplate.update("userSqlMap.deleteUserRoles", securityUserId);
 	}
@@ -91,7 +91,7 @@ public class UserDaoImpl implements UserDao {
 	}
 	
 	@Override
-	public User loadUserById(Long securityUserId) {
+	public User loadUserById(Integer securityUserId) {
 		return entityManager.find(User.class, securityUserId);
 	}
 
@@ -101,7 +101,7 @@ public class UserDaoImpl implements UserDao {
 	}
 	
 	@Override
-	public List<PasswordHistoryDto> getLoginPasswordHistory(Long securityUserId) {
+	public List<PasswordHistoryDto> getLoginPasswordHistory(Integer securityUserId) {
 		logger.info("UserDaoImpl -> getLoginPasswordHistory");
 		return sessionTemplate.selectList("userSqlMap.getLoginPasswordHistory", securityUserId);
 	}

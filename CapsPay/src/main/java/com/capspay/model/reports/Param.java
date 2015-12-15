@@ -25,7 +25,7 @@ public class Param implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Param_Id")
-	private Long parameterId;
+	private Integer parameterId;
 
 	@Column(name = "Param_Name")
 	private String parameterName;
@@ -66,11 +66,11 @@ public class Param implements Serializable {
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	public Long getParameterId() {
+	public Integer getParameterId() {
 		return parameterId;
 	}
 
-	public void setParameterId(Long parameterId) {
+	public void setParameterId(Integer parameterId) {
 		this.parameterId = parameterId;
 	}
 

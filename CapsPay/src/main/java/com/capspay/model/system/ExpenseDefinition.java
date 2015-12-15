@@ -32,7 +32,7 @@ public class ExpenseDefinition implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Expense_Definition_Id")
-	private Long expenseDefinitionId;
+	private Integer expenseDefinitionId;
 
 	@Column(name = "Expense_Code")
 	private String expenseCode;	
@@ -74,11 +74,11 @@ public class ExpenseDefinition implements Serializable {
 	@JoinColumn(name = "Expense_Definition_Id")
 	List<ExpenseScaleRate> expenseScaleRates;
 
-	public Long getExpenseDefinitionId() {
+	public Integer getExpenseDefinitionId() {
 		return expenseDefinitionId;
 	}
 
-	public void setExpenseDefinitionId(Long expenseDefinitionId) {
+	public void setExpenseDefinitionId(Integer expenseDefinitionId) {
 		this.expenseDefinitionId = expenseDefinitionId;
 	}
 

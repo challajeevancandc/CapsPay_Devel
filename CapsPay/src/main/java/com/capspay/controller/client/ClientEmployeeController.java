@@ -25,11 +25,11 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 	@Autowired
 	private ClientEmployeeService clientEmployeeService;
 	
-	Long totalNumberOfRecords = 0L;
+	Integer totalNumberOfRecords = 0;
 	
 	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<ClientEmployeeDto>> getClientEmployeeList(final Long clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) throws Exception {
+	ResponseList<List<ClientEmployeeDto>> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) throws Exception {
 		logger.info("ClientEmployeeController -> getClientEmployeeList");
 		List<ClientEmployeeDto> clientEmployeeDtoList = this.clientEmployeeService.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
 		totalNumberOfRecords = this.clientEmployeeService.getTotalClientEmployees(clientId, lastName);		
@@ -46,7 +46,7 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 
 	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeSearchList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientEmployeeDto> getClientEmployeeSearchList (Long clientId, Long projectId, String lastName, String firstName, String ssn) throws Exception {
+	List<ClientEmployeeDto> getClientEmployeeSearchList (Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception {
 		logger.info("ClientEmployeeController -> getClientEmployeeSearchList");
 		List<ClientEmployeeDto> clientEmployeeSearchList = new ArrayList<ClientEmployeeDto>();
 		try {

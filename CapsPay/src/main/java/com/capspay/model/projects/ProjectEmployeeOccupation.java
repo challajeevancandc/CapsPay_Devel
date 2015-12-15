@@ -8,9 +8,9 @@ public class ProjectEmployeeOccupation implements Serializable {
 
 	private static final long serialVersionUID = -9188204149814174784L;
 
-	private Long projectEmployeeOccupationId;
-	private Long projectEmployeeId;
-	private Long contractUnionScheduleOccupationId;
+	private Integer projectEmployeeOccupationId;
+	private Integer projectEmployeeId;
+	private Integer contractUnionScheduleOccupationId;
 	private String effectiveDate;
 	private BigDecimal payRate;
 	private BigDecimal distantPayRate;
@@ -55,30 +55,30 @@ public class ProjectEmployeeOccupation implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getProjectEmployeeOccupationId() {
+	public Integer getProjectEmployeeOccupationId() {
 		return projectEmployeeOccupationId;
 	}
 
-	public void setProjectEmployeeOccupationId(Long projectEmployeeOccupationId) {
+	public void setProjectEmployeeOccupationId(Integer projectEmployeeOccupationId) {
 		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
 	}
 
-	public Long getProjectEmployeeId() {
+	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
 
-	public void setProjectEmployeeId(Long projectEmployeeId) {
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -435,11 +435,11 @@ public class ProjectEmployeeOccupation implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

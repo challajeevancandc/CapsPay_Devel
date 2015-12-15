@@ -8,9 +8,9 @@ public class ContractUnionDeductionDto implements Serializable {
 
 	private static final long serialVersionUID = 7131538196628620421L;
 
-	private Long contractUnionDeductionId;
-	private Long contractUnionId;
-	private Long deductionTypeId;
+	private Integer contractUnionDeductionId;
+	private Integer contractUnionId;
+	private Integer deductionTypeId;
 	private Integer isBillableDeduction;
 	private Integer isReducePensionableWages;
 	private Integer isExcludeVacationPay;
@@ -24,7 +24,7 @@ public class ContractUnionDeductionDto implements Serializable {
 	private BigDecimal capWorkPeriodAmount;
 	private BigDecimal capMonthAmount;
 	private BigDecimal capCheckAmount;
-	private Long vendorId;
+	private Integer vendorId;
 	private String bankAccount;
 	private String bankRoute;
 	private BigDecimal netCheckMinimum;
@@ -40,7 +40,7 @@ public class ContractUnionDeductionDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	private String deductionType;
 	private String description;
@@ -52,27 +52,27 @@ public class ContractUnionDeductionDto implements Serializable {
 	private String vendorZip;
 	private String vendorCountry;
 
-	public Long getContractUnionDeductionId() {
+	public Integer getContractUnionDeductionId() {
 		return contractUnionDeductionId;
 	}
 
-	public void setContractUnionDeductionId(Long contractUnionDeductionId) {
+	public void setContractUnionDeductionId(Integer contractUnionDeductionId) {
 		this.contractUnionDeductionId = contractUnionDeductionId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getDeductionTypeId() {
+	public Integer getDeductionTypeId() {
 		return deductionTypeId;
 	}
 
-	public void setDeductionTypeId(Long deductionTypeId) {
+	public void setDeductionTypeId(Integer deductionTypeId) {
 		this.deductionTypeId = deductionTypeId;
 	}
 
@@ -300,11 +300,11 @@ public class ContractUnionDeductionDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -380,11 +380,11 @@ public class ContractUnionDeductionDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public Long getVendorId() {
+	public Integer getVendorId() {
 		return vendorId;
 	}
 
-	public void setVendorId(Long vendorId) {
+	public void setVendorId(Integer vendorId) {
 		this.vendorId = vendorId;
 	}
 

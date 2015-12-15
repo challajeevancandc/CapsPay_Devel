@@ -36,7 +36,7 @@ public class CostGroupDetailServiceImpl extends
     CostGroupDetailDao costGroupDetailDao;
 
     @Override
-    public List<CostGroupDetailDto> getCostGroupCostCodeList(Long eorId, Long costGroupId, String tk1Value, Long categoryTypeId) {
+    public List<CostGroupDetailDto> getCostGroupCostCodeList(Integer eorId, Integer costGroupId, String tk1Value, Integer categoryTypeId) {
 	String tk2Value = "%";
 	String tk3Value = "%";
 	String tk4Value = "%";
@@ -45,7 +45,7 @@ public class CostGroupDetailServiceImpl extends
 	    tk1Value = "%";
 	}
 	if (categoryTypeId == null) {
-	    categoryTypeId = 0L;
+	    categoryTypeId = 0;
 	}
 	List<CostGroupDetailDto> costGroupDetailList = costGroupDetailDao.getCostGroupDetailList(eorId, costGroupId, tk1Value, categoryTypeId, tk2Value, tk3Value, tk4Value, tk5Value);
 	logger.info("CostGroupDetailServiceImpl -> getCostGroupDetailList");
@@ -53,7 +53,7 @@ public class CostGroupDetailServiceImpl extends
     }
 
     @Override
-    public List<CostGroupOverHeadDto> getCostGroupOverHeadList(Long costGroupId, Long eorId, Long categoryTypeId) {
+    public List<CostGroupOverHeadDto> getCostGroupOverHeadList(Integer costGroupId, Integer eorId, Integer categoryTypeId) {
 	logger.info("CostGroupDetailServiceImpl -> getCostGroupOverHeadList");
 	List<CostGroupOverHeadDto> costGroupOverHeadList = costGroupDetailDao.getCostGroupOverHeadList(costGroupId, eorId, categoryTypeId);
 	return costGroupOverHeadList;
@@ -101,7 +101,7 @@ public class CostGroupDetailServiceImpl extends
 	    }
 	    BeanUtils.copyProperties(costGroupDetailDto, costGroupDetail);
 
-	    Long costCodeId = 0L;
+	    Integer costCodeId = 0;
 	    if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
 		costCodeDto = costGroupDetailDao.checkCostCodeId(costGroupDetailDto.getEorId(), costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType());
 		if (costCodeDto == null || costCodeDto.getCostCodeId() == 0) {
@@ -124,7 +124,7 @@ public class CostGroupDetailServiceImpl extends
 		}
 	    }
 	    logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
-	    Long cnt = 0L;
+	    Integer cnt = 0;
 
 	    if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
 		costGroupDetail.setCostGroupDetailId(null);

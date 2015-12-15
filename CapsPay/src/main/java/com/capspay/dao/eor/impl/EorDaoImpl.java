@@ -64,7 +64,7 @@ public class EorDaoImpl implements EorDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<EorStatus> getEorStatusList(Long eorId) {
+	public List<EorStatus> getEorStatusList(Integer eorId) {
 		logger.info("EorDaoImpl -> getEorStatusList");
 		List<EorStatus> eorStatusList = new ArrayList<EorStatus>();
 		Query query = entityManager.createNamedQuery(EorStatus.GET_EOR_STATUS_LIST);

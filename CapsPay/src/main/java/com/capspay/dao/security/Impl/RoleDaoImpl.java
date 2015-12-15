@@ -50,7 +50,7 @@ public class RoleDaoImpl implements RoleDao {
 	 * @param securityRoleId
 	 */
 	@Override
-	public List<SecurableDto> getSecurableList(Long securityRoleId) {
+	public List<SecurableDto> getSecurableList(Integer securityRoleId) {
 		logger.info("RoleDaoImpl -> getSecurableList");
 		return sessionTemplate.selectList("roleSqlMap.getSecurableList", securityRoleId);
 	}
@@ -75,7 +75,7 @@ public class RoleDaoImpl implements RoleDao {
 	}
 	
 	@Override
-	public void deleteSecurables(Long securityRoleId) {
+	public void deleteSecurables(Integer securityRoleId) {
 		logger.info("RoleDaoImpl -> deleteSecurables");
 		sessionTemplate.update("roleSqlMap.deleteSecurables", securityRoleId);
 	}

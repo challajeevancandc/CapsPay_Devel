@@ -10,17 +10,17 @@ public class TrackingKeySetComboDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 	
-	private Long trackingKeySetId;
+	private Integer trackingKeySetId;
 	private String setName;
 	private Integer deleted;
 	private Integer updateCount;
-	private Long updateUser;
+	private Integer updateUser;
 	
 	
-	public Long getTrackingKeySetId() {
+	public Integer getTrackingKeySetId() {
 		return trackingKeySetId;
 	}
-	public void setTrackingKeySetId(Long trackingKeySetId) {
+	public void setTrackingKeySetId(Integer trackingKeySetId) {
 		this.trackingKeySetId = trackingKeySetId;
 	}
 	public String getSetName() {
@@ -41,10 +41,10 @@ public class TrackingKeySetComboDto implements Serializable {
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

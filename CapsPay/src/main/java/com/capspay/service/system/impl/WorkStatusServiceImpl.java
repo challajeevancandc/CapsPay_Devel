@@ -34,7 +34,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 	WorkStatusDao workStatusDao;
 
 	@Override
-	public List<WorkStatusDto> getWorkStatusList(String contractType,Long unionLocalId) throws Exception {
+	public List<WorkStatusDto> getWorkStatusList(String contractType,Integer unionLocalId) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusList");
 		try {
 			List<WorkStatus> workStatusList = workStatusDao.getWorkStatusList(contractType, unionLocalId);
@@ -69,7 +69,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 				workStatus.setUpdateCount(workStatusDto.getUpdateCount() + 1);
 			}
 			if (workStatus.getUnionLocalId() == null) {
-				workStatus.setUnionLocalId(0L);
+				workStatus.setUnionLocalId(0);
 			}
 			workStatus.setUpdateDatetime(new Date());
 			workStatus = this.workStatusDao.saveOrUpateWorkStatus(workStatus);
@@ -120,7 +120,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 			workStatusComboDtoList.add(new WorkStatusComboDto("HOL", "HOL - Unworked Holiday"));  
 			workStatusComboDtoList.add(new WorkStatusComboDto("MA", "MA - Meal Allowance"));       
 			workStatusComboDtoList.add(new WorkStatusComboDto("MP", "MP - Meal Penalty"));       
-			workStatusComboDtoList.add(new WorkStatusComboDto("LD", "LD - Long Day Penalty"));       
+			workStatusComboDtoList.add(new WorkStatusComboDto("LD", "LD - Integer Day Penalty"));       
 			workStatusComboDtoList.add(new WorkStatusComboDto("MBUY", "MBUY - Meal Buyout")); 
 			workStatusComboDtoList.add(new WorkStatusComboDto("NP", "NP - Night Premium"));      
 			

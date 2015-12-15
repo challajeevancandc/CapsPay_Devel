@@ -13,10 +13,10 @@ public interface MpRuleDao {
 
 	List<MpRule> getMpRulesComboList();
 	List<MpRuleDto> getMpRulesList();
-	List<Object> getMpRulesEffectiveDates(Long mpRuleId);
-	List<MpRuleHeaderDetailDto> getMpHeaderDetails(Long mpRuleMealId);
+	List<Object> getMpRulesEffectiveDates(Integer mpRuleId);
+	List<MpRuleHeaderDetailDto> getMpHeaderDetails(Integer mpRuleMealId);
 	
-	MpRuleHeaderDto getMpHeader (Long mpRuleId, String effectiveDate);
+	MpRuleHeaderDto getMpHeader (Integer mpRuleId, String effectiveDate);
 	MpRule saveOrUpdateMpRule(MpRule mpRule);
 	MpRuleHeader saveOrUpdateMpRuleHeader(MpRuleHeader mpRuleHeader);
 	MpRuleHeaderDetail saveOrUpdateMpRuleHeaderDetail(MpRuleHeaderDetail mpRuleHeaderDetail);

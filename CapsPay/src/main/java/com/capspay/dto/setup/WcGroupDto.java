@@ -7,7 +7,7 @@ public class WcGroupDto implements Serializable {
 
 	private static final long serialVersionUID = -1786620535262964143L;
 
-	private Long wcGroupId;
+	private Integer wcGroupId;
 	
 	private String wcGroup;
 	
@@ -33,16 +33,16 @@ public class WcGroupDto implements Serializable {
 	
 	private Date updateDatetime;
 	
-	private Long updateUser;
+	private Integer updateUser;
 		
 	private String message = "";
 	
 
-	public Long getWcGroupId() {
+	public Integer getWcGroupId() {
 		return wcGroupId;
 	}
 
-	public void setWcGroupId(Long wcGroupId) {
+	public void setWcGroupId(Integer wcGroupId) {
 		this.wcGroupId = wcGroupId;
 	}
 
@@ -143,11 +143,11 @@ public class WcGroupDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

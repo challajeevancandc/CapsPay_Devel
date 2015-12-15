@@ -45,7 +45,7 @@ public class GLAccountDaoImpl implements GLAccountDao {
 	}
 
 	@Override
-	public Long getTotalGLAccount(String filterParams) {
+	public Integer getTotalGLAccount(String filterParams) {
 		logger.info("GLAccountDaoImpl -> getTotalGLAccount");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("filterParams", filterParams);

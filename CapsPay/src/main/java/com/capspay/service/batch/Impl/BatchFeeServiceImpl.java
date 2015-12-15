@@ -26,7 +26,7 @@ public class BatchFeeServiceImpl extends ConcurrencyControllServiceUtility imple
 	BatchFeeDao batchFeeDao; 
 
 	@Override
-	public List<BatchFeeDto> getBatchFeeList(final Long batchId) throws Exception {
+	public List<BatchFeeDto> getBatchFeeList(final Integer batchId) throws Exception {
 		logger.info("BatchFeeServiceImpl -> getBatchFeeList");
 		try {
 			return this.batchFeeDao.getBatchFeeList(batchId);

@@ -107,7 +107,7 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	@Override
-	public List<EorStatusDto> getEorStatusList(Long eorId) throws Exception {
+	public List<EorStatusDto> getEorStatusList(Integer eorId) throws Exception {
 		logger.info("EorServiceImpl -> getEorStatusList");
 		try {
 			List<EorStatus> eorStatusList = eorDao.getEorStatusList(eorId);

@@ -42,7 +42,7 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 		if (futaCreditReduction.getDeleted() == 1) {
 			futaCreditReduction = entityManager.merge(futaCreditReduction);
 		} else {
-			Long cnt = checkFutaCreditReductionBillingExistsOrNot(futaCreditReduction);
+			Integer cnt = checkFutaCreditReductionBillingExistsOrNot(futaCreditReduction);
 			if (cnt > 0) {
 				futaCreditReduction.setUpdateCount(-1);
 			} else {
@@ -52,9 +52,9 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 		return futaCreditReduction;
 	}
 
-	public Long checkFutaCreditReductionBillingExistsOrNot(FutaCreditReduction futaCreditReduction) {
+	public Integer checkFutaCreditReductionBillingExistsOrNot(FutaCreditReduction futaCreditReduction) {
 		logger.info("FutaCreditReductionDaoImpl -> checkFutaCreditReductionBillingExistsOrNot");
-		Long cnt = 0L;
+		Integer cnt = 0;
 
 		Query query = null;
 		if (futaCreditReduction.getFutaCreditReductionBillingId() == null || futaCreditReduction.getFutaCreditReductionBillingId() < 1) {
@@ -73,7 +73,7 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 		query.setParameter("year", futaCreditReduction.getYear());
 		String dateString = futaCreditReduction.getEffectiveDate();
 		query.setParameter("effectiveDate", dateString);
-		cnt = ((Number) query.getSingleResult()).longValue();
+		cnt =  (Integer) query.getSingleResult();
 		return cnt;
 	}
 

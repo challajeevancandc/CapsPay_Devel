@@ -27,11 +27,11 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 
     @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeList", method = RequestMethod.GET)
     public @ResponseBody
-    ResponseList<List<ProjectEmployeeDto>> getProjectEmployeeList(@RequestParam Long projectId, @RequestParam Long projectEmployeeId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
+    ResponseList<List<ProjectEmployeeDto>> getProjectEmployeeList(@RequestParam Integer projectId, @RequestParam Integer projectEmployeeId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
 	logger.info("projectEmployeeController -> getProjectEmployeeList");
 	try {
 	    List<ProjectEmployeeDto> projectEmployeeList = projectEmployeeService.getProjectEmployeeList(projectId, projectEmployeeId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
-	    Long totalRecords = projectEmployeeService.getTotalProjectEmployee(projectId);
+	    Integer totalRecords = projectEmployeeService.getTotalProjectEmployee(projectId);
 
 	    ResponseList<List<ProjectEmployeeDto>> response = new ResponseList<List<ProjectEmployeeDto>>(projectEmployeeList, totalRecords, true);
 
@@ -46,7 +46,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 
     @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeExpenseList", method = RequestMethod.GET)
     public @ResponseBody
-    List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Long projectEmployeeId) throws Exception {
+    List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) throws Exception {
 	logger.info("projectEmployeeController -> getProjectEmployeeExpenseList");
 	try {
 	    List<ProjectEmployeeExpenseDto> projectEmployeeList = projectEmployeeService.getProjectEmployeeExpenseList(projectEmployeeId);

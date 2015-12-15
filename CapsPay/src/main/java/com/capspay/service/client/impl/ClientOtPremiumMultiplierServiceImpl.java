@@ -32,7 +32,7 @@ public class ClientOtPremiumMultiplierServiceImpl extends ConcurrencyControllSer
 	ClientOtPremiumMultiplierDao clientOtPremiumMultiplierDao;
 
 	@Override
-	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(final Long clientId, final Integer otPremiumBasedOn) throws Exception {
+	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(final Integer clientId, final Integer otPremiumBasedOn) throws Exception {
 		logger.info("ClientOtPremiumMultiplierServiceImpl -> getClientOtPremiumMultiplierList");
 		try {
 			return clientOtPremiumMultiplierDao.getClientOtPremiumMultiplierList(clientId, otPremiumBasedOn);

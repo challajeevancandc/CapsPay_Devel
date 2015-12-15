@@ -7,9 +7,9 @@ public class BillingSuiDto implements Serializable {
 
 	private static final long serialVersionUID = 6212475344698457460L;
 
-	private Long billingSuiId;
-	private Long eorId;
-	private Long clientId;
+	private Integer billingSuiId;
+	private Integer eorId;
+	private Integer clientId;
 	private String state;
 	private Integer year;
 	private Double rate;
@@ -21,31 +21,31 @@ public class BillingSuiDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date createDatetime;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	private String userId;
 	private Boolean success = false;
 
-	public Long getBillingSuiId() {
+	public Integer getBillingSuiId() {
 		return billingSuiId;
 	}
 
-	public void setBillingSuiId(Long billingSuiId) {
+	public void setBillingSuiId(Integer billingSuiId) {
 		this.billingSuiId = billingSuiId;
 	}
 
-	public Long getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -138,11 +138,11 @@ public class BillingSuiDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

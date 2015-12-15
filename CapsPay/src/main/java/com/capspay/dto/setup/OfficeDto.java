@@ -13,7 +13,7 @@ public class OfficeDto implements Serializable {
 
 	private static final long serialVersionUID = 4008043195507950356L;
 
-	private Long officeId;
+	private Integer officeId;
 	private String officeName;
 	private String addressLine1;
 	private String addressLine2;
@@ -31,7 +31,7 @@ public class OfficeDto implements Serializable {
 	private Integer isVirtualOffice = 0;
 	private String checkMemo;
 	private String processCenterName;
-	private Long updateUser;
+	private Integer updateUser;
 	private Boolean success = false;
 
 	public Boolean getSuccess() {
@@ -42,11 +42,11 @@ public class OfficeDto implements Serializable {
 		this.success = success;
 	}
 
-	public Long getOfficeId() {
+	public Integer getOfficeId() {
 		return officeId;
 	}
 
-	public void setOfficeId(Long officeId) {
+	public void setOfficeId(Integer officeId) {
 		this.officeId = officeId;
 	}
 
@@ -186,11 +186,11 @@ public class OfficeDto implements Serializable {
 		this.processCenterName = processCenterName;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

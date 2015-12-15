@@ -35,7 +35,7 @@ public class ClientSalespersonController extends ErrorHandlingController {
 	 * get all Client Salesperson list of client section(admin)
 	 */
 	@RequestMapping(value = "/clientSalespersonController/getClientSalespersonList", method = RequestMethod.GET)
-	public @ResponseBody List<ClientSalespersonDto> getClientSalespersonList(@RequestParam Long clientId) throws Exception {
+	public @ResponseBody List<ClientSalespersonDto> getClientSalespersonList(@RequestParam Integer clientId) throws Exception {
 		logger.info("ClientSalespersonController -> getClientSalespersonList");
 		List<ClientSalespersonDto> clientSalespersonDto = new ArrayList<ClientSalespersonDto>();
 		try {

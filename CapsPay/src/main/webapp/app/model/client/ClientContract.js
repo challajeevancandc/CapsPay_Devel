@@ -44,5 +44,8 @@ Ext.define('CapsPay.model.client.ClientContract', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
+			},{
+				name : 'userId',
+				type : 'string'
 			} ]
 });

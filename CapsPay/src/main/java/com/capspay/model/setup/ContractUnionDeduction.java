@@ -20,13 +20,13 @@ public class ContractUnionDeduction implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Union_Contract_Deduction_Id")
-	private Long contractUnionDeductionId;
+	private Integer contractUnionDeductionId;
 
 	@Column(name = "Union_Contract_Id")
-	private Long contractUnionId;
+	private Integer contractUnionId;
 
 	@Column(name = "Deduction_Type_Id")
-	private Long deductionTypeId;
+	private Integer deductionTypeId;
 
 	@Column(name = "Is_Billable_Deduction")
 	private Integer isBillableDeduction;
@@ -68,7 +68,7 @@ public class ContractUnionDeduction implements Serializable {
 	private BigDecimal capCheckAmount;
 
 	@Column(name = "Pr_Vendor_Id")
-	private Long vendorId;
+	private Integer vendorId;
 
 /*	@Column(name = "bank_account")
 	private String bankAccount;
@@ -116,29 +116,29 @@ public class ContractUnionDeduction implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getContractUnionDeductionId() {
+	public Integer getContractUnionDeductionId() {
 		return contractUnionDeductionId;
 	}
 
-	public void setContractUnionDeductionId(Long contractUnionDeductionId) {
+	public void setContractUnionDeductionId(Integer contractUnionDeductionId) {
 		this.contractUnionDeductionId = contractUnionDeductionId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getDeductionTypeId() {
+	public Integer getDeductionTypeId() {
 		return deductionTypeId;
 	}
 
-	public void setDeductionTypeId(Long deductionTypeId) {
+	public void setDeductionTypeId(Integer deductionTypeId) {
 		this.deductionTypeId = deductionTypeId;
 	}
 
@@ -366,19 +366,19 @@ public class ContractUnionDeduction implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
-	public Long getVendorId() {
+	public Integer getVendorId() {
 		return vendorId;
 	}
 
-	public void setVendorId(Long vendorId) {
+	public void setVendorId(Integer vendorId) {
 		this.vendorId = vendorId;
 	}
 

@@ -7,9 +7,9 @@ import com.capspay.dto.setup.OverheadTypeDto;
 
 public interface OverheadTypeService {
 
-	List<OverheadTypeDto> getOverheadTypeList(Long eorId) throws Exception;
+	List<OverheadTypeDto> getOverheadTypeList(Integer eorId) throws Exception;
 
 	OverheadTypeDto saveOrUpdateOverheadType(OverheadTypeDto overheadTypeDto) throws Exception;
 
-	List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId) throws Exception;
+	List<OverheadTypeComboDto> getOverheadTypeComboList(Integer eorId) throws Exception;
 }

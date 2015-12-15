@@ -9,19 +9,19 @@ import com.capspay.model.setup.Union;
 
 public interface ContractUnionDao {
 
-	List<ContractUnionDto> getContractUnionList(final Long contractId);
+	List<ContractUnionDto> getContractUnionList(final Integer contractId);
 
 	ContractUnion saveOrUpdateContractUnion(ContractUnion contractUnions);
 
-	Union getUnionByUnionLocalId(final Long unionLocalId);
+	Union getUnionByUnionLocalId(final Integer unionLocalId);
 
-	Long checkContractUnionIsInUseOrNot(Long unionLocalId, Long contractId);
+	Integer checkContractUnionIsInUseOrNot(Integer unionLocalId, Integer contractId);
 
-	Long checkContractUnionExistsOrNot(final Long unionLocalId, final Long contractId);
+	Integer checkContractUnionExistsOrNot(final Integer unionLocalId, final Integer contractId);
 
-	List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId);
+	List<Object[]> getMissingContractUnionComboListByContractId(final Integer contractId);
 
-	ContractUnion copyUnion(Long contractId, Long unionLocalId, Long contractIdTo, Long unionLocalIdTo, Long updateUser);
+	ContractUnion copyUnion(Integer contractId, Integer unionLocalId, Integer contractIdTo, Integer unionLocalIdTo, Integer updateUser);
 
-	List<ContractUnionComboDto> getContractUnionComboListByContractId(Long contractId);
+	List<ContractUnionComboDto> getContractUnionComboListByContractId(Integer contractId);
 }

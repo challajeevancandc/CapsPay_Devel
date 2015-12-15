@@ -19,7 +19,7 @@ public class Securable implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Security_Securable_Id")
-	private Long securableId;
+	private Integer securableId;
 
 	@Column(name = "Securable_Name")
 	private String securableName;
@@ -34,16 +34,16 @@ public class Securable implements Serializable {
 	private int updateCount;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	public Long getSecurableId() {
+	public Integer getSecurableId() {
 		return securableId;
 	}
 
-	public void setSecurableId(Long securableId) {
+	public void setSecurableId(Integer securableId) {
 		this.securableId = securableId;
 	}
 
@@ -79,11 +79,11 @@ public class Securable implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

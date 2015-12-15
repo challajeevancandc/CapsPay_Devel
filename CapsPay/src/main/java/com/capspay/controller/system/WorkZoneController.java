@@ -32,7 +32,7 @@ public class WorkZoneController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/workZoneController/getWorkZoneList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkZoneDto> getWorkZoneList(@RequestParam String contractType, @RequestParam Long unionLocalId) throws Exception {
+	List<WorkZoneDto> getWorkZoneList(@RequestParam String contractType, @RequestParam Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneList");
 		List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {
@@ -59,7 +59,7 @@ public class WorkZoneController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/workZoneController/getWorkZoneComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId) throws Exception {
+	List<WorkZoneDto> getWorkZoneComboList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneComboList");
 		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {

@@ -20,24 +20,24 @@ public class NonSymmetryTax implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Tax_Non_Symmetry_Id")
-	private Long nonSymmetryTaxId;
+	private Integer nonSymmetryTaxId;
 
 	@Column(name = "Tax_Type_Id")
-	private Long taxTypeId;
+	private Integer taxTypeId;
 
 	@Column(name = "Tax_Type_To_Replace_Id")
-	private Long taxTypeToReplaceId;
+	private Integer taxTypeToReplaceId;
 
 	/*
 	 * @Column(name = "Eor_Id") 
-	 * private Long eorId;
+	 * private Integer eorId;
 	 */
 
 	@Column(name = "Is_All_Employee_Types_Except_Corps")
 	private Integer isAllEmployeeTypesExceptCorporation;
 
 	@Column(name = "Employee_Type_Id")
-	private Long employeeTypeId;
+	private Integer employeeTypeId;
 
 	@Column(name = "Effective_Date")
 	private String effectiveDate;
@@ -147,35 +147,35 @@ public class NonSymmetryTax implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
-	public Long getNonSymmetryTaxId() {
+	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
 	}
 
-	public void setNonSymmetryTaxId(Long nonSymmetryTaxId) {
+	public void setNonSymmetryTaxId(Integer nonSymmetryTaxId) {
 		this.nonSymmetryTaxId = nonSymmetryTaxId;
 	}
 
-	public Long getTaxTypeId() {
+	public Integer getTaxTypeId() {
 		return taxTypeId;
 	}
 
-	public void setTaxTypeId(Long taxTypeId) {
+	public void setTaxTypeId(Integer taxTypeId) {
 		this.taxTypeId = taxTypeId;
 	}
 
-	public Long getTaxTypeToReplaceId() {
+	public Integer getTaxTypeToReplaceId() {
 		return taxTypeToReplaceId;
 	}
 
-	public void setTaxTypeToReplaceId(Long taxTypeToReplaceId) {
+	public void setTaxTypeToReplaceId(Integer taxTypeToReplaceId) {
 		this.taxTypeToReplaceId = taxTypeToReplaceId;
 	}
 
-/*	public Long getEorId() {
+/*	public Integer getEorId() {
 		return eorId;
 	}
 
-	public void setEorId(Long eorId) {
+	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}*/
 
@@ -188,11 +188,11 @@ public class NonSymmetryTax implements Serializable {
 		this.isAllEmployeeTypesExceptCorporation = isAllEmployeeTypesExceptCorporation;
 	}
 
-	public Long getEmployeeTypeId() {
+	public Integer getEmployeeTypeId() {
 		return employeeTypeId;
 	}
 
-	public void setEmployeeTypeId(Long employeeTypeId) {
+	public void setEmployeeTypeId(Integer employeeTypeId) {
 		this.employeeTypeId = employeeTypeId;
 	}
 

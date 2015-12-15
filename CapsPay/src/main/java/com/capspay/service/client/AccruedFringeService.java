@@ -6,6 +6,6 @@ import com.capspay.dto.client.AccruedFringeDto;
 
 public interface AccruedFringeService {
 	
-	public List<AccruedFringeDto> getAccruedFringeList(Long eorId, Long clientId, Long fringeTypeId, Integer isPending) throws Exception;
+	public List<AccruedFringeDto> getAccruedFringeList(Integer eorId, Integer clientId, Integer fringeTypeId, Integer isPending) throws Exception;
 	
 }

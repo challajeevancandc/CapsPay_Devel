@@ -51,7 +51,7 @@ public class ReportGroupDetailController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/reportGroupDetailController/getReportGroupDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ReportGroupDetailDto> getReportGroupDetailList(Long reportGroupId) throws Exception {
+	List<ReportGroupDetailDto> getReportGroupDetailList(Integer reportGroupId) throws Exception {
 		logger.info("ReportGroupDetailController -> getReportGroupDetailList");
 		return reportGroupDetailService.getReportGroupDetailList(reportGroupId);
 	}

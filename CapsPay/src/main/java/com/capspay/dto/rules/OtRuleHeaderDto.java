@@ -9,9 +9,9 @@ public class OtRuleHeaderDto implements Serializable {
 
 	private static final long serialVersionUID = 1304687677764439946L;
 
-	private Long otRuleHeaderId;
-	private Long otRuleId;
-	private Long otRuleLongDayId;
+	private Integer otRuleHeaderId;
+	private Integer otRuleId;
+	private Integer otRuleLongDayId;
 	private String effectiveDate;
 	private BigDecimal weekTotal1x;
 	private String weekTotalCalcMethod;
@@ -29,31 +29,31 @@ public class OtRuleHeaderDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
 	private List<OtRuleHeaderDetailDto> otRuleHeaderDetailDtoList;
 
-	public Long getOtRuleHeaderId() {
+	public Integer getOtRuleHeaderId() {
 		return otRuleHeaderId;
 	}
 
-	public void setOtRuleHeaderId(Long otRuleHeaderId) {
+	public void setOtRuleHeaderId(Integer otRuleHeaderId) {
 		this.otRuleHeaderId = otRuleHeaderId;
 	}
 
-	public Long getOtRuleId() {
+	public Integer getOtRuleId() {
 		return otRuleId;
 	}
 
-	public void setOtRuleId(Long otRuleId) {
+	public void setOtRuleId(Integer otRuleId) {
 		this.otRuleId = otRuleId;
 	}
 
-	public Long getOtRuleLongDayId() {
+	public Integer getOtRuleLongDayId() {
 		return otRuleLongDayId;
 	}
 
-	public void setOtRuleLongDayId(Long otRuleLongDayId) {
+	public void setOtRuleLongDayId(Integer otRuleLongDayId) {
 		this.otRuleLongDayId = otRuleLongDayId;
 	}
 
@@ -193,11 +193,11 @@ public class OtRuleHeaderDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

@@ -7,9 +7,9 @@ public class ProjectLocationDto implements Serializable {
 
 	private static final long serialVersionUID = 8444814685514730852L;
 
-	private Long projectLocationId;
-	private Long locationId;
-	private Long projectId;
+	private Integer projectLocationId;
+	private Integer locationId;
+	private Integer projectId;
 	private String address1;
 	private String city;
 	private String state;
@@ -22,34 +22,34 @@ public class ProjectLocationDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
 	private String locationCode;
 	private String locationName;
 	private String userId;
 	private String message;
 
-	public Long getProjectLocationId() {
+	public Integer getProjectLocationId() {
 		return projectLocationId;
 	}
 
-	public void setProjectLocationId(Long projectLocationId) {
+	public void setProjectLocationId(Integer projectLocationId) {
 		this.projectLocationId = projectLocationId;
 	}
 
-	public Long getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Long locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
@@ -149,11 +149,11 @@ public class ProjectLocationDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

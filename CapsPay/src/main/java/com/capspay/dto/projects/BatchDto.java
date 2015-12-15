@@ -13,15 +13,15 @@ public class BatchDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long batchId;
-	private Long projectId;
-	private Long officeId;
-	private Long officeInvoiceId;
-	private Long locationId;
-	private Long projectLocationId;
-	private Long clientProdJobNumId;
-	private Long invoiceId;
-	private Long invoiceGroupId;
+	private Integer batchId;
+	private Integer projectId;
+	private Integer officeId;
+	private Integer officeInvoiceId;
+	private Integer locationId;
+	private Integer projectLocationId;
+	private Integer clientProdJobNumId;
+	private Integer invoiceId;
+	private Integer invoiceGroupId;
 	private String signatoryNumber;
 	private String signatoryAccount;
 	private String batchType;
@@ -62,77 +62,77 @@ public class BatchDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Date createDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getBatchId() {
+	public Integer getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Long batchId) {
+	public void setBatchId(Integer batchId) {
 		this.batchId = batchId;
 	}
 
-	public Long getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Long projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
-	public Long getOfficeId() {
+	public Integer getOfficeId() {
 		return officeId;
 	}
 
-	public void setOfficeId(Long officeId) {
+	public void setOfficeId(Integer officeId) {
 		this.officeId = officeId;
 	}
 
-	public Long getOfficeInvoiceId() {
+	public Integer getOfficeInvoiceId() {
 		return officeInvoiceId;
 	}
 
-	public void setOfficeInvoiceId(Long officeInvoiceId) {
+	public void setOfficeInvoiceId(Integer officeInvoiceId) {
 		this.officeInvoiceId = officeInvoiceId;
 	}
 
-	public Long getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Long locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 
-	public Long getProjectLocationId() {
+	public Integer getProjectLocationId() {
 		return projectLocationId;
 	}
 
-	public void setProjectLocationId(Long projectLocationId) {
+	public void setProjectLocationId(Integer projectLocationId) {
 		this.projectLocationId = projectLocationId;
 	}
 
-	public Long getClientProdJobNumId() {
+	public Integer getClientProdJobNumId() {
 		return clientProdJobNumId;
 	}
 
-	public void setClientProdJobNumId(Long clientProdJobNumId) {
+	public void setClientProdJobNumId(Integer clientProdJobNumId) {
 		this.clientProdJobNumId = clientProdJobNumId;
 	}
 
-	public Long getInvoiceId() {
+	public Integer getInvoiceId() {
 		return invoiceId;
 	}
 
-	public void setInvoiceId(Long invoiceId) {
+	public void setInvoiceId(Integer invoiceId) {
 		this.invoiceId = invoiceId;
 	}
 
-	public Long getInvoiceGroupId() {
+	public Integer getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
 
-	public void setInvoiceGroupId(Long invoiceGroupId) {
+	public void setInvoiceGroupId(Integer invoiceGroupId) {
 		this.invoiceGroupId = invoiceGroupId;
 	}
 
@@ -456,11 +456,11 @@ public class BatchDto implements Serializable {
 		this.createDatetime = createDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

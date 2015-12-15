@@ -64,7 +64,7 @@ public class MpRuleController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/mpRulesController/getMPRulesEfectiveDateList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getMPRulesEffectiveDates(final Long mpRuleId) throws Exception {
+	List<RulesEffectiveDateComboDto> getMPRulesEffectiveDates(final Integer mpRuleId) throws Exception {
 		logger.info("MpRulesController -> getOtRuleEffectiveDates");
 		List<RulesEffectiveDateComboDto> mpRulesDtos = this.mpRuleService.getMPRulesEffectiveDates(mpRuleId);
 		return mpRulesDtos;
@@ -73,7 +73,7 @@ public class MpRuleController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/mpRulesController/getMPRuleDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	MpRuleHeaderDto getMpHeaderDetailsList(final Long mpRuleId, final String effectiveDate) throws Exception {
+	MpRuleHeaderDto getMpHeaderDetailsList(final Integer mpRuleId, final String effectiveDate) throws Exception {
 		logger.info("MpRuleController -> getMpHeaderDetailsList");
 		return this.mpRuleService.getMpHeaderDetailsList(mpRuleId, effectiveDate);
 	}

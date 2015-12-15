@@ -19,16 +19,16 @@ public class UnionHoliday implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Union_Holiday_Id")
-	private Long unionHolidayId;
+	private Integer unionHolidayId;
 
 	@Column(name = "Holiday_Def_Id")
-	private Long holidayDefinitionId;
+	private Integer holidayDefinitionId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Union_Local_Id")
-	private Long unionLocalId;
+	private Integer unionLocalId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -40,37 +40,37 @@ public class UnionHoliday implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getUnionHolidayId() {
+	public Integer getUnionHolidayId() {
 		return unionHolidayId;
 	}
 
-	public void setUnionHolidayId(Long unionHolidayId) {
+	public void setUnionHolidayId(Integer unionHolidayId) {
 		this.unionHolidayId = unionHolidayId;
 	}
 
-	public Long getHolidayDefinitionId() {
+	public Integer getHolidayDefinitionId() {
 		return holidayDefinitionId;
 	}
 
-	public void setHolidayDefinitionId(Long holidayDefinitionId) {
+	public void setHolidayDefinitionId(Integer holidayDefinitionId) {
 		this.holidayDefinitionId = holidayDefinitionId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Long unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -98,11 +98,11 @@ public class UnionHoliday implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

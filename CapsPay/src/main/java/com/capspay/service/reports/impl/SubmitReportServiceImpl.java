@@ -54,7 +54,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		List<ReportComboDto> reportComboList = new ArrayList<ReportComboDto>();
 		for (Object[] report : reportList) {
 			ReportComboDto reportDto = new ReportComboDto();
-			reportDto.setReportId((Long) report[0]);
+			reportDto.setReportId((Integer) report[0]);
 			reportDto.setReportCode((String) report[1]);
 			reportDto.setReportName((String) report[2]);
 			reportDto.setIsUserColumn((Integer) report[3]);
@@ -68,7 +68,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			reportDto.setDeleted((Integer) report[11]);
 			reportDto.setUpdateCount((Integer) report[12]);
 			reportDto.setUpdateDatetime((Date) report[13]);
-			reportDto.setUpdateUser((Long) report[14]);
+			reportDto.setUpdateUser((Integer) report[14]);
 			reportDto.setUserId((String) report[15]);
 			reportComboList.add(reportDto);
 		}
@@ -97,7 +97,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			ReportParamsDto reportParamDto = new ReportParamsDto();
 			reportParamDto.setReportCode((String) reportParam[0]);
 			reportParamDto.setReportName((String) reportParam[1]);
-			reportParamDto.setParameterId((Long) reportParam[2]);
+			reportParamDto.setParameterId((Integer) reportParam[2]);
 			reportParamDto.setDisplayOrder((Integer) reportParam[3]);
 			reportParamDto.setParameterName((String) reportParam[4]);
 			reportParamDto.setParameterType((String) reportParam[5]);

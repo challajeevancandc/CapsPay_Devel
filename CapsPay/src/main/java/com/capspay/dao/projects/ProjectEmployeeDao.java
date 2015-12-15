@@ -8,11 +8,11 @@ import com.capspay.model.projects.ProjectEmployeeExpense;
 
 public interface ProjectEmployeeDao {
 
-    List<ProjectEmployeeDto> getProjectEmployeeList(Long projectId, Long projectEmployeeId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
+    List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer projectEmployeeId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
 
-    Long getTotalProjectEmployee(Long projectId);
+    Integer getTotalProjectEmployee(Integer projectId);
 
-    List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Long projectEmployeeId);
+    List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId);
 
     ProjectEmployeeExpense saveOrUpdateProjectEmployeeExpense(ProjectEmployeeExpense projectEmployeeExpense);
 }

@@ -7,8 +7,8 @@ public class ContractUnionScheduleOccupationComboDto implements Serializable {
 
 	private static final long serialVersionUID = 5364554885551123330L;
 
-	private Long contractUnionScheduleOccupationId;
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleId;
 	private String occupationCode;
 	private String description;
 	private Integer guaranteeDays;
@@ -27,22 +27,22 @@ public class ContractUnionScheduleOccupationComboDto implements Serializable {
 	private BigDecimal distantScaleProdFee;
 	private int deleted;
 	private int updateCount;
-	private Long updateUser;
+	private Integer updateUser;
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
@@ -190,11 +190,11 @@ public class ContractUnionScheduleOccupationComboDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

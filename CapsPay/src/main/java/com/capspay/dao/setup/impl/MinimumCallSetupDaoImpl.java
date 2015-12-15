@@ -28,7 +28,7 @@ public class MinimumCallSetupDaoImpl implements MinimumCallSetupDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<MinimumCallSetupDto> getMinimumCallSetupList(Long contractId) {
+	public List<MinimumCallSetupDto> getMinimumCallSetupList(Integer contractId) {
 		logger.info("MinimumCallSetupDaoImpl -> getMinimumCallSetupList");
 		List<MinimumCallSetupDto> minimumCallSetupList = new ArrayList<MinimumCallSetupDto>();
 		minimumCallSetupList = sessionTemplate.selectList("minimumCallSetupSqlMap.getMinimumCallSetupList", contractId);
@@ -43,7 +43,7 @@ public class MinimumCallSetupDaoImpl implements MinimumCallSetupDao {
 	}
 
 	@Override
-	public MinimumCallSetupDto getMinimumCallSetupListById(Long hgMinCallAssignmentId) {
+	public MinimumCallSetupDto getMinimumCallSetupListById(Integer hgMinCallAssignmentId) {
 		logger.info("MinimumCallSetupDaoImpl -> getMinimumCallSetupListById");
 		MinimumCallSetupDto minimumCallSetupDto = new MinimumCallSetupDto();
 		minimumCallSetupDto = sessionTemplate.selectOne("minimumCallSetupSqlMap.getMinimumCallSetupListById", hgMinCallAssignmentId);

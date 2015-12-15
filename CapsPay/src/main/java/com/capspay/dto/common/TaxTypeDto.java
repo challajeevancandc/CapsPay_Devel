@@ -11,10 +11,10 @@ public class TaxTypeDto implements Serializable {
 	
 	private static final long serialVersionUID = 1L;
 
-	private Long taxTypeId;
+	private Integer taxTypeId;
 	private String taxType;
 	private String description;
-	private Long symmetryId;
+	private Integer symmetryId;
 	private String overHeadType;
 	private String costCodeOverheadType;
 	private String uploadFilesOverheadType;
@@ -39,11 +39,11 @@ public class TaxTypeDto implements Serializable {
 	private Date updateDateTime;
 	private Integer updateUser;
 
-	public Long getTaxTypeId() {
+	public Integer getTaxTypeId() {
 		return taxTypeId;
 	}
 
-	public void setTaxTypeId(Long taxTypeId) {
+	public void setTaxTypeId(Integer taxTypeId) {
 		this.taxTypeId = taxTypeId;
 	}
 
@@ -63,11 +63,11 @@ public class TaxTypeDto implements Serializable {
 		this.description = description;
 	}
 
-	public Long getSymmetryId() {
+	public Integer getSymmetryId() {
 		return symmetryId;
 	}
 
-	public void setSymmetryId(Long symmetryId) {
+	public void setSymmetryId(Integer symmetryId) {
 		this.symmetryId = symmetryId;
 	}
 

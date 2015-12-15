@@ -57,7 +57,7 @@ public class RestViolationRuleController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/restViolationRuleController/getRestViolationRuleEfectiveDateList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getRestViolationRuleEffectiveDates(final Long restViolationRuleId) throws Exception {
+	List<RulesEffectiveDateComboDto> getRestViolationRuleEffectiveDates(final Integer restViolationRuleId) throws Exception {
 		logger.info("RestViolationRuleController -> getRestViolationRuleEffectiveDates");
 		List<RulesEffectiveDateComboDto> restViolationRuleDtos = this.restViolationRuleService.getRestViolationRuleEffectiveDateList(restViolationRuleId);
 		return restViolationRuleDtos;
@@ -65,7 +65,7 @@ public class RestViolationRuleController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/restViolationRuleController/getRestViolationRuleDetails", method = RequestMethod.GET)
 	public @ResponseBody
-	RestViolationRuleDetailDto getRestViolationRuleDetails(final Long restViolationRuleId, final String effectiveDate) throws Exception {
+	RestViolationRuleDetailDto getRestViolationRuleDetails(final Integer restViolationRuleId, final String effectiveDate) throws Exception {
 		logger.info("RestViolationRuleController -> getOtRuleHeaderDetails");
 		return this.restViolationRuleService.getRestViolationRuleDetailsList(restViolationRuleId, effectiveDate);
 	}

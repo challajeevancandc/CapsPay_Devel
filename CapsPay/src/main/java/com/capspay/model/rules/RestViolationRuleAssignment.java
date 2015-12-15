@@ -24,19 +24,19 @@ public class RestViolationRuleAssignment implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Hg_Rest_Violation_Rule_Assignment_Id")
-	private Long restViolationRuleAssignmentId;
+	private Integer restViolationRuleAssignmentId;
 
 	@Column(name = "Contract_Id")
-	private Long contractId;
+	private Integer contractId;
 
 	@Column(name = "Union_Contract_Id")
-	private Long contractUnionId;
+	private Integer contractUnionId;
 
 	@Column(name = "Schedule_Id")
-	private Long contractUnionScheduleId;
+	private Integer contractUnionScheduleId;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Long contractUnionScheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 	@Column(name = "Contract_Type")
 	private String contractType;
@@ -66,7 +66,7 @@ public class RestViolationRuleAssignment implements Serializable {
 	private String dayOfWeek;*/
 
 	@Column(name = "Hg_Rest_Violation_Rule_Id")
-	private Long restViolationRuleId;
+	private Integer restViolationRuleId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -78,52 +78,52 @@ public class RestViolationRuleAssignment implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	/*
 	 * @Column(name = "idUnion_jurisdiction")
-	 * private Long hireLocationId;
+	 * private Integer hireLocationId;
 	 */
 
-	public Long getRestViolationRuleAssignmentId() {
+	public Integer getRestViolationRuleAssignmentId() {
 		return restViolationRuleAssignmentId;
 	}
 
 	public void setRestViolationRuleAssignmentId(
-			Long restViolationRuleAssignmentId) {
+			Integer restViolationRuleAssignmentId) {
 		this.restViolationRuleAssignmentId = restViolationRuleAssignmentId;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
-	public Long getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(Long contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getContractUnionScheduleId() {
+	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
 
-	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
 	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -199,11 +199,11 @@ public class RestViolationRuleAssignment implements Serializable {
 		this.dayOfWeek = dayOfWeek;
 	}*/
 
-	public Long getRestViolationRuleId() {
+	public Integer getRestViolationRuleId() {
 		return restViolationRuleId;
 	}
 
-	public void setRestViolationRuleId(Long restViolationRuleId) {
+	public void setRestViolationRuleId(Integer restViolationRuleId) {
 		this.restViolationRuleId = restViolationRuleId;
 	}
 
@@ -231,11 +231,11 @@ public class RestViolationRuleAssignment implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

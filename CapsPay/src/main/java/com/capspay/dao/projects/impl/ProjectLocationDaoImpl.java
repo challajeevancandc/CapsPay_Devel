@@ -29,7 +29,7 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ProjectLocationDto> getProjectLocationList(Long projectId, Integer isExternalUser) {
+	public List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser) {
 		logger.info("ProjectLocationDaoImpl -> getProjectLocationList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
@@ -45,7 +45,7 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	}
 
 	@Override
-	public void insertAllLocations(Long projectId, Integer updateUser) {
+	public void insertAllLocations(Integer projectId, Integer updateUser) {
 		logger.info("ProjectLocationDaoImpl -> insertAllLocations");
 		Map<String, Object> parameter = new HashMap<String, Object>();
 		parameter.put("updateUser", updateUser);
@@ -54,7 +54,7 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	}
 	
 	@Override
-	public List<LocationComboDto> getClientWorkLocationList(Long clientId, Integer isExternalUser) {
+	public List<LocationComboDto> getClientWorkLocationList(Integer clientId, Integer isExternalUser) {
 		logger.info("ProjectLocationDaoImpl -> getProjectLocationList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
@@ -63,7 +63,7 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	}
 
 	@Override
-	public Integer checkIsExistingZip(Long projectId, String zip, Long projectLocationId) {
+	public Integer checkIsExistingZip(Integer projectId, String zip, Integer projectLocationId) {
 		logger.info("ClientCoordinatorsDaoImpl -> checkDuplicateCoOrdinator");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);

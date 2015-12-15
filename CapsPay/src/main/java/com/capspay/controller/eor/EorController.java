@@ -83,7 +83,7 @@ public class EorController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/eorController/getEorStatusList", method = RequestMethod.GET)
-	public @ResponseBody List<EorStatusDto> getEorStatusList(Long eorId) throws Exception {
+	public @ResponseBody List<EorStatusDto> getEorStatusList(Integer eorId) throws Exception {
 		List<EorStatusDto> eorStatusList = null;
 		logger.info("EorController -> getEorStatusList");
 		try {

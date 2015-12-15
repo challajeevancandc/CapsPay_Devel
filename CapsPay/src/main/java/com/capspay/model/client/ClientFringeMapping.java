@@ -23,16 +23,16 @@ public class ClientFringeMapping implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Fr_Fringe_Mapping_Id")
-	private Long clientFringeMappingId;
+	private Integer clientFringeMappingId;
 
 	@Column(name = "Client_Id")
-	private Long clientId;
+	private Integer clientId;
 
 	@Column(name = "Fr_Fringe_Rule_Id")
-	private Long fringeRuleId;
+	private Integer fringeRuleId;
 
 	@Column(name = "Fr_Fringe_Type_Id")
-	private Long fringeTypeId;
+	private Integer fringeTypeId;
 
 	@Column(name = "Day_Keys")
 	private String dayKeys;
@@ -140,41 +140,41 @@ public class ClientFringeMapping implements Serializable {
 	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	@ManyToOne
 	@JoinColumn(name = "Fr_Fringe_Type_Id", insertable = false, updatable = false)
 	private FringeType fringeType;
 
-	public Long getClientFringeMappingId() {
+	public Integer getClientFringeMappingId() {
 		return clientFringeMappingId;
 	}
 
-	public void setClientFringeMappingId(Long clientFringeMappingId) {
+	public void setClientFringeMappingId(Integer clientFringeMappingId) {
 		this.clientFringeMappingId = clientFringeMappingId;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public Long getFringeRuleId() {
+	public Integer getFringeRuleId() {
 		return fringeRuleId;
 	}
 
-	public void setFringeRuleId(Long fringeRuleId) {
+	public void setFringeRuleId(Integer fringeRuleId) {
 		this.fringeRuleId = fringeRuleId;
 	}
 
-	public Long getFringeTypeId() {
+	public Integer getFringeTypeId() {
 		return fringeTypeId;
 	}
 
-	public void setFringeTypeId(Long fringeTypeId) {
+	public void setFringeTypeId(Integer fringeTypeId) {
 		this.fringeTypeId = fringeTypeId;
 	}
 
@@ -458,11 +458,11 @@ public class ClientFringeMapping implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

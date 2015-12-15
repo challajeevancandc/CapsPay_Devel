@@ -7,8 +7,8 @@ public class RestViolationRuleDetailDto implements Serializable {
 
 	private static final long serialVersionUID = -6656832648497265247L;
 
-	private Long restViolationRuleDetailId;
-	private Long restViolationRuleId;
+	private Integer restViolationRuleDetailId;
+	private Integer restViolationRuleId;
 	private BigDecimal band1Daily;
 	private Integer interval;
 	private BigDecimal band2Daily;
@@ -47,19 +47,19 @@ public class RestViolationRuleDetailDto implements Serializable {
 	private String effectiveDate;
 	private Integer deleted;
 
-	public Long getRestViolationRuleDetailId() {
+	public Integer getRestViolationRuleDetailId() {
 		return restViolationRuleDetailId;
 	}
 
-	public void setRestViolationRuleDetailId(Long restViolationRuleDetailId) {
+	public void setRestViolationRuleDetailId(Integer restViolationRuleDetailId) {
 		this.restViolationRuleDetailId = restViolationRuleDetailId;
 	}
 
-	public Long getRestViolationRuleId() {
+	public Integer getRestViolationRuleId() {
 		return restViolationRuleId;
 	}
 
-	public void setRestViolationRuleId(Long restViolationRuleId) {
+	public void setRestViolationRuleId(Integer restViolationRuleId) {
 		this.restViolationRuleId = restViolationRuleId;
 	}
 

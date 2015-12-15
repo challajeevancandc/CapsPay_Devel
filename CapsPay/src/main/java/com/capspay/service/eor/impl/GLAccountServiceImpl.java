@@ -84,7 +84,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 }
 
     @Override
-    public Long getTotalGLAccount(String filterParam) throws Exception {
+    public Integer getTotalGLAccount(String filterParam) throws Exception {
 	logger.info("GLAccountServiceImpl -> getTotalGLAccount");
 	try {
 	    StringBuilder filterParams = getFilterParams(filterParam);

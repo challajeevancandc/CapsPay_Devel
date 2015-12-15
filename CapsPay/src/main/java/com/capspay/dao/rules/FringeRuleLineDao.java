@@ -11,13 +11,13 @@ import com.capspay.model.rules.FringeRuleLineDetail;
 
 public interface FringeRuleLineDao {
 	
-	List<FringeRuleLineDto> getFringeRuleLineList(Long fringeRuleId);
+	List<FringeRuleLineDto> getFringeRuleLineList(Integer fringeRuleId);
 
-	FringeRuleLineDetailDto getFringeRuleLineDetails(Long fringeLineId, Date effectiveDate);
+	FringeRuleLineDetailDto getFringeRuleLineDetails(Integer fringeLineId, Date effectiveDate);
 
 	FringeRuleLine saveOrUpdateFringeRuleLine(FringeRuleLine fringeRuleLine);
 	
 	FringeRuleLineDetail saveOrUpdateFringeRuleLineDetail(FringeRuleLineDetail fringeRuleLineDetail);
 	
-	List<RulesEffectiveDateComboDto> getFringeLineEffectiveDateList(Long fringeLineId);
+	List<RulesEffectiveDateComboDto> getFringeLineEffectiveDateList(Integer fringeLineId);
 }

@@ -11,7 +11,7 @@ public interface TrackingKeySetService {
 
 	TrackingKeySetDto saveOrUpdateTrackingKeySet(TrackingKeySetDto trackingKeySetDto) throws Exception;
 
-	List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) throws Exception;
+	List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Integer trackingKeySetId) throws Exception;
 
 	List<TrackingKeySetComboDto> getTrackingKeySetComboList() throws Exception;
 }

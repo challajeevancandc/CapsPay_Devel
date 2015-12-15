@@ -8,8 +8,8 @@ public class MpRuleHeaderDetailDto implements Serializable {
 
 	private static final long serialVersionUID = -6057486647987393417L;
 
-	private Long mpRuleMealId;
-	private Long mpRuleDetailId;
+	private Integer mpRuleMealId;
+	private Integer mpRuleDetailId;
 	private Integer mealNumber;
 	private Integer mealIntervals;
 	private String mealInterval1Code;
@@ -35,22 +35,22 @@ public class MpRuleHeaderDetailDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
-	private Long updateUser;
+	private Integer updateUser;
 	
 
-	public Long getMpRuleMealId() {
+	public Integer getMpRuleMealId() {
 		return mpRuleMealId;
 	}
 
-	public void setMpRuleMealId(Long mpRuleMealId) {
+	public void setMpRuleMealId(Integer mpRuleMealId) {
 		this.mpRuleMealId = mpRuleMealId;
 	}
 
-	public Long getMpRuleDetailId() {
+	public Integer getMpRuleDetailId() {
 		return mpRuleDetailId;
 	}
 
-	public void setMpRuleDetailId(Long mpRuleDetailId) {
+	public void setMpRuleDetailId(Integer mpRuleDetailId) {
 		this.mpRuleDetailId = mpRuleDetailId;
 	}
 
@@ -254,11 +254,11 @@ public class MpRuleHeaderDetailDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 

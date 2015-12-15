@@ -65,7 +65,7 @@ public class MpRuleDaoImpl implements MpRuleDao {
 	
 	
 	@Override
-	public List<Object> getMpRulesEffectiveDates(final Long mpRuleId) {
+	public List<Object> getMpRulesEffectiveDates(final Integer mpRuleId) {
 		logger.info("MpRuleDaoImpl -> getMpRulesEffectiveDateList");
 		List<Object> resultList = new ArrayList<Object>();
 		try {
@@ -80,13 +80,13 @@ public class MpRuleDaoImpl implements MpRuleDao {
 
 	
 	@Override
-	public List<MpRuleHeaderDetailDto> getMpHeaderDetails(Long mpRuleMealId) {
+	public List<MpRuleHeaderDetailDto> getMpHeaderDetails(Integer mpRuleMealId) {
 		logger.info("MpRuleDaoImpl -> getMpHeaderDetails");
 		return sessionTemplate.selectList("mpRuleHeaderDetailSqlMap.getMpRuleHeaderDetailListById", mpRuleMealId);
 	}
 
 	@Override
-	public MpRuleHeaderDto getMpHeader(Long mpRuleId, String effectiveDate) {
+	public MpRuleHeaderDto getMpHeader(Integer mpRuleId, String effectiveDate) {
 		logger.info("MpRuleDaoImpl -> getMpHeader");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("mpRuleId", mpRuleId);
