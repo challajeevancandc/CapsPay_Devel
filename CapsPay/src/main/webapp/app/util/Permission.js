@@ -3,8 +3,8 @@ Ext.define('CapsPay.util.Permission', {
 	singleton : true,
 	config : {
 		//for external client settings
-		isClientUser : false,
-		isProjectUser : false,
+		//isClientUser : false,
+		//isProjectUser : false,
 		isMasterAdmin : false,
 		userSecurablesList : null,
 		userRolesList : null

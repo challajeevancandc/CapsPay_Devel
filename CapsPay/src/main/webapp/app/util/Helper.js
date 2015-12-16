@@ -35,6 +35,10 @@ Ext.define('CapsPay.util.Helper', {
 		defaultPageSize : 20,
 		appLogo : 'resources/images/logo.png',
 		loginUserId : 8264,
+		externalUse : true,
+		currentClientData : {},
+		currentProjectData : {},
+		loginData : {},
 		//variable is used as global
 		eorId : 0,
 		clientId : 0,
@@ -43,17 +47,133 @@ Ext.define('CapsPay.util.Helper', {
 		batchType : null,
 		trackingKeySetId : 0,
 		contractType : '',
-		isVenueClient : false,
+		//isVenueClient : false,
 		isAdminApp : true,
 		//for external client settings
-		isClientUser : false,
-		isProjectUser : false,
-		isMasterAdmin : false
+		//isClientUser : false,
+		//isProjectUser : false,
+		//isMasterAdmin : false,
+		timecardSearchEorEmployee : ""
+		
 	},
 	constructor : function(config) {
 		this.initConfig(config);
 						
 	},
+	/*
+	 * returns a string to indicate the user type
+	 * <ul>
+	 * <li> I - internal user
+	 * <li> C - client user
+	 * <li> P - project user
+	 * </ul>
+	 */
+	getUserType : function() {
+		var type = "I";
+		if (Helper.isProjectUser()) {
+			type = "P";
+		} else {
+			if (Helper.isClientUser()) {
+				type = "C";
+			}
+		}
+		return type;
+	},
+	
+	/*
+	 * returns true if the project type is set to 'venue'
+	 */
+	isVenueClient : function() {
+		var isVenueClient = false;
+		if ((Helper.getCurrentClientData() != null)
+		&& (Helper.getCurrentClientData().clientType != null)
+		&& ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase())) {
+			isVenueClient = true;
+		}
+		if (!isVenueClient && ((Helper.getCurrentProjectData() != null)
+		&& (Helper.getCurrentProjectData().contractType != null)
+		&& (("VENUE"== Helper.getCurrentProjectData().contractType.toUpperCase()) 
+				|| ("LIVE VENUE"== Helper.getCurrentProjectData().contractType.toUpperCase())) )) {
+			isVenueClient = true;
+		}
+		return isVenueClient;
+	},
+	
+	/*
+	 * returns true if the user has been defined as a 'client' user -
+	 * in other words, a user that is only authorized to view data from a single client,
+	 * where the client-id is stored in the user's login record. 
+	 */
+	isClientUser : function() {
+		var isClientUser = true;
+		var loginData = Helper.getLoginData();
+		if ( loginData != null) {
+			isClientUser = (parseInt(loginData.clientId) > 0) ? true : false;
+		}
+		return (isClientUser);
+	},
+	
+	/*
+	 * returns true if the user has been defined as a 'project' user -
+	 * in other words, a user that is only authorized to view data from a single project,
+	 * where the project-id is stored in the user's login record. 
+	 * 'Project' users are usually created automatically when an external user creates a batch,
+	 * but can be set up manually.
+	 */
+	 isProjectUser : function() {
+		var isProjectUser = true;
+		var loginData = Helper.getLoginData();
+		if ( loginData != null) {
+			isProjectUser = (Helper.isClientUser() && (parseInt(loginData.projectId) > 0)) ? true : false;
+		}
+		return (isProjectUser);
+	},
+	
+	/**
+	 * Checks if the client or card-type = venue.
+	 *
+	 * @return true, if is venue
+	 */
+	isVenue : function(clientType, timecardType) {
+		var isVenue = false;
+		if ("VENUE" == clientType.toUpperCase()) {
+			isVenue = true;
+		}
+		if (!isVenue && ("VENUE" == timecardType.toUpperCase())) {
+			isVenue = true;
+		}
+		return isVenue;
+	},
+	
+	/*
+	 * returns true if the passed status is 'Open'
+	 */
+	isOpen : function(status) {
+		var isOpen = false;
+		if ((status != null)
+		&& (status.length > 0)
+		&& (status.toLowerCase().startsWith("open") 
+				 || ((!Helper.isClientUser() && (status.toLowerCase().startsWith("submitted") || "InReview".toUpperCase() == status.toUpperCase())))))
+		{
+			isOpen = true;
+		}
+		return isOpen;
+	},
+	/*
+	isOpen : function(status) {
+		if (status != null
+				&& status != undefined
+				&& status.length > 0
+				&& (status.toLowerCase().indexOf('open') != -1 || (!Helper
+						.getIsClientUser() && (status
+						.toLowerCase().indexOf('submitted') != -1 || status
+						.toLowerCase().indexOf(
+								"InReview".toLowerCase()) != -1)))) {
+			return true;
+		}
+
+		return false;
+	},*/
 	
 	//Common Function to Show Screen if not openend as tab item
 	showScreen : function(nodeTxt, titleText, icon, xtypeofview, viewController, searchText) {
