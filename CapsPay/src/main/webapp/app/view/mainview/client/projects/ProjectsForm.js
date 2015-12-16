@@ -170,6 +170,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '20%',
 			decimalPrecision : 0,
 			margin : '0 0 0 10',
+			reference : 'cmbZip1',
 			name : 'locationZip1'
 		}, {
 			xtype : 'hiddenfield',
@@ -209,6 +210,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '20%',
 			decimalPrecision : 0,
 			margin : '0 0 0 10',
+			reference : 'cmbZip2',
 			name : 'locationZip2'
 		} ]
 	},
@@ -251,6 +253,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '20%',
 			decimalPrecision : 0,
 			margin : '0 0 0 10',
+			reference : 'cmbZip3',
 			name : 'locationZip3'
 		}, {
 			xtype : 'hiddenfield',
@@ -290,6 +293,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '20%',
 			decimalPrecision : 0,
 			margin : '0 0 0 10',
+			reference : 'cmbZip4',
 			name : 'locationZip4'
 		} ]
 	},
@@ -686,7 +690,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			labelWidth : 140,
 			width : '25%',
 			maxWidth : 250,
-			valueField : 'value',
+			valueField : 'lookupId',
 			displayField : 'value',
 			queryMode : 'local',
 			forceSelection : true,

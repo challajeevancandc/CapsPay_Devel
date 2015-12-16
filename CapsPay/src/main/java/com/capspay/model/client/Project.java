@@ -118,8 +118,8 @@ public class Project implements Serializable {
 	@Column(name = "Is_Use_Costcode_Mapping")
 	private int isUseCostCodeMapping;
 
-/*	@Column(name = "am_dept")
-	private String amDepartment;*/
+	@Column(name = "Dept_Lkp_Id")
+	private Integer departmentId;
 
 	@Column(name = "Default_Work_Zone")
 	private String defaultWorkZone;
@@ -494,13 +494,13 @@ public class Project implements Serializable {
 		this.isUseCostCodeMapping = isUseCostCodeMapping;
 	}
 
-/*	public String getAmDepartment() {
-		return amDepartment;
+	public Integer getDepartmentId() {
+	    return departmentId;
 	}
 
-	public void setAmDepartment(String amDepartment) {
-		this.amDepartment = amDepartment;
-	}*/
+	public void setDepartmentId(Integer departmentId) {
+	    this.departmentId = departmentId;
+	}
 
 	public String getDefaultWorkZone() {
 		return defaultWorkZone;

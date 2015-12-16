@@ -69,7 +69,8 @@
 		        COALESCE(t1.hire_location_Id, '') AS hireLocationId,
 		        t1.wcomp_type_code AS workersCompensationTypeCode,
 		        t1.is_allow_pay_below_scale AS isAllowPayBelowScale,
-		        <!-- t1.am_dept AS amDepartment, -->
+		        t1.dept_lkp_id AS departmentId,
+            	dpt.value AS amDepartment,
 		        COALESCE(t1.default_work_zone, '') AS defaultWorkZone,
 		        COALESCE(t1.is_default_on_prod, '0') AS isDefaulOnProd,
 		        COALESCE(t1.default_time_in, '0') AS defaultTimeIn,
@@ -108,6 +109,7 @@
 		        LEFT OUTER JOIN capspay.sys_security_user sys ON sys.security_user_id = t1.updated_by
 		        LEFT OUTER JOIN capspay.su_tracking_key_set tks ON t1.Tracking_Key_Set_Id = tks.Tracking_Key_Set_Id
 		                                                   AND tks.is_deleted = 0
+		        LEFT OUTER JOIN capspay.su_lookup dpt ON dpt.lookup_id = t1.dept_lkp_id AND dpt.is_deleted=0
 		WHERE   t1.is_deleted = 0
 		        AND t1.project_id = #{projectId}
 		ORDER BY pl.project_location_id

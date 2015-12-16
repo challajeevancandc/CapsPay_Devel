@@ -71,8 +71,8 @@
 	            t1.client_id AS clientId,
 	            COALESCE(t1.hire_location_id, '') AS hireLocationId,
 	            t1.is_allow_pay_below_scale AS isAllowPayBelowScale,
-				t1.cl_department_id AS departmentId,
-	            dpt.am_dept AS amDepartment,
+				t1.dept_lkp_id AS departmentId,
+            	dpt.value AS amDepartment,
 	            COALESCE(t1.default_work_zone, '') AS defaultWorkZone,
 	            COALESCE(t1.is_default_on_prod, '0') AS isDefaulOnProd,
 	            COALESCE(t1.default_time_in, '0') AS defaultTimeIn,
@@ -167,7 +167,7 @@
 	                                                AND loc3.RowNum = 3
 	            LEFT OUTER JOIN Proj_Loc AS loc4 ON loc4.Project_Id = t1.project_id
 	                                                AND loc4.RowNum = 4
-				LEFT OUTER JOIN CapsPay.Cl_Department dpt ON dpt.Cl_Department_Id = t1.cl_department_id AND dpt.Is_Deleted=0
+				LEFT OUTER JOIN capspay.su_lookup dpt ON dpt.lookup_id = t1.dept_lkp_id AND dpt.is_deleted=0
 	    WHERE   t1.is_deleted = 0
 	            AND t1.client_id = #{clientId}
 		ORDER BY t1.proj_name,

@@ -198,6 +198,12 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			hidden : true
 		// flex : 1,
 		}, {
+			text : 'Department Id',
+			dataIndex : 'departmentId',
+			minWidth : 100,
+			hidden : true
+		// flex : 1,
+		}, {
 			text : 'AmDept',
 			dataIndex : 'amDepartment',
 			minWidth : 100,
