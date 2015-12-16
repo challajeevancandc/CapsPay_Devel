@@ -17,7 +17,9 @@ public interface ClientBillingPoolDao {
 
 	List<ClientComboDto> getSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception;
 
-	List<ClientComboDto> getUnSubscribedClientList(Integer eorId) throws Exception;
+	List<ClientComboDto> getUnSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception;
 
-	void unSubscribeClients(Integer clientBillingPoolId, List<Integer> clientList);
+	void updatePoolBillingClient(ClientBillingPoolDto clientBillingPoolDto);
+	
+	void removeAllFromPoolBillingClient(Integer clientBillingPoolId, Integer updateUser);
 }

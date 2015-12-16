@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm
 {
 	xtype : 'form',
 	border : false,
-	reference : 'clientBillingPool',
+	reference : 'clientBillingPoolsForm',
 	items : [
 	/* hidden field is used to save the form */
 	{
@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm
 	{
 		xtype : 'form',
 		border : false,
-		reference : 'billingPoolClientSubscriber',
+		reference : 'billingPoolClientForm',
 		items : [{
     		xtype : 'customtextfield',
     		fieldLabel : 'ClientBillingPool Id',
@@ -109,7 +109,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm
         			autoDestroy : true,
         			proxy : {
         				type : 'ajax',
-        				url : 'clientsController/getBillingPoolClientItemSelectorList',
+        				url : 'clientBillingPoolController/getUnSubscribedClientList',
         				reader : {
         					type : 'json',
         					rootProperty : ''
@@ -121,8 +121,8 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm
                 name : 'clientId',
                 //allowBlank: false,
                 msgTarget: 'side',
-                fromTitle: 'Subscribed Clients',
-                toTitle: 'Unsubscribed Clients'
+                fromTitle: 'Unsubscribed Clients',
+                toTitle: 'Subscribed Clients'
             }
             ]
     	}

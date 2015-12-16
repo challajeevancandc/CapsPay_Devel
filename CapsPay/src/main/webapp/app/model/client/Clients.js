@@ -29,7 +29,11 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			},
 			{
-				name : 'amDept',
+				name : 'departmentId',
+				type : 'int'
+			},
+			{
+				name : 'amDepartment',
 				type : 'string'
 			},
 			{

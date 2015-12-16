@@ -16,7 +16,8 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer isUseShowMaint;
 	private Integer useCostcodeMapping;
 	private Integer ignorePremiumOt;
-	private String amDept;
+	private Integer departmentId;
+	private String amDepartment;
 	private Integer diskFormatId;
 	private Integer reportGroupId;
 	private Long costGroupId;
@@ -508,12 +509,20 @@ public class ClientHeaderComboDto implements Serializable {
 		this.ignorePremiumOt = ignorePremiumOt;
 	}
 
-	public String getAmDept() {
-		return amDept;
+	public Integer getDepartmentId() {
+	    return departmentId;
 	}
 
-	public void setAmDept(String amDept) {
-		this.amDept = amDept;
+	public void setDepartmentId(Integer departmentId) {
+	    this.departmentId = departmentId;
+	}
+
+	public String getAmDepartment() {
+	    return amDepartment;
+	}
+
+	public void setAmDepartment(String amDepartment) {
+	    this.amDepartment = amDepartment;
 	}
 
 	public Integer getDiskFormatId() {

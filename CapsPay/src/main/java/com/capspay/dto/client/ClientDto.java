@@ -4,548 +4,556 @@ import java.io.Serializable;
 import java.util.Date;
 
 public class ClientDto implements Serializable {
-	private static final long serialVersionUID = 2756616980932534265L;
-
-	private Integer 	clientId;
-	private String 	clientName;
-	private String 	clientType;
-	private Integer trackingKeySetId;
-	private String 	wcompTypeCode;
-	private String 	amDept;
-	private String 	userIdPrefix;
-	private String 	timeCardSow;
-	private String 	producersWeekSow;
-	private String 	clientCoordinatorEmail;
-	private String 	amCustomerNum;
-	private Integer	waiveMp;
-	private Integer ignorePremiumOt;
-	private Integer inclGoldHrsInWeeklyGty;
-	private Integer calcFringes;
-	private Integer calcTaxes;
-	private Integer useCostcodeMapping;
-	private Integer allowClientUse;
-	private String 	projectSpecialRule;
-	private Integer hideGrossFromProjectUser;
-	private Date 	startOfProducersWeek;
-	private Date 	startOfWorkPeriod;
-	private Integer unlockCommercialOccPayRates;
-	private Integer isAutoTimecardRefresh;
-	private Integer isAllowEmployeePunch;
-	private Integer isForceSuiOnRes;
-	private Integer isForceWcOnRes;
-	private Integer isForceNoFringeCalc;
-	private Integer isNoBillingCutoffs;
-	private Integer isNoBillFutaCr;
-	private Integer isSendCheckToClient;
-	private String 	checkStubDetail;
-	private String 	creditTerms;
-	private String 	creditLimit;
-	private Integer 	eorId;
-	private Integer 	clientParentId;
-	private Integer isUseShowMaint;
-	private Integer isCalcFlatPercent;
-	private Integer isActive;
-	private Integer 	reportGroupId;
-	private Integer 	diskFormatId;
-	private Integer 	costGroupId;
-	private Integer 	productLineId;
-	private Integer 	wcGroupId;
-	private String 	homeVenue;
-	private String 	externalClientId;
-	private Integer externalClientIdLen;
-	private Integer 	clientBillingPoolId;
-	private Date 	createDate;
-	private Integer wageBasePerClient;
-	private String 	feinNumber;
-	private Integer isSickTimeAccrual;
-	private Integer deleted = 0;
-	private Integer updateCount = 0;
-	private Date 	updateDatetime = new Date();
-	private Integer 	updateUser;
-	private Integer 	projectCount;
-	private Integer 	invoiceCount;
-	private Integer isEgnyte = 0;
-	private String  updateUserId;
-
-	public Integer getClientId() {
-		return clientId;
-	}
-
-	public void setClientId(Integer clientId) {
-		this.clientId = clientId;
-	}
-
-	public String getClientName() {
-		return clientName;
-	}
-
-	public void setClientName(String clientName) {
-		this.clientName = clientName;
-	}
-
-	public String getClientType() {
-		return clientType;
-	}
-
-	public void setClientType(String clientType) {
-		this.clientType = clientType;
-	}
-
-	public Integer getTrackingKeySetId() {
-		return trackingKeySetId;
-	}
-
-	public void setTrackingKeySetId(Integer trackingKeySetId) {
-		this.trackingKeySetId = trackingKeySetId;
-	}
-
-	public String getWcompTypeCode() {
-		return wcompTypeCode;
-	}
-
-	public void setWcompTypeCode(String wcompTypeCode) {
-		this.wcompTypeCode = wcompTypeCode;
-	}
-
-	public String getAmDept() {
-		return amDept;
-	}
-
-	public void setAmDept(String amDept) {
-		this.amDept = amDept;
-	}
-
-	public String getUserIdPrefix() {
-		return userIdPrefix;
-	}
-
-	public void setUserIdPrefix(String userIdPrefix) {
-		this.userIdPrefix = userIdPrefix;
-	}
-
-	public String getTimeCardSow() {
-		return timeCardSow;
-	}
-
-	public void setTimeCardSow(String timeCardSow) {
-		this.timeCardSow = timeCardSow;
-	}
-
-	public String getProducersWeekSow() {
-		return producersWeekSow;
-	}
-
-	public void setProducersWeekSow(String producersWeekSow) {
-		this.producersWeekSow = producersWeekSow;
-	}
-
-	public String getClientCoordinatorEmail() {
-		return clientCoordinatorEmail;
-	}
-
-	public void setClientCoordinatorEmail(String clientCoordinatorEmail) {
-		this.clientCoordinatorEmail = clientCoordinatorEmail;
-	}
-
-	public String getAmCustomerNum() {
-		return amCustomerNum;
-	}
-
-	public void setAmCustomerNum(String amCustomerNum) {
-		this.amCustomerNum = amCustomerNum;
-	}
-
-	public Integer getWaiveMp() {
-		return waiveMp;
-	}
-
-	public void setWaiveMp(Integer waiveMp) {
-		this.waiveMp = waiveMp;
-	}
-
-	public Integer getIgnorePremiumOt() {
-		return ignorePremiumOt;
-	}
-
-	public void setIgnorePremiumOt(Integer ignorePremiumOt) {
-		this.ignorePremiumOt = ignorePremiumOt;
-	}
-
-	public Integer getInclGoldHrsInWeeklyGty() {
-		return inclGoldHrsInWeeklyGty;
-	}
-
-	public void setInclGoldHrsInWeeklyGty(Integer inclGoldHrsInWeeklyGty) {
-		this.inclGoldHrsInWeeklyGty = inclGoldHrsInWeeklyGty;
-	}
-
-	public Integer getCalcFringes() {
-		return calcFringes;
-	}
-
-	public void setCalcFringes(Integer calcFringes) {
-		this.calcFringes = calcFringes;
-	}
-
-	public Integer getCalcTaxes() {
-		return calcTaxes;
-	}
-
-	public void setCalcTaxes(Integer calcTaxes) {
-		this.calcTaxes = calcTaxes;
-	}
-
-	public Integer getUseCostcodeMapping() {
-		return useCostcodeMapping;
-	}
-
-	public void setUseCostcodeMapping(Integer useCostcodeMapping) {
-		this.useCostcodeMapping = useCostcodeMapping;
-	}
-
-	public Integer getAllowClientUse() {
-		return allowClientUse;
-	}
-
-	public void setAllowClientUse(Integer allowClientUse) {
-		this.allowClientUse = allowClientUse;
-	}
-
-	public String getProjectSpecialRule() {
-		return projectSpecialRule;
-	}
-
-	public void setProjectSpecialRule(String projectSpecialRule) {
-		this.projectSpecialRule = projectSpecialRule;
-	}
-
-	public Integer getHideGrossFromProjectUser() {
-		return hideGrossFromProjectUser;
-	}
-
-	public void setHideGrossFromProjectUser(Integer hideGrossFromProjectUser) {
-		this.hideGrossFromProjectUser = hideGrossFromProjectUser;
-	}
-
-	public Date getStartOfProducersWeek() {
-		return startOfProducersWeek;
-	}
-
-	public void setStartOfProducersWeek(Date startOfProducersWeek) {
-		this.startOfProducersWeek = startOfProducersWeek;
-	}
-
-	public Date getStartOfWorkPeriod() {
-		return startOfWorkPeriod;
-	}
-
-	public void setStartOfWorkPeriod(Date startOfWorkPeriod) {
-		this.startOfWorkPeriod = startOfWorkPeriod;
-	}
-
-	public Integer getUnlockCommercialOccPayRates() {
-		return unlockCommercialOccPayRates;
-	}
-
-	public void setUnlockCommercialOccPayRates(
-			Integer unlockCommercialOccPayRates) {
-		this.unlockCommercialOccPayRates = unlockCommercialOccPayRates;
-	}
-
-	public Integer getIsAutoTimecardRefresh() {
-		return isAutoTimecardRefresh;
-	}
-
-	public void setIsAutoTimecardRefresh(Integer isAutoTimecardRefresh) {
-		this.isAutoTimecardRefresh = isAutoTimecardRefresh;
-	}
-
-	public Integer getIsAllowEmployeePunch() {
-		return isAllowEmployeePunch;
-	}
-
-	public void setIsAllowEmployeePunch(Integer isAllowEmployeePunch) {
-		this.isAllowEmployeePunch = isAllowEmployeePunch;
-	}
-
-	public Integer getIsForceSuiOnRes() {
-		return isForceSuiOnRes;
-	}
-
-	public void setIsForceSuiOnRes(Integer isForceSuiOnRes) {
-		this.isForceSuiOnRes = isForceSuiOnRes;
-	}
-
-	public Integer getIsForceWcOnRes() {
-		return isForceWcOnRes;
-	}
-
-	public void setIsForceWcOnRes(Integer isForceWcOnRes) {
-		this.isForceWcOnRes = isForceWcOnRes;
-	}
-
-	public Integer getIsForceNoFringeCalc() {
-		return isForceNoFringeCalc;
-	}
-
-	public void setIsForceNoFringeCalc(Integer isForceNoFringeCalc) {
-		this.isForceNoFringeCalc = isForceNoFringeCalc;
-	}
-
-	public Integer getIsNoBillingCutoffs() {
-		return isNoBillingCutoffs;
-	}
-
-	public void setIsNoBillingCutoffs(Integer isNoBillingCutoffs) {
-		this.isNoBillingCutoffs = isNoBillingCutoffs;
-	}
-
-	public Integer getIsNoBillFutaCr() {
-		return isNoBillFutaCr;
-	}
-
-	public void setIsNoBillFutaCr(Integer isNoBillFutaCr) {
-		this.isNoBillFutaCr = isNoBillFutaCr;
-	}
-
-	public Integer getIsSendCheckToClient() {
-		return isSendCheckToClient;
-	}
-
-	public void setIsSendCheckToClient(Integer isSendCheckToClient) {
-		this.isSendCheckToClient = isSendCheckToClient;
-	}
-
-	public String getCheckStubDetail() {
-		return checkStubDetail;
-	}
-
-	public void setCheckStubDetail(String checkStubDetail) {
-		this.checkStubDetail = checkStubDetail;
-	}
-
-	public String getCreditTerms() {
-		return creditTerms;
-	}
-
-	public void setCreditTerms(String creditTerms) {
-		this.creditTerms = creditTerms;
-	}
-
-	public String getCreditLimit() {
-		return creditLimit;
-	}
-
-	public void setCreditLimit(String creditLimit) {
-		this.creditLimit = creditLimit;
-	}
-
-	public Integer getEorId() {
-		return eorId;
-	}
-
-	public void setEorId(Integer eorId) {
-		this.eorId = eorId;
-	}
-
-	public Integer getClientParentId() {
-		return clientParentId;
-	}
-
-	public void setClientParentId(Integer clientParentId) {
-		this.clientParentId = clientParentId;
-	}
-
-	public Integer getIsUseShowMaint() {
-		return isUseShowMaint;
-	}
-
-	public void setIsUseShowMaint(Integer isUseShowMaint) {
-		this.isUseShowMaint = isUseShowMaint;
-	}
-
-	public Integer getIsCalcFlatPercent() {
-		return isCalcFlatPercent;
-	}
-
-	public void setIsCalcFlatPercent(Integer isCalcFlatPercent) {
-		this.isCalcFlatPercent = isCalcFlatPercent;
-	}
-
-	public Integer getIsActive() {
-		return isActive;
-	}
-
-	public void setIsActive(Integer isActive) {
-		this.isActive = isActive;
-	}
-
-	public Integer getReportGroupId() {
-		return reportGroupId;
-	}
-
-	public void setReportGroupId(Integer reportGroupId) {
-		this.reportGroupId = reportGroupId;
-	}
-
-	public Integer getDiskFormatId() {
-		return diskFormatId;
-	}
-
-	public void setDiskFormatId(Integer diskFormatId) {
-		this.diskFormatId = diskFormatId;
-	}
-
-	public Integer getCostGroupId() {
-		return costGroupId;
-	}
-
-	public void setCostGroupId(Integer costGroupId) {
-		this.costGroupId = costGroupId;
-	}
-
-	public Integer getProductLineId() {
-		return productLineId;
-	}
-
-	public void setProductLineId(Integer productLineId) {
-		this.productLineId = productLineId;
-	}
-
-	public Integer getWcGroupId() {
-		return wcGroupId;
-	}
-
-	public void setWcGroupId(Integer wcGroupId) {
-		this.wcGroupId = wcGroupId;
-	}
-
-	public String getHomeVenue() {
-		return homeVenue;
-	}
-
-	public void setHomeVenue(String homeVenue) {
-		this.homeVenue = homeVenue;
-	}
-
-	public String getExternalClientId() {
-		return externalClientId;
-	}
-
-	public void setExternalClientId(String externalClientId) {
-		this.externalClientId = externalClientId;
-	}
-
-	public Integer getExternalClientIdLen() {
-		return externalClientIdLen;
-	}
-
-	public void setExternalClientIdLen(Integer externalClientIdLen) {
-		this.externalClientIdLen = externalClientIdLen;
-	}
-
-	public Integer getClientBillingPoolId() {
-		return clientBillingPoolId;
-	}
-
-	public void setClientBillingPoolId(Integer clientBillingPoolId) {
-		this.clientBillingPoolId = clientBillingPoolId;
-	}
-
-	public Date getCreateDate() {
-		return createDate;
-	}
-
-	public void setCreateDate(Date createDate) {
-		this.createDate = createDate;
-	}
-
-	public Integer getWageBasePerClient() {
-		return wageBasePerClient;
-	}
-
-	public void setWageBasePerClient(Integer wageBasePerClient) {
-		this.wageBasePerClient = wageBasePerClient;
-	}
-
-	public String getFeinNumber() {
-		return feinNumber;
-	}
-
-	public void setFeinNumber(String feinNumber) {
-		this.feinNumber = feinNumber;
-	}
-
-	public Integer getIsSickTimeAccrual() {
-		return isSickTimeAccrual;
-	}
-
-	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
-		this.isSickTimeAccrual = isSickTimeAccrual;
-	}
-
-	public Integer getDeleted() {
-		return deleted;
-	}
-
-	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;		
-	}
-
-	public Integer getUpdateCount() {
-		return updateCount;
-	}
-
-	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
-	}
-
-	public Date getUpdateDatetime() {
-		return updateDatetime;
-	}
-
-	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
-	}
-
-	public Integer getUpdateUser() {
-		return updateUser;
-	}
-
-	public void setUpdateUser(Integer updateUser) {
-		this.updateUser = updateUser;
-	}
-
-	public Integer getProjectCount() {
-		return projectCount;
-	}
-
-	public void setProjectCount(Integer projectCount) {
-		this.projectCount = projectCount;
-	}
-
-	public Integer getInvoiceCount() {
-		return invoiceCount;
-	}
-
-	public void setInvoiceCount(Integer invoiceCount) {
-		this.invoiceCount = invoiceCount;
-	}
-
-	public Integer getIsEgnyte() {
-		return isEgnyte;
-	}
-
-	public void setIsEgnyte(Integer isEgnyte) {
-		this.isEgnyte = isEgnyte;
-	}
-
-	public String getUpdateUserId() {
-		return updateUserId;
-	}
-
-	public void setUpdateUserId(String updateUserId) {
-		this.updateUserId = updateUserId;
-	}
+    private static final long serialVersionUID = 2756616980932534265L;
+
+    private Integer clientId;
+    private String clientName;
+    private String clientType;
+    private Integer trackingKeySetId;
+    private String wcompTypeCode;
+    private Integer departmentId;
+    private String amDepartment;
+    private String userIdPrefix;
+    private String timeCardSow;
+    private String producersWeekSow;
+    private String clientCoordinatorEmail;
+    private String amCustomerNum;
+    private Integer waiveMp;
+    private Integer ignorePremiumOt;
+    private Integer inclGoldHrsInWeeklyGty;
+    private Integer calcFringes;
+    private Integer calcTaxes;
+    private Integer useCostcodeMapping;
+    private Integer allowClientUse;
+    private String projectSpecialRule;
+    private Integer hideGrossFromProjectUser;
+    private Date startOfProducersWeek;
+    private Date startOfWorkPeriod;
+    private Integer unlockCommercialOccPayRates;
+    private Integer isAutoTimecardRefresh;
+    private Integer isAllowEmployeePunch;
+    private Integer isForceSuiOnRes;
+    private Integer isForceWcOnRes;
+    private Integer isForceNoFringeCalc;
+    private Integer isNoBillingCutoffs;
+    private Integer isNoBillFutaCr;
+    private Integer isSendCheckToClient;
+    private String checkStubDetail;
+    private String creditTerms;
+    private String creditLimit;
+    private Integer eorId;
+    private Integer clientParentId;
+    private Integer isUseShowMaint;
+    private Integer isCalcFlatPercent;
+    private Integer isActive;
+    private Integer reportGroupId;
+    private Integer diskFormatId;
+    private Integer costGroupId;
+    private Integer productLineId;
+    private Integer wcGroupId;
+    private String homeVenue;
+    private String externalClientId;
+    private Integer externalClientIdLen;
+    private Integer clientBillingPoolId;
+    private Date createDate;
+    private Integer wageBasePerClient;
+    private String feinNumber;
+    private Integer isSickTimeAccrual;
+    private Integer deleted = 0;
+    private Integer updateCount = 0;
+    private Date updateDatetime = new Date();
+    private Integer updateUser;
+    private Integer projectCount;
+    private Integer invoiceCount;
+    private Integer isEgnyte = 0;
+    private String updateUserId;
+
+    public Integer getClientId() {
+	return clientId;
+    }
+
+    public void setClientId(Integer clientId) {
+	this.clientId = clientId;
+    }
+
+    public String getClientName() {
+	return clientName;
+    }
+
+    public void setClientName(String clientName) {
+	this.clientName = clientName;
+    }
+
+    public String getClientType() {
+	return clientType;
+    }
+
+    public void setClientType(String clientType) {
+	this.clientType = clientType;
+    }
+
+    public Integer getTrackingKeySetId() {
+	return trackingKeySetId;
+    }
+
+    public void setTrackingKeySetId(Integer trackingKeySetId) {
+	this.trackingKeySetId = trackingKeySetId;
+    }
+
+    public String getWcompTypeCode() {
+	return wcompTypeCode;
+    }
+
+    public void setWcompTypeCode(String wcompTypeCode) {
+	this.wcompTypeCode = wcompTypeCode;
+    }
+
+    public Integer getDepartmentId() {
+        return departmentId;
+    }
+
+    public void setDepartmentId(Integer departmentId) {
+        this.departmentId = departmentId;
+    }
+
+    public String getAmDepartment() {
+        return amDepartment;
+    }
+
+    public void setAmDepartment(String amDepartment) {
+        this.amDepartment = amDepartment;
+    }
+
+    public String getUserIdPrefix() {
+	return userIdPrefix;
+    }
+
+    public void setUserIdPrefix(String userIdPrefix) {
+	this.userIdPrefix = userIdPrefix;
+    }
+
+    public String getTimeCardSow() {
+	return timeCardSow;
+    }
+
+    public void setTimeCardSow(String timeCardSow) {
+	this.timeCardSow = timeCardSow;
+    }
+
+    public String getProducersWeekSow() {
+	return producersWeekSow;
+    }
+
+    public void setProducersWeekSow(String producersWeekSow) {
+	this.producersWeekSow = producersWeekSow;
+    }
+
+    public String getClientCoordinatorEmail() {
+	return clientCoordinatorEmail;
+    }
+
+    public void setClientCoordinatorEmail(String clientCoordinatorEmail) {
+	this.clientCoordinatorEmail = clientCoordinatorEmail;
+    }
+
+    public String getAmCustomerNum() {
+	return amCustomerNum;
+    }
+
+    public void setAmCustomerNum(String amCustomerNum) {
+	this.amCustomerNum = amCustomerNum;
+    }
+
+    public Integer getWaiveMp() {
+	return waiveMp;
+    }
+
+    public void setWaiveMp(Integer waiveMp) {
+	this.waiveMp = waiveMp;
+    }
+
+    public Integer getIgnorePremiumOt() {
+	return ignorePremiumOt;
+    }
+
+    public void setIgnorePremiumOt(Integer ignorePremiumOt) {
+	this.ignorePremiumOt = ignorePremiumOt;
+    }
+
+    public Integer getInclGoldHrsInWeeklyGty() {
+	return inclGoldHrsInWeeklyGty;
+    }
+
+    public void setInclGoldHrsInWeeklyGty(Integer inclGoldHrsInWeeklyGty) {
+	this.inclGoldHrsInWeeklyGty = inclGoldHrsInWeeklyGty;
+    }
+
+    public Integer getCalcFringes() {
+	return calcFringes;
+    }
+
+    public void setCalcFringes(Integer calcFringes) {
+	this.calcFringes = calcFringes;
+    }
+
+    public Integer getCalcTaxes() {
+	return calcTaxes;
+    }
+
+    public void setCalcTaxes(Integer calcTaxes) {
+	this.calcTaxes = calcTaxes;
+    }
+
+    public Integer getUseCostcodeMapping() {
+	return useCostcodeMapping;
+    }
+
+    public void setUseCostcodeMapping(Integer useCostcodeMapping) {
+	this.useCostcodeMapping = useCostcodeMapping;
+    }
+
+    public Integer getAllowClientUse() {
+	return allowClientUse;
+    }
+
+    public void setAllowClientUse(Integer allowClientUse) {
+	this.allowClientUse = allowClientUse;
+    }
+
+    public String getProjectSpecialRule() {
+	return projectSpecialRule;
+    }
+
+    public void setProjectSpecialRule(String projectSpecialRule) {
+	this.projectSpecialRule = projectSpecialRule;
+    }
+
+    public Integer getHideGrossFromProjectUser() {
+	return hideGrossFromProjectUser;
+    }
+
+    public void setHideGrossFromProjectUser(Integer hideGrossFromProjectUser) {
+	this.hideGrossFromProjectUser = hideGrossFromProjectUser;
+    }
+
+    public Date getStartOfProducersWeek() {
+	return startOfProducersWeek;
+    }
+
+    public void setStartOfProducersWeek(Date startOfProducersWeek) {
+	this.startOfProducersWeek = startOfProducersWeek;
+    }
+
+    public Date getStartOfWorkPeriod() {
+	return startOfWorkPeriod;
+    }
+
+    public void setStartOfWorkPeriod(Date startOfWorkPeriod) {
+	this.startOfWorkPeriod = startOfWorkPeriod;
+    }
+
+    public Integer getUnlockCommercialOccPayRates() {
+	return unlockCommercialOccPayRates;
+    }
+
+    public void setUnlockCommercialOccPayRates(Integer unlockCommercialOccPayRates) {
+	this.unlockCommercialOccPayRates = unlockCommercialOccPayRates;
+    }
+
+    public Integer getIsAutoTimecardRefresh() {
+	return isAutoTimecardRefresh;
+    }
+
+    public void setIsAutoTimecardRefresh(Integer isAutoTimecardRefresh) {
+	this.isAutoTimecardRefresh = isAutoTimecardRefresh;
+    }
+
+    public Integer getIsAllowEmployeePunch() {
+	return isAllowEmployeePunch;
+    }
+
+    public void setIsAllowEmployeePunch(Integer isAllowEmployeePunch) {
+	this.isAllowEmployeePunch = isAllowEmployeePunch;
+    }
+
+    public Integer getIsForceSuiOnRes() {
+	return isForceSuiOnRes;
+    }
+
+    public void setIsForceSuiOnRes(Integer isForceSuiOnRes) {
+	this.isForceSuiOnRes = isForceSuiOnRes;
+    }
+
+    public Integer getIsForceWcOnRes() {
+	return isForceWcOnRes;
+    }
+
+    public void setIsForceWcOnRes(Integer isForceWcOnRes) {
+	this.isForceWcOnRes = isForceWcOnRes;
+    }
+
+    public Integer getIsForceNoFringeCalc() {
+	return isForceNoFringeCalc;
+    }
+
+    public void setIsForceNoFringeCalc(Integer isForceNoFringeCalc) {
+	this.isForceNoFringeCalc = isForceNoFringeCalc;
+    }
+
+    public Integer getIsNoBillingCutoffs() {
+	return isNoBillingCutoffs;
+    }
+
+    public void setIsNoBillingCutoffs(Integer isNoBillingCutoffs) {
+	this.isNoBillingCutoffs = isNoBillingCutoffs;
+    }
+
+    public Integer getIsNoBillFutaCr() {
+	return isNoBillFutaCr;
+    }
+
+    public void setIsNoBillFutaCr(Integer isNoBillFutaCr) {
+	this.isNoBillFutaCr = isNoBillFutaCr;
+    }
+
+    public Integer getIsSendCheckToClient() {
+	return isSendCheckToClient;
+    }
+
+    public void setIsSendCheckToClient(Integer isSendCheckToClient) {
+	this.isSendCheckToClient = isSendCheckToClient;
+    }
+
+    public String getCheckStubDetail() {
+	return checkStubDetail;
+    }
+
+    public void setCheckStubDetail(String checkStubDetail) {
+	this.checkStubDetail = checkStubDetail;
+    }
+
+    public String getCreditTerms() {
+	return creditTerms;
+    }
+
+    public void setCreditTerms(String creditTerms) {
+	this.creditTerms = creditTerms;
+    }
+
+    public String getCreditLimit() {
+	return creditLimit;
+    }
+
+    public void setCreditLimit(String creditLimit) {
+	this.creditLimit = creditLimit;
+    }
+
+    public Integer getEorId() {
+	return eorId;
+    }
+
+    public void setEorId(Integer eorId) {
+	this.eorId = eorId;
+    }
+
+    public Integer getClientParentId() {
+	return clientParentId;
+    }
+
+    public void setClientParentId(Integer clientParentId) {
+	this.clientParentId = clientParentId;
+    }
+
+    public Integer getIsUseShowMaint() {
+	return isUseShowMaint;
+    }
+
+    public void setIsUseShowMaint(Integer isUseShowMaint) {
+	this.isUseShowMaint = isUseShowMaint;
+    }
+
+    public Integer getIsCalcFlatPercent() {
+	return isCalcFlatPercent;
+    }
+
+    public void setIsCalcFlatPercent(Integer isCalcFlatPercent) {
+	this.isCalcFlatPercent = isCalcFlatPercent;
+    }
+
+    public Integer getIsActive() {
+	return isActive;
+    }
+
+    public void setIsActive(Integer isActive) {
+	this.isActive = isActive;
+    }
+
+    public Integer getReportGroupId() {
+	return reportGroupId;
+    }
+
+    public void setReportGroupId(Integer reportGroupId) {
+	this.reportGroupId = reportGroupId;
+    }
+
+    public Integer getDiskFormatId() {
+	return diskFormatId;
+    }
+
+    public void setDiskFormatId(Integer diskFormatId) {
+	this.diskFormatId = diskFormatId;
+    }
+
+    public Integer getCostGroupId() {
+	return costGroupId;
+    }
+
+    public void setCostGroupId(Integer costGroupId) {
+	this.costGroupId = costGroupId;
+    }
+
+    public Integer getProductLineId() {
+	return productLineId;
+    }
+
+    public void setProductLineId(Integer productLineId) {
+	this.productLineId = productLineId;
+    }
+
+    public Integer getWcGroupId() {
+	return wcGroupId;
+    }
+
+    public void setWcGroupId(Integer wcGroupId) {
+	this.wcGroupId = wcGroupId;
+    }
+
+    public String getHomeVenue() {
+	return homeVenue;
+    }
+
+    public void setHomeVenue(String homeVenue) {
+	this.homeVenue = homeVenue;
+    }
+
+    public String getExternalClientId() {
+	return externalClientId;
+    }
+
+    public void setExternalClientId(String externalClientId) {
+	this.externalClientId = externalClientId;
+    }
+
+    public Integer getExternalClientIdLen() {
+	return externalClientIdLen;
+    }
+
+    public void setExternalClientIdLen(Integer externalClientIdLen) {
+	this.externalClientIdLen = externalClientIdLen;
+    }
+
+    public Integer getClientBillingPoolId() {
+	return clientBillingPoolId;
+    }
+
+    public void setClientBillingPoolId(Integer clientBillingPoolId) {
+	this.clientBillingPoolId = clientBillingPoolId;
+    }
+
+    public Date getCreateDate() {
+	return createDate;
+    }
+
+    public void setCreateDate(Date createDate) {
+	this.createDate = createDate;
+    }
+
+    public Integer getWageBasePerClient() {
+	return wageBasePerClient;
+    }
+
+    public void setWageBasePerClient(Integer wageBasePerClient) {
+	this.wageBasePerClient = wageBasePerClient;
+    }
+
+    public String getFeinNumber() {
+	return feinNumber;
+    }
+
+    public void setFeinNumber(String feinNumber) {
+	this.feinNumber = feinNumber;
+    }
+
+    public Integer getIsSickTimeAccrual() {
+	return isSickTimeAccrual;
+    }
+
+    public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
+	this.isSickTimeAccrual = isSickTimeAccrual;
+    }
+
+    public Integer getDeleted() {
+	return deleted;
+    }
+
+    public void setDeleted(Integer deleted) {
+	this.deleted = deleted;
+    }
+
+    public Integer getUpdateCount() {
+	return updateCount;
+    }
+
+    public void setUpdateCount(Integer updateCount) {
+	this.updateCount = updateCount;
+    }
+
+    public Date getUpdateDatetime() {
+	return updateDatetime;
+    }
+
+    public void setUpdateDatetime(Date updateDatetime) {
+	this.updateDatetime = updateDatetime;
+    }
+
+    public Integer getUpdateUser() {
+	return updateUser;
+    }
+
+    public void setUpdateUser(Integer updateUser) {
+	this.updateUser = updateUser;
+    }
+
+    public Integer getProjectCount() {
+	return projectCount;
+    }
+
+    public void setProjectCount(Integer projectCount) {
+	this.projectCount = projectCount;
+    }
+
+    public Integer getInvoiceCount() {
+	return invoiceCount;
+    }
+
+    public void setInvoiceCount(Integer invoiceCount) {
+	this.invoiceCount = invoiceCount;
+    }
+
+    public Integer getIsEgnyte() {
+	return isEgnyte;
+    }
+
+    public void setIsEgnyte(Integer isEgnyte) {
+	this.isEgnyte = isEgnyte;
+    }
+
+    public String getUpdateUserId() {
+	return updateUserId;
+    }
+
+    public void setUpdateUserId(String updateUserId) {
+	this.updateUserId = updateUserId;
+    }
 
 }

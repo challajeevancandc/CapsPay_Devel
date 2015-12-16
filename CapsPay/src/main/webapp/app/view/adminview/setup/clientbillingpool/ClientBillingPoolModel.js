@@ -25,7 +25,21 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolMode
 				}
 			}
 		},
+		
 		subscribedClientList : {
+			model : 'CapsPay.model.client.Clients',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'clientBillingPoolController/getSubscribedClientList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		/*subscribedClientList : {
 			fields : [{name : 'clientId',type : 'string'},{name : 'clientName',type : 'string'},{name : 'amCustomerNum',type : 'string'}],
 			autoLoad : false,
 			autoDestroy : true,
@@ -49,7 +63,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolMode
 					type : 'json'
 				}
 			}
-		}
+		}*/
 	/*declaration end*/
 	}
 });

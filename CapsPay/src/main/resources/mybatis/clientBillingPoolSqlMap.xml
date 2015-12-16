@@ -51,7 +51,7 @@
 		       AND client_billing_pool_id = #{clientBillingPoolId}; 
     </select>
     
-    <select id="getUnSubscribedClientList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientComboDto">
+    <select id="getUnSubscribedClientList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientComboDto">
 		SELECT client_id AS clientId,
 		       client_name AS clientName,
 		       am_customer_num AS amCustomerNum,
@@ -59,6 +59,39 @@
 		FROM   capspay.cl_client
 		WHERE  is_deleted = 0
 			   AND eor_id = #{eorId}
-		       AND client_billing_pool_id IS NULL; 
+		       AND (client_billing_pool_id IS NULL OR client_billing_pool_id = #{clientBillingPoolId}); 
     </select>
+    
+    <update id="removeClientBillingPoolFromClientList" parameterType="java.util.Map">
+      UPDATE capspay.cl_client
+      SET	client_billing_pool_id = NULL,
+      		update_count = update_count + 1,
+      		updated_on = GETDATE(),
+      		updated_by = #{updateUser}
+      WHERE client_billing_pool_id = #{clientBillingPoolId}
+            <if test="clientIds != null">
+            AND client_id NOT IN ${clientIds}
+            </if>
+    </update>
+    
+    <update id="updateClientBillingPoolFromClientList" parameterType="java.util.Map">
+      UPDATE capspay.cl_client
+      SET	client_billing_pool_id = #{clientBillingPoolId},
+      		update_count = update_count + 1,
+      		updated_on = GETDATE(),
+      		updated_by = #{updateUser}
+      WHERE (client_billing_pool_id != #{clientBillingPoolId} OR client_billing_pool_id IS NULL)
+          	<if test="clientIds != null">
+          	AND client_id IN ${clientIds}
+          	</if>
+    </update>
+    
+    <update id="removeAllFromPoolBillingClient" parameterType="java.util.Map">
+      UPDATE capspay.cl_client
+      SET	client_billing_pool_id = NULL,
+      		update_count = update_count + 1,
+      		updated_on = GETDATE(),
+      		updated_by = #{updateUser}
+      WHERE client_billing_pool_id = #{clientBillingPoolId}
+    </update>
 </mapper>
