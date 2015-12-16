@@ -19,7 +19,7 @@ public class Batch implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Batch_Id")
-	private Integer batchId;
+	private Long batchId;
 
 	@Column(name = "Project_Id")
 	private Integer projectId;
@@ -168,11 +168,11 @@ public class Batch implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 

@@ -9,7 +9,7 @@ public class BatchDeductionDto implements Serializable {
     private static final long serialVersionUID = 3863304501277911250L;
 
     private Integer batchDeductionId;
-    private Integer batchId;
+    private Long batchId;
     private Integer deductionTypeId;
     private Date deductionDate;
     private Integer isBillableDeduction;
@@ -43,7 +43,6 @@ public class BatchDeductionDto implements Serializable {
     private String vendorZip;
     private String vendorCountry;
     private String deductionType;
-    private String batchStatus;
 
     public Integer getBatchDeductionId() {
 	return batchDeductionId;
@@ -53,11 +52,11 @@ public class BatchDeductionDto implements Serializable {
 	this.batchDeductionId = batchDeductionId;
     }
 
-    public Integer getBatchId() {
+    public Long getBatchId() {
 	return batchId;
     }
 
-    public void setBatchId(Integer batchId) {
+    public void setBatchId(Long batchId) {
 	this.batchId = batchId;
     }
 
@@ -316,13 +315,5 @@ public class BatchDeductionDto implements Serializable {
     public void setDeductionType(String deductionType) {
 	this.deductionType = deductionType;
     }
-
-	public String getBatchStatus() {
-		return batchStatus;
-	}
-
-	public void setBatchStatus(String batchStatus) {
-		this.batchStatus = batchStatus;
-	}
 
 }

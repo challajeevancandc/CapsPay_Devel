@@ -11,7 +11,7 @@ public interface BatchDeductionDao {
 	
 	public List<DeductionTypeDto> getDeductionTypeComboList(String lookup, Integer isUnionDeduction, Integer isAllowForBatch, Integer isAllowForTc, Integer isRestrictToClient);
 	
-	public List<BatchDeductionDto> getBatchDeductionList(Integer batchId);
+	public List<BatchDeductionDto> getBatchDeductionList(Long batchId);
 	
 	public BatchDeduction saveOrUpdateBatchDeduction(BatchDeduction batchDeduction);
 	
@@ -22,5 +22,7 @@ public interface BatchDeductionDao {
 	public Integer updateTimecardPercentageRateDeduction(TimecardDeductionDto timecardDeductionDto);
 	
 	public Integer insertTimecardPercentageRateDeduction(TimecardDeductionDto timecardDeductionDto);
+	
+	public String getBatchStatusById(Long batchId);
 
 }

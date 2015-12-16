@@ -20,7 +20,7 @@ public class TimecardDeductionDto implements Serializable {
     private Integer eorEmployeeGarnishmentId;
     private Integer eorEmployeeMinorTrustFundId;
     private Integer clientProductionJobNumberId;
-    private Date deductionDate;
+    private String deductionDate;
     private BigDecimal amount;
     private BigDecimal calculatedOn;
     private Integer isNotTaken;
@@ -48,7 +48,7 @@ public class TimecardDeductionDto implements Serializable {
     private Date updateDatetime;
     private Integer updateUser;
     private String userId;
-    private Integer batchId;
+    private Long batchId;
 
     public Integer getTimecardDeductionId() {
 	return timecardDeductionId;
@@ -122,15 +122,15 @@ public class TimecardDeductionDto implements Serializable {
 	this.clientProductionJobNumberId = clientProductionJobNumberId;
     }
 
-    public Date getDeductionDate() {
-	return deductionDate;
-    }
+    public String getDeductionDate() {
+		return deductionDate;
+	}
 
-    public void setDeductionDate(Date deductionDate) {
-	this.deductionDate = deductionDate;
-    }
+	public void setDeductionDate(String deductionDate) {
+		this.deductionDate = deductionDate;
+	}
 
-    public BigDecimal getAmount() {
+	public BigDecimal getAmount() {
 	return amount;
     }
 
@@ -346,11 +346,11 @@ public class TimecardDeductionDto implements Serializable {
 	this.userId = userId;
     }
 
-    public Integer getBatchId() {
+    public Long getBatchId() {
 	return batchId;
     }
 
-    public void setBatchId(Integer batchId) {
+    public void setBatchId(Long batchId) {
 	this.batchId = batchId;
     }
 

@@ -13,7 +13,7 @@ public class BatchFeeDto implements Serializable {
 	private static final long serialVersionUID = 6204894648181962308L;
 
 	private Integer batchFeeId;
-	private Integer batchId;
+	private Long batchId;
 	private Integer feeTypeId;
 	private Integer contractId;
 	private Integer unionLocalId;
@@ -81,7 +81,6 @@ public class BatchFeeDto implements Serializable {
 	private Integer tk8Required;
 	private Integer tk9Required;
 	private Integer tk10Required;
-	private String batchStatus;
 	
 	/*private BigDecimal minimumInvoiceAmount;
 	private BigDecimal minimumPersonInvoiceAmount;
@@ -99,11 +98,11 @@ public class BatchFeeDto implements Serializable {
 		this.batchFeeId = batchFeeId;
 	}
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 
@@ -611,14 +610,6 @@ public class BatchFeeDto implements Serializable {
 
 	public void setTk10Required(Integer tk10Required) {
 		this.tk10Required = tk10Required;
-	}
-
-	public String getBatchStatus() {
-		return batchStatus;
-	}
-
-	public void setBatchStatus(String batchStatus) {
-		this.batchStatus = batchStatus;
 	}
 	
 }

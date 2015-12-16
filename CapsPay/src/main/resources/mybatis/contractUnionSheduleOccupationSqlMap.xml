@@ -122,7 +122,7 @@
 		ORDER BY t1.occ_code;
      </select>
      
-    <select id="checkScheduleOccupationInUseInPayCard" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+    <select id="checkScheduleOccupationInUseInPayCard" parameterType="java.lang.Integer" resultType="java.lang.Long">
 		SELECT  MAX(t1.batch_id) AS inUse
 		FROM    capspay.tc_timecard_header t1
 		        INNER JOIN capspay.em_occupation t5 ON t5.occupation_id = t1.occupation_id
@@ -132,7 +132,7 @@
           
   	</select>
   
-   	<select id="checkScheduleOccupationInUseOnDay" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+   	<select id="checkScheduleOccupationInUseOnDay" parameterType="java.lang.Integer" resultType="java.lang.Long">
 		SELECT    MAX(t2.batch_id) AS inUse
 		FROM      capspay.tc_timecard_day t1
 		          INNER JOIN capspay.tc_timecard_header t2 ON t1.timecard_header_id = t2.timecard_header_id

@@ -27,7 +27,7 @@ public class BatchFeeDaoImpl implements BatchFeeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<BatchFeeDto> getBatchFeeList(final Integer batchId) {
+	public List<BatchFeeDto> getBatchFeeList(final Long batchId) {
 		logger.info("BatchFeeDaoImpl -> getBatchFeeList");
 		return sessionTemplate.selectList("batchFeeSqlMap.getBatchFeeList", batchId);
 	}
@@ -37,7 +37,7 @@ public class BatchFeeDaoImpl implements BatchFeeDao {
 		logger.info("BatchFeeDaoImpl -> saveOrUpdateBatchFee");
 		return entityManager.merge(batchFee);
 	}
-
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

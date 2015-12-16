@@ -7,9 +7,9 @@ import com.capspay.model.batch.BatchGrossCostCode;
 
 public interface BatchGrossCostCodeDao {
 
-	List<BatchGrossCostCodeDto> getBatchGrossCostCodeList(Integer batchId);
+	List<BatchGrossCostCodeDto> getBatchGrossCostCodeList(Long batchId);
 
 	BatchGrossCostCode saveOrUpdateBatchGrossCostCode(BatchGrossCostCode batchGrossCostCode);
 
-	/*public Integer checkDuplicateBatchGrossCostCode(Integer batchId);*/
+	/*public Integer checkDuplicateBatchGrossCostCode(Long batchId);*/
 }

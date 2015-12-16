@@ -13,7 +13,7 @@ public class BatchDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Integer batchId;
+	private Long batchId;
 	private Integer projectId;
 	private Integer officeId;
 	private Integer officeInvoiceId;
@@ -64,11 +64,11 @@ public class BatchDto implements Serializable {
 	private Date createDatetime;
 	private Integer updateUser;
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 

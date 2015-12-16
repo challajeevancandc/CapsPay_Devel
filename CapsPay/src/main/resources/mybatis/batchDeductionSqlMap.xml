@@ -4,6 +4,14 @@
 
 <mapper namespace="batchDeductionSqlMap">
     
+    <select id="getBatchStatusById" parameterType="java.lang.Long" resultType="java.lang.String">
+
+		SELECT batch_status
+		FROM   capspay.pa_batch
+		WHERE  batch_id = #{batchId}
+			AND is_deleted = 0
+    
+    </select>
     <select id="getDeductionTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.DeductionTypeDto">
     
 		SELECT  t1.deduction_type_id AS deductionTypeId,
@@ -55,7 +63,7 @@
 		ORDER BY t1.deduction_type ASC;
     </select>
     
-    <select id="getBatchDeductionList" parameterType="java.lang.Integer" resultType="com.capspay.dto.batch.BatchDeductionDto">
+    <select id="getBatchDeductionList" parameterType="java.lang.Long" resultType="com.capspay.dto.batch.BatchDeductionDto">
 		
 		SELECT  t1.batch_deduction_id AS batchDeductionId,
 		        t1.batch_id AS batchId,
@@ -150,7 +158,7 @@
 		        calc_by = #{calculateBy},
 		        calc_rate = 0 ,
 		        pr_vendor_id = #{vendorId},
-		        is_deleted =  #{is_deleted},
+		        is_deleted =  #{deleted},
 		        updated_on = GETDATE() ,
 		        updated_by = #{updateUser}
 		WHERE   drop_drop_batch_deduction_id = #{batchDeductionId}
@@ -207,7 +215,7 @@
                 calc_by = #{calculateBy},
                 calc_rate = #{calculateRate},
                 pr_vendor_id = #{vendorId},
-                is_deleted = #{is_deleted},
+                is_deleted = #{deleted},
                 updated_on = GETDATE(),
                 updated_by = #{updateUser}
         FROM    capspay.tc_timecard_deduction t1

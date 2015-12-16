@@ -6,7 +6,7 @@ public class BatchHeaderComboDto implements Serializable {
 
 	private static final long serialVersionUID = 8969082386938297837L;
 
-	private Integer batchId;
+	private Long batchId;
 	private Integer projectId;
 	private String batchType;
 	private String batchDescription;
@@ -15,11 +15,11 @@ public class BatchHeaderComboDto implements Serializable {
 	private String clientName;
 	private Integer eorId;
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 

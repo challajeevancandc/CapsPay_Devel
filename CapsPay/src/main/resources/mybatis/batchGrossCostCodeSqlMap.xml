@@ -4,7 +4,7 @@
 
 <mapper namespace="batchGrossCostCodeSqlMap">
 
-	<select id="getBatchGrossCostCodeList" parameterType="java.lang.Integer" resultType="com.capspay.dto.batch.BatchGrossCostCodeDto">
+	<select id="getBatchGrossCostCodeList" parameterType="java.lang.Long" resultType="com.capspay.dto.batch.BatchGrossCostCodeDto">
 		SELECT  t1.batch_gross_costcode_mapping_id AS batchGrossCostCodeId,
 		        COALESCE(t1.htg_pay_code, '') AS htgPayCode,
 		        COALESCE(t1.tk1_val, '') AS tk1Value,

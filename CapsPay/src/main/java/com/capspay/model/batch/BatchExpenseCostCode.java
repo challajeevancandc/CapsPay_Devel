@@ -21,7 +21,7 @@ public class BatchExpenseCostCode implements Serializable {
 	private Integer batchExpenseCostCodeId;
 
 	@Column(name = "Batch_Id")
-	private Integer batchId;
+	private Long batchId;
 
 	@Column(name = "Expense_Definition_Id")
 	private Integer expenseDefinitionId;
@@ -105,11 +105,11 @@ public class BatchExpenseCostCode implements Serializable {
 		this.batchExpenseCostCodeId = batchExpenseCostCodeId;
 	}
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 

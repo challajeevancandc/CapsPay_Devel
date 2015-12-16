@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,7 +34,7 @@ public class BatchDeductionController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchDeductionController/getBatchDeductionList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchDeductionDto> getBatchDeductionList(Integer batchId) throws Exception {
+	List<BatchDeductionDto> getBatchDeductionList(@RequestParam Long batchId) throws Exception {
 		logger.info("BatchDeductionController -> getBatchDeductionList");
 		return this.batchDeductionService.getBatchDeductionList(batchId);
 	}
@@ -43,6 +44,14 @@ public class BatchDeductionController extends ErrorHandlingController {
 	BatchDeductionDto saveOrUpdateBatchDeduction(@RequestBody BatchDeductionDto batchDeductionDto) throws Exception {
 		logger.info("BatchDeductionController -> saveOrUpdateBatchDeduction");
 		return this.batchDeductionService.saveOrUpdateBatchDeduction(batchDeductionDto);
+	}
+	
+	@RequestMapping(value = "/batchDeductionController/getBatchStatusById", method = RequestMethod.GET)
+	public @ResponseBody
+	String getBatchStatusById(@RequestParam Long batchId) throws Exception {
+		logger.info("BatchDeductionController -> getBatchStatusById");
+		String batchStatus = this.batchDeductionService.getBatchStatusById(batchId);
+		return batchStatus;
 	}
 
 	public void setBatchDeductionService(BatchDeductionService batchDeductionService) {

@@ -38,7 +38,6 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("batchType", batchType);
 		try {
 			if (batchStatus.isEmpty() && batchType.isEmpty()) {
-				logger.info("BatchDaoImpl -> getBatchHeaderComboList");
 				batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getProjectHeaderComboList", projectId);
 			} else {
 				logger.info("BatchDaoImpl -> getProjectHeaderComboListOpenBatch");
@@ -52,7 +51,7 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Integer batchId, final Integer eorId, final Integer clientId) {
+	public List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Integer clientId) {
 		logger.info("BatchDaoImpl -> getBatchHeaderComboByBatchNumber");
 		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();

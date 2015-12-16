@@ -61,13 +61,13 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	}
 
 	@Override
-	public Integer checkScheduleOccupationInUseInPayCard(final Integer contractUnionScheduleOccupationId) {
+	public Long checkScheduleOccupationInUseInPayCard(final Integer contractUnionScheduleOccupationId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> checkScheduleOccupationInUseInPayCard");
 		return sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseInPayCard", contractUnionScheduleOccupationId);
 	}
 
 	@Override
-	public Integer checkScheduleOccupationInUseOnDay(final Integer contractUnionScheduleOccupationId) {
+	public Long checkScheduleOccupationInUseOnDay(final Integer contractUnionScheduleOccupationId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> checkScheduleOccupationInUseOnDay");
 		return sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseOnDay", contractUnionScheduleOccupationId);
 	}
