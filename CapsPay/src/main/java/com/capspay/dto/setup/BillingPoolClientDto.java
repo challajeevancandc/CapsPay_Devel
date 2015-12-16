@@ -9,6 +9,7 @@ public class BillingPoolClientDto implements Serializable {
     private Integer clientId;
     private Integer clientBillingPoolId;
     private Integer updateUser;
+    private Integer updateCount;
 
     public Integer getClientId() {
 	return clientId;
@@ -32,6 +33,14 @@ public class BillingPoolClientDto implements Serializable {
 
     public void setUpdateUser(Integer updateUser) {
 	this.updateUser = updateUser;
+    }
+
+    public Integer getUpdateCount() {
+        return updateCount;
+    }
+
+    public void setUpdateCount(Integer updateCount) {
+        this.updateCount = updateCount;
     }
 
 }
