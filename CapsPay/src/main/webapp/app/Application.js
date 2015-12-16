@@ -232,28 +232,142 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenance',
 			  /*Reports*/
 			  'CapsPay.view.mainview.reports.reportmanager.ReportManager',
-              'CapsPay.view.mainview.reports.submitreports.SubmitReport'
+              'CapsPay.view.mainview.reports.submitreports.SubmitReport',
+              /*timecards view like hour card, crew card, venue card , sag card and extra card*/
+              'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard'
 			  
 			  
 	],
+	
+	getParameterByName : function(name) {
+	    name = name.replace(/[\[]/, "\\[").replace(/[\]]/, "\\]");
+	    var regex = new RegExp("[\\?&]" + name + "=([^&#]*)"),
+	        results = regex.exec(location.search);
+	    return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
+	},
+	
     launch: function () {
-       // function is used to update the layout after window resize
+    	var windowName = this.getParameterByName("windowName");
+      /* // function is used to update the layout after window resize
     	Ext.on('resize',function(){
     		Ext.ComponentQuery.query('#centerTabPanelItemId')[0].updateLayout();
-    	});
+    	});*/
    
-    	// It's important to note that this type of application could use
-        // any type of storage, i.e., Cookies, LocalStorage, etc.
-        var loggedIn;
-        // Check to see the current value of the localStorage key
-        loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
+    	if(windowName == "") {
+    		// Check to see the current value of the localStorage key
+            var loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
 
-        // This ternary operator determines the value of the TutorialLoggedIn key.
-        // If TutorialLoggedIn isn't true, we display the login window,
-        // otherwise, we display the main view
-		//Ext.widget(true ? 'app-main' : 'login');
-         Ext.widget(loggedIn ? 'app-main' : 'login');
-        
+            // This ternary operator determines the value of the TutorialLoggedIn key.
+            // If TutorialLoggedIn isn't true, we display the login window,
+            // otherwise, we display the main view
+    		//Ext.widget(true ? 'app-main' : 'login');
+             Ext.widget(loggedIn ? 'app-main' : 'login');
+    		
+    	} else {
+    		var payCardId = sessionStorage.getItem("tc_payCardId");
+			var timecardSearchEorEmployee = (sessionStorage.getItem("tc_timecardSearchEorEmployee") == null)? "Y" : sessionStorage.getItem("tc_timecardSearchEorEmployee");
+    		var isEmployeePunches = (sessionStorage.getItem("tc_allowEmployeePunches") == "1") ? true : false;
+    		var isForceNoFringeCalculation = (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1") ? true : false;
+			var timecardType = sessionStorage.getItem("tc_timecardType") ;
+			var contractType = sessionStorage.getItem("tc_contractType") ;
+			var clientType = sessionStorage.getItem("tc_clientType") ;
+			var wCompTypeCode = sessionStorage.getItem("tc_wComp") ;
+			var userId = sessionStorage.getItem("tc_userId") ;
+    		var venueShowMaint = sessionStorage.getItem("tc_venueUseShowMaint") ;
+    		var authSplitPercent = sessionStorage.getItem("tc_authSplitScreenPct") ;
+    		var authSplitUnit = sessionStorage.getItem("tc_authSplitScreenUnits") ;
+			if(timecardType == "C") {
+    			timecardType == "CREW";
+    		}
+    		if(timecardType == "C2") {
+    			timecardType == "CREW2";
+    		}
+    		if( contractType == null || contractType.length < 1) {
+    			contractType = "COMMERCIAL";
+    		}
+    		if( clientType == null || clientType.length < 1) {
+    			clientType = "";
+    		}
+    		if( wCompTypeCode == null || wCompTypeCode.length < 1) {
+    			wCompTypeCode = "";
+    		}
+    		if( userId == null || userId.length < 1) {
+    			Helper.setExternalUse(true);
+    			payCardId = 0;
+    		} else {
+    			Helper.setExternalUse(false);
+    		}
+    		
+    		if( venueShowMaint == null || venueShowMaint.length < 1) {
+    			if(Helper.isVenue(clientType, timecardType )) {
+    				venueShowMaint = "1";
+    			} else {
+    				venueShowMaint = "0";
+    			}
+    		}
+    		
+    		var ssnLabel = "";
+    		if(Helper.isVenue(clientType, timecardType )) {
+    			ssnLabel = "EID";
+    		} else {
+    			ssnLabel = "SSN";
+    		}
+    		
+    		if( authSplitPercent == null || authSplitPercent.length < 1) {
+    			authSplitPercent = "0";
+    		}
+    		if( authSplitUnit == null || authSplitUnit.length < 1) {
+    			authSplitUnit = "0";
+    		}
+    		
+    		var isAdmin = (sessionStorage.getItem("tc_isMasterAdmin") == "1") ? true : false;
+    		var auth_editFringe = (sessionStorage.getItem("tc_editFringe") == "1") ? true : false;
+    		var auth_rwPriv = (sessionStorage.getItem("tc_isTimecardPermission") == "1") ? true : false;
+    		
+			if("bx" == sessionStorage.getItem("tc_payCardId")) {
+    			var batchNumber = sessionStorage.getItem("tc_batchNumber");
+    			var userId = sessionStorage.getItem("tc_batchNumber");
+    			var onlyFlaggedTimecard = (sessionStorage.getItem("tc_onlyFlagged") == '1') ? true : false ;
+    			if(batchNumber != 0) {
+    				// write code here for compute batch
+    				//computeBatch(batchNumber, userId, onlyFlaggedTimecard);
+    			} else {
+    				Helper.setExternalUse(true);
+    				payCardId = 0;
+    			}
+    		} else {
+    			/*if((timecardType == "HRC") && (!Helper.isClientUser())) {
+    				var timecardView = Ext.create("CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard");
+    	    		var hourcardController = timecardView.getController();
+    	    		hourcardController.currentClientData = Helper.getCurrentClientData();
+    	    		hourcardController.currentProjectData = Helper.getCurrentProjectData();
+    	    		hourcardController.loginData = Helper.getLoginData();
+    			} 
+    			else if(!(timecardType == "1S")){
+    				
+    			} else {
+    				
+    			}*/
+    			
+    			if(!Helper.getExternalUse()) {
+        			//this.showTimecard();
+    				if (timecardType == "1S") {
+    					var timecardView = Ext.create("CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard");
+    				}
+    				else if((timecardType == "HRC") && (!Helper.isClientUser())) {		
+    					var timecardView = Ext.create("CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard");
+        	    		var hourcardController = timecardView.getController();
+        	    		hourcardController.currentClientData = Helper.getCurrentClientData();
+        	    		hourcardController.currentProjectData = Helper.getCurrentProjectData();
+        	    		hourcardController.loginData = Helper.getLoginData();
+    				}
+    				else {
+    					var timecardView = Ext.create("CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard");
+    				}
+        		}
+    		}
+    	}
+    	
         Ext.Ajax.on('requestexception', function(conn, response, options, e) {
         	  // do stuff
         	var message = '';
