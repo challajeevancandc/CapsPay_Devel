@@ -3,7 +3,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="minimumCallSetupSqlMap">
-    <select id="getMinimumCallSetupList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.MinimumCallSetupDto">
+    <select id="getMinimumCallSetupList" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.MinimumCallSetupDto">
     SELECT
            t1.contract_id AS contractId
           ,t1.work_zone AS workZone
@@ -54,7 +54,7 @@
           t1.day_number,
           t1.day_of_week;
     </select>
-    <select id="getMinimumCallSetupListById" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.MinimumCallSetupDto">
+    <select id="getMinimumCallSetupListById" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.MinimumCallSetupDto">
     SELECT
            t1.contract_id AS contractId
           ,t1.work_zone AS workZone

@@ -4,7 +4,7 @@
 
 <mapper namespace="wcMappingSqlMap">
     
-    <select id="getWcMappingList" parameterType="java.lang.Long" resultType="com.capspay.dto.system.WcMappingDto">
+    <select id="getWcMappingList" parameterType="java.lang.Integer" resultType="com.capspay.dto.system.WcMappingDto">
       SELECT    t1.ax_work_comp_mapping_id AS workersCompenastionMappingId,
                 t1.ax_work_comp_def_id AS workersCompensationId,
                 t1.state AS state,

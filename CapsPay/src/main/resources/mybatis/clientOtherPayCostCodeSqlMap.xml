@@ -60,7 +60,7 @@
 
     </select>
     
-    <select id="getclientOtherPayCostCodeListById" parameterType = "java.lang.Long" resultType="com.capspay.dto.client.ClientOtherPayCostCodeDto">
+    <select id="getclientOtherPayCostCodeListById" parameterType = "java.lang.Integer" resultType="com.capspay.dto.client.ClientOtherPayCostCodeDto">
     
 	SELECT  t1.contract_id AS contractId,
 			t1.client_id AS clientId,
@@ -73,7 +73,7 @@
 			COALESCE(t6.schedule_name, '') AS scheduleName,
 			COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
 			COALESCE(t7.occ_code, '') AS occupationCode,
-			<!-- COALESCE(t1.union_jurisdiction_id, '') AS hireLocationId, -->
+			COALESCE(t1.hire_location_id, '') AS hireLocationId,
 			t1.other_pay_definition_id AS otherPayDefinitionId,
 			t2.other_pay_code AS otherPayCode,
 			t1.is_deleted AS deleted,

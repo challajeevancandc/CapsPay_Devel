@@ -4,7 +4,7 @@
 
 <mapper namespace="nightPremiumAssignmentSqlMap">
 
-	<select id="getNightPremiumAssignmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.NightPremiumAssignmentDto">
+	<select id="getNightPremiumAssignmentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.NightPremiumAssignmentDto">
 		SELECT  t1.contract_id AS contractId,
 				t1.work_zone AS workZone,
 				t1.is_prod AS prod,

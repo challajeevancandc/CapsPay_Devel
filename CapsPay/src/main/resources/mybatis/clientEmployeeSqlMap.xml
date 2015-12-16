@@ -32,7 +32,7 @@
 			
     </select>
     
-    <select id="getTotalClientEmployees" parameterType="java.util.Map" resultType="java.lang.Long">
+    <select id="getTotalClientEmployees" parameterType="java.util.Map" resultType="java.lang.Integer">
     	
     	SELECT  COUNT(t1.employee_id)
 		FROM    capspay.em_employee t1

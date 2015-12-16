@@ -4,7 +4,7 @@
 
 <mapper namespace="otRuleAssignmentSqlMap">
     
-    <select id="getOTRuleAssignmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.OTRuleAssignmentDto">
+    <select id="getOTRuleAssignmentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.OTRuleAssignmentDto">
 			SELECT t1.contract_id AS contractId,
 					t1.work_zone AS workZone,
 					t1.work_state AS workState,

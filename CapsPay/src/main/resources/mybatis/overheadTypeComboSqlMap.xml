@@ -4,7 +4,7 @@
 
 <mapper namespace="overheadTypeComboSqlMap">
     
-    <select id="getOverheadTypeComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.OverheadTypeComboDto">
+    <select id="getOverheadTypeComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.OverheadTypeComboDto">
     
     	SELECT t1.overhead_type_id AS overheadTypeId,
        		   t1.overhead_type AS overheadType,

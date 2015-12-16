@@ -4,7 +4,7 @@
 
 <mapper namespace="batchHeaderComboSqlMap">
     
-    <select id="getProjectHeaderComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
+    <select id="getProjectHeaderComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
     	SELECT t1.project_id AS projectId,
     		   t1.batch_id AS batchId,
     		   t1.batch_type AS batchType,

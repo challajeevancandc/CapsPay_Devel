@@ -4,7 +4,7 @@
 
 <mapper namespace="projectBenefitGroupSqlMap">
   
-    <select id="getProjectBenefitGroupList" parameterType ="java.lang.Long" resultType="com.capspay.dto.projects.ProjectBenefitGroupDto">
+    <select id="getProjectBenefitGroupList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectBenefitGroupDto">
 		
 		SELECT  t1.project_benefit_grp_id AS projectBenefitGroupId,
 		        t1.project_id AS projectId,

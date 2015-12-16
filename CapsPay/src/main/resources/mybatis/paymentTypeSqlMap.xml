@@ -48,7 +48,7 @@
         FETCH NEXT 100 ROWS ONLY;
     </select>
     
-    <select id="getTotalPaymentType" resultType="java.lang.Long">
+    <select id="getTotalPaymentType" resultType="java.lang.Integer">
     	SELECT  COUNT(pay_type_id)
 		FROM    capspay.pr_pay_type
 		WHERE   is_deleted = 0;

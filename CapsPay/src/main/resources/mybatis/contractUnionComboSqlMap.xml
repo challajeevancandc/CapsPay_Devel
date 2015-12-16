@@ -4,7 +4,7 @@
 
 <mapper namespace="contractUnionComboSqlMap">
         
-    <select id="getContractUnionComboListByContractId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ContractUnionComboDto">
+    <select id="getContractUnionComboListByContractId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ContractUnionComboDto">
 		 SELECT t1.union_contract_id AS contractUnionId ,
 		        t2.union_id AS unionId ,
 		        t2.description AS description ,
@@ -18,7 +18,7 @@
 		 		  t2.description
 		 
     </select>
-    <select id="getContractUnionList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.ContractUnionDto">
+    <select id="getContractUnionList" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.ContractUnionDto">
     
 		SELECT  t1.union_contract_id AS contractUnionId ,
 		        t1.union_local_id AS unionLocalId ,

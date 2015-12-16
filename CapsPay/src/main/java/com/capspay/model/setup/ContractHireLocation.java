@@ -32,6 +32,7 @@ import com.capspay.model.system.HireLocation;
 public class ContractHireLocation implements Serializable {
 
 	private static final long serialVersionUID = -5914936624669612288L;
+	
 	public static final String GET_CONTRACT_HIRE_LOCATION_LIST = "ContractHireLocation.getContractHireLocationList";
 
 	@Id
@@ -39,7 +40,7 @@ public class ContractHireLocation implements Serializable {
 	@Column(name = "Contract_Hire_Location_Id")
 	private Integer contractHireLocationId;
 
-	@Column(name = "Union_Jurisdiction_Id")
+	@Column(name = "Hire_Location_Id")
 	private Integer hireLocationId;
 
 	@Column(name = "Contract_Id")
@@ -58,7 +59,7 @@ public class ContractHireLocation implements Serializable {
 	private Integer updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "Union_Jurisdiction_Id", updatable = false, insertable = false)
+	@JoinColumn(name = "Hire_Location_Id", updatable = false, insertable = false)
 	HireLocation hireLocationObj;
 
 	public Integer getContractHireLocationId() {

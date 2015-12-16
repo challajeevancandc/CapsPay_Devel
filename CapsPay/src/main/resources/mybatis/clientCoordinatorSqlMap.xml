@@ -3,7 +3,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="clientCoordinatorSqlMap">
-    <select id="getClientCoordinatorList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientCoordinatorDto">
+    <select id="getClientCoordinatorList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientCoordinatorDto">
 	     SELECT t1.coordinator_id AS clientCoordinatorId,
 	            CONCAT(t2.last_name, ' ', t2.first_name) AS clientCoordinatorName,
 	            t3.client_id AS clientId,

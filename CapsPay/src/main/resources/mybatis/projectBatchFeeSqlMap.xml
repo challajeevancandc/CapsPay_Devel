@@ -4,7 +4,7 @@
 
 <mapper namespace="projectBatchFeeSqlMap">
   
-    <select id="getProjectBatchFeeList" parameterType ="java.lang.Long" resultType="com.capspay.dto.projects.ProjectBatchFeeDto">
+    <select id="getProjectBatchFeeList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectBatchFeeDto">
 		
 		SELECT  t1.project_batch_fee_id AS projectBatchFeeId,
 		        t1.project_id AS projectId,

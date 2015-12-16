@@ -37,7 +37,7 @@
 		                                       AND effective_date <= #{effectiveDate}) ]]>
     </select>
     
-    <select id="getOtRuleHeaderDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.OtRuleHeaderDetailDto">
+    <select id="getOtRuleHeaderDetails" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.OtRuleHeaderDetailDto">
 		SELECT 
 			hg_ot_rule_detail_id AS otRuleDetailId,
 			t1.hg_ot_rule_header_id AS otRuleHeaderId,

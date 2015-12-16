@@ -4,7 +4,7 @@
 
 <mapper namespace="restViolationRuleAssignmentSqlMap">
     
-    <select id="getRestViolationRuleAssignmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.RestViolationRuleAssignmentDto">
+    <select id="getRestViolationRuleAssignmentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.RestViolationRuleAssignmentDto">
 		SELECT t1.contract_id AS contractId,
 				t1.work_zone AS workZone,
 				t1.is_prod AS prod,

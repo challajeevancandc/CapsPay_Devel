@@ -4,7 +4,7 @@
 
 <mapper namespace="clientFringeMappingSqlMap">
     
-    <select id="getFringeLineComboListByFringeRule" parameterType= "java.lang.Long"  resultType= "com.capspay.dto.combo.FringeTypeComboDto">
+    <select id="getFringeLineComboListByFringeRule" parameterType= "java.lang.Integer"  resultType= "com.capspay.dto.combo.FringeTypeComboDto">
 		
 	     SELECT t1.fr_fringe_type_id AS fringeTypeId,
 	            t1.fringe_type AS fringeType,

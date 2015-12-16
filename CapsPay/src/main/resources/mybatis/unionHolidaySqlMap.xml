@@ -28,7 +28,7 @@
           t2.holiday_code;
     </select>
     
-    <select id="getUnionHolidayListById" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.UnionHolidayDto">
+    <select id="getUnionHolidayListById" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.UnionHolidayDto">
     	SELECT
           t1.union_holiday_id AS unionHolidayId,
           t1.holiday_def_id AS holidayDefinitionId,

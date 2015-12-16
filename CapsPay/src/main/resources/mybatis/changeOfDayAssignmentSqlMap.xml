@@ -4,7 +4,7 @@
 
 <mapper namespace="changeOfDayAssignmentSqlMap">
 
-	<select id="getChangeOfDayAssignmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.ChangeOfDayAssignmentDto">
+	<select id="getChangeOfDayAssignmentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.ChangeOfDayAssignmentDto">
 	
 	     SELECT t1.contract_id AS contractId,
 	            t1.work_status AS dayType,

@@ -32,7 +32,7 @@
 		  FETCH NEXT 100 ROWS ONLY;
     </select>
 
- 	<select id="getTotalAgentMaintenance" resultType="java.lang.Long">
+ 	<select id="getTotalAgentMaintenance" resultType="java.lang.Integer">
     	SELECT  COUNT(t1.agent_id)
 		FROM    capspay.ax_agent t1
 		WHERE   t1.is_deleted = 0

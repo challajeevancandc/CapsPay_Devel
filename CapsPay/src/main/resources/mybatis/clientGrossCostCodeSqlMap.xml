@@ -4,7 +4,7 @@
 
 <mapper namespace="clientGrossCostCodeSqlMap">
 
-	<select id="getClientGrossCostCodeList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientGrossCostCodeDto">
+	<select id="getClientGrossCostCodeList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientGrossCostCodeDto">
 		
 		SELECT t1.client_costcode_mapping_id AS clientGrossCostCodeId,
 				COALESCE(t1.htg_pay_code, '') AS htgPayCode,
@@ -50,7 +50,7 @@
 				occupationCode,
 				tk1Value;
 	</select>
-	<select id="getClientGrossCostCodeListById" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientGrossCostCodeDto">
+	<select id="getClientGrossCostCodeListById" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientGrossCostCodeDto">
 		
 		SELECT t1.client_costcode_mapping_id AS clientGrossCostCodeId,
 				COALESCE(t1.htg_pay_code, '') AS htgPayCode,

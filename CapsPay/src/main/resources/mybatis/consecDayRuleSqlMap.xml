@@ -27,7 +27,7 @@
 		WHERE t1.is_deleted = 0
 		ORDER BY t1.rule_name; 
 	</select>
-	<select id="getConsecDayRuleEfectiveDateList" parameterType ="java.lang.Long" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
+	<select id="getConsecDayRuleEfectiveDateList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
 
 		SELECT DISTINCT
 			t1.effective_date AS effectiveDate

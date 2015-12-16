@@ -22,7 +22,7 @@
 	
 	</select>
 
-	<select id="getSecurableList" parameterType="java.lang.Long" resultType="com.capspay.dto.security.SecurableDto">
+	<select id="getSecurableList" parameterType="java.lang.Integer" resultType="com.capspay.dto.security.SecurableDto">
 		
 		SELECT DISTINCT
 		        t1.security_securable_id AS securableId ,
@@ -46,7 +46,7 @@
 
 	</select>
 	
-	<update id="deleteSecurables" parameterType="java.lang.Long">
+	<update id="deleteSecurables" parameterType="java.lang.Integer">
 	
 		UPDATE capspay.sys_security_role_securable 
 		SET is_deleted = 1

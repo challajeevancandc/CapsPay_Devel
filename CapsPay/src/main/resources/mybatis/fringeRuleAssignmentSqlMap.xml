@@ -4,7 +4,7 @@
 
 <mapper namespace="fringeRuleAssignmentSqlMap">
 
-	<select id="getFringeRuleAssignmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.FringeRuleAssignmentDto">
+	<select id="getFringeRuleAssignmentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeRuleAssignmentDto">
 		SELECT  t1.contract_id AS contractId,
 				t1.work_zone AS workZone,
 				t1.is_prod AS prod,

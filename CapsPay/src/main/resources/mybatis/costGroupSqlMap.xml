@@ -25,7 +25,7 @@
 		FETCH NEXT 100 ROWS ONLY;
     </select>
     
-    <select id="getTotalCostGroup" parameterType ="java.lang.Long" resultType="java.lang.Long">
+    <select id="getTotalCostGroup" parameterType ="java.lang.Integer" resultType="java.lang.Integer">
     	SELECT  COUNT(cost_group_id)
 		FROM    capspay.cc_cost_group
 		WHERE   is_deleted = 0

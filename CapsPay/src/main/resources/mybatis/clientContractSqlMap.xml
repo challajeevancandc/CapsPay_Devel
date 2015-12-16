@@ -4,7 +4,7 @@
 
 <mapper namespace="clientContractSqlMap">
 
-	<select id="getClientContractsList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientContractDto">
+	<select id="getClientContractsList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientContractDto">
 		SELECT t1.client_contract_id AS clientContractId,
 				t2.contract_name AS contractName,
 				t2.contract_type AS contractType,
@@ -21,7 +21,7 @@
 		WHERE t1.is_deleted = 0 AND t1.client_id = #{clientId}
 		ORDER BY t2.contract_name; 
 	</select>
-	<select id="checkTargetClientContracts" parameterType="com.capspay.dto.client.ClientContractDto" resultType="java.lang.Long">
+	<select id="checkTargetClientContracts" parameterType="com.capspay.dto.client.ClientContractDto" resultType="java.lang.Integer">
 		SELECT COUNT(*) AS inUse
 			FROM capspay.cl_client_contract cx
 		WHERE

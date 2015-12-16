@@ -4,7 +4,7 @@
 
 <mapper namespace="projectContractSqlMap">
     
-    <select id="getProjectContractList" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ProjectContractDto">
+    <select id="getProjectContractList" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectContractDto">
 		
 		SELECT  t1.project_contract_id AS projectContractId,
 		        t2.contract_name AS contractName,
@@ -26,14 +26,14 @@
 
     </select>
     
-    <select id = "checkTargetProjectHasContracts" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
+    <select id = "checkTargetProjectHasContracts" parameterType = "java.lang.Integer" resultType = "java.lang.Integer">
 		SELECT  COUNT(*) AS inUse
 		FROM    capspay.cl_project_contract cx
 		WHERE   cx.project_id = #{copyToProjectId}
 		        AND cx.is_deleted = 0;
     </select>
     
-    <select id = "checkDuplicateProjectContracts" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
+    <select id = "checkDuplicateProjectContracts" parameterType = "java.lang.Integer" resultType = "java.lang.Integer">
 		SELECT  COUNT(*) AS inUse
 		FROM    capspay.cl_project_contract t1
 		WHERE   t1.contract_id = #{contractId}
@@ -41,7 +41,7 @@
 		        AND t1.is_deleted = 0;
     </select>
     
-    <update id = "deleteTargetContracts" parameterType="java.lang.Long">
+    <update id = "deleteTargetContracts" parameterType="java.lang.Integer">
 		UPDATE  capspay.cl_project_contract
 		SET     is_deleted = 1
 		WHERE   project_id = #{copyToProjectId}
