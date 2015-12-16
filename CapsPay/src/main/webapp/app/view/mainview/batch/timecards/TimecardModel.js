@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardModel', {
 		},
 		occCodeList : {
 			model : 'CapsPay.model.ComboModel',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'timecardController/getOccCodeList',
