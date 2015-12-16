@@ -60,9 +60,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 					onReceivedByCapsBtnClick : function(btn) {
 						// write code for received by caps
 						var me = this;
-						Helper
-								.showConfirmation(
-										'Are you sure you want to mark the batch as submitted to CAPS?',
+						Helper.showConfirmation('Are you sure you want to mark the batch as submitted to CAPS?',
 										'Confirm', me.submitToCaps);
 					},
 					onLookupEmployeeBtnClick : function(btn) {
@@ -88,21 +86,263 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 					},
 					onNewTimecardBtnClick : function(btn) {
 						// write code for new timecard
+						var me = this;
+						sessionStorage.setItem('fromTimecardScreen', true );
+						if(Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
+							Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
+						} else {
+							if(Helper.getBatchType().toUpperCase() == "EXTRAS") {
+								me.openTimecard("-1", "-1",Helper.getBatchId(),"1DSAG", "", 0);
+							} else {
+								if(Helper.isVenueClient()) {
+									me.openTimecard("-1", "-1",Helper.getBatchId(),"VENUE", "", 0);
+								} else {
+									me.openTimecard("-1", "-1",Helper.getBatchId(),"CREW", "", 0);
+								}
+							}
+						}
 					},
+					
+					openTimecard : function (payCardId, timecardId, batchId, timecardType, previousTimecardType, onlyFlagged) {
+						//var timecardType = "C";
+						Helper.setExternalUse(false);
+						if ((timecardType.toUpperCase() == "HRC") && !(Helper.getExternalUse())) {
+							timecardType = "HRC";
+						} else if ((timecardType.toUpperCase() == "1DSAG") || (previousTimecardType.toUpperCase() == "1DSAG") ) {
+							timecardType = "1S";
+						} else {
+							if ((timecardType.toUpperCase() == "7DSAG") || (previousTimecardType.toUpperCase() == "7DSAG")) {
+								timecardType = "7S";
+							} else {
+								if ((timecardType.toUpperCase() == "CREW") || (previousTimecardType.toUpperCase() == "CREW")) {
+									timecardType = "C";
+								} else {
+									if((timecardType.toUpperCase() == "VENUE") || (previousTimecardType.toUpperCase() == "VENUE")) {
+										timecardType = "VENUE";
+									} else {
+										timecardType = "C2";
+									}
+								}
+							}
+						}
+						// Get workers compensation
+						var wComp = "";
+						if( (Helper.getCurrentClientData() != null) && (Helper.getCurrentClientData().wcompTypeCode != null) ) {
+							wComp = Helper.getCurrentClientData().wcompTypeCode;
+						}
+						if( (Helper.getCurrentProjectData() != null) && (Helper.getCurrentProjectData().workersCompensationTypeCode != null) && (Helper.getCurrentProjectData().workersCompensationTypeCode.length > 0) ) {
+							wComp = Helper.getCurrentProjectData().workersCompensationTypeCode;
+						}
+						
+						// Get clientType
+						var clientType = "";
+						if( (Helper.getCurrentClientData() != null) && (Helper.getCurrentClientData().clientType != null) ) {
+							clientType = Helper.getCurrentClientData().clientType;
+						}
+						//Get premiumOtType 
+						var premiumOtType = "1";
+						if( (Helper.getCurrentClientData() != null) && (Helper.getCurrentClientData().ignorePremiumOt != null) ) {
+							premiumOtType = Helper.getCurrentClientData().ignorePremiumOt;
+						}
+						
+						// Get is force no fringe calculation
+						var forceNoFringeCalculation = "0";
+						if( (Helper.getCurrentClientData() != null) && (Helper.getCurrentClientData().isForceNoFringeCalc != null) ) {
+							forceNoFringeCalculation = Helper.getCurrentClientData().isForceNoFringeCalc;
+						}
+						
+						// Get HideGross
+						var isHideGross = this.isHideGross() ? "1" : "0";
+						
+						var projectSpecialRule = "";
+						var venueUseShowMaint = "";
+						var allowEmployeePunches = "0";
+						if (Helper.getCurrentClientData() != null) {
+							if (Helper.getCurrentClientData().projectSpecialRule != null) {
+								projectSpecialRule = Helper.getCurrentClientData().projectSpecialRule ;
+							}
+							if (Helper.getCurrentClientData().isUseShowMaint != null) {
+								venueUseShowMaint = Helper.getCurrentClientData().isUseShowMaint ;
+							}
+							if (Helper.getCurrentClientData().isAllowEmployeePunch != null) {
+								allowEmployeePunches = Helper.getCurrentClientData().isAllowEmployeePunch ;
+							}
+						}
+						
+						var authSplitScreenPct = Permission.isUserPermitable("TcSplitScreenPct") ? "1" : "0";
+						var authSplitScreenUnits = Permission.isUserPermitable("TcSplitScreenUnits") ? "1" : "0";
+						// store timecard information
+						sessionStorage.setItem("tc_userId", Helper.getLoginUserId());
+						sessionStorage.setItem("tc_userType", Helper.getUserType());
+						sessionStorage.setItem("tc_payCardId", payCardId);
+						sessionStorage.setItem("tc_timecardId", timecardId);
+						sessionStorage.setItem("tc_projectId", Helper.getProjectId());
+						sessionStorage.setItem("tc_isCfwtExempt", Helper.getCurrentProjectData().isCfwtExempt);
+						sessionStorage.setItem("tc_optionToWaiveMp", Helper.getCurrentProjectData().isOptionToWaiveMP);
+						sessionStorage.setItem("tc_clientId", Helper.getClientId());
+						sessionStorage.setItem("tc_eorId", Helper.getEorId());
+						sessionStorage.setItem("tc_contractType", Helper.getContractType());
+						sessionStorage.setItem("tc_batchNumber", batchId);
+						sessionStorage.setItem("tc_timecardType", timecardType);
+						sessionStorage.setItem("tc_wComp", wComp);
+						sessionStorage.setItem("tc_clientType", clientType);
+						sessionStorage.setItem("tc_projectSpecialRule", projectSpecialRule);
+						sessionStorage.setItem("tc_allowEmployeePunches", allowEmployeePunches);
+						sessionStorage.setItem("tc_onlyFlagged", onlyFlagged);
+						sessionStorage.setItem("tc_isHideGross", isHideGross);
+						sessionStorage.setItem("tc_premiumOtType", premiumOtType);
+						sessionStorage.setItem("tc_authSplitScreenPct", authSplitScreenPct);
+						sessionStorage.setItem("tc_authSplitScreenUnits", authSplitScreenUnits);
+						sessionStorage.setItem("tc_venueUseShowMaint", venueUseShowMaint);
+						sessionStorage.setItem("tc_batchType", Helper.getBatchType());
+						sessionStorage.setItem("tc_forceNoFringeCalculation", forceNoFringeCalculation);
+						sessionStorage.setItem("tc_timecardSearchEorEmployee", Helper.getTimecardSearchEorEmployee());
+						sessionStorage.setItem("tc_isMasterAdmin", Permission.getIsMasterAdmin() ? 1: 0);
+						sessionStorage.setItem("tc_editFringe", Permission.isUserPermitable("EditFringe") ? "1" : "0");
+						sessionStorage.setItem("tc_isTimecardPermission", Permission.isUserAuthorized("PcWorkBatch" , null) ? "1" : "0");
+						// set computed flag of timecard
+						this.setComputeFlag(false);
+						// refresh work batch 
+						this.setOnFocus();
+						
+						timecardOpenedTime = new Date().getTime();
+						
+						var windowName = "timecard";
+						if ("bx" == payCardId) {
+							windowName = "batchcalc";
+						}
+						// build queryString to open timecard screen
+						var url = "Timecard.html?" + encodeURIComponent("windowName")+ "="+ encodeURIComponent(windowName);
+						window.open (url,windowName);
+					},
+								
+					
+					setOnFocus : function() {
+						var me = this;
+						window.onfocus = function () {
+							try {
+								me.computeOnFocus();
+							} catch(err) {
+								txt="There was an error on this page.\n\n";
+						  		txt+="Error description: " + err.description + "\n\n";
+						  		txt+="Click OK to continue.\n\n";
+						  		alert(txt);
+							}
+						};
+						
+					},
+					
+					/*
+					 * Set a sessionStorage for the compute flag.
+					 */
+					setComputeFlag : function(flag) {
+						var strFlag = "N";
+						if (flag) {
+							strFlag = "Y";
+						}
+						sessionStorage.setItem("tc_computeFlag", strFlag);
+					},
+					
+					/*
+					 * return true if the compute tc_computeFlag is set to 'y'
+					 */
+					isComputed : function() {
+						var isComputed = false;
+						var computed = sessionStorage.getItem("tc_computeFlag");
+						if ((computed != null) && (computed.length > 0) && (computed == "Y")) {
+							isComputed = true;
+						}
+						return isComputed;
+					},
+					
+					/*
+					 * Fancy stuff.  this is the GWT function that is invoked through a javascript function
+					 * when the window gets focus.
+					 * Before transfering to the timecard window, the compute cookie is set to 'no'.
+					 * The timecard sets the compute cookie to 'yes' on every compute.
+					 * If the window gets focus and the compute flag is 'yes', then the 'workBatch' aka 'timecards' screen 
+					 * is shown and the list is refreshed. 
+					 */
+					computeOnFocus : function() {
+						var me = this;
+						//System.out.println("called cpOnFocus()");
+						var timeNow = new Date().getTime();
+						if(((timeNow - timecardOpenedTime) > 5000) && (me.isComputed() && (Helper.getBatchId() != null) && (Helper.getBatchId().length > 0))) {
+							//show work batch screen
+							Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',me);
+							//Get Tabpanel Object
+							var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+							var timecardScreenView = Ext.ComponentQuery.query('#Timecards', tabPanel)[0];
+							var timecardController = timecardScreenView.getController();
+							// refresh the work batch(timecards screen)
+							timecardController.lookupReference('timecardGrid').getStore().loadPage(1);
+							// set Compute flag
+							me.setComputeFlag(false);
+						}
+					},
+					
+					isHideGross : function(currentClientData) {
+						var isHideGross = false;
+						if ((currentClientData != null)
+						&& (currentClientData.hideGrossFromProjectUser != null)
+						&& (currentClientData.hideGrossFromProjectUser == "1")
+						&& (Helper.isProjectUser())) {
+							isHideGross = true;
+						}
+						return isHideGross;
+					},
+					
+					
 					onNewHourcardBtnClick : function(btn) {
 						// write code for new hour card
+						var me = this;
+						sessionStorage.setItem('fromTimecardScreen', true );
+						if(Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
+							Helper.showMessage("Error", "Hourcards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
+						} else {
+							me.openTimecard("-1", "-1",Helper.getBatchId(),"HRC", "", 0);
+						}
 					},
 					onEditTimecardBtnClick : function(btn) {
 						// write code for edit timecard
+						sessionStorage.setItem('fromTimecardScreen', true );
+						var me = this;
+						var selectedTimecardRecord = me.lookupReference('timecardGrid').getSelection()[0];
+						if ((selectedTimecardRecord != null) && (selectedTimecardRecord.get('paycardId') != null) && (selectedTimecardRecord.get('paycardId').length > 0)) {
+							me.openTimeCard(selectedTimecardRecord.get('paycardId'), selectedTimecardRecord.get('timecardHeaderId'), Helper.getBatchId(), selectedTimecardRecord.get('timecardType'), selectedTimecardRecord.get('prevTimecardType') , 0);
+						}
 					},
 					onDeleteTimecardBtnClick : function(btn) {
 						// write code for delete time card
 						var me = this;
-						Helper
-								.showConfirmation(
-										'Are you sure you want to delete this timecard from the batch?',
-										'Confirm', me.deleteTimecard);
+						if (me.checkStatusOpenOnly()) {
+							var numOfTimecards = me.lookupReference('timecardGrid').getSelection().length;
+							var msg = "Are you sure you want to delete";
+							if (numOfTimecards > 1) {
+								msg = msg + " these "+numOfTimecards+" timecards from the batch?";
+							} else {
+								msg = msg + " this timecard from the batch?";
+							}
+							
+							Helper.showConfirmation(msg,'Confirm', me.deleteTimecard);
+						}
+						
 					},
+					
+					/**
+					 * Check status is Open only.
+					 *
+					 * @return true, if successful
+					 */
+					checkStatusOpenOnly : function() {
+						var batchStatus = true;
+						if (!Helper.isOpen(batchStatus)) {
+							batchStatus = false;
+							Helper.showMessage("Error", "This action is not valid - the batch status is not 'open'", null, Ext.MessageBox.ERROR);
+						}
+						return batchStatus;
+					},
+					
 					onNotesBtnClick : function(btn) {
 						// write code for notes
 						Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');
@@ -119,11 +359,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 						// write code for search button click
 					},
 					deleteTimecard : function(btn) {
+						var me = this;
 						if (btn === 'yes') {
 							// Showing the progress bar
-							Helper.showProgressWin('Updating, please wait...',
-									'Updating...');
-
+							Helper.showProgressWin('Updating, please wait...', 'Updating...');
+							var timecards = me.lookupReference('timecardGrid').getSelection();
+							for (var i = 0; i < timecards.length; i++) {
+								timecards[i].set('deleted', 1);
+							}
 							// Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();
 						} else {

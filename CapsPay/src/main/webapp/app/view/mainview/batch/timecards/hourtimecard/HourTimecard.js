@@ -1,0 +1,891 @@
+/**
+ * Hour timecard view
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
+					extend : 'Ext.panel.Panel',
+					renderTo : Ext.getBody(),
+					xtype : 'batch-hourtimecard',
+					xtype : 'batch-hourtimecard',
+					requires : [
+							'Ext.container.Container',
+							'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardController',
+							'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel',
+							'CapsPay.view.common.CustomGrid' ],
+					controller : 'batch-hourtimecard-viewctrl',
+					viewModel : {
+						type : 'batch-hourtimecard-viewmodel'
+					},
+					plugins : 'viewport',
+					layout : 'border',
+					items : [
+							{
+								region : 'north', // position for region
+								xtype : 'panel',
+								height : 80,
+								margin : '1 2 1 2',
+								layout : 'vbox',
+								items : [
+										{
+											xtype : 'fieldcontainer',
+											margin : '5 5 5 5',
+											layout : {
+												type : 'hbox',
+											},
+											items : [
+													{
+														xtype : 'label',
+														style : 'font-weight : bold;',
+														width : 400,
+														labelStyle : 'font-weight : bold;',
+														text : 'Project: TEST  Batch: 199626',
+														reference : 'projectInfoLbl'
+													},
+													{
+														xtype : 'label',
+														style : 'font-weight : bold;',
+														labelStyle : 'font-weight : bold;',
+														text : 'Last Computed By: kshahu  On: Tue Dec 15 16:24:51 GMT+530 2015',
+														reference : 'computedByInfoLbl'
+													} ]
+										},
+										{
+											xtype : 'fieldcontainer',
+											margin : '5 5 5 5',
+											layout : {
+												type : 'hbox',
+											},
+											defaults : {
+												labelAlign : 'top',
+												labelStyle : 'font-weight : bold;',
+												labelSeparator : ""
+											},
+											items : [
+													{
+														xtype : 'displayfield',
+														fieldLabel : 'EID',
+														width : 150,
+														value : '606019656',
+														reference : 'ssnField'
+													},
+													{
+														xtype : 'displayfield',
+														fieldLabel : 'Last Name',
+														value : 'H',
+														width : 150,
+														reference : 'lastNameField'
+													},
+													{
+														xtype : 'displayfield',
+														fieldLabel : 'First Name',
+														value : 'AUDRA',
+														width : 150,
+														reference : 'firstNameField'
+													},
+													{
+														xtype : 'displayfield',
+														fieldLabel : 'Employee Type',
+														value : 'W2',
+														width : 150,
+														reference : 'employeeTypeField'
+													},
+													{
+														xtype : 'displayfield',
+														fieldLabel : 'Address',
+														width : 300,
+														value : '7650 ISABEL DR COTATI CA 94931-4134',
+														//hidden : true,
+														reference : 'addressField'
+													},
+													,
+													{
+														xtype : 'displayfield',
+														fieldLabel : 'Corporation Name',
+														// hidden : true,
+														reference : 'corporationNameField'
+													} ]
+										} ]
+							}, {
+								region : 'south', // position for region
+								xtype : 'form',
+								height : 400,
+								scrollable : true,
+								bodyPadding : '10 10 0 10',
+								//split: true,
+								margin : '1 2 1 2',
+								tbar : [{
+										text : 'First',
+										handler : 'onFirstBtnClick'
+									},{
+										text : 'Prev',
+										handler : 'onPrevBtnClick'
+									},{
+										text : 'Next',
+										handler : 'onNextBtnClick'
+									},{
+										text : 'Last',
+										handler : 'onLastBtnClick'
+									},{
+										text : 'New HourCard - Retain entries',
+										handler : 'onHourCardRetainBtnClick'
+									},{
+										text : 'New HourCard - Remove entries',
+										handler : 'onHourCardRemoveBtnClick'
+									}],
+									
+									items : [{
+										xtype : 'form',
+										layout : 'vbox',
+										defaults : {
+											style : 'margin-left : 5px;'
+										},
+										items :[{
+											xtype : 'fieldcontainer',
+											layout : 'hbox',
+											defaults : {
+												labelSeparator : ''
+											},
+											items : [{
+												xtype : 'fieldcontainer',
+												layout : 'hbox',
+												width : 420,
+												defaults : {
+													labelSeparator : ''
+												},
+												items : [{
+													xtype : 'datefield',
+													fieldLabel :'Work Start Date',
+													width : 205,
+													format : 'm/d/Y'
+												},{
+													xtype : 'datefield',
+													fieldLabel :'Work End Date',
+													width : 205,
+													margin : '0 0 0 10',
+													format : 'm/d/Y'
+												}]
+											},{
+												xtype : 'combo',
+												selectOnFocus : true,
+												valueField : 'locationId',
+												displayField : 'locationCode',
+												queryMode : 'local',
+												margin : '0 0 0 10',
+												labelWidth : 90,
+												fieldLabel : 'Work Location',
+												reference : 'workLocationCombo',
+												name : 'locationId',
+												bind : {
+													store : '{workLocationComboList}'
+												}
+											},{
+												xtype : 'checkbox',
+												margin : '0 0 0 10',
+												width : 200,
+												fieldLabel :'Sick Time Accrual',
+												inputValue : 1,
+												uncheckedValue : 0,
+												name : 'isSickTimeAccrual'
+											}]
+										},{
+											xtype : 'fieldcontainer',
+											layout : 'hbox',
+											defaults : {
+												labelSeparator : ''
+											},
+											items : [{
+												xtype : 'fieldcontainer',
+												layout : 'hbox',
+												width : 420,
+												defaults : {
+													labelSeparator : ''
+												},
+												items : [{
+													xtype : 'combo',
+													fieldLabel :'Contract',
+													selectOnFocus : true,
+													name : 'contractId',
+													valueField : 'contractId',
+													displayField : 'contractName',
+													queryMode : 'local',
+													reference : 'contractCombo',
+													bind : {
+														store : '{contractComboList}'
+													},
+													width : 420,
+													listConfig : {
+														minWidth : 300
+													},
+													listeners : {
+														select : 'onContractNameSelect'
+													}
+													}
+												]
+											},{
+												xtype : 'combo',
+												margin : '0 0 0 10',
+												labelWidth : 90,
+												fieldLabel : 'Union Local',
+												selectOnFocus : true,
+												bind : {
+													store : '{unionLocalComboList}'
+												},
+												listConfig : {
+													minWidth : 300
+												},
+												valueField : 'contractUnionId',
+												displayField : 'unionId',
+												queryMode : 'local',
+												name : 'contractUnionId',
+												reference : 'unoinLocalCombo',
+												listeners : {
+													select : 'onUnionLocalSelect'
+												}
+											},{
+												xtype : 'combo',
+												margin : '0 0 0 10',
+												width : 200,
+												fieldLabel :'Schedule',
+												selectOnFocus : true,
+												bind : {
+													store : '{scheduleComboList}'
+												},
+												valueField : 'contractUnionScheduleId',
+												displayField : 'scheduleCode',
+												queryMode : 'local',
+												name : 'contractUnionScheduleId',
+												reference : 'scheduleCombo',
+												listeners : {
+													select : 'onScheduleSelect'
+												}
+											}]
+										},{
+											xtype : 'fieldcontainer',
+											layout : 'hbox',
+											defaults : {
+												labelSeparator : ''
+											},
+											items : [{
+												xtype : 'fieldcontainer',
+												layout : 'hbox',
+												width : 420,
+												defaults : {
+													labelSeparator : ''
+												},
+												items : [{
+													xtype : 'combo',
+													fieldLabel :'Job Title',
+													width : 420,
+													selectOnFocus : true,
+													reference : 'jobTitleCombo',
+													bind : {
+														store : '{jobTitleComboList}'
+													},
+													listConfig : {
+														minWidth : 300
+													},
+													valueField : 'contractUnionScheduleOccupationId',
+													displayField : 'occupationCode',
+													tpl: Ext.create('Ext.XTemplate',
+											                  '<tpl for=".">',
+											                   '<div class="x-boundlist-item">',
+											                     '{occupationCode} - {description}',
+											                   '</div>',
+											                  '</tpl>'
+													),
+													queryMode : 'local',
+													name : 'contractUnionScheduleOccupationId',
+													listeners : {
+														select : 'onJobTitleSelect'
+													}
+													}]
+											},{
+												xtype : 'checkbox',
+												margin : '0 0 0 10',
+												width : 265,
+												labelWidth : 90,
+												fieldLabel : 'Hide Rate',
+												inputValue : 1,
+												uncheckedValue : 0,
+												name : 'isHideRate',
+												listeners : {
+													change : 'onHideRateChange'
+												}
+											},{
+												xtype : 'checkbox',
+												margin : '0 0 0 10',
+												width : 275,
+												labelWidth : 150,
+												fieldLabel :'Override Sick Time Hours',
+												inputValue : 1,
+												uncheckedValue : 0,
+												name : 'isOverrideSickTimeHours',
+												listeners : {
+													change : 'onOverrideSickTimeHoursChange'
+												}
+											}]
+										},{
+											xtype : 'fieldcontainer',
+											layout : 'hbox',
+											defaults : {
+												labelSeparator : ''
+											},
+											items : [{
+												xtype : 'customnumberfield',
+												fieldLabel :'Calc. Rate',
+												width : 205,
+												maxValue : 999999999,
+												decimalPrecision : 4 ,
+												name : 'calculateRate',
+												reference : 'calculateRateField'
+											},{
+												xtype : 'customnumberfield',
+												fieldLabel :'Pay Units',
+												width : 205,
+												margin : '0 0 0 10',
+												decimalPrecision : 4 ,
+												name : 'payUnits'
+											},{
+												xtype : 'fieldcontainer',
+												layout : 'hbox',
+												width : 250,
+												margin : '0 0 0 10',
+												defaults : {
+													labelSeparator : ''
+												},
+												items : [{
+													xtype : 'textfield',
+													fieldLabel :'Pay Type',
+													labelWidth : 90,
+													width : 205,
+													name : 'payType'
+												},{
+													xtype : 'button',
+													iconCls : 'magnifier-icon',
+													tooltip : 'Find PayType',
+													listeners : {
+														click : 'onFindPayTypeBtnClick'
+													}
+												}]
+											},{
+												xtype : 'displayfield',
+												margin : '0 0 0 10',
+												width : 300,
+												submitValue : false,
+												reference : 'payTypeDescription'
+											}
+											
+											/*{
+												xtype : 'customnumberfield',
+												margin : '0 0 0 10',
+												width : 150,
+												labelWidth : 70,
+												fieldLabel : 'Pay Amount'
+											},{
+												xtype : 'checkbox',
+												width : 120,
+												margin : '0 0 0 10',
+												fieldLabel :'Override Amount'
+											},{
+												xtype : 'customnumberfield',
+												margin : '0 0 0 10',
+												width : 130,
+												labelWidth : 100,
+												fieldLabel : 'Pension Hours'
+											},{
+												xtype : 'customnumberfield',
+												margin : '0 0 0 10',
+												width : 150,
+												labelWidth : 100,
+												fieldLabel : 'Sick Time Hours'
+											}*/
+											]
+										},{
+											xtype : 'fieldcontainer',
+											layout : 'hbox',
+											defaults : {
+												labelSeparator : ''
+											},
+											items : [{
+												xtype : 'customnumberfield',
+												width : 205,
+												fieldLabel : 'Pay Amount',
+												name : 'payAmount',
+												reference : 'payAmountField'
+											},{
+												xtype : 'checkbox',
+												width : 205,
+												margin : '0 0 0 10',
+												fieldLabel :'Override Amount',
+												name : 'isOverrideAmount',
+												listeners : {
+													change : 'onOverrideAmountChange'
+												}
+											},{
+												xtype : 'customnumberfield',
+												margin : '0 0 0 10',
+												width : 150,
+												labelWidth : 90,
+												fieldLabel : 'Pension Hours',
+												name : 'pensionHours'
+											},{
+												xtype : 'customnumberfield',
+												margin : '0 0 0 10',
+												width : 150,
+												labelWidth : 100,
+												fieldLabel : 'Sick Time Hours',
+												name : 'sickTimeHours'
+											}]
+										},{
+											xtype : 'form',
+											layout : 'hbox',
+											items : [{
+												xtype : 'fieldset',
+												width : 500,
+												title : 'Tracking keys',
+												layout : 'vbox',
+												items : [{
+													xtype : 'fieldcontainer',
+													layout : 'hbox',
+													defaults : {
+														labelSeparator : '',
+														labelAlign : 'top',
+														margin : '0 5 0 0',
+														width : 80
+													},
+													items : [{
+														xtype : 'textfield',
+														fieldLabel : 'TK1',
+														name : 'tk1'
+													},{
+														xtype : 'textfield',
+														fieldLabel : 'TK2',
+														name : 'tk2'
+													},{
+														xtype : 'textfield',
+														fieldLabel : 'TK3',
+														name : 'tk3'
+													},{
+														xtype : 'textfield',
+														fieldLabel : 'TK4',
+														name : 'tk4'
+													},{
+														xtype : 'textfield',
+														fieldLabel : 'TK5',
+														name : 'tk5'
+													}]
+												},{
+													xtype : 'fieldcontainer',
+													layout : 'hbox',
+													defaults : {
+														labelSeparator : '',
+														labelAlign : 'top',
+														margin : '0 5 0 0',
+														width : 80
+													},
+													items : [{
+														xtype : 'textfield',
+														fieldLabel : 'TK6',
+														name : 'tk6'
+													},{
+														xtype : 'textfield',
+														fieldLabel : 'TK7',
+														name : 'tk7'
+													},{
+														xtype : 'textfield',
+														fieldLabel : 'TK8',
+														name : 'tk8'
+													},{
+														xtype : 'textfield',
+														fieldLabel : 'TK9',
+														name : 'tk9'
+													},{
+														xtype : 'textfield',
+														fieldLabel : 'TK10',
+														name : 'tk10'
+													}]
+												}]
+											},{
+												xtype : 'fieldset',
+												width : 400,
+												margin : '0 0 0 10',
+												title : 'Additional fields',
+												collapsible : true,
+												collapsed : true,
+												layout : 'column',
+												items : [{
+													columnWidth : 0.50,
+													defaults : {
+														labelSeparator : '',
+														labelAlign : 'top'
+													},
+													layout : 'vbox',
+													items : [{
+														xtype : 'combo',
+														fieldLabel : 'Client/Production Job Number',
+														selectOnFocus : true,
+														reference : 'clientProdJobNumberCombo',
+														bind : {
+															store : '{clientProductionJobNumberComboList}'
+														},
+														listConfig : {
+															minWidth : 300
+														},
+														valueField : 'clientProductionJobNumberId',
+														displayField : 'productionJobNumber',
+														tpl: Ext.create('Ext.XTemplate',
+												                  '<tpl for=".">',
+												                   '<div class="x-boundlist-item">',
+												                     '{productionJobNumber} - {description}',
+												                   '</div>',
+												                  '</tpl>'
+														),
+														queryMode : 'local',
+														name : 'clientProductionJobNumberId'
+													},{
+														xtype : 'combo',
+														fieldLabel : 'Work Zone',
+														selectOnFocus : true,
+														reference : 'workZoneCombo',
+														bind : {
+															store : '{workZoneComboList}'
+														},
+														listConfig : {
+															minWidth : 300
+														},
+														valueField : 'workZoneId',
+														displayField : 'workZone',
+														tpl: Ext.create('Ext.XTemplate',
+												                  '<tpl for=".">',
+												                   '<div class="x-boundlist-item">',
+												                     '{workZone} - {workZoneDescription}',
+												                   '</div>',
+												                  '</tpl>'
+														),
+														queryMode : 'local',
+														name : 'workZoneId'
+													},{
+														xtype : 'checkbox',
+														fieldLabel : 'On Production',
+														inputValue : 1,
+														uncheckedValue : 0
+													}]
+												},{
+													columnWidth : 0.50,
+													defaults : {
+														labelSeparator : '',
+														labelAlign : 'top'
+													},
+													layout : 'vbox',
+													items : [{
+														xtype : 'textfield',
+														fieldLabel : 'Voucher #',
+														maxLength : 15,
+														name : 'voucherNumber'
+													},{
+														xtype : 'combo',
+														fieldLabel : 'Work Status',
+														selectOnFocus : true,
+														reference : 'workStatusCombo',
+														bind : {
+															store : '{workStatusComboList}'
+														},
+														listConfig : {
+															minWidth : 300
+														},
+														valueField : 'workStatusId',
+														displayField : 'workStatus',
+														tpl: Ext.create('Ext.XTemplate',
+												                  '<tpl for=".">',
+												                   '<div class="x-boundlist-item">',
+												                     '{workStatus} - {workStatusDescription}',
+												                   '</div>',
+												                  '</tpl>'
+														),
+														queryMode : 'local',
+														name : 'workStatusId'
+													},{
+														xtype : 'numberfield',
+														minValue : 0, //prevents negative numbers
+													    // Remove spinner buttons, and arrow key and mouse wheel listeners
+													    hideTrigger : true,
+													    keyNavEnabled : false,
+													    mouseWheelEnabled : false,
+													    width : 20,
+													    maxLength : 1,
+													    maxValue : 8,
+														fieldLabel : 'Day'
+													}]
+												}]
+											}]
+										},{
+											xtype : 'panel',
+											margin : '5 0 5 0',
+											//flex : 1,
+											width : '100%',
+											buttonAlign : 'center',
+											buttons : [{
+												xtype : 'button',
+												margin : '0 0 0 5',
+												text : 'Save As New',
+												handler : 'onSaveAsNewBtnClick'
+											},{
+												xtype : 'button',
+												margin : '0 0 0 5',
+												text : 'Update',
+												handler : 'onUpdateBtnClick'
+											},{
+												xtype : 'button',
+												margin : '0 0 0 5',
+												text : 'Delete',
+												handler : 'onDeleteBtnClick'
+											}]
+										}]
+									}]
+							},{
+								region : 'center', // center region is required, no width/height specified
+								xtype : 'grid',
+								scrollable : true,
+								bind : {
+									store : '{hourTimecardList}'
+								},
+								columns : [{
+									text : 'Work Start Date',
+									dataIndex : 'workStartDate',
+									width : 125,
+									renderer : function(value, cellMetadata, record) {
+														if(value==null) return null;
+														var val;
+														if(record.get("isFringe")){
+															val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
+														}
+														else if(!record.get("isFringe")){
+															val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
+														}
+														else
+															val = value.toString();
+														return val;
+									}
+								},
+								{
+									text : 'Work End Date',
+									dataIndex : 'workEndDate',
+									width : 125,
+									renderer : function(value, cellMetadata, record) {
+														if(value==null) return null;
+														var val;
+														if(record.get("isFringe") ){
+															val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
+														}
+														else if(!record.get("isFringe")){
+															val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
+														}
+														else
+															val = value.toString();
+														return val;
+									}
+								},
+								{
+									text : 'Work Location',
+									dataIndex : 'workLocation',
+									width : 125
+								},
+								{
+									text : 'Union Local',
+									dataIndex : 'unionLocal',
+									width : 125
+								},
+								{
+									text : 'Job Title',
+									dataIndex : 'jobTitle',
+									flex : 1,
+									minWidth : 200
+								},
+								{
+									text : 'Pay Type',
+									dataIndex : 'payType',
+									width : 140
+								},
+								{
+									text : 'CPJN',
+									dataIndex : 'cpjn',
+									align : 'center',
+									width : 125
+								},
+								{
+									text : 'Scale',
+									dataIndex : 'scale',
+									align : 'right',
+									width : 100
+								},
+								{
+									text : 'Rate',
+									dataIndex : 'rate',
+									align : 'right',
+									width : 100
+								},
+								{
+									text : 'Units',
+									dataIndex : 'units',
+									align : 'right',
+									width : 100
+								},
+								{
+									text : 'Gross',
+									dataIndex : 'gross',
+									align : 'right',
+									width : 150
+								},
+								{
+									text : 'Pen.Hrs.',
+									dataIndex : 'phrs',
+									align : 'right',
+									width : 100
+								},
+								{
+									text : 'TK1',
+									dataIndex : 'tk1',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'TK2',
+									dataIndex : 'tk2',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'TK3',
+									dataIndex : 'tk3',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'TK4',
+									dataIndex : 'tk4',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'TK5',
+									dataIndex : 'tk5',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'TK6',
+									dataIndex : 'tk6',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'TK7',
+									dataIndex : 'tk7',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'TK8',
+									dataIndex : 'tk8',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'TK9',
+									dataIndex : 'tk9',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'TK10',
+									dataIndex : 'tk10',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'expenseLocation',
+									dataIndex : 'expenseLocation',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'sickTimeHours',
+									dataIndex : 'sickTimeHours',
+									sortable : false,
+									hidden : true,
+									width : 100
+								},
+								{
+									text : 'isOverrideSickTimeHours',
+									dataIndex : 'isOverrideSickTimeHours',
+									sortable : false,
+									hidden : true,
+									width : 100
+								}
+								],
+								layout : 'fit',
+								margin : '1 2 1 2',
+								bbar : [
+								{
+									xtype : 'button',
+									text : 'Clear',
+									handler : 'onClearBtnClick'
+								},
+								{
+									xtype : 'button',
+									text : 'Save HourCard',
+									handler : 'onSaveHourCardBtnClick'
+								},
+								{
+									xtype : 'button',
+									text : 'View Fringes',
+									handler : 'onViewFringesBtnClick'
+								},
+								{
+									xtype : 'button',
+									text : 'Recalc Fringes',
+									handler : 'onRecalcFringesBtnClick'
+								},
+								{
+									xtype : 'button',
+									text : 'View Deductions',
+									handler : 'onViewDeductionsBtnClick'
+								},
+								{
+									xtype : 'button',
+									text : 'Close',
+									handler : 'onCloseBtnClick'
+								},
+								{
+									xtype : 'button',
+									text : 'Enable Fringes',
+									enableToggle :  true,
+									handler : 'onEnableFringesBtnClick'
+								},
+								'->',
+								{
+									xtype : 'button',
+									text : 'Totals',
+									handler : 'onTotalsBtnClick'
+								},
+								{
+									xtype : 'tbtext',
+									reference : 'totalGrossField',
+									text : 'Total Gross: 0.00'
+								}
+								]
+							} ]
+				});
