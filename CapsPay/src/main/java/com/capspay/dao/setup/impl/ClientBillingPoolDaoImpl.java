@@ -83,10 +83,8 @@ public class ClientBillingPoolDaoImpl implements ClientBillingPoolDao {
 		selectedClientIds += clientBillingPoolDto.getBillingPoolClientDtoList().get(i).getClientId();
 		clientBillingPoolId = clientBillingPoolDto.getClientBillingPoolId();
 		updateUser = clientBillingPoolDto.getUpdateUser();
-		System.out.println(selectedClientIds);
 	    }
 	    String clientIds = "(" + selectedClientIds + ")";
-	    System.out.println(clientIds);
 	    Map<String, Object> params = new HashMap<String, Object>();
 	    params.put("clientIds", clientIds);
 	    params.put("clientBillingPoolId", clientBillingPoolId);
