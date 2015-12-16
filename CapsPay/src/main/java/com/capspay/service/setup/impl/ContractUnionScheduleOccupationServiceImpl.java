@@ -58,8 +58,8 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 	@Override
 	public ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception {
 		logger.info("ContractUnionScheduleOccupationServiceImpl -> saveOrUpdateContractUnionScheduleOccupation");
-		Integer batchIdInPayCard = 0;
-		Integer batchIdInDay = 0;
+		Long batchIdInPayCard = 0L;
+		Long batchIdInDay = 0L;
 		try {
 			ContractUnionScheduleOccupation contractUnionScheduleOccupation = new ContractUnionScheduleOccupation();
 			

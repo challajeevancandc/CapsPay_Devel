@@ -37,7 +37,7 @@ public class TimecardDeduction implements Serializable {
 	@Column(name = "Union_Contract_Deduction_Id")
 	private Integer contractUnionDeductionId;
 	
-	@Column(name = "idbatch_deduction")
+	@Column(name = "Batch_Deduction_Id")
 	private Integer batchDeductionId;
 	
 	@Column(name = "Eor_Employee_Garnishment_Id")
@@ -50,7 +50,7 @@ public class TimecardDeduction implements Serializable {
 	private Integer clientProductionJobNumberId;
 	
 	@Column(name = "Deduction_Date")
-	private Date deductionDate;
+	private String deductionDate;
 	
 	@Column(name = "Amount", precision = 21, scale = 2)
 	private BigDecimal amount;
@@ -121,6 +121,7 @@ public class TimecardDeduction implements Serializable {
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 	
+	@Column(name = "Created_On")
 	private Date createDatetime;
 	
 	@Column(name = "Updated_On")
@@ -201,11 +202,11 @@ public class TimecardDeduction implements Serializable {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
-	public Date getDeductionDate() {
+	public String getDeductionDate() {
 		return deductionDate;
 	}
 
-	public void setDeductionDate(Date deductionDate) {
+	public void setDeductionDate(String deductionDate) {
 		this.deductionDate = deductionDate;
 	}
 

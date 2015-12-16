@@ -74,7 +74,10 @@ Ext.define('CapsPay.model.batch.BatchFee', {
 			},
 			{
 				name : 'createDatetime',
-				type : 'date'
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
+				}
 			},
 			{
 				name : 'tk1Value',
@@ -119,6 +122,10 @@ Ext.define('CapsPay.model.batch.BatchFee', {
 			{
 				name : 'userId',
 				type : 'string'
+			},
+			{
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateCount',

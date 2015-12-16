@@ -39,7 +39,7 @@ public class BatchDeductionServiceImpl extends ConcurrencyControllServiceUtility
     }
 
     @Override
-    public List<BatchDeductionDto> getBatchDeductionList(final Integer batchId) throws Exception {
+    public List<BatchDeductionDto> getBatchDeductionList(final Long batchId) throws Exception {
 	logger.info("BatchDeductionServiceImpl -> getBatchDeductionList");
 	try {
 	    return this.batchDeductionDao.getBatchDeductionList(batchId);
@@ -99,9 +99,21 @@ public class BatchDeductionServiceImpl extends ConcurrencyControllServiceUtility
 	    throw e;
 	}
     }
+    
+    @Override
+	public String getBatchStatusById(Long batchId) throws Exception {
+    	logger.info("BatchDeductionServiceImpl -> getBatchStatusById");
+		try {
+			return this.batchDeductionDao.getBatchStatusById(batchId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
-    public void setBatchDeductionDao(BatchDeductionDao batchDeductionDao) {
-	this.batchDeductionDao = batchDeductionDao;
-    }
+	public void setBatchDeductionDao(BatchDeductionDao batchDeductionDao) {
+		this.batchDeductionDao = batchDeductionDao;
+	}
+
 
 }

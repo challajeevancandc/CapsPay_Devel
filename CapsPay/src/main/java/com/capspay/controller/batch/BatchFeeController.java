@@ -26,7 +26,7 @@ public class BatchFeeController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchFeeController/getBatchFeeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchFeeDto> getBatchFeeList(@RequestParam Integer batchId) throws Exception {
+	List<BatchFeeDto> getBatchFeeList(@RequestParam Long batchId) throws Exception {
 		logger.info("BatchFeeController -> getBatchFeeList");
 		return batchFeeService.getBatchFeeList(batchId);
 	}
@@ -38,8 +38,7 @@ public class BatchFeeController extends ErrorHandlingController {
 		logger.info("BatchFeeController -> saveOrUpdateBatchFee");
 		return batchFeeService.saveOrUpdateBatchFee(batchFeeDto);
 	}
-
-
+	
 	public void setBatchFeeService(BatchFeeService batchFeeService) {
 		this.batchFeeService = batchFeeService;
 	}

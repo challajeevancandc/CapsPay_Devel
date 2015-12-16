@@ -22,37 +22,50 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 			batchFeeListStore.getProxy().setExtraParams({
 				'batchId' : batchCmb.getValue()
 			});
-			batchFeeListStore.load(function(records, operation, success) {
-				if (success) {
-					deleteBtn.setDisabled(true);
-					if (batchFeeListStore.getCount() > 0) {
-						var selectedRecord = batchFeeListStore.getAt(0);
-						if (selectedRecord.get('batchStatus') == 'Open') {
-							saveBtn.setDisabled(false);
-						} else {
-							saveBtn.setDisabled(true);
+			batchFeeListStore.load();
+			Ext.Ajax.request({
+				url : 'batchDeductionController/getBatchStatusById',
+				timeout: 120000, //120 seconds
+				method : 'GET',
+				params : {
+					'batchId' : batchCmb.getValue()
+				},
+				//jsonData : formValues,
+				success : function(response) {
+					try {
+						deleteBtn.setDisabled(true);
+						if (response.responseText.length > 0) {
+							if (response.responseText == 'Open') {
+								saveBtn.setDisabled(false);
+							} else {
+								saveBtn.setDisabled(true);
+							}
 						}
+					} catch (ex) {
+						//Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} else {
+						Ext.Msg.alert('Whoops', 'Something wrong happened!');
 					}
 				}
 			});
+			
 		}
 	},
+	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
-
 		if (selectedRecord != undefined) {
 			me.currentForm = me.lookupReference(me.getView().formReference);
 			me.currentForm.loadRecord(selectedRecord);
-		}
-		if (selectedRecord.get('batchStatus') == 'Open') {
-			saveBtn.setDisabled(false);
-			deleteBtn.setDisabled(false);
-		} else {
-			saveBtn.setDisabled(true);
-			deleteBtn.setDisabled(true);
 		}
 	},
 	onSaveBtnClick : function(btn) {

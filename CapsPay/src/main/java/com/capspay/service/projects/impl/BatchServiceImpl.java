@@ -30,7 +30,7 @@ public class BatchServiceImpl implements BatchService {
 	}
 	
 	@Override
-	public List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Integer batchId, final Integer eorId, final Integer clientId) {
+	public List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Integer clientId) {
 		logger.info("BatchServiceImpl -> getBatchHeaderComboByBatchNumber");
 		List<BatchHeaderComboDto> batchHeaderComboDtoList = batchDao.getBatchHeaderComboByBatchNumber(batchId, eorId, clientId);
 		return batchHeaderComboDtoList;

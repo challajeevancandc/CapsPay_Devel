@@ -30,7 +30,7 @@ public class BatchFee implements Serializable {
 	private Integer batchFeeId;
 	
 	@Column(name = "Batch_Id")
-	private Integer batchId;
+	private Long batchId;
 	
 	@Column(name = "Fee_Type_Id")
 	private Integer feeTypeId;
@@ -130,11 +130,11 @@ public class BatchFee implements Serializable {
 		this.batchFeeId = batchFeeId;
 	}
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 

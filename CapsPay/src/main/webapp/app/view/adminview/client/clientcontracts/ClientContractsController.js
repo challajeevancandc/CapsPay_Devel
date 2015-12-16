@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 
 	},
 	
-	onStoreDataChange : function(store,eOpts) {
+	onStoreDataChange : function(store, eOpts) {
 		var me = this;
 		var copyContractBtn = Ext.ComponentQuery.query('button[text="Copy Contracts"]', me.getView())[0];
 		if (store.getCount() > 0) {

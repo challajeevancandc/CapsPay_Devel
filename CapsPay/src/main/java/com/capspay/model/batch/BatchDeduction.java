@@ -23,7 +23,7 @@ public class BatchDeduction implements Serializable {
     private Integer batchDeductionId;
 
     @Column(name = "Batch_Id")
-    private Integer batchId;
+    private Long batchId;
 
     @Column(name = "Deduction_Type_Id")
     private Integer deductionTypeId;
@@ -99,11 +99,11 @@ public class BatchDeduction implements Serializable {
 	this.batchDeductionId = batchDeductionId;
     }
 
-    public Integer getBatchId() {
+    public Long getBatchId() {
 	return batchId;
     }
 
-    public void setBatchId(Integer batchId) {
+    public void setBatchId(Long batchId) {
 	this.batchId = batchId;
     }
 

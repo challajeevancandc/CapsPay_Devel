@@ -7,7 +7,7 @@ import com.capspay.model.batch.BatchFee;
 
 public interface BatchFeeDao {
 	
-	public List<BatchFeeDto> getBatchFeeList(Integer batchId);
+	public List<BatchFeeDto> getBatchFeeList(Long batchId);
 	
 	public BatchFee saveOrUpdateBatchFee(BatchFee batchFee);
 

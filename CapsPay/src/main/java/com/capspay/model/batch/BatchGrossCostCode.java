@@ -22,7 +22,7 @@ public class BatchGrossCostCode implements Serializable {
 	private Integer batchGrossCostCodeId;
 
 	@Column(name = "Batch_Id")
-	private Integer batchId;
+	private Long batchId;
 
 	@Column(name = "Contract_Id")
 	private Integer contractId;
@@ -101,11 +101,11 @@ public class BatchGrossCostCode implements Serializable {
 		this.batchGrossCostCodeId = batchGrossCostCodeId;
 	}
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 

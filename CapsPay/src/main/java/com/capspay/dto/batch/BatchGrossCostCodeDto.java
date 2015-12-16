@@ -8,7 +8,7 @@ public class BatchGrossCostCodeDto implements Serializable {
 	private static final long serialVersionUID = -1377509186583363230L;
 
 	private Integer batchGrossCostCodeId;
-	private Integer batchId;
+	private Long batchId;
 	private Integer contractId;
 	private Integer contractUnionId;
 	private Integer contractUnionScheduleId;
@@ -48,11 +48,11 @@ public class BatchGrossCostCodeDto implements Serializable {
 		this.batchGrossCostCodeId = batchGrossCostCodeId;
 	}
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 

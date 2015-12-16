@@ -30,7 +30,7 @@ public class BatchExpenseCostCodeDaoImpl implements BatchExpenseCostCodeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<BatchExpenseCostCodeDto> getBatchExpenseCostCodeList(Integer batchId, Integer contractId) {
+	public List<BatchExpenseCostCodeDto> getBatchExpenseCostCodeList(Long batchId, Integer contractId) {
 		logger.info("BatchExpenseCostCodeDaoImpl -> getBatchExpenseCostCodeList");
 		List<BatchExpenseCostCodeDto> batchExpenseCostCodeDtoList = new ArrayList<BatchExpenseCostCodeDto>();
 		Map<String, Object> parms = new HashMap<String, Object>();

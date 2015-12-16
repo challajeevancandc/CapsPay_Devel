@@ -8,7 +8,7 @@ public class BatchOtherPayCostCodeDto implements Serializable {
 	private static final long serialVersionUID = 53544803653111511L;
 
 	private Integer batchOtherPayCostCodeId;
-	private Integer batchId;
+	private Long batchId;
 	private Integer otherPayDefinitionId;
 	private String effectiveDate;
 	private Integer contractId;
@@ -49,11 +49,11 @@ public class BatchOtherPayCostCodeDto implements Serializable {
 		this.batchOtherPayCostCodeId = batchOtherPayCostCodeId;
 	}
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 
