@@ -320,7 +320,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		}, {
 			text : 'Notes',
 			minWidth : 100,
-			hidden : (Helper.getIsClientUser() ? true : false),
+			hidden : (Helper.isClientUser() ? true : false),
 			dataIndex : 'notes'
 		}, {
 			text : 'IdOffice',

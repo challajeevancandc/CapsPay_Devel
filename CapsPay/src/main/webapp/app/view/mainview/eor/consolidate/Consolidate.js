@@ -232,7 +232,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			text : 'Batch Type',
 			minWidth : 100,
 			hideable : false,
-			hidden : (Helper.getIsClientUser() == true) ? true : false,
+			hidden : (Helper.isClientUser() == true) ? true : false,
 			dataIndex : 'batchType'
 		}, {
 			text : 'Batch Description',
@@ -268,7 +268,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 		}, {
 			text : 'Notes',
 			minWidth : 100,
-			hidden : (Helper.getIsClientUser() == true) ? true : false,
+			hidden : (Helper.isClientUser() == true) ? true : false,
 			dataIndex : 'note'
 		}, {
 			text : 'IdOffice',

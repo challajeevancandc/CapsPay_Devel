@@ -93,7 +93,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						var notes = "";
 						var status = "";
 						if (value != null && value != undefined
-								&& this.isOpen(value)) {
+								&& Helper.isOpen(value)) {
 							var note =  record.get('note');
 							if (note != null
 									&& note != undefined
@@ -103,12 +103,12 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						}
 						return (status + notes);
 					},
-					isOpen : function(status) {
+					/*isOpen : function(status) {
 						if (status != null
 								&& status != undefined
 								&& status.length > 0
 								&& (status.toLowerCase().indexOf('open') != -1 || (!Helper
-										.getIsClientUser() && (status
+										.isClientUser() && (status
 										.toLowerCase().indexOf('submitted') != -1 || status
 										.toLowerCase().indexOf(
 												"InReview".toLowerCase()) != -1)))) {
@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						}
 
 						return false;
-					},
+					},*/
 					fetchConsolidateList : function() {
 						var me = this;
 						var idEor = Ext.ComponentQuery.query('#headerEorComboItemId')[0]
