@@ -51,6 +51,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 		maxWidth : 400,
 		allowBlank : false,
 		forceSelection : true,
+		reference : 'clientCoordinatorCmb',
 		valueField : 'securityUserId',
 		displayField : 'lastName',
 		queryMode : 'local',

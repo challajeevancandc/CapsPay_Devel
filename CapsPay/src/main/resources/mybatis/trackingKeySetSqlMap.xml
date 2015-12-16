@@ -31,7 +31,7 @@
 		        t1.is_tk7_req AS tk7Req,
 		        t1.tk8_name AS tk8Name,
 		        t1.is_tk8_allow AS tk8Allow,
-		        t1.is_tk8_req AS tk8SReq,
+		        t1.is_tk8_req AS tk8Req,
 		        t1.tk9_name AS tk9Name,
 		        t1.is_tk9_allow AS tk9Allow,
 		        t1.is_tk9_req AS tk9Req,

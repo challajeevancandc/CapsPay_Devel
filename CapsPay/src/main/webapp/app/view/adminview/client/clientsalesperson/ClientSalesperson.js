@@ -58,15 +58,18 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalesperson',
 						}, {
 							text : 'Rate Year 1',
 							minWidth : 120,
-							dataIndex : 'rateYear1'
+							dataIndex : 'rateYear1',
+							renderer:  Ext.util.Format.numberRenderer('0.00')
 						}, {
 							text : 'Rate Year 2',
 							minWidth : 120,
-							dataIndex : 'rateYear2'
+							dataIndex : 'rateYear2',
+							renderer:  Ext.util.Format.numberRenderer('0.00')
 						}, {
 							text : 'Rate Year 3',
 							minWidth : 120,
-							dataIndex : 'rateYear3'
+							dataIndex : 'rateYear3',
+							renderer:  Ext.util.Format.numberRenderer('0.00')
 						}, {
 							text : 'Effective Date',
 							minWidth : 120,
