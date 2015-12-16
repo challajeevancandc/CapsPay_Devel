@@ -192,7 +192,8 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 		 * isAdminApp = 1 -> means redirect to admin app
 		 * isAdminApp = 0 -> means redirect to main app
 		 */
-		
+		// Setting the isAdminApp config for navigation from main <-> admin
+		Helper.setIsAdminApp(((isAdminApp == 1) ? true : false));
 		var treeNavStore = this.getStore('navigationMenuList');
 		if (isAdminApp === 1) { // Load admin app menu
 			treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath()+'AdminAppMenuList.json';
