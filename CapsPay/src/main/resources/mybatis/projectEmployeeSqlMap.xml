@@ -14,7 +14,7 @@
 			        t1.employee_id AS employeeId,
 			        t1.contract_id AS contractId,
 			        t1.union_contract_id AS contractUnionId,
-			        COALESCE(t1.union_jurisdiction_id, '') AS hireLocationId,
+			        COALESCE(t1.hire_location_id, '') AS hireLocationId,
 			        t1.schedule_id AS contractUnionScheduleId,
 			        t1.wcomp_type_code AS workersCompensationType,
 			        t1.is_on_producer_week AS isOnProducerWeek,
@@ -160,14 +160,14 @@
 					FETCH NEXT 100 ROWS ONLY;
     </select>
     
-    <select id="getTotalProjectEmployee" parameterType="java.lang.Long" resultType="java.lang.Long">
+    <select id="getTotalProjectEmployee" parameterType="java.lang.Integer" resultType="java.lang.Integer">
     	SELECT  COUNT(t1.project_employee_id)
 		FROM    capspay.em_project_employee t1
 		WHERE   t1.is_deleted = 0
 				AND t1.project_id = #{projectId};
     </select>
     
-    <select id="getProjectEmployeeExpenseList" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ProjectEmployeeExpenseDto">
+    <select id="getProjectEmployeeExpenseList" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectEmployeeExpenseDto">
     	
     	SELECT  t1.project_employee_expense_id AS projectEmployeeExpenseId,
 		        t1.project_employee_id AS projectEmployeeId,

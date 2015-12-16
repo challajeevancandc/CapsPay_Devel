@@ -3,7 +3,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="contractUnionSheduleOccupationSqlMap">
-    <select id="getContractUnionScheduleOccupationComboListByScheduleId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto">
+    <select id="getContractUnionScheduleOccupationComboListByScheduleId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto">
 <!-- 		 -->
 			   SELECT DISTINCT
 		        t1.schedule_id AS contractUnionScheduleId ,
@@ -122,7 +122,7 @@
 		ORDER BY t1.occ_code;
      </select>
      
-    <select id="checkScheduleOccupationInUseInPayCard" parameterType="java.lang.Long" resultType="java.lang.Long">
+    <select id="checkScheduleOccupationInUseInPayCard" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		SELECT  MAX(t1.batch_id) AS inUse
 		FROM    capspay.tc_timecard_header t1
 		        INNER JOIN capspay.em_occupation t5 ON t5.occupation_id = t1.occupation_id
@@ -132,7 +132,7 @@
           
   	</select>
   
-   	<select id="checkScheduleOccupationInUseOnDay" parameterType="java.lang.Long" resultType="java.lang.Long">
+   	<select id="checkScheduleOccupationInUseOnDay" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		SELECT    MAX(t2.batch_id) AS inUse
 		FROM      capspay.tc_timecard_day t1
 		          INNER JOIN capspay.tc_timecard_header t2 ON t1.timecard_header_id = t2.timecard_header_id

@@ -4,7 +4,7 @@
 
 <mapper namespace="fringeRuleLineSqlMap">
     
-	<select id="getFringeRuleLineList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.FringeRuleLineDto">
+	<select id="getFringeRuleLineList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeRuleLineDto">
 	     SELECT     
 				t1.fr_fringe_type_id AS fringeLineId,
 				t1.fr_fringe_rule_id AS fringeRuleId,
@@ -85,7 +85,7 @@
 
     </select>
     
-    <select id="getFringeLineEffectiveDateList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
+    <select id="getFringeLineEffectiveDateList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
     	SELECT 
     		row_number() OVER (ORDER BY effective_date DESC) AS id,
        		effective_date AS effectiveDate

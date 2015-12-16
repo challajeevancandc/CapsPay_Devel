@@ -20,7 +20,7 @@
 	    FETCH NEXT 100 ROWS ONLY; 
 	</select>
 	
-    <select id="getTotalGLAccount" parameterType="java.util.Map" resultType="java.lang.Long">
+    <select id="getTotalGLAccount" parameterType="java.util.Map" resultType="java.lang.Integer">
     	SELECT  COUNT(t1.glacct_id)
 		FROM    capspay.pr_gl_acct t1
 		WHERE   t1.is_deleted = 0

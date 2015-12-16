@@ -4,7 +4,7 @@
 
 <mapper namespace="mpRuleAssignmentSqlMap">
     
-    <select id="getMpRuleAssignmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.MPRuleAssignmentDto">
+    <select id="getMpRuleAssignmentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.MPRuleAssignmentDto">
 		SELECT  t1.contract_id AS contractId,
 				t1.work_zone AS workZone,
 				t1.work_state AS workState,

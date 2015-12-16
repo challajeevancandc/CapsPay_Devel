@@ -29,7 +29,7 @@
     	
     </select>
 	
-	<select id="getCurrentClientDetailByClientId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ClientHeaderComboDto">
+	<select id="getCurrentClientDetailByClientId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientHeaderComboDto">
 	   
 	    	SELECT  t1.client_id AS clientId,
 	        t1.client_name AS clientName,

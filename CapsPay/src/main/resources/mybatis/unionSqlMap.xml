@@ -36,7 +36,7 @@
 		
     </select>
     
-    <select id="checkUnionIsInUseOrNot" resultType="java.lang.Integer" parameterType ="java.lang.Long">
+    <select id="checkUnionIsInUseOrNot" resultType="java.lang.Integer" parameterType ="java.lang.Integer">
 		SELECT COUNT(*)
 		FROM capspay.ax_union_local t1
 			INNER JOIN capspay.hg_union_contract t2 ON t2.union_local_id = t1.union_local_id

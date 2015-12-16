@@ -27,7 +27,7 @@
 	    	
     </select>
     
-    <select id="getOtLongDayRuleEfectiveDateList" parameterType ="java.lang.Long" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
+    <select id="getOtLongDayRuleEfectiveDateList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
 
 		SELECT DISTINCT t1.effective_date AS effectiveDate
 		FROM capspay.hg_rule_long_day_detail t1

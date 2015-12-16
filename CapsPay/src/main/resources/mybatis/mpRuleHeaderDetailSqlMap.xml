@@ -4,7 +4,7 @@
 
 <mapper namespace="mpRuleHeaderDetailSqlMap">
 
-	<select id="getMpRuleHeaderDetailListById" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.MpRuleHeaderDetailDto">
+	<select id="getMpRuleHeaderDetailListById" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.MpRuleHeaderDetailDto">
 	
 			SELECT  t1.meal_penalty_meal_id AS mpRuleMealId,
 					t1.meal_number AS mealNumber,

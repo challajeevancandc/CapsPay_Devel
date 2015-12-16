@@ -36,11 +36,11 @@
 		        t1.project_id;
     </select>
     
-    <select id="getRecentProjectHeaderComboListByClientId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ProjectHeaderComboDto">
+    <select id="getRecentProjectHeaderComboListByClientId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ProjectHeaderComboDto">
     	EXEC capspay.rp_get_recent_projects #{clientId}  
     </select>
 
-	<select id="getCurrentProjectDetailByProjectId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ProjectHeaderComboDto">
+	<select id="getCurrentProjectDetailByProjectId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ProjectHeaderComboDto">
 		SELECT  t1.project_id AS projectId,
 		        t1.Proj_Name AS projectName,
 		        t1.description AS description,

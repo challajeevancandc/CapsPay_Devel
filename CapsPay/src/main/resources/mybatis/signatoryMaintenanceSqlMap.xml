@@ -4,7 +4,7 @@
 
 <mapper namespace="signatoryMaintenanceSqlMap">
    
-    <select id="getSignatoryMaintenanceList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.SignatoryMaintenanceDto">
+    <select id="getSignatoryMaintenanceList" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.SignatoryMaintenanceDto">
     
 		SELECT  t1.signatory_id AS signatoryId ,
 		        t1.signatory_number AS signatoryNumber ,

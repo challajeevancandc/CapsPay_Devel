@@ -28,7 +28,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "cf_wc_group")
+@Table(name = "Cf_Wc_Group")
 public class WcGroup implements Serializable {
 
 	private static final long serialVersionUID = -6740122510099754225L;

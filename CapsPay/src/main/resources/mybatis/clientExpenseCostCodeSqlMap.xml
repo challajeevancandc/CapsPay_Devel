@@ -3,7 +3,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="clientExpenseCostCodeSqlMap">
-<select id="getClientExpenseCostCodeListById" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientExpenseCostCodeDto">
+<select id="getClientExpenseCostCodeListById" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientExpenseCostCodeDto">
 
 	SELECT  t1.contract_id AS contractId,
 			t1.client_id AS clientId,
@@ -16,7 +16,7 @@
 			COALESCE(t6.schedule_name, '') AS scheduleName,
 			COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
 			COALESCE(t7.occ_code, '') AS occupationCode,
-			COALESCE(t1.union_jurisdiction_id, '') AS hireLocationId,
+			COALESCE(t1.hire_location_id, '') AS hireLocationId,
 			t1.expense_definition_id AS expenseDefinitionId,
 			t2.expense_code AS expenseCode,
 			t1.is_deleted AS deleted,
@@ -60,7 +60,7 @@
             COALESCE(t6.schedule_name, '') AS scheduleName,
             COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
             COALESCE(t7.occ_code, '') AS occupationCode,
-            COALESCE(t1.union_jurisdiction_id, '') AS hireLocationId,
+            COALESCE(t1.hire_location_id, '') AS hireLocationId,
             t1.expense_definition_id AS expenseDefinitionId,
             t2.expense_code AS expenseCode,
             t1.is_deleted AS deleted,

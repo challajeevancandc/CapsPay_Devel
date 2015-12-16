@@ -4,7 +4,7 @@
 
 <mapper namespace="projectSqlMap">
    
-    <select id="getProjectList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ProjectDto">    	
+    <select id="getProjectList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ProjectDto">    	
     	WITH    Proj_Loc ( Project_Id, Project_Location_Id, Location_Id, Location_State, Zip, Geocode, updateCount, RowNum )
           AS ( <![CDATA[
           SELECT   *
@@ -196,7 +196,7 @@
     	exec capspay.usp_new_project_defaults #{projectId}, #{updateUser};
     </insert>
     
-    <select id="checkProjectInUse" parameterType="java.lang.Long" resultType="java.lang.String">
+    <select id="checkProjectInUse" parameterType="java.lang.Integer" resultType="java.lang.String">
     	SELECT  MAX(t1.batch_id) AS inUse
 		FROM    capspay.pc_pay_card t1 WITH ( NOLOCK )
 		        INNER JOIN capspay.em_project_employee t2 WITH ( NOLOCK ) ON t1.project_employee_id = t2.project_employee_id

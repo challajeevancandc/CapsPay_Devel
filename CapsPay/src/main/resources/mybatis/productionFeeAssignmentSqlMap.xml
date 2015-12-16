@@ -4,7 +4,7 @@
 
 <mapper namespace="productionFeeAssignmentSqlMap">
 
-	<select id="getProductionFeeAssignmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.ProductionFeeAssignmentDto">
+	<select id="getProductionFeeAssignmentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.ProductionFeeAssignmentDto">
          SELECT t1.contract_id AS contractId ,
                 t1.work_status AS workStatus ,
                 t1.day_number AS dayNumber ,

@@ -45,7 +45,7 @@ public class ClientExpenseCostCode implements Serializable {
 	@Column(name = "Schedule_Occupation_Id")
 	private Integer contractUnionScheduleOccupationId;
 
-	@Column(name = "Union_Jurisdiction_Id")
+	@Column(name = "Hire_Location_Id")
 	private Integer hireLocationId;
 
 	/*

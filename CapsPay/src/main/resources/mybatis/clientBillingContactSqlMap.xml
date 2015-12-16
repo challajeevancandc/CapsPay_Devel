@@ -3,7 +3,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="clientBillingContactSqlMap">
-    <select id="getClientBillingContactList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientBillingContactDto">
+    <select id="getClientBillingContactList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientBillingContactDto">
     	SELECT  t1.client_billing_contact_id AS clientBillingContactId,
 		        t1.client_id AS clientId,
 		        t1.production_company AS productionCompany,
@@ -45,7 +45,7 @@
 		        t1.email;
     </select>
     
-    <select id="getClientBillingContactComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientBillingContactDto">
+    <select id="getClientBillingContactComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientBillingContactDto">
     
     	SELECT  t1.client_billing_contact_id AS clientBillingContactId,
 		        t1.client_id AS clientId,

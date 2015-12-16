@@ -4,7 +4,7 @@
 
 <mapper namespace="categoryTypeComboSqlMap">
     
-    <select id="getCategoryTypeComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.CategoryTypeComboDto">
+    <select id="getCategoryTypeComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.CategoryTypeComboDto">
     	SELECT t1.cat_type_id AS categoryTypeId,
        		   t1.cat_type AS categoryType,
        		   CONCAT(t1.cat_type, ' - ', t1.description) AS description

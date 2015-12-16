@@ -121,7 +121,7 @@
 
     </select>
     
-    <select id="getUserRoleList" parameterType="java.lang.Long" resultType="com.capspay.dto.security.RoleMappingDto">
+    <select id="getUserRoleList" parameterType="java.lang.Integer" resultType="com.capspay.dto.security.RoleMappingDto">
 		
 		SELECT DISTINCT
 		        t1.security_role_id AS securityRoleId ,
@@ -151,7 +151,7 @@
 			AND user_id = #{userId}; 
     </select>
     
-    <update id="deleteUserRoles" parameterType="java.lang.Long">
+    <update id="deleteUserRoles" parameterType="java.lang.Integer">
 		UPDATE capspay.sys_security_user_role 
 		SET is_deleted = 1
 		WHERE security_user_id = #{securityUserId}
@@ -174,7 +174,7 @@
 	
 	</update>
 	
-	 <select id="getLoginPasswordHistory" resultType="com.capspay.dto.login.PasswordHistoryDto" parameterType="java.lang.Long">
+	 <select id="getLoginPasswordHistory" resultType="com.capspay.dto.login.PasswordHistoryDto" parameterType="java.lang.Integer">
 		SELECT  salt ,
 		        password AS passwordHash
 		FROM    capspay.sys_security_user_history

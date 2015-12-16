@@ -3,7 +3,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="contractUnionSheduleSqlMap">
-    <select id="getContractUnionScheduleList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.ContractUnionScheduleDto">
+    <select id="getContractUnionScheduleList" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.ContractUnionScheduleDto">
 	    SELECT t1.schedule_id AS contractUnionScheduleId,
 		       t1.union_contract_id AS contractUnionId,
 		       t1.schedule_code AS scheduleCode,
@@ -74,7 +74,7 @@
     </select>
     
         
-    <select id="getContractUnionScheduleComboListByContractUnionId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ContractUnionScheduleComboDto">
+    <select id="getContractUnionScheduleComboListByContractUnionId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ContractUnionScheduleComboDto">
 		SELECT  t1.schedule_id AS contractUnionScheduleId ,
 		        t1.schedule_code AS scheduleCode ,
 		        t1.schedule_name AS scheduleName ,
@@ -101,7 +101,7 @@
 		        t1.schedule_name;
     </select>
     
-    <select id="checkContractUnionScheduleIsInUseOrNot" parameterType="java.lang.Long" resultType="java.lang.Long">
+    <select id="checkContractUnionScheduleIsInUseOrNot" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 	  SELECT MAX(t1.batch_id) AS inUse 
       FROM 	capspay.tc_timecard_header t1
 		  	INNER JOIN capspay.em_occupation t5 ON t5.occupation_id = t1.occupation_id AND t5.is_deleted = 0

@@ -62,7 +62,7 @@
   			 t1.effective_date; 
 </select>
 
-<select id="getNonSymmetryTaxClientListForTax" parameterType="java.lang.Long" resultType="com.capspay.dto.system.NonSymmetryTaxClientDto">
+<select id="getNonSymmetryTaxClientListForTax" parameterType="java.lang.Integer" resultType="com.capspay.dto.system.NonSymmetryTaxClientDto">
 
 	SELECT  t1.tax_non_symmetry_client_id AS nonSymmetryTaxClientId,
 	        t1.tax_non_symmetry_id AS nonSymmetryTaxId,
