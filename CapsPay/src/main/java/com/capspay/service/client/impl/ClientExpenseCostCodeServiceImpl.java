@@ -84,9 +84,9 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			
 			//Reading Client Expense Cost code By Id
 			BeanUtils.copyProperties(clientExpenseCostCode, clientExpenseCostCodeDto);
-			if (clientExpenseCostCodeDto.getDeleted() != 1) {
+			/*if (clientExpenseCostCodeDto.getDeleted() != 1) {
 				clientExpenseCostCodeDto = clientExpenseCostCodeDao.getClientExpenseCostCodeListById(clientExpenseCostCodeDto.getClientExpenseCostCodeId());
-			}
+			}*/
 			return clientExpenseCostCodeDto;
 		} catch (Exception e) {
 			e.printStackTrace();

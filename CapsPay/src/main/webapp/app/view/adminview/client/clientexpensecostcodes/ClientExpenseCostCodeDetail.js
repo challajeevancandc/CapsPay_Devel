@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						columns : [ {
 							xtype : 'rownumberer', minWidth : 30
 						}, {
-							text : 'IdhgRVRuleAssignment',
+							text : 'RVRuleAssignment Id',
 							minWidth : 120,
 							hidden : true,
 							dataIndex : 'clientExpenseCostCodeId'
@@ -85,7 +85,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							hidden : true,
 							dataIndex : 'contractUnionScheduleOccupationId'
 						}, {
-							text : 'unionJurisdictionId',
+							text : 'HireLocationId',
 							minWidth : 150,
 							hidden : true,
 							dataIndex : 'hireLocationId'
