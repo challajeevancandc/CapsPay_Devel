@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupForm', {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Expense Ratio',
 		maxLength : 16,
-		decimalPrecision : 2,
+		decimalPrecision : 4,
 		maxWidth : 300,
 		anchor : '70%',
 		name : 'expenseRatio'

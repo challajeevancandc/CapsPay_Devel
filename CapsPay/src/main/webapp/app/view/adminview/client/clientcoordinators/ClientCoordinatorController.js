@@ -28,6 +28,9 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorCo
 		var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.clientId = clientHeaderCmb.getValue();
+		formFieldValues.clientCoordinatorName = this.lookupReference('clientCoordinatorCmb').getSelectedRecord().get('lastName');
+		formFieldValues.clientName = clientHeaderCmb.getRawValue();
+		
 		if(this.currentForm.isValid()){
 			if (formFieldValues.clientCoordinatorId != null && formFieldValues.clientCoordinatorId != '') { // update the record
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);

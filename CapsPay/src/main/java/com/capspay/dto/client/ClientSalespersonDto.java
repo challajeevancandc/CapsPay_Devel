@@ -23,6 +23,7 @@ public class ClientSalespersonDto implements Serializable {
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private String userId;
 
 	public Integer getClientSalespersonId() {
 		return clientSalespersonId;
@@ -142,6 +143,14 @@ public class ClientSalespersonDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
