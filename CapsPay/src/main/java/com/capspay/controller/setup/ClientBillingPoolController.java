@@ -65,9 +65,9 @@ public class ClientBillingPoolController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientBillingPoolController/getUnSubscribedClientList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientComboDto> getUnSubscribedClientList(Integer eorId) throws Exception {
+	List<ClientComboDto> getUnSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception {
 		logger.info("ClientBillingPoolController -> getSubscribedAndUnsubscribedClientList");
-		return clientBillingPoolService.getUnSubscribedClientList(eorId);
+		return clientBillingPoolService.getUnSubscribedClientList(clientBillingPoolId, eorId);
 	}
 
 	@RequestMapping(value = "/clientBillingPoolController/getClientBillingPoolComboList", method = RequestMethod.GET)

@@ -76,6 +76,8 @@
 	        COALESCE(CONVERT(VARCHAR, t1.created_on, 121), 'UNKNOWN') AS createDate,
 	        COALESCE(t1.start_of_work_period, '') AS startOfWorkPeriod,
 	        t1.is_deleted AS deleted,
+            t1.dept_lkp_id AS departmentId,
+            dpt.value AS amDepartment,
 	        t1.update_count AS updateCount,
 	        t2.user_id AS updateUserId,
 	        COALESCE(t1.updated_on, '') AS updateDatetime,
@@ -95,6 +97,7 @@
 	        t1.is_sick_time_accrual AS isSickTimeAccrual
 	FROM    capspay.cl_client t1 WITH ( NOLOCK )
 	        LEFT OUTER JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON t1.updated_by = t2.security_user_id
+	        LEFT OUTER JOIN capspay.su_lookup dpt ON dpt.lookup_id = t1.dept_lkp_id AND dpt.is_deleted=0
 	WHERE   t1.is_deleted = 0
 	        AND t1.client_id = #{clientId};
 	        

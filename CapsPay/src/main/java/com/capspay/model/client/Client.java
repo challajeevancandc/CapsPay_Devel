@@ -39,8 +39,8 @@ public class Client implements Serializable {
 	@Column(name = "Wcomp_Type_Code")
 	private String wcompTypeCode;
 
-/*	@Column(name = "am_dept")
-	private String amDept;*/
+	@Column(name = "Dept_Lkp_Id")
+	private Integer departmentId;
 
 	@Column(name = "User_Id_Prefix")
 	private String userIdPrefix;
@@ -235,13 +235,13 @@ public class Client implements Serializable {
 		this.wcompTypeCode = wcompTypeCode;
 	}
 
-/*	public String getAmDept() {
-		return amDept;
+	public Integer getDepartmentId() {
+	    return departmentId;
 	}
 
-	public void setAmDept(String amDept) {
-		this.amDept = amDept;
-	}*/
+	public void setDepartmentId(Integer departmentId) {
+	    this.departmentId = departmentId;
+	}
 
 	public String getUserIdPrefix() {
 		return userIdPrefix;

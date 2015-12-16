@@ -16,5 +16,5 @@ public interface ClientBillingPoolService {
 
 	List<ClientComboDto> getSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception;
 
-	List<ClientComboDto> getUnSubscribedClientList(Integer eorId) throws Exception;
+	List<ClientComboDto> getUnSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception;
 }

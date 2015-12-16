@@ -22,100 +22,97 @@ import com.capspay.service.setup.ClientBillingPoolService;
 
 @Service(value = "clientBillingPoolService")
 @Transactional
-public class ClientBillingPoolServiceImpl extends ConcurrencyControllServiceUtility implements ClientBillingPoolService {
-	private static final Logger logger = LoggerFactory.getLogger(ClientBillingPoolServiceImpl.class);
+public class ClientBillingPoolServiceImpl extends
+	ConcurrencyControllServiceUtility implements ClientBillingPoolService {
+    private static final Logger logger = LoggerFactory.getLogger(ClientBillingPoolServiceImpl.class);
 
-	@Autowired
-	ClientBillingPoolDao clientBillingPoolDao;
+    @Autowired
+    ClientBillingPoolDao clientBillingPoolDao;
 
-	@Override
-	public List<ClientBillingPoolDto> getClientBillingPoolList(Integer eorId) {
-		logger.info("ClientBillingPoolServiceImpl -> getClientBillingPoolList");
-		List<ClientBillingPoolDto> clientBillingPoolList = clientBillingPoolDao.getClientBillingPoolList(eorId);
-		return clientBillingPoolList;
+    @Override
+    public List<ClientBillingPoolDto> getClientBillingPoolList(Integer eorId) {
+	logger.info("ClientBillingPoolServiceImpl -> getClientBillingPoolList");
+	List<ClientBillingPoolDto> clientBillingPoolList = clientBillingPoolDao.getClientBillingPoolList(eorId);
+	return clientBillingPoolList;
 
+    }
+
+    @Override
+    public ClientBillingPoolDto saveOrUpdateClientBillingPool(ClientBillingPoolDto clientBillingPoolDto) throws Exception {
+	logger.info("ClientBillingPoolServiceImpl -> saveOrUpdateClientBillingPool");
+	try {
+	    ClientBillingPool clientBillingPool = new ClientBillingPool();
+	    // Concurrency Control
+	    if (clientBillingPoolDto.getClientBillingPoolId() != null || clientBillingPoolDto.getClientBillingPoolId() > 0) {
+		clientBillingPool = getEntityById(ClientBillingPool.class, clientBillingPoolDto.getClientBillingPoolId());
+		checkConcurrencyControl(clientBillingPool.getUpdateCount(), clientBillingPoolDto.getUpdateCount());
+	    }
+
+	    // Save/Update/Delete
+	    BeanUtils.copyProperties(clientBillingPoolDto, clientBillingPool);
+	    if (clientBillingPool.getClientBillingPoolId() == null || clientBillingPool.getClientBillingPoolId() < 1) {
+		clientBillingPool.setClientBillingPoolId(null);
+		clientBillingPool.setUpdateCount(null);
+	    } else {
+		clientBillingPool.setUpdateCount(clientBillingPoolDto.getUpdateCount() + 1);
+	    }
+	    clientBillingPool.setUpdateDatetime(new Date());
+	    clientBillingPool = this.clientBillingPoolDao.saveOrUpdateClientBillingPool(clientBillingPool);
+	    BeanUtils.copyProperties(clientBillingPool, clientBillingPoolDto);
+
+	    if (clientBillingPoolDto.getBillingPoolClientDtoList() != null && !clientBillingPoolDto.getBillingPoolClientDtoList().isEmpty()) {
+		this.clientBillingPoolDao.updatePoolBillingClient(clientBillingPoolDto);
+	    } else {
+		this.clientBillingPoolDao.removeAllFromPoolBillingClient(clientBillingPoolDto.getClientBillingPoolId(), clientBillingPoolDto.getUpdateUser());
+	    }
+	    return clientBillingPoolDto;
+	} catch (BeansException e) {
+	    e.printStackTrace();
+	    throw e;
 	}
 
-	@Override
-	public ClientBillingPoolDto saveOrUpdateClientBillingPool(ClientBillingPoolDto clientBillingPoolDto) throws Exception {
-		logger.info("ClientBillingPoolServiceImpl -> saveOrUpdateClientBillingPool");
-		try {
-			ClientBillingPool clientBillingPool = new ClientBillingPool();
-			//Concurrency Control
-			if (clientBillingPool.getClientBillingPoolId() != null || clientBillingPool.getClientBillingPoolId() > 0) {
-				clientBillingPool = getEntityById(ClientBillingPool.class, clientBillingPoolDto.getClientBillingPoolId());
-				checkConcurrencyControl(clientBillingPool.getUpdateCount(), clientBillingPoolDto.getUpdateCount());
-			}
-			
-			//Save/Update/Delete
-			BeanUtils.copyProperties(clientBillingPoolDto, clientBillingPool);
-			if (clientBillingPool.getClientBillingPoolId() == null || clientBillingPool.getClientBillingPoolId() < 1) {
-				clientBillingPool.setClientBillingPoolId(null);
-				clientBillingPool.setUpdateCount(null);
-			} else {
-				clientBillingPool.setUpdateCount(clientBillingPoolDto.getUpdateCount() + 1);
-			}
-			clientBillingPool.setUpdateDatetime(new Date());
-			clientBillingPool = this.clientBillingPoolDao.saveOrUpdateClientBillingPool(clientBillingPool);
-			
-			if (clientBillingPoolDto.getUnSubscribedCleintList() != null && !clientBillingPoolDto.getUnSubscribedCleintList().isEmpty()) {
-				// Remove client billing pool from list of unsubscribed clients
-			}
-			
-			if (clientBillingPoolDto.getSubscribedCleintList() != null && !clientBillingPoolDto.getSubscribedCleintList().isEmpty()) {
-				// Remove client billing pool from list of unsubscribed clients
-			}
-			BeanUtils.copyProperties(clientBillingPool, clientBillingPoolDto);
-			return clientBillingPoolDto;
-		} catch (BeansException e) {
-			e.printStackTrace();
-			throw e;
-		}
+    }
 
+    @Override
+    public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(final Integer eorId) throws Exception {
+	logger.info("ClientBillingPoolServiceImpl -> getClientBillingPoolComboList");
+	List<ClientBillingPoolComboDto> clientBillingPoolComboList = new ArrayList<ClientBillingPoolComboDto>();
+	try {
+	    clientBillingPoolComboList = this.clientBillingPoolDao.getClientBillingPoolComboList(eorId);
+	} catch (Exception e) {
+	    logger.error(e.getMessage());
+	    e.printStackTrace();
+	    throw e;
 	}
+	return clientBillingPoolComboList;
+    }
 
-	@Override
-	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(final Integer eorId) throws Exception {
-		logger.info("ClientBillingPoolServiceImpl -> getClientBillingPoolComboList");
-		List<ClientBillingPoolComboDto> clientBillingPoolComboList = new ArrayList<ClientBillingPoolComboDto>();
-		try {
-			clientBillingPoolComboList = this.clientBillingPoolDao.getClientBillingPoolComboList(eorId);
-		} catch (Exception e) {
-			logger.error(e.getMessage());
-			e.printStackTrace();
-			throw e;
-		}
-		return clientBillingPoolComboList;
+    @Override
+    public List<ClientComboDto> getSubscribedClientList(final Integer clientBillingPoolId, final Integer eorId) throws Exception {
+	logger.info("ClientBillingPoolServiceImpl -> getSubscribedClientList");
+	try {
+	    return clientBillingPoolDao.getSubscribedClientList(clientBillingPoolId, eorId);
+	} catch (Exception e) {
+	    logger.error(e.getMessage());
+	    e.printStackTrace();
+	    throw e;
 	}
-	
-	
-	@Override
-	public List<ClientComboDto> getSubscribedClientList(final Integer clientBillingPoolId, final Integer eorId) throws Exception {
-		logger.info("ClientBillingPoolServiceImpl -> getSubscribedClientList");
-		try {
-			return clientBillingPoolDao.getSubscribedClientList(clientBillingPoolId, eorId);
-		} catch (Exception e) {
-			logger.error(e.getMessage());
-			e.printStackTrace();
-			throw e;
-		}
-	}
+    }
 
-	@Override
-	public List<ClientComboDto> getUnSubscribedClientList(final Integer eorId) throws Exception {
-		logger.info("ClientBillingPoolServiceImpl -> getUnsubscribedClientList");
-		try {
-			return clientBillingPoolDao.getUnSubscribedClientList(eorId);
-		} catch (Exception e) {
-			logger.error(e.getMessage());
-			e.printStackTrace();
-			throw e;
-		}
+    @Override
+    public List<ClientComboDto> getUnSubscribedClientList(final Integer clientBillingPoolId, final Integer eorId) throws Exception {
+	logger.info("ClientBillingPoolServiceImpl -> getUnsubscribedClientList");
+	try {
+	    return clientBillingPoolDao.getUnSubscribedClientList(clientBillingPoolId, eorId);
+	} catch (Exception e) {
+	    logger.error(e.getMessage());
+	    e.printStackTrace();
+	    throw e;
 	}
-	
-	
-	public void setClientBillingPoolDao(ClientBillingPoolDao clientBillingPoolDao) {
-		this.clientBillingPoolDao = clientBillingPoolDao;
-	}
+    }
+
+    public void setClientBillingPoolDao(ClientBillingPoolDao clientBillingPoolDao) {
+	this.clientBillingPoolDao = clientBillingPoolDao;
+    }
 
 }
