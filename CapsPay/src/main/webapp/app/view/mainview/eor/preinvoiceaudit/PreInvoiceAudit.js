@@ -340,7 +340,7 @@ Ext
 										{
 											text : 'Notes',
 											minWidth : 100,
-											hidden : (Helper.getIsClientUser() ? true
+											hidden : (Helper.isClientUser() ? true
 													: false),
 											dataIndex : 'notes'
 										}, {
