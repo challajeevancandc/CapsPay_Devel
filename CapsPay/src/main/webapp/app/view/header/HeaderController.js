@@ -6,23 +6,6 @@ Ext.define('CapsPay.view.header.HeaderController',
 			extend : 'Ext.app.ViewController',
 			alias : 'controller.headerctrl',
 			
-			currentEorId : null,
-			currentClientId : null,
-			currentProjectId : null,
-			currentContractType : null,
-			currentTrackingKeySetId : null,
-			currentBatchType : null,
-			currentClientEmployeeId : null,
-			currentEmployeeLastName : null,
-			currentProjectEmployeeId : null,
-			currentContractType : null,
-			currentCheckNumber : null,
-			trackingKeyData : {},
-			currentClientData : {},
-			currentProjectData : {},
-			currentWorkBatchPage : null,
-			externalUse : true,
-			
 			// Log off button code
 			onLogOffBtnClick : function(btn, event, eOpts) {
 				// remove the main view to the viewport
@@ -60,52 +43,49 @@ Ext.define('CapsPay.view.header.HeaderController',
 			},
 			// Client Selection Code
 			onClientSelect : function(cmb, record, eOpts) {
+				var me = this;
 				// store client value in local storage
-				this.lookupReference('headerBatchType').reset();
+				me.lookupReference('headerBatchType').reset();
 				localStorage.setItem('clientId', cmb.getValue());
 				localStorage.setItem('clientName', cmb.getRawValue());
 				//clear the header store combo
-				this.clearStoreData(false, true, true);
+				me.clearStoreData(false, true, true);
 				//remove the dependent pages based upon client selection from tabpanel
 				Helper.removeDependentTabItem('isClientHeaderDependent');
 				Helper.setClientId(record.get('clientId'));
+				Helper.setProjectId(0);
 				if (!Helper.getIsAdminApp()) {
 					if (Helper.isClientUser()) {
 	        			//show recent projects
-	        			this.getRecentProjectComboListByClientId(this.lookupReference('headerClientCombo').getValue());
+						me.getRecentProjectComboListByClientId(this.lookupReference('headerClientCombo').getValue());
 	        		} else {
 	        			//show all projects
-	        			this.getAllProjectComboList(this.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
+	        			me.getAllProjectComboList(this.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
 	        		}
 				} else {
 					//show all projects
-	    			this.getAllProjectComboList(this.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
-				}
+					me.getAllProjectComboList(this.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
+				} 
 				
-				this.refreshClientList();	// new added by kamal
+				//fetches just current client data
+    			me.getCurrentClientDetail(Helper.getClientId());
 				
-				////kamal start ////
-				/*//show all projects
-    			this.getAllProjectComboList(this.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());*/
-    			//kamal end///
 			},
 			onClientEnter :  function(field, e) {
+				var me = this;
                 if (e.getKey() == e.ENTER) {
                 	localStorage.setItem('clientId', '0');
 					localStorage.setItem('clientName', '');
 					//clear the header store combo
-					this.clearStoreData(false, true, true);
+					me.clearStoreData(false, true, true);
                 	// add code here on enter button 
-                	this.closeClientTabs();
+					me.closeClientTabs();
                 	Helper.setClientId(0);
-					this.refreshClientList();	
+                	me.refreshClientList();	
                 }
             },
             
             closeClientTabs : function() {
-            	this.currentProjectId = null;
-            	this.currentBatchId = null;
-            	this.currentContractType = null;
             	var projectComboStore =  this.getStore('projectComboList');
 				projectComboStore.removeAll();
 				//Clear the Batch list store data
@@ -151,11 +131,12 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
             
             refreshClientList : function() {
-        		var eorCombo = this.lookupReference('headerEorCombo');
-            	var clientCombo = this.lookupReference('headerClientCombo');
+            	var me = this;
+        		var eorCombo = me.lookupReference('headerEorCombo');
+            	var clientCombo = me.lookupReference('headerClientCombo');
             	if (Helper.getClientId() > 0) {
             		//if user locked to one client, don't fetch data
-            		var clientStore = this.getStore('clientComboList');
+            		var clientStore = me.getStore('clientComboList');
             		//remove the dependent pages based upon client selection from tabpanel
     				Helper.removeDependentTabItem('isClientHeaderDependent');
     				Helper.removeDependentTabItem('isProjectHeaderDependent');
@@ -169,14 +150,14 @@ Ext.define('CapsPay.view.header.HeaderController',
                 		clientCombo.setValue(record.get('clientId'));
                 		if (Helper.getProjectId() > 0) {
                 			//fetches both client and project data
-                			this.getTrackingKeyDetail(Helper.getClientId(), Helper.getProjectId());
+                			me.getTrackingKeyDetail(Helper.getClientId(), Helper.getProjectId());
                 		} else {
                 			//fetches just client data
-                			this.getCurrentClientDetail(Helper.getClientId());
+                			me.getCurrentClientDetail(Helper.getClientId());
                 		}
                 	}
                 	else {
-                		this.getClientList(eorCombo.getValue(),'', 0);
+                		me.getClientList(eorCombo.getValue(),'', 0);
                 	}
             	} else {
             		if (Helper.getEorId() > 0) {
@@ -186,12 +167,13 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
             
             getTrackingKeyDetail : function(clientId,projectId) {
+            	var me = this;
             	//fetch current client data
-            	this.getCurrentClientDetail(clientId);
+            	me.getCurrentClientDetail(clientId);
             	//fetch current project data
-            	this.getCurrentProjectDetail(projectId);
+            	me.getCurrentProjectDetail(projectId);
             	
-            	if (Helper.getTrackingKeySetId() != this.currentTrackingKeySetId) {
+            	if (Helper.getTrackingKeySetId() != me.currentTrackingKeySetId) {
             		//this.getCurrentTrackingSetDetail(this.currentTrackingKeySetId);
         		}
             },
@@ -367,16 +349,16 @@ Ext.define('CapsPay.view.header.HeaderController',
             getCurrentProjectDetail : function(projectId) {
             	//this.projectId // reprensenting the curren tproject id
             	//Helper.getProjectId() // representing savedprojectid
-            	if ((this.currentProjectId.toString().length > 0) && (Helper.getProjectId() != this.currentProjectId)) {
+            	/*if ((this.currentProjectId.toString().length > 0) && (Helper.getProjectId() != this.currentProjectId)) {
             		Helper.setProjectId(this.currentProjectId);
-            		/*var currentProjectDetailStore = this.getStore('currentProjectDetailList');
+            		var currentProjectDetailStore = this.getStore('currentProjectDetailList');
             		currentProjectDetailStore.getProxy().setExtraParams({'projectId' : projectId});
             		currentProjectDetailStore.load(function(store,records,success) {
             			if (success) {
             			}
-            		});*/
+            		});
             		
-            		/*Helper.getProjectId(this.currentProjectId)
+            		Helper.getProjectId(this.currentProjectId)
             		var me = this;
             		var readOperationStore = Helper.getReadOperationStore('projectController/getCurrentProjectDetailByProjectId',{'projectId' : projectId});
             		readOperationStore.fields = [{name : 'projectId'},{name : 'projectName'},{name : 'description'},{name : 'contractType'},{name : 'budget'},{name : 'allowWalkingMeals'},
@@ -402,10 +384,12 @@ Ext.define('CapsPay.view.header.HeaderController',
         	 					}
         	                 }
             			 }
-            		});*/
+            		});
             		
-        		}
+        		}*/
             	
+            	// setting project id
+            	Helper.setProjectId(projectId);
             	var me = this;
         		var currentProjectDataStore = Helper.getStoreObject('projectController/getCurrentProjectDetailByProjectId','CapsPay.model.project.Batches',{'projectId' : projectId},false);
         		currentProjectDataStore.load(function(records, operation,success) {
@@ -481,7 +465,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             
            setAllHeaderComboDetail : function(clientId,projectId,batchId) {
             	var me = this;
-            	var clientDetailStore = this.getStore('currentClientDetailByClientId');
+            	var clientDetailStore = me.getStore('currentClientDetailByClientId');
             	clientDetailStore.getProxy().setExtraParams({'clientId' : clientId});
             	clientDetailStore.load(function(store,records,success) {
             		if (success) {
@@ -492,17 +476,19 @@ Ext.define('CapsPay.view.header.HeaderController',
             				me.lookupReference('headerClientCombo').setValue(clientId);
             				// storing clientId and client Name value
                 			localStorage.setItem('clientId', clientId);
+                			Helper.setClientId(clientId);
                 			localStorage.setItem('clientName', me.lookupReference('headerClientCombo').getRawValue());
             				//load projects related to client
             				 if (me.lookupReference('headerProjectCombo')) {
     	                		// me.getAllProjectComboList(store[0].get('clientId'),0);
     	                		 var projectComboStore =  me.getStore('projectComboList');
-    	                     	projectComboStore.getProxy().setExtraParams({'clientId' : store[0].get('clientId'),'projectId' : 0});
+    	                     	projectComboStore.getProxy().setExtraParams({'clientId' : clientId,'projectId' : 0});
     	                     	projectComboStore.load(function(records,operation,success) {
     	                     		if (success) {
     	                     			if (records.length > 0) {
     	                     				// storing the project id
     	                     				localStorage.setItem('projectId', projectId);
+    	                     				Helper.setProjectId(projectId);
     	                     				me.lookupReference('headerProjectCombo').setValue(projectId);
     	                     				//get batch  detail
     	                     				//me.getBatchComboList(projectId,null,null);
@@ -517,6 +503,7 @@ Ext.define('CapsPay.view.header.HeaderController',
     	                                			if (records.length > 0) {
     	                                				// storing the batchId
     	        	                     				localStorage.setItem('batchId', batchId);
+    	        	                     				Helper.setBatchId(batchId);
     	        	                     				me.lookupReference('headerBatchCombo').setValue(batchId);
     	                                			}
     	                                				
@@ -535,7 +522,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             
             getClientList : function(eorId,clientName, clientId) {
             	var me = this;
-            	var clientStore = this.getStore('clientComboList');
+            	var clientStore = me.getStore('clientComboList');
             	clientStore.getProxy().setExtraParams({
             		'eorId' : eorId,
             		'clientName' : clientName,
@@ -555,53 +542,37 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
 			// Project Selection Code
             onProjectSelect : function(cmb, record, eOpts) {
+            	var me = this;
             	//clear the header store combo
-            	this.lookupReference('headerBatchType').reset();
-				this.clearStoreData(false, false, true);
+            	me.lookupReference('headerBatchType').reset();
+            	me.clearStoreData(false, false, true);
             	// store projectId
             	localStorage.setItem('projectId', cmb.getValue());
             	Helper.removeDependentTabItem('isProjectHeaderDependent');
-            	Helper.setProjectId(record.get('projectId'));
+            	//Helper.setProjectId(record.get('projectId'));
             	
             	
             	
             	
             	
-            	var batchType = this.lookupReference('headerBatchType');
+            	var batchType = me.lookupReference('headerBatchType');
             	if (!Helper.getIsAdminApp()) {
             		if (cmb.getRawValue() == 'Open Batches') {
-    					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),'Open', 'Crew');
+            			me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),'Open', 'Crew');
     				} else { //  all batches
-    					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue());
+    					me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue());
     				}
 				}
             	
-            	this.currentProjectId = record.get('projectId');
-            	this.currentProjectName = record.get('projectName');
-            	this.currentTrackingKeySetId = record.get('trackingKeySetId');
-            	this.contractType = record.get('contractType');
-            	
-            	Helper.setProjectId(this.currentProjectId);
-            	Helper.setContractType(this.currentContractType);
-            	Helper.setTrackingKeySetId(this.currentTrackingKeySetId);
-            	this.getTrackingKeyDetail(Helper.getClientId(),Helper.getProjectId());
-            	this.closeProjectTabs();
+            	Helper.setProjectId(record.get('projectId'));
+            	Helper.setContractType(record.get('contractType'));
+            	Helper.setTrackingKeySetId(record.get('trackingKeySetId'));
+            	me.getTrackingKeyDetail(Helper.getClientId(),Helper.getProjectId());
+            	me.closeProjectTabs();
             	
             	Helper.setBatchId(null);
             	Helper.setBatchType(null);
-            	
-            	///////////////////kamal start///////////////
-            	
-          /*  	var batchType = this.lookupReference('headerBatchType');
-            	if (batchType.getRawValue() == 'Open Batches') {
-//					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),'Open', batchType);
-					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(), 'Open', 'Crew');
-				} else { //  all batches
-					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue());
-				}*/
-            	
-            	////////kamal end///////////////////////
-            	
+            	            	
 			},
 			onProjectEnter :  function(field, e) {
                 if (e.getKey() == e.ENTER) {
@@ -611,11 +582,11 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
             
             closeProjectTabs : function() {
-            	this.currentBatchId = null;
+            	var me = this;
             	//Clear the Batch list store data
-				var batchComboStore =  this.getStore('batchComboList');
+				var batchComboStore =  me.getStore('batchComboList');
 				batchComboStore.removeAll();
-				this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),null, null);
+				me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),null, null);
 				
             	var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
         		var projectTab = Ext.ComponentQuery.query('client-projects');
@@ -642,41 +613,46 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
             
             getRecentProjectComboListByClientId : function(clientId) {
-            	var projectComboStore =  this.getStore('projectComboList');
+            	var me = this;
+            	var projectComboStore =  me.getStore('projectComboList');
             	projectComboStore.getProxy().setExtraParams({'clientId' : clientId});
         		projectComboStore.getProxy().url = 'projectController/getRecentProjectHeaderComboListByClientId';
             	projectComboStore.load(function(records,operation,success) {
             		if (success) {
             			if (records.length > 0)
-            			this.lookupReference('headerProjectCombo').setValue(projectComboStore.first().data.projectId);
+            				me.lookupReference('headerProjectCombo').setValue(projectComboStore.first().data.projectId);
             		}
             	});
             },
 			// Batch type Selection Code
             onBatchTypeSelect : function(cmb, record, eOpts) {
+            	var me = this;
 				if (cmb.getRawValue() == 'Open Batches') {
-					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),'Open', 'Crew'); //batchType
+					me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),'Open', 'Crew'); //batchType
 				} else { //  all batches
-					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),null, null);
+					me.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),null, null);
 				}
 			},
 			// Batch Value Change Code
 			onBatchSelect : function(cmb, record, eOpts) {
+				var me = this;
 				if (record) {
 					// store selected batch id
 					localStorage.setItem('batchId', cmb.getValue());
 					Helper.removeDependentTabItem('isBatchHeaderDependent');
 	            	Helper.setBatchId(record.get('batchId'));
 	            	Helper.setBatchType(record.get('batchType'));
-					var batchCombo = this.lookupReference('headerBatchCombo');
+					var batchCombo = me.lookupReference('headerBatchCombo');
 					// search for batch
-                	var batchStore = this.getStore('batchComboList');
+                	var batchStore = me.getStore('batchComboList');
                 	var recordIndex = batchStore.findExact('batchId', parseInt(batchCombo.getValue()));
-                	
-					//this.openTimecardScreen(batchStore, recordIndex, batchCombo);
+                	if(!Helper.getIsAdminApp()) {
+                		//me.openTimecardScreen(batchStore, recordIndex, batchCombo);
+                	}
 				}
 			},
 			onBatchEnter : function(field, e) {
+				var me = this;
                 if (e.getKey() == e.ENTER) {
                 	// store reset batch id
 					localStorage.setItem('batchId', '0');
@@ -721,12 +697,13 @@ Ext.define('CapsPay.view.header.HeaderController',
         				
         				
                 	} else {
-                		this.getBatchDetailByBatchNumber(field.getRawValue(),this.lookupReference('headerEorCombo').getValue(), 0);
+                		me.getBatchDetailByBatchNumber(field.getRawValue(),this.lookupReference('headerEorCombo').getValue(), 0);
                 	}
                 }
             },
             
             openTimecardScreen : function(batchStore, recordIndex, batchCombo) {
+            	var me = this;
             	var batchRecord = batchStore.getAt(recordIndex);
         		var batchId = batchRecord.get('batchId');
         		var batchType = batchRecord.get('batchType');
@@ -749,7 +726,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 				}
 				
 				if (Helper.isClientUser() || Helper.isProjectUser()) {
-					this.removeAllTabs(tabPanel); // No tabs in external-client mode
+					me.removeAllTabs(tabPanel); // No tabs in external-client mode
 				}
             },
             
@@ -764,7 +741,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             	var me = this;
             	me.lookupReference('headerBatchCombo').clearValue();
             	me.getStore('batchComboList').removeAll();
-            	var batchComboStore =  this.getStore('batchComboList');
+            	var batchComboStore =  me.getStore('batchComboList');
             	batchComboStore.getProxy().setExtraParams(
             			{'projectId' : projectId,
             			 'batchStatus' : batchStatus,
@@ -886,13 +863,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 				            	projectComboStore.load(function(records,operation,success) {
 				            		if (success) {
 				            			if (projectComboStore.getCount() > 0) {
-				            				// select header project
-				            				var record = projectComboStore.findRecord( 'projectId', parseInt(localStorage.getItem('projectId')));
-				            				me.currentProjectId = record.get('projectId');
-				            				me.currentProjectName = record.get('projectName');
-				                        	me.currentTrackingKeySetId = record.get('trackingKeySetId');
-				                        	me.contractType = record.get('contractType');
-				                        	//load current tracking key detail,current client data and current project data
+				            				//load current tracking key detail,current client data and current project data
 											me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'));
 				            				var recordIndex = projectComboStore.findExact( 'projectId', parseInt(localStorage.getItem('projectId'))); 
 											if (recordIndex >= 0 ) {
@@ -933,17 +904,20 @@ Ext.define('CapsPay.view.header.HeaderController',
 					this.lookupReference('headerClientCombo').setValue('');
 					localStorage.setItem('clientId', 0);
 					localStorage.setItem('clientName', '');
+					Helper.setClientId(0);
 				}
 				if (isProjectClear) {
 					this.getStore('projectComboList').removeAll();
 					this.lookupReference('headerProjectCombo').setValue('');
 					localStorage.setItem('projectId', 0);
+					Helper.setProjectId(0);
 				}
 				if (isBatchClear) {
 					this.getStore('batchComboList').removeAll();
 					this.lookupReference('headerBatchCombo').setValue('');
 					localStorage.setItem('batchId', 0);
 					localStorage.setItem('batchType', "");
+					Helper.setBatchId(0);
 				}
 			}
 			
