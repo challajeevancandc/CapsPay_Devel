@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.EmployeePanel', {
 					   {
 						   xtype : 'fieldcontainer',
 						   layout : {
-							   type : 'hbox',
+							   type : 'hbox'
 						   },
 						   items : [{
 						 xtype : 'label',
