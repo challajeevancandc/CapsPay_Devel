@@ -9,17 +9,17 @@ import com.capspay.model.setup.ClientBillingPool;
 
 public interface ClientBillingPoolDao {
 
-	List<ClientBillingPoolDto> getClientBillingPoolList(Integer eorId);
+    List<ClientBillingPoolDto> getClientBillingPoolList(Integer eorId);
 
-	ClientBillingPool saveOrUpdateClientBillingPool(ClientBillingPool clientBillingPool);
+    ClientBillingPool saveOrUpdateClientBillingPool(ClientBillingPool clientBillingPool);
 
-	List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Integer eorId);
+    List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Integer eorId);
 
-	List<ClientComboDto> getSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception;
+    List<ClientComboDto> getSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception;
 
-	List<ClientComboDto> getUnSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception;
+    List<ClientComboDto> getUnSubscribedClientList(Integer clientBillingPoolId, Integer eorId) throws Exception;
 
-	void updatePoolBillingClient(ClientBillingPoolDto clientBillingPoolDto);
-	
-	void removeAllFromPoolBillingClient(Integer clientBillingPoolId, Integer updateUser);
+    void updatePoolBillingClient(String clientIds, Integer clientBillingPoolId, Integer updateUser);
+
+    void removeAllFromPoolBillingClient(Integer clientBillingPoolId, Integer updateUser);
 }

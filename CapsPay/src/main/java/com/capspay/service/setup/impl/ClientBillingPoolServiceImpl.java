@@ -61,7 +61,18 @@ public class ClientBillingPoolServiceImpl extends
 	    BeanUtils.copyProperties(clientBillingPool, clientBillingPoolDto);
 
 	    if (clientBillingPoolDto.getBillingPoolClientDtoList() != null && !clientBillingPoolDto.getBillingPoolClientDtoList().isEmpty()) {
-		this.clientBillingPoolDao.updatePoolBillingClient(clientBillingPoolDto);
+		String selectedClientIds = "";
+		int clientBillingPoolId = 0;
+		int updateUser = 0;
+		for (int i = 0; i < clientBillingPoolDto.getBillingPoolClientDtoList().size(); i++) {
+		    if (selectedClientIds.length() > 0)
+			selectedClientIds += ", ";
+		    selectedClientIds += clientBillingPoolDto.getBillingPoolClientDtoList().get(i).getClientId();
+		    clientBillingPoolId = clientBillingPoolDto.getClientBillingPoolId();
+		    updateUser = clientBillingPoolDto.getUpdateUser();
+		}
+		String clientIds = "(" + selectedClientIds + ")";
+		this.clientBillingPoolDao.updatePoolBillingClient(clientIds, clientBillingPoolId, updateUser);
 	    } else {
 		this.clientBillingPoolDao.removeAllFromPoolBillingClient(clientBillingPoolDto.getClientBillingPoolId(), clientBillingPoolDto.getUpdateUser());
 	    }
