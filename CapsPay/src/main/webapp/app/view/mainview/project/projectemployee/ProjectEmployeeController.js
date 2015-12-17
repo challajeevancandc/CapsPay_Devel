@@ -29,7 +29,102 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			store.load();
 		}
     },
-    
+    onContractSelect : function(cmb, rec, eOpts) {
+		this.loadExpenseCostCodeMappingList();
+	},
+	
+	loadExpenseCostCodeMappingList : function() {
+		var me = this;
+		//clear dependent combo store
+		me.clearComboStore(true, true, true);
+		var contractNameCmb = this.lookupReference('contractNameCmb');
+		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		if (contractNameCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			unionLocalStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
+			unionLocalStore.load(function(records,operation,success){
+				if(success){
+					if(unionLocalStore.getCount() == 1){
+						var selectedRecord = unionLocalStore.getAt(0);
+						var unionCombo = me.lookupReference('contractUnoinLocalCmb');
+						unionCombo.select(selectedRecord);
+						unionCombo.fireEvent('select',unionCombo,selectedRecord);
+					}
+				}
+			});
+		}
+	},
+	
+	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
+		var me = this;
+		//clear dependent combo store
+		me.clearComboStore(false, true, true);
+		var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
+		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+		
+		if (contractUnionCmb.getValue()) {
+			// To populate Contract Union Schedule List based on UnionLocalId
+			contractUnionScheduleStore.getProxy().setExtraParams({
+				'contractUnionId' : contractUnionCmb.getValue()
+			});
+			contractUnionScheduleStore.load(function(records,operation,success){
+				if(success){
+					if(contractUnionScheduleStore.getCount() == 1){
+						var selectedRecord = contractUnionScheduleStore.getAt(0);
+						var scheduleCombo = me.lookupReference('contractUnoinScheduleCmb');
+						scheduleCombo.select(selectedRecord);
+						scheduleCombo.fireEvent('select',scheduleCombo,selectedRecord);
+					}
+				}
+			});
+		}
+	},
+	
+	onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
+		var me = this;
+		me.clearComboStore(false, false, true);
+		var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
+		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+		
+		if (contractUnionScheduleCmb.getValue()) {
+			// To populate Contract Union Schedule Occupation List based on scheduleId
+			contractUnionScheduleOccStore.getProxy().setExtraParams({
+				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
+			});
+			contractUnionScheduleOccStore.load( function(records,operation,success){
+				if(success){
+					if(contractUnionScheduleOccStore.getCount() == 1){
+						var selectedRecord = contractUnionScheduleOccStore.getAt(0);
+						var occupationCombo = me.lookupReference('contractUnoinScheduleOccupationCmb');
+						occupationCombo.select(selectedRecord);
+						occupationCombo.fireEvent('select',occupationCombo,selectedRecord);
+					}
+				}
+			});
+		}
+	},
+	
+	clearComboStore : function(isUnion, isSchedule, isOccCode) {
+		var me = this;
+		if(isUnion){
+			var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+			unionLocalStore.removeAll();
+			me.lookupReference('contractUnoinLocalCmb').clearValue();
+		}
+		if(isSchedule){
+			var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
+			contractUnionScheduleStore.removeAll();
+			me.lookupReference('contractUnoinScheduleCmb').clearValue();
+		}
+		if(isOccCode){
+			var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+			contractUnionScheduleOccStore.removeAll();
+			me.lookupReference('contractUnoinScheduleOccupationCmb').clearValue();
+		}
+	},
+	
     onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			//Getting the current form object

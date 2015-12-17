@@ -41,12 +41,12 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 
 	String orderCols = "";
 	if ("firstName".equalsIgnoreCase(sortColumn)) {
-	    orderCols = "t2.first_name " + sortDirection + ", t2.last_name, t2.ssn, t1.idproject_employee";
+	    orderCols = "t2.first_name " + sortDirection + ", t2.last_name, t2.ssn, t1.project_employee_id";
 	} else {
 	    if ("ssn".equalsIgnoreCase(sortColumn)) {
-		orderCols = "t2.ssn " + sortDirection + ", t2.last_name, t2.first_name, t1.idproject_employee";
+		orderCols = "t2.ssn " + sortDirection + ", t2.last_name, t2.first_name, t1.project_employee_id";
 	    } else {
-		orderCols = "t2.last_name " + sortDirection + ", t2.first_name, t2.ssn, t1.idproject_employee";
+		orderCols = "t2.last_name " + sortDirection + ", t2.first_name, t2.ssn, t1.project_employee_id";
 	    }
 	}
 

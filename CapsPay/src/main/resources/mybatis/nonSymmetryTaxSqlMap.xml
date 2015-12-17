@@ -87,6 +87,6 @@
 	        update_count = update_count + 1,
 	        updated_on = GETDATE(),
 	        updated_by = #{updateUser}
-	WHERE   idtax_non_symmetry = #{nonSymmetryTaxId};
+	WHERE   tax_non_symmetry_id = #{nonSymmetryTaxId};
 </update>
 </mapper>
