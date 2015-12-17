@@ -136,20 +136,15 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 		try {
 			v = new RegExp(field.getValue(), 'i');
 			Ext.suspendLayouts();
-			tree.store
-					.filter({
+			tree.store.filter({
 						filterFn : function(node) {
-							var children = node.childNodes, len = children
-									&& children.length,
-
+							var children = node.childNodes, len = children && children.length,
 							// Visibility of leaf nodes is
 							// whether they pass the test.
 							// Visibility of branch nodes
 							// depends on them having visible
 							// children.
-							visible = node.isLeaf() ? v
-									.test(node.get('text'))
-									: false, i;
+							visible = node.isLeaf() ? v.test(node.get('text')): false, i;
 
 							// We're visible if one of our child
 							// nodes is visible.
@@ -176,17 +171,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 			field.markInvalid('Invalid regular expression');
 		}
 	},
-	onMenuFilterClick : function(btn, pressed, eOpts) {
-		if (pressed) {
-			btn.setIconCls('filterX-icon');
-			btn
-					.setTooltip('Tree filtering is currently ON<br/> Click to turn tree filtering <b>OFF</b>');
-		} else {
-			btn.setIconCls('filter-icon');
-			btn
-					.setTooltip('Tree filtering is currently OFF<br/> Click to turn tree filtering <b>ON</b>');
-		}
-	},
+	
 	redirectToApp : function(isAdminApp) {
 		/**
 		 * isAdminApp = 1 -> means redirect to admin app
@@ -195,6 +180,8 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 		// Setting the isAdminApp config for navigation from main <-> admin
 		Helper.setIsAdminApp(((isAdminApp == 1) ? true : false));
 		var treeNavStore = this.getStore('navigationMenuList');
+		//clear filters on tree store if any one is there
+		treeNavStore.getFilters().clear();
 		if (isAdminApp === 1) { // Load admin app menu
 			treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath()+'AdminAppMenuList.json';
 		}else{ // Load main app menu
