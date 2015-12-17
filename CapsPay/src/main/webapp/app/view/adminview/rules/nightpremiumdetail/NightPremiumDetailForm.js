@@ -97,6 +97,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 		}, {
 			fieldLabel : 'Max Hourly Rate',
 			width : '20%',
+			decimalPrecision : 6,
 			maxWidth : 130,
 			reference : 'maximumHourlyRateField',
 			/*allowBlank : false,*/

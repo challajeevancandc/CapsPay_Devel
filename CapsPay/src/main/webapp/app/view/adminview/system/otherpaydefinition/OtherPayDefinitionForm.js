@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 						xtype : 'customnumberfield',
 						fieldLabel : 'Scale Rate',
 						maxWidth : 240,
-						decimalPrecision : 4,
+						decimalPrecision : 6,
 						maxLength : 9,
 						name : 'scaleRate'
 					}, {
@@ -111,7 +111,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 							width : '25%',
 							labelWidth : 120,
 							margin : '0 0 0 20',
-							decimalPrecision : 4,
+							decimalPrecision : 6,
 							// labelAlign:'top',
 							fieldLabel : 'Contract Scale Rate',
 							maxLength : 9,

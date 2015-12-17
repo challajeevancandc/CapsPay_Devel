@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Rate',
-		decimalPrecision : 4,
+		decimalPrecision : 6,
 		anchor : '70%',
 		maxWidth : 210,
 		maxLength : 9,

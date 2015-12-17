@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		},
 		items : [ {
 			xtype : 'customnumberfield',
-			decimalPrecision : 4,
+			decimalPrecision : 6,
 			maxLength : 16,
 			fieldLabel : 'Rate',
 			maxWidth : 210,

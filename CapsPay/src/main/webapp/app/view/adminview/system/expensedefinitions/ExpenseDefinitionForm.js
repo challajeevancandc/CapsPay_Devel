@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 						xtype : 'customnumberfield',
 						fieldLabel : 'Scale Rate',
 						maxWidth : 240,
-						decimalPrecision : 4,
+						decimalPrecision : 6,
 						maxLength : 9,
 						name : 'scaleRate'
 					}, {
@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 						{
 							xtype : 'customnumberfield',
 							fieldLabel : 'Contract Scale Rate',
-							decimalPrecision : 4,
+							decimalPrecision : 6,
 							width : '30%',
 							margin : '0 0 0 20',
 							labelWidth : 130,

@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				maxWidth : 300,
 				maxLength : 16,
 				maxValue : 99999999,
-				decimalPrecision : 4,
+				decimalPrecision : 6,
 				minValue : 0,
 				name : 'rate'
 			}, {
