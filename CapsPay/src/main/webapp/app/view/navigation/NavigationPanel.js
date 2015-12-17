@@ -43,7 +43,6 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 		useArrows : true,
 		flex : 1,
 		rootVisible : false,
-		//border:true,
 		reference : 'treeMenuList',
 		itemId : 'menuList',
 		autoScroll : true,
@@ -51,26 +50,15 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 			xtype : 'toolbar',
 			dock : 'top',
 			border : true,
-			// style:'border:1px solid red !important;',
 			layout : {
 				type : 'hbox',
 				pack : 'start',
 				align : 'stretch'
 			},
 			defaults : {
-				//labelStyle:'width:80px !important;'//,
 				labelWidth : 25
 			},
 			items : [
-			/*{
-				xtype:'button',
-				iconCls:'filter-icon',
-				enableToggle:true,
-				tooltip:'Tree filtering is currently OFF<br/> Click to turn tree filtering <b>ON</b>',
-				listeners:{
-					toggle:'onMenuFilterClick'
-				}
-			},*/
 			{
 				xtype : 'customtextfield',
 				flex : 1,
@@ -97,18 +85,6 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 					toggle : 'expandAndCollapseMenuList'
 				}
 			}
-			/*{
-				xtype:'button',
-				tooltip:'Expand All',
-				iconCls:'expand-icon',
-				handler:'expandAllOnClick'
-			},
-			{
-				xtype:'button',
-				tooltip:'Collapse All',
-				iconCls:'collapse-icon',
-				handler:'collapseAllOnClick'
-			}*/
 			]
 		} ],
 		bind : {
