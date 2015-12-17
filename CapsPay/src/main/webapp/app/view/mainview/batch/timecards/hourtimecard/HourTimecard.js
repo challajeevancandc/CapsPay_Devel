@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											xtype : 'fieldcontainer',
 											margin : '5 5 5 5',
 											layout : {
-												type : 'hbox',
+												type : 'hbox'
 											},
 											items : [
 													{
@@ -55,7 +55,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											xtype : 'fieldcontainer',
 											margin : '5 5 5 5',
 											layout : {
-												type : 'hbox',
+												type : 'hbox'
 											},
 											defaults : {
 												labelAlign : 'top',
