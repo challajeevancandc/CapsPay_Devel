@@ -93,7 +93,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				fieldLabel : 'Rate',
 				width:'90%',
 				maxWidth : 250,
-				decimalPrecision : 4,
+				decimalPrecision : 6,
 				name : 'rate',
 				maxValue : 9999999,
 				maxLength : 16

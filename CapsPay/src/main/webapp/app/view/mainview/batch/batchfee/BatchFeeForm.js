@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					margin : '0 0 0 10',
 					labelWidth : 50,
 					maxWidth : 150,
-					decimalPrecision : 4,
+					decimalPrecision : 6,
 					name : 'rate',
 					maxValue : 9999999,
 					maxLength : 16

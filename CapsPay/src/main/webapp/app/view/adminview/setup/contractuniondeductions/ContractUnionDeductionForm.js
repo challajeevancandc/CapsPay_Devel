@@ -322,7 +322,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Amount/Percentage',
-				decimalPrecision : 4,
+				decimalPrecision : 6,
 				reference : 'calculateRateField',
 				name : 'calculateRate'
 			}, {

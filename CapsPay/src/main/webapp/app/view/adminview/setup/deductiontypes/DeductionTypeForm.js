@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				maxWidth : 250,
 				maxLength : 16,
 				maxValue : 99999999,
-				decimalPrecision : 2,
+				decimalPrecision : 6,
 				minValue : 0,
 				name : 'calculateRate'
 			}, {

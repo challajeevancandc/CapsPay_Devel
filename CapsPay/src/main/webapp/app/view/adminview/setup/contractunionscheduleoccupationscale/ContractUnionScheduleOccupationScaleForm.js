@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								maxLength : 20,
 //								editable : false,
 								disabled : true,
-								decimalPrecision : 0,
+								decimalPrecision : 6,
 								reference : 'nfHourlyScaleOtRate',
 								name : 'hourlyScaleOtRate'
 							}, {
@@ -170,7 +170,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								xtype : 'customnumberfield',
 								fieldLabel : 'Distant Hourly Scale OT Rate',
 //								editable : false,
-								decimalPrecision : 0,
+								decimalPrecision : 6,
 								disabled : true,
 								reference : 'nfDistantHourlyScaleOtRate',
 								name : 'distantHourlyScaleOtRate'
