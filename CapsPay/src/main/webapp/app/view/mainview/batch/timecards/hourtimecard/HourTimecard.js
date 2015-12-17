@@ -6,7 +6,6 @@
 
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					extend : 'Ext.panel.Panel',
-					renderTo : Ext.getBody(),
 					xtype : 'batch-hourtimecard',
 					xtype : 'batch-hourtimecard',
 					requires : [
