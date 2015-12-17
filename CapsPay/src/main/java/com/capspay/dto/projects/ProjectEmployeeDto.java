@@ -21,6 +21,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private Integer isRestrictTo8PerDay;
 	private Integer isAllowPayBelowScale;
 	private BigDecimal accrualPaidUnworkedHol;
+	private Integer departmentId;
 	private String amDepartment;
 	private String cardNumber;
 	private Integer isActive;
@@ -184,6 +185,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setAccrualPaidUnworkedHol(BigDecimal accrualPaidUnworkedHol) {
 		this.accrualPaidUnworkedHol = accrualPaidUnworkedHol;
+	}
+
+	public Integer getDepartmentId() {
+	    return departmentId;
+	}
+
+	public void setDepartmentId(Integer departmentId) {
+	    this.departmentId = departmentId;
 	}
 
 	public String getAmDepartment() {

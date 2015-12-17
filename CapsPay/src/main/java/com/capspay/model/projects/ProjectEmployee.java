@@ -21,7 +21,7 @@ public class ProjectEmployee implements Serializable {
 	private Integer isRestrictTo8PerDay;
 	private Integer isAllowPayBelowScale;
 	private BigDecimal accrualPaidUnworkedHol;
-	private String amDepartment;
+	private Integer departmentId;
 	private String cardNumber;
 	private Integer isActive;
 	private Integer isPayExpenseSepCheck;
@@ -134,12 +134,12 @@ public class ProjectEmployee implements Serializable {
 		this.accrualPaidUnworkedHol = accrualPaidUnworkedHol;
 	}
 
-	public String getAmDepartment() {
-		return amDepartment;
+	public Integer getDepartmentId() {
+	    return departmentId;
 	}
 
-	public void setAmDepartment(String amDepartment) {
-		this.amDepartment = amDepartment;
+	public void setDepartmentId(Integer departmentId) {
+	    this.departmentId = departmentId;
 	}
 
 	public String getCardNumber() {

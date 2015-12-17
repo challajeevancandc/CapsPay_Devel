@@ -56,6 +56,10 @@ Ext.define('CapsPay.model.project.ProjectEmployee', {
 				type : 'float'
 			},
 			{
+				name : 'departmentId',
+				type : 'int'
+			},
+			{
 				name : 'amDepartment',
 				type : 'string'
 			},

@@ -79,65 +79,65 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			// flex : 1,
 			dataIndex : 'scheduleCode'
 		},{
-			text : 'Idproject',
+			text : 'Project Id',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'idproject'
+			dataIndex : 'projectId'
 		},{
-			text : 'Idemployee',
+			text : 'Employee Id',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'idemployee'
+			dataIndex : 'employeeId'
 		},{
-			text : 'Idcontract',
+			text : 'Contract Id',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'idcontract'
+			dataIndex : 'contractId'
 		},{
-			text : 'Idunioncontract',
+			text : 'Contract Union Id',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'idunioncontract'
+			dataIndex : 'contractUnionId'
 		},{
-			text : 'Idunion Jurisdiction',
+			text : 'Hire Location Id',
 			minWidth : 100,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'idunionJurisdiction'
+			dataIndex : 'hireLocationId'
 		},{
-			text : 'Idschedule',
+			text : 'Schedule Id',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'idschedule'
+			dataIndex : 'contractUnionScheduleId'
 		},{
 			text : 'Wcomp Type Code',
 			minWidth : 100,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'wcompTypeCode'
+			dataIndex : 'workersCompensationType'
 		},{
 			text : 'On Producer Week',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'onProducerWeek'
+			dataIndex : 'isOnProducerWeek'
 		},{
 			text : 'Overtime Exempt',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'overtimeExempt'
+			dataIndex : 'isOvertimeExempt'
 		},{
 			text : 'Restrict To 8 Per Day',
 			minWidth : 80,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'restrictTo8PerDay'
+			dataIndex : 'isRestrictTo8PerDay'
 		},{
 			text : 'OccUpdateCount',
 			minWidth : 50,
@@ -145,11 +145,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			// flex : 1,
 			dataIndex : 'occUpdateCount'
 		},{
-			text : 'Idoccupation',
+			text : 'Occupation Id',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'idOccupation'
+			dataIndex : 'projectEmployeeOccupationId'
 		},{
 			text : 'Effective Date',
 			minWidth : 70,
@@ -162,11 +162,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			// flex : 1,
 			dataIndex : 'scheduleCode'
 		},{
-			text : 'Idscheduleoccupation',
+			text : 'Schedule Occupation Id',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'idscheduleoccupation'
+			dataIndex : 'contractUnionScheduleOccupationId'
 		},{
 			text : 'Pay Rate',
 			minWidth : 140,
@@ -196,7 +196,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			minWidth : 70,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'minCallHrs'
+			dataIndex : 'minimumCallHours'
 		},{
 			text : 'Guarantee Days',
 			minWidth : 70,
@@ -274,19 +274,19 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'allowPayBelowScale'
+			dataIndex : 'isAllowPayBelowScale'
 		},{
 			text : 'PayExpSepCheck',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'payExpSepCheck'
+			dataIndex : 'isPayExpenseSepCheck'
 		},{
 			text : 'AmDept',
 			minWidth : 40,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'amDept'
+			dataIndex : 'amDepartment'
 		},{
 			text : 'PayPremiumOT',
 			minWidth : 50,

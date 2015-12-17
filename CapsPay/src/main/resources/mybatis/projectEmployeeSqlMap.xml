@@ -25,6 +25,8 @@
 			        COALESCE(t1.is_pay_expense_sep_check, 0) AS isPayExpenseSepCheck,
 			        COALESCE(t1.card_number, '') AS cardNumber,
 			        t1.is_active AS isActive,
+			        t1.dept_lkp_id AS departmentId,
+            		dpt.value AS amDepartment,
 			        t1.is_deleted AS deleted,
 			        t1.update_count AS updateCount,
 			        t1.updated_by AS updateUser,
@@ -83,6 +85,7 @@
 			        LEFT OUTER JOIN capspay.hg_contract co ON co.contract_id = t3.contract_id
 			        LEFT OUTER JOIN capspay.hg_schedule t5 ON t5.schedule_id = t1.schedule_id
 			                                          AND t5.is_deleted = 0
+			        LEFT OUTER JOIN capspay.su_lookup dpt ON dpt.lookup_id = t1.dept_lkp_id AND dpt.is_deleted=0
 			        LEFT OUTER JOIN ( SELECT    iocc.project_employee_id,
 			                                    MIN(occupation_id) AS occupation_id
 			                          FROM      capspay.em_occupation iocc
