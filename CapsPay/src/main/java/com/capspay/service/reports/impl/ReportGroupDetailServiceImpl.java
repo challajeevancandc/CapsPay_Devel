@@ -1,22 +1,19 @@
 package com.capspay.service.reports.impl;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import org.springframework.transaction.annotation.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dto.combo.ReportsComboDto;
 import com.capspay.dto.reports.ReportGroupDetailDto;
-import com.capspay.model.reports.Report;
 import com.capspay.model.reports.ReportGroupDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.reports.ReportGroupDetailService;
@@ -34,18 +31,9 @@ public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtil
 	public List<ReportsComboDto> getReportComboList() throws Exception {
 		logger.info("ReportGroupDetailServiceImpl -> getReportComboList");
 		try {
-			List<ReportsComboDto> reportComboDtoList = new ArrayList<ReportsComboDto>();
-			List<Object[]> reportList = reportGroupDetailDao.getReportComboList();
-
-			for (Object[] report : reportList) {
-				ReportsComboDto reportComboDto = new ReportsComboDto();
-				reportComboDto.setReportId((BigInteger) report[0]);
-				reportComboDto.setReportCode((String) report[1]);
-				reportComboDto.setReportName((String) report[2]);
-				reportComboDto.setIsKodakReport((Short) report[3]);
-				reportComboDtoList.add(reportComboDto);
-			}
-			return reportComboDtoList;
+			List<ReportsComboDto> resultList = new ArrayList<ReportsComboDto>();
+			resultList = reportGroupDetailDao.getReportComboList();
+            return resultList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -56,19 +44,8 @@ public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtil
 	public List<ReportGroupDetailDto> getReportGroupDetailList(Integer reportGroupId) throws Exception {
 		logger.info("ReportGroupDetailServiceImpl -> getReportGroupDetailList");
 		try {
-			List<ReportGroupDetail> reportGroupDetailList = reportGroupDetailDao.getReportGroupDetailList(reportGroupId);
-			List<ReportGroupDetailDto> reportGroupDetailDtoList = new ArrayList<ReportGroupDetailDto>();
-			for (ReportGroupDetail reportGroupDetail : reportGroupDetailList) {
-				ReportGroupDetailDto reportGroupDetailDto = new ReportGroupDetailDto();
-				BeanUtils.copyProperties(reportGroupDetail, reportGroupDetailDto);
-
-				Report report = reportGroupDetail.getReportObj();
-				reportGroupDetailDto.setReportId(report.getReportId());
-				reportGroupDetailDto.setReportCode(report.getReportCode());
-				reportGroupDetailDto.setReportName(report.getReportName());
-				reportGroupDetailDtoList.add(reportGroupDetailDto);
-			}
-			return reportGroupDetailDtoList;
+			List<ReportGroupDetailDto> reportGroupDetailList = reportGroupDetailDao.getReportGroupDetailList(reportGroupId);
+			return reportGroupDetailList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

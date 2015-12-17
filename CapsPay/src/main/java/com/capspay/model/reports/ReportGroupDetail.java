@@ -10,25 +10,15 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
-@NamedQueries({
-	@NamedQuery(name = "ReportGroupDetail.getReportGroupDetailListByReportGroup", 
-			query="SELECT rg FROM ReportGroupDetail rg WHERE rg.deleted = 0 AND rg.reportGroupId = :reportGroupId "
-					+ "ORDER BY rg.reportOrder ") 
-	                      
-})
 
 @Entity
 @Table(name = "Rp_Report_Group_Detail")
 public class ReportGroupDetail implements Serializable {
 
 	private static final long serialVersionUID = 2504639523349551887L;
-
-	public static String GET_REPORT_GROUP_DETAIL_LIST_BY_REPORT_GROUP = "ReportGroupDetail.getReportGroupDetailListByReportGroup";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -69,7 +59,7 @@ public class ReportGroupDetail implements Serializable {
 	private Integer updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idreport", updatable = false, insertable = false)
+	@JoinColumn(name = "Report_Id", updatable = false, insertable = false)
 	Report reportObj;
 
 	public Integer getReportGroupDetailId() {
