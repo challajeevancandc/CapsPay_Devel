@@ -51,13 +51,13 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		// Sorting by first name/SSN
 		String orderCols = ApplicationConstants.EMPTY_STRING;
 		if ("firstName".equalsIgnoreCase(sortColumn)) {
-			orderCols = "t1.first_name "+sortOrder+", t1.last_name, t1.ssn, t1.idemployee";
+			orderCols = "t1.first_name "+sortOrder+", t1.last_name, t1.ssn, t1.employee_id";
 		} else {
 			if ("ssn".equalsIgnoreCase(sortColumn)) {
-				orderCols = "t1.ssn "+sortOrder+", t1.last_name, t1.first_name, t1.idemployee";
+				orderCols = "t1.ssn "+sortOrder+", t1.last_name, t1.first_name, t1.employee_id";
 			}
 			else {
-				orderCols = "t1.last_name "+sortOrder+", t1.first_name, t1.ssn, t1.idemployee";
+				orderCols = "t1.last_name "+sortOrder+", t1.first_name, t1.ssn, t1.employee_id";
 			}
 		}
 		if (lastName == null) {

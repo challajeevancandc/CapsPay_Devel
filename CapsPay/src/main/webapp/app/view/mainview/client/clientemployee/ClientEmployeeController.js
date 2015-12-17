@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			});
 			clientEmployeeListStore.load();
 		}
-		saveBtn.setDisabled(true);
+		saveBtn.setDisabled(false);
 		deleteBtn.setDisabled(true);
 	},
 	// Save Button
