@@ -50,7 +50,7 @@
 		        t1.is_waive_MP AS isWaiveMP,
 		        t1.is_no_billing_cutoffs AS isNoBillingCutOffs,
 		        t1.is_email_reports_to_client AS isEmailReportsToClient,
-		        t1.is_zip_reports AS isZipReports,
+		        <!-- t1.is_zip_reports AS isZipReports, -->
 		        t1.is_send_check_to_client AS isSendCheckToClient,
 		        t1.check_stub_detail AS checkStubDetail,
 		        t1.is_option_to_waive_MP AS isOptionToWaiveMP,
@@ -100,7 +100,7 @@
 		        t1.is_travel_at_ot_prem_rate AS isTravelAtOTpremiumRate,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_datetime AS updateDatetime,
+		        t1.updated_on AS updateDatetime,
 		        COALESCE(sys.user_id, '') AS userId,
 		        COALESCE(t1.report_group_id, '0') AS reportGroupId
 		FROM    capspay.cl_project t1
