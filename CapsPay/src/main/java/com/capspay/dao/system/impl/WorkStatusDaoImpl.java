@@ -46,7 +46,7 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		query = entityManager.createNamedQuery(WorkStatus.GET_WORK_STATUS_LIST);
 		query.setParameter("contractType", contractType);
 		if (unionLocalId == null) {
-			query.setParameter("unionLocalId", 0L);
+			query.setParameter("unionLocalId", 0);
 		} else {
 			query.setParameter("unionLocalId", unionLocalId);
 		}

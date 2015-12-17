@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'unionContractId',
 		reference : 'contractUnoinLocalCmb',
 		listeners : {
-			change : 'onContractUnionLocalSelect'
+			select : 'onContractUnionLocalSelect'
 		}
 	}, {
 		xtype : 'combo',
@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'contractUnionScheduleId',
 		reference : 'contractUnoinScheduleCmb',
 		listeners : {
-			change : 'onContractUnionLocalScheduleSelect'
+			select : 'onContractUnionLocalScheduleSelect'
 		}
 	}, {
 		xtype : 'combo',
