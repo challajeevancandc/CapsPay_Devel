@@ -2,14 +2,16 @@ package com.capspay.dao.reports;
 
 import java.util.List;
 
+import com.capspay.dto.combo.ReportsComboDto;
+import com.capspay.dto.reports.ReportGroupDetailDto;
 import com.capspay.model.reports.Report;
 import com.capspay.model.reports.ReportGroupDetail;
 
 public interface ReportGroupDetailDao {
 
-	List<Object[]> getReportComboList();
+	List<ReportsComboDto> getReportComboList();
 
-	List<ReportGroupDetail> getReportGroupDetailList(Integer reportGroupId);
+	List<ReportGroupDetailDto> getReportGroupDetailList(Integer reportGroupId);
 	
 	ReportGroupDetail saveOrUpateReportGroupDetail(ReportGroupDetail reportGroupDetail);
 	
