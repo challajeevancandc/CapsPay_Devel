@@ -49,10 +49,6 @@ Ext.define('CapsPay.util.Helper', {
 		contractType : '',
 		//isVenueClient : false,
 		isAdminApp : true,
-		//for external client settings
-		//isClientUser : false,
-		//isProjectUser : false,
-		//isMasterAdmin : false,
 		timecardSearchEorEmployee : ""
 		
 	},
@@ -159,22 +155,7 @@ Ext.define('CapsPay.util.Helper', {
 		}
 		return isOpen;
 	},
-	/*
-	isOpen : function(status) {
-		if (status != null
-				&& status != undefined
-				&& status.length > 0
-				&& (status.toLowerCase().indexOf('open') != -1 || (!Helper
-						.getIsClientUser() && (status
-						.toLowerCase().indexOf('submitted') != -1 || status
-						.toLowerCase().indexOf(
-								"InReview".toLowerCase()) != -1)))) {
-			return true;
-		}
-
-		return false;
-	},*/
-	
+		
 	//Common Function to Show Screen if not openend as tab item
 	showScreen : function(nodeTxt, titleText, icon, xtypeofview, viewController, searchText) {
 		var nodeText = nodeTxt.replace(/ /g, '').replace('/', '');
