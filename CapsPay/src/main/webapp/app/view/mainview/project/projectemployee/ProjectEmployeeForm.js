@@ -122,7 +122,22 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 				// margin : '0 0 0 10',
 				width : '35%',
 				maxWidth : 200,
-				name : 'idcontract'
+				forceSelection : true,
+				valueField : 'contractId',
+				displayField : 'contractName',
+				queryMode : 'local',
+				reference : 'contractNameCmb',
+				bind : {
+					store : '{contractList}'
+				},
+				listConfig : {
+					minWidth : 350
+				},
+				name : 'contractId',
+				reference : 'contractNameCmb',
+				listeners : {
+					select : 'onContractSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -131,7 +146,18 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 				margin : '0 0 0 10',
 				width : '35%',
 				maxWidth : 130,
-				name : 'idunioncontract'
+				bind : {
+					store : '{contractUnionComboListByContractId}'
+				},
+				valueField : 'contractUnionId',
+				displayField : 'unionId',
+				queryMode : 'local',
+				forceSelection : true,
+				name : 'contractUnionId',
+				reference : 'contractUnoinLocalCmb',
+				listeners : {
+					select : 'onContractUnionLocalSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -140,7 +166,18 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 				margin : '0 0 0 10',
 				width : '25%',
 				maxWidth : 130,
-				name : 'idschedule'
+				bind : {
+					store : '{contractUnionScheduleComboListByUnionId}'
+				},
+				valueField : 'contractUnionScheduleId',
+				displayField : 'scheduleCode',
+				queryMode : 'local',
+				forceSelection : true,
+				name : 'contractUnionScheduleId',
+				reference : 'contractUnoinScheduleCmb',
+				listeners : {
+					select : 'onContractUnionLocalScheduleSelect'
+				}
 			} ]
 		}, {
 			xtype : 'fieldcontainer',
@@ -316,7 +353,25 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 						maxLength : 2,
 						labelWidth : 130,
 						width : 130,
-						name : ''
+						bind : {
+							store : '{contractUnionScheduleOccupationComboListByScheduleId}'
+						},
+						listConfig : {
+							minWidth : 350
+						},
+						valueField : 'contractUnionScheduleOccupationId',
+						displayField : 'occupationCode',
+						tpl: Ext.create('Ext.XTemplate',
+				                '<tpl for=".">',
+				                 '<div class="x-boundlist-item">',
+				                   '{occupationCode} - {description}',
+				                 '</div>',
+				                '</tpl>'
+						),
+						queryMode : 'local',
+						forceSelection : true,
+						reference : 'contractUnoinScheduleOccupationCmb',
+						name : 'contractUnionScheduleOccupationId'
 					}, {
 						xtype : 'customnumberfield',
 						margin : '0 0 0 10',

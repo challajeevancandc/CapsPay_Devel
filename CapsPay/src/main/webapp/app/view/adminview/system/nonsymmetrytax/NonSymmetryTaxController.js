@@ -106,6 +106,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(this.currentForm);
+			
 			me.lookupReference('clientItemSelectorField').getStore().removeAll();
 			me.lookupReference('clientItemSelectorField').clearValue();
 			var eorId = me.lookupReference('eorCmb');

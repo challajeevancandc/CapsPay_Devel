@@ -55,6 +55,61 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 					rootProperty : ''
 				}
 			}
+		},
+		
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		contractUnionComboListByContractId : {
+			model : 'CapsPay.model.setup.ContractUnion',
+			autoLoad : false,
+//							autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractUnionController/getContractUnionComboListByContractId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		contractUnionScheduleComboListByUnionId : {
+			model : 'CapsPay.model.setup.ContractUnionSchedule',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'contractUnionScheduleController/getContractUnionScheduleComboListByUnionId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		contractUnionScheduleOccupationComboListByScheduleId : {
+			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	/* declaration end */
 	}
