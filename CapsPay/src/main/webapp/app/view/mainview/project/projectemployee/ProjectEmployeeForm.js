@@ -214,7 +214,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 				margin : '0 0 0 10',
 				width : '35%',
 				maxWidth : 130,
-				name : 'amDept'
+				valueField : 'lookupId',
+				displayField : 'value',
+				queryMode : 'local',
+				forceSelection : true,
+				bind : {
+					store : '{amDepartmentList}'
+				},
+				reference : 'amDepartmentCmb',
+				name : 'departmentId'
 			} ]
 		}, {
 			xtype : 'fieldcontainer',
@@ -350,7 +358,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 					}, {
 						xtype : 'combo',
 						fieldLabel : '',
-						maxLength : 2,
 						labelWidth : 130,
 						width : 130,
 						bind : {

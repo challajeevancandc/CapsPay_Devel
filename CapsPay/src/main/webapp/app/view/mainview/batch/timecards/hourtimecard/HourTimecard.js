@@ -7,7 +7,6 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					extend : 'Ext.panel.Panel',
 					xtype : 'batch-hourtimecard',
-					xtype : 'batch-hourtimecard',
 					requires : [
 							'Ext.container.Container',
 							'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardController',

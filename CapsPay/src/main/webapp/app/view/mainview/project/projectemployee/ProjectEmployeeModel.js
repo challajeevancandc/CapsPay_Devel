@@ -42,7 +42,22 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 				}
 			}
 		},
-		
+		// am Dept combo list from lookup by AM-DEPARTMENT
+		amDepartmentList : {
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'AM-DEPARTMENT'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		//for hire location combo list
 		hireLocationComboList : {
 			model : 'CapsPay.model.system.HireLocation',
