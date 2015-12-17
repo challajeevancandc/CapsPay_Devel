@@ -43,6 +43,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 					labelSeparator : '',
 					valueField : 'contractId',
 					displayField : 'contractName',
+					forceSelection : true,
 					emptyText : 'Select Contract...',
 					queryMode : 'local',
 					reference : 'gridContractWorkLocationCmb',

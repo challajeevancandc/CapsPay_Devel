@@ -79,6 +79,7 @@ Ext
 								name : 'workersCompensationId',
 								valueField : 'workersCompensationId',
 								displayField : 'workersCompensationType',
+								forceSelection : true,
 								anchor : '25%',
 								listeners : {
 									select : 'onWorkCompTypeSelect'

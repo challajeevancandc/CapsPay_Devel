@@ -21,32 +21,32 @@ import javax.persistence.Table;
  */
 
 @Entity
-@Table(name = "hg_state_min_wage")
+@Table(name = "Hg_State_Min_Wage")
 public class StateMinimumWage implements Serializable {
 
 	private static final long serialVersionUID = 1895165035307143804L;
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idState_min_wage")
+	@Column(name = "State_Min_Wage_Id")
 	private Integer stateMinimumWageId;
 	
-	@Column(name = "state_code")
+	@Column(name = "State_Code")
 	private String stateCode;
 	
-	@Column(name = "idLocation")
+	@Column(name = "Location_Id")
 	private Integer locationId;
 	
-	@Column(name = "effective_date")
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
 	
-	@Column(name = "min_wage", precision = 9, scale = 2) 
+	@Column(name = "Min_Wage", precision = 9, scale = 2) 
 	private BigDecimal minimumWage;
 	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "Updated_On")
@@ -56,7 +56,7 @@ public class StateMinimumWage implements Serializable {
 	private Integer updateUser;
 	
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idLocation", updatable = false, insertable = false, nullable = true)
+	@JoinColumn(name = "Location_Id", updatable = false, insertable = false, nullable = true)
 	Location locationObj;
 
 	public Integer getStateMinimumWageId() {

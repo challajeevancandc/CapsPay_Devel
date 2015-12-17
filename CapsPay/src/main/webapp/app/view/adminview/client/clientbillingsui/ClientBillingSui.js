@@ -77,7 +77,8 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 		}, {
 			text : 'Rate',
 			minWidth : 150,
-			dataIndex : 'rate'
+			dataIndex : 'rate',
+			renderer:  Ext.util.Format.numberRenderer('0.000000')
 		}, {
 			text : 'Year',
 			minWidth : 100,
