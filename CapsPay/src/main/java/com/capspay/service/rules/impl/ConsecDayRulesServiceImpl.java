@@ -95,7 +95,6 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 	public List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Integer consecutiveDayRuleId, String effectiveDate) throws Exception {
 		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRuleHeaderDetailsList");
 		try {
-			System.out.println("effectiveDate:: "+effectiveDate);
 			String dbEffectiveDate = null;
 			Date newDate = new Date();
 			if (!StringUtils.isEmpty(effectiveDate)) {

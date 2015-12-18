@@ -92,6 +92,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			fieldLabel : 'Effective Date',
 			width : '40%',
 			maxWidth : 250,
+			allowBlank : false,
 			format : Helper.getDefaultDateFormat(),
 			reference : 'effectiveDate',
 			name : 'effectiveDate'
