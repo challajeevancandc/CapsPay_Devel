@@ -19,11 +19,11 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 @Transactional
 @Service("batchFeeService")
 public class BatchFeeServiceImpl extends ConcurrencyControllServiceUtility implements BatchFeeService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(BatchFeeServiceImpl.class);
-	
+
 	@Autowired
-	BatchFeeDao batchFeeDao; 
+	BatchFeeDao batchFeeDao;
 
 	@Override
 	public List<BatchFeeDto> getBatchFeeList(final Long batchId) throws Exception {
@@ -41,13 +41,12 @@ public class BatchFeeServiceImpl extends ConcurrencyControllServiceUtility imple
 		logger.info("BatchFeeServiceImpl -> saveOrUpdateBatchFee");
 		try {
 			BatchFee batchFee = new BatchFee();
-			
 			// Concurrency Control
 			if (batchFeeDto.getBatchFeeId() != null && batchFeeDto.getBatchFeeId() > 0) {
 				batchFee = getEntityById(BatchFee.class, batchFeeDto.getBatchFeeId());
 				checkConcurrencyControl(batchFee.getUpdateCount(), batchFeeDto.getUpdateCount());
 			}
-			
+
 			// Save/Update/Delete
 			BeanUtils.copyProperties(batchFeeDto, batchFee);
 			if (batchFeeDto.getBatchFeeId() == null || batchFeeDto.getBatchFeeId() < 1) {
@@ -56,13 +55,6 @@ public class BatchFeeServiceImpl extends ConcurrencyControllServiceUtility imple
 			} else {
 				batchFee.setUpdateCount(batchFeeDto.getUpdateCount() + 1);
 			}
-			/*if (batchFeeDto.getUnionLocalId() == null || batchFeeDto.getUnionLocalId() == 0) {
-				batchFee.setUnionLocalId(null);
-			}
-			if (batchFeeDto.getContractId() == null || batchFeeDto.getContractId() == 0) {
-				batchFee.setContractId(null);
-			}*/
-			
 			batchFee.setUpdateDatetime(new Date());
 			batchFee = this.batchFeeDao.saveOrUpdateBatchFee(batchFee);
 			BeanUtils.copyProperties(batchFee, batchFeeDto);
@@ -72,7 +64,7 @@ public class BatchFeeServiceImpl extends ConcurrencyControllServiceUtility imple
 			throw e;
 		}
 	}
-	
+
 	public void setBatchFeeDao(BatchFeeDao batchFeeDao) {
 		this.batchFeeDao = batchFeeDao;
 	}
