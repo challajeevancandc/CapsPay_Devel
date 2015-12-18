@@ -81,7 +81,7 @@ Ext.define('CapsPay.model.setup.MinCallSetUp', {
 				type : 'int'
 			},
 			{
-				name : 'unionContractId',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{

@@ -153,8 +153,8 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			//flex : 1,
 			minWidth : 100
 		}, {
-			text : 'UnionContract Id',
-			dataIndex : 'unionContractId',
+			text : 'ContractUnion Id',
+			dataIndex : 'contractUnionId',
 			hidden : true,
 			//flex : 1,
 			minWidth : 120

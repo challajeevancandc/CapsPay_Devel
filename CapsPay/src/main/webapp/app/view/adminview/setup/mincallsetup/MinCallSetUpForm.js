@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		displayField : 'unionId',
 		queryMode : 'local',
 		forceSelection : true,
-		name : 'unionContractId',
+		name : 'contractUnionId',
 		reference : 'contractUnoinLocalCmb',
 		listeners : {
 			select : 'onContractUnionLocalSelect'

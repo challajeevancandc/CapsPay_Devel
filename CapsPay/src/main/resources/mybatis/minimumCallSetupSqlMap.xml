@@ -10,7 +10,7 @@
           ,t1.is_prod AS prod
           ,t1.budget as budget
           ,COALESCE(t1.project_category,'') AS projectCategory
-          ,COALESCE(t1.union_contract_id,'') AS unionContractId
+          ,COALESCE(t1.union_contract_id,'') AS contractUnionId
           ,COALESCE(t5.union_id,'') AS unionId
           ,COALESCE(t1.schedule_id,'') AS contractUnionScheduleId
           ,COALESCE(t6.schedule_name,'') AS scheduleCode
