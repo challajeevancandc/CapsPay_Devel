@@ -19,6 +19,7 @@ import com.capspay.dto.setup.ClientBillingPoolDto;
 import com.capspay.model.setup.ClientBillingPool;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ClientBillingPoolService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "clientBillingPoolService")
 @Transactional
@@ -61,12 +62,12 @@ public class ClientBillingPoolServiceImpl extends
 	    BeanUtils.copyProperties(clientBillingPool, clientBillingPoolDto);
 
 	    if (clientBillingPoolDto.getBillingPoolClientDtoList() != null && !clientBillingPoolDto.getBillingPoolClientDtoList().isEmpty()) {
-		String selectedClientIds = "";
+		String selectedClientIds = ApplicationConstants.EMPTY_STRING;
 		int clientBillingPoolId = 0;
 		int updateUser = 0;
 		for (int i = 0; i < clientBillingPoolDto.getBillingPoolClientDtoList().size(); i++) {
 		    if (selectedClientIds.length() > 0)
-			selectedClientIds += ", ";
+			selectedClientIds += ApplicationConstants.STR_COMMA_SPACE;
 		    selectedClientIds += clientBillingPoolDto.getBillingPoolClientDtoList().get(i).getClientId();
 		    clientBillingPoolId = clientBillingPoolDto.getClientBillingPoolId();
 		    updateUser = clientBillingPoolDto.getUpdateUser();
