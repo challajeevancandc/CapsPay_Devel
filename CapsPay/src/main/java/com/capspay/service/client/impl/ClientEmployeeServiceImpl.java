@@ -20,78 +20,78 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 @Transactional
 public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility implements ClientEmployeeService {
 
-    private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeServiceImpl.class);
 
-    @Autowired
-    private ClientEmployeeDao clientEmployeeDao;
+	@Autowired
+	private ClientEmployeeDao clientEmployeeDao;
 
-    @Override
-    public List<ClientEmployeeDto> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) throws Exception {
-	logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
-	try {
-	    return this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
-	} catch (Exception e) {
-	    e.printStackTrace();
-	    throw e;
+	@Override
+	public List<ClientEmployeeDto> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) throws Exception {
+		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
+		try {
+			return this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
-    }
 
-    @Override
-    public Integer getTotalClientEmployees(Integer clientId, String lastName) throws Exception {
-	logger.info("ClientEmployeeServiceImpl -> getTotalClientEmployees");
-	try {
-	    return this.clientEmployeeDao.getTotalClientEmployees(clientId, lastName);
-	} catch (Exception e) {
-	    e.printStackTrace();
-	    throw e;
+	@Override
+	public Integer getTotalClientEmployees(Integer clientId, String lastName) throws Exception {
+		logger.info("ClientEmployeeServiceImpl -> getTotalClientEmployees");
+		try {
+			return this.clientEmployeeDao.getTotalClientEmployees(clientId, lastName);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
-    }
 
-    @Override
-    public ClientEmployeeDto saveOrUpdateClientEmployee(ClientEmployeeDto clientEmployeeDto) throws Exception {
-	logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
-	try {
-	    ClientEmployee clientEmployee = new ClientEmployee();
-	    // Concurrency Control
-	    if (clientEmployeeDto.getClientEmployeeId() != null && clientEmployeeDto.getClientEmployeeId() > 0) {
-		clientEmployee = getEntityById(ClientEmployee.class, clientEmployeeDto.getClientEmployeeId());
-		checkConcurrencyControl(clientEmployee.getUpdateCount(), clientEmployeeDto.getUpdateCount());
-	    }
+	@Override
+	public ClientEmployeeDto saveOrUpdateClientEmployee(ClientEmployeeDto clientEmployeeDto) throws Exception {
+		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
+		try {
+			ClientEmployee clientEmployee = new ClientEmployee();
+			// Concurrency Control
+			if (clientEmployeeDto.getClientEmployeeId() != null && clientEmployeeDto.getClientEmployeeId() > 0) {
+				clientEmployee = getEntityById(ClientEmployee.class, clientEmployeeDto.getClientEmployeeId());
+				checkConcurrencyControl(clientEmployee.getUpdateCount(), clientEmployeeDto.getUpdateCount());
+			}
 
-	    // Save/Update/Delete
-	    BeanUtils.copyProperties(clientEmployeeDto, clientEmployee);
-	    if (clientEmployeeDto.getClientEmployeeId() == null || clientEmployeeDto.getClientEmployeeId() < 1) {
-		clientEmployee.setClientEmployeeId(null);
-		clientEmployee.setUpdateCount(0);
-	    } else {
-		clientEmployee.setUpdateCount(clientEmployeeDto.getUpdateCount() + 1);
-	    }
-	    if (clientEmployeeDto.getEorEmployeeId() == null || clientEmployeeDto.getEorEmployeeId() == 0) {
-		clientEmployee.setEorEmployeeId(null);
-	    }
-	    clientEmployee.setUpdateDatetime(new Date());
-	    clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
-	    BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
-	    return clientEmployeeDto;
-	} catch (Exception e) {
-	    e.printStackTrace();
-	    throw e;
+			// Save/Update/Delete
+			BeanUtils.copyProperties(clientEmployeeDto, clientEmployee);
+			if (clientEmployeeDto.getClientEmployeeId() == null || clientEmployeeDto.getClientEmployeeId() < 1) {
+				clientEmployee.setClientEmployeeId(null);
+				clientEmployee.setUpdateCount(0);
+			} else {
+				clientEmployee.setUpdateCount(clientEmployeeDto.getUpdateCount() + 1);
+			}
+			if (clientEmployeeDto.getEorEmployeeId() == null || clientEmployeeDto.getEorEmployeeId() == 0) {
+				clientEmployee.setEorEmployeeId(null);
+			}
+			clientEmployee.setUpdateDatetime(new Date());
+			clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
+			BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
+			return clientEmployeeDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
-    }
 
-    @Override
-    public List<ClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception {
-	logger.info("ClientEmployeeServiceImpl -> getClientEmployeeSearchList");
-	try {
-	    return this.clientEmployeeDao.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, ssn);
-	} catch (Exception e) {
-	    e.printStackTrace();
-	    throw e;
+	@Override
+	public List<ClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception {
+		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeSearchList");
+		try {
+			return this.clientEmployeeDao.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, ssn);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
-    }
 
-    public void setClientEmployeeDao(ClientEmployeeDao clientEmployeeDao) {
-	this.clientEmployeeDao = clientEmployeeDao;
-    }
+	public void setClientEmployeeDao(ClientEmployeeDao clientEmployeeDao) {
+		this.clientEmployeeDao = clientEmployeeDao;
+	}
 
 }

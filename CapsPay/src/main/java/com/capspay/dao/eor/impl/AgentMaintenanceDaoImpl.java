@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.AgentMaintenanceDao;
 import com.capspay.dto.eor.AgentMaintenanceDto;
 import com.capspay.model.eor.AgentMaintenance;
+import com.capspay.utils.ApplicationConstants;
 
 @Repository
 public class AgentMaintenanceDaoImpl implements AgentMaintenanceDao {
@@ -39,7 +40,7 @@ public class AgentMaintenanceDaoImpl implements AgentMaintenanceDao {
 			sortDirection = "ASC";
 		}
 		
-		String orderCols = "";
+		String orderCols = ApplicationConstants.EMPTY_STRING;
 		if ("agentName".equalsIgnoreCase(sortColumn)) {
 			orderCols = "t1.agent_name " + sortDirection + ", t1.agent_num";
 		} else {
