@@ -67,16 +67,16 @@ public class SignatoryMaintenance implements Serializable {
 	private String email;
 
 	@Column(name = "Is_Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
 	@Column(name = "Update_Count")
-	private Integer updateCount = 0;
+	private Integer updateCount;
 
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 
 	@Column(name = "Updated_On")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;

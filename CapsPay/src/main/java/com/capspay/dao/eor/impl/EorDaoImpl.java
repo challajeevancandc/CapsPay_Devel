@@ -83,7 +83,7 @@ public class EorDaoImpl implements EorDao {
 	@Override
 	public SystemStatus getSystemStatus() {
 		logger.info("EorDaoImpl -> getSystemStatus");
-		SystemStatus systemStatus = entityManager.find(SystemStatus.class, 1L);
+		SystemStatus systemStatus = entityManager.find(SystemStatus.class, 1);
 		return systemStatus;
 	}
 	

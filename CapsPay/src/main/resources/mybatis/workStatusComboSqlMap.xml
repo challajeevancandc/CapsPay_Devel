@@ -63,7 +63,7 @@
 			   pay_type_code AS workStatus
 		FROM   capspay.fr_fringe_line t1
 		WHERE  pay_type_code > ' '
-			   AND pay_to_employee = 1		
+			   AND is_pay_to_employee = 1		
 		ORDER BY workStatusDescription
     </select>
     <select id="getWorkStatusComboListByStatus" parameterType="java.util.Map" resultType="com.capspay.dto.combo.WorkStatusComboDto">

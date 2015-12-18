@@ -19,9 +19,9 @@
     </select>
      
     <update id="deleteAllFeeWorkersCompensations">
-    	UPDATE cf_fee_wcomp 
+    	UPDATE capspay.cf_fee_wcomp 
     	SET is_deleted = 1
-    	WHERE idfee_type = #{feeTypeId}
+    	WHERE fee_type_id = #{feeTypeId}
     </update>
     
     <select id="getFeeTypeList" parameterType ="java.util.Map" resultType="com.capspay.dto.setup.FeeTypeDto">

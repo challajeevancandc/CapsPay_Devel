@@ -47,7 +47,7 @@ public class ConsecDayRules implements Serializable {
 	@Column(name = "Must_Work_Before")
 	private Integer mustWorkBefore;
 
-	@Column(name = "Is_Must_Work_After")
+	@Column(name = "Must_Work_After")
 	private Integer mustWorkAfter;
 
 	@Column(name = "Is_Idle_Before_After_Ok")

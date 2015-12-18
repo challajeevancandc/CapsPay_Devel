@@ -59,7 +59,7 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 			EorSUI eorSUI = new EorSUI();
 			
 			//Concurrency Control
-			if (eorSUI.getEorSuiId() != null || eorSUI.getEorSuiId() > 0) {
+			if (eorSUIDto.getEorSuiId() != null && eorSUIDto.getEorSuiId() > 0) {
 				eorSUI = getEntityById(EorSUI.class, eorSUIDto.getEorSuiId());
 				checkConcurrencyControl(eorSUI.getUpdateCount(), eorSUIDto.getUpdateCount());
 			}
