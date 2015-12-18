@@ -13,7 +13,7 @@ public class MinimumCallSetupDto implements Serializable {
 	private String dayType;
 	private String dayNumber;
 	private String dayOfWeek;
-	private Integer unionContractId;
+	private Integer contractUnionId;
 	private String unionId;
 	private Integer contractUnionScheduleId;
 	private String scheduleCode;
@@ -67,11 +67,12 @@ public class MinimumCallSetupDto implements Serializable {
 	public void setDayOfWeek(String dayOfWeek) {
 		this.dayOfWeek = dayOfWeek;
 	}
-	public Integer getUnionContractId() {
-		return unionContractId;
+	
+	public Integer getContractUnionId() {
+		return contractUnionId;
 	}
-	public void setUnionContractId(Integer unionContractId) {
-		this.unionContractId = unionContractId;
+	public void setContractUnionId(Integer contractUnionId) {
+		this.contractUnionId = contractUnionId;
 	}
 	public String getUnionId() {
 		return unionId;
