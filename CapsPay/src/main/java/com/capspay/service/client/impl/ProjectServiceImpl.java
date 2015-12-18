@@ -22,6 +22,7 @@ import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.security.UserService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "projectService")
 @Transactional
@@ -102,7 +103,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
 
 	    // Checks for dulpicate projects
 	    boolean duplicateProjectName = false;
-	    String checkProject = "";
+	    String checkProject = ApplicationConstants.EMPTY_STRING;
 	    checkProject = projectDao.checkForDuplicateProjectName(projectDto.getClientId(), projectDto.getProjectName(), projectDto.getProjectId());
 	    if ((checkProject != null) && (checkProject.length() > 0)) {
 		duplicateProjectName = true;
@@ -110,7 +111,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
 
 	    // Checks for duplicate Job Number
 	    boolean duplicateJobNumber = false;
-	    String checkJobNumber = "";
+	    String checkJobNumber = ApplicationConstants.EMPTY_STRING;
 	    if (projectDto.getJobNumber().trim().length() > 0) {
 		checkJobNumber = projectDao.checkForDuplicateJobNumber(projectDto.getClientId(), projectDto.getJobNumber(), projectDto.getProjectId());
 		if ((checkJobNumber != null) && (checkJobNumber.length() > 0)) {
@@ -140,15 +141,15 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
 			projectDao.insertProjectDefaults(project.getProjectId(), project.getUpdateUser());
 			SecurityUserDto securityUserDto = new SecurityUserDto();
 			String prefix = projectDto.getUserIdPrefix();
-			prefix = prefix.replace(".", "");
-			prefix = prefix.replace("@", "");
-			prefix = prefix.replace("-", "");
-			prefix = prefix.replace("/", "");
-			prefix = prefix.replace("\\", "");
+			prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
+			prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
+			prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
+			prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
+			prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
 			if (prefix.length() > 8) {
 			    prefix = prefix.substring(0, 8);
 			}
-			prefix = prefix + ".";
+			prefix = prefix + ApplicationConstants.STR_PERIOD;
 			securityUserDto.setUserId(prefix + project.getProjectId());
 			System.out.println(prefix + project.getProjectId());
 			securityUserDto.setLastName(projectDto.getClientName());
@@ -157,7 +158,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
 			securityUserDto.setClientId(projectDto.getClientId());
 			securityUserDto.setProjectId(project.getProjectId());
 			securityUserDto.setIsActive(1);
-			securityUserDto.setPasswordHash("");
+			securityUserDto.setPasswordHash(ApplicationConstants.EMPTY_STRING);
 			securityUserDto.setIsClientCoordinator(0);
 			securityUserDto.setIsSupervisorFlag(0);
 			securityUserDto.setSupervisorUserKey(0);
@@ -185,7 +186,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility
 	    } else {
 		// update/delete row
 		boolean okToUpdate = true;
-		String inUse = "";
+		String inUse = ApplicationConstants.EMPTY_STRING;
 		if (project.getDeleted() == 1) {
 		    inUse = projectDao.checkProjectInUse(project.getProjectId());
 		    if ((inUse == null) || (inUse.length() == 0)) {
