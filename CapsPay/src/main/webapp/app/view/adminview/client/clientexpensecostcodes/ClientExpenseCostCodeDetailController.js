@@ -256,7 +256,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		formFieldValues.contractId = contractNameCmb.getValue();
 		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
 		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
-		formFieldValues.occupationCode = this.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
+		formFieldValues.occupationCode = this.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
 		formFieldValues.expenseCode = this.lookupReference('expenseDefinitionCmb').getRawValue();
 		if(this.currentForm.isValid() && this.isValidContent()){
 			if (formFieldValues.clientExpenseCostCodeId != null && formFieldValues.clientExpenseCostCodeId != '') { // update the record

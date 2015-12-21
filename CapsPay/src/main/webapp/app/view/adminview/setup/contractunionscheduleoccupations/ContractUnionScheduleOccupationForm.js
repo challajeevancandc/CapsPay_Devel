@@ -140,7 +140,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				bind : {
 					store : '{wcTypeComboList}'
 				},
-				reference : 'workZoneCmb',
+				reference : 'workersCompensationTypeCombo',
 				name : 'workersCompensationTypeCode'
 			}, {
 				xtype : 'customtextfield',

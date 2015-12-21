@@ -45,14 +45,12 @@ public class ClientOtherPayCostCode implements Serializable {
 
 	@Column(name = "Schedule_Occupation_Id")
 	private Integer contractUnionScheduleOccupationId;
-
 	
-/*	@Column(name = "idUnion_jurisdiction")
+	@Column(name = "Hire_Location_Id")
 	private Integer hireLocationId;
 	 
-	@Column(name = "Contract_Type") 
+	/*@Column(name = "Contract_Type") 
 	private String contractType;*/
-	 
 
 	@Column(name = "Work_Zone")
 	private String workZone;
@@ -169,13 +167,15 @@ public class ClientOtherPayCostCode implements Serializable {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
-/*	
-	 public Integer getHireLocationId() { 
-	 return hireLocationId; 
-	 } 
-	 public void setHireLocationId(Integer hireLocationId) { 
-		 this.hireLocationId = hireLocationId;
-	 } 
+	public Integer getHireLocationId() {
+		return hireLocationId;
+	}
+
+	public void setHireLocationId(Integer hireLocationId) {
+		this.hireLocationId = hireLocationId;
+	}
+
+	 /*	
 	 public String getContractType() {
 		 return contractType;
 	 }
