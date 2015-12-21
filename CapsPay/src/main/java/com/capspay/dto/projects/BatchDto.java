@@ -63,6 +63,8 @@ public class BatchDto implements Serializable {
 	private Date updateDatetime;
 	private Date createDatetime;
 	private Integer updateUser;
+	
+	private BatchDefaultsDto batchDefaultsDto;
 
 	public Long getBatchId() {
 		return batchId;
@@ -462,6 +464,14 @@ public class BatchDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public BatchDefaultsDto getBatchDefaultsDto() {
+		return batchDefaultsDto;
+	}
+
+	public void setBatchDefaultsDto(BatchDefaultsDto batchDefaultsDto) {
+		this.batchDefaultsDto = batchDefaultsDto;
 	}
 
 }
