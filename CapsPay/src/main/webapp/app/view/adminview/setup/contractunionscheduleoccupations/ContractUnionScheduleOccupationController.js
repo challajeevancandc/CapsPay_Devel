@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	onContractSelect : function(cmb, rec, eOpts) {
 		//reset the view fields
 		var me = this;
-		me.clearComboStore();
+		me.clearComboStore(true, true, true, true);
 		me.onClearBtnClick();
 		var contractNameCmb = me.lookupReference('gridContractNameCmb');
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
@@ -47,7 +47,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			me.populateWcType(cmb.getSelectedRecord().get('contractType'));
 		}
 	},
-	clearComboStore : function() {
+	
+	/*clearComboStore : function() {
 		var me = this;
 		var contractUnionScheduleOccupationStore = me.getStore('setupContractUnionScheduleOccupationList');
 		contractUnionScheduleOccupationStore.removeAll();
@@ -58,12 +59,35 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 		contractUnionScheduleStore.removeAll();
 		me.lookupReference('contractUnionScheduleCombo').clearValue();
-		//me.lookupReference('contractUnoinScheduleCmb').setValue('');
-		var workZoneStore = me.getStore('wcTypeComboList');
-		workZoneStore.removeAll();
-		me.lookupReference('workZoneCmb').clearValue();
-		//me.lookupReference('workZoneCmb').setValue('');
+		var wcTypeStore = me.getStore('wcTypeComboList');
+		wcTypeStore.removeAll();
+		me.lookupReference('workersCompensationTypeCombo').clearValue();
+	},*/
+	
+	clearComboStore : function(isUnion, isSchedule,  isGridListReload, isWorkersCompensation) {
+		var me = this;
+		if(isUnion){
+			var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+			unionLocalStore.removeAll();
+			me.lookupReference('gridContractUnoinLocalCmb').clearValue();
+		}
+		if(isSchedule){
+			var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
+			contractUnionScheduleStore.removeAll();
+			me.lookupReference('contractUnionScheduleCombo').clearValue();
+		}
+		if(isGridListReload){
+			var store = me.getStore('setupContractUnionScheduleOccupationList');
+			store.removeAll();
+		}
+		
+		if(isWorkersCompensation){
+			var wcTypeStore = me.getStore('wcTypeComboList');
+			wcTypeStore.removeAll();
+			me.lookupReference('workersCompensationTypeCombo').clearValue();
+		}
 	},
+	
 	onClearBtnClick : function(btn){
 		var me = this ;
 		me.lookupReference('contractUnionScheduleOccupationForm').reset();
@@ -100,6 +124,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var me = this;
+		me.clearComboStore(false, true, true, false);
 		var contractUnionCmb = me.lookupReference('gridContractUnoinLocalCmb');
 		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 		if (contractUnionCmb.getValue()) {
@@ -121,12 +146,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	},
 
 	onContractUnionLocalScheduleSelect : function(cmb, record,	eOpts) {
+		var me = this;
+		me.clearComboStore(false, false, true, false);
 		//set default value in form 
-		this.setDefaultValue(record);
+		me.setDefaultValue(record);
 		// populate contract union schedule occupation list
-		this.loadContractUnionScheduleOccupationList();
+		me.loadContractUnionScheduleOccupationList();
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		if (saveBtn) {
 			//enabling save button
 			saveBtn.setDisabled(false);

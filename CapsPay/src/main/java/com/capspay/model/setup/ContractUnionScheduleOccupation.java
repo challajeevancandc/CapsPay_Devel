@@ -47,7 +47,7 @@ public class ContractUnionScheduleOccupation implements Serializable {
 	@Column(name = "am_occ_code")
 	private String amOccCode;
 	
-	@Column(name = "calc_prod_fee")
+	@Column(name = "Is_Calc_Prod_Fee")
 	private Integer isCalcProdFee;
 	
 	@Column(name = "wcomp_type_code")

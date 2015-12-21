@@ -61,6 +61,10 @@ Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 				type : 'string'
 			},
 			{
+				name : 'hireLocationId',
+				type : 'int'
+			},
+			{
 				name : 'otherPayDefinitionId',
 				type : 'int'
 			},
