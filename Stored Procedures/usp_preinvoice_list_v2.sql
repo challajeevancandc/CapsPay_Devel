@@ -1,8 +1,6 @@
-DROP PROCEDURE [CapsPay].[Usp_Preinvoice_List_V2]
-
+DROP PROCEDURE [CapsPay].[usp_preinvoice_list_v2]
 GO
-
-CREATE PROCEDURE [CapsPay].[Usp_Preinvoice_List_V2]
+CREATE PROCEDURE [CapsPay].[usp_preinvoice_list_v2]
 (@p_Eor_Id           TINYINT,
  @p_Invoice_Group_Id BIGINT,
  @p_Invoice_Num      BIGINT,
@@ -20,7 +18,7 @@ AS
     SET TRANSACTION isolation level READ uncommitted;
 
   BEGIN
-      BEGIN try
+      BEGIN TRY
           -----------Create Temp tables 
           IF OBJECT_ID('tempdb..#tmp_Ig_List') IS NOT NULL
             DROP TABLE #tmp_ig_list
@@ -141,15 +139,15 @@ AS
                           proj.proj_name                    AS proj_name,
                           ig.invoice_group_id               AS invoice_group_id,
                           inv.invoice_num                   AS Invoice_List,
-                          CASE WHEN pb.batch_type = 'Adjustment' THEN concat(pb.batch_id, '*')
+                          CASE WHEN pb.batch_type = 'Adjustment' THEN CONCAT(pb.batch_id, '*')
                           ELSE CONVERT(VARCHAR, pb.batch_id)
                           END                               AS Batch_List,
                           ig.status                         AS igStatus,
-                          format(ig.due_date, 'yyyy-MM-dd') AS dueDate,
-                          format(ig.pay_date, 'yyyy-MM-dd') AS payDate,
-                          isnull(tinvc.num_of_invoices, 0)  AS numInvoices,
-                          isnull(ttc.num_of_tc, 0)          AS numCards,
-                          isnull(tin.num_of_notes, 0)       AS notes,
+                          FORMAT(ig.due_date, 'yyyy-MM-dd') AS dueDate,
+                          FORMAT(ig.pay_date, 'yyyy-MM-dd') AS payDate,
+                          ISNULL(tinvc.num_of_invoices, 0)  AS numInvoices,
+                          ISNULL(ttc.num_of_tc, 0)          AS numCards,
+                          ISNULL(tin.num_of_notes, 0)       AS notes,
                           ig.update_count                   AS updateCount,
                           CASE WHEN pb.batch_type = 'Adjustment'
                                 OR pb.batch_type = 'Reissue-Checks' THEN 1
@@ -170,7 +168,7 @@ AS
                                                      AND proj.is_deleted = 0
           INNER JOIN      capspay.cl_client cl ON cl.client_id = proj.client_id
                                                   AND cl.is_deleted = 0
-          INNER JOIN      capspay.ax_office ofc ON ofc.office_id = isnull(ig.office_invoice_id, ig.office_id)
+          INNER JOIN      capspay.ax_office ofc ON ofc.office_id = ISNULL(ig.office_invoice_id, ig.office_id)
           LEFT OUTER JOIN capspay.sys_security_user usr ON usr.security_user_id = ig.updated_by
           LEFT OUTER JOIN #tmp_inv_count tinvc ON tinvc.invoice_group_id = ig.invoice_group_id
           LEFT OUTER JOIN #tmp_tc_count ttc ON ttc.invoice_group_id = ig.invoice_group_id
@@ -183,11 +181,31 @@ AS
             cl.client_name,
             proj.proj_name,
             pb.batch_id DESC
-      END try
+			OFFSET @p_PageOffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
 
-      BEGIN catch
+          IF OBJECT_ID('tempdb..#tmp_Ig_List') IS NOT NULL
+            DROP TABLE #tmp_ig_list
+
+          IF OBJECT_ID('tempdb..#tmp_Inv_Count') IS NOT NULL
+            DROP TABLE #tmp_inv_count
+
+          IF OBJECT_ID('tempdb..#tmp_tc_Count') IS NOT NULL
+            DROP TABLE #tmp_tc_count
+
+          IF OBJECT_ID('tempdb..#tmp_ig_Notes') IS NOT NULL
+            DROP TABLE #tmp_ig_notes
+
+          IF OBJECT_ID('tempdb..#tmp_ig_errors') IS NOT NULL
+            DROP TABLE #tmp_ig_errors
+
+      END TRY
+
+      BEGIN CATCH
           THROW;
-      END catch
+      END CATCH
   END
 
-GO 
+
+GO
+
+
