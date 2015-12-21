@@ -14,19 +14,41 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel',
 				preInvoiceGroupList : {
 					model : 'CapsPay.model.eor.PreInvoice',
 					autoLoad : false,
+					autoDestroy : true,
+					remoteSort : false,
+					pageLimit : 100,//Helper.getDefaultPageSize(),
+					pageOffset : 0,
+					remoteFilter : false,
+					/*sorters : [ {
+						property : 'glAccount',
+						direction : 'asc'
+					} ],*/
 					proxy : {
 						type : 'ajax',
-						url : 'preInvoiceAuditController/getPreInvoiceGroupList',
+						url : 'preInvoiceAuditController/getPreInvoiceAuditList',
+						simpleSortMode : false,
+						startParam : 'pageOffset',
+						limitParam : 'pageLimit',
+						/*sortParam : 'sortColumn',
+						directionParam : 'sortDirection',*/
+						actionMethods : {
+							read : 'GET'
+						},
+						jsonData : true,
 						reader : {
 							type : 'json',
-							rootProperty : ''
+							rootProperty : 'data',
+							totalProperty : 'total'
 						}
 					}
 				},
 				preInvoiceOfficeComboList : {
-					model : 'CapsPay.model.setup.Office',
-					autoLoad : false,
+					model : 'CapsPay.model.eor.PreInvoice',
+					autoLoad : true,
 					proxy : {
+						extraParams:{
+							isVirtualOffice : 1
+						},
 						type : 'ajax',
 						url : 'officeController/getOfficeComboList',
 						reader : {

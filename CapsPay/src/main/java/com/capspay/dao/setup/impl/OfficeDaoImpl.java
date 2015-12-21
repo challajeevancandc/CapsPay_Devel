@@ -1,17 +1,18 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.OfficeDao;
+import com.capspay.dto.combo.OfficeComboDto;
 import com.capspay.model.setup.Office;
 
 /**
@@ -26,6 +27,9 @@ public class OfficeDaoImpl implements OfficeDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -42,14 +46,13 @@ public class OfficeDaoImpl implements OfficeDao {
 	}
 
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<Office> getOfficeComboList(Integer isVirtualOffice) {
+	public List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) {
 		logger.info("OfficeDaoImpl -> getOfficeComboList");
-		List<Office> officeComboList = new ArrayList<Office>();
-		Query resultQuery = entityManager.createNamedQuery(Office.GET_OFFICE_COMBO_LIST);
-		resultQuery.setParameter("isVirtualOffice", isVirtualOffice);
-		officeComboList = resultQuery.getResultList();
-		return officeComboList;
+		if (isVirtualOffice == null) {
+			isVirtualOffice =0;
+		}
+//		List<OfficeComboDto> officeComboList = sessionTemplate.selectList("officeSqlMap.getOfficeComboList", isVirtualOffice);
+		return sessionTemplate.selectList("officeSqlMap.getOfficeComboList", isVirtualOffice);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

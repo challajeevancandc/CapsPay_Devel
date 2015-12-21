@@ -113,6 +113,8 @@
 		<mapper resource="mybatis/accruedFringeSqlMap.xml"/>
 		<mapper resource="mybatis/batchDeductionSqlMap.xml"/>
 		<mapper resource="mybatis/projectEmployeeSqlMap.xml"/>
+		<mapper resource="mybatis/officeSqlMap.xml"/>
+		<mapper resource="mybatis/preInvoiceAuditSqlMap.xml"/>
 		
 	</mappers>
 	

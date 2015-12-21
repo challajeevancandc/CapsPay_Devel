@@ -85,17 +85,7 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) throws Exception {
 		logger.info("OfficeServiceImpl -> getOfficeComboList");
 		try {
-			List<Office> officeList = officeDao.getOfficeComboList(isVirtualOffice);
-			List<OfficeComboDto> officeComboDtoList = new ArrayList<OfficeComboDto>();
-			for (Office office : officeList) {
-				OfficeComboDto officeComboDto = new OfficeComboDto();
-				officeComboDto.setOfficeId(office.getOfficeId());
-				officeComboDto.setOfficeAbbreviation(office.getOfficeAbbreviation());
-				officeComboDto.setOfficeName(office.getOfficeName());
-				officeComboDto.setIsVirtualOffice(office.getIsVirtualOffice());
-				officeComboDtoList.add(officeComboDto);
-			}
-			return officeComboDtoList;
+			return officeDao.getOfficeComboList(isVirtualOffice);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
