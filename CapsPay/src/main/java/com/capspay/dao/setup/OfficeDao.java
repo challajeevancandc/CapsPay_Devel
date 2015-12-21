@@ -2,6 +2,7 @@ package com.capspay.dao.setup;
 
 import java.util.List;
 
+import com.capspay.dto.combo.OfficeComboDto;
 import com.capspay.model.setup.Office;
 
 public interface OfficeDao {
@@ -10,5 +11,5 @@ public interface OfficeDao {
 
 	Office saveOrUpdateOffice(Office office);
 
-	List<Office> getOfficeComboList(Integer isVirtualOffice);
+	List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice);
 }

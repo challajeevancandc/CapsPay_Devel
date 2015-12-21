@@ -10,8 +10,8 @@ public class OfficeComboDto implements Serializable {
 	private String officeName;
 	private String officeAbbreviation;
 	private Integer isVirtualOffice = 0;
-
-
+	private String processCenterName;
+	
 	public Integer getOfficeId() {
 		return officeId;
 	}
@@ -42,6 +42,14 @@ public class OfficeComboDto implements Serializable {
 
 	public void setIsVirtualOffice(Integer isVirtualOffice) {
 		this.isVirtualOffice = isVirtualOffice;
+	}
+
+	public String getProcessCenterName() {
+		return processCenterName;
+	}
+
+	public void setProcessCenterName(String processCenterName) {
+		this.processCenterName = processCenterName;
 	}
 
 	

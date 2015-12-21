@@ -19,9 +19,9 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name = "Office.getOfficeList", 
-				            query = "SELECT f FROM Office f WHERE f.deleted = 0 ORDER BY f.officeAbbreviation"),
+				            query = "SELECT f FROM Office f WHERE f.deleted = 0 ORDER BY f.officeAbbreviation")/*,
 	@NamedQuery(name = "Office.getOfficeComboList", 
-		                    query = "SELECT f FROM Office f WHERE f.deleted = 0 AND f.isVirtualOffice = :isVirtualOffice ORDER BY f.officeName ") 
+		                    query = "SELECT f FROM Office f WHERE f.deleted = 0 AND f.isVirtualOffice = :isVirtualOffice ORDER BY f.officeName ") */
 		
 })
 
@@ -31,7 +31,7 @@ public class Office implements Serializable {
 
 	private static final long serialVersionUID = -6510368946599596199L;
 	public static final String GET_OFFICE_LIST = "Office.getOfficeList";
-	public static final String GET_OFFICE_COMBO_LIST = "Office.getOfficeComboList";
+//	public static final String GET_OFFICE_COMBO_LIST = "Office.getOfficeComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

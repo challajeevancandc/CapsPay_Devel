@@ -248,6 +248,32 @@ Ext
 					},
 					fetchFinalizedInvoiceGroupList : function() {
 						var me = this;
+						var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
+						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+						var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+						var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+						var batchId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+						
+						if (eorId > 0 && ((clientId != null && clientId > 0) || currentForm.isFromAllClients) && ((projectId != null && projectId > 0) || currentForm.isFromAllProjects)) {
+							var invoiceGroupListStore = me.getStore('finalizedInvoiceGroupList');
+							invoiceGroupListStore.getProxy().jsonData = true;
+							invoiceGroupListStore.getProxy().setExtraParams(
+									{
+										'eorId' : eorId,
+										'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
+										'invoiceNumber' : currentForm.invoiceNumber,
+										'batchId' : batchId > 0 ? batchId : null,
+										'officeId' : currentForm.officeId, // need to add static data - all offices
+ 										'clientId' : currentForm.isFromAllClients ? null : clientId,
+										'projectId' : currentForm.isFromAllProjects ? null :projectId,
+										'loginUserId' : Helper.getLoginUserId(),
+										'searchStartDate' : currentForm.fromPayDate = '' ? null : currentForm.fromPayDate ,
+										'searchEndDate' : currentForm.toPayDate = '' ? null : currentForm.toPayDate
+									});
+							invoiceGroupListStore.load();
+						} 
+					/*
+						var me = this;
 						var idEor = Ext.ComponentQuery
 								.query('#headerEorComboItemId')[0].getValue();
 						var idOffice = me.lookupReference('cmbInvoiceOffice')
@@ -272,5 +298,5 @@ Ext
 							});
 							invoiceGroupListStore.load();
 						}
-					}
+					*/}
 				});

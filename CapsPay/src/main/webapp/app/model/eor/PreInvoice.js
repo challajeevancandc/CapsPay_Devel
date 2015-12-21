@@ -6,11 +6,10 @@
 
 Ext.define('CapsPay.model.eor.PreInvoice', {
 	extend : 'Ext.data.Model',
-	idProperty : 'preInvoiceId',
+	idProperty : 'invoiceGroupId',
 	fields : [
 			{
-				name : 'preInvoiceId',
-				defaultValue : 0,
+				name : 'invoiceGroupId',
 				type : 'int'
 			},
 			{
@@ -64,11 +63,11 @@ Ext.define('CapsPay.model.eor.PreInvoice', {
 				}
 			},
 			{
-				name : 'noOfInvoices',
+				name : 'numberOfInvoices',
 				type : 'int'
 			},
 			{
-				name : 'noOfTimecards',
+				name : 'numberOfTimecards',
 				type : 'int'
 			},
 			{
@@ -80,15 +79,15 @@ Ext.define('CapsPay.model.eor.PreInvoice', {
 				type : 'int'
 			},
 			{
-				name : 'adjustment',
+				name : 'isAdjustment',
 				type : 'int'
 			},
 			{
-				name : 'error',
+				name : 'errors',
 				type : 'int'
 			},
 			{
-				name : 'warning',
+				name : 'warnings',
 				type : 'int'
 			},
 			{
@@ -98,8 +97,13 @@ Ext.define('CapsPay.model.eor.PreInvoice', {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
+			}, {
+				name : 'userId',
+				type : 'string'
 			} ]
 });
