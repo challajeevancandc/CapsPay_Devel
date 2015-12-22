@@ -32,6 +32,8 @@ Ext.define('CapsPay.view.login.LoginController', {
 					}
 
 					if (result.loginSuccess) {
+						//store secured token for timecard communications
+						localStorage.setItem('securedToken' , result.securedToken);
 						// store user and header information in local storage
 						me.setLocalStorageValue(result);
 //						Helper.setLoginUserId(result.securityUserId);
