@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindo
 		if (vendorCmb == 'vendorNumber') {
 			vendorSearchStore.getProxy().setExtraParams({
 					'vendorNumber' : txtVendor,
-					'eorId' : eorCmb.getValue()
+					'eorId' : (eorCmb == undefined ) ? localStorage.getItem('eorId') : eorCmb.getValue()
 				});
 			vendorSearchStore.load(function(records,operation,success){
 				if(success){
