@@ -358,6 +358,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													fieldLabel :'Pay Type',
 													labelWidth : 90,
 													width : 205,
+													reference : 'payTypeTxtField',
 													name : 'payType'
 												},{
 													xtype : 'button',
