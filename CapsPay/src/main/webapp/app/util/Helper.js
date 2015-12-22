@@ -56,6 +56,18 @@ Ext.define('CapsPay.util.Helper', {
 		this.initConfig(config);
 						
 	},
+	
+	/*
+	 * returns true if the batch type is set to 'Accr-Payout'
+	 */
+	isAccrualPayoutBatch : function(batchType) {
+		var isAccrualPayoutBatch = false;
+		if ((batchType != null) &&  (batchType.length > 0) && (batchType.toUpperCase() == "Accr-Payout")) {
+			isAccrualPayoutBatch = true;
+		}
+		return isAccrualPayoutBatch;
+	},
+	
 	/*
 	 * returns a string to indicate the user type
 	 * <ul>
@@ -74,6 +86,15 @@ Ext.define('CapsPay.util.Helper', {
 			}
 		}
 		return type;
+	},
+	
+	/**
+	 * Checks if is a venue/project user.
+	 *
+	 * @return true, if is venue/project user
+	 */
+	isVenueProjectUser : function(clientType, timecardType, userType) {
+		return ((Helper.isVenue(clientType, timecardType) && ("P" == userType)) ? true : false);
 	},
 	
 	/*
