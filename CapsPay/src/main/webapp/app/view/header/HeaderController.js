@@ -379,7 +379,7 @@ Ext.define('CapsPay.view.header.HeaderController',
         	 					outerShell.currentContractType = outerShell.currentProjectData
         	 							.getContractType(0);
 
-        	 					if (Helper.isProjectUser() && !Helper.getIsVenueProjectUser()) {
+        	 					if (Helper.isProjectUser() && !Helper.sVenueProjectUser()) {
         	 						Helper.showScreen("Batches","Batches","book-icon","project-batches");
         	 					}
         	                 }
