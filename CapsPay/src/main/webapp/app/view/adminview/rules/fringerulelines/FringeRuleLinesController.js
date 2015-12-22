@@ -286,7 +286,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	},
 	
 	onFindVendorBtnClick : function(btn){
-    	//open tax type search window
+    	//open vendor name search window
 		var me = this ;
 		var vendorSearchWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow');
     	var vendorSearchViewController = vendorSearchWindow.getController();
