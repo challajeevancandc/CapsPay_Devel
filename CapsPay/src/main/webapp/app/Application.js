@@ -263,6 +263,12 @@ Ext.define('CapsPay.Application', {
              Ext.widget(loggedIn ? 'app-main' : 'login');
     		
     	} else {
+    		// added secured token
+			Ext.Ajax.setDefaultHeaders(
+					{
+						'securedToken': localStorage.getItem('securedToken')
+					}
+			);
     		var payCardId = sessionStorage.getItem("tc_payCardId");
 			var timecardSearchEorEmployee = (sessionStorage.getItem("tc_timecardSearchEorEmployee") == null)? "Y" : sessionStorage.getItem("tc_timecardSearchEorEmployee");
     		var isEmployeePunches = (sessionStorage.getItem("tc_allowEmployeePunches") == "1") ? true : false;
@@ -347,15 +353,21 @@ Ext.define('CapsPay.Application', {
     			} else {
     				
     			}*/
-    			
     			if(!Helper.getExternalUse()) {
         			//this.showTimecard();
     				if (timecardType == "1S") {
     					var timecardView = Ext.create("CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard");
     				}
-    				else if((timecardType == "HRC") && (!Helper.isClientUser())) {		
+    				else if((timecardType == "HRC") && (!Helper.isClientUser())) {	
+    					// open hour time card window
     					var timecardView = Ext.create("CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard");
         	    		var hourcardController = timecardView.getController();
+        	    		if(payCardId != 0 && payCardId != null && payCardId != -1) {
+        	    			hourcardController.fetchHourTimecard();
+        	    		} else {
+        	    			//open employee serach window
+        	    			hourcardController.showEmployeeSearchWindow(true);
+        	    		}
         	    		hourcardController.currentClientData = Helper.getCurrentClientData();
         	    		hourcardController.currentProjectData = Helper.getCurrentProjectData();
         	    		hourcardController.loginData = Helper.getLoginData();
