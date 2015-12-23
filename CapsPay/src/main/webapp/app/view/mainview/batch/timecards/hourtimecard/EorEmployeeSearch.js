@@ -137,7 +137,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.EorEmployeeSearch
 	 dockedItems: [{
 	        xtype: 'pagingtoolbar',
 	        bind : {
-	        	store: '{eorEmpolyeeSearchList}', // same store GridPanel is using
+	        	store: '{eorEmpolyeeSearchList}' // same store GridPanel is using
 	        },
 	        dock: 'bottom',
 	        displayInfo: true

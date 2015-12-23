@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 	             'Ext.grid.filters.Filters',
 	             'CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionModel',
 	             'CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionController',
-	             'CapsPay.view.common.CustomForm' ,
+	             'CapsPay.view.common.CustomForm'
 	             ],
     viewModel : {
     	 type : 'timecard-deduction-viewmodel'
