@@ -34,7 +34,7 @@ public class MinimumCallSetup implements Serializable {
 	private String dayOfWeek;
 
 	@Column(name = "Union_Contract_Id")
-	private Integer unionContractId;
+	private Integer contractUnionId;
 
 	@Column(name = "Schedule_Id")
 	private Integer contractUnionScheduleId;
@@ -119,12 +119,12 @@ public class MinimumCallSetup implements Serializable {
 		this.dayOfWeek = dayOfWeek;
 	}
 
-	public Integer getUnionContractId() {
-		return unionContractId;
+	public Integer getContractUnionId() {
+		return contractUnionId;
 	}
 
-	public void setUnionContractId(Integer unionContractId) {
-		this.unionContractId = unionContractId;
+	public void setContractUnionId(Integer contractUnionId) {
+		this.contractUnionId = contractUnionId;
 	}
 
 	public Integer getContractUnionScheduleId() {

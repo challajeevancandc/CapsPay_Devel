@@ -17,29 +17,29 @@ import javax.persistence.Table;
  */
 
 @Entity
-@Table(name = "hg_rest_violation_rule")
+@Table(name = "Hg_Rest_Violation_Rule")
 public class RestViolationRule implements Serializable {
 
 	private static final long serialVersionUID = -3962332905070495126L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_rest_violation_rule")
+	@Column(name = "Hg_Rest_Violation_Rule_Id")
 	private Integer restViolationRuleId;
 
-	@Column(name = "rule_name")
+	@Column(name = "Rule_Name")
 	private String ruleName;
 
-	@Column(name = "description")
+	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "is_active")
+	@Column(name = "Is_Active")
 	private Integer isActive;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_count")
+	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "Updated_On")

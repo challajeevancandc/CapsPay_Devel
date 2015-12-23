@@ -26,7 +26,7 @@
 		
 		SELECT DISTINCT
 		        t1.security_securable_id AS securableId ,
-		        t1.secureable_name AS securableName ,
+		        t1.securable_name AS securableName ,
 		        t1.description AS description ,
 		        t2.sys_security_role_securable_id AS securableRoleId ,
 		        CASE WHEN COALESCE(t2.sys_security_role_securable_id, 0) = 0 THEN 0
@@ -41,7 +41,7 @@
 		                                                              AND t2.is_deleted = 0
 		                                                              AND t2.security_role_id = #{securityRoleId}
 		WHERE   t1.is_deleted = 0
-		ORDER BY t1.secureable_name ,
+		ORDER BY t1.securable_name ,
 		        t1.description;
 
 	</select>

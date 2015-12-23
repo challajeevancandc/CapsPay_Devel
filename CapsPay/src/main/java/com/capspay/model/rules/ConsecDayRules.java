@@ -17,11 +17,7 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
-@NamedQueries({
-  	@NamedQuery(name="ConsecDayRules.getConsecDayRulesComboListByRules" , 
-  	                      query="SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY consecutiveDayRuleName ")
-  	})
-
+@NamedQueries({ @NamedQuery(name = "ConsecDayRules.getConsecDayRulesComboListByRules", query = "SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY consecutiveDayRuleName ") })
 @Entity
 @Table(name = "Hg_Consec_Day_Rule")
 public class ConsecDayRules implements Serializable {

@@ -21,6 +21,7 @@
 		       t1.min_call_hrs AS minimumCallHours,
 		       t1.guarantee_days AS guaranteeDays,
 		       t1.guarantee_hrs AS guaranteeHours,
+		       t2.Timecard_Type AS timecardType,
 		       t1.distant_guarantee_hrs AS distantGuaranteeHours,
 		       t1.distant_guarantee_days AS distantGuaranteeDays,
 		       COALESCE(t1.Is_Waive_2_Of_150, '0') AS isWaive2Of150,
@@ -65,6 +66,7 @@
 		       t1.updated_by AS updateUser,
 			   su.user_id AS userId
 		FROM   capspay.hg_schedule t1
+		        INNER JOIN capspay.Tc_Timecard_Type t2 ON t2.Timecard_Type_Id=t1.Timecard_Type_Id
 				LEFT OUTER JOIN capspay.sys_security_user su ON t1.updated_by = su.security_user_id AND su.is_deleted =0 
 		WHERE  t1.union_contract_id = #{contractUnionId}
 	    		AND t1.is_deleted = 0

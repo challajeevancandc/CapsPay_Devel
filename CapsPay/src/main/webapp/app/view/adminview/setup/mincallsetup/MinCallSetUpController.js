@@ -271,8 +271,11 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 		formFieldValues.contractId = contractCmb.getValue();
 		formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
 		formFieldValues.scheduleCode = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
-		formFieldValues.occupationCode = me.lookupReference('occupationCodeCmb').getSelectedRecord().get('occupationCode');
-		
+		if(me.lookupReference('occupationCodeCmb').getSelectedRecord()) {
+			formFieldValues.occupationCode = me.lookupReference('occupationCodeCmb').getSelectedRecord().get('occupationCode');
+		} else {
+			formFieldValues.occupationCode = "";
+		}
 		if(me.currentForm.isValid()){
 			if (formFieldValues.minimumCallSetupId != null && formFieldValues.minimumCallSetupId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);

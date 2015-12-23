@@ -61,8 +61,8 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 			if (minimumCallSetup.getContractUnionScheduleOccupationId() == null || minimumCallSetup.getContractUnionScheduleOccupationId() == 0) {
 				minimumCallSetup.setContractUnionScheduleOccupationId(null);
 			}
-			if (minimumCallSetup.getUnionContractId() == null || minimumCallSetup.getUnionContractId() == 0) {
-				minimumCallSetup.setUnionContractId(null);
+			if (minimumCallSetup.getContractUnionId() == null || minimumCallSetup.getContractUnionId() == 0) {
+				minimumCallSetup.setContractUnionId(null);
 			}
 
 			minimumCallSetup = this.minimumCallSetupDao.saveOrUpdateMinimumCallSetup(minimumCallSetup);
