@@ -62,12 +62,12 @@
                     t1.is_egnyte,
                     t2.user_id AS updateUserId,
                     t1.dept_lkp_id AS departmentId,
-            		dpt.value AS amDepartment,
+            		dpt.department_name AS amDepartment,
                     ISNULL(t3.projectCount, 0) AS projectCount,
                     ISNULL(t4.invoicecount, 0) AS invoiceCount
           FROM      capspay.cl_client t1 WITH ( NOLOCK )
                     LEFT JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON t1.updated_by = t2.security_user_id
-                    LEFT OUTER JOIN capspay.su_lookup dpt ON dpt.lookup_id = t1.dept_lkp_id AND dpt.is_deleted=0
+                    LEFT OUTER JOIN capspay.cl_department dpt ON dpt.department_id = t1.department_id AND dpt.is_deleted=0
                     LEFT JOIN ( SELECT  cl.client_id,
                                         COUNT(1) AS projectCount
                                 FROM    capspay.cl_project cp
