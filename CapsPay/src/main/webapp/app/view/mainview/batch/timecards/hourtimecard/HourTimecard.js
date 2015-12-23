@@ -629,16 +629,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												xtype : 'button',
 												margin : '0 0 0 5',
 												text : 'Save As New',
+												reference : 'saveAsNewButton',
 												handler : 'onSaveAsNewBtnClick'
 											},{
 												xtype : 'button',
 												margin : '0 0 0 5',
 												text : 'Update',
+												reference : 'updateButton',
 												handler : 'onUpdateBtnClick'
 											},{
 												xtype : 'button',
 												margin : '0 0 0 5',
 												text : 'Delete',
+												reference : 'deleteButton',
 												handler : 'onDeleteBtnClick'
 											}]
 										}]

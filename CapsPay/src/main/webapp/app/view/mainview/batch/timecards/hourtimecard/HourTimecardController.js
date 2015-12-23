@@ -72,6 +72,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onClearBtnClick : function() {
 						alert('onClearBtnClick');
+						var me = this;
+						me.lookupReference('updateButton').disable();
+						me.lookupReference('deleteButton').disable();
 					},
 					onSaveHourCardBtnClick : function() {
 						alert('onSaveHourCardBtnClick');
@@ -86,7 +89,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction');
 					},
 					onCloseBtnClick : function() {
-						alert('onCloseBtnClick');
+						window.close();
 					},
 					onFringeCloseBtnClick : function() {
 						alert('onFringeCloseBtnClick');
@@ -95,7 +98,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						alert('onEnableFringesBtnClick');
 					},
 					onTotalsBtnClick : function() {
-						alert('onTotalsBtnClick');
+						var me = this;
+						me.showTotals();
+					},
+					showTotals : function() {
+						// write code here to show totals
+						var totalWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow');
+						var totalGrid = Ext.ComponentQuery.query('#totalsGrid', totalWindow)[0];
+						var totalsStore = me.getStore('totalsList');
 					},
 					fetchHourTimecard : function() {
 						// write code here to fetch the existing hour card details

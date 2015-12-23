@@ -129,6 +129,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 					rootProperty : ''
 				}
 			}
+		},
+		totalsList : {
+			fields : ['type', 'total'],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'hourtimeCardController/getTotalsList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	}
 });
