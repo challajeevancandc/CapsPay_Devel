@@ -1,0 +1,39 @@
+/**
+ * EmployeeType model
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.model.eor.EorEmployee', {
+	extend : 'Ext.data.Model',
+	idProperty : 'eorEmployeeId',
+	fields : [ {
+		name : 'eorEmployeeId',
+		type : 'int'
+	}, {
+		name : 'lastName',
+		type : 'string'
+	}, {
+		name : 'firstName',
+		type : 'string'
+	}, {
+		name : 'ssn',
+		type : 'string'
+	}, {
+		name : 'employeeType',
+		type : 'string'
+	}, {
+		name : 'state',
+		type : 'string'
+	}, {
+		name : 'phone',
+		type : 'string'
+	}, {
+		name : 'corporation',
+		type : 'string'
+	}, {
+		name : 'address',
+		type : 'string'
+	}
+	]
+});
