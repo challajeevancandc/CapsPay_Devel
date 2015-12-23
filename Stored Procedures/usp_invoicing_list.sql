@@ -235,7 +235,7 @@ AS
                                             AND pb.is_deleted = 0
           INNER JOIN capspay.tc_timecard_header tch ON tch.batch_id = pb.batch_id
                                                        AND tch.is_deleted = 0
-          INNER JOIN capspay.tc_timecard_billing tcb ON tcb.timecard_header_id = tch.timecard_header_id
+          INNER JOIN capspay.vw_timecard_billing tcb ON tcb.timecard_header_id = tch.timecard_header_id
                                                         AND tcb.is_deleted = 0
           GROUP      BY
             tig.invoice_group_id
