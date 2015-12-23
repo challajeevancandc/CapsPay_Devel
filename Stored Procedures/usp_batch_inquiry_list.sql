@@ -132,7 +132,7 @@ AS
                      SUM(tcb.amount) AS bill_amount
           INTO       #tmp_batch_bill
           FROM       #tmp_tc_List ttc
-          INNER JOIN CapsPay.tc_timecard_billing tcb ON tcb.timecard_header_id = ttc.timecard_header_id
+          INNER JOIN CapsPay.vw_timecard_billing tcb ON tcb.timecard_header_id = ttc.timecard_header_id
                                                         AND tcb.is_deleted = 0
           GROUP      BY
             ttc.batch_id
