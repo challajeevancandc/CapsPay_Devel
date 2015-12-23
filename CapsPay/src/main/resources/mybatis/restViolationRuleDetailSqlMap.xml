@@ -40,8 +40,8 @@
 		        t1.hg_rest_violation_rule_id AS restViolationRuleId ,
 		        t1.is_incl_travel_am AS includeTravelAm ,
 		        t1.is_incl_travel_pm AS includeTravelPm ,
-		        t1.incl_mkup_am AS includeMakeupAm ,
-		        t1.incl_mkup_pm AS includeMakeupPm ,
+		        t1.is_incl_mkup_am AS includeMakeupAm ,
+		        t1.is_incl_mkup_pm AS includeMakeupPm ,
 		        t1.am_adjustment_hrs AS amAdjustmentHours ,
 		        t1.pm_adjustment_hrs AS pmAdjustmentHours ,
 		        t1.is_deleted AS is_deleted

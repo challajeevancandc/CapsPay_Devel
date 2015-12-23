@@ -117,7 +117,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 			fieldLabel : 'Last updated By'
 		},{
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		},  {
 			xtype : 'displayfield',
 			labelSeparator : '',

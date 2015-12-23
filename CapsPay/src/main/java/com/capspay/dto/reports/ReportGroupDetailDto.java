@@ -8,37 +8,22 @@ public class ReportGroupDetailDto implements Serializable {
 	private static final long serialVersionUID = 3999124220098002190L;
 
 	private Integer reportGroupDetailId;
-
 	private Integer reportGroupId;
-
 	private Integer reportId;
-
 	private String reportName;
-
 	private String reportCode;
-
 	private Integer reportOrder;
-
 	private Integer isBreakOnCostCode;
-
 	private Integer editCopies;
-
 	private Integer invoiceCopies;
-
 	private Integer batchCopies;
-
 	private Integer deleted;
-
 	private Integer updateCount;
-
 	private Date updateDatetime;
-
 	private Integer updateUser;
-
 	private String userId;
-
 	private Boolean success = false;
-
+	
 	public Boolean getSuccess() {
 		return success;
 	}

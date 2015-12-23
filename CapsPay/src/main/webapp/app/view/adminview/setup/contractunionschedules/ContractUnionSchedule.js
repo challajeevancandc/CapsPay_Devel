@@ -218,7 +218,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					flex : 1
 				}, {
-					text : 'Gold Time Paid Gap Interval',
+					text : 'Gold Time Unpaid Gap Interval',
 					dataIndex : 'goldTimeUnPaidGap',
 					minWidth : 200,
 					hidden : true,

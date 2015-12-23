@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetail',
 			text : 'Max Hourly Rate',
 			minWidth : 100,
 			width:130,
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer:  Ext.util.Format.numberRenderer('0.000000'),
 			//flex : 1,
 			dataIndex : 'maximumHourlyRate'
 		},{

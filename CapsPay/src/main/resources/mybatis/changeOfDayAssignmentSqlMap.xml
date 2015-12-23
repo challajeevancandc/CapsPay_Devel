@@ -14,6 +14,7 @@
 	            t1.is_prod AS prod,
 	            t1.budget AS budget,
 	            COALESCE(t1.project_category, '') AS projectCategory,
+	             COALESCE(t1.project_special_rule, '') AS projectSpecialRule,
 	            COALESCE(t1.work_status_desc, '') AS workStatusDescription,
 	            COALESCE(t1.union_contract_id, '') AS contractUnionId,
 	            COALESCE(t5.union_id, '') AS unionId,

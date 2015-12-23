@@ -144,7 +144,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		xtype : 'textfield',
 		fieldLabel : 'E-mail',
 		maxWidth : 300,
-		vtype : 'email',
+		//vtype : 'email',
 		name : 'email'
 	}, {
 		xtype : 'container',

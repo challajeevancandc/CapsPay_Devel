@@ -149,6 +149,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								}, {
 									text : 'Prior Day Elapsed Hrs',
 									minWidth : 130,
+									renderer:  Ext.util.Format.numberRenderer('0.00'),
 									// flex : 1,
 									dataIndex : 'priorDayElapsedHours'
 								}, {

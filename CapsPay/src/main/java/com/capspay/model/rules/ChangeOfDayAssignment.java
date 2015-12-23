@@ -59,8 +59,8 @@ public class ChangeOfDayAssignment implements Serializable {
 	@Column(name = "Project_Category")
 	private String projectCategory;
 
-/*	@Column(name = "Project_Special_Rule")
-	private String projectSpecialRule;*/
+	@Column(name = "Project_Special_Rule")
+	private String projectSpecialRule;
 
 	@Column(name = "Hg_Change_Of_Day_Rule_Id")
 	private Integer changeOfDayRuleId;
@@ -182,13 +182,13 @@ public class ChangeOfDayAssignment implements Serializable {
 		this.projectCategory = projectCategory;
 	}
 
-/*	public String getProjectSpecialRule() {
+	public String getProjectSpecialRule() {
 		return projectSpecialRule;
 	}
 
 	public void setProjectSpecialRule(String projectSpecialRule) {
 		this.projectSpecialRule = projectSpecialRule;
-	}*/
+	}
 
 	public Integer getChangeOfDayRuleId() {
 		return changeOfDayRuleId;

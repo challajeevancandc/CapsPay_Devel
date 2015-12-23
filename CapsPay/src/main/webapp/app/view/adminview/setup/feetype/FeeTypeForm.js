@@ -9,10 +9,10 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	requires : [ 'CapsPay.view.common.CustomForm','Ext.ux.form.ItemSelector'],
 	xtype : 'setup-feetypeform',
 	bodyPadding : '5 0 5 10',
-	autoScroll : true,
+	scrollable : true,
 	layout : {
 		type : 'anchor',
-		align : 'stretch',
+		//align : 'stretch',
 		pack : 'start'
 	},
 	fieldDefaults :{
@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	},
 	items : [{
 		xtype : 'form',
-		border : false,
+		//border : false,
 		reference : 'feeTypesForm',
 		items : [ 
 	/* hidden field is used to save the form */
@@ -224,7 +224,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 			xtype : 'panel',
 			layout : 'vbox',
 			border : false,
-			bodyPadding : '0 0 0 20',
+			bodyPadding : '0 0 0 10',
 			items : [ {
 				xtype : 'container',
 				margin : '0 0 5 0',
@@ -549,37 +549,37 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	{       
 		xtype : 'form',
 		reference : 'feeTypeWCompForm',
-		border : false,
+		//border : false,
         maxWidth: 430,
         height: 200,
-        layout: 'fit',
+       // layout: 'fit',
         hidden : true,
         items:[{
 			xtype : 'customtextfield',
 			fieldLabel : 'Fee WComp Id',
 			hidden : true,
 			reference : 'txtFeeWorkersCompensationId',
-			name : 'feeWorkersCompensationId',
-			anchor : '70%'
+			name : 'feeWorkersCompensationId'//,
+			//anchor : '70%'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Fee Type Id',
 			hidden : true,
-			name : 'feeTypeId',
-			anchor : '70%'
+			name : 'feeTypeId'//,
+			//anchor : '70%'
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'UpdateCount',
 			hidden : true,
-			name : 'updateCount',
-			anchor : '70%'
+			name : 'updateCount'//,
+			//anchor : '70%'
 		},{
             xtype: 'itemselector',
             submitValue : false,
             id : 'feetype-itemSelector',
             reference : 'workersCompensationType',
             border : false,
-            anchor: '100%',
+           // anchor: '100%',
             buttons: ['add', 'remove'],
             store :{
             	model : 'CapsPay.model.system.WcType',
@@ -606,7 +606,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		
 	{
 		xtype : 'displayfield',
-		anchor : '100%',
+		//anchor : '100%',
 		height:8,
 		visible : false,
 		bind : {

@@ -201,7 +201,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					text : 'Hourly OT Scale Rate',
 					dataIndex : 'hourlyScaleOtRate',
 					minWidth : 150,
-					renderer:  Ext.util.Format.numberRenderer('0.00'),
+					renderer:  Ext.util.Format.numberRenderer('0.000000'),
 					// flex : 1,
 					hidden : true
 				}, {
@@ -229,7 +229,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				}, {
 					text : 'Distant Hourly OT Rate',
 					dataIndex : 'distantHourlyScaleOtRate',
-					renderer:  Ext.util.Format.numberRenderer('0.00'),
+					renderer:  Ext.util.Format.numberRenderer('0.000000'),
 					hidden : true,
 					minWidth : 150
 				},
