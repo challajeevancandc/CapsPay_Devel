@@ -107,6 +107,11 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							minWidth : 150,
 							hidden : true,
 							dataIndex : 'contractType'
+						},{
+							text : 'Budget Id',
+							hidden : true,
+							minWidth : 100,
+							dataIndex : 'budgetTypeId'
 						}, {
 							text : 'Budget',
 							minWidth : 100,

@@ -74,10 +74,10 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 			minWidth : 100,
 			renderer : function(value){
 				if(value != null && value != undefined){
-					value = parseFloat(value).toFixed(4);
+					value = parseFloat(value).toFixed(6);
 				}
 				else{
-					value = parseFloat('0.0000').toFixed(4);
+					value = parseFloat('0.000000').toFixed(6);
 				}
 				return value;
 			},

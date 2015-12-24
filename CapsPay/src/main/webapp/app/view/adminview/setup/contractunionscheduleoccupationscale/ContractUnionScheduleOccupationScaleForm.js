@@ -122,7 +122,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								maxLength : 20,
 //								editable : false,
 								disabled : true,
-								decimalPrecision : 0,
+								decimalPrecision : 6,
 								reference : 'nfScaleProdFee',
 								name : 'scaleProdFee'
 							}, {
@@ -178,7 +178,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								xtype : 'customnumberfield',
 								fieldLabel : 'Distant Prod Fee',
 //								editable : false,
-								decimalPrecision : 0,
+								decimalPrecision : 6,
 								disabled : true,
 								reference : 'nfDistantScaleProdFee',
 								name : 'distantScaleProdFee'

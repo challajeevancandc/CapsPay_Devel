@@ -119,12 +119,23 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 		formFieldValues.year = this.lookupReference('clientBillingSuiYearCmb').getValue();
 		formFieldValues.eorId = eorCmb.getValue();
 		formFieldValues.clientId = clientCmb.getValue();
-		//Mixin - function to save the form
-		if (formFieldValues.clientBillingSuiId != null && formFieldValues.clientBillingSuiId != '') { // update the record
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
-		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		if(this.currentForm.isValid() && this.isYearValid()){
+			//Mixin - function to save the form
+			if (formFieldValues.clientBillingSuiId != null && formFieldValues.clientBillingSuiId != '') { // update the record
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
 		}
+	},
+	
+	isYearValid : function() {
+		var year = this.lookupReference('clientBillingSuiYearCmb').getValue();
+		if (year == null) {
+			Helper.showMessage('Error','You must select Year',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		return true;
 	},
 	
 	/* used this viewmodel initialization function to disable the save button when viewmodel is initializing */

@@ -90,11 +90,22 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiController',
 		formFieldValues.year = this.lookupReference('eorSuiYearCombo').getRawValue();
 		formFieldValues.eorId = eorCmb.getValue();
 		// Mixin - function to save the form
+		if(this.currentForm.isValid() && this.isYearValid()){
 		if (formFieldValues.eorSuiId != null && formFieldValues.eorSuiId != '') { // update the record
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
+		}
+	},
+	
+	isYearValid : function() {
+		var year = this.lookupReference('eorSuiYearCombo').getValue();
+		if (year == null) {
+			Helper.showMessage('Error','You must select Year',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		return true;
 	},
 	/*
 	 * used this viewmodel initialization function to disable the save

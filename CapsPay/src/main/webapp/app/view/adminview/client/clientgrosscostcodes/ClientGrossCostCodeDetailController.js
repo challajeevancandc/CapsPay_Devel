@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 	onContractSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		// reset the form
-		me.resetFormFields(me.lookupReference('clientGrossCostCodeForm'));
+		//me.resetFormFields(me.lookupReference('clientGrossCostCodeForm'));
 		me.clearComboStore(true, true, true);
 		var contractNameCmb = me.lookupReference('contractNameCmb');
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');

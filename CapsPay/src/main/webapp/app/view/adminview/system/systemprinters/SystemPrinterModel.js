@@ -22,14 +22,14 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterModel', {
 		},
 		// for office combo list
 		officeList : {
-			model : 'CapsPay.model.setup.Office',
+			model : 'CapsPay.model.system.SystemPrinter',
 			autoLoad : true,
 			proxy : {
+				extraParams:{
+					isVirtualOffice : 1
+				},
 				type : 'ajax',
 				url : 'officeController/getOfficeComboList',
-				extraParams:{
-					isVirtualOffice : 0
-				},
 				reader : {
 					type : 'json',
 					rootProperty : ''

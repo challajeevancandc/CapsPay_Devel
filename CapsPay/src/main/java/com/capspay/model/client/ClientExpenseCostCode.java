@@ -58,8 +58,8 @@ public class ClientExpenseCostCode implements Serializable {
 	@Column(name = "Is_Prod")
 	private String prod;
 
-	@Column(name = "Budget")
-	private String budget;
+	@Column(name = "Budget_Type_Id")
+	private Integer budgetTypeId;
 
 	@Column(name = "Tk1_Val")
 	private String tk1Value;
@@ -102,7 +102,7 @@ public class ClientExpenseCostCode implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
-
+	
 	public Integer getClientExpenseCostCodeId() {
 		return clientExpenseCostCodeId;
 	}
@@ -196,14 +196,6 @@ public class ClientExpenseCostCode implements Serializable {
 
 	public void setProd(String prod) {
 		this.prod = prod;
-	}
-
-	public String getBudget() {
-		return budget;
-	}
-
-	public void setBudget(String budget) {
-		this.budget = budget;
 	}
 
 	public String getTk1Value() {
@@ -316,6 +308,14 @@ public class ClientExpenseCostCode implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 
 }

@@ -212,7 +212,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					hidden : true
 				}, {
 					text : 'Prod Fee',
-					renderer:  Ext.util.Format.numberRenderer('0.00'),
+					renderer:  Ext.util.Format.numberRenderer('0.000000'),
 					dataIndex : 'scaleProdFee',
 					minWidth : 100
 				}, {
@@ -236,7 +236,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				{
 					text : 'Distant Prod Fee',
 					dataIndex : 'distantScaleProdFee',
-					renderer:  Ext.util.Format.numberRenderer('0.00'),
+					renderer:  Ext.util.Format.numberRenderer('0.000000'),
 					hidden : true,
 					minWidth : 100
 				},

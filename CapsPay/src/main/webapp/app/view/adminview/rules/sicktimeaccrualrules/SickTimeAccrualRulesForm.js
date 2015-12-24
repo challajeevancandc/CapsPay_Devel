@@ -165,7 +165,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
 								allowDecimals : false,*/
-								decimalPrecision : 6,
+								decimalPrecision : 2,
 								labelWidth : 130,
 								maxWidth : 250,
 								maxLength : 4,
