@@ -10,7 +10,7 @@
     		   t1.batch_type AS batchType,
     		   t1.batch_status AS batchStatus,
     		   cl.eor_id AS eorId,
-    		   CASE WHEN cl.client_type = 'VENUE'
+    		   CASE WHEN clt.client_type = 'VENUE'
     		   		THEN CONCAT(t1.batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10))
     		   		ELSE CONCAT(t1.batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d/%y')) 
     		   END AS batchDescription,
@@ -20,6 +20,7 @@
       	FROM   capspay.pa_batch t1
       	INNER JOIN capspay.cl_project pr ON t1.project_id = pr.project_id
       	INNER JOIN capspay.cl_client cl ON pr.client_id = cl.client_id
+      	LEFT JOIN capspay.cl_client_type clt ON cl.client_type_id = clt.client_type_id AND clt.is_deleted = 0
       	WHERE t1.is_deleted = 0
       		  AND t1.project_id = #{projectId} 
       	ORDER BY t1.batch_id DESC;	

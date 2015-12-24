@@ -8,14 +8,15 @@
       SELECT    t1.ax_work_comp_def_id AS workersCompensationId,
                 t1.work_comp_type AS workersCompensationType,
                 t1.description AS description,
-                t1.contract_type AS contractType,
+                hct.contract_type AS contractType,
                 t1.is_deleted AS deleted,
                 t1.update_count AS updateCount,
                 t2.user_id AS userId,
                 t1.updated_on AS updateDatetime
       FROM      capspay.ax_work_comp_def t1
+      LEFT JOIN capspay.hg_contract_type hct ON t1.contract_type_id = hct.contract_type_id AND hct.is_deleted = 0
       LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
-      WHERE     t1.contract_type = #{contractType}
+      WHERE     hct.contract_type = #{contractType}
                 AND t1.is_deleted = 0          
       ORDER BY  t1.work_comp_type;
 
