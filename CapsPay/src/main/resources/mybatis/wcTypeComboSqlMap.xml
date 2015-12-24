@@ -8,7 +8,8 @@
 		SELECT t1.ax_work_comp_def_id AS workersCompensationId,
 			   t1.work_comp_type AS workersCompensationType
       	FROM   capspay.ax_work_comp_def t1
-      	WHERE  (t1.contract_type = #{contractType}
+      		   LEFT JOIN capspay.hg_contract_type hct ON t1.contract_type_id = hct.contract_type_id AND hct.is_deleted = 0
+      	WHERE  (hct.contract_type = #{contractType}
       	    	OR #{contractType} = ''
       	    	OR #{contractType} = ' ')
           	   AND t1.is_deleted = 0
