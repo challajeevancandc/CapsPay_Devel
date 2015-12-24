@@ -17,7 +17,7 @@
         SELECT  t1.contract_id AS contractId,
                 t1.contract_name AS contractName,
                 t1.description AS description,
-                t1.contract_type AS contractType,
+                ct.contract_type AS contractType,
                 t1.is_gold_time_supported AS goldTimeSupported,
                 t1.time_rounding_day_mins AS timeRoundingDayMins,
                 t1.time_rounding_punch_mins AS timeRoundingPunchMins,
@@ -40,6 +40,7 @@
                 su.user_id AS userId,
                 t1.is_non_union isNonUnion
         FROM capspay.hg_contract t1
+        	LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
             LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
         WHERE t1.is_deleted = 0
             AND su.is_deleted = 0
@@ -51,33 +52,35 @@
 	<select id="getContractComboListForClient" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ContractComboDto">
 		SELECT  t1.contract_id AS contractId ,
 		        t1.contract_name AS contractName ,
-		        t1.contract_type AS contractType ,
+		        ct.contract_type AS contractType ,
 		        t1.is_hide_drive_time AS isHideDriveTime ,
 		        t1.is_deleted AS deleted ,
 		        t1.update_count AS updateCount ,
 		        t1.updated_by AS updateUser
 		FROM    capspay.hg_contract t1
+				LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 		        INNER JOIN capspay.cl_client_contract t2 ON t1.contract_id = t2.contract_id
 		WHERE   t1.is_deleted = 0
 		        AND t2.is_deleted = 0
 		        AND t2.client_id = #{clientId}
-		        AND ( t1.contract_type = #{contractType}
+		        AND ( ct.contract_type = #{contractType}
 		              OR '' = #{contractType}
 		            )
 		UNION
 		SELECT  t1.contract_id AS contractId ,
 		        t1.contract_name AS contractName ,
-		        t1.contract_type AS contractType ,
+		        ct.contract_type AS contractType ,
 		        t1.is_hide_drive_Time AS isHideDriveTime ,
 		        t1.is_deleted AS deleted ,
 		        t1.update_count AS updateCount ,
 		        t1.updated_by AS updateUser
 		FROM    capspay.hg_contract t1
+				LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 		        INNER JOIN capspay.cl_project_contract t2 ON t1.contract_id = t2.contract_id
 		WHERE   t1.is_deleted = 0
 		        AND t2.is_deleted = 0
 		        AND t2.project_id = #{projectId}
-		        AND ( t1.contract_type = #{contractType}
+		        AND ( ct.contract_type = #{contractType}
 		              OR '' = #{contractType}
 		            )
 		ORDER BY contractName ,
@@ -86,8 +89,9 @@
 	
 	<select id="getContractTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ContractTypeComboDto">
 		SELECT  DISTINCT
-		        co.contract_type AS contractType
+		        ct.contract_type AS contractType
 		FROM    capspay.hg_contract co
+				LEFT JOIN capspay.hg_contract_type ct ON co.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 		        LEFT OUTER JOIN capspay.cl_client_contract cc ON cc.contract_id = co.contract_id
 		                                                         AND cc.is_deleted = 0
 		                                                         AND cc.client_id = #{clientId}
@@ -98,6 +102,6 @@
 		        AND ( cc.contract_id IS NOT NULL
 		              OR pc.contract_id IS NOT NULL
 		            )
-		ORDER BY co.contract_type;
+		ORDER BY ct.contract_type;
 	</select>
 </mapper>

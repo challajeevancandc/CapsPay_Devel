@@ -61,13 +61,13 @@
                     t1.is_sick_time_accrual AS isSickTimeAccrual,
                     t1.is_egnyte,
                     t2.user_id AS updateUserId,
-                    t1.dept_lkp_id AS departmentId,
+                    t1.department_id AS departmentId,
             		dpt.department_name AS amDepartment,
                     ISNULL(t3.projectCount, 0) AS projectCount,
                     ISNULL(t4.invoicecount, 0) AS invoiceCount
           FROM      capspay.cl_client t1 WITH ( NOLOCK )
-          			LEFT JOIN capspay.cl_project_special_rule psr ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
-          			LEFT JOIN capspay.cl_client_type clt ON t1.client_type_id = clt.client_type_id AND clt.is_deleted = 0
+          			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
+          			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id AND clt.is_deleted = 0
                     LEFT JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON t1.updated_by = t2.security_user_id
                     LEFT OUTER JOIN capspay.cl_department dpt ON dpt.department_id = t1.department_id AND dpt.is_deleted=0
                     LEFT JOIN ( SELECT  cl.client_id,

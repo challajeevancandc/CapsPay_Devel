@@ -25,7 +25,7 @@
 			        COALESCE(t1.is_pay_expense_sep_check, 0) AS isPayExpenseSepCheck,
 			        COALESCE(t1.card_number, '') AS cardNumber,
 			        t1.is_active AS isActive,
-			        t1.dept_lkp_id AS departmentId,
+			        t1.department_id AS departmentId,
             		dpt.department_name AS amDepartment,
 			        t1.is_deleted AS deleted,
 			        t1.update_count AS updateCount,
