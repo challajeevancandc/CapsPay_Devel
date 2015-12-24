@@ -34,7 +34,7 @@
 	   
 	    	SELECT  t1.client_id AS clientId,
 	        t1.client_name AS clientName,
-	        t1.client_type AS clientType,
+	        clt.client_type AS clientType,
 	        t1.tracking_key_set_id AS trackingKeySetId,
 	        t1.wcomp_type_code AS wcompTypeCode,
 	        t1.user_id_prefix AS userIdPrefix,
@@ -43,7 +43,7 @@
 	        t1.ignore_premium_ot AS ignorePremiumOt,
 	        t1.is_calc_taxes AS calcTaxes,
 	        t1.is_allow_client_use AS allowClientUse,
-	        t1.project_special_rule AS projectSpecialRule,
+	        psr.project_special_rule AS projectSpecialRule,
 	        t1.am_customer_num AS amCustomerNum,
 	        t1.client_coordinator_email AS clientCoordinatorEmail,
 	        COALESCE(t1.client_Parent_id, '') AS clientParentId,
@@ -97,6 +97,8 @@
 	        ) AS invoiceGroupCount,
 	        t1.is_sick_time_accrual AS isSickTimeAccrual
 	FROM    capspay.cl_client t1 WITH ( NOLOCK )
+			LEFT JOIN capspay.cl_client_type clt ON clt.client_type_id = t1.client_type_id AND clt.is_deleted = 0 
+			LEFT JOIN capspay.cl_project_special_rule psr ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
 	        LEFT OUTER JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON t1.updated_by = t2.security_user_id
 	        LEFT OUTER JOIN capspay.cl_department dpt ON dpt.department_id = t1.department_id AND dpt.is_deleted=0
 	WHERE   t1.is_deleted = 0
