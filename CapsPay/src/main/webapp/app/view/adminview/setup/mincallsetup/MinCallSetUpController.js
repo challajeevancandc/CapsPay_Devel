@@ -22,6 +22,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 	
 	onContractSelect : function(cmb, rec, eOpts) {
 		var me = this;
+		me.resetFormFields(me.lookupReference('minCallSetUpForm'));
 		me.clearComboStore();
 		var contractNameCmb = me.lookupReference('mincalsetupContractNameCmb');
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');

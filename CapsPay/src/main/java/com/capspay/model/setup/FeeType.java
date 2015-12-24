@@ -27,11 +27,9 @@ public class FeeType implements Serializable {
 
 	@Column(name = "Description")
 	private String description;
-
-	/*
-	 * @Column(name = "acct_id") 
-	 * private String accountId;
-	 */
+	
+	@Column(name = "Glacct_Id") 
+	private Integer accountId;
 
 	@Column(name = "Is_Gl_Breakdown")
 	private Integer isGlBreakdown;
@@ -177,13 +175,13 @@ public class FeeType implements Serializable {
 		this.description = description;
 	}
 
-	/*public String getAccountId() {
+	public Integer getAccountId() {
 		return accountId;
 	}
 
-	public void setAccountId(String accountId) {
+	public void setAccountId(Integer accountId) {
 		this.accountId = accountId;
-	}*/
+	}
 
 	public Integer getIsGlBreakdown() {
 		return isGlBreakdown;

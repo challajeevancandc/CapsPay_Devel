@@ -136,6 +136,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 	    List<GLAccountComboDto> glAccountComboDtoList = new ArrayList<GLAccountComboDto>();
 	    for (GLAccount glAccount : glAccountList) {
 		GLAccountComboDto glAccountComboDto = new GLAccountComboDto();
+		glAccountComboDto.setGlAccountId(glAccount.getGlAccountId());
 		glAccountComboDto.setGlAccount(glAccount.getGlAccount());
 		glAccountComboDto.setDescription(glAccount.getDescription());
 		glAccountComboDtoList.add(glAccountComboDto);

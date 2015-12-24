@@ -15,6 +15,30 @@
 		WHERE   t1.is_deleted = 0
 		        AND t1.client_id= #{clientId};
     </select>
-
+    
+    <select id="getClientProdJobNumberComboListForTimecard" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientProdJobNumberDto">
+		SELECT  DISTINCT
+				t1.client_prod_job_num_id as clientProductionJobNumberId,
+				,t1.client_id as clientId
+				,t1.prod_job_num AS productionJobNumber
+				,RIGHT(REPLICATE('0', 15) + t1.prod_job_num, 15) AS paddedNum
+				,t1.description AS description
+				,t1.is_deleted AS deleted
+				,t1.update_count AS updateCount
+				,t1.created_on AS createDatetime
+				,t1.updated_on AS updateDatetime
+				,t1.updated_by AS updateUser
+				,t2.user_id AS userId
+				,COALESCE(case when t4.batch_id = #{batchId} then 'BATCH_DEFAULT' end,
+							case when t3.project_id = #{projectId} then 'PROJECT_DEFAULT' end) AS defaultType
+		FROM cl_client_prod_job_num t1 
+				LEFT JOIN cl_project t3 ON t1.client_prod_job_num_id = t3.client_prod_job_num_id AND t3.project_id = #{projectId}
+				LEFT JOIN pa_batch t4 ON t1.client_prod_job_num_id = t4.client_prod_job_num_id AND t4.batch_id = #{batchId}
+				LEFT JOIN sys_security_user t2 ON t2.security_user_id = t1.update_by
+		WHERE 
+				t1.deleted = 0
+				AND t1.client_id = #{clientId}
+		ORDER BY paddedNum, t1.description;
+</select>
 </mapper>
 

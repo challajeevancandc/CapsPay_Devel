@@ -55,10 +55,16 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			flex : 1,
 			dataIndex : 'description'
 		}, {
+			text : 'Acct Code Id',
+			minWidth : 100,
+			hidden : true,
+			align : 'right',
+			dataIndex : 'accountId'
+		},{
 			text : 'Acct Code',
 			minWidth : 100,
 			align : 'right',
-			dataIndex : 'accountId'
+			dataIndex : 'glAccount'
 		}, {
 			text : 'Rate',
 			minWidth : 100,

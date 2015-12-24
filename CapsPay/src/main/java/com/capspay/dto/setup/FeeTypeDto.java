@@ -12,7 +12,8 @@ public class FeeTypeDto implements Serializable {
 	private Integer feeTypeId;
 	private String feeType;
 	private String description;
-	private String accountId;
+	private Integer accountId;
+	private String glAccount;
 	private Integer isGlBreakdown;
 	private BigDecimal rate;
 	private String rateType;
@@ -85,12 +86,20 @@ public class FeeTypeDto implements Serializable {
 		this.description = description;
 	}
 
-	public String getAccountId() {
+	public Integer getAccountId() {
 		return accountId;
 	}
 
-	public void setAccountId(String accountId) {
+	public void setAccountId(Integer accountId) {
 		this.accountId = accountId;
+	}
+
+	public String getGlAccount() {
+		return glAccount;
+	}
+
+	public void setGlAccount(String glAccount) {
+		this.glAccount = glAccount;
 	}
 
 	public Integer getIsGlBreakdown() {

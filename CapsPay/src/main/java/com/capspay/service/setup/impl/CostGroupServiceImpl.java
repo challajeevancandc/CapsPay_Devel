@@ -36,7 +36,31 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 	public List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("CostGroupServiceImpl -> getCostGroupList");
 		try {
-			return costGroupDao.getCostGroupList(eorId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			if (sortColumn == null || sortDirection.isEmpty()) {
+				sortColumn = "t1.description";
+			}
+			
+			if (sortDirection == null || sortDirection.isEmpty()) {
+				sortDirection = "ASC";
+			}
+			
+			StringBuilder sortParams = new StringBuilder();
+			
+			if ("description".equalsIgnoreCase(sortColumn)) {
+				sortParams.append("t1.description " + sortDirection + ", t1.cost_group");
+			} else {
+				if ("costGroup".equalsIgnoreCase(sortColumn)) {
+					sortParams.append("t1.cost_group " + sortDirection + ", t1.description");
+				} else if ("accountType".equalsIgnoreCase(sortColumn)) {
+					sortParams.append("t1.acct_type " + sortDirection + ", t1.cost_group");
+				}
+				else {
+					sortParams.append("t1.cost_group");
+				}
+			}
+			System.out.println(sortParams.toString());
+//			StringBuilder filterParams = getFilterParams(filterParam);
+			return costGroupDao.getCostGroupList(eorId, page, startIndex, pageSize, sortParams.toString(), filter);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
