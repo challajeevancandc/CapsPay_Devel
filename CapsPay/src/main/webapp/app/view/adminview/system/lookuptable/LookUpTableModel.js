@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableModel', {
 				url : 'lookupController/getAllLookupValues',
 				reader : {
 					type : 'json',
-					rootProperty : 'd'
+					rootProperty : ''
 				}
 			}
 		}
