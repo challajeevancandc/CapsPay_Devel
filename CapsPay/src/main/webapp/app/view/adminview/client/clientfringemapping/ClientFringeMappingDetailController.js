@@ -16,6 +16,8 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 
 	onFringeRuleSelect : function(cmb, rec, eOpts) {
 		var me = this;
+		// reset the form
+		me.resetFormFields(me.lookupReference('clientFringeMappingForm'));
 		var store = me.getStore('clientFringeMappingList');
 		var fringeLineStore = me.getStore('fringeLineComboList');
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];

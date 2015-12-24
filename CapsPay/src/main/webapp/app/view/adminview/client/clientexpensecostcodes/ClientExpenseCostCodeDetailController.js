@@ -29,7 +29,9 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 	}, 
 	
 	onContractSelect : function(cmb, rec, eOpts, isGridListReload) {
-		this.loadExpenseCostCodeMappingList(true);
+		var me = this;
+		me.resetFormFields(me.lookupReference('clientExpenseCostCodeForm'));
+		me.loadExpenseCostCodeMappingList(true);
 	},
 	
 	loadExpenseCostCodeMappingList : function(isGridListReload) {
