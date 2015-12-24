@@ -126,6 +126,12 @@ Ext.define('CapsPay.model.batch.timecard.HourTimecard', {
 	}, {
 		name : 'updateUser',
 		type : 'string'
+	}, {
+		name : 'expenseLocation',
+		type : 'string'
+	}, {
+		name : 'isCwftExempt',
+		type : 'int'
 	}
 	]
 
