@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.system.LookUpTable', {
 	extend : 'Ext.data.Model',
-	idProperty : 'lookupId',
+	//idProperty : 'lookupId',
 	fields : [
 			{
 				name : 'lookupId',
