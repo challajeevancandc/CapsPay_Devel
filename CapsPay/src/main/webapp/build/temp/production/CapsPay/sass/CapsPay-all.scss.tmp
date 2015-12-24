@@ -73,7 +73,7 @@ $include-capspay-model-project-projectbenefitgroup: dynamic(true);;
 $include-capspay-model-project-projectcontract: dynamic(true);;
 $include-capspay-model-project-projectemployee: dynamic(true);;
 $include-capspay-model-project-projectemployeeexpense: dynamic(true);;
-$include-capspay-model-project-projectemployeeoccupation: dynamic(false);;
+$include-capspay-model-project-projectemployeeoccupation: dynamic(true);;
 $include-capspay-model-project-projectemployees: dynamic(false);;
 $include-capspay-model-project-projectlocations: dynamic(true);;
 $include-capspay-model-project-reportgroupdetail: dynamic(true);;

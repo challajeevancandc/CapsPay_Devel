@@ -4,7 +4,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -16,6 +15,8 @@ import com.capspay.dto.setup.PaymentTypeDto;
 import com.capspay.model.setup.PaymentType;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.PaymentTypeService;
+import com.capspay.utils.Filter;
+import com.capspay.utils.JsonUtil;
 
 /**
  * 
@@ -34,7 +35,36 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 	public List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("PaymentTypeServiceImpl -> getPaymentTypeList");
 		try {
-			return paymentTypeDao.getPaymentTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			if ((sortColumn == null) || (sortColumn.length() < 1)) {
+				sortColumn = "description";
+			}
+			if ((sortDirection == null) || (sortDirection.length() < 1)) {
+				sortDirection = "ASC";
+			}
+			
+			StringBuilder sortParams = new StringBuilder();
+			if ("description".equalsIgnoreCase(sortColumn)) { 
+				sortParams.append("t1.description " + sortDirection + ", t1.pay_type+'0', t1.pay_type");
+			} else if ("paymentType".equalsIgnoreCase(sortColumn)) {
+				sortParams.append("t1.pay_type "+sortDirection+", t1.description");
+			} else if ("scale".equalsIgnoreCase(sortColumn)) {
+				sortParams.append("t1.scale "+sortDirection+", t1.description");
+			} else if ("sortOrder".equalsIgnoreCase(sortColumn)) {
+				sortParams.append("t1.sort_order "+sortDirection+", t1.description");
+			} else if ("expenseMask".equalsIgnoreCase(sortColumn)) {
+				sortParams.append("t1.exp_mask "+sortDirection+", t1.description");
+			} else if ("expenseMaskCorp".equalsIgnoreCase(sortColumn)) {
+				sortParams.append("t1.exp_mask_corp "+sortDirection+", t1.description");
+			} else if ("revenueMask".equalsIgnoreCase(sortColumn)) {
+				sortParams.append("t1.rev_mask "+sortDirection+", t1.description");
+			} else if ("revenueMaskCorp".equalsIgnoreCase(sortColumn)) {
+				sortParams.append("t1.rev_mask_corp "+sortDirection+", t1.description");
+			} else {
+				sortParams.append("t1.description "+ sortDirection + ", t1.pay_type+'0', t1.pay_type");
+			}
+			
+			StringBuilder filterParams = getFilterParams(filter);
+			return paymentTypeDao.getPaymentTypeList(page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -42,10 +72,11 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public Integer getTotalPaymentType() throws Exception {
+	public Integer getTotalPaymentType(String filterParam) throws Exception {
 		logger.info("PaymentTypeServiceImpl -> getTotalPaymentType");
 		try {
-			return paymentTypeDao.getTotalPaymentType();
+			StringBuilder filterParams = getFilterParams(filterParam);
+			return paymentTypeDao.getTotalPaymentType(filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -82,6 +113,28 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
+	private StringBuilder getFilterParams(String filterParam) {
+		StringBuilder filterParams = new StringBuilder();
+		
+		if (filterParam != null && !filterParam.isEmpty()) {
+			// AND t1.client_name LIKE 'TEST%'
+			
+			List<Filter> filterList  = JsonUtil.getJsonFilterObject(filterParam);
+			
+			for (Filter filter : filterList) {
+				if ("description".equals(filter.getProperty())) {
+					filterParams.append(" AND (t1.description LIKE '" + filter.getValue() + "%' OR t1.description LIKE '%" + filter.getValue() + "%')");	
+				} else if ("paymentType".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.pay_type LIKE '" + filter.getValue() + "%'");	
+				}
+			}
+		} else {
+			filterParams.append(" AND 1 = 1 ");	
+		}
+		
+		return filterParams;
+	}
+	
 	public void setPaymentTypeDao(PaymentTypeDao paymentTypeDao) {
 		this.paymentTypeDao = paymentTypeDao;
 	}

@@ -58,7 +58,6 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 					sortParams.append("t1.cost_group");
 				}
 			}
-			System.out.println(sortParams.toString());
 //			StringBuilder filterParams = getFilterParams(filterParam);
 			return costGroupDao.getCostGroupList(eorId, page, startIndex, pageSize, sortParams.toString(), filter);
 		} catch (Exception e) {

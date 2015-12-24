@@ -4,7 +4,7 @@
 
 <mapper namespace="paymentTypeSqlMap">
   
-    <select id="getPaymentTypeList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.setup.PaymentTypeDto">
+    <select id="getPaymentTypeList" parameterType ="java.util.Map" resultType="com.capspay.dto.setup.PaymentTypeDto">
 		SELECT  t1.pay_type_id AS paymentTypeId,
 		        t1.pay_type AS paymentType,
 		        t1.description AS description,
@@ -42,16 +42,17 @@
 		FROM    capspay.pr_pay_type t1
 		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
 		WHERE   t1.is_deleted = 0
-		ORDER BY t1.description ,
-		        t1.pay_type
+				${filterParams}
+		ORDER BY ${sortParams}
         OFFSET #{startIndex} ROWS 
         FETCH NEXT 100 ROWS ONLY;
     </select>
     
-    <select id="getTotalPaymentType" resultType="java.lang.Integer">
+    <select id="getTotalPaymentType" parameterType ="java.util.Map" resultType="java.lang.Integer">
     	SELECT  COUNT(pay_type_id)
-		FROM    capspay.pr_pay_type
-		WHERE   is_deleted = 0;
+		FROM    capspay.pr_pay_type t1
+		WHERE   t1.is_deleted = 0
+				${filterParams};
     </select>
 </mapper>
 
