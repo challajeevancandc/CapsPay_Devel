@@ -23,8 +23,9 @@
 	    FROM   capspay.ax_union_local t1
 		INNER JOIN capspay.hg_union_contract uc ON t1.union_local_id = uc.union_local_id AND uc.is_deleted = 0
 		INNER JOIN capspay.hg_contract co ON uc.contract_id = co.contract_id AND co.is_deleted = 0
+		LEFT JOIN capspay.hg_contract_type ct ON co.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 	    WHERE  t1.is_deleted = 0
-	           AND co.contract_type = #{contractType} 
+	           AND ct.contract_type = #{contractType} 
 	    ORDER BY t1.union_id;
     </select>
 </mapper>

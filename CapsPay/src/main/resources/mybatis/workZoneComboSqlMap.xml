@@ -9,9 +9,10 @@
 				t1.work_zone AS workZone,
 				t1.work_zone_order AS workZoneOrder
 		FROM capspay.su_work_zone t1
-		WHERE is_deleted = 0
-		  	AND (contract_type = #{contractType} OR #{contractType} = '')
-		  	AND union_local_id = #{unionLocalId}
+			 LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+		WHERE t1.is_deleted = 0
+		  	AND (ct.contract_type = #{contractType} OR #{contractType} = '')
+		  	AND t1.union_local_id = #{unionLocalId}
 		ORDER BY t1.work_zone_order,
 			t1.work_zone_desc,
 			t1.work_zone 

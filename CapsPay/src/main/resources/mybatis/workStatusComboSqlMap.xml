@@ -71,9 +71,10 @@
 			t1.work_status_desc AS workStatusDescription,
 			t1.work_status AS workStatus
 		FROM capspay.su_work_status t1
-		WHERE is_deleted = 0
-			AND work_status = #{workStatus}
-			AND (contract_type = #{contractType} OR #{contractType} = '')
+			 LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+		WHERE t1.is_deleted = 0
+			AND t1.work_status = #{workStatus}
+			AND (ct.contract_type = #{contractType} OR #{contractType} = '')
 		ORDER BY t1.work_status_desc; 
     </select>
 </mapper>
