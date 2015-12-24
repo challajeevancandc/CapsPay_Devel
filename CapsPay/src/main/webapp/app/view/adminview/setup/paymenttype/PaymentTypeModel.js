@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeModel', {
 			remoteSort : true,
 			pageSize : 100,
 			startIndex : 0,
-			remoteFilter : false,
+			remoteFilter : true,
 			sorters : [ {
 				property : 'description',
 				direction : 'asc'

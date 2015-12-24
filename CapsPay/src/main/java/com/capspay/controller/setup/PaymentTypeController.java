@@ -37,7 +37,7 @@ public class PaymentTypeController extends ErrorHandlingController {
 		logger.info("PaymentTypeController -> getPaymentTypeList");
 		try {
 			List<PaymentTypeDto> paymentTypeDtos = paymentTypeService.getPaymentTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
-			Integer totalRecords = paymentTypeService.getTotalPaymentType();
+			Integer totalRecords = paymentTypeService.getTotalPaymentType(filter);
 			ResponseList<List<PaymentTypeDto>> response = new ResponseList<List<PaymentTypeDto>>(paymentTypeDtos, totalRecords, true);
 			return response;
 		} catch (Exception e) {

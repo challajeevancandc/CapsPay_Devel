@@ -116,6 +116,43 @@ Ext.define('CapsPay.util.Helper', {
 		return isVenueClient;
 	},
 	
+	isCommercialClient : function() {
+		var isCommercialClient = true;
+//		var loginData = Helper.getLoginData();
+		if ((Helper.getCurrentClientData().clientId != null)) {
+			if ((Helper.getCurrentClientData() != null)
+					&& (Helper.getCurrentClientData().clientType != null)
+					&& (Helper.getCurrentClientData().clientType.length > 0)) {
+						if ("COMMERCIAL"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+							isCommercialClient = true;
+						}
+			}
+			if ((isCommercialClient) 
+					&& (Helper.getBatchType() != null)
+					&& (Helper.getBatchType().length > 0) 
+					&& ("EXTRAS" == Helper.getBatchType().toUpperCase())) {
+				isCommercialClient = false;
+			}
+		}
+		return isCommercialClient;
+	},
+	
+	isCommercialProject : function() {
+		var isCommercialProject = true;
+//		var loginData = Helper.getLoginData();
+		if ((Helper.getCurrentProjectData().projectId != null)) {
+			if ((Helper.getCurrentProjectData().contractType != null)
+					&& (Helper.getCurrentProjectData().contractType.length > 0)) {
+						if ("COMMERCIAL"== Helper.getCurrentProjectData().contractType.toUpperCase()) {
+							isCommercialProject = true;
+						} else {
+							isCommercialProject = false;
+						}
+			}
+		}
+		return isCommercialProject;
+	},
+	
 	/*
 	 * returns true if the user has been defined as a 'client' user -
 	 * in other words, a user that is only authorized to view data from a single client,

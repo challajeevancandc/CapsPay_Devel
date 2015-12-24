@@ -1,6 +1,8 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -31,14 +33,20 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
+	public List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex, Integer pageSize, String sortParams, String filterParams) {
 		logger.info("PaymentTypeDaoImpl -> getPaymentTypeList");
-		return sessionTemplate.selectList("paymentTypeSqlMap.getPaymentTypeList", startIndex);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("startIndex", startIndex);
+		params.put("sortParams", sortParams);
+		params.put("filterParams", filterParams);
+		return sessionTemplate.selectList("paymentTypeSqlMap.getPaymentTypeList", params);
 	}
 
-	public Integer getTotalPaymentType() {
+	public Integer getTotalPaymentType(String filterParams) {
 		logger.info("PaymentTypeDaoImpl -> getTotalPaymentType");
-		return sessionTemplate.selectOne("paymentTypeSqlMap.getTotalPaymentType");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("filterParams", filterParams);
+		return sessionTemplate.selectOne("paymentTypeSqlMap.getTotalPaymentType", params);
 	}
 
 	@Override

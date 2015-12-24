@@ -43,7 +43,6 @@ public class CostGroupDaoImpl implements CostGroupDao {
 		params.put("eorId", eorId);
 		params.put("startIndex", startIndex);
 		params.put("sortParams", sortParams);
-		System.out.println(sortParams);
 		return sessionTemplate.selectList("costGroupSqlMap.getCostGroupList", params);
 	}
 
