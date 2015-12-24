@@ -53,8 +53,8 @@ public class Eor implements Serializable {
 	@Column(name = "Addr_Line_1")
 	private String address1;
 	
-/*	@Column(name = "address_2")
-	private String address2;*/
+	@Column(name = "Addr_Line_2")
+	private String address2;
 	
 	@Column(name = "City")
 	private String city;
@@ -165,13 +165,13 @@ public class Eor implements Serializable {
 		this.address1 = address1;
 	}
 
-/*	public String getAddress2() {
+	public String getAddress2() {
 		return address2;
 	}
 
 	public void setAddress2(String address2) {
 		this.address2 = address2;
-	}*/
+	}
 
 	public String getCity() {
 		return city;

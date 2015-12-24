@@ -88,6 +88,9 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 		me.currentForm = me.lookupReference('feeTypeForm');
 		me.currentGrid = me.lookupReference('feeTypeGrid');
 		var feeTypesForm = me.lookupReference('feeTypesForm').getValues();
+		if (me.lookupReference('glAccountCmb').getSelectedRecord()) {
+			feeTypesForm.glAccount = me.lookupReference('glAccountCmb').getSelectedRecord().get('glAccount');
+		}
 		if (me.lookupReference('overheadTypeCmb').getSelectedRecord()) {
 			feeTypesForm.overheadType = me.lookupReference('overheadTypeCmb').getSelectedRecord().get('overheadType');
 		}

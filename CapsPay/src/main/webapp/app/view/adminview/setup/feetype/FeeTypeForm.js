@@ -93,7 +93,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				listConfig : {
 					minWidth : 350
 				},
-				valueField : 'glAccount',
+				valueField : 'glAccountId',
 				displayField : 'glAccountName',
 				queryMode : 'local',
 				forceSelection : true,

@@ -8,7 +8,7 @@ import com.capspay.model.setup.CostGroup;
 
 public interface CostGroupDao {
 
-	List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
+	List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize,  String sortParams, String filter);
 
 	Integer getTotalCostGroup(Integer eorId);
 

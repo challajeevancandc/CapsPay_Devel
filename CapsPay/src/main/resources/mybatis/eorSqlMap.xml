@@ -11,6 +11,7 @@
 		        t1.mastertax_code AS mastertaxCode ,
 		        t1.fed_id AS fedId ,
 		        t1.addr_line_1 AS address1 ,
+		        t1.Addr_Line_2 As address2,
 		        t1.city AS city ,
 		        t1.state AS state ,
 		        t1.zip AS zip ,

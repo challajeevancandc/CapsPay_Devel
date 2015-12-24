@@ -22,6 +22,10 @@ Ext.define('CapsPay.model.setup.FeeType', {
 			},
 			{
 				name : 'accountId', //accountCode
+				type : 'int'
+			},
+			{
+				name : 'glAccount', 
 				type : 'string'
 			},
 			{

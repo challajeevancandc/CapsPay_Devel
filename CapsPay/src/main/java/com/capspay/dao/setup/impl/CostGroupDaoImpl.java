@@ -4,14 +4,17 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
+
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+
 import com.capspay.dao.setup.CostGroupDao;
 import com.capspay.dto.combo.CostGroupComboDto;
 import com.capspay.dto.setup.CostGroupDto;
@@ -34,11 +37,13 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
+	public List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize,  String sortParams, String filter) {
 		logger.info("CostGroupDaoImpl -> getCostGroupList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("startIndex", startIndex);
+		params.put("sortParams", sortParams);
+		System.out.println(sortParams);
 		return sessionTemplate.selectList("costGroupSqlMap.getCostGroupList", params);
 	}
 

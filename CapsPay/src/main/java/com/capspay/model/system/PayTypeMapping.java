@@ -10,7 +10,7 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "Su_Gross_Mapping")
+@Table(name = "su_paytype_mapping")
 public class PayTypeMapping implements Serializable {
 
 	private static final long serialVersionUID = 6965844964669010027L;
