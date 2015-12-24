@@ -30,7 +30,9 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	}, 
 	
 	onContractSelect : function(cmb, rec, eOpts) {
-		this.loadOtherCostCodeMappingList(true);
+		var me = this;
+		me.resetFormFields(me.lookupReference('clientOtherPayCostCodeForm'));
+		me.loadOtherCostCodeMappingList(true);
 	},
 	populateWorkZone : function(contractType) {
 		var workZoneStore = this.getStore('workZoneComboList');
