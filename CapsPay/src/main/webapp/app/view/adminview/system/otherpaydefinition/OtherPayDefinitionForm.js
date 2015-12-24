@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 					}, {
 						xtype : 'customtextarea',
 						fieldLabel : 'Description',
-						maxWidth : 255,
+						maxWidth : 450,
 						name : 'description'
 					}, {
 						fieldLabel : 'Am Pay Code',

@@ -89,13 +89,23 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 		formFieldValues.year = this.lookupReference('billingSuiYearCombo').getValue();
 		formFieldValues.eorId = eorCmb.getValue();
 		//Mixin - function to save the form
+		if(this.currentForm.isValid() && this.isYearValid()){
 		if (formFieldValues.billingSuiId != null && formFieldValues.billingSuiId != '') { // update the record
 			this.saveFormDetails(this.lookupReference('billingSuiGrid'),this.currentForm, formFieldValues, true);
 		} else { // new record saving
 			this.saveFormDetails(this.lookupReference('billingSuiGrid'),this.currentForm, formFieldValues, false);
 		}
+		}
 	},
 	
+	isYearValid : function() {
+		var year = this.lookupReference('billingSuiYearCombo').getValue();
+		if (year == null) {
+			Helper.showMessage('Error','You must select Year',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		return true;
+	},
 	/* used this viewmodel initialization function to disable the save button when viewmodel is initializing */
 	initViewModel : function(viewModel) { 
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];

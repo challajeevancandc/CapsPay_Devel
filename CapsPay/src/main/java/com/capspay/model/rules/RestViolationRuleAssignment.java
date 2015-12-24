@@ -56,14 +56,14 @@ public class RestViolationRuleAssignment implements Serializable {
 	@Column(name = "Project_Category")
 	private String projectCategory;
 
-/*	@Column(name = "Project_Special_Rule")
+	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
 
 	@Column(name = "Day_Number")
 	private String dayNumber;
 
 	@Column(name = "Day_Of_Week")
-	private String dayOfWeek;*/
+	private String dayOfWeek;
 
 	@Column(name = "Hg_Rest_Violation_Rule_Id")
 	private Integer restViolationRuleId;
@@ -175,7 +175,7 @@ public class RestViolationRuleAssignment implements Serializable {
 		this.projectCategory = projectCategory;
 	}
 
-/*	public String getProjectSpecialRule() {
+	public String getProjectSpecialRule() {
 		return projectSpecialRule;
 	}
 
@@ -197,7 +197,7 @@ public class RestViolationRuleAssignment implements Serializable {
 
 	public void setDayOfWeek(String dayOfWeek) {
 		this.dayOfWeek = dayOfWeek;
-	}*/
+	}
 
 	public Integer getRestViolationRuleId() {
 		return restViolationRuleId;
