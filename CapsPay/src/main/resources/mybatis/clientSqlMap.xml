@@ -21,6 +21,7 @@
                     t1.is_calc_taxes AS calcTaxes,
                     t1.is_use_costcode_mapping AS useCostcodeMapping,
                     t1.is_allow_client_use AS allowClientUse,
+                    psr.project_special_rule_id AS projectSpecialRuleId,
                     psr.project_special_rule AS projectSpecialRule,
                     t1.is_hide_gross_from_project_user AS hideGrossFromProjectUser,
                     t1.start_of_producers_week AS startOfProducersWeek,

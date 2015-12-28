@@ -82,6 +82,7 @@
 	            COALESCE(t1.default_time_out, '0') AS defaultTimeOut,
 	            pc.project_category_id AS projectCategoryId,
 	            COALESCE(pc.project_category, '') AS projectCategory,
+	            psr.project_special_rule_id AS projectSpecialRuleId,
 	            COALESCE(psr.project_special_rule, '') AS projectSpecialRule,
 	            COALESCE(usr.user_id, '') AS projectUserId,
 	            t1.is_use_costcode_mapping AS isUseCostCodeMapping,

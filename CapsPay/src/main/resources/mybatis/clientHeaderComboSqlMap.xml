@@ -45,6 +45,7 @@
 	        t1.ignore_premium_ot AS ignorePremiumOt,
 	        t1.is_calc_taxes AS calcTaxes,
 	        t1.is_allow_client_use AS allowClientUse,
+	        psr.project_special_rule_id AS projectSpecialRuleId,
 	        psr.project_special_rule AS projectSpecialRule,
 	        t1.am_customer_num AS amCustomerNum,
 	        t1.client_coordinator_email AS clientCoordinatorEmail,

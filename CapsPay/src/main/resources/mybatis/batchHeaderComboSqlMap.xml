@@ -111,6 +111,7 @@
 		        t1.updated_by AS updateUser ,
 		        COALESCE(cards.num_cards, 0) AS numCards ,
 		        COALESCE(nt.notes, 0) AS notes ,
+		        psr.project_special_rule_id AS projectSpecialRuleId,
 		        psr.project_special_rule AS projectSpecialRule ,
 		        t1.is_suppress_reg_pay AS suppressRegPay ,
 		        t1.is_ignore_producers_week AS ignoreProducersWeek ,
