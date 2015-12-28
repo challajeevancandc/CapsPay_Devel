@@ -9,6 +9,7 @@
 				t1.work_zone AS workZone,
 				t1.is_prod AS prod,
 				bt.budget_type AS budget,
+				bt.budget_type_id AS budgetTypeId,
 				COALESCE(t1.prior_day_elapsed_hrs, '0') AS priorDayElapsedHours,
 				COALESCE(t1.day_number, '') AS dayNumber,
 				COALESCE(t1.day_of_week, '') AS dayOfWeek,
