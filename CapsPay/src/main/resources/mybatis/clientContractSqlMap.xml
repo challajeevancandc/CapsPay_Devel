@@ -7,6 +7,7 @@
 	<select id="getClientContractsList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientContractDto">
 		SELECT t1.client_contract_id AS clientContractId,
 				t2.contract_name AS contractName,
+				ct.contract_type_id AS contractTypeId,
 				ct.contract_type AS contractType,
 				t1.contract_id AS contractId,
 				t1.client_id AS clientId,

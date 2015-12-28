@@ -51,6 +51,7 @@
 	            t1.project_id AS projectId,
 	            t1.Proj_Name AS projectName,
 	            t1.description AS description,
+	            ct.contract_type_id AS contractTypeId,
 	            ct.contract_type AS contractType,
 	            bt.budget_type AS budget,
 	            bt.budget_type_id AS budgetTypeId,
