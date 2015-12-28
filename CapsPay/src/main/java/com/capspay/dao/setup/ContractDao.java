@@ -13,7 +13,7 @@ public interface ContractDao {
 
 	Contract saveOrUpdateContract(Contract contract);
 
-	List<Contract> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2);
+	List<ContractComboDto> getContractComboList();
 
 	void copyContract(Integer fromContractId, Integer toContractId, Integer updateUser);
 

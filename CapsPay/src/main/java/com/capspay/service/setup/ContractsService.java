@@ -12,7 +12,7 @@ public interface ContractsService {
 
 	ContractDto saveOrUpdateContract(ContractDto contractDto) throws Exception;
 
-	List<ContractComboDto> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2) throws Exception;
+	List<ContractComboDto> getContractComboList() throws Exception;
 
 	List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId) throws Exception;
 	

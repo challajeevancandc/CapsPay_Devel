@@ -1,15 +1,14 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.ContractDao;
 import com.capspay.dto.combo.ContractComboDto;
@@ -91,10 +90,10 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public List<ContractComboDto> getContractComboList(final String filterByParam, final String orderByParam1,final String orderByParam2) throws Exception {
+	public List<ContractComboDto> getContractComboList() throws Exception {
 		logger.info("contractsServiceImpl -> getContractComboList");
 		try {
-			List<Contract> contractList = contractDao.getContractComboList(filterByParam, orderByParam1, orderByParam2);
+			/*List<Contract> contractList = contractDao.getContractComboList();
 			List<ContractComboDto> contractComboDtoList = new ArrayList<ContractComboDto>();
 			for (Contract contract : contractList) {
 				ContractComboDto contractComboDto = new ContractComboDto();
@@ -103,8 +102,8 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 				contractComboDto.setContractTypeId(contract.getContractTypeId());
 				contractComboDto.setIsHideDriveTime(contract.getIsHideDriveTime());
 				contractComboDtoList.add(contractComboDto);
-			}
-			return contractComboDtoList;
+			}*/
+			return contractDao.getContractComboList();
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

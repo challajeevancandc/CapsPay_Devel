@@ -52,13 +52,19 @@ public class ContractDaoImpl implements ContractDao {
 		logger.info("ContractDaoImpl -> isContractInUse");
 		return sessiontemplate.selectOne("contractSqlMap.getContractInUse", contractId);
 	}
+	
+	@Override
+	public List<ContractComboDto> getContractComboList() {
+		logger.info("ContractDaoImpl -> getContractComboList");
+		return sessiontemplate.selectList("contractSqlMap.getContractComboList");
+	}
 
-	@SuppressWarnings("unchecked")
+	/*@SuppressWarnings("unchecked")
 	@Override
 	public List<Contract> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2) {
 		logger.info("ContractDaoImpl -> getContractComboList");
 		return (List<Contract>) entityManager.createNamedQuery(Contract.GET_CONTRACT_COMBO_LIST).getResultList();
-	}
+	}*/
 
 	@Override
 	public void copyContract(Integer fromContractId, Integer toContractId, Integer updateUser) {
