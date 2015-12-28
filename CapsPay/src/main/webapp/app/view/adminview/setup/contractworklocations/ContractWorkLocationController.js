@@ -18,11 +18,13 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		this.lookupReference('txtLocationCode').setValue(record.get('locationCode'));
 	},
 	onContractNameSelect : function(cmb, rec, eOpts){
-		var store = this.getStore('setupContractWorkLocationList');
+		var me = this;
+		me.resetFormFields(me.lookupReference('contractWorkLocationForm'));
+		var store = me.getStore('setupContractWorkLocationList');
 		// load contract hire location list based upon contract id
 		Helper.getStoreRecordsBasedUponId(store, cmb);
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);

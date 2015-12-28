@@ -20,9 +20,11 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController
 	},
 
 	onWcGroupStateSelect : function(cmb, rec, eOpts) {
-		var wcGroupCmb = this.lookupReference('wcGroupCmb');
-		var stateCmb = this.lookupReference('wcGroupStateCmb');
-		var store = this.getStore('setupWcGroupDetailsList');
+		var me = this;
+		me.lookupReference('wcGroupDetailsForm').reset();
+		var wcGroupCmb = me.lookupReference('wcGroupCmb');
+		var stateCmb = me.lookupReference('wcGroupStateCmb');
+		var store = me.getStore('setupWcGroupDetailsList');
 		// load w/c group details based upon state
 //		Helper.getStoreRecordsBasedUponId(store, cmb);
 		
