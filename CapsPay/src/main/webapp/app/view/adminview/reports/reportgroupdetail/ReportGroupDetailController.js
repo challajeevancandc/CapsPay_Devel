@@ -13,14 +13,16 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailCo
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 			alias : 'controller.reports-reportgroupdetail-viewctrl',
 			onReportGroupSelect : function(cmb, rec, eOpts) {
+				var me = this;
+				me.lookupReference('reportGroupDetailForm').reset();
 				//get the store object
-				var store = this.getStore('reportListBasedUponReportGroup');
+				var store = me.getStore('reportListBasedUponReportGroup');
 				// load report list based upon report group
 				Helper.getStoreRecordsBasedUponId(store, cmb);
 				// Searching the save button
 				// Searching the save button
-				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-				var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+				var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 				if (saveBtn) {
 					// enabling save button
 					saveBtn.setDisabled(false);
