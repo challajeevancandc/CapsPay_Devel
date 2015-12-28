@@ -260,6 +260,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 		formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
 		formFieldValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
 		formFieldValues.otherPayCode = me.lookupReference('otherPayDefinitionCmb').getRawValue();
+		formFieldValues.budget = this.lookupReference('budgetCmb').getRawValue();
 		
 		if(me.currentForm.isValid() && this.isValidContent()){
 			if (formFieldValues.clientOtherPayCostCodeId != null && formFieldValues.clientOtherPayCostCodeId != '') { // update the record

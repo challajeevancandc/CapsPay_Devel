@@ -108,10 +108,11 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					minWidth : 300
 				},
 				maxWidth : 400,
-				valueField : 'value',
+				valueField : 'lookupId',
 				displayField : 'value',
 				queryMode : 'local',
-				name : 'budget'
+				name : 'budgetTypeId',
+				reference : 'budgetCmb'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
