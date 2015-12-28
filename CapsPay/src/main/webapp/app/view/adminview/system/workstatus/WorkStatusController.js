@@ -45,6 +45,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 	},
 	
 	loadWorkStatus : function() {
+		this.lookupReference('workStatusForm').reset();
 		var contractTypeCmb = this.lookupReference('contractTypeCombo');
 		var unionLocalCmb = this.lookupReference('unionLocalCombo');
 		var workStatusStore = this.getStore('systemWorkStatus');

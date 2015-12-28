@@ -36,6 +36,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 	},
 	
 	loadWorkZoneList : function() {
+		this.lookupReference('workZoneForm').reset();
 		var contractTypeCmb = this.lookupReference('contractTypeCombo');
 		var unionLocalCmb = this.lookupReference('unionLocalCombo');
 		var workZoneStore = this.getStore('systemWorkZone');

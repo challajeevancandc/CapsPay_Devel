@@ -15,6 +15,8 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeController', {
 
 	// On Selecting contract type
 	onWcTypeContractTypeSelect : function(cmb, rec, eOpts) {
+		var me = this;
+		me.lookupReference('wcTypeForm').reset();
 		var store = this.getStore('systemWcTypeList');
 		// reload records based upon id selection
 		Helper.getStoreRecordsBasedUponId(store, cmb);
