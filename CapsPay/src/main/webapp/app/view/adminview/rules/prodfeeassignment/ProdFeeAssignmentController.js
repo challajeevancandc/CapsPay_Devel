@@ -12,10 +12,11 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentCont
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	
 	selectedGridRecord : null,
 	onContractSelect : function(cmb, rec, eOpts, isGridListReload) {
-		this.loadProdFeeList(true);
+		var me = this;
+		me.resetFormFields(me.lookupReference('prodFeeAssignmentForm'));
+		me.loadProdFeeList(true);
 	},
 	
 	loadProdFeeList : function(isGridListReload) {
