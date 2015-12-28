@@ -20,7 +20,9 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 	private String workZone;
 	private String prod;
 	private String budget;
+	private Integer budgetTypeId;
 	private String projectCategory;
+	private Integer projectCategoryId;
 	private String projectSpecialRule;
 	private Integer changeOfDayRuleId;
 	private Integer deleted;
@@ -95,8 +97,7 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -130,6 +131,22 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 
 	public void setBudget(String budget) {
 		this.budget = budget;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
 	}
 
 	public String getProjectCategory() {

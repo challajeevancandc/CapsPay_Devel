@@ -38,6 +38,7 @@ public class ClientOtherPayCostCodeDto implements Serializable {
 	private int updateCount = 0;
 	private Date updateDatetime = new Date();
 	private Integer updateUser;
+	private Integer budgetTypeId;
 
 	private String unionId;
 	private String scheduleName;
@@ -299,6 +300,14 @@ public class ClientOtherPayCostCodeDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 
 }

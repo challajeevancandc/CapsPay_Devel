@@ -11,6 +11,7 @@ public class WcTypeDto implements Serializable {
 	private String workersCompensationType;
 	private String description;
 	private String contractType;
+	private Integer contractTypeId;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
@@ -47,6 +48,14 @@ public class WcTypeDto implements Serializable {
 
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
 	public Integer getDeleted() {

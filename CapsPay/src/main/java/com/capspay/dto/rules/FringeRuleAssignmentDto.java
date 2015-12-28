@@ -21,8 +21,11 @@ public class FringeRuleAssignmentDto implements Serializable {
 	private String workZone;
 	private String prod;
 	private String budget;
+	private Integer budgetTypeId;
 	private String projectSpecialRule;
+	private Integer projectSpecialRuleId;
 	private String projectCategory;
+	private Integer projectCategoryId;
 	private String fringeRuleId;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
@@ -162,6 +165,30 @@ public class FringeRuleAssignmentDto implements Serializable {
 
 	public void setProjectCategory(String projectCategory) {
 		this.projectCategory = projectCategory;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
 	}
 
 	public String getFringeRuleId() {

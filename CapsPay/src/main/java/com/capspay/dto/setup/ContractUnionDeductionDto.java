@@ -25,8 +25,8 @@ public class ContractUnionDeductionDto implements Serializable {
 	private BigDecimal capMonthAmount;
 	private BigDecimal capCheckAmount;
 	private Integer vendorId;
-	private String bankAccount;
-	private String bankRoute;
+/*	private String bankAccount;
+	private String bankRoute;*/
 	private BigDecimal netCheckMinimum;
 	private String inActiveReason;
 	private Integer priority;
@@ -180,7 +180,7 @@ public class ContractUnionDeductionDto implements Serializable {
 		this.capCheckAmount = capCheckAmount;
 	}
 
-	public String getBankAccount() {
+	/*public String getBankAccount() {
 		return bankAccount;
 	}
 
@@ -194,7 +194,7 @@ public class ContractUnionDeductionDto implements Serializable {
 
 	public void setBankRoute(String bankRoute) {
 		this.bankRoute = bankRoute;
-	}
+	}*/
 
 	public BigDecimal getNetCheckMinimum() {
 		return netCheckMinimum;

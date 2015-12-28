@@ -80,14 +80,14 @@ Ext.define('CapsPay.model.setup.ContractUnionDeduction', {
 				name : 'capCheckAmount',
 				type : 'float'
 			},
-			{
+		/*	{
 				name : 'bankAccount',
 				type : 'string'
 			},
 			{
 				name : 'bankRoute',
 				type : 'string'
-			},
+			},*/
 			{
 				name : 'netCheckMinimum',
 				type : 'float'

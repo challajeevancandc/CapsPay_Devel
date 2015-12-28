@@ -102,6 +102,9 @@ public class ClientOtherPayCostCode implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Budget_Type_Id")
+	private Integer budgetTypeId;
 
 	public Integer getClientOtherPayCostCodeId() {
 		return clientOtherPayCostCodeId;
@@ -317,6 +320,14 @@ public class ClientOtherPayCostCode implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 
 }

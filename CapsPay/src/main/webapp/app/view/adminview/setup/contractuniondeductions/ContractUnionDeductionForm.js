@@ -139,13 +139,13 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				decimalPrecision : 2,
 				maxWidth : 260,
 				name : 'employerMatchAmount'
-			}, {
+			}, /*{
 				xtype : 'textfield',
 				fieldLabel : 'Bank Account',
 				reference : 'txtBankAccount',
 				maxLength : 20,
 				name : 'bankAccount'
-			}, {
+			},*/ {
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Vendor Number',
 				layout : {
@@ -266,13 +266,13 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				decimalPrecision : 4,
 				maxWidth : 260,
 				name : 'employerMatchPercent'
-			}, {
+			}, /*{
 				xtype : 'textfield',
 				fieldLabel : 'Bank Route',
 				maxLength : 9,
 				reference : 'txtBankRoute',
 				name : 'bankRoute'
-			}, {
+			},*/ {
 				xtype : 'displayfield',
 				fieldLabel : 'Vendor Name',
 				reference : 'txtVendorName',

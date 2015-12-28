@@ -15,7 +15,9 @@ public class ProjectBenefitGroupDto implements Serializable {
 	private String pictureLength;
 	private String otherRate;
 	private String benefitProject;
+	private Integer benefitProjectId;
 	private String benefitSubProject;
+	private Integer benefitSubProjectId;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date createDatetime;
@@ -88,12 +90,28 @@ public class ProjectBenefitGroupDto implements Serializable {
 		this.benefitProject = benefitProject;
 	}
 
+	public Integer getBenefitProjectId() {
+		return benefitProjectId;
+	}
+
+	public void setBenefitProjectId(Integer benefitProjectId) {
+		this.benefitProjectId = benefitProjectId;
+	}
+
 	public String getBenefitSubProject() {
 		return benefitSubProject;
 	}
 
 	public void setBenefitSubProject(String benefitSubProject) {
 		this.benefitSubProject = benefitSubProject;
+	}
+
+	public Integer getBenefitSubProjectId() {
+		return benefitSubProjectId;
+	}
+
+	public void setBenefitSubProjectId(Integer benefitSubProjectId) {
+		this.benefitSubProjectId = benefitSubProjectId;
 	}
 
 	public Integer getDeleted() {

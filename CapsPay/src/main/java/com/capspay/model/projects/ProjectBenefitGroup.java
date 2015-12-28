@@ -39,17 +39,33 @@ public class ProjectBenefitGroup implements Serializable {
 	@Column(name = "Other_Rate")
 	private String otherRate;
 
-	@Column(name = "Benefit_Project")
-	private String benefitProject;
+	@Column(name = "Benefit_Project_Id")
+	private Integer benefitProjectId;
 
-	@Column(name = "Benefit_Sub_Project")
-	private String benefitSubProject;
+	@Column(name = "Benefit_Sub_Project_Id")
+	private Integer benefitSubProjectId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
+
+	public Integer getBenefitProjectId() {
+		return benefitProjectId;
+	}
+
+	public void setBenefitProjectId(Integer benefitProjectId) {
+		this.benefitProjectId = benefitProjectId;
+	}
+
+	public Integer getBenefitSubProjectId() {
+		return benefitSubProjectId;
+	}
+
+	public void setBenefitSubProjectId(Integer benefitSubProjectId) {
+		this.benefitSubProjectId = benefitSubProjectId;
+	}
 
 	@Column(name = "Created_On")
 	private Date createDatetime;
@@ -114,22 +130,6 @@ public class ProjectBenefitGroup implements Serializable {
 
 	public void setOtherRate(String otherRate) {
 		this.otherRate = otherRate;
-	}
-
-	public String getBenefitProject() {
-		return benefitProject;
-	}
-
-	public void setBenefitProject(String benefitProject) {
-		this.benefitProject = benefitProject;
-	}
-
-	public String getBenefitSubProject() {
-		return benefitSubProject;
-	}
-
-	public void setBenefitSubProject(String benefitSubProject) {
-		this.benefitSubProject = benefitSubProject;
 	}
 
 	public Integer getDeleted() {
