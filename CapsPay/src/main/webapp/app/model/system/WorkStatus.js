@@ -23,7 +23,10 @@ Ext.define('CapsPay.model.system.WorkStatus', {
 			},
 			{
 				name : 'workStatus',
-				type : 'string'
+				type : 'string',
+				convert : function(v, record) {
+					return (v == undefined ? "" : v.toUpperCase());
+				}
 			},
 			{
 				name : 'workStatusDescription',
