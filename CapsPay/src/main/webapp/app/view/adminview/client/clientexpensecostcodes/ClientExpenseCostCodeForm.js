@@ -104,7 +104,8 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				valueField : 'lookupId',
 				displayField : 'value',
 				queryMode : 'local',
-				name : 'budgetTypeId'
+				name : 'budgetTypeId',
+				reference : 'budgetCmb'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,

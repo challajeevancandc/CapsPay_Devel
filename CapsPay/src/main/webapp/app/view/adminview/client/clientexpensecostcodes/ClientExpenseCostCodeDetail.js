@@ -125,10 +125,10 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							minWidth : 50,
 							dataIndex : 'prod'
 						}, {
-							text : 'IsExpenseDefinition',
+							text : 'ExpenseDefinitionId',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'isExpenseDefinition'
+							dataIndex : 'expenseDefinitionId'
 						}, {
 							text : 'Expense Code',
 							minWidth : 120,
@@ -190,12 +190,12 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							flex : 1,
 							hidden : true,
 							dataIndex : 'tk10Value'
-						}, {
+						}, /*{
 							text : 'SortOrder',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'sortOrder'
-						}, {
+						},*/ {
 							text : 'UpdateUser',
 							minWidth : 100,
 							hidden : true,
