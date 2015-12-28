@@ -15,8 +15,10 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 		alias : 'controller.client-clienttruckloadingdate-viewctrl',
 
 		populateClientTruckLoadingDateBasedUponYear : function(cmb, rec, eOpts) {
+			var me = this;
+			me.resetFormFields(me.lookupReference('clientTruckLoadingDateForm'));
 			// reload eor sui list based upon year
-			var store = this.getStore('clientTruckLoadingDateList');
+			var store = me.getStore('clientTruckLoadingDateList');
 			var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 			if (clientCmb) {
 				store.getProxy().setExtraParams({

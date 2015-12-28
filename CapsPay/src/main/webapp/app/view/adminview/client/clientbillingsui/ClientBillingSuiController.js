@@ -62,8 +62,10 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
     },
 	
 	 loadClientBillingSuiListByYear : function(){
+		 	var me = this;
+			me.resetFormFields(me.lookupReference('clientBillingSuiForm'));
 	    	var regExp = /^\.?\d+$/;
-	    	if(!regExp.test(this.lookupReference('clientBillingSuiYearCmb').getRawValue().trim())){
+	    	if(!regExp.test(me.lookupReference('clientBillingSuiYearCmb').getRawValue().trim())){
 	    		Helper.showMessage('Information','Please enter valid year', null, Ext.MessageBox.INFO);
 	    		return ;
 	    	}
@@ -79,9 +81,9 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 				store.load();
 			}*/
 			
-			var store = this.getStore('clientBillingSuiList');
+			var store = me.getStore('clientBillingSuiList');
 			var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-			var yearCmb = this.lookupReference('clientBillingSuiYearCmb');
+			var yearCmb = me.lookupReference('clientBillingSuiYearCmb');
 			var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 			if (eorCmb) {
 				store.getProxy().setExtraParams({
@@ -92,13 +94,13 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 				store.load();
 			}
 			
-			var recordIndex = this.getStore('clientBillingSuiYearComboList').findExact('year',parseInt(this.lookupReference('clientBillingSuiYearCmb').getRawValue()));
+			var recordIndex = me.getStore('clientBillingSuiYearComboList').findExact('year',parseInt(me.lookupReference('clientBillingSuiYearCmb').getRawValue()));
 			if(recordIndex == -1){
 				// Searching the save button
-				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
+				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',me.getView())[0];
 				saveBtn.setDisabled(false);
 				// if year does not exist in combo then reload year combo
-				this.getStore('clientBillingSuiYearComboList').reload();
+				me.getStore('clientBillingSuiYearComboList').reload();
 			}
 	    },
 		// Refreshing the grid data
