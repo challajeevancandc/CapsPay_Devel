@@ -8,18 +8,23 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
     alias: 'controller.system-wcmapping-viewctrl',
     
-    onContractTypeSelect:function(cmb,rec,eOpts){
-    	var store = this.getStore('systemWcTypeList');    	
+    onContractTypeSelect:function(cmb,rec,eOpts) {
+    	var me = this;
+		me.lookupReference('wcMappingForm').reset();
+		me.getStore('systemWcMappingList').removeAll();
+    	var store = me.getStore('systemWcTypeList');    	
     	//reload records based upon id selection
     	Helper.getStoreRecordsBasedUponId(store,cmb);	 	
     },
     
-    onWorkCompTypeSelect:function(cmb,rec,eOpts){
-    	var store = this.getStore('systemWcMappingList');    	
+    onWorkCompTypeSelect:function(cmb,rec,eOpts) {
+    	var me = this;
+		me.lookupReference('wcMappingForm').reset();
+    	var store = me.getStore('systemWcMappingList');    	
     	//reload records based upon id selection
     	Helper.getStoreRecordsBasedUponId(store,cmb);
     	// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
