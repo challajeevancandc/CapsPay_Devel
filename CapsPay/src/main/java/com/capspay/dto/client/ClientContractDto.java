@@ -10,9 +10,9 @@ public class ClientContractDto implements Serializable {
 	private Integer clientContractId;
 	private Integer clientId;
 	private Integer contractId;
-	private int deleted = 0;
-	private int updateCount = 0;
-	private Date updateDatetime = new Date();
+	private int deleted;
+	private int updateCount;
+	private Date updateDatetime;
 	private Integer updateUser;
 	private String contractName;
 	private String contractType;
@@ -21,6 +21,7 @@ public class ClientContractDto implements Serializable {
 	private boolean isCopyTargetHasContracts = false;
 	private String message = "";
 	private String userId;
+	private Integer contractTypeId;
 
 	public Integer getClientId() {
 		return clientId;
@@ -132,6 +133,14 @@ public class ClientContractDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
 }

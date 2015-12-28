@@ -12,7 +12,7 @@ public class ProjectHeaderComboDto implements Serializable {
 	private Integer trackingKeySetId;
 	private String contractType;
 	private String description;
-	private String budget; //
+	private Integer budgetTypeId; //
 	private Integer isAllowWalkingMeals;
 	private Integer isWaiveMP;
 	private Integer isNoBillingCutOffs;
@@ -69,6 +69,9 @@ public class ProjectHeaderComboDto implements Serializable {
 	private String updateDatetime;
 	private Integer updateCount;
 	private Long reportGroupId;
+	private Integer contractTypeId;
+	private Integer projectSpecialRuleId;
+	private Integer projectCategoryId;
 
 	public String getDescription() {
 		return description;
@@ -76,14 +79,6 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	public void setDescription(String description) {
 		this.description = description;
-	}
-
-	public String getBudget() {
-		return budget;
-	}
-
-	public void setBudget(String budget) {
-		this.budget = budget;
 	}
 
 	public Integer getIsAllowWalkingMeals() {
@@ -564,6 +559,38 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
 	}
 
 }

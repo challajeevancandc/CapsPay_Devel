@@ -9,6 +9,7 @@ public class WorkStatusDto implements Serializable {
 
 	private Integer workStatusId;
 	private String contractType;
+	private Integer contractTypeId;
 	private Integer unionLocalId;
 	private String workStatus;
 	private String workStatusDescription;
@@ -32,6 +33,14 @@ public class WorkStatusDto implements Serializable {
 
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
 	public Integer getUnionLocalId() {

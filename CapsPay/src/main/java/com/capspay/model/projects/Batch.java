@@ -117,8 +117,8 @@ public class Batch implements Serializable {
 	@Column(name = "French_Hours_Day_7")
 	private Date frenchHoursDay7;
 
-	@Column(name = "Project_Special_Rule")
-	private String projectSpecialRule;
+	@Column(name = "Project_Special_Rule_Id")
+	private Integer projectSpecialRuleId;
 
 	@Column(name = "Is_Suppress_Reg_Pay")
 	private Integer suppressRegPay;
@@ -432,12 +432,12 @@ public class Batch implements Serializable {
 		this.frenchHoursDay7 = frenchHoursDay7;
 	}
 
-	public String getProjectSpecialRule() {
-		return projectSpecialRule;
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
 	}
 
-	public void setProjectSpecialRule(String projectSpecialRule) {
-		this.projectSpecialRule = projectSpecialRule;
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 	public Integer getSuppressRegPay() {

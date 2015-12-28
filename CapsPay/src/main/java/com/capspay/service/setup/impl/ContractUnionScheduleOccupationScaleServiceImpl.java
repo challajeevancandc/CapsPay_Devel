@@ -72,9 +72,9 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 				occupationScale.setUpdateCount(occupationScaleDto.getUpdateCount() + 1);
 			}
 			occupationScale.setUpdateDatetime(new Date());
-			if (occupationScale.getContractType() == null) {
+			/*if (occupationScale.getContractType() == null) {
 				occupationScale.setContractType(ApplicationConstants.EMPTY_STRING);
-			}
+			}*/
 			if (occupationScale.getHourlyScaleOtRate() == null) {
 				occupationScale.setHourlyScaleOtRate(new BigDecimal(0.00));
 			}

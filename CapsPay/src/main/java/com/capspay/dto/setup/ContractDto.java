@@ -25,24 +25,25 @@ public class ContractDto implements Serializable {
 	private String travelHoursMin;
 	private String travelHoursMax;
 	private String amContractType;
-	private Integer isPrevWeekConsecDays = 0;
-	private Integer isSundayIsDay7 = 0;
-	private Integer isCalcFringes = 0;
-	private Integer isDoesNotRequireHireLocations = 0;
-	private Integer isSameBumpOnPremiumDays = 0;
-	private Integer isNdbAllowed = 0;
-	private Integer isHalfDayAllowed = 0;
-	private Integer isForcePremOtBased10 = 0;
-	private Integer isHideDriveTime = 0;
-	private Integer isNonUnion = 0;
-	private Integer updateCount = 0;
+	private Integer isPrevWeekConsecDays;
+	private Integer isSundayIsDay7;
+	private Integer isCalcFringes;
+	private Integer isDoesNotRequireHireLocations;
+	private Integer isSameBumpOnPremiumDays;
+	private Integer isNdbAllowed;
+	private Integer isHalfDayAllowed;
+	private Integer isForcePremOtBased10;
+	private Integer isHideDriveTime;
+	private Integer isNonUnion;
+	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
-	private Integer deleted = 0;
+	private Integer deleted;
 	private String message = "";
 	private Integer isCopyContract;
 	private Integer fromContractId;
 	private String userId;
+	private Integer contractTypeId;
 	
 		
 	public Integer getContractId() {
@@ -275,6 +276,14 @@ public class ContractDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 	
 }

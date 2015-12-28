@@ -17,7 +17,7 @@ import javax.persistence.Table;
 	@NamedQuery(name="ContractUnionScheduleOccupationScale.getContractUnionScheduleOccupationScaleList" , 
 	                      query="SELECT s FROM ContractUnionScheduleOccupationScale s "
 	                      		+ "WHERE s.contractUnionScheduleOccupationId = :contractUnionScheduleOccupationId "
-	                      		+ "AND s.deleted = 0 ORDER BY s.contractType, s.prod, s.effectiveDate ")  	    
+	                      		+ "AND s.deleted = 0 ORDER BY s.contractTypeId, s.prod, s.effectiveDate ")  	    
 })
 
 @Entity
@@ -39,8 +39,8 @@ public class ContractUnionScheduleOccupationScale implements Serializable {
 	@Column(name = "Is_Prod")
 	private String prod;
 
-	@Column(name = "Contract_Type")
-	private String contractType;
+	@Column(name = "Contract_Type_Id")
+	private Integer contractTypeId;
 
 	@Column(name = "Scale_Rate", precision = 20, scale = 6)
 	private BigDecimal scaleRate;
@@ -120,12 +120,12 @@ public class ContractUnionScheduleOccupationScale implements Serializable {
 		this.prod = prod;
 	}
 
-	public String getContractType() {
-		return contractType;
+	public Integer getContractTypeId() {
+		return contractTypeId;
 	}
 
-	public void setContractType(String contractType) {
-		this.contractType = contractType;
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
 	public BigDecimal getScaleRate() {

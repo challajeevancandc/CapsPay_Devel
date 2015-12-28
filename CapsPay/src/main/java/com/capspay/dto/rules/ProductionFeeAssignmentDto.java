@@ -27,8 +27,10 @@ public class ProductionFeeAssignmentDto implements Serializable {
 	private String occupationCode;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 	private Integer updateUser;
+	private Integer budgetTypeId;
+	private Integer projectCategoryId;
 	private String userId;
 
 	public Integer getProductionFeeAssignemntId() {
@@ -214,6 +216,22 @@ public class ProductionFeeAssignmentDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
 	}
 	
 }

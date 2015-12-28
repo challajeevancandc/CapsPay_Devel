@@ -9,8 +9,8 @@ public class ContractComboDto implements Serializable {
 	private Integer contractId;
 	private String contractName;
 	private String contractType;
-	private Integer isHideDriveTime = 0;
-
+	private Integer isHideDriveTime;
+	private Integer contractTypeId;
 
 	public Integer getContractId() {
 		return contractId;
@@ -42,6 +42,14 @@ public class ContractComboDto implements Serializable {
 
 	public void setIsHideDriveTime(Integer isHideDriveTime) {
 		this.isHideDriveTime = isHideDriveTime;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
 }

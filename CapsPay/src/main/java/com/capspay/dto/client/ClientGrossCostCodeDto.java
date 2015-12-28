@@ -31,9 +31,9 @@ public class ClientGrossCostCodeDto implements Serializable {
 	private String tk8Value;
 	private String tk9Value;
 	private String tk10Value;
-	private int deleted = 0;
-	private int updateCount = 0;
-	private Date updateDatetime = new Date();
+	private int deleted;
+	private int updateCount;
+	private Date updateDatetime;
 	private Integer updateUser;
 	private int notNullCount;
 

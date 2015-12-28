@@ -100,7 +100,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 				ContractComboDto contractComboDto = new ContractComboDto();
 				contractComboDto.setContractId(contract.getContractId());
 				contractComboDto.setContractName(contract.getContractName());
-				contractComboDto.setContractType(contract.getContractType());
+				contractComboDto.setContractTypeId(contract.getContractTypeId());
 				contractComboDto.setIsHideDriveTime(contract.getIsHideDriveTime());
 				contractComboDtoList.add(contractComboDto);
 			}

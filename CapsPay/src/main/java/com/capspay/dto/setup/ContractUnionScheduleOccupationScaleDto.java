@@ -26,10 +26,11 @@ public class ContractUnionScheduleOccupationScaleDto implements Serializable {
 	private String effectiveDate;
 	private Date importDatetime;
 	private String importFileName;
-	private Integer deleted = 0;
-	private Integer updateCount = 0;
+	private Integer deleted;
+	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private Integer contractTypeId;
 
 	public Integer getContractUnionScheduleOccupationScaleId() {
 		return contractUnionScheduleOccupationScaleId;
@@ -207,6 +208,14 @@ public class ContractUnionScheduleOccupationScaleDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
 }

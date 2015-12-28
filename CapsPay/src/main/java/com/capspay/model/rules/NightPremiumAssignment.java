@@ -39,8 +39,8 @@ public class NightPremiumAssignment implements Serializable {
 	@Column(name = "Night_Premium_Id")
 	private Integer nightPremiumId;
 
-	@Column(name = "Contract_Type")
-	private String contractType;
+	@Column(name = "Contract_Type_Id")
+	private Integer contractTypeId;
 
 	@Column(name = "Work_Zone")
 	private String workZone;
@@ -51,14 +51,14 @@ public class NightPremiumAssignment implements Serializable {
 	@Column(name = "Is_Prod")
 	private String prod;
 
-	@Column(name = "Budget")
-	private String budget;
+	@Column(name = "Budget_Type_Id")
+	private Integer budgetTypeId;
 
-	@Column(name = "Project_Category")
-	private String projectCategory;
+	@Column(name = "Project_Category_Id")
+	private Integer projectCategoryId;
 
-	@Column(name = "Project_Special_Rule")
-	private String projectSpecialRule;
+	@Column(name = "Project_Special_Rule_Id")
+	private Integer projectSpecialRuleId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -128,14 +128,6 @@ public class NightPremiumAssignment implements Serializable {
 		this.nightPremiumId = nightPremiumId;
 	}
 
-	public String getContractType() {
-		return contractType;
-	}
-
-	public void setContractType(String contractType) {
-		this.contractType = contractType;
-	}
-
 	public String getWorkZone() {
 		return workZone;
 	}
@@ -158,30 +150,6 @@ public class NightPremiumAssignment implements Serializable {
 
 	public void setProd(String prod) {
 		this.prod = prod;
-	}
-
-	public String getBudget() {
-		return budget;
-	}
-
-	public void setBudget(String budget) {
-		this.budget = budget;
-	}
-
-	public String getProjectCategory() {
-		return projectCategory;
-	}
-
-	public void setProjectCategory(String projectCategory) {
-		this.projectCategory = projectCategory;
-	}
-
-	public String getProjectSpecialRule() {
-		return projectSpecialRule;
-	}
-
-	public void setProjectSpecialRule(String projectSpecialRule) {
-		this.projectSpecialRule = projectSpecialRule;
 	}
 
 	public Integer getDeleted() {
@@ -214,6 +182,38 @@ public class NightPremiumAssignment implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 }

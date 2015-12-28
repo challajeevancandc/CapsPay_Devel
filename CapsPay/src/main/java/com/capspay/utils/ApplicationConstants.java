@@ -16,6 +16,7 @@ public class ApplicationConstants {
 	public static final String UPDATE_MSG = "Updated successfully.";
 	public static final String STATUS_CODE = "Ok";
 	public static final String COPY = "-Copy";
+	public static final String EFFECTIVE_DATE = "2008-01-01";
 	
 	public static final String STR_CAMMA = ",";
 	public static final String STR_PERIOD = ".";
