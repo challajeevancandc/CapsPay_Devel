@@ -36,9 +36,11 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
-		var contractNameCmb = this.lookupReference('gridContractNameCmb');
-		var unionLocalId = this.lookupReference('gridContractUnoinLocalCmb').getValue();
-		var unionHolidayStore = this.getStore('setupUnionHolidaysList');
+		var me = this;
+		me.lookupReference('unionHolidayForm').reset();
+		var contractNameCmb = me.lookupReference('gridContractNameCmb');
+		var unionLocalId = me.lookupReference('gridContractUnoinLocalCmb').getValue();
+		var unionHolidayStore = me.getStore('setupUnionHolidaysList');
 		
 		if (unionLocalId) {
 			// To populate Contract Union Schedule List based on UnionLocalId
@@ -48,10 +50,10 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 			});
 			unionHolidayStore.load();
 			//Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-			var isAddGrp1Btn = Ext.ComponentQuery.query('button[text="Add Grp 1"]', this.getView())[0];
-			var isAddGrp2Btn = Ext.ComponentQuery.query('button[text="Add Grp 2"]', this.getView())[0];
-			var isAddGrp3Btn = Ext.ComponentQuery.query('button[text="Add Grp 3"]', this.getView())[0];
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+			var isAddGrp1Btn = Ext.ComponentQuery.query('button[text="Add Grp 1"]', me.getView())[0];
+			var isAddGrp2Btn = Ext.ComponentQuery.query('button[text="Add Grp 2"]', me.getView())[0];
+			var isAddGrp3Btn = Ext.ComponentQuery.query('button[text="Add Grp 3"]', me.getView())[0];
 			if (saveBtn) {
 				//enabling save button
 				saveBtn.setDisabled(false);
@@ -91,10 +93,15 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 	// viewmodel is
 	// initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		var isAddGrp1Btn = Ext.ComponentQuery.query('button[text="Add Grp 1"]', this.getView())[0];
-		var isAddGrp2Btn = Ext.ComponentQuery.query('button[text="Add Grp 2"]', this.getView())[0];
-		var isAddGrp3Btn = Ext.ComponentQuery.query('button[text="Add Grp 3"]', this.getView())[0];
+		this.disableButtons();
+	},
+		
+	disableButtons : function() {
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var isAddGrp1Btn = Ext.ComponentQuery.query('button[text="Add Grp 1"]', me.getView())[0];
+		var isAddGrp2Btn = Ext.ComponentQuery.query('button[text="Add Grp 2"]', me.getView())[0];
+		var isAddGrp3Btn = Ext.ComponentQuery.query('button[text="Add Grp 3"]', me.getView())[0];
 		
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
@@ -108,8 +115,8 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 		if (isAddGrp3Btn != undefined) {
 			isAddGrp3Btn.setDisabled(true);
 		}
-		
 	},
+	
 	onAddGrp1BtnClick : function(btn) {
 		this.loadHolidayGroup(1);
 	},

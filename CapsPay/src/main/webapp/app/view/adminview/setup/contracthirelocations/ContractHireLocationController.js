@@ -18,6 +18,8 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 		this.lookupReference('txtHireLocationCode').setValue(record.get('hireLocationCode'));
 	},
 	onContractSelect : function(cmb, rec, eOpts){
+		var me = this;
+		me.resetFormFields(me.lookupReference('contractHireLocationForm'));
 		var store = this.getStore('setupContractHireLocationsList');
 		// load contract hire location list based upon contract id
 		Helper.getStoreRecordsBasedUponId(store, cmb);

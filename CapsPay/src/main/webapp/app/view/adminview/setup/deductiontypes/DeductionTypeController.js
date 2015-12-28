@@ -14,6 +14,8 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ] ,
 	
 	onDeductionClassSelect : function(cmb, rec, eOpts){
+		var me = this;
+		me.resetFormFields(me.lookupReference('deductionTypeForm'));
 		var store = this.getStore('setupDeductionTypeList');
 		// load contract hire location list based upon contract id
 		Helper.getStoreRecordsBasedUponId(store, cmb);

@@ -125,6 +125,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	
 	clearComboStore : function(isUnion, isSchedule, isOccCode, isGridListReload) {
 		var me = this;
+		me.lookupReference('contractUnionScheduleOccupationScaleForm').reset();
 		if(isUnion){
 			var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 			unionLocalStore.removeAll();
