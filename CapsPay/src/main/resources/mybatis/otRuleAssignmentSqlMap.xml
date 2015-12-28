@@ -19,6 +19,7 @@
 					COALESCE(t6.schedule_name, '') AS scheduleName,
 					COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
 					COALESCE(t7.occ_code, '') AS occupationCode,
+					psr.project_special_rule_id AS projectSpecialRuleId,
 					COALESCE(psr.project_special_rule, '') AS projectSpecialRule,
 					COALESCE(t1.number_of_days_worked, 0) AS numberOfDaysWorked,
 					COALESCE(t1.day_number, '') AS dayNumber,

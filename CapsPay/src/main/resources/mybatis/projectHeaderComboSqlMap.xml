@@ -96,6 +96,7 @@
 		        COALESCE(tks.is_tk5_allow, '0') AS tk5Allow,
 		        pc.project_category_id AS projectCategoryId,
 		        COALESCE(pc.project_category, '') AS projectCategory,
+		        psr.project_special_rule_id AS projectSpecialRuleId,
 		        COALESCE(psr.project_special_rule, '') AS projectSpecialRule,
 		        '' AS projectUserId,
 		        COALESCE(pl.location_id, '') AS locationId,

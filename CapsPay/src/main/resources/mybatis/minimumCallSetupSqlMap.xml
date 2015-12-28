@@ -18,6 +18,7 @@
           ,COALESCE(t6.schedule_name,'') AS scheduleCode
           ,COALESCE(t1.schedule_occupation_id,'') AS contractUnionScheduleOccupationId
           ,COALESCE(t7.occ_code,'') AS occupationCode
+          ,psr.project_special_rule_id AS projectSpecialRuleId
           ,COALESCE(psr.project_special_rule,'') AS projectSpecialRule
           ,COALESCE(t1.number_of_days_worked,'') AS numberOfDaysWorked
           ,t1.is_deleted AS is_deleted
@@ -74,6 +75,7 @@
           ,COALESCE(t6.schedule_name,'') AS scheduleCode
           ,COALESCE(t1.schedule_occupation_id,'') AS contractUnionScheduleOccupationId
           ,COALESCE(t7.occ_code,'') AS occupationCode
+          ,psr.project_special_rule_id AS projectSpecialRuleId
           ,COALESCE(psr.project_special_rule,'') AS projectSpecialRule
           ,COALESCE(t1.number_of_days_worked,'') AS numberOfDaysWorked
           ,t1.is_deleted AS is_deleted
