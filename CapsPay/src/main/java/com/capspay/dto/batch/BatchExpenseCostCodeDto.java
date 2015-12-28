@@ -17,6 +17,7 @@ public class BatchExpenseCostCodeDto implements Serializable {
 	private Integer contractUnionScheduleOccupationId;
 	private Integer hireLocationId;
 	private String contractType;
+	private Integer contractTypeId;
 	private String workZone;
 	private String prod;
 	private String budget;
@@ -40,6 +41,7 @@ public class BatchExpenseCostCodeDto implements Serializable {
 	private String occupationCode;
 	private String expenseCode;
 	private String userId;
+	private Integer budgetTypeId;
 
 	public Integer getBatchExpenseCostCodeId() {
 		return batchExpenseCostCodeId;
@@ -296,6 +298,22 @@ public class BatchExpenseCostCodeDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 
 }

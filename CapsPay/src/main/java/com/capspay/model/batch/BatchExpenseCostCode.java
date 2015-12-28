@@ -44,8 +44,8 @@ public class BatchExpenseCostCode implements Serializable {
 	/*@Column(name = "idUnion_jurisdiction")
 	private Integer hireLocationId;*/
 
-	@Column(name = "Contract_Type")
-	private String contractType;
+	@Column(name = "Contract_Type_Id")
+	private Integer contractTypeId;
 
 	@Column(name = "Work_Zone")
 	private String workZone;
@@ -53,8 +53,8 @@ public class BatchExpenseCostCode implements Serializable {
 	@Column(name = "Is_Prod")
 	private String prod;
 
-	@Column(name = "Budget")
-	private String budget;
+	@Column(name = "Budget_Type_Id")
+	private Integer budgetTypeId;
 
 	@Column(name = "Tk1_Val")
 	private String tk1Value;
@@ -170,14 +170,14 @@ public class BatchExpenseCostCode implements Serializable {
 		this.hireLocationId = hireLocationId;
 	}*/
 
-	public String getContractType() {
-		return contractType;
+	public Integer getContractTypeId() {
+		return contractTypeId;
 	}
 
-	public void setContractType(String contractType) {
-		this.contractType = contractType;
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
-
+	
 	public String getWorkZone() {
 		return workZone;
 	}
@@ -194,12 +194,12 @@ public class BatchExpenseCostCode implements Serializable {
 		this.prod = prod;
 	}
 
-	public String getBudget() {
-		return budget;
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
 	}
 
-	public void setBudget(String budget) {
-		this.budget = budget;
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 
 	public String getTk1Value() {

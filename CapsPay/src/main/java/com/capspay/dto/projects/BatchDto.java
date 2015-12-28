@@ -63,6 +63,7 @@ public class BatchDto implements Serializable {
 	private Date updateDatetime;
 	private Date createDatetime;
 	private Integer updateUser;
+	private Integer projectSpecialRuleId;
 	
 	private BatchDefaultsDto batchDefaultsDto;
 
@@ -472,6 +473,14 @@ public class BatchDto implements Serializable {
 
 	public void setBatchDefaultsDto(BatchDefaultsDto batchDefaultsDto) {
 		this.batchDefaultsDto = batchDefaultsDto;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 }

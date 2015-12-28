@@ -30,6 +30,11 @@ public class MPRuleAssignmentDto implements Serializable {
 	private Date updateDatetime = new Date();
 	private Integer updateUser;
 	private String userId;
+	private Integer contractTypeId;
+	private Integer budgetTypeId;
+	private Integer projectCategoryId;
+	private Integer projectSpecialRuleId;
+	
 	
 	//Joined Table Columns
 	private String unionId;
@@ -229,4 +234,37 @@ public class MPRuleAssignmentDto implements Serializable {
 	public void setUserId(String userId) {
 		this.userId = userId;
 	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
+	}
+	
 }

@@ -59,11 +59,8 @@ public class BatchExpenseCostCodeServiceImpl extends ConcurrencyControllServiceU
 				batchExpenseCostCode.setUpdateCount(batchExpenseCostCodeDto.getUpdateCount() + 1);
 			}
 			batchExpenseCostCode.setUpdateDatetime(new Date());
-			if (batchExpenseCostCode.getContractType() == null) {
+			/*if (batchExpenseCostCode.getContractType() == null) {
 				batchExpenseCostCode.setContractType(ApplicationConstants.EMPTY_STRING);
-			}
-			/*if (batchExpenseCostCode.getHireLocationId() == null || batchExpenseCostCode.getHireLocationId().toString() == ApplicationConstants.EMPTY_STRING || batchExpenseCostCode.getHireLocationId() <= 0) {
-				batchExpenseCostCode.setHireLocationId(null);
 			}*/
 			if (batchExpenseCostCode.getContractUnionScheduleId() == null || batchExpenseCostCode.getContractUnionScheduleId().toString() == ApplicationConstants.EMPTY_STRING || batchExpenseCostCode.getContractUnionScheduleId() <= 0) {
 				batchExpenseCostCode.setContractUnionScheduleId(null);

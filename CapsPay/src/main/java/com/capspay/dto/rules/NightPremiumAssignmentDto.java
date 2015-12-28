@@ -28,11 +28,15 @@ public class NightPremiumAssignmentDto implements Serializable {
 	private String unionId;
 	private String occupationCode;
 	private String ruleName;
-	private Integer deleted = 0;
-	private Integer updateCount = 0;
-	private Date updateDatetime = new Date();
+	private Integer deleted;
+	private Integer updateCount;
+	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
+	private Integer contractTypeId;
+	private Integer budgetTypeId;
+	private Integer projectCategoryId;
+	private Integer projectSpecialRuleId;
 
 	public Integer getNightPremiumAssignmentId() {
 		return nightPremiumAssignmentId;
@@ -240,6 +244,38 @@ public class NightPremiumAssignmentDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 }

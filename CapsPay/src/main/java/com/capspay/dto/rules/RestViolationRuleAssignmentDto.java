@@ -27,11 +27,14 @@ public class RestViolationRuleAssignmentDto implements Serializable {
 	private String dayNumber;
 	private String dayOfWeek;
 	private Integer restViolationRuleId;
-	private Integer deleted = 0;
+	private Integer deleted;
 	private int updateCount;
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
+	private Integer projectCategoryId;
+	private Integer contractTypeId;
+	private Integer budgetTypeId;
 
 	private String unionId;
 	private String scheduleName;
@@ -241,5 +244,29 @@ public class RestViolationRuleAssignmentDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 }

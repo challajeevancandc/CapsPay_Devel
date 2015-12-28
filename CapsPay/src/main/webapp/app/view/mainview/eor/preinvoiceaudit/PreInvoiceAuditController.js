@@ -155,10 +155,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 										'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
 										'invoiceNumber' : currentForm.invoiceNumber,
 										'batchId' : batchId > 0 ? batchId : null,
-										'officeId' : currentForm.officeId, // need to add static data - all offices
+										'officeId' : currentForm.officeId, // need to add static value - all offices
  										'clientId' : currentForm.isFromAllClients ? null : clientId,
 										'projectId' : currentForm.isFromAllProjects ? null :projectId,
-										'loginUserId' : Helper.getLoginUserId(),
+										'loginUserId' : currentForm.isFromAllUsers = 1 ? null : Helper.getLoginUserId(),
 										'searchStartDate' : currentForm.fromPayDate = '' ? null : currentForm.fromPayDate ,
 										'searchEndDate' : currentForm.toPayDate = '' ? null : currentForm.toPayDate
 									});

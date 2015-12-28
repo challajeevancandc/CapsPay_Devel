@@ -19,7 +19,7 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name="WorkZone.getWorkZoneList" , 
-	                      query="SELECT w FROM WorkZone w WHERE w.deleted = 0 AND w.contractType = :contractType "
+	                      query="SELECT w FROM WorkZone w WHERE w.deleted = 0 AND w.contractTypeId = :contractTypeId "
 	                      		+ "AND w.unionLocalId = :unionLocalId ORDER BY w.workZoneOrder, w.workZoneDescription ")
 })
 
@@ -36,8 +36,8 @@ public class WorkZone implements Serializable {
 	@Column(name = "Work_Zone_Id")
 	private Integer workZoneId;
 
-	@Column(name = "Contract_Type")
-	private String contractType;
+	@Column(name = "Contract_Type_Id")
+	private Integer contractTypeId;
 
 	@Column(name = "Union_Local_Id")
 	private Integer unionLocalId;
@@ -71,12 +71,12 @@ public class WorkZone implements Serializable {
 		this.workZoneId = workZoneId;
 	}
 
-	public String getContractType() {
-		return contractType;
+	public Integer getContractTypeId() {
+		return contractTypeId;
 	}
 
-	public void setContractType(String contractType) {
-		this.contractType = contractType;
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
 	public Integer getUnionLocalId() {

@@ -43,8 +43,8 @@ public class Contract implements Serializable {
 	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "Contract_Type")
-	private String contractType;
+	@Column(name = "Contract_Type_Id")
+	private Integer contractTypeId;
 
 	@Column(name = "Is_Gold_Time_Supported")
 	private Integer goldTimeSupported;
@@ -181,12 +181,12 @@ public class Contract implements Serializable {
 		this.description = description;
 	}
 
-	public String getContractType() {
-		return contractType;
+	public Integer getContractTypeId() {
+		return contractTypeId;
 	}
 
-	public void setContractType(String contractType) {
-		this.contractType = contractType;
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
 	public Integer getGoldTimeSupported() {

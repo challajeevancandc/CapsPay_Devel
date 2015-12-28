@@ -17,6 +17,7 @@ public class ProjectContractDto implements Serializable {
 	private String userId;
 	private String contractName;
 	private String contractType;
+	private Integer contractTypeId;
 	
 	private Integer copyToProjectId;
 	private boolean isCopyTargetOverwrite;
@@ -133,6 +134,14 @@ public class ProjectContractDto implements Serializable {
 
 	public void setMessage(String message) {
 		this.message = message;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
 }

@@ -9,8 +9,8 @@ import java.util.Date;
  */
 public class ConsecDayRuleAssignmentDto implements Serializable {
 
-	private static final long serialVersionUID = 1L;
-
+	private static final long serialVersionUID = -7478972963040869624L;
+	
 	private Integer consecutiveDayRuleAssignmentId;
 	private Integer contractId;
 	private String dayType;
@@ -27,11 +27,15 @@ public class ConsecDayRuleAssignmentDto implements Serializable {
 	private String projectCategory;
 	private String projectSpecialRule;
 	private Integer consecutiveDayRuleId;
-	private Integer deleted = 0;
-	private Date updateDatetime = new Date();
-	private Integer updateCount = 0;
+	private Integer deleted;
+	private Date updateDatetime;
+	private Integer updateCount;
 	private Integer updateUser;
 	private String userId;
+	private Integer contractTypeId;
+	private Integer budgetTypeId;
+	private Integer projectCategoryId;
+	private Integer projectSpecialRuleId;
 
 	private String unionId;
 	private String scheduleName;
@@ -243,9 +247,40 @@ public class ConsecDayRuleAssignmentDto implements Serializable {
 		return consecutiveDayRuleDescription;
 	}
 
-	public void setConsecutiveDayRuleDescription(
-			String consecutiveDayRuleDescription) {
+	public void setConsecutiveDayRuleDescription(String consecutiveDayRuleDescription) {
 		this.consecutiveDayRuleDescription = consecutiveDayRuleDescription;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 }

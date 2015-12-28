@@ -40,8 +40,8 @@ public class OtRuleAssignment implements Serializable {
 	@Column(name = "Schedule_Occupation_Id")
 	private Integer contractUnionScheduleOccupationId;
 
-	@Column(name = "Contract_Type")
-	private String contractType;
+	@Column(name = "Contract_Type_Id")
+	private Integer contractTypeId;
 
 	@Column(name = "Holiday_Code")
 	private String holidayCode;
@@ -55,14 +55,14 @@ public class OtRuleAssignment implements Serializable {
 	@Column(name = "Is_Prod")
 	private String prod;
 
-	@Column(name = "Budget")
-	private String budget;
+	@Column(name = "Budget_Type_Id")
+	private Integer budgetTypeId;
 
-	@Column(name = "Project_Category")
-	private String projectCategory;
+	@Column(name = "Project_Category_Id")
+	private Integer projectCategoryId;
 
-	@Column(name = "Project_Special_Rule")
-	private String projectSpecialRule;
+	@Column(name = "Project_Special_Rule_Id")
+	private Integer projectSpecialRuleId;
 
 	@Column(name = "Number_Of_Days_Worked")
 	private Integer numberOfDaysWorked;
@@ -143,14 +143,6 @@ public class OtRuleAssignment implements Serializable {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
-	public String getContractType() {
-		return contractType;
-	}
-
-	public void setContractType(String contractType) {
-		this.contractType = contractType;
-	}
-
 	public String getHolidayCode() {
 		return holidayCode;
 	}
@@ -183,28 +175,36 @@ public class OtRuleAssignment implements Serializable {
 		this.prod = prod;
 	}
 
-	public String getBudget() {
-		return budget;
+	public Integer getContractTypeId() {
+		return contractTypeId;
 	}
 
-	public void setBudget(String budget) {
-		this.budget = budget;
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
-	public String getProjectCategory() {
-		return projectCategory;
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
 	}
 
-	public void setProjectCategory(String projectCategory) {
-		this.projectCategory = projectCategory;
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 
-	public String getProjectSpecialRule() {
-		return projectSpecialRule;
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
 	}
 
-	public void setProjectSpecialRule(String projectSpecialRule) {
-		this.projectSpecialRule = projectSpecialRule;
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 	public Integer getNumberOfDaysWorked() {

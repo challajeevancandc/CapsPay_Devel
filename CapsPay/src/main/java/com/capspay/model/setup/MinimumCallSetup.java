@@ -42,11 +42,8 @@ public class MinimumCallSetup implements Serializable {
 	@Column(name = "Schedule_Occupation_Id")
 	private Integer contractUnionScheduleOccupationId;
 
-/*	@Column(name = "idUnion_jurisdiction")
-	private Integer unionJurisdictionId;*/
-
-	@Column(name = "Contract_Type")
-	private String contractType;
+	@Column(name = "Contract_Type_Id")
+	private Integer contractTypeId;
 
 	@Column(name = "Work_Zone")
 	private String workZone;
@@ -54,14 +51,14 @@ public class MinimumCallSetup implements Serializable {
 	@Column(name = "Is_Prod")
 	private String prod;
 
-	@Column(name = "Budget")
-	private String budget;
+	@Column(name = "Budget_Type_Id")
+	private Integer budgetType_Id;
 
-	@Column(name = "Project_Category")
-	private String projectCategory;
+	@Column(name = "Project_Category_Id")
+	private Integer projectCategoryId;
 
-	@Column(name = "Project_Special_Rule")
-	private String projectSpecialRule;
+	@Column(name = "Project_Special_Rule_Id")
+	private Integer projectSpecialRuleId;
 
 	@Column(name = "Number_Of_Days_Worked")
 	private Integer numberOfDaysWorked;
@@ -159,22 +156,6 @@ public class MinimumCallSetup implements Serializable {
 		this.rpvMinimumCallMult = rpvMinimumCallMult;
 	}
 
-/*	public Integer getUnionJurisdictionId() {
-		return unionJurisdictionId;
-	}
-
-	public void setUnionJurisdictionId(Integer unionJurisdictionId) {
-		this.unionJurisdictionId = unionJurisdictionId;
-	}*/
-
-	public String getContractType() {
-		return contractType;
-	}
-
-	public void setContractType(String contractType) {
-		this.contractType = contractType;
-	}
-
 	public String getWorkZone() {
 		return workZone;
 	}
@@ -191,28 +172,36 @@ public class MinimumCallSetup implements Serializable {
 		this.prod = prod;
 	}
 
-	public String getBudget() {
-		return budget;
+	public Integer getContractTypeId() {
+		return contractTypeId;
 	}
 
-	public void setBudget(String budget) {
-		this.budget = budget;
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
-	public String getProjectCategory() {
-		return projectCategory;
+	public Integer getBudgetType_Id() {
+		return budgetType_Id;
 	}
 
-	public void setProjectCategory(String projectCategory) {
-		this.projectCategory = projectCategory;
+	public void setBudgetType_Id(Integer budgetType_Id) {
+		this.budgetType_Id = budgetType_Id;
 	}
 
-	public String getProjectSpecialRule() {
-		return projectSpecialRule;
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
 	}
 
-	public void setProjectSpecialRule(String projectSpecialRule) {
-		this.projectSpecialRule = projectSpecialRule;
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 	public Integer getNumberOfDaysWorked() {
