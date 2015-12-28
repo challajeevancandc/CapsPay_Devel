@@ -43,10 +43,12 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					},
 
 					onOtBasedOnHoursSelect : function(cmb, rec, eOpts) {
+						var me = this;
+						me.resetFormFields(me.lookupReference('clientOtPremiumMultiplierForm'));
 						// load ot premium multipliers  list based upon ot based on (hours)
-						var store = this.getStore('clientOtPremiumMultiplierList');
-						var cbIsShowSystemDefault = this.lookupReference('cbIsShowSystemDefault');
-						var otPremiumBasedOn = this.lookupReference('otBasedOnHrsCombo');
+						var store = me.getStore('clientOtPremiumMultiplierList');
+						var cbIsShowSystemDefault = me.lookupReference('cbIsShowSystemDefault');
+						var otPremiumBasedOn = me.lookupReference('otBasedOnHrsCombo');
 						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 						if (cbIsShowSystemDefault.getValue() == false) {
 							store.getProxy().setExtraParams({
