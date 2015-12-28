@@ -47,6 +47,7 @@
 		        t1.description AS description,
 		        ct.contract_type AS contractType,
 		        bt.budget_type AS budget,
+		        bt.budget_type_id AS budgetTypeId,
 		        COALESCE(t1.is_allow_walking_meals, 1) AS isAllowWalkingMeals,
 		        t1.is_waive_MP AS isWaiveMP,
 		        t1.is_no_billing_cutoffs AS isNoBillingCutOffs,
