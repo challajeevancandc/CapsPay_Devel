@@ -9,6 +9,7 @@ public class ClientDto implements Serializable {
     private Integer clientId;
     private String clientName;
     private String clientType;
+    private Integer clientTypeId;
     private Integer trackingKeySetId;
     private String wcompTypeCode;
     private Integer departmentId;
@@ -26,6 +27,7 @@ public class ClientDto implements Serializable {
     private Integer useCostcodeMapping;
     private Integer allowClientUse;
     private String projectSpecialRule;
+    private Integer projectSpecialRuleId;
     private Integer hideGrossFromProjectUser;
     private Date startOfProducersWeek;
     private Date startOfWorkPeriod;
@@ -92,7 +94,15 @@ public class ClientDto implements Serializable {
 	this.clientType = clientType;
     }
 
-    public Integer getTrackingKeySetId() {
+    public Integer getClientTypeId() {
+		return clientTypeId;
+	}
+
+	public void setClientTypeId(Integer clientTypeId) {
+		this.clientTypeId = clientTypeId;
+	}
+
+	public Integer getTrackingKeySetId() {
 	return trackingKeySetId;
     }
 
@@ -228,7 +238,15 @@ public class ClientDto implements Serializable {
 	this.projectSpecialRule = projectSpecialRule;
     }
 
-    public Integer getHideGrossFromProjectUser() {
+    public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
+	}
+
+	public Integer getHideGrossFromProjectUser() {
 	return hideGrossFromProjectUser;
     }
 

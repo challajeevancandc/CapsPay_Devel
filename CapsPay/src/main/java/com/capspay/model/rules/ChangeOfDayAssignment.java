@@ -53,11 +53,11 @@ public class ChangeOfDayAssignment implements Serializable {
 	@Column(name = "Is_Prod")
 	private String prod;
 
-	@Column(name = "Budget")
-	private String budget;
+	@Column(name = "Budget_Type_Id")
+	private Integer budgetTypeId;
 
-	@Column(name = "Project_Category")
-	private String projectCategory;
+	@Column(name = "Project_Category_Id")
+	private Integer projectCategoryId;
 
 	@Column(name = "Project_Special_Rule")
 	private String projectSpecialRule;
@@ -166,20 +166,20 @@ public class ChangeOfDayAssignment implements Serializable {
 		this.prod = prod;
 	}
 
-	public String getBudget() {
-		return budget;
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
 	}
 
-	public void setBudget(String budget) {
-		this.budget = budget;
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 
-	public String getProjectCategory() {
-		return projectCategory;
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
 	}
 
-	public void setProjectCategory(String projectCategory) {
-		this.projectCategory = projectCategory;
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
 	}
 
 	public String getProjectSpecialRule() {

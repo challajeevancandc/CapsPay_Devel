@@ -64,17 +64,17 @@ public class Project implements Serializable {
 	@Column(name = "Contact_Email")
 	private String contactEmail;
 
-	@Column(name = "Contract_Type")
-	private String contractType;
+	@Column(name = "Contract_Type_Id")
+	private Integer contractTypeId;
 
-	@Column(name = "Budget")
-	private String budget;
+	@Column(name = "Budget_Type_Id")
+	private Integer budgetTypeId;
 
-	@Column(name = "Project_Category")
-	private String projectCategory;
+	@Column(name = "Project_Category_Id")
+	private Integer projectCategoryId;
 
-	@Column(name = "Project_Special_Rule")
-	private String projectSpecialRule;
+	@Column(name = "Project_Special_Rule_Id")
+	private String projectSpecialRuleId;
 
 	@Column(name = "Start_Of_Producers_Week")
 	private String startOfProducersWeek;
@@ -118,7 +118,7 @@ public class Project implements Serializable {
 	@Column(name = "Is_Use_Costcode_Mapping")
 	private int isUseCostCodeMapping;
 
-	@Column(name = "Dept_Lkp_Id")
+	@Column(name = "Department_Id")
 	private Integer departmentId;
 
 	@Column(name = "Default_Work_Zone")
@@ -349,36 +349,36 @@ public class Project implements Serializable {
 		this.contactEmail = contactEmail;
 	}
 
-	public String getContractType() {
-		return contractType;
+	public Integer getContractTypeId() {
+		return contractTypeId;
 	}
 
-	public void setContractType(String contractType) {
-		this.contractType = contractType;
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
-	public String getBudget() {
-		return budget;
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
 	}
 
-	public void setBudget(String budget) {
-		this.budget = budget;
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 
-	public String getProjectCategory() {
-		return projectCategory;
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
 	}
 
-	public void setProjectCategory(String projectCategory) {
-		this.projectCategory = projectCategory;
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
 	}
 
-	public String getProjectSpecialRule() {
-		return projectSpecialRule;
+	public String getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
 	}
 
-	public void setProjectSpecialRule(String projectSpecialRule) {
-		this.projectSpecialRule = projectSpecialRule;
+	public void setProjectSpecialRuleId(String projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 	public String getStartOfProducersWeek() {

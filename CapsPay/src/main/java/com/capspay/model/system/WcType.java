@@ -33,8 +33,8 @@ public class WcType implements Serializable {
 	@Column(name = "Description")
 	private String description;
 
-	@Column(name = "Contract_Type")
-	private String contractType;
+	@Column(name = "Contract_Type_Id")
+	private Integer contractTypeId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -73,12 +73,12 @@ public class WcType implements Serializable {
 		this.workersCompensationType = workersCompensationType;
 	}
 
-	public String getContractType() {
-		return contractType;
+	public Integer getContractTypeId() {
+		return contractTypeId;
 	}
 
-	public void setContractType(String contractType) {
-		this.contractType = contractType;
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
 	}
 
 	public Integer getDeleted() {

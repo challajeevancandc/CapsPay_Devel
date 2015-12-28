@@ -30,8 +30,8 @@ public class Client implements Serializable {
 	@Column(name = "Client_Name")
 	private String clientName;
 
-	@Column(name = "Client_Type")
-	private String clientType;
+	@Column(name = "Client_Type_Id")
+	private String clientTypeId;
 
 	@Column(name = "Tracking_Key_Set_Id")
 	private Integer trackingKeySetId;
@@ -39,7 +39,7 @@ public class Client implements Serializable {
 	@Column(name = "Wcomp_Type_Code")
 	private String wcompTypeCode;
 
-	@Column(name = "Dept_Lkp_Id")
+	@Column(name = "Department_Id")
 	private Integer departmentId;
 
 	@Column(name = "User_Id_Prefix")
@@ -78,8 +78,8 @@ public class Client implements Serializable {
 	@Column(name = "Is_Allow_Client_Use")
 	private Integer allowClientUse;
 
-	@Column(name = "Project_Special_Rule")
-	private String projectSpecialRule;
+	@Column(name = "Project_Special_Rule_Id")
+	private Integer projectSpecialRuleId;
 
 	@Column(name = "Is_Hide_Gross_From_Project_User")
 	private Integer hideGrossFromProjectUser;
@@ -211,12 +211,12 @@ public class Client implements Serializable {
 		this.clientName = clientName;
 	}
 
-	public String getClientType() {
-		return clientType;
+	public String getClientTypeId() {
+		return clientTypeId;
 	}
 
-	public void setClientType(String clientType) {
-		this.clientType = clientType;
+	public void setClientTypeId(String clientTypeId) {
+		this.clientTypeId = clientTypeId;
 	}
 
 	public Integer getTrackingKeySetId() {
@@ -339,12 +339,12 @@ public class Client implements Serializable {
 		this.allowClientUse = allowClientUse;
 	}
 
-	public String getProjectSpecialRule() {
-		return projectSpecialRule;
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
 	}
 
-	public void setProjectSpecialRule(String projectSpecialRule) {
-		this.projectSpecialRule = projectSpecialRule;
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 	public Integer getHideGrossFromProjectUser() {

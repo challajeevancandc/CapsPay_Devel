@@ -25,9 +25,13 @@ public class ProjectDto implements Serializable {
 	private String contactPhone;
 	private String contactEmail;
 	private String contractType;
+	private Integer contractTypeId;
 	private String budget;
+	private Integer budgetTypeId;
 	private String projectCategory;
+	private Integer projectCategoryId;
 	private String projectSpecialRule;
+	private Integer projectSpecialRuleId;
 
 	private String startOfProducersWeek;
 	private String principalPhotoStartDate;
@@ -256,12 +260,28 @@ public class ProjectDto implements Serializable {
 		this.contractType = contractType;
 	}
 
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
+	}
+
 	public String getBudget() {
 		return budget;
 	}
 
 	public void setBudget(String budget) {
 		this.budget = budget;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 
 	public String getProjectCategory() {
@@ -272,12 +292,28 @@ public class ProjectDto implements Serializable {
 		this.projectCategory = projectCategory;
 	}
 
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
+
 	public String getProjectSpecialRule() {
 		return projectSpecialRule;
 	}
 
 	public void setProjectSpecialRule(String projectSpecialRule) {
 		this.projectSpecialRule = projectSpecialRule;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 	public String getStartOfProducersWeek() {

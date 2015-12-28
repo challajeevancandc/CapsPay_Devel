@@ -91,12 +91,6 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 					xtype : 'rownumberer',
 					width : 40
 				}, {
-					text : 'Contract Union Deduction Id',
-					dataIndex : 'contractUnionDeductionId',
-					minWidth : 100,
-					hidden : true,
-					flex : 1
-				}, {
 					text : 'Priority',
 					dataIndex : 'priority',
 					minWidth : 100,
@@ -121,13 +115,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 					text : 'Rate',
 					dataIndex : 'calculateRate',
 					minWidth : 80
-				}, {
-					text : 'Contract Id',
-					dataIndex : 'contractId',
-					minWidth : 100,
-					hidden : true,
-					flex : 1
-				}, {
+				},  {
 					text : 'YTD Limit',
 					dataIndex : 'capYtdAmount',
 					minWidth : 80

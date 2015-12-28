@@ -5,19 +5,19 @@
 <mapper namespace="reportGroupDetailSqlMap">
     
     <select id="getReportGroupDetailList" parameterType ="java.util.Map" resultType="com.capspay.dto.reports.ReportGroupDetailDto">
-		SELECT  t1.report_group_detail_id AS reportGroupDetailId ,
-		        t1.report_group_id AS reportGroupId ,
-		        t1.report_id AS reportId ,
-		        t3.report_code AS reportCode ,
-		        t3.report_name AS reportName ,
-		        t1.is_break_cost_code AS isBreakCostCode ,
-		        t1.report_order AS reportOrder ,
-		        t1.invoice_copies AS invoiceCopies ,
-		        t1.is_edit_copies AS editCopies ,
-		        t1.is_batch_copies AS batchCopies ,
-		        t1.updated_on AS updateDatetime ,
-		        t1.is_deleted AS deleted ,
-		        t1.update_count AS updateCount ,
+		SELECT  t1.report_group_detail_id AS reportGroupDetailId,
+		        t1.report_group_id AS reportGroupId,
+		        t1.report_id AS reportId,
+		        t3.report_code AS reportCode,
+		        t3.report_name AS reportName,
+		        t1.is_break_cost_code AS isBreakOnCostCode,
+		        t1.report_order AS reportOrder,
+		        t1.invoice_copies AS invoiceCopies,
+		        t1.is_edit_copies AS editCopies,
+		        t1.is_batch_copies AS batchCopies,
+		        t1.updated_on AS updateDatetime,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
 		        t2.user_id AS userId
 		FROM    capspay.rp_report_group_detail t1
 		        LEFT OUTER JOIN capspay.rp_report t3 ON t1.report_id = t3.report_id
@@ -25,19 +25,19 @@
 		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
 		WHERE   t1.is_deleted = 0
 		        AND t1.report_group_id = #{reportGroupId}
-		ORDER BY t1.report_order ,
+		ORDER BY t1.report_order,
 		        t3.report_name;    
 	 </select>
 	 <select id="getReportsComboList" resultType="com.capspay.dto.combo.ReportsComboDto">
-		SELECT  t1.report_id AS reportId ,
-		        t1.report_name AS reportName ,
-		        t1.report_code AS reportCode ,
-		        t1.is_kodak_report AS isKodakReport ,
-		        t1.is_usercol AS isUsercol ,
-		        t1.is_exportpdf AS isExportpdf ,
-		        COALESCE(t1.export_dir, '') AS exportDir ,
-		        t1.is_deleted AS deleted ,
-		        t1.update_count AS updateCount ,
+		SELECT  t1.report_id AS reportId,
+		        t1.report_name AS reportName,
+		        t1.report_code AS reportCode,
+		        t1.is_kodak_report AS isKodakReport,
+		        t1.is_usercol AS isUsercol,
+		        t1.is_exportpdf AS isExportpdf,
+		        COALESCE(t1.export_dir, '') AS exportDir,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser
 		FROM    capspay.rp_param p
 		        INNER JOIN capspay.rp_report_param rp ON p.param_id = rp.param_id
