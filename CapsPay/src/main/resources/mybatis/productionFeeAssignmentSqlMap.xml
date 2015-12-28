@@ -13,6 +13,7 @@
                 t1.is_prod AS prod ,
                 bt.budget_type AS budget ,
                 bt.budget_type_id AS budgetTypeId,
+                pc.project_category_id AS projectCategoryId,
                 COALESCE(pc.project_category, '') AS projectCategory ,
                 COALESCE(t1.work_status, '') AS workStatus ,
                 COALESCE(t1.work_status_desc, '') AS workStatusDescription ,
