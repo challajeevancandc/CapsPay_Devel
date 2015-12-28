@@ -21,8 +21,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	
 	onFringeRuleSelect : function(cmb, rec, eOpts) {
 		//reset the view fields
-		var fringeRuleId = this.lookupReference('gridFringeRuleCmb');
-		var fringeLineStore = this.getStore('fringeRuleLinesList');
+		var me = this;
+		me.resetFormFields(me.lookupReference('fringeRuleLinesForm'));
+		var fringeRuleId = me.lookupReference('gridFringeRuleCmb');
+		var fringeLineStore = me.getStore('fringeRuleLinesList');
 		if (fringeRuleId.getValue()) {
 			// To populate Union Local Combo based on contractID
 			fringeLineStore.getProxy().setExtraParams({

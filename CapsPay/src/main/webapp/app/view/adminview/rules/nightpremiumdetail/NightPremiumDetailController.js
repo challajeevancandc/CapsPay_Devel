@@ -15,13 +15,15 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailCo
 	
 	// On Selecting Night Premium
 	onNightPremiumSelect : function(combo, rec, eOpts) {
-		var store = this.getStore('nightPremiumDetailList');
+		var me = this;
+		me.resetFormFields(me.lookupReference('nightPremiumDetailForm'));
+		var store = me.getStore('nightPremiumDetailList');
 		store.getProxy().setExtraParams({
 			nightPremiumId : combo.getValue()
 		});
 		store.load();
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
