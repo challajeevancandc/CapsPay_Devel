@@ -8,6 +8,7 @@
       SELECT    t1.ax_work_comp_def_id AS workersCompensationId,
                 t1.work_comp_type AS workersCompensationType,
                 t1.description AS description,
+                hct.contract_type_id AS contractTypeId,
                 hct.contract_type AS contractType,
                 t1.is_deleted AS deleted,
                 t1.update_count AS updateCount,

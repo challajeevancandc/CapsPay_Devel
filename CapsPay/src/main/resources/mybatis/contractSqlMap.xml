@@ -17,6 +17,7 @@
         SELECT  t1.contract_id AS contractId,
                 t1.contract_name AS contractName,
                 t1.description AS description,
+                ct.contract_type_id AS contractTypeId,
                 ct.contract_type AS contractType,
                 t1.is_gold_time_supported AS goldTimeSupported,
                 t1.time_rounding_day_mins AS timeRoundingDayMins,
@@ -52,6 +53,7 @@
 	<select id="getContractComboListForClient" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ContractComboDto">
 		SELECT  t1.contract_id AS contractId ,
 		        t1.contract_name AS contractName ,
+		        ct.contract_type_id AS contractTypeId,
 		        ct.contract_type AS contractType ,
 		        t1.is_hide_drive_time AS isHideDriveTime ,
 		        t1.is_deleted AS deleted ,
@@ -69,6 +71,7 @@
 		UNION
 		SELECT  t1.contract_id AS contractId ,
 		        t1.contract_name AS contractName ,
+		        ct.contract_type_id AS contractTypeId,
 		        ct.contract_type AS contractType ,
 		        t1.is_hide_drive_Time AS isHideDriveTime ,
 		        t1.is_deleted AS deleted ,
@@ -89,7 +92,8 @@
 	
 	<select id="getContractTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ContractTypeComboDto">
 		SELECT  DISTINCT
-		        ct.contract_type AS contractType
+		        ct.contract_type AS contractType,
+		        ct.contract_type_id AS contractTypeId
 		FROM    capspay.hg_contract co
 				LEFT JOIN capspay.hg_contract_type ct ON co.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 		        LEFT OUTER JOIN capspay.cl_client_contract cc ON cc.contract_id = co.contract_id
