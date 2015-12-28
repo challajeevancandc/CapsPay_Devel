@@ -58,9 +58,6 @@ public class ClientOtherPayCostCode implements Serializable {
 	@Column(name = "Is_Prod")
 	private String prod;
 
-	@Column(name = "Budget")
-	private String budget;
-
 	@Column(name = "Tk1_Val")
 	private String tk1Value;
 
@@ -200,14 +197,6 @@ public class ClientOtherPayCostCode implements Serializable {
 
 	public void setProd(String prod) {
 		this.prod = prod;
-	}
-
-	public String getBudget() {
-		return budget;
-	}
-
-	public void setBudget(String budget) {
-		this.budget = budget;
 	}
 
 	public String getTk1Value() {

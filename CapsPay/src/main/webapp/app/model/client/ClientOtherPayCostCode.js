@@ -53,6 +53,10 @@ Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 				type : 'string'
 			},
 			{
+				name : 'budgetTypeId',
+				type : 'int'
+			},
+			{
 				name : 'workZone',
 				type : 'string'
 			},
