@@ -10,6 +10,7 @@
           ,t1.is_prod AS prod
           ,bt.budget_type as budget
           ,bt.budget_type_id AS budgetTypeId
+          ,pc.project_category_id AS projectCategoryId
           ,COALESCE(pc.project_category,'') AS projectCategory
           ,COALESCE(t1.union_contract_id,'') AS contractUnionId
           ,COALESCE(t5.union_id,'') AS unionId
@@ -65,6 +66,7 @@
           ,t1.is_prod AS prod
           ,bt.budget_type as budget
           ,bt.budget_type_id AS budgetTypeId
+          ,pc.project_category_id AS projectCategoryId
           ,COALESCE(pc.project_category,'') AS projectCategory
           ,COALESCE(t1.union_contract_id,'') AS contractUnionId
           ,COALESCE(t5.union_id,'') AS unionId

@@ -8,6 +8,7 @@
           SELECT    t1.client_id AS clientId,
                     t1.client_name AS clientName,
                     clt.client_type AS clientType,
+                    clt.client_type_id AS clientTypeId,
                     t1.tracking_key_set_id AS trackingKeySetId,
                     t1.wcomp_type_code AS wcompTypeCode,
                     t1.user_id_prefix AS userIdPrefix,
@@ -61,7 +62,7 @@
                     t1.is_sick_time_accrual AS isSickTimeAccrual,
                     t1.is_egnyte,
                     t2.user_id AS updateUserId,
-                    t1.department_id AS departmentId,
+                    dpt.department_id AS departmentId,
             		dpt.department_name AS amDepartment,
                     ISNULL(t3.projectCount, 0) AS projectCount,
                     ISNULL(t4.invoicecount, 0) AS invoiceCount

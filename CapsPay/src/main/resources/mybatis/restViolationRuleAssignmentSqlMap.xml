@@ -13,6 +13,7 @@
 				COALESCE(t1.prior_day_elapsed_hrs, '0') AS priorDayElapsedHours,
 				COALESCE(t1.day_number, '') AS dayNumber,
 				COALESCE(t1.day_of_week, '') AS dayOfWeek,
+				pc.project_category_id AS projectCategoryId,
 				COALESCE(pc.project_category, '') AS projectCategory,
 				COALESCE(t1.union_contract_id, '') AS contractUnionId,
 				COALESCE(t5.union_id, '') AS unionId,
