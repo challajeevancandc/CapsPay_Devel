@@ -36,6 +36,7 @@ public class UserDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private String updatedUserId;
 
 	// Security Questions
 	private String securityAnswerSalt;
@@ -437,6 +438,14 @@ public class UserDto implements Serializable {
 
 	public void setSecuredToken(String securedToken) {
 		this.securedToken = securedToken;
+	}
+
+	public String getUpdatedUserId() {
+		return updatedUserId;
+	}
+
+	public void setUpdatedUserId(String updatedUserId) {
+		this.updatedUserId = updatedUserId;
 	}
 
 }

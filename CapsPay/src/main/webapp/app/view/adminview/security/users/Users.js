@@ -110,12 +110,12 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 			dataIndex : 'projectName'
 		},
 		{
-			text : 'IdOffice',
+			text : 'OfficeId',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'officeId'
 		}, {
-			text : 'IdClient',
+			text : 'ClientId',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'clientId'
