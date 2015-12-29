@@ -202,5 +202,37 @@ public class MPRuleAssignment implements Serializable {
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
+	}
+
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
+	}
 	
 }

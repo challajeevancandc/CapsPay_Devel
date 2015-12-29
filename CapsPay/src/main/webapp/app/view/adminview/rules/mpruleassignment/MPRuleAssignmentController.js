@@ -288,6 +288,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
+		var me = this;
 		this.currentForm = this.lookupReference('mpRuleAssignmentForm');
 		this.currentGrid = this.lookupReference('mpRuleAssignmentGrid');
 		
@@ -295,6 +296,9 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.contractId = contractId;
 		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
+		formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
+		formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
+		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
 		if(this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
 			formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
 		} else {
