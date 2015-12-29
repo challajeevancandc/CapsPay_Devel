@@ -18,6 +18,10 @@ Ext.define('CapsPay.model.system.WorkStatus', {
 				type : 'string'
 			},
 			{
+				name : 'contractTypeId',
+				type : 'int'
+			},
+			{
 				name : 'unionLocalId',
 				type : 'int'
 			},

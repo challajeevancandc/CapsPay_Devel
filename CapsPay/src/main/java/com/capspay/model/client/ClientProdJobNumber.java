@@ -8,8 +8,6 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 
@@ -19,11 +17,11 @@ import javax.persistence.Table;
  * 
  */
 
-@NamedQueries({
+/*@NamedQueries({
 	@NamedQuery(name = "ClientProdJobNumber.getClientProdJobNumberList", 
 			query="SELECT c FROM ClientProdJobNumber c WHERE c.deleted = 0 AND c.clientId=:clientId") 
 	                      
-})
+})*/
 
 @Entity
 @Table(name = "Cl_Client_Prod_Job_Num")
@@ -31,7 +29,7 @@ public class ClientProdJobNumber implements Serializable {
 
 	private static final long serialVersionUID = -5855875126572758973L;
 
-	public static String GET_CLIENT_PROD_JOB_NUM_LIST = "ClientProdJobNumber.getClientProdJobNumberList";
+//	public static String GET_CLIENT_PROD_JOB_NUM_LIST = "ClientProdJobNumber.getClientProdJobNumberList";
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Client_Prod_Job_Num_Id")

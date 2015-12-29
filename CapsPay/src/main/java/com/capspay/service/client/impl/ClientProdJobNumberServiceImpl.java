@@ -37,14 +37,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 	public List<ClientProdJobNumberDto> getClientProdJobNumberList(final Integer clientId) throws Exception {
 		logger.info("ClientProdJobNumberServiceImpl -> getClientProdJobNumberList");
 		try {
-			List<ClientProdJobNumber> clientProdJobNumberList = clientProdJobNumberDao.getClientProdJobNumberList(clientId);
-			List<ClientProdJobNumberDto> result = new ArrayList<ClientProdJobNumberDto>();
-			for (ClientProdJobNumber clientProdJobNumber : clientProdJobNumberList) {
-				ClientProdJobNumberDto clientProdJobNumberDto = new ClientProdJobNumberDto();
-				BeanUtils.copyProperties(clientProdJobNumber, clientProdJobNumberDto);
-				result.add(clientProdJobNumberDto);
-			}
-			return result;
+			return clientProdJobNumberDao.getClientProdJobNumberList(clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

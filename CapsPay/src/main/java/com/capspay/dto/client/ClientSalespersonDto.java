@@ -18,8 +18,8 @@ public class ClientSalespersonDto implements Serializable {
 	private BigDecimal rateYear2;
 	private BigDecimal rateYear3;
 	private String effectiveDate;
-	private Integer deleted = 0;
-	private Integer updateCount = 0;
+	private Integer deleted;
+	private Integer updateCount;
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Integer updateUser;

@@ -15,29 +15,33 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonCon
 					alias : 'controller.client-clientsalesperson-viewctrl',
 					
 					populateClientSalespersonListBasedUponClient : function() {
+						var me = this;
 						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-						var clientSalespersonListStore = this.getStore('clientSalespersonList');
+						var clientSalespersonListStore = me.getStore('clientSalespersonList');
 						// load cost group combo based on eor selection header combo
 						Helper.getStoreRecordsBasedUponId(clientSalespersonListStore, clientCmb);
 					},
 					
 					// For  salesperson combo store
 					onSalespersonSelect : function(field, newValue, oldValue) {
-						this.lookupReference('txtSalespersonCode').setValue(field.getSelectedRecord().get('salespersonCode'));
+						var me = this;
+						me.lookupReference('txtSalespersonCode').setValue(field.getSelectedRecord().get('salespersonCode'));
 					},
 					
 					// Saving/Updating the form
 					onSaveBtnClick : function(btn) {
-						this.currentForm = this.lookupReference('clientSalespersonForm');
-						this.currentGrid = this.lookupReference('clientSalespersonGrid');
+						var me = this;
+						me.currentForm = me.lookupReference('clientSalespersonForm');
+						me.currentGrid = me.lookupReference('clientSalespersonGrid');
 						var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-						var formFieldValues = this.currentForm.getValues();
+						var formFieldValues = me.currentForm.getValues();
+						formFieldValues.salespersonName = me.lookupReference('salesPersonCmb').getRawValue(); 
 						formFieldValues.clientId = clientHeaderCmb.getValue();
-						if(this.currentForm.isValid()){
+						if(me.currentForm.isValid()){
 							if (formFieldValues.clientSalespersonId != null && formFieldValues.clientSalespersonId != '') { // update the record
-								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 							} else { // new record saving
-								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 							}
 						}
 					}

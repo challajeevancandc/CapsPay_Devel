@@ -2,14 +2,14 @@ package com.capspay.dao.client;
 
 import java.util.List;
 
+import com.capspay.dto.client.ClientSalespersonDto;
 import com.capspay.model.client.ClientSalesperson;
-import com.capspay.model.setup.Salesperson;
 
 public interface ClientSalespersonDao {
 	
-	List<ClientSalesperson> getClientSalespersonList(final Integer clientId);
+	List<ClientSalespersonDto> getClientSalespersonList(final Integer clientId);
 
 	ClientSalesperson saveOrUpdateClientSalesperson(ClientSalesperson clientSalesperson);
 	
-	Salesperson getSalespersonById(final Integer salespersonId);
+//	Salesperson getSalespersonById(final Integer salespersonId);
 }

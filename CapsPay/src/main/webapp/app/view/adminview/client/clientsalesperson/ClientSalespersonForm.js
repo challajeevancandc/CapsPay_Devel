@@ -54,6 +54,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		displayField : 'name',
 		queryMode : 'local',
 		name : 'salespersonId',
+		reference : 'salesPersonCmb',
 		listeners : {
 			select : 'onSalespersonSelect'
 		}
