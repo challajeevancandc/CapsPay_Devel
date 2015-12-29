@@ -115,10 +115,11 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 									minWidth : 300
 								},
 								maxWidth : 400,
-								valueField : 'value',
+								valueField : 'lookupId',
 								displayField : 'value',
 								queryMode : 'local',
-								name : 'budget'
+								reference : 'budgetCombo',
+								name : 'budgetTypeId'
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
@@ -134,20 +135,22 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								bind : {
 									store : '{specialRuleComboList}'
 								},
+								reference : 'projectSpecialRuleCombo',
 								name : 'projectSpecialRule'
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
 								fieldLabel : 'Project Category',
 								anchor : '30%',
-								valueField : 'value',
+								valueField : 'lookupId',
 								displayField : 'value',
 								queryMode : 'local',
 								maxWidth : 300,
 								bind : {
 									store : '{projectCategoryComboList}'
 								},
-								name : 'projectCategory'
+								reference : 'projectCategoryCombo',
+								name : 'projectCategoryId'
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,

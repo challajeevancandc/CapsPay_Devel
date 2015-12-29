@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 			}
 		},
 		// Budget combo list from lookup by BUDGET
-		budgetList:{
+		budgetList : {
 			model:'CapsPay.model.system.LookUpTable',
 			autoLoad: true,
 			proxy: {
