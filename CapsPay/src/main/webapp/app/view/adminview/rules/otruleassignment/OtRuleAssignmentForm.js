@@ -106,16 +106,17 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 					minWidth : 300
 				},
 				maxWidth : 400,
-				valueField : 'value',
+				valueField : 'lookupId',
 				displayField : 'value',
 				queryMode : 'local',
-				name : 'budget'
+				name : 'budgetTypeId',
+				reference : 'budgetCmb'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'value',
-				valueField : 'value',
+				valueField : 'lookupId',
 				fieldLabel : 'Special Rule',
 				anchor : '100%',
 				maxWidth : 325,
@@ -126,7 +127,8 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				bind : {
 					store : '{specialRuleComboList}'
 				},
-				name : 'projectSpecialRule'
+				name : 'projectSpecialRuleId',
+				reference : 'projectSpecialRuleCmb'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -149,7 +151,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				selectOnFocus : true,
 				fieldLabel : 'Project Category',
 				anchor : '100%',
-				valueField : 'value',
+				valueField : 'lookupId',
 				displayField : 'value',
 				queryMode : 'local',
 				forceSelection : true,
@@ -157,7 +159,8 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				bind : {
 					store : '{projectCategoryComboList}'
 				},
-				name : 'projectCategory'
+				name : 'projectCategoryId',
+				reference : 'projectCategoryCmb'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,

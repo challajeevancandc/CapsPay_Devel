@@ -308,6 +308,9 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 			formFieldValues.occupationCode = me.lookupReference('scheduleOccupationCmb').getRawValue();
 			formFieldValues.otRuleName = me.lookupReference('otRuleCmb').getRawValue();
 			formFieldValues.contractId = contractId;
+			formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
+			formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
+			formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
 			if (me.currentForm.isValid() && me.isValidContent()) {
 				// update the record
 				if (formFieldValues.otRuleAssignmentId != null && formFieldValues.otRuleAssignmentId != '') { 
