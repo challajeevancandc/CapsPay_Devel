@@ -115,6 +115,7 @@
 		<mapper resource="mybatis/projectEmployeeSqlMap.xml"/>
 		<mapper resource="mybatis/officeSqlMap.xml"/>
 		<mapper resource="mybatis/preInvoiceAuditSqlMap.xml"/>
+		<mapper resource="mybatis/eorEmployeeSqlMap.xml"/>
 		
 	</mappers>
 	
