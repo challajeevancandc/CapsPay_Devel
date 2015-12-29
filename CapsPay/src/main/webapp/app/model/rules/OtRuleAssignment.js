@@ -68,8 +68,20 @@ Ext.define('CapsPay.model.rules.OtRuleAssignment', {
 				type : 'string'
 			},
 			{
+				name : 'budgetTypeId',
+				type : 'int'
+			},
+			{
+				name : 'projectCategoryId',
+				type : 'int'
+			},
+			{
 				name : 'projectCategory',
 				type : 'string'
+			},
+			{
+				name : 'projectSpecialRuleId',
+				type : 'int'
 			},
 			{
 				name : 'projectSpecialRule',
