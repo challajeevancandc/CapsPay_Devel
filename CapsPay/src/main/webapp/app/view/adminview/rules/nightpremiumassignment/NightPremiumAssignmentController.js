@@ -308,6 +308,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					
 					// saving/updating the form
 					onSaveBtnClick : function(btn) {
+						var me = this;
 						this.currentForm = this.lookupReference('nightPremiumAssignmentForm');
 						this.currentGrid = this.lookupReference('nightPremiumAssignmentGrid');
 
@@ -315,6 +316,9 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						var formFieldValues = this.currentForm.getValues();
 						formFieldValues.contractId = contractId;
 						formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
+						formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
+						formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
+						formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
 						if(this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()){
 							formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
 						} else {

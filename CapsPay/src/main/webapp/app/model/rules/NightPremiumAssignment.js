@@ -58,6 +58,10 @@ Ext.define('CapsPay.model.rules.NightPremiumAssignment', {
 				type : 'string'
 			},
 			{
+				name : 'budgetTypeId',
+				type : 'int'
+			},
+			{
 				name : 'budget',
 				type : 'string'
 			},
@@ -67,8 +71,16 @@ Ext.define('CapsPay.model.rules.NightPremiumAssignment', {
 				type : 'string'
 			},
 			{
+				name : 'projectCategoryId',
+				type : 'int'
+			},
+			{
 				name : 'projectCategory',
 				type : 'string'
+			},
+			{
+				name : 'projectSpecialRuleId',
+				type : 'int'
 			},
 			{
 				name : 'projectSpecialRule',
