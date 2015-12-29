@@ -101,7 +101,8 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Default Rate',
 				maxWidth : 250,
-				name : 'defaultRate'
+				name : 'defaultRate',
+				renderer:  Ext.util.Format.numberRenderer('0.000000')
 			} ]
 		}, 
 		{
