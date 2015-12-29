@@ -302,7 +302,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractId = contractId;
 		formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
-		if(this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
+		if(me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
 			formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
 		} else {
 			formFieldValues.scheduleName = "";
