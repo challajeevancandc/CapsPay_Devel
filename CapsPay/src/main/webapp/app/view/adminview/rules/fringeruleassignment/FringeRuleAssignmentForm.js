@@ -113,23 +113,21 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Budget',
-						valueField : 'value',
+						valueField : 'lookupId',
 						displayField : 'value',
 						queryMode : 'local',
 						maxWidth : 300,
 						bind : {
 							store : '{budgetList}'
 						},
-//						listConfig : {
-//							minWidth : 200
-//						},
-						name : 'budget'
+						reference : 'budgetCombo',
+						name : 'budgetTypeId'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						queryMode : 'local',
 						displayField : 'value',
-						valueField : 'value',
+						valueField : 'lookupId',
 						fieldLabel : 'Special Rule',
 						anchor : '100%',
 						maxWidth : 300,
@@ -139,20 +137,22 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						bind : {
 							store : '{specialRuleComboList}'
 						},
-						name : 'projectSpecialRule'
+						reference : 'projectSpecialRuleCombo',
+						name : 'projectSpecialRuleId'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Project Category',
 						anchor : '30%',
-						valueField : 'value',
+						valueField : 'lookupId',
 						displayField : 'value',
 						queryMode : 'local',
 						maxWidth : 300,
 						bind : {
 							store : '{projectCategoryComboList}'
 						},
-						name : 'projectCategory'
+						reference : 'projectCategoryCombo',
+						name : 'projectCategoryId'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
@@ -301,7 +301,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',
-					margin : '0 0 0 0',
+					margin : '0 0 0 10',
 					labelWidth : 15,
 					fieldLabel : ' @ '
 				}, {

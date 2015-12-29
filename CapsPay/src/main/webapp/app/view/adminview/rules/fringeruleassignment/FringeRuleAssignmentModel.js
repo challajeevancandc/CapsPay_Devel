@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				},
 
 				// Budget combo list from lookup by BUDGET
-				budgetList:{
+				budgetList : {
 					model:'CapsPay.model.system.LookUpTable',
 					autoLoad: true,
 					proxy: {
