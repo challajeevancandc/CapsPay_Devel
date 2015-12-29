@@ -44,12 +44,24 @@ Ext.define('CapsPay.model.rules.MPRuleAssignment', {
 				type : 'string'
 			},
 			{
+				name : 'budgetTypeId',
+				type : 'int'
+			},
+			{
 				name : 'budget',
 				type : 'string'
 			},
 			{
+				name : 'projectCategoryId',
+				type : 'int'
+			},
+			{
 				name : 'projectCategory',
 				type : 'string'
+			},
+			{
+				name : 'projectSpecialRuleId',
+				type : 'int'
 			},
 			{
 				name : 'projectSpecialRule',
