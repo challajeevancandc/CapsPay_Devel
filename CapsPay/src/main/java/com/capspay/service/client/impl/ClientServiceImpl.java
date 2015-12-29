@@ -72,15 +72,15 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			StringBuilder sortParams = new StringBuilder();
 			
 			if ("clientName".equalsIgnoreCase(sortColumn)) {
-				sortParams.append("t1.client_name " + sortOrder + ", t1.client_type");
-			} else {
+				sortParams.append("t1.client_name " + sortOrder /*+ ", t1.client_type"*/);
+			} /*else {
 				if ("clientType".equalsIgnoreCase(sortColumn)) {
 					sortParams.append("t1.client_type " + sortOrder + ", t1.client_name");
 				}
 				else {
-					sortParams.append(/*"t1.am_dept " + sortOrder + ",*/ " t1.client_name");
+					sortParams.append("t1.am_dept " + sortOrder + ", " t1.client_name");
 				}
-			}
+			}*/
 
 			StringBuilder filterParams = getFilterParams(filterParam);
 

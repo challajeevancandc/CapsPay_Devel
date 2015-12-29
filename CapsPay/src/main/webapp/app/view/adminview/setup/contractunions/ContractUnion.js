@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 			labelSeparator : '',
 			valueField : 'contractId',
 			displayField : 'contractName',
+			forceSelection : true,
 			emptyText : 'Select Contract...',
 			reference : 'gridContractNameCombo',
 			queryMode : 'local',

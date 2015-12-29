@@ -114,10 +114,12 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 				}, {
 					text : 'Rate',
 					dataIndex : 'calculateRate',
+					renderer:  Ext.util.Format.numberRenderer('0.000000'),
 					minWidth : 80
 				},  {
 					text : 'YTD Limit',
 					dataIndex : 'capYtdAmount',
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					minWidth : 80
 				}, {
 					text : 'Active',

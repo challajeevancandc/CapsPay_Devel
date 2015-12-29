@@ -50,7 +50,7 @@ Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
 				type : 'int'
 			}, {
 				name : 'accrualRate',
-				type : 'int'
+				type : 'float'
 			}, {
 				name : 'maximumAccrualPerYear',
 				type : 'int'

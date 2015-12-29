@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 		}, {
 			text : 'AM Dept',
 			minWidth:150,
-			dataIndex : 'amDept'
+			dataIndex : 'amDepartment'
 		}, {
 			text : 'User ID Prefix',
 			minWidth:150,

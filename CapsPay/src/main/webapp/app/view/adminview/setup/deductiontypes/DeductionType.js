@@ -41,6 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			fieldLabel : 'Deduction Class',
 			cls : 'tbLblCls',
 			labelSeparator : '',
+			forceSelection : true,
 			valueField : 'deductionClassId',
 			displayField : 'description',
 			reference : 'gridDeductionClassCmb',
@@ -84,11 +85,13 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			text : 'CapWorkPeriodAmt',
 			minWidth : 200,
 			hidden : true,
-			dataIndex : 'capWorkPeriodAmount'
+			dataIndex : 'capWorkPeriodAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Calc Rate',
 			minWidth : 100,
-			dataIndex : 'calculateRate'
+			dataIndex : 'calculateRate',
+			renderer:  Ext.util.Format.numberRenderer('0.000000')
 		}, {
 			text : 'Calc On',
 			minWidth : 100,
@@ -115,22 +118,26 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			text : 'CapLifeTimeAmt',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'capLifeTimeAmount'
+			dataIndex : 'capLifeTimeAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'CapYtdAmt',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'capYtdAmount'
+			dataIndex : 'capYtdAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'CapMonthAmt',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'capMonthAmount'
+			dataIndex : 'capMonthAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'CapCheckAmt',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'capCheckAmount'
+			dataIndex : 'capCheckAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'IsUnionDeduction',
 			minWidth : 150,
