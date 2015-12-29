@@ -48,17 +48,13 @@ public class ContractController extends ErrorHandlingController {
 	ContractDto saveOrUpdateContract(@RequestBody ContractDto contractDto) throws Exception {
 		logger.info("ContractController -> saveOrUpdateContract");
 		try {
-			contractDto = this.contractService
-					.saveOrUpdateContract(contractDto);
+			contractDto = this.contractService.saveOrUpdateContract(contractDto);
 			if (contractDto.getUpdateCount() == -1) {
-				contractDto
-						.setMessage("The contract already exists in the contract list - can not add.");
+				contractDto.setMessage("The contract already exists in the contract list - can not add.");
 			} else if (contractDto.getUpdateCount() == -2) {
-				contractDto
-						.setMessage("Can not delete contract- it is assigned to some employee.");
+				contractDto.setMessage("Can not delete contract- it is assigned to some employee.");
 			} else if (contractDto.getUpdateCount() == -3) {
-				contractDto
-						.setMessage("Someone updated the record, Please refresh before doing anything.");
+				contractDto.setMessage("Someone updated the record, Please refresh before doing anything.");
 			} else {
 				contractDto.setMessage(ApplicationConstants.EMPTY_STRING);
 			}
@@ -70,15 +66,9 @@ public class ContractController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractController/getContractComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractComboDto> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2) throws Exception {
+	List<ContractComboDto> getContractComboList() throws Exception {
 		logger.info("ContractController -> getContractComboList");
-		List<ContractComboDto> contractComboDtoList = null;
-		try {
-			contractComboDtoList = this.contractService.getContractComboList(filterByParam, orderByParam1, orderByParam2);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return contractComboDtoList;
+		return this.contractService.getContractComboList();
 	}
 
 	@RequestMapping(value = "/contractController/getContractComboListForClient", method = RequestMethod.GET)
