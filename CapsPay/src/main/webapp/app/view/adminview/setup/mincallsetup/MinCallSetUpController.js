@@ -272,6 +272,9 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 		formFieldValues.contractId = contractCmb.getValue();
 		formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
 		formFieldValues.scheduleCode = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
+		
+		
 		if(me.lookupReference('occupationCodeCmb').getSelectedRecord()) {
 			formFieldValues.occupationCode = me.lookupReference('occupationCodeCmb').getSelectedRecord().get('occupationCode');
 		} else {

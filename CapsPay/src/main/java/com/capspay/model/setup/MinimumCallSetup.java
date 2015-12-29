@@ -52,7 +52,7 @@ public class MinimumCallSetup implements Serializable {
 	private String prod;
 
 	@Column(name = "Budget_Type_Id")
-	private Integer budgetType_Id;
+	private Integer budgetTypeId;
 
 	@Column(name = "Project_Category_Id")
 	private Integer projectCategoryId;
@@ -179,13 +179,13 @@ public class MinimumCallSetup implements Serializable {
 	public void setContractTypeId(Integer contractTypeId) {
 		this.contractTypeId = contractTypeId;
 	}
-
-	public Integer getBudgetType_Id() {
-		return budgetType_Id;
+	
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
 	}
 
-	public void setBudgetType_Id(Integer budgetType_Id) {
-		this.budgetType_Id = budgetType_Id;
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 
 	public Integer getProjectCategoryId() {

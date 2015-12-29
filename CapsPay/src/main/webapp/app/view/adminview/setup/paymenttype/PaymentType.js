@@ -61,7 +61,8 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 			minWidth : 100,
 			align : 'right',
 			// flex : 1,
-			dataIndex : 'scale'
+			dataIndex : 'scale',
+		    renderer:  Ext.util.Format.numberRenderer('0.0000')
 		}, {
 			text : 'Sort Order',
 			minWidth : 100,

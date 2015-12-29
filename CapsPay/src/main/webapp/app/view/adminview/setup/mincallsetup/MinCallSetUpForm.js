@@ -92,10 +92,11 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Budget',
-		valueField : 'value',
+		valueField : 'lookupId',
 		displayField : 'value',
 		queryMode : 'local',
 		forceSelection : true,
+		reference : 'budgetCmb',
 		maxWidth : 300,
 		bind : {
 			store : '{budgetList}'
@@ -103,12 +104,12 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 //		listConfig : {
 //			minWidth : 200
 //		},
-		name : 'budget'
+		name : 'budgetTypeId'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Special Rule',
-		valueField : 'value',
+		valueField : 'lookupId',
 		displayField : 'value',
 		queryMode : 'local',
 		forceSelection : true,
@@ -119,12 +120,12 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		bind : {
 			store : '{specialRuleList}'
 		},
-		name : 'projectSpecialRule'
+		name : 'projectSpecialRuleId'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Project Category',
-		valueField : 'value',
+		valueField : 'lookupId',
 		displayField : 'value',
 		queryMode : 'local',
 		forceSelection : true,
@@ -135,7 +136,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		bind : {
 			store : '{projectCategoryList}'
 		},
-		name : 'projectCategory'
+		name : 'projectCategoryId'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,

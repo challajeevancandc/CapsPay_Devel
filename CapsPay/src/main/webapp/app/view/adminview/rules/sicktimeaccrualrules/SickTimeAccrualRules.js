@@ -105,7 +105,8 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			minWidth : 110,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'accrualRate'
+			dataIndex : 'accrualRate',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Accrual Hours',
 			minWidth : 150,

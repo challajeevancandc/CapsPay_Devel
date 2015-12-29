@@ -105,24 +105,25 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				bind : {
 					store : '{budgetList}'
 				},
-				/*listConfig : {
+				listConfig : {
 					minWidth : 300
-				},*/
+				},
 				maxWidth : 400,
-				valueField : 'value',
+				valueField : 'lookupId',
 				displayField : 'value',
 				queryMode : 'local',
-				forceSelection : true,
-				name : 'budget'
+				name : 'budgetTypeId',
+				reference : 'budgetCmb'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'value',
-				valueField : 'value',
+				valueField : 'lookupId',
 				fieldLabel : 'Special Rule',
 //				anchor : '100%',
 				maxWidth : 400,
+				reference : 'specialRuleCmb',
 				forceSelection : true,
 				listConfig : {
 					minWidth : 250
@@ -130,21 +131,22 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				bind : {
 					store : '{specialRuleComboList}'
 				},
-				name : 'projectSpecialRule'
+				name : 'projectSpecialRuleId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Project Category',
 //				anchor : '30%',
-				valueField : 'value',
+				valueField : 'lookupId',
 				displayField : 'value',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'projectCategoryCmb',
 				maxWidth : 400,
 				bind : {
 					store : '{projectCategoryComboList}'
 				},
-				name : 'projectCategory'
+				name : 'projectCategoryId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,

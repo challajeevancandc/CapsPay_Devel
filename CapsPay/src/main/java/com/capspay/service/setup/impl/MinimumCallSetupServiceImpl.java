@@ -69,9 +69,9 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 
 			BeanUtils.copyProperties(minimumCallSetup, minimumCallSetupDto);
 			//Reading Record by Id
-			if (minimumCallSetupDto.getDeleted() != 1) {
+		/*	if (minimumCallSetupDto.getDeleted() != 1) {
 				minimumCallSetupDto = minimumCallSetupDao.getMinimumCallSetupListById(minimumCallSetupDto.getMinimumCallSetupId());
-			}
+			}*/
 			return minimumCallSetupDto;
 		} catch (Exception e) {
 			e.printStackTrace();

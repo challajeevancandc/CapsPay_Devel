@@ -227,23 +227,29 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentCont
 	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('prodFeeAssignmentForm');
-		this.currentGrid = this.lookupReference('prodFeeAssignmentGrid');
-		var contractNameCmb = this.lookupReference('gridProdFeeAssignmentContractCmb');
-		var formFieldValues = this.currentForm.getValues();
+		var me = this;
+		this.currentForm = me.lookupReference('prodFeeAssignmentForm');
+		this.currentGrid = me.lookupReference('prodFeeAssignmentGrid');
+		var contractNameCmb = me.lookupReference('gridProdFeeAssignmentContractCmb');
+		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractId = contractNameCmb.getValue();
-		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
-		if(this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()){
-			formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
+		formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+		
+		if(me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()){
+			formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
 		} else {
 			formFieldValues.scheduleName = "";
 		}
-		formFieldValues.occupationCode = this.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
-		if(this.currentForm.isValid()){
+		formFieldValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
+		formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
+		formFieldValues.projectSpecialRule = me.lookupReference('specialRuleCmb').getRawValue();
+		formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
+		
+		if(me.currentForm.isValid()){
 			if (formFieldValues.productionFeeAssignemntId != null && formFieldValues.productionFeeAssignemntId != '') { // update the record
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(this.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(this.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},

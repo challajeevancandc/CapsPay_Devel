@@ -25,6 +25,10 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'string'
 			},
 			{
+				name : 'clientTypeId',
+				type : 'int'
+			},
+			{
 				name : 'trackingKeySetId',
 				type : 'int'
 			},

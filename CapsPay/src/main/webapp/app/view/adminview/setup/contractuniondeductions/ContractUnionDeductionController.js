@@ -164,7 +164,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			nfNetCheckMinimum.focus();
 			return false;
 		}
-		if(txtBankAccount.getValue() != "" && txtBankRoute.getValue() == "") {
+		/*if(txtBankAccount.getValue() != "" && txtBankRoute.getValue() == "") {
 			Helper.showMessage('Deduction Error','Bank Route cannot be blank if Bank Account is not blank.',null,Ext.MessageBox.ERROR);
 			txtBankRoute.focus();
 			return false;
@@ -173,7 +173,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			Helper.showMessage('Deduction Error','Bank Account cannot be blank if Bank Route is not blank.',null,Ext.MessageBox.ERROR);
 			txtBankAccount.focus();
 			return false;
-		}
+		}*/
 		return true;
 	},
 	

@@ -85,9 +85,9 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 			clientOtherPayCostCode.setEffectiveDate(effectiveDate);
 			clientOtherPayCostCode = clientOtherPayCostCodeDao.saveOrUpdateClientExpenseCostCode(clientOtherPayCostCode);
 			BeanUtils.copyProperties(clientOtherPayCostCode, clientOtherPayCostCodeDto);
-			if (clientOtherPayCostCodeDto.getDeleted() != 1) {
+			/*if (clientOtherPayCostCodeDto.getDeleted() != 1) {
 				clientOtherPayCostCodeDto = clientOtherPayCostCodeDao.getClientOtherPayCostCodeListById(clientOtherPayCostCodeDto.getClientOtherPayCostCodeId());
-			}
+			}*/
 			return clientOtherPayCostCodeDto;
 		} catch (Exception e) {
 			e.printStackTrace();

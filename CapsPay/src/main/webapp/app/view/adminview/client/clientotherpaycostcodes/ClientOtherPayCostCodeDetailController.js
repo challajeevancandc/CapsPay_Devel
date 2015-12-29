@@ -35,7 +35,8 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 		me.loadOtherCostCodeMappingList(true);
 	},
 	populateWorkZone : function(contractType) {
-		var workZoneStore = this.getStore('workZoneComboList');
+		var me = this;
+		var workZoneStore = me.getStore('workZoneComboList');
 		if (contractType) {
 			// To populate WORK zone List based on UnionLocalId and contractType
 			workZoneStore.getProxy().setExtraParams({
@@ -94,16 +95,17 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');
-			this.selectedGridRecord = selectedRecord;
+			me.selectedGridRecord = selectedRecord;
 			//Getting the current form object
-			this.currentForm = this.lookupReference('clientOtherPayCostCodeForm');
+			me.currentForm = me.lookupReference('clientOtherPayCostCodeForm');
 			// load dependent combo and record in form
-			this.loadDependentComboStore(selectedRecord);
+			me.loadDependentComboStore(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
 	
@@ -141,8 +143,8 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 			}
 			me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
 			// Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 			if (saveBtn) {
 				// enabling save button
 				saveBtn.setDisabled(false);
@@ -200,23 +202,25 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.loadOtherCostCodeMappingList(true);
-		this.reloadGrid(this.lookupReference('clientOtherPayCostCodeGrid'), this.lookupReference('clientOtherPayCostCodeForm'));
+		var me = this;
+		me.loadOtherCostCodeMappingList(true);
+		me.reloadGrid(me.lookupReference('clientOtherPayCostCodeGrid'), me.lookupReference('clientOtherPayCostCodeForm'));
 	},
 	
 	// Deleting the form
 	onDeleteBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('clientOtherPayCostCodeForm');
-		this.currentGrid = this.lookupReference('clientOtherPayCostCodeGrid');
-		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		var me = this;
+		me.currentForm = me.lookupReference('clientOtherPayCostCodeForm');
+		me.currentGrid = me.lookupReference('clientOtherPayCostCodeGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
-		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
 	
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
-		this.loadOtherCostCodeMappingList(false);
+		me.loadOtherCostCodeMappingList(false);
 		me.resetFormFields(me.lookupReference('clientOtherPayCostCodeForm'));
 	},
 	
@@ -247,8 +251,9 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
+		debugger;
 		var me = this;
-		this.currentForm = me.lookupReference('clientOtherPayCostCodeForm');
+		me.currentForm = me.lookupReference('clientOtherPayCostCodeForm');
 		me.currentGrid = me.lookupReference('clientOtherPayCostCodeGrid');
 		var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var contractNameCmb = me.lookupReference('contractComboForClientOtherPayCostCode');
@@ -260,9 +265,9 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 		formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
 		formFieldValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
 		formFieldValues.otherPayCode = me.lookupReference('otherPayDefinitionCmb').getRawValue();
-		formFieldValues.budget = this.lookupReference('budgetCmb').getRawValue();
+		formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
 		
-		if(me.currentForm.isValid() && this.isValidContent()){
+		if(me.currentForm.isValid() && me.isValidContent()){
 			if (formFieldValues.clientOtherPayCostCodeId != null && formFieldValues.clientOtherPayCostCodeId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -274,27 +279,29 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	//common function to save/update the form
 	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh) {
 		formFieldValues.deleted = 0;
+		var me = this;
 		if (!currentForm.isValid()) {
 			return;
 		}
 		if (isUpdate) {
 			//Showing the progress bar
-			this.showProgressWindow('Updating, please wait...', 'Updating...');
+			me.showProgressWindow('Updating, please wait...', 'Updating...');
 		} else {
 			//Showing the progress bar
-			this.showProgressWindow('Saving, please wait...', 'Saving...');
+			me.showProgressWindow('Saving, please wait...', 'Saving...');
 		}
 		//code to save record(create/update operation)
-		this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+		me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);
 	},
 
 	/*common code is used to provide the delete functionality in the any form*/
 	deleteFormDetails : function(currentGrid, currentForm, formFieldValues) {
+		var me = this;
 		if (!currentForm.isValid()) {
 			return;
 		}
 		formFieldValues.deleted = 1;
-		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
+		me.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
 
 	},
 	
@@ -380,8 +387,9 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	
 		
 	isValidContent : function() {
-		if (this.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue().trim().length > 0) {
-			if ((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
+		var me = this;
+		if (me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue().trim().length > 0) {
+			if ((me.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (me.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
 				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
 				return false;
 			}
@@ -395,8 +403,9 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	// viewmodel is
 	// initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}

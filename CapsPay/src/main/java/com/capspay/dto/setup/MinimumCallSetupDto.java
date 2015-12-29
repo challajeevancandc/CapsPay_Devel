@@ -34,7 +34,7 @@ public class MinimumCallSetupDto implements Serializable {
 	private Integer updateUser;
 	private String scheduleName;
 	private String userId;
-	private Integer budgetType_Id;
+	private Integer budgetTypeId;
 	private Integer contractTypeId;
 	private Integer projectSpecialRuleId;
 	private Integer projectCategoryId;
@@ -247,12 +247,12 @@ public class MinimumCallSetupDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public Integer getBudgetType_Id() {
-		return budgetType_Id;
+	public Integer getBudgetTypeId() {
+		return budgetTypeId;
 	}
 
-	public void setBudgetType_Id(Integer budgetType_Id) {
-		this.budgetType_Id = budgetType_Id;
+	public void setBudgetTypeId(Integer budgetTypeId) {
+		this.budgetTypeId = budgetTypeId;
 	}
 
 	public Integer getContractTypeId() {

@@ -37,12 +37,24 @@ Ext.define('CapsPay.model.setup.MinCallSetUp', {
 				type : 'string'
 			},
 			{
+				name : 'budgetTypeId',
+				type : 'int'
+			},
+			{
 				name : 'projectSpecialRule',
 				type : 'string'
 			},
 			{
+				name : 'projectSpecialRuleId',
+				type : 'int'
+			},
+			{
 				name : 'projectCategory',
 				type : 'string'
+			},
+			{
+				name : 'projectCategoryId',
+				type : 'int'
 			},
 			{
 				name : 'workZone',

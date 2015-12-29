@@ -1,6 +1,7 @@
 package com.capspay.model.rules;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -65,7 +66,7 @@ public class SickTimeAccrualRules implements Serializable {
 	private Integer accrualMinimumHours;
 	
 	@Column(name = "Accrual_Rate")
-	private Integer accrualRate;
+	private BigDecimal accrualRate;
 	
 	@Column(name = "Max_Accrual_Per_Year")
 	private Integer maximumAccrualPerYear;
@@ -182,11 +183,11 @@ public class SickTimeAccrualRules implements Serializable {
 		this.accrualMinimumHours = accrualMinimumHours;
 	}
 
-	public Integer getAccrualRate() {
+	public BigDecimal getAccrualRate() {
 		return accrualRate;
 	}
 
-	public void setAccrualRate(Integer accrualRate) {
+	public void setAccrualRate(BigDecimal accrualRate) {
 		this.accrualRate = accrualRate;
 	}
 

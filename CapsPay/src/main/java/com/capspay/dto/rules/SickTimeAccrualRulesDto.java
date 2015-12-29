@@ -1,6 +1,7 @@
 package com.capspay.dto.rules;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 public class SickTimeAccrualRulesDto implements Serializable {
 
@@ -17,7 +18,7 @@ public class SickTimeAccrualRulesDto implements Serializable {
 	private Integer minimumEmployeeCount;
 	private Integer maximumEmployeeCount;
 	private Integer accrualMinimumHours;
-	private Integer accrualRate;
+	private BigDecimal accrualRate;
 	private Integer maximumAccrualPerYear;
 	private Integer isBalanceCarryOver;
 	private Integer isPayout;
@@ -118,11 +119,11 @@ public class SickTimeAccrualRulesDto implements Serializable {
 		this.accrualMinimumHours = accrualMinimumHours;
 	}
 
-	public Integer getAccrualRate() {
+	public BigDecimal getAccrualRate() {
 		return accrualRate;
 	}
 
-	public void setAccrualRate(Integer accrualRate) {
+	public void setAccrualRate(BigDecimal accrualRate) {
 		this.accrualRate = accrualRate;
 	}
 

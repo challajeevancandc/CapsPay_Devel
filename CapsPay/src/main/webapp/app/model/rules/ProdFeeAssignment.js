@@ -57,12 +57,24 @@ Ext.define('CapsPay.model.rules.ProdFeeAssignment', {
 				type : 'string'
 			},
 			{
+				name : 'budgetTypeId',
+				type : 'int'
+			},
+			{
+				name : 'projectCategoryId',
+				type : 'int'
+			},
+			{
 				name : 'projectCategory',
 				type : 'string'
 			},
 			{
 				name : 'projectSpecialRule',
 				type : 'string'
+			},
+			{
+				name : 'projectSpecialRuleId',
+				type : 'int'
 			},
 			{
 				name : 'payProductionFee',

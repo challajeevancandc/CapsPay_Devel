@@ -102,11 +102,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							text : 'Occ Code',
 							minWidth : 100,
 							dataIndex : 'occupationCode'
-						}, {
-							text : 'Contract Type',
-							minWidth : 150,
-							hidden : true,
-							dataIndex : 'contractType'
 						},{
 							text : 'Budget Id',
 							hidden : true,
