@@ -57,12 +57,20 @@ Ext.define('CapsPay.model.rules.RestViolationRuleAssignment', {
 				type : 'string'
 			},
 			{
+				name : 'budgetTypeId',
+				type : 'int'
+			},
+			{
 				name : 'priorDayElapsedHours',
 				type : 'float'
 			},
 			{
 				name : 'projectCategory',
 				type : 'string'
+			},
+			{
+				name : 'projectCategoryId',
+				type : 'int'
 			},
 			{
 				name : 'projectSpecialRule',
