@@ -61,12 +61,24 @@ Ext.define('CapsPay.model.rules.ConsecDayRuleAssignment', {
 				type : 'string'
 			},
 			{
+				name : 'budgetTypeId',
+				type : 'int'
+			},
+			{
 				name : 'projectCategory',
 				type : 'string'
 			},
 			{
+				name : 'projectCategoryId',
+				type : 'int'
+			},
+			{
 				name : 'projectSpecialRule',
 				type : 'string'
+			},
+			{
+				name : 'projectSpecialRuleId',
+				type : 'int'
 			},
 			{
 				name : 'consecutiveDayRuleId',
