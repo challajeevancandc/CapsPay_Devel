@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.batch.Timecard', 
+	requires : [ 'CapsPay.model.batch.timecard.HourTimecard', 
 	             'CapsPay.model.project.ProjectLocations',
 	             'CapsPay.model.setup.Contracts', 
 	             'CapsPay.model.setup.ContractUnionScheduleOccupation',
@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 	stores : {
 		/* Hour Timecard store declaration */
 		hourTimecardList : {
-			model : 'CapsPay.model.batch.Timecard',
+			model : 'CapsPay.model.batch.timecard.HourTimecard',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',

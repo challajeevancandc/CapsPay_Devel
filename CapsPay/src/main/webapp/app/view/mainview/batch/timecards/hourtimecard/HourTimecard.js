@@ -21,7 +21,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					items : [
 							{
 								region : 'north', // position for region
-								xtype : 'panel',
+								xtype : 'form',
+								reference : 'employeePanel',
 								height : 80,
 								margin : '1 2 1 2',
 								layout : 'vbox',
@@ -66,6 +67,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														fieldLabel : 'EID',
 														width : 150,
 														value : '606019656',
+														name : 'ssn',
 														reference : 'ssnField'
 													},
 													{
@@ -73,6 +75,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														fieldLabel : 'Last Name',
 														value : 'H',
 														width : 150,
+														name : 'lastName',
 														reference : 'lastNameField'
 													},
 													{
@@ -80,6 +83,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														fieldLabel : 'First Name',
 														value : 'AUDRA',
 														width : 150,
+														name : 'firstName',
 														reference : 'firstNameField'
 													},
 													{
@@ -87,6 +91,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														fieldLabel : 'Employee Type',
 														value : 'W2',
 														width : 150,
+														name : 'employeeType',
 														reference : 'employeeTypeField'
 													},
 													{
@@ -95,12 +100,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														width : 300,
 														value : '7650 ISABEL DR COTATI CA 94931-4134',
 														//hidden : true,
+														name : 'address',
 														reference : 'addressField'
 													},
 													,
 													{
 														xtype : 'displayfield',
 														fieldLabel : 'Corporation Name',
+														name : 'corporationName',
 														// hidden : true,
 														reference : 'corporationNameField'
 													} ]
@@ -111,6 +118,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								height : 400,
 								scrollable : true,
 								bodyPadding : '10 10 0 10',
+								reference : 'hourcardForm',
 								//split: true,
 								margin : '1 2 1 2',
 								tbar : [{
@@ -156,13 +164,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													xtype : 'datefield',
 													fieldLabel :'Work Start Date',
 													width : 205,
-													format : 'm/d/Y'
+													format : 'm/d/Y',
+													name : 'workStartDate'
 												},{
 													xtype : 'datefield',
 													fieldLabel :'Work End Date',
 													width : 205,
 													margin : '0 0 0 10',
-													format : 'm/d/Y'
+													format : 'm/d/Y',
+													name : 'workEndDate'
 												}]
 											},{
 												xtype : 'combo',
@@ -171,7 +181,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												displayField : 'locationCode',
 												queryMode : 'local',
 												margin : '0 0 0 10',
-												labelWidth : 90,
+												//labelWidth : 90,
 												fieldLabel : 'Work Location',
 												reference : 'workLocationCombo',
 												name : 'locationId',
@@ -224,7 +234,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											},{
 												xtype : 'combo',
 												margin : '0 0 0 10',
-												labelWidth : 90,
+												//labelWidth : 90,
 												fieldLabel : 'Union Local',
 												selectOnFocus : true,
 												bind : {
@@ -244,7 +254,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											},{
 												xtype : 'combo',
 												margin : '0 0 0 10',
-												width : 200,
+												width : 250,
 												fieldLabel :'Schedule',
 												selectOnFocus : true,
 												bind : {
@@ -299,11 +309,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														select : 'onJobTitleSelect'
 													}
 													}]
-											},{
+											}, {
 												xtype : 'checkbox',
 												margin : '0 0 0 10',
-												width : 265,
-												labelWidth : 90,
+												width : 120,
+												//labelWidth : 90,
 												fieldLabel : 'Hide Rate',
 												inputValue : 1,
 												uncheckedValue : 0,
@@ -311,11 +321,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												listeners : {
 													change : 'onHideRateChange'
 												}
-											},{
+											}, {
+												xtype : 'checkbox',
+												margin : '0 0 0 10',
+												width : 100,
+												labelWidth : 80,
+												fieldLabel : 'CWFT Exempt',
+												inputValue : 1,
+												uncheckedValue : 0,
+												name : 'isCwftExempt'
+											}, {
 												xtype : 'checkbox',
 												margin : '0 0 0 10',
 												width : 275,
-												labelWidth : 150,
+												labelWidth : 145,
 												fieldLabel :'Override Sick Time Hours',
 												inputValue : 1,
 												uncheckedValue : 0,
@@ -356,7 +375,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												items : [{
 													xtype : 'textfield',
 													fieldLabel :'Pay Type',
-													labelWidth : 90,
+													//labelWidth : 90,
 													width : 205,
 													reference : 'payTypeTxtField',
 													name : 'payType'
@@ -410,12 +429,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											items : [{
 												xtype : 'customnumberfield',
 												width : 205,
+												fieldLabel : 'Scale',
+												name : 'scale',
+												readOnly : true,
+												reference : 'scaleField'
+											},{
+												xtype : 'customnumberfield',
+												width : 205,
 												fieldLabel : 'Pay Amount',
 												name : 'payAmount',
+												margin : '0 0 0 10',
 												reference : 'payAmountField'
 											},{
 												xtype : 'checkbox',
-												width : 205,
+												width : 115,
 												margin : '0 0 0 10',
 												fieldLabel :'Override Amount',
 												name : 'isOverrideAmount',
@@ -436,6 +463,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												labelWidth : 100,
 												fieldLabel : 'Sick Time Hours',
 												name : 'sickTimeHours'
+											},{
+												xtype : 'customtextfield',
+												margin : '0 0 0 10',
+												width : 250,
+												labelWidth : 100,
+												fieldLabel : 'Expense Location',
+												maxLength : 50,
+												name : 'expenseLocation'
 											}]
 										},{
 											xtype : 'form',
@@ -569,6 +604,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														xtype : 'checkbox',
 														fieldLabel : 'On Production',
 														inputValue : 1,
+														name : 'isProduction',
 														uncheckedValue : 0
 													}]
 												},{
@@ -615,7 +651,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													    width : 20,
 													    maxLength : 1,
 													    maxValue : 8,
-														fieldLabel : 'Day'
+														fieldLabel : 'Day',
+														name : 'day'
 													}]
 												}]
 											}]
@@ -712,7 +749,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								},
 								{
 									text : 'CPJN',
-									dataIndex : 'cpjn',
+									dataIndex : 'productionJobNumber',
 									align : 'center',
 									width : 125
 								},
@@ -724,25 +761,25 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								},
 								{
 									text : 'Rate',
-									dataIndex : 'rate',
+									dataIndex : 'calculateRate',
 									align : 'right',
 									width : 100
 								},
 								{
 									text : 'Units',
-									dataIndex : 'units',
+									dataIndex : 'payUnits',
 									align : 'right',
 									width : 100
 								},
 								{
 									text : 'Gross',
-									dataIndex : 'gross',
+									dataIndex : 'payAmount',
 									align : 'right',
 									width : 150
 								},
 								{
 									text : 'Pen.Hrs.',
-									dataIndex : 'phrs',
+									dataIndex : 'pensionHours',
 									align : 'right',
 									width : 100
 								},
@@ -817,7 +854,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									width : 100
 								},
 								{
-									text : 'expenseLocation',
+									text : 'Expense Location',
 									dataIndex : 'expenseLocation',
 									sortable : false,
 									hidden : true,
@@ -854,11 +891,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								{
 									xtype : 'button',
 									text : 'View Fringes',
+									hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 									handler : 'onViewFringesBtnClick'
 								},
 								{
 									xtype : 'button',
 									text : 'Recalc Fringes',
+									hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 									handler : 'onRecalcFringesBtnClick'
 								},
 								{
@@ -875,6 +914,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									xtype : 'button',
 									text : 'Enable Fringes',
 									enableToggle :  true,
+									hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 									handler : 'onEnableFringesBtnClick'
 								},
 								'->',

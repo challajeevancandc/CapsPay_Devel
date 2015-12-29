@@ -11,28 +11,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.EorEmployeeSearch
 	stores : {
 		// for Employee Search Combo
 		eorEmployeeSearchComboList : {
-			fields : [ 'empSearch', 'empSearchParam' ],
+			fields : [ 'searchType', 'searchBy' ],
 			data : [ {
-				"empSearch" : "employeeId",
-				"empSearchParam" : "Employee#"
+				"searchType" : "EmployeeId",
+				"searchBy" : "Employee#"
 			}, {
-				"empSearch" : "SSN",
-				"empSearchParam" : "SSN#"
+				"searchType" : "SSN",
+				"searchBy" : "SSN#"
 			}, {
-				"empSearch" : "SSN4LastName",
-				"empSearchParam" : "Last 4 of SSN# + Last Name"
+				"searchType" : "SSN4LastName",
+				"searchBy" : "Last 4 of SSN# + Last Name"
 			}, {
-				"empSearch" : "Names",
-				"empSearchParam" : "Last Name, First Name"
+				"searchType" : "Names",
+				"searchBy" : "Last Name, First Name"
 			}, {
-				"empSearch" : "Phone",
-				"empSearchParam" : "Phone"
+				"searchType" : "Phone",
+				"searchBy" : "Phone"
 			}, {
-				"empSearch" : "Corp",
-				"empSearchParam" : "Corporation name"
+				"searchType" : "Corp",
+				"searchBy" : "Corporation name"
 			}, {
-				"empSearch" : "CorpFedId",
-				"empSearchParam" : "Corporation Federal ID"
+				"searchType" : "CorpFedId",
+				"searchBy" : "Corporation Federal ID"
 			}
 			]
 		},
@@ -40,9 +40,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.EorEmployeeSearch
 			model : 'CapsPay.model.eor.EorEmployee',
 			autoLoad : false,
 			autoDestroy : true,
+			remoteSort : true,
+			pageSize : 100,//Helper.getDefaultPageSize(),
+			startIndex : 0,
+			remoteFilter : true,
+			sorters : [ {
+				property : 'lastName',
+				direction : 'asc'
+			} ],
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getEmployeeList',
+				url : 'eorEmployeeController/getEorEmpolyeeSearchList',
+				simpleSortMode : true,
+				startParam : 'startIndex',
+				limitParam : 'pageSize',
+				sortParam : 'sortColumn',
+				directionParam : 'sortDirection',
 				reader : {
 					type : 'json',
 					rootProperty : ''

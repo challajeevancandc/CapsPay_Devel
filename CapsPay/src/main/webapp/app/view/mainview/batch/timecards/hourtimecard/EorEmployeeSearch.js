@@ -37,9 +37,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.EorEmployeeSearch
 				items : [ {
 					xtype : 'combo',
 					selectOnFocus : true,
-					valueField : 'empSearch',
-					displayField : 'empSearchParam',
-					reference : 'empSearchCmb',
+					valueField : 'searchType',
+					displayField : 'searchBy',
+					reference : 'empSearchCombo',
 					//value : 'SSN',
 					queryMode : 'local',
 					forceSelection : true,
@@ -61,7 +61,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.EorEmployeeSearch
 					width : '100%',
 					maxWidth : 100,
 					name : 'ssn',
-					plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ]
+					plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ],
+					listeners : {
+						specialkey : 'onEnterKeyPressed'
+					}
 				}, {
 					xtype : 'textfield',
 					margin : '0 0 0 10',
@@ -69,7 +72,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.EorEmployeeSearch
 					hidden : true,
 					width : '100%',
 					maxWidth : 100,
-					name : ''
+					name : '',
+					listeners : {
+						specialkey : 'onEnterKeyPressed'
+					}
 				}, {
 					xtype : 'textfield',
 					margin : '0 0 0 10',
@@ -77,7 +83,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.EorEmployeeSearch
 					hidden : true,
 					width : '100%',
 					maxWidth : 100,
-					name : ''
+					name : '',
+					listeners : {
+						specialkey : 'onEnterKeyPressed'
+					}
 				}, {
 					xtype : 'button',
 					text : 'Submit',

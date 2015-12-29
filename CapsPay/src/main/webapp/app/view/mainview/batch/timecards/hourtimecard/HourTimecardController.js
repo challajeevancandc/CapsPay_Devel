@@ -15,16 +15,42 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					currentProjectData : null,
 					loginData : null,
 					onFirstBtnClick : function() {
-						alert('onFirstBtnClick');
+						var me = this;
+						me.fetchHourTimecardFromBatch("first");
+					},
+					
+					fetchHourTimecardFromBatch : function(type) {
+						Helper.showProgressWin('Loading...','Please wait...');
+						var me = this;
+						var hourcardList = me.getStore('hourTimecardList');
+						hourcardList.getProxy().setExtraParams({
+							'userId' : sessionStorage.getItem("tc_userId"),
+							//'securedToken' : localStorage.getItem('securedToken'),
+							'batchNumber' : sessionStorage.getItem("tc_batchNumber"),
+							'paycardId' : sessionStorage.getItem("tc_payCardId"),
+							'lastName' : "",
+							'firstName' : "",
+							'ssn' : "",
+							'startOfWeek' : "",
+							'type' : type
+						});
+						hourcardList.load(function(records, operation, success){
+							if(success) {
+								Ext.MessageBox.hide();
+							}
+						});
 					},
 					onPrevBtnClick : function() {
-						alert('onPrevBtnClick');
+						var me = this;
+						me.fetchHourTimecardFromBatch("prev");
 					},
 					onNextBtnClick : function() {
-						alert('onNextBtnClick');
+						var me = this;
+						me.fetchHourTimecardFromBatch("next");
 					},
 					onLastBtnClick : function() {
-						alert('onLastBtnClick');
+						var me = this;
+						me.fetchHourTimecardFromBatch("last");
 					},
 					onHourCardRetainBtnClick : function() {
 						// write code  here to retain the hour timecard
@@ -47,6 +73,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onJobTitleSelect : function() {
 						alert('onJobTitleSelect');
+					},
+					loadComboStore : function() {
+						
 					},
 					onHideRateChange : function() {
 						alert('onHideRateChange');
@@ -73,17 +102,33 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onClearBtnClick : function() {
 						alert('onClearBtnClick');
 						var me = this;
+						me.lookupReference('hourcardForm').reset();
 						me.lookupReference('updateButton').disable();
 						me.lookupReference('deleteButton').disable();
+						me.setDefaultValues();
+					},
+					setDefaultValues : function() {
+						// write code here to populate the default values
+						
 					},
 					onSaveHourCardBtnClick : function() {
 						alert('onSaveHourCardBtnClick');
+						var me = this ;
+						me.saveHourTimecard();
+					},
+					saveHourTimecard : function() {
+						// write code here to save hour card
 					},
 					onViewFringesBtnClick : function() {
 						Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe');
 					},
 					onRecalcFringesBtnClick : function() {
 						alert('onRecalcFringesBtnClick');
+						var me = this ;
+						me.recalculateFringes();
+					},
+					recalculateFringes : function() {
+						// write code here to recalculate fringes
 					},
 					onViewDeductionsBtnClick : function() {
 						Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction');
@@ -91,9 +136,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onCloseBtnClick : function() {
 						window.close();
 					},
-					onFringeCloseBtnClick : function() {
+					/*onFringeCloseBtnClick : function() {
 						alert('onFringeCloseBtnClick');
-					},
+					},*/
 					onEnableFringesBtnClick : function() {
 						alert('onEnableFringesBtnClick');
 					},
