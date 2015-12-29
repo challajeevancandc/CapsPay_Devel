@@ -74,7 +74,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			selectOnFocus : true,
 			fieldLabel : 'Office',
 			valueField : 'officeId',
-			displayField : 'officeName',
+			displayField : 'processCenterName',
 			queryMode : 'local',
 			bind : {
 				store : '{officeList}'
@@ -190,7 +190,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'updatedUserId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

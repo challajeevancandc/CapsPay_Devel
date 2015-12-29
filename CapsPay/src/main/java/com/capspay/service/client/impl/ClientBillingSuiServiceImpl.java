@@ -1,6 +1,5 @@
 package com.capspay.service.client.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -31,14 +30,14 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 	public List<ClientBillingSuiDto> getClientBillingSuiList(final Integer clientId, final Integer eorId, final Integer year) throws Exception {
 		logger.info("ClientBillingSuiServiceImpl -> getClientBillingSuiList");
 		try {
-			List<ClientBillingSui> clientBillingSuiList = clientBillingSuiDao.getClientBillingSuiList(eorId, clientId, year);
+			/*List<ClientBillingSui> clientBillingSuiList = clientBillingSuiDao.getClientBillingSuiList(eorId, clientId, year);
 			List<ClientBillingSuiDto> result = new ArrayList<ClientBillingSuiDto>();
 			for (ClientBillingSui clientBillingSui : clientBillingSuiList) {
 				ClientBillingSuiDto clientBillingDto = new ClientBillingSuiDto();
 				BeanUtils.copyProperties(clientBillingSui, clientBillingDto);
 				result.add(clientBillingDto);
-			}
-			return result;
+			}*/
+			return clientBillingSuiDao.getClientBillingSuiList(eorId, clientId, year);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

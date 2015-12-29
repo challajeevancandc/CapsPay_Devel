@@ -361,7 +361,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				},
 				defaults : {
 					labelSeparator : '',
-					margin :'0 20 0 0'
+					margin :'0 140 0 0'
 				},
 				items : [
 				  {

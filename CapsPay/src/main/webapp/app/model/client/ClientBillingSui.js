@@ -73,5 +73,8 @@ Ext.define('CapsPay.model.client.ClientBillingSui', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
+			},{
+				name : 'userId',
+				type : 'string'
 			} ]
 });

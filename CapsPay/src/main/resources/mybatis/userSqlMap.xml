@@ -90,7 +90,7 @@
     </select>
     
     <select id="getUserList" parameterType="java.lang.Integer" resultType="com.capspay.dto.security.UserDto">
-		SELECT  t1.security_user_id AS securityUserId ,
+		SELECT  t1.security_user_id AS securityUserId , 
 		        t1.user_id AS userId ,
 		        t1.last_name AS lastName ,
 		        t1.first_name AS firstName ,
@@ -106,7 +106,7 @@
 		        t1.is_client_coordinator AS isClientCoordinator ,
 		        t1.is_deleted AS deleted ,
 		        t1.update_count AS updateCount ,
-		        t2.user_id AS userId ,
+		        t2.user_id AS updatedUserId ,
 		        t1.updated_on AS updateDatetime ,
 		        t1.is_enforce_password_expire AS isEnforcePasswordExpire
 		FROM    CapsPay.Sys_Security_User t1
