@@ -304,26 +304,30 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('consecDayRuleAssignmentForm');
-		this.currentGrid = this.lookupReference('consecDayRuleAssignmentGrid');
+		var me = this;
+		me.currentForm = me.lookupReference('consecDayRuleAssignmentForm');
+		me.currentGrid = me.lookupReference('consecDayRuleAssignmentGrid');
 		
-		var contractId = this.lookupReference('contractComboForConsecDayRuleAssignment').getValue();
-		var formFieldValues = this.currentForm.getValues();
+		var contractId = me.lookupReference('contractComboForConsecDayRuleAssignment').getValue();
+		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractId = contractId;
-		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
-		if(this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
-			formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
+		formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+		if(me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
+			formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
 		} else {
 			formFieldValues.scheduleName = "";
 		}
-		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
-		formFieldValues.consecutiveDayRuleName = this.lookupReference('ConsecDayRuleCmb').getRawValue();
-		if(this.currentForm.isValid() && this.isValidContent()) {
+		formFieldValues.occupationCode = me.lookupReference('scheduleOccupationCmb').getRawValue();
+		formFieldValues.consecutiveDayRuleName = me.lookupReference('ConsecDayRuleCmb').getRawValue();
+		formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
+		formFieldValues.projectSpecialRule = me.lookupReference('specialRuleCmb').getRawValue();
+		formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
+		if(this.currentForm.isValid() && me.isValidContent()) {
 			// update the record
 			if (formFieldValues.consecutiveDayRuleAssignmentId != null && formFieldValues.consecutiveDayRuleAssignmentId != '') { 
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},

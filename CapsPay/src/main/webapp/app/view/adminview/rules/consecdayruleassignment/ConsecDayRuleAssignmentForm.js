@@ -109,21 +109,23 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Budget',
-				valueField : 'value',
+				valueField : 'lookupId',
 				displayField : 'value',
 				queryMode : 'local',
 				maxWidth : 300,
 				bind : {
 					store : '{budgetList}'
 				},
-				name : 'budget'
+				name : 'budgetTypeId',
+				reference : 'budgetCmb'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'value',
-				valueField : 'value',
+				valueField : 'lookupId',
 				fieldLabel : 'Special Rule',
+				reference : 'specialRuleCmb',
 				anchor : '100%',
 				maxWidth : 300,
 				listConfig : {
@@ -132,20 +134,21 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				bind : {
 					store : '{specialRuleComboList}'
 				},
-				name : 'projectSpecialRule'
+				name : 'projectSpecialRuleId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Project Category',
 				anchor : '30%',
-				valueField : 'value',
+				reference : 'projectCategoryCmb',
+				valueField : 'lookupId',
 				displayField : 'value',
 				queryMode : 'local',
 				maxWidth : 300,
 				bind : {
 					store : '{projectCategoryComboList}'
 				},
-				name : 'projectCategory'
+				name : 'projectCategoryId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
