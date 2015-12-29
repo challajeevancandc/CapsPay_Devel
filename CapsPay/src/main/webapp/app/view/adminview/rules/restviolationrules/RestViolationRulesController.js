@@ -18,11 +18,12 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	restViolationRuleId : null,
 	currentEffectiveDate : null,
 	
-	onEffectiveDateSelect : function(combo, record, eOpts){
+	onEffectiveDateSelect : function(combo, record, eOpts) {
+		var me = this;
 		Helper.showProgressWin('Loading...','Please wait...');
-		this.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
-		this.fetchRestViolationRuleDetail(this.restViolationRuleId, record.get('effectiveDate').toString());
-		this.currentEffectiveDate = record.get('effectiveDate');//Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
+		me.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
+		me.fetchRestViolationRuleDetail(me.restViolationRuleId, record.get('effectiveDate').toString());
+		me.currentEffectiveDate = record.get('effectiveDate');//Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
 	// On Grid Data selection populate detail form
@@ -31,18 +32,18 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store restViolationRuleId
-			this.restViolationRuleId = selectedRecord.get('restViolationRuleId');
+			me.restViolationRuleId = selectedRecord.get('restViolationRuleId');
 			//Getting the current form object
-			this.currentForm = this.lookupReference('restViolationRulesForm');
+			me.currentForm = me.lookupReference('restViolationRulesForm');
 			// load record in form
-			this.currentForm.reset();
-			this.currentForm.loadRecord(selectedRecord);
+			me.currentForm.reset();
+			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 			
 			//Load effective dated rows combo store
-			var restViolationRuleEfectiveDateComboStore = this.getStore('restViolationRuleEffectiveDateComboList');
+			var restViolationRuleEfectiveDateComboStore = me.getStore('restViolationRuleEffectiveDateComboList');
 			restViolationRuleEfectiveDateComboStore.getProxy().setExtraParams({
 				restViolationRuleId : selectedRecord.get('restViolationRuleId')
 			});
@@ -106,13 +107,13 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
-		this.formFieldValues = this.prepareRequestObject();
+		me.formFieldValues = me.prepareRequestObject();
 		// checking effective date exists or not
-		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
+		var effeticeDateListStore = me.lookupReference('effectiveDateList').getStore();
 		if(me.lookupReference('restViolationRulesForm').isValid() && me.isValidContent()){
-		if(this.formFieldValues.restViolationRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
-			if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
-				var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
+		if(me.formFieldValues.restViolationRuleId != '' && me.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
+			if(me.currentEffectiveDate != me.lookupReference('effectiveDate').getRawValue()){
+				var recordIndex = effeticeDateListStore.findExact('effectiveDate', me.lookupReference('effectiveDate').getRawValue());
 				if(recordIndex > -1){
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 				} else { // create new effective date
@@ -123,8 +124,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 				me.save(me);
 			}
 		}
-		else{ //new record 
-			//me.save(me);
+		else{ //new record
 			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.restViolationRuleId);
 		}
 	}
@@ -233,8 +233,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		});
 	},
 	
-	save : function(me){
-		var me = this;
+	save : function(me) {
+		//var me = this;
 		if(me.currentForm.isValid() && me.isValidContent()){
 			// update the record
 			if (me.formFieldValues.restViolationRuleId != null && me.formFieldValues.restViolationRuleId != '') { 
@@ -247,14 +247,15 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		}
 	},
 	
-	onClearBtnClick : function(){
-		this.formFieldValues = '';
-		this.restViolationRuleId = null;
-		this.currentEffectiveDate = null;
+	onClearBtnClick : function() {
+		var me= this;
+		me.formFieldValues = '';
+		me.restViolationRuleId = null;
+		me.currentEffectiveDate = null;
 		//Searching the delete button
-		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.lookupReference('restViolationRulesForm'))[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.lookupReference('restViolationRulesForm'))[0];
 		//Searching the duplicate button
-		var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', this.lookupReference('restViolationRulesForm'))[0];
+		var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', me.lookupReference('restViolationRulesForm'))[0];
 		
 		if (deleteBtn) {
 			//enabling delete button
@@ -264,48 +265,49 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			//enabling duplicate button
 			duplicateBtn.setDisabled(true);
 		}
-		this.lookupReference('effectiveDateList').getStore().removeAll();
-		this.lookupReference('restViolationRulesForm').reset();
+		me.lookupReference('effectiveDateList').getStore().removeAll();
+		me.lookupReference('restViolationRulesForm').reset();
 	},
 	
 	onRefreshBtnClick : function(btn) {
-		this.lookupReference('effectiveDateList').getStore().removeAll();
-		this.reloadGrid(this.lookupReference('restViolationRulesGrid'), this.lookupReference('restViolationRulesForm'));
+		var me= this;
+		me.lookupReference('effectiveDateList').getStore().removeAll();
+		me.reloadGrid(me.lookupReference('restViolationRulesGrid'), me.lookupReference('restViolationRulesForm'));
 	},
 		
 	isValidContent : function(){
+		var me = this;
 		//weekly duration
-		var txtWeekly5DayDurationBand1 = this.lookupReference('txtWeekly5DayDurationBand1').getValue();
-		var txtWeekly5DayDurationBand2 = this.lookupReference('txtWeekly5DayDurationBand2').getValue();
-		var txtWeekly6DayDuration = this.lookupReference('txtWeekly6DayDuration').getValue();
-		var txtWeekly7DayDuration = this.lookupReference('txtWeekly7DayDuration').getValue();
-		var txtWeeklyDay1StartTime = this.lookupReference('txtWeeklyDay1StartTime').getValue();
+		var txtWeekly5DayDurationBand1 = (me.lookupReference('txtWeekly5DayDurationBand1').getValue() == null) ? 0 : me.lookupReference('txtWeekly5DayDurationBand1').getValue();
+		var txtWeekly5DayDurationBand2 = (me.lookupReference('txtWeekly5DayDurationBand2').getValue() == null) ? 0 : me.lookupReference('txtWeekly5DayDurationBand2').getValue();
+		var txtWeekly6DayDuration = (me.lookupReference('txtWeekly6DayDuration').getValue() == null) ? 0 : me.lookupReference('txtWeekly6DayDuration').getValue();
+		var txtWeekly7DayDuration = (me.lookupReference('txtWeekly7DayDuration').getValue() == null) ? 0 : me.lookupReference('txtWeekly7DayDuration').getValue();
+		var txtWeeklyDay1StartTime = me.lookupReference('txtWeeklyDay1StartTime').getValue();
 		
 		//weekly payment
-		var cmbWeekly5DayPaymentBand1 = this.lookupReference('cmbWeekly5DayPaymentBand1');
-		var cmbWeekly5DayPaymentBand2 = this.lookupReference('cmbWeekly5DayPaymentBand2');
-		var cmbWeekly6DayPayment = this.lookupReference('cmbWeekly6DayPayment');
-		var cmbWeekly7DayPayment = this.lookupReference('cmbWeekly7DayPayment');
+		var cmbWeekly5DayPaymentBand1 = me.lookupReference('cmbWeekly5DayPaymentBand1');
+		var cmbWeekly5DayPaymentBand2 = me.lookupReference('cmbWeekly5DayPaymentBand2');
+		var cmbWeekly6DayPayment = me.lookupReference('cmbWeekly6DayPayment');
+		var cmbWeekly7DayPayment = me.lookupReference('cmbWeekly7DayPayment');
 		//length
-		var txtWeekly5DayWeekendLengthBand1 = this.lookupReference('txtWeekly5DayWeekendLengthBand1').getValue();
-		var txtWeekly5DayWeekendLengthBand2 = this.lookupReference('txtWeekly5DayWeekendLengthBand2').getValue();
-		var txtWeekly6DayWeekendLength = this.lookupReference('txtWeekly6DayWeekendLength').getValue();
-		var txtWeekly7DayWeekendLength = this.lookupReference('txtWeekly7DayWeekendLength').getValue();
+		var txtWeekly5DayWeekendLengthBand1 = me.lookupReference('txtWeekly5DayWeekendLengthBand1').getValue();
+		var txtWeekly5DayWeekendLengthBand2 = me.lookupReference('txtWeekly5DayWeekendLengthBand2').getValue();
+		var txtWeekly6DayWeekendLength = me.lookupReference('txtWeekly6DayWeekendLength').getValue();
+		var txtWeekly7DayWeekendLength = me.lookupReference('txtWeekly7DayWeekendLength').getValue();
 		//daily band
-		var dailyBand1 = this.lookupReference('dailyBand1').getValue();
-		var dailyBand2 = this.lookupReference('dailyBand2').getValue();
-		var dailyBand3 = this.lookupReference('dailyBand3').getValue();
+		var dailyBand1 = me.lookupReference('dailyBand1').getValue();
+		var dailyBand2 = me.lookupReference('dailyBand2').getValue();
+		var dailyBand3 = me.lookupReference('dailyBand3').getValue();
 		// daily band duration
-		var cmbRule1DurationDaily = this.lookupReference('cmbRule1DurationDaily');
-		var cmbRule2DurationDaily = this.lookupReference('cmbRule2DurationDaily');
-		var cmbRule3DurationDaily = this.lookupReference('cmbRule3DurationDaily');
+		var cmbRule1DurationDaily = me.lookupReference('cmbRule1DurationDaily');
+		var cmbRule3DurationDaily = me.lookupReference('cmbRule3DurationDaily');
 		// daily penalty pmt
-		var cmbRule1PaymentDaily = this.lookupReference('cmbRule1PaymentDaily');
-		var cmbRule2PaymentDaily = this.lookupReference('cmbRule2PaymentDaily');
-		var cmbRule3PaymentDaily = this.lookupReference('cmbRule3PaymentDaily');
-		if((this.lookupReference('portalToPortalCheckBox').getValue()) &&
-		((this.lookupReference('includeTravelAmCheckBox').getValue())||(this.lookupReference('includeTravelPmCheckBox').getValue())
-				||(this.lookupReference('includeMakeupAmCheckBox').getValue())||(this.lookupReference('includeMakeupAmCheckBox').getValue()))		
+		var cmbRule1PaymentDaily = me.lookupReference('cmbRule1PaymentDaily');
+		var cmbRule2PaymentDaily = me.lookupReference('cmbRule2PaymentDaily');
+		var cmbRule3PaymentDaily = me.lookupReference('cmbRule3PaymentDaily');
+		if((me.lookupReference('portalToPortalCheckBox').getValue()) &&
+		((me.lookupReference('includeTravelAmCheckBox').getValue())||(me.lookupReference('includeTravelPmCheckBox').getValue())
+				||(me.lookupReference('includeMakeupAmCheckBox').getValue())||(me.lookupReference('includeMakeupAmCheckBox').getValue()))		
 		){
 			Helper.showMessage('Error','You cannot mix Portal To Portal with any of the Include options',null,Ext.MessageBox.ERROR);
 			return false;
@@ -382,17 +384,15 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			return false;
 		}
 		
-		
 		if((parseFloat(txtWeekly5DayDurationBand2) > 0) && (parseFloat(txtWeeklyDay1StartTime) == 0)) {
 			Helper.showMessage('Error','If Weekly 5-Day Band 2 Period Hours are entered then Weekly Day 1 Start Time must also be completed',null,Ext.MessageBox.ERROR);
 			return false;
 		}
 		
-		if((parseFloat(txtWeekly5DayDurationBand2) == 0) && (parseFloat(txtWeeklyDay1StartTime) > 0.00)) {
+		if((parseFloat(txtWeeklyDay1StartTime) > 0) && (parseFloat(txtWeekly5DayDurationBand2) == 0)) {
 			Helper.showMessage('Error','If Weekly Day 1 Start Time is entered then Weekly 5-Day Band 2 fields must also be completed',null,Ext.MessageBox.ERROR);
 			return false;
 		}
-		
 		
 		return true;
 	}
