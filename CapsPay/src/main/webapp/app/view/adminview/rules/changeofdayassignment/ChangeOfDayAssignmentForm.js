@@ -112,23 +112,24 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Budget',
-						valueField : 'value',
-						displayField : 'value',
-						queryMode : 'local',
-						maxWidth : 300,
 						bind : {
 							store : '{budgetList}'
 						},
-//						listConfig : {
-//							minWidth : 200
-//						},
-						name : 'budget'
+						listConfig : {
+							minWidth : 300
+						},
+						maxWidth : 400,
+						valueField : 'lookupId',
+						displayField : 'value',
+						queryMode : 'local',
+						name : 'budgetTypeId',
+						reference : 'budgetCmb'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						queryMode : 'local',
 						displayField : 'value',
-						valueField : 'value',
+						valueField : 'lookupId',
 						fieldLabel : 'Special Rule',
 						anchor : '100%',
 						maxWidth : 300,
@@ -138,20 +139,22 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						bind : {
 							store : '{specialRuleComboList}'
 						},
-						name : 'projectSpecialRule'
+						name : 'projectSpecialRuleId',
+						reference : 'projectSpecialRuleCmb'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Project Category',
 						anchor : '30%',
-						valueField : 'value',
+						valueField : 'lookupId',
 						displayField : 'value',
 						queryMode : 'local',
 						maxWidth : 300,
 						bind : {
 							store : '{projectCategoryComboList}'
 						},
-						name : 'projectCategory'
+						name : 'projectCategoryId',
+						reference : 'projectCategoryCmb'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,

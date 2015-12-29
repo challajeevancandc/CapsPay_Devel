@@ -14,23 +14,25 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
 		onChangeOfDaySelect : function(field, newValue, oldValue) {
+			var me = this;
 			if(field.getSelectedRecord())
-				this.lookupReference('changeOfDayDescription').setValue(field.getSelectedRecord().get('description'));
+				me.lookupReference('changeOfDayDescription').setValue(field.getSelectedRecord().get('description'));
 		},
 		
 		onContractNameSelect : function(cmb, rec, eOpts) {
-			this.resetFormFields(this.lookupReference('changeOfDayAssignmentForm'));
-			this.loadChangeOfDayAssignmentRuleList(true);
+			var me = this;
+			me.resetFormFields(me.lookupReference('changeOfDayAssignmentForm'));
+			me.loadChangeOfDayAssignmentRuleList(true);
 		},
 		
 		loadChangeOfDayAssignmentRuleList : function(isGridListReload) {
 			var me = this;
 			me.clearComboStore(true, true, true, true);
-			var contractNameCmb = this.lookupReference('contractComboForChangeOfDayRuleAssignment');
+			var contractNameCmb = me.lookupReference('contractComboForChangeOfDayRuleAssignment');
 			if (contractNameCmb.getSelectedRecord())
-			this.lookupReference('txtContractType').setValue(contractNameCmb.getSelectedRecord().get('contractType'));
-			var unionLocalStore = this.getStore('contractUnionComboListByContractId');
-			var store = this.getStore('changeOfDayAssignmentList');
+			me.lookupReference('txtContractType').setValue(contractNameCmb.getSelectedRecord().get('contractType'));
+			var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+			var store = me.getStore('changeOfDayAssignmentList');
 			
 			if (contractNameCmb.getValue()) {
 				// To populate Union Local Combo based on contractID
@@ -59,8 +61,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				
 				me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
 				// Searching the save button
-				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-				var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+				var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 				if (saveBtn) {
 					// enabling save button
 					saveBtn.setDisabled(false);
@@ -74,7 +76,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 		},
 		
 		populateWorkZone : function(contractType) {
-			var workZoneStore = this.getStore('workZoneComboList');
+			var me = this;
+			var workZoneStore = me.getStore('workZoneComboList');
 			if (contractType) {
 				// To populate WORK zone List based on UnionLocalId and contractType
 				workZoneStore.getProxy().setExtraParams({
@@ -88,8 +91,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.clearComboStore(false, true, true, false);
-		var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
-		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb');
+		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 		
 		if (contractUnionCmb.getValue()) {
 			// To populate Contract Union Schedule List based on UnionLocalId
@@ -111,8 +114,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	onContractUnionLocalScheduleSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.clearComboStore(false, false, true, false);
-		var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
-		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+		var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb');
+		var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 		
 		if (contractUnionScheduleCmb.getValue()) {
 			// To populate Contract Union Schedule Occupation List based on scheduleId
@@ -178,14 +181,15 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.loadChangeOfDayAssignmentRuleList(true);
-		this.reloadGrid(this.lookupReference('changeOfDayAssignmentGrid'), this.lookupReference('changeOfDayAssignmentForm'));
+		var me = this;
+		me.loadChangeOfDayAssignmentRuleList(true);
+		me.reloadGrid(me.lookupReference('changeOfDayAssignmentGrid'), me.lookupReference('changeOfDayAssignmentForm'));
 	},
 	
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
-		this.loadChangeOfDayAssignmentRuleList(false);
+		me.loadChangeOfDayAssignmentRuleList(false);
 		me.resetFormFields(me.lookupReference('changeOfDayAssignmentForm'));
 	},
 	
@@ -216,16 +220,17 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');
-			this.selectedGridRecord = selectedRecord;
+			me.selectedGridRecord = selectedRecord;
 			//Getting the current form object
-			this.currentForm = this.lookupReference('changeOfDayAssignmentForm');
+			me.currentForm = me.lookupReference('changeOfDayAssignmentForm');
 			// load dependent combo and record in form
-			this.loadDependentComboStore(selectedRecord);
-			// calling this mixin function to enable the toolbar
+			me.loadDependentComboStore(selectedRecord);
+			// calling me mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
 	
@@ -289,11 +294,12 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	},
 	
 	onDayTypeSelect : function(cmb, rec,eOpts) {
-		var workStatusStore = this.getStore('dayTypeStatusComboList');
+		var me = this;
+		var workStatusStore = me.getStore('dayTypeStatusComboList');
 		workStatusStore.removeAll();
-		this.lookupReference('workStatusDescriptionCmb').clearValue();
-		var dayTypeCmb = this.lookupReference('dayTypeCmb');
-		var contractType = this.lookupReference('txtContractType');
+		me.lookupReference('workStatusDescriptionCmb').clearValue();
+		var dayTypeCmb = me.lookupReference('dayTypeCmb');
+		var contractType = me.lookupReference('txtContractType');
 		if (contractType) {
 			// To populate WORK zone List based on UnionLocalId and contractType
 			workStatusStore.getProxy().setExtraParams({
@@ -305,34 +311,39 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	},
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('changeOfDayAssignmentForm');
-		this.currentGrid = this.lookupReference('changeOfDayAssignmentGrid');
+		var me = this;
+		me.currentForm = me.lookupReference('changeOfDayAssignmentForm');
+		me.currentGrid = me.lookupReference('changeOfDayAssignmentGrid');
 		
-		var contractId = this.lookupReference('contractComboForChangeOfDayRuleAssignment').getValue();
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
-		if(this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()){
-			formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
+		var contractId = me.lookupReference('contractComboForChangeOfDayRuleAssignment').getValue();
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+		formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
+		formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
+		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
+		if(me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()){
+			formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
 		} else {
 			formFieldValues.scheduleName = "";
 		}
-		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
-		formFieldValues.ruleName = this.lookupReference('ChangeOfDayRuleCmb').getRawValue();
+		formFieldValues.occupationCode = me.lookupReference('scheduleOccupationCmb').getRawValue();
+		formFieldValues.ruleName = me.lookupReference('ChangeOfDayRuleCmb').getRawValue();
 		formFieldValues.contractId = contractId;
-		if(this.currentForm.isValid()) {
+		if(me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.changeOfDayRuleAssignmentId != null && formFieldValues.changeOfDayRuleAssignmentId != '') { 
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},
 	// used this viewmodel initialization function to disable the save
 	// button when viewmodel is initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}

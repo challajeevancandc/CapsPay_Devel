@@ -44,10 +44,11 @@ Ext.define('CapsPay.model.rules.ChangeOfDayAssignment', {
 				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
-			{
+			/*{
 				name : 'contractType',
 				type : 'string'
 			},
+			*/
 			{
 				name : 'workZone',
 				type : 'string'
@@ -61,12 +62,24 @@ Ext.define('CapsPay.model.rules.ChangeOfDayAssignment', {
 				type : 'string'
 			},
 			{
+				name : 'budgetTypeId',
+				type : 'int'
+			},
+			{
 				name : 'projectCategory',
 				type : 'string'
 			},
 			{
+				name : 'projectCategoryId',
+				type : 'int'
+			},
+			{
 				name : 'projectSpecialRule',
 				type : 'string'
+			},
+			{
+				name : 'projectSpecialRuleId',
+				type : 'int'
 			},
 			{
 				name : 'changeOfDayRuleId',

@@ -48,7 +48,8 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			text : 'Rate',
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'rate'
+			dataIndex : 'rate',
+			renderer:  Ext.util.Format.numberRenderer('0.000000')
 		}, {
 			text : 'Is Default',
 			minWidth : 300,
@@ -86,7 +87,8 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			text : 'Not Before Client Total Gross',
 			minWidth : 200,
 			hidden : true,
-			dataIndex : 'notBeforeClientTotalGross'
+			dataIndex : 'notBeforeClientTotalGross',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Not Before Pay Date',
 			minWidth : 200,
@@ -97,49 +99,57 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'minimumPersonInvoiceAmount'
+			dataIndex : 'minimumPersonInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'capPersonInvoiceAmount'
+			dataIndex : 'capPersonInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Person Day Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'minimumPersonDayInvoiceAmount'
+			dataIndex : 'minimumPersonDayInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Day Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'capPersonDayInvoiceAmount'
+			dataIndex : 'capPersonDayInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Person Period Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'minimumPersonPeriodInvoiceAmount'
+			dataIndex : 'minimumPersonPeriodInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Period Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'capPersonPeriodInvoiceAmount'
+			dataIndex : 'capPersonPeriodInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'minimumInvoiceAmount'
+			dataIndex : 'minimumInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Total Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'capTotalInvoiceAmount'
+			dataIndex : 'capTotalInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Client Fee Id',
 			minWidth : 100,
@@ -155,7 +165,8 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			text : 'Default Rate',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'defaultRate'
+			dataIndex : 'defaultRate',
+			renderer:  Ext.util.Format.numberRenderer('0.000000')
 		}, {
 			text : 'Description',
 			minWidth : 200,
