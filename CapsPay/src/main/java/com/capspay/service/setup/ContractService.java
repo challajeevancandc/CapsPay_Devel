@@ -6,7 +6,7 @@ import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.setup.ContractDto;
 
-public interface ContractsService {
+public interface ContractService {
 
 	List<ContractDto> getContractsList() throws Exception;
 

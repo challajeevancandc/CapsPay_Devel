@@ -7,7 +7,7 @@ import com.capspay.model.client.ClientProdJobNumber;
 
 public interface ClientProdJobNumberDao {
 
-	List<ClientProdJobNumber> getClientProdJobNumberList(final Integer clientId);
+	List<ClientProdJobNumberDto> getClientProdJobNumberList(final Integer clientId);
 
 	ClientProdJobNumber saveOrUpdateClientProdJobNumber(ClientProdJobNumber clientProdJobNumber);
 	

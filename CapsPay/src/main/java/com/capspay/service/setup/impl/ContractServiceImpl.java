@@ -16,7 +16,7 @@ import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.model.setup.Contract;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
-import com.capspay.service.setup.ContractsService;
+import com.capspay.service.setup.ContractService;
 
 /**
  * 
@@ -25,7 +25,7 @@ import com.capspay.service.setup.ContractsService;
  */
 @Service(value = "contractService")
 @Transactional
-public class ContractServiceImpl extends ConcurrencyControllServiceUtility implements ContractsService {
+public class ContractServiceImpl extends ConcurrencyControllServiceUtility implements ContractService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ContractServiceImpl.class);
 

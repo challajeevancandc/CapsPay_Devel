@@ -1,19 +1,19 @@
 package com.capspay.dao.client.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientSalespersonDao;
+import com.capspay.dto.client.ClientSalespersonDto;
 import com.capspay.model.client.ClientSalesperson;
-import com.capspay.model.setup.Salesperson;
 
 @Repository
 public class ClientSalespersonDaoImpl implements ClientSalespersonDao {
@@ -23,18 +23,16 @@ public class ClientSalespersonDaoImpl implements ClientSalespersonDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	/**
 	 * Get Client Salesperson list 
 	 */
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<ClientSalesperson> getClientSalespersonList(final Integer clientId) {
+	public List<ClientSalespersonDto> getClientSalespersonList(final Integer clientId) {
 		logger.info("ClientSalespersonDaoIpml -> getClientSalespersonList");
-		List<ClientSalesperson> clientSalespersonList = new ArrayList<ClientSalesperson>();
-		Query resultQuery = entityManager.createNamedQuery(ClientSalesperson.GET_CLIENT_SALES_PERSON_LIST);
-		resultQuery.setParameter("clientId", clientId);
-		clientSalespersonList =  resultQuery.getResultList();
-		return clientSalespersonList;
+		return sessionTemplate.selectList("clientSalesPersonSqlMap.getClientSalespersonList", clientId);
 	}
 	
 	/**
@@ -50,12 +48,12 @@ public class ClientSalespersonDaoImpl implements ClientSalespersonDao {
 	
 	/**
 	 * Get salesperson information based upon salespersonId
-	 */
+	 *//*
 	@Override
 	public Salesperson getSalespersonById(final Integer salespersonId) {
 		logger.info("ClientSalespersonDaoImpl -> getSalespersonById");
 		return entityManager.find(Salesperson.class, salespersonId);
-	}
+	}*/
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

@@ -5,50 +5,57 @@
 <mapper namespace="productionFeeAssignmentSqlMap">
 
 	<select id="getProductionFeeAssignmentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.ProductionFeeAssignmentDto">
-         SELECT t1.contract_id AS contractId ,
-                t1.work_status AS workStatus ,
-                t1.day_number AS dayNumber ,
-                t1.day_of_week AS dayOfWeek ,
-                t1.work_zone AS workZone ,
-                t1.is_prod AS prod ,
-                bt.budget_type AS budget ,
-                bt.budget_type_id AS budgetTypeId,
-                pc.project_category_id AS projectCategoryId,
-                COALESCE(pc.project_category, '') AS projectCategory ,
-                COALESCE(t1.work_status, '') AS workStatus ,
-                COALESCE(t1.work_status_desc, '') AS workStatusDescription ,
-                COALESCE(t1.union_contract_id, '') AS contractUnionId ,
-                COALESCE(t5.union_id, '') AS unionId ,
-                COALESCE(t1.schedule_id, '') AS contractUnionScheduleId ,
-                COALESCE(t6.schedule_name, '') AS scheduleName ,
-                COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId ,
-                COALESCE(t7.occ_code, '') AS occupationCode ,
-<!--            COALESCE(t1.project_special_rule, '') AS projectSpecialRule ,     -->
-                t1.is_deleted AS deleted ,
-                t1.update_count AS updateCount ,
-                t3.user_id AS userId ,
-                t1.prod_fee_assignment_id AS productionFeeAssignemntId ,
-                t1.is_pay_prod_fee AS payProductionFee
-         FROM   capspay.hg_prod_fee_assignment t1
-         		LEFT JOIN capspay.cl_project_category pc ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0
-         		LEFT JOIN capspay.cl_budget_type bt ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0
-                LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
-                LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
-                LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
-                LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
-                LEFT OUTER JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
-         WHERE  t1.is_deleted = 0
-                AND t1.contract_id = #{contractId}
-         ORDER BY COALESCE(t5.union_id, '') ,
-                COALESCE(t6.schedule_name, '') ,
-                COALESCE(t7.occ_code, '') ,
-                bt.budget_type ,
-                COALESCE(pc.project_category, '') ,
-                t1.work_zone ,
-                t1.is_prod ,
-                t1.work_status ,
-                COALESCE(t1.work_status_desc, '') ,
-                t1.day_number ,
-                t1.day_of_week;
+		SELECT  t1.contract_id AS contractId,
+		        t1.work_status AS workStatus,
+		        t1.day_number AS dayNumber,
+		        t1.day_of_week AS dayOfWeek,
+		        t1.work_zone AS workZone,
+		        t1.is_prod AS prod,
+		        bt.budget_type AS budget,
+		        bt.budget_type_id AS budgetTypeId,
+		        pc.project_category_id AS projectCategoryId,
+		        COALESCE(pc.project_category, '') AS projectCategory,
+		        COALESCE(t1.work_status, '') AS workStatus,
+		        COALESCE(t1.work_status_desc, '') AS workStatusDescription,
+		        COALESCE(t1.union_contract_id, '') AS contractUnionId,
+		        COALESCE(t5.union_id, '') AS unionId,
+		        COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
+		        COALESCE(t6.schedule_name, '') AS scheduleName,
+		        COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
+		        COALESCE(t7.occ_code, '') AS occupationCode,
+		        t1.project_special_rule_id AS projectSpecialRuleId,
+		        COALESCE(ps.project_special_rule, '') AS projectSpecialRule,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t3.user_id AS userId,
+		        t1.prod_fee_assignment_id AS productionFeeAssignemntId,
+		        t1.is_pay_prod_fee AS payProductionFee,
+		        t1.updated_on AS updateDatetime
+		FROM    capspay.hg_prod_fee_assignment t1
+		        LEFT JOIN capspay.cl_project_special_rule ps ON ps.project_special_rule_id = t1.project_special_rule_id
+		                                                        AND ps.is_deleted = 0
+		        LEFT JOIN capspay.cl_project_category pc ON t1.project_category_id = pc.project_category_id
+		                                                    AND pc.is_deleted = 0
+		        LEFT JOIN capspay.cl_budget_type bt ON t1.budget_type_id = bt.budget_type_id
+		                                               AND bt.is_deleted = 0
+		        LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
+		        LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
+		        LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
+		        LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
+		        LEFT OUTER JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0
+		        AND t1.contract_id = #{contractId}
+		ORDER BY COALESCE(t5.union_id, ''),
+		        COALESCE(t6.schedule_name, ''),
+		        COALESCE(t7.occ_code, ''),
+		        bt.budget_type,
+		        COALESCE(pc.project_category, ''),
+		        t1.work_zone,
+		        t1.is_prod,
+		        t1.work_status,
+		        COALESCE(t1.work_status_desc, ''),
+		        t1.day_number,
+		        t1.day_of_week; 
+
      </select>
 </mapper>

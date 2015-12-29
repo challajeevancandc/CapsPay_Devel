@@ -25,12 +25,13 @@ public class ProductionFeeAssignmentDto implements Serializable {
 	private String unionId;
 	private String scheduleName;
 	private String occupationCode;
-	private Integer deleted = 0;
-	private Integer updateCount = 0;
+	private Integer deleted;
+	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
 	private Integer budgetTypeId;
 	private Integer projectCategoryId;
+	private Integer projectSpecialRuleId;
 	private String userId;
 
 	public Integer getProductionFeeAssignemntId() {
@@ -101,8 +102,7 @@ public class ProductionFeeAssignmentDto implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -232,6 +232,14 @@ public class ProductionFeeAssignmentDto implements Serializable {
 
 	public void setProjectCategoryId(Integer projectCategoryId) {
 		this.projectCategoryId = projectCategoryId;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 	
 }

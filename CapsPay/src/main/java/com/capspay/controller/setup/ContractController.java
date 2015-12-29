@@ -16,7 +16,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.setup.ContractDto;
-import com.capspay.service.setup.ContractsService;
+import com.capspay.service.setup.ContractService;
 import com.capspay.utils.ApplicationConstants;
 
 /**
@@ -32,7 +32,7 @@ public class ContractController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ContractController.class);
 
 	@Autowired
-	private ContractsService contractService;
+	private ContractService contractService;
 
 	@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET)
 	@ResponseBody
@@ -97,7 +97,7 @@ public class ContractController extends ErrorHandlingController {
 		return contractTypeComboDtoList;
 	}
 
-	public void setContractService(ContractsService contractService) {
+	public void setContractService(ContractService contractService) {
 		this.contractService = contractService;
 	}
 

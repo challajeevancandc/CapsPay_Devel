@@ -56,8 +56,8 @@ public class ProductionFeeAssignment implements Serializable {
 	@Column(name = "Project_Category_Id")
 	private Integer projectCategoryId;
 
-	@Column(name = "Project_Special_Rule")
-	private String projectSpecialRule;
+	@Column(name = "Project_Special_Rule_Id")
+	private Integer projectSpecialRuleId;
 
 	@Column(name = "Is_Pay_Prod_Fee")
 	private Integer payProductionFee;
@@ -178,12 +178,12 @@ public class ProductionFeeAssignment implements Serializable {
 		this.projectCategoryId = projectCategoryId;
 	}
 
-	public String getProjectSpecialRule() {
-		return projectSpecialRule;
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
 	}
 
-	public void setProjectSpecialRule(String projectSpecialRule) {
-		this.projectSpecialRule = projectSpecialRule;
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 	public Integer getPayProductionFee() {
