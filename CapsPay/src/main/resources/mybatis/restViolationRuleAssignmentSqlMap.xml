@@ -28,7 +28,8 @@
 				t1.hg_rest_violation_rule_assignment_id AS restViolationRuleAssignmentId,
 				t1.hg_rest_violation_rule_id AS restViolationRuleId,
 				t3.rule_name AS ruleName,
-				su.user_id AS userId
+				su.user_id AS userId,
+				t1.updated_on AS updateDatetime
 		FROM capspay.hg_rest_violation_rule_assignment t1
 			LEFT JOIN capspay.cl_project_category pc ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0
 			LEFT JOIN capspay.cl_budget_type bt ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0
