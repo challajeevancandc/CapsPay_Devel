@@ -4,7 +4,7 @@
 
 <mapper namespace="consecDayRuleSqlMap">
 
-	<select id="getConsecDayRuleList" resultType="com.capspay.dto.rules.ConsecDayRulesDto">
+	<select id="getConsecDayRuleList" resultType="com.capspay.dto.rules.ConsecDayRuleDto">
 	
 		SELECT t1.hg_consec_day_rule_id AS consecutiveDayRuleId,
 				t1.rule_name AS consecutiveDayRuleName,

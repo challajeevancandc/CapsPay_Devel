@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			flex : 1,
 			dataIndex : 'description'
 		}, {
-			text : 'IdDeductionClass',
+			text : 'DeductionClass Id',
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'deductionClassId'
