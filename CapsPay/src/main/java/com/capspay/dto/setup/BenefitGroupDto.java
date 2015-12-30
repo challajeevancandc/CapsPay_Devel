@@ -17,13 +17,14 @@ public class BenefitGroupDto implements Serializable {
 	private String zip;
 	private String country;
 	private String phone1;
-	private String phone2;
-	private String fax;
+	/*private String phone2;
+	private String fax;*/
 	private String email;
-	private Integer deleted = 0;
-	private Integer updateCount = 0;
+	private Integer deleted;
+	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private String userId;
 	private Boolean success = false;
 	
 	public Integer getBenefitGroupId() {
@@ -106,7 +107,7 @@ public class BenefitGroupDto implements Serializable {
 		this.phone1 = phone1;
 	}
 
-	public String getPhone2() {
+	/*public String getPhone2() {
 		return phone2;
 	}
 
@@ -120,7 +121,7 @@ public class BenefitGroupDto implements Serializable {
 
 	public void setFax(String fax) {
 		this.fax = fax;
-	}
+	}*/
 
 	public String getEmail() {
 		return email;
@@ -169,6 +170,14 @@ public class BenefitGroupDto implements Serializable {
 
 	public void setSuccess(Boolean success) {
 		this.success = success;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

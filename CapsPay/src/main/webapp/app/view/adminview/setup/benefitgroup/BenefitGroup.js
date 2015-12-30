@@ -48,13 +48,11 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 							text : 'BenefitGroupId',
 							hidden : true,
 							minWidth : 200,
-							//flex : 1,
 							dataIndex : 'benefitGroupId'
 						},
 						{
 							text : 'Benefit Group',
 							minWidth : 200,
-							// flex : 1,
 							dataIndex : 'benefitGroup'
 						},
 						{
@@ -67,52 +65,45 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 							text : 'Address 1',
 							minWidth : 100,
 							hidden:true,
-						    //flex : 1,
 							dataIndex : 'address1'
 						},
 						{
 							text : 'Address 2',
 							minWidth : 100,
 							hidden:true,
-						    //flex : 1,
 							dataIndex : 'address2'
 						},
 						{
 							text : 'City',
 							minWidth : 100,
 							hidden:true,
-						    //flex : 1,
 							dataIndex : 'city'
 						},
 						{
 							text : 'State',
 							minWidth : 100,
 							hidden:true,
-						    //flex : 1,
 							dataIndex : 'state'
 						},
 						{
 							text : 'Zip',
 							minWidth : 100,
 							hidden:true,
-						    //flex : 1,
 							dataIndex : 'zip'
 						},
 						{
 							text : 'Country',
 							minWidth : 100,
 							hidden:true,
-						    //flex : 1,
 							dataIndex : 'country'
 						},
 						{
 							text : 'Phone 1',
 							minWidth : 100,
 							hidden:true,
-						    //flex : 1,
 							dataIndex : 'phone1'
 						},
-						{
+						/*{
 							text : 'Phone 2',
 							minWidth : 100,
 							hidden:true,
@@ -125,7 +116,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 							hidden:true,
 						    //flex : 1,
 							dataIndex : 'fax'
-						},
+						},*/
 						{
 							text : 'Email',
 							minWidth : 100,
@@ -133,13 +124,13 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 						    //flex : 1,
 							dataIndex : 'email'
 						},
-						{
+						/*{
 							text : 'Deleted',
 							minWidth : 100,
 							hidden:true,
 						    //flex : 1,
 							dataIndex : 'deleted'
-						},
+						},*/
 						 {
 							text : 'Update User',
 							minWidth : 130,
