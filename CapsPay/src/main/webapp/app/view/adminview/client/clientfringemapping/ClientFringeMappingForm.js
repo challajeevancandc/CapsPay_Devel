@@ -101,51 +101,61 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									reference : 'tk1Range',
 									text : 'Tk1'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk2Range',
 									text : 'Tk2'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk3Range',
 									text : 'Tk3'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk4Range',
 									text : 'Tk4'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk5Range',
 									text : 'Tk5'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk6Range',
 									text : 'Tk6'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk7Range',
 									text : 'Tk7'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk8Range',
 									text : 'Tk8'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk9Range',
 									text : 'Tk9'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk10Range',
 									text : 'Tk10'
 								}]
 							},
@@ -171,9 +181,8 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									columnWidth : .08,
 									xtype : 'customtextfield',
 									hideTrigger : true,
-//									padding : '0 0 0 5',
 									maxLength : 20,
-									reference : 'txtTk1From',
+									reference : 'tk1From',
 									name : 'tk1From'
 										
 								}, {
@@ -182,6 +191,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk2From',
 									name : 'tk2From'
 								},{
 									columnWidth : .08,
@@ -189,6 +199,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk3From',
 									name : 'tk3From'
 								},{
 									columnWidth : .08,
@@ -196,6 +207,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk4From',
 									name : 'tk4From'
 								},{
 									columnWidth : .08,
@@ -203,6 +215,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk5From',
 									name : 'tk5From'
 								},{
 									columnWidth : .08,
@@ -210,6 +223,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk6From',
 									name : 'tk6From'
 								},{
 									columnWidth : .08,
@@ -217,6 +231,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk7From',
 									name : 'tk7From'
 								},{
 									columnWidth : .08,
@@ -224,6 +239,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk8From',
 									name : 'tk8From'
 								},{
 									columnWidth : .08,
@@ -231,6 +247,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk9From',
 									name : 'tk9From'
 								},{
 									columnWidth : .08,
@@ -238,6 +255,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk10From',
 									name : 'tk10From'
 								}]
 							},
@@ -265,7 +283,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 //									padding : '0 0 0 5',
 									maxLength : 20,
-									reference : 'txtTk1To',
+									reference : 'tk1To',
 									name : 'tk1To'
 								}, {
 									columnWidth : .08,
@@ -273,6 +291,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk2To',
 									name : 'tk2To'
 								},{
 									columnWidth : .08,
@@ -280,6 +299,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk3To',
 									name : 'tk3To'
 								},{
 									columnWidth : .08,
@@ -287,6 +307,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk4To',
 									name : 'tk4To'
 								},{
 									columnWidth : .08,
@@ -294,6 +315,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk5To',
 									name : 'tk5To'
 								},{
 									columnWidth : .08,
@@ -301,6 +323,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk6To',
 									name : 'tk6To'
 								},{
 									columnWidth : .08,
@@ -308,6 +331,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk7To',
 									name : 'tk7To'
 								},{
 									columnWidth : .08,
@@ -315,6 +339,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk8To',
 									name : 'tk8To'
 								},{
 									columnWidth : .08,
@@ -322,6 +347,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk9To',
 									name : 'tk9To'
 								},{
 									columnWidth : .08,
@@ -329,6 +355,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
+									reference : 'tk10To',
 									name : 'tk10To'
 								}]
 							},
@@ -376,51 +403,61 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									reference : 'tk1Name',
 									text : 'Tk1'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk2Name',
 									text : 'Tk2'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk3Name',
 									text : 'Tk3'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk4Name',
 									text : 'Tk4'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk5Name',
 									text : 'Tk5'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk6Name',
 									text : 'Tk6'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk7Name',
 									text : 'Tk7'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk8Name',
 									text : 'Tk8'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk9Name',
 									text : 'Tk9'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
 									margin : '0 0 0 5',
+									reference : 'tk10Name',
 									text : 'Tk10'
 								}]
 							},
@@ -448,7 +485,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 //									padding : '0 0 0 5',
 									maxLength : 20,
 									allowBlank : false,
-									reference : 'txtTk1Val',
+									reference : 'tk1Val',
 									name : 'tk1Val'
 								}, {
 									columnWidth : .08,
@@ -456,7 +493,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
-									reference : 'txtTk2Val',
+									reference : 'tk2Val',
 									name : 'tk2Val'
 								},{
 									columnWidth : .08,
@@ -464,7 +501,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
-									reference : 'txtTk3Val',
+									reference : 'tk3Val',
 									name : 'tk3Val'
 								},{
 									columnWidth : .08,
@@ -472,7 +509,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
-									reference : 'txtTk4Val',
+									reference : 'tk4Val',
 									name : 'tk4Val'
 								},{
 									columnWidth : .08,
@@ -480,7 +517,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
-									reference : 'txtTk5Val',
+									reference : 'tk5Val',
 									name : 'tk5Val'
 								},{
 									columnWidth : .08,
@@ -488,7 +525,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
-									reference : 'txtTk6Val',
+									reference : 'tk6Val',
 									name : 'tk6Val'
 								},{
 									columnWidth : .08,
@@ -496,7 +533,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
-									reference : 'txtTk7Val',
+									reference : 'tk7Val',
 									name : 'tk7Val'
 								},{
 									columnWidth : .08,
@@ -504,7 +541,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
-									reference : 'txtTk8Val',
+									reference : 'tk8Val',
 									name : 'tk8Val'
 								},{
 									columnWidth : .08,
@@ -512,7 +549,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
-									reference : 'txtTk9Val',
+									reference : 'tk9Val',
 									name : 'tk9Val'
 								},{
 									columnWidth : .08,
@@ -520,7 +557,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 20,
-									reference : 'txtTk10Val',
+									reference : 'tk10Val',
 									name : 'tk10Val'
 								}]
 							},

@@ -66,10 +66,13 @@ Ext.define('CapsPay.view.header.HeaderController',
 					//show all projects
 					me.getAllProjectComboList(me.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
 				} 
-				
-				//fetches just current client data
-    			me.getCurrentClientDetail(Helper.getClientId());
-				
+								
+    			if(record.get('trackingKeySetId')) {
+    				me.getTrackingKeyDetail(Helper.getClientId(), 0, record.get('trackingKeySetId'));
+    			} else {
+    				//fetches just current client data
+        			me.getCurrentClientDetail(Helper.getClientId());
+    			}
 			},
 			onClientEnter :  function(field, e) {
 				var me = this;
@@ -162,7 +165,7 @@ Ext.define('CapsPay.view.header.HeaderController',
                 	}
             	} else {
             		if (Helper.getEorId() > 0) {
-            			this.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), clientCombo.getValue());
+            			me.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), clientCombo.getValue());
             		}
             	}
             },
@@ -378,7 +381,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             	});
             	clientStore.load(function(records,operation, success) {
             		if (success) {
-            			if (clientStore.getCount() == 1) {
+            			if (records.length == 1) {
             				var selectedRecord = clientStore.getAt(0);
     						var headerClientCombo = me.lookupReference('headerClientCombo');
     						headerClientCombo.select(selectedRecord);
@@ -472,7 +475,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 				if (cmb.getRawValue() == 'Open Batches') {
 					me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),'Open', 'Crew'); //batchType
 				} else { //  all batches
-					me.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),null, null);
+					me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),null, null);
 				}
 			},
 			// Batch Value Change Code
@@ -499,7 +502,7 @@ Ext.define('CapsPay.view.header.HeaderController',
                 	// store reset batch id
 					localStorage.setItem('batchId', '0');
                 	// add code here on enter button click 
-                	var batchCombo = this.lookupReference('headerBatchCombo');
+                	var batchCombo = me.lookupReference('headerBatchCombo');
                 	var regExp = /^\.?\d+$/;
                 	if (!regExp.test(batchCombo.getRawValue().trim())) {
                 		Helper.showMessage('Information','Please enter valid batch number', null, Ext.MessageBox.INFO);
@@ -507,7 +510,7 @@ Ext.define('CapsPay.view.header.HeaderController',
                 		return ;
                 	}
                 	// search for batch
-                	var batchStore = this.getStore('batchComboList');
+                	var batchStore = me.getStore('batchComboList');
                 	var recordIndex = batchStore.findExact('batchId',parseInt(batchCombo.getRawValue()));
                 	if (recordIndex >= 0) {
                 		/*var batchRecord = batchStore.getAt(recordIndex);
@@ -539,7 +542,7 @@ Ext.define('CapsPay.view.header.HeaderController',
         				
         				
                 	} else {
-                		me.getBatchDetailByBatchNumber(field.getRawValue(),this.lookupReference('headerEorCombo').getValue(), 0);
+                		me.getBatchDetailByBatchNumber(field.getRawValue(),me.lookupReference('headerEorCombo').getValue(), 0);
                 	}
                 }
             },
@@ -671,7 +674,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 					
 					Helper.setEorId(eorCombo.getValue());
 					//populate the client combo based upon eor selection in header section
-					var clientComboStore = this.getStore('clientComboList');
+					var clientComboStore = me.getStore('clientComboList');
 					if (localStorage.getItem('clientId') != '0') {
 						me.fetchSavedHeaderDetail(clientComboStore);
 					} else {
@@ -744,22 +747,23 @@ Ext.define('CapsPay.view.header.HeaderController',
 			},
 			
 			clearStoreData : function(isClientClear, isProjectClear, isBatchClear) {
+				var me = this;
 				if (isClientClear) {
-					this.getStore('clientComboList').removeAll();
-					this.lookupReference('headerClientCombo').setValue('');
+					me.getStore('clientComboList').removeAll();
+					me.lookupReference('headerClientCombo').setValue('');
 					localStorage.setItem('clientId', 0);
 					localStorage.setItem('clientName', '');
 					Helper.setClientId(0);
 				}
 				if (isProjectClear) {
-					this.getStore('projectComboList').removeAll();
-					this.lookupReference('headerProjectCombo').setValue('');
+					me.getStore('projectComboList').removeAll();
+					me.lookupReference('headerProjectCombo').setValue('');
 					localStorage.setItem('projectId', 0);
 					Helper.setProjectId(0);
 				}
 				if (isBatchClear) {
-					this.getStore('batchComboList').removeAll();
-					this.lookupReference('headerBatchCombo').setValue('');
+					me.getStore('batchComboList').removeAll();
+					me.lookupReference('headerBatchCombo').setValue('');
 					localStorage.setItem('batchId', 0);
 					localStorage.setItem('batchType', "");
 					Helper.setBatchId(0);
