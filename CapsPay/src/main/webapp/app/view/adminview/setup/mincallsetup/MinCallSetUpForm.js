@@ -120,7 +120,8 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		bind : {
 			store : '{specialRuleList}'
 		},
-		name : 'projectSpecialRuleId'
+		name : 'projectSpecialRuleId',
+		reference : 'projectSpecialRuleCmb'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
@@ -136,7 +137,8 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		bind : {
 			store : '{projectCategoryList}'
 		},
-		name : 'projectCategoryId'
+		name : 'projectCategoryId',
+		reference : 'projectCategoryCmb'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
