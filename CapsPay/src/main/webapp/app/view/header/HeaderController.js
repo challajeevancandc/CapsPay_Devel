@@ -57,14 +57,14 @@ Ext.define('CapsPay.view.header.HeaderController',
 				if (!Helper.getIsAdminApp()) {
 					if (Helper.isClientUser()) {
 	        			//show recent projects
-						me.getRecentProjectComboListByClientId(this.lookupReference('headerClientCombo').getValue());
+						me.getRecentProjectComboListByClientId(me.lookupReference('headerClientCombo').getValue());
 	        		} else {
 	        			//show all projects
-	        			me.getAllProjectComboList(this.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
+	        			me.getAllProjectComboList(me.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
 	        		}
 				} else {
 					//show all projects
-					me.getAllProjectComboList(this.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
+					me.getAllProjectComboList(me.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
 				} 
 				
 				//fetches just current client data
@@ -86,10 +86,11 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
             
             closeClientTabs : function() {
-            	var projectComboStore =  this.getStore('projectComboList');
+            	var me = this;
+            	var projectComboStore =  me.getStore('projectComboList');
 				projectComboStore.removeAll();
 				//Clear the Batch list store data
-				var batchComboStore =  this.getStore('batchComboList');
+				var batchComboStore =  me.getStore('batchComboList');
 				batchComboStore.removeAll();
             	//this.getAllProjectComboList();
             	// write code here to remove the clients panel, projects panel,batch panel
@@ -150,7 +151,7 @@ Ext.define('CapsPay.view.header.HeaderController',
                 		clientCombo.setValue(record.get('clientId'));
                 		if (Helper.getProjectId() > 0) {
                 			//fetches both client and project data
-                			me.getTrackingKeyDetail(Helper.getClientId(), Helper.getProjectId());
+                			me.getTrackingKeyDetail(Helper.getClientId(), Helper.getProjectId(), Helper.getTrackingKeySetId());
                 		} else {
                 			//fetches just client data
                 			me.getCurrentClientDetail(Helper.getClientId());
@@ -166,184 +167,32 @@ Ext.define('CapsPay.view.header.HeaderController',
             	}
             },
             
-            getTrackingKeyDetail : function(clientId,projectId) {
+            /*
+        	 * Fetch the tracking-key set for the current project.
+        	 * This enables the system to display the appropriate names for each of the tracking keys. 
+        	 */
+            getTrackingKeyDetail : function(clientId, projectId, trackingKeySetId) {
             	var me = this;
             	//fetch current client data
             	me.getCurrentClientDetail(clientId);
             	//fetch current project data
             	me.getCurrentProjectDetail(projectId);
-            	
-            	if (Helper.getTrackingKeySetId() != me.currentTrackingKeySetId) {
-            		//this.getCurrentTrackingSetDetail(this.currentTrackingKeySetId);
-        		}
+            	// fetch current tracking key detail based upon client/project
+            	me.getCurrentTrackingSetDetail(trackingKeySetId);
             },
             
             getCurrentTrackingSetDetail : function(trackingKeySetId) {
-            	var me = this;
-            	if ((me.currentTrackingKeySetId.length > 0)) {
-            		//xml file getOneSuTrackingKeySetList
-            		var readOperationStore = Helper.getReadOperationStore('trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId',{'trackingKeySetId' : trackingKeySetId});
-            		readOperationStore.fields = [
-            					{
-            						name : 'trackingKeySetId',
-            						defaultValue : 0,
-            						type : 'int'
-            					},
-            					{
-            						name : 'setName',
-            						type : 'string'
-            					},
-            					{
-            						name : 'tk1Name',
-            						type : 'string'
-            					},
-            					{
-            						name : 'tk1Allow',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk1Req',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk2Name',
-            						type : 'string'
-            					},
-            					{
-            						name : 'tk2Allow',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk2Req',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk3Name',
-            						type : 'string'
-            					},
-            					{
-            						name : 'tk3Allow',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk3Req',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk4Name',
-            						type : 'string'
-            					},
-            					{
-            						name : 'tk4Allow',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk4Req',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk5Name',
-            						type : 'string'
-            					},
-            					{
-            						name : 'tk5Allow',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk5Req',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk6Name',
-            						type : 'string'
-            					},
-            					{
-            						name : 'tk6Allow',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk6Req',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk7Name',
-            						type : 'string'
-            					},
-            					{
-            						name : 'tk7Allow',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk7Req',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk8Name',
-            						type : 'string'
-            					},
-            					{
-            						name : 'tk8Allow',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk8Req',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk9Name',
-            						type : 'string'
-            					},
-            					{
-            						name : 'tk9Allow',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk9Req',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk10Name',
-            						type : 'string'
-            					},
-            					{
-            						name : 'tk10Allow',
-            						type : 'int'
-            					},
-            					{
-            						name : 'tk10Req',
-            						type : 'int'
-            					},
-            					{
-            						name : 'deleted',
-            						type : 'int'
-            					},
-            					{
-            						name : 'updateCount',
-            						type : 'int'
-            					},
-            					{
-            						name : 'updateUser',
-            						type : 'int'
-            					},
-            					{
-            						name : 'updateDatetime',
-            						type : 'date',
-            						convert : function(v, record) {
-            							return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
-            						}
-            					} ];
-            		
-            		readOperationStore.load(function(store, records, success) {
-            			 if (success) {
-        	                 var record = Ext.decode(records._response.responseText).d;
-        	                 if (record) {
-        	                	// page.trackingKeyData = retData;
-        	         			//page.savedIdTrackingKeySet = page.currentIdTrackingKeySet;
-        	                	 Helper.setTrackingKeySetId(me.currentTrackingKeySetId);
+        		var currentProjectDataStore = Helper.getStoreObject('trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId','CapsPay.model.system.TrackingKeySet',{'trackingKeySetId' : trackingKeySetId},false);
+        		currentProjectDataStore.load(function(records, operation,success) {
+        			if (success) {
+        				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
+        					 var record = Ext.decode(operation._response.responseText)[0];
+        	                 if (record) { 
+        	                	 Helper.setCurrentTrackingKeyData(record);
         	                 }
-            			 }
-            		});
-            }
+        				}
+        			}
+        		});
             },
             
             getCurrentProjectDetail : function(projectId) {
@@ -390,7 +239,6 @@ Ext.define('CapsPay.view.header.HeaderController',
             	
             	// setting project id
             	Helper.setProjectId(projectId);
-            	var me = this;
         		var currentProjectDataStore = Helper.getStoreObject('projectController/getCurrentProjectDetailByProjectId','CapsPay.model.project.Batches',{'projectId' : projectId},false);
         		currentProjectDataStore.load(function(records, operation,success) {
         			if (success) {
@@ -448,7 +296,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             	             }
             	         });*/
             	
-            	var me = this;
+            
         		var currentClientDataStore = Helper.getStoreObject('clientsController/getCurrentClientDetailByClientId','CapsPay.model.client.Clients',{'clientId' : clientId},false);
         		currentClientDataStore.load(function(records, operation,success) {
         			if (success) {
@@ -549,12 +397,6 @@ Ext.define('CapsPay.view.header.HeaderController',
             	// store projectId
             	localStorage.setItem('projectId', cmb.getValue());
             	Helper.removeDependentTabItem('isProjectHeaderDependent');
-            	//Helper.setProjectId(record.get('projectId'));
-            	
-            	
-            	
-            	
-            	
             	var batchType = me.lookupReference('headerBatchType');
             	if (!Helper.getIsAdminApp()) {
             		if (cmb.getRawValue() == 'Open Batches') {
@@ -567,7 +409,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             	Helper.setProjectId(record.get('projectId'));
             	Helper.setContractType(record.get('contractType'));
             	Helper.setTrackingKeySetId(record.get('trackingKeySetId'));
-            	me.getTrackingKeyDetail(Helper.getClientId(),Helper.getProjectId());
+            	me.getTrackingKeyDetail(Helper.getClientId(),Helper.getProjectId(), Helper.getTrackingKeySetId());
             	me.closeProjectTabs();
             	
             	Helper.setBatchId(null);
@@ -855,6 +697,10 @@ Ext.define('CapsPay.view.header.HeaderController',
 						if (recordIndex >= 0 ) {
 							//select header client
 							headerClientCombo.setValue(localStorage.getItem('clientId'));
+							if (localStorage.getItem('projectId') == '0') {
+								//load current tracking key detail,current client data and current project data
+								me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), clientComboStore.getAt(recordIndex).get('trackingKeySetId') );
+							}
 							//load projects related to clientid
 							var projectComboStore =  me.getStore('projectComboList');
 							if (localStorage.getItem('projectId') != '0') {
@@ -863,10 +709,9 @@ Ext.define('CapsPay.view.header.HeaderController',
 				            	projectComboStore.load(function(records,operation,success) {
 				            		if (success) {
 				            			if (projectComboStore.getCount() > 0) {
-				            				//load current tracking key detail,current client data and current project data
-											me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'));
 				            				var recordIndex = projectComboStore.findExact( 'projectId', parseInt(localStorage.getItem('projectId'))); 
-											if (recordIndex >= 0 ) {
+				            				//load current tracking key detail,current client data and current project data
+											me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), projectComboStore.getAt(recordIndex).get('trackingKeySetId'));if (recordIndex >= 0 ) {
 												headerProjectCombo.setValue(localStorage.getItem('projectId'));
 											}
 											//load batch list related to project

@@ -12,7 +12,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.client-clientexpensecostcodedetail-viewctrl',
-	selectedGridRecord : null,
 	
 	populateContractComboListForClient : function(cmb, rec, eOpts) {
 		var me = this;
@@ -26,7 +25,9 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 			});
 			store.load();
 		}
-	}, 
+		// set Tracking key
+		Helper.setTrackingKeys(me);
+	},
 	
 	onContractSelect : function(cmb, rec, eOpts, isGridListReload) {
 		var me = this;
@@ -148,7 +149,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		var me = this;
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');
-			me.selectedGridRecord = selectedRecord;
 			//Getting the current form object
 			me.currentForm = me.lookupReference('clientExpenseCostCodeForm');
 			// load dependent combo and record in form
@@ -209,17 +209,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		me.loadExpenseCostCodeMappingList(true);
 		me.reloadGrid(me.lookupReference('clientExpenseCostCodeGrid'), me.lookupReference('clientExpenseCostCodeForm'));
 	},
-	
-	// Deleting the form
-	onDeleteBtnClick : function(btn) {
-		var me = this;
-		me.currentForm = me.lookupReference('clientExpenseCostCodeForm');
-		me.currentGrid = me.lookupReference('clientExpenseCostCodeGrid');
-		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
-		selectedRecord.updateDatetime = null;
-		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
-	},
-	
+		
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
@@ -273,57 +263,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
-	},
-	
-	//common function to save/update the form
-	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh) {
-		var me = this;
-		formFieldValues.deleted = 0;
-		if (!currentForm.isValid()) {
-			return;
-		}
-		if (isUpdate) {
-			//Showing the progress bar
-			me.showProgressWindow('Updating, please wait...', 'Updating...');
-		} else {
-			//Showing the progress bar
-			me.showProgressWindow('Saving, please wait...', 'Saving...');
-		}
-		//code to save record(create/update operation)
-		me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);
-	},
-
-	/*common code is used to provide the delete functionality in the any form*/
-	deleteFormDetails : function(currentGrid, currentForm, formFieldValues) {
-		var me = this;
-		if (!currentForm.isValid()) {
-			return;
-		}
-		formFieldValues.deleted = 1;
-		me.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
-
-	},
-	
-	//Common code to display the confirmation message before submision of form
-	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, isGridListRefresh) {
-		var me = this;
-		Ext.Msg.show({
-			title : (title != "") ? title : 'Confirm',
-			msg : (confirmationMsg != "") ? confirmationMsg	: 'Are you sure you want to delete this row?',
-			buttons : Ext.Msg.YESNO,
-			icon : Ext.Msg.QUESTION,
-			fn : function(btn) {
-				if (btn === 'yes') {
-					//Showing the progress bar
-					me.showProgressWindow('Updating, please wait...', 'Updating...');
-					//submiting the record
-					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
-				} else {
-					return;
-				}
-			}
-
-		});
 	},
 	
 	/*function is called to save/delete/update/duplicate the form */
