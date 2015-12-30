@@ -95,13 +95,15 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			minWidth : 140,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'travelHoursMin'
+			dataIndex : 'travelHoursMin',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Travel Hours Max',
 			minWidth : 140,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'travelHoursMax'
+			dataIndex : 'travelHoursMax',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'OT Rounding Mins',
 			minWidth : 140,

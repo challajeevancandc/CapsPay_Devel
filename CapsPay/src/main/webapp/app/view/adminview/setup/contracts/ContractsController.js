@@ -15,12 +15,13 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController',
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 			/* function to provide the copy functionality */
 			onCopyBtnClick : function(btn) {
+				var me = this;
 				// getting value
-				var copyContractName = this.lookupReference('contractName').getValue()+ " - Copy";
-				var copyContractDescription = this.lookupReference('description').getValue()+ " - Copy";
-				var fromContractId = this.lookupReference('txtContractId').getValue();
+				var copyContractName = me.lookupReference('contractName').getValue() + " - Copy";
+				var copyContractDescription = me.lookupReference('description').getValue() + " - Copy";
+				var fromContractId = me.lookupReference('txtContractId').getValue();
 				// Getting the form Object
-				var contractForm = this.lookupReference('setupContractsForm').getForm();
+				var contractForm = me.lookupReference('setupContractsForm').getForm();
 				var formValues = contractForm.getValues();
 				formValues.contractName = copyContractName;
 				formValues.description = copyContractDescription;
@@ -29,22 +30,23 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController',
 				// setting id field null to insert new record in table
 				formValues.contractId = null;
 				// code to copy record
-				this.showConfirmation('Confirm that you want to copy this row to "'+ copyContractName + '"?', 'Confirm',Helper.COPY_OPERATION,
-						this.lookupReference('setupContractsGrid'),contractForm, formValues);
+				me.showConfirmation('Confirm that you want to copy me row to "'+ copyContractName + '"?', 'Confirm',Helper.COPY_OPERATION,
+						me.lookupReference('setupContractsGrid'),contractForm, formValues);
 			},
 			
 			onSaveBtnClick : function(btn) {
-				this.currentForm = this.lookupReference('setupContractsForm');
-				this.currentGrid = this.lookupReference('setupContractsGrid');
-				var formFieldValues = this.currentForm.getValues();
+				var me = this;
+				me.currentForm = me.lookupReference('setupContractsForm');
+				me.currentGrid = me.lookupReference('setupContractsGrid');
+				var formFieldValues = me.currentForm.getValues();
 				formFieldValues.fromContractId = null;
 				formFieldValues.isCopyContract = 0;
 				
-				if(this.currentForm.isValid()){
+				if (me.currentForm.isValid()) {
 					if (formFieldValues.contractId != null && formFieldValues.contractId != '') { // update the record
-						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+						me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 					} else { // new record saving
-						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+						me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 					}
 				}
 			}
