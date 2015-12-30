@@ -35,7 +35,21 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		},
 		
 		//for timecard type Combo list
-		timeCardTypeList:{
+		timeCardTypeList: {
+			model : 'CapsPay.model.setup.ContractUnionSchedule',
+//			fields: ['timeCardTypeId', 'timeCardType'],
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url :'timeCardTypeController/getTimeCardTypeList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+			
+//			timeCardTypeController/getTimeCardTypeList
+			/*
 			fields: ['timeCardType', 'tcTypeDescription'],
 		    data : [
 		        {"timeCardType":"1DSAG", "tcTypeDescription":"1-Day SAG"},
@@ -46,7 +60,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		        {"timeCardType":"HRC", "tcTypeDescription":"Hour Card"}
 		        //...
 		    ]
-		},
+		*/},
 		
 		//for sum of total Combo list
 		sumTotalList:{

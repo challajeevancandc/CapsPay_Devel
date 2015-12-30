@@ -98,6 +98,7 @@
 		<mapper resource="mybatis/reportGroupDetailSqlMap.xml"/>
 		<mapper resource="mybatis/clientSalesPersonSqlMap.xml"/>
 		<mapper resource="mybatis/clientBillingSuiSqlMap.xml"/>
+		<mapper resource="mybatis/timeCardTypeSqlMap.xml"/>
 		
 <!-- 		<mapper resource="mybatis/contractHireLocationSqlMap.xml"/> -->
 					<!-- 	Main   -->

@@ -24,6 +24,7 @@ import com.capspay.model.system.HireLocation;
  */
 @Repository
 public class HireLocationDaoImpl implements HireLocationDao {
+	
 	private static final Logger logger = LoggerFactory.getLogger(HireLocationDaoImpl.class);
 
 	@PersistenceContext

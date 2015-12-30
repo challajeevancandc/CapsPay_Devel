@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDeductionController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
+	 * me mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
@@ -15,28 +15,36 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	alias : 'controller.setup-contractuniondeduction-viewctrl',
 	
 	onDeductionTypeSelect : function(field, record, eOpts) {
+		var me = this;
 		if (field.getSelectedRecord()) {
-			this.lookupReference('descriptionDisplayField').setValue(field.getSelectedRecord().get('description'));
-			this.lookupReference('hiddenBilling').setValue(field.getSelectedRecord().get('isBillableDeduction'));
-			if (this.lookupReference('hiddenBilling').getValue() == 1) {
-				this.lookupReference('dsfBillingDeduction').show();
-				this.lookupReference('dsfEmpty').hide();
+			me.lookupReference('descriptionDisplayField').setValue(field.getSelectedRecord().get('description'));
+			me.lookupReference('hiddenBilling').setValue(field.getSelectedRecord().get('isBillableDeduction'));
+			if (me.lookupReference('hiddenBilling').getValue() == 1) {
+				me.lookupReference('dsfBillingDeduction').show();
+				me.lookupReference('dsfEmpty').hide();
 			} else {
-				this.lookupReference('dsfBillingDeduction').hide();
-				this.lookupReference('dsfEmpty').show();
+				me.lookupReference('dsfBillingDeduction').hide();
+				me.lookupReference('dsfEmpty').show();
 			}
 		}
-		this.setDefaultValue(record);
+		me.setDefaultValue(record);
 	},
-	setDefaultValue :  function(record){
-		if(record.get('calculateBy') != undefined && record.get('calculateBy').toString().length > 0){
-			this.lookupReference('calculateByField').setValue(record.get('calculateBy'));
+	setDefaultValue :  function(record) {
+		var me = this;
+		if (record.get('calculateBy') != undefined && record.get('calculateBy').toString().length > 0) {
+			me.lookupReference('calculateByField').setValue(record.get('calculateBy'));
 		}
-		if(record.get('calculateOn') != undefined && record.get('calculateOn').toString().length > 0){
-			this.lookupReference('calculateOnField').setValue(record.get('calculateOn'));
+		if (record.get('calculateOn') != undefined && record.get('calculateOn').toString().length > 0) {
+			me.lookupReference('calculateOnField').setValue(record.get('calculateOn'));
 		}
-		if(record.get('calculateRate') != undefined && record.get('calculateRate').toString().length > 0){
-			this.lookupReference('calculateRateField').setValue(record.get('calculateRate'));
+		if (record.get('calculateRate') != undefined && record.get('calculateRate').toString().length > 0) {
+			me.lookupReference('calculateRateField').setValue(record.get('calculateRate'));
+		}
+	},
+	onVendorNumberChange : function(field, newValue, oldValue) {
+		var me = this;
+		if (newValue.length <= 0) {
+			me.lookupReference('txtVendorName').setValue('');
 		}
 	},
 	isActiveChecked : function(checkbox, newValue, oldValue, eOpts) {
@@ -58,13 +66,13 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
 			});
-			unionLocalStore.load(function(records, operation, success){
-				if(success) {
+			unionLocalStore.load(function(records, operation, success) {
+				if (success) {
 					//clear store of grid
 					me.getStore('contractUnionDeductionList').removeAll();
 					// reset form value
 					me.lookupReference('contractUnionDeductionForm').reset();
-					if(records.length > 0) {
+					if (records.length > 0) {
 						me.lookupReference('gridContractUnoinLocalCmb').select(unionLocalStore.first().data.contractUnionId);
 						me.lookupReference('gridContractUnoinLocalCmb').fireEvent('select');
 					}
@@ -73,24 +81,26 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		}
 	},
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
 		if (selectedRecord != undefined) {
 			selectedRecord.set('effectiveDate', selectedRecord.get('effectiveDate').substring(0, 10));
 			//Getting the current form object
-			this.currentForm = this.lookupReference(this.getView().formReference);
+			me.currentForm = me.lookupReference(me.getView().formReference);
 			// load record in form
-			this.currentForm.loadRecord(selectedRecord);
-			// calling this mixin function to enable the toolbar
+			me.currentForm.loadRecord(selectedRecord);
+			// calling me mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
-		var contractUnionCmb = this.lookupReference('gridContractUnoinLocalCmb');
-		var contractUnionDeductionStore = this.getStore('contractUnionDeductionList');
+		var me = this;
+		var contractUnionCmb = me.lookupReference('gridContractUnoinLocalCmb');
+		var contractUnionDeductionStore = me.getStore('contractUnionDeductionList');
 		//clear store of grid
 		contractUnionDeductionStore.removeAll();
 		// reset form value
-		this.lookupReference('contractUnionDeductionForm').reset();
+		me.lookupReference('contractUnionDeductionForm').reset();
 		if (contractUnionCmb.getValue()) {
 			// To populate Contract Union Deduction List based on UnionLocalId
 			contractUnionDeductionStore.getProxy().setExtraParams({
@@ -105,24 +115,24 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			saveBtn.setDisabled(false);
 		}
 	},
-	onFindVendorBtnClick : function(btn){
+	onFindVendorBtnClick : function(btn) {
 		//To Open the vendor search window
-		var me = this ;
+		var me = this;
 		var vendorSearchWindow = Ext.create('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendorSearchWindow');
 		var vendorSearchViewController = vendorSearchWindow.getController();
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		if(me.lookupReference('txtVendorNumber').getValue()){
-			if(me.lookupReference('txtVendorNumber').getValue().trim() != '') {
+		if (me.lookupReference('txtVendorNumber').getValue()) {
+			if (me.lookupReference('txtVendorNumber').getValue().trim() != '') {
 				vendorSearchViewController.lookupReference('txtVendorNumber').setValue(me.lookupReference('txtVendorNumber').getValue());
 				var vendorSearchStore = vendorSearchViewController.getStore('vendorSearchList');
 				vendorSearchStore.getProxy().setExtraParams({
 					'eorId' : eorCmb.getValue(),
 					'vendorNumber' : me.lookupReference('txtVendorNumber').getValue().trim()
 				});
-				vendorSearchStore.load(function(records,operation,success){
-					if(success){
-						if(vendorSearchStore.getCount() == 0){
-							Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
+				vendorSearchStore.load(function(records,operation,success) {
+					if (success) {
+						if (vendorSearchStore.getCount() == 0) {
+							Helper.showMessage('Error','No Vendors found for me criteria.',null,Ext.MessageBox.ERROR);
 						}
 					}
 				});
@@ -134,42 +144,43 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('contractUnionDeductionForm');
-		this.currentGrid = this.lookupReference('contractUnionDeductionGrid');
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.contractUnionId = this.lookupReference('gridContractUnoinLocalCmb').getValue();
-		formFieldValues.deductionType = this.lookupReference('deductionTypeCmb').getRawValue();
-		formFieldValues.description = this.lookupReference('deductionTypeCmb').getSelectedRecord().get('description');
+		var me = this;
+		me.currentForm = me.lookupReference('contractUnionDeductionForm');
+		me.currentGrid = me.lookupReference('contractUnionDeductionGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.contractUnionId = me.lookupReference('gridContractUnoinLocalCmb').getValue();
+		formFieldValues.deductionType = me.lookupReference('deductionTypeCmb').getRawValue();
+		formFieldValues.description = me.lookupReference('deductionTypeCmb').getSelectedRecord().get('description');
 		
-		if(this.currentForm.isValid() && this.isContractUnionDeductionValid(this.lookupReference('cbIsActive'), this.lookupReference('cmbInActiveReason'),this.lookupReference('cbZeroNetCheck'),
-				this.lookupReference('nfNetCheckMinimum'),this.lookupReference('txtBankRoute'),this.lookupReference('txtBankAccount'))){
+		if (me.currentForm.isValid() && me.isContractUnionDeductionValid(me.lookupReference('cbIsActive'), me.lookupReference('cmbInActiveReason'),me.lookupReference('cbZeroNetCheck'),
+				me.lookupReference('nfNetCheckMinimum'),me.lookupReference('txtBankRoute'),me.lookupReference('txtBankAccount'))) {
 			if (formFieldValues.contractUnionDeductionId != null && formFieldValues.contractUnionDeductionId != '') { // update the record
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},
 	
 	isContractUnionDeductionValid : function(cbIsActive, cmbInActiveReason,	cbZeroNetCheck, nfNetCheckMinimum, txtBankRoute, txtBankAccount) {
-		if(!cbIsActive.getValue()) {
-			if(cmbInActiveReason.getValue() == null) {
+		if (!cbIsActive.getValue()) {
+			if (cmbInActiveReason.getValue() == null) {
 				Helper.showMessage('Deduction Error','An Inactive Reason needs to be selected if Is Active is not checked!',null,Ext.MessageBox.ERROR);
 				cmbInActiveReason.focus();
 				return false;
 			}
 		}
-		if(cbZeroNetCheck.getValue() && (nfNetCheckMinimum.getValue() == null || nfNetCheckMinimum.getValue() != 0)) {
+		if (cbZeroNetCheck.getValue() && (nfNetCheckMinimum.getValue() == null || nfNetCheckMinimum.getValue() != 0)) {
 			Helper.showMessage('Deduction Error','Net Check Minimum must be 0.00 if Zero Net Check is checked.',null,Ext.MessageBox.ERROR);
 			nfNetCheckMinimum.focus();
 			return false;
 		}
-		/*if(txtBankAccount.getValue() != "" && txtBankRoute.getValue() == "") {
+		/*if (txtBankAccount.getValue() != "" && txtBankRoute.getValue() == "") {
 			Helper.showMessage('Deduction Error','Bank Route cannot be blank if Bank Account is not blank.',null,Ext.MessageBox.ERROR);
 			txtBankRoute.focus();
 			return false;
 		}
-		if(txtBankRoute.getValue() != "" && txtBankAccount.getValue() == "") {
+		if (txtBankRoute.getValue() != "" && txtBankAccount.getValue() == "") {
 			Helper.showMessage('Deduction Error','Bank Account cannot be blank if Bank Route is not blank.',null,Ext.MessageBox.ERROR);
 			txtBankAccount.focus();
 			return false;
@@ -177,10 +188,10 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		return true;
 	},
 	
-	// used this viewmodel initialization function to disable the save
+	// used me viewmodel initialization function to disable the save
 	// button when viewmodel is initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	}

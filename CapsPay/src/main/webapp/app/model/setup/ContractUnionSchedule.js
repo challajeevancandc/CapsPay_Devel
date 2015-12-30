@@ -53,6 +53,10 @@ Ext.define('CapsPay.model.setup.ContractUnionSchedule', {
 				type : 'string'
 			},
 			{
+				name : 'timeCardTypeId',
+				type : 'int'
+			},
+			{
 				name : 'isWaive2Of150',
 				type : 'int'
 			},
