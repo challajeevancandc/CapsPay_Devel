@@ -251,7 +251,6 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		debugger;
 		var me = this;
 		me.currentForm = me.lookupReference('clientOtherPayCostCodeForm');
 		me.currentGrid = me.lookupReference('clientOtherPayCostCodeGrid');
