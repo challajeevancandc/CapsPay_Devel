@@ -4,8 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCodeDetailController',
-{
+Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCodeDetailController', {
 	extend : 'Ext.app.ViewController',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh
@@ -13,12 +12,14 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.client-clientgrosscostcodedetail-viewctrl',
-	selectedGridRecord : null,
 	populateClientGrossCostCodeListBasedUponClient : function() {
+		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var clientGrossCostCodeListStore = this.getStore('clientGrossCostCodeMappingList');
+		var clientGrossCostCodeListStore = me.getStore('clientGrossCostCodeMappingList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(clientGrossCostCodeListStore, clientCmb);
+		// set Tracking key
+		Helper.setTrackingKeys(me);
 	},
 	onContractSelect : function(cmb, rec, eOpts) {
 		var me = this;
@@ -50,17 +51,16 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');
-			this.selectedGridRecord = selectedRecord;
 			//Getting the current form object
-			this.currentForm = this.lookupReference(this.getView().formReference);
+			me.currentForm = me.lookupReference(me.getView().formReference);
 			// load dependent combo and record in form
-			//this.currentForm.loadRecord(selectedRecord);
-			this.loadDependentComboStore(selectedRecord);
+			me.loadDependentComboStore(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
 	
@@ -177,8 +177,9 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.clearComboStore(true, true, true);
-		this.reloadGrid(this.lookupReference('clientGrossCostCodeGrid'), this.lookupReference('clientGrossCostCodeForm'));
+		var me = this;
+		me.clearComboStore(true, true, true);
+		me.reloadGrid(me.lookupReference('clientGrossCostCodeGrid'), me.lookupReference('clientGrossCostCodeForm'));
 	},
 	
 	// Deleting the form
@@ -193,13 +194,13 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 	
 	// Reseting the form
 	onClearBtnClick : function(btn) {
-		this.clearComboStore(true, true, true);
-		this.resetFormFields(this.lookupReference('clientGrossCostCodeForm'));
+		var me = this;
+		me.clearComboStore(true, true, true);
+		me.resetFormFields(me.lookupReference('clientGrossCostCodeForm'));
 	},
 	
 	onSaveBtnClick : function(btn) {
 		var me = this;
-		me.selectedGridRecord = null;
 		me.currentForm = me.lookupReference('clientGrossCostCodeForm');
 		me.currentGrid = me.lookupReference('clientGrossCostCodeGrid');
 		var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -211,19 +212,20 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 		formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
 		formFieldValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
 		
-		if(me.currentForm.isValid() && this.isValidContent()) {
+		if(me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.ClientGrossCostCodeId != null && formFieldValues.ClientGrossCostCodeId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
-			this.clearComboStore(true, true, true);
+			me.clearComboStore(true, true, true);
 		}
 	},
 	
 	isValidContent : function() {
-		if (this.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue().trim().length > 0) {
-			if ((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
+		var me = this;
+		if (me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue().trim().length > 0) {
+			if ((me.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (me.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
 				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
 				return false;
 			}
