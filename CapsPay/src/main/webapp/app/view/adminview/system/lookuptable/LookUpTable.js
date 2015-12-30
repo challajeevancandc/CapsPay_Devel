@@ -56,7 +56,8 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTable',
 						}, {
 							text : 'Value Number',
 							dataIndex : 'valueNumber',
-							minWidth : 120
+							minWidth : 120,
+							renderer:  Ext.util.Format.numberRenderer('0.00')
 						}, {
 							text : 'Description',
 							dataIndex : 'description',

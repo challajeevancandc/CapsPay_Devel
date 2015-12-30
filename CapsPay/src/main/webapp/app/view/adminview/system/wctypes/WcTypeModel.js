@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeModel', {
 		            url:'wcTypeController/getAllWcTypeList',
 		            reader: {
 		                type: 'json',
-		                rootProperty: 'd'
+		                rootProperty: ''
 		            }
 		        }
 		}
