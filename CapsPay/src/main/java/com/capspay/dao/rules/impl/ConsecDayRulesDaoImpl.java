@@ -17,8 +17,8 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.rules.ConsecDayRulesDao;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayRulesDetailDto;
-import com.capspay.dto.rules.ConsecDayRulesDto;
-import com.capspay.model.rules.ConsecDayRules;
+import com.capspay.dto.rules.ConsecDayRuleDto;
+import com.capspay.model.rules.ConsecDayRule;
 import com.capspay.model.rules.ConsecDayRulesDetail;
 
 /**
@@ -44,16 +44,16 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ConsecDayRules> getConsecDayRulesComboList() {
+	public List<ConsecDayRule> getConsecDayRulesComboList() {
 		logger.info("ConsecDayRulesDaoImpl -> getConsecDayRulesComboList");
-		return entityManager.createNamedQuery(ConsecDayRules.GET_CONSEC_DAY_RULES_COMBO_LIST_BY_RULES).getResultList();
+		return entityManager.createNamedQuery(ConsecDayRule.GET_CONSEC_DAY_RULES_COMBO_LIST_BY_RULES).getResultList();
 	}
 	
 	/**
 	 * Get Consec Day Rules list for grid 
 	 */
 	@Override
-	public List<ConsecDayRulesDto> getConsecDayRuleList() {
+	public List<ConsecDayRuleDto> getConsecDayRuleList() {
 		logger.info("ConsecDayRulesDaoImpl -> getConsecDayRuleList");
 		return sessionTemplate.selectList("consecDayRuleSqlMap.getConsecDayRuleList");
 	}
@@ -86,7 +86,7 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 	 * To Save ConsecDay rule 
 	 */
 	@Override
-	public ConsecDayRules saveOrUpdateConsecDayRules(ConsecDayRules consecDayRules) {
+	public ConsecDayRule saveOrUpdateConsecDayRules(ConsecDayRule consecDayRules) {
 		logger.info("ConsecDayRulesDaoImpl -> saveOrUpdateConsecDayRules");
 		return entityManager.merge(consecDayRules);
 	}

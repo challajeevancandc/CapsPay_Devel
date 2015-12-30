@@ -15,7 +15,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ConsecDayRulesComboDto;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayRulesDetailDto;
-import com.capspay.dto.rules.ConsecDayRulesDto;
+import com.capspay.dto.rules.ConsecDayRuleDto;
 import com.capspay.service.rules.ConsecDayRulesService;
 
 /**
@@ -58,7 +58,7 @@ public class ConsecDayRulesController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ConsecDayRulesDto> getConsecDayRuleList() throws Exception {
+	List<ConsecDayRuleDto> getConsecDayRuleList() throws Exception {
 		logger.info("ConsecDayRulesController -> getConsecDayRuleList");
 		return this.consecDayRulesService.getConsecDayRuleList();
 	}
@@ -90,7 +90,7 @@ public class ConsecDayRulesController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/consecDayRulesController/saveOrUpdateConsecDayRule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ConsecDayRulesDto saveOrUpdateConsecDayRule(@RequestBody ConsecDayRulesDto consecDayRulesDto) throws Exception {
+	ConsecDayRuleDto saveOrUpdateConsecDayRule(@RequestBody ConsecDayRuleDto consecDayRulesDto) throws Exception {
 		logger.info("ConsecDayRulesController -> saveOrUpdateConsecDayRule");
 		return this.consecDayRulesService.saveOrUpdateConsecDayRules(consecDayRulesDto);
 	}

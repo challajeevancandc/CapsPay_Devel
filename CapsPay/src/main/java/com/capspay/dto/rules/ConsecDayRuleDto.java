@@ -1,77 +1,32 @@
-package com.capspay.model.rules;
+package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.Table;
+public class ConsecDayRuleDto implements Serializable {
 
-/**
- * 
- * @author svangara
- * 
- */
-@NamedQueries({ @NamedQuery(name = "ConsecDayRules.getConsecDayRulesComboListByRules", query = "SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY consecutiveDayRuleName ") })
-@Entity
-@Table(name = "Hg_Consec_Day_Rule")
-public class ConsecDayRules implements Serializable {
+	private static final long serialVersionUID = -7929505649809549754L;
 
-	private static final long serialVersionUID = 3642837262218458153L;
-
-	public static final String GET_CONSEC_DAY_RULES_COMBO_LIST_BY_RULES = "ConsecDayRules.getConsecDayRulesComboListByRules";
-
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Hg_Consec_Day_Rule_Id")
 	private Integer consecutiveDayRuleId;
-
-	@Column(name = "Rule_Name")
 	private String consecutiveDayRuleName;
-
-	@Column(name = "Description")
 	private String description;
-
-	@Column(name = "Is_Any_2_Idle_Days_Break_Wk")
 	private Integer any2IdleDaysBreakWk;
-
-	@Column(name = "Must_Work_Before")
 	private Integer mustWorkBefore;
-
-	@Column(name = "Must_Work_After")
 	private Integer mustWorkAfter;
-
-	@Column(name = "Is_Idle_Before_After_Ok")
-	private Integer idleBeforeAfterOK;
-
-	@Column(name = "Is_Must_Be_Day_1_5")
+	private Integer idleBeforeAfterOk;
 	private Integer mustBeDay15;
-
-	@Column(name = "Rounding_Mins")
 	private Integer roundingMins;
-
-	@Column(name = "Is_Work")
 	private Integer isWork;
-
-	@Column(name = "Is_Active")
 	private Integer isActive;
-
-	@Column(name = "Is_Deleted")
-	private Integer deleted;
-
-	@Column(name = "Update_Count")
-	private Integer updateCount;
-
-	@Column(name = "Updated_On")
+	private Integer deleted = 0;
+	private Integer detailIndex;
+	private Integer updateCount = 0;
 	private Date updateDatetime;
-
-	@Column(name = "Updated_By")
 	private Integer updateUser;
+	private String userId;
+
+	private List<ConsecDayRulesDetailDto> consecutiveDayRuleDetailList;
 
 	public Integer getConsecutiveDayRuleId() {
 		return consecutiveDayRuleId;
@@ -121,12 +76,12 @@ public class ConsecDayRules implements Serializable {
 		this.mustWorkAfter = mustWorkAfter;
 	}
 
-	public Integer getIdleBeforeAfterOK() {
-		return idleBeforeAfterOK;
+	public Integer getIdleBeforeAfterOk() {
+		return idleBeforeAfterOk;
 	}
 
-	public void setIdleBeforeAfterOK(Integer idleBeforeAfterOK) {
-		this.idleBeforeAfterOK = idleBeforeAfterOK;
+	public void setIdleBeforeAfterOk(Integer idleBeforeAfterOk) {
+		this.idleBeforeAfterOk = idleBeforeAfterOk;
 	}
 
 	public Integer getMustBeDay15() {
@@ -161,6 +116,14 @@ public class ConsecDayRules implements Serializable {
 		this.isActive = isActive;
 	}
 
+	public Integer getDetailIndex() {
+		return detailIndex;
+	}
+
+	public void setDetailIndex(Integer detailIndex) {
+		this.detailIndex = detailIndex;
+	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
@@ -191,6 +154,22 @@ public class ConsecDayRules implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public List<ConsecDayRulesDetailDto> getConsecutiveDayRuleDetailList() {
+		return consecutiveDayRuleDetailList;
+	}
+
+	public void setConsecutiveDayRuleDetailList(List<ConsecDayRulesDetailDto> consecutiveDayRuleDetailList) {
+		this.consecutiveDayRuleDetailList = consecutiveDayRuleDetailList;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

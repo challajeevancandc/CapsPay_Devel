@@ -124,16 +124,18 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					uncheckedValue : 0,
 					name : 'mustBeDay15'
 				}, {
-					xtype : 'customnumberfield',
+					xtype : 'numberfield',
 					fieldLabel : 'Rounding mins',
 					labelWidth : 140,
 					margin : '0 0 0 10',
 					width : '30%',
 					maxWidth : 220,
-					allowDecimals : false,
+					allowDecimals : true,
 					hideTrigger : true,
+					maxLength : 4,
 					name : 'roundingMins',
-					value : '0'
+					decimalPrecision : 2,
+					value : 0
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Is Work',

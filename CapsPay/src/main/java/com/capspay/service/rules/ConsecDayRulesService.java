@@ -5,15 +5,15 @@ import java.util.List;
 import com.capspay.dto.combo.ConsecDayRulesComboDto;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayRulesDetailDto;
-import com.capspay.dto.rules.ConsecDayRulesDto;
+import com.capspay.dto.rules.ConsecDayRuleDto;
 
 public interface ConsecDayRulesService {
 
 	List<ConsecDayRulesComboDto> getConsecDayRulesComboList() throws Exception;
 	
-	List<ConsecDayRulesDto> getConsecDayRuleList() throws Exception;
+	List<ConsecDayRuleDto> getConsecDayRuleList() throws Exception;
 	
-	ConsecDayRulesDto saveOrUpdateConsecDayRules(ConsecDayRulesDto consecDayRulesDto) throws Exception;
+	ConsecDayRuleDto saveOrUpdateConsecDayRules(ConsecDayRuleDto consecDayRulesDto) throws Exception;
 
 	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(Integer consecutiveDayRuleId) throws Exception;
 	

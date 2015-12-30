@@ -18,8 +18,8 @@ import com.capspay.dao.rules.ConsecDayRulesDao;
 import com.capspay.dto.combo.ConsecDayRulesComboDto;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayRulesDetailDto;
-import com.capspay.dto.rules.ConsecDayRulesDto;
-import com.capspay.model.rules.ConsecDayRules;
+import com.capspay.dto.rules.ConsecDayRuleDto;
+import com.capspay.model.rules.ConsecDayRule;
 import com.capspay.model.rules.ConsecDayRulesDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.ConsecDayRulesService;
@@ -35,9 +35,9 @@ import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "consecDayRulesService")
 @Transactional
-public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility implements ConsecDayRulesService {
-	
-	private static final Logger logger = LoggerFactory.getLogger(ConsecDayPayBandServiceImpl.class);
+public class ConsecDayRuleServiceImpl extends ConcurrencyControllServiceUtility implements ConsecDayRulesService {
+
+	private static final Logger logger = LoggerFactory.getLogger(ConsecDayRuleServiceImpl.class);
 
 	@Autowired
 	ConsecDayRulesDao consecDayRulesDao;
@@ -49,11 +49,11 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 
 	@Override
 	public List<ConsecDayRulesComboDto> getConsecDayRulesComboList() throws Exception {
-		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRulesComboList");
+		logger.info("ConsecDayRuleServiceImpl -> getConsecDayRulesComboList");
 		try {
-			List<ConsecDayRules> consecDayRulesArray = this.consecDayRulesDao.getConsecDayRulesComboList();
+			List<ConsecDayRule> consecDayRulesArray = this.consecDayRulesDao.getConsecDayRulesComboList();
 			List<ConsecDayRulesComboDto> consecDayRulesComboDtoList = new ArrayList<ConsecDayRulesComboDto>();
-			for (ConsecDayRules consecDayRules : consecDayRulesArray) {
+			for (ConsecDayRule consecDayRules : consecDayRulesArray) {
 				ConsecDayRulesComboDto consecDayRulesComboDto = new ConsecDayRulesComboDto();
 				consecDayRulesComboDto.setConsecutiveDayRuleId(consecDayRules.getConsecutiveDayRuleId());
 				consecDayRulesComboDto.setConsecutiveDayRuleName(consecDayRules.getConsecutiveDayRuleName());
@@ -70,8 +70,8 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
-	public List<ConsecDayRulesDto> getConsecDayRuleList() throws Exception {
-		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRuleList");
+	public List<ConsecDayRuleDto> getConsecDayRuleList() throws Exception {
+		logger.info("ConsecDayRuleServiceImpl -> getConsecDayRuleList");
 		try {
 			return this.consecDayRulesDao.getConsecDayRuleList();
 		} catch (Exception e) {
@@ -79,10 +79,10 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 			throw e;
 		}
 	}
-	
+
 	@Override
 	public List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(Integer consecutiveDayRuleId) throws Exception {
-		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRuleEfectiveDateList");
+		logger.info("ConsecDayRuleServiceImpl -> getConsecDayRuleEfectiveDateList");
 		try {
 			return consecDayRulesDao.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
 		} catch (Exception e) {
@@ -90,10 +90,10 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 			throw e;
 		}
 	}
-	
+
 	@Override
 	public List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Integer consecutiveDayRuleId, String effectiveDate) throws Exception {
-		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRuleHeaderDetailsList");
+		logger.info("ConsecDayRuleServiceImpl -> getConsecDayRuleHeaderDetailsList");
 		try {
 			String dbEffectiveDate = null;
 			Date newDate = new Date();
@@ -110,34 +110,35 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
-	public ConsecDayRulesDto saveOrUpdateConsecDayRules(ConsecDayRulesDto consecDayRulesDto) throws Exception {
-		
-		logger.info("ConsecDayRulesServiceImpl -> saveOrUpdateConsecDayRules");
+	public ConsecDayRuleDto saveOrUpdateConsecDayRules(ConsecDayRuleDto consecDayRulesDto) throws Exception {
+
+		logger.info("ConsecDayRuleServiceImpl -> saveOrUpdateConsecDayRules");
 		try {
-			ConsecDayRules consecDayRules = new ConsecDayRules(); 
-			if (consecDayRulesDto.getConsecutiveDayRuleId() != null && consecDayRulesDto.getConsecutiveDayRuleId() >= 1) {
-				consecDayRules = getEntityById(ConsecDayRules.class, consecDayRulesDto.getConsecutiveDayRuleId());
-				checkConcurrencyControl(consecDayRules.getUpdateCount(), consecDayRulesDto.getUpdateCount());
+			ConsecDayRule consecDayRule = new ConsecDayRule();
+			if (consecDayRulesDto.getConsecutiveDayRuleId() != null&& consecDayRulesDto.getConsecutiveDayRuleId() >= 1) {
+				consecDayRule = getEntityById(ConsecDayRule.class, consecDayRulesDto.getConsecutiveDayRuleId());
+				checkConcurrencyControl(consecDayRule.getUpdateCount(), consecDayRulesDto.getUpdateCount());
 			}
-			BeanUtils.copyProperties(consecDayRulesDto, consecDayRules);
-			if (consecDayRules.getConsecutiveDayRuleId() == null || consecDayRules.getConsecutiveDayRuleId() <= 0) {
-				consecDayRules.setConsecutiveDayRuleId(null);
-				consecDayRules.setUpdateCount(0);
+			BeanUtils.copyProperties(consecDayRulesDto, consecDayRule);
+			if (consecDayRule.getConsecutiveDayRuleId() == null || consecDayRule.getConsecutiveDayRuleId() <= 0) {
+				consecDayRule.setConsecutiveDayRuleId(null);
+				consecDayRule.setUpdateCount(0);
 			} else {
-				consecDayRules.setUpdateCount(consecDayRulesDto.getUpdateCount() + 1);
+				consecDayRule.setUpdateCount(consecDayRulesDto.getUpdateCount() + 1);
 			}
-			consecDayRules.setUpdateDatetime(new Date());
-			consecDayRules = this.consecDayRulesDao.saveOrUpdateConsecDayRules(consecDayRules);
+			consecDayRule.setUpdateDatetime(new Date());
+			consecDayRule = this.consecDayRulesDao.saveOrUpdateConsecDayRules(consecDayRule);
+
 			if (consecDayRulesDto.getConsecutiveDayRuleDetailList() != null && !consecDayRulesDto.getConsecutiveDayRuleDetailList().isEmpty()) {
 				for (ConsecDayRulesDetailDto consecDayRulesDetailDto : consecDayRulesDto.getConsecutiveDayRuleDetailList()) {
 					ConsecDayRulesDetail consecDayRulesDetail = new ConsecDayRulesDetail();
 					BeanUtils.copyProperties(consecDayRulesDetailDto, consecDayRulesDetail);
-					if (consecDayRulesDetail.getConsecutiveDayRuleDetailId() == null || consecDayRulesDetail.getConsecutiveDayRuleDetailId() <=0) {
+					if (consecDayRulesDetail.getConsecutiveDayRuleDetailId() == null || consecDayRulesDetail.getConsecutiveDayRuleDetailId() <= 0) {
 						consecDayRulesDetail.setConsecutiveDayRuleDetailId(null);
 					}
-					consecDayRulesDetail.setConsecutiveDayRuleId(consecDayRules.getConsecutiveDayRuleId());
+					consecDayRulesDetail.setConsecutiveDayRuleId(consecDayRule.getConsecutiveDayRuleId());
 					consecDayRulesDetail.setDeleted(consecDayRulesDto.getDeleted());
-					//dattype is 1
+					// dattype is 1
 					if (consecDayRulesDetail.getDayType() == 1) {
 						if (consecDayRulesDetail.getCountsToConsec() == null) {
 							consecDayRulesDetail.setCountsToConsec(1);
@@ -167,7 +168,7 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 							consecDayRulesDetail.setPayRateSrc(ApplicationConstants.EMPTY_STRING);
 						}
 					}
-					//dattype is 2
+					// dattype is 2
 					if (consecDayRulesDetail.getDayType() == 2) {
 						if (consecDayRulesDetail.getCountsToConsec() == null) {
 							consecDayRulesDetail.setCountsToConsec(0);
@@ -197,7 +198,7 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 							consecDayRulesDetail.setPayRateSrc(ApplicationConstants.EMPTY_STRING);
 						}
 					}
-					//dattype is 3
+					// dattype is 3
 					if (consecDayRulesDetail.getDayType() == 3) {
 						if (consecDayRulesDetail.getCountsToConsec() == null) {
 							consecDayRulesDetail.setCountsToConsec(0);
@@ -227,7 +228,7 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 							consecDayRulesDetail.setPayRateSrc(ApplicationConstants.EMPTY_STRING);
 						}
 					}
-					//dattype is 4
+					// dattype is 4
 					if (consecDayRulesDetail.getDayType() == 4) {
 						if (consecDayRulesDetail.getCountsToConsec() == null) {
 							consecDayRulesDetail.setCountsToConsec(0);
@@ -260,14 +261,14 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 					consecDayRulesDetail = this.consecDayRulesDao.saveOrUpdateConsecDayRuleHeaderDetails(consecDayRulesDetail);
 				}
 			}
-			BeanUtils.copyProperties(consecDayRules, consecDayRulesDto);
+			BeanUtils.copyProperties(consecDayRule, consecDayRulesDto);
 			return consecDayRulesDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-	
+
 	public void setConsecDayRulesDao(ConsecDayRulesDao consecDayRulesDao) {
 		this.consecDayRulesDao = consecDayRulesDao;
 	}

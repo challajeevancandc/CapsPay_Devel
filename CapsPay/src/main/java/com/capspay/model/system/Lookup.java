@@ -16,10 +16,10 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
-
 @Entity
 @Table(name = "Su_Lookup")
 public class Lookup implements Serializable {
+	
 	private static final long serialVersionUID = -6858006300379165373L;
 
 	@Id

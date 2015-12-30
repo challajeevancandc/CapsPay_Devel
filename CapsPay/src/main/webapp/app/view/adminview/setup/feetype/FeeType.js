@@ -69,7 +69,8 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			text : 'Rate',
 			minWidth : 100,
 			//flex : 1,
-			dataIndex : 'rate'
+			dataIndex : 'rate',
+			renderer:  Ext.util.Format.numberRenderer('0.000000')
 		}, {
 			text : 'Rate Type',
 			minWidth : 100,
@@ -195,43 +196,50 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			minWidth : 120,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'capPersonInvoiceAmount'
+			dataIndex : 'capPersonInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Person Day Invoice Amt',
 			minWidth : 200,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'minPersonDayInvoiceAmount'
+			dataIndex : 'minPersonDayInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Day Invoice Amt',
 			minWidth : 200,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'capPersonDayInvoiceAmount'
+			dataIndex : 'capPersonDayInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Person Period Invoice Amt',
 			minWidth : 200,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'minPersonPeriodInvoiceAmount'
+			dataIndex : 'minPersonPeriodInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Period Invoice Amt',
 			minWidth : 200,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'capPersonPeriodInvoiceAmount'
+			dataIndex : 'capPersonPeriodInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Invoice Amt',
 			minWidth : 120,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'minInvoiceAmount'
+			dataIndex : 'minInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Total Invoice Amt',
 			minWidth : 150,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'capTotalInvoiceAmount'
+			dataIndex : 'capTotalInvoiceAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Status',
 			minWidth : 100,
