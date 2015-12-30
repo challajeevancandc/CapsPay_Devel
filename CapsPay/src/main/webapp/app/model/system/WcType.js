@@ -26,6 +26,10 @@ Ext.define('CapsPay.model.system.WcType', {
 				type : 'string'
 			},
 			{
+				name : 'contractTypeId',
+				type : 'int'
+			},
+			{
 				name : 'deleted',
 				type : 'int'
 			},

@@ -53,6 +53,10 @@ Ext.define('CapsPay.model.system.WorkStatus', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {

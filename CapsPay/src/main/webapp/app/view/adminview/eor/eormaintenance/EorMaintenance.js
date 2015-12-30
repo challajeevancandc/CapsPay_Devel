@@ -91,7 +91,8 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
 				}, {
 					text : 'Max Pmt Amt',
 					minWidth : 150,
-					dataIndex : 'maximumPaymentAmount'
+					dataIndex : 'maximumPaymentAmount',
+					renderer:  Ext.util.Format.numberRenderer('0.00')
 				}, {
 					text : 'Logo Path',
 					minWidth : 150,

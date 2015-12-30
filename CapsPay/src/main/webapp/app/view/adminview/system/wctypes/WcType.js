@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 			bind : {
 				store : '{contractTypeComboList}'
 			},
-			valueField : 'value',
+			valueField : 'lookupId',
 			displayField : 'value',
 			listConfig : {
 				minWidth : 300
@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 			maxWidth : 300,
 			forceSelection : true,
 			labelSeparator : '',
-			name : 'contractType',
+			name : 'contractTypeId',
 			listeners : {
 				select : 'onWcTypeContractTypeSelect'
 			}

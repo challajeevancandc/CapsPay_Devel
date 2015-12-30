@@ -32,10 +32,10 @@ public class WcTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/wcTypeController/getAllWcTypeList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<WcTypeDto> getAllWcTypeList(String value) throws Exception {
+	public List<WcTypeDto> getAllWcTypeList(String contractType) throws Exception {
 		logger.info("WcTypeController -> getAllWcTypeList");
 		try {
-			List<WcTypeDto> wcTypeDtos = wcTypeService.getAllWcTypeList(value);
+			List<WcTypeDto> wcTypeDtos = wcTypeService.getAllWcTypeList(contractType);
 			return wcTypeDtos;
 		} catch (Exception e) {
 			e.printStackTrace();
