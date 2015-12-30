@@ -49,14 +49,14 @@ Ext.define('CapsPay.model.setup.BenefitGroup', {
 				name : 'phone1',
 				type : 'string'
 			},
-			{
+			/*{
 				name : 'phone2',
 				type : 'string'
 			},
 			{
 				name : 'fax',
 				type : 'string'
-			},
+			},*/
 			{
 				name : 'email',
 				type : 'string'
@@ -68,6 +68,10 @@ Ext.define('CapsPay.model.setup.BenefitGroup', {
 			{
 				name : 'updateUser',
 				type : 'int'
+			},
+			{
+				name : 'userId',
+				type : 'string'
 			},
 			{
 				name : 'updateCount',

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="benefitGroupSqlMap">
+
+    <select id="getBenefitGroupList" resultType="com.capspay.dto.setup.BenefitGroupDto">
+
+		SELECT  t1.benefit_group_id AS benefitGroupId,
+		        t1.benefit_group AS benefitGroup,
+		        t1.description AS description,
+		        t1.addr_line_1 AS address1,
+		        t1.addr_line_2 AS address2,
+		        t1.city AS city,
+		        t1.state AS state,
+		        t1.zip AS zip,
+		        t1.country AS country,
+		        t1.phone1 AS phone1,
+			     <!-- t1.phone2 as phone2 - dropped column
+			     t1.fax as fax 			  - dropped column -->
+		        t1.email AS email,
+		        t1.updated_on AS updateDatetime,
+<!-- 		        t1.is_deleted AS deleted, -->
+		        t1.update_count AS updateCount,
+		        su.user_id AS userId,
+		        t1.updated_by AS updateUser
+		FROM    capspay.cc_benefit_group t1
+		        LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0
+		ORDER BY t1.benefit_group,
+		        t1.description; 
+
+    </select>
+    
+     <select id="getBenefitGroupComboList" resultType="com.capspay.dto.combo.BenefitGroupComboDto">
+     </select>
+</mapper>

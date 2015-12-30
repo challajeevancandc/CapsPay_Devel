@@ -35,14 +35,7 @@ public class BenefitGroupServiceImpl extends ConcurrencyControllServiceUtility i
 	public List<BenefitGroupDto> getBenefitGroupList() throws Exception {
 		logger.info("BenefitGroupServiceImpl -> getBenefitGroupList");
 		try {
-			List<BenefitGroup> benefitGroupList = benefitGroupDao.getBenefitGroupList();
-			List<BenefitGroupDto> result = new ArrayList<BenefitGroupDto>();
-			for (BenefitGroup benefitGroup : benefitGroupList) {
-				BenefitGroupDto benefitGroupDto = new BenefitGroupDto();
-				BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
-				result.add(benefitGroupDto);
-			}
-			return result;
+			return benefitGroupDao.getBenefitGroupList();
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

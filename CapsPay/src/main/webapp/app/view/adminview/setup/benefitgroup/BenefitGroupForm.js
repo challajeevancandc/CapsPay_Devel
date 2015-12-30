@@ -140,13 +140,17 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 			labelWidth : 100
 		},
 		items : [ {
-			xtype : 'customtextfield',
+			xtype : 'numberfield',
 			fieldLabel : 'Phone 1',
 			width : '50%',
 			maxWidth : 300,
 			maxLength : 15,
-			name : 'phone1'
-		}, {
+			name : 'phone1',
+			minValue: 0,
+			hideTrigger: true,
+			keyNavEnabled: false,
+			mouseWheelEnabled: false
+		}/*, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Phone 2',
 			margin : '0 0 0 20',
@@ -155,15 +159,15 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 			maxLength : 15,
 			width : '50%',
 			name : 'phone2'
-		} ]
-	}, {
+		}*/ ]
+	}, /*{
 		xtype : 'customtextfield',
 		fieldLabel : 'Fax',
 		width : '50%',
 		maxWidth : 300,
 		maxLength : 20,
 		name : 'fax'
-	}, {
+	},*/ {
 		xtype : 'customtextfield',
 		fieldLabel : 'Email',
 		width : '50%',
@@ -179,7 +183,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
@@ -189,7 +193,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		}, {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
-			name : 'updateDateTime'
+			name : 'updateDatetime'
 		} ]
 	} ]
 });
