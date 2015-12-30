@@ -134,56 +134,67 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 							text : 'TK 1 Val',
 							minWidth : 100,
 							flex : 1,
+							reference : 'tk1Column',
 							dataIndex : 'tk1Value'
 						}, {
 							text : 'TK 2 Val',
 							minWidth : 100,
 							flex : 1,
+							reference : 'tk2Column',
 							dataIndex : 'tk2Value'
 						}, {
 							text : 'TK 3 Val',
 							minWidth : 100,
 							flex : 1,
+							reference : 'tk3Column',
 							dataIndex : 'tk3Value'
 						}, {
 							text : 'TK 4 Val',
 							minWidth : 100,
 							flex : 1,
+							reference : 'tk4Column',
 							dataIndex : 'tk4Value'
-						}, {
+						},
+						 {
 							text : 'TK 5 Val',
 							minWidth : 100,
 							flex : 1,
+							reference : 'tk5Column',
 							dataIndex : 'tk5Value'
 						},{
 							text : 'TK 6 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
+							reference : 'tk6Column',
 							dataIndex : 'tk6Value'
 						}, {
 							text : 'TK 7 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
+							reference : 'tk7Column',
 							dataIndex : 'tk7Value'
 						}, {
 							text : 'TK 8 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
+							reference : 'tk8Column',
 							dataIndex : 'tk8Value'
 						}, {
 							text : 'TK 9 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
+							reference : 'tk9Column',
 							dataIndex : 'tk9Value'
 						}, {
 							text : 'TK 10 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
+							reference : 'tk10Column',
 							dataIndex : 'tk10Value'
 						}, {
 							text : 'SortOrder',

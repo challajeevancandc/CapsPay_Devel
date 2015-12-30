@@ -209,6 +209,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					fieldLabel : 'Tk1 Val',
 					maxWidth : 150,
 					maxLength : 20,
+					reference : 'tk1Name',
 					name : 'tk1Value',
 					allowBlank : false
 				},{
@@ -217,6 +218,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk2Name',
 					name : 'tk2Value'
 				},{
 					xtype : 'customtextfield',
@@ -224,6 +226,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk3Name',
 					name : 'tk3Value'
 				},{
 					xtype : 'customtextfield',
@@ -231,6 +234,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk4Name',
 					name : 'tk4Value'
 				},{
 					xtype : 'customtextfield',
@@ -238,6 +242,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk5Name',
 					name : 'tk5Value'
 				},{
 					xtype : 'customtextfield',
@@ -245,6 +250,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk6Name',
 					name : 'tk6Value'
 				},{
 					xtype : 'customtextfield',
@@ -252,6 +258,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk7Name',
 					name : 'tk7Value'
 				},{
 					xtype : 'customtextfield',
@@ -259,6 +266,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk8Name',
 					name : 'tk8Value'
 				},{
 					xtype : 'customtextfield',
@@ -266,6 +274,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk9Name',
 					name : 'tk9Value'
 				},{
 					xtype : 'customtextfield',
@@ -273,6 +282,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk10Name',
 					name : 'tk10Value'
 				}  ]
 			},
