@@ -9,18 +9,19 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 	alias : 'controller.system-workstatus-viewctrl',
 	
 	onWorkStatusContractTypeUnionSelect : function(cmb, rec, eOpts) {
-		var contractTypeCmb = this.lookupReference('contractTypeCombo');
-		var unionLocalCmb = this.lookupReference('unionLocalCombo');
-		var unionLocalStore = this.getStore('unionComboListByContractType');
+		var me = this;
+		var contractTypeCmb = me.lookupReference('contractTypeCombo');
+		var unionLocalCmb = me.lookupReference('unionLocalCombo');
+		var unionLocalStore = me.getStore('unionComboListByContractType');
 		if (contractTypeCmb.getValue()) {
 			unionLocalCmb.clearValue();
 			unionLocalCmb.setValue('');
 			//To populate Union Local Combo based on contract type
 			unionLocalStore.getProxy().setExtraParams({
-				'contractType' : contractTypeCmb.getValue()
+				'contractType' : contractTypeCmb.getRawValue()
 			});
 			unionLocalStore.load();
-			this.loadWorkStatus();
+			me.loadWorkStatus();
 		
 			// Searching the save button
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
@@ -37,22 +38,23 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 	},
 	
 	onWorkStatusUnionSelect : function() {
-		var contractTypeCmb = this.lookupReference('contractTypeCombo');
-		var unionLocalStore = this.getStore('unionComboListByContractType');
+		var me = this;
+		var contractTypeCmb = me.lookupReference('contractTypeCombo');
 		if (contractTypeCmb.getValue()) {
-			this.loadWorkStatus();
+			me.loadWorkStatus();
 		}
 	},
 	
 	loadWorkStatus : function() {
-		this.lookupReference('workStatusForm').reset();
-		var contractTypeCmb = this.lookupReference('contractTypeCombo');
-		var unionLocalCmb = this.lookupReference('unionLocalCombo');
-		var workStatusStore = this.getStore('systemWorkStatus');
+		var me = this;
+		me.lookupReference('workStatusForm').reset();
+		var contractTypeCmb = me.lookupReference('contractTypeCombo');
+		var unionLocalCmb = me.lookupReference('unionLocalCombo');
+		var workStatusStore = me.getStore('systemWorkStatus');
 		workStatusStore.removeAll();
 		if(contractTypeCmb.getValue() != null && contractTypeCmb.getRawValue().trim() != "") {
 			workStatusStore.getProxy().setExtraParams({
-				'contractType' : contractTypeCmb.getValue(),
+				'contractType' : contractTypeCmb.getRawValue(),
 				'unionLocalId' : unionLocalCmb.getValue()
 			});
 		}
@@ -78,24 +80,27 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.loadWorkStatus();
-		this.lookupReference('workStatusForm').reset();
+		var me = this;
+		me.loadWorkStatus();
+		me.lookupReference('workStatusForm').reset();
 	},
 
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('workStatusForm');
-		this.currentGrid = this.lookupReference('workStatusGrid');
-		var contractTypeCmb = this.lookupReference('contractTypeCombo');
-		var unionLocalCmb = this.lookupReference('unionLocalCombo');
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.contractType = contractTypeCmb.getValue();
+		var me = this;
+		me.currentForm = me.lookupReference('workStatusForm');
+		me.currentGrid = me.lookupReference('workStatusGrid');
+		var contractTypeCmb = me.lookupReference('contractTypeCombo');
+		var unionLocalCmb = me.lookupReference('unionLocalCombo');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.contractTypeId = contractTypeCmb.getValue();
 		formFieldValues.unionLocalId = unionLocalCmb.getValue();
+		formFieldValues.contractType = contractTypeCmb.getRawValue();
 		// update the record
 		if (formFieldValues.workStatusId != null && formFieldValues.workStatusId != '') { 
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
 	
 	},
@@ -103,8 +108,9 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 	// used this viewmodel initialization function to disable the save
 	// button when viewmodel is initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}

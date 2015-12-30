@@ -9,21 +9,22 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
     alias: 'controller.system-workzone-viewctrl',
   
     onWorkZoneContractTypeUnionSelect : function(cmb, rec, eOpts) {
-		var contractTypeCmb = this.lookupReference('contractTypeCombo');
-		var unionLocalCmb = this.lookupReference('unionLocalCombo');
-		var unionLocalStore = this.getStore('unionComboListByContractType');
+    	var me = this;
+		var contractTypeCmb = me.lookupReference('contractTypeCombo');
+		var unionLocalCmb = me.lookupReference('unionLocalCombo');
+		var unionLocalStore = me.getStore('unionComboListByContractType');
 		if (contractTypeCmb.getValue()) {
 			unionLocalCmb.clearValue();
 			unionLocalCmb.setValue('');
 			//To populate Union Local Combo based on contract type
 			unionLocalStore.getProxy().setExtraParams({
-				'contractType' : contractTypeCmb.getValue()
+				'contractType' : contractTypeCmb.getRawValue()
 			});
 			unionLocalStore.load();
-			this.loadWorkZoneList();
+			me.loadWorkZoneList();
 			// Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 			if (saveBtn) {
 				// enabling save button
 				saveBtn.setDisabled(false);
@@ -36,14 +37,15 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 	},
 	
 	loadWorkZoneList : function() {
-		this.lookupReference('workZoneForm').reset();
-		var contractTypeCmb = this.lookupReference('contractTypeCombo');
-		var unionLocalCmb = this.lookupReference('unionLocalCombo');
-		var workZoneStore = this.getStore('systemWorkZone');
+		var me = this;
+		me.lookupReference('workZoneForm').reset();
+		var contractTypeCmb = me.lookupReference('contractTypeCombo');
+		var unionLocalCmb = me.lookupReference('unionLocalCombo');
+		var workZoneStore = me.getStore('systemWorkZone');
 		workZoneStore.removeAll();
 		if(contractTypeCmb.getValue() != null && contractTypeCmb.getRawValue().trim() != "") {
 			workZoneStore.getProxy().setExtraParams({
-				'contractType' : contractTypeCmb.getValue(),
+				'contractType' : contractTypeCmb.getRawValue(),
 				'unionLocalId' : unionLocalCmb.getValue()
 			});
 		}
@@ -68,46 +70,52 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 	},
 	
 	onWorkZoneUnionSelect : function(){
-		var contractTypeCmb = this.lookupReference('contractTypeCombo');
-		var unionLocalStore = this.getStore('unionComboListByContractType');
+		var me = this;
+		var contractTypeCmb = me.lookupReference('contractTypeCombo');
+//		var unionLocalStore = me.getStore('unionComboListByContractType');
 		if (contractTypeCmb.getValue()) {
-			this.loadWorkZoneList();
+			me.loadWorkZoneList();
 		}
 	},
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.loadWorkZoneList();
-		this.lookupReference('workZoneForm').reset();
+		var me = this;
+		me.loadWorkZoneList();
+		me.lookupReference('workZoneForm').reset();
 	},
 
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('workZoneForm');
-		this.currentGrid = this.lookupReference('workZoneGrid');
-		var contractTypeCmb = this.lookupReference('contractTypeCombo');
-		var unionLocalCmb = this.lookupReference('unionLocalCombo');
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.contractType = contractTypeCmb.getValue();
+		var me = this;
+		me.currentForm = me.lookupReference('workZoneForm');
+		me.currentGrid = me.lookupReference('workZoneGrid');
+		var contractTypeCmb = me.lookupReference('contractTypeCombo');
+		var unionLocalCmb = me.lookupReference('unionLocalCombo');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.contractType = contractTypeCmb.getRawValue();
+		formFieldValues.contractTypeId = contractTypeCmb.getValue();
 		formFieldValues.unionLocalId = unionLocalCmb.getValue();
+//		formFieldValues.unionId = unionLocalCmb.getRawValue();
 		// update the record
 		if (formFieldValues.workZoneId != null && formFieldValues.workZoneId != '') { 
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
 	
 	},
 
-	// used this viewmodel initialization function to disable the save
+	// used me viewmodel initialization function to disable the save
 	// button when viewmodel is initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		if (refreshBtn != undefined) {
+		if (refreshBtn != undefined) {					
 			refreshBtn.setDisabled(true);
 		}
 	}

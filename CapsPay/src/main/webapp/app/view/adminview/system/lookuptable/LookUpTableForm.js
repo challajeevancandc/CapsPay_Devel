@@ -57,7 +57,8 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableForm', {
 		maxLength : 9,
 		maxWidth : 180,
 		allowBlank : false,
-		name : 'valueNumber'
+		name : 'valueNumber',
+		renderer:  Ext.util.Format.numberRenderer('0.00')
 	}, {
 		fieldLabel : 'Description',
 		maxLength : 255,

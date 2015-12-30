@@ -14,10 +14,11 @@ public class WorkStatusDto implements Serializable {
 	private String workStatus;
 	private String workStatusDescription;
 	private String workStatusOrder;
-	private Integer deleted = 0;
-	private Integer updateCount = 0;
+	private Integer deleted;
+	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private String userId;
 
 	public Integer getWorkStatusId() {
 		return workStatusId;
@@ -105,6 +106,14 @@ public class WorkStatusDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

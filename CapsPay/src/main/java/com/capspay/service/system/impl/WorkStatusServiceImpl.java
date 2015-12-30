@@ -28,23 +28,24 @@ import com.capspay.utils.ApplicationConstants;
 @Service(value = "workStatusService")
 @Transactional
 public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility implements WorkStatusService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(WorkStatusServiceImpl.class);
 
 	@Autowired
 	WorkStatusDao workStatusDao;
 
 	@Override
-	public List<WorkStatusDto> getWorkStatusList(String contractType,Integer unionLocalId) throws Exception {
+	public List<WorkStatusDto> getWorkStatusList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusList");
 		try {
-			List<WorkStatus> workStatusList = workStatusDao.getWorkStatusList(contractType, unionLocalId);
+			/*List<WorkStatus> workStatusList = workStatusDao.getWorkStatusList(contractType, unionLocalId);
 			List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
 			for (WorkStatus workStatus : workStatusList) {
 				WorkStatusDto workStatusDto = new WorkStatusDto();
 				BeanUtils.copyProperties(workStatus, workStatusDto);
 				workStatusDtoList.add(workStatusDto);
-			}
-			return workStatusDtoList;
+			}*/
+			return workStatusDao.getWorkStatusList(contractType, unionLocalId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

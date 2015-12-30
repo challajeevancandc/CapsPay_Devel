@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 				bind : {
 					store : '{contractTypeComboList}'
 				},
-				valueField : 'value',
+				valueField : 'lookupId',
 				displayField : 'value',
 				listConfig : {
 					minWidth : 200
@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 				forceSelection : true,
 				reference : 'contractTypeCombo',
 				//allowBlank : false,
-				name : 'contractType',
+				name : 'contractTypeId',
 				listeners : {
 					select : 'onWorkStatusContractTypeUnionSelect'
 				}

@@ -7,7 +7,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -17,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.WorkStatusDao;
 import com.capspay.dto.combo.WorkStatusComboDto;
+import com.capspay.dto.system.WorkStatusDto;
 import com.capspay.model.system.WorkStatus;
 
 /**
@@ -37,21 +37,16 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<WorkStatus> getWorkStatusList(String contractType,Integer unionLocalId) {
+	public List<WorkStatusDto> getWorkStatusList(String contractType,Integer unionLocalId) {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusList");
-		List<WorkStatus> workStatusList = new ArrayList<WorkStatus>();
-		Query query = null;
-		query = entityManager.createNamedQuery(WorkStatus.GET_WORK_STATUS_LIST);
-		query.setParameter("contractType", contractType);
 		if (unionLocalId == null) {
-			query.setParameter("unionLocalId", 0);
-		} else {
-			query.setParameter("unionLocalId", unionLocalId);
+			unionLocalId = 0;
 		}
-		workStatusList = query.getResultList();
-		return workStatusList;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractType", contractType);
+		params.put("unionLocalId", unionLocalId);
+		return sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusList", params);
 	}
 
 	@Override
