@@ -21,9 +21,6 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 				anchor : '100%',
 				labelSeparator : ''
 			},
-			defaults : {
-//				maxWidth : 700
-			},
 			items : [
 			/* hidden field is used to save the form */
 			{
@@ -120,14 +117,12 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				//allowBlank : false,
 				bind : {
 					store : '{contractUnionComboListByContractId}'
 				},
 				valueField : 'contractUnionId',
 				displayField : 'unionId',
 				queryMode : 'local',
-				//forceSelection : true,
 				name : 'contractUnionId',
 				reference : 'contractUnoinLocalCmb',
 				listeners : {
@@ -138,14 +133,12 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				maxWidth : 400,
-//				allowBlank : false,
 				bind : {
 					store : '{contractUnionScheduleComboListByUnionId}'
 				},
 				valueField : 'contractUnionScheduleId',
 				displayField : 'scheduleCode',
 				queryMode : 'local',
-				//forceSelection : true,
 				name : 'contractUnionScheduleId',
 				reference : 'contractUnoinScheduleCmb',
 				listeners : {
@@ -180,7 +173,6 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					pack:'start'
 				},
 				anchor : '100%',
-//				padding : '5 5 0 0',
 				defaults:{
 					labelAlign:'top',
 					labelSeparator:'',
@@ -194,6 +186,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					maxWidth : 150,
 					maxLength : 20,
 					allowBlank : false,
+					reference : 'tk1Name',
 					name : 'tk1Value'
 				},{
 					xtype : 'customtextfield',
@@ -201,6 +194,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk2Name',
 					name : 'tk2Value'
 				},{
 					xtype : 'customtextfield',
@@ -208,6 +202,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk3Name',
 					name : 'tk3Value'
 				},{
 					xtype : 'customtextfield',
@@ -215,6 +210,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk4Name',
 					name : 'tk4Value'
 				},{
 					xtype : 'customtextfield',
@@ -222,6 +218,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk5Name',
 					name : 'tk5Value'
 				},{
 					xtype : 'customtextfield',
@@ -229,6 +226,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk6Name',
 					name : 'tk6Value'
 				},{
 					xtype : 'customtextfield',
@@ -236,6 +234,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk7Name',
 					name : 'tk7Value'
 				},{
 					xtype : 'customtextfield',
@@ -243,6 +242,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk8Name',
 					name : 'tk8Value'
 				},{
 					xtype : 'customtextfield',
@@ -250,6 +250,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk9Name',
 					name : 'tk9Value'
 				},{
 					xtype : 'customtextfield',
@@ -257,6 +258,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk10Name',
 					name : 'tk10Value'
 				}  ]
 			},
