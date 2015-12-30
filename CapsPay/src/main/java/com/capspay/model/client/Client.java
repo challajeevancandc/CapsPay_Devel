@@ -31,7 +31,7 @@ public class Client implements Serializable {
 	private String clientName;
 
 	@Column(name = "Client_Type_Id")
-	private String clientTypeId;
+	private Integer clientTypeId;
 
 	@Column(name = "Tracking_Key_Set_Id")
 	private Integer trackingKeySetId;
@@ -194,6 +194,9 @@ public class Client implements Serializable {
 
 	@Column(name = "Is_Egnyte")
 	private Integer isEgnyte;
+	
+	@Column(name = "has_outstanding_balance")
+	private Integer hasOutstandingBalance;
 
 	public Integer getClientId() {
 		return clientId;
@@ -211,11 +214,11 @@ public class Client implements Serializable {
 		this.clientName = clientName;
 	}
 
-	public String getClientTypeId() {
+	public Integer getClientTypeId() {
 		return clientTypeId;
 	}
 
-	public void setClientTypeId(String clientTypeId) {
+	public void setClientTypeId(Integer clientTypeId) {
 		this.clientTypeId = clientTypeId;
 	}
 
@@ -650,6 +653,14 @@ public class Client implements Serializable {
 
 	public void setIsEgnyte(Integer isEgnyte) {
 		this.isEgnyte = isEgnyte;
+	}
+
+	public Integer getHasOutstandingBalance() {
+		return hasOutstandingBalance;
+	}
+
+	public void setHasOutstandingBalance(Integer hasOutstandingBalance) {
+		this.hasOutstandingBalance = hasOutstandingBalance;
 	}
 
 	/*

@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										xtype : 'combo',
 										selectOnFocus : true,
 										fieldLabel : 'Client Type',
-										valueField : 'clientTypeId',
+										valueField : 'lookupId',
 										displayField : 'value',
 										queryMode : 'local',
 										bind : {
@@ -160,7 +160,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													queryMode : 'local',
 													bind : {
 														store : '{defaultDepartmentComboList}'
-													}
+													},
+													reference : 'departmentCmb'
 												},
 												{
 													xtype : 'textfield',
@@ -512,6 +513,15 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													margin : '0 0 0 5',
 													labelWidth : 60,
 													maxWidth : 220
+												},
+												{
+													xtype : 'checkbox',
+													fieldLabel : 'has Outstanding Balance',
+													name : 'hasOutstandingBalance',
+													margin : '0 0 0 5',
+													labelWidth : 60,
+													maxWidth : 220,
+													hidden : true
 												}
 
 										]
@@ -520,8 +530,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										xtype : 'combo',
 										selectOnFocus : true,
 										fieldLabel : 'Default Project Special Rule',
-										name : 'projectSpecialRule',
-										valueField : 'value',
+										name : 'projectSpecialRuleId',
+										valueField : 'lookupId',
 										displayField : 'value',
 										queryMode : 'local',
 										listConfig : {
@@ -530,7 +540,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										bind : {
 											store : '{projectSpecialRuleComboList}'
 										},
-										maxWidth : 500
+										maxWidth : 500,
+										reference : 'projectSpecialRuleCmb'
 									},
 									{
 										xtype : 'combo',
@@ -832,7 +843,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'updateUserId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',
@@ -849,7 +860,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'CreatedOn',
-					name : 'createdDatetime'
+					name : 'createDate'
 				} ]
 			} ]
 });

@@ -37,6 +37,27 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		});
 		clientParentComboStore.load();
 	},
+	
+	// On Grid Data selection populate detail form
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			me.currentForm = me.lookupReference('clientsForm');
+			var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+			if(selectedRecord.get('clientParentId')) {
+				me.getClientList(eorCombo.getValue(), '', selectedRecord.get('clientParentId'), true, selectedRecord);
+			} else {
+				me.currentForm.loadRecord(selectedRecord);
+			}
+			
+			// load record in form
+			//me.currentForm.loadRecord(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			me.enableButtonsOnRecordSelection(me.currentForm);
+		}
+	},
 
 	onClienTypeSelect : function(cmb, rec, eOpts) {
 		var me = this;
@@ -76,24 +97,28 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				var record = clientStore.getAt(recordIndex);
 				clientCombo.setValue(record.get('clientId'));
 			} else {
-				this.getClientList(eorCombo.getValue(), '', 0);
+				this.getClientList(eorCombo.getValue(), '', 0, false, null);
 			}
 		} else {
 			if (Helper.getEorId() > 0) {
-				this.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), null);
+				this.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), 0, false, null);
 			}
 		}
 	},
 
-	getClientList : function(eorId, clientName, clientId) {
-		var clientStore = this.getStore('clientParentComboList');
+	getClientList : function(eorId, clientName, clientId, isParentClient, selectedRecord) {
+		var me = this;
+		var clientStore = me.getStore('clientParentComboList');
 		clientStore.getProxy().setExtraParams({
 			'eorId' : eorId,
-			'clientName' : clientName,
-			'clientId' : clientId
+			'clientId' : clientId,
+			'clientName' : clientName
 		});
 		clientStore.load(function(records, operation, success) {
 			if (success) {
+				if(isParentClient) {
+					me.lookupReference('clientsForm').loadRecord(selectedRecord);
+				}
 			}
 
 		});
@@ -139,20 +164,24 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('clientsForm');
-		this.currentGrid = this.lookupReference('clientsGrid');
+		var me = this;
+		me.currentForm = me.lookupReference('clientsForm');
+		me.currentGrid = me.lookupReference('clientsGrid');
 		var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var txtFeinNumber = this.lookupReference('txtFeinNumber').getValue();
+		var txtFeinNumber = me.lookupReference('txtFeinNumber').getValue();
 		txtFeinNumber = txtFeinNumber.replace("-", "");
-		var formFieldValues = this.currentForm.getValues();
+		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.feinNumber = txtFeinNumber;
 		formFieldValues.eorId = eorCombo.getValue();
+		formFieldValues.clientType = me.lookupReference('clientTypeCmb').getRawValue();
+		formFieldValues.amDepartment = me.lookupReference('departmentCmb').getRawValue();
+		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
 
-		if (this.currentForm.isValid()) {
+		if (me.currentForm.isValid()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	}
