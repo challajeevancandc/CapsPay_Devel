@@ -22,6 +22,10 @@ Ext.define('CapsPay.model.system.WorkZone', {
 				type : 'int'
 			},
 			{
+				name : 'contractTypeId',
+				type : 'int'
+			},
+			{
 				name : 'workZone',
 				type : 'string'
 			},
@@ -44,6 +48,10 @@ Ext.define('CapsPay.model.system.WorkZone', {
 			{
 				name : 'updateUser',
 				type : 'int'
+			},
+			{
+				name : 'userId',
+				type : 'string'
 			},
 			{
 				name : 'updateDatetime',

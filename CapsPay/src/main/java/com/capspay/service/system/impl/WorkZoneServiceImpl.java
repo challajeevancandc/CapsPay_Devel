@@ -31,15 +31,14 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 	public List<WorkZoneDto> getWorkZoneList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneList");
 		try {
-			List<WorkZone> workZoneList = workZoneDao.getWorkZoneList(contractType, unionLocalId);
-
+			/*List<WorkZone> workZoneList = workZoneDao.getWorkZoneList(contractType, unionLocalId);
 			List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
 			for (WorkZone workZone : workZoneList) {
 				WorkZoneDto workZoneDto = new WorkZoneDto();
 				BeanUtils.copyProperties(workZone, workZoneDto);
 				workZoneDtoList.add(workZoneDto);
-			}
-			return workZoneDtoList;
+			}*/
+			return workZoneDao.getWorkZoneList(contractType, unionLocalId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

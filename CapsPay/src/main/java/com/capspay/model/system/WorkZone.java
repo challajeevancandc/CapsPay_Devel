@@ -8,8 +8,6 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 /**
  * 
@@ -17,19 +15,11 @@ import javax.persistence.Table;
  * 
  */
 
-@NamedQueries({
-	@NamedQuery(name="WorkZone.getWorkZoneList" , 
-	                      query="SELECT w FROM WorkZone w WHERE w.deleted = 0 AND w.contractTypeId = :contractTypeId "
-	                      		+ "AND w.unionLocalId = :unionLocalId ORDER BY w.workZoneOrder, w.workZoneDescription ")
-})
-
 @Entity
 @Table(name = "Su_Work_Zone")
 public class WorkZone implements Serializable {
 
 	private static final long serialVersionUID = -3045664667396767099L;
-
-	public static final String GET_WORK_ZONE_LIST = "WorkZone.getWorkZoneList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

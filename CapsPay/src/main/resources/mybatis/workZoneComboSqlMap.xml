@@ -18,5 +18,28 @@
 			t1.work_zone 
 
     </select>
+    
+    <select id="getWorkZoneList" parameterType="java.util.Map" resultType="com.capspay.dto.system.WorkZoneDto">
+		SELECT  t1.work_zone_id AS workZoneId,
+		        t1.work_zone_desc AS workZoneDescription,
+		        t1.work_zone AS workZone,
+		        t1.work_zone_order AS workZoneOrder,
+		        t1.contract_type_id AS contractTypeId,
+		        ct.Contract_Type AS contractType,
+		        t1.union_local_id AS unionLocalId,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
+		        su.user_id AS userId,
+		        t1.updated_on AS updateDatetime
+		FROM    CapsPay.su_work_zone t1
+		        LEFT JOIN CapsPay.hg_contract_type ct ON ct.contract_type_id = t1.contract_type_id
+		        LEFT JOIN CapsPay.sys_security_user su ON su.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0
+		        AND ct.contract_type = #{contractType}
+			   AND t1.union_local_id = #{unionLocalId}
+		ORDER BY t1.work_zone_order,
+		        t1.work_zone_desc; 
+    </select>
 </mapper>
 

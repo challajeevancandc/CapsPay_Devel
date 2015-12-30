@@ -93,16 +93,6 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	public List<ContractComboDto> getContractComboList() throws Exception {
 		logger.info("contractsServiceImpl -> getContractComboList");
 		try {
-			/*List<Contract> contractList = contractDao.getContractComboList();
-			List<ContractComboDto> contractComboDtoList = new ArrayList<ContractComboDto>();
-			for (Contract contract : contractList) {
-				ContractComboDto contractComboDto = new ContractComboDto();
-				contractComboDto.setContractId(contract.getContractId());
-				contractComboDto.setContractName(contract.getContractName());
-				contractComboDto.setContractTypeId(contract.getContractTypeId());
-				contractComboDto.setIsHideDriveTime(contract.getIsHideDriveTime());
-				contractComboDtoList.add(contractComboDto);
-			}*/
 			return contractDao.getContractComboList();
 		} catch (Exception e) {
 			e.printStackTrace();

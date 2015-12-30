@@ -3,28 +3,54 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="workStatusComboSqlMap">
+
+ 	<select id="getWorkStatusList" parameterType="java.util.Map" resultType="com.capspay.dto.system.WorkStatusDto">
+ 	
+		SELECT  t1.work_status_id AS workStatusId,
+		        t1.work_status_desc AS workStatusDescription,
+		        t1.work_status AS workStatus,
+		        t1.work_status_order AS workStatusOrder,
+		        ct.contract_type AS contractType,
+		        t1.contract_type_id AS conrtracttypeId,
+		        t1.union_local_id AS unionLocalId,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
+		        t1.updated_on AS updateDatetime,
+		        su.user_id AS userId
+		FROM    CapsPay.su_work_status t1
+		        LEFT JOIN CapsPay.hg_contract_type ct ON ct.contract_type_id = t1.contract_type_id
+		        LEFT JOIN CapsPay.sys_security_user su ON su.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0
+		        AND ct.is_deleted = 0
+		        AND ct.contract_type = #{contractType}
+		        AND t1.union_local_id = #{unionLocalId}
+		ORDER BY t1.work_status_order,
+		        t1.work_status_desc; 
+	  </select>
+
     
     <select id="getWorkStatusComboListForDayType" resultType="com.capspay.dto.combo.WorkStatusComboDto">
-		SELECT DISTINCT 
-			   Work_Status_Desc AS workStatusDescription,
-			   Work_Status AS workStatus
-		FROM   capspay.su_work_status
-		WHERE  work_status = work_status_desc
-		UNION 		
-		SELECT MAX(work_status_desc) AS workStatusDescription,
-			   t1.work_status AS workStatus
-		FROM   capspay.su_work_status t1
-		LEFT OUTER JOIN (
-			   SELECT work_status
-			   FROM capspay.su_work_status
-			   WHERE work_status = work_status_desc
-		       ) z ON t1.work_status = z.work_status
-		WHERE  z.work_status IS NULL
+    
+		SELECT DISTINCT
+		        work_status_desc AS workStatusDescription,
+		        work_status AS workStatus
+		FROM    capspay.su_work_status
+		WHERE   work_status = work_status_desc
+		UNION
+		SELECT  MAX(work_status_desc) AS workStatusDescription,
+		        t1.work_status AS workStatus
+		FROM    capspay.su_work_status t1
+		        LEFT OUTER JOIN ( SELECT    work_status
+		                          FROM      capspay.su_work_status
+		                          WHERE     work_status = work_status_desc
+		                        ) z ON t1.work_status = z.work_status
+		WHERE   z.work_status IS NULL
 		GROUP BY t1.work_status
-		ORDER BY work_status_desc;
+		ORDER BY work_status_desc; 
     </select>
     
     <select id="getWorkStatusComboListByDistinctStatus" resultType="com.capspay.dto.combo.WorkStatusComboDto">
+    
 		SELECT DISTINCT
           	   t1.work_status_desc AS workStatusDescription,
           	   t1.work_status AS workStatus
@@ -37,6 +63,7 @@
     </select>
     
     <select id="getWorkStatusComboListAddPayCode" resultType="com.capspay.dto.combo.WorkStatusComboDto">
+    
     	SELECT DISTINCT 
     		   CONCAT(work_status,' - ', work_status_desc) AS workStatusDescription,
     		   work_status AS workStatus
@@ -66,7 +93,9 @@
 			   AND is_pay_to_employee = 1		
 		ORDER BY workStatusDescription
     </select>
+    
     <select id="getWorkStatusComboListByStatus" parameterType="java.util.Map" resultType="com.capspay.dto.combo.WorkStatusComboDto">
+    
 		SELECT DISTINCT
 			t1.work_status_desc AS workStatusDescription,
 			t1.work_status AS workStatus

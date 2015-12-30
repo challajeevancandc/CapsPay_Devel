@@ -7,7 +7,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -30,21 +29,16 @@ public class WorkZoneDaoImpl implements WorkZoneDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<WorkZone> getWorkZoneList(String contractType, Integer unionLocalId) {
+	public List<WorkZoneDto> getWorkZoneList(String contractType, Integer unionLocalId) {
 		logger.info("WorkZoneDaoImpl -> getWorkZoneList");
-		List<WorkZone> workZoneList = new ArrayList<WorkZone>();
-		Query query = null;
-		query = entityManager.createNamedQuery(WorkZone.GET_WORK_ZONE_LIST);
-		query.setParameter("contractType", contractType);
 		if (unionLocalId == null) {
-			query.setParameter("unionLocalId", 0);
-		} else {
-			query.setParameter("unionLocalId", unionLocalId);
+			unionLocalId = 0;
 		}
-		workZoneList = query.getResultList();
-		return workZoneList;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractType", contractType);
+		params.put("unionLocalId", unionLocalId);
+		return sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneList", params);
 	}
 
 	@Override

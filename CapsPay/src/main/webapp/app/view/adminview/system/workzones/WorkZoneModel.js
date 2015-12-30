@@ -22,9 +22,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneModel', {
 		},
 		unionComboListByContractType : {
 			model : 'CapsPay.model.setup.Union',
-//			fields : [{name : 'unionId'},{name : 'unionLocalId'},{name : 'parentUnion'},{name : 'description'}],
 			autoLoad : false,
-//			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'unionController/getUnionComboListByContractType',
