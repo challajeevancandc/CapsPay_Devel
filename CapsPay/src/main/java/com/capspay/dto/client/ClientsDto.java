@@ -69,6 +69,7 @@ public class ClientsDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private Integer hasOutstandingBalance;
 
 	public Integer getClientId() {
 		return clientId;
@@ -516,6 +517,14 @@ public class ClientsDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getHasOutstandingBalance() {
+		return hasOutstandingBalance;
+	}
+
+	public void setHasOutstandingBalance(Integer hasOutstandingBalance) {
+		this.hasOutstandingBalance = hasOutstandingBalance;
 	}
 
 }

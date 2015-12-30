@@ -23,8 +23,11 @@
 		        AND t1.eor_id = #{eorId}
 		        AND ( t1.client_name LIKE #{clientName}
 		              OR t1.am_customer_num LIKE #{clientName}
-		              OR t1.client_id = #{clientId}
 		            )
+		        AND ( t1.client_id = #{clientId}
+		        	  OR #{clientId} = 0
+		        	  OR #{clientId} IS NULL
+		        	)
 		 ORDER BY t1.client_name
 		        OFFSET 0 ROWS 
 			  		FETCH NEXT 101 ROWS ONLY;

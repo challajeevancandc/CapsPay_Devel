@@ -57,6 +57,10 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			},
 			{
+				name : 'projectSpecialRuleId',
+				type : 'int'
+			},
+			{
 				name : 'projectSpecialRule',
 				type : 'string'
 			},
@@ -86,7 +90,7 @@ Ext.define('CapsPay.model.client.Clients', {
 			},
 			{
 				name : 'amCustomerNum', 
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'clientCoordinatorEmail',
@@ -210,7 +214,10 @@ Ext.define('CapsPay.model.client.Clients', {
 			},
 			{
 				name : 'createDate',
-				type : 'date'
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+				}
 			},
 			{
 				name : 'startOfWorkPeriod',
@@ -247,6 +254,14 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			}, {
 				name : 'updateUser',
+				type : 'int'
+			},
+			 {
+				name : 'updateUserId',
+				type : 'string'
+			},
+			{
+				name : 'hasOutstandingBalance',
 				type : 'int'
 			}
 
