@@ -41,6 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController',
 				var formFieldValues = me.currentForm.getValues();
 				formFieldValues.fromContractId = null;
 				formFieldValues.isCopyContract = 0;
+				formFieldValues.contractType = me.lookupReference('contractTypeCmb').getRawValue();
 				
 				if (me.currentForm.isValid()) {
 					if (formFieldValues.contractId != null && formFieldValues.contractId != '') { // update the record
