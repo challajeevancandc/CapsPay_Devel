@@ -82,8 +82,8 @@ public class ContractUnionSchedule implements Serializable {
 	@Column(name = "Is_On_Call_Pay_Ld")
 	private Integer isOnCallPayLD;
 
-/*	@Column(name = "timecard_type")
-	private String timeCardType = "";*/
+	@Column(name = "Timecard_Type_Id")
+	private Integer timeCardTypeId;
 
 	@Column(name = "Is_Waive_2_Of_150")
 	private Integer isWaive2Of150;
@@ -367,13 +367,13 @@ public class ContractUnionSchedule implements Serializable {
 		this.isOnCallPayLD = isOnCallPayLD;
 	}
 
-/*	public String getTimeCardType() {
-		return timeCardType;
+	public Integer getTimeCardTypeId() {
+		return timeCardTypeId;
 	}
 
-	public void setTimeCardType(String timeCardType) {
-		this.timeCardType = timeCardType;
-	}*/
+	public void setTimeCardTypeId(Integer timeCardTypeId) {
+		this.timeCardTypeId = timeCardTypeId;
+	}
 
 	public Integer getIsWaive2Of150() {
 		return isWaive2Of150;

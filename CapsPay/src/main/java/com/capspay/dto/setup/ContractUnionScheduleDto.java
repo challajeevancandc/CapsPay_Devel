@@ -70,6 +70,7 @@ public class ContractUnionScheduleDto implements Serializable {
 	private Integer updateUser;
 	private String message = "";
 	private String userId;
+	private Integer timeCardTypeId;
 
 	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
@@ -565,6 +566,14 @@ public class ContractUnionScheduleDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getTimeCardTypeId() {
+		return timeCardTypeId;
+	}
+
+	public void setTimeCardTypeId(Integer timeCardTypeId) {
+		this.timeCardTypeId = timeCardTypeId;
 	}
 
 }

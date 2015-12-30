@@ -74,14 +74,15 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							bind : {
 								store : '{timeCardTypeList}'
 							},
-							valueField : 'timeCardType',
+							valueField : 'timeCardTypeId',
 							displayField : 'timeCardType',
 							queryMode : 'local',
 							forceSelection : true,
 							allowBlank : false,
 							//maxWidth : 200,
 							width : '40%',
-							name : 'timeCardType',
+							name : 'timeCardTypeId',
+							reference : 'timecardTypeCmb',
 							listeners : {
 								change : 'onTimeCardTypeComboSelect'
 							}
