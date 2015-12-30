@@ -21,6 +21,10 @@ Ext.define('CapsPay.model.setup.Contracts', {
 				type : 'string'
 			},
 			{
+				name : 'contractTypeId',
+				type : 'int'
+			},
+			{
 				name : 'contractType',
 				type : 'string',
 					convert : function(v, record) {

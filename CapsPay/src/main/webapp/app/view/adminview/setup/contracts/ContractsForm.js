@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				bind : {
 					store : '{contractTypeComboList}'
 				},
-				valueField : 'value',
+				valueField : 'lookupId',
 				displayField : 'value',
 				listConfig : {
 					minWidth : 300
@@ -93,7 +93,8 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				fieldLabel : 'Contract Type',
 				forceSelection : true,
 				allowBlank : false,
-				name : 'contractType'
+				name : 'contractTypeId',
+				reference : 'contractTypeCmb'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
