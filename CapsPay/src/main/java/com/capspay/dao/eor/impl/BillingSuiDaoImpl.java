@@ -1,14 +1,11 @@
 package com.capspay.dao.eor.impl;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -61,21 +58,10 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 	 * @author apuppala
 	 */
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<Object[]> getYearBillingSuiComboList(final Integer eorId, final String filterParam) {
+	public List<BillingSuiDto> getYearBillingSuiComboList(final Integer eorId, final String filterParam) {
 
 		logger.info("BillingSuiDaoImpl -> getYearBillingSuiComboList");
-		ArrayList<Object[]> billingSuiComboList = new ArrayList<Object[]>();
-
-		Query query = entityManager.createNamedQuery(BillingSui.GET_BILLING_SUI_YEAR_COMBO_LIST_BY_EOR);
-		query.setParameter("eorId", eorId);
-		List<Object[]> yearList = query.getResultList();
-		Iterator<Object[]> it = yearList.iterator();
-		while (it.hasNext()) {
-			Object[] yearObj = (Object[]) it.next();
-			billingSuiComboList.add(yearObj);
-		}
-		return billingSuiComboList;
+		return sessiontemplate.selectList("billingSuiSqlMap.getYearBillingSuiComboList", eorId);
 	}
 		
 	public void setSessiontemplate(SqlSessionTemplate sessiontemplate) {
