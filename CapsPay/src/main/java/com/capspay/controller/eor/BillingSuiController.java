@@ -70,7 +70,7 @@ public class BillingSuiController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/billingSuiController/getYearBillingSuiComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getYearBillingSuiComboList(Integer eorId, String filterParam) throws Exception {
+	List<BillingSuiDto> getYearBillingSuiComboList(Integer eorId, String filterParam) throws Exception {
 		logger.info("billingSuiController -> getYearBillingSuiComboList");
 		
 		if(eorId == null || eorId < 1){

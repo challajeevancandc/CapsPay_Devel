@@ -78,7 +78,7 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 	}
 
 	@Override
-	public List<Object[]> getYearBillingSuiComboList(final Integer eorId, final String filterParam) throws Exception {
+	public List<BillingSuiDto> getYearBillingSuiComboList(final Integer eorId, final String filterParam) throws Exception {
 		logger.info("BillingSuiServiceImpl -> getYearBillingSuiComboList");
 		try {
 			// Reading Billing SUI list for Combo

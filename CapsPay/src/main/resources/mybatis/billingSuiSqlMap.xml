@@ -3,8 +3,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="billingSuiSqlMap">
-    <select id="getBillingSuiList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.BillingSuiDto">
-
+    <select id = "getBillingSuiList" parameterType = "java.util.Map" resultType = "com.capspay.dto.eor.BillingSuiDto">
 		SELECT  t1.client_id AS clientId,
 				t1.eor_id AS eorId,
 				t1.client_sui_id AS billingSuiId,
@@ -32,4 +31,13 @@
 			t1.effective_date,
 			t1.updated_on; 
     </select>
+     <select id = "getYearBillingSuiComboList" parameterType = "java.lang.Integer" resultType = "com.capspay.dto.eor.BillingSuiDto">
+		SELECT DISTINCT
+		        t1.year AS year,
+		        t1.is_deleted AS deleted
+		FROM    capspay.cl_client_sui t1
+		WHERE   t1.is_deleted = 0
+		        AND t1.eor_id = #{eorId}
+		ORDER BY t1.year
+     </select>
 </mapper>

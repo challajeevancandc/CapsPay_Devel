@@ -11,5 +11,5 @@ public interface BillingSuiDao {
 
 	BillingSui saveOrUpdateBillingSui(BillingSui billingSui);
 
-	List<Object[]> getYearBillingSuiComboList(Integer eorId, String filterParam);
+	List<BillingSuiDto> getYearBillingSuiComboList(Integer eorId, String filterParam);
 }
