@@ -176,6 +176,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		formFieldValues.clientType = me.lookupReference('clientTypeCmb').getRawValue();
 		formFieldValues.amDepartment = me.lookupReference('departmentCmb').getRawValue();
 		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
+		formFieldValues.createDate = Date.parse(me.lookupReference('createDateFld').getValue());
 
 		if (me.currentForm.isValid()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record

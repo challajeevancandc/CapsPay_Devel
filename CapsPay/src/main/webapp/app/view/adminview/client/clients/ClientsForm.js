@@ -860,7 +860,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'CreatedOn',
-					name : 'createDate'
+					name : 'createDate',
+					reference : 'createDateFld'
 				} ]
 			} ]
 });
