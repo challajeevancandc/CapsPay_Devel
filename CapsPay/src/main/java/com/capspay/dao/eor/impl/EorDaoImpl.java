@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -15,8 +14,8 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.EorDto;
+import com.capspay.dto.eor.EorStatusDto;
 import com.capspay.model.eor.Eor;
-import com.capspay.model.eor.EorStatus;
 import com.capspay.model.eor.SystemStatus;
 
 @Repository
@@ -56,21 +55,15 @@ public class EorDaoImpl implements EorDao {
 	 * @author svangara
 	 */
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<Eor> getEorComboList(String filterParam) {
+	public List<EorDto> getEorComboList(String filterParam) {
 		logger.info("EorDaoImpl -> getEorComboList");
-		return (List<Eor>) entityManager.createNamedQuery(Eor.GET_ALL_EORS_FOR_COMBO).getResultList();
+		return sessionTemplate.selectList("eorSqlMap.getEorComboList");
 	}
 	
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<EorStatus> getEorStatusList(Integer eorId) {
+	public List<EorStatusDto> getEorStatusList(Integer eorId) {
 		logger.info("EorDaoImpl -> getEorStatusList");
-		List<EorStatus> eorStatusList = new ArrayList<EorStatus>();
-		Query query = entityManager.createNamedQuery(EorStatus.GET_EOR_STATUS_LIST);
-		query.setParameter("eorId", eorId);
-		eorStatusList = query.getResultList();
-		return eorStatusList;
+		return sessionTemplate.selectList("eorSqlMap.getEorComboList");
 	}
 
 	@Override

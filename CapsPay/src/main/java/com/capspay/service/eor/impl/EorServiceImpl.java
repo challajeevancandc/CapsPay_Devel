@@ -1,6 +1,5 @@
 package com.capspay.service.eor.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -15,7 +14,6 @@ import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.EorDto;
 import com.capspay.dto.eor.EorStatusDto;
 import com.capspay.model.eor.Eor;
-import com.capspay.model.eor.EorStatus;
 import com.capspay.model.eor.SystemStatus;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.EorService;
@@ -95,11 +93,10 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	@Override
-	public List<Eor> getEorComboList(String filterParam) throws Exception {
+	public List<EorDto> getEorComboList(String filterParam) throws Exception {
 		logger.info("EorServiceImpl -> getEorComboList");
 		try {
-			List<Eor> eorList = eorDao.getEorComboList(filterParam);
-			return eorList;
+			return eorDao.getEorComboList(filterParam);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -110,14 +107,7 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 	public List<EorStatusDto> getEorStatusList(Integer eorId) throws Exception {
 		logger.info("EorServiceImpl -> getEorStatusList");
 		try {
-			List<EorStatus> eorStatusList = eorDao.getEorStatusList(eorId);
-			List<EorStatusDto> result = new ArrayList<EorStatusDto>();
-			for (EorStatus eorStatus : eorStatusList) {
-				EorStatusDto eorStatusDto = new EorStatusDto();
-				BeanUtils.copyProperties(eorStatus, eorStatusDto);
-				result.add(eorStatusDto);
-			}
-			return result;
+			return eorDao.getEorStatusList(eorId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
