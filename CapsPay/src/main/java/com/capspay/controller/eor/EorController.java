@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.EorDto;
 import com.capspay.dto.eor.EorStatusDto;
-import com.capspay.model.eor.Eor;
 import com.capspay.service.eor.EorService;
 
 /**
@@ -70,15 +69,10 @@ public class EorController extends ErrorHandlingController {
 	 */
 
 	@RequestMapping(value = "/eorController/getEorComboList", method = RequestMethod.GET)
-	public @ResponseBody List<Eor> getEorComboList(String filterParam) throws Exception {
-		List<Eor> eorList = null;
+	public @ResponseBody List<EorDto> getEorComboList(String filterParam) throws Exception {
+		List<EorDto> eorList = null;
 		logger.info("EorController -> getEorComboList");
-		try {
-			eorList = this.eorService.getEorComboList(filterParam);
-		} catch (Exception e) {
-			throw e;
-		}
-
+		eorList = this.eorService.getEorComboList(filterParam);
 		return eorList;
 	}
 	

@@ -26,9 +26,10 @@
 		        t1.is_force_sui_on_res AS isForceSuiOnRes ,
 		        t1.is_deleted AS deleted ,
 		        t1.update_count AS updateCount ,
-		        t2.user_id AS updateUserId ,
+		        t2.user_id AS userId ,
 		        t1.updated_on AS updateDatetime ,
-		        t4.system_message AS systemMessage
+		        t4.system_message AS systemMessage,
+		        t1.updated_by AS updateUser
 		FROM    capspay.aa_eor t1
 		        LEFT JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
 		        LEFT JOIN capspay.aa_eor_invoice_num t3 ON t1.eor_id = t3.eor_id
@@ -38,5 +39,35 @@
 		ORDER BY t1.corp_code ,
 		         t1.corp_name; 
     </select>
+    <select id="getEorComboList" resultType="com.capspay.dto.eor.EorDto">
+		SELECT  eor.eor_id AS eorId,
+		        eor.corp_code AS corpCode,
+		        eor.corp_name AS corpName,
+		        eor.mastertax_code AS mastertaxCode,
+		        eor.fed_id AS fedId,
+		        eor.accountmate_db AS accountmateDb,
+		        eor.addr_line_1 AS address1,
+		        eor.addr_line_2 AS address2,
+		        eor.city AS city,
+		        eor.state AS state,
+		        eor.zip AS zip,
+		        eor.country AS country,
+		        eor.last_invoice_num AS lastInvoiceNum,
+		        eor.max_pmt_amt AS maximumPaymentAmount,
+		        eor.logo_path AS logoPath,
+		        eor.export_path AS exportDirectory,
+		        eor.employer_number AS employerNumber,
+		        eor.is_force_sui_on_res AS isForceSuiOnRes,
+		        eor.is_active AS isActive,
+		        eor.is_deleted AS deleted,
+		        eor.update_count AS updateCount,
+		        eor.updated_on AS updateDatetime,
+		        eor.updated_by AS updateUser
+		FROM    CapsPay.aa_eor eor
+		WHERE   eor.is_deleted = 0
+		        AND eor.is_active = 1; 
+
+    </select>
+    
 </mapper>
 

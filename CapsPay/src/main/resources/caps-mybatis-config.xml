@@ -100,7 +100,7 @@
 		<mapper resource="mybatis/clientBillingSuiSqlMap.xml"/>
 		<mapper resource="mybatis/timeCardTypeSqlMap.xml"/>
 		<mapper resource="mybatis/benefitGroupSqlMap.xml"/>
-<!-- 		<mapper resource="mybatis/contractHireLocationSqlMap.xml"/> -->
+		<mapper resource="mybatis/eorStatusSqlMap.xml"/>
 					<!-- 	Main   -->
 		<mapper resource="mybatis/agentMaintenanceSqlMap.xml"/>
 		<mapper resource="mybatis/projectContractSqlMap.xml"/>

@@ -33,6 +33,7 @@ public class EorDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime = new Date();
 	private Integer updateUser;
+	private String userId;
 
 	public Integer getEorId() {
 		return eorId;
@@ -232,6 +233,14 @@ public class EorDto implements Serializable {
 
 	public void setSystemMessage(String systemMessage) {
 		this.systemMessage = systemMessage;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

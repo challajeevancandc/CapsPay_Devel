@@ -110,5 +110,9 @@ Ext.define('CapsPay.model.eor.Eor', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
-			} ]
+			},
+			{
+				name : 'userId',
+				type : 'string'
+			}]
 });

@@ -200,10 +200,10 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Last updated By',
 				labelWidth : 130,
-				name : 'updateUser'
+//				name : 'updateUser'
 			}, {
 				xtype : 'displayfield',
-				name : 'updateUser'
+				name : 'userId'
 			}, {
 				xtype : 'displayfield',
 				margin : '0 0 0 10',

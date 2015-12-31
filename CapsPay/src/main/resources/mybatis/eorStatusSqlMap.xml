@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="eorStatusSqlMap">
+    
+    <select id="getEorStatusList" resultType="com.capspay.dto.eor.EorStatusDto">
+		SELECT  w2_eor_status_id AS eorStatusId,
+		        eor_id AS eorId,
+		        eor_year AS eorYear,
+		        eor_status AS status
+		FROM    capspay.aa_eor_status
+		WHERE   eor_id = #{eorId}
+		ORDER BY eor_year
+    </select>
+    </mapper>

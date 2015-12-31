@@ -8,22 +8,13 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
-
-@NamedQueries({
-	@NamedQuery(name="EorStatus.getEorStatusList" , 
-	                      query="SELECT e FROM EorStatus e WHERE e.eorId = :eorId ORDER BY e.eorYear")
-})
 
 @Entity
 @Table(name = "Aa_Eor_Status")
 public class EorStatus implements Serializable {
 
 	private static final long serialVersionUID = -8942409436840980675L;
-
-	public static String GET_EOR_STATUS_LIST = "EorStatus.getEorStatusList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
