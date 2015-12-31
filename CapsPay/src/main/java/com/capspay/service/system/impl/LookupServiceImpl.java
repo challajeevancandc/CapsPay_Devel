@@ -51,10 +51,10 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 		logger.info("LookupServiceImpl -> saveOrUpdateLookupTable");
 		try {
 			Lookup lookup = new Lookup();
-			/*if (lookupDto.getLookupId() != null && lookupDto.getLookupId() > 0) {
+			if (lookupDto.getLookupId() != null && lookupDto.getLookupId() > 0) {
 				lookup = getEntityById(Lookup.class, lookupDto.getLookupId());
 				checkConcurrencyControl(lookup.getUpdateCount(), lookupDto.getUpdateCount());
-			}*/
+			}
 			BeanUtils.copyProperties(lookupDto, lookup);
 			if (lookup.getLookupId() == null || lookup.getLookupId() <= 0) {
 				lookup.setLookupId(null);
