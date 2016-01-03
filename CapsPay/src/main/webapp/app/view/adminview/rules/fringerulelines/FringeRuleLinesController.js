@@ -19,6 +19,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	fringeLineId : null,
 	currentEffectiveDate : null,
 	
+	renderTrackingKeysField : function() {
+		var me = this;
+		Helper.setTrackingKeys(me);
+	},
+	
 	onFringeRuleSelect : function(cmb, rec, eOpts) {
 		//reset the view fields
 		var me = this;

@@ -68,26 +68,31 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		}, {
 			text : 'TK1',
 			minWidth : 100,
+			reference : 'overheadTypeTk1Column',
 			dataIndex : 'tk1Value'
 		}, {
 			text : 'TK2',
 			minWidth : 100,
 			hidden : true,
+			reference : 'overheadTypeTk2Column',
 			dataIndex : 'tk2Value'
 		}, {
 			text : 'TK3',
 			minWidth : 100,
 			hidden : true,
+			reference : 'overheadTypeTk3Column',
 			dataIndex : 'tk3Value'
 		}, {
 			text : 'TK4',
 			minWidth : 100,
 			hidden : true,
+			reference : 'overheadTypeTk4Column',
 			dataIndex : 'tk4Value'
 		}, {
 			text : 'TK5',
 			minWidth : 100,
 			hidden : true,
+			reference : 'overheadTypeTk5Column',
 			dataIndex : 'tk5Value'
 		}, {
 			text : 'Cost Group Id',
@@ -175,6 +180,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			maxWidth : 200,
 			maxLength : 20,
 			fieldLabel : 'TK1',
+			reference : 'overheadTypeTk1Name',
 			name : 'tk1Value'
 		}, {
 			xtype : 'container',

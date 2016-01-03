@@ -13,10 +13,32 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	requires : [ 'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow' ],
+	setTrackingKeys : function() {
+		var me = this;
+		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+		if(trackingKeyRecord != undefined) {
+			if(trackingKeyRecord.tk1Allow == 1) {
+				me.lookupReference('costGroupTk1Value').setFieldLabel(trackingKeyRecord.tk1Name);
+				if(me.lookupReference('costCodeTab')) {
+					me.lookupReference('costCodeTk1Name').setFieldLabel(trackingKeyRecord.tk1Name);
+					me.lookupReference('costCodeTk1Column').setText(trackingKeyRecord.tk1Name);
+					me.lookupReference('costCodeTk1Name').show();
+					me.lookupReference('costCodeTk1Column').show();
+				} 
+				if(me.lookupReference('overheadTypeTab')) {
+					me.lookupReference('overheadTypeTk1Name').setFieldLabel(trackingKeyRecord.tk1Name);
+					me.lookupReference('overheadTypeTk1Column').setText(trackingKeyRecord.tk1Name);
+					me.lookupReference('overheadTypeTk1Name').show();
+					me.lookupReference('overheadTypeTk1Column').show();
+				}
+			}
+		}
+	},
 	// For cost group combo store
 	onCostGroupViewRender : function() {
+		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var store = this.getStore('costGroupComboList');
+		var store = me.getStore('costGroupComboList');
 		// load cost group combo based on eor selection header combo
 		if (eorCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
@@ -25,6 +47,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			});
 			store.load();
 		}
+		//set tracking keys 
+		me.setTrackingKeys();
+		
 	},
 			
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -69,8 +94,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	},
 	
 	onTk1EnterClick : function(button, e, options) {
+		var me = this;
     	if(e.getKey() == e.ENTER) { 
-    		this.loadCostCode(button, e, options);
+    		me.loadCostCode(button, e, options);
     	}
     },
     
@@ -144,16 +170,19 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	
 	// For category type combo store
 	onCategoryTypeViewRender : function() {
+		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var store = this.getStore('categoryTypeComboList');
+		var store = me.getStore('categoryTypeComboList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
 	
+	
 	// For Overhead type combo store
 	onOverheadTypeViewRender : function() {
+		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var store = this.getStore('overheadTypeComboList');
+		var store = me.getStore('overheadTypeComboList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
@@ -161,10 +190,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		
 		var costGroupCmb = me.lookupReference('costGroupCmb');
 		var accountType = me.lookupReference('accountTypeDspField');
-//		var categoryTypeCmb = me.lookupReference('categoryTypeCmb');
 		var overheadCategoryTypeCmb = me.lookupReference('overheadCategoryTypeCmb');
 		
 		if (me.lookupReference('costGroupPanel').getActiveTab() == me.lookupReference('costCodeTab')) {
@@ -270,7 +297,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	onTk1ValueEnterClick : function(button, e, options) {
 		var me = this;
     	if(e.getKey() == e.ENTER) { 
-    		if (me.lookupReference('txtTk1Value').getValue() != "") {
+    		if (me.lookupReference('costCodeTk1Name').getValue() != "") {
     			me.openCostCodeSearchWin(button, e, options);
     		} else {
     			Helper.showMessage('Error','To search for a cost code, you must enter a partial cost code.',null,Ext.MessageBox.ERROR);
@@ -282,12 +309,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		var me = this;
 		var costCodeSearchWindow = Ext.create('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow');
 		var costCodeSearchViewController = costCodeSearchWindow.getController();
-		if(me.lookupReference('txtTk1Value').getValue()){
-			if(me.lookupReference('txtTk1Value').getValue().trim() != '') {
-				costCodeSearchViewController.lookupReference('txtTk1Value').setValue(me.lookupReference('txtTk1Value').getValue());
+		if(me.lookupReference('costCodeTk1Name').getValue()){
+			if(me.lookupReference('costCodeTk1Name').getValue().trim() != '') {
+				costCodeSearchViewController.lookupReference('tk1Name').setValue(me.lookupReference('costCodeTk1Name').getValue());
 				var costCodeSearchStore = costCodeSearchViewController.getStore('costCodeSearchList');
 				costCodeSearchStore.getProxy().setExtraParams({
-					'tk1Value' : me.lookupReference('txtTk1Value').getValue().trim()
+					'tk1Value' : me.lookupReference('costCodeTk1Name').getValue().trim()
 				});
 				costCodeSearchStore.load();
 			}

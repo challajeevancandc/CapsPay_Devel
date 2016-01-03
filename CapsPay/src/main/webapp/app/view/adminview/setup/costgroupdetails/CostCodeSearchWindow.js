@@ -6,18 +6,12 @@
 
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow', {
 	extend : 'Ext.window.Window',
-	//requires : [ 'Ext.grid.filters.Filters' ],
-	requires : [
-	 			//'CapsPay.model.setup.CostGroupDetail', 'CapsPay.model.setup.CostGroupOverHead', 'CapsPay.model.setup.CostCode',
-	 			///CapsPay/src/main/webapp/javascript/app/view/adminview/setup/costgroupdetails/CostGroupDetailsController
-	 			// 'Ext.grid.filters.Filters',
-	 			'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowController',
+	requires : ['CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowController',
 	 			'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowModel' ],
 	controller : 'setup-costgroupdetails-costcodesearch-viewctrl',
 	viewModel : {
 		type : 'setup-costgroupdetails-costcodesearch-viewmodel'
 	},
-	//parentViewController : null,
 	xtype : 'costCodeSearchWindow',
 	gridReference : 'costCodeSearchGrid',
 	layout : 'border',
@@ -35,17 +29,21 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 		items : [ {
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
+			/*layout : {
+				type : 'hbox',
+				align : 'stretch',
+				pack : 'start'
+			},*/
 			defaults : {
-				maxWidth : 100,
+				width : 100,
 				margin : '0 0 0 10',
 				labelAlign : 'top',
-				labelSeparator : '',
-				width : '20%'
+				labelSeparator : ''
 			},
 			items : [ {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk1 Val',
-				reference : 'txtTk1Value',
+				reference : 'tk1Name',
 				name : 'tk1Value',
 				listeners : {
 					specialkey : 'onEnterClick'
@@ -53,22 +51,22 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk2 Val',
-				reference : 'txtTk2Value',
+				reference : 'tk2Name',
 				name : 'tk2Value'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk3 Val',
-				reference : 'txtTk3Value',
+				reference : 'tk3Name',
 				name : 'tk3Value'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk4 Val',
-				reference : 'txtTk4Value',
+				reference : 'tk4Name',
 				name : 'tk4Value'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk5 Val',
-				reference : 'txtTk5Value',
+				reference : 'tk5Name',
 				name : 'tk5Value'
 			} ]
 		}, {
@@ -94,22 +92,27 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 		}, {
 			text : 'Tk1',
 			dataIndex : 'tk1Value',
+			reference : 'tk1Column',
 			minWidth : 100
 		}, {
 			text : 'Tk2',
 			dataIndex : 'tk2Value',
+			reference : 'tk2Column',
 			minWidth : 100
 		}, {
 			text : 'Tk3',
 			dataIndex : 'tk3Value',
+			reference : 'tk3Column',
 			minWidth : 100
 		}, {
 			text : 'Tk4',
 			dataIndex : 'tk4Value',
+			reference : 'tk4Column',
 			minWidth : 100
 		}, {
 			text : 'Tk5',
 			dataIndex : 'tk5Value',
+			reference : 'tk5Column',
 			minWidth : 100
 		}, {
 			text : 'Cost Code Id',
@@ -136,5 +139,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 		}
 	}
 
-	]
+	],
+	listeners :  {
+		afterrender : 'onCostCodeSearchRender'
+	}
 });
