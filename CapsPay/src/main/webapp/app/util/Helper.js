@@ -36,9 +36,9 @@ Ext.define('CapsPay.util.Helper', {
 		appLogo : 'resources/images/logo.png',
 		loginUserId : 8264,
 		externalUse : true,
-		currentClientData : {},
-		currentProjectData : {},
-		currentTrackingKeyData : {},
+		currentClientData : null,
+		currentProjectData : null,
+		currentTrackingKeyData : null,
 		loginData : {},
 		//variable is used as global
 		eorId : 0,

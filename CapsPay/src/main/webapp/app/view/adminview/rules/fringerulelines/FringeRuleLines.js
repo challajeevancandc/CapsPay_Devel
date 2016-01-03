@@ -171,70 +171,70 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			// flex : 1,
+			reference : 'tk1Column',
 			dataIndex : 'tk1Value'
 		},{
 			text : 'Tk2 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			// flex : 1,
+			reference : 'tk2Column',
 			dataIndex : 'tk2Value'
 		},{
 			text : 'Tk3 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			// flex : 1,
+			reference : 'tk3Column',
 			dataIndex : 'tk3Value'
 		},{
 			text : 'Tk4 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			// flex : 1,
+			reference : 'tk4Column',
 			dataIndex : 'tk4Value'
 		},{
 			text : 'Tk5 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			// flex : 1,
+			reference : 'tk5Column',
 			dataIndex : 'tk5Value'
 		},{
 			text : 'Tk6 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			// flex : 1,
+			reference : 'tk6Column',
 			dataIndex : 'tk6Value'
 		},{
 			text : 'Tk7 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			// flex : 1,
+			reference : 'tk7Column',
 			dataIndex : 'tk7Value'
 		},{
 			text : 'Tk8 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			// flex : 1,
+			reference : 'tk8Column',
 			dataIndex : 'tk8Value'
 		},{
 			text : 'Tk9 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			// flex : 1,
+			reference : 'tk9Column',
 			dataIndex : 'tk9Value'
 		},{
 			text : 'Tk10 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
-			// flex : 1,
+			reference : 'tk10Column',
 			dataIndex : 'tk10Value'
 		},{
 			text : 'Update User',
@@ -266,5 +266,8 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 		isCopyBtn : false,
 		permissionType : 'FrFringeRuleLines',
 		reference : 'fringeRuleLinesForm'
-	} ]
+	} ],
+	listeners : {
+		afterrender : 'renderTrackingKeysField'
+	}
 });

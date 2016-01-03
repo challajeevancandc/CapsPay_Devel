@@ -40,26 +40,31 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		}, {
 			text : 'TK1',
 			minWidth : 100,
+			reference : 'costCodeTk1Column',
 			dataIndex : 'tk1Value'
 		}, {
 			text : 'TK2',
 			minWidth : 100,
 			hidden : true,
+			reference : 'costCodeTk2Column',
 			dataIndex : 'tk2Value'
 		}, {
 			text : 'TK3',
 			minWidth : 100,
 			hidden : true,
+			reference : 'costCodeTk3Column',
 			dataIndex : 'tk3Value'
 		}, {
 			text : 'TK4',
 			minWidth : 100,
 			hidden : true,
+			reference : 'costCodeTk4Column',
 			dataIndex : 'tk4Value'
 		}, {
 			text : 'TK5',
 			minWidth : 100,
 			hidden : true,
+			reference : 'costCodeTk5Column',
 			dataIndex : 'tk5Value'
 		},
 		{
@@ -149,7 +154,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			},{
 				xtype : 'customtextfield',
 				fieldLabel : 'TK1',
-				reference : 'txtTk1Value',
+				reference : 'costCodeTk1Name',
 				allowBlank : false,
 				name : 'tk1Value',
 				maxLength : 20,

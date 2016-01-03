@@ -414,6 +414,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '20%',
 			maxWidth : 120,
 			maxLength : 20,
+			reference : 'tk1Name',
 			name : 'tk1Value'
 		},{
 			xtype : 'customtextfield',
@@ -422,6 +423,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			maxWidth : 120,
 			maxLength : 20,
 			margin : '0 0 0 10',
+			reference : 'tk2Name',
 			name : 'tk2Value'
 		},{
 			xtype : 'customtextfield',
@@ -430,6 +432,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
+			reference : 'tk3Name',
 			name : 'tk3Value'
 		},{
 			xtype : 'customtextfield',
@@ -438,6 +441,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
+			reference : 'tk4Name',
 			name : 'tk4Value'
 		},{
 			xtype : 'customtextfield',
@@ -446,6 +450,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '20%',
 			maxWidth : 130,
 			margin : '0 0 0 10',
+			reference : 'tk5Name',
 			name : 'tk5Value'
 		}
 		]
@@ -463,7 +468,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			maxLength : 20,
 			width : '20%',
 			maxWidth : 120,
-//			margin : '0 0 0 10',
+			reference : 'tk6Name',
 			name : 'tk6Value'
 		},{
 			xtype : 'customtextfield',
@@ -472,6 +477,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
+			reference : 'tk7Name',
 			name : 'tk7Value'
 		},{
 			xtype : 'customtextfield',
@@ -480,6 +486,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
+			reference : 'tk8Name',
 			name : 'tk8Value'
 		},{
 			xtype : 'customtextfield',
@@ -488,6 +495,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
+			reference : 'tk9Name',
 			name : 'tk9Value'
 		},{
 			xtype : 'customtextfield',
@@ -496,6 +504,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '20%',
 			maxWidth : 130,
 			margin : '0 0 0 10',
+			reference : 'tk10Name',
 			name : 'tk10Value'
 		}
 		]
