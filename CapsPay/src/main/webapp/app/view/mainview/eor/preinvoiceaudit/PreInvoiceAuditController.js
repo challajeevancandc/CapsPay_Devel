@@ -23,14 +23,15 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						// priviledge
 					},
 					populateDefaultValuesAfterViewRender : function() {
-						// Write code here to populate default values in view
-						// after view render
+						// Write code here to populate default values in view after view render
 						var me = this;
-						var preInvoiceOfficeStore = me.getViewModel().getStore('preInvoiceOfficeComboList');
+						var preInvoiceOfficeStore = me.getStore('preInvoiceOfficeComboList');
 						preInvoiceOfficeStore.load(function(records, operation, success) {
 							if (success && records.length > 0) {
+								me.getStore('preInvoiceOfficeComboList').insert(0,{'officeId' : 0, 'processCenterName' : '* - ALL OFFICES'});
 								// set Default value for office combo
-								me.lookupReference('cmbPreInvoiceOffice').setValue(records[0].data.id);
+								me.lookupReference('cmbPreInvoiceOffice').setValue(me.getStore('preInvoiceOfficeComboList').first().data.officeId);
+								
 							}
 						});
 					},
@@ -51,7 +52,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					},
 					onPreInvoiceAllClientsSelect : function(field, newValue, oldValue, eOpts) {
 						// write code here on all client check box select
-						this.fetchPreInvoiceGroupList();
+						if (newValue) {
+							this.lookupReference('cbPreInvoiceAllProjects').setValue(true);
+						} else {
+							this.lookupReference('cbPreInvoiceAllProjects').setValue(false);
+						}
 					},
 					onPreInvoiceAllProjectsSelect : function(field, newValue, oldValue, eOpts) {
 						// write code here on all Projects check box select
@@ -133,7 +138,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						return (status + notes);
 					},
 					renderRowColor : function(record, rowIndex, rowParams, store) {
-						if (record.get('adjustment') === '1')
+						if (record.get('isAdjustment') === '1')
 							return 'bw-grid-adjustment';
 						else
 							return 'bw-grid-open';
@@ -155,12 +160,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 										'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
 										'invoiceNumber' : currentForm.invoiceNumber,
 										'batchId' : batchId > 0 ? batchId : null,
-										'officeId' : currentForm.officeId, // need to add static value - all offices
+										'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId, 
  										'clientId' : currentForm.isFromAllClients ? null : clientId,
 										'projectId' : currentForm.isFromAllProjects ? null :projectId,
-										'loginUserId' : currentForm.isFromAllUsers = 1 ? null : Helper.getLoginUserId(),
-										'searchStartDate' : currentForm.fromPayDate = '' ? null : currentForm.fromPayDate ,
-										'searchEndDate' : currentForm.toPayDate = '' ? null : currentForm.toPayDate
+										'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,
+										'searchStartDate' : currentForm.fromPayDate ,
+										'searchEndDate' : currentForm.toPayDate
 									});
 							preInvoiceGroupListStore.load();
 						} 

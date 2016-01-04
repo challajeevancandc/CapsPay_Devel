@@ -33,10 +33,33 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
 		parameters.put("loginUserId", loginUserId);
-		parameters.put("searchStartDate", searchStartDate);
-		parameters.put("searchEndDate", searchEndDate);
+		
+		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == "") {
+			parameters.put("searchStartDate", null);
+		} else {
+			parameters.put("searchStartDate", searchStartDate);
+		}
+		
+		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == "") {
+			parameters.put("searchEndDate", null);
+		} else {
+			parameters.put("searchEndDate", searchEndDate);
+		}
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
+		
+		System.out.println("eorId "+eorId);
+		System.out.println("invoiceGroupId "+invoiceGroupId);
+		System.out.println("invoiceNumber "+ invoiceNumber);
+		System.out.println("batchId "+ batchId);
+		System.out.println("officeId "+ officeId);
+		System.out.println("clientId "+ clientId);
+		System.out.println("projectId "+ projectId);
+		System.out.println("loginUserId "+ loginUserId);
+		System.out.println("searchStartDate "+ searchStartDate);
+		System.out.println("searchEndDate "+ searchEndDate);
+		System.out.println("pageOffset "+ pageOffset);
+		System.out.println("pageLimit "+ pageLimit);
 		
 		List<PreInvoiceAuditDto> preInvoiceList = sessionTemplate.selectList("preInvoiceAuditSqlMap.getPreInvoiceAuditList", parameters);
 		return preInvoiceList;
