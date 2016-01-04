@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			//Helper.showProgressWin('Loading...','Please wait...');
+			Helper.showProgressWin('Loading...','Please wait...');
 			// store fringeLineId
 			me.fringeLineId = selectedRecord.get('fringeLineId');
 			//Getting the current form object
@@ -204,6 +204,30 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		fringeRuleLine.fringeRuleId = fringeRuleId;
 		
 		var fringeRuleLineDetails = me.lookupReference('fringeLineRuleDetailForm').getValues();
+		
+		fringeRuleLine.amount = fringeRuleLineDetails.amount;
+		fringeRuleLine.multiplierCode = fringeRuleLineDetails.multiplierCode;
+		fringeRuleLine.roundingCode = fringeRuleLineDetails.roundingCode;
+		fringeRuleLine.minimumUnits = fringeRuleLineDetails.minimumUnits;
+		fringeRuleLine.maximumUnits = fringeRuleLineDetails.maximumUnits;
+		fringeRuleLine.maximumUnitsDaily = fringeRuleLineDetails.maximumUnitsDaily;
+		fringeRuleLine.capDaily = fringeRuleLineDetails.capDaily;
+		fringeRuleLine.capEpisode = fringeRuleLineDetails.capEpisode;
+		fringeRuleLine.capProject = fringeRuleLineDetails.capProject;
+		fringeRuleLine.capAnnual = fringeRuleLineDetails.capAnnual;
+		
+		fringeRuleLine.tk1Value = fringeRuleLineDetails.tk1Value;
+		fringeRuleLine.tk2Value = fringeRuleLineDetails.tk2Value;
+		fringeRuleLine.tk3Value = fringeRuleLineDetails.tk3Value;
+		fringeRuleLine.tk4Value = fringeRuleLineDetails.tk4Value;
+		fringeRuleLine.tk5Value = fringeRuleLineDetails.tk5Value;
+		fringeRuleLine.tk6Value = fringeRuleLineDetails.tk6Value;
+		fringeRuleLine.tk7Value = fringeRuleLineDetails.tk7Value;
+		fringeRuleLine.tk8Value = fringeRuleLineDetails.tk8Value;
+		fringeRuleLine.tk9Value = fringeRuleLineDetails.tk9Value;
+		fringeRuleLine.tk10Value = fringeRuleLineDetails.tk10Value;
+		
+		
 		var effectiveDate = me.lookupReference('effectiveDate').getRawValue();
 		var expiryDate = me.lookupReference('expiryDate').getRawValue();
 		fringeRuleLineDetails.effectiveDate = effectiveDate;

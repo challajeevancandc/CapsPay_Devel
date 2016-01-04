@@ -103,6 +103,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			text : 'Amount',
 			minWidth : 100,
 			width : 100,
+			renderer:  Ext.util.Format.numberRenderer('0.000000'),
 //			 flex : 1,
 			dataIndex : 'amount'
 		}, {
