@@ -11,23 +11,26 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	onMpRuleSelect : function(field, newValue, oldValue) {
+		var me = this;
 		if (field.getSelectedRecord())
-		this.lookupReference('dspDescription').setValue(field.getSelectedRecord().get('description'));
+		me.lookupReference('dspDescription').setValue(field.getSelectedRecord().get('description'));
 	},
 	
 	onContractNameSelect : function(cmb, rec, eOpts) {
-		this.resetFormFields(this.lookupReference('mpRuleAssignmentForm'));
-		this.loadMealPenaltyRuleList(true);
+		var me = this;
+		me.resetFormFields(me.lookupReference('mpRuleAssignmentForm'));
+		me.loadMealPenaltyRuleList(true);
 	},
 	
 	loadMealPenaltyRuleList : function(isGridListReload) {
 		var me = this;
 		me.clearComboStore(true, true, true, true);
-		var contractNameCmb = this.lookupReference('contractComboForMPRuleAssignment');
-		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
-		var store = this.getStore('assignedMPRulesList');
+		var contractNameCmb = me.lookupReference('contractComboForMPRuleAssignment');
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+		var store = me.getStore('assignedMPRulesList');
 		
 		if (contractNameCmb.getValue()) {
+			var me = this;
 			// To populate Union Local Combo based on contractID
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
@@ -54,8 +57,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 			
 			me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
 			// Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 			if (saveBtn) {
 				// enabling save button
 				saveBtn.setDisabled(false);
@@ -68,7 +71,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 		
 	},
 	populateWorkZone : function(contractType) {
-		var workZoneStore = this.getStore('workZoneComboList');
+		var me = this;
+		var workZoneStore = me.getStore('workZoneComboList');
 		if (contractType) {
 			// To populate WORK zone List based on UnionLocalId and contractType
 			workZoneStore.getProxy().setExtraParams({
@@ -81,8 +85,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.clearComboStore(false, true, true, false);
-		var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
-		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb');
+		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 		
 		if (contractUnionCmb.getValue()) {
 			// To populate Contract Union Schedule List based on UnionLocalId
@@ -104,8 +108,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	onContractUnionLocalScheduleSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.clearComboStore(false, false, true, false);
-		var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
-		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+		var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb');
+		var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 		
 		if (contractUnionScheduleCmb.getValue()) {
 			// To populate Contract Union Schedule Occupation List based on scheduleId
@@ -176,14 +180,15 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.loadMealPenaltyRuleList(true);
-		this.reloadGrid(this.lookupReference('mpRuleAssignmentGrid'), this.lookupReference('mpRuleAssignmentForm'));
+		var me = this;
+		me.loadMealPenaltyRuleList(true);
+		me.reloadGrid(me.lookupReference('mpRuleAssignmentGrid'), me.lookupReference('mpRuleAssignmentForm'));
 	},
 	
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
-		this.loadMealPenaltyRuleList(false);
+		me.loadMealPenaltyRuleList(false);
 		me.resetFormFields(me.lookupReference('mpRuleAssignmentForm'));
 	},
 	
@@ -214,16 +219,17 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');
-			this.selectedGridRecord = selectedRecord;
+			me.selectedGridRecord = selectedRecord;
 			//Getting the current form object
-			this.currentForm = this.lookupReference('mpRuleAssignmentForm');
+			me.currentForm = me.lookupReference('mpRuleAssignmentForm');
 			// load dependent combo and record in form
-			this.loadDependentComboStore(selectedRecord);
+			me.loadDependentComboStore(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
 	
@@ -289,36 +295,37 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
-		this.currentForm = this.lookupReference('mpRuleAssignmentForm');
-		this.currentGrid = this.lookupReference('mpRuleAssignmentGrid');
+		me.currentForm = me.lookupReference('mpRuleAssignmentForm');
+		me.currentGrid = me.lookupReference('mpRuleAssignmentGrid');
 		
-		var contractId = this.lookupReference('contractComboForMPRuleAssignment').getValue();
-		var formFieldValues = this.currentForm.getValues();
+		var contractId = me.lookupReference('contractComboForMPRuleAssignment').getValue();
+		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractId = contractId;
-		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
+		formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
 		formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
 		formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
 		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
-		if(this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
-			formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
+		if(me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
+			formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
 		} else {
 			formFieldValues.scheduleName = "";
 		}
-		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
-		formFieldValues.mpName = this.lookupReference('mpRuleCmb').getRawValue();
-		if (this.currentForm.isValid() && this.isValidContent()) {
+		formFieldValues.occupationCode = me.lookupReference('scheduleOccupationCmb').getRawValue();
+		formFieldValues.mpName = me.lookupReference('mpRuleCmb').getRawValue();
+		if (me.currentForm.isValid() && me.isValidContent()) {
 			// update the record
 			if (formFieldValues.mealPenaltyAssignmentId != null && formFieldValues.mealPenaltyAssignmentId != '') { 
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},
 	
 	isValidContent : function() {
-		if (this.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0) {
-			if ((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
+		var me = this;
+		if (me.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0) {
+			if ((me.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (me.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
 				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
 				return false;
 			}
@@ -329,8 +336,9 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	// used this viewmodel initialization function to disable the save
 	// button when viewmodel is initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}

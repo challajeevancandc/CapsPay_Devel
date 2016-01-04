@@ -13,30 +13,31 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 	currentEffectiveDate : null,
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
+		var me =  this;
 		Helper.showProgressWin('Loading...','Please wait...');
-		this.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
-		this.fetchMpRuleDetail(this.mpRuleId, record.get('effectiveDate').toString());
-		this.currentEffectiveDate = record.get('effectiveDate'); //Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
+		me.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
+		me.fetchMpRuleDetail(me.mpRuleId, record.get('effectiveDate').toString());
+		me.currentEffectiveDate = record.get('effectiveDate'); //Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me =  this;
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');
-			var me =  this;
 			// store mpRuleId
-			this.mpRuleId = selectedRecord.get('mpRuleId');
+			me.mpRuleId = selectedRecord.get('mpRuleId');
 			//Getting the current form object
-			this.currentForm = this.lookupReference('mpRulesForm');
+			me.currentForm = me.lookupReference('mpRulesForm');
 			// load record in form
-			this.currentForm.reset();
-			this.currentForm.loadRecord(selectedRecord);
+			me.currentForm.reset();
+			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 			
 			//Load effective dated rows combo store
-			var mpRulesEffectiveDateComboStore = this.getStore('mpRulesEffectiveDateComboList');
+			var mpRulesEffectiveDateComboStore = me.getStore('mpRulesEffectiveDateComboList');
 			mpRulesEffectiveDateComboStore.getProxy().setExtraParams({
 				mpRuleId : selectedRecord.get('mpRuleId')
 			});
@@ -113,17 +114,17 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
-		this.formFieldValues = this.prepareRequestObject();
+		me.formFieldValues = me.prepareRequestObject();
 		// checking effective date exists or not
-		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
+		var effeticeDateListStore = me.lookupReference('effectiveDateList').getStore();
 		if(me.currentForm.isValid() && me.isValidContent()) {
-			if(this.formFieldValues.mpRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
-				if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
-					var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
+			if(me.formFieldValues.mpRuleId != '' && me.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
+				if(me.currentEffectiveDate != me.lookupReference('effectiveDate').getRawValue()){
+					var recordIndex = effeticeDateListStore.findExact('effectiveDate', me.lookupReference('effectiveDate').getRawValue());
 					if(recordIndex > -1){
 						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 					} else { // create new effective date
-						//this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+						//me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
 						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm' ,me.formFieldValues.mpRuleId);
 					}
 				} else { // update record
@@ -179,17 +180,18 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 	},
 	
 	prepareRequestObject : function(){
-		this.currentForm = this.lookupReference('mpRulesForm');
-		this.currentGrid = this.lookupReference('mpRulesGrid');
-		var mpRule = this.lookupReference('mpRuleNameForm').getValues();
-		var mpRuleDetail = this.lookupReference('mpRuleDetailForm').getValues();
+		var me =  this;
+		me.currentForm = me.lookupReference('mpRulesForm');
+		me.currentGrid = me.lookupReference('mpRulesGrid');
+		var mpRule = me.lookupReference('mpRuleNameForm').getValues();
+		var mpRuleDetail = me.lookupReference('mpRuleDetailForm').getValues();
 		
 		//get meal 1 detail
-		var meal1_mpRuleMeal = this.lookupReference('meal1Form').getValues();
+		var meal1_mpRuleMeal = me.lookupReference('meal1Form').getValues();
 		//get meal 2 detail
-		var meal2_mpRuleMeal = this.lookupReference('meal2Form').getValues();
+		var meal2_mpRuleMeal = me.lookupReference('meal2Form').getValues();
 		//get meal 3 detail
-		var meal3_mpRuleMeal = this.lookupReference('meal3Form').getValues();
+		var meal3_mpRuleMeal = me.lookupReference('meal3Form').getValues();
 		
 		// creating mpRuleMeal list
 		var mpRuleMealDtoList = [];
@@ -199,7 +201,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 		
 		mpRuleDetail.mpRuleHeaderDetailDtoList = mpRuleMealDtoList;
 		mpRule.mpRuleHeaderDto = mpRuleDetail;
-		this.formFieldValues = mpRule;
+		me.formFieldValues = mpRule;
 		return mpRule;
 		
 	},
@@ -208,14 +210,14 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 	onDuplicateBtnClick : function(btn) {
 		var me = this;
 		// prepare request object
-		this.formFieldValues = this.prepareRequestObject();
+		me.formFieldValues = me.prepareRequestObject();
 		//get the form values
-		var copyRuleName = this.lookupReference('mpNameField').getValue()+ " - Copy";
-		this.formFieldValues.mpName = copyRuleName;
-		this.formFieldValues.mpRuleId = null;
-		this.formFieldValues.mpRuleHeaderDto.mpRuleDetailId = null;
-		this.formFieldValues.mpRuleHeaderDto.mpRuleId = null;
-		var mpRuleMealDtoList = this.formFieldValues.mpRuleHeaderDto.mpRuleHeaderDetailDtoList;
+		var copyRuleName = me.lookupReference('mpNameField').getValue()+ " - Copy";
+		me.formFieldValues.mpName = copyRuleName;
+		me.formFieldValues.mpRuleId = null;
+		me.formFieldValues.mpRuleHeaderDto.mpRuleDetailId = null;
+		me.formFieldValues.mpRuleHeaderDto.mpRuleId = null;
+		var mpRuleMealDtoList = me.formFieldValues.mpRuleHeaderDto.mpRuleHeaderDetailDtoList;
 		//if(me.mpRuleDetailId != null){
 			for(var i = 0 ; i < mpRuleMealDtoList.length ; i++){
 				mpRuleMealDtoList[i].mpRuleMealId = null;
@@ -223,8 +225,11 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 			} 
 		//}
 		// code to copy record
-		this.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm',Helper.COPY_OPERATION,
-				this.lookupReference('mpRulesGrid'),this.lookupReference('mpRulesForm').getForm(), me.formFieldValues);
+			if(me.lookupReference('mpRulesForm').isValid() && me.isValidContent()) {
+				me.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm',Helper.COPY_OPERATION,
+						me.lookupReference('mpRulesGrid'),me.lookupReference('mpRulesForm').getForm(), me.formFieldValues);
+			}
+		
 	},
 	
 	//Common code to display the confirmation message before submision of form
@@ -265,13 +270,14 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 	},
 	
 	onClearBtnClick : function(){
-		this.formFieldValues = '';
-		this.mpRuleId = null;
-		this.currentEffectiveDate = null;
+		var me =  this;
+		me.formFieldValues = '';
+		me.mpRuleId = null;
+		me.currentEffectiveDate = null;
 		//Searching the delete button
-		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.lookupReference('mpRulesForm'))[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.lookupReference('mpRulesForm'))[0];
 		//Searching the duplicate button
-		var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', this.lookupReference('mpRulesForm'))[0];
+		var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', me.lookupReference('mpRulesForm'))[0];
 		
 		if (deleteBtn) {
 			//enabling delete button
@@ -281,31 +287,32 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 			//enabling duplicate button
 			duplicateBtn.setDisabled(true);
 		}
-		this.lookupReference('effectiveDateList').getStore().removeAll();
-		this.lookupReference('mpRulesForm').reset();
+		me.lookupReference('effectiveDateList').getStore().removeAll();
+		me.lookupReference('mpRulesForm').reset();
 	},
 	
 	isValidContent : function(){
-		if(parseFloat(this.lookupReference('nfMealLengthMinimum').getValue()) > parseFloat(this.lookupReference('nfMealLengthMaximum').getValue())){
+		var me =  this;
+		if(parseFloat(me.lookupReference('nfMealLengthMinimum').getValue()) > parseFloat(me.lookupReference('nfMealLengthMaximum').getValue())){
 			Helper.showMessage('Error','Min. Meal Length cannot be more than Max. Meal Length',null,Ext.MessageBox.ERROR);
-			this.lookupReference('nfMealLengthMinimum').focus();
+			me.lookupReference('nfMealLengthMinimum').focus();
 			return false;
 		}
 		
-		if((parseFloat(this.lookupReference('txtMpBuyoutAmount').getValue()) == 0) && (parseInt(this.lookupReference('nfIntervalMinutes').getValue()) == 0)){
+		if((parseFloat(me.lookupReference('txtMpBuyoutAmount').getValue()) == 0) && (parseInt(me.lookupReference('nfIntervalMinutes').getValue()) == 0)){
 			Helper.showMessage('Error','First or Only Interval must be greater than zero',null,Ext.MessageBox.ERROR);
-			this.lookupReference('nfIntervalMinutes').focus();
+			me.lookupReference('nfIntervalMinutes').focus();
 			return false;
 		}
 		
-		if((parseFloat(this.lookupReference('txtMpBuyoutAmount').getValue()) == 0) && (parseInt(this.lookupReference('nfMeal1Intervals').getValue()) == 0)){
+		if((parseFloat(me.lookupReference('txtMpBuyoutAmount').getValue()) == 0) && (parseInt(me.lookupReference('nfMeal1Intervals').getValue()) == 0)){
 			Helper.showMessage('Error','Meal 1 Interval must be greater than zero',null,Ext.MessageBox.ERROR);
-			this.lookupReference('nfMeal1Intervals').focus();
+			me.lookupReference('nfMeal1Intervals').focus();
 			return false;
 		}
 		
-		if((this.lookupReference('cbMealNdInGoldTime').getValue() == 1 || this.lookupReference('cbMealsNd').getValue() == 1) 
-				&& (this.lookupReference('cbSubtractMealInGoldTime').getValue() == 1)) {
+		if((me.lookupReference('cbMealNdInGoldTime').getValue() == 1 || me.lookupReference('cbMealsNd').getValue() == 1) 
+				&& (me.lookupReference('cbSubtractMealInGoldTime').getValue() == 1)) {
 			Helper.showMessage('Error','Subtract Meal cannot be selected when either ND option is also selected',null,Ext.MessageBox.ERROR);
 			return false;
 		}

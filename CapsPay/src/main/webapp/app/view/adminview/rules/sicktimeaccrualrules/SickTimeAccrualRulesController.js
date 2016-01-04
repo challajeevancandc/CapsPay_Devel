@@ -14,24 +14,29 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
 	onDeleteBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('sickTimeAccrualRulesForm');
-		this.currentGrid = this.lookupReference('sickTimeAccrualRulesGrid');
-		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		var me = this;
+		me.currentForm = me.lookupReference('sickTimeAccrualRulesForm');
+		me.currentGrid = me.lookupReference('sickTimeAccrualRulesGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		
-		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
 	
 	 onDuplicateBtnClick : function(btn) {
+		 var me = this;
 		// getting value
-		var copyRuleName = this.lookupReference('ruleNameCmb').getValue()+ " - Copy";
+		var copyRuleName = me.lookupReference('ruleNameCmb').getValue()+ " - Copy";
 		// Getting the form Object
-		var sickTimeAccrualForm = this.lookupReference('sickTimeAccrualRulesForm').getForm();
+		var sickTimeAccrualForm = me.lookupReference('sickTimeAccrualRulesForm').getForm();
 		var formValues = sickTimeAccrualForm.getValues();
 		formValues.ruleName = copyRuleName;
 		formValues.sickTimeAccrualRuleId = null;
 		// code to copy record
-		this.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm',Helper.DUPLICATE_OPERATION,
-				this.lookupReference('sickTimeAccrualRulesGrid'),sickTimeAccrualForm, formValues);
+		if (me.lookupReference('sickTimeAccrualRulesForm').isValid()) {
+			me.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm',Helper.DUPLICATE_OPERATION,
+					me.lookupReference('sickTimeAccrualRulesGrid'),sickTimeAccrualForm, formValues);
+		}
+		
 	}
 
 });

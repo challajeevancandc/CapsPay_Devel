@@ -12,30 +12,31 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 	currentEffectiveDate : null,
 	
 	onEffectiveDateSelect : function(combo, record, eOpts) {
+		var me = this;
 		Helper.showProgressWin('Loading...','Please wait...');
-		this.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
-		this.fetchOtLongDayDetail(this.otLongDayRuleId, record.get('effectiveDate').toString());
-		this.currentEffectiveDate = record.get('effectiveDate');
+		me.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
+		me.fetchOtLongDayDetail(me.otLongDayRuleId, record.get('effectiveDate').toString());
+		me.currentEffectiveDate = record.get('effectiveDate');
 	},
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me =  this;
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');
-			var me =  this;
 			// store otLongDayRuleId
-			this.otLongDayRuleId = selectedRecord.get('otLongDayRuleId');
+			me.otLongDayRuleId = selectedRecord.get('otLongDayRuleId');
 			//Getting the current form object
-			this.currentForm = this.lookupReference('otLongDayRuleForm');
+			me.currentForm = me.lookupReference('otLongDayRuleForm');
 			// load record in form
-			this.currentForm.reset();
-			this.currentForm.loadRecord(selectedRecord);
+			me.currentForm.reset();
+			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 			
 			//Load effective dated rows combo store
-			var otLongDayRuleEfectiveDateComboStore = this.getStore('otLongDayRuleEfectiveDateComboList');
+			var otLongDayRuleEfectiveDateComboStore = me.getStore('otLongDayRuleEfectiveDateComboList');
 			otLongDayRuleEfectiveDateComboStore.getProxy().setExtraParams({
 				otLongDayRuleId : selectedRecord.get('otLongDayRuleId')
 			});
@@ -106,17 +107,17 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
-		this.formFieldValues = this.prepareRequestObject();
+		me.formFieldValues = me.prepareRequestObject();
 		// checking effective date exists or not
-		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
+		var effeticeDateListStore = me.lookupReference('effectiveDateList').getStore();
 		if (me.currentForm.isValid() && me.isValidContent()) {
-		if (this.formFieldValues.otLongDayRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0) {
-			if (this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()) {
-				var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
+		if (me.formFieldValues.otLongDayRuleId != '' && me.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0) {
+			if (me.currentEffectiveDate != me.lookupReference('effectiveDate').getRawValue()) {
+				var recordIndex = effeticeDateListStore.findExact('effectiveDate', me.lookupReference('effectiveDate').getRawValue());
 				if (recordIndex > -1) {
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 				} else { // create new effective date
-					//this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+					//me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
 					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm' , me.formFieldValues.otLongDayRuleId);
 				}
 			} else { // update record
@@ -167,18 +168,19 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 	},
 	
 	prepareRequestObject : function() {
-		this.currentForm = this.lookupReference('otLongDayRuleForm');
-		this.currentGrid = this.lookupReference('otLongDayRuleGrid');
-		var otLongDayDetail = this.lookupReference('otLongDayRuleInfoForm').getValues();
-		var effectiveDate = this.lookupReference('effectiveDate').getRawValue();
+		var me =  this;
+		me.currentForm = me.lookupReference('otLongDayRuleForm');
+		me.currentGrid = me.lookupReference('otLongDayRuleGrid');
+		var otLongDayDetail = me.lookupReference('otLongDayRuleInfoForm').getValues();
+		var effectiveDate = me.lookupReference('effectiveDate').getRawValue();
 		//get band number 1 detail
-		var band1Detail = this.lookupReference('bandNumber1Form').getValues();
+		var band1Detail = me.lookupReference('bandNumber1Form').getValues();
 		band1Detail.effectiveDate = effectiveDate;
 		//get band number 2 detail
-		var band2Detail = this.lookupReference('bandNumber2Form').getValues();
+		var band2Detail = me.lookupReference('bandNumber2Form').getValues();
 		band2Detail.effectiveDate = effectiveDate;
 		//get band number 3 detail
-		var band3Detail = this.lookupReference('bandNumber3Form').getValues();
+		var band3Detail = me.lookupReference('bandNumber3Form').getValues();
 		band3Detail.effectiveDate = effectiveDate;
 		// creating ot long day rule Detail List
 		var otLongDayRuleDetailList = [];
@@ -186,20 +188,20 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 		otLongDayRuleDetailList.push(band2Detail);
 		otLongDayRuleDetailList.push(band3Detail);
 		otLongDayDetail.otLongDayRuleDetailDtoList = otLongDayRuleDetailList;
-		this.formFieldValues = otLongDayDetail;
-		return this.formFieldValues;
+		me.formFieldValues = otLongDayDetail;
+		return me.formFieldValues;
 	},
 	
 	/* function to provide the duplicate functionality */
 	onDuplicateBtnClick : function(btn) {
 		var me = this;
 		// prepare request object
-		this.formFieldValues = this.prepareRequestObject();
+		me.formFieldValues = me.prepareRequestObject();
 		//get the form values
-		var copyLongDayName = this.lookupReference('longDayNameField').getValue()+ " - Copy";
-		this.formFieldValues.longDayName = copyLongDayName;
-		this.formFieldValues.otLongDayRuleId = null;
-		var otLongDayRuleDetailList = this.formFieldValues.otLongDayRuleDetailDtoList;
+		var copyLongDayName = me.lookupReference('longDayNameField').getValue()+ " - Copy";
+		me.formFieldValues.longDayName = copyLongDayName;
+		me.formFieldValues.otLongDayRuleId = null;
+		var otLongDayRuleDetailList = me.formFieldValues.otLongDayRuleDetailDtoList;
 		//if (me.otLongDayRuleDetailId != null) {
 			for(var i = 0 ; i < otLongDayRuleDetailList.length ; i++) {
 				otLongDayRuleDetailList[i].otLongDayRuleId = null;
@@ -207,8 +209,11 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 			} 
 		//}
 		// code to copy record
-		this.showConfirmation('Confirm that you want to copy this row to "'+ copyLongDayName + '"?', 'Confirm',Helper.COPY_OPERATION,
-				this.lookupReference('otLongDayRuleGrid'),this.lookupReference('otLongDayRuleForm').getForm(), me.formFieldValues);
+			if (me.lookupReference('otLongDayRuleForm').isValid() && me.isValidContent()) {
+				me.showConfirmation('Confirm that you want to copy this row to "'+ copyLongDayName + '"?', 'Confirm',Helper.COPY_OPERATION,
+						me.lookupReference('otLongDayRuleGrid'),me.lookupReference('otLongDayRuleForm').getForm(), me.formFieldValues);
+			}
+		
 	},
 	
 	//Common code to display the confirmation message before submision of form
@@ -251,13 +256,14 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 	},
 	
 	onClearBtnClick : function() {
-		this.formFieldValues = '';
-		this.otLongDayRuleId = null;
-		this.currentEffectiveDate = null;
+		var me = this;
+		me.formFieldValues = '';
+		me.otLongDayRuleId = null;
+		me.currentEffectiveDate = null;
 		//Searching the delete button
-		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.lookupReference('otLongDayRuleForm'))[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.lookupReference('otLongDayRuleForm'))[0];
 		//Searching the duplicate button
-		var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', this.lookupReference('otLongDayRuleForm'))[0];
+		var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', me.lookupReference('otLongDayRuleForm'))[0];
 		
 		if (deleteBtn) {
 			//enabling delete button
@@ -267,158 +273,160 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 			//enabling duplicate button
 			duplicateBtn.setDisabled(true);
 		}
-		this.lookupReference('effectiveDateList').getStore().removeAll();
-		this.lookupReference('otLongDayRuleForm').reset();
+		me.lookupReference('effectiveDateList').getStore().removeAll();
+		me.lookupReference('otLongDayRuleForm').reset();
 	},
 	
 	onRefreshBtnClick : function(btn) {
-		this.lookupReference('effectiveDateList').getStore().removeAll();
-		this.reloadGrid(this.lookupReference('otLongDayRuleGrid'), this.lookupReference('otLongDayRuleForm'));
+		var me = this;
+		me.lookupReference('effectiveDateList').getStore().removeAll();
+		me.reloadGrid(me.lookupReference('otLongDayRuleGrid'), me.lookupReference('otLongDayRuleForm'));
 	},
 	
 	isValidContent : function() { 
-			if ((this.lookupReference('day5TypeCombo').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('day5PenaltyCombo').getRawValue() == 'GUAR') && !(this.lookupReference('day5PenaltyCombo').getRawValue() == 'MC')) {
+		var me = this;
+			if ((me.lookupReference('day5TypeCombo').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('day5PenaltyCombo').getRawValue() == 'GUAR') && !(me.lookupReference('day5PenaltyCombo').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 1- 5, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day5TypeCombo').getRawValue() == 'HOUR')) {
-				if ((this.lookupReference('day5PenaltyCombo').getRawValue() == 'GUAR') && (this.lookupReference('day5PenaltyCombo').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day5TypeCombo').getRawValue() == 'HOUR')) {
+				if ((me.lookupReference('day5PenaltyCombo').getRawValue() == 'GUAR') && (me.lookupReference('day5PenaltyCombo').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 1- 5, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day6TypeCombo').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('day6PenaltyCombo').getRawValue() == 'GUAR') && !(this.lookupReference('day6PenaltyCombo').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day6TypeCombo').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('day6PenaltyCombo').getRawValue() == 'GUAR') && !(me.lookupReference('day6PenaltyCombo').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 6, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day6TypeCombo').getRawValue() == 'HOUR')) {
-				if ((this.lookupReference('day6PenaltyCombo').getRawValue() == 'GUAR') && (this.lookupReference('day6PenaltyCombo').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day6TypeCombo').getRawValue() == 'HOUR')) {
+				if ((me.lookupReference('day6PenaltyCombo').getRawValue() == 'GUAR') && (me.lookupReference('day6PenaltyCombo').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 6, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day7TypeCombo').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('day7PenaltyCombo').getRawValue() == 'GUAR') && !(this.lookupReference('day7PenaltyCombo').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day7TypeCombo').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('day7PenaltyCombo').getRawValue() == 'GUAR') && !(me.lookupReference('day7PenaltyCombo').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 7, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day7TypeCombo').getRawValue() == 'HOUR')) {
-				if ((this.lookupReference('day7PenaltyCombo').getRawValue() == 'GUAR') && (this.lookupReference('day7PenaltyCombo').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day7TypeCombo').getRawValue() == 'HOUR')) {
+				if ((me.lookupReference('day7PenaltyCombo').getRawValue() == 'GUAR') && (me.lookupReference('day7PenaltyCombo').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 7, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('holidayTypeCombo').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('holidayPenaltyCombo').getRawValue() == 'GUAR') && !(this.lookupReference('holidayPenaltyCombo').getRawValue() == 'MC')) {
+			if ((me.lookupReference('holidayTypeCombo').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('holidayPenaltyCombo').getRawValue() == 'GUAR') && !(me.lookupReference('holidayPenaltyCombo').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Holiday, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('holidayTypeCombo').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('holidayPenaltyCombo').getRawValue() == 'GUAR') && !(this.lookupReference('holidayPenaltyCombo').getRawValue() == 'MC')) {
+			if ((me.lookupReference('holidayTypeCombo').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('holidayPenaltyCombo').getRawValue() == 'GUAR') && !(me.lookupReference('holidayPenaltyCombo').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Holiday, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
 			
-			if ((this.lookupReference('day5TypeCombo1').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('day5PenaltyCombo1').getRawValue() == 'GUAR') && !(this.lookupReference('day5PenaltyCombo1').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day5TypeCombo1').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('day5PenaltyCombo1').getRawValue() == 'GUAR') && !(me.lookupReference('day5PenaltyCombo1').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 1- 5, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day5TypeCombo1').getRawValue() == 'HOUR')) {
-				if ((this.lookupReference('day5PenaltyCombo1').getRawValue() == 'GUAR') && (this.lookupReference('day5PenaltyCombo1').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day5TypeCombo1').getRawValue() == 'HOUR')) {
+				if ((me.lookupReference('day5PenaltyCombo1').getRawValue() == 'GUAR') && (me.lookupReference('day5PenaltyCombo1').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 1- 5, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day6TypeCombo1').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('day6PenaltyCombo1').getRawValue() == 'GUAR') && !(this.lookupReference('day6PenaltyCombo1').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day6TypeCombo1').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('day6PenaltyCombo1').getRawValue() == 'GUAR') && !(me.lookupReference('day6PenaltyCombo1').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 6, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day6TypeCombo1').getRawValue() == 'HOUR')) {
-				if ((this.lookupReference('day6PenaltyCombo1').getRawValue() == 'GUAR') && (this.lookupReference('day6PenaltyCombo1').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day6TypeCombo1').getRawValue() == 'HOUR')) {
+				if ((me.lookupReference('day6PenaltyCombo1').getRawValue() == 'GUAR') && (me.lookupReference('day6PenaltyCombo1').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 6, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day7TypeCombo1').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('day7PenaltyCombo1').getRawValue() == 'GUAR') && !(this.lookupReference('day7PenaltyCombo1').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day7TypeCombo1').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('day7PenaltyCombo1').getRawValue() == 'GUAR') && !(me.lookupReference('day7PenaltyCombo1').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 7, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day7TypeCombo1').getRawValue() == 'HOUR')) {
-				if ((this.lookupReference('day7PenaltyCombo1').getRawValue() == 'GUAR') && (this.lookupReference('day7PenaltyCombo1').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day7TypeCombo1').getRawValue() == 'HOUR')) {
+				if ((me.lookupReference('day7PenaltyCombo1').getRawValue() == 'GUAR') && (me.lookupReference('day7PenaltyCombo1').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 7, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('holidayTypeCombo1').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('holidayPenaltyCombo1').getRawValue() == 'GUAR') && !(this.lookupReference('holidayPenaltyCombo1').getRawValue() == 'MC')) {
+			if ((me.lookupReference('holidayTypeCombo1').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('holidayPenaltyCombo1').getRawValue() == 'GUAR') && !(me.lookupReference('holidayPenaltyCombo1').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Holiday, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('holidayTypeCombo1').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('holidayPenaltyCombo1').getRawValue() == 'GUAR') && !(this.lookupReference('holidayPenaltyCombo1').getRawValue() == 'MC')) {
+			if ((me.lookupReference('holidayTypeCombo1').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('holidayPenaltyCombo1').getRawValue() == 'GUAR') && !(me.lookupReference('holidayPenaltyCombo1').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Holiday, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
 			
-			if ((this.lookupReference('day5TypeCombo2').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('day5PenaltyCombo2').getRawValue() == 'GUAR') && !(this.lookupReference('day5PenaltyCombo2').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day5TypeCombo2').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('day5PenaltyCombo2').getRawValue() == 'GUAR') && !(me.lookupReference('day5PenaltyCombo2').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 1- 5, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day5TypeCombo2').getRawValue() == 'HOUR')) {
-				if ((this.lookupReference('day5PenaltyCombo2').getRawValue() == 'GUAR') && (this.lookupReference('day5PenaltyCombo2').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day5TypeCombo2').getRawValue() == 'HOUR')) {
+				if ((me.lookupReference('day5PenaltyCombo2').getRawValue() == 'GUAR') && (me.lookupReference('day5PenaltyCombo2').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 1- 5, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day6TypeCombo2').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('day6PenaltyCombo2').getRawValue() == 'GUAR') && !(this.lookupReference('day6PenaltyCombo2').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day6TypeCombo2').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('day6PenaltyCombo2').getRawValue() == 'GUAR') && !(me.lookupReference('day6PenaltyCombo2').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 6, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day6TypeCombo2').getRawValue() == 'HOUR')) {
-				if ((this.lookupReference('day6PenaltyCombo2').getRawValue() == 'GUAR') && (this.lookupReference('day6PenaltyCombo2').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day6TypeCombo2').getRawValue() == 'HOUR')) {
+				if ((me.lookupReference('day6PenaltyCombo2').getRawValue() == 'GUAR') && (me.lookupReference('day6PenaltyCombo2').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 6, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day7TypeCombo2').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('day7PenaltyCombo2').getRawValue() == 'GUAR') && !(this.lookupReference('day7PenaltyCombo2').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day7TypeCombo2').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('day7PenaltyCombo2').getRawValue() == 'GUAR') && !(me.lookupReference('day7PenaltyCombo2').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 7, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('day7TypeCombo2').getRawValue() == 'HOUR')) {
-				if ((this.lookupReference('day7PenaltyCombo2').getRawValue() == 'GUAR') && (this.lookupReference('day7PenaltyCombo2').getRawValue() == 'MC')) {
+			if ((me.lookupReference('day7TypeCombo2').getRawValue() == 'HOUR')) {
+				if ((me.lookupReference('day7PenaltyCombo2').getRawValue() == 'GUAR') && (me.lookupReference('day7PenaltyCombo2').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 7, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('holidayTypeCombo2').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('holidayPenaltyCombo2').getRawValue() == 'GUAR') && !(this.lookupReference('holidayPenaltyCombo2').getRawValue() == 'MC')) {
+			if ((me.lookupReference('holidayTypeCombo2').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('holidayPenaltyCombo2').getRawValue() == 'GUAR') && !(me.lookupReference('holidayPenaltyCombo2').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Holiday, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 			}
-			if ((this.lookupReference('holidayTypeCombo2').getRawValue() == 'DAY')) {
-				if (!(this.lookupReference('holidayPenaltyCombo2').getRawValue() == 'GUAR') && !(this.lookupReference('holidayPenaltyCombo2').getRawValue() == 'MC')) {
+			if ((me.lookupReference('holidayTypeCombo2').getRawValue() == 'DAY')) {
+				if (!(me.lookupReference('holidayPenaltyCombo2').getRawValue() == 'GUAR') && !(me.lookupReference('holidayPenaltyCombo2').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Holiday, GUAR and MC are not valid options for Hour',null,Ext.MessageBox.ERROR);
 					return false;
 				}

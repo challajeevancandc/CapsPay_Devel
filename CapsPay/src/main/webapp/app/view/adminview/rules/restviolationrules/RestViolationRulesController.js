@@ -47,9 +47,9 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			restViolationRuleEfectiveDateComboStore.getProxy().setExtraParams({
 				restViolationRuleId : selectedRecord.get('restViolationRuleId')
 			});
-			restViolationRuleEfectiveDateComboStore.load(function(records,operation,success){
-				if(success){
-					if(records.length > 0) {
+			restViolationRuleEfectiveDateComboStore.load(function(records,operation,success) {
+				if (success) {
+					if (records.length > 0) {
 						//load rest violation rule detail
 						me.fetchRestViolationRuleDetail(selectedRecord.get('restViolationRuleId'), null);
 					}
@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	fetchRestViolationRuleDetail : function(restViolationRuleId , effectiveDate) {
 		var me = this;
 		var paramsObject = '';
-		if(effectiveDate ==  null){
+		if (effectiveDate ==  null) {
 			 paramsObject = {
 					 'restViolationRuleId' : restViolationRuleId
 					};
@@ -75,22 +75,22 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		restViolationRuleDetailStore.load(function(records, operation,success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
+				if (operation._response.responseText != "" &&  operation._response.responseText != undefined) {
 					//change of day detail data
 					var restViolationRuleDetailData = records;
-					if(restViolationRuleDetailData){
+					if (restViolationRuleDetailData) {
 						var effectiveDate = new Date();
 						//populate the change of day detail  
-						for(var i = 0; i < restViolationRuleDetailData.length; i++){
+						for(var i = 0; i < restViolationRuleDetailData.length; i++) {
 							var restViolationRuleDetailModel = Ext.create('CapsPay.model.rules.RestViolationRuleDetail');
 							Ext.apply(restViolationRuleDetailModel.data,restViolationRuleDetailData[i].data);
-							if(restViolationRuleDetailModel.get('effectiveDate')){
+							if (restViolationRuleDetailModel.get('effectiveDate')) {
 								effectiveDate = restViolationRuleDetailModel.get('effectiveDate'); //Ext.util.Format.date(new Date(restViolationRuleDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
 								me.currentEffectiveDate = effectiveDate;
 							}
 							me.lookupReference('restViolationRuleDetailForm').loadRecord(restViolationRuleDetailModel);
 							me.lookupReference('effectiveDate').setValue(effectiveDate);
-							if(me.lookupReference('effectiveDateList').getStore().getCount() > 0){
+							if (me.lookupReference('effectiveDateList').getStore().getCount() > 0) {
 								var effectiveDateListStore = me.lookupReference('effectiveDateList').getStore();
 								var index = effectiveDateListStore.findExact('effectiveDate', effectiveDate);
 								if (index > -1) {
@@ -110,11 +110,11 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		me.formFieldValues = me.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = me.lookupReference('effectiveDateList').getStore();
-		if(me.lookupReference('restViolationRulesForm').isValid() && me.isValidContent()){
-		if(me.formFieldValues.restViolationRuleId != '' && me.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
-			if(me.currentEffectiveDate != me.lookupReference('effectiveDate').getRawValue()){
+		if (me.lookupReference('restViolationRulesForm').isValid() && me.isValidContent()) {
+		if (me.formFieldValues.restViolationRuleId != '' && me.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0) {
+			if (me.currentEffectiveDate != me.lookupReference('effectiveDate').getRawValue()) {
 				var recordIndex = effeticeDateListStore.findExact('effectiveDate', me.lookupReference('effectiveDate').getRawValue());
-				if(recordIndex > -1){
+				if (recordIndex > -1) {
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 				} else { // create new effective date
 					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.restViolationRuleId);
@@ -141,12 +141,12 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			fn : function(btn) {
 				if (btn === 'yes') {
 					//submiting the record
-					if(restViolationRuleId != '' && restViolationRuleId != undefined) {
+					if (restViolationRuleId != '' && restViolationRuleId != undefined) {
 						me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
 					}
 					me.save(me);
 				} else {
-					if(restViolationRuleId != '' && restViolationRuleId != undefined){
+					if (restViolationRuleId != '' && restViolationRuleId != undefined) {
 						me.formFieldValues = me.updateDetailId(me.formFieldValues, false);
 						me.save(me);
 					} else {
@@ -158,17 +158,17 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		});
 	},
 	
-	updateDetailId : function(formValues , isNewRecordUnderSameRestViolationRuleId){
-		if(isNewRecordUnderSameRestViolationRuleId){
+	updateDetailId : function(formValues , isNewRecordUnderSameRestViolationRuleId) {
+		if (isNewRecordUnderSameRestViolationRuleId) {
 			var restViolationRuleDetailDtoList = formValues.restViolationRuleDetailDtoList;
-			for(var i = 0 ; i < restViolationRuleDetailDtoList.length ; i++){
+			for(var i = 0 ; i < restViolationRuleDetailDtoList.length ; i++) {
 				restViolationRuleDetailDtoList[i].restViolationRuleDetailId = null;
 			} 
 		}
 		return formValues;
 	},
 	
-	prepareRequestObject : function(){
+	prepareRequestObject : function() {
 		var me = this;	
 		me.currentForm = me.lookupReference('restViolationRulesForm');
 		me.currentGrid = me.lookupReference('restViolationRulesGrid');
@@ -198,15 +198,17 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		me.formFieldValues.ruleName = copyRuleName;
 		me.formFieldValues.restViolationRuleId = null;
 		var restViolationRuleDetailDtoList = me.formFieldValues.restViolationRuleDetailDtoList;
-		//if(me.restViolationRuleDetailId != null){
-			for(var i = 0 ; i < restViolationRuleDetailDtoList.length ; i++){
+		//if (me.restViolationRuleDetailId != null) {
+			for(var i = 0 ; i < restViolationRuleDetailDtoList.length ; i++) {
 				restViolationRuleDetailDtoList[i].restViolationRuleId = null;
 				restViolationRuleDetailDtoList[i].restViolationRuleDetailId = null;
 			} 
 		//}
 		// code to copy record
+			if (me.lookupReference('restViolationRulesForm').isValid() && me.isValidContent()) {
 			me.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm',Helper.COPY_OPERATION,
 					me.lookupReference('restViolationRulesGrid'),me.lookupReference('restViolationRulesForm').getForm(), me.formFieldValues);
+			}
 	},
 	
 	//Common code to display the confirmation message before submision of form
@@ -235,7 +237,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	
 	save : function(me) {
 		//var me = this;
-		if(me.currentForm.isValid() && me.isValidContent()){
+		if (me.currentForm.isValid() && me.isValidContent()) {
 			// update the record
 			if (me.formFieldValues.restViolationRuleId != null && me.formFieldValues.restViolationRuleId != '') { 
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);
@@ -275,7 +277,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		me.reloadGrid(me.lookupReference('restViolationRulesGrid'), me.lookupReference('restViolationRulesForm'));
 	},
 		
-	isValidContent : function(){
+	isValidContent : function() {
 		var me = this;
 		//weekly duration
 		var txtWeekly5DayDurationBand1 = (me.lookupReference('txtWeekly5DayDurationBand1').getValue() == null) ? 0 : me.lookupReference('txtWeekly5DayDurationBand1').getValue();
@@ -305,16 +307,16 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		var cmbRule1PaymentDaily = me.lookupReference('cmbRule1PaymentDaily');
 		var cmbRule2PaymentDaily = me.lookupReference('cmbRule2PaymentDaily');
 		var cmbRule3PaymentDaily = me.lookupReference('cmbRule3PaymentDaily');
-		if((me.lookupReference('portalToPortalCheckBox').getValue()) &&
+		if ((me.lookupReference('portalToPortalCheckBox').getValue()) &&
 		((me.lookupReference('includeTravelAmCheckBox').getValue())||(me.lookupReference('includeTravelPmCheckBox').getValue())
 				||(me.lookupReference('includeMakeupAmCheckBox').getValue())||(me.lookupReference('includeMakeupAmCheckBox').getValue()))		
-		){
+		) {
 			Helper.showMessage('Error','You cannot mix Portal To Portal with any of the Include options',null,Ext.MessageBox.ERROR);
 			return false;
 		}
 		
 				
-		if((parseFloat(dailyBand1) > 0) && (((cmbRule1DurationDaily.getRawValue() == '') || (cmbRule1DurationDaily.getRawValue().trim().length <= 0) && ((cmbRule1PaymentDaily.getRawValue().trim() != '')&&(cmbRule1PaymentDaily.getRawValue().trim().length > 0)) )
+		if ((parseFloat(dailyBand1) > 0) && (((cmbRule1DurationDaily.getRawValue() == '') || (cmbRule1DurationDaily.getRawValue().trim().length <= 0) && ((cmbRule1PaymentDaily.getRawValue().trim() != '')&&(cmbRule1PaymentDaily.getRawValue().trim().length > 0)) )
 				|| ((cmbRule1DurationDaily.getRawValue().trim() != '') && (cmbRule1DurationDaily.getRawValue().trim().length > 0) && ((cmbRule1PaymentDaily.getRawValue().trim() == '') || (cmbRule1PaymentDaily.getRawValue().trim().length <= 0)))		
 				) ) {
 					Helper.showMessage('Error','Either both or neither of the Daily Band 1 rules must be completed',null,Ext.MessageBox.ERROR);
@@ -322,45 +324,45 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 				}
 		
 				
-		if((parseFloat(dailyBand2) > 0) && (((cmbRule1DurationDaily.getRawValue().trim() == '') || (cmbRule1DurationDaily.getRawValue().length <= 0) && ((cmbRule2PaymentDaily.getRawValue().trim() != '')&&(cmbRule2PaymentDaily.getRawValue().trim().length > 0)) )
+		if ((parseFloat(dailyBand2) > 0) && (((cmbRule1DurationDaily.getRawValue().trim() == '') || (cmbRule1DurationDaily.getRawValue().length <= 0) && ((cmbRule2PaymentDaily.getRawValue().trim() != '')&&(cmbRule2PaymentDaily.getRawValue().trim().length > 0)) )
 				|| ((cmbRule1DurationDaily.getRawValue().trim() != '') && (cmbRule1DurationDaily.getRawValue().trim().length > 0) && ((cmbRule2PaymentDaily.getRawValue().trim() == '') || (cmbRule2PaymentDaily.getRawValue().trim().length <= 0)))		
 				) ) {
 					Helper.showMessage('Error','Either both or neither of the Daily Band 2 rules must be completed',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 		
-		if((parseFloat(dailyBand3) > 0) && (((cmbRule3DurationDaily.getRawValue().trim() == '') || (cmbRule3DurationDaily.getRawValue().trim().length <= 0) && ((cmbRule3PaymentDaily.getRawValue().trim() != '')&&(cmbRule3PaymentDaily.getRawValue().trim().length > 0)) )
+		if ((parseFloat(dailyBand3) > 0) && (((cmbRule3DurationDaily.getRawValue().trim() == '') || (cmbRule3DurationDaily.getRawValue().trim().length <= 0) && ((cmbRule3PaymentDaily.getRawValue().trim() != '')&&(cmbRule3PaymentDaily.getRawValue().trim().length > 0)) )
 				|| ((cmbRule3DurationDaily.getRawValue().trim() != '') && (cmbRule3DurationDaily.getRawValue().trim().length > 0) && ((cmbRule3PaymentDaily.getRawValue().trim() == '') || (cmbRule3PaymentDaily.getRawValue().trim().length <= 0)))		
 				) ) {
 					Helper.showMessage('Error','Either both or neither of the Daily Band 3 rules must be completed',null,Ext.MessageBox.ERROR);
 					return false;
 				}
 		
-		if((parseFloat(dailyBand2) > 0) && (parseFloat(dailyBand2) >= parseFloat(dailyBand1))) {
+		if ((parseFloat(dailyBand2) > 0) && (parseFloat(dailyBand2) >= parseFloat(dailyBand1))) {
 			Helper.showMessage('Error','If entered, Daily Band 2 Period Hours must be less than Daily Band 1 Period Hours',null,Ext.MessageBox.ERROR);
 			return false;
 		}
 		
-		if((parseFloat(dailyBand3) > 0) && ((parseFloat(dailyBand3) >= parseFloat(dailyBand1))
+		if ((parseFloat(dailyBand3) > 0) && ((parseFloat(dailyBand3) >= parseFloat(dailyBand1))
 		||	(parseFloat(dailyBand3) >= parseFloat(dailyBand2))	
 		)) {
 			Helper.showMessage('Error','If entered, Daily Band 3 Period Hours must be less than Daily Band 1 and 2 Period Hours',null,Ext.MessageBox.ERROR);
 			return false;
 		}
 		
-		if((parseFloat(txtWeekly5DayDurationBand1) > 0) && ((cmbWeekly5DayPaymentBand1.getValue() == null) || (cmbWeekly5DayPaymentBand1.getRawValue().trim().length <= 0) 
-			|| (txtWeekly5DayWeekendLengthBand1 == null) || (txtWeekly5DayWeekendLengthBand1.toString().length <= 0))){
+		if ((parseFloat(txtWeekly5DayDurationBand1) > 0) && ((cmbWeekly5DayPaymentBand1.getValue() == null) || (cmbWeekly5DayPaymentBand1.getRawValue().trim().length <= 0) 
+			|| (txtWeekly5DayWeekendLengthBand1 == null) || (txtWeekly5DayWeekendLengthBand1.toString().length <= 0))) {
 			
 			Helper.showMessage('Error','If Weekly 5-Day Band 1 Period Hours are entered then the associated Payment and Length fields must also be completed',null,Ext.MessageBox.ERROR);
 			return false;
 		}
 		
-		if((parseFloat(txtWeekly5DayDurationBand2) > 0) && ((parseFloat(txtWeekly5DayDurationBand1) == 0) || (txtWeekly5DayDurationBand1 == null))) {
+		if ((parseFloat(txtWeekly5DayDurationBand2) > 0) && ((parseFloat(txtWeekly5DayDurationBand1) == 0) || (txtWeekly5DayDurationBand1 == null))) {
 			Helper.showMessage('Error','If Weekly 5-Day Band 2 fields entered then the Weekly 5-Day Band 1 fields must also be entered',null,Ext.MessageBox.ERROR);
 			return false;
 		}
 		
-		if((parseFloat(txtWeekly5DayDurationBand2) > 0) && ((cmbWeekly5DayPaymentBand2.getValue() == null) 	
+		if ((parseFloat(txtWeekly5DayDurationBand2) > 0) && ((cmbWeekly5DayPaymentBand2.getValue() == null) 	
 				|| (cmbWeekly5DayPaymentBand2.getRawValue().trim().length <= 0) 
 				|| (txtWeekly5DayWeekendLengthBand2 == null) 
 				|| (txtWeekly5DayWeekendLengthBand2.toString().length <= 0) )) {
@@ -368,7 +370,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			return false;
 		}
 		
-		if((parseFloat(txtWeekly6DayDuration) > 0) && ((cmbWeekly6DayPayment.getValue() == null) 
+		if ((parseFloat(txtWeekly6DayDuration) > 0) && ((cmbWeekly6DayPayment.getValue() == null) 
 				|| (cmbWeekly6DayPayment.getRawValue().trim().length <= 0) 
 				|| (txtWeekly6DayWeekendLength == null) 
 				|| (txtWeekly6DayWeekendLength.toString().length <= 0) )) {
@@ -376,7 +378,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			return false;
 		}
 		
-		if((parseFloat(txtWeekly7DayDuration) > 0) && ((cmbWeekly7DayPayment.getValue() == null) 
+		if ((parseFloat(txtWeekly7DayDuration) > 0) && ((cmbWeekly7DayPayment.getValue() == null) 
 				|| (cmbWeekly7DayPayment.getRawValue().trim().length <= 0) 
 				|| (txtWeekly7DayWeekendLength == null) 
 				|| (txtWeekly7DayWeekendLength.toString().length <= 0) )) {
@@ -384,12 +386,12 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			return false;
 		}
 		
-		if((parseFloat(txtWeekly5DayDurationBand2) > 0) && (parseFloat(txtWeeklyDay1StartTime) == 0)) {
+		if ((parseFloat(txtWeekly5DayDurationBand2) > 0) && (parseFloat(txtWeeklyDay1StartTime) == 0)) {
 			Helper.showMessage('Error','If Weekly 5-Day Band 2 Period Hours are entered then Weekly Day 1 Start Time must also be completed',null,Ext.MessageBox.ERROR);
 			return false;
 		}
 		
-		if((parseFloat(txtWeeklyDay1StartTime) > 0) && (parseFloat(txtWeekly5DayDurationBand2) == 0)) {
+		if ((parseFloat(txtWeeklyDay1StartTime) > 0) && (parseFloat(txtWeekly5DayDurationBand2) == 0)) {
 			Helper.showMessage('Error','If Weekly Day 1 Start Time is entered then Weekly 5-Day Band 2 fields must also be completed',null,Ext.MessageBox.ERROR);
 			return false;
 		}

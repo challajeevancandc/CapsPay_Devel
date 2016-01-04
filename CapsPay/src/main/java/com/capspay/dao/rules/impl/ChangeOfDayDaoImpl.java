@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.ChangeOfDayDao;
+import com.capspay.dto.rules.ChangeOfDayDto;
 import com.capspay.dto.rules.ChangeOfDayRuleDetailDto;
 import com.capspay.model.rules.ChangeOfDay;
 import com.capspay.model.rules.ChangeOfDayRuleDetail;
@@ -28,11 +29,12 @@ import com.capspay.model.rules.ChangeOfDayRuleDetail;
  */
 @Repository
 public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
+
 	private static final Logger logger = LoggerFactory.getLogger(ChangeOfDayDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	SqlSessionTemplate sessionTemplate;
 
@@ -43,8 +45,8 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<ChangeOfDay> getChangeOfDayComboList() {
-		List<ChangeOfDay> changeOfDayComboList = new ArrayList<ChangeOfDay>();
 		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayComboList");
+		List<ChangeOfDay> changeOfDayComboList = new ArrayList<ChangeOfDay>();
 		try {
 			return (List<ChangeOfDay>) entityManager.createNamedQuery(ChangeOfDay.GET_CHANGE_OF_DAY_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
@@ -57,21 +59,12 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 		this.entityManager = entityManager;
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<ChangeOfDay> getChangeOfDayList() {
+	public List<ChangeOfDayDto> getChangeOfDayList() {
 		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayList");
-		List<ChangeOfDay> ChangeOfDayList = new ArrayList<ChangeOfDay>();
-		
-		try {
-			Query query = entityManager.createNamedQuery(ChangeOfDay.GET_CHANGE_OF_DAY_LIST);
-			ChangeOfDayList = query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return ChangeOfDayList;
+		return sessionTemplate.selectList("changeOfDaySqlMap.getChangeOfDayList");
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<Object> getChangeOfDayEffectiveDateList(Integer changeOfDayRuleId) {
@@ -81,7 +74,7 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 		return (List<Object>) resultQuery.getResultList();
 	}
 
-	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Integer changeOfDayRuleId, String effectiveDate){
+	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Integer changeOfDayRuleId, String effectiveDate) {
 		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayRulesDetails");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("changeOfDayRuleId", changeOfDayRuleId);
@@ -95,7 +88,7 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 		changeOfDay = entityManager.merge(changeOfDay);
 		return changeOfDay;
 	}
-	
+
 	@Override
 	public ChangeOfDayRuleDetail saveOrUpdateChangeOfDayRuleDetail(ChangeOfDayRuleDetail changeOfDayRuleDetail) {
 		logger.info("ChangeOfDayDaoImpl -> saveOrUpdateChangeOfDayRuleDetail");

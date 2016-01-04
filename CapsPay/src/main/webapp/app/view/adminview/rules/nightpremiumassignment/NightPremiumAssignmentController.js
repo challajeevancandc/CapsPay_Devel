@@ -15,22 +15,23 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 
 					onNightPremiumRuleSelect : function(field, newValue,oldValue) {
+						var me = this;
 						if(field.getSelectedRecord())
-						this.lookupReference('nightPremiumRuleDescription').setValue(field.getSelectedRecord().get('description'));
+						me.lookupReference('nightPremiumRuleDescription').setValue(field.getSelectedRecord().get('description'));
 					},
 
 					onContractSelect : function(cmb, rec, eOpts) {
 						var me = this;
 						me.resetFormFields(me.lookupReference('nightPremiumAssignmentForm'));
-						this.loadNightPremiumList(true);
+						me.loadNightPremiumList(true);
 					},
 					
 					loadNightPremiumList : function(isGridListReload) {
 						var me = this;
 						me.clearComboStore(true, true, true, true);
-						var contractNameCmb = this.lookupReference('gridNightPremiumContractCmb');
-						var unionLocalStore = this.getStore('contractUnionComboListByContractId');
-						var nightPremiumStore = this.getStore('nightPremiumAssignmentList');
+						var contractNameCmb = me.lookupReference('gridNightPremiumContractCmb');
+						var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+						var nightPremiumStore = me.getStore('nightPremiumAssignmentList');
 
 						if (contractNameCmb.getValue()) {
 							// To populate Union Local Combo based on contractID
@@ -58,8 +59,8 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 							}
 							 me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
 							// Searching the save button
-							var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-							var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+							var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+							var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 							if (saveBtn) {
 								// enabling save button
 								saveBtn.setDisabled(false);
@@ -72,7 +73,8 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					},
 					
 					populateWorkZone : function(contractType) {
-						var workZoneStore = this.getStore('workZoneComboList');
+						var me = this;
+						var workZoneStore = me.getStore('workZoneComboList');
 						if (contractType) {
 							// To populate WORK zone List based on UnionLocalId
 							// and contractType
@@ -87,8 +89,8 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 						var me = this;
 						me.clearComboStore(false, true, true, false);
-						var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
-						var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+						var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb');
+						var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 
 						if (contractUnionCmb.getValue()) {
 							// To populate Contract Union Schedule List based on
@@ -112,8 +114,8 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					onContractUnionLocalScheduleSelect : function(cmb, rec, eOpts) {
 						var me = this;
 						me.clearComboStore(false, false, true, false);
-						var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
-						var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+						var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb');
+						var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 
 						if (contractUnionScheduleCmb.getValue()) {
 							// To populate Contract Union Schedule Occupation
@@ -135,10 +137,11 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						}
 					},
 					onDayTypeSelect : function(cmb, rec, eOpts) {
-						// var dayTypeCmb = this.lookupReference('dayTypeCmb');
-						var workStatusStore = this.getStore('dayTypeStatusComboList');
-						var dayTypeCmb = this.lookupReference('dayTypeCmb');
-						var contractType = this.lookupReference('txtContractType');
+						var me = this;
+						// var dayTypeCmb = me.lookupReference('dayTypeCmb');
+						var workStatusStore = me.getStore('dayTypeStatusComboList');
+						var dayTypeCmb = me.lookupReference('dayTypeCmb');
+						var contractType = me.lookupReference('txtContractType');
 						if (contractType) {
 							// To populate WORK zone List based on UnionLocalId
 							// and contractType
@@ -196,14 +199,15 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					
 					// Refreshing the grid data
 					onRefreshBtnClick : function(btn) {
-						this.loadNightPremiumList(true);
-						this.reloadGrid(this.lookupReference('nightPremiumAssignmentGrid'), this.lookupReference('nightPremiumAssignmentForm'));
+						var me = this;
+						me.loadNightPremiumList(true);
+						me.reloadGrid(me.lookupReference('nightPremiumAssignmentGrid'), me.lookupReference('nightPremiumAssignmentForm'));
 					},
 					
 					// Reseting the form
 					onClearBtnClick : function(btn) {
 						var me = this;
-						this.loadNightPremiumList(false);
+						me.loadNightPremiumList(false);
 						me.resetFormFields(me.lookupReference('nightPremiumAssignmentForm'));
 					},
 					
@@ -234,16 +238,17 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					
 					// On Grid Data selection populate detail form
 					onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+						var me = this;
 						if (selectedRecord != undefined) {
 							Helper.showProgressWin('Loading...','Please wait...');
-							this.selectedGridRecord = selectedRecord;
+							me.selectedGridRecord = selectedRecord;
 							//Getting the current form object
-							this.currentForm = this.lookupReference('nightPremiumAssignmentForm');
+							me.currentForm = me.lookupReference('nightPremiumAssignmentForm');
 							// load dependent combo and record in form
-							this.loadDependentComboStore(selectedRecord);
+							me.loadDependentComboStore(selectedRecord);
 							// calling this mixin function to enable the toolbar
 							// buttons like save/delete/duplicate
-							this.enableButtonsOnRecordSelection(this.currentForm);
+							me.enableButtonsOnRecordSelection(me.currentForm);
 						}
 					},
 					
@@ -309,36 +314,37 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					// saving/updating the form
 					onSaveBtnClick : function(btn) {
 						var me = this;
-						this.currentForm = this.lookupReference('nightPremiumAssignmentForm');
-						this.currentGrid = this.lookupReference('nightPremiumAssignmentGrid');
+						me.currentForm = me.lookupReference('nightPremiumAssignmentForm');
+						me.currentGrid = me.lookupReference('nightPremiumAssignmentGrid');
 
-						var contractId = this.lookupReference('gridNightPremiumContractCmb').getValue();
-						var formFieldValues = this.currentForm.getValues();
+						var contractId = me.lookupReference('gridNightPremiumContractCmb').getValue();
+						var formFieldValues = me.currentForm.getValues();
 						formFieldValues.contractId = contractId;
-						formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
+						formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
 						formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
 						formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
 						formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
-						if(this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()){
-							formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
+						if(me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()){
+							formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
 						} else {
 							formFieldValues.scheduleName = "";
 						}
-						formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
-						formFieldValues.ruleName = this.lookupReference('nightPremiumRuleCmb').getRawValue();
-						if(this.currentForm.isValid() && this.isValidContent()) {
+						formFieldValues.occupationCode = me.lookupReference('scheduleOccupationCmb').getRawValue();
+						formFieldValues.ruleName = me.lookupReference('nightPremiumRuleCmb').getRawValue();
+						if(me.currentForm.isValid() && me.isValidContent()) {
 							// update the record
 							if (formFieldValues.nightPremiumAssignmentId != null&& formFieldValues.nightPremiumAssignmentId != '') {
-								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 							} else { // new record saving
-								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 							}
 						}
 					},
 					
 					isValidContent : function(){
-						if(this.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0){
-							if((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
+						var me = this;
+						if(me.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0){
+							if((me.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (me.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
 								Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
 								return false;
 							}
@@ -349,8 +355,9 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					// used this viewmodel initialization function to disable the save
 					// button when viewmodel is initializing
 					initViewModel : function(viewModel) {
-						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-						var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+						var me = this;
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+						var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 						if (saveBtn != undefined) {
 							saveBtn.setDisabled(true);
 						}

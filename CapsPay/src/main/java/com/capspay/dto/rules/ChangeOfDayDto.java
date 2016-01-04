@@ -17,6 +17,8 @@ public class ChangeOfDayDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private Boolean success = false;
+	private String userId;
+	
 	private List<ChangeOfDayRuleDetailDto> changeOfDayRuleDetailDtoList;
 
 	
@@ -96,9 +98,16 @@ public class ChangeOfDayDto implements Serializable {
 		return changeOfDayRuleDetailDtoList;
 	}
 
-	public void setChangeOfDayRuleDetailDtoList(
-			List<ChangeOfDayRuleDetailDto> changeOfDayRuleDetailDtoList) {
+	public void setChangeOfDayRuleDetailDtoList(List<ChangeOfDayRuleDetailDto> changeOfDayRuleDetailDtoList) {
 		this.changeOfDayRuleDetailDtoList = changeOfDayRuleDetailDtoList;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

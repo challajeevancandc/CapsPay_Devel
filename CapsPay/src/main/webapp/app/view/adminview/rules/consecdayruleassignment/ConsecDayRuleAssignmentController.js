@@ -14,18 +14,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
 	onConsecutiveDayRuleSelect : function(field, newValue, oldValue) {
+		var me = this;
 		if (field.getSelectedRecord()) {
-			this.lookupReference('dspDescription').setValue(field.getSelectedRecord().get('description'));
+			me.lookupReference('dspDescription').setValue(field.getSelectedRecord().get('description'));
 		}
 	},
 	
 	onDayTypeSelect : function(cmb, rec,eOpts) {
-//		var dayTypeCmb = this.lookupReference('dayTypeCmb');
-		var workStatusStore = this.getStore('dayTypeStatusComboList');
+		var me = this;
+//		var dayTypeCmb = me.lookupReference('dayTypeCmb');
+		var workStatusStore = me.getStore('dayTypeStatusComboList');
 		workStatusStore.removeAll();
-		this.lookupReference('workStatusDescriptionCmb').clearValue();
-		var dayTypeCmb = this.lookupReference('dayTypeCmb');
-		var contractType = this.lookupReference('txtContractType');
+		me.lookupReference('workStatusDescriptionCmb').clearValue();
+		var dayTypeCmb = me.lookupReference('dayTypeCmb');
+		var contractType = me.lookupReference('txtContractType');
 		if (contractType) {
 			// To populate WORK zone List based on UnionLocalId and contractType
 			workStatusStore.getProxy().setExtraParams({
@@ -36,16 +38,17 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		}
 	},
 	onContractNameSelect : function(cmb, rec, eOpts) {
-		this.loadConsecDayRuleList(true);
+		var me = this;
+		me.loadConsecDayRuleList(true);
 	},
 	
 	loadConsecDayRuleList : function(isGridListReload) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('consecDayRuleAssignmentForm'));
 		me.clearComboStore(true, true, true, true);
-		var contractNameCmb = this.lookupReference('contractComboForConsecDayRuleAssignment');
-		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
-		var store = this.getStore('consecDayRuleAssignmentList');
+		var contractNameCmb = me.lookupReference('contractComboForConsecDayRuleAssignment');
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+		var store = me.getStore('consecDayRuleAssignmentList');
 		
 		if (contractNameCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
@@ -74,8 +77,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			
 			me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
 			// Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 			if (saveBtn) {
 				// enabling save button
 				saveBtn.setDisabled(false);
@@ -88,7 +91,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		
 	},
 	populateWorkZone : function(contractType) {
-		var workZoneStore = this.getStore('workZoneComboList');
+		var me = this;
+		var workZoneStore = me.getStore('workZoneComboList');
 		if (contractType) {
 			// To populate WORK zone List based on UnionLocalId and contractType
 			workZoneStore.getProxy().setExtraParams({
@@ -101,8 +105,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.clearComboStore(false, true, true, false);
-		var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
-		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb');
+		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 		
 		if (contractUnionCmb.getValue()) {
 			// To populate Contract Union Schedule List based on UnionLocalId
@@ -124,8 +128,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	onContractUnionLocalScheduleSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.clearComboStore(false, false, true, false);
-		var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
-		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+		var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb');
+		var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 		
 		if (contractUnionScheduleCmb.getValue()) {
 			// To populate Contract Union Schedule Occupation List based on scheduleId
@@ -192,14 +196,15 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.loadConsecDayRuleList(true);
-		this.reloadGrid(this.lookupReference('consecDayRuleAssignmentGrid'), this.lookupReference('consecDayRuleAssignmentForm'));
+		var me = this;
+		me.loadConsecDayRuleList(true);
+		me.reloadGrid(me.lookupReference('consecDayRuleAssignmentGrid'), me.lookupReference('consecDayRuleAssignmentForm'));
 	},
 	
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
-		this.loadConsecDayRuleList(false);
+		me.loadConsecDayRuleList(false);
 		me.resetFormFields(me.lookupReference('consecDayRuleAssignmentForm'));
 	},
 	
@@ -230,16 +235,17 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');
-			this.selectedGridRecord = selectedRecord;
+			me.selectedGridRecord = selectedRecord;
 			//Getting the current form object
-			this.currentForm = this.lookupReference('consecDayRuleAssignmentForm');
+			me.currentForm = me.lookupReference('consecDayRuleAssignmentForm');
 			// load dependent combo and record in form
-			this.loadDependentComboStore(selectedRecord);
+			me.loadDependentComboStore(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
 	
@@ -322,7 +328,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
 		formFieldValues.projectSpecialRule = me.lookupReference('specialRuleCmb').getRawValue();
 		formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
-		if(this.currentForm.isValid() && me.isValidContent()) {
+		if(me.currentForm.isValid() && me.isValidContent()) {
 			// update the record
 			if (formFieldValues.consecutiveDayRuleAssignmentId != null && formFieldValues.consecutiveDayRuleAssignmentId != '') { 
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -333,8 +339,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	},
 	
 	isValidContent : function(){
-		if(this.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0){
-			if((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
+		var me = this;
+		if(me.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0){
+			if((me.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (me.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
 				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
 				return false;
 			}
@@ -345,8 +352,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	// used this viewmodel initialization function to disable the save
 	// button when viewmodel is initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
