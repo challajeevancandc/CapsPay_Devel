@@ -31,7 +31,7 @@
 				COALESCE(t7.occ_code, '') AS occupationCode,
 				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.updated_on AS updatDatetime,
+				t1.updated_on AS updateDatetime,
 				t1.updated_by AS updateUser,
 				su.user_id AS userId
 		FROM    capspay.cl_client_costcode_mapping t1

@@ -1,15 +1,14 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.CategoryTypeDao;
 import com.capspay.dto.combo.CategoryTypeComboDto;
@@ -36,14 +35,8 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 	public List<CategoryTypeDto> getCategoryTypeList(Integer eorId) throws Exception {
 		logger.info("CategoryTypeServiceImpl -> getCategoryTypeList");
 		try {
-			List<CategoryType> categoryTypeList = categoryTypeDao.getCategoryTypeList(eorId);
-			List<CategoryTypeDto> result = new ArrayList<CategoryTypeDto>();
-			for (CategoryType categoryType : categoryTypeList) {
-				CategoryTypeDto categoryTypeDto = new CategoryTypeDto();
-				BeanUtils.copyProperties(categoryType, categoryTypeDto);
-				result.add(categoryTypeDto);
-			}
-			return result;
+			List<CategoryTypeDto> categoryTypeList = categoryTypeDao.getCategoryTypeList(eorId);
+			return categoryTypeList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

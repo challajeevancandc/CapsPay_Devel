@@ -23,7 +23,7 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 			},
 			{
 				name : 'scale',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'sortOrder',

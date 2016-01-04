@@ -40,5 +40,9 @@ Ext.define('CapsPay.model.client.ClientTruckLoadingDate', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
-			} ]
+			},
+			{
+				name : 'userId',
+				type : 'string'
+			}]
 });

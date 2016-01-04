@@ -4,6 +4,25 @@
 
 <mapper namespace="categoryTypeComboSqlMap">
     
+     <select id="getcategoryTypeList" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.CategoryTypeDto">
+		SELECT  t1.cat_type_id AS categoryTypeId ,
+		        t1.cat_type AS categoryType ,
+		        t1.description AS description ,
+		        t1.eor_id AS eorId ,
+		        t1.updated_on AS updateDatetime ,
+		        t1.is_deleted AS deleted ,
+		        t1.update_count AS updateCount ,
+		        t1.Updated_By AS updateUser,
+		        t2.user_id AS userId
+		FROM    capspay.cc_cat_type t1
+		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_By
+		WHERE   t1.is_deleted = 0
+		        AND t1.eor_id = #{eorId}
+		ORDER BY t1.cat_type ,
+		        t1.description;
+
+    </select>
+    
     <select id="getCategoryTypeComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.CategoryTypeComboDto">
     	SELECT t1.cat_type_id AS categoryTypeId,
        		   t1.cat_type AS categoryType,

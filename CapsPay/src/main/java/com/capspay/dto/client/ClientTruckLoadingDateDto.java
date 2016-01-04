@@ -14,6 +14,7 @@ public class ClientTruckLoadingDateDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private String userId;
 
 	public Integer getClientTruckLoadingDateId() {
 		return clientTruckLoadingDateId;
@@ -69,6 +70,14 @@ public class ClientTruckLoadingDateDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
