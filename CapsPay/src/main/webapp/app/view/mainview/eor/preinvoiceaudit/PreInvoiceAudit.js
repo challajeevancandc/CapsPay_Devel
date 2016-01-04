@@ -329,17 +329,17 @@
 			text : 'User',
 			minWidth : 100,
 			hidden : false,
-			dataIndex : 'updateUser'
+			dataIndex : 'userId'
 		}, {
 			text : 'Adjustment',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'adjustment'
+			dataIndex : 'isAdjustment'
 		}, {
 			text : 'Errors',
 			minWidth : 100,
 			hidden : false,
-			dataIndex : 'error'
+			dataIndex : 'errors'
 		}, {
 			text : 'Warnings',
 			minWidth : 100,

@@ -32,6 +32,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer errors;
 	private Integer warnings;
 	private Integer isCheckReIssue;
+	private String userId;
+	
 
 	public Integer getOfficeId() {
 		return officeId;
@@ -199,6 +201,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setIsCheckReIssue(Integer isCheckReIssue) {
 		this.isCheckReIssue = isCheckReIssue;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

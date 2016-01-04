@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel',
 				},
 				preInvoiceOfficeComboList : {
 					model : 'CapsPay.model.eor.PreInvoice',
-					autoLoad : true,
+					autoLoad : false,
 					proxy : {
 						extraParams:{
 							isVirtualOffice : 1
