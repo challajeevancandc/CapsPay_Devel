@@ -48,6 +48,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 					maxWidth:400,
 					inputType : 'password',
 					allowBlank : false,
+					reference : 'txtCurrentPassword',
 					itemId : 'displayPassword',
 					name : 'currentPassword'
 				},

@@ -45,6 +45,11 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 				Helper.showMessage('Error','New Password and Confirm Password should not be empty.',null,Ext.MessageBox.ERROR);
 				return false;
 			}
+			
+			if ((this.lookupReference('txtNewPassword').getValue()) == (this.lookupReference('txtCurrentPassword').getValue())) {
+				Helper.showMessage('Error','New password cannot be same as old password.',null,Ext.MessageBox.ERROR);
+				return false;
+			}
 		}
 		if (isChangeSecurityQuestionsCb) {
 			if ((cmbSecurityQuestionId1 == null) 
