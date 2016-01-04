@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="changeOfDaySqlMap">
+    
+    <select id="getChangeOfDayList" resultType="com.capspay.dto.rules.ChangeOfDayDto">
+    
+		SELECT  t1.hg_change_of_day_rule_id AS changeOfDayRuleId,
+		        t1.rule_name AS ruleName,
+		        t1.description AS description,
+		        t1.is_deleted AS deleted,
+		        t1.is_active AS isActive,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
+		        t1.updated_on AS updateDatetime,
+		        t2.user_id AS userId
+		FROM    CapsPay.hg_change_of_day_rule t1
+		        LEFT JOIN CapsPay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
+		WHERE   t1.is_deleted = 0
+		ORDER BY t1.rule_name,
+		        t1.description; 
+    
+    </select>
+    </mapper>

@@ -40,30 +40,31 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	},
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
+		var me = this;
 		//Helper.showProgressWin('Loading...','Please wait...');
-		this.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
-		this.fetchFringeRuleLineDetail(this.fringeLineId, record.get('effectiveDate').toString());
-		this.currentEffectiveDate = record.get('effectiveDate');//Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
+		me.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
+		me.fetchFringeRuleLineDetail(me.fringeLineId, record.get('effectiveDate').toString());
+		me.currentEffectiveDate = record.get('effectiveDate');//Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
 		if (selectedRecord != undefined) {
 			//Helper.showProgressWin('Loading...','Please wait...');
-			var me =  this;
 			// store fringeLineId
-			this.fringeLineId = selectedRecord.get('fringeLineId');
+			me.fringeLineId = selectedRecord.get('fringeLineId');
 			//Getting the current form object
-			this.currentForm = this.lookupReference('fringeRuleLinesForm');
+			me.currentForm = me.lookupReference('fringeRuleLinesForm');
 			// load record in form
-			this.currentForm.reset();
-			this.currentForm.loadRecord(selectedRecord);
+			me.currentForm.reset();
+			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 			
 			//Load effective dated rows combo store
-			var fringeRuleLineEfectiveDateComboStore = this.getStore('fringeLineEfectiveDateComboList');
+			var fringeRuleLineEfectiveDateComboStore = me.getStore('fringeLineEfectiveDateComboList');
 			fringeRuleLineEfectiveDateComboStore.getProxy().setExtraParams({
 				fringeLineId : selectedRecord.get('fringeLineId')
 			});
@@ -128,17 +129,17 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
-		this.formFieldValues = this.prepareRequestObject();
+		me.formFieldValues = me.prepareRequestObject();
 		// checking effective date exists or not
-		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
+		var effeticeDateListStore = me.lookupReference('effectiveDateList').getStore();
 		if(me.currentForm.isValid() && me.isValidContent()) {
-			if(this.formFieldValues.fringeLineId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
-				if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
-					var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
+			if(me.formFieldValues.fringeLineId != '' && me.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
+				if(me.currentEffectiveDate != me.lookupReference('effectiveDate').getRawValue()){
+					var recordIndex = effeticeDateListStore.findExact('effectiveDate', me.lookupReference('effectiveDate').getRawValue());
 					if(recordIndex > -1){
 						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 					} else { // create new effective date
-						//this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+						//me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
 						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm' , me.formFieldValues.fringeLineId);
 					}
 				} else { // update record
@@ -204,11 +205,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		
 		var fringeRuleLineDetails = me.lookupReference('fringeLineRuleDetailForm').getValues();
 		var effectiveDate = me.lookupReference('effectiveDate').getRawValue();
-		var expiryDate = this.lookupReference('expiryDate').getRawValue();
+		var expiryDate = me.lookupReference('expiryDate').getRawValue();
 		fringeRuleLineDetails.effectiveDate = effectiveDate;
 		fringeRuleLineDetails.expiryDate = expiryDate;
 		fringeRuleLine.fringeRuleLineDetailDto = fringeRuleLineDetails;
-		this.formFieldValues = fringeRuleLine;
+		me.formFieldValues = fringeRuleLine;
 		return me.formFieldValues;
 	},
 	
@@ -216,16 +217,16 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	onDuplicateBtnClick : function(btn) {
 		var me = this;
 		// prepare request object
-		this.formFieldValues = this.prepareRequestObject();
-		this.formFieldValues.fringeLineId = null;
-		var fringeRuleLineDetailDto = this.formFieldValues.fringeRuleLineDetailDto;
+		me.formFieldValues = me.prepareRequestObject();
+		me.formFieldValues.fringeLineId = null;
+		var fringeRuleLineDetailDto = me.formFieldValues.fringeRuleLineDetailDto;
 			for(var i = 0 ; i < fringeRuleLineDetailDto.length ; i++){
 				fringeRuleLineDetailDto[i].fringeLineId = null;
 				fringeRuleLineDetailDto[i].fringeLineDetailId = null;
 			}
 		// code to copy record
-		this.showConfirmation('Confirm that you want to duplicate this row"?', 'Confirm',Helper.COPY_OPERATION,
-				this.lookupReference('fringeRuleLinesGrid'),this.lookupReference('fringeRuleLinesForm').getForm(), me.formFieldValues);
+		me.showConfirmation('Confirm that you want to duplicate this row"?', 'Confirm',Helper.COPY_OPERATION,
+				me.lookupReference('fringeRuleLinesGrid'),me.lookupReference('fringeRuleLinesForm').getForm(), me.formFieldValues);
 	},
 	
 	//Common code to display the confirmation message before submision of form
@@ -267,13 +268,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	},
 	
 	onClearBtnClick : function(){
-		this.formFieldValues = '';
-		this.fringeLineId = null;
-		this.currentEffectiveDate = null;
+		var me = this;
+		me.formFieldValues = '';
+		me.fringeLineId = null;
+		me.currentEffectiveDate = null;
 		//Searching the delete button
-		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.lookupReference('fringeRuleLinesForm'))[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.lookupReference('fringeRuleLinesForm'))[0];
 		//Searching the duplicate button
-		var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', this.lookupReference('fringeRuleLinesForm'))[0];
+		var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', me.lookupReference('fringeRuleLinesForm'))[0];
 		
 		if (deleteBtn) {
 			//enabling delete button
@@ -283,13 +285,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			//enabling duplicate button
 			duplicateBtn.setDisabled(true);
 		}
-		this.lookupReference('effectiveDateList').getStore().removeAll();
-		this.lookupReference('fringeRuleLinesForm').reset();
+		me.lookupReference('effectiveDateList').getStore().removeAll();
+		me.lookupReference('fringeRuleLinesForm').reset();
 	},
 	
 	onRefreshBtnClick : function(btn) {
-		this.lookupReference('effectiveDateList').getStore().removeAll();
-		this.reloadGrid(this.lookupReference('fringeRuleLinesGrid'), this.lookupReference('fringeRuleLinesForm'));
+		var me = this;
+		me.lookupReference('effectiveDateList').getStore().removeAll();
+		me.reloadGrid(me.lookupReference('fringeRuleLinesGrid'), me.lookupReference('fringeRuleLinesForm'));
 	},
 	
 	onFindVendorBtnClick : function(btn){
@@ -320,19 +323,19 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
     } ,
     
     isValidContent : function() {
-    	
-		var payToEmployeeCheckBox = this.lookupReference('payToEmployeeCheckBox');
-		var billToClientCheckBox = this.lookupReference('billToClientCheckBox');
-		var payTypeCodeField = this.lookupReference('payTypeCodeField');
-		var fringeTypeCombo = this.lookupReference('fringeTypeCombo');
-		var includeHolidayCheckBox = this.lookupReference('includeHolidayCheckBox');
-		var includeVacationCheckBox = this.lookupReference('includeVacationCheckBox');
-		var includeGrossCheckBox = this.lookupReference('includeGrossCheckBox');
-		var includeNpCheckBox = this.lookupReference('includeNpCheckBox');
-		var fringeAmountField = this.lookupReference('fringeAmountField');
-		var txtVendorNumber = this.lookupReference('txtVendorNumber');
+    	var me = this;
+		var payToEmployeeCheckBox = me.lookupReference('payToEmployeeCheckBox');
+		var billToClientCheckBox = me.lookupReference('billToClientCheckBox');
+		var payTypeCodeField = me.lookupReference('payTypeCodeField');
+		var fringeTypeCombo = me.lookupReference('fringeTypeCombo');
+		var includeHolidayCheckBox = me.lookupReference('includeHolidayCheckBox');
+		var includeVacationCheckBox = me.lookupReference('includeVacationCheckBox');
+		var includeGrossCheckBox = me.lookupReference('includeGrossCheckBox');
+//		var includeNpCheckBox = me.lookupReference('includeNpCheckBox');
+		var fringeAmountField = me.lookupReference('fringeAmountField');
+		var txtVendorNumber = me.lookupReference('txtVendorNumber');
 				
-		if((payToEmployeeCheckBox.getValue() != 1) && ((txtVendorNumber.getRawValue().length > 0) && (this.lookupReference('vendorId').getValue() < 1))) {
+		if((payToEmployeeCheckBox.getValue() != 1) && ((txtVendorNumber.getRawValue().length > 0) && (me.lookupReference('vendorId').getValue() < 1))) {
 			Helper.showMessage('Error',"You must select a valid Vendor Number",null,Ext.MessageBox.ERROR);
 			fringeAmountField.focus();
 			return false;

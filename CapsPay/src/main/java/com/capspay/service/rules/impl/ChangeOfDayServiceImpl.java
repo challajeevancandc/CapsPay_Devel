@@ -5,13 +5,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import com.capspay.dao.rules.ChangeOfDayDao;
@@ -35,6 +34,7 @@ import com.capspay.service.rules.ChangeOfDayService;
 @Service(value = "changeOfDayService")
 @Transactional
 public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility implements ChangeOfDayService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ChangeOfDayServiceImpl.class);
 
 	@Autowired
@@ -69,14 +69,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 	public List<ChangeOfDayDto> getChangeOfDayList() throws Exception {
 		logger.info("ChangeOfDayServiceImpl -> getChangeOfDayList");
 		try {
-			List<ChangeOfDay> changeOfDayList = changeOfDayDao.getChangeOfDayList();
-			List<ChangeOfDayDto> changeOfDayDtoList = new ArrayList<ChangeOfDayDto>();
-			for (ChangeOfDay changeOfDay : changeOfDayList) {
-				ChangeOfDayDto changeOfDayDto = new ChangeOfDayDto();
-				BeanUtils.copyProperties(changeOfDay, changeOfDayDto);
-				changeOfDayDtoList.add(changeOfDayDto);
-			}
-			return changeOfDayDtoList;
+			return changeOfDayDao.getChangeOfDayList();
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
