@@ -34,7 +34,21 @@ public class EorEmployeeDto implements Serializable {
 	private Integer isDeleted;
 	private String fullAddress;
 	private String corporationName;
+	private String state;
+	private String employeeType;
 	
+	public String getState() {
+		return state;
+	}
+	public void setState(String state) {
+		this.state = state;
+	}
+	public String getEmployeeType() {
+		return employeeType;
+	}
+	public void setEmployeeType(String employeeType) {
+		this.employeeType = employeeType;
+	}
 	public Integer getEorId() {
 		return eorId;
 	}
