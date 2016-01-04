@@ -1,13 +1,14 @@
-/****** Object:  StoredProcedure [CapsPay].[usp_copy_union]    Script Date: 12/15/2015 12:52:39 PM ******/
+/****** Object:  StoredProcedure [CapsPay].[usp_copy_union]    Script Date: 1/4/2016 5:26:32 PM ******/
 DROP PROCEDURE [CapsPay].[usp_copy_union]
 GO
 
-/****** Object:  StoredProcedure [CapsPay].[usp_copy_union]    Script Date: 12/15/2015 12:52:39 PM ******/
+/****** Object:  StoredProcedure [CapsPay].[usp_copy_union]    Script Date: 1/4/2016 5:26:32 PM ******/
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER OFF
 GO
+
 
 
 CREATE PROCEDURE [CapsPay].[usp_copy_union] @p_OldContractId   INT,
@@ -88,7 +89,7 @@ AS
                        is_on_call_pay_np,
                        is_on_call_pay_rv,
                        is_on_call_pay_ld,
-                       Tc_Timecard_Type_Id,
+                       Timecard_Type_Id,
                        is_waive_2_of_150,
                        ot_hourly_cap,
                        max_mult_when_ot_cap_reached,
@@ -148,7 +149,7 @@ AS
                      is_on_call_pay_np,
                      is_on_call_pay_rv,
                      is_on_call_pay_ld,
-                     Tc_Timecard_Type_Id,
+                     Timecard_Type_Id,
                      is_waive_2_of_150,
                      ot_hourly_cap,
                      max_mult_when_ot_cap_reached,
@@ -257,7 +258,7 @@ AS
                       (schedule_occupation_id,
                        work_zone,
                        is_prod,
-                       contract_type,
+                       contract_type_Id,
                        scale_rate,
                        distant_scale_rate,
                        rate_units,
@@ -277,7 +278,7 @@ AS
           SELECT     newso.schedule_occupation_id,
                      sr.work_zone,
                      sr.is_prod,
-                     sr.contract_type,
+                     sr.contract_type_Id,
                      sr.scale_rate,
                      sr.distant_scale_rate,
                      sr.rate_units,
@@ -295,7 +296,7 @@ AS
                      GETDATE() AS updated_on,
                      @SWGV_p_UpdateUserId AS updated_by
           FROM       capspay.hg_scale_rate sr
-          INNER JOIN capspay.hg_schedule_occupation so ON sr.schedule_occupation_id = so.schedule_occupation_id
+		INNER JOIN capspay.hg_schedule_occupation so ON sr.schedule_occupation_id = so.schedule_occupation_id
           INNER JOIN capspay.hg_schedule sch ON so.schedule_id = sch.schedule_id
           INNER JOIN capspay.hg_union_contract uc ON sch.union_contract_id = uc.union_contract_id
           INNER JOIN capspay.hg_union_contract newuc ON newuc.contract_id = @SWGV_p_NewContractId
@@ -321,6 +322,7 @@ AS
           ROLLBACK
       END CATCH
   END
+
 
 
 GO
