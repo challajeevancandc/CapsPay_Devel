@@ -579,6 +579,8 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
             id : 'feetype-itemSelector',
             reference : 'workersCompensationType',
             border : false,
+            scrollable : true,
+            height: 180,
            // anchor: '100%',
             buttons: ['add', 'remove'],
             store :{
@@ -596,7 +598,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
             displayField: 'workersCompensationType',
             valueField: 'workersCompensationType',
             name : 'workersCompensationType',
-            //allowBlank: false,
             msgTarget: 'side',
             fromTitle: 'Unselected WComp Type',
             toTitle: 'Selected WComp Type'
