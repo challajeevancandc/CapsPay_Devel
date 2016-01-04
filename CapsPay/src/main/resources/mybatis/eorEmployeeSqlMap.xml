@@ -17,7 +17,51 @@
 		
     </select>
     <select id="getEorEmployeeMatchSSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
-		
+		SELECT
+		  t1.eor_id as eorId
+          ,t1.eor_employee_id as eorEmployeeId
+          ,emp.last_name as lastName
+          ,emp.first_name as firstName
+          ,emp.ssn as ssn
+          ,emp.gender as gender
+          ,t1.employee_type_id as employeeTypeId
+          ,t1.eor_loan_out_corp_id as eorLoanOutCorpId
+          ,FORMAT(t1.eor_hire_date, 'yyyy-MM-dd') as hireDate
+          ,FORMAT(emp.birth_date, 'yyyy-MM-dd') as birthDate
+          ,emp.status as status
+          ,emp.citizen_status as citizenStatus
+          ,emp.ethnicity as ethnicity
+          ,t1.pay_frequency as payFrequency
+          ,emp.email as email
+          ,emp.phone1 as phone1
+          ,emp.phone2 as phone2
+          ,emp.home_venue as homeVenue
+          ,emp.home_division as homeDivision
+          ,emp.home_department as homeDepartment
+          ,COALESCE(t1.is_pay_to_agent,0) as isPayToAgent
+          ,COALESCE(t1.is_expense_on_sep_check,0) as isExpenseOnSepCheck
+          ,t1.agent_id as agentId
+          ,t1.term_date as termDate
+          ,t1.is_deleted as isDeleted
+          ,IIF(t2.employee_type_id = 2, t5.corp_name, '') as corporationName
+          ,(SELECT addr.state FROM capspay.eo_eor_employee_address addr WHERE addr.eor_employee_id = t1.eor_employee_id
+          		AND addr.is_deleted = 0 AND addr.addr_type = 'P' AND <![CDATA[addr.effective_date < GETDATE()]]>
+          		ORDER BY addr.effective_date DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY) as fullAddress
+      FROM 
+      	capspay.eo_eor_employee_master emp
+        INNER JOIN capspay.eo_eor_employee t1 ON t1.eor_employee_master_id = emp.eor_employee_master_id
+      	LEFT JOIN capspay.aa_employee_type t2 ON t2.employee_type_id = t1.employee_type_id 
+        LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+        LEFT JOIN capspay.ax_agent t4 ON t4.agent_id = t1.agent_id and t4.is_deleted = 0
+        LEFT JOIN capspay.eo_eor_loan_out_corp t5 ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id 
+    		AND t5.is_deleted = 0 AND t5.eor_id = #eorId#
+      WHERE
+          t1.is_deleted = 0
+          AND t1.eor_id = #eorId#
+          AND emp.ssn = #ssn#
+     ORDER BY emp.ssn
+     OFFSET 0 ROWS
+	 FETCH NEXT 100 ROWS ONLY;
     </select>
 </mapper>
 
