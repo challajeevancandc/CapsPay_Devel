@@ -110,7 +110,8 @@ Ext
 								xtype : 'container',
 								layout : {
 									type : 'vbox',
-									align : 'stretch'
+									align : 'stretch',
+									pack : 'start'
 								},
 								defaults : {
 									maxWidth : 200
