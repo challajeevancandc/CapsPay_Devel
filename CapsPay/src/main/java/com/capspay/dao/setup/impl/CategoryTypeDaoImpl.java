@@ -7,7 +7,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -17,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.CategoryTypeDao;
 import com.capspay.dto.combo.CategoryTypeComboDto;
+import com.capspay.dto.setup.CategoryTypeDto;
 import com.capspay.model.setup.CategoryType;
 
 /**
@@ -36,13 +36,9 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<CategoryType> getCategoryTypeList(Integer eorId) {
+	public List<CategoryTypeDto> getCategoryTypeList(Integer eorId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeList");
-		List<CategoryType> categoryTypeList = new ArrayList<CategoryType>();
-		Query resultQuery = entityManager.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_LIST);
-		resultQuery.setParameter("eorId", eorId);
-		categoryTypeList = resultQuery.getResultList();
-		return categoryTypeList;
+		return sessionTemplate.selectList("categoryTypeComboSqlMap.getcategoryTypeList", eorId);
 	}
 
 	@Override
@@ -50,7 +46,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 		logger.info("CategoryTypeDaoImpl -> saveOrUpdateCategoryType");
 		categoryType = entityManager.merge(categoryType);
 		return categoryType;
-	}
+	} 
 
 	@Override
 	public List<CategoryTypeComboDto> getCategoryTypeComboList(Integer eorId) {

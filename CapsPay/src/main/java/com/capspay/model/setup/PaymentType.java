@@ -1,6 +1,7 @@
 package com.capspay.model.setup;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -45,8 +46,8 @@ public class PaymentType implements Serializable {
 	@Column(name = "Is_Session")
 	private Integer isSession;
 
-	@Column(name = "Scale")
-	private Double scale;
+	@Column(name = "Scale", precision = 16, scale = 4)
+	private BigDecimal scale;
 
 	@Column(name = "Is_Vacation")
 	private Integer isVacation;
@@ -182,11 +183,11 @@ public class PaymentType implements Serializable {
 		this.isSession = isSession;
 	}
 
-	public Double getScale() {
+	public BigDecimal getScale() {
 		return scale;
 	}
 
-	public void setScale(Double scale) {
+	public void setScale(BigDecimal scale) {
 		this.scale = scale;
 	}
 

@@ -38,6 +38,10 @@ Ext.define('CapsPay.model.setup.CategoryType', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {

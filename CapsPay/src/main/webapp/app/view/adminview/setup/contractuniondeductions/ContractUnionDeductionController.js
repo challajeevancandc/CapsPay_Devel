@@ -45,6 +45,8 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		var me = this;
 		if (newValue.length <= 0) {
 			me.lookupReference('txtVendorName').setValue('');
+			me.lookupReference('txtVendorId').setValue('');
+			me.lookupReference('txtVendorNumber').setValue('');
 		}
 	},
 	isActiveChecked : function(checkbox, newValue, oldValue, eOpts) {
@@ -153,7 +155,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		formFieldValues.description = me.lookupReference('deductionTypeCmb').getSelectedRecord().get('description');
 		
 		if (me.currentForm.isValid() && me.isContractUnionDeductionValid(me.lookupReference('cbIsActive'), me.lookupReference('cmbInActiveReason'),me.lookupReference('cbZeroNetCheck'),
-				me.lookupReference('nfNetCheckMinimum'),me.lookupReference('txtBankRoute'),me.lookupReference('txtBankAccount'))) {
+				me.lookupReference('nfNetCheckMinimum'))) {
 			if (formFieldValues.contractUnionDeductionId != null && formFieldValues.contractUnionDeductionId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving

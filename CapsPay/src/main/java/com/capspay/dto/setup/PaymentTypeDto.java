@@ -1,6 +1,7 @@
 package com.capspay.dto.setup;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class PaymentTypeDto implements Serializable {
@@ -8,71 +9,38 @@ public class PaymentTypeDto implements Serializable {
 	private static final long serialVersionUID = -3322818979678751082L;
 
 	private Integer paymentTypeId;
-	
 	private String paymentType;
-	
 	private String description;
-
 	private Integer sortOrder;
-	
 	private Integer isMultiple;
-	
 	private Integer isUsage;
-	
 	private Integer isSession;
-
-	private Double scale;
-
+	private BigDecimal scale;
 	private Integer isVacation;
-	
 	private Integer isHoliday;
-	
 	private Integer isMisc;
-	
 	private Integer isExpense;
-	
 	private Integer isTaxable;
-	
 	private Integer isCompable;
-	
 	private Integer isFringeable;
-	
 	private Integer isCommissionable;
-	
 	private Integer isFeesable;
-	
 	private Integer isRegularPay;
-	
 	private Integer isOvertimePay;
-	
 	private Integer isSupplementalPay;
-	
 	private String revenueMask;
-	
 	private String expenseMask;
-	
 	private String revenueMaskCorp;
-	
 	private String expenseMaskCorp;
-	
 	private String status;
-
-	private Integer isArtist;
-	
+	private Integer isArtist;	
 	private Integer isShowHours;
-	
 	private Integer isShowLocation;
-	
 	private Integer isSickTimeAccrual;
-
 	private Integer deleted = 0;
-	
 	private Integer updateCount = 0;
-	
 	private Date updateDatetime;
-	
 	private Date createDatetime;
-	
 	private Integer updateUser;
 	private String userId;
 
@@ -132,11 +100,11 @@ public class PaymentTypeDto implements Serializable {
 		this.isSession = isSession;
 	}
 
-	public Double getScale() {
+	public BigDecimal getScale() {
 		return scale;
 	}
 
-	public void setScale(Double scale) {
+	public void setScale(BigDecimal scale) {
 		this.scale = scale;
 	}
 

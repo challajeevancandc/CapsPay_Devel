@@ -193,7 +193,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					dataIndex : 'weeklyCap',
 					minWidth : 100,
 					hidden : true,
-					renderer:  Ext.util.Format.numberRenderer('0.00'),
+					renderer:  Ext.util.Format.numberRenderer('0.000000'),
 					flex : 1
 				}, {
 					text : 'Max Basic Hourly Rate',

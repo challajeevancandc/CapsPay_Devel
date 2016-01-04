@@ -1,15 +1,14 @@
 package com.capspay.service.client.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientTruckLoadingDateDao;
 import com.capspay.dto.client.ClientTruckLoadingDateDto;
@@ -38,14 +37,8 @@ public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServic
 	public List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Integer clientId, Integer yearKey) throws Exception {
 		logger.info("ClientTruckLoadingDateServiceImpl -> getClientTruckLoadingDateList");
 		try {
-			List<ClientTruckLoadingDate> clientTruckLoadingDateList = clientTruckLoadingDateDao.getClientTruckLoadingDateList(clientId, yearKey);
-			List<ClientTruckLoadingDateDto> result = new ArrayList<ClientTruckLoadingDateDto>();
-			for (ClientTruckLoadingDate clientTruckLoadingDate : clientTruckLoadingDateList) {
-				ClientTruckLoadingDateDto clientTruckLoadingDateDto = new ClientTruckLoadingDateDto();
-				BeanUtils.copyProperties(clientTruckLoadingDate, clientTruckLoadingDateDto);
-				result.add(clientTruckLoadingDateDto);
-			}
-			return result;
+			List<ClientTruckLoadingDateDto> clientTruckLoadingDateList = clientTruckLoadingDateDao.getClientTruckLoadingDateList(clientId, yearKey);
+			return clientTruckLoadingDateList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
