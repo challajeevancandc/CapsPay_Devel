@@ -101,7 +101,9 @@
 		<mapper resource="mybatis/timeCardTypeSqlMap.xml"/>
 		<mapper resource="mybatis/benefitGroupSqlMap.xml"/>
 		<mapper resource="mybatis/eorStatusSqlMap.xml"/>
-		<mapper resource="mybatis/changeOfDaySqlMap.xml"/>
+		<mapper resource="mybatis/changeOfDaySqlMap.xml"/>		
+        <mapper resource="mybatis/clientTruckLoadingDateSqlMap.xml"/>
+		
 					<!-- 	Main   -->
 		<mapper resource="mybatis/agentMaintenanceSqlMap.xml"/>
 		<mapper resource="mybatis/projectContractSqlMap.xml"/>
