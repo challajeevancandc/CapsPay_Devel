@@ -44,7 +44,7 @@ public class ClientFees implements Serializable {
 	private BigDecimal notBeforeClientTotalGross;
 	
 	@Column(name = "Cap_Person_Day_Invoice_Amt", precision = 16, scale = 2)
-	private BigDecimal capPersonDayInvoiceAmt;
+	private BigDecimal capPersonDayInvoiceAmount;
 	
 	@Column(name = "Min_Person_Day_Invoice_Amt", precision = 16, scale = 2)
 	private BigDecimal minimumPersonDayInvoiceAmount;
@@ -152,20 +152,19 @@ public class ClientFees implements Serializable {
 		this.notBeforeClientTotalGross = notBeforeClientTotalGross;
 	}
 
-	public BigDecimal getCapPersonDayInvoiceAmt() {
-		return capPersonDayInvoiceAmt;
+	public BigDecimal getCapPersonDayInvoiceAmount() {
+		return capPersonDayInvoiceAmount;
 	}
 
-	public void setCapPersonDayInvoiceAmt(BigDecimal capPersonDayInvoiceAmt) {
-		this.capPersonDayInvoiceAmt = capPersonDayInvoiceAmt;
+	public void setCapPersonDayInvoiceAmount(BigDecimal capPersonDayInvoiceAmount) {
+		this.capPersonDayInvoiceAmount = capPersonDayInvoiceAmount;
 	}
 
 	public BigDecimal getMinimumPersonDayInvoiceAmount() {
 		return minimumPersonDayInvoiceAmount;
 	}
 
-	public void setMinimumPersonDayInvoiceAmount(
-			BigDecimal minimumPersonDayInvoiceAmount) {
+	public void setMinimumPersonDayInvoiceAmount(BigDecimal minimumPersonDayInvoiceAmount) {
 		this.minimumPersonDayInvoiceAmount = minimumPersonDayInvoiceAmount;
 	}
 

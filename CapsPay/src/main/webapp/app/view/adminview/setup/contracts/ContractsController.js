@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController',
 				formValues.description = copyContractDescription;
 				formValues.fromContractId = fromContractId;
 				formValues.isCopyContract = 1;
+				formValues.deleted = 0;
 				// setting id field null to insert new record in table
 				formValues.contractId = null;
 				// code to copy record
