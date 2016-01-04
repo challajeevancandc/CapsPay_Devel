@@ -226,7 +226,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'label',
-					text : 'Counts To WOrk week'
+					text : 'Counts To Work week'
 				}, {
 					columnWidth : .07,
 					xtype : 'label',
