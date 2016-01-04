@@ -322,7 +322,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
-					visibile : false
+					labelStyle :  'visibility : hidden'
 				}, {
 					columnWidth : .07,
 					xtype : 'checkbox',
@@ -506,15 +506,15 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					//columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
-					padding : '5 0 0 5',
+					padding : '5 0 0 0',
 					xtype : 'displayfield',
 					submitValue : false,
-					fieldLabel : '',
+					fieldLabel : 'Blank',
 					labelWidth : 160,
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
-					visibile : false
+					labelStyle :  'visibility : hidden'
 				}, {
 					columnWidth : .07,
 					xtype : 'checkbox',
@@ -705,15 +705,15 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					//columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
-					padding : '5 0 0 5',
+					padding : '5 0 0 0',
 					xtype : 'displayfield',
 					submitValue : false,
-					fieldLabel : '',
+					fieldLabel : 'Blank',
 					labelWidth : 160,
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
-					visibile : false
+					labelStyle :  'visibility : hidden'
 				}, {
 					columnWidth : .07,
 					xtype : 'checkbox',
@@ -905,15 +905,15 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					//columnWidth : .15,
 					width : 160,
 					maxWidth : 160,
-					padding : '5 0 0 5',
+					padding : '5 0 0 0',
 					xtype : 'displayfield',
 					submitValue : false,
-					fieldLabel : '',
+					fieldLabel : 'Blank',
 					labelWidth : 160,
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
-					visibile : false
+					labelStyle :  'visibility : hidden'
 				}, {
 					columnWidth : .07,
 					xtype : 'checkbox',
