@@ -129,35 +129,30 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 							text : 'TK 6 Val',
 							minWidth : 100,
 							flex : 1,
-							hidden : true,
 							reference : 'tk6Column',
 							dataIndex : 'tk6Value'
 						}, {
 							text : 'TK 7 Val',
 							minWidth : 100,
 							flex : 1,
-							hidden : true,
 							reference : 'tk7Column',
 							dataIndex : 'tk7Value'
 						}, {
 							text : 'TK 8 Val',
 							minWidth : 100,
 							flex : 1,
-							hidden : true,
 							reference : 'tk8Column',
 							dataIndex : 'tk8Value'
 						}, {
 							text : 'TK 9 Val',
 							minWidth : 100,
 							flex : 1,
-							hidden : true,
 							reference : 'tk9Column',
 							dataIndex : 'tk9Value'
 						}, {
 							text : 'TK 10 Val',
 							minWidth : 100,
 							flex : 1,
-							hidden : true,
 							reference : 'tk10Column',
 							dataIndex : 'tk10Value'
 						}, {
