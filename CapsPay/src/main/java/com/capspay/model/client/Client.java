@@ -171,7 +171,7 @@ public class Client implements Serializable {
 	@Column(name = "Created_On")
 	private Date createDate;
 
-	@Column(name = "Is_Wage_Base_Per_Project")
+	@Column(name = "Is_Wage_Base_Per_Client")
 	private Integer wageBasePerClient;
 
 	@Column(name = "Fein_Number")
