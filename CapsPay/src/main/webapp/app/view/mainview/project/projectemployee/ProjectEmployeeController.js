@@ -4,16 +4,24 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController', {
+Ext.
+
+
+
+define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.project-projectemployee-viewctrl',
+	currentRowIndex : null,
+	currentColIndex : null,
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
-	requires : ['CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow', 'CapsPay.view.mainview.project.projectemployee.ExpenseWindow'],
+	requires : ['CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow', 'CapsPay.view.mainview.project.projectemployee.ExpenseWindow', 'CapsPay.model.project.ProjectEmployeeOccupation'],
+	newRecordId: '',
+	isNewRecord: false,
 	
 	onProjectEmployeeViewRender : function() {
     	var me = this;
@@ -27,8 +35,186 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				'projectEmployeeId' : 0
 			});
 			store.load();
-		}
+		}		
+		var rowEditing = this.lookupReference('occupationListGrid').getPlugin('rowediting');
+		rowEditing.cancelEdit();
+		 // Create a model instance
+//        var newOccupation = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation', {
+//        	projectEmployeeOccupationId : 0
+//        });
+        rowEditing.startEdit(0, 0);
+        
+//		this.setOTFields();
     },
+    
+	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
+		this.lookupReference('addEmployeeBtn').setDisabled(true);
+		this.currentRowIndex = ctx.rowIdx;
+		this.currentColIndex = ctx.colIdx;
+		//this.setOTFields();
+//		var occupationColIdx = 2;
+//		var combo = ctx.grid.columns[occupationColIdx].getEditor(ctx.record);
+//		if (ctx.record.get('contractUnionScheduleOccupationId') === -1) {
+//			combo.emptyText = 'Select a Occupation...';
+//		}
+	},
+	
+	onGridEditorEdit: function (editor, ctx, eOpts) {
+//	    var occupationColIdx = 2;
+//	    var combo = ctx.grid.columns[occupationColIdx].getEditor(ctx.record);
+	    var occupationRecord = this.lookupReference('contractUnoinScheduleOccupationCmb').getSelectedRecord();
+	    ctx.record.set('contractUnionScheduleOccupationId', occupationRecord.get('contractUnionScheduleOccupationId'));
+	    ctx.grid.getStore().sync();  // Force a post with the updated data.
+	    this.isNewRecord = false;
+		this.newRecordId = null;
+		this.lookupReference('addEmployeeBtn').setDisabled(false);
+	    this.lookupReference('removeEmployeeBtn').setDisabled(true);
+	    //this.setOTFields();
+	},
+
+	onGridEditorCancelEdit: function (editor, ctx, eOpts) {
+	    if (this.newRecordId && ctx.record.get('projectEmployeeOccupationId') === this.newRecordId && this.isNewRecord) {
+	        ctx.grid.getStore().remove(ctx.record);
+	        this.isNewRecord = false;
+	        this.newRecordId = null;
+	    }
+	    this.lookupReference('addEmployeeBtn').setDisabled(false);
+	},
+	
+	onGridSelect: function (rowModel, record, idx, eOpts) {
+	    this.lookupReference('removeEmployeeBtn').setDisabled(false);
+	},
+	
+	onGridDeselect: function (rowModel, record, idx, eOpts) {
+	    this.lookupReference('removeEmployeeBtn').setDisabled(true);
+	},
+	
+	addOccupationBtnClick : function() {
+		var rowEditing = this.lookupReference('occupationListGrid').getPlugin('rowediting');
+		rowEditing.cancelEdit();
+		 // Create a model instance
+        var newOccupation = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation', {
+//        	projectEmployeeOccupationId : 0
+        });
+        this.isNewRecord = true;
+        this.newRecordId = newOccupation.get('projectEmployeeOccupationId');
+		var store = this.lookupReference('occupationListGrid').getStore();
+        store.insert(0, newOccupation);
+       
+        rowEditing.startEdit(0, 0);
+        this.lookupReference('occupationListGrid').down('#removeEmployee').setDisabled(false);	
+	},
+	
+	removeOccupationBtnClick : function(btn) {
+		var sm = this.lookupReference('occupationListGrid').getSelectionModel();
+		var rowEditing = this.lookupReference('occupationListGrid').getPlugin('rowediting');
+		rowEditing.cancelEdit();
+		
+		var store = this.lookupReference('occupationListGrid').getStore();
+		
+		if (store.count() > 1) {
+	        store.remove(sm.getSelection());
+	        if (store.count() == 1) {
+				this.lookupReference('occupationListGrid').down('#removeEmployee').setDisabled(true);
+			}
+	        if (store.getCount() > 0) {
+	            sm.select(0);
+	        }
+		}
+	},
+	
+	occupationRowValidate : function() {
+		var contractUnoinSchedule = this.lookupReference('contractUnoinScheduleCmb');
+		var occupation = this.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
+		var payRate = this.lookupReference('txtPayRate');
+		var rateUnits = this.lookupReference('cmbRateUnits');
+		var isPayPremiumOT = this.lookupReference('cbIsPayPremiumOT');
+		var payPremiumOTBasedOn = this.lookupReference('txtPayPremiumOTBasedOn');
+		var guaranteeDays = this.lookupReference('txtGuaranteeDays');
+		var guaranteeHours = this.lookupReference('txtGuaranteeHours');
+		if (occupation == null) {
+			Helper.showMessage('Error','You must select occupation',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		if (payRate.getRawValue().length < 1 || payRate <= 0) {
+			Helper.showMessage('Error','You must enter a pay rate',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		if (rateUnits.getRawValue().length < 1) {
+			Helper.showMessage('Error','You must select the pay units (H/D/W)',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		if (rateUnits.getValue() == 'H') {
+			if ((contractUnoinSchedule.getValue() != null) 
+					&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayHourlyOnTimeCard'))) {
+				Helper.showMessage('Error','You cannot pay employees as Hourly under this schedule',null,Ext.MessageBox.ERROR);
+				return false;
+			} else {
+				if ((guaranteeDays.getValue() > 0) 
+						&& (contractUnoinSchedule.getValue() != null) 
+						&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayHourlyGuaranteesOnTimeCard'))) {
+					Helper.showMessage('Error','You cannot specify an hourly guarantee under this schedule',null,Ext.MessageBox.ERROR);
+					return false;
+				}
+			}
+		}
+		if (rateUnits.getValue() == 'D') {
+			if ((contractUnoinSchedule.getValue() != null) 
+					&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayDailyOnTimeCard'))) {
+				Helper.showMessage('Error','You cannot pay employees as Daily under this schedule',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		if (rateUnits.getValue() == 'W') {
+			if ((contractUnoinSchedule.getValue() != null) 
+					&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayWeeklyOnTimeCard'))) {
+				Helper.showMessage('Error','You cannot pay employees as Weekly under this schedule',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		if (isPayPremiumOT.getValue()) {
+			if (payPremiumOTBasedOn.getRawValue().length < 1) {
+				Helper.showMessage('Error','You must enter Pay Premium OT Based On when Pay Premium OT is checked',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+		} else {
+			if ((payPremiumOTBasedOn.getRawValue().length > 0)
+					&& (payPremiumOTBasedOn.getRawValue() > 0)) {
+				Helper.showMessage('Error','You must not enter Pay Premium OT Based On when Pay Premium OT is not checked',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		if (rateUnits.getValue() == 'W') {
+			if (guaranteeDays.getValue() < 1) {
+				Helper.showMessage('Error','For a weekly rate, you must enter the guaranteed days',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+		} else {
+			guaranteeDays.setValue(0);
+		}
+		if (guaranteeHours.getRawValue().length < 1) {
+			Helper.showMessage('Error','You must enter a valid number for guaranteed hours',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		if ((guaranteeHours.getValue() > 24)
+				&& ((rateUnits.getValue() == 'H') || (rateUnits.getValue() == 'D') )) {
+			Helper.showMessage('Error','Must be Weekly when Guaranteed hours greater than 24',null,Ext.MessageBox.ERROR);
+			return false;
+		} else if (((guaranteeHours.getValue() < 1)
+				&& (rateUnits.getValue() != 'H'))) {
+			Helper.showMessage('Error','Must be Hourly when guaranteed hours less than 1',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		if ((guaranteeHours.getValue() < 24)
+				&& ((rateUnits.getValue() == 'W'))) {
+			Helper.showMessage('Error','Cannot be Weekly when guaranteed hours less than 24',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		this.addOccupationBtnClick();
+		return true;
+		
+	},
+	
     onContractSelect : function(cmb, rec, eOpts) {
     	var me = this;
 		//clear dependent combo store
@@ -121,9 +307,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		}
 	},
 	
+	// On Grid Data selection populate detail form
     onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			//Getting the current form object
+//			Helper.showProgressWin('Loading...','Please wait...');
+			var me =  this;
+			// store feeTypeId
+			this.projectEmployeeId = selectedRecord.get('projectEmployeeId');
+			
 			this.currentForm = this.lookupReference('projectEmployeeForm');
 			// load record in form
 			this.currentForm.loadRecord(selectedRecord);
@@ -139,6 +331,19 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				clientEmpBtn.setDisabled(false);
 			}
 			
+			var projectEmployeeOccupationStore = me.getStore('occupationListStore');
+			projectEmployeeOccupationStore.getProxy().setExtraParams({
+				projectEmployeeId : selectedRecord.get('projectEmployeeId')
+			});
+			projectEmployeeOccupationStore.load();
+			/*projectEmployeeOccupationStore.load(function(records,operation,success) {
+				if (success) {
+					if (records.length > 0) {
+						//load consecutive day rule detail
+						me.fetchConsecDayPayBandDetail(selectedRecord.get('consecutiveDayPayBandId'),null);
+					}
+				}
+			});*/
 		}
 	},
 	
@@ -278,5 +483,36 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		if (clientEmpBtn != undefined) {
 			clientEmpBtn.setDisabled(true);
 		}
+	},
+	
+	
+	onSaveBtnClick : function() {
+		this.currentForm = this.lookupReference('projectEmployeeForm');
+		this.currentGrid = this.lookupReference('projectEmployeeGrid');
+		var formFieldValues = this.prepareRequestObject();
+		//Mixin - function to save the form
+		if (this.currentForm.isValid()) {
+			if (formFieldValues.projectEmployeeId != null && formFieldValues.projectEmployeeId != '') { // update the record
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
+		}
+	},
+	
+	prepareRequestObject : function() {
+		var me = this;	
+		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		this.currentForm = me.lookupReference('projectEmployeeForm');
+		this.currentGrid = me.lookupReference('projectEmployeeGrid');
+		
+		var projectEmployeeForm = me.lookupReference('projectemployeesform').getValues();
+		var formValues = projectEmployeeForm;
+		formValues.projectId = headerProjectCombo.getValue();
+
+		var projectEmployeeOccupationGrid = me.lookupReference('projectemployeeoccupationform');
+		var currentOccupationList = projectEmployeeOccupationGrid;
+		
+		return formValues;
 	}
 });

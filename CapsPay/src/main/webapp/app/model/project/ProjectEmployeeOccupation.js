@@ -16,6 +16,10 @@ Ext.define('CapsPay.model.project.ProjectEmployeeOccupation', {
 				type : 'int'
 			},
 			{
+				name : 'occupationCode',
+				type : 'string'
+			},
+			{
 				name : 'effectiveDate',
 				type : 'string'/*,
 				convert : function(v, record) {
@@ -44,7 +48,7 @@ Ext.define('CapsPay.model.project.ProjectEmployeeOccupation', {
 			},
 			{
 				name : 'isPayPremiumOT',
-				type : 'int'
+				type : 'bool'
 			},
 			{
 				name : 'payPremiumOTBasedOn',

@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
+import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 
 public interface ProjectEmployeeService {
 
@@ -14,4 +15,6 @@ public interface ProjectEmployeeService {
     List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) throws Exception;
 
     ProjectEmployeeExpenseDto saveOrUpdateProjectEmployeeExpense(ProjectEmployeeExpenseDto projectEmployeeExpenseDto) throws Exception;
+    
+    List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationList(Integer projectEmployeeId) throws Exception;
 }
