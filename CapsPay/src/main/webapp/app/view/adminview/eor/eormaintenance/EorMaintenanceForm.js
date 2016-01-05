@@ -114,11 +114,18 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			displayField : 'name',
 			queryMode : 'local',
 			bind : {
-				store : '{stateList}'
+				store : '{stateComboList}'
 			},
 			maxWidth : 350,
 			forceSelection : true,
-			reference : 'cmbState',
+			reference : 'stateCombo',
+			tpl: Ext.create('Ext.XTemplate',
+	                  '<tpl for=".">',
+	                   '<div class="x-boundlist-item">',
+	                     '{state} - {name}',
+	                   '</div>',
+	                  '</tpl>'
+			),
 			name : 'state'
 		}, {
 			fieldLabel : 'Zip',
@@ -132,15 +139,19 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			fieldLabel : 'Country',
 			valueField : 'iso',
 			displayField : 'name',
+			value : 'USA',
 			queryMode : 'local',
 			bind : {
 				store : '{countryList}'
 			},
 			maxWidth : 350,
 			allowBlank : false,
-			forceSelection : true,
-			reference : 'cmbCountry',
-			name : 'country'
+			//forceSelection : true,
+			reference : 'countryCombo',
+			name : 'country',
+			listeners : {
+				select : 'onCountrySelect'
+			}
 		}, {
 			xtype : 'customnumberfield',
 			decimalPrecision : 2,

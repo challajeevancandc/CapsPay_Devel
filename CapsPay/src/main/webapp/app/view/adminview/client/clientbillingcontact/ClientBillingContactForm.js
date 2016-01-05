@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					selectOnFocus : true,
 					fieldLabel : 'State',
 					bind : {
-						store : '{stateList}'
+						store : '{stateComboList}'
 					},
 					listConfig : {
 						minWidth : 200
@@ -116,7 +116,14 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					valueField : 'state',
 					displayField : 'name',
 					queryMode : 'local',
-					reference : 'cmbState',
+					reference : 'stateCombo',
+					tpl: Ext.create('Ext.XTemplate',
+			                  '<tpl for=".">',
+			                   '<div class="x-boundlist-item">',
+			                     '{state} - {name}',
+			                   '</div>',
+			                  '</tpl>'
+					),
 					name : 'state'
 				}, {
 					xtype : 'numberfield',
@@ -153,10 +160,10 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					displayField : 'name',
 					value : Helper.getDefaultCountry(),
 					queryMode : 'local',
-					reference : 'cmbCountry',
+					reference : 'countryCombo',
 					name : 'country',
 					listeners : {
-						change : 'onCountrySelect'
+						select : 'onCountrySelect'
 					}
 				} ]
 			}, {

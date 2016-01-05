@@ -165,5 +165,8 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
 				reference : 'eorMaintenanceForm'
 			}
 
-	]
+	],
+	listeners : {
+		afterender : 'afterViewRender'
+	}
 });
