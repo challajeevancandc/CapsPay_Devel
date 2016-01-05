@@ -1,5 +1,6 @@
 DROP PROCEDURE usp_consolidate_batch_list
 GO
+
 CREATE PROCEDURE usp_consolidate_batch_list (@p_Eor_Id                 TINYINT,
                                              @p_batch_id               BIGINT,
                                              @p_Office_id              TINYINT,
