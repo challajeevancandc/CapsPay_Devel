@@ -72,11 +72,9 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 		bind : {
 			store : '{roleList}'
 		},
-		flex : 1,
-		//maxHeight : 200,
-		split : true
+		flex : 1
 	}, {
-		xtype : 'container',
+		xtype : 'form',
 		region : 'south',
 		flex : 2,
 		split : true,
