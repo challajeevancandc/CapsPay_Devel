@@ -161,21 +161,28 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			valueField : 'state',
-			displayField : 'state',
+			displayField : 'name',
 			queryMode : 'local',
 			labelWidth : 100,
 			maxWidth : 200,
 			bind : {
-				store : '{stateList}'
+				store : '{stateComboList}'
 			},
 			listConfig : {
-				minWidth : 50
+				minWidth : 200
 			},
 			fieldLabel : 'Bank State',
 			reference : 'cmbState',
 			name : 'state',
 			margin : '0 0 0 10',
-			forceSelection : true
+			forceSelection : true,
+			tpl: Ext.create('Ext.XTemplate',
+	                  '<tpl for=".">',
+	                   '<div class="x-boundlist-item">',
+	                     '{state} - {name}',
+	                   '</div>',
+	                  '</tpl>'
+			)
 		}, {
 			fieldLabel : 'Zip',
 			reference : 'txtZip',
