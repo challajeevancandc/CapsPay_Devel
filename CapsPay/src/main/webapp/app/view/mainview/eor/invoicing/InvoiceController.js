@@ -41,7 +41,7 @@ Ext
 						});
 
 						// set default value of check order
-						var checkOrderStore = this
+						/*var checkOrderStore = this
 								.getStore('checkSortOrderList');
 						checkOrderStore
 								.load(function(records, operation, success) {
@@ -51,7 +51,7 @@ Ext
 												.setValue(
 														records[0].data.checkSortOrder);
 									}
-								});
+								});*/
 					},
 					onInvoiceGroupSelection : function(selModel, selected,
 							eOpts) {
@@ -76,23 +76,27 @@ Ext
 					},
 					onInvoiceOfficeSelect : function(combo, record, eOpts) {
 						// write code here on office selection
-						this.fetchFinalizedInvoiceGroupList();
+						this.fetchInvoiceList();
 					},
 					onInvoiceActiveSelect : function(field, newValue, oldValue,
 							eOpts) {
 						// Write code here on Active select
+						this.fetchInvoiceList();
 					},
 					onInvoiceAllUsersSelect : function(field, newValue,
 							oldValue, eOpts) {
 						// write code here on all user check box select
+						this.fetchInvoiceList();
 					},
 					onInvoiceAllClientsSelect : function(field, newValue,
 							oldValue, eOpts) {
 						// write code here on all client check box select
+						this.fetchInvoiceList();
 					},
 					onInvoiceAllProjectsSelect : function(field, newValue,
 							oldValue, eOpts) {
 						// write code here on all Projects check box select
+						this.fetchInvoiceList();
 					},
 					onUnFinalizeBtnClick : function(btn){
 						// write unfinalize code here 
@@ -191,7 +195,9 @@ Ext
 										btn, Ext.Msg.INFO);
 					},*/
 					onInvoiceSearchBtnClick : function(btn) {
+						debugger;
 						// Add search button click code
+						this.fetchInvoiceList();
 					},
 					onShowErrorWarningsBtnClick : function(btn) {
 						// Add code here for showing the error and warnings
@@ -246,57 +252,60 @@ Ext
 							}
 						}
 					},
-					fetchFinalizedInvoiceGroupList : function() {
+					/*fetchInvoiceList : function() {
 						var me = this;
-						var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
+						var currentForm = me.lookupReference('panelPreInvoiceSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 						var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 						var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 						var batchId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 						
 						if (eorId > 0 && ((clientId != null && clientId > 0) || currentForm.isFromAllClients) && ((projectId != null && projectId > 0) || currentForm.isFromAllProjects)) {
-							var invoiceGroupListStore = me.getStore('finalizedInvoiceGroupList');
-							invoiceGroupListStore.getProxy().jsonData = true;
-							invoiceGroupListStore.getProxy().setExtraParams(
+							var preInvoiceGroupListStore = me.getStore('preInvoiceGroupList');
+							preInvoiceGroupListStore.getProxy().jsonData = true;
+							preInvoiceGroupListStore.getProxy().setExtraParams(
 									{
 										'eorId' : eorId,
 										'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
 										'invoiceNumber' : currentForm.invoiceNumber,
 										'batchId' : batchId > 0 ? batchId : null,
-										'officeId' : currentForm.officeId, // need to add static data - all offices
+										'officeId' : currentForm.officeId, // need to add static value - all offices
  										'clientId' : currentForm.isFromAllClients ? null : clientId,
 										'projectId' : currentForm.isFromAllProjects ? null :projectId,
-										'loginUserId' : Helper.getLoginUserId(),
+										'loginUserId' : currentForm.isFromAllUsers = 1 ? null : Helper.getLoginUserId(),
 										'searchStartDate' : currentForm.fromPayDate = '' ? null : currentForm.fromPayDate ,
 										'searchEndDate' : currentForm.toPayDate = '' ? null : currentForm.toPayDate
 									});
-							invoiceGroupListStore.load();
+							preInvoiceGroupListStore.load();
 						} 
-					/*
+					},*/
+					fetchInvoiceList : function() {
 						var me = this;
-						var idEor = Ext.ComponentQuery
-								.query('#headerEorComboItemId')[0].getValue();
-						var idOffice = me.lookupReference('cmbInvoiceOffice')
-								.getValue();
-						var idClient = Ext.ComponentQuery
-								.query('#headerClientComboItemId')[0].getValue();
-						var isAllClients = me.lookupReference(
-								'cbInvoiceAllClients').getValue();
-						var idProject = Ext.ComponentQuery
-								.query('#HeaderProjectComboItemId')[0].getValue();
-						var isAllProjects = me.lookupReference(
-								'cbInvoiceAllProjects').getValue();
-						if (idEor > 0 && idOffice > 0
-								&& (idClient > 0 || isAllClients)
-								&& (idProject > 0 || isAllProjects)) {
-							var fieldValues = me.lookupReference(
-									'panelInvoiceSearch').getValues();
-							var invoiceGroupListStore = me.getViewModel()
-									.getStore('finalizedInvoiceGroupList');
-							invoiceGroupListStore.getProxy().setExtraParams({
-								request : fieldValues
-							});
-							invoiceGroupListStore.load();
-						}
-					*/}
+						debugger;
+						var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
+						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+						var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+						var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+						var batchId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+						
+						if (eorId > 0/* && ((clientId != null && clientId > 0) || currentForm.isFromAllClients) && ((projectId != null && projectId > 0) || currentForm.isFromAllProjects)*/) {
+							var invoiceListStore = me.getStore('invoiceList');
+							invoiceListStore.getProxy().jsonData = true;
+							invoiceListStore.getProxy().setExtraParams(
+									{
+										'eorId' : eorId,
+										'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
+										'invoiceNumber' : currentForm.invoiceNumber,
+										'batchId' : currentForm.batchId > 0 ? currentForm.batchId : null,
+										'officeId' : currentForm.officeId, // need to add static data - all offices
+ 										'clientId' : currentForm.isFromAllClients ? null : clientId,
+										'projectId' : currentForm.isFromAllProjects ? null :projectId,
+										'showActive'	: currentForm.showActive ? 0 : currentForm.showActive,
+										'loginUserId' : null,
+										'searchStartDate' : currentForm.fromPayDate,
+										'searchEndDate' : currentForm.toPayDate
+									});
+							invoiceListStore.load();
+						} 
+					}
 				});

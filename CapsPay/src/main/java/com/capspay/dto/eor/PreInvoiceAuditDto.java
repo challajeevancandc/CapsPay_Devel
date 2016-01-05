@@ -34,6 +34,24 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer isCheckReIssue;
 	private String userId;
 	
+	private Integer showActive;
+	private String bankNumber;
+	private Integer fromCheckNumber;
+	private Integer toCheckNumber;
+	private Integer checksCount;
+	private String netAmount;
+	private Integer reportGroupId;
+	private String invoiceTotal;
+	private Integer isCheckNumbersAssigned;
+	private Integer isChecksPrinted;
+	private Integer isCheckReissue;
+	private Integer isSentToAccounting;
+	private Integer isOnHold;
+	private Integer isExecutivePay;
+	
+	
+	
+	
 
 	public Integer getOfficeId() {
 		return officeId;
@@ -81,6 +99,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
+	}
+
+	public Integer getShowActive() {
+		return showActive;
+	}
+
+	public void setShowActive(Integer showActive) {
+		this.showActive = showActive;
 	}
 
 	public Long getInvoiceGroupId() {
@@ -209,6 +235,110 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getBankNumber() {
+		return bankNumber;
+	}
+
+	public void setBankNumber(String bankNumber) {
+		this.bankNumber = bankNumber;
+	}
+
+	public Integer getFromCheckNumber() {
+		return fromCheckNumber;
+	}
+
+	public void setFromCheckNumber(Integer fromCheckNumber) {
+		this.fromCheckNumber = fromCheckNumber;
+	}
+
+	public Integer getToCheckNumber() {
+		return toCheckNumber;
+	}
+
+	public void setToCheckNumber(Integer toCheckNumber) {
+		this.toCheckNumber = toCheckNumber;
+	}
+
+	public Integer getChecksCount() {
+		return checksCount;
+	}
+
+	public void setChecksCount(Integer checksCount) {
+		this.checksCount = checksCount;
+	}
+
+	public String getNetAmount() {
+		return netAmount;
+	}
+
+	public void setNetAmount(String netAmount) {
+		this.netAmount = netAmount;
+	}
+
+	public Integer getReportGroupId() {
+		return reportGroupId;
+	}
+
+	public void setReportGroupId(Integer reportGroupId) {
+		this.reportGroupId = reportGroupId;
+	}
+
+	public String getInvoiceTotal() {
+		return invoiceTotal;
+	}
+
+	public void setInvoiceTotal(String invoiceTotal) {
+		this.invoiceTotal = invoiceTotal;
+	}
+
+	public Integer getIsCheckNumbersAssigned() {
+		return isCheckNumbersAssigned;
+	}
+
+	public void setIsCheckNumbersAssigned(Integer isCheckNumbersAssigned) {
+		this.isCheckNumbersAssigned = isCheckNumbersAssigned;
+	}
+
+	public Integer getIsChecksPrinted() {
+		return isChecksPrinted;
+	}
+
+	public void setIsChecksPrinted(Integer isChecksPrinted) {
+		this.isChecksPrinted = isChecksPrinted;
+	}
+
+	public Integer getIsCheckReissue() {
+		return isCheckReissue;
+	}
+
+	public void setIsCheckReissue(Integer isCheckReissue) {
+		this.isCheckReissue = isCheckReissue;
+	}
+
+	public Integer getIsSentToAccounting() {
+		return isSentToAccounting;
+	}
+
+	public void setIsSentToAccounting(Integer isSentToAccounting) {
+		this.isSentToAccounting = isSentToAccounting;
+	}
+
+	public Integer getIsOnHold() {
+		return isOnHold;
+	}
+
+	public void setIsOnHold(Integer isOnHold) {
+		this.isOnHold = isOnHold;
+	}
+
+	public Integer getIsExecutivePay() {
+		return isExecutivePay;
+	}
+
+	public void setIsExecutivePay(Integer isExecutivePay) {
+		this.isExecutivePay = isExecutivePay;
 	}
 
 }

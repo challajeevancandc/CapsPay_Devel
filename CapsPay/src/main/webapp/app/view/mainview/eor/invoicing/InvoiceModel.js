@@ -11,12 +11,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 			requires : [ 'CapsPay.model.eor.Invoice',
 					'CapsPay.model.setup.Office' ],
 			stores : {
-				finalizedInvoiceGroupList : {
+				invoiceList : {
 					model : 'CapsPay.model.eor.Invoice',
-					autoLoad : false,
+					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : 'invoiceController/getFinalizedInvoiceGroupList',
+						url : 'invoiceController/getInvoiceList',
 						reader : {
 							type : 'json',
 							rootProperty : ''
@@ -24,9 +24,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 					}
 				},
 				invoiceOfficeComboList : {
-					model : 'CapsPay.model.setup.Office',
-					autoLoad : false,
+					model : 'CapsPay.model.eor.PreInvoice',
+					autoLoad : true,
 					proxy : {
+						extraParams:{
+							isVirtualOffice : 1
+						},
 						type : 'ajax',
 						url : 'officeController/getOfficeComboList',
 						reader : {
@@ -34,7 +37,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 							rootProperty : ''
 						}
 					}
-				},
+				},		
 				reportPrinterList :{
 					//model : 'CapsPay.model.setup.Office',
 					fields:[{name : 'idPrinter'},{name :'printerName'},{name :'reportPrinter'},{name :'checkPrinter'}],
