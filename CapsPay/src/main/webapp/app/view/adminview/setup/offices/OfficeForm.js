@@ -78,7 +78,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				selectOnFocus : true,
 				fieldLabel : 'State',
 				bind : {
-					store : '{stateList}'
+					store : '{stateComboList}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -86,7 +86,14 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				valueField : 'state',
 				displayField : 'name',
 				queryMode : 'local',
-				reference : 'cmbState',
+				reference : 'stateCombo',
+				tpl: Ext.create('Ext.XTemplate',
+		                  '<tpl for=".">',
+		                   '<div class="x-boundlist-item">',
+		                     '{state} - {name}',
+		                   '</div>',
+		                  '</tpl>'
+				),
 				name : 'state'
 			}, {
 				xtype : 'customtextfield',
@@ -116,7 +123,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				valueField : 'iso',
 				displayField : 'name',
 				queryMode : 'local',
-				reference : 'cmbCountry',
+				reference : 'countryCombo',
 				name : 'country',
 				listeners : {
 					change : 'onCountrySelect'

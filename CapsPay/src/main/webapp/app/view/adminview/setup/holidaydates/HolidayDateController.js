@@ -22,8 +22,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 	
 	onHolidayYearSelect : function(cmb, rec, eOpts) {
 		var me = this;
-		// reload records based upon id selection
-		//Helper.getStoreRecordsBasedUponId(store, cmb);
+		// reload records based upon year selection
 		me.resetFormFields(me.lookupReference('holidayDateForm'));
 		var selectedHolidayYear = me.lookupReference('gridHolidayYearCmb').getValue();
 		var store = me.getStore('setupHolidayDatesList');
@@ -32,7 +31,6 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 			'isCopyPreviousYear' : false
 		});
 		store.load();
-		// me.lookupReference('relatedContractId').setValue(selectedContractId);
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 		if (saveBtn) {
@@ -55,6 +53,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		me.resetFormFields(me.lookupReference('holidayDateForm'));
 		var selectedHolidayYear = me.lookupReference('gridHolidayYearCmb').getValue();
 		if (me.lookupReference('gridHolidayYearCmb').getRawValue().trim() == "") {
 			var gridStore = me.lookupReference('holidayDateGrid').getStore();

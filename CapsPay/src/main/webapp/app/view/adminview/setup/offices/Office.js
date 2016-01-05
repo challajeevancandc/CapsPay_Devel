@@ -100,5 +100,8 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 		reference : 'officeForm'
 	}
 
-	]
+	],
+	listeners : {
+		afterrender : 'afterViewRender'
+	}
 });
