@@ -270,7 +270,7 @@ AS
 
           --Result
           SELECT          ofc.office_id AS officeId,
-                          ofc.office_abrev AS office_abbrev,
+                          ofc.office_abrev AS officeName,
                           cl.client_name AS clientName,
                           cl.client_id AS clientId,
                           proj.proj_name AS projectName,
@@ -381,6 +381,7 @@ AS
           THROW;
       END CATCH
   END
+
 
 
 GO
