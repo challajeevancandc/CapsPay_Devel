@@ -145,7 +145,7 @@ AS
 
           SET @mtf_credit_rows = @@ROWCOUNT
 
-          -- Undelete Tax Recoup Deductions as IG has been Finalized
+          -- delete Tax Recoup Deductions as IG has been Finalized
           IF OBJECT_ID('tempdb..#zz_eor_employee_deduction') IS NOT NULL
             DROP TABLE #zz_eor_employee_deduction;
 
