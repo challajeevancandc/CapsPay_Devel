@@ -73,7 +73,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					labelWidth : 140,
 					allowDecimals : false,
 					hideTrigger : true,
-					maxLength : 2,
+					maxLength : 1,
+					maxValue : 2,
 					margin : '0 0 0 10',
 					width : '30%',
 					maxWidth : 200,
@@ -88,7 +89,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					maxWidth : 220,
 					allowDecimals : false,
 					hideTrigger : true,
-					maxLength : 2,
+					maxLength : 1,
+					maxValue : 2,
 					name : 'mustWorkAfter',
 					value : '0'
 				}, {
