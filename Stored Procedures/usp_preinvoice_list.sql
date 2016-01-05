@@ -17,7 +17,7 @@ AS
     SET nocount ON;
     SET TRANSACTION isolation level READ uncommitted;
 
-  BEGIN
+BEGIN
 
   /*Usage: Pre-Invoice/Audit Screen in the Main App*/
 
@@ -68,7 +68,7 @@ AS
                            OR proj.project_id = @p_Project_id)
                      AND ig.is_sent_to_accounting = 0
                      AND (@p_Office_id IS NULL
-                           OR isnull(ig.office_invoice_id, ig.office_id) = @p_Office_id)
+                           OR ISNULL(ig.office_invoice_id, ig.office_id) = @p_Office_id)
                      AND (@p_User_id IS NULL
                            OR ig.updated_by = @p_User_id)
                      AND (@p_Pay_Date_From IS NULL
@@ -151,31 +151,31 @@ AS
             ON #tmp_ig_warnings(invoice_group_id)
 
           --Result
-          SELECT          ofc.office_id                     AS office_id,
-                          ofc.office_abrev                  AS office_name,
-                          cl.client_name                    AS client_name,
-                          cl.client_id                      AS client_Id,
-                          proj.proj_name                    AS proj_name,
-                          ig.invoice_group_id               AS invoice_group_id,
-                          inv.invoice_num                   AS Invoice_List,
+          SELECT          ofc.office_id                     AS officeId,
+                          ofc.office_abrev                  AS officeName,
+                          cl.client_name                    AS clientName,
+                          cl.client_id                      AS clientId,
+                          proj.proj_name                    AS projectName,
+                          ig.invoice_group_id               AS invoiceGroupId,
+                          inv.invoice_num                   AS invoiceList,
                           CASE WHEN pb.batch_type = 'Adjustment' THEN CONCAT(CONVERT(VARCHAR, pb.batch_id), '*')
                           ELSE CONVERT(VARCHAR, pb.batch_id)
-                          END                               AS Batch_List,
-                          ig.status                         AS igStatus,
+                          END                               AS batchList,
+                          ig.status                         AS invoiceGroupStatus,
                           FORMAT(ig.due_date, 'yyyy-MM-dd') AS dueDate,
                           FORMAT(ig.pay_date, 'yyyy-MM-dd') AS payDate,
-                          ISNULL(tinvc.num_of_invoices, 0)  AS numInvoices,
-                          ISNULL(ttc.num_of_tc, 0)          AS numCards,
+                          ISNULL(tinvc.num_of_invoices, 0)  AS numberOfInvoices,
+                          ISNULL(ttc.num_of_tc, 0)          AS numberOfTimecards,
                           ISNULL(tin.num_of_notes, 0)       AS notes,
                           ig.update_count                   AS updateCount,
                           CASE WHEN pb.batch_type = 'Adjustment'
                                 OR pb.batch_type = 'Reissue-Checks' THEN 1
                           ELSE 0
-                          END                               AS adjustment,
-                          usr.[user_id]                     AS updateUser,
+                          END                               AS isAdjustment,
+                          usr.[user_id]                     AS userId,
                           tie.num_of_errors                 AS errors,
                           tiw.num_of_warnings               AS warnings,
-                          ig.is_check_reissue               AS checkReissue
+                          ig.is_check_reissue               AS isCheckReIssue
           FROM            #tmp_ig_list tig
           INNER JOIN      capspay.pr_invoice_group ig ON tig.invoice_group_id = ig.invoice_group_id
                                                          AND ig.is_deleted = 0
@@ -228,6 +228,7 @@ AS
 
 
 
-GO
 
+
+GO
 
