@@ -159,5 +159,8 @@ Ext.define('CapsPay.view.adminview.system.location.Location', {
 		reference : 'locationForm'
 	}
 
-	]
+	],
+	listeners : {
+		afterrender : 'afterViewRender'
+	}
 });

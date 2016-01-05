@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 			selectOnFocus : true,
 			fieldLabel : 'State',
 			bind : {
-				store : '{stateList}'
+				store : '{stateComboList}'
 			},
 			valueField : 'state',
 			displayField : 'name',
@@ -82,8 +82,15 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 			labelWidth : 150,
 			maxWidth : 300,
 			width : '40%',
+			tpl: Ext.create('Ext.XTemplate',
+	                  '<tpl for=".">',
+	                   '<div class="x-boundlist-item">',
+	                     '{state} - {name}',
+	                   '</div>',
+	                  '</tpl>'
+			),
 			name : 'locationState',
-			reference : 'cmbState'//,
+			reference : 'stateCombo'//,
 			//allowBlank : false
 		}, {
 			xtype : 'customtextfield',
@@ -111,8 +118,11 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 		displayField : 'name',
 		queryMode : 'local',
 		maxWidth : 420,
-		reference : 'cmbCountry',
-		name : 'country'
+		reference : 'countryCombo',
+		name : 'country',
+		listeners : {
+			select : 'onCountrySelect'
+		}
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Hide On External Portal',
