@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
+import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.model.projects.ProjectEmployeeExpense;
 
 @Repository
@@ -67,6 +68,8 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
     @Override
     public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) {
 	logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeExpenseList");
+	Map<String, Object> params = new HashMap<String, Object>();
+	params.put("projectEmployeeId", projectEmployeeId);
 	return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeExpenseList", projectEmployeeId);
     }
 
@@ -77,6 +80,12 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 	return projectEmployeeExpense;
     }
 
+    @Override
+    public List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationList(Integer projectEmployeeId) {
+	logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeOccupationList");
+	return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeOccupationList", projectEmployeeId);
+    }
+    
     public void setEntityManager(EntityManager entityManager) {
 	this.entityManager = entityManager;
     }

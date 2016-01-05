@@ -94,7 +94,8 @@ Ext.define('CapsPay.model.project.ProjectEmployee', {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}
-	],
-	hasMany : 'CapsPay.model.project.ProjectEmployeeOccupation'
+	]
+/*,
+	hasMany : 'CapsPay.model.project.ProjectEmployeeOccupation'*/
 
 });

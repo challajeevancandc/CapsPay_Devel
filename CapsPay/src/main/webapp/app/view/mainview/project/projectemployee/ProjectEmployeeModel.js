@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.project.ProjectEmployee' ],
+	requires : [ 'CapsPay.model.project.ProjectEmployee','CapsPay.model.project.ProjectEmployeeOccupation' ],
 	alias : 'viewmodel.project-projectemployee-viewmodel',
 	stores : {
 		/* ProjectEmployees store declaration */
@@ -42,6 +42,27 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 				}
 			}
 		},
+		
+		occupationListStore : {
+	        model: 'CapsPay.model.project.ProjectEmployeeOccupation',
+	        autoLoad : false,
+	        autoSync: false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'projectEmployeeController/getProjectEmployeeOccupationList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+	        /*data : [{projectEmployeeOccupationId : 0}],
+	        proxy: {
+	            type: 'memory'
+	        }*/
+		},
+		
+		
 		// am Dept combo list from lookup by AM-DEPARTMENT
 		amDepartmentList : {
 			model : 'CapsPay.model.system.LookUpTable',

@@ -4,57 +4,163 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+@Entity
+@Table(name = "Em_Occupation")
 public class ProjectEmployeeOccupation implements Serializable {
 
 	private static final long serialVersionUID = -9188204149814174784L;
 
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "Occupation_Id")
 	private Integer projectEmployeeOccupationId;
+	
+	@Column(name = "Project_Employee_Id")
 	private Integer projectEmployeeId;
+	
+	@Column(name = "Schedule_Occupation_Id")
 	private Integer contractUnionScheduleOccupationId;
+	
+	@Column(name = "Effective_Date")
 	private String effectiveDate;
+	
+	@Column(name = "Pay_Rate")
 	private BigDecimal payRate;
+	
+	@Column(name = "Distant_Pay_Rate")
 	private BigDecimal distantPayRate;
+	
+	@Column(name = "Rate_Units")
 	private String rateUnits;
+	
+	@Column(name = "Hourly_Pay_Rate")
 	private BigDecimal hourlyPayRate;
+	
+	@Column(name = "Distant_Hourly_Pay_Rate")
 	private BigDecimal distantHourlyPayRate;
+	
+	@Column(name = "Is_Pay_Premium_Ot")
 	private Integer isPayPremiumOT;
+	
+	@Column(name = "Ot_Premium_Based_On")
 	private BigDecimal payPremiumOTBasedOn;
+	
+	@Column(name = "Distant_Ot_Premium_Based_On")
 	private BigDecimal distantPayPremiumOTBasedOn;
+	
+	@Column(name = "Hourly_Ot_Rate")
 	private BigDecimal hourlyOTRate;
+	
+	@Column(name = "Distant_Hourly_Ot_Rate")
 	private BigDecimal distantHourlyOTRate;
+	
+	@Column(name = "Min_Call_Hrs")
 	private BigDecimal minimumCallHours;
+	
+	@Column(name = "Guarantee_Hours")
 	private BigDecimal guaranteeHours;
+	
+	@Column(name = "Distant_Guarantee_Hours")
 	private BigDecimal distantGuaranteeHours;
+	
+	@Column(name = "Guarantee_Days")
 	private Integer guaranteeDays;
+	
+	@Column(name = "Distant_Guarantee_Days")
 	private Integer distantGuaranteeDays;
+	
+	@Column(name = "Prod_Fee")
 	private BigDecimal productionFee;
+	
+	@Column(name = "Distant_Prod_Fee")
 	private BigDecimal distantProductionFee;
+	
+	@Column(name = "Prod_Fee_Cap")
 	private BigDecimal productionFeeCap;
+	
+	@Column(name = "Distant_Prod_Fee_Cap")
 	private BigDecimal distantProductionFeeCap;
+	
+	@Column(name = "Prod_Fee_Units")
 	private String productionFeeUnits;
+	
+	@Column(name = "Tk1_Default")
 	private String tk1Default;
+	
+	@Column(name = "Tk2_Default")
 	private String tk2Default;
+	
+	@Column(name = "Tk3_Default")
 	private String tk3Default;
+	
+	@Column(name = "Tk4_Default")
 	private String tk4Default;
+	
+	@Column(name = "Tk5_Default")
 	private String tk5Default;
+	
+	@Column(name = "Tk6_Default")
 	private String tk6Default;
+	
+	@Column(name = "Tk7_Default")
 	private String tk7Default;
+	
+	@Column(name = "Tk8_Default")
 	private String tk8Default;
+	
+	@Column(name = "Tk9_Default")
 	private String tk9Default;
+	
+	@Column(name = "Tk10_Default")
 	private String tk10Default;
+	
+	@Column(name = "Distant_Tk1_Default")
 	private String distantTk1Default;
+	
+	@Column(name = "Distant_Tk2_Default")
 	private String distantTk2Default;
+	
+	@Column(name = "Distant_Tk3_Default")
 	private String distantTk3Default;
+	
+	@Column(name = "Distant_Tk4_Default")
 	private String distantTk4Default;
+	
+	@Column(name = "Distant_Tk5_Default")
 	private String distantTk5Default;
+	
+	@Column(name = "Distant_Tk6_Default")
 	private String distantTk6Default;
+	
+	@Column(name = "Distant_Tk7_Default")
 	private String distantTk7Default;
+	
+	@Column(name = "Distant_Tk8_Default")
 	private String distantTk8Default;
+	
+	@Column(name = "Distant_Tk9_Default")
 	private String distantTk9Default;
+	
+	@Column(name = "Distant_Tk10_Default")
 	private String distantTk10Default;
+	
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
+	
+	@Column(name = "Update_Count")
 	private Integer updateCount;
+	
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
+	
+	@Column(name = "Updated_By")
 	private Integer updateUser;
 
 	public Integer getProjectEmployeeOccupationId() {

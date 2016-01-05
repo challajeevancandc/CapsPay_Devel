@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
+import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.service.projects.ProjectEmployeeService;
 import com.capspay.utils.ResponseList;
 
@@ -44,17 +45,17 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 
     }
 
-    @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeExpenseList", method = RequestMethod.GET)
-    public @ResponseBody
-    List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) throws Exception {
-	logger.info("projectEmployeeController -> getProjectEmployeeExpenseList");
-	try {
-	    List<ProjectEmployeeExpenseDto> projectEmployeeList = projectEmployeeService.getProjectEmployeeExpenseList(projectEmployeeId);
-	    return projectEmployeeList;
-	} catch (Exception e) {
-	    throw e;
+	@RequestMapping(value = "/projectEmployeeController/getProjectEmployeeExpenseList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) throws Exception {
+		logger.info("projectEmployeeController -> getProjectEmployeeExpenseList");
+		try {
+			List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeService.getProjectEmployeeExpenseList(projectEmployeeId);
+			return projectEmployeeExpenseList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/projectEmployeeController/saveOrUpdateProjectEmployeeExpense", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -63,6 +64,18 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 	return projectEmployeeService.saveOrUpdateProjectEmployeeExpense(projectEmployeeExpenseDto);
     }
 
+    @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeOccupationList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationList(Integer projectEmployeeId) throws Exception {
+		logger.info("projectEmployeeController -> getProjectEmployeeOccupationList");
+		try {
+			List<ProjectEmployeeOccupationDto> projectEmployeeOccupationList = projectEmployeeService.getProjectEmployeeOccupationList(projectEmployeeId);
+			return projectEmployeeOccupationList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+    
     public void setProjectEmployeeService(ProjectEmployeeService projectEmployeeService) {
 	this.projectEmployeeService = projectEmployeeService;
     }

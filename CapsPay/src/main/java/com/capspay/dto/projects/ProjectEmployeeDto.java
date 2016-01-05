@@ -3,6 +3,7 @@ package com.capspay.dto.projects;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 public class ProjectEmployeeDto implements Serializable {
 
@@ -83,6 +84,8 @@ public class ProjectEmployeeDto implements Serializable {
 	private String contractName;
 	private String occupationCode;
 
+	private List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList;
+	
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
@@ -657,6 +660,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setOccupationCode(String occupationCode) {
 		this.occupationCode = occupationCode;
+	}
+
+	public List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationDtoList() {
+		return projectEmployeeOccupationDtoList;
+	}
+
+	public void setProjectEmployeeOccupationDtoList(List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList) {
+		this.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
 	}
 
 }

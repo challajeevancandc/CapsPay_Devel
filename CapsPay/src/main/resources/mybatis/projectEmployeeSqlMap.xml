@@ -170,6 +170,69 @@
 				AND t1.project_id = #{projectId};
     </select>
     
+    <select id="getProjectEmployeeOccupationList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeOccupationDto">
+	    SELECT  t1.Occupation_Id AS projectEmployeeOccupationId,
+		        t1.Effective_Date AS effectiveDate,
+		        t3.Schedule_Code AS scheduleCode,
+		        t2.Occ_Code AS occupationCode,
+		        t1.Schedule_Occupation_Id AS contractUnionScheduleOccupationId,
+		        t1.Pay_Rate AS payRate,
+		        t1.Rate_Units AS rateUnits,
+		        t1.Hourly_Pay_Rate AS hourlyPayRate,
+		        t1.Hourly_Ot_Rate AS hourlyOTRate,
+		        t1.Is_Pay_Premium_Ot AS isPayPremiumOT,
+		        t1.Ot_Premium_Based_On AS payPremiumOTBasedOn,
+		        t1.Min_Call_Hrs AS minimumCallHours,
+		        t1.Guarantee_Days AS guaranteeDays,
+		        t1.Guarantee_Hours AS guaranteeHours,
+		        COALESCE(t1.Tk1_Default, '') AS tk1Default,
+		        COALESCE(t1.Tk2_Default, '') AS tk2Default,
+		        COALESCE(t1.Tk3_Default, '') AS tk3Default,
+		        COALESCE(t1.Tk4_Default, '') AS tk4Default,
+		        COALESCE(t1.Tk5_Default, '') AS tk5Default,
+		        COALESCE(t1.Tk6_Default, '') AS tk6Default,
+		        COALESCE(t1.Tk7_Default, '') AS tk7Default,
+		        COALESCE(t1.Tk8_Default, '') AS tk8Default,
+		        COALESCE(t1.Tk9_Default, '') AS tk9Default,
+		        COALESCE(t1.Tk10_Default, '') AS tk10Default,
+		        t3.Schedule_Id AS contractUnionScheduleId,
+		        t1.Prod_Fee AS productionFee,
+		        t1.Prod_Fee_Cap AS productionFeeCap,
+		        t1.Prod_Fee_Units AS productionFeeUnits,
+		        COALESCE(t1.Distant_Pay_Rate, 0) AS distantPayRate,
+		        COALESCE(t1.Distant_Hourly_Pay_Rate, 0) AS distantHourlyPayRate,
+		        COALESCE(t1.Distant_Hourly_Ot_Rate, 0) AS distantHourlyOTRate,
+		        COALESCE(t1.Distant_Ot_Premium_Based_On, 0) AS distantPayPremiumOTBasedOn,
+		        COALESCE(t1.Distant_Guarantee_Days, 0) AS distantGuaranteeDays,
+		        COALESCE(t1.Distant_Guarantee_Hours, 0) AS distantGuaranteeHours,
+		        COALESCE(t1.Distant_Prod_Fee, 0) AS distantProductionFee,
+		        COALESCE(t1.Distant_Prod_Fee_Cap, 0) AS distantProductionFeeCap,
+		        COALESCE(t1.Distant_Tk1_Default, '') AS distantTk1Default,
+		        COALESCE(t1.Distant_Tk2_Default, '') AS distantTk2Default,
+		        COALESCE(t1.Distant_Tk3_Default, '') AS distantTk3Default,
+		        COALESCE(t1.Distant_Tk4_Default, '') AS distantTk4Default,
+		        COALESCE(t1.Distant_Tk5_Default, '') AS distantTk5Default,
+		        COALESCE(t1.Distant_Tk6_Default, '') AS distantTk6Default,
+		        COALESCE(t1.Distant_Tk7_Default, '') AS distantTk7Default,
+		        COALESCE(t1.Distant_Tk8_Default, '') AS distantTk8Default,
+		        COALESCE(t1.Distant_Tk9_Default, '') AS distantTk9Default,
+		        COALESCE(t1.Distant_Tk10_Default, '') AS distantTk10Default,
+		        t1.Project_Employee_Id AS projectEmployeeId,
+		        t1.Is_Deleted AS deleted,
+		        t1.Update_Count AS updateCount,
+		        t1.Updated_By AS updateUser
+		FROM    CapsPay.Em_Project_Employee pe
+		        INNER JOIN CapsPay.Em_Occupation t1 ON pe.Project_Employee_Id = t1.Project_Employee_Id
+		        INNER JOIN CapsPay.Hg_Schedule_Occupation t2 ON t1.Schedule_Occupation_Id = t2.Schedule_Occupation_Id
+		                                                        AND pe.Schedule_Id = t2.Schedule_Id
+		        INNER JOIN CapsPay.Hg_Schedule t3 ON t3.Schedule_Id = t2.Schedule_Id
+		WHERE   t1.Is_Deleted = 0
+		        AND t1.Project_Employee_Id = #{projectEmployeeId}
+		ORDER BY t1.Occupation_Id
+		        OFFSET 0 ROWS
+		       FETCH NEXT 8 ROWS ONLY;
+    </select>
+    
     <select id="getProjectEmployeeExpenseList" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectEmployeeExpenseDto">
     	
     	SELECT  t1.project_employee_expense_id AS projectEmployeeExpenseId,

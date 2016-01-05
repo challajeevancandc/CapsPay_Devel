@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
+import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.model.projects.ProjectEmployeeExpense;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.ProjectEmployeeService;
@@ -92,6 +93,18 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 	}
 
+	@Override
+	public List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationList(Integer projectEmployeeId) throws Exception {
+		logger.info("ProjectEmployeeServiceImpl -> getProjectEmployeeOccupationList");
+		try {
+			List<ProjectEmployeeOccupationDto> projectEmployeeOccupationList = projectEmployeeDao.getProjectEmployeeOccupationList(projectEmployeeId);
+			return projectEmployeeOccupationList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setProjectEmployeeDao(ProjectEmployeeDao projectEmployeeDao) {
 		this.projectEmployeeDao = projectEmployeeDao;
 	}

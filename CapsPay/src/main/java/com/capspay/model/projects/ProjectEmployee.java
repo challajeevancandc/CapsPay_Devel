@@ -4,32 +4,84 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+@Entity
+@Table(name = "Em_Project_Employee")
 public class ProjectEmployee implements Serializable {
 
 	private static final long serialVersionUID = -5991817574137421511L;
 
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "Project_Employee_Id")
 	private Integer projectEmployeeId;
+	
+	@Column(name = "Project_Id")
 	private Integer projectId;
+	
+	@Column(name = "Employee_Id")
 	private Integer employeeId;
+	
+	@Column(name = "Contract_Id")
 	private Integer contractId;
+	
+	@Column(name = "Union_Contract_Id")
 	private Integer contractUnionId;
+	
+	@Column(name = "Schedule_Id")
 	private Integer contractUnionScheduleId;
+	
+	@Column(name = "Hire_Location_Id")
 	private Integer hireLocationId;
+	
+	@Column(name = "Wcomp_Type_Code")
 	private String workersCompensationType;
+	
+	@Column(name = "Is_On_Producer_Week")
 	private Integer isOnProducerWeek;
+	
+	@Column(name = "Is_Overtime_Exempt")
 	private Integer isOvertimeExempt;
+	
+	@Column(name = "Is_Restrict_To_8_Per_Day")
 	private Integer isRestrictTo8PerDay;
+	
+	@Column(name = "Is_Allow_Pay_Below_Scale")
 	private Integer isAllowPayBelowScale;
+	
+	@Column(name = "Accrual_Paid_Unworked_Hol")
 	private BigDecimal accrualPaidUnworkedHol;
+	
+	@Column(name = "Department_Id")
 	private Integer departmentId;
+	
+	@Column(name = "Card_Number")
 	private String cardNumber;
+	
+	@Column(name = "Is_Active")
 	private Integer isActive;
+	
+	@Column(name = "Is_Pay_Expense_Sep_Check")
 	private Integer isPayExpenseSepCheck;
+	
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
+	
+	@Column(name = "Update_Count")
 	private Integer updateCount;
+	
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
+	
+	@Column(name = "Updated_By")
 	private Integer updateUser;
-
+	
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
