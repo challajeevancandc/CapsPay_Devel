@@ -78,6 +78,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	
 	onCostGroupSelect : function(cmb, rec, eOpts) {
 		var me = this;
+		me.lookupReference('costCodeForm').reset();
 		me.clearComboStore();
 		var costGroupCmb = me.lookupReference('costGroupCmb');
 		//to set description and account type by cost group combo
@@ -107,6 +108,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	
 	onOverheadCategorySelect : function(cmb, rec, eOpts) {
 		var me = this;
+		me.lookupReference('overheadTypeForm').reset();
 		me.loadCostCode();
 	},
 	

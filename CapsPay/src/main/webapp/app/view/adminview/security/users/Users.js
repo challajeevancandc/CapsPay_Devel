@@ -161,10 +161,9 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 		bind : {
 			store : '{userList}'
 		},
-		flex : 1,
-		split : true
+		flex : 1
 	}, {
-		xtype : 'container',
+		xtype : 'form',
 		region : 'south',
 		flex : 3,
 		split : true,
