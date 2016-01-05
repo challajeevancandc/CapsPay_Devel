@@ -1,0 +1,35 @@
+package com.capspay.service.eor.impl;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.service.eor.InvoiceService;
+
+
+@Transactional
+@Service(value = "invoiceService")
+public class InvoiceServiceImpl implements InvoiceService {
+private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.class);
+	
+	@Autowired
+	InvoiceDao invoiceDao; 
+	
+	@Override
+	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId,Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) throws Exception {
+		logger.info("InvoiceServiceImpl -> getInvoiceList");
+		try {
+			List<PreInvoiceAuditDto> preInvoiceList = invoiceDao.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, showActive, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit);
+			return preInvoiceList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+}

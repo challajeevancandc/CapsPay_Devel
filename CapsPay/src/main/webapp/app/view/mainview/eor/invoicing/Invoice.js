@@ -63,11 +63,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Office',
-					valueField : 'id',
+					valueField : 'officeId',
 					displayField : 'processCenterName',
 					forceSelection : true,
 					listConfig : {
-						minWidth : 300
+						minWidth : 200
 					},
 					queryMode : 'local',
 					bind : {
@@ -77,19 +77,24 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					listeners : {
 						select : 'onInvoiceOfficeSelect'
 					},
-					name : 'idOffice'
+					name : 'officeId'
 				}, {
 					xtype : 'fieldcontainer',
-					layout : 'hbox',
+					layout : {
+						type : 'hbox',
+						align : 'stretch',
+						pack : 'start'
+					},
 					defaults : {
 						inputValue : 1,
+						labelWidth : 72,
 						uncheckedValue : 0
 					},
-					items : [ {
+					items : [ 	{
 						xtype : 'checkbox',
 						fieldLabel : 'All Users',
-						labelWidth : 60,
-						reference : 'cbInvoiceAllUsers',
+						width : 100,
+						reference : 'invoiceAllUsers',
 						name : 'isFromAllUsers',
 						listeners : {
 							change : 'onInvoiceAllUsersSelect'
@@ -98,23 +103,23 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 						xtype : 'checkbox',
 						fieldLabel : 'Active',
 						reference : 'cbActive',
-						labelWidth : 50,
-						name : 'isActive',
+						name : 'showActive',
 						checked : true,
+						flex : 1,
 						listeners : {
 							change : 'onInvoiceActiveSelect'
 						}
 					} ]
 
 				} ]
-			}, {
+			},	{
 				columnWidth : .10,
 				maxWidth : 100,
 				defaults : {
 					inputValue : 1,
 					uncheckedValue : 0,
 					labelWidth : 72,
-					checked : true
+					checked : false
 				},
 				items : [ {
 					xtype : 'checkbox',
@@ -151,7 +156,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					hideTrigger : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
-					name : 'batchNumber'
+					name : 'batchId'
 				} ]
 			}, {
 				columnWidth : .15,
@@ -191,7 +196,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					hideTrigger : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
-					name : 'invoiceGroupNumber'
+					name : 'invoiceGroupId'
 				} ]
 			}, {
 				columnWidth : .18,
@@ -204,14 +209,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					fieldLabel : 'From Pay Date',
 					format : Helper.getDefaultDateFormat(), // 'm/d/Y'
 					name : 'fromPayDate',
-					value : new Date(),
+					/*value : new Date(),*/
 					reference : 'fromPayDate'
 				}, {
 					xtype : 'datefield',
 					fieldLabel : 'To Pay Date',
 					format : Helper.getDefaultDateFormat(),
 					name : 'toPayDate',
-					value : new Date(),
+					/*value : new Date(),*/
 					reference : 'toPayDate'
 				} ]
 			}, {
@@ -241,7 +246,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		selType : 'checkboxmodel', // for checkbox selection model
 		// for paging
 		enablePaging : {
-			storeName : '{finalizedInvoiceGroupList}'
+			storeName : '{invoiceList}'
 		},
 		columns : [ {
 			xtype : 'rownumberer'
@@ -265,7 +270,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			text : 'IdClient',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'idClient'
+			dataIndex : 'clientId'
 		}, {
 			text : 'Project',
 			minWidth : 200,
@@ -275,12 +280,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			text : 'IdProject',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'idProject'
+			dataIndex : 'projectId'
 		}, {
 			text : 'Inv Grp',
 			minWidth : 120,
 			hidden : false,
-			dataIndex : 'idInvoiceGroup'
+			dataIndex : 'invoiceGroupId'
 		}, {
 			text : 'Invoice Numbers',
 			minWidth : 120,
@@ -311,40 +316,40 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			text : 'Invoices',
 			minWidth : 200,
 			hidden : false,
-			dataIndex : 'noOfInvoices'
+			dataIndex : 'numberOfInvoices'
 		}, {
 			text : 'Timecards',
 			minWidth : 100,
 			hidden : false,
-			dataIndex : 'noOfTimecards'
+			dataIndex : 'numberOfTimecards'
 		}, {
 			text : 'Notes',
 			minWidth : 100,
 			hidden : (Helper.isClientUser() ? true : false),
 			dataIndex : 'notes'
 		}, {
-			text : 'IdOffice',
+			text : 'OfficeId',
 			minWidth : 80,
 			hidden : true,
-			dataIndex : 'idOffice'
+			dataIndex : 'officeId'
 		},
 		 {
 			text : 'Bank',
 			minWidth : 80,
 			hidden : false,
-			dataIndex : 'bankNo'
+			dataIndex : 'bankNumber'
 		},
 		 {
 			text : 'FromCheckNum',
 			minWidth : 80,
 			hidden : false,
-			dataIndex : 'fromCheckNum'
+			dataIndex : 'fromCheckNumber'
 		},
 		 {
 			text : 'ToCheckNum',
 			minWidth : 80,
 			hidden : false,
-			dataIndex : 'toCheckNum'
+			dataIndex : 'toCheckNumber'
 		},
 		{
 			text : 'Total Amount',
@@ -354,54 +359,61 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			dataIndex : 'netAmount'
 		},
 		{
+			text : 'Invoice Total',
+			minWidth : 80,
+			hidden : false,
+			align : 'right',
+			dataIndex : 'invoiceTotal'
+		},
+		{
 			text : 'User',
 			minWidth : 100,
 			hidden : false,
-			dataIndex : 'updateUser'
+			dataIndex : 'userId'
 		}, {
 			text : 'Check Numbers Assigned',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'checkNumbersAssigned'
+			dataIndex : 'isCheckNumbersAssigned'
 		},
 		 {
 			text : 'Checks Printed',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'checksPrinted'
+			dataIndex : 'isChecksPrinted'
 		},
 		 {
 			text : 'Sent To Accounting',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'sentToAccounting'
+			dataIndex : 'isSentToAccounting'
 		},
 		{
 			text : 'Adjustment',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'adjustment'
+			dataIndex : 'isAdjustment'
 		},
 		{
 			text : 'Check Reissue',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'checkReissue'
+			dataIndex : 'isCheckReIssue'
 		},{
 			text : 'Errors',
 			minWidth : 100,
 			hidden : false,
-			dataIndex : 'error'
+			dataIndex : 'errors'
 		}, {
 			text : 'Warnings',
 			minWidth : 100,
 			hidden : false,
-			dataIndex : 'warning'
+			dataIndex : 'warnings'
 		},{
 			text : 'On-Hold',
 			minWidth : 80,
 			hidden : true,
-			dataIndex : 'onHold'
+			dataIndex : 'isOnHold'
 		}
 		,{
 			text : 'IsExecutivePay',
@@ -410,7 +422,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			dataIndex : 'isExecutivePay'
 		}],
 		bind : {
-			store : '{finalizedInvoiceGroupList}'
+			store : '{invoiceList}'
 		},
 		flex : 3,
 		listeners : {

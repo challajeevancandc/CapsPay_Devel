@@ -53,22 +53,22 @@ Ext.define('CapsPay.model.eor.Invoice', {
 				name : 'dueDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.dueDate),Helper.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.dueDate),Helper.getDefaultDateFormat());
 				}
 			},
 			{
 				name : 'payDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.payDate),Helper.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.payDate),Helper.getDefaultDateFormat());
 				}
 			},
 			{
-				name : 'noOfInvoices',
+				name : 'numberOfInvoices',
 				type  : 'int'
 			},
 			{
-				name : 'noOfTimecards',
+				name : 'numberOfTimecards',
 				type  : 'int'
 			},
 			{
@@ -80,52 +80,52 @@ Ext.define('CapsPay.model.eor.Invoice', {
 				type  : 'int'
 			},
 			{
-				name : 'bankNo',
+				name : 'bankNumber',
 				type  : 'string'
 			},
 			{
-				name : 'fromCheckNum',
+				name : 'fromCheckNumber',
 				type  : 'string'
 			},
 			{
-				name : 'toCheckNum',
+				name : 'toCheckNumber',
 				type  : 'string'
 			},
 			{
 				name : 'netAmount',
-				type  : 'float'
-			},
-			{
-				name : 'checkNumbersAssigned',
 				type  : 'string'
 			},
 			{
-				name : 'checksPrinted',
-				type  : 'string'
-			},
-			{
-				name : 'sentToAccounting',
-				type  : 'string'
-			},
-			{
-				name : 'adjustment',
-				type  : 'string'
-			},
-			{
-				name : 'checkReissue',
-				type  : 'string'
-			},
-			{
-				name : 'error',
+				name : 'isCheckNumbersAssigned',
 				type  : 'int'
 			},
 			{
-				name : 'warning',
+				name : 'isChecksPrinted',
 				type  : 'int'
 			},
 			{
-				name : 'onHold',
-				type  : 'string'
+				name : 'isSentToAccounting',
+				type  : 'int'
+			},
+			{
+				name : 'isAdjustment',
+				type  : 'int'
+			},
+			{
+				name : 'isCheckReIssue',
+				type  : 'int'
+			},
+			{
+				name : 'errors',
+				type  : 'int'
+			},
+			{
+				name : 'warnings',
+				type  : 'int'
+			},
+			{
+				name : 'isOnHold',
+				type  : 'int'
 			},
 			{
 				name : 'isExecutivePay',
