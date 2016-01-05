@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			onCountrySelect : function(cmb, rec, eOpts) {
 				var me = this;
 				var countryCombo = me.lookupReference('countryCombo');
+				me.lookupReference('stateCombo').clearValue();
 				var stateStore = me.getStore('stateComboList');
 				if (countryCombo.getValue()) {
 					stateStore.filter('iso' , countryCombo.getValue());
