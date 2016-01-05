@@ -8,30 +8,56 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeController', {
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-office-viewctrl',
-	
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			var me = this;
+			//Getting the current form object
+			me.currentForm = me.lookupReference('officeForm');
+			me.getStore('stateComboList').filter('iso' , selectedRecord.get('country'));
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			me.enableButtonsOnRecordSelection(me.currentForm);
+		}
+	},
+	afterViewRender : function(){
+		var me = this;
+		var stateStore = me.getStore('stateComboList');
+		stateStore.filter('iso' , 'None');
+	},
 	onCountrySelect : function(cmb, rec, eOpts) {
 		var me = this;
-		var countryCombo = me.lookupReference('cmbCountry');
-		var stateStore = me.getStore('stateList');
-		stateStore.removeAll();
-		this.lookupReference('cmbState').reset();
-		if (countryCombo.getValue() == 'US') {
-			// To populate state store
-			stateStore.getProxy().setExtraParams({
-			});
-			stateStore.load();
+		var countryCombo = me.lookupReference('countryCombo');
+		me.lookupReference('stateCombo').clearValue();
+		var stateStore = me.getStore('stateComboList');
+		if (countryCombo.getValue()) {
+			stateStore.filter('iso' , countryCombo.getValue());
 		}
 	},
 	 // Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('officeForm');
-		var formFieldValues = this.currentForm.getValues();
-		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
+		var me = this;
+		me.currentForm = me.lookupReference('officeForm');
+		var formFieldValues = me.currentForm.getValues();
+		if(this.currentForm.isValid() && Validation.isValidZipCode(me.lookupReference('countryCombo'),me.lookupReference('stateCombo'),me.lookupReference('txtZip'))) {
 			if (formFieldValues.officeId != null && formFieldValues.officeId != '') { // update the record
-				this.saveFormDetails(this.lookupReference('officeGrid'),this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.lookupReference('officeGrid'),me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.lookupReference('officeGrid'),this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.lookupReference('officeGrid'),me.currentForm, formFieldValues, false);
 			}
 		}
+	},
+	onClearBtnClick : function(btn) {
+		var me = this;
+		me.resetFormFields(me.lookupReference('officeForm'));
+		me.getStore('stateComboList').filter('iso' , 'US');
+	},
+	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.reloadGrid(me.lookupReference('officeGrid'), me.lookupReference('officeForm'));
+		me.getStore('stateComboList').filter('iso' , 'US');
 	}
 });

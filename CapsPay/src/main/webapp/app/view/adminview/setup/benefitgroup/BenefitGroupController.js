@@ -13,18 +13,47 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupController',
 	 * functionality on respective button click in current view
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			var me = this;
+			//Getting the current form object
+			me.currentForm = me.lookupReference('benefitGroupform');
+			me.getStore('stateComboList').filter('iso' , selectedRecord.get('country'));
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			me.enableButtonsOnRecordSelection(me.currentForm);
+		}
+	},
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('benefitGroupform');
-		this.currentGrid = this.lookupReference('benefitGroupGrid');
-		var formFieldValues = this.currentForm.getValues();
+		var me = this;
+		me.currentForm = me.lookupReference('benefitGroupform');
+		me.currentGrid = me.lookupReference('benefitGroupGrid');
+		var formFieldValues = me.currentForm.getValues();
 		//Mixin - function to save the form
-		if(this.currentForm.isValid() && this.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
+		if(me.currentForm.isValid() && me.isValidZipCode(me.lookupReference('countryCombo'),me.lookupReference('stateCombo'),me.lookupReference('txtZip'))){
 		if (formFieldValues.benefitGroupId != null && formFieldValues.benefitGroupId != '') { // update the record
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
+		}
+	},
+	afterViewRender : function(){
+		var me = this;
+		var stateStore = me.getStore('stateComboList');
+		stateStore.filter('iso' , 'None');
+	},
+	onCountrySelect : function(cmb, rec, eOpts) {
+		var me = this;
+		var countryCombo = me.lookupReference('countryCombo');
+		me.lookupReference('stateCombo').clearValue();
+		var stateStore = me.getStore('stateComboList');
+		if (countryCombo.getValue()) {
+			stateStore.filter('iso' , countryCombo.getValue());
 		}
 	},
 	

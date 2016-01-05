@@ -104,6 +104,13 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				displayField : 'name',
 				queryMode : 'local',
 				reference : 'stateCombo',
+				tpl: Ext.create('Ext.XTemplate',
+		                  '<tpl for=".">',
+		                   '<div class="x-boundlist-item">',
+		                     '{state} - {name}',
+		                   '</div>',
+		                  '</tpl>'
+				),
 				name : 'state'
 			}, {
 				xtype : 'numberfield',

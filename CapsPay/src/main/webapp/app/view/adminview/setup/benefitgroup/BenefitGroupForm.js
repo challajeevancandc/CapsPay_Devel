@@ -89,7 +89,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 			selectOnFocus : true,
 			fieldLabel : 'State',
 			bind : {
-				store : '{stateList}'
+				store : '{stateComboList}'
 			},
 			listConfig : {
 				minWidth : 300
@@ -99,8 +99,15 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 			queryMode : 'local',
 			width : '50%',
 			maxWidth : 300,
-			reference : 'cmbState',
+			reference : 'stateCombo',
 			forceSelection : true,
+			tpl: Ext.create('Ext.XTemplate',
+	                  '<tpl for=".">',
+	                   '<div class="x-boundlist-item">',
+	                     '{state} - {name}',
+	                   '</div>',
+	                  '</tpl>'
+			),
 			name : 'state'
 		}, {
 			xtype : 'customtextfield',
@@ -128,9 +135,12 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		queryMode : 'local',
 		width : '50%',
 		maxWidth : 300,
-		reference : 'cmbCountry',
+		reference : 'countryCombo',
 		forceSelection : true,
-		name : 'country'
+		name : 'country',
+		listeners : {
+			select : 'onCountrySelect'
+		}
 	}, {
 		xtype : 'container',
 		margin : '0 0 5 0',
