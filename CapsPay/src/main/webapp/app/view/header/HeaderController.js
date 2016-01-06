@@ -377,7 +377,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             	clientStore.getProxy().setExtraParams({
             		'eorId' : eorId,
             		'clientName' : clientName,
-            		'clientId' : clientId
+            		'clientId' : (clientId == null ? 0 : clientId)
             	});
             	clientStore.load(function(records,operation, success) {
             		if (success) {
@@ -628,7 +628,7 @@ Ext.define('CapsPay.view.header.HeaderController',
                 			var clientId = store[0].get('clientId');
                 			//set eor id
                 			me.lookupReference('headerEorCombo').setValue(eorId);
-                			// storing eor value
+                			//storing eor value
                 			localStorage.setItem('eorId', eorId);
                 			//set header combo detail
                 			me.setAllHeaderComboDetail(clientId,projectId,batchId);
@@ -691,8 +691,9 @@ Ext.define('CapsPay.view.header.HeaderController',
 				var headerProjectCombo = me.lookupReference('headerProjectCombo');
 				clientComboStore.getProxy().setExtraParams({
 							'eorId' : eorCombo.getValue(),
-							'clientId' : localStorage.getItem('clientId'),
-							'clientName'  : localStorage.getItem('clientName')
+							'clientId' : (localStorage.getItem('clientId') == null ? 0 : localStorage.getItem('clientId'))
+							/*,
+							'clientName'  : localStorage.getItem('clientName')*/
 						});
 				clientComboStore.load(function(records, operation, success) {
 					if (success) {
