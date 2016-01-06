@@ -1,7 +1,7 @@
-DROP PROCEDURE usp_consolidate_batch_list
+DROP PROCEDURE CapsPay.usp_consolidate_batch_list
 GO
 
-CREATE PROCEDURE usp_consolidate_batch_list (@p_Eor_Id                 TINYINT,
+CREATE PROCEDURE CapsPay.usp_consolidate_batch_list (@p_Eor_Id                 TINYINT,
                                              @p_batch_id               BIGINT,
                                              @p_Office_id              TINYINT,
                                              @p_Client_id              INT,
