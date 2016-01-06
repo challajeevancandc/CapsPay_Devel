@@ -13,13 +13,34 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 			stores : {
 				invoiceList : {
 					model : 'CapsPay.model.eor.Invoice',
-					autoLoad : true,
+					autoLoad : false,
+					autoDestroy : true,
+					remoteSort : false,
+					pageLimit : 100,//Helper.getDefaultPageSize(),
+					pageOffset : 0,
+					remoteFilter : false,
+					/*sorters : [ {
+						property : 'invoiceGroupId',
+						direction : 'asc'
+					} ],*/
 					proxy : {
 						type : 'ajax',
 						url : 'invoiceController/getInvoiceList',
+						rsimpleSortMode : false,
+						startParam : 'pageOffset',
+						limitParam : 'pageLimit',
+			/*			startParam : 'startIndex',
+						limitParam : 'pageSize',
+						sortParam : 'sortColumn',
+						directionParam : 'sortDirection',*/
+						actionMethods : {
+							read : 'GET'
+						},
+						jsonData : true,
 						reader : {
 							type : 'json',
-							rootProperty : ''
+							rootProperty : 'data',
+							totalProperty : 'total'
 						}
 					}
 				},
@@ -38,7 +59,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 						}
 					}
 				},		
-				reportPrinterList :{
+				/*reportPrinterList :{
 					//model : 'CapsPay.model.setup.Office',
 					fields:[{name : 'idPrinter'},{name :'printerName'},{name :'reportPrinter'},{name :'checkPrinter'}],
 					autoLoad : false,
@@ -50,7 +71,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 							rootProperty : ''
 						}
 					}
-				},
+				},*/
 				 checkPrinterList: { // concept of chained store
 			            source  : '{reportPrinterList}',
 			            filters: [{

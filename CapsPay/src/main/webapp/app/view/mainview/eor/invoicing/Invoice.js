@@ -443,7 +443,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			 {
 				xtype : 'button',
 				text : 'UnFinalize',
-				hidden : !Permission.isUserAuthorized("InvoiceUnFinalize",null),
+				/*hidden : !Permission.isUserAuthorized("InvoiceUnFinalize",null),*/
 				handler : 'onUnFinalizeBtnClick'
 			},
 			 {
