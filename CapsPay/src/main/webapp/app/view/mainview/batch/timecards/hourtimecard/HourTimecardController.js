@@ -196,5 +196,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							projectInfo = "Last Computed"+(userId == null ? "" : " By: "+userId)+"  On: "+updateDatetime;
 							me.lookupReference('computedByInfoLbl').setText(projectInfo);
 						}
+					},
+					onHourTimecardSelect : function(view, selectedRecord, item, index, event) {
+						if(selectedRecord != undefined) {
+							
+						}
 					}
 				});

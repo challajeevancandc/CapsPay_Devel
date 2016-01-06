@@ -104,6 +104,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 					},
 					
 					openTimecard : function (payCardId, timecardId, batchId, timecardType, previousTimecardType, onlyFlagged) {
+						var me = this;
 						//var timecardType = "C";
 						Helper.setExternalUse(false);
 						if ((timecardType.toUpperCase() == "HRC") && !(Helper.getExternalUse())) {
@@ -211,9 +212,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 						if ("bx" == payCardId) {
 							windowName = "batchcalc";
 						}
-						// build queryString to open timecard screen
+						/*// build queryString to open timecard screen
 						var url = "Timecard.html?" + encodeURIComponent("windowName")+ "="+ encodeURIComponent(windowName);
-						window.open (url,windowName);
+						window.open (url,windowName);*/
+						
+						// new code to open hourcard as tabitem instead of browser tab
+						Helper.showScreen("Timecard", "HourTimecard", '', 'batch-hourtimecard', me, '');
+						
 					},
 								
 					

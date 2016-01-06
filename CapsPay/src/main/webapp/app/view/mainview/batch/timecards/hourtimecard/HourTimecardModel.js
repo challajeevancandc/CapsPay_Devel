@@ -18,12 +18,42 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 	alias : 'viewmodel.batch-hourtimecard-viewmodel',
 	stores : {
 		/* Hour Timecard store declaration */
-		hourTimecardList : {
+		/*hourTimecardList : {
 			model : 'CapsPay.model.batch.timecard.HourTimecard',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'hourTimecardController/getHourTimecardList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},*/
+		hourTimecardList : {
+			model : 'CapsPay.model.batch.timecard.HourTimecard',
+			data : [{'workStartDate' : 'Fri 11/27/2015','workEndDate' : 'Fri 11/27/2015','workLocation': 'OR', 'unionLocal' : 'NON','jobTitle' : 'TOUR MANAGER','payType':'6-BONUS','productionJobNumber' : '','scale' : '1.0000','calculateRate' : '1000.0000','payUnits' : '1.0000','payAmount' : '1000.00','pensionHours' : '1.00'}]
+		},
+		eorEmpolyeeSearchList1 : {
+			model : 'CapsPay.model.eor.EorEmployee',
+			autoLoad : false,
+			autoDestroy : true,
+			remoteSort : true,
+			pageSize : 100,//Helper.getDefaultPageSize(),
+			startIndex : 0,
+			remoteFilter : true,
+			sorters : [ {
+				property : 'lastName',
+				direction : 'asc'
+			} ],
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmpolyeeSearchList',
+				simpleSortMode : true,
+				startParam : 'startIndex',
+				limitParam : 'pageSize',
+				sortParam : 'sortColumn',
+				directionParam : 'sortDirection',
 				reader : {
 					type : 'json',
 					rootProperty : ''
