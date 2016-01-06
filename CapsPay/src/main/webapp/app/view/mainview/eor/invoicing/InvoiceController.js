@@ -195,7 +195,7 @@ Ext
 										btn, Ext.Msg.INFO);
 					},*/
 					onInvoiceSearchBtnClick : function(btn) {
-						debugger;
+						//debugger;
 						// Add search button click code
 						this.fetchInvoiceList();
 					},
@@ -281,7 +281,7 @@ Ext
 					},*/
 					fetchInvoiceList : function() {
 						var me = this;
-						debugger;
+						//debugger;
 						var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 						var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
