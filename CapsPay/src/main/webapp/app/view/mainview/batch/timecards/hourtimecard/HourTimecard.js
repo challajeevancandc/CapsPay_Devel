@@ -39,14 +39,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														style : 'font-weight : bold;',
 														width : 400,
 														labelStyle : 'font-weight : bold;',
-														text : 'Project: TEST  Batch: 199626',
+														//text : 'Project: TEST  Batch: 199626',
 														reference : 'projectInfoLbl'
 													},
 													{
 														xtype : 'label',
 														style : 'font-weight : bold;',
 														labelStyle : 'font-weight : bold;',
-														text : 'Last Computed By: kshahu  On: Tue Dec 15 16:24:51 GMT+530 2015',
+														//text : 'Last Computed By: kshahu  On: Tue Dec 15 16:24:51 GMT+530 2015',
 														reference : 'computedByInfoLbl'
 													} ]
 										},

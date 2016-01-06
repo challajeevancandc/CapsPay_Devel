@@ -358,10 +358,12 @@ Ext.define('CapsPay.Application', {
     				if (timecardType == "1S") {
     					var timecardView = Ext.create("CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard");
     				}
-    				else if((timecardType == "HRC") && (!Helper.isClientUser())) {	
+    				else if((timecardType == "HRC") && (!Helper.isClientUser())) {
     					// open hour time card window
     					var timecardView = Ext.create("CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard");
         	    		var hourcardController = timecardView.getController();
+        	    		//setting the project info
+        	    		hourcardController.setProjectInfo(sessionStorage.getItem('projectName'), sessionStorage.getItem("tc_batchNumber"), userId, '');
         	    		if(payCardId != 0 && payCardId != null && payCardId != -1) {
         	    			hourcardController.fetchHourTimecard();
         	    		} else {
