@@ -50,13 +50,13 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 		columns : [ {
 			xtype : 'rownumberer', minWidth : 40
 		}, {
-			text : 'Idsecurity User',
+			text : 'Security User Id',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'securityUserId'
 		},
 		{
-			text : 'IdProject',
+			text : 'Project Id',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'projectId'
