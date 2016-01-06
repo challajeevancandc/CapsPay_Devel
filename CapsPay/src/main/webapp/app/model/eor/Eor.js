@@ -25,10 +25,10 @@ Ext.define('CapsPay.model.eor.Eor', {
 				name : 'mastertaxCode',
 				type : 'string'
 			},
-			{
+			/*{
 				name : 'dbaName',
 				type : 'string'
-			},
+			},*/
 			{
 				name : 'fedId',
 				type : 'string'
