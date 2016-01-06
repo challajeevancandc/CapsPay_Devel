@@ -35,11 +35,12 @@ Ext
 								success) {
 							if (success && records.length > 0) {
 								// set Default value for office combo
-								me.lookupReference('cmbInvoiceOffice')
-										.setValue(records[0].data.id);
+								me.getStore('invoiceOfficeComboList').insert(0,{'officeId' : null, 'processCenterName' : '* - ALL OFFICES'});
+								me.lookupReference('cmbInvoiceOffice').setValue(me.getStore('invoiceOfficeComboList').first().data.officeId);
+								/*me.lookupReference('cmbInvoiceOffice')
+										.setValue(records[0].data.id);*/
 							}
 						});
-
 						// set default value of check order
 						/*var checkOrderStore = this
 								.getStore('checkSortOrderList');
@@ -53,9 +54,9 @@ Ext
 									}
 								});*/
 					},
-					onInvoiceGroupSelection : function(selModel, selected,
+				onInvoiceGroupSelection : function(selModel, selected,
 							eOpts) {
-						if (selected.length > 0) {
+					/*		if (selected.length > 0) {
 							this.lookupReference('btnShowErrorWarnings')
 									.enable();
 							// populate report printer combo
@@ -72,7 +73,7 @@ Ext
 						} else {
 							this.lookupReference('btnShowErrorWarnings')
 									.disable();
-						}
+						}*/
 					},
 					onInvoiceOfficeSelect : function(combo, record, eOpts) {
 						// write code here on office selection
@@ -100,7 +101,70 @@ Ext
 					},
 					onUnFinalizeBtnClick : function(btn){
 						// write unfinalize code here 
+						var me = this;
+						
+						 var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+	                        if (selectedRecord.invoiceGroupId != null) {
+	                               var paramsObject = {
+	                            		   		 isExecutivePay : selectedRecord.isExecutivePay,
+	                                             userId : Helper.getLoginUserId(),
+	                                             procedureReturnCode : 0,
+	                                             invoiceGroupId : selectedRecord.invoiceGroupId
+	                               };
+	                               // update the due date
+	                               me.sendAjaxRequest(me, 'invoiceController/unFinalizeInvoice', paramsObject, me.lookupReference('invoiceGroupForm'), me.lookupReference('invoiceGroupListGrid'),true, '');
+	                        }
+
+						
+						
 					},
+					sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message){
+						Ext.Ajax.setTimeout(120000);
+						Ext.Ajax.request({
+							url : serviceUrl,
+							timeout: 120000, //120 seconds
+							method : 'POST',
+							params : paramsObject,
+							//jsonData : formValues,
+							success : function(response) {
+								try {
+									if(isReloadGrid)
+										viewController.reloadGrid(currentGrid,	currentForm);
+									if(message != '' && message != null){
+										Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
+									}
+								} catch (ex) {
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+								}
+							},
+							failure : function(response) {
+								if (response.responseText) {
+									Ext.Msg.alert('Error', response.responseText);
+								} else {
+									Ext.Msg.alert('Whoops', 'Something wrong happened!');
+								}
+							}
+						});
+					},
+					
+					onUpdateDueDateBtnClick : function(btn) {
+                        var me = this;
+                        var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+                        if (selectedRecord.invoiceGroupId != null) {
+                               var paramsObject = {
+                                             payDate : me.lookupReference('invoiceDate').getRawValue(),
+                                             updatedBy : Helper.getLoginUserId(),
+                                             invoiceGroupId : selectedRecord.invoiceGroupId
+                               };
+                               // update the due date
+                               Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateDueDateOfInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, '');
+                        }
+                        
+                 },
+
 					onRecalcFeesBtnClick : function(btn){
 						// write recal fees code here 
 					},
@@ -195,7 +259,6 @@ Ext
 										btn, Ext.Msg.INFO);
 					},*/
 					onInvoiceSearchBtnClick : function(btn) {
-						//debugger;
 						// Add search button click code
 						this.fetchInvoiceList();
 					},
@@ -281,12 +344,10 @@ Ext
 					},*/
 					fetchInvoiceList : function() {
 						var me = this;
-						//debugger;
 						var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 						var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 						var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
-						var batchId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 						
 						if (eorId > 0/* && ((clientId != null && clientId > 0) || currentForm.isFromAllClients) && ((projectId != null && projectId > 0) || currentForm.isFromAllProjects)*/) {
 							var invoiceListStore = me.getStore('invoiceList');

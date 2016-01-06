@@ -25,11 +25,22 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId,Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) throws Exception {
 		logger.info("InvoiceServiceImpl -> getInvoiceList");
 		try {
-			List<PreInvoiceAuditDto> preInvoiceList = invoiceDao.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, showActive, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit);
-			return preInvoiceList;
+			List<PreInvoiceAuditDto> invoiceList = invoiceDao.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, showActive, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit);
+			return invoiceList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	//UnFinalize button 
+	public Integer unFinalizeInvoice(Integer invoiceGroupId, Integer userId, Integer procedureReturnCode, Integer isExecutivePay) throws Exception {
+		logger.info("InvoiceServiceImpl -> unFinalizeInvoice");
+		Integer result = 0;
+		try {
+			result = invoiceDao.unFinalizeInvoice(invoiceGroupId, userId, procedureReturnCode, isExecutivePay);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return result;
 	}
 }
