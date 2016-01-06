@@ -219,7 +219,7 @@ Ext.define('CapsPay.view.header.Header',{
 													},
 													{
 														xtype : 'combo',
-														selectOnFocus : true,
+														//selectOnFocus : true,
 														labelSeparator : '',
 														margin : '0 0 0 10',
 														flex : 1,
