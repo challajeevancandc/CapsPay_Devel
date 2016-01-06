@@ -29,8 +29,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel',
 						simpleSortMode : false,
 						startParam : 'pageOffset',
 						limitParam : 'pageLimit',
-						/*sortParam : 'sortColumn',
-						directionParam : 'sortDirection',*/
 						actionMethods : {
 							read : 'GET'
 						},

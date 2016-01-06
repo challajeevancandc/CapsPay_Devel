@@ -28,7 +28,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer notes;
 	private Integer updateCount;
 	private Integer isAdjustment;
-	private Integer updatedBy;
+	private Integer updateUser;
 	private Integer errors;
 	private Integer warnings;
 	private Integer isCheckReIssue;
@@ -49,10 +49,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer isOnHold;
 	private Integer isExecutivePay;
 	
+	private String errorMessage;
 	
-	
-	
-
 	public Integer getOfficeId() {
 		return officeId;
 	}
@@ -197,12 +195,12 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.isAdjustment = isAdjustment;
 	}
 
-	public Integer getUpdatedBy() {
-		return updatedBy;
+	public Integer getUpdateUser() {
+		return updateUser;
 	}
 
-	public void setUpdatedBy(Integer updatedBy) {
-		this.updatedBy = updatedBy;
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
 	}
 
 	public Integer getErrors() {
@@ -339,6 +337,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setIsExecutivePay(Integer isExecutivePay) {
 		this.isExecutivePay = isExecutivePay;
+	}
+
+	public String getErrorMessage() {
+		return errorMessage;
+	}
+
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
 	}
 
 }

@@ -29,7 +29,7 @@ Ext.define('CapsPay.model.eor.GtnMessage', {
 				type : 'int'
 			},
 			{
-				name : 'messages',
+				name : 'computeMessage',
 				type : 'string'
 			} ]
 });

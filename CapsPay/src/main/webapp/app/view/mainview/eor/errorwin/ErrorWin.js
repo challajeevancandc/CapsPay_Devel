@@ -6,23 +6,52 @@
 
 Ext.define('CapsPay.view.mainview.eor.errorwin.ErrorWin', {
 	extend : 'Ext.window.Window',
+	layout : 'border',
 	modal : true,
 	autoShow : true,
-	width : 700,
-	height : 400,
+	width : 800,
+	height : 500,
 	title : 'GTN Messages',
 	layout : {
-		type : 'fit'
+		type : 'vbox',
+		align : 'stretch',
+		pack : 'start'
 	},
-	// this property will be used to assigned the different type of store based upon condition
 	dynamicStore : null,
-	items : [ {
+	items : [{
+		xtype : 'grid',
+		flex : 1,
+		autoScroll : true,
+		columns : [{
+			xtype : 'rownumberer'
+		},{
+			text : 'Messages',
+			dataIndex : 'computeMessage',
+			minWidth : 100,
+			flex : 1,
+			hidden : false
+		} ],
+		//store : this.dynamicStore
+		/*store : Ext.create('Ext.data.Store',{
+			fields : [{
+				name : 'computeMessage'
+			} ]
+		})*/
+		store : {
+			fields : [{
+				name : 'computeMessage'
+			} ]
+		}
+	
+	}/* {
 		xtype : 'grid',
 		hideHeaders : true,
 		autoScroll : true,
 		viewConfig : {
 			emptyText : 'No Errors/Warnings'
 		},
+		
+		
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
@@ -42,21 +71,21 @@ Ext.define('CapsPay.view.mainview.eor.errorwin.ErrorWin', {
 			hidden : true
 		}, {
 			text : 'IdBatch',
-			dataIndex : 'idBatch',
+			dataIndex : 'batchId',
 			minWidth : 100,
 			hidden : true
 		}, {
 			text : 'IdTimecard Header',
-			dataIndex : 'idTimecardHeader',
+			dataIndex : 'timecardHeaderId',
 			minWidth : 100,
 			hidden : true
 		}, {
 			text : 'Messages',
-			dataIndex : 'messages',
+			dataIndex : 'computeMessage',
 			minWidth : 100,
 			flex : 1,
 			hidden : false
 		} ],
 		store : this.dynamicStore
-	} ]
+	} */]
 });
