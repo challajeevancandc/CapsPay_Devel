@@ -184,5 +184,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								}
 							});
 						}
+					},
+					setProjectInfo : function(projectName, batchId, userId, updateDatetime) {
+						var me = this;
+						//var projectData = me.currentProjectData;
+						var projectInfo = "Project: "+projectName+"  Batch: "+batchId;
+						me.lookupReference('projectInfoLbl').setText(projectInfo);
+						if(userId == null && userId == null){
+							me.lookupReference('computedByInfoLbl').setText("");
+						} else {
+							projectInfo = "Last Computed"+(userId == null ? "" : " By: "+userId)+"  On: "+updateDatetime;
+							me.lookupReference('computedByInfoLbl').setText(projectInfo);
+						}
 					}
 				});
