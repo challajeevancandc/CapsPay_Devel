@@ -57,6 +57,8 @@ public class SecurityUserDto implements Serializable {
 	private boolean isAdmin;
 	private String securedToken;
 	
+	private String updatedUserId;
+	
 	List<String> userRoles;
 	List<String> userSecurables;
 	
@@ -462,6 +464,14 @@ public class SecurityUserDto implements Serializable {
 
 	public void setSecuredToken(String securedToken) {
 		this.securedToken = securedToken;
+	}
+
+	public String getUpdatedUserId() {
+		return updatedUserId;
+	}
+
+	public void setUpdatedUserId(String updatedUserId) {
+		this.updatedUserId = updatedUserId;
 	}
 
 }
