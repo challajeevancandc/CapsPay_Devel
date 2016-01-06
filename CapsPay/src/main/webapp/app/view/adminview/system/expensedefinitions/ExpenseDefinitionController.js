@@ -31,6 +31,15 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionCo
 			this.enableButtonsOnRecordSelection(this.currentForm);
 		}
 	},
+	onIsTaxableChecked : function(checkbox, newValue, oldValue, eOpts) {
+		if (newValue) {
+			this.lookupReference('cbCanPayExpenseOnSeperateCheck').setDisabled(true);
+			this.lookupReference('cbCanPayExpenseOnSeperateCheck').setValue(false);
+		} else {
+			this.lookupReference('cbCanPayExpenseOnSeperateCheck').setDisabled(false);
+		}
+		
+	},
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		this.expenseScaleRateList = [];
