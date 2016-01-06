@@ -4,6 +4,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
+
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,21 +16,25 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 
 @Repository
 public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	
+	private static final Logger logger = LoggerFactory.getLogger(PreInvoiceAuditDaoImpl.class);
+	
+	@PersistenceContext
+	private EntityManager entityManager;
+	
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 	
-	private static final Logger logger = LoggerFactory.getLogger(PreInvoiceAuditDaoImpl.class);
-
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) {
 		logger.info("PreInvoiceAuditDaoImpl -> getPreInvoiceAuditList");
 		Map<String, Object> parameters = new HashMap<String, Object>();
-		parameters.put("eorId",eorId);
-		parameters.put("invoiceGroupId",invoiceGroupId);
+		parameters.put("eorId", eorId);
+		parameters.put("invoiceGroupId", invoiceGroupId);
 		parameters.put("invoiceNumber", invoiceNumber);
 		parameters.put("batchId", batchId);
 		parameters.put("officeId", officeId);
@@ -46,9 +54,9 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			parameters.put("searchEndDate", searchEndDate);
 		}
 		parameters.put("pageOffset", pageOffset);
-		parameters.put("pageLimit", pageLimit);
+		parameters.put("pageLimit", 300);
 		
-		System.out.println("eorId "+eorId);
+		/*System.out.println("eorId "+eorId);
 		System.out.println("invoiceGroupId "+invoiceGroupId);
 		System.out.println("invoiceNumber "+ invoiceNumber);
 		System.out.println("batchId "+ batchId);
@@ -59,11 +67,49 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		System.out.println("searchStartDate "+ searchStartDate);
 		System.out.println("searchEndDate "+ searchEndDate);
 		System.out.println("pageOffset "+ pageOffset);
-		System.out.println("pageLimit "+ pageLimit);
-		
+		System.out.println("pageLimit "+ pageLimit);*/
 		List<PreInvoiceAuditDto> preInvoiceList = sessionTemplate.selectList("preInvoiceAuditSqlMap.getPreInvoiceAuditList", parameters);
 		return preInvoiceList;
 	}
+	
+	@Override
+	public Integer updateDueDateOfInvoiceGroup(String payDate,Integer updateUser, Long invoiceGroupId) {
+		logger.info("PreInvoiceAuditDaoImpl -> updateDueDateOfInvoiceGroup");
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("payDate", payDate);
+		parameterMap.put("updateUser", updateUser);
+		parameterMap.put("invoiceGroupId", invoiceGroupId);
+		return sessionTemplate.update("preInvoiceAuditSqlMap.updateDueDateOfInvoiceGroup", parameterMap);
+	}
+	
+	@Override
+	public Integer unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode) {
+		logger.info("PreInvoiceAuditDaoImpl -> unconsolidateInvoiceGroup");
+		Query query = entityManager.createNativeQuery("EXEC caps_pay_payroll_DEV.dbo.usp_unconsol_invoice_group :invoiceGroupId, :updateUser, :procedureReturnCode"); // has to be Pointed to redesign DB
+		query.setParameter("invoiceGroupId", invoiceGroupId);
+		query.setParameter("updateUser", updateUser);
+		query.setParameter("procedureReturnCode", procedureReturnCode);
+		query.executeUpdate();
+		return query.getFirstResult();
+	}
+	
+	@Override
+	public Integer finalizeInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode) {
+		logger.info("PreInvoiceAuditDaoImpl -> finalizeInvoiceGroup");
+		Query query = entityManager.createNativeQuery("EXEC capspay.usp_finalize_invoice_group :invoiceGroupId, :updateUser, :procedureReturnCode");
+		query.setParameter("invoiceGroupId", invoiceGroupId);
+		query.setParameter("updateUser", updateUser);
+		query.setParameter("procedureReturnCode", procedureReturnCode);
+		query.executeUpdate();
+		return query.getFirstResult();
+	}
+	
+	@Override
+	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) {
+		logger.info("PreInvoiceAuditDaoImpl -> getMessagesOrWarnings");
+		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getMessagesOrWarnings", invoiceGroupId);
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}

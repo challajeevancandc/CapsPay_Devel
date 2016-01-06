@@ -52,14 +52,14 @@ Ext.define('CapsPay.model.eor.PreInvoice', {
 				name : 'dueDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.dueDate), Helper.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.dueDate), Helper.getDefaultDateFormat());
 				}
 			},
 			{
 				name : 'payDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.payDate), Helper.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.payDate), Helper.getDefaultDateFormat());
 				}
 			},
 			{

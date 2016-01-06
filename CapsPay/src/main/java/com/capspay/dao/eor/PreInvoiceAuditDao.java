@@ -3,11 +3,18 @@ package com.capspay.dao.eor;
 import java.util.List;
 
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 
 public interface PreInvoiceAuditDao {
 	
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit);
 	
+	public Integer updateDueDateOfInvoiceGroup(String payDate, Integer updateUser, Long invoiceGroupId);
 	
+	public Integer unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode);
+	
+	public Integer finalizeInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode);
+	
+	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId);
 
 }

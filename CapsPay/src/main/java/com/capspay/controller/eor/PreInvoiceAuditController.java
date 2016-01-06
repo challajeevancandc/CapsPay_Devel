@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.service.eor.PreInvoiceAuditService;
 
 @RestController
@@ -27,6 +28,31 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) throws Exception {
 		logger.info("PreInvoiceAuditController -> getPreInvoiceAuditList");
 		return preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit);
+	}
+	
+	@RequestMapping(value = "/preInvoiceAuditController/updateDueDateOfInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer updateDueDateOfInvoiceGroup(String payDate, Integer updateUser, Long invoiceGroupId) throws Exception {
+		logger.info("PreInvoiceAuditController -> updateDueDateOfInvoiceGroup");
+		return preInvoiceAuditService.updateDueDateOfInvoiceGroup(payDate, updateUser, invoiceGroupId);
+	}
+	
+	@RequestMapping(value = "/preInvoiceAuditController/updateInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	PreInvoiceAuditDto updateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode, String process) throws Exception {
+		logger.info("PreInvoiceAuditController -> updateInvoiceGroup");
+		return preInvoiceAuditService.updateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode, process);
+	}
+	
+	@RequestMapping(value = "/preInvoiceAuditController/getMessagesOrWarnings", method = RequestMethod.GET)
+	@ResponseBody
+	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception {
+		logger.info("PreInvoiceAuditController -> getMessagesOrWarnings");
+		return preInvoiceAuditService.getMessagesOrWarnings(invoiceGroupId);
+	}
+
+	public void setPreInvoiceAuditService(PreInvoiceAuditService preInvoiceAuditService) {
+		this.preInvoiceAuditService = preInvoiceAuditService;
 	}
 	
 }

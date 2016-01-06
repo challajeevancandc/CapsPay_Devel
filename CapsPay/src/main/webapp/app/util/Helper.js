@@ -370,7 +370,7 @@ Ext.define('CapsPay.util.Helper', {
 				try {
 					if(isReloadGrid)
 						viewController.reloadGrid(currentGrid,	currentForm);
-					if(message != '' && message != null){
+					if(message != '' && message != null) {
 						Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
 					}
 				} catch (ex) {

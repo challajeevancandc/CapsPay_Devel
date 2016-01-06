@@ -23,77 +23,112 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						// priviledge
 					},
 					populateDefaultValuesAfterViewRender : function() {
-						// Write code here to populate default values in view after view render
+						// Write code here to populate default values in view
+						// after view render
 						var me = this;
 						var preInvoiceOfficeStore = me.getStore('preInvoiceOfficeComboList');
 						preInvoiceOfficeStore.load(function(records, operation, success) {
-							if (success && records.length > 0) {
-								me.getStore('preInvoiceOfficeComboList').insert(0,{'officeId' : 0, 'processCenterName' : '* - ALL OFFICES'});
-								// set Default value for office combo
-								me.lookupReference('cmbPreInvoiceOffice').setValue(me.getStore('preInvoiceOfficeComboList').first().data.officeId);
-								
-							}
-						});
+									if (success && records.length > 0) {
+										me.getStore('preInvoiceOfficeComboList').insert(0, { 'officeId' : 0, 'processCenterName' : '* - ALL OFFICES' });
+										// set Default value for office combo
+										me.lookupReference('cmbPreInvoiceOffice').setValue(me.getStore('preInvoiceOfficeComboList').first().data.officeId);
+									}
+								});
 					},
 					onPreInvoiceGroupSelection : function(selModel, selected, eOpts) {
+						var me = this;
 						if (selected.length > 0) {
-							this.lookupReference('btnShowErrorWarnings').enable();
+							me.lookupReference('btnShowErrorWarnings').enable();
 						} else {
-							this.lookupReference('btnShowErrorWarnings').disable();
+							me.lookupReference('btnShowErrorWarnings').disable();
 						}
 					},
 					onPreInvoiceOfficeSelect : function(combo, record, eOpts) {
-						// write code here on office selection
-						this.fetchPreInvoiceGroupList();
+						var me = this;
+						me.fetchPreInvoiceGroupList();
 					},
 					onPreInvoiceAllUsersSelect : function(field, newValue, oldValue, eOpts) {
-						// write code here on all user check box select
-						this.fetchPreInvoiceGroupList();
+						var me = this;
+						me.fetchPreInvoiceGroupList();
 					},
 					onPreInvoiceAllClientsSelect : function(field, newValue, oldValue, eOpts) {
-						// write code here on all client check box select
+						var me = this;
 						if (newValue) {
-							this.lookupReference('cbPreInvoiceAllProjects').setValue(true);
+							me.lookupReference('cbPreInvoiceAllProjects').setValue(true);
 						} else {
-							this.lookupReference('cbPreInvoiceAllProjects').setValue(false);
+							me.lookupReference('cbPreInvoiceAllProjects').setValue(false);
 						}
 					},
 					onPreInvoiceAllProjectsSelect : function(field, newValue, oldValue, eOpts) {
+						var me = this;
 						// write code here on all Projects check box select
-						this.fetchPreInvoiceGroupList();
+						me.fetchPreInvoiceGroupList();
 					},
 					onNotesBtnClick : function(btn) {
 						// Open Notes window
 						Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');
 					},
 					onUpdateDueDateBtnClick : function(btn) {
-						// write code here to update the due date
+						var me = this;
+						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+						if (selectedRecord.invoiceGroupId != null) {
+							var paramsObject = {
+									payDate : me.lookupReference('invoiceDate').getRawValue(),
+									updateUser : Helper.getLoginUserId(),
+									invoiceGroupId : selectedRecord.invoiceGroupId
+							};
+							// update the due date
+							Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateDueDateOfInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, '');
+						}
+						
 					},
+					
 					onUnConsolidateBtnClick : function(btn) {
-						// write code here to unconsolidate
-						this.showConfirmation('Are you sure you want to unconsolidate this row?', 'Confirm', this.unconsolidateInvoiceGrp);
-					},
-					unconsolidateInvoiceGrp : function(btn) {
-						if (btn === 'yes') {
-							// Showing the progress bar
-							Helper.showProgressWin('Updating, please wait...', 'Updating...');
+						var me = this;
+						Helper.showConfirmation('Are you sure you want to unconsolidate this row?', 'Confirm', me.consolidateInvoice);
+						Ext.Msg.show({
+							title :'Confirm',
+							msg : 'Are you sure you want to unconsolidate this row?',
+							buttons : Ext.Msg.YESNO,
+							icon : Ext.Msg.QUESTION,
+							fn :  function(btn) {
+								if (btn === 'yes') {
+									// progress code
+									// consolidate invoice
+									me.consolidateInvoice(me);
+								} else {
+									return;
+								}
+							}
 
-							// Hide the progress bar upon success of operation
-							Ext.MessageBox.hide();
-						} else {
-							return;
+						});
+					},
+					consolidateInvoice : function(me) {
+						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+						if (selectedRecord.invoiceGroupId != null) {
+							var paramsObject = {
+									invoiceGroupId : selectedRecord.invoiceGroupId,
+									updateUser : Helper.getLoginUserId(),
+									procedureReturnCode : 0,
+									process : 'unConsolidate'
+							};
+							Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, 'Invoice group '+selectedRecord.invoiceGroupId+' has been unconsolidated');
 						}
 					},
+					reloadGrid : function(grid, form){
+						grid.getStore().reload();
+					},
 					onReRunInvoiceBtnClick : function(btn) {
-						// write code here to rerun invoice
-						this.processInvoiceGrp(btn);
+						var me = this;
+						me.processInvoiceGrp(btn);
 					},
 					onRegenerateReportBtnClick : function(btn) {
-						// write code here to regenerate report
-						this.processInvoiceGrp(btn);
+//						var me = this;
+//						me.processInvoiceGrp(btn);
 					},
 					processInvoiceGrp : function(btn) {
-						var selectedInvoiceGrp = this.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
+						var me = this;
+						var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
 						if (selectedInvoiceGrp.length > 0) {
 							Helper.showMessage('', "Invoice Group" + selectedInvoiceGrp[0].data.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.INFO);
 						}
@@ -102,28 +137,72 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						// write code here to display report
 					},
 					onFinalizeBtnClick : function(btn) {
-						// write code here to finalize
-						var selectedInvoiceGrp = this.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
-						if (selectedInvoiceGrp.length > 0) {
-							var invoiceGroupId = selectedInvoiceGrp[0].data.invoiceGroupId;
-							this.showConfirmation('Are you sure you want to finalize Invoice Group ' + invoiceGroupId + '?', 'Confirm', this.finalizeInvoiceGrp(invoiceGroupId));
-						}
+						var me = this;
+						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+						if (selectedRecord.invoiceGroupId != null) {
+							if (selectedRecord.errors > 0) {
+								Helper.showMessage('', 'Invoice Group status is Errored, Finalize request rejected');
+							} else if (selectedRecord.warnings > 0) {
+								Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
+								Ext.Msg.show({
+									title :'Confirm',
+									msg : 'Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?',
+									buttons : Ext.Msg.YESNO,
+									icon : Ext.Msg.QUESTION,
+									fn :  function(btn) {
+										if (btn === 'yes') {
+											Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.');
+											me.finalizeInvoice(me);
+										} else {
+											return;
+										}
+									}
+								});
+							} else {
+								Helper.showConfirmation('Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
+								Ext.Msg.show({
+									title :'Confirm',
+									msg : 'Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?',
+									buttons : Ext.Msg.YESNO,
+									icon : Ext.Msg.QUESTION,
+									fn :  function(btn) {
+										if (btn === 'yes') {
+											Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.');
+											me.finalizeInvoice(me);
+										} else {
+											return;
+										}
+									}
+								});
+							}
+						} 
 					},
-					finalizeInvoiceGrp : function(invoiceGroupId) {
-						Helper.showMessage('', "Invoice Group" + invoiceGroupId + " has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.", btn, Ext.Msg.INFO);
+					finalizeInvoice : function(me) {
+						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+						var paramsObject = {
+								invoiceGroupId : selectedRecord.invoiceGroupId,
+								updateUser : Helper.getLoginUserId(),
+								procedureReturnCode : 0,
+								process : 'finalize'
+						};
+						Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, '');
 					},
+					
 					onPreInvoiceSearchBtnClick : function(btn) {
-						this.fetchPreInvoiceGroupList();
+						var me = this;
+						me.fetchPreInvoiceGroupList();
 					},
 					onShowErrorWarningsBtnClick : function(btn) {
-						// Add code here for showing the error and warnings
-						// Get the error store and pass that into error window
-						var errorStore = Helper.getStoreObject('PreInvoiceAuditController/getPreInvoiceErrors', 'CapsPay.model.eor.GtnMessage', null, true);
-						Ext.create(
-								'CapsPay.view.mainview.eor.errorwin.ErrorWin',
-								{
-									dynamicStore : errorStore
-								});
+						var me = this;
+						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+						var errorStore = Helper.getStoreObject('preInvoiceAuditController/getMessagesOrWarnings', 'CapsPay.model.eor.GtnMessage', {invoiceGroupId : selectedRecord.invoiceGroupId}, false);
+						errorStore.load(function(records,operation,success){
+							if(success) {
+								var errorGrid = Ext.create('CapsPay.view.mainview.eor.errorwin.ErrorWin');
+								var data = Ext.decode(operation._response.responseText);
+								errorGrid.down('grid').getStore().loadData(data);
+							}
+						});
 					},
 					renderInvoiceGroupStatus : function(value, metaData, record, rowIndex, colIndex, store, view) {
 						// renderer for batch status
@@ -147,27 +226,25 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var me = this;
 						var currentForm = me.lookupReference('panelPreInvoiceSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-						var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
-						var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
-						var batchId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
-						
-						if (eorId > 0 && ((clientId != null && clientId > 0) || currentForm.isFromAllClients) && ((projectId != null && projectId > 0) || currentForm.isFromAllProjects)) {
+						var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+						var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+
+						if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
 							var preInvoiceGroupListStore = me.getStore('preInvoiceGroupList');
 							preInvoiceGroupListStore.getProxy().jsonData = true;
-							preInvoiceGroupListStore.getProxy().setExtraParams(
-									{
-										'eorId' : eorId,
-										'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
-										'invoiceNumber' : currentForm.invoiceNumber,
-										'batchId' : batchId > 0 ? batchId : null,
-										'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId, 
- 										'clientId' : currentForm.isFromAllClients ? null : clientId,
-										'projectId' : currentForm.isFromAllProjects ? null :projectId,
-										'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,
-										'searchStartDate' : currentForm.fromPayDate ,
-										'searchEndDate' : currentForm.toPayDate
-									});
+							preInvoiceGroupListStore.getProxy().setExtraParams({
+												'eorId' : eorId,
+												'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
+												'invoiceNumber' : currentForm.invoiceNumber,
+												'batchId' : currentForm.batchId > 0 ? currentForm.batchId : null,
+												'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId,
+												'clientId' : currentForm.isFromAllClients ? null : clienHeaderId,
+												'projectId' : currentForm.isFromAllProjects ? null : projectHeaderId,
+												'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper .getLoginUserId() : null,
+												'searchStartDate' : currentForm.fromPayDate,
+												'searchEndDate' : currentForm.toPayDate
+											});
 							preInvoiceGroupListStore.load();
-						} 
+						}
 					}
 				});
