@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationController', {
 	onCountrySelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var countryCombo = me.lookupReference('countryCombo');
-		me.lookupReference('countryCombo').clearValue();
+		me.lookupReference('stateCombo').clearValue();
 		var stateStore = me.getStore('stateComboList');
 		if (countryCombo.getValue()) {
 			stateStore.filter('iso' , countryCombo.getValue());
