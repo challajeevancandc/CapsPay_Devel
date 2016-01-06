@@ -81,12 +81,12 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			maxWidth : 480,
 			allowBlank : false,
 			name : 'corpName'
-		}, {
+		}, /*{
 			fieldLabel : 'DBA Name',
 			maxLength : 45,
 			maxWidth : 480,
 			name : 'dbaName'
-		}, {
+		}, */{
 			fieldLabel : 'Fed Id',
 			maxLength : 10,
 			maxWidth : 250,

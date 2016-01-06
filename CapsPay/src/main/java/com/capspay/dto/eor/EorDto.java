@@ -12,7 +12,7 @@ public class EorDto implements Serializable {
 	private String corpCode;
 	private String corpName;
 	private String mastertaxCode;
-	private String dbaName;
+/*	private String dbaName;*/
 	private String fedId;
 	private String accountmateDb;
 	private String address1;
@@ -75,13 +75,13 @@ public class EorDto implements Serializable {
 		this.mastertaxCode = mastertaxCode;
 	}
 
-	public String getDbaName() {
+	/*public String getDbaName() {
 		return dbaName;
 	}
 
 	public void setDbaName(String dbaName) {
 		this.dbaName = dbaName;
-	}
+	}*/
 
 	public String getFedId() {
 		return fedId;

@@ -47,12 +47,12 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
 					minWidth : 300,
 					flex : 1,
 					dataIndex : 'corpName'
-				}, {
+				},/* {
 					text : 'DBA Name',
 					minWidth : 100,
 					hidden : true,
 					dataIndex : 'dbaName'
-				}, {
+				},*/ {
 					text : 'Fed Id',
 					minWidth : 100,
 					dataIndex : 'fedId'
