@@ -7,21 +7,35 @@
 Ext.define('CapsPay.model.batch.Note', {
 	extend : 'Ext.data.Model',
 	fields : [ {
-		name : 'id'
+		name : 'textId',
+		type : 'int'
 	}, {
-		name : 'parentTable'
+		name : 'parentTable',
+		type : 'string'
 	}, {
-		name : 'parentKey'
+		name : 'parentKey',
+		type : 'int'
 	}, {
-		name : 'updateCount'
+		name : 'updateCount',
+		type : 'int'
 	}, {
-		name : 'note'
+		name : 'note',
+		type : 'string'
 	}, {
-		name : 'showOnInvoice'
+		name : 'isShowOnInvoice',
+		type : 'int'
 	}, {
-		name : 'createdDatetime'
+		name : 'updateDatetime',
+		type : 'date',
+		convert : function(v, record) {
+			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+		}
 	}, {
-		name : 'addedBy'
-	} ]
+		name : 'updateUser',
+		type : 'int'
+	}, {
+		name : 'userId',
+		type : 'string'
+	}]
 
 });

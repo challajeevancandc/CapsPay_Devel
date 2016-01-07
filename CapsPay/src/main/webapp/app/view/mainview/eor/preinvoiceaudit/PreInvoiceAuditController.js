@@ -64,10 +64,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						// write code here on all Projects check box select
 						me.fetchPreInvoiceGroupList();
 					},
-					onNotesBtnClick : function(btn) {
+					/*onNotesBtnClick : function(btn) {
 						// Open Notes window
 						Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');
-					},
+					},*/
 					onUpdateDueDateBtnClick : function(btn) {
 						var me = this;
 						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
@@ -196,7 +196,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var me = this;
 						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 						var errorStore = Helper.getStoreObject('preInvoiceAuditController/getMessagesOrWarnings', 'CapsPay.model.eor.GtnMessage', {invoiceGroupId : selectedRecord.invoiceGroupId}, false);
-						errorStore.load(function(records,operation,success){
+						errorStore.load(function(records,operation,success) {
 							if(success) {
 								var errorGrid = Ext.create('CapsPay.view.mainview.eor.errorwin.ErrorWin');
 								var data = Ext.decode(operation._response.responseText);
@@ -204,6 +204,24 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							}
 						});
 					},
+					
+					onNotesBtnClick : function(btn) {
+						var me = this;
+						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+//						var preInvoiceNotesStore = me.getStore('timecardNoteList');
+						if (selectedRecord.invoiceGroupId > 0) {
+							
+							var notesWindow = Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');
+							var notesWindowController = notesWindow.getController();
+							var preInvoiceNotesStore = notesWindowController.getStore('timecardNoteList');
+							preInvoiceNotesStore.getProxy().setExtraParams({
+								'invoiceGroupId' : selectedRecord.invoiceGroupId
+							});
+							preInvoiceNotesStore.load();
+						}
+						notesWindowController.parentViewController = me;
+					},
+					
 					renderInvoiceGroupStatus : function(value, metaData, record, rowIndex, colIndex, store, view) {
 						// renderer for batch status
 						var notes = "";

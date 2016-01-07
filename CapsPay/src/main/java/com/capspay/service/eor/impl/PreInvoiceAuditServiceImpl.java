@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.service.eor.PreInvoiceAuditService;
@@ -80,6 +81,16 @@ public class PreInvoiceAuditServiceImpl implements PreInvoiceAuditService {
 		}
 	}
 
+	@Override
+	public List<NoteDto> getInvoiceNotes(Long invoiceGroupId) throws Exception {
+		logger.info("PreInvoiceAuditServiceImpl -> getInvoiceNotes");
+		try {
+			return this.preInvoiceAuditDao.getInvoiceNotes(invoiceGroupId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 	
 	public void setPreInvoiceAuditDao(PreInvoiceAuditDao preInvoiceAuditDao) {
 		this.preInvoiceAuditDao = preInvoiceAuditDao;

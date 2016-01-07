@@ -2,6 +2,7 @@ package com.capspay.service.eor;
 
 import java.util.List;
 
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 
@@ -14,4 +15,6 @@ public interface PreInvoiceAuditService {
 	public PreInvoiceAuditDto updateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode, String process) throws Exception;
 	
 	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception;
+	
+	public List<NoteDto> getInvoiceNotes(Long invoiceGroupId) throws Exception;
 }

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.service.eor.PreInvoiceAuditService;
@@ -49,6 +50,13 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception {
 		logger.info("PreInvoiceAuditController -> getMessagesOrWarnings");
 		return preInvoiceAuditService.getMessagesOrWarnings(invoiceGroupId);
+	}
+	
+	@RequestMapping(value = "/preInvoiceAuditController/getInvoiceNotes", method = RequestMethod.GET)
+	@ResponseBody
+	public List<NoteDto> getInvoiceNotes(Long invoiceGroupId) throws Exception {
+		logger.info("PreInvoiceAuditController -> getInvoiceNotes");
+		return preInvoiceAuditService.getInvoiceNotes(invoiceGroupId);
 	}
 
 	public void setPreInvoiceAuditService(PreInvoiceAuditService preInvoiceAuditService) {
