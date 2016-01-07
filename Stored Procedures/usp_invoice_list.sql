@@ -18,7 +18,7 @@ CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@p_Eor_Id           TINYINT,
                                                @p_PageOffset       SMALLINT,
                                                @p_PageLimit        SMALLINT)
 AS
-    SET nocount ON
+    SET NOCOUNT ON
     SET TRANSACTION isolation level READ uncommitted
 
   BEGIN
