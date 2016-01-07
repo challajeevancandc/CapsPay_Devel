@@ -24,10 +24,10 @@ public class PreInvoiceAuditServiceImpl implements PreInvoiceAuditService {
 	PreInvoiceAuditDao preInvoiceAuditDao;
 
 	@Override
-	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) throws Exception {
+	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchStatus, String invoiceGroupStatus) throws Exception {
 		logger.info("PreInvoiceAuditServiceImpl -> getPreInvoiceAuditList");
 		try {
-			List<PreInvoiceAuditDto> preInvoiceList = preInvoiceAuditDao.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit);
+			List<PreInvoiceAuditDto> preInvoiceList = preInvoiceAuditDao.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, batchStatus, invoiceGroupStatus);
 			return preInvoiceList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -92,8 +92,15 @@ public class PreInvoiceAuditServiceImpl implements PreInvoiceAuditService {
 		}
 	}
 	
+	@Override
+	public Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchStatus, String invoiceGroupStatus) {
+		logger.info("PreInvoiceAuditServiceImpl -> getPreInvoiceAuditListCount");
+		return this.preInvoiceAuditDao.getPreInvoiceAuditListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, batchStatus, invoiceGroupStatus);
+	}
+	
 	public void setPreInvoiceAuditDao(PreInvoiceAuditDao preInvoiceAuditDao) {
 		this.preInvoiceAuditDao = preInvoiceAuditDao;
 	}
 
+	
 }
