@@ -64,7 +64,7 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 //	    var combo = ctx.grid.columns[occupationColIdx].getEditor(ctx.record);
 	    var occupationRecord = this.lookupReference('contractUnoinScheduleOccupationCmb').getSelectedRecord();
 	    ctx.record.set('contractUnionScheduleOccupationId', occupationRecord.get('contractUnionScheduleOccupationId'));
-	    ctx.grid.getStore().sync();  // Force a post with the updated data.
+	   // ctx.grid.getStore().sync();  // Force a post with the updated data.
 	    this.isNewRecord = false;
 		this.newRecordId = null;
 		this.lookupReference('addEmployeeBtn').setDisabled(false);
@@ -620,7 +620,7 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 		var projectEmployeeOccupationDtoList = [];
 		for (var i = 0; i < projectEmployeeOccupationStore.data.items.length; i++) {
 			
-			var record = projectEmployeeOccupationStore.data.items[i];
+			var record = projectEmployeeOccupationStore.data.items[i].getData();//projectEmployeeOccupationStore.data.items[i];
 			
 			projectEmployeeOccupationDtoList.push(record);
 		}
