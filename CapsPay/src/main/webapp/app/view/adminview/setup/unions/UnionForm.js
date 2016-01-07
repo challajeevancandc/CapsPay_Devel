@@ -142,7 +142,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				reference : 'countryCombo',
 				name : 'country',
 				listeners : {
-					change : 'onCountrySelect'
+					select : 'onCountrySelect'
 				}
 			} ]
 		}, {
