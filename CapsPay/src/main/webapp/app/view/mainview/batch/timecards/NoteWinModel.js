@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.NoteWinModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'timecardController/getTimecardNoteList',
+				url : 'preInvoiceAuditController/getInvoiceNotes',
 				reader : {
 					type : 'json',
 					rootProperty : ''

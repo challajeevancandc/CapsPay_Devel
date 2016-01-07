@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 
@@ -110,8 +111,14 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getMessagesOrWarnings", invoiceGroupId);
 	}
 	
+	@Override
+	public List<NoteDto> getInvoiceNotes(Long invoiceGroupId) {
+		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceNotes");
+		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceNotes", invoiceGroupId);
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
- 
+
 }

@@ -29,8 +29,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.NoteWin', {
 		flex : 1,
 		autoScroll : true,
 		columns : [ {
-			text : 'IdText',
-			dataIndex : 'idText',
+			text : 'Text Id',
+			dataIndex : 'textId',
 			minWidth : 100,
 			hidden : true
 		}, {
@@ -44,27 +44,27 @@ Ext.define('CapsPay.view.mainview.batch.timecards.NoteWin', {
 			minWidth : 100,
 			hidden : true
 		}, {
-			text : 'Update Count',
-			dataIndex : 'updateCount',
-			minWidth : 100,
-			hidden : true
-		}, {
 			text : 'Note',
 			dataIndex : 'note',
 			minWidth : 350,
 			flex : 1
 		}, {
+			text : 'Update Count',
+			dataIndex : 'updateCount',
+			minWidth : 100,
+			hidden : true
+		}, {
 			text : 'Show On Invoice',
-			dataIndex : 'showOnInvoice',
+			dataIndex : 'isShowOnInvoice',
 			minWidth : 100,
 			hidden : true
 		}, {
 			text : 'Date/time',
-			dataIndex : 'createdDatetime',
+			dataIndex : 'updateDatetime',
 			minWidth : 150
 		}, {
 			text : 'Added by',
-			dataIndex : 'addedBy',
+			dataIndex : 'userId',
 			minWidth : 150
 		} ],
 		bind : {
@@ -80,7 +80,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.NoteWin', {
 			xtype : 'button',
 			text : 'Add note',
 			iconCls : 'save-icon',
-			handler : 'onAddNoteBtnClick'
+			handler : 'onAddNoteBtnClick',
+			hidden : true
 		}, {
 			xtype : 'button',
 			text : 'Refresh List',

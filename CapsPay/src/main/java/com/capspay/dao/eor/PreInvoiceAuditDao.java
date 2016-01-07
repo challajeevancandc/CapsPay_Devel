@@ -2,6 +2,7 @@ package com.capspay.dao.eor;
 
 import java.util.List;
 
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 
@@ -16,5 +17,7 @@ public interface PreInvoiceAuditDao {
 	public Integer finalizeInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode);
 	
 	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId);
+	
+	public List<NoteDto> getInvoiceNotes(Long invoiceGroupId);
 
 }
