@@ -30,7 +30,7 @@ public class ClientBillingPool implements Serializable {
 	private String description;
 
 	@Column(name = "Is_Active")
-	private String isActive;
+	private Integer isActive;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -76,11 +76,11 @@ public class ClientBillingPool implements Serializable {
 		this.description = description;
 	}
 
-	public String getIsActive() {
+	public Integer getIsActive() {
 		return isActive;
 	}
 
-	public void setIsActive(String isActive) {
+	public void setIsActive(Integer isActive) {
 		this.isActive = isActive;
 	}
 
