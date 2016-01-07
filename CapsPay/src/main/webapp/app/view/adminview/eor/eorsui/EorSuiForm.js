@@ -98,7 +98,6 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiForm', {
 		items : [ {
 			xtype : 'filefield',
 			fieldLabel : 'Choose file',
-			msgTarget : 'side',
 			allowBlank : true,
 			buttonText : 'Choose File...',
 			maxWidth : 400,

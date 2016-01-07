@@ -100,7 +100,6 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 		items : [ {
 			xtype : 'filefield',
 			fieldLabel : 'Choose file',
-			msgTarget : 'side',
 			allowBlank : true,
 			buttonText : 'Choose File...',
 			maxWidth : 400,

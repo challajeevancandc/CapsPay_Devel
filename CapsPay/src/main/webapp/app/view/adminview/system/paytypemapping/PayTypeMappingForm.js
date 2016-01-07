@@ -19,7 +19,6 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 	//labelWidth:150
 	},
 	fieldDefaults : {
-		// msgTarget: 'side',
 		maxWidth : 500,
 		anchor : '100%',
 		labelWidth : 200,

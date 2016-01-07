@@ -20,7 +20,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		labelWidth : 100
 	},
 	fieldDefaults : {
-		msgTarget : 'side',
 		anchor : '100%',
 		labelAlign : 'top',
 		labelSeparator : ''
@@ -335,7 +334,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			maxWidth : 120,
 			margin : '0 0 0 10',
 			reference : 'txtVendorNumber',
-			name : 'vendorNumber'
+			name : 'vendorNumber',
+			listeners : {
+				change : 'onVendorNumberChange',
+				specialkey : 'onVendorNumberEnterClick'
+			}
 		},
 		{
 			xtype : 'button',

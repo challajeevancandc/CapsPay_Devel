@@ -17,7 +17,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 		pack : 'start'
 	},
 	fieldDefaults : {
-		//msgTarget : 'side',
 		anchor : '100%',
 		labelAlign : 'top',
 		labelWidth : 100,

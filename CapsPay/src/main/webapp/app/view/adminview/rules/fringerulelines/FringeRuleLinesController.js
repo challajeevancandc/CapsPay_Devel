@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			});
 			fringeLineStore.load();
 		}
+		me.enableDisableButtons(false);
 	},
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
@@ -249,7 +250,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 				fringeRuleLineDetailDto[i].fringeLineDetailId = null;
 			}
 		// code to copy record
-		me.showConfirmation('Confirm that you want to duplicate this row"?', 'Confirm',Helper.COPY_OPERATION,
+		me.showConfirmation('Confirm that you want to duplicate this row?', 'Confirm',Helper.COPY_OPERATION,
 				me.lookupReference('fringeRuleLinesGrid'),me.lookupReference('fringeRuleLinesForm').getForm(), me.formFieldValues);
 	},
 	
@@ -319,47 +320,71 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		me.reloadGrid(me.lookupReference('fringeRuleLinesGrid'), me.lookupReference('fringeRuleLinesForm'));
 	},
 	
-	onFindVendorBtnClick : function(btn){
-    	//open vendor name search window
-		var me = this ;
+    onVendorNumberChange : function(field, newValue, oldValue) {
+		var me = this;
+		if (newValue.length <= 0) {
+			me.lookupReference('txtVendorName').setValue('');
+			me.lookupReference('txtVendorId').setValue('');
+			me.lookupReference('txtVendorNumber').setValue('');
+		}
+	},
+	onFindVendorBtnClick : function(btn) {
+		//To Open the vendor search window and populate vendor list
+		var me = this;
+		me.fetchVendorList();
+	},	
+	
+	onVendorNumberEnterClick : function(button, e, options) {
+		var me = this;
+    	if(e.getKey() == e.ENTER) { 
+    		me.fetchVendorList();
+    	}
+    },
+    
+    fetchVendorList : function() {
+    	//To Open the vendor search window
+		var me = this;
 		var vendorSearchWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow');
-    	var vendorSearchViewController = vendorSearchWindow.getController();
-    	var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		if(me.lookupReference('txtVendorNumber').getValue()){
-			if(me.lookupReference('txtVendorNumber').getValue().trim() != '') {
+		var vendorSearchViewController = vendorSearchWindow.getController();
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+			if (me.lookupReference('txtVendorNumber').getValue().trim() != '') {
 				vendorSearchViewController.lookupReference('txtVendorNumber').setValue(me.lookupReference('txtVendorNumber').getValue());
 				var vendorSearchStore = vendorSearchViewController.getStore('vendorSearchList');
 				vendorSearchStore.getProxy().setExtraParams({
 					'eorId' : eorCmb.getValue(),
 					'vendorNumber' : me.lookupReference('txtVendorNumber').getValue().trim()
 				});
-				vendorSearchStore.load(function(records,operation,success){
-					if(success){
-						if(vendorSearchStore.getCount() == 0){
-							Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
+				vendorSearchStore.load(function(records,operation,success) {
+					if (success) {
+						if (vendorSearchStore.getCount() == 0) {
+							Helper.showMessage('Error','No Vendors found for me criteria.',null,Ext.MessageBox.ERROR);
+						} else if(vendorSearchStore.getCount() == 1) {
+							var selectedRecord = vendorSearchStore.getAt(0);
+							me.lookupReference('txtVendorNumber').setValue(selectedRecord.get('vendorNumber'));
+							me.lookupReference('txtVendorName').setValue(selectedRecord.get('vendorName'));
+							me.lookupReference('txtVendorId').setValue(selectedRecord.get('vendorId'));
+							// close the window
+							vendorSearchWindow.destroy();
 						}
 					}
 				});
 			}
-		}
     	// pass parent controller to pop up window
 		vendorSearchViewController.parentViewController = me;
-    } ,
-    
+    },
     isValidContent : function() {
     	var me = this;
-		var payToEmployeeCheckBox = me.lookupReference('payToEmployeeCheckBox');
-		var billToClientCheckBox = me.lookupReference('billToClientCheckBox');
+		var payToEmployee = me.lookupReference('payToEmployeeCheckBox').getValue() ? 1 : 0 ;
+		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0 ;
 		var payTypeCodeField = me.lookupReference('payTypeCodeField');
 		var fringeTypeCombo = me.lookupReference('fringeTypeCombo');
-		var includeHolidayCheckBox = me.lookupReference('includeHolidayCheckBox');
-		var includeVacationCheckBox = me.lookupReference('includeVacationCheckBox');
-		var includeGrossCheckBox = me.lookupReference('includeGrossCheckBox');
-//		var includeNpCheckBox = me.lookupReference('includeNpCheckBox');
+		var includeHoliday = me.lookupReference('includeHolidayCheckBox').getValue() ? 1 : 0 ;
+		var includeVacation = me.lookupReference('includeVacationCheckBox').getValue() ? 1 : 0 ;
+		var includeGross = me.lookupReference('includeGrossCheckBox').getValue() ? 1 : 0 ;
 		var fringeAmountField = me.lookupReference('fringeAmountField');
 		var txtVendorNumber = me.lookupReference('txtVendorNumber');
 				
-		if((payToEmployeeCheckBox.getValue() != 1) && ((txtVendorNumber.getRawValue().length > 0) && (me.lookupReference('vendorId').getValue() < 1))) {
+		if((payToEmployee != 1) && ((txtVendorNumber.getRawValue().length > 0) && (me.lookupReference('txtVendorId').getValue() < 1))) {
 			Helper.showMessage('Error',"You must select a valid Vendor Number",null,Ext.MessageBox.ERROR);
 			fringeAmountField.focus();
 			return false;
@@ -371,30 +396,48 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			return false;
 		}
 		
-		if((includeHolidayCheckBox.getValue() != 1) && (includeVacationCheckBox.getValue() != 1) && (includeGrossCheckBox.getValue() != 1)) {
+		if((includeHoliday != 1) && (includeVacation != 1) && (includeGross != 1)) {
 			Helper.showMessage('Error',"You must include at least one type of payment",null,Ext.MessageBox.ERROR);
-			includeHolidayCheckBox.focus();
+			me.lookupReference('includeHolidayCheckBox').focus();
 			return false;
 		}
 		
-		if((payToEmployeeCheckBox.getValue() == 1) && (!payTypeCodeField.getRawValue().trim().startsWith("FR-"))) {
+		if((payToEmployee == 1) && (!payTypeCodeField.getRawValue().trim().startsWith("FR-"))) {
 			Helper.showMessage('Error',"Pay Type Code must start with 'FR-'",null,Ext.MessageBox.ERROR);
 			payTypeCodeField.focus();
 			return false;
 		}
 		
-		if((payToEmployeeCheckBox.getValue() == 1) && (payTypeCodeField.getRawValue().trim().length < 1)) {
+		if((payToEmployee == 1) && (payTypeCodeField.getRawValue().trim().length < 1)) {
 			Helper.showMessage('Error','You must enter a Pay Type Code for an Employee Fringe.',null,Ext.MessageBox.ERROR);
 			payTypeCodeField.focus();
 			return false;
 		}
 		
-		if((payToEmployeeCheckBox.getValue() == 1) && (billToClientCheckBox.getValue() == 1)) {
+		if((payToEmployee == 1) && (billToClient == 1)) {
 			Helper.showMessage('Error',"You cannot check both 'pay to employee' and 'bill to client'",null,Ext.MessageBox.ERROR);
 			fringeTypeCombo.focus();
 			return false;
 		}
     	
 		return true;
-    }
+    },
+    
+    // used this viewmodel initialization function to disable the save
+	// button when viewmodel is initializing
+	initViewModel : function(viewModel) {
+		var me = this;
+		me.enableDisableButtons(true);
+	},
+	enableDisableButtons : function(isEnabled) {
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
+		if (saveBtn != undefined) {
+			saveBtn.setDisabled(isEnabled);
+		}
+		if (refreshBtn != undefined) {
+			refreshBtn.setDisabled(isEnabled);
+		}
+	}
 });
