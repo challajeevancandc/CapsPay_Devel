@@ -15,15 +15,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 	autoScroll : true,
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor'// ,
-	// labelWidth : 150
+		layout : 'anchor'
 	},
 	fieldDefaults : {
-		msgTarget : 'side',
-		// anchor : '100%',
 		labelAlign : 'top',
 		labelSeparator : ''
-	// labelStyle: 'font-weight:bold'
 	},
 	items : [
 			 {

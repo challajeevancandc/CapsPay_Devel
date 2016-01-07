@@ -16,11 +16,9 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 //		labelWidth:150
 	},
 	fieldDefaults: {
-        //msgTarget: 'side',
         anchor:'100%',
         labelSeparator : '',
         labelAlign : 'top'
-//        labelStyle: 'font-weight:bold'
     },
 	items:[{
 		xtype : 'container',
@@ -49,7 +47,6 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			name : 'setName',
 			maxLength : 45,
 			maxWidth : 300,
-			msgTarget: 'side',
 			width : '100%',
 			allowBlank:false
 		}

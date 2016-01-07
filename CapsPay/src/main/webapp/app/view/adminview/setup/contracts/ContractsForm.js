@@ -41,7 +41,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Contract Name',
 		maxLength : 128,
-		msgTarget: 'side',
 		allowBlank : false,
 		vtype : 'spaceNotAllowed',
 		name : 'contractName',
@@ -50,7 +49,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		allowBlank : false,
-		msgTarget: 'side',
 		name : 'description',
 		vtype : 'spaceNotAllowed',
 		reference : 'description'

@@ -17,7 +17,6 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		labelSeparator : ''
 	},
 	fieldDefaults : {
-		msgTarget : 'side',
 		anchor : '100%'
 	},
 	items : [

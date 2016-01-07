@@ -18,7 +18,6 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 						layout : 'anchor'
 					},
 					fieldDefaults : {
-						// msgTarget : 'side',
 						labelWidth : 150,
 						labelSeparator : '',
 						anchor : '100%'
