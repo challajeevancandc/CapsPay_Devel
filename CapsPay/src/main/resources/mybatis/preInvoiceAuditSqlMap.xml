@@ -6,7 +6,13 @@
 
 	<select id="getPreInvoiceAuditList" resultType ="com.capspay.dto.eor.PreInvoiceAuditDto" parameterType = "java.util.Map">
 	
-		EXEC capspay.usp_preinvoice_list #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{loginUserId}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit};
+		EXEC capspay.usp_preinvoice_list #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{loginUserId}, #{batchStatus}, #{invoiceGroupStatus}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit};
+		
+	</select>
+	
+	<select id="getPreInvoiceAuditListCount" resultType ="java.lang.Integer" parameterType = "java.util.Map">
+	
+		EXEC capspay.usp_preinvoice_list #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{loginUserId}, #{batchStatus}, #{invoiceGroupStatus}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit};
 		
 	</select>
 	

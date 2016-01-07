@@ -15,6 +15,7 @@ import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.utils.ResponseList;
 
 @RestController
 public class PreInvoiceAuditController extends ErrorHandlingController {
@@ -26,9 +27,12 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/preInvoiceAuditController/getPreInvoiceAuditList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) throws Exception {
+	public ResponseList<List<PreInvoiceAuditDto>>  getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize, String batchStatus, String invoiceGroupStatus) throws Exception {
 		logger.info("PreInvoiceAuditController -> getPreInvoiceAuditList");
-		return preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit);
+		List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, batchStatus, invoiceGroupStatus);
+		Integer totalRecords = this.preInvoiceAuditService.getPreInvoiceAuditListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, batchStatus, invoiceGroupStatus);
+		ResponseList<List<PreInvoiceAuditDto>> response = new ResponseList<List<PreInvoiceAuditDto>>(preInvoiceAuditDtoList, totalRecords, true);
+		return response;
 	}
 	
 	@RequestMapping(value = "/preInvoiceAuditController/updateDueDateOfInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")

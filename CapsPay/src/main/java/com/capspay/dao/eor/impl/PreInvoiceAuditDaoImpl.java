@@ -31,7 +31,8 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) {
+	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchStatus, String invoiceGroupStatus) {
+		
 		logger.info("PreInvoiceAuditDaoImpl -> getPreInvoiceAuditList");
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("eorId", eorId);
@@ -42,6 +43,8 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
 		parameters.put("loginUserId", loginUserId);
+		parameters.put("batchStatus", null);
+		parameters.put("invoiceGroupStatus", null);
 		
 		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == "") {
 			parameters.put("searchStartDate", null);
@@ -55,23 +58,13 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			parameters.put("searchEndDate", searchEndDate);
 		}
 		parameters.put("pageOffset", pageOffset);
-		parameters.put("pageLimit", 300);
+		parameters.put("pageLimit", pageLimit);
 		
-		/*System.out.println("eorId "+eorId);
-		System.out.println("invoiceGroupId "+invoiceGroupId);
-		System.out.println("invoiceNumber "+ invoiceNumber);
-		System.out.println("batchId "+ batchId);
-		System.out.println("officeId "+ officeId);
-		System.out.println("clientId "+ clientId);
-		System.out.println("projectId "+ projectId);
-		System.out.println("loginUserId "+ loginUserId);
-		System.out.println("searchStartDate "+ searchStartDate);
-		System.out.println("searchEndDate "+ searchEndDate);
-		System.out.println("pageOffset "+ pageOffset);
-		System.out.println("pageLimit "+ pageLimit);*/
 		List<PreInvoiceAuditDto> preInvoiceList = sessionTemplate.selectList("preInvoiceAuditSqlMap.getPreInvoiceAuditList", parameters);
 		return preInvoiceList;
 	}
+	
+	
 	
 	@Override
 	public Integer updateDueDateOfInvoiceGroup(String payDate,Integer updateUser, Long invoiceGroupId) {
@@ -97,6 +90,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	@Override
 	public Integer finalizeInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode) {
 		logger.info("PreInvoiceAuditDaoImpl -> finalizeInvoiceGroup");
+		
 		Query query = entityManager.createNativeQuery("EXEC capspay.usp_finalize_invoice_group :invoiceGroupId, :updateUser, :procedureReturnCode");
 		query.setParameter("invoiceGroupId", invoiceGroupId);
 		query.setParameter("updateUser", updateUser);
@@ -116,6 +110,42 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceNotes");
 		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceNotes", invoiceGroupId);
 	}
+	
+	@Override
+	public Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchStatus, String invoiceGroupStatus) {
+		logger.info("PreInvoiceAuditDaoImpl -> getPreInvoiceAuditList");
+		
+		Integer preInvoiceAuditListCount = 0;
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("eorId", eorId);
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("invoiceNumber", invoiceNumber);
+		parameters.put("batchId", batchId);
+		parameters.put("officeId", officeId);
+		parameters.put("clientId", clientId);
+		parameters.put("projectId", projectId);
+		parameters.put("loginUserId", loginUserId);
+		parameters.put("batchStatus", null);
+		parameters.put("invoiceGroupStatus", null);
+		
+		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == "") {
+			parameters.put("searchStartDate", null);
+		} else {
+			parameters.put("searchStartDate", searchStartDate);
+		}
+		
+		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == "") {
+			parameters.put("searchEndDate", null);
+		} else {
+			parameters.put("searchEndDate", searchEndDate);
+		}
+		parameters.put("pageOffset", null);
+		parameters.put("pageLimit", null);
+		
+		preInvoiceAuditListCount =  sessionTemplate.selectOne("preInvoiceAuditSqlMap.getPreInvoiceAuditListCount", parameters);
+		return preInvoiceAuditListCount;
+	}
+
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;

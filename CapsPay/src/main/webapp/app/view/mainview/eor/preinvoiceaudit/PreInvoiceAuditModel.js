@@ -16,8 +16,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel',
 					autoLoad : false,
 					autoDestroy : true,
 					remoteSort : false,
-					pageLimit : 100,//Helper.getDefaultPageSize(),
-					pageOffset : 0,
+					pageSize : 100,//Helper.getDefaultPageSize(),
+					startIndex : 0,
 					remoteFilter : false,
 					/*sorters : [ {
 						property : 'glAccount',
@@ -26,9 +26,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel',
 					proxy : {
 						type : 'ajax',
 						url : 'preInvoiceAuditController/getPreInvoiceAuditList',
-						simpleSortMode : false,
-						startParam : 'pageOffset',
-						limitParam : 'pageLimit',
+						simpleSortMode : true,
+						startParam : 'startIndex',
+						limitParam : 'pageSize',
+						sortParam : 'sortColumn',
+						directionParam : 'sortDirection',
 						actionMethods : {
 							read : 'GET'
 						},
@@ -40,6 +42,37 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel',
 						}
 					}
 				},
+				/*preInvoiceGroupList : {
+					model : 'CapsPay.model.eor.PreInvoice',
+					autoLoad : false,
+					autoDestroy : true,
+					remoteSort : false,
+					pageSize : 100,//Helper.getDefaultPageSize(),
+					startIndex : 0,
+					remoteFilter : true,
+					sorters : [ {
+						property : 'glAccount',
+						direction : 'asc'
+					} ],
+					proxy : {
+						type : 'ajax',
+						url : 'glAccountController/getGLAccountList',
+						simpleSortMode : true,
+						startParam : 'startIndex',
+						limitParam : 'pageSize',
+						sortParam : 'sortColumn',
+						directionParam : 'sortDirection',
+						actionMethods : {
+							read : 'GET'
+						},
+						jsonData : true,
+						reader : {
+							type : 'json',
+							rootProperty : 'data',
+							totalProperty : 'total'
+						}
+					}
+				},*/
 				preInvoiceOfficeComboList : {
 					model : 'CapsPay.model.eor.PreInvoice',
 					autoLoad : false,

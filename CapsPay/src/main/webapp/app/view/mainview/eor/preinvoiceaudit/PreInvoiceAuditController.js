@@ -241,6 +241,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							return 'bw-grid-open';
 					},
 					fetchPreInvoiceGroupList : function() {
+						debugger;
 						var me = this;
 						var currentForm = me.lookupReference('panelPreInvoiceSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
@@ -249,7 +250,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 
 						if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
 							var preInvoiceGroupListStore = me.getStore('preInvoiceGroupList');
-							preInvoiceGroupListStore.getProxy().jsonData = true;
+							//preInvoiceGroupListStore.getProxy().jsonData = true;
 							preInvoiceGroupListStore.getProxy().setExtraParams({
 												'eorId' : eorId,
 												'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
@@ -259,6 +260,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 												'clientId' : currentForm.isFromAllClients ? null : clienHeaderId,
 												'projectId' : currentForm.isFromAllProjects ? null : projectHeaderId,
 												'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper .getLoginUserId() : null,
+												'batchStatus' : null,
+												'invoiceGroupStatus' : null,
 												'searchStartDate' : currentForm.fromPayDate,
 												'searchEndDate' : currentForm.toPayDate
 											});
