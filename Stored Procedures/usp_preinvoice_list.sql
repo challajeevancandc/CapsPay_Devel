@@ -131,8 +131,8 @@ AS
                                     @p_Ig_Status)
                            AND (@p_batch_status IS NULL
                                  OR pb.batch_status = @p_batch_status)
+                ORDER BY ig.Invoice_Group_Id DESC OFFSET @p_PageOffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
 
-                --ORDER BY ig.Invoice_Group_Id DESC OFFSET @p_PageOffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
                 CREATE INDEX ix_tmp_ig_list
                   ON #tmp_ig_list(invoice_group_id)
 
