@@ -43,11 +43,11 @@ public class RoleSecurablesMapping implements Serializable {
 	private Date updateDatetime;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "idSecurity_securable", insertable = false, updatable = false)
+	@JoinColumn(name = "Security_Securable_Id", insertable = false, updatable = false)
 	Securable securable;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "idSecurity_role", insertable = false, updatable = false)
+	@JoinColumn(name = "Security_Role_Id", insertable = false, updatable = false)
 	Role role;
 
 	public Integer getSecurableRoleId() {
