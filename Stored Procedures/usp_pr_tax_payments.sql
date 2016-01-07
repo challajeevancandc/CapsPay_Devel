@@ -44,8 +44,8 @@ AS
                                            tt.mastertax_code AS mastertaxCode,
                                            MIN(pt.pay_year_month) AS fromPayYearMonth,
                                            MAX(pt.pay_year_month) AS toPayYearMonth,
-                                           CONVERT(FLOAT, SUM(pt.amount_calculated_on)) AS calculatedOn,
-                                           CONVERT(FLOAT, SUM(pt.amount)) AS taxWithheld
+                                           SUM(pt.amount_calculated_on) AS calculatedOn,
+                                           SUM(pt.amount) AS taxWithheld
                            FROM            CapsPay.ps_eor_tax pt
                            INNER JOIN      CapsPay.tc_timecard_header tch ON tch.timecard_header_id = pt.timecard_header_id
                                                                              AND tch.is_deleted = 0
@@ -74,6 +74,11 @@ AS
                             tt.description,
                             tt.mastertax_code) AS a
           LEFT OUTER JOIN paid_taxes paid ON a.taxtypeid = paid.tax_type_id
+          ORDER           BY
+            state,
+            mastertaxcode,
+            taxtype,
+            description
       END TRY
 
       BEGIN CATCH
