@@ -123,6 +123,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			minWidth : 80,
 			width : 90,
 			hidden : true,
+			renderer:  Ext.util.Format.numberRenderer('0.0000'),
 			// flex : 1,
 			dataIndex : 'minimumUnits'
 		},{
@@ -130,6 +131,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			minWidth : 80,
 			width : 90,
 			hidden : true,
+			renderer:  Ext.util.Format.numberRenderer('0.0000'),
 			// flex : 1,
 			dataIndex : 'maximumUnits'
 		},{
@@ -137,6 +139,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			minWidth : 80,
 			width : 90,
 			hidden : true,
+			renderer:  Ext.util.Format.numberRenderer('0.0000'),
 			// flex : 1,
 			dataIndex : 'maximumUnitsDaily'
 		},{
@@ -144,6 +147,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			minWidth : 80,
 			width : 90,
 			hidden : true,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			dataIndex : 'capDaily'
 		},{
@@ -151,6 +155,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			minWidth : 80,
 			width : 90,
 			hidden : true,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			dataIndex : 'capEpisode'
 		},{
@@ -158,6 +163,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			minWidth : 80,
 			width : 90,
 			hidden : true,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			dataIndex : 'capProject'
 		},{
@@ -165,8 +171,18 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			minWidth : 80,
 			width : 90,
 			hidden : true,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			dataIndex : 'capAnnual'
+		},
+		{
+			text : 'Cap Annual Per Client',
+			minWidth : 150,
+			width : 150,
+			hidden : true,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			// flex : 1,
+			dataIndex : 'capAnnualPerClient'
 		},{
 			text : 'Tk1 Val',
 			minWidth : 80,
