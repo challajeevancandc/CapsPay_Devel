@@ -118,12 +118,24 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		}
 	},
 	onFindVendorBtnClick : function(btn) {
-		//To Open the vendor search window
+		//To Open the vendor search window and populate vendor list
+		var me = this;
+		me.fetchVendorList();
+	},	
+	
+	onVendorNumberEnterClick : function(button, e, options) {
+		var me = this;
+    	if(e.getKey() == e.ENTER) { 
+    		me.fetchVendorList();
+    	}
+    },
+    
+    fetchVendorList : function() {
+    	//To Open the vendor search window
 		var me = this;
 		var vendorSearchWindow = Ext.create('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendorSearchWindow');
 		var vendorSearchViewController = vendorSearchWindow.getController();
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		if (me.lookupReference('txtVendorNumber').getValue()) {
 			if (me.lookupReference('txtVendorNumber').getValue().trim() != '') {
 				vendorSearchViewController.lookupReference('txtVendorNumber').setValue(me.lookupReference('txtVendorNumber').getValue());
 				var vendorSearchStore = vendorSearchViewController.getStore('vendorSearchList');
@@ -135,14 +147,20 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 					if (success) {
 						if (vendorSearchStore.getCount() == 0) {
 							Helper.showMessage('Error','No Vendors found for me criteria.',null,Ext.MessageBox.ERROR);
+						} else if(vendorSearchStore.getCount() == 1) {
+							var selectedRecord = vendorSearchStore.getAt(0);
+							me.lookupReference('txtVendorNumber').setValue(selectedRecord.get('vendorNumber'));
+							me.lookupReference('txtVendorName').setValue(selectedRecord.get('vendorName'));
+							me.lookupReference('txtVendorId').setValue(selectedRecord.get('vendorId'));
+							// close the window
+							vendorSearchWindow.destroy();
 						}
 					}
 				});
 			}
-		}
     	// pass parent controller to pop up window
 		vendorSearchViewController.parentViewController = me;
-	},	
+    },
 	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {

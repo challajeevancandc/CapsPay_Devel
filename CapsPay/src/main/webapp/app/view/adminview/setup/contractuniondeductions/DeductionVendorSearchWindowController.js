@@ -12,7 +12,6 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendor
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-//			me.parentViewController.lookupReference('contractUnionDeductionForm').loadRecord(selectedRecord);
 			me.parentViewController.lookupReference('txtVendorNumber').setValue(selectedRecord.get('vendorNumber'));
 			me.parentViewController.lookupReference('txtVendorName').setValue(selectedRecord.get('vendorName'));
 			me.parentViewController.lookupReference('txtVendorId').setValue(selectedRecord.get('vendorId'));
