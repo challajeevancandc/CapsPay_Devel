@@ -24,23 +24,23 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		var fourthQtr = this.lookupReference('fourthQtr');
 		
 		if (ytdCalculation.getValue() == true) {
-			taxQuarter = 1;
+			taxQuarter = 5;
 			this.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue()+'12');
 		} 
 		else if (firstQtr.getValue() != false) {
-			taxQuarter = 2;
+			taxQuarter = 1;
 			this.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue()+'03');
 		}
 		else if (secondQtr.getValue() != false) {
-			taxQuarter = 3;
+			taxQuarter = 2;
 			this.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue()+'06');
 		}
 		else if (thirdQtr.getValue() != false) {
-			taxQuarter = 4;
+			taxQuarter = 3;
 			this.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue()+'09');
 		}
 		else if (fourthQtr.getValue() != false) {
-			taxQuarter = 5;
+			taxQuarter = 4;
 			this.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue()+'12');
 		}
 		
