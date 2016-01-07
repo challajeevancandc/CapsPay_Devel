@@ -197,13 +197,13 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										},
 										queryMode : 'local',
 										forceSelection : true,
-										valueField : 'hireLocationCode',
+										valueField : 'hireLocationId',
 										displayField : 'hireLocationName',
 										reference : 'hireLocationNameCmb',
-										name : 'idunionJurisdiction',
+										name : 'hireLocationId'/*,
 										listeners : {
 											change : 'onHireLocationSelect'
-										}
+										}*/
 									},
 									{
 										xtype : 'combo',
@@ -238,25 +238,25 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 
 										fieldLabel : 'On Producer Week',
 										labelWidth : 100,
-										name : 'onProducerWeek'
+										name : 'isOnProducerWeek'
 									},
 									{
 										fieldLabel : 'Overtime Exempt',
 										labelWidth : 100,
 										margin : '0 0 0 10',
-										name : 'overtimeExempt'
+										name : 'isOvertimeExempt'
 									},
 									{
 										fieldLabel : 'Allow Pay Below Scale',
 										labelWidth : 130,
 										margin : '0 0 0 10',
-										name : 'allowPayBelowScale'
+										name : 'isAllowPayBelowScale'
 									},
 									{
 										fieldLabel : 'Pay Exp. on Sep. Check',
 										labelWidth : 130,
 										margin : '0 0 0 10',
-										name : 'payExpSepCheck'
+										name : 'isPayExpenseSepCheck'
 									}, {
 										fieldLabel : 'Active',
 										margin : '0 0 0 10',
@@ -416,6 +416,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 											editor : {
 												xtype : 'checkbox',
 												reference : 'cbIsPayPremiumOT',
+												name : 'isPayPremiumOT',
 												cls : 'x-grid-checkheader-editor'
 											}
 										},

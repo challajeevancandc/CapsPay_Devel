@@ -414,7 +414,7 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
     onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			//Getting the current form object
-//			Helper.showProgressWin('Loading...','Please wait...');
+			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store feeTypeId
 			this.projectEmployeeId = selectedRecord.get('projectEmployeeId');
@@ -439,6 +439,7 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 				projectEmployeeId : selectedRecord.get('projectEmployeeId')
 			});
 			projectEmployeeOccupationStore.load();
+			Ext.MessageBox.hide();
 			/*projectEmployeeOccupationStore.load(function(records,operation,success) {
 				if (success) {
 					if (records.length > 0) {
@@ -590,16 +591,18 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 	
 	
 	onSaveBtnClick : function() {
-		this.currentForm = this.lookupReference('projectEmployeeForm');
-		this.currentGrid = this.lookupReference('projectEmployeeGrid');
-		var formFieldValues = this.prepareRequestObject();
+		var me = this;
+		me.currentForm = me.lookupReference('projectEmployeeForm');
+		me.currentGrid = me.lookupReference('projectEmployeeGrid');
+		var formFieldValues = me.prepareRequestObject();
 		//Mixin - function to save the form
-		if (this.currentForm.isValid()) {
+		if (me.currentForm.isValid()) {
 			if (formFieldValues.projectEmployeeId != null && formFieldValues.projectEmployeeId != '') { // update the record
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
+			me.lookupReference('occupationListGrid').getStore().removeAll();
 		}
 	},
 	
@@ -621,7 +624,8 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 		for (var i = 0; i < projectEmployeeOccupationStore.data.items.length; i++) {
 			
 			var record = projectEmployeeOccupationStore.data.items[i].getData();//projectEmployeeOccupationStore.data.items[i];
-			
+			record.isPayPremiumOT = this.lookupReference('cbIsPayPremiumOT').getValue() ? 1 : 0;
+			record.updateDatetime = null;
 			projectEmployeeOccupationDtoList.push(record);
 		}
 		formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;

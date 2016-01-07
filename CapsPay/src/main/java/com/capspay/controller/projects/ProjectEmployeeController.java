@@ -76,7 +76,12 @@ public class ProjectEmployeeController extends ErrorHandlingController {
     public @ResponseBody
     ProjectEmployeeDto saveOrUpdateProjectEmployee(@RequestBody ProjectEmployeeDto projectEmployeeDto) throws Exception {
 		logger.info("ProjectEmployeeController -> saveOrUpdateProjectEmployee");
-		return projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto);
+		try {
+			projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto);	
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return projectEmployeeDto;
     }
     
     public void setProjectEmployeeService(ProjectEmployeeService projectEmployeeService) {
