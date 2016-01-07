@@ -94,7 +94,7 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 		rowEditing.cancelEdit();
 		 // Create a model instance
         var newOccupation = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation', {
-//        	projectEmployeeOccupationId : 0
+        	projectEmployeeOccupationId : 0
         });
         this.isNewRecord = true;
         this.newRecordId = newOccupation.get('projectEmployeeOccupationId');
@@ -212,6 +212,109 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 		}
 		this.addOccupationBtnClick();
 		return true;
+		
+	},
+	
+	onRateUnitSelect : function() {
+//		this.setOTFields();
+	},
+	
+	setOTFields : function() {
+		var visPremPay = false;
+		var visScaleOtPay = false;
+//		var visHourlyPay = false;
+		var tempHideGtyInd = false;
+		
+		var contractUnoinSchedule = this.lookupReference('contractUnoinScheduleCmb');
+		var rateUnits = this.lookupReference('cmbRateUnits');
+		
+		if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') != null)) {
+			if (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') == 1) {
+				tempHideGtyInd = true;
+			}
+		}
+		if (tempHideGtyInd) {
+			var tempGty = contractUnoinSchedule.getSelectedRecord().get('guaranteeHours');
+			if (tempGty > 24) {
+				rateUnits.setValue('W');
+			} else {
+				if (rateUnits.getValue() == 'W') {
+					rateUnits.setValue('D');
+				}
+			}
+		}
+		
+		if (Helper.isCommercialClient() && Helper.isCommercialProject()) {
+			
+			if (contractUnoinSchedule.getValue() != null) {
+				if (contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1) {
+					visScaleOtPay = true;
+				}
+			} else {
+				if ((Helper.getCurrentProjectData() != null) 
+						&& (Helper.getCurrentProjectData().isIgnorePremiumOT != 1)) {
+					visPremPay = true;
+				}
+			}
+		} else {
+			if ((contractUnoinSchedule.getValue() != null) 
+					&& (contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') != null) 
+					&& (contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1))  {
+				visScaleOtPay = true;
+			}
+			if ((rateUnits.getValue() != null) 
+					&& (rateUnits.getValue() == 'W')) {
+				visHourlyPay = true;
+			}
+		}
+		
+		if (visPremPay) {
+			this.lookupReference('isPayPremiumOTColumn').show();
+			this.lookupReference('payPremiumOTBasedOnColumn').show();
+			this.lookupReference('distantPayPremiumOTBasedOnColumn').show();
+		} else {
+			this.lookupReference('isPayPremiumOTColumn').hide();
+			this.lookupReference('payPremiumOTBasedOnColumn').hide();
+			this.lookupReference('distantPayPremiumOTBasedOnColumn').hide();
+		}
+		
+		if (visScaleOtPay) {
+			this.lookupReference('hourlyOTRateColumn').show();
+			this.lookupReference('distantHourlyOTRateColumn').show();
+		} else {
+			this.lookupReference('hourlyOTRateColumn').hide();
+			this.lookupReference('distantHourlyOTRateColumn').hide();
+		}
+		
+		/*if (visHourlyPay) {
+			this.lookupReference('hourlyPayRateColumn').show();
+			this.lookupReference('distantHourlyPayRateColumn').show();
+			this.lookupReference('txtHourlyPayRate').setDisabled(false);
+			this.lookupReference('txtDistantHourlyPayRate').setDisabled(false);
+		} else {
+			this.lookupReference('hourlyPayRateColumn').hide();
+			this.lookupReference('distantHourlyPayRateColumn').hide();
+			this.lookupReference('txtHourlyPayRate').setDisabled(true);
+			this.lookupReference('txtDistantHourlyPayRate').setDisabled(true);
+		}*/
+		var columns = this.lookupReference('occupationListGrid').getColumns();
+		for(var i = 0 ; i < columns.length ; i++) {
+			if(rateUnits.getValue() == 'W') {
+				if(columns[this.currentRowIndex,i].dataIndex == 'hourlyPayRate') {
+					columns[this.currentRowIndex,i].getEditor().setDisabled(false);
+				}
+				if(columns[this.currentRowIndex,i].dataIndex == 'distantHourlyPayRate') {
+					columns[this.currentRowIndex,i].getEditor().setDisabled(false);
+				}
+			} else if(rateUnits.getValue() == 'D') {
+				if(columns[this.currentRowIndex,i].dataIndex == 'hourlyPayRate') {
+					columns[this.currentRowIndex,i].getEditor().setDisabled(true);
+				}
+				if(columns[this.currentRowIndex,i].dataIndex == 'distantHourlyPayRate') {
+					columns[this.currentRowIndex,i].getEditor().setDisabled(true);
+				}
+			}
+		}
 		
 	},
 	
@@ -509,10 +612,19 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 		var projectEmployeeForm = me.lookupReference('projectemployeesform').getValues();
 		var formValues = projectEmployeeForm;
 		formValues.projectId = headerProjectCombo.getValue();
+		formValues.clientId = Helper.getCurrentClientData().clientId;
 
-		var projectEmployeeOccupationGrid = me.lookupReference('projectemployeeoccupationform');
-		var currentOccupationList = projectEmployeeOccupationGrid;
+		var projectEmployeeOccupationGrid = me.lookupReference('occupationListGrid');
+		var projectEmployeeOccupationStore = projectEmployeeOccupationGrid.getStore();
 		
+		var projectEmployeeOccupationDtoList = [];
+		for (var i = 0; i < projectEmployeeOccupationStore.data.items.length; i++) {
+			
+			var record = projectEmployeeOccupationStore.data.items[i];
+			
+			projectEmployeeOccupationDtoList.push(record);
+		}
+		formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
 		return formValues;
 	}
 });

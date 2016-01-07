@@ -56,6 +56,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 							layout : 'hbox',
 							items : [
 									{
+										xtype : 'hiddenfield',
+										fieldLabel : 'Employee Id',
+										reference : 'txtEmployeeId',
+										name : 'employeeId'
+									},
+									{
 										xtype : 'customtextfield',
 										fieldLabel : 'Last Name',
 										labelWidth : 130,

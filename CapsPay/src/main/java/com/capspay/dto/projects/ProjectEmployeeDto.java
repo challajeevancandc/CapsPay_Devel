@@ -10,6 +10,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private static final long serialVersionUID = 959953080015790592L;
 
 	private Integer projectEmployeeId;
+	private Integer clientId;
 	private Integer projectId;
 	private Integer employeeId;
 	private Integer contractId;
@@ -84,6 +85,8 @@ public class ProjectEmployeeDto implements Serializable {
 	private String contractName;
 	private String occupationCode;
 
+	private String message;
+	
 	private List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList;
 	
 	public Integer getProjectEmployeeId() {
@@ -92,6 +95,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
+	}
+
+	public Integer getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
 	}
 
 	public Integer getProjectId() {
@@ -660,6 +671,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setOccupationCode(String occupationCode) {
 		this.occupationCode = occupationCode;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
 	}
 
 	public List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationDtoList() {

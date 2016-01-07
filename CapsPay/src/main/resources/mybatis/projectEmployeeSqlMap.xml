@@ -259,4 +259,66 @@
 		        t1.expense_definition_id,
 		        t1.Expense_Taxable;
     </select>
+    
+    <select id="checkProjectEmployeeExists" parameterType="java.util.Map" resultType="java.lang.String">
+    	SELECT  MAX(CONCAT(t2.First_Name, ' ', t2.Last_Name))
+		FROM    CapsPay.Em_Project_Employee t1
+		        INNER JOIN CapsPay.Em_Employee t2 ON t1.Employee_Id = t2.Employee_Id
+		WHERE   t1.Project_Id = #{projectId}
+		        AND t1.Employee_Id = #{employeeId}
+		        AND t1.Contract_Id = #{contractId}
+		        AND t1.Union_Contract_Id = #{contractUnionId}
+		        AND t1.Schedule_Id = #{contractUnionScheduleId}
+		        AND t1.Wcomp_Type_Code = #{workersCompensationType}
+		        AND t1.Is_Deleted = 0
+		        AND t2.Is_Deleted = 0;
+    </select>
+    
+    <select id="checkEmployeeInUse" parameterType="java.lang.Long" resultType="java.lang.String">
+    	SELECT  CONCAT('', MAX(tch.Batch_Id)) AS fnd
+		FROM    CapsPay.Tc_Timecard_Header tch
+		        INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
+		                                          AND pb.Is_Deleted = 0
+		                                          AND tch.Project_Employee_Id = #{projectEmployeeId}
+		                                          AND tch.Is_Deleted = 0
+		UNION
+		SELECT  CONCAT('', MAX(punch_date)) AS fnd
+		FROM    CapsPay.Tc_Timecard_Punch tc_p
+		WHERE   tc_p.Project_Employee_Id = #{projectEmployeeId}
+		        AND tc_p.Is_Deleted = 0
+		ORDER BY fnd DESC
+		        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
+    </select>
+    
+    <update id="deleteEmProjectEmployeeByPrimaryKey" parameterType="java.util.Map">
+    	UPDATE  CapsPay.Em_Project_Employee
+		SET     Is_Deleted = 1 ,
+		        Update_Count = Update_Count + 1 ,
+		        Updated_On = GETDATE() ,
+		        Updated_By = #{updateUser}
+		WHERE   Project_Employee_Id = #{projectEmployeeId};
+    </update>
+    
+    <select id="CheckIsExistingOccupation" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT  COUNT(Occupation_Id)
+		FROM    CapsPay.Em_Occupation
+		WHERE   Project_Employee_Id = #{projectEmployeeId}
+		        AND Is_Deleted = 0
+		        AND Schedule_Occupation_Id = #{contractUnionScheduleOccupationId}
+		        AND Occupation_Id != #{projectEmployeeOccupationId};
+    </select>
+    
+    <select id="checkOccupationInUse" parameterType="java.util.Map" resultType="java.lang.String">
+    	SELECT  MAX(t1.Batch_Id) AS inUse
+		FROM    CapsPay.Tc_Timecard_Header t1
+		        INNER JOIN CapsPay.Pa_Batch t7 ON t7.Batch_Id = t1.Batch_Id
+		                                          AND t7.Is_Deleted = 0
+		        INNER JOIN CapsPay.Em_Project_Employee t2 ON t1.Project_Employee_Id = t2.Project_Employee_Id
+		                                                     AND t2.Is_Deleted = 0
+		        INNER JOIN CapsPay.Em_Occupation t5 ON t5.Occupation_Id = t1.Occupation_Id
+		                                               AND t5.Is_Deleted = 0
+		WHERE   t1.Project_Employee_Id = #{projectEmployeeId}
+		        AND t5.Occupation_Id = #{projectEmployeeOccupationId}
+		        AND t1.Is_Deleted = 0;
+    </select>
 </mapper>

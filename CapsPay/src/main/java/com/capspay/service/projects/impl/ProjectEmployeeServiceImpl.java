@@ -1,5 +1,6 @@
 package com.capspay.service.projects.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -10,11 +11,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
+import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeExpense;
+import com.capspay.model.projects.ProjectEmployeeOccupation;
+import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.ProjectEmployeeService;
 
@@ -26,6 +32,12 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	ProjectEmployeeDao projectEmployeeDao;
+	
+	@Autowired
+	ClientEmployeeDao clientEmployeeDao;
+	
+	@Autowired
+	ClientEmployeeService clientEmployeeService;
 
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer projectEmployeeId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
@@ -105,8 +117,204 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 	}
 	
+	@Override
+	public ProjectEmployeeDto saveOrUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto) throws Exception {
+		logger.info("ProjectEmployeeServiceImpl -> saveOrUpdateProjectEmployee");
+		boolean isOccDeleted = false;
+		int existingOcc =0;
+		try {
+			ProjectEmployee projectEmployee = new ProjectEmployee();
+			// Concurrency Control
+			if (projectEmployeeDto.getProjectEmployeeId() != null && projectEmployeeDto.getProjectEmployeeId() > 0) {
+				projectEmployee = getEntityById(ProjectEmployee.class, projectEmployeeDto.getProjectEmployeeId());
+				checkConcurrencyControl(projectEmployee.getUpdateCount(), projectEmployeeDto.getUpdateCount());
+			}
+			// Save/Update/Delete
+			BeanUtils.copyProperties(projectEmployeeDto, projectEmployee);
+			
+			ClientEmployeeDto clientEmployeeDto = new ClientEmployeeDto();
+			String employeeId = Integer.toString(projectEmployeeDto.getEmployeeId());
+			
+			/*----begin check for employee in different client----*/
+			if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
+				if (employeeId != null && employeeId.length() > 0) {
+					clientEmployeeDto = (ClientEmployeeDto) this.clientEmployeeDao.getOneEmEmployee(Integer.parseInt(employeeId));
+					if (clientEmployeeDto == null) {
+						employeeId = "";
+					} else {
+						if (clientEmployeeDto.getClientId() != projectEmployeeDto.getClientId()) {
+							employeeId = "";
+						}
+					}
+				}
+			}
+			
+			if ((projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) && employeeId.length() < 1) {
+				Long key = (Long) this.clientEmployeeDao.getEmployeeKey(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getLastName(), projectEmployeeDto.getFirstName());
+				if (key == null) {
+					employeeId = "";
+				} else {
+					employeeId = "" + key;
+				}
+				if ((employeeId != null) && (employeeId.length() > 1)) {
+					projectEmployee.setEmployeeId(Integer.parseInt(employeeId));
+				} else {
+					employeeId = "";
+					clientEmployeeDto.setIsCorpInd(0);
+					clientEmployeeDto.setSutaState("CA");
+					clientEmployeeDto.setWorkersCompTypeCode(projectEmployeeDto.getWorkersCompensationType());
+					clientEmployeeDto.setClientId(projectEmployeeDto.getClientId());
+					clientEmployeeDto.setAmEmployeeNumber(projectEmployeeDto.getSsn());
+					clientEmployeeDto.setUpdateUser(projectEmployeeDto.getUpdateUser());
+					
+					String name = (String) this.clientEmployeeDao.checkEmployeeNumber(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn());
+					if ((name == null) || (name.length() == 0)) {
+						clientEmployeeDto = this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
+						if (clientEmployeeDto.getClientEmployeeId() > 0) {
+							employeeId = Integer.toString(clientEmployeeDto.getClientEmployeeId());
+							projectEmployee.setEmployeeId(Integer.parseInt(employeeId));
+						}
+					} else {
+						projectEmployeeDto.setUpdateCount(-1);
+						projectEmployeeDto.setMessage("Error: That SSN is already assigned to "+name);
+						employeeId = "";
+						return projectEmployeeDto;
+					}
+				}
+			}
+			
+			if ((employeeId == null) || (employeeId.length() < 1)) {
+				projectEmployeeDto.setUpdateCount(-2);
+				projectEmployeeDto.setMessage("Employee not found");
+				return projectEmployeeDto;
+			} else {
+				if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
+					String name = (String) this.projectEmployeeDao.checkProjectEmployeeExists(projectEmployeeDto.getProjectId(), projectEmployeeDto.getEmployeeId(), 
+							projectEmployeeDto.getContractId(), projectEmployeeDto.getContractUnionId(), projectEmployeeDto.getContractUnionScheduleId(), projectEmployeeDto.getWorkersCompensationType());
+					if ((name == null) || (name.length() == 0)) {
+						//insert row
+						projectEmployee.setProjectEmployeeId(null);
+						projectEmployee.setUpdateCount(0);
+						projectEmployee.setUpdateDatetime(new Date());
+						projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
+//						if (projectEmployee.getProjectEmployeeId() > 0) {
+//							projectEmployeeDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
+//						}
+						BeanUtils.copyProperties(projectEmployee, projectEmployeeDto);
+						
+					} else {
+						projectEmployeeDto.setUpdateCount(-5);
+						projectEmployeeDto.setMessage("Error: That project employee already exists as: " + name);
+						return projectEmployeeDto;
+					}
+				} else {
+					//update or delete row
+					boolean okToUpdate = true;
+					
+					if (projectEmployeeDto.getDeleted() == 1) {
+						String inUse = (String) this.projectEmployeeDao.checkEmployeeInUse(projectEmployeeDto.getProjectEmployeeId());
+						if ((inUse == null) || (inUse.length() == 0)) {
+							okToUpdate = true;
+						} else {
+							okToUpdate = false;
+							if ((inUse.length() == 10) && (inUse.contains("-"))) {
+								projectEmployeeDto.setUpdateCount(-6);
+								projectEmployeeDto.setMessage("Cannot delete employee - it has card-swipe punches on this date: " + inUse);
+								return projectEmployeeDto;
+							} else {
+								projectEmployeeDto.setUpdateCount(-7);
+								projectEmployeeDto.setMessage("Cannot delete employee - it is in use in batch " + inUse);
+								return projectEmployeeDto;
+							}
+						}
+					}
+					if (okToUpdate) {
+						if (projectEmployeeDto.getDeleted() == 1) {
+							this.projectEmployeeDao.deleteEmProjectEmployeeByPrimaryKey(projectEmployeeDto.getProjectEmployeeId(), projectEmployeeDto.getUpdateUser());
+						} else {
+							projectEmployee.setUpdateCount(projectEmployeeDto.getUpdateCount() + 1);
+							projectEmployee.setUpdateDatetime(new Date());
+							projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
+						}
+					}
+				}
+				BeanUtils.copyProperties(projectEmployee, projectEmployeeDto);
+				
+				if (projectEmployeeDto.getDeleted() != 1) {
+					if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
+						List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList = new ArrayList<ProjectEmployeeOccupationDto>();
+						for (ProjectEmployeeOccupationDto occupationDto : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
+							ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
+							
+							if (occupationDto.getDeleted() == 1) {
+								isOccDeleted = true;
+							}
+							BeanUtils.copyProperties(occupationDto, projectEmployeeOccupation);
+							if ((occupationDto.getContractUnionScheduleOccupationId() != null || occupationDto.getContractUnionScheduleOccupationId() > 0) 
+									&& !isOccDeleted) {
+								projectEmployeeOccupation.setProjectEmployeeId(projectEmployeeDto.getProjectEmployeeId());
+								existingOcc = (Integer) this.projectEmployeeDao.CheckIsExistingOccupation(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getContractUnionScheduleOccupationId(), occupationDto.getProjectEmployeeOccupationId());
+							}
+							if (existingOcc > 0) {
+								projectEmployeeDto.setUpdateCount(-7);
+								projectEmployeeDto.setMessage("You cannot select a duplicate occupation");
+								return projectEmployeeDto;
+							}
+							
+							if (occupationDto.getProjectEmployeeOccupationId() < 1 && existingOcc <= 0) {
+								//insert occupation 
+								projectEmployeeOccupation.setProjectEmployeeOccupationId(null);
+								projectEmployeeOccupation.setDeleted(0);
+								projectEmployeeOccupation.setUpdateCount(0);
+								projectEmployeeOccupation.setUpdateDatetime(new Date());
+								projectEmployeeOccupation = this.projectEmployeeDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
+								
+//								if (projectEmployeeOccupation.getProjectEmployeeOccupationId() > 0) {
+//									
+//								}
+								BeanUtils.copyProperties(projectEmployeeOccupation, occupationDto);
+							} else {
+								//update or delete occupation
+								boolean okToUpdate = true;
+								if (occupationDto.getDeleted() == 1) {
+									String inOccupationUse = (String) this.projectEmployeeDao.checkOccupationInUse(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getProjectEmployeeOccupationId());
+									if ((inOccupationUse == null) || (inOccupationUse.length() == 0)) {
+										okToUpdate = true;
+									} else {
+										projectEmployeeDto.setUpdateCount(-8);
+										projectEmployeeDto.setMessage("Occupation not deleted - it is in use in batch " + inOccupationUse);
+										okToUpdate = false;
+										return projectEmployeeDto;
+									}
+								}
+								
+								if (okToUpdate) {
+									projectEmployeeOccupation.setUpdateCount(occupationDto.getUpdateCount() + 1);
+									projectEmployeeOccupation.setUpdateDatetime(new Date());
+									projectEmployeeOccupation = this.projectEmployeeDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
+									BeanUtils.copyProperties(projectEmployeeOccupation, occupationDto);
+								}
+							}
+						} // for loop ends
+					}
+				}
+				
+				//To do batch status
+				
+			}
+			
+			return projectEmployeeDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 	public void setProjectEmployeeDao(ProjectEmployeeDao projectEmployeeDao) {
 		this.projectEmployeeDao = projectEmployeeDao;
+	}
+
+	public void setClientEmployeeDao(ClientEmployeeDao clientEmployeeDao) {
+		this.clientEmployeeDao = clientEmployeeDao;
 	}
 
 }

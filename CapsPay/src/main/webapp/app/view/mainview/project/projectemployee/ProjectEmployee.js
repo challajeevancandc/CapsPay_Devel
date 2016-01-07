@@ -445,13 +445,14 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 	}, {
 		xtype : 'project-projectemployeeform',
 		region : 'south',
-		url : '',
+		url : 'projectEmployeeController/saveOrUpdateProjectEmployee',
 		flex : 1,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'EmProjectEmployee',
 		reference : 'projectEmployeeForm'
 	} ],
 	listeners:{

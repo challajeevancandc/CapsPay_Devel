@@ -124,6 +124,32 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		return sessionTemplate.selectList(queryStr, params);
 	}
 	
+	@Override
+	public ClientEmployeeDto getOneEmEmployee(Integer clientEmployeeId) {
+		logger.info("ClientEmployeeDaoImpl -> getOneEmEmployee");
+		return sessionTemplate.selectOne("clientEmployeeSqlMap.getOneEmEmployee", clientEmployeeId);
+	}
+	
+	@Override
+	public Long getEmployeeKey(Integer clientId, String amEmployeeNumber, String lastName, String firstName) {
+		logger.info("ClientEmployeeDaoImpl -> getEmployeeKey");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("amEmployeeNumber", amEmployeeNumber);
+		params.put("lastName", lastName);
+		params.put("firstName", firstName);
+		return sessionTemplate.selectOne("clientEmployeeSqlMap.getEmployeeKey", params);
+	}
+	
+	@Override
+	public String checkEmployeeNumber(Integer clientId, String amEmployeeNumber) {
+		logger.info("ClientEmployeeDaoImpl -> checkEmployeeNumber");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("amEmployeeNumber", amEmployeeNumber);
+		return sessionTemplate.selectOne("clientEmployeeSqlMap.checkEmployeeNumber", params);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

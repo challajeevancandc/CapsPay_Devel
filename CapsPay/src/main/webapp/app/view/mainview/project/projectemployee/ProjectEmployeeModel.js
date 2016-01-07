@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 		occupationListStore : {
 	        model: 'CapsPay.model.project.ProjectEmployeeOccupation',
 	        autoLoad : false,
-	        autoSync: false,
+//	        autoSync: true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',

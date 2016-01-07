@@ -106,4 +106,40 @@
 		        OFFSET 0 ROWS
 		          FETCH NEXT 1 ROWS ONLY;
     </select>
+    
+    <select id="getOneEmEmployee" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientEmployeeDto">
+    	SELECT  t1.Employee_Id AS clientEmployeeId,
+		        t1.First_Name AS firstName,
+		        t1.Last_Name AS lastName,
+		        t1.Ssn AS ssn,
+		        t1.Is_Corp_Ind AS isCorpInd,
+		        t1.Suta_State AS sutaState,
+		        t1.Client_Id AS clientId,
+		        t1.Am_Employee_Num AS amEmployeeNumber,
+		        COALESCE(t1.Email, '') AS email,
+		        t1.Is_Deleted AS deleted,
+		        t1.Update_Count AS updateCount,
+		        t1.Updated_By AS updateUser
+		FROM    CapsPay.Em_Employee t1
+		WHERE   Employee_Id = #{clientEmployeeId}
+		        AND Is_Deleted = 0;        
+    </select>
+    
+    <select id="getEmployeeKey" parameterType="java.util.Map" resultType="java.lang.Long">
+    	SELECT  MAX(Employee_Id)
+		FROM    CapsPay.Em_Employee
+		WHERE   Client_Id = #{clientId}
+		        AND Am_Employee_Num = #{amEmployeeNumber}
+		        AND Is_Deleted = 0
+		        AND First_Name = #{firstName}
+		        AND Last_Name = #{lastName};
+    </select>
+    
+    <select id="checkEmployeeNumber" parameterType="java.util.Map" resultType="java.lang.String">
+    	SELECT  MAX(CONCAT(First_Name, ' ', Last_Name))
+		FROM    CapsPay.Em_Employee
+		WHERE   Client_Id = #{clientId}
+		        AND Am_Employee_Num = #{amEmployeeNumber}
+		        AND Is_Deleted = 0;
+    </select>
 </mapper>
