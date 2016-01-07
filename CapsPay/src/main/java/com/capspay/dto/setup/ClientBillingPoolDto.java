@@ -12,7 +12,7 @@ public class ClientBillingPoolDto implements Serializable {
     private Integer eorId;
     private String poolName;
     private String description;
-    private String isActive;
+    private Integer isActive;
     private Integer deleted = 0;
     private Integer updateCount;
     private Date updateDatetime;
@@ -52,11 +52,11 @@ public class ClientBillingPoolDto implements Serializable {
 	this.description = description;
     }
 
-    public String getIsActive() {
+    public Integer getIsActive() {
 	return isActive;
     }
 
-    public void setIsActive(String isActive) {
+    public void setIsActive(Integer isActive) {
 	this.isActive = isActive;
     }
 

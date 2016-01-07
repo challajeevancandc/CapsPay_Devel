@@ -44,7 +44,7 @@ public class ClientBillingPoolServiceImpl extends
 	try {
 	    ClientBillingPool clientBillingPool = new ClientBillingPool();
 	    // Concurrency Control
-	    if (clientBillingPoolDto.getClientBillingPoolId() != null || clientBillingPoolDto.getClientBillingPoolId() > 0) {
+	    if (clientBillingPoolDto.getClientBillingPoolId() != null && clientBillingPoolDto.getClientBillingPoolId() > 0) {
 		clientBillingPool = getEntityById(ClientBillingPool.class, clientBillingPoolDto.getClientBillingPoolId());
 		checkConcurrencyControl(clientBillingPool.getUpdateCount(), clientBillingPoolDto.getUpdateCount());
 	    }
@@ -53,7 +53,7 @@ public class ClientBillingPoolServiceImpl extends
 	    BeanUtils.copyProperties(clientBillingPoolDto, clientBillingPool);
 	    if (clientBillingPool.getClientBillingPoolId() == null || clientBillingPool.getClientBillingPoolId() < 1) {
 		clientBillingPool.setClientBillingPoolId(null);
-		clientBillingPool.setUpdateCount(null);
+		clientBillingPool.setUpdateCount(0);
 	    } else {
 		clientBillingPool.setUpdateCount(clientBillingPoolDto.getUpdateCount() + 1);
 	    }
@@ -66,11 +66,11 @@ public class ClientBillingPoolServiceImpl extends
 		int clientBillingPoolId = 0;
 		int updateUser = 0;
 		for (int i = 0; i < clientBillingPoolDto.getBillingPoolClientDtoList().size(); i++) {
-		    if (selectedClientIds.length() > 0)
-			selectedClientIds += ApplicationConstants.STR_COMMA_SPACE;
-		    selectedClientIds += clientBillingPoolDto.getBillingPoolClientDtoList().get(i).getClientId();
-		    clientBillingPoolId = clientBillingPoolDto.getClientBillingPoolId();
-		    updateUser = clientBillingPoolDto.getUpdateUser();
+			if (selectedClientIds.length() > 0)
+				selectedClientIds += ApplicationConstants.STR_COMMA_SPACE;
+			selectedClientIds += clientBillingPoolDto.getBillingPoolClientDtoList().get(i).getClientId();
+			clientBillingPoolId = clientBillingPoolDto.getClientBillingPoolId();
+			updateUser = clientBillingPoolDto.getUpdateUser();
 		}
 		String clientIds = "(" + selectedClientIds + ")";
 		this.clientBillingPoolDao.updatePoolBillingClient(clientIds, clientBillingPoolId, updateUser);

@@ -42,6 +42,7 @@ public class ClientBillingPoolDaoImpl implements ClientBillingPoolDao {
     @Override
     public ClientBillingPool saveOrUpdateClientBillingPool(ClientBillingPool clientBillingPool) {
 	logger.info("ClientBillingPoolDaoImpl -> saveOrUpdateClientBillingPool");
+	System.out.println("ClientBillingPoolDaoImpl -> saveOrUpdateClientBillingPool");
 	clientBillingPool = entityManager.merge(clientBillingPool);
 	return clientBillingPool;
     }
