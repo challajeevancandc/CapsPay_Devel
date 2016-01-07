@@ -17,81 +17,159 @@ import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeExpense;
+import com.capspay.model.projects.ProjectEmployeeOccupation;
 
 @Repository
 public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
-    public static final Logger logger = LoggerFactory.getLogger(ProjectEmployeeDaoImpl.class);
+	public static final Logger logger = LoggerFactory.getLogger(ProjectEmployeeDaoImpl.class);
 
-    @PersistenceContext
-    private EntityManager entityManager;
+	@PersistenceContext
+	private EntityManager entityManager;
 
-    @Autowired
-    private SqlSessionTemplate sessionTemplate;
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
-    @Override
-    public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer projectEmployeeId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
-	logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeList");
+	@Override
+	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId,
+			Integer projectEmployeeId, Integer page, Integer startIndex,
+			Integer pageSize, String sortColumn, String sortDirection,
+			String filter) {
+		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeList");
 
-	if ((sortColumn == null) || (sortColumn.length() < 1)) {
-	    sortColumn = "lastName";
+		if ((sortColumn == null) || (sortColumn.length() < 1)) {
+			sortColumn = "lastName";
+		}
+		if ((sortDirection == null) || (sortDirection.length() < 1)) {
+			sortDirection = "ASC";
+		}
+
+		String orderCols = "";
+		if ("firstName".equalsIgnoreCase(sortColumn)) {
+			orderCols = "t2.first_name " + sortDirection
+					+ ", t2.last_name, t2.ssn, t1.project_employee_id";
+		} else {
+			if ("ssn".equalsIgnoreCase(sortColumn)) {
+				orderCols = "t2.ssn " + sortDirection + ", t2.last_name, t2.first_name, t1.project_employee_id";
+			} else {
+				orderCols = "t2.last_name " + sortDirection + ", t2.first_name, t2.ssn, t1.project_employee_id";
+			}
+		}
+
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("startIndex", startIndex);
+		params.put("orderCols", orderCols);
+		return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeList", params);
 	}
-	if ((sortDirection == null) || (sortDirection.length() < 1)) {
-	    sortDirection = "ASC";
+
+	@Override
+	public Integer getTotalProjectEmployee(Integer projectId) {
+		logger.info("ProjectEmployeeDaoImpl -> getTotalProjectEmployee");
+		return sessionTemplate.selectOne("projectEmployeeSqlMap.getTotalProjectEmployee", projectId);
 	}
 
-	String orderCols = "";
-	if ("firstName".equalsIgnoreCase(sortColumn)) {
-	    orderCols = "t2.first_name " + sortDirection + ", t2.last_name, t2.ssn, t1.project_employee_id";
-	} else {
-	    if ("ssn".equalsIgnoreCase(sortColumn)) {
-		orderCols = "t2.ssn " + sortDirection + ", t2.last_name, t2.first_name, t1.project_employee_id";
-	    } else {
-		orderCols = "t2.last_name " + sortDirection + ", t2.first_name, t2.ssn, t1.project_employee_id";
-	    }
+	@Override
+	public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) {
+		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeExpenseList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectEmployeeId", projectEmployeeId);
+		return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeExpenseList", projectEmployeeId);
 	}
 
-	Map<String, Object> params = new HashMap<String, Object>();
-	params.put("projectId", projectId);
-	params.put("projectEmployeeId", projectEmployeeId);
-	params.put("startIndex", startIndex);
-	params.put("orderCols", orderCols);
-	return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeList", params);
-    }
+	@Override
+	public ProjectEmployeeExpense saveOrUpdateProjectEmployeeExpense(ProjectEmployeeExpense projectEmployeeExpense) {
+		logger.info("ProjectEmployeeDaoImpl -> saveOrUpdateProjectEmployeeExpense");
+		projectEmployeeExpense = entityManager.merge(projectEmployeeExpense);
+		return projectEmployeeExpense;
+	}
 
-    @Override
-    public Integer getTotalProjectEmployee(Integer projectId) {
-	logger.info("ProjectEmployeeDaoImpl -> getTotalProjectEmployee");
-	return sessionTemplate.selectOne("projectEmployeeSqlMap.getTotalProjectEmployee", projectId);
-    }
+	@Override
+	public List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationList(Integer projectEmployeeId) {
+		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeOccupationList");
+		return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeOccupationList", projectEmployeeId);
+	}
 
-    @Override
-    public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) {
-	logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeExpenseList");
-	Map<String, Object> params = new HashMap<String, Object>();
-	params.put("projectEmployeeId", projectEmployeeId);
-	return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeExpenseList", projectEmployeeId);
-    }
+	@Override
+	public ProjectEmployee saveOrUpdateProjectEmployee(ProjectEmployee projectEmployee) {
+		logger.info("ProjectEmployeeDaoImpl -> saveOrUpdateProjectEmployee");
+		projectEmployee = entityManager.merge(projectEmployee);
+		return projectEmployee;
+	}
+	
+	@Override
+	public ProjectEmployeeOccupation saveOrUpdateProjectEmployeeOccupation(ProjectEmployeeOccupation projectEmployeeOccupation) {
+		logger.info("ProjectEmployeeDaoImpl -> saveOrUpdateProjectEmployeeOccupation");
+		projectEmployeeOccupation = entityManager.merge(projectEmployeeOccupation);
+		return projectEmployeeOccupation;
+	}
+	
+	@Override
+	public String checkProjectEmployeeExists(Integer projectId, Integer employeeId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId, String workersCompensationType) {
+		logger.info("ProjectEmployeeDaoImpl -> checkProjectEmployeeExists");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("employeeId", employeeId);
+		params.put("contractId", contractId);
+		params.put("contractUnionId", contractUnionId);
+		params.put("contractUnionScheduleId", contractUnionScheduleId);
+		params.put("workersCompensationType", workersCompensationType);
+		return sessionTemplate.selectOne("projectEmployeeSqlMap.checkProjectEmployeeExists", params);
+	}
+	
+	@Override
+	public String checkEmployeeInUse(Integer projectEmployeeId) {
+		logger.info("ProjectEmployeeDaoImpl -> checkEmployeeInUse");
+		return sessionTemplate.selectOne("projectEmployeeSqlMap.checkEmployeeInUse", projectEmployeeId);
+	}
+	
+	@Override
+	public void deleteEmProjectEmployeeByPrimaryKey(Integer projectEmployeeId, Integer updateUser) {
+		logger.info("ProjectEmployeeDaoImpl -> deleteEmProjectEmployeeByPrimaryKey");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.delete("projectEmployeeSqlMap.deleteEmProjectEmployeeByPrimaryKey", params);
+	}
+	
+	@Override
+	public void updateEmProjectEmployeeByPrimaryKey(Integer projectEmployeeId, Integer updateUser) {
+		logger.info("ProjectEmployeeDaoImpl -> updateEmProjectEmployeeByPrimaryKey");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.delete("projectEmployeeSqlMap.updateEmProjectEmployeeByPrimaryKey", params);
+	}
+	
+	@Override
+	public Integer CheckIsExistingOccupation(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, Integer projectEmployeeOccupationId) {
+		logger.info("ProjectEmployeeDaoImpl -> CheckIsExistingOccupation");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("contractUnionScheduleOccupationId", contractUnionScheduleOccupationId);
+		params.put("projectEmployeeOccupationId", projectEmployeeOccupationId);
+		return sessionTemplate.selectOne("projectEmployeeSqlMap.CheckIsExistingOccupation", params);
+	}
+	
+	@Override
+	public String checkOccupationInUse(Integer projectEmployeeId, Integer projectEmployeeOccupationId) {
+		logger.info("ProjectEmployeeDaoImpl -> checkOccupationInUse");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("projectEmployeeOccupationId", projectEmployeeOccupationId);
+		return sessionTemplate.selectOne("projectEmployeeSqlMap.checkOccupationInUse", params);
+	}
+	
+	
+	
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
 
-    @Override
-    public ProjectEmployeeExpense saveOrUpdateProjectEmployeeExpense(ProjectEmployeeExpense projectEmployeeExpense) {
-	logger.info("ProjectEmployeeDaoImpl -> saveOrUpdateProjectEmployeeExpense");
-	projectEmployeeExpense = entityManager.merge(projectEmployeeExpense);
-	return projectEmployeeExpense;
-    }
-
-    @Override
-    public List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationList(Integer projectEmployeeId) {
-	logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeOccupationList");
-	return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeOccupationList", projectEmployeeId);
-    }
-    
-    public void setEntityManager(EntityManager entityManager) {
-	this.entityManager = entityManager;
-    }
-
-    public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
-	this.sessionTemplate = sessionTemplate;
-    }
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
 
 }

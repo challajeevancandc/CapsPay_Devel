@@ -8,6 +8,10 @@ Ext.define('CapsPay.model.project.ProjectEmployee', {
 				type : 'int'
 			},
 			{
+				name : 'clientId',
+				type : 'int'
+			},
+			{
 				name : 'projectId',
 				type : 'int'
 			},

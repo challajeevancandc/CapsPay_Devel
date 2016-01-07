@@ -29,20 +29,16 @@ public class ProjectEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeList", method = RequestMethod.GET)
     public @ResponseBody
     ResponseList<List<ProjectEmployeeDto>> getProjectEmployeeList(@RequestParam Integer projectId, @RequestParam Integer projectEmployeeId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
-	logger.info("projectEmployeeController -> getProjectEmployeeList");
-	try {
-	    List<ProjectEmployeeDto> projectEmployeeList = projectEmployeeService.getProjectEmployeeList(projectId, projectEmployeeId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
-	    Integer totalRecords = projectEmployeeService.getTotalProjectEmployee(projectId);
-
-	    ResponseList<List<ProjectEmployeeDto>> response = new ResponseList<List<ProjectEmployeeDto>>(projectEmployeeList, totalRecords, true);
-
-	    return response;
-
-	} catch (Exception e) {
-	    throw e;
-	    // return new ResponseList<List<GLAccountDto>>(null, 0L, false);
-	}
-
+		logger.info("projectEmployeeController -> getProjectEmployeeList");
+		try {
+		    List<ProjectEmployeeDto> projectEmployeeList = projectEmployeeService.getProjectEmployeeList(projectId, projectEmployeeId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
+		    Integer totalRecords = projectEmployeeService.getTotalProjectEmployee(projectId);
+		    ResponseList<List<ProjectEmployeeDto>> response = new ResponseList<List<ProjectEmployeeDto>>(projectEmployeeList, totalRecords, true);
+		    return response;
+		} catch (Exception e) {
+		    throw e;
+		    // return new ResponseList<List<GLAccountDto>>(null, 0L, false);
+		}
     }
 
 	@RequestMapping(value = "/projectEmployeeController/getProjectEmployeeExpenseList", method = RequestMethod.GET)
@@ -60,8 +56,8 @@ public class ProjectEmployeeController extends ErrorHandlingController {
     @RequestMapping(value = "/projectEmployeeController/saveOrUpdateProjectEmployeeExpense", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     ProjectEmployeeExpenseDto saveOrUpdateProjectEmployeeExpense(@RequestBody ProjectEmployeeExpenseDto projectEmployeeExpenseDto) throws Exception {
-	logger.info("ProjectEmployeeController -> saveOrUpdateProjectEmployeeExpense");
-	return projectEmployeeService.saveOrUpdateProjectEmployeeExpense(projectEmployeeExpenseDto);
+		logger.info("ProjectEmployeeController -> saveOrUpdateProjectEmployeeExpense");
+		return projectEmployeeService.saveOrUpdateProjectEmployeeExpense(projectEmployeeExpenseDto);
     }
 
     @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeOccupationList", method = RequestMethod.GET)
@@ -76,8 +72,15 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 		}
 	}
     
+    @RequestMapping(value = "/projectEmployeeController/saveOrUpdateProjectEmployee", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    ProjectEmployeeDto saveOrUpdateProjectEmployee(@RequestBody ProjectEmployeeDto projectEmployeeDto) throws Exception {
+		logger.info("ProjectEmployeeController -> saveOrUpdateProjectEmployee");
+		return projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto);
+    }
+    
     public void setProjectEmployeeService(ProjectEmployeeService projectEmployeeService) {
-	this.projectEmployeeService = projectEmployeeService;
+    	this.projectEmployeeService = projectEmployeeService;
     }
 
 }
