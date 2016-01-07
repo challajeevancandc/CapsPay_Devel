@@ -25,7 +25,6 @@ Ext
 						// priviledge
 					},
 					populateDefaultValuesAfterViewRender : function() {
-						debugger;
 						// Write code here to populate default values in view
 						// after view render
 						var me = this;
@@ -215,7 +214,6 @@ Ext
 							 invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + selectedRecord[i].get('invoiceGroupId');
          					countInvoiceGroupsInSet++;
 						 }
-						 debugger;
 						 if(invoiceGroups.length > 0){
 							 var paramsObject = {
                      		   		isOnHold : 1,
@@ -224,19 +222,6 @@ Ext
 	                        // update the due date
 	                        me.sendAjaxRequest(me, 'invoiceController/updateInvoiceGroupOnHold', paramsObject, me.lookupReference('invoiceGroupForm'), me.lookupReference('invoiceGroupListGrid'),true, '', true);
 						 }
-	                       /* if (selectedRecord.invoiceGroupId != null) {
-	                        	var invoiceGroups = "";
-	            				var countInvoiceGroupsInSet = 0;
-	            				for(i=0; i<selectedRecord.invoiceGroupId; i++){
-	            					//if (dmodel.getChecksPrinted(i).equals("1") && dmodel.getSentToAccounting(i).equals("0")) {
-	            					invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + dmodel.getIdInvoiceGroup(i);
-	            					countInvoiceGroupsInSet++;
-	                              
-	            				}
-	                        }
-
-						
-						*/
 					},
 					sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message){
 						Ext.Ajax.setTimeout(120000);
