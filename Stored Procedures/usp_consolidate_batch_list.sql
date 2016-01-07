@@ -15,6 +15,8 @@ CREATE PROCEDURE CapsPay.usp_consolidate_batch_list (@p_Eor_Id                 T
                                              @p_PageLimit              SMALLINT)
 AS
   BEGIN
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
   /*Consolidate Approved Batches List*/
       --Filter batch_list
       WITH batch_list(client_name, client_id, proj_name, project_id, batch_id, batch_type, batch_description, batch_status, workstartdate, office_id, idofficeinvoice, office_abrev, client_parent_id,
