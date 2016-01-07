@@ -25,6 +25,7 @@ Ext
 						// priviledge
 					},
 					populateDefaultValuesAfterViewRender : function() {
+						debugger;
 						// Write code here to populate default values in view
 						// after view render
 						var me = this;
@@ -54,6 +55,16 @@ Ext
 									}
 								});*/
 					},
+ 
+				onInvoiceAllClientsSelect : function(field, newValue, oldValue, eOpts) {
+												var me = this;
+												if (newValue) {
+													me.lookupReference('cbInvoiceAllProjects').setValue(true);
+												} else {
+													me.lookupReference('cbInvoiceAllProjects').setValue(false);
+												}
+											}, 
+
 				onInvoiceGroupSelection : function(selModel, selected,
 							eOpts) {
 					/*		if (selected.length > 0) {
@@ -112,11 +123,120 @@ Ext
 	                                             invoiceGroupId : selectedRecord.invoiceGroupId
 	                               };
 	                               // update the due date
-	                               me.sendAjaxRequest(me, 'invoiceController/unFinalizeInvoice', paramsObject, me.lookupReference('invoiceGroupForm'), me.lookupReference('invoiceGroupListGrid'),true, '');
+	                               me.sendAjaxRequest(me, 'invoiceController/unFinalizeInvoice', paramsObject, me.lookupReference('invoiceGroupForm'), me.lookupReference('invoiceGroupListGrid'),true, '', false);
 	                        }
 
 						
 						
+					},
+					sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message, isHoldBtnClick ){
+						Ext.Ajax.setTimeout(120000);
+						Ext.Ajax.request({
+							url : serviceUrl,
+							timeout: 120000, //120 seconds
+							method : 'POST',
+							params : paramsObject,
+							//jsonData : formValues,
+							success : function(response) {
+								try {
+									if(isReloadGrid)
+										viewController.reloadGrid(currentGrid,	currentForm);
+									if(message != '' && message != null){
+										Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
+									}
+									
+									if(isHoldBtnClick) {
+										if(viewController.lookupReference('holdFromGLBtn').getText() == "Hold from GL")
+											viewController.lookupReference('holdFromGLBtn').setText('Release Hold');
+										if(viewController.lookupReference('holdFromGLBtn').getText() == "Release Hold")
+											viewController.lookupReference('holdFromGLBtn').setText('Hold from GL');
+										
+									}
+								} catch (ex) {
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+								}
+							},
+							failure : function(response) {
+								if (response.responseText) {
+									Ext.Msg.alert('Error', response.responseText);
+								} else {
+									Ext.Msg.alert('Whoops', 'Something wrong happened!');
+								}
+							}
+						});
+					},
+					
+					onUpdateDueDateBtnClick : function(btn) {
+                        var me = this;
+                        var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+                        if (selectedRecord.invoiceGroupId != null) {
+                               var paramsObject = {
+                                             payDate : me.lookupReference('invoiceDate').getRawValue(),
+                                             updatedBy : Helper.getLoginUserId(),
+                                             invoiceGroupId : selectedRecord.invoiceGroupId
+                               };
+                               // update the due date
+                               Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateDueDateOfInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, '', false);
+                        }
+                        
+                 },
+
+					onRecalcFeesBtnClick : function(btn){
+						// write recal fees code here 
+					},
+					onAdjustTaxesBtnClick : function(btn){
+						// write Adjust tax code here 
+					},
+					onAdjustBillingBtnClick : function(btn){
+						// write Adjust Billing code here 
+					},
+					onPrintChecksBtnClick : function(btn){
+						// write Print checks code here 
+					},
+					onPrintReportsBtnClick : function(btn){
+						// write print report code here 
+					},
+					onExportReportsBtnClick : function(btn){
+						// write export report code here 
+					},
+					onHoldfromGLBtnClick : function(btn){
+						// write hold from gl code here 
+						// write unfinalize code here 
+						var me = this;
+						
+						// var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+						 var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+						 var countInvoiceGroupsInSet = 0;
+						 var invoiceGroups = '';
+						 for(var i = 0; i <selectedRecord.length  ;i++) {
+							 invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + selectedRecord[i].get('invoiceGroupId');
+         					countInvoiceGroupsInSet++;
+						 }
+						 debugger;
+						 if(invoiceGroups.length > 0){
+							 var paramsObject = {
+                     		   		isOnHold : 1,
+                     		   		invoiceGroupIds : invoiceGroups
+	                        };
+	                        // update the due date
+	                        me.sendAjaxRequest(me, 'invoiceController/updateInvoiceGroupOnHold', paramsObject, me.lookupReference('invoiceGroupForm'), me.lookupReference('invoiceGroupListGrid'),true, '', true);
+						 }
+	                       /* if (selectedRecord.invoiceGroupId != null) {
+	                        	var invoiceGroups = "";
+	            				var countInvoiceGroupsInSet = 0;
+	            				for(i=0; i<selectedRecord.invoiceGroupId; i++){
+	            					//if (dmodel.getChecksPrinted(i).equals("1") && dmodel.getSentToAccounting(i).equals("0")) {
+	            					invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + dmodel.getIdInvoiceGroup(i);
+	            					countInvoiceGroupsInSet++;
+	                              
+	            				}
+	                        }
+
+						
+						*/
 					},
 					sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message){
 						Ext.Ajax.setTimeout(120000);
@@ -148,43 +268,6 @@ Ext
 								}
 							}
 						});
-					},
-					
-					onUpdateDueDateBtnClick : function(btn) {
-                        var me = this;
-                        var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-                        if (selectedRecord.invoiceGroupId != null) {
-                               var paramsObject = {
-                                             payDate : me.lookupReference('invoiceDate').getRawValue(),
-                                             updatedBy : Helper.getLoginUserId(),
-                                             invoiceGroupId : selectedRecord.invoiceGroupId
-                               };
-                               // update the due date
-                               Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateDueDateOfInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, '');
-                        }
-                        
-                 },
-
-					onRecalcFeesBtnClick : function(btn){
-						// write recal fees code here 
-					},
-					onAdjustTaxesBtnClick : function(btn){
-						// write Adjust tax code here 
-					},
-					onAdjustBillingBtnClick : function(btn){
-						// write Adjust Billing code here 
-					},
-					onPrintChecksBtnClick : function(btn){
-						// write Print checks code here 
-					},
-					onPrintReportsBtnClick : function(btn){
-						// write print report code here 
-					},
-					onExportReportsBtnClick : function(btn){
-						// write export report code here 
-					},
-					onHoldfromGLBtnClick : function(btn){
-						// write hold from gl code here 
 					},
 					onNotesBtnClick : function(btn) {
 						// Open Notes window
@@ -362,6 +445,8 @@ Ext
  										'clientId' : currentForm.isFromAllClients ? null : clientId,
 										'projectId' : currentForm.isFromAllProjects ? null :projectId,
 										'showActive'	: currentForm.showActive ? 0 : currentForm.showActive,
+										'batchType'     : currentForm.batchType ? null : currentForm.batchType,
+										'statusName'    : currentForm.statusName ? null : currentForm.statusName,
 										'loginUserId' : null,
 										'searchStartDate' : currentForm.fromPayDate,
 										'searchEndDate' : currentForm.toPayDate

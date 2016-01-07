@@ -135,7 +135,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					reference : 'cbInvoiceAllProjects',
 					name : 'isFromAllProjects',
 					listeners : {
-						change : 'onInvoiceAllProjectsSelect'
+						change : 'onInvoiceAllClientsSelect'
 					}
 				} ]
 			}, {
@@ -157,7 +157,27 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
 					name : 'batchId'
+				},	{
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'BatchType',
+						valueField : 'batchType',
+						displayField : 'batchTypeName',
+						forceSelection : true,
+						listConfig : {
+							minWidth : 100
+						},
+						queryMode : 'local',
+						bind : {
+							store : '{batchTypesList}'
+						},
+						/*reference : 'cmbInvoiceOffice',
+						listeners : {
+							select : 'onInvoiceOfficeSelect'
+						},*/
+						name : 'batchType'
 				} ]
+				
 			}, {
 				columnWidth : .15,
 				maxWidth : 150,
@@ -177,7 +197,26 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
 					name : 'invoiceNumber'
-				} ]
+				} ,{
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Status',
+					valueField : 'status',
+					displayField : 'statusName',
+					forceSelection : true,
+					listConfig : {
+						minWidth : 100
+					},
+					queryMode : 'local',
+					bind : {
+						store : '{statusList}'
+					},
+					/*reference : 'cmbInvoiceOffice',
+					listeners : {
+						select : 'onInvoiceOfficeSelect'
+					},*/
+					name : 'status'
+			}]
 			}, {
 				columnWidth : .15,
 				maxWidth : 150,
@@ -494,7 +533,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			},{
 				xtype : 'button',
 				text : 'Hold from GL',
-				hidden : !Permission.isUserAuthorized("InvoiceHoldFromGL",null),
+				reference : 'holdFromGLBtn',
+				/*hidden : !Permission.isUserAuthorized("InvoiceHoldFromGL",null),*/
 				handler : 'onHoldfromGLBtnClick'
 			}, {
 				xtype : 'button',

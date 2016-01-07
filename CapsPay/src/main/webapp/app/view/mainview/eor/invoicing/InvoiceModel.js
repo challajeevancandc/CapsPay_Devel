@@ -58,20 +58,53 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 							rootProperty : ''
 						}
 					}
-				},		
-				/*reportPrinterList :{
-					//model : 'CapsPay.model.setup.Office',
-					fields:[{name : 'idPrinter'},{name :'printerName'},{name :'reportPrinter'},{name :'checkPrinter'}],
-					autoLoad : false,
-					proxy : {
-						type : 'ajax',
-						url : 'invoiceController/getPrintersByOfficeAndType',
-						reader : {
-							type : 'json',
-							rootProperty : ''
-						}
+				},	
+				statusList : {
+					fields : [ 'status', 'statusName' ],
+					data : [ {
+						"status" : "1",
+						"statusName" : "Processed"
+					}, {
+						"status" : "2",
+						"statusName" : "Errored"
+					}, {
+						"status" : "3",
+						"statusName" : "Sent to GL"
 					}
-				},*/
+					]
+				},
+				batchTypesList : {
+					fields : [ 'batchType', 'batchTypeName' ],
+					data : [ {
+						"batchType" : "Accr-Payout",
+						"batchTypeName" : "Accr-Payout"
+					}, 
+					{
+						"batchType" : "Actors",
+						"batchTypeName" : "Actors"
+					}, 
+					{
+						"batchType" : "Adjustment",
+						"batchTypeName" : "Adjustment"
+					},
+					{
+						"batchType" : "Crew",
+						"batchTypeName" : "Crew"
+					},
+					{
+						"batchType" : "Extras",
+						"batchTypeName" : "Extras"
+					},
+					{
+						"batchType" : "FeeOnly",
+						"batchTypeName" : "FeeOnly"
+					},
+					{
+						"batchType" : "Reissue-Checks",
+						"batchTypeName" : "Reissue-Checks"
+					}
+					]
+				},
 				 checkPrinterList: { // concept of chained store
 			            source  : '{reportPrinterList}',
 			            filters: [{
