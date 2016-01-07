@@ -240,8 +240,15 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						else
 							return 'bw-grid-open';
 					},
+					/*onInvoiceAllClientsSelect : function(field, newValue, oldValue, eOpts) {
+						var me = this;
+						if (newValue) {
+							me.lookupReference('cbInvoiceAllProjects').setValue(true);
+						} else {
+							me.lookupReference('cbInvoiceAllProjects').setValue(false);
+						}
+					}, */
 					fetchPreInvoiceGroupList : function() {
-						debugger;
 						var me = this;
 						var currentForm = me.lookupReference('panelPreInvoiceSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
