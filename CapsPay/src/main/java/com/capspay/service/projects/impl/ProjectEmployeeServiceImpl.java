@@ -1,6 +1,5 @@
 package com.capspay.service.projects.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -242,7 +241,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				
 				if (projectEmployeeDto.getDeleted() != 1) {
 					if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
-						List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList = new ArrayList<ProjectEmployeeOccupationDto>();
+//						List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList = new ArrayList<ProjectEmployeeOccupationDto>();
 						for (ProjectEmployeeOccupationDto occupationDto : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
 							ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
 							
@@ -291,6 +290,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								if (okToUpdate) {
 									projectEmployeeOccupation.setUpdateCount(occupationDto.getUpdateCount() + 1);
 									projectEmployeeOccupation.setUpdateDatetime(new Date());
+									projectEmployeeOccupation.setUpdateUser(projectEmployeeDto.getUpdateUser());
 									projectEmployeeOccupation = this.projectEmployeeDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 									BeanUtils.copyProperties(projectEmployeeOccupation, occupationDto);
 								}
