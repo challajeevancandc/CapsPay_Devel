@@ -33,6 +33,10 @@ Ext.define('CapsPay.model.setup.ClientBillingPool', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'updateCount',
 				type : 'int'
 			},

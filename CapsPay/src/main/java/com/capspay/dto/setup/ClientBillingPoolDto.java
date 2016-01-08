@@ -17,6 +17,7 @@ public class ClientBillingPoolDto implements Serializable {
     private Integer updateCount;
     private Date updateDatetime;
     private Integer updateUser;
+    private String userId;
     
     private List<BillingPoolClientDto> billingPoolClientDtoList;
 
@@ -92,7 +93,15 @@ public class ClientBillingPoolDto implements Serializable {
 	this.updateUser = updateUser;
     }
 
-    public List<BillingPoolClientDto> getBillingPoolClientDtoList() {
+    public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public List<BillingPoolClientDto> getBillingPoolClientDtoList() {
         return billingPoolClientDtoList;
     }
 
