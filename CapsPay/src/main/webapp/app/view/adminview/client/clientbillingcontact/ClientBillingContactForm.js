@@ -114,7 +114,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					width : '50%',
 					forceSelection : true,
 					valueField : 'state',
-					displayField : 'name',
+					displayField : 'state',
 					queryMode : 'local',
 					reference : 'stateCombo',
 					tpl: Ext.create('Ext.XTemplate',
@@ -126,16 +126,15 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					),
 					name : 'state'
 				}, {
-					xtype : 'numberfield',
+					xtype : 'customtextfield',
 					fieldLabel : 'Zip',
 					margin : '0 0 0 20',
 					maxWidth : 120,
 					labelWidth : 40,
-					minValue: 0, //prevents negative numbers
-				    // Remove spinner buttons, and arrow key and mouse wheel listeners
-				    hideTrigger: true,
+					minValue: 0,
+				    /*hideTrigger: true,
 				    keyNavEnabled: false,
-				    mouseWheelEnabled: false,
+				    mouseWheelEnabled: false,*/
 					name : 'zip',
 					reference : 'txtZip',
 					width : '20%',
@@ -158,7 +157,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					//forceSelection : true,
 					valueField : 'iso',
 					displayField : 'name',
-					value : Helper.getDefaultCountry(),
+					value : 'US',
 					queryMode : 'local',
 					reference : 'countryCombo',
 					name : 'country',
