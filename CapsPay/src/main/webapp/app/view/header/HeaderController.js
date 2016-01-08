@@ -9,19 +9,28 @@ Ext.define('CapsPay.view.header.HeaderController',
 			// Log off button code
 			onLogOffBtnClick : function(btn, event, eOpts) {
 				// remove the main view to the viewport
-				var mainView = Ext.ComponentQuery.query('app-main')[0];
-				mainView.destroy();
-				// clear the session storage
-				sessionStorage.removeItem("CapsPayLoggedIn");
-				
-				Ext.Ajax.setDefaultHeaders(
-						{
-							'securedToken': ''
+				Ext.Msg.show({
+					title : 'Confirm',
+					msg : 'Are you sure you want to logoff?',
+					buttons : Ext.Msg.YESNO,
+					icon : Ext.Msg.QUESTION,
+					fn : function(btn) {
+						if (btn === 'yes') {
+							var mainView = Ext.ComponentQuery.query('app-main')[0];
+							mainView.destroy();
+							// clear the session storage
+							sessionStorage.removeItem("CapsPayLoggedIn");
+							
+							Ext.Ajax.setDefaultHeaders(
+									{
+										'securedToken': ''
+									}
+							);
+							// Open login window
+							Ext.widget('login');
 						}
-				);
-				
-				// Open login window
-				Ext.widget('login');
+					}
+				});
 			},
 			// Help button code
 			onHelpBtnClick : function(btn, event, eOpts) {
