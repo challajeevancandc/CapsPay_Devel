@@ -65,7 +65,6 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 			hidden : true,
 			dataIndex : 'clientTruckLoadingDateId'
 		}, {
-			xtype : 'datecolumn',
 			text : 'Load Date',
 			minWidth : 100,
 			flex:1,

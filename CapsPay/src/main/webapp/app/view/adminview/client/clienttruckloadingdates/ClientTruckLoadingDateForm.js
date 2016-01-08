@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 						maxWidth : 230,
 						allowBlank : false,
 						forceSelection : true,
-						format : Helper.getDefaultDateFormat(),
+			/*			format : Helper.getDefaultDateFormat(),*/
 						name : 'loadDate'
 					}, {
 						xtype : 'container',
