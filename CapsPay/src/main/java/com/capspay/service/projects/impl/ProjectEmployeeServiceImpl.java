@@ -266,6 +266,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								projectEmployeeOccupation.setDeleted(0);
 								projectEmployeeOccupation.setUpdateCount(0);
 								projectEmployeeOccupation.setUpdateDatetime(new Date());
+								projectEmployeeOccupation.setUpdateUser(projectEmployeeDto.getUpdateUser());
 								projectEmployeeOccupation = this.projectEmployeeDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 								
 //								if (projectEmployeeOccupation.getProjectEmployeeOccupationId() > 0) {

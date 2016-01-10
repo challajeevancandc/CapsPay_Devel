@@ -114,7 +114,6 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 			ssn = "%";
 		}
 		
-		System.out.println(queryStr);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);

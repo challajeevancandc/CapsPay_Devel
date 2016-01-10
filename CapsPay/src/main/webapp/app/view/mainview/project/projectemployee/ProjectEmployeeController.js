@@ -4,11 +4,7 @@
  * @author svangara
  */
 
-Ext.
-
-
-
-define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController', {
+Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.project-projectemployee-viewctrl',
 	currentRowIndex : null,
@@ -64,6 +60,7 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 //	    var combo = ctx.grid.columns[occupationColIdx].getEditor(ctx.record);
 	    var occupationRecord = this.lookupReference('contractUnoinScheduleOccupationCmb').getSelectedRecord();
 	    ctx.record.set('contractUnionScheduleOccupationId', occupationRecord.get('contractUnionScheduleOccupationId'));
+	    ctx.record.set('deleted', 0);
 	   // ctx.grid.getStore().sync();  // Force a post with the updated data.
 	    this.isNewRecord = false;
 		this.newRecordId = null;
@@ -94,14 +91,16 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 		rowEditing.cancelEdit();
 		 // Create a model instance
         var newOccupation = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation', {
-        	projectEmployeeOccupationId : 0
+//        	projectEmployeeOccupationId : null
         });
         this.isNewRecord = true;
         this.newRecordId = newOccupation.get('projectEmployeeOccupationId');
 		var store = this.lookupReference('occupationListGrid').getStore();
+		newOccupation.data.projectEmployeeOccupationId = 0;
         store.insert(0, newOccupation);
-       
+
         rowEditing.startEdit(0, 0);
+        
         this.lookupReference('occupationListGrid').down('#removeEmployee').setDisabled(false);	
 	},
 	
@@ -120,6 +119,15 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 	        if (store.getCount() > 0) {
 	            sm.select(0);
 	        }
+		}
+	},
+	
+	addOccupation : function() {
+		var store = this.lookupReference('occupationListGrid').getStore();
+		if (store.count() < 1) {
+			this.addOccupationBtnClick();
+		} else {
+			this.occupationRowValidate();
 		}
 	},
 	
@@ -373,6 +381,9 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 		var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
 		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 		
+		var projectEmployeeOccupationGrid = me.lookupReference('occupationListGrid');
+		var projectEmployeeOccupationStore = projectEmployeeOccupationGrid.getStore();
+		
 		if (contractUnionScheduleCmb.getValue()) {
 			// To populate Contract Union Schedule Occupation List based on scheduleId
 			contractUnionScheduleOccStore.getProxy().setExtraParams({
@@ -389,6 +400,15 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 				}
 			});
 		}
+		/*if (projectEmployeeOccupationStore.data.items.length > 0) {
+			for (var i = 0; i < projectEmployeeOccupationStore.data.items.length; i++) {
+				
+				var record = projectEmployeeOccupationStore.data.items[i].getData();
+//				record.deleted = 1;
+				me.lookupReference('txtDeleted').setValue(1);
+			}
+		}*/
+		
 	},
 	
 	clearComboStore : function(isUnion, isSchedule, isOccCode) {
@@ -417,18 +437,18 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store feeTypeId
-			this.projectEmployeeId = selectedRecord.get('projectEmployeeId');
+			me.projectEmployeeId = selectedRecord.get('projectEmployeeId');
 			
-			this.currentForm = this.lookupReference('projectEmployeeForm');
+			me.currentForm = me.lookupReference('projectEmployeeForm');
 			// load record in form
-			this.currentForm.loadRecord(selectedRecord);
+			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.loadDependentComboStore(selectedRecord);
-			this.enableButtonsOnRecordSelection(this.currentForm);
-			this.lookupReference('btnReimbursement').show();
+			me.loadDependentComboStore(selectedRecord);
+			me.enableButtonsOnRecordSelection(me.currentForm);
+			me.lookupReference('btnReimbursement').show();
 			
-			var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', this.getView())[0];
+			var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
 			
 			if (clientEmpBtn != undefined) {
 				clientEmpBtn.setDisabled(false);
@@ -438,16 +458,19 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 			projectEmployeeOccupationStore.getProxy().setExtraParams({
 				projectEmployeeId : selectedRecord.get('projectEmployeeId')
 			});
-			projectEmployeeOccupationStore.load();
-			Ext.MessageBox.hide();
-			/*projectEmployeeOccupationStore.load(function(records,operation,success) {
+//			projectEmployeeOccupationStore.load();
+			
+			projectEmployeeOccupationStore.load(function(records,operation,success) {
 				if (success) {
+					Ext.MessageBox.hide();
 					if (records.length > 0) {
-						//load consecutive day rule detail
-						me.fetchConsecDayPayBandDetail(selectedRecord.get('consecutiveDayPayBandId'),null);
+						var rowEditing = me.lookupReference('occupationListGrid').getPlugin('rowediting');
+						rowEditing.cancelEdit();
+
+				        rowEditing.startEdit(0, 0);
 					}
 				}
-			});*/
+			});
 		}
 	},
 	
@@ -493,17 +516,6 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 			me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
 			Ext.MessageBox.hide();
 		}
-	},
-	onClearBtnClick : function(btn) {
-		this.resetFormFields(this.lookupReference('projectEmployeeForm'));
-		this.initViewModel();
-		this.lookupReference('btnReimbursement').hide();
-		
-	},
-	onRefreshBtnClick : function(btn) {
-		this.reloadGrid(this.lookupReference('projectEmployeeGrid'), this.lookupReference('projectEmployeeForm'));
-		this.initViewModel();
-		this.lookupReference('btnReimbursement').hide();
 	},
 	
     onLookupEmployeeBtnClick : function(btn){
@@ -588,7 +600,22 @@ define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController'
 			clientEmpBtn.setDisabled(true);
 		}
 	},
+
+	onClearBtnClick : function(btn) {
+		var me = this ;
+		me.resetFormFields(this.lookupReference('projectEmployeeForm'));
+		me.initViewModel();
+		me.lookupReference('btnReimbursement').hide();
+		me.lookupReference('occupationListGrid').getStore().removeAll();
+	},
 	
+	onRefreshBtnClick : function(btn) {
+		var me = this ;
+		me.reloadGrid(this.lookupReference('projectEmployeeGrid'), this.lookupReference('projectEmployeeForm'));
+		me.initViewModel();
+		me.lookupReference('btnReimbursement').hide();
+		me.lookupReference('occupationListGrid').getStore().removeAll();
+	},
 	
 	onSaveBtnClick : function() {
 		var me = this;

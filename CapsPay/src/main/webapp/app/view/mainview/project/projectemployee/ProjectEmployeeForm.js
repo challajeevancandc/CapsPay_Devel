@@ -304,7 +304,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 												xtype : 'button',
 												text : 'Add Occupation',
 												reference : 'addEmployeeBtn',
-												handler : 'occupationRowValidate'
+												handler : 'addOccupation'
 											},
 											{
 												xtype : 'button',
@@ -654,7 +654,19 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 															name : 'distantProductionFeeCap'
 														}
 													} ]
-										} ],
+										}/*,
+										{
+											text : 'deleted',
+											hidden : true,
+											dataIndex : 'deleted',
+											minWIdth : 70,
+											editor : {
+												xtype : 'textfield',
+												editable : false,
+												reference : 'txtDeleted',
+												name : 'deleted'
+											}
+										}*/],
 								listeners : {
 									select : 'onGridSelect',
 									deselect : 'onGridDeselect'
