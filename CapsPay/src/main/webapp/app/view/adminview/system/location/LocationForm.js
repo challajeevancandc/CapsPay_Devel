@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 		selectOnFocus : true,
 		fieldLabel : 'Country',
 		//forceSelection : true,
-		value : Helper.getDefaultCountry(),
+		value : 'US',
 		bind : {
 			store : '{countryList}'
 		},

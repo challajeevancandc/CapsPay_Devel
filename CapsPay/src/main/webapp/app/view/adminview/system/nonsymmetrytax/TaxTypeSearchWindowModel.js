@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowMode
 	requires : ['CapsPay.model.common.TaxType' ],
 	alias : 'viewmodel.system-nonsymmetrytax-taxtypesearch-viewmodel',
 	stores : {
-		/* vendor store declaration */
+		/* tax type store declaration */
 		taxTypeSearchList : {
 			model : 'CapsPay.model.common.TaxType',
 			autoLoad : false,
@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowMode
 			}
 		},
 		
-		// for Vendor Combo
+		// for tax type Combo
 		taxtypeComboList : {
 			fields : [ 'id', 'value' ],
 			data : [ {
