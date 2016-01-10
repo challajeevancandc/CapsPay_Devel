@@ -200,7 +200,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			margin : '0 0 0 10',
 			maxWidth : 100,
 			labelWidth : 20,
-			value : 'USA',
+			value : 'US',
 			maxLength : 10
 		}]
 	}, {

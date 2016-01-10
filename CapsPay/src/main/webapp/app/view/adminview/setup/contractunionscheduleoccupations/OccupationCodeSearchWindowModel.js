@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Occupa
 				}
 			}
 		},
-		// for Vendor Combo
+		// for occupation code Combo
 		occupationComboList : {
 			fields : [ 'id', 'value' ],
 			data : [ {

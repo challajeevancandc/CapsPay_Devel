@@ -139,7 +139,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			fieldLabel : 'Country',
 			valueField : 'iso',
 			displayField : 'name',
-			value : 'USA',
+			value : 'US',
 			queryMode : 'local',
 			bind : {
 				store : '{countryList}'
