@@ -16,23 +16,21 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 					autoLoad : false,
 					autoDestroy : true,
 					remoteSort : false,
-					pageLimit : 100,//Helper.getDefaultPageSize(),
-					pageOffset : 0,
+					pageSize : 100,//Helper.getDefaultPageSize(),
+					startIndex : 0,
 					remoteFilter : false,
 					/*sorters : [ {
-						property : 'invoiceGroupId',
+						property : 'glAccount',
 						direction : 'asc'
 					} ],*/
 					proxy : {
 						type : 'ajax',
 						url : 'invoiceController/getInvoiceList',
-						rsimpleSortMode : false,
-						startParam : 'pageOffset',
-						limitParam : 'pageLimit',
-			/*			startParam : 'startIndex',
+						simpleSortMode : true,
+						startParam : 'startIndex',
 						limitParam : 'pageSize',
 						sortParam : 'sortColumn',
-						directionParam : 'sortDirection',*/
+						directionParam : 'sortDirection',
 						actionMethods : {
 							read : 'GET'
 						},
@@ -43,6 +41,33 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 							totalProperty : 'total'
 						}
 					}
+					/*pageLimit : 100,//Helper.getDefaultPageSize(),
+					pageOffset : 0,
+					remoteFilter : false,
+					sorters : [ {
+						property : 'invoiceGroupId',
+						direction : 'asc'
+					} ],
+					proxy : {
+						type : 'ajax',
+						url : 'invoiceController/getInvoiceList',
+						rsimpleSortMode : false,
+						startParam : 'pageOffset',
+						limitParam : 'pageLimit',
+						startParam : 'startIndex',
+						limitParam : 'pageSize',
+						sortParam : 'sortColumn',
+						directionParam : 'sortDirection',
+						actionMethods : {
+							read : 'GET'
+						},
+						jsonData : true,
+						reader : {
+							type : 'json',
+							rootProperty : 'data',
+							totalProperty : 'total'
+						}
+					}*/
 				},
 				invoiceOfficeComboList : {
 					model : 'CapsPay.model.eor.PreInvoice',
@@ -62,13 +87,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 				statusList : {
 					fields : [ 'status', 'statusName' ],
 					data : [ {
-						"status" : "1",
+						"status" : "Processed",
 						"statusName" : "Processed"
 					}, {
-						"status" : "2",
+						"status" : "Errored",
 						"statusName" : "Errored"
 					}, {
-						"status" : "3",
+						"status" : "Sent to GL",
 						"statusName" : "Sent to GL"
 					}
 					]

@@ -22,10 +22,10 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	InvoiceDao invoiceDao; 
 	
 	@Override
-	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId,Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) throws Exception {
+	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) throws Exception {
 		logger.info("InvoiceServiceImpl -> getInvoiceList");
 		try {
-			List<PreInvoiceAuditDto> invoiceList = invoiceDao.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, showActive, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit);
+			List<PreInvoiceAuditDto> invoiceList = invoiceDao.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit);
 			return invoiceList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -43,4 +43,23 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		}
 		return result;
 	}
+	
+	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold) throws Exception {
+		logger.info("InvoiceServiceImpl -> updateInvoiceGroupOnHold");
+		Integer result = 0;
+		try {
+			result = invoiceDao.updateInvoiceGroupOnHold(invoiceGroups, isOnHold);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return result;
+	}
+	
+	public Integer getInvoiceListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit){
+		logger.info("InvoiceServiceImpl -> getInvoiceListCount");
+			return invoiceDao.getInvoiceListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit);
+
+	}
+	
+	
 }

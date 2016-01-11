@@ -140,7 +140,22 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 													keyNavEnabled : false,
 													mouseWheelEnabled : false,
 													name : 'batchId'
-												} ]
+												},{
+													xtype : 'combo',
+													selectOnFocus : true,
+													fieldLabel : 'BatchType',
+													valueField : 'batchType',
+													displayField : 'batchTypeName',
+													forceSelection : true,
+													listConfig : {
+														minWidth : 100
+													},
+													queryMode : 'local',
+													bind : {
+														store : '{batchTypesList}'
+													},
+													name : 'batchType'
+											}]
 											},
 											{
 												columnWidth : .15,
@@ -156,7 +171,22 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 													keyNavEnabled : false,
 													mouseWheelEnabled : false,
 													name : 'invoiceNumber'
-												} ]
+												},{
+													xtype : 'combo',
+													selectOnFocus : true,
+													fieldLabel : 'Status',
+													valueField : 'status',
+													displayField : 'statusName',
+													forceSelection : true,
+													listConfig : {
+														minWidth : 100
+													},
+													queryMode : 'local',
+													bind : {
+														store : '{statusList}'
+													},
+													name : 'status'
+											}]
 											},
 											{
 												columnWidth : .15,

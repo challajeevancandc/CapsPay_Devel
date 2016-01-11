@@ -27,10 +27,10 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/preInvoiceAuditController/getPreInvoiceAuditList", method = RequestMethod.GET)
 	@ResponseBody
-	public ResponseList<List<PreInvoiceAuditDto>>  getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize, String batchStatus, String invoiceGroupStatus) throws Exception {
+	public ResponseList<List<PreInvoiceAuditDto>>  getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize, String batchType, String status) throws Exception {
 		logger.info("PreInvoiceAuditController -> getPreInvoiceAuditList");
-		List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, batchStatus, invoiceGroupStatus);
-		Integer totalRecords = this.preInvoiceAuditService.getPreInvoiceAuditListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, batchStatus, invoiceGroupStatus);
+		List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, batchType, status);
+		Integer totalRecords = this.preInvoiceAuditService.getPreInvoiceAuditListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, batchType, status);
 		ResponseList<List<PreInvoiceAuditDto>> response = new ResponseList<List<PreInvoiceAuditDto>>(preInvoiceAuditDtoList, totalRecords, true);
 		return response;
 	}

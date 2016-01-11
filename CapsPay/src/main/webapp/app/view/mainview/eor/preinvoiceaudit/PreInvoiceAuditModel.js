@@ -41,6 +41,49 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel',
 							totalProperty : 'total'
 						}
 					}
+				},	
+				statusList : {
+					fields : [ 'status', 'statusName' ],
+					data : [ {
+						"status" : "Processed",
+						"statusName" : "Processed"
+					}, {
+						"status" : "Errored",
+						"statusName" : "Errored"
+					}
+					]
+				},
+				batchTypesList : {
+					fields : [ 'batchType', 'batchTypeName' ],
+					data : [ {
+						"batchType" : "Accr-Payout",
+						"batchTypeName" : "Accr-Payout"
+					}, 
+					{
+						"batchType" : "Actors",
+						"batchTypeName" : "Actors"
+					}, 
+					{
+						"batchType" : "Adjustment",
+						"batchTypeName" : "Adjustment"
+					},
+					{
+						"batchType" : "Crew",
+						"batchTypeName" : "Crew"
+					},
+					{
+						"batchType" : "Extras",
+						"batchTypeName" : "Extras"
+					},
+					{
+						"batchType" : "FeeOnly",
+						"batchTypeName" : "FeeOnly"
+					},
+					{
+						"batchType" : "Reissue-Checks",
+						"batchTypeName" : "Reissue-Checks"
+					}
+					]
 				},
 				/*preInvoiceGroupList : {
 					model : 'CapsPay.model.eor.PreInvoice',
