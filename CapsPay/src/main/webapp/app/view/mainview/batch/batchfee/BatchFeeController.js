@@ -58,6 +58,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 			});
 			
 		}
+		Helper.setTrackingKeys(me);
 	},
 	
 	// On Grid Data selection populate detail form
