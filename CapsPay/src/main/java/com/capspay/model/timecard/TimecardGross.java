@@ -1,0 +1,628 @@
+package com.capspay.model.timecard;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+@Entity
+@Table(name = "Tc_Timecard_Gross")
+public class TimecardGross implements Serializable {
+
+	private static final long serialVersionUID = -6652882208112877879L;
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "Timecard_Gross_Id")
+	private Long timecardGrossId;
+
+	@Column(name = "Timecard_Day_Id")
+	private Long timecardDayId;
+
+	@Column(name = "Timecard_Header_Id")
+	private Long timecardHeaderId;
+
+	@Column(name = "Pay_Type_Code")
+	private String payTypeCode;
+
+	@Column(name = "Pay_Type")
+	private String payType;
+
+	@Column(name = "G_Mp1Units")
+	private Integer mp1Units;
+
+	@Column(name = "G_Mp2Units")
+	private Integer mp2Units;
+
+	@Column(name = "Is_G_Force")
+	private Integer isForce;
+
+	@Column(name = "G_Calc_Pay_Rate")
+	private BigDecimal calcPayRate;
+
+	@Column(name = "G_Mult")
+	private BigDecimal multiplier;
+
+	@Column(name = "G_Hours")
+	private BigDecimal hours;
+
+	@Column(name = "G_Gross")
+	private BigDecimal gross;
+
+	@Column(name = "Is_Actual_Work")
+	private Integer isActualWork;
+
+	@Column(name = "Is_Pensionable")
+	private Integer isPensionable;
+
+	@Column(name = "Is_Compable")
+	private Integer isCompable;
+
+	@Column(name = "Is_Billable")
+	private Integer isBillable;
+
+	@Column(name = "Is_Holidayable")
+	private Integer isHolidayable;
+
+	private Integer isVacationable;
+
+	@Column(name = "Is_Taxable")
+	private Integer isTaxable;
+
+	@Column(name = "G_Pension_Hours")
+	private BigDecimal pensionHours;
+
+	@Column(name = "Is_From_Calc")
+	private Integer isFromCalculation;
+
+	@Column(name = "Schedule_Occupation_Id")
+	private Integer scheduleOccupationId;
+
+	@Column(name = "Tc_Fringe_Payout_Id")
+	private Integer tcFringePayoutId;
+
+	// HNW = Holiday Not worked
+	@Column(name = "Tc_Timecard_Day_Hnw_Payout_Id")
+	private Integer idTcTimecardDayHnwPayout;
+
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
+
+	@Column(name = "Update_Count")
+	private Integer updatedCount;
+
+	@Column(name = "Updated_On")
+	private Date updatedOn;
+
+	@Column(name = "Updated_By")
+	private String updatedBy;
+
+	@Column(name = "Tk1_Val")
+	private String tk1Value;
+
+	@Column(name = "Tk2_Val")
+	private String tk2Value;
+
+	@Column(name = "Tk3_Val")
+	private String tk3Value;
+
+	@Column(name = "Tk4_Val")
+	private String tk4Value;
+
+	@Column(name = "Tk5_Val")
+	private String tk5Value;
+
+	@Column(name = "Tk6_Val")
+	private String tk6Value;
+
+	@Column(name = "Tk7_Val")
+	private String tk7Value;
+
+	@Column(name = "Tk8_Val")
+	private String tk8Value;
+
+	@Column(name = "Tk9_Val")
+	private String tk9Value;
+
+	@Column(name = "Tk10_Val")
+	private String tk10Value;
+	
+	@Column(name = "Hourly_Scale_Rate")
+	private BigDecimal hourlyScaleRate;
+	
+	@Column(name = "Benefit_Hourly_Scale_Rate")
+	private BigDecimal benefitHourlyScaleRate;
+	
+	@Column(name = "Pay_Type_Id")
+	private Integer payTypeId;
+	
+	@Column(name = "Scale")
+	private BigDecimal scale;
+	
+	@Column(name = "Job_Gl")
+	private String jobGl;
+	
+	@Column(name = "Proj_Gl")
+	private String projectGl;
+	
+	@Column(name = "Work_Div")
+	private String workDivision;
+	
+	@Column(name = "Work_Dept")
+	private String workDepartment;
+	
+	@Column(name = "Is_Hide_Rate")
+	private Integer isHideRate;
+	
+	@Column(name = "Is_Override_Sick_Time_Hours")
+	private Integer isOverrideSickTimeHours;
+	
+	@Column(name = "Sick_Time_Hours")
+	private BigDecimal sickTimeHours;
+	
+	@Column(name = "Is_Override_Pay_Amount")
+	private Integer isOverridePayAmount;
+	
+	@Column(name = "Work_State")
+	private Integer workState;
+	
+	@Column(name = "Actual_Work_Hours")
+	private BigDecimal actualWorkHours;
+	
+	@Column(name = "Sort_Order")
+	private Integer sortOrder;
+	
+	@Column(name = "Is_Multiple")
+	private Integer isMultiple;
+	
+	@Column(name = "Is_Usage")
+	private Integer isUsage;
+	
+
+	public Long getTimecardGrossId() {
+		return timecardGrossId;
+	}
+
+	public void setTimecardGrossId(Long timecardGrossId) {
+		this.timecardGrossId = timecardGrossId;
+	}
+
+	public Long getTimecardDayId() {
+		return timecardDayId;
+	}
+
+	public void setTimecardDayId(Long timecardDayId) {
+		this.timecardDayId = timecardDayId;
+	}
+
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+
+	public String getPayTypeCode() {
+		return payTypeCode;
+	}
+
+	public void setPayTypeCode(String payTypeCode) {
+		this.payTypeCode = payTypeCode;
+	}
+
+	public String getPayType() {
+		return payType;
+	}
+
+	public void setPayType(String payType) {
+		this.payType = payType;
+	}
+
+	public Integer getMp1Units() {
+		return mp1Units;
+	}
+
+	public void setMp1Units(Integer mp1Units) {
+		this.mp1Units = mp1Units;
+	}
+
+	public Integer getMp2Units() {
+		return mp2Units;
+	}
+
+	public void setMp2Units(Integer mp2Units) {
+		this.mp2Units = mp2Units;
+	}
+
+	public Integer getIsForce() {
+		return isForce;
+	}
+
+	public void setIsForce(Integer isForce) {
+		this.isForce = isForce;
+	}
+
+	public BigDecimal getCalcPayRate() {
+		return calcPayRate;
+	}
+
+	public void setCalcPayRate(BigDecimal calcPayRate) {
+		this.calcPayRate = calcPayRate;
+	}
+
+	public BigDecimal getMultiplier() {
+		return multiplier;
+	}
+
+	public void setMultiplier(BigDecimal multiplier) {
+		this.multiplier = multiplier;
+	}
+
+	public BigDecimal getHours() {
+		return hours;
+	}
+
+	public void setHours(BigDecimal hours) {
+		this.hours = hours;
+	}
+
+	public BigDecimal getGross() {
+		return gross;
+	}
+
+	public void setGross(BigDecimal gross) {
+		this.gross = gross;
+	}
+
+	public Integer getIsActualWork() {
+		return isActualWork;
+	}
+
+	public void setIsActualWork(Integer isActualWork) {
+		this.isActualWork = isActualWork;
+	}
+
+	public Integer getIsPensionable() {
+		return isPensionable;
+	}
+
+	public void setIsPensionable(Integer isPensionable) {
+		this.isPensionable = isPensionable;
+	}
+
+	public Integer getIsCompable() {
+		return isCompable;
+	}
+
+	public void setIsCompable(Integer isCompable) {
+		this.isCompable = isCompable;
+	}
+
+	public Integer getIsBillable() {
+		return isBillable;
+	}
+
+	public void setIsBillable(Integer isBillable) {
+		this.isBillable = isBillable;
+	}
+
+	public Integer getIsHolidayable() {
+		return isHolidayable;
+	}
+
+	public void setIsHolidayable(Integer isHolidayable) {
+		this.isHolidayable = isHolidayable;
+	}
+
+	public Integer getIsVacationable() {
+		return isVacationable;
+	}
+
+	public void setIsVacationable(Integer isVacationable) {
+		this.isVacationable = isVacationable;
+	}
+
+	public Integer getIsTaxable() {
+		return isTaxable;
+	}
+
+	public void setIsTaxable(Integer isTaxable) {
+		this.isTaxable = isTaxable;
+	}
+
+	public BigDecimal getPensionHours() {
+		return pensionHours;
+	}
+
+	public void setPensionHours(BigDecimal pensionHours) {
+		this.pensionHours = pensionHours;
+	}
+
+	public Integer getIsFromCalculation() {
+		return isFromCalculation;
+	}
+
+	public void setIsFromCalculation(Integer isFromCalculation) {
+		this.isFromCalculation = isFromCalculation;
+	}
+
+	public Integer getScheduleOccupationId() {
+		return scheduleOccupationId;
+	}
+
+	public void setScheduleOccupationId(Integer scheduleOccupationId) {
+		this.scheduleOccupationId = scheduleOccupationId;
+	}
+
+	public Integer getTcFringePayoutId() {
+		return tcFringePayoutId;
+	}
+
+	public void setTcFringePayoutId(Integer tcFringePayoutId) {
+		this.tcFringePayoutId = tcFringePayoutId;
+	}
+
+	public Integer getIdTcTimecardDayHnwPayout() {
+		return idTcTimecardDayHnwPayout;
+	}
+
+	public void setIdTcTimecardDayHnwPayout(Integer idTcTimecardDayHnwPayout) {
+		this.idTcTimecardDayHnwPayout = idTcTimecardDayHnwPayout;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdatedCount() {
+		return updatedCount;
+	}
+
+	public void setUpdatedCount(Integer updatedCount) {
+		this.updatedCount = updatedCount;
+	}
+
+	public Date getUpdatedOn() {
+		return updatedOn;
+	}
+
+	public void setUpdatedOn(Date updatedOn) {
+		this.updatedOn = updatedOn;
+	}
+
+	public String getUpdatedBy() {
+		return updatedBy;
+	}
+
+	public void setUpdatedBy(String updatedBy) {
+		this.updatedBy = updatedBy;
+	}
+
+	public String getTk1Value() {
+		return tk1Value;
+	}
+
+	public void setTk1Value(String tk1Value) {
+		this.tk1Value = tk1Value;
+	}
+
+	public String getTk2Value() {
+		return tk2Value;
+	}
+
+	public void setTk2Value(String tk2Value) {
+		this.tk2Value = tk2Value;
+	}
+
+	public String getTk3Value() {
+		return tk3Value;
+	}
+
+	public void setTk3Value(String tk3Value) {
+		this.tk3Value = tk3Value;
+	}
+
+	public String getTk4Value() {
+		return tk4Value;
+	}
+
+	public void setTk4Value(String tk4Value) {
+		this.tk4Value = tk4Value;
+	}
+
+	public String getTk5Value() {
+		return tk5Value;
+	}
+
+	public void setTk5Value(String tk5Value) {
+		this.tk5Value = tk5Value;
+	}
+
+	public String getTk6Value() {
+		return tk6Value;
+	}
+
+	public void setTk6Value(String tk6Value) {
+		this.tk6Value = tk6Value;
+	}
+
+	public String getTk7Value() {
+		return tk7Value;
+	}
+
+	public void setTk7Value(String tk7Value) {
+		this.tk7Value = tk7Value;
+	}
+
+	public String getTk8Value() {
+		return tk8Value;
+	}
+
+	public void setTk8Value(String tk8Value) {
+		this.tk8Value = tk8Value;
+	}
+
+	public String getTk9Value() {
+		return tk9Value;
+	}
+
+	public void setTk9Value(String tk9Value) {
+		this.tk9Value = tk9Value;
+	}
+
+	public String getTk10Value() {
+		return tk10Value;
+	}
+
+	public void setTk10Value(String tk10Value) {
+		this.tk10Value = tk10Value;
+	}
+
+	public BigDecimal getHourlyScaleRate() {
+		return hourlyScaleRate;
+	}
+
+	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
+		this.hourlyScaleRate = hourlyScaleRate;
+	}
+
+	public BigDecimal getBenefitHourlyScaleRate() {
+		return benefitHourlyScaleRate;
+	}
+
+	public void setBenefitHourlyScaleRate(BigDecimal benefitHourlyScaleRate) {
+		this.benefitHourlyScaleRate = benefitHourlyScaleRate;
+	}
+
+	public Integer getPayTypeId() {
+		return payTypeId;
+	}
+
+	public void setPayTypeId(Integer payTypeId) {
+		this.payTypeId = payTypeId;
+	}
+
+	public BigDecimal getScale() {
+		return scale;
+	}
+
+	public void setScale(BigDecimal scale) {
+		this.scale = scale;
+	}
+
+	public String getJobGl() {
+		return jobGl;
+	}
+
+	public void setJobGl(String jobGl) {
+		this.jobGl = jobGl;
+	}
+
+	public String getProjectGl() {
+		return projectGl;
+	}
+
+	public void setProjectGl(String projectGl) {
+		this.projectGl = projectGl;
+	}
+
+	public String getWorkDivision() {
+		return workDivision;
+	}
+
+	public void setWorkDivision(String workDivision) {
+		this.workDivision = workDivision;
+	}
+
+	public String getWorkDepartment() {
+		return workDepartment;
+	}
+
+	public void setWorkDepartment(String workDepartment) {
+		this.workDepartment = workDepartment;
+	}
+
+	public Integer getIsHideRate() {
+		return isHideRate;
+	}
+
+	public void setIsHideRate(Integer isHideRate) {
+		this.isHideRate = isHideRate;
+	}
+
+	public Integer getIsOverrideSickTimeHours() {
+		return isOverrideSickTimeHours;
+	}
+
+	public void setIsOverrideSickTimeHours(Integer isOverrideSickTimeHours) {
+		this.isOverrideSickTimeHours = isOverrideSickTimeHours;
+	}
+
+	public BigDecimal getSickTimeHours() {
+		return sickTimeHours;
+	}
+
+	public void setSickTimeHours(BigDecimal sickTimeHours) {
+		this.sickTimeHours = sickTimeHours;
+	}
+
+	public Integer getIsOverridePayAmount() {
+		return isOverridePayAmount;
+	}
+
+	public void setIsOverridePayAmount(Integer isOverridePayAmount) {
+		this.isOverridePayAmount = isOverridePayAmount;
+	}
+
+	public Integer getWorkState() {
+		return workState;
+	}
+
+	public void setWorkState(Integer workState) {
+		this.workState = workState;
+	}
+
+	public BigDecimal getActualWorkHours() {
+		return actualWorkHours;
+	}
+
+	public void setActualWorkHours(BigDecimal actualWorkHours) {
+		this.actualWorkHours = actualWorkHours;
+	}
+
+	public Integer getSortOrder() {
+		return sortOrder;
+	}
+
+	public void setSortOrder(Integer sortOrder) {
+		this.sortOrder = sortOrder;
+	}
+
+	public Integer getIsMultiple() {
+		return isMultiple;
+	}
+
+	public void setIsMultiple(Integer isMultiple) {
+		this.isMultiple = isMultiple;
+	}
+
+	public Integer getIsUsage() {
+		return isUsage;
+	}
+
+	public void setIsUsage(Integer isUsage) {
+		this.isUsage = isUsage;
+	}
+
+}
