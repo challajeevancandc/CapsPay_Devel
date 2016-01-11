@@ -110,6 +110,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 				items : [ {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk1 Val',
+					reference : 'tk1Name',
 					maxWidth : 150,
 					maxLength : 20,
 					allowBlank : false,
@@ -120,6 +121,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk2Name',
 					name : 'tk2Value'
 				}, {
 					xtype : 'customtextfield',
@@ -127,6 +129,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk3Name',
 					name : 'tk3Value'
 				}, {
 					xtype : 'customtextfield',
@@ -134,6 +137,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk4Name',
 					name : 'tk4Value'
 				}, {
 					xtype : 'customtextfield',
@@ -141,6 +145,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk5Name',
 					flex : 1,
 					name : 'tk5Value'
 				} ]
@@ -163,6 +168,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					fieldLabel : 'Tk6 Val',
 					maxWidth : 150,
 					maxLength : 20,
+					reference : 'tk6Name',
 					name : 'tk6Value'
 				}, {
 					xtype : 'customtextfield',
@@ -170,6 +176,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk7Name',
 					name : 'tk7Value'
 				}, {
 					xtype : 'customtextfield',
@@ -177,6 +184,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk8Name',
 					name : 'tk8Value'
 				}, {
 					xtype : 'customtextfield',
@@ -184,6 +192,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk9Name',
 					name : 'tk9Value'
 				}, {
 					xtype : 'customtextfield',
@@ -191,6 +200,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
+					reference : 'tk10Name',
 					flex : 1,
 					name : 'tk10Value'
 				} ]

@@ -161,60 +161,70 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFee', {
 			text : 'tk1Value',
 			minWidth : 100,
 			flex : 1,
+			reference : 'tk1Column',
 			dataIndex : 'tk1Value'
 		}, {
 			text : 'tk2Value',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
+			reference : 'tk2Column',
 			dataIndex : 'tk2Value'
 		}, {
 			text : 'tk3Value',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
+			reference : 'tk3Column',
 			dataIndex : 'tk3Value'
 		}, {
 			text : 'tk4Value',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
+			reference : 'tk4Column',
 			dataIndex : 'tk4Value'
 		}, {
 			text : 'tk5Value',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
+			reference : 'tk5Column',
 			dataIndex : 'tk5Value'
 		}, {
 			text : 'tk6Value',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
+			reference : 'tk6Column',
 			dataIndex : 'tk6Value'
 		}, {
 			text : 'tk7Value',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
+			reference : 'tk7Column',
 			dataIndex : 'tk7Value'
 		}, {
 			text : 'tk8Value',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
+			reference : 'tk8Column',
 			dataIndex : 'tk8Value'
 		}, {
 			text : 'tk9Value',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
+			reference : 'tk9Column',
 			dataIndex : 'tk9Value'
 		}, {
 			text : 'tk10Value',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
+			reference : 'tk10Column',
 			dataIndex : 'tk10Value'
 		} ],
 		region : 'center',
