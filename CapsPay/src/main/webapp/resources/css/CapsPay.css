@@ -487,3 +487,25 @@ img.logoImg {
 	top : 6px !important;
 	left : 305px !important;
 }
+
+#bw-grid-open {
+	text-transform:uppercase; color:blue;
+}
+
+#bw-grid-cp {
+	text-transform:uppercase; color:black;
+}
+
+#bw-grid-cpoh {
+	text-transform:uppercase; color:BlueViolet;
+}
+#bw-grid-adjustment {
+	text-transform:uppercase; color:orange;
+}
+#bw-grid-adjustment-cp {
+	text-transform:uppercase; color:red;
+}
+
+#bw-grid-adjustment-cpoh {
+	text-transform:uppercase; color:BlueViolet;
+}

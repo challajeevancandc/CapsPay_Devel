@@ -40,6 +40,8 @@ Ext
 								/*me.lookupReference('cmbInvoiceOffice')
 										.setValue(records[0].data.id);*/
 							}
+							// disable the buttons
+							me.enableDisablebuttons(null);
 						});
 						// set default value of check order
 						/*var checkOrderStore = this
@@ -55,35 +57,41 @@ Ext
 								});*/
 					},
  
-				onInvoiceAllClientsSelect : function(field, newValue, oldValue, eOpts) {
-												var me = this;
-												if (newValue) {
-													me.lookupReference('cbInvoiceAllProjects').setValue(true);
-												} else {
-													me.lookupReference('cbInvoiceAllProjects').setValue(false);
-												}
-											}, 
+
 
 				onInvoiceGroupSelection : function(selModel, selected,
 							eOpts) {
-					/*		if (selected.length > 0) {
-							this.lookupReference('btnShowErrorWarnings')
-									.enable();
-							// populate report printer combo
-							var reportPrinterStore = this.getViewModel()
-									.getStore('reportPrinterList');
-							reportPrinterStore.getProxy().setExtraParams({
-								idOffice : selected[0].data.idOffice
-							});
-							reportPrinterStore.load();
-							// populate check printer combo
-							var reportPrinterStore = this.getViewModel()
-									.getStore('reportPrinterList');
-							reportPrinterStore.load();
+					var me = this;					
+					// to enable buttons on record selection 
+					me.enableDisablebuttons(selected);
+					},
+					enableDisablebuttons : function(selected) {
+						var me = this;
+						if (selected != null) {
+							me.lookupReference('btnUnFinalize').enable();
+							me.lookupReference('btnRecalcFees').enable();
+							me.lookupReference('btnRegenerateReports').enable();
+							me.lookupReference('btnAujustTaxes').enable();
+							me.lookupReference('btnAdjustBilling').enable();
+							me.lookupReference('btnDisplayReports').enable();
+							me.lookupReference('btnPrintChecks').enable();
+							me.lookupReference('btnPrintReports').enable();
+							me.lookupReference('btnExportReports').enable();
+							me.lookupReference('btnNotes').enable();
+							me.lookupReference('holdFromGLBtn').enable();
 						} else {
-							this.lookupReference('btnShowErrorWarnings')
-									.disable();
-						}*/
+							me.lookupReference('btnUnFinalize').disable();
+							me.lookupReference('btnRecalcFees').disable();
+							me.lookupReference('btnRegenerateReports').disable();
+							me.lookupReference('btnAujustTaxes').disable();
+							me.lookupReference('btnAdjustBilling').disable();
+							me.lookupReference('btnDisplayReports').disable();
+							me.lookupReference('btnPrintChecks').disable();
+							me.lookupReference('btnPrintReports').disable();
+							me.lookupReference('btnExportReports').disable();
+							me.lookupReference('btnNotes').disable();
+							me.lookupReference('holdFromGLBtn').disable();
+						}
 					},
 					onInvoiceOfficeSelect : function(combo, record, eOpts) {
 						// write code here on office selection
@@ -101,13 +109,18 @@ Ext
 					},
 					onInvoiceAllClientsSelect : function(field, newValue,
 							oldValue, eOpts) {
-						// write code here on all client check box select
-						this.fetchInvoiceList();
+						var me = this;
+						if (newValue) {
+							me.lookupReference('cbInvoiceAllProjects').setValue(true);
+						} else {
+							me.lookupReference('cbInvoiceAllProjects').setValue(false);
+						}
 					},
 					onInvoiceAllProjectsSelect : function(field, newValue,
 							oldValue, eOpts) {
+						var me = this;
 						// write code here on all Projects check box select
-						this.fetchInvoiceList();
+						me.fetchInvoiceList();
 					},
 					onUnFinalizeBtnClick : function(btn){
 						// write unfinalize code here 
@@ -342,7 +355,7 @@ Ext
 						}
 						return (status + notes);
 					},
-					renderRowColor : function(record, rowIndex, rowParams,
+					/*renderRowColor : function(record, rowIndex, rowParams,
 							store) {
 						if (record.get('adjustment') === '1')
 							{
@@ -367,7 +380,7 @@ Ext
 								return 'bw-grid-open';
 							}
 						}
-					},
+					},*/
 					/*fetchInvoiceList : function() {
 						var me = this;
 						var currentForm = me.lookupReference('panelPreInvoiceSearch').getValues();
@@ -396,7 +409,6 @@ Ext
 						} 
 					},*/
 					fetchInvoiceList : function() {
-						debugger;
 						var me = this;
 						var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
@@ -417,7 +429,7 @@ Ext
 										'batchType' : currentForm.batchType ? currentForm.batchType : null,
 										'status'    : currentForm.status ? currentForm.status : null,
 										'showActive' : currentForm.showActive,	
-									    'loginUserId' :  null,// currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper .getLoginUserId() : null,
+									    'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper .getLoginUserId() : null,
 										'searchStartDate' : currentForm.fromPayDate,
 										'searchEndDate' : currentForm.toPayDate
 									});
