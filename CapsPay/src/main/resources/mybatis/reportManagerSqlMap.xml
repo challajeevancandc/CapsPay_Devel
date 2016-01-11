@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="reportManagerSqlMap">
+    <select id="getReportManagerList" parameterType ="java.util.Map" resultType="com.capspay.dto.reports.ReportManagerDto">
+	SELECT  rp.report_audit_id AS reportAuditId,
+	        rp.file_name AS fileName,
+	        rp.file_name AS fileExt,
+	        rp.report_id AS reportId,
+	        rp.report_name_id AS reportNameId,
+	        rp.security_user_id AS userId,
+	        rp.eor_id AS eorId,
+	        rp.invoice_group_id AS invoiceGroupId,
+	        rp.report_params AS params,
+	        rp.created_on AS createDatetime,
+	        rp.report_complete_datetime AS reportCompleteDatetime,
+	        rp.build_elap_time AS buildElapTime,
+	        --,rp.id_file_server as fileServerId
+	        rp.report_submit_type AS reportSubmitType,
+	        rp.is_crystal AS isCrystal,
+	        rp.is_pdf_only AS pdfOnly,
+	        rp.is_user_viewable AS userViewable,
+	        rp.viewed_datetime AS viewedDateTime,
+	        rp.viewer_id AS viewerId,
+	        rp.viewed_count AS viewedCount,
+	        rp.remove_datetime AS removeDatetime,
+	        rp.report_group_id AS reportGroupId,
+	        rp.project_id AS projectId,
+	        rp.batch_id AS batchId,
+	        rp.Is_Error As isError
+	FROM    capspay.rp_report_audit rp WITH ( NOLOCK )
+	        LEFT JOIN capspay.pr_invoice_group invGrp WITH ( NOLOCK ) ON invGrp.invoice_group_id = rp.invoice_group_id
+	        LEFT JOIN capspay.pa_batch paBch WITH ( NOLOCK ) ON paBch.batch_id = rp.batch_id
+	WHERE   rp.security_user_id = #{userId}
+	        AND rp.is_user_viewable = 1
+	        AND rp.remove_datetime IS NULL
+<!-- 	<![CDATA[ AND rp.file_ext <> 'jprint' AND COALESCE(COALESCE(paBch.process_status,invGrp.status),'') <> 'Running' ]]>
+	<isNotNull property="params">
+	$params$
+	</isNotNull> -->
+	ORDER BY rp.report_audit_id DESC; 
+		
+ 		  
+    </select>
+
+</mapper>
