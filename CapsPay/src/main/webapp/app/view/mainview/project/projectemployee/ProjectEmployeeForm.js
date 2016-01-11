@@ -222,7 +222,19 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										},
 										reference : 'amDepartmentCmb',
 										name : 'departmentId'
-									} ]
+									},
+									{
+										xtype : 'customtextfield',
+										fieldLabel : 'Card Number',
+										labelWidth : 130,
+										margin : '0 0 0 10',
+										width : '35%',
+										maxWidth : 170,
+										maxLength : 45,
+										hidden : true,
+										reference : 'txtCardNumber',
+										name : 'cardNumber'
+									}]
 						},
 						{
 							xtype : 'fieldcontainer',
@@ -687,52 +699,62 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								width : 105
 							}, {
 								xtype : 'label',
-								html : 'Tk1',
+								text : 'Tk1',
+								reference : 'tk1Label',
 								labelWidth : 80,
 								width : 80
 							}, {
 								xtype : 'label',
-								html : 'Tk2',
+								text : 'Tk2',
+								reference : 'tk2Label',
 								labelWidth : 80,
 								width : 80
 							}, {
 								xtype : 'label',
-								html : 'Tk3',
+								text : 'Tk3',
+								reference : 'tk3Label',
 								labelWidth : 80,
 								width : 80
 							}, {
 								xtype : 'label',
-								html : 'Tk4',
+								text : 'Tk4',
+								reference : 'tk4Label',
 								labelWidth : 80,
 								width : 80
 							}, {
 								xtype : 'label',
-								html : 'Tk5',
+								text : 'Tk5',
+								reference : 'tk5Label',
 								labelWidth : 80,
 								width : 80
 							}, {
 								xtype : 'label',
-								html : 'Tk6',
+								text : 'Tk6',
+								reference : 'tk6Label',
 								labelWidth : 80,
 								width : 80
 							}, {
 								xtype : 'label',
-								html : 'Tk7',
+								text : 'Tk7',
+								reference : 'tk7Label',
 								labelWidth : 80,
 								width : 80
 							}, {
 								xtype : 'label',
-								html : 'Tk8',
+								text : 'Tk8',
+								reference : 'tk8Label',
 								labelWidth : 80,
 								width : 80
 							}, {
 								xtype : 'label',
-								html : 'Tk9',
+								text : 'Tk9',
+								reference : 'tk9Label',
 								labelWidth : 80,
 								width : 80
 							}, {
 								xtype : 'label',
-								html : 'Tk10',
+								text : 'Tk10',
+								reference : 'tk10Label',
 								labelWidth : 80,
 								width : 80
 							} ]
@@ -752,70 +774,80 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								fieldLabel : '',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'tk1Default',
+								name : 'tk1Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '0 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'tk2Default',
+								name : 'tk2Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '0 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'tk3Default',
+								name : 'tk3Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '0 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'tk4Default',
+								name : 'tk4Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '0 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'tk5Default',
+								name : 'tk5Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '0 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'tk6Default',
+								name : 'tk6Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '0 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'tk7Default',
+								name : 'tk7Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '0 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'tk8Default',
+								name : 'tk8Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '0 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'tk9Default',
+								name : 'tk9Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '0 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'tk10Default',
+								name : 'tk10Default'
 							} ]
 						}, {
 							xtype : 'container',
@@ -833,70 +865,80 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								fieldLabel : '',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'distantTk1Default',
+								name : 'distantTk1Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '5 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'distantTk2Default',
+								name : 'distantTk2Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '5 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'distantTk3Default',
+								name : 'distantTk3Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '5 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'distantTk4Default',
+								name : 'distantTk4Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '5 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'distantTk5Default',
+								name : 'distantTk5Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '5 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'distantTk6Default',
+								name : 'distantTk6Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '5 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'distantTk7Default',
+								name : 'distantTk7Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '5 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'distantTk8Default',
+								name : 'distantTk8Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '5 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'distantTk9Default',
+								name : 'distantTk9Default'
 							}, {
 								xtype : 'customtextfield',
 								fieldLabel : '',
 								margin : '5 0 0 10',
 								maxlength : 15,
 								width : 70,
-								name : ''
+								reference : 'distantTk10Default',
+								name : 'distantTk10Default'
 							} ]
 						} ]
 			},
