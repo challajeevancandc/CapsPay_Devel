@@ -249,6 +249,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						}
 					}, */
 					fetchPreInvoiceGroupList : function() {
+						debugger;
 						var me = this;
 						var currentForm = me.lookupReference('panelPreInvoiceSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
@@ -267,8 +268,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 												'clientId' : currentForm.isFromAllClients ? null : clienHeaderId,
 												'projectId' : currentForm.isFromAllProjects ? null : projectHeaderId,
 												'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper .getLoginUserId() : null,
-												'batchStatus' : null,
-												'invoiceGroupStatus' : null,
+												'batchType' : currentForm.batchType ? currentForm.batchType : null,
+												'status' : currentForm.status ? currentForm.status : null,
 												'searchStartDate' : currentForm.fromPayDate,
 												'searchEndDate' : currentForm.toPayDate
 											});

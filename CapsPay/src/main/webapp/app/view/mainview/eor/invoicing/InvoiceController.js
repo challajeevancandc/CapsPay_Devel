@@ -168,21 +168,6 @@ Ext
 						});
 					},
 					
-					onUpdateDueDateBtnClick : function(btn) {
-                        var me = this;
-                        var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-                        if (selectedRecord.invoiceGroupId != null) {
-                               var paramsObject = {
-                                             payDate : me.lookupReference('invoiceDate').getRawValue(),
-                                             updatedBy : Helper.getLoginUserId(),
-                                             invoiceGroupId : selectedRecord.invoiceGroupId
-                               };
-                               // update the due date
-                               Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateDueDateOfInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, '', false);
-                        }
-                        
-                 },
-
 					onRecalcFeesBtnClick : function(btn){
 						// write recal fees code here 
 					},
@@ -411,28 +396,28 @@ Ext
 						} 
 					},*/
 					fetchInvoiceList : function() {
+						debugger;
 						var me = this;
 						var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-						var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
-						var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+						var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+						var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 						
 						if (eorId > 0/* && ((clientId != null && clientId > 0) || currentForm.isFromAllClients) && ((projectId != null && projectId > 0) || currentForm.isFromAllProjects)*/) {
 							var invoiceListStore = me.getStore('invoiceList');
-							invoiceListStore.getProxy().jsonData = true;
-							invoiceListStore.getProxy().setExtraParams(
-									{
+//							invoiceListStore.getProxy().jsonData = true;
+							invoiceListStore.getProxy().setExtraParams ({
 										'eorId' : eorId,
 										'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
 										'invoiceNumber' : currentForm.invoiceNumber,
 										'batchId' : currentForm.batchId > 0 ? currentForm.batchId : null,
-										'officeId' : currentForm.officeId, // need to add static data - all offices
- 										'clientId' : currentForm.isFromAllClients ? null : clientId,
-										'projectId' : currentForm.isFromAllProjects ? null :projectId,
-										'showActive'	: currentForm.showActive ? 0 : currentForm.showActive,
-										'batchType'     : currentForm.batchType ? null : currentForm.batchType,
-										'statusName'    : currentForm.statusName ? null : currentForm.statusName,
-										'loginUserId' : null,
+										'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId,// need to add static data - all offices
+									    'clientId' : currentForm.isFromAllClients ? null : clienHeaderId,
+										'projectId' : currentForm.isFromAllProjects ? null : projectHeaderId,
+										'batchType' : currentForm.batchType ? currentForm.batchType : null,
+										'status'    : currentForm.status ? currentForm.status : null,
+										'showActive' : currentForm.showActive,	
+									    'loginUserId' :  null,// currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper .getLoginUserId() : null,
 										'searchStartDate' : currentForm.fromPayDate,
 										'searchEndDate' : currentForm.toPayDate
 									});

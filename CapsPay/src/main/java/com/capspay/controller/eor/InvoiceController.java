@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.service.eor.InvoiceService;
+import com.capspay.utils.ResponseList;
 
 @RestController
 public class InvoiceController extends ErrorHandlingController {
@@ -25,16 +26,25 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) throws Exception {
+	public ResponseList<List<PreInvoiceAuditDto>> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("InvoiceController -> getInvoiceList");
-		return invoiceService.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId,showActive, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit);
+		List<PreInvoiceAuditDto> invoiceList = invoiceService.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize);
+		Integer totalRecords = this.invoiceService.getInvoiceListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize);
+		ResponseList<List<PreInvoiceAuditDto>> response = new ResponseList<List<PreInvoiceAuditDto>>(invoiceList, totalRecords, true);
+		return response;
 	}
-	
 	
 	@RequestMapping(value = "/invoiceController/unFinalizeInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	Integer unFinalizeInvoice(@RequestParam Integer invoiceGroupId, @RequestParam Integer userId, @RequestParam Integer procedureReturnCode, @RequestParam Integer isExecutivePay) throws Exception {
 		logger.info("InvoiceController -> unFinalizeInvoice");
 		return invoiceService.unFinalizeInvoice(invoiceGroupId, userId, procedureReturnCode, isExecutivePay);
+	}
+	
+	@RequestMapping(value = "/invoiceController/updateInvoiceGroupOnHold", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer updateInvoiceGroupOnHold(@RequestParam String invoiceGroupIds, @RequestParam Integer isOnHold) throws Exception {
+		logger.info("InvoiceController -> unFinalizeInvoice");
+		return invoiceService.updateInvoiceGroupOnHold(invoiceGroupIds, isOnHold);
 	}
 }

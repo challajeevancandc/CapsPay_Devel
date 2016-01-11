@@ -24,10 +24,10 @@ public class PreInvoiceAuditServiceImpl implements PreInvoiceAuditService {
 	PreInvoiceAuditDao preInvoiceAuditDao;
 
 	@Override
-	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchStatus, String invoiceGroupStatus) throws Exception {
+	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
 		logger.info("PreInvoiceAuditServiceImpl -> getPreInvoiceAuditList");
 		try {
-			List<PreInvoiceAuditDto> preInvoiceList = preInvoiceAuditDao.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, batchStatus, invoiceGroupStatus);
+			List<PreInvoiceAuditDto> preInvoiceList = preInvoiceAuditDao.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, batchType, status);
 			return preInvoiceList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -55,12 +55,10 @@ public class PreInvoiceAuditServiceImpl implements PreInvoiceAuditService {
 			if (process.equals("finalize")) {
 				returnCode =  this.preInvoiceAuditDao.finalizeInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
 				if (returnCode == 1) {
-					preInvoiceAuditDto.setErrorMessage("Invoice group Finalization is failed for InvoiceGroup "+invoiceGroupId);
 				} 
 			} else if (process.equals("unConsolidate")){
 				returnCode = this.preInvoiceAuditDao.unconsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
 				if (returnCode == 1) {
-					preInvoiceAuditDto.setErrorMessage("");
 				} 
 			}
 			return preInvoiceAuditDto;
@@ -93,9 +91,9 @@ public class PreInvoiceAuditServiceImpl implements PreInvoiceAuditService {
 	}
 	
 	@Override
-	public Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchStatus, String invoiceGroupStatus) {
+	public Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) {
 		logger.info("PreInvoiceAuditServiceImpl -> getPreInvoiceAuditListCount");
-		return this.preInvoiceAuditDao.getPreInvoiceAuditListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, batchStatus, invoiceGroupStatus);
+		return this.preInvoiceAuditDao.getPreInvoiceAuditListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, batchType, status);
 	}
 	
 	public void setPreInvoiceAuditDao(PreInvoiceAuditDao preInvoiceAuditDao) {

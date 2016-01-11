@@ -48,6 +48,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer isSentToAccounting;
 	private Integer isOnHold;
 	private Integer isExecutivePay;
+	private String batchType;
+	private String status;
 	
 	private String errorMessage;
 	
@@ -345,6 +347,22 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setErrorMessage(String errorMessage) {
 		this.errorMessage = errorMessage;
+	}
+
+	public String getBatchType() {
+		return batchType;
+	}
+
+	public void setBatchType(String batchType) {
+		this.batchType = batchType;
+	}
+
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
 	}
 
 }

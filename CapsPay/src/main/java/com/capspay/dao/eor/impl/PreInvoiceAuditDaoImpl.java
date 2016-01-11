@@ -31,7 +31,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchStatus, String invoiceGroupStatus) {
+	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) {
 		
 		logger.info("PreInvoiceAuditDaoImpl -> getPreInvoiceAuditList");
 		Map<String, Object> parameters = new HashMap<String, Object>();
@@ -43,9 +43,19 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
 		parameters.put("loginUserId", loginUserId);
-		parameters.put("batchStatus", null);
-		parameters.put("invoiceGroupStatus", null);
-		
+		parameters.put("batchType", batchType);
+		parameters.put("status", status);
+		if (batchType == null || batchType.length() <= 0 || batchType == "") {
+			parameters.put("batchType", null);
+		} else {
+			parameters.put("batchType", batchType);
+		}
+
+		if (status == null || status.length() <= 0 || status == "") {
+			parameters.put("status", null);
+		} else {
+			parameters.put("status", status);
+		}
 		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == "") {
 			parameters.put("searchStartDate", null);
 		} else {
@@ -112,7 +122,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	}
 	
 	@Override
-	public Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchStatus, String invoiceGroupStatus) {
+	public Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) {
 		logger.info("PreInvoiceAuditDaoImpl -> getPreInvoiceAuditList");
 		
 		Integer preInvoiceAuditListCount = 0;
@@ -125,8 +135,17 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
 		parameters.put("loginUserId", loginUserId);
-		parameters.put("batchStatus", null);
-		parameters.put("invoiceGroupStatus", null);
+		if (batchType == null || batchType.length() <= 0 || batchType == "") {
+			parameters.put("batchType", null);
+		} else {
+			parameters.put("batchType", batchType);
+		}
+
+		if (status == null || status.length() <= 0 || status == "") {
+			parameters.put("status", null);
+		} else {
+			parameters.put("status", status);
+		}
 		
 		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == "") {
 			parameters.put("searchStartDate", null);
