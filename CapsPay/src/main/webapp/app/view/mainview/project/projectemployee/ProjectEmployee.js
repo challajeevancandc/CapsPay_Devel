@@ -214,60 +214,70 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			minWidth : 80,
 			hidden:true,
 			// flex : 1,
+			reference : 'tk1DefaultColumn',
 			dataIndex : 'tk1Default'
 		},{
 			text : 'Tk2 Default',
 			minWidth : 80,
 			hidden:true,
 			// flex : 1,
+			reference : 'tk2DefaultColumn',
 			dataIndex : 'tk2Default'
 		},{
 			text : 'Tk3 Default',
 			minWidth : 80,
 			hidden:true,
 			// flex : 1,
+			reference : 'tk3DefaultColumn',
 			dataIndex : 'tk3Default'
 		},{
 			text : 'Tk4 Default',
 			minWidth : 80,
 			hidden:true,
 			// flex : 1,
+			reference : 'tk4DefaultColumn',
 			dataIndex : 'tk4Default'
 		},{
 			text : 'Tk5 Default',
 			minWidth : 80,
 			hidden:true,
 			// flex : 1,
+			reference : 'tk5DefaultColumn',
 			dataIndex : 'tk5Default'
 		},{
 			text : 'Tk6 Default',
 			minWidth : 80,
 			hidden:true,
 			// flex : 1,
+			reference : 'tk6DefaultColumn',
 			dataIndex : 'tk6Default'
 		},{
 			text : 'Tk7 Default',
 			minWidth : 80,
 			hidden:true,
 			// flex : 1,
+			reference : 'tk7DefaultColumn',
 			dataIndex : 'tk7Default'
 		},{
 			text : 'Tk8 Default',
 			minWidth : 80,
 			hidden:true,
 			// flex : 1,
+			reference : 'tk8DefaultColumn',
 			dataIndex : 'tk8Default'
 		},{
 			text : 'Tk9 Default',
 			minWidth : 80,
 			hidden:true,
 			// flex : 1,
+			reference : 'tk9DefaultColumn',
 			dataIndex : 'tk9Default'
 		},{
 			text : 'Tk10 Default',
 			minWidth : 80,
 			hidden:true,
 			// flex : 1,
+			reference : 'tk10DefaultColumn',
 			dataIndex : 'tk10Default'
 		},{
 			text : 'AllowPayBelowScale',
@@ -370,60 +380,70 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			minWidth : 120,
 			hidden:true,
 			// flex : 1,
+			reference : 'distantTk1DefaultColumn',
 			dataIndex : 'distantTk1Default'
 		},{
 			text : 'Distant Tk2 Default',
 			minWidth : 120,
 			hidden:true,
 			// flex : 1,
+			reference : 'distantTk2DefaultColumn',
 			dataIndex : 'distantTk2Default'
 		},{
 			text : 'Distant Tk3 Default',
 			minWidth : 120,
 			hidden:true,
 			// flex : 1,
+			reference : 'distantTk3DefaultColumn',
 			dataIndex : 'distantTk3Default'
 		},{
 			text : 'Distant Tk4 Default',
 			minWidth : 120,
 			hidden:true,
 			// flex : 1,
+			reference : 'distantTk4DefaultColumn',
 			dataIndex : 'distantTk4Default'
 		},{
 			text : 'Distant Tk5 Default',
 			minWidth : 120,
 			hidden:true,
 			// flex : 1,
+			reference : 'distantTk5DefaultColumn',
 			dataIndex : 'distantTk5Default'
 		},{
 			text : 'Distant Tk6 Default',
 			minWidth : 120,
 			hidden:true,
 			// flex : 1,
+			reference : 'distantTk6DefaultColumn',
 			dataIndex : 'distantTk6Default'
 		},{
 			text : 'Distant Tk7 Default',
 			minWidth : 120,
 			hidden:true,
 			// flex : 1,
+			reference : 'distantTk7DefaultColumn',
 			dataIndex : 'distantTk7Default'
 		},{
 			text : 'Distant Tk8 Default',
 			minWidth : 120,
 			hidden:true,
 			// flex : 1,
+			reference : 'distantTk8DefaultColumn',
 			dataIndex : 'distantTk8Default'
 		},{
 			text : 'Distant Tk9 Default',
 			minWidth : 120,
 			hidden:true,
 			// flex : 1,
+			reference : 'distantTk9DefaultColumn',
 			dataIndex : 'distantTk9Default'
 		},{
 			text : 'Distant Tk10 Default',
 			minWidth : 120,
 			hidden:true,
 			// flex : 1,
+			reference : 'distantTk10DefaultColumn',
 			dataIndex : 'distantTk10Default'
 		},{
 			text : 'Card Number',

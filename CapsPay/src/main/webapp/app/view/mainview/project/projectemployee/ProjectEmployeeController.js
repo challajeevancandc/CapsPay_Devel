@@ -21,6 +21,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	
 	onProjectEmployeeViewRender : function() {
     	var me = this;
+    	me.setTrackingKeys();
     	var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var store = me.getStore('projectEmployeesList');
 		// load project combo based on client selection header combo
@@ -31,8 +32,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				'projectEmployeeId' : 0
 			});
 			store.load();
-		}		
-		var rowEditing = this.lookupReference('occupationListGrid').getPlugin('rowediting');
+		}
+		me.setFieldValue();
+		var rowEditing = me.lookupReference('occupationListGrid').getPlugin('rowediting');
 		rowEditing.cancelEdit();
 		 // Create a model instance
 //        var newOccupation = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation', {
@@ -225,6 +227,16 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	
 	onRateUnitSelect : function() {
 //		this.setOTFields();
+	},
+	
+	setFieldValue : function() {
+		if (Helper.isVenueClient()) {
+			this.lookupReference('txtCardNumber').show();
+			this.lookupReference('txtCardNumber').setValue();
+		} else {
+			this.lookupReference('txtCardNumber').hide();
+			this.lookupReference('txtCardNumber').setValue("");
+		}
 	},
 	
 	setOTFields : function() {
@@ -657,5 +669,232 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		}
 		formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
 		return formValues;
+	},
+	
+	setTrackingKeys : function() {
+		var me = this;
+		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+		if(trackingKeyRecord != undefined) {
+			
+			if(trackingKeyRecord.tk1Allow == 1) {
+				me.lookupReference('tk1Label').setText(trackingKeyRecord.tk1Name);
+				me.lookupReference('tk1DefaultColumn').setText("FROM: "+trackingKeyRecord.tk1Name);
+				me.lookupReference('tk1Label').show();
+				me.lookupReference('tk1Default').show();
+				me.lookupReference('distantTk1Default').show();
+				me.lookupReference('tk1DefaultColumn').show();
+				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+					me.lookupReference('distantTk1DefaultColumn').hide();
+				} else {
+					me.lookupReference('distantTk1DefaultColumn').setText("TO: "+trackingKeyRecord.tk1Name);
+					me.lookupReference('distantTk1DefaultColumn').show();
+				}
+				
+			} else {
+				me.lookupReference('tk1Label').hide();
+				me.lookupReference('tk1Default').hide();
+				me.lookupReference('distantTk1Default').hide();
+				me.lookupReference('tk1DefaultColumn').hide();
+				me.lookupReference('distantTk1DefaultColumn').hide();
+			}
+			
+			if(trackingKeyRecord.tk2Allow == 1) {
+				me.lookupReference('tk2Label').setText(trackingKeyRecord.tk2Name);
+				me.lookupReference('tk2DefaultColumn').setText("FROM: "+trackingKeyRecord.tk2Name);
+				me.lookupReference('tk2Label').show();
+				me.lookupReference('tk2Default').show();
+				me.lookupReference('distantTk2Default').show();
+				me.lookupReference('tk2DefaultColumn').show();
+				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+					me.lookupReference('distantTk2DefaultColumn').hide();
+				} else {
+					me.lookupReference('distantTk2DefaultColumn').setText("TO: "+trackingKeyRecord.tk2Name);
+					me.lookupReference('distantTk2DefaultColumn').show();
+				}
+				
+			} else {
+				me.lookupReference('tk2Label').hide();
+				me.lookupReference('tk2Default').hide();
+				me.lookupReference('distantTk2Default').hide();
+				me.lookupReference('tk2DefaultColumn').hide();
+				me.lookupReference('distantTk2DefaultColumn').hide();
+			}
+			
+			if(trackingKeyRecord.tk3Allow == 1) {
+				me.lookupReference('tk3Label').setText(trackingKeyRecord.tk3Name);
+				me.lookupReference('tk3DefaultColumn').setText("FROM: "+trackingKeyRecord.tk3Name);
+				me.lookupReference('tk3Label').show();
+				me.lookupReference('tk3Default').show();
+				me.lookupReference('distantTk3Default').show();
+				me.lookupReference('tk3DefaultColumn').show();
+				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+					me.lookupReference('distantTk3DefaultColumn').hide();
+				} else {
+					me.lookupReference('distantTk3DefaultColumn').setText("TO: "+trackingKeyRecord.tk3Name);
+					me.lookupReference('distantTk3DefaultColumn').show();
+				}
+				
+			} else {
+				me.lookupReference('tk3Label').hide();
+				me.lookupReference('tk3Default').hide();
+				me.lookupReference('distantTk3Default').hide();
+				me.lookupReference('tk3DefaultColumn').hide();
+				me.lookupReference('distantTk3DefaultColumn').hide();
+			}
+			
+			if(trackingKeyRecord.tk4Allow == 1) {
+				me.lookupReference('tk4Label').setText(trackingKeyRecord.tk4Name);
+				me.lookupReference('tk4DefaultColumn').setText("FROM: "+trackingKeyRecord.tk4Name);
+				me.lookupReference('tk4Label').show();
+				me.lookupReference('tk4Default').show();
+				me.lookupReference('distantTk4Default').show();
+				me.lookupReference('tk4DefaultColumn').show();
+				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+					me.lookupReference('distantTk4DefaultColumn').hide();
+				} else {
+					me.lookupReference('distantTk4DefaultColumn').setText("TO: "+trackingKeyRecord.tk4Name);
+					me.lookupReference('distantTk4DefaultColumn').show();
+				}
+				
+			} else {
+				me.lookupReference('tk4Label').hide();
+				me.lookupReference('tk4Default').hide();
+				me.lookupReference('distantTk4Default').hide();
+				me.lookupReference('tk4DefaultColumn').hide();
+				me.lookupReference('distantTk4DefaultColumn').hide();
+			}
+			
+			if(trackingKeyRecord.tk5Allow == 1) {
+				me.lookupReference('tk5Label').setText(trackingKeyRecord.tk5Name);
+				me.lookupReference('tk5DefaultColumn').setText("FROM: "+trackingKeyRecord.tk5Name);
+				me.lookupReference('tk5Label').show();
+				me.lookupReference('tk5Default').show();
+				me.lookupReference('distantTk5Default').show();
+				me.lookupReference('tk5DefaultColumn').show();
+				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+					me.lookupReference('distantTk5DefaultColumn').hide();
+				} else {
+					me.lookupReference('distantTk5DefaultColumn').setText("TO: "+trackingKeyRecord.tk5Name);
+					me.lookupReference('distantTk5DefaultColumn').show();
+				}
+				
+			} else {
+				me.lookupReference('tk5Label').hide();
+				me.lookupReference('tk5Default').hide();
+				me.lookupReference('distantTk5Default').hide();
+				me.lookupReference('tk5DefaultColumn').hide();
+				me.lookupReference('distantTk5DefaultColumn').hide();
+			}
+			
+			if(trackingKeyRecord.tk6Allow == 1) {
+				me.lookupReference('tk6Label').setText(trackingKeyRecord.tk6Name);
+				me.lookupReference('tk6DefaultColumn').setText("FROM: "+trackingKeyRecord.tk6Name);
+				me.lookupReference('tk6Label').show();
+				me.lookupReference('tk6Default').show();
+				me.lookupReference('distantTk6Default').show();
+				me.lookupReference('tk6DefaultColumn').show();
+				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+					me.lookupReference('distantTk6DefaultColumn').hide();
+				} else {
+					me.lookupReference('distantTk6DefaultColumn').setText("TO: "+trackingKeyRecord.tk6Name);
+					me.lookupReference('distantTk6DefaultColumn').show();
+				}
+				
+			} else {
+				me.lookupReference('tk6Label').hide();
+				me.lookupReference('tk6Default').hide();
+				me.lookupReference('distantTk6Default').hide();
+				me.lookupReference('tk6DefaultColumn').hide();
+				me.lookupReference('distantTk6DefaultColumn').hide();
+			}
+			
+			if(trackingKeyRecord.tk7Allow == 1) {
+				me.lookupReference('tk7Label').setText(trackingKeyRecord.tk7Name);
+				me.lookupReference('tk7DefaultColumn').setText("FROM: "+trackingKeyRecord.tk7Name);
+				me.lookupReference('tk7Label').show();
+				me.lookupReference('tk7Default').show();
+				me.lookupReference('distantTk7Default').show();
+				me.lookupReference('tk7DefaultColumn').show();
+				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+					me.lookupReference('distantTk7DefaultColumn').hide();
+				} else {
+					me.lookupReference('distantTk7DefaultColumn').setText("TO: "+trackingKeyRecord.tk7Name);
+					me.lookupReference('distantTk7DefaultColumn').show();
+				}
+				
+			} else {
+				me.lookupReference('tk7Label').hide();
+				me.lookupReference('tk7Default').hide();
+				me.lookupReference('distantTk7Default').hide();
+				me.lookupReference('tk7DefaultColumn').hide();
+				me.lookupReference('distantTk7DefaultColumn').hide();
+			}
+			
+			if(trackingKeyRecord.tk8Allow == 1) {
+				me.lookupReference('tk8Label').setText(trackingKeyRecord.tk8Name);
+				me.lookupReference('tk8DefaultColumn').setText("FROM: "+trackingKeyRecord.tk8Name);
+				me.lookupReference('tk8Label').show();
+				me.lookupReference('tk8Default').show();
+				me.lookupReference('distantTk8Default').show();
+				me.lookupReference('tk8DefaultColumn').show();
+				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+					me.lookupReference('distantTk8DefaultColumn').hide();
+				} else {
+					me.lookupReference('distantTk8DefaultColumn').setText("TO: "+trackingKeyRecord.tk8Name);
+					me.lookupReference('distantTk8DefaultColumn').show();
+				}
+				
+			} else {
+				me.lookupReference('tk8Label').hide();
+				me.lookupReference('tk8Default').hide();
+				me.lookupReference('distantTk8Default').hide();
+				me.lookupReference('tk8DefaultColumn').hide();
+				me.lookupReference('distantTk8DefaultColumn').hide();
+			}
+			
+			if(trackingKeyRecord.tk9Allow == 1) {
+				me.lookupReference('tk9Label').setText(trackingKeyRecord.tk9Name);
+				me.lookupReference('tk9DefaultColumn').setText("FROM: "+trackingKeyRecord.tk9Name);
+				me.lookupReference('tk9Label').show();
+				me.lookupReference('tk9Default').show();
+				me.lookupReference('distantTk9Default').show();
+				me.lookupReference('tk9DefaultColumn').show();
+				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+					me.lookupReference('distantTk9DefaultColumn').hide();
+				} else {
+					me.lookupReference('distantTk9DefaultColumn').setText("TO: "+trackingKeyRecord.tk9Name);
+					me.lookupReference('distantTk9DefaultColumn').show();
+				}
+				
+			} else {
+				me.lookupReference('tk9Label').hide();
+				me.lookupReference('tk9Default').hide();
+				me.lookupReference('distantTk9Default').hide();
+				me.lookupReference('tk9DefaultColumn').hide();
+				me.lookupReference('distantTk9DefaultColumn').hide();
+			}
+			
+			if(trackingKeyRecord.tk10Allow == 1) {
+				me.lookupReference('tk10Label').setText(trackingKeyRecord.tk10Name);
+				me.lookupReference('tk10DefaultColumn').setText("FROM: "+trackingKeyRecord.tk10Name);
+				me.lookupReference('tk10Label').show();
+				me.lookupReference('tk10Default').show();
+				me.lookupReference('distantTk10Default').show();
+				me.lookupReference('tk10DefaultColumn').show();
+				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+					me.lookupReference('distantTk10DefaultColumn').hide();
+				} else {
+					me.lookupReference('distantTk10DefaultColumn').setText("TO: "+trackingKeyRecord.tk10Name);
+					me.lookupReference('distantTk10DefaultColumn').show();
+				}
+				
+			} else {
+				me.lookupReference('tk10Label').hide();
+				me.lookupReference('tk10Default').hide();
+				me.lookupReference('distantTk10Default').hide();
+				me.lookupReference('tk10DefaultColumn').hide();
+				me.lookupReference('distantTk10DefaultColumn').hide();
+			}
+		}
 	}
 });
