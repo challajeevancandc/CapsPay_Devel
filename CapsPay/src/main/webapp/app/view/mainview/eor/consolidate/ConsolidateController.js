@@ -119,30 +119,29 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 					},*/
 					fetchConsolidateList : function() {
 						var me = this;
-						var idEor = Ext.ComponentQuery.query('#headerEorComboItemId')[0]
-								.getValue();
-						var idOffice = me.lookupReference('cmbInvoiceOffice')
-								.getValue();
-						var idClient = Ext.ComponentQuery
-								.query('#headerClientComboItemId')[0].getValue();
-						var isAllClients = me.lookupReference('cbAllClients')
-								.getValue();
-						var idProject = Ext.ComponentQuery
-								.query('#HeaderProjectComboItemId')[0].getValue();
-						var isAllProjects = me.lookupReference('cbAllProjects')
-								.getValue();
-						if (idEor > 0 && idOffice > 0
-								&& (idClient > 0 || isAllClients)
-								&& (idProject > 0 || isAllProjects)) {
-							var fieldValues = me.lookupReference('panelConsolidateSearch')
-									.getValues();
-							var consolidateBatchListStore = me.getViewModel()
-									.getStore('consolidateBatchList');
-							consolidateBatchListStore.getProxy()
-									.setExtraParams({
-										request : fieldValues
+						var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
+						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+						var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+						var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+						
+						if (eorId > 0/* && ((clientId != null && clientId > 0) || currentForm.isFromAllClients) && ((projectId != null && projectId > 0) || currentForm.isFromAllProjects)*/) {
+							var consolidateBatchStore = me.getStore('consolidateBatchList');
+							consolidateBatchStore.getProxy().jsonData = true;
+							consolidateBatchStore.getProxy().setExtraParams(
+									{
+										'eorId' : eorId,
+										'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
+										'invoiceNumber' : currentForm.invoiceNumber,
+										'batchId' : currentForm.batchId > 0 ? currentForm.batchId : null,
+										'officeId' : currentForm.officeId, // need to add static data - all offices
+ 										'clientId' : currentForm.isFromAllClients ? null : clientId,
+										'projectId' : currentForm.isFromAllProjects ? null :projectId,
+										'showActive'	: currentForm.showActive ? 0 : currentForm.showActive,
+										'loginUserId' : null,
+										'searchStartDate' : currentForm.fromPayDate,
+										'searchEndDate' : currentForm.toPayDate
 									});
-							consolidateBatchListStore.load();
-						}
+							consolidateBatchStore.load();
+						} 
 					}
 				});

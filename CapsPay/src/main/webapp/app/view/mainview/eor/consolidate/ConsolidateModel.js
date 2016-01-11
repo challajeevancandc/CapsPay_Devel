@@ -13,20 +13,45 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateModel',
 			stores : {
 				consolidateBatchList : {
 					model : 'CapsPay.model.eor.Consolidate',
+					autoLoad : true,
 					autoLoad : false,
+					autoDestroy : true,
+					remoteSort : false,
+					pageLimit : 100,//Helper.getDefaultPageSize(),
+					pageOffset : 0,
+					remoteFilter : false,
+					/*sorters : [ {
+						property : 'invoiceGroupId',
+						direction : 'asc'
+					} ],*/
 					proxy : {
 						type : 'ajax',
 						url : 'consolidateController/getConsolidatedBatchList',
+						rsimpleSortMode : false,
+						startParam : 'pageOffset',
+						limitParam : 'pageLimit',
+			/*			startParam : 'startIndex',
+						limitParam : 'pageSize',
+						sortParam : 'sortColumn',
+						directionParam : 'sortDirection',*/
+						actionMethods : {
+							read : 'GET'
+						},
+						jsonData : true,
 						reader : {
 							type : 'json',
-							rootProperty : ''
+							rootProperty : 'data',
+							totalProperty : 'total'
 						}
 					}
 				},
 				consolidateOfficeComboList : {
-					model : 'CapsPay.model.setup.Office',
-					autoLoad : false,
+					odel : 'CapsPay.model.eor.Office',
+					autoLoad : true,
 					proxy : {
+						extraParams:{
+							isVirtualOffice : 1
+						},
 						type : 'ajax',
 						url : 'officeController/getOfficeComboList',
 						reader : {
@@ -37,7 +62,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateModel',
 				},
 				consolidateClientParentComboList : {
 					model : 'CapsPay.model.setup.Office',
-					autoLoad : false,
+					autoLoad : true,
 					proxy : {
 						type : 'ajax',
 						url : 'clientController/getClientParentComboList',
@@ -49,7 +74,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateModel',
 				},
 				consolidateBillingPoolComboList : {
 					model : 'CapsPay.model.setup.Office',
-					autoLoad : false,
+					autoLoad : true,
 					proxy : {
 						type : 'ajax',
 						url : 'clientController/getBillingPoolComboList',

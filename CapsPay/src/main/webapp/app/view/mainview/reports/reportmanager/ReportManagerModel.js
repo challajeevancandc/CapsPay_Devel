@@ -10,13 +10,13 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerModel', {
 	stores:{
 		reportManagerList:{
 			 model:'CapsPay.model.reports.ReportManager',
-			 autoLoad: false,
+			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'',
+		            url:'reportManagerController/getReportManagerList',
 		            reader: {
 		                type: 'json',
-		                rootProperty: 'd'
+		                rootProperty: ''
 		            }
 		        }
 		},
