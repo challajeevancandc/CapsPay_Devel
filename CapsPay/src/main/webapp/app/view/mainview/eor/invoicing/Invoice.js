@@ -32,7 +32,31 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		xtype : 'customgrid',
 		viewConfig : {
 			// based upon adjustment change the row color of grid row
-			getRowClass : this.renderRowColor
+			getRowClass :function(record, rowIndex, rowParams, store) {
+				if (record.get('isAdjustment') === 1)
+					{
+					if(record.get('isChecksPrinted') === 1){
+						if(record.get('isOnHold') === 1){
+							return 'bw-grid-adjustment-cpoh';
+						}else{
+							return 'bw-grid-adjustment-cp';
+						}
+					}else{
+						return 'bw-grid-adjustment';
+					}
+					}
+				else{
+					if(record.get('isChecksPrinted') === 1){
+						if(record.get('isOnHold') === 1){
+							return 'bw-grid-cpoh';
+						}else{
+							return 'bw-grid-cp';
+						}
+					}else{
+						return 'bw-grid-open';
+					}
+				}
+			}
 		},
 		reference : 'invoiceGroupListGrid',
 		titleText : 'Finalized Invoice Groups',
@@ -135,7 +159,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					reference : 'cbInvoiceAllProjects',
 					name : 'isFromAllProjects',
 					listeners : {
-						change : 'onInvoiceAllClientsSelect'
+						change : 'onInvoiceAllProjectsSelect'
 					}
 				} ]
 			}, {
@@ -482,51 +506,61 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			 {
 				xtype : 'button',
 				text : 'UnFinalize',
+				reference : 'btnUnFinalize',
 				/*hidden : !Permission.isUserAuthorized("InvoiceUnFinalize",null),*/
 				handler : 'onUnFinalizeBtnClick'
 			},
 			 {
 				xtype : 'button',
 				text : 'Recalc Fees',
+				reference : 'btnRecalcFees',
 				hidden : (!(Permission.isUserAuthorized("Invoicing",null)) || !Permission.getIsMasterAdmin()) ? false : true,
 				handler : 'onRecalcFeesBtnClick'
 			},
 			{
 				xtype : 'button',
 				text : 'Regenerate Reports',
+				reference : 'btnRegenerateReports',
 				hidden : (!(Permission.isUserAuthorized("Invoicing",null)) || (!Permission.getIsMasterAdmin())) ? false : true,
 				handler : 'onRegenerateReportBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Adjust Taxes',
+				reference : 'btnAujustTaxes',
 				hidden : !Permission.isUserAuthorized("InvoiceAdjustTaxes",null),
 				handler : 'onAdjustTaxesBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Adjust Billing',
+				reference : 'btnAdjustBilling',
 				hidden : !Permission.isUserAuthorized("InvoiceAdjustBilling",null),
 				handler : 'onAdjustBillingBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Display Reports',
+				reference : 'btnDisplayReports',
 				handler : 'onDisplayReportBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Print Checks',
+				reference : 'btnPrintChecks',
 				hidden : (!Permission.isUserAuthorized("InvoicePrintChecks",null) || !Permission.isUserAuthorized("InvoiceReprintChecks",null)),
 				handler : 'onPrintChecksBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Print Reports',
+				reference : 'btnPrintReports',
 				handler : 'onPrintReportsBtnClick'
 			},
 			{
 				xtype : 'button',
 				text : 'Export Reports',
+				reference : 'btnExportReports',
 				handler : 'onExportReportsBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Notes',
+				reference : 'btnNotes',
 				iconCls : 'note-icon',
 				hidden : (!Permission.isUserAuthorized("Invoicing",null) || !Permission.getIsMasterAdmin()) ? false : true,
 				handler : 'onNotesBtnClick'
@@ -541,7 +575,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				text : 'Refresh List',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
-			},
+			}/*,
 			{
 				xtype : 'button',
 				text : 'Clear Filter',
@@ -550,7 +584,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				scale : 'small',
 				disabled : true,
 				handler : 'onClearFilterBtnClick'
-			}
+			}*/
 			]
 		} ],
 		region : 'south',

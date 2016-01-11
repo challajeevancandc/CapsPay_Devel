@@ -32,11 +32,16 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 					items : [
 							{
 								region : 'center',
-								xtype : 'customgrid',
+								xtype : 'grid',
 								viewConfig : {
 									// based upon adjustment change the row
 									// color of grid row
-									getRowClass : this.renderRowColor
+									getRowClass : function(record, rowIndex, rowParams, store) {
+										if (record.get('isAdjustment') === 1)
+											return 'bw-grid-adjustment';
+										else
+											return 'bw-grid-open';
+									}
 								},
 								reference : 'preInvoiceAuditListGrid',
 								titleText : 'Invoice Groups for Audit',
@@ -390,41 +395,48 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												xtype : 'button',
 												text : 'Update Due Date',
 												iconCls : 'save-icon',
+												reference : 'btnUpdateDueDate',
 												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onUpdateDueDateBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Un-Consolidate',
+												reference : 'btnUnConsolidate',
 												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onUnConsolidateBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Re-Run Invoicing',
+												reference : 'btnReRunInvoicing',
 												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onReRunInvoiceBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Regenerate Reports',
+												reference : 'btnRegenerateReports',
 												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onRegenerateReportBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Display Reports',
+												reference : 'btnDisplayReports',
 												handler : 'onDisplayReportBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Finalize',
+												reference : 'btnFinalize',
 												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onFinalizeBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Notes',
+												reference : 'btnNotes',
 												iconCls : 'note-icon',
 												handler : 'onNotesBtnClick'
 											},
@@ -433,7 +445,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												text : 'Refresh',
 												iconCls : 'refresh-icon',
 												handler : 'onRefreshBtnClick'
-											},
+											}/*,
 											{
 												xtype : 'button',
 												text : 'Clear Filter',
@@ -442,7 +454,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												scale : 'small',
 												disabled : true,
 												handler : 'onClearFilterBtnClick'
-											} ]
+											}*/ ]
 								} ],
 								region : 'south',
 								url : 'preInvoiceAuditController/updateDueDateOfInvoiceGroup',

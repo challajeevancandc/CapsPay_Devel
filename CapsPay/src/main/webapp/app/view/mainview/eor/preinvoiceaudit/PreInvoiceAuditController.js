@@ -34,13 +34,34 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 										me.lookupReference('cmbPreInvoiceOffice').setValue(me.getStore('preInvoiceOfficeComboList').first().data.officeId);
 									}
 								});
+						// disable the buttons
+						me.enableDisablebuttons(null);
 					},
 					onPreInvoiceGroupSelection : function(selModel, selected, eOpts) {
+						var me = this;					
+						// to enable buttons on record selection 
+						me.enableDisablebuttons(selected);
+					},
+					enableDisablebuttons : function(selected) {
 						var me = this;
-						if (selected.length > 0) {
+						if (selected != null) {
 							me.lookupReference('btnShowErrorWarnings').enable();
+							me.lookupReference('btnUpdateDueDate').enable();
+							me.lookupReference('btnUnConsolidate').enable();
+							me.lookupReference('btnReRunInvoicing').enable();
+							me.lookupReference('btnRegenerateReports').enable();
+							me.lookupReference('btnDisplayReports').enable();
+							me.lookupReference('btnFinalize').enable();
+							me.lookupReference('btnNotes').enable();
 						} else {
 							me.lookupReference('btnShowErrorWarnings').disable();
+							me.lookupReference('btnUpdateDueDate').disable();
+							me.lookupReference('btnUnConsolidate').disable();
+							me.lookupReference('btnReRunInvoicing').disable();
+							me.lookupReference('btnRegenerateReports').disable();
+							me.lookupReference('btnDisplayReports').disable();
+							me.lookupReference('btnFinalize').disable();
+							me.lookupReference('btnNotes').disable();
 						}
 					},
 					onPreInvoiceOfficeSelect : function(combo, record, eOpts) {
@@ -234,12 +255,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						}
 						return (status + notes);
 					},
-					renderRowColor : function(record, rowIndex, rowParams, store) {
+					/*renderRowColor : function(record, rowIndex, rowParams, store) {
 						if (record.get('isAdjustment') === '1')
 							return 'bw-grid-adjustment';
 						else
 							return 'bw-grid-open';
-					},
+					},*/
 					/*onInvoiceAllClientsSelect : function(field, newValue, oldValue, eOpts) {
 						var me = this;
 						if (newValue) {
@@ -249,7 +270,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						}
 					}, */
 					fetchPreInvoiceGroupList : function() {
-						debugger;
 						var me = this;
 						var currentForm = me.lookupReference('panelPreInvoiceSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();

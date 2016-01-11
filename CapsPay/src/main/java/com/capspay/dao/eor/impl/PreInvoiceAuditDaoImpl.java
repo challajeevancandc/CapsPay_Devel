@@ -42,20 +42,11 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("officeId", officeId);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
+		parameters.put("batchType", (batchType == "" ? null : batchType));
+		parameters.put("status", (status == "" ? null : status));
 		parameters.put("loginUserId", loginUserId);
-		parameters.put("batchType", batchType);
-		parameters.put("status", status);
-		if (batchType == null || batchType.length() <= 0 || batchType == "") {
-			parameters.put("batchType", null);
-		} else {
-			parameters.put("batchType", batchType);
-		}
 
-		if (status == null || status.length() <= 0 || status == "") {
-			parameters.put("status", null);
-		} else {
-			parameters.put("status", status);
-		}
+
 		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == "") {
 			parameters.put("searchStartDate", null);
 		} else {
@@ -134,18 +125,9 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("officeId", officeId);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
+		parameters.put("batchType", (batchType == "" ? null : batchType));
+		parameters.put("status", (status == "" ? null : status));
 		parameters.put("loginUserId", loginUserId);
-		if (batchType == null || batchType.length() <= 0 || batchType == "") {
-			parameters.put("batchType", null);
-		} else {
-			parameters.put("batchType", batchType);
-		}
-
-		if (status == null || status.length() <= 0 || status == "") {
-			parameters.put("status", null);
-		} else {
-			parameters.put("status", status);
-		}
 		
 		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == "") {
 			parameters.put("searchStartDate", null);
