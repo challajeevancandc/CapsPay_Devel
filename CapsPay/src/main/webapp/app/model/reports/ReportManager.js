@@ -17,7 +17,7 @@ Ext.define('CapsPay.model.reports.ReportManager', {
 				type : 'string'
 			},
 			{
-				name : 'fileExtension',
+				name : 'fileExt',
 				type : 'string'
 			},
 			{
