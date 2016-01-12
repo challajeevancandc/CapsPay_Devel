@@ -245,11 +245,15 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												}
 												]
 											} ]
+								},{
+									dock : 'bottom',
+									xtype : 'pagingtoolbar',
+									bind : {
+										store : '{preInvoiceGroupList}'
+									},
+									displayInfo : true
 								} ],
-								// for paging
-								enablePaging : {
-									storeName : '{preInvoiceGroupList}'
-								},
+
 								columns : [
 										{
 											xtype : 'rownumberer', minWidth : 40
