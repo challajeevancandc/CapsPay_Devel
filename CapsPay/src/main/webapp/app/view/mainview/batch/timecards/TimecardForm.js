@@ -13,7 +13,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 	autoScroll : true,
 	layout : {
 		type : 'hbox',
-		// align : 'stretch',
 		pack : 'start'
 	},
 

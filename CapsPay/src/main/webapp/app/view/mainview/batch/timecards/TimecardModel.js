@@ -11,13 +11,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardModel', {
 		/* Timecards store declaration */
 		timecardList : {
 			model : 'CapsPay.model.batch.Timecard',
-			autoLoad : false,
+			autoLoad : true,
+			autoDestroy : true,
+			remoteSort : false,
+//			pageSize : 100,//Helper.getDefaultPageSize(),
+			startIndex : 0,
+			remoteFilter : true,
 			proxy : {
 				type : 'ajax',
-				url : 'timecardController/getTimecardList',
+				url : 'timecardController/getTimecardsList',
+				simpleSortMode : true,
+				startParam : 'startIndex',
+				limitParam : 'pageSize',
+				sortParam : 'sortColumn',
+				directionParam : 'sortDirection',
+				actionMethods : {
+					read : 'GET'
+				},
+				jsonData : true,
 				reader : {
 					type : 'json',
-					rootProperty : ''
+					rootProperty : 'data',
+					totalProperty : 'total'
 				}
 			}
 		},

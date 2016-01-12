@@ -1,0 +1,301 @@
+package com.capspay.dto.batch;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+
+public class TimecardDto implements Serializable {
+
+	private static final long serialVersionUID = 1117868337758445900L;
+
+	private Long timecardHeaderId;
+	private Long batchId;
+	private String lastName;
+	private String firstName;
+	private String ssn;
+	private Date startOfWeek;
+	private String occupationCode;
+	private String jobTitle;
+	private BigDecimal totalGross;
+	private BigDecimal estimatedGross;
+	private String timecardType;
+	private String previousTimecardType;
+	private Integer projectEmployeeId;
+	private Integer occupationId;
+	private Integer deleted;
+	private Long updateUser;
+	private Integer isFlagged;
+	private String checkMemo;
+	private Long batchAdjustedFrom;
+	private Long batchAdjustedTo;
+	private Integer notes;
+	private Integer eorEmployeeId;
+	private String payFrequency;
+	private String workPeriod;
+	private String adjustmentType;
+	private String voidType;
+	private String unions;
+	
+	private Integer timecardCount;
+	private BigDecimal batchTotalGross;
+	private BigDecimal batchTotalEstimatedGross;
+	private Integer batchFlaggedCount;
+	private Integer batchErrorCount;
+
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public Date getStartOfWeek() {
+		return startOfWeek;
+	}
+
+	public void setStartOfWeek(Date startOfWeek) {
+		this.startOfWeek = startOfWeek;
+	}
+
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
+	}
+
+	public String getJobTitle() {
+		return jobTitle;
+	}
+
+	public void setJobTitle(String jobTitle) {
+		this.jobTitle = jobTitle;
+	}
+
+	public BigDecimal getTotalGross() {
+		return totalGross;
+	}
+
+	public void setTotalGross(BigDecimal totalGross) {
+		this.totalGross = totalGross;
+	}
+
+	public BigDecimal getEstimatedGross() {
+		return estimatedGross;
+	}
+
+	public void setEstimatedGross(BigDecimal estimatedGross) {
+		this.estimatedGross = estimatedGross;
+	}
+
+	public String getTimecardType() {
+		return timecardType;
+	}
+
+	public void setTimecardType(String timecardType) {
+		this.timecardType = timecardType;
+	}
+
+	public String getPreviousTimecardType() {
+		return previousTimecardType;
+	}
+
+	public void setPreviousTimecardType(String previousTimecardType) {
+		this.previousTimecardType = previousTimecardType;
+	}
+
+	public Integer getProjectEmployeeId() {
+		return projectEmployeeId;
+	}
+
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
+		this.projectEmployeeId = projectEmployeeId;
+	}
+
+	public Integer getOccupationId() {
+		return occupationId;
+	}
+
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public Integer getIsFlagged() {
+		return isFlagged;
+	}
+
+	public void setIsFlagged(Integer isFlagged) {
+		this.isFlagged = isFlagged;
+	}
+
+	public String getCheckMemo() {
+		return checkMemo;
+	}
+
+	public void setCheckMemo(String checkMemo) {
+		this.checkMemo = checkMemo;
+	}
+
+	public Long getBatchAdjustedFrom() {
+		return batchAdjustedFrom;
+	}
+
+	public void setBatchAdjustedFrom(Long batchAdjustedFrom) {
+		this.batchAdjustedFrom = batchAdjustedFrom;
+	}
+
+	public Long getBatchAdjustedTo() {
+		return batchAdjustedTo;
+	}
+
+	public void setBatchAdjustedTo(Long batchAdjustedTo) {
+		this.batchAdjustedTo = batchAdjustedTo;
+	}
+
+	public Integer getNotes() {
+		return notes;
+	}
+
+	public void setNotes(Integer notes) {
+		this.notes = notes;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public String getPayFrequency() {
+		return payFrequency;
+	}
+
+	public void setPayFrequency(String payFrequency) {
+		this.payFrequency = payFrequency;
+	}
+
+	public String getWorkPeriod() {
+		return workPeriod;
+	}
+
+	public void setWorkPeriod(String workPeriod) {
+		this.workPeriod = workPeriod;
+	}
+
+	public String getAdjustmentType() {
+		return adjustmentType;
+	}
+
+	public void setAdjustmentType(String adjustmentType) {
+		this.adjustmentType = adjustmentType;
+	}
+
+	public String getVoidType() {
+		return voidType;
+	}
+
+	public void setVoidType(String voidType) {
+		this.voidType = voidType;
+	}
+
+	public String getUnions() {
+		return unions;
+	}
+
+	public void setUnions(String unions) {
+		this.unions = unions;
+	}
+
+	public Integer getTimecardCount() {
+		return timecardCount;
+	}
+
+	public void setTimecardCount(Integer timecardCount) {
+		this.timecardCount = timecardCount;
+	}
+
+	public BigDecimal getBatchTotalGross() {
+		return batchTotalGross;
+	}
+
+	public void setBatchTotalGross(BigDecimal batchTotalGross) {
+		this.batchTotalGross = batchTotalGross;
+	}
+
+	public BigDecimal getBatchTotalEstimatedGross() {
+		return batchTotalEstimatedGross;
+	}
+
+	public void setBatchTotalEstimatedGross(BigDecimal batchTotalEstimatedGross) {
+		this.batchTotalEstimatedGross = batchTotalEstimatedGross;
+	}
+
+	public Integer getBatchFlaggedCount() {
+		return batchFlaggedCount;
+	}
+
+	public void setBatchFlaggedCount(Integer batchFlaggedCount) {
+		this.batchFlaggedCount = batchFlaggedCount;
+	}
+
+	public Integer getBatchErrorCount() {
+		return batchErrorCount;
+	}
+
+	public void setBatchErrorCount(Integer batchErrorCount) {
+		this.batchErrorCount = batchErrorCount;
+	}
+
+}
