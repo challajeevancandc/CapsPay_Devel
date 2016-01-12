@@ -355,59 +355,23 @@ Ext
 						}
 						return (status + notes);
 					},
-					/*renderRowColor : function(record, rowIndex, rowParams,
-							store) {
-						if (record.get('adjustment') === '1')
-							{
-							if(record.get('checksPrinted') === '1'){
-								if(record.get('onHold') === '1'){
-									return 'bw-grid-adjustment-cpoh';
-								}else{
-									return 'bw-grid-adjustment-cp';
-								}
-							}else{
-								return 'bw-grid-adjustment';
-							}
-							}
-						else{
-							if(record.get('checksPrinted') === '1'){
-								if(record.get('onHold') === '1'){
-									return 'bw-grid-cpoh';
-								}else{
-									return 'bw-grid-cp';
-								}
-							}else{
-								return 'bw-grid-open';
-							}
-						}
-					},*/
-					/*fetchInvoiceList : function() {
+					onEnterClick : function(button, e, options) {
 						var me = this;
-						var currentForm = me.lookupReference('panelPreInvoiceSearch').getValues();
-						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-						var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
-						var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
-						var batchId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
-						
-						if (eorId > 0 && ((clientId != null && clientId > 0) || currentForm.isFromAllClients) && ((projectId != null && projectId > 0) || currentForm.isFromAllProjects)) {
-							var preInvoiceGroupListStore = me.getStore('preInvoiceGroupList');
-							preInvoiceGroupListStore.getProxy().jsonData = true;
-							preInvoiceGroupListStore.getProxy().setExtraParams(
-									{
-										'eorId' : eorId,
-										'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
-										'invoiceNumber' : currentForm.invoiceNumber,
-										'batchId' : batchId > 0 ? batchId : null,
-										'officeId' : currentForm.officeId, // need to add static value - all offices
- 										'clientId' : currentForm.isFromAllClients ? null : clientId,
-										'projectId' : currentForm.isFromAllProjects ? null :projectId,
-										'loginUserId' : currentForm.isFromAllUsers = 1 ? null : Helper.getLoginUserId(),
-										'searchStartDate' : currentForm.fromPayDate = '' ? null : currentForm.fromPayDate ,
-										'searchEndDate' : currentForm.toPayDate = '' ? null : currentForm.toPayDate
-									});
-							preInvoiceGroupListStore.load();
-						} 
-					},*/
+				    	if(e.getKey() == e.ENTER) { 
+				    		me.fetchInvoiceList();
+				    	}
+				    },
+				    onRefreshBtnClick : function(btn) {
+						var me = this;
+						me.lookupReference('batch').reset();
+						me.lookupReference('batchType').clearValue();
+						me.lookupReference('invoiceNumber').reset();
+						me.lookupReference('statusCombo').clearValue();
+						me.lookupReference('invoiceGroup').reset();
+						me.lookupReference('fromPayDate').reset();
+						me.lookupReference('toPayDate').reset();
+						me.fetchPreInvoiceGroupList();
+					},
 					fetchInvoiceList : function() {
 						var me = this;
 						var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
