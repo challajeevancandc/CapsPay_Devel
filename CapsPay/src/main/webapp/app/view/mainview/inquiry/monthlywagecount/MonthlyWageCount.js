@@ -46,12 +46,12 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 					inputValue : 1,
 					uncheckedValue : 0,
 					checked : true,
-					name : 'isWorkDate',
+					name : 'isAllWorkDates',
 					fieldLabel : 'All',
 					cls : 'tbLblCls',
 					labelSeparator : '',
 					labelAlign : 'top',
-					reference : 'cbWorkDate',
+					reference : 'cbAllWorkDates',
 					listeners : {
 						change : 'onWorkDateChange'
 					}
@@ -69,8 +69,8 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 					labelAlign : 'top',
 					format : Helper.getDefaultDateFormat(),
 					//value : new Date(),
-					reference : 'fromWorkDate',
-					name : 'fromWorkDate'
+					reference : 'workStartDate',
+					name : 'workStartDate'
 				}, {
 					xtype : 'datefield',
 					bind:{
@@ -85,8 +85,8 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 					format : Helper.getDefaultDateFormat(),
 					//value : new Date(),
 					padding : '0 0 0 10',
-					reference : 'toWorkDate',
-					name : 'toWorkDate'
+					reference : 'workEndDate',
+					name : 'workEndDate'
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -100,9 +100,9 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 					inputValue : 1,
 					uncheckedValue : 0,
 					checked : true,
-					name : 'isCheckDate',
+					name : 'isAllCheckDates',
 					labelAlign : 'top',
-					reference : 'cbCheckDate',
+					reference : 'cbAllCheckDates',
 					listeners : {
 						change : 'onCheckDateChange'
 					}
@@ -116,8 +116,8 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 					format : Helper.getDefaultDateFormat(),
 					//value : new Date(),
 					padding : '0 0 0 10',
-					reference : 'fromCheckDate',
-					name : 'fromCheckDate'
+					reference : 'checkDateFrom',
+					name : 'checkDateFrom'
 				}, {
 					xtype : 'datefield',
 					bind:{
@@ -128,8 +128,8 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 					format : Helper.getDefaultDateFormat(),
 					//value : new Date(),
 					padding : '0 0 0 10',
-					reference : 'toCheckDate',
-					name : 'toCheckDate'
+					reference : 'checkDateTo',
+					name : 'checkDateTo'
 				} ,{
 					xtype : 'button',
 					text : 'Search',
@@ -185,7 +185,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
-		}, {
+		},/* {
 			text : 'Idpay Card Gross',
 			dataIndex : 'id',
 			minWidth : 100,
@@ -209,19 +209,21 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 			minWidth : 100,
 			flex : 1,
 			hidden : true
-		}, {
+		}, */{
 			text : 'Work State',
 			dataIndex : 'workState',
 			flex : 1,
 			minWidth : 100
 		}, {
 			text : 'Month To Date Gross',
-			dataIndex : 'monthGross',
+			dataIndex : 'monthToDateGross',
+			renderer:  Ext.util.Format.numberRenderer('0,000.00'),
 			flex : 1,
 			minWidth : 100
 		}, {
 			text : 'Month To Date Count',
-			dataIndex : 'monthCount',
+			dataIndex : 'monthToDateCount',
+			renderer:  Ext.util.Format.numberRenderer('0,000'),
 			flex : 1,
 			minWidth : 100
 		} ],
@@ -231,5 +233,8 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 		flex : 1,
 		split : true
 	}
- ]
+ ],
+	listeners : {
+		afterrender : 'fetchMonthlyWageCountList'
+	}
 });
