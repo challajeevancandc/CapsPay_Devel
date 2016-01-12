@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 			text : 'Load Date',
 			minWidth : 100,
 			flex:1,
-			renderer: Ext.util.Format.dateRenderer('Y-m-d'),
+			/*renderer: Ext.util.Format.dateRenderer('Y-m-d'),*/
 			dataIndex : 'loadDate'
 		},{
 			text : 'Update Count',
