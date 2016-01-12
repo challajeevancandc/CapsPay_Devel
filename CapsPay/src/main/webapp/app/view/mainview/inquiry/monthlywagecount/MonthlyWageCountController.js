@@ -8,28 +8,74 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountContr
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
     alias : 'controller.inquiry-monthlywagecount-viewctrl',
-    	onWorkDateChange : function(field,newVal,oldVal,eOpts){
-    		if(!field.getValue()){
-    			this.lookupReference('fromWorkDate').setValue(new Date());
-        		this.lookupReference('toWorkDate').setValue(new Date());
-    		}else{
-    			this.lookupReference('fromWorkDate').setValue('');
-        		this.lookupReference('toWorkDate').setValue('');
+    	onWorkDateChange : function(field,newVal,oldVal,eOpts) {
+    		var me = this;
+    		if (!field.getValue()) {
+    			me.lookupReference('workEndDate').setDisabled(false);
+    			me.lookupReference('workStartDate').setDisabled(false);
+    			me.lookupReference('workStartDate').setValue(new Date());
+        		me.lookupReference('workEndDate').setValue(new Date());
+    		} else {
+    			me.lookupReference('workEndDate').setDisabled(true);
+    			me.lookupReference('workStartDate').setDisabled(true);
+    			me.lookupReference('workStartDate').setValue('');
+        		me.lookupReference('workEndDate').setValue('');
     		}
-    		
     	},
-    	onCheckDateChange : function(field,newVal,oldVal,eOpts){
-    		if(!field.getValue()){
-    			this.lookupReference('fromCheckDate').setValue(new Date());
-        		this.lookupReference('toCheckDate').setValue(new Date());
-    		}else{
-    			this.lookupReference('fromCheckDate').setValue('');
-        		this.lookupReference('toCheckDate').setValue('');
+    	onCheckDateChange : function(field,newVal,oldVal,eOpts) {
+    		var me = this;
+    		if (!field.getValue()) {
+    			me.lookupReference('checkDateFrom').setDisabled(false);
+    			me.lookupReference('checkDateTo').setDisabled(false);
+    			me.lookupReference('checkDateFrom').setValue(new Date());
+        		me.lookupReference('checkDateTo').setValue(new Date());
+    		} else {
+    			me.lookupReference('checkDateFrom').setDisabled(true);
+    			me.lookupReference('checkDateTo').setDisabled(true);
+    			me.lookupReference('checkDateFrom').setValue('');
+        		me.lookupReference('checkDateTo').setValue('');
     		}
-    		
     	},
-    	onClearBtnClick : function(btn){
-    		this.lookupReference('cbCheckDate').setValue(true);
-    		this.lookupReference('cbWorkDate').setValue(true);
+    	onClearBtnClick : function(btn) {
+    		var me = this;
+    		me.lookupReference('cbAllCheckDates').setValue(false);
+    		me.lookupReference('cbAllWorkDates').setValue(false);
+    		me.lookupReference('workEndDate').setDisabled(true);
+			me.lookupReference('workStartDate').setDisabled(true);
+			me.lookupReference('checkDateFrom').setDisabled(true);
+			me.lookupReference('checkDateTo').setDisabled(true);
+    		me.lookupReference('checkDateFrom').setValue('');
+    		me.lookupReference('checkDateTo').setValue('');
+    		me.lookupReference('workStartDate').setValue('');
+    		me.lookupReference('workEndDate').setValue('');
+    	},
+    	onSearchBtnClick : function(btn) {
+    		var me = this;
+			me.fetchMonthlyWageCountList();
+    	},
+    	fetchMonthlyWageCountList : function() {
+    		var me = this;
+    		var isAllWorkDates = me.lookupReference('cbAllWorkDates').getValue();
+    		var isAllCheckDates = me.lookupReference('cbAllCheckDates').getValue();
+    		var checkDateTo = me.lookupReference('checkDateTo').getValue();
+    		var checkDateFrom = me.lookupReference('checkDateFrom').getValue();
+    		var workStartDate = me.lookupReference('workStartDate').getValue();
+    		var workEndDate = me.lookupReference('workEndDate').getValue();
+    		var monthlyWageCountListStore = me.getStore('monthlyWageCountList');
+    		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+    		
+    		monthlyWageCountListStore.getProxy().setExtraParams({
+    			'eorId' : eorId,
+				'isAllWorkDates' : isAllWorkDates == false ? 0 : 1,
+				'isAllCheckDates' : isAllCheckDates == false ? 0 : 1,
+				'checkDateFrom' : checkDateFrom == '' ? null : checkDateFrom,
+				'checkDateTo' : checkDateTo == '' ?  null : checkDateTo,
+				'workStartDate' : workStartDate  == '' ?  null : workStartDate,
+				'workEndDate' : workEndDate  == '' ?  null : workEndDate
+			});
+    		monthlyWageCountListStore.load();
+    	},
+    	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+    		
     	}
 });
