@@ -37,6 +37,7 @@ Ext.define(
 							});
 							projectFeeListStore.load();
 						}
+						Helper.setTrackingKeys(me);
 					},
 					onSaveBtnClick : function(btn) {
 						var me = this;
