@@ -135,7 +135,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												columnWidth : .15,
 												maxWidth : 150,
 												defaults : {
-													labelWidth : 50
+													labelWidth : 60
 												},
 												items : [ {
 													xtype : 'numberfield',

@@ -85,6 +85,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						// write code here on all Projects check box select
 						me.fetchPreInvoiceGroupList();
 					},
+					onClearBtnClick : function(btn) {
+						var me = this;
+						me.enableDisablebuttons(null);
+					},
 					/*onNotesBtnClick : function(btn) {
 						// Open Notes window
 						Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');
@@ -242,7 +246,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						}
 						notesWindowController.parentViewController = me;
 					},
-					
+
 					renderInvoiceGroupStatus : function(value, metaData, record, rowIndex, colIndex, store, view) {
 						// renderer for batch status
 						var notes = "";
