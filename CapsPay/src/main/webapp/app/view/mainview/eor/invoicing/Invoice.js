@@ -166,7 +166,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				columnWidth : .15,
 				maxWidth : 150,
 				defaults : {
-					labelWidth : 50
+					labelWidth : 60
 				},
 				items : [ {
 					xtype : 'numberfield',
@@ -283,7 +283,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					reference : 'toPayDate'
 				} ]
 			}, {
-				columnWidth : .10,
+				columnWidth : .07,
 				maxWidth : 110,
 				layout : {
 					type : 'vbox',
