@@ -89,6 +89,23 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var me = this;
 						me.enableDisablebuttons(null);
 					},
+					onEnterClick : function(button, e, options) {
+						var me = this;
+				    	if(e.getKey() == e.ENTER) { 
+				    		me.fetchPreInvoiceGroupList();
+				    	}
+				    },
+				    onRefreshBtnClick : function(btn) {
+						var me = this;
+						me.lookupReference('batch').reset();
+						me.lookupReference('batchType').clearValue();
+						me.lookupReference('invoiceNumber').reset();
+						me.lookupReference('statusCombo').clearValue();
+						me.lookupReference('invoiceGroup').reset();
+						me.lookupReference('fromPayDate').reset();
+						me.lookupReference('toPayDate').reset();
+						me.fetchPreInvoiceGroupList();
+					},
 					/*onNotesBtnClick : function(btn) {
 						// Open Notes window
 						Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');

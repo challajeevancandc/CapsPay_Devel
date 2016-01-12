@@ -144,12 +144,17 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 													hideTrigger : true,
 													keyNavEnabled : false,
 													mouseWheelEnabled : false,
-													name : 'batchId'
+													reference : 'batch',
+													name : 'batchId',
+													listeners : {
+														specialkey : 'onEnterClick'
+													}
 												},{
 													xtype : 'combo',
 													selectOnFocus : true,
 													fieldLabel : 'BatchType',
 													valueField : 'batchType',
+													reference : 'batchType',
 													displayField : 'batchTypeName',
 													forceSelection : true,
 													listConfig : {
@@ -171,16 +176,21 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												items : [ {
 													xtype : 'numberfield',
 													fieldLabel : 'Invoice #',
+													reference : 'invoiceNumber',
 													minValue : 0,
 													hideTrigger : true,
 													keyNavEnabled : false,
 													mouseWheelEnabled : false,
-													name : 'invoiceNumber'
+													name : 'invoiceNumber',
+													listeners : {
+														specialkey : 'onEnterClick'
+													}
 												},{
 													xtype : 'combo',
 													selectOnFocus : true,
 													fieldLabel : 'Status',
 													valueField : 'status',
+													reference : 'statusCombo',
 													displayField : 'statusName',
 													forceSelection : true,
 													listConfig : {
@@ -202,11 +212,15 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												items : [ {
 													xtype : 'numberfield',
 													fieldLabel : 'Inv Grp #',
+													reference : 'invoiceGroup',
 													minValue : 0,
 													hideTrigger : true,
 													keyNavEnabled : false,
 													mouseWheelEnabled : false,
-													name : 'invoiceGroupId'
+													name : 'invoiceGroupId',
+													listeners : {
+														specialkey : 'onEnterClick'
+													}
 												} ]
 											},
 											{
@@ -219,6 +233,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 														{
 															xtype : 'datefield',
 															fieldLabel : 'From Pay Date',
+															reference : 'fromPayDate',
 															format : Helper.getDefaultDateFormat(),
 															name : 'fromPayDate',
 															reference : 'fromPayDate'
@@ -226,6 +241,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 														{
 															xtype : 'datefield',
 															fieldLabel : 'To Pay Date',
+															reference : 'toPayDate',
 															format : Helper.getDefaultDateFormat(),
 															name : 'toPayDate',
 															reference : 'toPayDate'

@@ -171,6 +171,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				items : [ {
 					xtype : 'numberfield',
 					fieldLabel : 'Batch #',
+					reference : 'batch',
 					minValue : 0, // prevents
 					// negative
 					// numbers
@@ -180,13 +181,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					hideTrigger : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
-					name : 'batchId'
+					name : 'batchId',
+					listeners : {
+						specialkey : 'onEnterClick'
+					}
 				},	{
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'BatchType',
 						valueField : 'batchType',
 						displayField : 'batchTypeName',
+						reference : 'batchType',
 						forceSelection : true,
 						listConfig : {
 							minWidth : 100
@@ -211,6 +216,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				items : [ {
 					xtype : 'numberfield',
 					fieldLabel : 'Invoice #',
+					reference : 'invoiceNumber',
 					minValue : 0, // prevents
 					// negative
 					// numbers
@@ -220,12 +226,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					hideTrigger : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
-					name : 'invoiceNumber'
+					name : 'invoiceNumber',
+					listeners : {
+						specialkey : 'onEnterClick'
+					}
 				} ,{
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Status',
 					valueField : 'status',
+					reference : 'statusCombo',
 					displayField : 'statusName',
 					forceSelection : true,
 					listConfig : {
@@ -250,6 +260,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				items : [ {
 					xtype : 'numberfield',
 					fieldLabel : 'Inv Grp #',
+					reference : 'invoiceGroup',
 					minValue : 0, // prevents
 					// negative
 					// numbers
@@ -259,7 +270,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					hideTrigger : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
-					name : 'invoiceGroupId'
+					name : 'invoiceGroupId',
+					listeners : {
+						specialkey : 'onEnterClick'
+					}
 				} ]
 			}, {
 				columnWidth : .18,
@@ -270,6 +284,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				items : [ {
 					xtype : 'datefield',
 					fieldLabel : 'From Pay Date',
+					reference : 'fromPayDate',
 					format : Helper.getDefaultDateFormat(), // 'm/d/Y'
 					name : 'fromPayDate',
 					/*value : new Date(),*/
@@ -277,6 +292,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				}, {
 					xtype : 'datefield',
 					fieldLabel : 'To Pay Date',
+					reference : 'toPayDate',
 					format : Helper.getDefaultDateFormat(),
 					name : 'toPayDate',
 					/*value : new Date(),*/
