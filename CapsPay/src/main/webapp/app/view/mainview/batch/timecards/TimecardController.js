@@ -102,6 +102,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 							}
 						}
 					},
+					onGridRecordSelect : function () {
+						
+					},
 					
 					openTimecard : function (payCardId, timecardId, batchId, timecardType, previousTimecardType, onlyFlagged) {
 						var me = this;
@@ -146,7 +149,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 							premiumOtType = Helper.getCurrentClientData().ignorePremiumOt;
 						}
 						
-						// Get is force no fringe calculation
 						var forceNoFringeCalculation = "0";
 						if( (Helper.getCurrentClientData() != null) && (Helper.getCurrentClientData().isForceNoFringeCalc != null) ) {
 							forceNoFringeCalculation = Helper.getCurrentClientData().isForceNoFringeCalc;
@@ -208,7 +210,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 						
 						timecardOpenedTime = new Date().getTime();
 						
-						var windowName = "timecard";
+//						var windowName = "timecard";
 						if ("bx" == payCardId) {
 							windowName = "batchcalc";
 						}
@@ -392,14 +394,40 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 					},
 					submitToCaps : function() {
 						if (btn === 'yes') {
-							//Showing the progress bar			
 							Helper.showProgressWin('Updating, please wait...',
 									'Updating...');
-
-							//Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();
 						} else {
 							return;
+						}
+					},
+					fetchTimecardList : function() {
+						var me = this;
+						var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+						var isShowFlagged = me.lookupReference('cbFlagged').getValue();
+						var isShowErrored = me.lookupReference('cbErrors').getValue();
+						var isShowNotes = me.lookupReference('cbNotes').getValue();
+						var timecardListStore = me.getStore('timecardList');
+						if (headerBatchId > 0) {
+							timecardListStore.getProxy().setExtraParams({
+								'batchId' : headerBatchId,
+								'isShowFlagged' : isShowFlagged == false ? 0 : 1,
+								'isShowErrored' : isShowErrored == false ? 0 : 1,
+								'isShowNotes' : isShowNotes == false ? 0 : 1
+							});
+							timecardListStore.load();
+							//timecard details
+							var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails','CapsPay.model.batch.Timecard',{'batchId' : headerBatchId } ,false);
+							timecardDetailStore.load(function(records, operation,success) {
+								if (success) {
+									var timecardDetail = Ext.decode(operation._response.responseText);
+									me.lookupReference('dspTimecards').setValue(timecardDetail.timecardCount);
+									me.lookupReference('dspFlagged').setValue(timecardDetail.batchFlaggedCount);
+									me.lookupReference('dspErrors').setValue(timecardDetail.batchErrorCount);
+									me.lookupReference('dspTotalGross').setValue(Ext.util.Format.number(timecardDetail.batchTotalGross , '0,000.00'));
+									me.lookupReference('dspTotalEstimated').setValue(Ext.util.Format.number(timecardDetail.batchTotalEstimatedGross , '0,000.00'));
+								}
+							});
 						}
 					}
 				});

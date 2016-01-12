@@ -6,58 +6,76 @@
 
 Ext.define('CapsPay.model.batch.Timecard', {
 	extend : 'Ext.data.Model',
-	fields : [ {
-		name : 'id'
+	fields : [ 
+	   {
+		name : 'batchId',
+		type : 'string'
 	}, {
-		name : 'idPayCard'  
+		name : 'projectEmployeeId',
+		type : 'int'
 	}, {
-		name : 'idBatch'  
+		name : 'occupationId',
+		type : 'int'
 	}, {
-		name : 'idProjectEmployee'
+		name : 'timecardHeaderId',
+		type : 'int'
 	}, {
-		name : 'idOccupation'
+		name : 'eorEmployeeId',
+		type : 'int'
 	}, {
-		name : 'idTimecardHeader'
+		name : 'updateCount',
+		type : 'int'
 	}, {
-		name : 'idEorEmployee'
+		name : 'lastName',
+		type : 'string'
 	}, {
-		name : 'updateCount'
+		name : 'firstName',
+		type : 'string'
 	}, {
-		name : 'lastName'
+		name : 'payFrequency',
+		type : 'string'
 	}, {
-		name : 'firstName'
+		name : 'workPeriod',
+		type : 'string'
 	}, {
-		name : 'eid'
+		name : 'startOfWeek',
+		type : 'date'
 	}, {
-		name : 'payFreq'
+		name : 'occupationCode',
+		type : 'string'
 	}, {
-		name : 'workPeriod'
+		name : 'jobTitle',
+		type : 'string'
 	}, {
-		name : 'startOfWeek'
+		name : 'totalGross',
+		type : 'float'
 	}, {
-		name : 'occCode'
+		name : 'estimatedGross',
+		type : 'float'
 	}, {
-		name : 'jobTitle'
+		name : 'timecardType',
+		type : 'string'
 	}, {
-		name : 'totalGross'
+		name : 'notes',
+		type : 'int'
 	}, {
-		name : 'estimatedGross'
+		name : 'checkMemo',
+		type : 'string'
 	}, {
-		name : 'timecardType'
+		name : 'prevTimecardType',
+		type : 'string'
 	}, {
-		name : 'notes'
+		name : 'batchAdjustedFrom',
+		type : 'int'
 	}, {
-		name : 'checkMemo'
+		name : 'batchAdjustedTo',
+		type : 'int'
 	}, {
-		name : 'prevTimecardType'
+		name : 'adjustmentType',
+		type : 'string'
 	}, {
-		name : 'adjustedFrom'
-	}, {
-		name : 'adjustedTo'
-	}, {
-		name : 'adjustment'
-	}, {
-		name : 'voidType'
+		name : 'voidType',
+		type : 'string'
 	}
 	]
 

@@ -158,35 +158,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'IdPay Card',
-			minWidth : 100,
-			hidden : true,
-			dataIndex : 'idPayCard'
-		}, {
-			text : 'IdBatch',
+			text : 'BatchId',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'idBatch'
+			dataIndex : 'batchId'
 		}, {
-			text : 'IdProject Employee',
+			text : 'ProjectEmployeeId',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'idProjectEmployee'
+			dataIndex : 'projectEmployeeId'
 		}, {
-			text : 'IdOccupation',
+			text : 'OccupationId',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'idOccupation'
+			dataIndex : 'occupationId'
 		}, {
 			text : 'Timecard Header Id',
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'timecardHeaderId'
 		}, {
-			text : 'IdEorEmployee',
+			text : 'EorEmployeeId',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'idEorEmployee'
+			dataIndex : 'eorEmployeeId'
 		}, {
 			text : 'Update Count',
 			minWidth : 100,
@@ -202,10 +197,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'firstName'
-		}, {
-			text : 'EID',
-			minWidth : 100,
-			dataIndex : 'eid'
 		}, {
 			text : 'Pay Freq',
 			minWidth : 100,
@@ -223,7 +214,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		}, {
 			text : 'Occ Code',
 			minWidth : 100,
-			dataIndex : 'occCode'
+			dataIndex : 'occupationCode'
 		}, {
 			text : 'Job Title',
 			minWidth : 150,
@@ -232,12 +223,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Total Gross',
 			minWidth : 150,
 			align : 'right',
-			dataIndex : 'totalGross'
+			dataIndex : 'totalGross',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Estimated Gross',
 			minWidth : 150,
 			align : 'right',
-			dataIndex : 'estimatedGross'
+			dataIndex : 'estimatedGross',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Timecard Type',
 			minWidth : 120,
@@ -262,17 +255,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Adjusted From',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'adjustedFrom'
+			dataIndex : 'batchAdjustedFrom'
 		}, {
 			text : 'Adjusted To',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'adjustedTo'
+			dataIndex : 'batchAdjustedTo'
 		}, {
 			text : 'Adjustment',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'adjustment'
+			dataIndex : 'adjustmentType'
 		}, {
 			text : 'Void Type',
 			minWidth : 120,
@@ -295,6 +288,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		maxHeight : 105,
 		reference : 'timecardForm'
 	}
-
-	]
+	],
+	listeners : {
+		afterrender : 'fetchTimecardList'
+	}
 });
