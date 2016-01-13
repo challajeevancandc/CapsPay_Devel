@@ -129,6 +129,18 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<ProjectLocationDto> getProjectWorkLocationComboList(Integer projectId, Integer isExternalUser) throws Exception {
+		logger.info("ProjectLocationServiceImpl -> getProjectWorkLocationComboList");
+		try {
+			List<ProjectLocationDto> projectLocationDtos = projectLocationDao.getProjectWorkLocationComboList(projectId, isExternalUser);
+			return projectLocationDtos;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
 	public void setProjectLocationDao(ProjectLocationDao projectLocationDao) {
 		this.projectLocationDao = projectLocationDao;

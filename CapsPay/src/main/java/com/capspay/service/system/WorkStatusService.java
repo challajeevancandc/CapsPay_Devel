@@ -18,4 +18,6 @@ public interface WorkStatusService {
 	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() throws Exception;
 
 	List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) throws Exception;
+
+	List<WorkStatusComboDto> getWorkStatusComboListByUnionId( String contractType, String unionId) throws Exception;
 }

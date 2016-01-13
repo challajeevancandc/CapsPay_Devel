@@ -169,6 +169,20 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId) throws Exception {
+		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByUnionId");
+		try {
+			if (contractType == null || contractType.isEmpty()) {
+				contractType = ApplicationConstants.EMPTY_STRING;
+			}
+			return this.workStatusDao.getWorkStatusComboListByUnionId(contractType, unionId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
 	public void setWorkStatusDao(WorkStatusDao workStatusDao) {
 		this.workStatusDao = workStatusDao;

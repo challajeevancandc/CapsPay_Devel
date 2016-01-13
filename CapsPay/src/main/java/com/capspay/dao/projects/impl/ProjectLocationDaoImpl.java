@@ -61,6 +61,15 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		params.put("isExternalUser", isExternalUser);
 		return sessionTemplate.selectList("projectLocationSqlMap.getClientWorkLocationList", params);
 	}
+	
+	@Override
+	public List<ProjectLocationDto> getProjectWorkLocationComboList(Integer projectId, Integer isExternalUser) {
+		logger.info("ProjectLocationDaoImpl -> getProjectWorkLocationComboList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("isExternalUser", isExternalUser);
+		return sessionTemplate.selectList("projectLocationSqlMap.getProjectWorkLocationComboList", params);
+	}
 
 	@Override
 	public Integer checkIsExistingZip(Integer projectId, String zip, Integer projectLocationId) {

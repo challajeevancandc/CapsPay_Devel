@@ -1,6 +1,9 @@
 package com.capspay.dao.client.impl;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -44,6 +47,18 @@ public class ClientProdJobNumberDaoImpl implements ClientProdJobNumberDao {
 	public List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Integer clientId) {
 		logger.info("ClientProdJobNumberDaoImpl -> getClientProdJobNumberComboList");
 		return sessionTemplate.selectList("clientProdJobNumberSqlMap.getClientProdJobNumberComboList", clientId);
+	}
+	
+	@Override
+	public List<ClientProdJobNumberDto> getClientProdJobNumberComboListForTimecard(Integer clientId, Integer projectId, Integer batchId) {
+		logger.info("ClientProdJobNumberDaoImpl -> getClientProdJobNumberComboListForTimecard");
+		List<ClientProdJobNumberDto> clientProdJobNumberList = new ArrayList<ClientProdJobNumberDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		params.put("batchId", batchId);
+		clientProdJobNumberList = sessionTemplate.selectList("clientProdJobNumberSqlMap.getClientProdJobNumberComboListForTimecard", params);
+		return clientProdJobNumberList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

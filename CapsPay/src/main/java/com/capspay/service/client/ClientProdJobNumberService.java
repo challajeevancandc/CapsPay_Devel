@@ -11,4 +11,6 @@ public interface ClientProdJobNumberService {
 	ClientProdJobNumberDto saveOrUpdateClientProdJobNumber(ClientProdJobNumberDto clientProdJobNumberDto) throws Exception;
 	
 	List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Integer clientId) throws Exception;
+
+	List<ClientProdJobNumberDto> getClientProdJobNumberComboListForTimecard(Integer clientId, Integer projectId, Integer batchId) throws Exception;
 }

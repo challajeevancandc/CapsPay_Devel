@@ -90,6 +90,17 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListByStatus", params);
 		return workStatusComboDtoList;
 	}
+	
+	@Override
+	public List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId) {
+		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListByUnionId");
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractType", contractType);
+		params.put("unionId", unionId);
+		workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListByUnionId", params);
+		return workStatusComboDtoList;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

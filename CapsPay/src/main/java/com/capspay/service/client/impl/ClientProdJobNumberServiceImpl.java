@@ -87,6 +87,19 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 		}
 	}
 	
+	@Override
+	public List<ClientProdJobNumberDto> getClientProdJobNumberComboListForTimecard(Integer clientId, Integer projectId, Integer batchId) throws Exception {
+		logger.info("ClientProdJobNumberServiceImpl -> getClientProdJobNumberComboListForTimecard");
+		List<ClientProdJobNumberDto> clientProdJobNumberList = new ArrayList<ClientProdJobNumberDto>();
+		try {
+			clientProdJobNumberList = clientProdJobNumberDao.getClientProdJobNumberComboListForTimecard(clientId, projectId, batchId);
+			return clientProdJobNumberList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setClientProdJobNumberDao(ClientProdJobNumberDao clientProdJobNumberDao) {
 		this.clientProdJobNumberDao = clientProdJobNumberDao;
 	}

@@ -19,6 +19,29 @@
 
     </select>
     
+    <select id="getWorkZoneComboListByUnionId" parameterType="java.util.Map" resultType="com.capspay.dto.system.WorkZoneDto">
+		 SELECT DISTINCT
+          t1.WORK_ZONE_DESC as workZoneDescription,
+          t1.WORK_ZONE as workZone,
+          t1.WORK_ZONE_ID as workZoneId,
+          t1.WORK_ZONE_ORDER
+      FROM capspay.su_work_zone t1
+      LEFT OUTER JOIN capspay.ax_union_local ul on t1.union_local_id = ul.union_local_id AND ul.is_deleted = 0
+      LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+      WHERE
+          t1.is_deleted = 0
+          AND ct.CONTRACT_TYPE = #{contractType}
+          AND (COALESCE(ul.UNION_ID, '0') = CAST(#{unionId} AS VARCHAR) 
+		  <![CDATA[
+            OR (COALESCE(ul.UNION_ID, '0') !=  CAST(#{unionId} AS VARCHAR)   AND COALESCE(ul.UNION_ID, '0') = '0'))
+			]]>     
+      ORDER BY
+          t1.WORK_ZONE_ORDER,
+          t1.WORK_ZONE_DESC;
+
+    </select>
+    
+        
     <select id="getWorkZoneList" parameterType="java.util.Map" resultType="com.capspay.dto.system.WorkZoneDto">
 		SELECT  t1.work_zone_id AS workZoneId,
 		        t1.work_zone_desc AS workZoneDescription,

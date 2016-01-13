@@ -58,6 +58,17 @@ public class WorkZoneDaoImpl implements WorkZoneDao {
 		WorkZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboList", params);
 		return WorkZoneDtoList;
 	}
+	
+	@Override
+	public List<WorkZoneDto> getWorkZoneComboListByUnionId(final String contractType, final String unionId) {
+		logger.info("WorkZoneServiceImpl -> getWorkZoneComboListByUnionId");
+		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractType", contractType);
+		params.put("unionId", unionId);
+		WorkZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboListByUnionId", params);
+		return WorkZoneDtoList;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
