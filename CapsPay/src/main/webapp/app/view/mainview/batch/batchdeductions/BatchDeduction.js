@@ -58,52 +58,62 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeduction',
 							minWidth : 200,
 							dataIndex : 'vendorName'
 						}, {
-							text : 'Tk1',
+							text : 'Tk1 Value',
+							reference : 'tk1Column',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'tk1Value'
 						}, {
-							text : 'Tk2',
+							text : 'Tk2 Value',
+							reference : 'tk2Column',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'tk2Value'
 						}, {
-							text : 'Tk3',
+							text : 'Tk3 Value',
+							reference : 'tk3Column',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'tk3Value'
 						}, {
-							text : 'Tk4',
+							text : 'Tk4 Value',
+							reference : 'tk4Column',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'tk4Value'
 						}, {
-							text : 'Tk5',
+							text : 'Tk5 Value',
+							reference : 'tk5Column',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'tk5Value'
 						}, {
-							text : 'Tk6',
+							text : 'Tk6 Value',
+							reference : 'tk6Column',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'tk6Value'
 						}, {
-							text : 'Tk7',
+							text : 'Tk7 Value',
+							reference : 'tk7Column',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'tk7Value'
 						}, {
-							text : 'Tk8',
+							text : 'Tk8 Value',
+							reference : 'tk8Column',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'tk8Value'
 						}, {
-							text : 'Tk9',
+							text : 'Tk9 Value',
+							reference : 'tk9Column',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'tk9Value'
 						}, {
-							text : 'Tk10',
+							text : 'Tk10 Value',
+							reference : 'tk10Column',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'tk10Value'

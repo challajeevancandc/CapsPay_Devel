@@ -61,6 +61,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 							});
 							
 						}
+						Helper.setTrackingKeys(me);
 					},
 					onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 						var me = this;
