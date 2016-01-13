@@ -14,9 +14,9 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer officeId;
 	private String officeName;
 	private String clientName;
-	private Integer clientId;
+	private String clientId;
 	private String projectName;
-	private Integer projectId;
+	private String projectId;
 	private Long invoiceGroupId;
 	private String invoiceList;
 	private String batchList;
@@ -77,11 +77,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.clientName = clientName;
 	}
 
-	public Integer getClientId() {
+	public String getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Integer clientId) {
+	public void setClientId(String clientId) {
 		this.clientId = clientId;
 	}
 
@@ -93,11 +93,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.projectName = projectName;
 	}
 
-	public Integer getProjectId() {
+	public String getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(Integer projectId) {
+	public void setProjectId(String projectId) {
 		this.projectId = projectId;
 	}
 
