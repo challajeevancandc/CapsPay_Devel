@@ -27,6 +27,16 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		viewConfig : {
+			// based upon adjustment change the row
+			// color of grid row
+			getRowClass : function(record, rowIndex, rowParams, store) {
+				if (record.get('isAdjustment') === 1)
+					return 'bw-grid-adjustment';
+				else
+					return 'bw-grid-open';
+			}
+		},
 		region : 'center',
 		reference : 'batchesGrid',
 
@@ -37,7 +47,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			fieldLabel : 'Status',
 			labelWidth : 80,
 			emptyText : 'Select Status...',
-			reference : 'gridStatusCmb',
+			reference : 'searchBatchStatusCmb',
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -49,10 +59,10 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			bind : {
 				store : '{batchStatusList}'
 			},
-			name : 'status'
-		// listeners : {
-		// select : 'onFringeTypeSelect'
-		// }
+			name : 'status',
+			listeners : {
+				select : 'onBatchStatusSelect'
+			}
 		}, {
 			xtype : 'checkbox',
 			cls : 'tbLblCls',
@@ -62,7 +72,11 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			margin : '0 0 0 10',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name : 'showBatches'
+			reference : 'showBatchesCb',
+			name : 'showBatches',
+			listeners : {
+				change : 'showAllProjectBatchClick'
+			}
 		} ],
 
 		columns : [ {
@@ -82,7 +96,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			hidden : true
 		}, {
 			text : 'Batch Num',
-			dataIndex : 'id',//idbatch
+			dataIndex : 'batchId',//idbatch
 			minWidth : 100
 		// flex : 1,
 		}, {
@@ -115,36 +129,36 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			minWidth : 80
 		}, {
 			text : 'Office',
-			dataIndex : 'officeAbrev',
+			dataIndex : 'officeAbbreviation',
 			minWidth : 70
 		}, {
-			text : 'Idlocation',
-			dataIndex : 'idlocation',
+			text : 'Location Id',
+			dataIndex : 'locationId',
 			minWidth : 70,
 			hidden : true
 		}, {
-			text : 'IdProjectLocation',
-			dataIndex : 'idProjectLocation',
+			text : 'ProjectLocation Id',
+			dataIndex : 'projectLocationId',
 			minWidth : 100,
 			hidden : true
 		}, {
-			text : 'Idoffice',
-			dataIndex : 'idoffice',
+			text : 'Office Id',
+			dataIndex : 'officeId',
 			minWidth : 50,
 			hidden : true
 		}, {
-			text : 'IdofficeInvoice',
-			dataIndex : 'idofficeInvoice',
+			text : 'OfficeInvoice Id',
+			dataIndex : 'officeInvoiceId',
 			minWidth : 80,
 			hidden : true
 		}, {
 			text : 'Waive Mp',
-			dataIndex : 'waiveMp',
+			dataIndex : 'isWaiveMp',
 			minWidth : 100,
 			hidden : true
 		}, {
 			text : 'Use French Hours',
-			dataIndex : 'useFrenchHours',
+			dataIndex : 'isUseFrenchHours',
 			minWidth : 100,
 			hidden : true
 		}, {
@@ -184,17 +198,17 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			hidden : true
 		}, {
 			text : 'Pay Premium Ot',
-			dataIndex : 'payPremiumOt',
+			dataIndex : 'isAllowPremiumOT',
 			minWidth : 100,
 			hidden : true
 		}, {
 			text : 'Ignore Premium Ot',
-			dataIndex : 'ignorePremiumOt',
+			dataIndex : 'isIgnorePremiumOT',
 			minWidth : 100,
 			hidden : true
 		}, {
 			text : 'Allow Walking Meals',
-			dataIndex : 'allowWalkingMeals',
+			dataIndex : 'isAllowWalkingMeals',
 			minWidth : 120,
 			hidden : true
 		}, {
@@ -204,32 +218,32 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			hidden : true
 		}, {
 			text : 'Travel at OT PremRate',
-			dataIndex : 'travelAtOtPremRate',
+			dataIndex : 'isTravelAtOTPremRate',
 			minWidth : 120,
 			hidden : true
 		}, {
 			text : 'Ignore Producers Week',
-			dataIndex : 'ignoreProducersWeek',
+			dataIndex : 'isIgnoreProducersWeek',
 			minWidth : 120,
 			hidden : true
 		}, {
 			text : 'Project',
-			dataIndex : 'projName',
+			dataIndex : 'projectName',
 			minWidth : 60,
 			hidden : true
 		}, {
-			text : 'Idproject',
-			dataIndex : 'idproject',
+			text : 'Project Id',
+			dataIndex : 'projectId',
 			minWidth : 60,
 			hidden : true
 		}, {
 			text : 'Default Work Zone',
-			dataIndex : 'workZone',
+			dataIndex : 'defaultWorkZone',
 			minWidth : 100,
 			hidden : true
 		}, {
 			text : 'Suppress Reg Pay',
-			dataIndex : 'suppressRegPay',
+			dataIndex : 'isSuppressRegPay',
 			minWidth : 80,
 			hidden : true
 		}, {
@@ -239,7 +253,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			hidden : true
 		}, {
 			text : 'Client/Production Job Number',
-			dataIndex : 'idclientProdJobNum',
+			dataIndex : 'clientProductionJobNumberId',
 			minWidth : 150,
 			hidden : true
 		}, {
@@ -321,6 +335,10 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'PaBatch',
 		reference : 'batchesForm'
-	} ]
+	} ],
+	listeners:{
+		afterrender : 'onBatchViewRender'
+	}
 });

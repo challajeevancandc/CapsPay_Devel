@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.model.projects.ProjectLocation;
 
@@ -79,7 +80,14 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		params.put("zip", zip);
 		params.put("projectLocationId", projectLocationId);
 		return sessionTemplate.selectOne("projectLocationSqlMap.checkIsExistingZip", params);
-	}	
+	}
+	
+	@Override
+	public List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId) {
+		logger.info("ProjectLocationDaoImpl -> getProjectLocationComboList");
+		return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationComboList", projectId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

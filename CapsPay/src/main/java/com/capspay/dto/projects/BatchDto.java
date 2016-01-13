@@ -2,16 +2,18 @@ package com.capspay.dto.projects;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 /**
  * Batch dto
+ * 
  * @author kshahu
- *
+ * 
  */
 
 public class BatchDto implements Serializable {
 
-	private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 6678396104751469654L;
 
 	private Long batchId;
 	private Integer projectId;
@@ -19,37 +21,38 @@ public class BatchDto implements Serializable {
 	private Integer officeInvoiceId;
 	private Integer locationId;
 	private Integer projectLocationId;
-	private Integer clientProdJobNumId;
+	private Integer clientProductionJobNumberId;
 	private Integer invoiceId;
-	private Integer invoiceGroupId;
+	// private Integer invoiceGroupId;
 	private String signatoryNumber;
 	private String signatoryAccount;
 	private String batchType;
 	private String batchDescription;
 	private String batchStatus;
-	private String preConsolStatus;
-	private Date payDate;
-	private Date dueDate;
-	private Date workStartDate;
-	private Integer useFrenchHours;
-	private Integer allowWalkingMeals;
-	private Integer waiveMp;
-	private Integer ignorePremiumOt;
-	private Integer payPremiumOt;
-	private Integer travelAtOtPremRate;
-	private Integer ignoreProducersWeek;
-	private String amTransactionNum;
-	private Date frenchHoursDay1;
-	private Date frenchHoursDay2;
-	private Date frenchHoursDay3;
-	private Date frenchHoursDay4;
-	private Date frenchHoursDay5;
-	private Date frenchHoursDay6;
-	private Date frenchHoursDay7;
+	private String preConsoleStatus;
+	private String payDate;
+	private String dueDate;
+	private String workStartDate;
+	private Integer isUseFrenchHours;
+	private Integer isAllowWalkingMeals;
+	private Integer isWaiveMp;
+	private Integer isIgnorePremiumOT;
+	private Integer isAllowPremiumOT;
+	private Integer isTravelAtOTPremRate;
+	private Integer isIgnoreProducersWeek;
+	private String amTransactionNumber;
+	private String frenchHoursDay1;
+	private String frenchHoursDay2;
+	private String frenchHoursDay3;
+	private String frenchHoursDay4;
+	private String frenchHoursDay5;
+	private String frenchHoursDay6;
+	private String frenchHoursDay7;
+	private Integer projectSpecialRuleId;
 	private String projectSpecialRule;
-	private Integer suppressRegPay;
-	private String workZone;
-	private Integer defaultOnProd;
+	private Integer isSuppressRegPay;
+	private String defaultWorkZone;
+	private Integer isDefaultOnProd;
 	private String processStatus;
 	private String checkMemo;
 	private String checkPayPeriodOverride;
@@ -63,9 +66,17 @@ public class BatchDto implements Serializable {
 	private Date updateDatetime;
 	private Date createDatetime;
 	private Integer updateUser;
-	private Integer projectSpecialRuleId;
 	
-	private BatchDefaultsDto batchDefaultsDto;
+	private String officeAbbreviation;
+	private String projectName;
+	private Integer numCards;
+	private String notes;
+	private String checkNumbersAssigned;
+	private String checksPrinted;
+	private String sentToAccounting;
+	private Integer isAdjustment;
+
+	private List<BatchDefaultDto> batchDefaultDtoList;
 
 	public Long getBatchId() {
 		return batchId;
@@ -115,12 +126,12 @@ public class BatchDto implements Serializable {
 		this.projectLocationId = projectLocationId;
 	}
 
-	public Integer getClientProdJobNumId() {
-		return clientProdJobNumId;
+	public Integer getClientProductionJobNumberId() {
+		return clientProductionJobNumberId;
 	}
 
-	public void setClientProdJobNumId(Integer clientProdJobNumId) {
-		this.clientProdJobNumId = clientProdJobNumId;
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
+		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
 	public Integer getInvoiceId() {
@@ -129,14 +140,6 @@ public class BatchDto implements Serializable {
 
 	public void setInvoiceId(Integer invoiceId) {
 		this.invoiceId = invoiceId;
-	}
-
-	public Integer getInvoiceGroupId() {
-		return invoiceGroupId;
-	}
-
-	public void setInvoiceGroupId(Integer invoiceGroupId) {
-		this.invoiceGroupId = invoiceGroupId;
 	}
 
 	public String getSignatoryNumber() {
@@ -179,156 +182,164 @@ public class BatchDto implements Serializable {
 		this.batchStatus = batchStatus;
 	}
 
-	public String getPreConsolStatus() {
-		return preConsolStatus;
+	public String getPreConsoleStatus() {
+		return preConsoleStatus;
 	}
 
-	public void setPreConsolStatus(String preConsolStatus) {
-		this.preConsolStatus = preConsolStatus;
+	public void setPreConsoleStatus(String preConsoleStatus) {
+		this.preConsoleStatus = preConsoleStatus;
 	}
 
-	public Date getPayDate() {
+	public String getPayDate() {
 		return payDate;
 	}
 
-	public void setPayDate(Date payDate) {
+	public void setPayDate(String payDate) {
 		this.payDate = payDate;
 	}
 
-	public Date getDueDate() {
+	public String getDueDate() {
 		return dueDate;
 	}
 
-	public void setDueDate(Date dueDate) {
+	public void setDueDate(String dueDate) {
 		this.dueDate = dueDate;
 	}
 
-	public Date getWorkStartDate() {
+	public String getWorkStartDate() {
 		return workStartDate;
 	}
 
-	public void setWorkStartDate(Date workStartDate) {
+	public void setWorkStartDate(String workStartDate) {
 		this.workStartDate = workStartDate;
 	}
 
-	public Integer getUseFrenchHours() {
-		return useFrenchHours;
+	public Integer getIsUseFrenchHours() {
+		return isUseFrenchHours;
 	}
 
-	public void setUseFrenchHours(Integer useFrenchHours) {
-		this.useFrenchHours = useFrenchHours;
+	public void setIsUseFrenchHours(Integer isUseFrenchHours) {
+		this.isUseFrenchHours = isUseFrenchHours;
 	}
 
-	public Integer getAllowWalkingMeals() {
-		return allowWalkingMeals;
+	public Integer getIsAllowWalkingMeals() {
+		return isAllowWalkingMeals;
 	}
 
-	public void setAllowWalkingMeals(Integer allowWalkingMeals) {
-		this.allowWalkingMeals = allowWalkingMeals;
+	public void setIsAllowWalkingMeals(Integer isAllowWalkingMeals) {
+		this.isAllowWalkingMeals = isAllowWalkingMeals;
 	}
 
-	public Integer getWaiveMp() {
-		return waiveMp;
+	public Integer getIsWaiveMp() {
+		return isWaiveMp;
 	}
 
-	public void setWaiveMp(Integer waiveMp) {
-		this.waiveMp = waiveMp;
+	public void setIsWaiveMp(Integer isWaiveMp) {
+		this.isWaiveMp = isWaiveMp;
 	}
 
-	public Integer getIgnorePremiumOt() {
-		return ignorePremiumOt;
+	public Integer getIsIgnorePremiumOT() {
+		return isIgnorePremiumOT;
 	}
 
-	public void setIgnorePremiumOt(Integer ignorePremiumOt) {
-		this.ignorePremiumOt = ignorePremiumOt;
+	public void setIsIgnorePremiumOT(Integer isIgnorePremiumOT) {
+		this.isIgnorePremiumOT = isIgnorePremiumOT;
 	}
 
-	public Integer getPayPremiumOt() {
-		return payPremiumOt;
+	public Integer getIsAllowPremiumOT() {
+		return isAllowPremiumOT;
 	}
 
-	public void setPayPremiumOt(Integer payPremiumOt) {
-		this.payPremiumOt = payPremiumOt;
+	public void setIsAllowPremiumOT(Integer isAllowPremiumOT) {
+		this.isAllowPremiumOT = isAllowPremiumOT;
 	}
 
-	public Integer getTravelAtOtPremRate() {
-		return travelAtOtPremRate;
+	public Integer getIsTravelAtOTPremRate() {
+		return isTravelAtOTPremRate;
 	}
 
-	public void setTravelAtOtPremRate(Integer travelAtOtPremRate) {
-		this.travelAtOtPremRate = travelAtOtPremRate;
+	public void setIsTravelAtOTPremRate(Integer isTravelAtOTPremRate) {
+		this.isTravelAtOTPremRate = isTravelAtOTPremRate;
 	}
 
-	public Integer getIgnoreProducersWeek() {
-		return ignoreProducersWeek;
+	public Integer getIsIgnoreProducersWeek() {
+		return isIgnoreProducersWeek;
 	}
 
-	public void setIgnoreProducersWeek(Integer ignoreProducersWeek) {
-		this.ignoreProducersWeek = ignoreProducersWeek;
+	public void setIsIgnoreProducersWeek(Integer isIgnoreProducersWeek) {
+		this.isIgnoreProducersWeek = isIgnoreProducersWeek;
 	}
 
-	public String getAmTransactionNum() {
-		return amTransactionNum;
+	public String getAmTransactionNumber() {
+		return amTransactionNumber;
 	}
 
-	public void setAmTransactionNum(String amTransactionNum) {
-		this.amTransactionNum = amTransactionNum;
+	public void setAmTransactionNumber(String amTransactionNumber) {
+		this.amTransactionNumber = amTransactionNumber;
 	}
 
-	public Date getFrenchHoursDay1() {
+	public String getFrenchHoursDay1() {
 		return frenchHoursDay1;
 	}
 
-	public void setFrenchHoursDay1(Date frenchHoursDay1) {
+	public void setFrenchHoursDay1(String frenchHoursDay1) {
 		this.frenchHoursDay1 = frenchHoursDay1;
 	}
 
-	public Date getFrenchHoursDay2() {
+	public String getFrenchHoursDay2() {
 		return frenchHoursDay2;
 	}
 
-	public void setFrenchHoursDay2(Date frenchHoursDay2) {
+	public void setFrenchHoursDay2(String frenchHoursDay2) {
 		this.frenchHoursDay2 = frenchHoursDay2;
 	}
 
-	public Date getFrenchHoursDay3() {
+	public String getFrenchHoursDay3() {
 		return frenchHoursDay3;
 	}
 
-	public void setFrenchHoursDay3(Date frenchHoursDay3) {
+	public void setFrenchHoursDay3(String frenchHoursDay3) {
 		this.frenchHoursDay3 = frenchHoursDay3;
 	}
 
-	public Date getFrenchHoursDay4() {
+	public String getFrenchHoursDay4() {
 		return frenchHoursDay4;
 	}
 
-	public void setFrenchHoursDay4(Date frenchHoursDay4) {
+	public void setFrenchHoursDay4(String frenchHoursDay4) {
 		this.frenchHoursDay4 = frenchHoursDay4;
 	}
 
-	public Date getFrenchHoursDay5() {
+	public String getFrenchHoursDay5() {
 		return frenchHoursDay5;
 	}
 
-	public void setFrenchHoursDay5(Date frenchHoursDay5) {
+	public void setFrenchHoursDay5(String frenchHoursDay5) {
 		this.frenchHoursDay5 = frenchHoursDay5;
 	}
 
-	public Date getFrenchHoursDay6() {
+	public String getFrenchHoursDay6() {
 		return frenchHoursDay6;
 	}
 
-	public void setFrenchHoursDay6(Date frenchHoursDay6) {
+	public void setFrenchHoursDay6(String frenchHoursDay6) {
 		this.frenchHoursDay6 = frenchHoursDay6;
 	}
 
-	public Date getFrenchHoursDay7() {
+	public String getFrenchHoursDay7() {
 		return frenchHoursDay7;
 	}
 
-	public void setFrenchHoursDay7(Date frenchHoursDay7) {
+	public void setFrenchHoursDay7(String frenchHoursDay7) {
 		this.frenchHoursDay7 = frenchHoursDay7;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 	public String getProjectSpecialRule() {
@@ -339,28 +350,28 @@ public class BatchDto implements Serializable {
 		this.projectSpecialRule = projectSpecialRule;
 	}
 
-	public Integer getSuppressRegPay() {
-		return suppressRegPay;
+	public Integer getIsSuppressRegPay() {
+		return isSuppressRegPay;
 	}
 
-	public void setSuppressRegPay(Integer suppressRegPay) {
-		this.suppressRegPay = suppressRegPay;
+	public void setIsSuppressRegPay(Integer isSuppressRegPay) {
+		this.isSuppressRegPay = isSuppressRegPay;
 	}
 
-	public String getWorkZone() {
-		return workZone;
+	public String getDefaultWorkZone() {
+		return defaultWorkZone;
 	}
 
-	public void setWorkZone(String workZone) {
-		this.workZone = workZone;
+	public void setDefaultWorkZone(String defaultWorkZone) {
+		this.defaultWorkZone = defaultWorkZone;
 	}
 
-	public Integer getDefaultOnProd() {
-		return defaultOnProd;
+	public Integer getIsDefaultOnProd() {
+		return isDefaultOnProd;
 	}
 
-	public void setDefaultOnProd(Integer defaultOnProd) {
-		this.defaultOnProd = defaultOnProd;
+	public void setIsDefaultOnProd(Integer isDefaultOnProd) {
+		this.isDefaultOnProd = isDefaultOnProd;
 	}
 
 	public String getProcessStatus() {
@@ -467,20 +478,76 @@ public class BatchDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public BatchDefaultsDto getBatchDefaultsDto() {
-		return batchDefaultsDto;
+	public String getOfficeAbbreviation() {
+		return officeAbbreviation;
 	}
 
-	public void setBatchDefaultsDto(BatchDefaultsDto batchDefaultsDto) {
-		this.batchDefaultsDto = batchDefaultsDto;
+	public void setOfficeAbbreviation(String officeAbbreviation) {
+		this.officeAbbreviation = officeAbbreviation;
 	}
 
-	public Integer getProjectSpecialRuleId() {
-		return projectSpecialRuleId;
+	public String getProjectName() {
+		return projectName;
 	}
 
-	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
-		this.projectSpecialRuleId = projectSpecialRuleId;
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
+	}
+
+	public Integer getNumCards() {
+		return numCards;
+	}
+
+	public void setNumCards(Integer numCards) {
+		this.numCards = numCards;
+	}
+
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
+	}
+
+	public String getCheckNumbersAssigned() {
+		return checkNumbersAssigned;
+	}
+
+	public void setCheckNumbersAssigned(String checkNumbersAssigned) {
+		this.checkNumbersAssigned = checkNumbersAssigned;
+	}
+
+	public String getChecksPrinted() {
+		return checksPrinted;
+	}
+
+	public void setChecksPrinted(String checksPrinted) {
+		this.checksPrinted = checksPrinted;
+	}
+
+	public String getSentToAccounting() {
+		return sentToAccounting;
+	}
+
+	public void setSentToAccounting(String sentToAccounting) {
+		this.sentToAccounting = sentToAccounting;
+	}
+
+	public Integer getIsAdjustment() {
+		return isAdjustment;
+	}
+
+	public void setIsAdjustment(Integer isAdjustment) {
+		this.isAdjustment = isAdjustment;
+	}
+
+	public List<BatchDefaultDto> getBatchDefaultDtoList() {
+		return batchDefaultDtoList;
+	}
+
+	public void setBatchDefaultDtoList(List<BatchDefaultDto> batchDefaultDtoList) {
+		this.batchDefaultDtoList = batchDefaultDtoList;
 	}
 
 }

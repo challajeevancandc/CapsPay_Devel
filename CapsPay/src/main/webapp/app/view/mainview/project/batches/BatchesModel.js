@@ -8,19 +8,126 @@
 Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.project-batches-viewmodel',
-	requires : [ 'CapsPay.model.project.Batches' ],
+	requires : [ 'CapsPay.model.project.Batches',
+	             'CapsPay.model.project.BatchDefault',
+	             'CapsPay.model.setup.Office',
+	             'CapsPay.model.project.ProjectLocationCombo'],
 	stores : {
 		batchesList : {
 			model : 'CapsPay.model.project.Batches',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'batchController/getBatchList',
 				reader : {
 					type : 'json',
-					rootProperty : 'd'
+					rootProperty : ''
 				}
 			}
+		},
+		
+		batchDefaultListStore : {
+	        model: 'CapsPay.model.project.BatchDefault',
+	        autoLoad : false,
+//	        autoSync: true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'batchController/getBatchDefaultList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+	        /*data : [{batchDefaultId : 0}],
+	        proxy: {
+	            type: 'memory'
+	        }*/
+		},
+		
+		projectLocationComboList : {
+			model : 'CapsPay.model.project.ProjectLocationCombo',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'projectLocationController/getProjectLocationComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		officeComboList : {
+			model : 'CapsPay.model.setup.Office',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				extraParams : {
+					isVirtualOffice : 0
+				},
+				type : 'ajax',
+				url : 'officeController/getOfficeComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			},
+	        listeners:{
+	        	load:'setDefaultOfficeValue'
+	        }
+		},
+		
+		officeComboListByVirtual : {
+			model : 'CapsPay.model.setup.Office',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				extraParams : {
+					isVirtualOffice : 1
+				},
+				type : 'ajax',
+				url : 'officeController/getOfficeComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		specialRuleComboList : {
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'PROJECT-SPECIAL-RULE'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		shootDaysComboList : {
+			fields:[{name : 'shootDays'}],
+			autoLoad : true,
+			data : [
+			        {shootDays : '0'},
+			        {shootDays : '1'},
+			        {shootDays : '2'},
+			        {shootDays : '3'},
+			        {shootDays : '4'},
+			        {shootDays : '5'},
+			        {shootDays : '6'},
+			        {shootDays : '7'},
+			        {shootDays : '8'},
+			        {shootDays : '9'},
+			        {shootDays : '10'}
+			        ]
+			
 		},
 		// for Batch Status Combo list
 		batchStatusList : {

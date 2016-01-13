@@ -103,5 +103,26 @@
                 AND project_location_id ! = #{projectLocationId}
                 AND cpl.is_deleted = 0;
                 
-		</select>
+	</select>
+	
+	<select id="getProjectLocationComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ProjectLocationComboDto">
+		SELECT  t1.project_location_id AS projectLocationId,
+		        t2.loc_code AS locationCode,
+		        t2.loc_name AS locationName,
+		        t2.loc_state AS locationState,
+		        t2.loc_local_tax_code AS locationLocalTaxCode,
+		        t1.location_id AS locationId,
+		        t1.project_id AS projectId,
+		        COALESCE(t1.geocode, t2.geocode) AS geocode,
+		        t1.zip AS zip,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser
+		FROM    capspay.cl_project_location t1 WITH ( NOLOCK )
+		        INNER JOIN capspay.su_location t2 WITH ( NOLOCK ) ON t1.location_id = t2.location_id
+		WHERE   t1.is_deleted = 0
+		        AND t1.project_id = #{projectId}
+		ORDER BY t2.loc_code,
+		        t2.loc_name;
+	</select>
 </mapper>

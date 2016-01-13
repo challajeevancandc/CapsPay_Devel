@@ -126,6 +126,7 @@
 		<mapper resource="mybatis/consolidateSqlMap.xml"/>
 		<mapper resource="mybatis/timecardSqlMap.xml"/>
 		<mapper resource="mybatis/monthlyWageCountSqlMap.xml"/>
+		<mapper resource="mybatis/batchSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.model.projects.ProjectLocation;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -142,6 +143,18 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 	}
 
+	@Override
+	public List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId) throws Exception {
+		logger.info("ProjectLocationServiceImpl -> getProjectLocationComboList");
+		try {
+			List<ProjectLocationComboDto> projectLocationComboList = projectLocationDao.getProjectLocationComboList(projectId);
+			return projectLocationComboList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setProjectLocationDao(ProjectLocationDao projectLocationDao) {
 		this.projectLocationDao = projectLocationDao;
 	}

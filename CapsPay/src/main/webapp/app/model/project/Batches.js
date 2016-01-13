@@ -33,17 +33,17 @@ Ext.define('CapsPay.model.project.Batches', {
 				type : 'int'
 			},
 			{
-				name : 'clientProdJobNumId',
+				name : 'clientProductionJobNumberId',
 				type : 'int'
 			},
 			{
 				name : 'invoiceId' ,
 				type : 'int'
 			},
-			{
+			/*{
 				name : 'invoiceGroupId' ,
 				type : 'int'
-			},
+			},*/
 			{
 				name : 'signatoryNumber',
 				type : 'string'
@@ -66,104 +66,99 @@ Ext.define('CapsPay.model.project.Batches', {
 				type : 'string'
 			},
 			{
-				name : 'preConsolStatus' ,
+				name : 'preConsoleStatus' ,
 				type : 'string'
 			},
 			{
 				name : 'payDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.payDate), Helper.getDefaultDateTimeFormat());
-				}
+				type : 'string'
 			},
 			{
 				name : 'dueDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.dueDate), Helper.getDefaultDateTimeFormat());
-				}
+				type : 'string'
 			},
 			{
 				name : 'workStartDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.workStartDate), Helper.getDefaultDateTimeFormat());
-				}
+				type : 'string'
 			},
 			{
-				name : 'useFrenchHours',
+				name : 'isUseFrenchHours',
 				type : 'int'
 			},
 			{
-				name : 'allowWalkingMeals',
+				name : 'isAllowWalkingMeals',
 				type : 'int'
 			},
 			{
-				name : 'waiveMp',
+				name : 'isWaiveMp',
 				type : 'int'
 			},
 			{
-				name : 'ignorePremiumOt',
+				name : 'isIgnorePremiumOT',
 				type : 'int'
 			},
 			{
-				name : 'payPremiumOt' ,
+				name : 'isAllowPremiumOT' ,
 				type : 'int'
 			},
 			{
-				name : 'travelAtOtPremRate',
+				name : 'isTravelAtOTPremRate',
 				type : 'int'
 			},
 			{
-				name : 'ignoreProducersWeek',
+				name : 'isIgnoreProducersWeek',
 				type : 'int'
 			},
 			{
-				name : 'amTransactionNum' ,
+				name : 'amTransactionNumber' ,
 				type : 'string'
 			},
 			{
 				name : 'frenchHoursDay1',
-				type : 'date'
+				type : 'string'
 			},
 			{
 				name : 'frenchHoursDay2',
-				type : 'date'
+				type : 'string'
 			},
 			{
 				name : 'frenchHoursDay3',
-				type : 'date'
+				type : 'string'
 			},
 			{
 				name : 'frenchHoursDay4',
-				type : 'date'
+				type : 'string'
 			},
 			{
 				name : 'frenchHoursDay5',
-				type : 'date'
+				type : 'string'
 			},
 			{
 				name : 'frenchHoursDay6',
-				type : 'date'
+				type : 'string'
 			},
 			{
 				name : 'frenchHoursDay7',
-				type : 'date'
+				type : 'string'
+			},
+			{
+				name : 'projectSpecialRuleId',
+				type : 'int'
 			},
 			{
 				name : 'projectSpecialRule',
 				type : 'string'
 			},
 			{
-				name : 'suppressRegPay',
+				name : 'isSuppressRegPay',
 				type : 'int'
 			},
 			{
-				name : 'workZone',
+				name : 'defaultWorkZone',
 				type : 'string'
 			},
 			{
-				name : 'defaultOnProd',
+				name : 'isDefaultOnProd',
 				type : 'int'
 			},
 			{
@@ -199,13 +194,6 @@ Ext.define('CapsPay.model.project.Batches', {
 				type : 'int'
 			},
 			{
-				name : 'createDatetime',
-				type : 'date',
-					convert : function(v, record) {
-						return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
-					}
-			},
-			{
 				name : 'deleted',
 				type : 'int'
 			},
@@ -218,12 +206,22 @@ Ext.define('CapsPay.model.project.Batches', {
 				type : 'int'
 			},
 			{
+				name : 'createDatetime',
+				type : 'date',
+					convert : function(v, record) {
+						return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
+					}
+			},
+			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
+			
+			
+			
 			{
 				name : 'employeeName',
 				type : 'string',
@@ -231,21 +229,20 @@ Ext.define('CapsPay.model.project.Batches', {
 				convert : function(v, record) {return record.get('firstName') + ', '+ record.get('lastName');
 				}
 			},
-
+			{
+				name:'officeAbbreviation',	//Office
+				type : 'string'
+			},
+			{
+				name:'projectName',	//Project 
+				type : 'string'
+			},
 			{
 				name : 'numCards',	//Timecards
 				type : 'int'
 			},
 			{
 				name:'notes',	//Notes
-				type : 'string'
-			},
-			{
-				name:'officeAbrev',	//Office
-				type : 'string'
-			},
-			{
-				name:'projName',	//Project 
 				type : 'string'
 			},
 			{

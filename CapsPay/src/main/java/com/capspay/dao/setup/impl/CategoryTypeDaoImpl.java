@@ -35,7 +35,6 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public List<CategoryTypeDto> getCategoryTypeList(Integer eorId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeList");
 		return sessionTemplate.selectList("categoryTypeComboSqlMap.getcategoryTypeList", eorId);

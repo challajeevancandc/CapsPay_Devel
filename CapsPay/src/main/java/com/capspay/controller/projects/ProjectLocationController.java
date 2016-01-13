@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.service.projects.ProjectLocationService;
 
@@ -59,6 +60,15 @@ public class ProjectLocationController extends ErrorHandlingController {
 		return projectLocationComboDtoList;
 	}
 
+	@RequestMapping(value = "/projectLocationController/getProjectLocationComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId) throws Exception {
+		logger.info("ProjectLocationController -> getProjectLocationComboList");
+		List<ProjectLocationComboDto> projectLocationComboList = new ArrayList<ProjectLocationComboDto>();
+		projectLocationComboList = this.projectLocationService.getProjectLocationComboList(projectId);
+		return projectLocationComboList;
+	}
+	
 	public void setProjectLocationService(ProjectLocationService projectLocationService) {
 		this.projectLocationService = projectLocationService;
 	}

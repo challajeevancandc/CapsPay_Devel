@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="batchSqlMap">
+   
+    <select id="getBatchList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.BatchDto">
+		SELECT  t1.batch_id AS batchId,
+		        t1.batch_type AS batchType,
+		        t1.batch_description AS batchDescription,
+		        CASE WHEN #{clientUser} = 1
+		                  AND t1.is_rxd_from_client = 1
+		                  AND t1.batch_status = 'Open' THEN 'Submitted'
+		             WHEN ig.is_finalized IS NULL THEN t1.batch_status
+		             WHEN ig.is_finalized = 0 THEN 'Pre-Invoiced'
+		             WHEN ig.is_sent_to_accounting = 1 THEN 'Sent to GL'
+		             WHEN ig.is_check_numbers_assigned = 1 THEN 'Invoiced-cp'
+		             WHEN ig.is_finalized = 1 THEN 'Invoiced'
+		             ELSE ig.status
+		        END AS batchStatus,
+		        FORMAT(t1.work_start_date, 'yyyy-MM-dd') AS workStartDate,
+		        FORMAT(t1.due_date, 'yyyy-MM-dd') AS dueDate,
+		        FORMAT(COALESCE(t1.created_on, '2001-01-01'), 'yyyy-MM-dd') AS createDatetime,
+		        t1.location_id AS locationId,
+		        COALESCE(t1.project_location_id, -1) AS projectLocationId,
+		        t1.pay_date AS payDate,
+		        t1.office_id AS officeId,
+		        t1.is_waive_mp AS isWaiveMp,
+		        t1.is_use_french_hours AS isUseFrenchHours,
+		        COALESCE(t1.french_hours_day_1, '') AS frenchHoursDay1,
+		        COALESCE(t1.french_hours_day_2, '') AS frenchHoursDay2,
+		        COALESCE(t1.french_hours_day_3, '') AS frenchHoursDay3,
+		        COALESCE(t1.french_hours_day_4, '') AS frenchHoursDay4,
+		        COALESCE(t1.french_hours_day_5, '') AS frenchHoursDay5,
+		        COALESCE(t1.french_hours_day_6, '') AS frenchHoursDay6,
+		        COALESCE(t1.french_hours_day_7, '') AS frenchHoursDay7,
+		        COALESCE(t1.default_work_zone, '') AS defaultWorkZone,
+		        COALESCE(t1.is_default_on_prod, '0') AS isDefaultOnProd,
+		        t1.is_allow_premium_ot AS isAllowPremiumOT,
+		        t1.is_ignore_premium_ot AS isIgnorePremiumOT,
+		        t1.is_allow_walking_meals AS isAllowWalkingMeals,
+		        t1.project_id AS projectId,
+		        proj.proj_name AS projectName,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
+		        COALESCE(cards.num_cards, 0) AS numCards,
+		        COALESCE(nt.notes, 0) AS notes,
+		        psr.project_special_rule_id AS projectSpecialRuleId,
+		        psr.project_special_rule AS projectSpecialRule,
+		        t1.is_suppress_reg_pay AS isSuppressRegPay,
+		        t1.is_ignore_producers_week AS isIgnoreProducersWeek,
+		        t1.is_travel_at_ot_prem_rate AS isTravelAtOTPremRate,
+		        COALESCE(t1.office_invoice_id, '') AS officeInvoiceId,
+		        t1.check_memo AS checkMemo,
+		        COALESCE(t1.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
+		        t1.signatory_number AS signatoryNumber,
+		        t1.signatory_account AS signatoryAccount,
+		        COALESCE(ig.is_check_numbers_assigned, 0) AS checkNumbersAssigned,
+		        COALESCE(ig.is_checks_printed, 0) AS checksPrinted,
+		        COALESCE(ig.is_sent_to_accounting, 0) AS sentToAccounting,
+		        CASE WHEN t1.batch_type = 'Adjustment'
+		                  OR t1.batch_type = 'Reissue-Checks' THEN 1
+		             ELSE 0
+		        END AS isAdjustment,
+		        t1.is_internal_use AS isInternalUse,
+		        COALESCE(aoff.office_abrev, '') AS officeAbbreviation,
+		        COALESCE(t1.check_pay_period_override, '') AS checkPayPeriodOverride,
+		        ssu.user_id AS userId,
+		        t1.updated_on AS updateDatetime,
+		        t1.is_etc_batch AS isEtcBatch,
+		        t1.is_reviewed AS isReviewed,
+		        t1.is_cfwt_exempt AS isCfwtExempt
+		FROM    capspay.pa_batch t1
+				LEFT JOIN capspay.cl_project_special_rule psr ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
+		        INNER JOIN capspay.cl_project proj ON t1.project_id = proj.project_id
+		                                              AND proj.is_deleted = 0
+		        INNER JOIN capspay.sys_security_user ssu ON ssu.security_user_id = t1.updated_by
+		        LEFT OUTER JOIN ( SELECT    batch_id,
+		                                    COUNT(*) AS num_cards
+		                          FROM      capspay.tc_timecard_header pcx
+		                                    INNER JOIN capspay.em_project_employee pex ON pcx.project_employee_id = pex.project_employee_id
+		                                                              AND pex.is_deleted = 0
+		                                                              AND ( pex.project_id = #{projectId}
+		                                                              OR 0 = #{projectId}
+		                                                              )
+		                                    INNER JOIN capspay.em_employee emx ON pex.employee_id = emx.employee_id
+		                                                              AND emx.is_deleted = 0
+		                                                              AND emx.client_id = #{clientId}
+		                                    INNER JOIN capspay.em_occupation eox ON eox.occupation_id = pcx.occupation_id
+		                                                              AND eox.is_deleted = 0
+		                                    INNER JOIN capspay.hg_schedule_occupation sox ON sox.schedule_occupation_id = eox.schedule_occupation_id
+		                                                              AND sox.is_deleted = 0
+		                          WHERE     pcx.is_deleted = 0
+		                          GROUP BY  pcx.batch_id
+		                        ) cards ON cards.batch_id = t1.batch_id
+		        LEFT OUTER JOIN ( SELECT    parent_key AS batchId,
+		                                    COUNT(*) AS notes
+		                          FROM      capspay.su_text tx
+		                          WHERE     tx.is_deleted = 0
+		                                    AND parent_table = 'BAT'
+		                          GROUP BY  parent_key
+		                        ) nt ON nt.batchid = t1.batch_id
+		        LEFT OUTER JOIN capspay.pr_invoice inv ON t1.invoice_id = inv.invoice_id
+		                                                  AND inv.is_deleted = 0
+		        LEFT OUTER JOIN capspay.pr_invoice_group ig ON ig.invoice_group_id = inv.invoice_group_id
+		        LEFT OUTER JOIN capspay.ax_office aoff ON t1.office_id = aoff.office_id
+		WHERE   t1.is_deleted = 0
+		        AND proj.client_id = #{clientId}
+		        AND ( t1.project_id = #{projectId}
+		              OR 0 = #{projectId}
+		            )
+		        AND ( '' = #{batchStatus}
+		              OR #{batchStatus} = CASE WHEN ig.is_finalized IS NULL THEN t1.batch_status
+		                           WHEN ig.is_finalized = 0 THEN 'Pre-Invoiced'
+		                           WHEN ig.is_sent_to_accounting = 1 THEN 'Sent to GL'
+		                           WHEN ig.is_check_numbers_assigned = 1
+		                           THEN 'Invoiced-cp'
+		                           WHEN ig.is_finalized = 1 THEN 'Invoiced'
+		                           ELSE ig.status
+		                      END
+		            )
+		        AND ( #{clientUser} = 0
+		              OR t1.is_internal_use = 0
+		            )
+		ORDER BY t1.batch_id DESC; 
+    </select>
+    
+    <select id="getBatchDefaultList" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.BatchDefaultDto">
+    	SELECT  t1.Batch_Defaults_Id AS batchDefaultId,
+		        t1.Batch_Id AS batchId,
+		        FORMAT(t1.Shoot_Date, 'MM/dd/yyyy - ddd') AS shootDate,
+		        t1.Work_Zone AS workZone,
+		        t1.Crew_Call_Time AS crewCallTime,
+		        t1.Is_Ndb_Flag AS isNdbFlag,
+		        t1.Is_Walking_Meal AS isWalkingMeal,
+		        t1.Is_Grace_Meal1 AS isGraceMeal1,
+		        t1.Is_Grace_Meal2 AS isGraceMeal2,
+		        t1.Is_Grace_Wrap AS isGraceWrap,
+		        t1.Time_In AS timeIn,
+		        t1.Time_M1_Out AS timeM1Out,
+		        t1.Time_M1_In AS timeM1In,
+		        t1.Time_Out AS timeOut,
+		        COALESCE(t1.Tk1_Val, '') AS tk1Value,
+		        COALESCE(t1.Tk2_Val, '') AS tk2Value,
+		        COALESCE(t1.Tk3_Val, '') AS tk3Value,
+		        COALESCE(t1.Tk4_Val, '') AS tk4Value,
+		        COALESCE(t1.Tk5_Val, '') AS tk5Value,
+		        COALESCE(t1.Tk6_Val, '') AS tk6Value,
+		        COALESCE(t1.Tk7_Val, '') AS tk7Value,
+		        COALESCE(t1.Tk8_Val, '') AS tk8Value,
+		        COALESCE(t1.Tk9_Val, '') AS tk9Value,
+		        COALESCE(t1.Tk10_Val, '') AS tk10Value,
+		        t1.Is_Deleted AS deleted,
+		        t1.Update_Count AS updateCount,
+		        t1.Updated_By AS updateUser
+		FROM    CapsPay.Pa_Batch_Defaults t1
+		WHERE   t1.Batch_Id = #{batchId}
+		        AND t1.Is_Deleted = 0
+		ORDER BY t1.Shoot_Date;
+    </select>
+    
+</mapper>
+
