@@ -15,48 +15,13 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 	populateFeeListBasedOnBatchId : function() {
 		var me = this;
 		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
 		var batchFeeListStore = me.getStore('batchFeeList');
 		if (batchCmb.getValue()) {
 			batchFeeListStore.getProxy().setExtraParams({
 				'batchId' : batchCmb.getValue()
 			});
 			batchFeeListStore.load();
-			Ext.Ajax.request({
-				url : 'batchDeductionController/getBatchStatusById',
-				timeout: 120000, //120 seconds
-				method : 'GET',
-				params : {
-					'batchId' : batchCmb.getValue()
-				},
-				//jsonData : formValues,
-				success : function(response) {
-					try {
-						deleteBtn.setDisabled(true);
-						if (response.responseText.length > 0) {
-							if (response.responseText == 'Open') {
-								saveBtn.setDisabled(false);
-							} else {
-								saveBtn.setDisabled(true);
-							}
-						}
-					} catch (ex) {
-						//Hide the progress bar upon success of operation
-						Ext.MessageBox.hide();
-						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
-					}
-				},
-				failure : function(response) {
-					if (response.responseText) {
-						Ext.Msg.alert('Error', response.responseText);
-					} else {
-						Ext.Msg.alert('Whoops', 'Something wrong happened!');
-					}
-				}
-			});
-			
+			me.getBatchStatus();
 		}
 		Helper.setTrackingKeys(me);
 	},
@@ -67,6 +32,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 		if (selectedRecord != undefined) {
 			me.currentForm = me.lookupReference(me.getView().formReference);
 			me.currentForm.loadRecord(selectedRecord);
+			me.getBatchStatus();
 		}
 	},
 	onSaveBtnClick : function(btn) {
@@ -88,5 +54,47 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
+	},
+	getBatchStatus : function() {
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
+		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+		
+		Ext.Ajax.request({
+			url : 'batchDeductionController/getBatchStatusById',
+			timeout: 120000, //120 seconds
+			method : 'GET',
+			params : {
+				'batchId' : batchCmb.getValue()
+			},
+			//jsonData : formValues,
+			success : function(response) {
+				try {
+					if (response.responseText.length > 0) {
+						if (response.responseText == 'Open') {
+							saveBtn.setDisabled(false);
+							deleteBtn.setDisabled(false);
+						} else {
+							saveBtn.setDisabled(true);
+							deleteBtn.setDisabled(true);
+						}
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+		
 	}
 });

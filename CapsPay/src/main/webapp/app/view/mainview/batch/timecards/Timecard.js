@@ -211,6 +211,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Start of Week',
 			minWidth : 100,
 			dataIndex : 'startOfWeek'
+		},{
+			text : 'Union',
+			minWidth : 100,
+			dataIndex : 'unions'
 		}, {
 			text : 'Occ Code',
 			minWidth : 100,

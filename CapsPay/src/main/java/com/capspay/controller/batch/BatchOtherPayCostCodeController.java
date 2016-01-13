@@ -19,6 +19,7 @@ import com.capspay.service.batch.BatchOtherPayCostCodeService;
 
 @RestController
 public class BatchOtherPayCostCodeController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(BatchOtherPayCostCodeController.class);
 
 	@Autowired

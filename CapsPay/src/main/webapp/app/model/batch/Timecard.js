@@ -39,7 +39,10 @@ Ext.define('CapsPay.model.batch.Timecard', {
 		type : 'string'
 	}, {
 		name : 'startOfWeek',
-		type : 'date'
+		type : 'date',
+		convert : function(v, record) {
+			return Ext.util.Format.date(new Date(record.data.startOfWeek), Helper.getDefaultDateFormat());
+		}
 	}, {
 		name : 'occupationCode',
 		type : 'string'
@@ -76,6 +79,15 @@ Ext.define('CapsPay.model.batch.Timecard', {
 	}, {
 		name : 'voidType',
 		type : 'string'
+	}, {
+		name : 'unions',
+		type : 'string'
+	},{
+		name : 'dueDate',
+		type : 'date'
+	},{
+		name : 'createdDate',
+		type : 'date'
 	}
 	]
 

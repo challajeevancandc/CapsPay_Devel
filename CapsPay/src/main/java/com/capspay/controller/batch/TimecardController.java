@@ -26,12 +26,12 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<TimecardDto>> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder) throws Exception {
+	ResponseList<List<TimecardDto>> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser) throws Exception {
 		logger.info("TimecardController -> getTimecardsList");
 		Integer totalRecords = 0;
 		try {
 			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
-			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder);
+			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser);
 			totalRecords = timecardService.getTimecardsListTotal(batchId, lastName);
 			ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(timecardsList, totalRecords, true);
 			return responseTimecardList;
@@ -43,14 +43,20 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getTimecardHeaderDetails", method = RequestMethod.GET)
 	public @ResponseBody
-	TimecardDto getTimecardHeaderDetails(Long batchId) throws Exception {
+	TimecardDto getTimecardHeaderDetails(Long batchId, Integer isClientUser) throws Exception {
 		logger.info("TimecardController -> getTimecardHeaderDetails");
 		try {
-			return timecardService.getTimecardHeaderDetails(batchId);
+			return timecardService.getTimecardHeaderDetails(batchId, isClientUser);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-
+	
+	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer approveBatch(Long batchId, Integer updateUser) throws Exception {
+		logger.info("TimecardController -> approveBatch");
+		return timecardService.approveBatch(batchId, updateUser);
+	}
 }

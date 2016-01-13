@@ -19,10 +19,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel',
 					pageSize : 100,//Helper.getDefaultPageSize(),
 					startIndex : 0,
 					remoteFilter : false,
-					/*sorters : [ {
-						property : 'glAccount',
-						direction : 'asc'
-					} ],*/
 					proxy : {
 						type : 'ajax',
 						url : 'preInvoiceAuditController/getPreInvoiceAuditList',
@@ -143,6 +139,52 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel',
 							rootProperty : ''
 						}
 					}
+				},
+				statusList : {
+					fields : [ 'status', 'statusName' ],
+					data : [ {
+						"status" : "1",
+						"statusName" : "Processed"
+					}, {
+						"status" : "2",
+						"statusName" : "Errored"
+					}, {
+						"status" : "3",
+						"statusName" : "Sent to GL"
+					}
+					]
+				},
+				batchTypesList : {
+					fields : [ 'batchType', 'batchTypeName' ],
+					data : [ {
+						"batchType" : "Accr-Payout",
+						"batchTypeName" : "Accr-Payout"
+					}, 
+					{
+						"batchType" : "Actors",
+						"batchTypeName" : "Actors"
+					}, 
+					{
+						"batchType" : "Adjustment",
+						"batchTypeName" : "Adjustment"
+					},
+					{
+						"batchType" : "Crew",
+						"batchTypeName" : "Crew"
+					},
+					{
+						"batchType" : "Extras",
+						"batchTypeName" : "Extras"
+					},
+					{
+						"batchType" : "FeeOnly",
+						"batchTypeName" : "FeeOnly"
+					},
+					{
+						"batchType" : "Reissue-Checks",
+						"batchTypeName" : "Reissue-Checks"
+					}
+					]
 				}
 			}
 

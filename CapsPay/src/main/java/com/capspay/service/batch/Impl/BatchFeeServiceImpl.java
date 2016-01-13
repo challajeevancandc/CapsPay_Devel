@@ -52,6 +52,7 @@ public class BatchFeeServiceImpl extends ConcurrencyControllServiceUtility imple
 			if (batchFeeDto.getBatchFeeId() == null || batchFeeDto.getBatchFeeId() < 1) {
 				batchFee.setBatchFeeId(null);
 				batchFee.setUpdateCount(0);
+//				batchFee.setCreateDatetime(new Date());
 			} else {
 				batchFee.setUpdateCount(batchFeeDto.getUpdateCount() + 1);
 			}
