@@ -19,4 +19,6 @@ public interface WorkStatusDao {
 	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode();
 
 	List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus);
+
+	List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId);
 }

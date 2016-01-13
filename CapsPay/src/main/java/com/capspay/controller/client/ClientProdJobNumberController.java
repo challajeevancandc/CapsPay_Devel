@@ -73,6 +73,19 @@ public class ClientProdJobNumberController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+	
+	@RequestMapping(value = "/clientProdJobNumberController/getClientProdJobNumberComboListForTimecard", method = RequestMethod.GET)
+	@ResponseBody
+	public List<ClientProdJobNumberDto> getClientProdJobNumberComboListForTimecard(Integer clientId, Integer projectId, Integer batchId) throws Exception {
+		logger.info("ClientProdJobNumberController -> getClientProdJobNumberComboList");
+		List<ClientProdJobNumberDto> clientProdJobNumberDtoList = null;
+		try {
+			clientProdJobNumberDtoList = clientProdJobNumberService.getClientProdJobNumberComboListForTimecard(clientId, projectId, batchId);
+			return clientProdJobNumberDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 
 	public void setclientProdJobNumberService(ClientProdJobNumberService clientProdJobNumberService) {
 		this.clientProdJobNumberService = clientProdJobNumberService;

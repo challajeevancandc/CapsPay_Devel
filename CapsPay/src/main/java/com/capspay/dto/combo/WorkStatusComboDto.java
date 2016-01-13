@@ -6,9 +6,18 @@ public class WorkStatusComboDto implements Serializable {
 
 	private static final long serialVersionUID = -3831230789659102050L;
 
-	// private Integer id;
+	
+	private Integer workStatusId;
 	private String workStatus;
 	private String workStatusDescription;
+
+	public Integer getWorkStatusId() {
+		return workStatusId;
+	}
+
+	public void setWorkStatusId(Integer workStatusId) {
+		this.workStatusId = workStatusId;
+	}
 
 	public WorkStatusComboDto(String workStatus, String workStatusDescription) {
 		this.workStatus = workStatus;

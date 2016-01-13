@@ -11,4 +11,6 @@ public interface WorkZoneService {
 	WorkZoneDto saveOrUpateWorkZone(WorkZoneDto workZoneDto) throws Exception;
 
 	List<WorkZoneDto> getWorkZoneComboList(String contractType, Integer unionLocalId) throws Exception;
+
+	List<WorkZoneDto> getWorkZoneComboListByUnionId(String contractType, String unionId) throws Exception;
 }

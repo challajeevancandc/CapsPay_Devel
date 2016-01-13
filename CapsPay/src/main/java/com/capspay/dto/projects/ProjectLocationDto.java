@@ -25,9 +25,27 @@ public class ProjectLocationDto implements Serializable {
 	private Integer updateUser;
 
 	private String locationCode;
+	private String locationState;
+	private String locationLocalTaxCode;
 	private String locationName;
 	private String userId;
 	private String message;
+
+	public String getLocationState() {
+		return locationState;
+	}
+
+	public void setLocationState(String locationState) {
+		this.locationState = locationState;
+	}
+
+	public String getLocationLocalTaxCode() {
+		return locationLocalTaxCode;
+	}
+
+	public void setLocationLocalTaxCode(String locationLocalTaxCode) {
+		this.locationLocalTaxCode = locationLocalTaxCode;
+	}
 
 	public Integer getProjectLocationId() {
 		return projectLocationId;

@@ -69,6 +69,19 @@ public class WorkStatusController extends ErrorHandlingController {
 		}
 		return workStatusComboDtoDistinctList;
 	}
+	
+	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByUnionId", method = RequestMethod.GET)
+	public @ResponseBody
+	List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId) throws Exception {
+		logger.info("WorkStatusController -> getWorkStatusComboListByUnionId");
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		try {
+			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(contractType, unionId);
+		} catch (Exception e) {
+			throw e;
+		}
+		return workStatusComboDtoList;
+	}
 
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListForDayType", method = RequestMethod.GET)
 	public @ResponseBody

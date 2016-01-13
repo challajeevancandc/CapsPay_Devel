@@ -95,6 +95,26 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 		}
 
 	}
+	
+	@Override
+	public List<WorkZoneDto> getWorkZoneComboListByUnionId(String contractType, String unionId) throws Exception {
+		logger.info("WorkZoneServiceImpl -> getWorkZoneComboListByUnionId");
+		try {
+			List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
+			if (contractType == null) {
+				contractType = ApplicationConstants.EMPTY_STRING;
+			}
+			if (unionId == null) {
+				unionId = ApplicationConstants.EMPTY_STRING;
+			}
+			workZoneDtoList = workZoneDao.getWorkZoneComboListByUnionId(contractType, unionId);
+			return workZoneDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+
+	}
 
 	public void setWorkZoneDao(WorkZoneDao workZoneDao) {
 		this.workZoneDao = workZoneDao;

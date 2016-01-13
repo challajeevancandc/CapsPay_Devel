@@ -69,7 +69,21 @@ public class WorkZoneController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-
+	
+	@RequestMapping(value = "/workZoneController/getWorkZoneComboListByUnionId", method = RequestMethod.GET)
+	public @ResponseBody
+	List<WorkZoneDto> getWorkZoneComboListByUnionId(String contractType, String unionId) throws Exception {
+		logger.info("WorkZoneController -> getWorkZoneComboListByUnionId");
+		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
+		try {
+			WorkZoneDtoList = workZoneService.getWorkZoneComboListByUnionId(contractType, unionId);
+			return WorkZoneDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	
 	public void setWorkZoneService(WorkZoneService workZoneService) {
 		this.workZoneService = workZoneService;
 	}

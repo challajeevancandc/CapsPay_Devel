@@ -12,4 +12,6 @@ public interface ClientProdJobNumberDao {
 	ClientProdJobNumber saveOrUpdateClientProdJobNumber(ClientProdJobNumber clientProdJobNumber);
 	
 	List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Integer clientId);
+
+	List<ClientProdJobNumberDto> getClientProdJobNumberComboListForTimecard(Integer clientId, Integer projectId, Integer batchId);
 }
