@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 			});
 			store.load();
 		}
+		Helper.setTrackingKeys(me);
 	}, 
 	onContractSelect : function(cmb, rec, eOpts, isGridListReload) {
 		this.loadExpenseCostCodeMappingList(true);
@@ -252,6 +253,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
 		formFieldValues.occupationCode = this.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
 		formFieldValues.expenseCode = this.lookupReference('expenseDefinitionCmb').getRawValue();
+		formFieldValues.budget = this.lookupReference('budgetCmb').getRawValue();
 		if(this.currentForm.isValid() && this.isValidContent()){
 			if (formFieldValues.batchExpenseCostCodeId != null && formFieldValues.batchExpenseCostCodeId != '') { // update the record
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
