@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 			});
 			store.load();
 		}
+		Helper.setTrackingKeys(me);
 	}, 
 	onContractSelect : function(cmb, rec, eOpts, isGridListReload) {
 		this.loadOtherPayCostCodeMappingList(true);
@@ -252,6 +253,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
 		formFieldValues.occupationCode = this.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
 		formFieldValues.otherPayCode = this.lookupReference('otherPayDefinitionCmb').getRawValue();
+		formFieldValues.budget = this.lookupReference('budgetCmb').getRawValue();
 		if(this.currentForm.isValid() && this.isValidContent()){
 			if (formFieldValues.batchOtherPayCostCodeId != null && formFieldValues.batchOtherPayCostCodeId != '') { // update the record
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
