@@ -188,6 +188,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				items : [ {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk1 Val',
+					reference : 'tk1Name',
 					maxWidth : 150,
 					maxLength : 20,
 					allowBlank : false,
@@ -195,6 +196,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk2 Val',
+					reference : 'tk2Name',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
@@ -202,6 +204,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk3 Val',
+					reference : 'tk3Name',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
@@ -209,6 +212,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk4 Val',
+					reference : 'tk4Name',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
@@ -216,6 +220,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk5 Val',
+					reference : 'tk5Name',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
@@ -223,6 +228,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk6 Val',
+					reference : 'tk6Name',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
@@ -230,6 +236,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk7 Val',
+					reference : 'tk7Name',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
@@ -237,6 +244,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk8 Val',
+					reference : 'tk8Name',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
@@ -244,6 +252,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk9 Val',
+					reference : 'tk9Name',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
@@ -251,6 +260,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk10 Val',
+					reference : 'tk10Name',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',

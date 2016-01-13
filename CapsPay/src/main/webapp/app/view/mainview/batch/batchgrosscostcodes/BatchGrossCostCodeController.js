@@ -14,10 +14,12 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeCo
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 					alias : 'controller.batch-batchgrosscostcode-viewctrl',
 					populateBatchtGrossCostCodeListBasedUponBatch : function() {
+						var me = this;
 						var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 						var batchGrossCostCodeListStore = this.getStore('batchGrossCostCodeMappingList');
 						// load cost group combo based on eor selection header combo
 						Helper.getStoreRecordsBasedUponId(batchGrossCostCodeListStore, batchCmb);
+						Helper.setTrackingKeys(me);
 					},
 					onContractSelect : function(cmb, rec, eOpts) {
 						var me = this;

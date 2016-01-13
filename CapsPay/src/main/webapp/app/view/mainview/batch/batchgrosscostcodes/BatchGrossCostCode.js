@@ -94,55 +94,65 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCode',
 							dataIndex : 'dayOfWeek'
 						},{
 							text : 'TK 1 Val',
+							reference : 'tk1Column',
 							minWidth : 100,
 							flex : 1,
 							dataIndex : 'tk1Value'
 						}, {
 							text : 'TK 2 Val',
+							reference : 'tk2Column',
 							minWidth : 100,
 							flex : 1,
 							dataIndex : 'tk2Value'
 						}, {
 							text : 'TK 3 Val',
+							reference : 'tk3Column',
 							minWidth : 100,
 							flex : 1,
 							dataIndex : 'tk3Value'
 						}, {
 							text : 'TK 4 Val',
+							reference : 'tk4Column',
 							minWidth : 100,
 							flex : 1,
 							dataIndex : 'tk4Value'
 						}, {
 							text : 'TK 5 Val',
+							reference : 'tk5Column',
 							minWidth : 100,
 							flex : 1,
 							dataIndex : 'tk5Value'
 						}, {
 							text : 'TK 6 Val',
+							reference : 'tk6Column',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
 							dataIndex : 'tk6Value'
 						}, {
 							text : 'TK 7 Val',
+							reference : 'tk7Column',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
 							dataIndex : 'tk7Value'
 						}, {
 							text : 'TK 8 Val',
+							reference : 'tk8Column',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
 							dataIndex : 'tk8Value'
 						}, {
 							text : 'TK 9 Val',
+							reference : 'tk9Column',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
 							dataIndex : 'tk9Value'
 						}, {
 							text : 'TK 10 Val',
+							reference : 'tk10Column',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
