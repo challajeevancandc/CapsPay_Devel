@@ -129,50 +129,66 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 							dataIndex : 'expenseCode'
 						}, {
 							text : 'TK 1 Value',
+							reference : 'tk1Column',
 							minWidth : 100,
 							flex : 1,
 							dataIndex : 'tk1Value'
 						}, {
 							text : 'TK 2 Value',
+							reference : 'tk2Column',
 							minWidth : 100,
 							flex : 1,
 							dataIndex : 'tk2Value'
 						}, {
 							text : 'TK 3 Value',
+							reference : 'tk3Column',
 							minWidth : 100,
 							flex : 1,
 							dataIndex : 'tk3Value'
 						}, {
 							text : 'TK 4 Value',
+							reference : 'tk4Column',
 							minWidth : 100,
 							flex : 1,
 							dataIndex : 'tk4Value'
-						}, {
+						}, 
+						{
+							text : 'TK 5 Value',
+							reference : 'tk5Column',
+							minWidth : 100,
+							flex : 1,
+							dataIndex : 'tk5Value'
+						},{
 							text : 'TK 6 Value',
+							reference : 'tk6Column',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
 							dataIndex : 'tk6Value'
 						}, {
 							text : 'TK 7 Value',
+							reference : 'tk7Column',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
 							dataIndex : 'tk7Value'
 						}, {
 							text : 'TK 8 Value',
+							reference : 'tk8Column',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
 							dataIndex : 'tk8Value'
 						}, {
 							text : 'TK 9 Value',
+							reference : 'tk9Column',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
 							dataIndex : 'tk9Value'
 						}, {
 							text : 'TK 10 Value',
+							reference : 'tk10Column',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
