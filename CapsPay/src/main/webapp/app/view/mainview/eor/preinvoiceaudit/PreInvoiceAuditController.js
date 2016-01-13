@@ -76,11 +76,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var me = this;
 						if (newValue) {
 							me.lookupReference('cbPreInvoiceAllProjects').setValue(true);
-						} else {
-							me.lookupReference('cbPreInvoiceAllProjects').setValue(false);
-						}
+						} 
+						me.fetchPreInvoiceGroupList();
 					},
 					onPreInvoiceAllProjectsSelect : function(field, newValue, oldValue, eOpts) {
+
 						var me = this;
 						// write code here on all Projects check box select
 						me.fetchPreInvoiceGroupList();
@@ -104,6 +104,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						me.lookupReference('invoiceGroup').reset();
 						me.lookupReference('fromPayDate').reset();
 						me.lookupReference('toPayDate').reset();
+						me.lookupReference('invoiceDate').setValue(new Date());
 						me.fetchPreInvoiceGroupList();
 					},
 					/*onNotesBtnClick : function(btn) {
@@ -276,29 +277,16 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						}
 						return (status + notes);
 					},
-					/*renderRowColor : function(record, rowIndex, rowParams, store) {
-						if (record.get('isAdjustment') === '1')
-							return 'bw-grid-adjustment';
-						else
-							return 'bw-grid-open';
-					},*/
-					/*onInvoiceAllClientsSelect : function(field, newValue, oldValue, eOpts) {
-						var me = this;
-						if (newValue) {
-							me.lookupReference('cbInvoiceAllProjects').setValue(true);
-						} else {
-							me.lookupReference('cbInvoiceAllProjects').setValue(false);
-						}
-					}, */
+
 					fetchPreInvoiceGroupList : function() {
 						var me = this;
 						var currentForm = me.lookupReference('panelPreInvoiceSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 						var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 						var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
-
+						var preInvoiceGroupListStore = me.getStore('preInvoiceGroupList');
 						if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
-							var preInvoiceGroupListStore = me.getStore('preInvoiceGroupList');
+							
 							//preInvoiceGroupListStore.getProxy().jsonData = true;
 							preInvoiceGroupListStore.getProxy().setExtraParams({
 												'eorId' : eorId,
@@ -315,6 +303,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 												'searchEndDate' : currentForm.toPayDate
 											});
 							preInvoiceGroupListStore.load();
+						} else {
+							preInvoiceGroupListStore.removeAll();
 						}
 					}
 				});
