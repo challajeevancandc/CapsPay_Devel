@@ -112,8 +112,6 @@ Ext
 						var me = this;
 						if (newValue) {
 							me.lookupReference('cbInvoiceAllProjects').setValue(true);
-						} else {
-							me.lookupReference('cbInvoiceAllProjects').setValue(false);
 						}
 					},
 					onInvoiceAllProjectsSelect : function(field, newValue,

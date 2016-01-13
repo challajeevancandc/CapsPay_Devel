@@ -31,7 +31,7 @@ Ext.define('CapsPay.model.eor.Invoice', {
 			},
 			{
 				name : 'projectId',
-				type  : 'int'
+				type  : 'string'
 			},
 			{
 				name : 'invoiceGroupId',
