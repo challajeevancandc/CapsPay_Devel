@@ -18,8 +18,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 	alias : 'viewmodel.batch-hourtimecard-viewmodel',
 	stores : {
 		/* Hour Timecard store declaration */
-		/*hourTimecardList : {
-			model : 'CapsPay.model.batch.timecard.HourTimecard',
+		hourTimecardList : {
+			model : 'CapsPay.model.timecard.HourTimecard',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -29,11 +29,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 					rootProperty : ''
 				}
 			}
-		},*/
-		hourTimecardList : {
+		},
+		/*hourTimecardList : {
 			model : 'CapsPay.model.timecard.HourTimecard',
 			data : [{'workStartDate' : 'Fri 11/27/2015','workEndDate' : 'Fri 11/27/2015','workLocation': 'OR', 'unionLocal' : 'NON','jobTitle' : 'TOUR MANAGER','payType':'6-BONUS','productionJobNumber' : '','scale' : '1.0000','calculateRate' : '1000.0000','payUnits' : '1.0000','payAmount' : '1000.00','pensionHours' : '1.00'}]
-		},
+		},*/
 		eorEmpolyeeSearchList1 : {
 			model : 'CapsPay.model.eor.EorEmployee',
 			autoLoad : true,

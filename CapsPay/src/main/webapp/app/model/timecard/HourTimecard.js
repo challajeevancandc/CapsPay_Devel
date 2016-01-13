@@ -7,6 +7,9 @@
 Ext.define('CapsPay.model.timecard.HourTimecard', {
 	extend : 'Ext.data.Model',
 	fields : [ {
+		name : 'startOfWeek',
+		type : 'string'
+	},{
 		name : 'workStartDate',
 		type : 'string'
 	}, {
@@ -134,7 +137,12 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 		name : 'rateUnits',
 		defaultValue : 'H',
 		type : 'string'
-	}, {
+	},
+	 {
+		name : 'payTypeId',
+		type : 'int'
+	},
+	{
 		name : 'payType',
 		type : 'string'
 	}, {

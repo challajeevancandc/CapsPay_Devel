@@ -101,6 +101,8 @@ public class HourTimecardGrossDto implements Serializable {
 	
 	private Integer paysheetId;
 	
+	private String startOfWeek;
+	
 	private String workStartDate;
 
 	private String workEndDate;
@@ -128,7 +130,9 @@ public class HourTimecardGrossDto implements Serializable {
 	private BigDecimal calculateRate;
 
 	private BigDecimal payUnits;
-
+	
+	private Integer payTypeId;
+	
 	private String payType;
 
 	private String payTypeDescription;
@@ -184,14 +188,6 @@ public class HourTimecardGrossDto implements Serializable {
 	private String expenseLocation;
 	
 	private Integer isCwftExempt;
-
-	public Integer getIsCwftExempt() {
-		return isCwftExempt;
-	}
-
-	public void setIsCwftExempt(Integer isCwftExempt) {
-		this.isCwftExempt = isCwftExempt;
-	}
 
 	public Integer getPaycardGrossId() {
 		return paycardGrossId;
@@ -585,6 +581,14 @@ public class HourTimecardGrossDto implements Serializable {
 		this.workEndDate = workEndDate;
 	}
 
+	public String getStartOfWeek() {
+		return startOfWeek;
+	}
+
+	public void setStartOfWeek(String startOfWeek) {
+		this.startOfWeek = startOfWeek;
+	}
+
 	public String getWorkLocation() {
 		return workLocation;
 	}
@@ -682,6 +686,14 @@ public class HourTimecardGrossDto implements Serializable {
 		this.payUnits = payUnits;
 	}
 
+	public Integer getPayTypeId() {
+		return payTypeId;
+	}
+
+	public void setPayTypeId(Integer payTypeId) {
+		this.payTypeId = payTypeId;
+	}
+
 	public String getPayType() {
 		return payType;
 	}
@@ -737,8 +749,6 @@ public class HourTimecardGrossDto implements Serializable {
 	public void setSickTimeHours(BigDecimal sickTimeHours) {
 		this.sickTimeHours = sickTimeHours;
 	}
-
-	
 
 	public String getTk1Value() {
 		return tk1Value;
@@ -899,5 +909,15 @@ public class HourTimecardGrossDto implements Serializable {
 	public void setExpenseLocation(String expenseLocation) {
 		this.expenseLocation = expenseLocation;
 	}
+
+	public Integer getIsCwftExempt() {
+		return isCwftExempt;
+	}
+
+	public void setIsCwftExempt(Integer isCwftExempt) {
+		this.isCwftExempt = isCwftExempt;
+	}
+
+	
 }
 
