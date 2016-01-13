@@ -7,10 +7,10 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.timecard-deduction-viewmodel',
-	requires : ['CapsPay.model.eor.EorEmployee', 'CapsPay.model.batch.timecard.Deduction'],
+	requires : ['CapsPay.model.eor.EorEmployee', 'CapsPay.model.timecard.Deduction'],
 	stores : {
 		timecardDeductionList : {
-			model : 'CapsPay.model.batch.timecard.Deduction',
+			model : 'CapsPay.model.timecard.Deduction',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {

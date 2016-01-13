@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.model.batch.timecard.PayType', {
+Ext.define('CapsPay.model.timecard.PayType', {
 	extend : 'Ext.data.Model',
 	idProperty : 'payTypeId',
 	fields : [ {

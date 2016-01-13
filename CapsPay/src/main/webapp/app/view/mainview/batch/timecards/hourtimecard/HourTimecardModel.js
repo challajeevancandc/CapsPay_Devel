@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.batch.timecard.HourTimecard', 
+	requires : [ 'CapsPay.model.timecard.HourTimecard', 
 	             'CapsPay.model.system.Location',
 	             'CapsPay.model.setup.Contracts', 
 	             'CapsPay.model.setup.ContractUnionScheduleOccupation',
@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			}
 		},*/
 		hourTimecardList : {
-			model : 'CapsPay.model.batch.timecard.HourTimecard',
+			model : 'CapsPay.model.timecard.HourTimecard',
 			data : [{'workStartDate' : 'Fri 11/27/2015','workEndDate' : 'Fri 11/27/2015','workLocation': 'OR', 'unionLocal' : 'NON','jobTitle' : 'TOUR MANAGER','payType':'6-BONUS','productionJobNumber' : '','scale' : '1.0000','calculateRate' : '1000.0000','payUnits' : '1.0000','payAmount' : '1000.00','pensionHours' : '1.00'}]
 		},
 		eorEmpolyeeSearchList1 : {

@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindowModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.timecard-paytypesearch-viewmodel',
-	requires : ['CapsPay.model.batch.timecard.PayType'],
+	requires : ['CapsPay.model.timecard.PayType'],
 	stores : {
 		// for pay type Search Combo
 		payTypeComboList : {
@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 			}]
 		},
 		payTypeSearchList : {
-			model : 'CapsPay.model.batch.timecard.PayType',
+			model : 'CapsPay.model.timecard.PayType',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
