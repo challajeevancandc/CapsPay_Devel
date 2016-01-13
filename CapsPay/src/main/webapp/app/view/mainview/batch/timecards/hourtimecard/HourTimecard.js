@@ -262,9 +262,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												},
 												items : [{
 													xtype : 'datefield',
+													fieldLabel :'Start of Week',
+													hidden : true,
+													width : 205,
+													format : 'm/d/Y',
+													name : 'startOfWeek'
+												},{
+													xtype : 'datefield',
 													fieldLabel :'Work Start Date',
 													width : 205,
 													format : 'm/d/Y',
+													submitFormat : 'D m/d/Y',
+													allowBlank : false,
 													name : 'workStartDate'
 												},{
 													xtype : 'datefield',
@@ -272,6 +281,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													width : 205,
 													margin : '0 0 0 10',
 													format : 'm/d/Y',
+													submitFormat : 'D m/d/Y',
+													allowBlank : false,
 													name : 'workEndDate'
 												}]
 											},{
@@ -282,6 +293,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												queryMode : 'local',
 												margin : '0 0 0 10',
 												//labelWidth : 90,
+												forceSelection : true,
+												allowBlank : false,
 												fieldLabel : 'Work Location',
 												reference : 'workLocationCombo',
 												name : 'locationId',
@@ -314,6 +327,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													xtype : 'combo',
 													fieldLabel :'Contract',
 													selectOnFocus : true,
+													allowBlank : false,
+													forceSelection : true,
 													name : 'contractId',
 													valueField : 'contractId',
 													displayField : 'contractName',
@@ -337,6 +352,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												//labelWidth : 90,
 												fieldLabel : 'Union Local',
 												selectOnFocus : true,
+												allowBlank : false,
+												forceSelection : true,
 												bind : {
 													store : '{unionLocalComboList}'
 												},
@@ -357,6 +374,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												width : 250,
 												fieldLabel :'Schedule',
 												selectOnFocus : true,
+												allowBlank : false,
+												forceSelection : true,
 												bind : {
 													store : '{scheduleComboList}'
 												},
@@ -387,6 +406,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													fieldLabel :'Job Title',
 													width : 420,
 													selectOnFocus : true,
+													allowBlank : false,
+													forceSelection : true,
 													reference : 'jobTitleCombo',
 													bind : {
 														store : '{jobTitleComboList}'
@@ -395,7 +416,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														minWidth : 300
 													},
 													valueField : 'contractUnionScheduleOccupationId',
-													displayField : 'occupationCode',
+													displayField : 'description',
 													tpl: Ext.create('Ext.XTemplate',
 											                  '<tpl for=".">',
 											                   '<div class="x-boundlist-item">',
@@ -479,6 +500,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													width : 205,
 													reference : 'payTypeTxtField',
 													name : 'payType'
+												},{
+													xtype : 'hiddenfield',
+													fieldLabel :'Pay Type Id',
+													reference : 'payTypeIdTxtField',
+													name : 'payTypeId'
 												},{
 													xtype : 'button',
 													iconCls : 'magnifier-icon',
@@ -592,23 +618,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													items : [{
 														xtype : 'textfield',
 														fieldLabel : 'TK1',
-														name : 'tk1'
+														reference : 'tk1',
+														name : 'tk1Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK2',
-														name : 'tk2'
+														reference : 'tk2',
+														name : 'tk2Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK3',
-														name : 'tk3'
+														reference : 'tk3',
+														name : 'tk3Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK4',
-														name : 'tk4'
+														reference : 'tk4',
+														name : 'tk4Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK5',
-														name : 'tk5'
+														reference : 'tk5',
+														name : 'tk5Value'
 													}]
 												},{
 													xtype : 'fieldcontainer',
@@ -622,23 +653,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													items : [{
 														xtype : 'textfield',
 														fieldLabel : 'TK6',
-														name : 'tk6'
+														reference : 'tk6',
+														name : 'tk6Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK7',
-														name : 'tk7'
+														reference : 'tk7',
+														name : 'tk7Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK8',
-														name : 'tk8'
+														reference : 'tk8',
+														name : 'tk8Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK9',
-														name : 'tk9'
+														reference : 'tk9',
+														name : 'tk9Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK10',
-														name : 'tk10'
+														reference : 'tk10',
+														name : 'tk10Value'
 													}]
 												}]
 											},{
@@ -790,12 +826,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								bind : {
 									store : '{hourTimecardList}'
 								},
+								reference : 'hourcardGrid',
 								columns : [{
 									text : 'Work Start Date',
 									dataIndex : 'workStartDate',
 									width : 125,
 									renderer : function(value, cellMetadata, record) {
-														if(value==null) return null;
+														/*if(value==null) return null;
 														var val;
 														if(record.get("isFringe")){
 															val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
@@ -805,7 +842,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														}
 														else
 															val = value.toString();
-														return val;
+														return val;*/
+										return value;
 									}
 								},
 								{
@@ -813,7 +851,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									dataIndex : 'workEndDate',
 									width : 125,
 									renderer : function(value, cellMetadata, record) {
-														if(value==null) return null;
+														/*if(value==null) return null;
 														var val;
 														if(record.get("isFringe") ){
 															val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
@@ -823,7 +861,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														}
 														else
 															val = value.toString();
-														return val;
+														return val;*/
+										return value;
 									}
 								},
 								{
@@ -833,12 +872,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								},
 								{
 									text : 'Union Local',
-									dataIndex : 'unionLocal',
+									dataIndex : 'unionId',
 									width : 125
 								},
 								{
 									text : 'Job Title',
-									dataIndex : 'jobTitle',
+									dataIndex : 'occupationDescription',
 									flex : 1,
 									minWidth : 200
 								},
@@ -885,70 +924,70 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								},
 								{
 									text : 'TK1',
-									dataIndex : 'tk1',
+									dataIndex : 'tk1Value',
 									sortable : false,
 									hidden : true,
 									width : 100
 								},
 								{
 									text : 'TK2',
-									dataIndex : 'tk2',
+									dataIndex : 'tk2Value',
 									sortable : false,
 									hidden : true,
 									width : 100
 								},
 								{
 									text : 'TK3',
-									dataIndex : 'tk3',
+									dataIndex : 'tk3Value',
 									sortable : false,
 									hidden : true,
 									width : 100
 								},
 								{
 									text : 'TK4',
-									dataIndex : 'tk4',
+									dataIndex : 'tk4Value',
 									sortable : false,
 									hidden : true,
 									width : 100
 								},
 								{
 									text : 'TK5',
-									dataIndex : 'tk5',
+									dataIndex : 'tk5Value',
 									sortable : false,
 									hidden : true,
 									width : 100
 								},
 								{
 									text : 'TK6',
-									dataIndex : 'tk6',
+									dataIndex : 'tk6Value',
 									sortable : false,
 									hidden : true,
 									width : 100
 								},
 								{
 									text : 'TK7',
-									dataIndex : 'tk7',
+									dataIndex : 'tk7Value',
 									sortable : false,
 									hidden : true,
 									width : 100
 								},
 								{
 									text : 'TK8',
-									dataIndex : 'tk8',
+									dataIndex : 'tk8Value',
 									sortable : false,
 									hidden : true,
 									width : 100
 								},
 								{
 									text : 'TK9',
-									dataIndex : 'tk9',
+									dataIndex : 'tk9Value',
 									sortable : false,
 									hidden : true,
 									width : 100
 								},
 								{
 									text : 'TK10',
-									dataIndex : 'tk10',
+									dataIndex : 'tk10Value',
 									sortable : false,
 									hidden : true,
 									width : 100

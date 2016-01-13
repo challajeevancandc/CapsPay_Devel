@@ -213,15 +213,6 @@ public class HourTimecardDto implements Serializable {
 	
 	//list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
-	
-	public List<HourTimecardGrossDto> getHourTimecardGrossList() {
-		return hourTimecardGrossList;
-	}
-
-	public void setHourTimecardGrossList(
-			List<HourTimecardGrossDto> hourTimecardGrossList) {
-		this.hourTimecardGrossList = hourTimecardGrossList;
-	}
 
 	public Integer getClientId() {
 		return clientId;
@@ -975,5 +966,15 @@ public class HourTimecardDto implements Serializable {
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
 	}
+
+	public List<HourTimecardGrossDto> getHourTimecardGrossList() {
+		return hourTimecardGrossList;
+	}
+
+	public void setHourTimecardGrossList(List<HourTimecardGrossDto> hourTimecardGrossList) {
+		this.hourTimecardGrossList = hourTimecardGrossList;
+	}
+	
+	
 
 }
