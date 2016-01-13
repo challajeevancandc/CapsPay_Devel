@@ -3,13 +3,20 @@ package com.capspay.dao.batch;
 import java.util.List;
 
 import com.capspay.dto.batch.TimecardDto;
+import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 
 public interface TimecardDao {
 	
-	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder);
+	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser);
 	
 	public Integer getTimecardsListTotal(Long batchId, String lastName);
 	
-	public TimecardDto getTimecardHeaderDetails(Long batchId);
+	public TimecardHeaderDetailsDto getBatchTotals(Long batchId);
+	
+	public TimecardHeaderDetailsDto getTimecardFlagsAndErrorCount(Long batchId);
+	
+	public TimecardHeaderDetailsDto getTimecardStatus(Long batchId, Integer isClientUser);
+	
+	public Integer approveBatch(Long batchId, Integer updateUser);
 
 }

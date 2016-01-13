@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dto.batch.TimecardDto;
+import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.service.batch.TimecardService;
 
 @Service("timecardService")
@@ -23,11 +24,11 @@ public class TimecardServiceImpl implements TimecardService {
 	TimecardDao timecardDao;
 
 	@Override
-	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder) throws Exception {
+	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser) throws Exception {
 		logger.info("TimecardServiceImpl -> getTimecardsList");
 		try {
 			List<TimecardDto> tcList = new ArrayList<TimecardDto>();
-			tcList = timecardDao.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder);
+			tcList = timecardDao.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser);
 			return tcList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -47,9 +48,63 @@ public class TimecardServiceImpl implements TimecardService {
 	}
 
 	@Override
-	public TimecardDto getTimecardHeaderDetails(Long batchId) throws Exception {
+	public TimecardDto getTimecardHeaderDetails(Long batchId,  Integer isClientUser) throws Exception {
 		logger.info("TimecardServiceImpl -> getTimecardHeaderDetails");
-		return timecardDao.getTimecardHeaderDetails(batchId);
+		try {
+			TimecardDto timecardDto = new TimecardDto(); 
+			TimecardHeaderDetailsDto timecardHeaderDetailsDto = new TimecardHeaderDetailsDto();
+			
+			// To get Batch Status
+			timecardHeaderDetailsDto = timecardDao.getTimecardStatus(batchId, isClientUser);
+			if (timecardHeaderDetailsDto != null) {
+				timecardDto.setBatchId(batchId);
+				timecardDto.setBatchStatus(timecardHeaderDetailsDto.getBatchStatus());
+				timecardDto.setProcessStatus(timecardHeaderDetailsDto.getProcessStatus());
+				timecardDto.setDueDate(timecardHeaderDetailsDto.getDueDate());
+				timecardDto.setCreatedDate(timecardHeaderDetailsDto.getCreatedDate());
+				timecardDto.setBatchType(timecardHeaderDetailsDto.getBatchType());
+				timecardDto.setIsChecksPrinted(timecardHeaderDetailsDto.getIsChecksPrinted());
+				if (timecardHeaderDetailsDto.getReportAuditId() != null){
+					timecardDto.setReportAuditId(timecardHeaderDetailsDto.getReportAuditId());
+				}
+				timecardDto.setOfficeId(timecardHeaderDetailsDto.getOfficeId());
+				timecardDto.setOfficeInvoiceId(timecardHeaderDetailsDto.getOfficeInvoiceId());
+				timecardDto.setIsEtcBatch(timecardHeaderDetailsDto.getIsEtcBatch());
+				timecardDto.setIsReviewed(timecardHeaderDetailsDto.getIsReviewed());
+				timecardDto.setInvoiceGroupId(timecardHeaderDetailsDto.getInvoiceGroupId());
+				
+			}
+			
+			// To get Batch totals
+			timecardHeaderDetailsDto = timecardDao.getBatchTotals(batchId);
+			if (timecardHeaderDetailsDto != null) {
+				timecardDto.setTimecardCount(timecardHeaderDetailsDto.getTimecardCount());
+				timecardDto.setBatchTotalGross(timecardHeaderDetailsDto.getBatchTotalGross());
+				timecardDto.setBatchTotalEstimatedGross(timecardHeaderDetailsDto.getBatchTotalEstimatedGross());
+			}
+			
+			 // to get Count of Flags and Errors
+			timecardHeaderDetailsDto = timecardDao.getTimecardFlagsAndErrorCount(batchId);
+			if (timecardHeaderDetailsDto != null) {
+				timecardDto.setBatchFlaggedCount(timecardHeaderDetailsDto.getBatchFlaggedCount());
+				timecardDto.setBatchErrorCount(timecardHeaderDetailsDto.getBatchErrorCount());
+			}
+			return timecardDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@Override
+	public Integer approveBatch(Long batchId, Integer updateUser) throws Exception {
+		logger.info("TimecardServiceImpl -> approveBatch");
+		try {
+			return this.timecardDao.approveBatch(batchId, updateUser);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 }

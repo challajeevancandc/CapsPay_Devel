@@ -2,6 +2,7 @@ package com.capspay.dto.batch;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Date;
 
 public class TimecardHeaderDetailsDto implements Serializable {
 
@@ -12,6 +13,20 @@ public class TimecardHeaderDetailsDto implements Serializable {
 	private BigDecimal batchTotalEstimatedGross;
 	private Integer batchFlaggedCount;
 	private Integer batchErrorCount;
+	private Long batchId;
+	private String batchStatus;
+	private String processStatus;
+	private Date dueDate;
+	private Date createdDate;
+	private String batchType;
+	private Integer isChecksPrinted;
+	private Integer reportAuditId;
+	private Integer officeId;
+	private Integer officeInvoiceId;
+	private Integer isEtcBatch;
+	private Integer isReviewed;
+	private Long invoiceGroupId;
+	
 
 	public Integer getTimecardCount() {
 		return timecardCount;
@@ -51,6 +66,110 @@ public class TimecardHeaderDetailsDto implements Serializable {
 
 	public void setBatchErrorCount(Integer batchErrorCount) {
 		this.batchErrorCount = batchErrorCount;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+
+	public String getBatchStatus() {
+		return batchStatus;
+	}
+
+	public void setBatchStatus(String batchStatus) {
+		this.batchStatus = batchStatus;
+	}
+
+	public String getProcessStatus() {
+		return processStatus;
+	}
+
+	public void setProcessStatus(String processStatus) {
+		this.processStatus = processStatus;
+	}
+
+	public Date getDueDate() {
+		return dueDate;
+	}
+
+	public void setDueDate(Date dueDate) {
+		this.dueDate = dueDate;
+	}
+
+	public Date getCreatedDate() {
+		return createdDate;
+	}
+
+	public void setCreatedDate(Date createdDate) {
+		this.createdDate = createdDate;
+	}
+
+	public String getBatchType() {
+		return batchType;
+	}
+
+	public void setBatchType(String batchType) {
+		this.batchType = batchType;
+	}
+
+	public Integer getIsChecksPrinted() {
+		return isChecksPrinted;
+	}
+
+	public void setIsChecksPrinted(Integer isChecksPrinted) {
+		this.isChecksPrinted = isChecksPrinted;
+	}
+
+	public Integer getReportAuditId() {
+		return reportAuditId;
+	}
+
+	public void setReportAuditId(Integer reportAuditId) {
+		this.reportAuditId = reportAuditId;
+	}
+
+	public Integer getOfficeId() {
+		return officeId;
+	}
+
+	public void setOfficeId(Integer officeId) {
+		this.officeId = officeId;
+	}
+
+	public Integer getOfficeInvoiceId() {
+		return officeInvoiceId;
+	}
+
+	public void setOfficeInvoiceId(Integer officeInvoiceId) {
+		this.officeInvoiceId = officeInvoiceId;
+	}
+
+	public Integer getIsEtcBatch() {
+		return isEtcBatch;
+	}
+
+	public void setIsEtcBatch(Integer isEtcBatch) {
+		this.isEtcBatch = isEtcBatch;
+	}
+
+	public Integer getIsReviewed() {
+		return isReviewed;
+	}
+
+	public void setIsReviewed(Integer isReviewed) {
+		this.isReviewed = isReviewed;
+	}
+
+	public Long getInvoiceGroupId() {
+		return invoiceGroupId;
+	}
+
+	public void setInvoiceGroupId(Long invoiceGroupId) {
+		this.invoiceGroupId = invoiceGroupId;
 	}
 
 }
