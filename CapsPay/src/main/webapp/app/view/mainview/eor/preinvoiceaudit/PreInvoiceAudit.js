@@ -156,7 +156,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 													valueField : 'batchType',
 													reference : 'batchType',
 													displayField : 'batchTypeName',
-													forceSelection : true,
+													/*forceSelection : true,*/
 													listConfig : {
 														minWidth : 100
 													},
@@ -192,7 +192,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 													valueField : 'status',
 													reference : 'statusCombo',
 													displayField : 'statusName',
-													forceSelection : true,
+													/*forceSelection : true,*/
 													listConfig : {
 														minWidth : 100
 													},
