@@ -91,7 +91,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						alert('onOverrideAmountChange');
 					},
 					onSaveAsNewBtnClick : function() {
-						alert('onSaveAsNewBtnClick');
+						//alert('onSaveAsNewBtnClick');
+						
 					},
 					onUpdateBtnClick : function() {
 						alert('onUpdateBtnClick');
@@ -185,6 +186,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							});
 						}
 					},
+					
 					setProjectInfo : function(projectName, batchId, userId, updateDatetime) {
 						var me = this;
 						//var projectData = me.currentProjectData;
@@ -197,9 +199,84 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('computedByInfoLbl').setText(projectInfo);
 						}
 					},
+					
+					onEmployeeSelect : function(view, selectedRecord, item, index, event) {
+						//this.lookupReference('eorEmployeeSearchList').setValue(selectedRecord.get('firstName'));
+						var me = this;
+						me.lookupReference('employeePanel').loadRecord(selectedRecord);
+					},
+					
 					onHourTimecardSelect : function(view, selectedRecord, item, index, event) {
 						if(selectedRecord != undefined) {
-							
+							var me = this;
+							me.lookupReference('hourcardForm').loadRecord(selectedRecord);
 						}
+					},
+					
+					initViewModel : function(viewModel) {
+						var clientId = '10816';
+						var projectId = '32642';
+						var batchId = '236444';
+						var contractType = 'COMMERCIAL';
+						var contractId = '474';
+						var contractUnionId = '1187';
+						var contractUnionScheduleId = '3513';
+						var unionId = '600';
+						
+						var me = this;
+						var workLocationStore = me.getStore('workLocationComboList');
+						workLocationStore.getProxy().setExtraParams({
+							'projectId' : projectId,//Helper.getProjectId(),
+							'isExternalUser' : 0 // that is based upon external user
+						});
+						workLocationStore.load();
+						
+						var contractStore = me.getStore('contractComboList');
+							contractStore.getProxy().setExtraParams({
+								'clientId' : clientId,//Helper.getClientId(),
+								'projectId' :  projectId,//Helper.getProjectId(),
+								'contractType' : contractType//Helper.getContractType()
+							});
+						contractStore.load();
+						
+						var unionStore = me.getStore('unionLocalComboList');
+						unionStore.getProxy().setExtraParams({
+							'contractId' : contractId//Helper.getContractId()
+						});
+						unionStore.load();
+						
+						var scheduleStore = me.getStore('scheduleComboList');
+						scheduleStore.getProxy().setExtraParams({
+							'contractUnionId' : contractUnionId//Helper.getUnionId()
+						});
+						scheduleStore.load();
+						
+						var occupationStore = me.getStore('jobTitleComboList');
+						occupationStore.getProxy().setExtraParams({
+							'contractUnionScheduleId' : contractUnionScheduleId//Helper.getScheduleId()
+						});
+						occupationStore.load();
+						
+						var clientProdJobNumberStore = me.getStore('clientProductionJobNumberComboList');
+						clientProdJobNumberStore.getProxy().setExtraParams({
+							'clientId' : clientId,
+							'projectId' :  projectId,
+							'batchId' : batchId
+						});
+						clientProdJobNumberStore.load();
+						
+						var workZoneStore = me.getStore('workZoneComboList');
+						workZoneStore.getProxy().setExtraParams({
+							'contractType' : contractType,//Helper.getContractType(),
+							'unionId' :  unionId
+						});
+						workZoneStore.load();
+						
+						var workStatusStore = me.getStore('workStatusComboList');
+						workStatusStore.getProxy().setExtraParams({
+							'contractType' : contractType,//Helper.getContractType(),
+							'unionId' :  unionId
+						});
+						workStatusStore.load();
 					}
 				});

@@ -30,18 +30,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								layout : 'vbox',
 								tbar : [{
 									xtype : 'combogrid',
+									reference : 'eorEmployeeSearchList',
 									fieldLabel : 'Eor Employee Search',
 									emptyText : "Please enter SSN,Last Name,First Name",
 									labelWidth : 130,
 									width : 400,
-									valueField : 'name',
-									displayField : 'name',
+									valueField : 'lastName',
+									displayField : 'lastName',
 									pageSize : 25,
-									store : Ext.create('Ext.data.Store'),
+									queryMode : 'remote',
+									triggerAction : 'all',
+									//store : Ext.create('Ext.data.Store'),
 									//eorEmpolyeeSearchList1
 								    listConfig: {
 								    	height: 200,
-										width: 400,
+										minWidth: 700,
 										columns : [ {
 											text : 'Last Name',
 											dataIndex : 'lastName',
@@ -78,21 +81,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											flex : 1,
 											minWidth : 150
 										}]
-								     /* ,
+								      ,
 										bind : {
-											store : '{eorEmpolyeeSearchList}'
+											store : '{eorEmpolyeeSearchList1}'
 										},
 										listeners : {
 											itemclick : 'onEmployeeSelect'
 										},
-										dockedItems: [{
+										bbar: [{
 									        xtype: 'pagingtoolbar',
 									        bind : {
-									        	store: '{eorEmpolyeeSearchList}' // same store GridPanel is using
+									        	store: '{eorEmpolyeeSearchList1}' // same store GridPanel is using
 									        },
-									        dock: 'bottom',
+									       // dock: 'bottom',
 									        displayInfo: true
-									    }]*/
+									    }]
 								       /*columns: [
 								           {
 								           header: 'Name',

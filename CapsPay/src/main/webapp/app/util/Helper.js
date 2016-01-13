@@ -214,6 +214,21 @@ Ext.define('CapsPay.util.Helper', {
 		}
 		return isOpen;
 	},
+	
+	/*
+	 * returns true if the app is running on a client-only server,
+	 * i.e. and external server
+	 */
+	isExternalUser : function() {
+		/*boolean rc = true;
+		ServerProperties.readProperties();
+		String clientOnly = ServerProperties.clientOnly;
+		if ((clientOnly != null) && ("N".equalsIgnoreCase(clientOnly))) {
+			rc = false;
+		}
+		return (rc);*/
+		return true;
+	},
 		
 	//Common Function to Show Screen if not openend as tab item
 	showScreen : function(nodeTxt, titleText, icon, xtypeofview, viewController, searchText) {

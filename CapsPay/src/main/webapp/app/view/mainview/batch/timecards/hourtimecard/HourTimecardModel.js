@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.batch.timecard.HourTimecard', 
-	             'CapsPay.model.project.ProjectLocations',
+	             'CapsPay.model.system.Location',
 	             'CapsPay.model.setup.Contracts', 
 	             'CapsPay.model.setup.ContractUnionScheduleOccupation',
 	             'CapsPay.model.setup.ContractUnion',
@@ -36,18 +36,29 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 		},
 		eorEmpolyeeSearchList1 : {
 			model : 'CapsPay.model.eor.EorEmployee',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : true,
 			pageSize : 100,//Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
 			sorters : [ {
-				property : 'lastName',
-				direction : 'asc'
+				property : "lastName",
+				direction : "asc"
 			} ],
 			proxy : {
 				type : 'ajax',
+				extraParams : {
+					'eorId' : 1,
+					'ssn' : "111111111",
+					'searchType':'',
+					'lastName':'',
+					'employeeId': 0,
+					'phone':'',
+					'corporation':'',
+					'corporationFedId':'',
+					'firstName' : ''
+				},
 				url : 'eorEmployeeController/getEorEmpolyeeSearchList',
 				simpleSortMode : true,
 				startParam : 'startIndex',
@@ -61,11 +72,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			}
 		},
 		workLocationComboList : {
-			model : 'CapsPay.model.project.ProjectLocations',
+			model : 'CapsPay.model.system.Location',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'timecardController/getWorkLocationComboList',
+				extraParams : {
+					isExternalUser : 0
+				},
+				url : 'projectLocationController/getProjectWorkLocationComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -77,7 +91,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'contractController/getContractComboList',
+				url : 'contractController/getContractComboListForClient',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -111,7 +125,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 		},
 		
 		scheduleComboList : {
-			model : 'CapsPay.model.setup.ContractUnionSchedule',
+			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -128,7 +142,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'clientProdJobNumberController/getclientProdJobNumberList',
+				url : 'clientProdJobNumberController/getClientProdJobNumberComboListForTimecard',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -141,7 +155,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'workZoneController/getWorkZoneList',
+				url : 'workZoneController/getWorkZoneComboListByUnionId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -153,7 +167,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'workStatusController/getWorkStatusList',
+				url : 'workStatusController/getWorkStatusComboListByUnionId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
