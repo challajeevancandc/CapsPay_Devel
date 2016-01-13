@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.model.batch.timecard.Fringe', {
+Ext.define('CapsPay.model.timecard.Fringe', {
 	extend : 'Ext.data.Model',
 	idProperty : 'timecardFringeId',
 	fields : [ {

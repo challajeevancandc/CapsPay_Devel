@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.model.batch.timecard.HourTimecard', {
+Ext.define('CapsPay.model.timecard.HourTimecard', {
 	extend : 'Ext.data.Model',
 	fields : [ {
 		name : 'workStartDate',
@@ -133,7 +133,7 @@ Ext.define('CapsPay.model.batch.timecard.HourTimecard', {
 	}, {
 		name : 'rateUnits',
 		defaultValue : 'H',
-		type : 'String'
+		type : 'string'
 	}, {
 		name : 'payType',
 		type : 'string'

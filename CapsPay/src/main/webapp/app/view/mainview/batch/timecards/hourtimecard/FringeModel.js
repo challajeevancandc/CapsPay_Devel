@@ -7,10 +7,10 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.FringeModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.timecard-fringe-viewmodel',
-	requires : ['CapsPay.model.batch.timecard.Fringe'],
+	requires : ['CapsPay.model.timecard.Fringe'],
 	stores : {
 		timecardFringeList : {
-			model : 'CapsPay.model.batch.timecard.Fringe',
+			model : 'CapsPay.model.timecard.Fringe',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {

@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.model.batch.timecard.Deduction', {
+Ext.define('CapsPay.model.timecard.Deduction', {
 	extend : 'Ext.data.Model',
 	idProperty : 'timecardDeductionId',
 	fields : [ {
