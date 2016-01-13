@@ -12,11 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchHeaderComboDto;
+import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.model.projects.Batch;
-import com.capspay.model.projects.BatchDefaults;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "batchService")
 @Transactional
@@ -28,41 +29,62 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	BatchDao batchDao;
 
 	@Override
-	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType) {
+	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchHeaderComboList");
-		List<BatchHeaderComboDto> batchDefaultsComboDtoList = batchDao.getBatchHeaderComboList(projectId, batchStatus, batchType);
-		return batchDefaultsComboDtoList;
+		try {
+			List<BatchHeaderComboDto> batchDefaultsComboDtoList = batchDao.getBatchHeaderComboList(projectId, batchStatus, batchType);
+			return batchDefaultsComboDtoList;
+		} catch(Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	@Override
-	public List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Integer clientId) {
+	public List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Integer clientId) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchHeaderComboByBatchNumber");
-		List<BatchHeaderComboDto> batchDefaultsComboDtoList = batchDao.getBatchHeaderComboByBatchNumber(batchId, eorId, clientId);
-		return batchDefaultsComboDtoList;
+		try {
+			List<BatchHeaderComboDto> batchDefaultsComboDtoList = batchDao.getBatchHeaderComboByBatchNumber(batchId, eorId, clientId);
+			return batchDefaultsComboDtoList;
+		} catch(Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	@Override
-	public List<BatchDto> getBatchList(final Integer clientId, final Integer projectId, final String batchStatus, final Integer clientUser) {
+	public List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchList");
-		List<BatchDto> batchDtoList = batchDao.getBatchList(clientId, projectId, batchStatus, clientUser);
-		return batchDtoList;
+		try {
+			if (batchStatus == null) {
+				batchStatus = ApplicationConstants.EMPTY_STRING;
+			}
+			List<BatchDto> batchDtoList = batchDao.getBatchList(clientId, projectId, batchStatus, clientUser);
+			return batchDtoList;
+		} catch(Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<BatchDefaultDto> getBatchDefaultList(Long batchId) throws Exception {
+		logger.info("BatchServiceImpl -> getBatchDefaultList");
+		try {
+			List<BatchDefaultDto> batchDefaultDtoList = batchDao.getBatchDefaultList(batchId);
+			return batchDefaultDtoList;
+		} catch(Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	@Override
 	public BatchDto saveOrUpdateBatch(BatchDto batchDto) {
 		logger.info("BatchServiceImpl -> saveOrUpdateBatch");
-		/*
-		 * List<BatchDto> batchDtoList = batchDao.getBatchList(clientId,
-		 * projectId, batchStatus, clientUser) return batchDtoList;
-		 */
-
+		
 		Batch batch = new Batch();
-		/*
-		 * if (batchDto.getBatchId() != null && batchDto.getBatchId() > 0) {
-		 * batch = (Batch) getEntityById(Batch.class, batchDto.getBatchId());
-		 * checkConcurrencyControl(batch.getUpdateCount(),
-		 * batchDto.getUpdateCount()); }
-		 */
+		
 		BeanUtils.copyProperties(batchDto, batch);
 		if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
 			batch.setBatchId(null);
@@ -74,22 +96,22 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		batch.setUpdateDatetime(new Date());
 		batch = batchDao.saveOrUpdateBatch(batch);
 
-		if (batchDto.getBatchDefaultsDto() != null) {
-			BatchDefaults batchDefaults = new BatchDefaults();
-			BeanUtils.copyProperties(batchDto.getBatchDefaultsDto(), batchDefaults);
-			if (batchDefaults.getBatchDefaultsId() == null || batchDefaults.getBatchDefaultsId() <= 0) {
-				batchDefaults.setBatchDefaultsId(null);
+		/*if (batchDto.getBatchDefaultDto() != null) {
+			BatchDefault batchDefault = new BatchDefault();
+			BeanUtils.copyProperties(batchDto.getBatchDefaultDto(), batchDefault);
+			if (batchDefault.getBatchDefaultId() == null || batchDefault.getBatchDefaultId() <= 0) {
+				batchDefault.setBatchDefaultId(null);
 			}
-			batchDefaults.setUpdateCount(batch.getUpdateCount());
-			batchDefaults.setIsDeleted(batch.getDeleted());
+			batchDefault.setUpdateCount(batch.getUpdateCount());
+			batchDefault.setDeleted(batch.getDeleted());
 
-			batchDefaults.setBatchId(batch.getBatchId());
-			batchDefaults.setUpdatedOn(new Date());
-			batchDefaults.setUpdateUser(batch.getUpdateUser());
+			batchDefault.setBatchId(batch.getBatchId());
+			batchDefault.setUpdateDatetime(new Date());
+			batchDefault.setUpdateUser(batch.getUpdateUser());
 
-			batchDefaults = batchDao.saveOrUpdateBatchDefaults(batchDefaults);
+			batchDefault = batchDao.saveOrUpdateBatchDefault(batchDefault);
 
-		}
+		}*/
 
 		BeanUtils.copyProperties(batch, batchDto);
 		return batchDto;

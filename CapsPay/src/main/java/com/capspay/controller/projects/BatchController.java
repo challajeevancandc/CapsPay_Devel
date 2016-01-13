@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.BatchHeaderComboDto;
+import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.service.projects.BatchService;
 
@@ -23,19 +24,6 @@ public class BatchController {
 
 	@Autowired
 	private BatchService batchService;
-	
-	@RequestMapping(value = "/batchController/getBatchList", method = RequestMethod.GET)
-	public @ResponseBody
-	List<BatchDto> getBatchList(final Integer clientId, final Integer projectId, final String batchStatus,  final Integer clientUser) {
-		logger.info("BatchController -> getBatchList");
-		List<BatchDto> batchDtoList = new ArrayList<BatchDto>();
-		try {
-			batchDtoList = this.batchService.getBatchList(clientId, projectId, batchStatus, clientUser);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return batchDtoList;
-	}
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -61,6 +49,32 @@ public class BatchController {
 			e.printStackTrace();
 		}
 		return batchHeaderComboDtoList;
+	}
+
+	@RequestMapping(value = "/batchController/getBatchList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) {
+		logger.info("BatchController -> getBatchList");
+		List<BatchDto> batchDtoList = new ArrayList<BatchDto>();
+		try {
+			batchDtoList = this.batchService.getBatchList(clientId, projectId, batchStatus, clientUser);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return batchDtoList;
+	}
+	
+	@RequestMapping(value = "/batchController/getBatchDefaultList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<BatchDefaultDto> getBatchDefaultList(Long batchId) {
+		logger.info("BatchController -> getBatchDefaultList");
+		List<BatchDefaultDto> batchDefaultDtoList = new ArrayList<BatchDefaultDto>();
+		try {
+			batchDefaultDtoList = this.batchService.getBatchDefaultList(batchId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return batchDefaultDtoList;
 	}
 	
 	@RequestMapping(value = "/batchController/saveOrUpdateBatch", method = RequestMethod.POST, headers = "Accept=application/json")

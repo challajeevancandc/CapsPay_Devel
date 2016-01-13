@@ -16,9 +16,10 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchHeaderComboDto;
+import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.model.projects.Batch;
-import com.capspay.model.projects.BatchDefaults;
+import com.capspay.model.projects.BatchDefault;
 
 @Repository
 public class BatchDaoImpl implements BatchDao {
@@ -30,19 +31,6 @@ public class BatchDaoImpl implements BatchDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-
-	@Override
-	public List<BatchDto> getBatchList(final Integer clientId, final Integer projectId, final String batchStatus, final Integer clientUser) {
-		logger.info("BatchDaoImpl -> getBatchList");
-		List<BatchDto> batchDtoList = new ArrayList<BatchDto>();
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("clientId", clientId);
-		params.put("projectId", projectId);
-		params.put("batchStatus", batchStatus);
-		params.put("clientUser", clientUser);
-		batchDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getBatchList", params);
-		return batchDtoList;
-	}
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType) {
@@ -83,15 +71,44 @@ public class BatchDaoImpl implements BatchDao {
 	}
 
 	@Override
+	public List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) {
+		logger.info("BatchDaoImpl -> getBatchList");
+		List<BatchDto> batchDtoList = new ArrayList<BatchDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		params.put("batchStatus", batchStatus);
+		params.put("clientUser", clientUser);
+		try {
+			batchDtoList = sessionTemplate.selectList("batchSqlMap.getBatchList", params);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return batchDtoList;
+	}
+	
+	@Override
+	public List<BatchDefaultDto> getBatchDefaultList(Long batchId) {
+		logger.info("BatchDaoImpl -> getBatchList");
+		List<BatchDefaultDto> batchDefaultDtoList = new ArrayList<BatchDefaultDto>();
+		try {
+			batchDefaultDtoList = sessionTemplate.selectList("batchSqlMap.getBatchDefaultList", batchId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return batchDefaultDtoList;
+	}
+	
+	@Override
 	public Batch saveOrUpdateBatch(Batch batch) {
 		logger.info("BatchDaoImpl -> saveOrUpdateBatch");
 		return entityManager.merge(batch);
 	}
 
 	@Override
-	public BatchDefaults saveOrUpdateBatchDefaults(BatchDefaults batchDefaults) {
-		logger.info("BatchDaoImpl -> saveOrUpdateBatchDefaults");
-		return entityManager.merge(batchDefaults);
+	public BatchDefault saveOrUpdateBatchDefault(BatchDefault batchDefault) {
+		logger.info("BatchDaoImpl -> saveOrUpdateBatchDefault");
+		return entityManager.merge(batchDefault);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

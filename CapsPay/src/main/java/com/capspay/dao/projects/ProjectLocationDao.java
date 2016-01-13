@@ -3,6 +3,7 @@ package com.capspay.dao.projects;
 import java.util.List;
 
 import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.model.projects.ProjectLocation;
 
@@ -18,6 +19,7 @@ public interface ProjectLocationDao {
 
 	Integer checkIsExistingZip(Integer projectId, String zip, Integer projectLocationId);
 
-	List<ProjectLocationDto> getProjectWorkLocationComboList(Integer projectId, Integer isExternalUser);
+	List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId);
 
+	List<ProjectLocationDto> getProjectWorkLocationComboList(Integer projectId, Integer isExternalUser);
 }
