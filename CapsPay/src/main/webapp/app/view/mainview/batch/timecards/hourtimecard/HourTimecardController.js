@@ -98,7 +98,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if(me.isValidContent() && form.isValid()) {
 							var hourcradGross = Ext.create('CapsPay.model.timecard.HourTimecard');
 							 if(me.lookupReference('workLocationCombo').getSelectedRecord()) {
-								 hourcradGross.set('geocode' , me.lookupReference('workLocationCombo').getSelectedRecord().get('geocode'));
+								 hourcradGross.set('geoCode' , me.lookupReference('workLocationCombo').getSelectedRecord().get('geocode'));
 								 hourcradGross.set('workLocation' , me.lookupReference('workLocationCombo').getSelectedRecord().get('locationCode'));
 							 }
 							 if(me.lookupReference('contractCombo').getSelectedRecord()) {
@@ -123,6 +123,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							 }
 							
 							Ext.apply(hourcradGross.data, form.getValues());
+							hourcradGross.commit();
 							me.lookupReference('hourcardGrid').getStore().add(hourcradGross);
 						}
 					},
@@ -201,7 +202,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							wComp = Helper.getCurrentProjectData().workersCompensationTypeCode;
 						}
 						hourTimecardDto.wcompTypeCode = wComp;
-						hourTimecardDto.paycardId = -1;
+						//hourTimecardDto.paycardId = -1;
 						hourTimecardDto.timecardHeaderId = -1;
 						hourTimecardDto.contractType = Helper.getCurrentProjectData().contractType;
 						var hourcardGrossList = [];
@@ -356,27 +357,27 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						
 						var contractStore = me.getStore('contractComboList');
 							contractStore.getProxy().setExtraParams({
-								'clientId' : clientId,//Helper.getClientId(),
-								'projectId' :  projectId,//Helper.getProjectId(),
-								'contractType' : contractType//Helper.getContractType()
+								'clientId' : clientId,
+								'projectId' :  projectId,
+								'contractType' : contractType
 							});
 						contractStore.load();
 						
 						var unionStore = me.getStore('unionLocalComboList');
 						unionStore.getProxy().setExtraParams({
-							'contractId' : contractId//Helper.getContractId()
+							'contractId' : contractId
 						});
 						unionStore.load();
 						
 						var scheduleStore = me.getStore('scheduleComboList');
 						scheduleStore.getProxy().setExtraParams({
-							'contractUnionId' : contractUnionId//Helper.getUnionId()
+							'contractUnionId' : contractUnionId
 						});
 						scheduleStore.load();
 						
 						var occupationStore = me.getStore('jobTitleComboList');
 						occupationStore.getProxy().setExtraParams({
-							'contractUnionScheduleId' : contractUnionScheduleId//Helper.getScheduleId()
+							'contractUnionScheduleId' : contractUnionScheduleId
 						});
 						occupationStore.load();
 						
@@ -390,14 +391,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						
 						var workZoneStore = me.getStore('workZoneComboList');
 						workZoneStore.getProxy().setExtraParams({
-							'contractType' : contractType,//Helper.getContractType(),
+							'contractType' : contractType,
 							'unionId' :  unionId
 						});
 						workZoneStore.load();
 						
 						var workStatusStore = me.getStore('workStatusComboList');
 						workStatusStore.getProxy().setExtraParams({
-							'contractType' : contractType,//Helper.getContractType(),
+							'contractType' : contractType,
 							'unionId' :  unionId
 						});
 						workStatusStore.load();
