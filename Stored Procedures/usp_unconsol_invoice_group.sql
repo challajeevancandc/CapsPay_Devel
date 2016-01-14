@@ -72,14 +72,14 @@ AS
                                                   AND bat.is_deleted = 0
           LEFT OUTER JOIN CapsPay.ps_pay_sheet ps ON ps.invoice_group_id = ing.invoice_group_id
                                                      AND ps.is_deleted = 0
-          LEFT OUTER JOIN CapsPay.tc_timecard_header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+          LEFT OUTER JOIN CapsPay.tc_timecard_header tch ON tch.Batch_Id = bat.Batch_Id AND ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND tch.is_deleted = 0
-          LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_adjusted_from_id
+          LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_adjustment_id
                                                                         AND tcha.is_deleted = 0
 
           SET @v_num_batches = 0
 
-          SELECT @v_num_batches = COUNT(DISTINCT idbatch)
+          SELECT @v_num_batches = COUNT(DISTINCT batch_id)
           FROM   #tmp_unconsol_rows
 
           IF COALESCE(@v_num_batches, 0) = 0
@@ -98,7 +98,7 @@ AS
           FROM   #tmp_unconsol_rows ucr
                  INNER JOIN CapsPay.tc_timecard_deduction tcded ON tcded.timecard_header_id = ucr.timecard_header_id
                                                                    AND SUBSTRING(tcded.note, 1, 16) = 'System Generated'
-                                                                   AND tcded.deleted = 0
+                                                                   AND tcded.is_deleted = 0
 
           SET @v_tcd_rows = @@ROWCOUNT
 
@@ -113,8 +113,8 @@ AS
                  is_reviewed = 0,
                  process_status = ''
           FROM   CapsPay.pa_batch bat
-                 INNER JOIN #tmp_unconsol_rows ucr ON bat.idbatch = ucr.idbatch
-                                                      AND bat.deleted = 0
+                 INNER JOIN #tmp_unconsol_rows ucr ON bat.Batch_Id = ucr.Batch_Id
+                                                      AND bat.Is_deleted = 0
 
           SET @v_bat_rows = @@ROWCOUNT
 
@@ -132,7 +132,6 @@ AS
           SET    is_deleted = 1
           FROM   CapsPay.pr_invoice_sheet inv_sht
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.invoice_id = inv_sht.invoice_id
-                                                      AND ins.Deleted = 0
 
           SET @v_ins_rows = @@ROWCOUNT
 
@@ -216,12 +215,12 @@ AS
           -- Delete Recoup Deductions
           -- 
           UPDATE CapsPay.eo_eor_employee_deduction
-          SET    is_deleted = 2
+          SET    is_deleted = 1
           FROM   CapsPay.eo_eor_employee_deduction eor_ded
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.eor_employee_id = eor_ded.eor_employee_id
                                                       AND eor_ded.is_deleted = 0
                  INNER JOIN CapsPay.pr_deduction_type ded_type ON ded_type.deduction_type_id = eor_ded.deduction_type_id
-                                                                  AND ded_type..Is_Deleted = 0
+                                                                  AND ded_type.Is_Deleted = 0
                  INNER JOIN CapsPay.su_lookup lkp ON ded_type.deduction_type = lkp.value
                                                      AND lkp.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP'
                                                      AND lkp.is_deleted = 0
@@ -257,7 +256,7 @@ AS
                                                       AND tc_ded.is_deleted = 0
                  INNER JOIN CapsPay.pr_deduction_type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
                                                                   AND ded_type.is_deleted = 0
-                 INNER JOIN CapsPay.su_lookup lkp ON ded_type.deduction_type = su.value
+                 INNER JOIN CapsPay.su_lookup lkp ON ded_type.deduction_type = lkp.value
                                                      AND lkp.lookup_name = 'DEDUCTION_TYPE_AUTO_OFFSET'
                                                      AND lkp.value = 'OSET'
                                                      AND lkp.is_deleted = 0
@@ -268,8 +267,8 @@ AS
           UPDATE CapsPay.tc_timecard_deduction
           SET    is_deleted = 0
           FROM   CapsPay.tc_timecard_deduction tc_ded
-                 INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = ded.Timecard_Header_Id
-                                                      AND tc_ded.is_deleted = 3 -- or 0?
+                 INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tc_ded.Timecard_Header_Id
+                                                      AND tc_ded.is_deleted = 1 -- or 0?
                  INNER JOIN CapsPay.pr_deduction_type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
                                                                   AND ded_type.is_deleted = 0
                  INNER JOIN CapsPay.su_lookup lkp ON ded_type.deduction_type = lkp.value
@@ -287,8 +286,8 @@ AS
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
                                                       AND tcb.is_deleted = 0
                                                       AND tcb.update_count = 0
-                                                      AND zz.is_negative_adjustment = 1
-                                                      AND zz.batch_type = 'Adjustment'
+                                                      AND ucr.is_negative_adjustment = 1
+                                                      AND ucr.batch_type = 'Adjustment'
 
           -- 
           -- Delete Garnishment Credits for this Invoice Group (outside "Weekly Window")
@@ -313,7 +312,7 @@ AS
           SET @p_row_count_OP = @v_tot_rows
 
           --
-          EXECUTE usp_gtn_delete_1_time_deductions
+          EXECUTE CapsPay.usp_gtn_delete_1_time_deductions
             @p_Invoice_Group_Id,
             @p_User_id
 
@@ -322,9 +321,8 @@ AS
       END TRY
 
       BEGIN CATCH
-          THROW 1, @v_error_message, 1;
+          THROW ;
       END CATCH
-  --
   END
 
 GO 
