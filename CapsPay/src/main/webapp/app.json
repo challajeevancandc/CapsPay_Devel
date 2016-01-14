@@ -548,12 +548,12 @@
      *     "builds": {
      *         "classic": {
      *             "toolkit": "classic",
-     *             "theme": "theme-neptune"
+     *             "theme": "theme-triton"
      *         },
      *
      *         "modern": {
      *             "toolkit": "modern",
-     *             "theme": "theme-neptune"
+     *             "theme": "theme-triton"
      *         }
      *     }
      *
@@ -563,7 +563,7 @@
         "classic": {
             "toolkit": "classic",
             
-            "theme": "theme-neptune",
+            "theme": "theme-triton",
             
             "sass": {
                 // "save": "classic/sass/save.scss"
