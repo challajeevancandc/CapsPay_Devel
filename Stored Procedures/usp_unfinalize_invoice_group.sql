@@ -1,8 +1,10 @@
 DROP PROCEDURE [CapsPay].[usp_unfinalize_invoice_group]
+
 GO
+
 CREATE PROCEDURE [CapsPay].[usp_unfinalize_invoice_group] @p_Invoice_Group_Id BIGINT,
-                                                         @p_User_id          INT,
-                                                         @p_rows_updated     INT OUTPUT
+                                                          @p_User_id          INT,
+                                                          @p_rows_updated     INT OUTPUT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -30,7 +32,7 @@ AS
           SET @v_is_finalized = 0
 
           SELECT @v_is_finalized = ig.is_finalized
-          FROM   Capspp.pr_invoice_group ig
+          FROM   CapsPay.pr_invoice_group ig
           WHERE  ig.invoice_group_id = @p_Invoice_Group_Id
 
           IF @v_is_finalized != 1
@@ -41,7 +43,7 @@ AS
                 RETURN
             END
 
-          UPDATE Capspp.aa_bank_check_num_audit
+          UPDATE CapsPay.aa_bank_check_num_audit
           SET    is_deleted = 1,
                  updated_by = @p_User_id
           WHERE  invoice_group_id = @p_Invoice_Group_Id
@@ -119,8 +121,8 @@ AS
 
           UPDATE CapsPay.eo_eor_employee_minor_trust_fund_credit
           SET    is_deleted = 1,
-                 update_datetime = GETDATE(),
-                 update_user = @p_User_id
+                 Updated_On = GETDATE(),
+                 Updated_By = @p_User_id
           FROM   CapsPay.eo_eor_employee_minor_trust_fund_credit eor_mtf_cred
                  INNER JOIN #tmp_minor_trust_fund_credit mtf_cred ON mtf_cred.eor_employee_minor_trust_fund_credit_id = eor_mtf_cred.eor_employee_minor_trust_fund_credit_id
 
