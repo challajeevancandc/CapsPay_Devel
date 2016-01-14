@@ -89,9 +89,7 @@
     </select>
     
     <select id="getTimecardsList" parameterType="java.util.Map" resultType="com.capspay.dto.batch.TimecardDto">
-    
-		EXEC usp_timecard_list #{batchId}, #{lastName}, #{isShowFlagged}, #{isShowErrored}, #{isShowNotes}, #{orderCols}, #{startIndex}, #{pageLimit}
-    
+		EXEC CAPSPAY.usp_get_timecard_list #{batchId}, #{lastName}, #{isShowFlagged}, #{isShowErrored}, #{isShowNotes}, #{orderCols}, #{startIndex}, #{pageLimit}
     </select>
     
      <select id="getTimecardsListTotal" parameterType="java.util.Map" resultType="java.lang.Integer">
