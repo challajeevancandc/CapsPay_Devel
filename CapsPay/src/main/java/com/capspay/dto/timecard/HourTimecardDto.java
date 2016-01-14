@@ -11,6 +11,11 @@ public class HourTimecardDto implements Serializable {
 	private static final long serialVersionUID = -1985404879250899532L;
 
 	// Initialized from TimeCard
+	
+	private Integer timecardHeaderId;
+	
+	private Integer eorId;
+	
 	private Integer clientId;
 	
 	private Integer projectId;
@@ -22,31 +27,9 @@ public class HourTimecardDto implements Serializable {
 	private Integer projectEmployeeId;
 	
 	private String clientType;
-	
-	private Integer timecardHeaderId;
-	
-	private Integer paycardId;
-	
-	private Integer paycardIdAdjustedFrom;
-	
+		
 	private Integer occupationId;
-	
-	private Integer eorId;
-	
-	private Integer isNegativeAdjustment;
-	
-	private Integer isAdjustBilling;
-	
-	private Integer isAdjustEOR;
-	
-	private Integer isVoidCheck;
-	
-	private Integer isAdjustOrigGeocode;
-	
-	private Integer isAdjustPendingEORTax;
-	
-	private String residentGeocode;
-	
+			
 	private String checkMemo;
 	
 	private Integer employeeTypeId;
@@ -82,11 +65,8 @@ public class HourTimecardDto implements Serializable {
 	
 	private String employeeTypeName;
 	
-	private String corpName;
+	private String corporationName;
 	
-	// From AaEmployeeType when EoEorEmployee exists (e.g. SSN)
-	private boolean isCorp;
-
 	// Coalesce From TimeCardHeader - EmOccupation
 	private BigDecimal payRate;
 	
@@ -94,7 +74,7 @@ public class HourTimecardDto implements Serializable {
 	
 	private BigDecimal hourlyPayRate;
 	
-	private Integer payPremiumOT;
+	private Integer isPayPremiumOT;
 	
 	private BigDecimal otPremiumBasedOn = BigDecimal.valueOf(10.0000D);
 	
@@ -214,6 +194,22 @@ public class HourTimecardDto implements Serializable {
 	//list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
 
+	public Integer getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Integer timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+	}
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -262,100 +258,12 @@ public class HourTimecardDto implements Serializable {
 		this.clientType = clientType;
 	}
 
-	public Integer getTimecardHeaderId() {
-		return timecardHeaderId;
-	}
-
-	public void setTimecardHeaderId(Integer timecardHeaderId) {
-		this.timecardHeaderId = timecardHeaderId;
-	}
-
-	public Integer getPaycardId() {
-		return paycardId;
-	}
-
-	public void setPaycardId(Integer paycardId) {
-		this.paycardId = paycardId;
-	}
-
-	public Integer getPaycardIdAdjustedFrom() {
-		return paycardIdAdjustedFrom;
-	}
-
-	public void setPaycardIdAdjustedFrom(Integer paycardIdAdjustedFrom) {
-		this.paycardIdAdjustedFrom = paycardIdAdjustedFrom;
-	}
-
 	public Integer getOccupationId() {
 		return occupationId;
 	}
 
 	public void setOccupationId(Integer occupationId) {
 		this.occupationId = occupationId;
-	}
-
-	public Integer getEorId() {
-		return eorId;
-	}
-
-	public void setEorId(Integer eorId) {
-		this.eorId = eorId;
-	}
-
-	public Integer getIsNegativeAdjustment() {
-		return isNegativeAdjustment;
-	}
-
-	public void setIsNegativeAdjustment(Integer isNegativeAdjustment) {
-		this.isNegativeAdjustment = isNegativeAdjustment;
-	}
-
-	public Integer getIsAdjustBilling() {
-		return isAdjustBilling;
-	}
-
-	public void setIsAdjustBilling(Integer isAdjustBilling) {
-		this.isAdjustBilling = isAdjustBilling;
-	}
-
-	public Integer getIsAdjustEOR() {
-		return isAdjustEOR;
-	}
-
-	public void setIsAdjustEOR(Integer isAdjustEOR) {
-		this.isAdjustEOR = isAdjustEOR;
-	}
-
-	public Integer getIsVoidCheck() {
-		return isVoidCheck;
-	}
-
-	public void setIsVoidCheck(Integer isVoidCheck) {
-		this.isVoidCheck = isVoidCheck;
-	}
-
-	public Integer getIsAdjustOrigGeocode() {
-		return isAdjustOrigGeocode;
-	}
-
-	public void setIsAdjustOrigGeocode(Integer isAdjustOrigGeocode) {
-		this.isAdjustOrigGeocode = isAdjustOrigGeocode;
-	}
-
-	public Integer getIsAdjustPendingEORTax() {
-		return isAdjustPendingEORTax;
-	}
-
-	public void setIsAdjustPendingEORTax(Integer isAdjustPendingEORTax) {
-		this.isAdjustPendingEORTax = isAdjustPendingEORTax;
-	}
-
-	public String getResidentGeocode() {
-		return residentGeocode;
-	}
-
-	public void setResidentGeocode(String residentGeocode) {
-		this.residentGeocode = residentGeocode;
 	}
 
 	public String getCheckMemo() {
@@ -486,20 +394,12 @@ public class HourTimecardDto implements Serializable {
 		this.employeeTypeName = employeeTypeName;
 	}
 
-	public String getCorpName() {
-		return corpName;
+	public String getCorporationName() {
+		return corporationName;
 	}
 
-	public void setCorpName(String corpName) {
-		this.corpName = corpName;
-	}
-
-	public boolean isCorp() {
-		return isCorp;
-	}
-
-	public void setCorp(boolean isCorp) {
-		this.isCorp = isCorp;
+	public void setCorporationName(String corporationName) {
+		this.corporationName = corporationName;
 	}
 
 	public BigDecimal getPayRate() {
@@ -526,12 +426,12 @@ public class HourTimecardDto implements Serializable {
 		this.hourlyPayRate = hourlyPayRate;
 	}
 
-	public Integer getPayPremiumOT() {
-		return payPremiumOT;
+	public Integer getIsPayPremiumOT() {
+		return isPayPremiumOT;
 	}
 
-	public void setPayPremiumOT(Integer payPremiumOT) {
-		this.payPremiumOT = payPremiumOT;
+	public void setIsPayPremiumOT(Integer isPayPremiumOT) {
+		this.isPayPremiumOT = isPayPremiumOT;
 	}
 
 	public BigDecimal getOtPremiumBasedOn() {
@@ -971,10 +871,10 @@ public class HourTimecardDto implements Serializable {
 		return hourTimecardGrossList;
 	}
 
-	public void setHourTimecardGrossList(List<HourTimecardGrossDto> hourTimecardGrossList) {
+	public void setHourTimecardGrossList(
+			List<HourTimecardGrossDto> hourTimecardGrossList) {
 		this.hourTimecardGrossList = hourTimecardGrossList;
 	}
-	
-	
 
+	
 }
