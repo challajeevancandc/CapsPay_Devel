@@ -1,9 +1,10 @@
 DROP PROCEDURE CapsPay.usp_unfinalize_executive_invoice_group
+
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_unfinalize_executive_invoice_group] @p_Invoice_Group_Id INT,
-                                                                   @p_User_id          INT,
-                                                                   @p_rows_updated     INT OUTPUT
+                                                                    @p_User_id          INT,
+                                                                    @p_rows_updated     INT OUTPUT
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -127,7 +128,7 @@ AS
           IF OBJECT_ID('tempdb..#tmp_garnishment_credit') IS NOT NULL
             DROP TABLE #tmp_garnishment_credit
 
-          SELECT     cred.ideor_employee_garnishment_credit
+          SELECT     eor_garn_cred.eor_employee_garnishment_credit_id
           INTO       #tmp_garnishment_credit
           FROM       CapsPay.pr_invoice_group ig
           INNER JOIN CapsPay.ps_pay_sheet ps ON ps.invoice_group_id = ig.invoice_group_id
@@ -156,7 +157,7 @@ AS
           IF OBJECT_ID('tempdb..#tmp_minor_trust_fund_credit') IS NOT NULL
             DROP TABLE #tmp_minor_trust_fund_credit
 
-          SELECT     cred.ideor_employee_minor_trust_fund_credit
+          SELECT     eor_mtf_cred.eor_employee_minor_trust_fund_credit_id
           INTO       #tmp_minor_trust_fund_credit
           FROM       CapsPay.pr_invoice_group ig
           INNER JOIN CapsPay.ps_pay_sheet ps ON ps.invoice_group_id = ig.invoice_group_id
@@ -193,4 +194,4 @@ AS
       END CATCH
   END
 
-GO
+GO 
