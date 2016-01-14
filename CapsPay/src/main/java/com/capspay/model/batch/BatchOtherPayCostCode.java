@@ -42,8 +42,8 @@ public class BatchOtherPayCostCode implements Serializable {
 	@Column(name = "Schedule_Occupation_Id")
 	private Integer contractUnionScheduleOccupationId;
 
-/*	@Column(name = "idUnion_jurisdiction")
-	private Integer hireLocationId;*/
+	@Column(name = "Hire_Location_Id")
+	private Integer hireLocationId;
 
 	@Column(name = "Contract_Type_Id")
 	private Integer contractTypeId;
@@ -161,6 +161,14 @@ public class BatchOtherPayCostCode implements Serializable {
 
 	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+	public Integer getHireLocationId() {
+		return hireLocationId;
+	}
+
+	public void setHireLocationId(Integer hireLocationId) {
+		this.hireLocationId = hireLocationId;
 	}
 
 	public String getWorkZone() {
