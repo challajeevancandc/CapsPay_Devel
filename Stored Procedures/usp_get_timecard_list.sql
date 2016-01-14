@@ -148,10 +148,9 @@ AS
       WHERE           tch.batch_id = @p_batch_id
                       AND (@p_Last_Name IS NULL OR cl_emp.last_name LIKE '%' + @p_Last_Name + '%')
                       AND tch.is_deleted = 0
-   
-  --AND @p_show_notes = 0
-  -- OR tc_n.nt_count = @p_show_notes
-  --AND tch.is_calc_error= @p_show_errors
+				  AND (@p_show_notes IS NULL OR (@p_show_notes=1 AND tc_n.nt_count>=1))
+				  AND (@p_show_errors IS NULL OR tch.is_calc_error= @p_show_errors)
+				  AND (@p_show_flagged IS NULL OR tch.Is_Flagged=@p_show_flagged)
   ) AS a
   --ORDER BY IIF(@p_order_by IS NOT NULL,@p_order_by,CONVERT(VARCHAR,idtimecardHeader)) OFFSET @p_PageOffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
   END
