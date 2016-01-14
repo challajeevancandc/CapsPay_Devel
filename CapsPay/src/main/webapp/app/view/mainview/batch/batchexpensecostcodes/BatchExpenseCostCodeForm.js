@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				/*allowBlank : false,*/
 				forceSelection : true,
 				valueField : 'contractUnionScheduleId',
-				displayField : 'scheduleName',
+				displayField : 'scheduleCode',
 				queryMode : 'local',
 				name : 'contractUnionScheduleId',
 				reference : 'contractUnoinScheduleCmb',

@@ -68,17 +68,17 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 							hidden : true,
 							dataIndex : 'contractId'
 						}, {
-							text : 'contractUnionId',
+							text : 'ContractUnionId',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'contractUnionId'
 						}, {
-							text : 'contractUnionScheduleId',
+							text : 'ContractUnionScheduleId',
 							minWidth : 200,
 							hidden : true,
 							dataIndex : 'contractUnionScheduleId'
 						}, {
-							text : 'contractUnionScheduleOccupationId',
+							text : 'ContractUnionScheduleOccupationId',
 							minWidth : 150,
 							hidden : true,
 							dataIndex : 'contractUnionScheduleOccupationId'
@@ -118,7 +118,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 							minWidth : 50,
 							dataIndex : 'prod'
 						}, {
-							text : 'expenseDefinitionId',
+							text : 'ExpenseDefinitionId',
 							minWidth : 120,
 							hidden : true,
 							dataIndex : 'expenseDefinitionId'
