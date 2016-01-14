@@ -29,17 +29,19 @@ AS
                                                          AND ig.is_deleted = 0
           INNER JOIN      CapsPay.tc_timecard_header tch ON tch.batch_id = pb.batch_id
                                                             AND tch.is_deleted = 0
-          INNER JOIN      CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_adjusted_from_id
+          INNER JOIN      CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_adjustment_id
                                                                         AND tcha.is_negative_adjustment = 0
           INNER JOIN      CapsPay.tc_timecard_deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                                   AND tc_ded.is_deleted = 0
           LEFT OUTER JOIN CapsPay.eo_eor_employee_deduction eor_ded ON eor_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
           LEFT OUTER JOIN CapsPay.hg_union_contract_deduction un_ded ON un_ded.union_contract_deduction_id = tc_ded.union_contract_deduction_id
-          LEFT OUTER JOIN CapsPay.pa_batch_deduction pb_ded ON tc_ded.drop_drop_batch_deduction_id = pb_ded.batch_deduction_id
+          LEFT OUTER JOIN CapsPay.pa_batch_deduction pb_ded ON pb.Batch_Id = pb_ded.Batch_Id
+
+
+
           WHERE           (tc_ded.update_count = 0 
                            AND (tc_ded.eor_employee_deduction_id IS NOT NULL
-                                 OR tc_ded.union_contract_deduction_id IS NOT NULL
-                                 OR tc_ded.drop_drop_batch_deduction_id IS NOT NULL))
+                                 OR tc_ded.union_contract_deduction_id IS NOT NULL))
                            OR (eor_ded.eor_employee_deduction_id IS NOT NULL
                                AND (eor_ded.effective_date > ig.pay_date
                                      OR eor_ded.is_active = 0
