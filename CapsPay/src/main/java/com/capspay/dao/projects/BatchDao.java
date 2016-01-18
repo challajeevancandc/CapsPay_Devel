@@ -21,4 +21,14 @@ public interface BatchDao {
 	Batch saveOrUpdateBatch(Batch batch);
 
 	BatchDefault saveOrUpdateBatchDefault(BatchDefault batchDefault);
+	
+	String getBatchStatus(Long batchId);
+	
+	void copyBatch(Long batchId, Long batchIdTo, Integer updateUser);
+	
+	String checkRowInUse(Long batchId);
+	
+	void deleteOldPaBatchDefaults(Long batchId, Integer updateCount);
+	
+	void newBatchProc(Long batchId, Integer updateUser);
 }

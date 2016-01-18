@@ -87,6 +87,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 				reference : 'batchesForm1',
 				items : [
 						{
+							xtype : 'customtextfield',
 							fieldLabel : 'Batch Id',
 							anchor : '40%',
 							maxLength : 15,
@@ -109,6 +110,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								fieldLabel : 'Batch Number',
 								labelWidth : 130,
 								width : '35%',
+								cls : 'displayfieldCls',
 								maxWidth : 240,
 								name : 'batchId'
 							}, {
@@ -119,6 +121,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								width : '35%',
 								maxWidth : 200,
 								value : 'Open',
+								cls : 'displayfieldCls',
+								reference : 'batchStatus',
 								name : 'batchStatus'
 							} ]
 						},
@@ -162,6 +166,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '0 0 0 10',
 										// width : '20%',
 										// maxWidth : 170,
+										reference : 'payDate',
 										name : 'payDate'
 									} ]
 						},
@@ -199,6 +204,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '0 0 0 10',
 										// width : '35%',
 										// maxWidth : 200,
+										inputValue : 1,
+										uncheckedValue : 0,
 										reference : 'payPremiumOvertimeCb',
 										name : 'isAllowPremiumOT'
 									},
@@ -265,250 +272,255 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 									hidden : true
 								},
 								{
+//									xtype: 'datecolumn',
 									text : 'Shoot Date',
-									dataIndex : '',
+									dataIndex : 'shootDate',
+									reference : 'shootDateCol',
+//									renderer: Ext.util.Format.dateRenderer('m/d/Y - D'),
 									flex : 1,
 									editor : {
 										xtype : 'datefield',
-										format : Helper.getDefaultDateFormat(),
-										name : ''
+										submitFormat : 'm/d/Y - D',
+										format : 'm/d/Y',
+										minValue : '01/01/2010',
+										reference : 'shootDatefield',
+										name : 'shootDate'
 									}
 								},
 								{
 									text : 'Work Zone',
-									dataIndex : '',
+									dataIndex : 'workZone',
 									flex : 1,
 									editor : {
 										xtype : 'combo',
 										typeAhead : true,
 										triggerAction : 'all',
-										/*
-										 * bind : { store :
-										 * '{contractUnionScheduleOccupationComboListByScheduleId}' },
-										 * listConfig : {
-										 * minWidth : 150 },
-										 * valueField :
-										 * 'occupationCode',
-										 * displayField :
-										 * 'occupationCode',
-										 */
+										valueField : 'workZone',
+										displayField : 'workZoneDescription',
+										queryMode : 'local',
+										listConfig : {
+											minWidth : 200
+										},
+										bind : {
+											store : '{workZoneComboList}'
+										},
 										queryMode : 'local',
 										forceSelection : true,
-										name : 'occupationCode'
+										name : 'workZone'
 									}
 								},
 								{
 									text : 'General Crew Call',
-									dataIndex : '',
+									dataIndex : 'crewCallTime',
 									flex : 1,
 									editor : {
 										xtype : 'customnumberfield',
 										decimalPrecision : 2,
 										maxValue : 99,
-										name : ''
+										name : 'crewCallTime'
 									}
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Ndb',
-									dataIndex : '',
+									dataIndex : 'isNdbFlag',
 									flex : 1,
 									editor : {
 										xtype : 'checkbox',
-										name : '',
+										name : 'isNdbFlag',
 										cls : 'x-grid-checkheader-editor'
 									}
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Working Meal',
-									dataIndex : '',
+									dataIndex : 'isWalkingMeal',
 									flex : 1,
 									editor : {
 										xtype : 'checkbox',
-										name : '',
+										name : 'isWalkingMeal',
 										cls : 'x-grid-checkheader-editor'
 									}
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Grace Meal1',
-									dataIndex : '',
+									dataIndex : 'isGraceMeal1',
 									flex : 1,
 									editor : {
 										xtype : 'checkbox',
-										name : '',
+										name : 'isGraceMeal1',
 										cls : 'x-grid-checkheader-editor'
 									}
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Grace Meal2',
-									dataIndex : '',
+									dataIndex : 'isGraceMeal2',
 									flex : 1,
 									editor : {
 										xtype : 'checkbox',
-										name : '',
+										name : 'isGraceMeal2',
 										cls : 'x-grid-checkheader-editor'
 									}
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Grace Wrap',
-									dataIndex : '',
+									dataIndex : 'isGraceWrap',
 									flex : 1,
 									editor : {
 										xtype : 'checkbox',
-										name : '',
+										name : 'isGraceWrap',
 										cls : 'x-grid-checkheader-editor'
 									}
 								},
 								{
 									text : 'Time In',
-									dataIndex : '',
+									dataIndex : 'timeIn',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customnumberfield',
 										decimalPrecision : 2,
 										maxValue : 99,
-										name : ''
+										name : 'timeIn'
 									}
 								},
 								{
 									text : 'Meal Out',
-									dataIndex : '',
+									dataIndex : 'timeM1Out',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customnumberfield',
 										decimalPrecision : 2,
 										maxValue : 99,
-										name : ''
+										name : 'timeM1Out'
 									}
 								},
 								{
 									text : 'Meal In',
-									dataIndex : '',
+									dataIndex : 'timeM1In',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customnumberfield',
 										decimalPrecision : 2,
 										maxValue : 99,
-										name : ''
+										name : 'timeM1In'
 									}
 								},
 								{
 									text : 'Time Out',
-									dataIndex : '',
+									dataIndex : 'timeOut',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customnumberfield',
 										decimalPrecision : 2,
 										maxValue : 99,
-										name : ''
+										name : 'timeOut'
 									}
 								},
 								{
 									text : 'Tk1 Val',
-									dataIndex : '',
+									dataIndex : 'tk1Value',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customtextfield',
-										name : ''
+										name : 'tk1Value'
 									}
 								},
 								{
 									text : 'Tk2 Val',
-									dataIndex : '',
+									dataIndex : 'tk2Value',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customtextfield',
-										name : ''
+										name : 'tk2Value'
 									}
 								},
 								{
 									text : 'Tk3 Val',
-									dataIndex : '',
+									dataIndex : 'tk3Value',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customtextfield',
-										name : ''
+										name : 'tk3Value'
 									}
 								},
 								{
 									text : 'Tk4 Val',
-									dataIndex : '',
+									dataIndex : 'tk4Value',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customtextfield',
-										name : ''
+										name : 'tk4Value'
 									}
 								},
 								{
 									text : 'Tk5 Val',
-									dataIndex : '',
+									dataIndex : 'tk5Value',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customtextfield',
-										name : ''
+										name : 'tk5Value'
 									}
 								},
 								{
 									text : 'Tk6 Val',
-									dataIndex : '',
+									dataIndex : 'tk6Value',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customtextfield',
-										name : ''
+										name : 'tk6Value'
 									}
 								},
 								{
 									text : 'Tk7 Val',
-									dataIndex : '',
+									dataIndex : 'tk7Value',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customtextfield',
-										name : ''
+										name : 'tk7Value'
 									}
 								},
 								{
 									text : 'Tk8 Val',
-									dataIndex : '',
+									dataIndex : 'tk8Value',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customtextfield',
-										name : ''
+										name : 'tk8Value'
 									}
 								},
 								{
 									text : 'Tk9 Val',
-									dataIndex : '',
+									dataIndex : 'tk9Value',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customtextfield',
-										name : ''
+										name : 'tk9Value'
 									}
 								},
 								{
 									text : 'Tk10 Val',
-									dataIndex : '',
+									dataIndex : 'tk10Value',
 									hidden : true,
 									flex : 1,
 									editor : {
 										xtype : 'customtextfield',
-										name : ''
+										name : 'tk10Value'
 									}
 								}, {
 									text : '',
@@ -532,7 +544,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 			{
 				xtype : 'form',
 				border : false,
-				reference : 'batchForm2',
+				reference : 'batchesForm2',
 				items : [
 						{
 							xtype : 'fieldcontainer',
@@ -561,6 +573,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 									},
 									{
 										xtype : 'combo',
+										selectOnFocus : true,
 										fieldLabel : 'Processing Office',
 										labelWidth : 120,
 										margin : '0 0 0 10',
@@ -581,6 +594,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 									},
 									{
 										xtype : 'combo',
+										selectOnFocus : true,
 										fieldLabel : 'Office for Invoice',
 										labelWidth : 120,
 										margin : '0 0 0 10',
@@ -607,14 +621,27 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 							items : [
 									{
 										xtype : 'combo',
+										selectOnFocus : true,
 										fieldLabel : 'Batch Type',
 										labelWidth : 120,
 										width : '35%',
 										maxWidth : 290,
+										valueField : 'batchType',
+										displayField : 'batchTypeDesc',
+										queryMode : 'local',
+										forceSelection : true,
+										listConfig : {
+											minWidth : 150
+										},
+										bind : {
+											store : '{batchTypeList}'
+										},
+										value : 'Crew',
 										name : 'batchType'
 									},
 									{
 										xtype : 'combo',
+										selectOnFocus : true,
 										fieldLabel : 'Project Special Rule',
 										labelWidth : 120,
 										margin : '0 0 0 10',
@@ -680,11 +707,22 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 									},
 									{
 										xtype : 'combo',
+										selectOnFocus : true,
 										fieldLabel : 'Work Zone',
 										labelWidth : 100,
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
+										valueField : 'workZone',
+										displayField : 'workZoneDescription',
+										queryMode : 'local',
+										forceSelection : true,
+										listConfig : {
+											minWidth : 200
+										},
+										bind : {
+											store : '{workZoneComboList}'
+										},
 										name : 'defaultWorkZone'
 									} ]
 						},

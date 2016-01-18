@@ -58,6 +58,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			}
 		},
 		
+		workZoneComboList : {
+			model : 'CapsPay.model.system.WorkZone',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'workZoneController/getWorkZoneComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		officeComboList : {
 			model : 'CapsPay.model.setup.Office',
 			autoLoad : true,
@@ -129,6 +142,35 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			        ]
 			
 		},
+		
+		batchTypeList : {
+			fields : [ 'batchType', 'batchTypeDesc' ],
+			data : [ {
+				"batchType" : "Crew",
+				"batchTypeDesc" : "Crew"
+			}, {
+				"batchType" : "Actors",
+				"batchTypeDesc" : "Actors"
+			}, {
+				"batchType" : "Extras",
+				"batchTypeDesc" : "Extras"
+			}, {
+				"batchType" : "Accr-Payout",
+				"batchTypeDesc" : "Accr-Payout"
+			}, {
+				"batchType" : "Adjustment",
+				"batchTypeDesc" : "Adjustment"
+			}, {
+				"batchType" : "Reissue-Checks",
+				"batchTypeDesc" : "Reissue-Checks"
+			}, {
+				"batchType" : "FeeOnly",
+				"batchTypeDesc" : "FeeOnly"
+			}
+			// ...
+			]
+		},
+		
 		// for Batch Status Combo list
 		batchStatusList : {
 			fields : [ 'id', 'value' ],
