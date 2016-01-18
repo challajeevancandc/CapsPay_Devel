@@ -26,14 +26,13 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		format : Helper.getDefaultDateFormat(),// 'm/d/Y',
 		value : new Date(),
 		reference : 'invoiceDate',
-		forceSelection : true,
-		name : 'invoiceDate',
-		listeners : {
+		name : 'invoiceDate'
+		/*listeners : {
 				       blur : function(field) {
 				       field.setValue(new Date());
 				       }
 				    } 
-
+*/
 	}, {
 		xtype : 'button',
 		text : 'Show Errors/Warnings',

@@ -396,7 +396,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 								},
 								flex : 3,
 								listeners : {
-									selectionchange : 'onPreInvoiceGroupSelection'
+									itemclick : 'onPreInvoiceGroupSelection'
 								}
 							},
 							{
