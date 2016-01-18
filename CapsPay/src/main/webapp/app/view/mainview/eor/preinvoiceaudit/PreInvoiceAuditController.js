@@ -104,8 +104,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						me.lookupReference('invoiceGroup').reset();
 						me.lookupReference('fromPayDate').reset();
 						me.lookupReference('toPayDate').reset();
-						me.lookupReference('invoiceDate').setValue(new Date());
-						me.fetchPreInvoiceGroupList();
+						/*me.lookupReference('invoiceDate').setValue(new Date());*/
+//						me.fetchPreInvoiceGroupList();
+						
+						me.lookupReference('preInvoiceAuditListGrid').getStore().loadPage(1);
+						/*me.lookupReference('preInvoiceAuditForm').reset();*/
 					},
 					/*onNotesBtnClick : function(btn) {
 						// Open Notes window
@@ -113,15 +116,20 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					},*/
 					onUpdateDueDateBtnClick : function(btn) {
 						var me = this;
-						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-						if (selectedRecord.invoiceGroupId != null) {
-							var paramsObject = {
-									payDate : me.lookupReference('invoiceDate').getRawValue(),
-									updateUser : Helper.getLoginUserId(),
-									invoiceGroupId : selectedRecord.invoiceGroupId
-							};
-							// update the due date
-							Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateDueDateOfInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, '');
+						if (me.lookupReference('invoiceDate').getRawValue() == '') {
+							Helper.showMessage('Error','You must enter a due date for the invoice(s) as MM/DD/YYYY',null,Ext.MessageBox.ERROR);
+							me.lookupReference('invoiceDate').focus();
+						} else {
+							var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+							if (selectedRecord.invoiceGroupId != null) {
+								var paramsObject = {
+										payDate : me.lookupReference('invoiceDate').getRawValue(),
+										updateUser : Helper.getLoginUserId(),
+										invoiceGroupId : selectedRecord.invoiceGroupId
+								};
+								// update the due date
+								Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateDueDateOfInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, '');
+							}
 						}
 						
 					},
@@ -159,7 +167,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						}
 					},
 					reloadGrid : function(grid, form){
-						grid.getStore().reload();
+						grid.getStore().load();
 					},
 					onReRunInvoiceBtnClick : function(btn) {
 						var me = this;
