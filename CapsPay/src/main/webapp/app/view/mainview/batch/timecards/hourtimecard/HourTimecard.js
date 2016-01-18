@@ -197,7 +197,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														width : 300,
 														value : '7650 ISABEL DR COTATI CA 94931-4134',
 														//hidden : true,
-														name : 'address',
+														name : 'fullAddress',
 														reference : 'addressField'
 													},
 													,
