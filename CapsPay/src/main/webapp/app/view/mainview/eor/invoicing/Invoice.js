@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		viewConfig : {
 			// based upon adjustment change the row color of grid row
 			getRowClass :function(record, rowIndex, rowParams, store) {
+
 				if (record.get('isAdjustment') === 1)
 					{
 					if(record.get('isChecksPrinted') === 1){
@@ -402,9 +403,20 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			hidden : false,
 			dataIndex : 'numberOfTimecards'
 		}, {
+			text : 'Checks',
+			minWidth : 100,
+			hidden : false,
+			dataIndex : 'checksCount',
+			renderer : function(value, metaData){
+				metaData.tdStyle = "color : black !important";
+				return value;
+			}
+		},
+		{
 			text : 'Notes',
 			minWidth : 100,
 			hidden : (Helper.isClientUser() ? true : false),
+			hidden : true,
 			dataIndex : 'notes'
 		}, {
 			text : 'OfficeId',
@@ -435,14 +447,22 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			minWidth : 80,
 			hidden : false,
 			align : 'right',
-			dataIndex : 'netAmount'
+			dataIndex : 'netAmount',
+			renderer : function(value, metaData){
+				metaData.tdStyle = "color : black !important";
+				return value;
+			}
 		},
 		{
 			text : 'Invoice Total',
 			minWidth : 80,
 			hidden : false,
 			align : 'right',
-			dataIndex : 'invoiceTotal'
+			dataIndex : 'invoiceTotal',
+			renderer : function(value, metaData){
+				metaData.tdStyle = "color : black !important";
+				return value;
+			}
 		},
 		{
 			text : 'User',
@@ -458,8 +478,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		 {
 			text : 'Checks Printed',
 			minWidth : 120,
-			hidden : true,
-			dataIndex : 'isChecksPrinted'
+			hidden : false,
+			dataIndex : 'isChecksPrinted',
+			renderer : function(value, metaData){
+				metaData.tdStyle = "color : black !important";
+				return value;
+			}
 		},
 		 {
 			text : 'Sent To Accounting',
