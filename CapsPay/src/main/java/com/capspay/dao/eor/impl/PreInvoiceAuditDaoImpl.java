@@ -80,7 +80,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	@Override
 	public Integer unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode) {
 		logger.info("PreInvoiceAuditDaoImpl -> unconsolidateInvoiceGroup");
-		Query query = entityManager.createNativeQuery("EXEC caps_pay_payroll_DEV.dbo.usp_unconsol_invoice_group :invoiceGroupId, :updateUser, :procedureReturnCode"); // has to be Pointed to redesign DB
+		Query query = entityManager.createNativeQuery("EXEC capspay.usp_unconsol_invoice_group :invoiceGroupId, :updateUser, :procedureReturnCode"); // has to be Pointed to redesign DB
 		query.setParameter("invoiceGroupId", invoiceGroupId);
 		query.setParameter("updateUser", updateUser);
 		query.setParameter("procedureReturnCode", procedureReturnCode);
