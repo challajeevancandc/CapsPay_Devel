@@ -18,6 +18,7 @@
             COALESCE(t6.schedule_name, '') AS scheduleName,
             COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
             COALESCE(t7.occ_code, '') AS occupationCode,
+            t1.hire_location_id AS hireLocationId,
             t1.other_pay_definition_id AS otherPayDefinitionId,
             t2.other_pay_code AS otherPayCode,
             t1.is_deleted AS deleted,
