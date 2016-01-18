@@ -35,6 +35,7 @@ public class TimecardDto implements Serializable {
 	private String adjustmentType;
 	private String voidType;
 	private String unions;
+	private Integer updateCount;
 	
 	private Integer timecardCount;
 	private BigDecimal batchTotalGross;
@@ -54,6 +55,7 @@ public class TimecardDto implements Serializable {
 	private Integer isEtcBatch;
 	private Integer isReviewed;
 	private Long invoiceGroupId;
+	private String errorMessage; 
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -405,6 +407,22 @@ public class TimecardDto implements Serializable {
 
 	public void setInvoiceGroupId(Long invoiceGroupId) {
 		this.invoiceGroupId = invoiceGroupId;
+	}
+
+	public String getErrorMessage() {
+		return errorMessage;
+	}
+
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
 	}
 
 }

@@ -68,7 +68,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		}
 		
 		params.put("batchId", batchId);
-		params.put("lastName", lastName);					
+		params.put("lastName", lastName);
 		params.put("isShowFlagged", isShowFlagged);
 		params.put("isShowErrored", isShowErrored);
 		params.put("isShowNotes", isShowNotes);
@@ -126,8 +126,26 @@ public class TimecardDaoImpl implements TimecardDao {
 		logger.info("TimecardDaoImpl -> approveBatch");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
-		params.put("updateUsers ", updateUser);
+		params.put("updateUser", updateUser);
 		return sessionTemplate.update("timecardSqlMap.approveBatch", params);
+	}
+
+	@Override
+	public Integer reOpenBatch(Long batchId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> reOpenBatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("timecardSqlMap.reOpenBatch", params);
+	}
+
+	@Override
+	public Integer submitBatch(Long batchId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> submitBatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("timecardSqlMap.submitBatch", params);
 	}
 
 }

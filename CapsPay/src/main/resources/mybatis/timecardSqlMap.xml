@@ -89,7 +89,9 @@
     </select>
     
     <select id="getTimecardsList" parameterType="java.util.Map" resultType="com.capspay.dto.batch.TimecardDto">
+    
 		EXEC CAPSPAY.usp_get_timecard_list #{batchId}, #{lastName}, #{isShowFlagged}, #{isShowErrored}, #{isShowNotes}, #{orderCols}, #{startIndex}, #{pageLimit}
+    
     </select>
     
      <select id="getTimecardsListTotal" parameterType="java.util.Map" resultType="java.lang.Integer">
@@ -200,5 +202,98 @@
 			        updated_by = #{updateUser}
 			WHERE   batch_id = #{batchId}       
       </update>
+      
+      <update id="reOpenBatch" parameterType = "java.util.Map">
+      
+			UPDATE  CapsPay.pa_batch
+			SET     batch_status = 'Open',
+			        updated_on = GETDATE(),
+			        updated_by = #{updateUser}
+			WHERE   batch_id = #{batchId}
+			        AND batch_status IN ( 'Approved', 'Completed', 'Submitted' ); 
+
+      </update>
+      
+      <update id="rejectBatch" parameterType = "java.util.Map">
+      
+			UPDATE  CapsPay.pa_batch
+			SET     batch_status = 'Open',
+				    is_rxd_from_client = 0
+			        updated_on = GETDATE(),
+			        updated_by = #{updateUser}
+			WHERE   batch_id = #{batchId}
+			        AND batch_status NOT IN ( 'Invoiced' ); 
+			        
+      </update>
+      
+      <update id="rejectEtcBatch" parameterType = "java.util.Map">
+	   	  
+	   	   UPDATE  CapsPay.pa_batch
+			SET     batch_status = 'Submitted',
+				    is_rxd_from_client = 0
+			        updated_on = GETDATE(),
+			        updated_by = #{updateUser},
+			        is_reviewed = 0
+			WHERE   batch_id = #{batchId}
+			        AND batch_status NOT IN ( 'Invoiced' ); 
+  	</update>
+  	
+  	<update id="reviewBatch" parameterType = "java.util.Map">
+  	
+			UPDATE  pa_batch
+			SET     batch_status = 'InReview',
+			        is_reviewed = 1,
+			        is_rxd_from_client = 0,
+			        updated_on = GETDATE(),
+			        updated_by = #{updateUser},
+			WHERE   batch_id = #{batchId}
+			        AND batch_status NOT IN ( 'Invoiced' );
+			        
+     </update>
+     <update id="submitBatch" parameterType = "java.util.Map">
+
+		UPDATE  CapsPay.pa_batch
+		SET     batch_status = 'Submitted',
+		        is_rxd_from_client = 1,
+		        updated_on = GETDATE(),
+		        updated_by = #{updateUser}
+		WHERE   batch_id = #{batchId}; 
+		     
+     </update>
+     
+     <select id ="getErrors" parameterType = "java.lang.Long" resultType = "com.capspay.dto.eor.TimeCardMessageDto">
+		SELECT     DISTINCT
+		        COALESCE(t1.batch_id, 0) AS batchId,
+		        COALESCE(t1.timecard_header_id, 0) AS timecardHeaderId,
+		        CONCAT('(', t1.severity, ') ', t1.compute_msg) AS computeMessage,
+		        t1.process_type AS processType,
+		        t1.severity AS severity,
+		        t1.is_deleted AS deleted,
+		        t1.updated_by AS updateUser
+		FROM    CapsPay.tc_timecard_msgs t1
+		        INNER JOIN CapsPay.tc_timecard_header pc ON pc.timecard_header_id = t1.timecard_header_id
+		                                                    AND pc.is_deleted = 0
+		                                                    AND t1.is_deleted = 0
+		WHERE   pc.batch_id = #{batchId}
+		        AND t1.process_type != 'HTG'
+		        AND t1.is_deleted = 0
+		UNION ALL
+		SELECT     DISTINCT
+		        t1.batch_id AS batchId,
+		        t1.timecard_header_id AS timecardHeaderId,
+		        CONCAT('(', t1.severity, ') ', t1.compute_msg) AS computeMessage,
+		        t1.process_type AS processType,
+		        t1.severity AS severity,
+		        t1.is_deleted AS deleted,
+		        t1.updated_by AS updateUser
+		FROM    CapsPay.tc_timecard_msgs t1
+		        INNER JOIN CapsPay.pa_batch pb ON pb.batch_id = t1.batch_id
+		                                          AND pb.batch_id = #{batchId}
+		                                          AND pb.is_deleted = 0
+		WHERE   t1.process_type != 'HTG'
+		        AND t1.is_deleted = 0
+		ORDER BY computeMessage;     
+     </select>
+     
       
     </mapper>
