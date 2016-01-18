@@ -8,6 +8,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.timecard-paytypesearch-viewctrl',
 	hourcardController : null,
+	isEnableFringes : false,
 	onPayTypeSelect : function(cmb, record, eOpts) {
 		var me = this;
 		me.lookupReference('payTypeTextField').clearValue();
@@ -15,12 +16,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 	onSubmitBtnClick : function() {
 		var me = this;
 		var payTypeSearchStore = me.getStore('payTypeSearchList');
-		payTypeSearchStore.getProxy().setExtraParams({});
-		payTypeSearchStore.load();
+		payTypeSearchStore.getProxy().setExtraParams({
+			'searchByColumn' : me.lookupReference('payTypeSearchCombo').getValue(),
+			'searchByValue' : me.lookupReference('payTypeTextField').getValue().trim(),
+			'isFringeable' : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 1 : 0))
+		});
+		payTypeSearchStore.load(function(records,operation,success) {
+			if(success) {
+				if(payTypeSearchStore.getCount() == 0) {
+					Helper.showMessage('Error','This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.',null,Ext.MessageBox.ERROR);
+				}
+			}
+		});
 	},
 	onPayTypeRecordSelect : function(view, record, item, index, e, eOpts ) {
 		var me = this;
 		if (record != undefined) {
+			me.hourcardController.lookupReference('payTypeIdTxtField').setValue(record.get('payTypeId'));
 			me.hourcardController.lookupReference('payTypeTxtField').setValue(record.get('payType'));
 			me.hourcardController.lookupReference('payTypeDescription').setValue(record.get('description'));
 			// close the window

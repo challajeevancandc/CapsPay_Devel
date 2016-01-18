@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 	items : [ {
 	        	xtype : 'panel',
 	        	bodyPadding : '5 5 5 5',
-	        	height : 35,
+	        	height : 45,
 	        	layout : {
 					type : 'hbox',
 					pack : 'start'

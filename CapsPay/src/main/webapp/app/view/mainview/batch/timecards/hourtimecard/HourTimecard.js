@@ -524,7 +524,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													//labelWidth : 90,
 													width : 205,
 													reference : 'payTypeTxtField',
-													name : 'payType'
+													name : 'payType',
+													listeners : {
+														specialkey : 'getPayTypeDetailByPayType',
+														change : 'onPayTypeValueChange'
+													}
 												},{
 													xtype : 'hiddenfield',
 													fieldLabel :'Pay Type Id',
@@ -1087,10 +1091,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								},
 								{
 									xtype : 'button',
+									enableToggle : true,
 									text : 'Enable Fringes',
 									enableToggle :  true,
 									//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
-									handler : 'onEnableFringesBtnClick'
+									listeners : {
+										toggle : 'onEnableFringesBtnClick'
+									}
+									
 								},
 								'->',
 								{

@@ -9,7 +9,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					requires : ['CapsPay.view.mainview.batch.timecards.hourtimecard.EorEmployeeSearch',
 					            'CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe',
 					            'CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction',
-					            'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow'
+					            'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow',
+					            'CapsPay.model.timecard.PayType'
 					            ],
 					currentClientData : null,
 					currentProjectData : null,
@@ -17,6 +18,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					currentPaycard : null,
 					modifiedRecords : [],
 					isNew : false,
+					isEnableFringes : false,
+					payTypeInformation : null,
 					onFirstBtnClick : function() {
 						var me = this;
 						me.fetchHourTimecardFromBatch("first");
@@ -615,8 +618,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					/*onFringeCloseBtnClick : function() {
 						alert('onFringeCloseBtnClick');
 					},*/
-					onEnableFringesBtnClick : function() {
-						alert('onEnableFringesBtnClick');
+					onEnableFringesBtnClick : function(button, pressed, eOpts) {
+						if(pressed) {
+							me.isEnableFringes = true;
+						} else {
+							me.isEnableFringes = false;
+						}
+						
 					},
 					onTotalsBtnClick : function() {
 						var me = this;
@@ -644,13 +652,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						payTypeSearchViewController = payTypeSearchView.getController();
 						// pass parent controller to pop up window
 						payTypeSearchViewController.hourcardController = me;
-						var payTypeSearchValue = me.lookupReference('payTypeTextField').getValue().trim();
+						payTypeSearchViewController.isEnableFringes = me.isEnableFringes;
+						var payTypeSearchValue = me.lookupReference('payTypeTxtField').getValue().trim();
 						if(payTypeSearchValue != "") {
 							payTypeSearchViewController.lookupReference("payTypeTextField").setValue(payTypeSearchValue);
 							var payTypeSearchStore = payTypeSearchViewController.getStore('payTypeSearchList');
 							payTypeSearchStore.getProxy().setExtraParams({
-								'payType' : payTypeSearchValue,
-								'description' : payTypeSearchValue
+								'searchByColumn' : payTypeSearchViewController.lookupReference('payTypeSearchCombo').getValue(),
+								'searchByValue' : payTypeSearchValue,
+								'isFringeable' : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 1 : 0))
 							});
 							payTypeSearchStore.load(function(records,operation,success) {
 								if(success) {
@@ -660,6 +670,32 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								}
 							});
 						}
+					},
+					
+					getPayTypeDetailByPayType : function(field, e) {
+						var me = this;
+						 if (e.getKey() == e.ENTER) {
+							 var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {'payType' : field.getValue()}, false);
+							 payTypeStore.load(function(records, operation, success) {
+								 if(success && operation._response.responseText != '') {
+									var payTypeRecord = Ext.decode(operation._response.responseText);
+									if(payTypeRecord) {
+										me.payTypeInformation = payTypeRecord[0];
+										me.lookupReference('payTypeIdTxtField').setValue(payTypeRecord[0].payTypeId);
+										me.lookupReference('payTypeTxtField').setValue(payTypeRecord[0].payType);
+										me.lookupReference('payTypeDescription').setValue(payTypeRecord[0].description);
+									}
+								 }
+							 });
+						 }
+						
+					},
+					
+					onPayTypeValueChange : function(field, newVal, oldValue) {
+						/*var me = this;
+						me.lookupReference('payTypeIdTxtField').setValue('');
+						me.lookupReference('payTypeTxtField').setValue('');
+						me.lookupReference('payTypeDescription').setValue('');*/
 					},
 					
 					setProjectInfo : function(projectName, batchId, userId, updateDatetime) {

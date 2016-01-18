@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -13,21 +14,23 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.timecard.PayTypeDto;
+import com.capspay.service.timecard.PayTypeService;
 
 @RestController
 public class PayTypeController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(PayTypeController.class);
 
-	/*@Autowired
-	HourTimecardService hourTimecardService;*/
+	@Autowired
+	PayTypeService payTypeService;
 
-	@RequestMapping(value = "/payTypeController/getPayTypeListBySearch", method = RequestMethod.GET)
+	@RequestMapping(value = "/payTypeController/getPayTypeSearchList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<PayTypeDto> getPayTypeListBySearch(@RequestParam String searchByColumn, @RequestParam String searchByValue, @RequestParam Integer isFringeable) throws Exception {
-		logger.info("PayTypeController -> getPayTypeListBySearch");
+	List<PayTypeDto> getPayTypeSearchList(@RequestParam String searchByColumn, @RequestParam String searchByValue, @RequestParam Integer isFringeable) throws Exception {
+		logger.info("PayTypeController -> getPayTypeSearchList");
 		List<PayTypeDto> payTypeDtoList = new ArrayList<PayTypeDto>();
 		try {
-			payTypeDtoList = null;//hourTimecardService.getHourTimecardList(batchId, contractId);
+			payTypeDtoList = payTypeService.getPayTypeSearchList(searchByColumn, searchByValue, isFringeable);
 			return payTypeDtoList;
 		} catch (Exception e) {
 			throw e;
@@ -36,11 +39,11 @@ public class PayTypeController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/payTypeController/getPayTypeDetailByPayType", method = RequestMethod.GET)
 	public @ResponseBody
-	List<PayTypeDto> getPayTypeListBySearch(@RequestParam String payType) throws Exception {
+	List<PayTypeDto> getPayTypeDetailByPayType(@RequestParam String payType) throws Exception {
 		logger.info("PayTypeController -> getPayTypeDetailByPayType");
 		List<PayTypeDto> payTypeDtoList = new ArrayList<PayTypeDto>();
 		try {
-			payTypeDtoList = null;//hourTimecardService.getHourTimecardList(batchId, contractId);
+			payTypeDtoList = payTypeService.getPayTypeDetailByPayType(payType);
 			return payTypeDtoList;
 		} catch (Exception e) {
 			throw e;
@@ -53,7 +56,7 @@ public class PayTypeController extends ErrorHandlingController {
 		logger.info("PayTypeController -> getPayTypeDetailByPayTypeId");
 		List<PayTypeDto> payTypeDtoList = new ArrayList<PayTypeDto>();
 		try {
-			payTypeDtoList = null;//hourTimecardService.getHourTimecardList(batchId, contractId);
+			payTypeDtoList = payTypeService.getPayTypeDetailByPayTypeId(payTypeId);
 			return payTypeDtoList;
 		} catch (Exception e) {
 			throw e;
@@ -61,7 +64,8 @@ public class PayTypeController extends ErrorHandlingController {
 	}
 
 	
-	/*public void setHourTimecardServiceService(HourTimecardService hourTimecardService) {
-		this.hourTimecardService = hourTimecardService;
-	}*/
+	public void setPayTypeService(PayTypeService payTypeService) {
+		this.payTypeService = payTypeService;
+	}
+
 }

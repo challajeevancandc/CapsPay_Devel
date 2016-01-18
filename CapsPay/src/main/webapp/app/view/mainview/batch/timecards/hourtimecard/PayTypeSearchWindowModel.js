@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getPayTypeList',
+				url : 'payTypeController/getPayTypeSearchList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
