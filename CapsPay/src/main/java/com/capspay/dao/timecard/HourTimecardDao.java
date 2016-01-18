@@ -11,6 +11,8 @@ public interface HourTimecardDao {
 	
 	public BatchDefaultsDto getBatchDefaultsByBatchId(Long batchId);
 	
+	public HourTimecardDto fetchHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type);
+	
 	/*public String getProjectNameById(Integer projectId);
 	
 	public Integer checkIsCfwtExcempt(Long batchId);

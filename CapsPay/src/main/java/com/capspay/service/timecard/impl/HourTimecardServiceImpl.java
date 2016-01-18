@@ -60,7 +60,7 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 					hourTimecardDto.setOccupationCode(hourTimecardDtoObj.getOccupationCode());
 					hourTimecardDto.setOccupationDescription(hourTimecardDtoObj.getOccupationDescription());
 					hourTimecardDto.setContractUnionScheduleOccupationId(hourTimecardDtoObj.getContractUnionScheduleOccupationId());
-					hourTimecardDto.setOccupationId(hourTimecardDtoObj.getOccupationId());
+					hourTimecardDto.setContractUnionScheduleOccupationId(hourTimecardDtoObj.getContractUnionScheduleOccupationId());
 					hourTimecardDto.setHourlyPayRate(hourTimecardDtoObj.getHourlyPayRate());
 					hourTimecardDto.setRateUnits(hourTimecardDtoObj.getRateUnits());
 				}
@@ -96,10 +96,32 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 			throw e;
 		}
 	}
+	
+	@Override
+	public HourTimecardDto fetchHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception {
+		logger.info("HourTimecardServiceImpl -> fetchHourTimecardFromBatch");
+		try {
+			HourTimecardDto hourTimecardDto = new HourTimecardDto();
+			hourTimecardDto = this.hourTimecardDao.fetchHourTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
+			
+			if(hourTimecardDto.getHourTimecardGrossList().size() > 0) {
+				/*if (hourTimecardDto != null) {
+					
+				}*/
+				hourTimecardDto.setMessage("");
+			} else {
+				hourTimecardDto.setMessage("No more rows in the batch.");
+			}
+			return hourTimecardDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e; 
+		}
+	}
 
 	public void setHourTimecardDao(HourTimecardDao hourTimecardDao) {
 		this.hourTimecardDao = hourTimecardDao;
 	}
-	
+
 
 }

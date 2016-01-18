@@ -11,133 +11,99 @@ public class HourTimecardDto implements Serializable {
 	private static final long serialVersionUID = -1985404879250899532L;
 
 	// Initialized from TimeCard
-	
-	private Integer timecardHeaderId;
-	
-	private Integer eorId;
-	
-	private Integer clientId;
-	
-	private String clientType;
-	
-	private Integer projectId;
-	
-	private Long batchId;
-	
-	private String batchType;
-	
-	private Integer projectEmployeeId;
-	
-	//private Integer occupationId;
-			
-	private String checkMemo;
-	
-	private Integer employeeTypeId;
-	
-	private Integer flagged;
 
+	private Integer timecardHeaderId;
+	private Integer eorId;
+	private Integer clientId;
+	private String clientType;
+	private Integer projectId;
+	private Long batchId;
+	private String batchType;
+	private Integer projectEmployeeId;
+	// private Integer occupationId;
+	private String checkMemo;
+	private Integer employeeTypeId;
+	private Integer flagged;
 	// From ClProject
 	private String projectName;
-
 	// From EmProjectEmployee
 	private Integer employeeId;
-	
 	private String contractName;
-	
 	private Integer contractId;
-	
 	private Integer contractUnionId;
-	
 	private Integer contractUnionScheduleId;
-	
 	private String wcompTypeCode;
-
+	
 	// From EmEmployee
 	private String lastName;
-	
 	private String firstName;
-	
 	private String ssn;
-	
 	private Integer eorEmployeeId;
-	
+
 	private String fullAddress;
-	
 	private String employeeTypeName;
-	
 	private String corporationName;
-	
+
 	// Coalesce From TimeCardHeader - EmOccupation
 	private BigDecimal payRate;
-	
 	private String rateUnits = "H";
-	
 	private BigDecimal hourlyPayRate;
-	
 	private Integer isPayPremiumOT;
-	
 	private BigDecimal otPremiumBasedOn = BigDecimal.valueOf(10.0000D);
-	
 	private BigDecimal hourlyOTRate;
-
 	// Coalesce From TimeCardHeader - PaBatch
 	private Integer locationId;
-
 	// From AxUnionLocal
 	private String unionId;
-
 	// Coalesce From TimeCardHeader - EmScheduleOccupation
 	private Integer contractUnionScheduleOccupationId;
-	
 	private String occupationCode;
-	
 	private String occupationDescription; // aka JobTitle
 
 	// From TcTimecardHeader
 	private String timecardType;
-	
 	private String prevTimecardType;
 
 	// From PaBatch
-	private String workStartWeek; // coalesced from tc_timecard_header.startOfWeek in HRCPayCardCompositeSqlMap.selectPcPayCardCompositeById
-	
+	private String workStartWeek; // coalesced from  tc_timecard_header.startOfWeek in  HRCPayCardCompositeSqlMap.selectPcPayCardCompositeById
 	private String dueDate;
-	
 	private Integer clientProductionJobNumberId;
-	
 	private String productionJobNumber;
-	
 	private String batchStatus;
-	
-	
+
 	// EOR Employee
 	private Integer isCwftExempt;
-	
 	private String isCfwtExemptForBatch;
-	
 	private Integer isSickTimeAccrual;
-	
 	private String isSickTimeAccrualForProject;
-	
 	private Integer isVacationAccrual;
-	
 	private Integer updateCount;
-	
 	private String updateUser;
-	
 	private String expenseLocation;
-	
 	private Integer projectLocationId;
-	
 	private String contractType;
-	
 	private String message;
-	
 	private String homeDivision;
-	
 	private Integer isCorp;
+	private Long timecardHeaderAdjustmentId;
+	private Integer isNegativeAdjustment;
+	private Integer isAdjustBilling;
+	private Integer isAdjustEOR;
+	private Integer isVoidCheck;
+	private Integer isAdjustOrigGeocode;
+	private Integer isAdjustPendingEORTax;
+	private Integer residentGeocode;
+	private Integer workPeriodDay;
+	private Integer workPeriodWeek;
+	private Integer workPeriodByWeek;
+	private Integer workPeriodSemiMonth;
+	private Integer workPeriodMonth;
+	private Integer workPeriodQuarter;
+	private Integer workPeriodSemiAnnual;
+	private Integer workPeriodAnnual;
 	
-	//list of HourTimecard Gross List
+
+	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
 
 	public Integer getTimecardHeaderId() {
@@ -484,8 +450,6 @@ public class HourTimecardDto implements Serializable {
 		this.batchStatus = batchStatus;
 	}
 
-	
-
 	public Integer getIsCwftExempt() {
 		return isCwftExempt;
 	}
@@ -590,14 +554,140 @@ public class HourTimecardDto implements Serializable {
 		this.isCorp = isCorp;
 	}
 
+	public Long getTimecardHeaderAdjustmentId() {
+		return timecardHeaderAdjustmentId;
+	}
+
+	public void setTimecardHeaderAdjustmentId(Long timecardHeaderAdjustmentId) {
+		this.timecardHeaderAdjustmentId = timecardHeaderAdjustmentId;
+	}
+
+	public Integer getIsNegativeAdjustment() {
+		return isNegativeAdjustment;
+	}
+
+	public void setIsNegativeAdjustment(Integer isNegativeAdjustment) {
+		this.isNegativeAdjustment = isNegativeAdjustment;
+	}
+
+	public Integer getIsAdjustBilling() {
+		return isAdjustBilling;
+	}
+
+	public void setIsAdjustBilling(Integer isAdjustBilling) {
+		this.isAdjustBilling = isAdjustBilling;
+	}
+
+	public Integer getIsAdjustEOR() {
+		return isAdjustEOR;
+	}
+
+	public void setIsAdjustEOR(Integer isAdjustEOR) {
+		this.isAdjustEOR = isAdjustEOR;
+	}
+
+	public Integer getIsVoidCheck() {
+		return isVoidCheck;
+	}
+
+	public void setIsVoidCheck(Integer isVoidCheck) {
+		this.isVoidCheck = isVoidCheck;
+	}
+
+	public Integer getIsAdjustOrigGeocode() {
+		return isAdjustOrigGeocode;
+	}
+
+	public void setIsAdjustOrigGeocode(Integer isAdjustOrigGeocode) {
+		this.isAdjustOrigGeocode = isAdjustOrigGeocode;
+	}
+
+	public Integer getIsAdjustPendingEORTax() {
+		return isAdjustPendingEORTax;
+	}
+
+	public void setIsAdjustPendingEORTax(Integer isAdjustPendingEORTax) {
+		this.isAdjustPendingEORTax = isAdjustPendingEORTax;
+	}
+
+	public Integer getResidentGeocode() {
+		return residentGeocode;
+	}
+
+	public void setResidentGeocode(Integer residentGeocode) {
+		this.residentGeocode = residentGeocode;
+	}
+
+	public Integer getWorkPeriodDay() {
+		return workPeriodDay;
+	}
+
+	public void setWorkPeriodDay(Integer workPeriodDay) {
+		this.workPeriodDay = workPeriodDay;
+	}
+
+	public Integer getWorkPeriodWeek() {
+		return workPeriodWeek;
+	}
+
+	public void setWorkPeriodWeek(Integer workPeriodWeek) {
+		this.workPeriodWeek = workPeriodWeek;
+	}
+
+	public Integer getWorkPeriodByWeek() {
+		return workPeriodByWeek;
+	}
+
+	public void setWorkPeriodByWeek(Integer workPeriodByWeek) {
+		this.workPeriodByWeek = workPeriodByWeek;
+	}
+
+	public Integer getWorkPeriodSemiMonth() {
+		return workPeriodSemiMonth;
+	}
+
+	public void setWorkPeriodSemiMonth(Integer workPeriodSemiMonth) {
+		this.workPeriodSemiMonth = workPeriodSemiMonth;
+	}
+
+	public Integer getWorkPeriodMonth() {
+		return workPeriodMonth;
+	}
+
+	public void setWorkPeriodMonth(Integer workPeriodMonth) {
+		this.workPeriodMonth = workPeriodMonth;
+	}
+
+	public Integer getWorkPeriodQuarter() {
+		return workPeriodQuarter;
+	}
+
+	public void setWorkPeriodQuarter(Integer workPeriodQuarter) {
+		this.workPeriodQuarter = workPeriodQuarter;
+	}
+
+	public Integer getWorkPeriodSemiAnnual() {
+		return workPeriodSemiAnnual;
+	}
+
+	public void setWorkPeriodSemiAnnual(Integer workPeriodSemiAnnual) {
+		this.workPeriodSemiAnnual = workPeriodSemiAnnual;
+	}
+
+	public Integer getWorkPeriodAnnual() {
+		return workPeriodAnnual;
+	}
+
+	public void setWorkPeriodAnnual(Integer workPeriodAnnual) {
+		this.workPeriodAnnual = workPeriodAnnual;
+	}
+
 	public List<HourTimecardGrossDto> getHourTimecardGrossList() {
 		return hourTimecardGrossList;
 	}
 
-	public void setHourTimecardGrossList(
-			List<HourTimecardGrossDto> hourTimecardGrossList) {
+	public void setHourTimecardGrossList(List<HourTimecardGrossDto> hourTimecardGrossList) {
 		this.hourTimecardGrossList = hourTimecardGrossList;
 	}
 
-	
 }

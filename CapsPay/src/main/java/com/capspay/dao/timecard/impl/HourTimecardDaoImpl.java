@@ -51,6 +51,55 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		return sessionTemplate.selectOne("hourTimecardSqlMap.getBatchDefaultsByBatchId", batchId);
 	}
 	
+	@Override
+	public HourTimecardDto fetchHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) {
+		logger.info("HourTimecardDaoImpl -> fetchHourTimecardFromBatch");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		
+		
+		//Type is either first, prev, next, last
+		String sign = ">"; //Default for next
+		String orderBy = "ASC"; //Default for next
+		if("prev".equals(type)) {
+			sign = "<";
+			orderBy = "DESC";
+		}
+		else if("first".equals(type)) {
+			sign = "<";
+		}
+		else if("last".equals(type)) {
+			sign = ">";
+			orderBy = "DESC";
+		}
+		
+		params.put("batchId",batchId);
+		params.put("timecardHeaderId",timecardHeaderId);
+		params.put("lastName",lastName);
+		params.put("firstName",firstName);
+		params.put("ssn",ssn);
+		params.put("startOfWeek",startOfWeek);
+		params.put("sign",sign);
+		params.put("orderBy",orderBy);
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		params.put("batchId", batchId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("lastName", lastName);
+		params.put("firstName", firstName);
+		params.put("ssn", ssn);
+		params.put("startOfWeek", startOfWeek);
+		params.put("type", type);
+		return sessionTemplate.selectOne("hourTimecardSqlMap.fetchHourTimecardFromBatch", params);
+	}
+	
 	/*@Override
 	public String getProjectNameById(Integer projectId) {
 		logger.info("HourTimecardDaoImpl -> getBatchDefaultsByBatchId");
