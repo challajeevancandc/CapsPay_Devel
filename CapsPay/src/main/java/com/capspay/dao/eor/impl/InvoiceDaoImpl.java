@@ -77,7 +77,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("procedureReturnCode", procedureReturnCode);*/
 		
 		if ("1".equals(isExecutivePay)) {
-			Query query = entityManager.createNativeQuery("EXEC capspay.usp_unfinalize_invoice_group :invoiceGroupId, :userId, :procedureReturnCode");
+			Query query = entityManager.createNativeQuery("EXEC capspay.usp_unfinalize_executive_invoice_group :invoiceGroupId, :userId, :procedureReturnCode");
 			query.setParameter("invoiceGroupId", invoiceGroupId);
 			query.setParameter("userId", userId);
 			query.setParameter("procedureReturnCode", procedureReturnCode);
@@ -85,7 +85,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 			return query.getFirstResult();
 			//result = sessionTemplate.selectOne("invoiceSqlMap.unfinalizeInvoiceGroup", parameters);
 		} else {
-			Query query = entityManager.createNativeQuery("EXEC capspay.usp_unfinalize_executive_invoice_group :invoiceGroupId, :userId, :procedureReturnCode");
+			Query query = entityManager.createNativeQuery("EXEC capspay.usp_unfinalize_invoice_group :invoiceGroupId, :userId, :procedureReturnCode");
 			query.setParameter("invoiceGroupId", invoiceGroupId);
 			query.setParameter("userId", userId);
 			query.setParameter("procedureReturnCode", procedureReturnCode);
