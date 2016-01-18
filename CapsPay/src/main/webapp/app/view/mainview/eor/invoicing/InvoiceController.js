@@ -36,7 +36,7 @@ Ext
 							if (success && records.length > 0) {
 								// set Default value for office combo
 								me.getStore('invoiceOfficeComboList').insert(0,{'officeId' : null, 'processCenterName' : '* - ALL OFFICES'});
-								me.lookupReference('cmbInvoiceOffice').setValue(me.getStore('invoiceOfficeComboList').first().data.officeId);
+								me.lookupReference('cmbInvoiceOffice').setValue(1);
 								/*me.lookupReference('cmbInvoiceOffice')
 										.setValue(records[0].data.id);*/
 							}

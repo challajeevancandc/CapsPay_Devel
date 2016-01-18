@@ -112,13 +112,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					},
 					defaults : {
 						inputValue : 1,
-						labelWidth : 72,
+						labelWidth : 52,
 						uncheckedValue : 0
 					},
 					items : [ 	{
 						xtype : 'checkbox',
 						fieldLabel : 'All Users',
-						width : 100,
+						width : 80,
 						reference : 'invoiceAllUsers',
 						name : 'isFromAllUsers',
 						listeners : {
@@ -193,7 +193,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 						valueField : 'batchType',
 						displayField : 'batchTypeName',
 						reference : 'batchType',
-						forceSelection : true,
+						/*forceSelection : true,*/
 						listConfig : {
 							minWidth : 100
 						},
@@ -238,7 +238,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					valueField : 'status',
 					reference : 'statusCombo',
 					displayField : 'statusName',
-					forceSelection : true,
+					/*forceSelection : true,*/
 					listConfig : {
 						minWidth : 100
 					},
