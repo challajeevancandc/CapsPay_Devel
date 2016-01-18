@@ -20,7 +20,7 @@ public class HourTimecardDto implements Serializable {
 	
 	private Integer projectId;
 	
-	private Integer batchId;
+	private Long batchId;
 	
 	private String batchType;
 	
@@ -193,6 +193,10 @@ public class HourTimecardDto implements Serializable {
 	
 	private String message;
 	
+	private String homeDivision;
+	
+	private Integer isCorp;
+	
 	//list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
 
@@ -228,11 +232,11 @@ public class HourTimecardDto implements Serializable {
 		this.projectId = projectId;
 	}
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 
@@ -472,8 +476,7 @@ public class HourTimecardDto implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -875,6 +878,22 @@ public class HourTimecardDto implements Serializable {
 
 	public void setMessage(String message) {
 		this.message = message;
+	}
+
+	public String getHomeDivision() {
+		return homeDivision;
+	}
+
+	public void setHomeDivision(String homeDivision) {
+		this.homeDivision = homeDivision;
+	}
+
+	public Integer getIsCorp() {
+		return isCorp;
+	}
+
+	public void setIsCorp(Integer isCorp) {
+		this.isCorp = isCorp;
 	}
 
 	public List<HourTimecardGrossDto> getHourTimecardGrossList() {

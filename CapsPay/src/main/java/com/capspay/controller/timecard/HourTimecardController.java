@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -16,13 +17,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.service.timecard.HourTimecardService;
 
 @RestController
 public class HourTimecardController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(HourTimecardController.class);
 
-	/*@Autowired
-	HourTimecardService hourTimecardService;*/
+	@Autowired
+	HourTimecardService hourTimecardService;
 
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -89,8 +92,22 @@ public class HourTimecardController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+	
+	@RequestMapping(value = "/hourTimecardController/getEmployeeDetailsBySSN", method = RequestMethod.GET)
+	public @ResponseBody
+	HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
+		logger.info("HourTimecardController -> getEmployeeDetailsBySSN");
+		HourTimecardDto hourTimecard = new HourTimecardDto();
+		try {
+			hourTimecard = this.hourTimecardService.getEmployeeDetailsBySSN(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
+			return hourTimecard;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 
-	/*public void setHourTimecardServiceService(HourTimecardService hourTimecardService) {
+	public void setHourTimecardService(HourTimecardService hourTimecardService) {
 		this.hourTimecardService = hourTimecardService;
-	}*/
+	}
+
 }

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="hourTimecardSqlMap">
+    
+    <select id="getEmployeeDetailsBySSN" parameterType="java.util.Map" resultType="com.capspay.dao.timecard.HourTimecardDao">
+		SELECT  DISTINCT
+		        #{eorId} AS eorId,
+		        CASE
+		          WHEN pb.batch_id = #{batchId}
+		               AND pb.batch_id IS NOT NULL THEN
+		            6
+		          WHEN proj_emp.project_id = #{projectId}
+		               AND tch.timecard_header_id IS NOT NULL
+		               AND tch.timecard_header_id = #{timecardHeaderId} THEN
+		            5
+		          WHEN proj_emp.project_id = #{projectId}
+		               AND tch.timecard_header_id IS NOT NULL THEN
+		            4
+		          WHEN proj_emp.project_id = #{projectId}
+		               AND tch.timecard_header_id IS NULL THEN
+		            3
+		          WHEN proj_emp.project_id IS NOT NULL
+		               AND cl_emp.client_id = #{clientId} THEN
+		            2
+		          WHEN cl_emp.client_id = #{clientId} THEN
+		            1
+		          ELSE
+		            0
+		        END AS sorter, 
+		        proj_emp.project_id AS projectId,
+		        COALESCE(emp_m.last_name, cl_emp.last_name) AS lastName,
+		        COALESCE(emp_m.first_name, cl_emp.first_name) AS firstName,
+		        cl_emp.ssn AS ssn,
+		        cl_emp.client_id AS clientId,
+		        un.union_id AS unionId,
+		        sched.schedule_code AS scheduleCode,
+		        cl_emp.employee_id AS employeeId,
+		        cl_emp.eor_employee_id AS eorEmployeeId,
+		        proj_emp.project_employee_id AS projectEmployeeId,
+		        proj_emp.union_contract_id AS contractUnionId,
+		        proj_emp.contract_id AS contractId,
+		        proj_emp.schedule_id AS contractUnionScheduleId,
+		        COALESCE(tch.pay_rate, occ.pay_rate, 0) AS payRate,
+		        COALESCE(tch.rate_units, occ.rate_units) AS rateUnits,
+		        COALESCE(tch.client_prod_job_num_id, pb.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
+		        pb.batch_id AS batchId,
+		        pb.location_id AS locationId,
+		        pb.work_start_date AS workStartWeek,
+		        occ.occupation_id AS occupationId,
+		        sched_occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
+		        sched_occ.occ_code AS occupationCode,
+		        sched_occ.[description] AS occupationDescription,
+		        cont.[contract_name] AS contractName,
+		        IIF(emp_type.employee_type = 'CORP', 1, 0) AS isCorp,
+		        proj.proj_name AS projectName,
+		        emp_m.home_division AS homeDivision,
+		        CONCAT(COALESCE(emp_addr.addr_line_1, ''), ' ',
+		               COALESCE(emp_addr.addr_line_2, ''), ' ',
+		               COALESCE(emp_addr.city, ''), ' ', COALESCE(emp_addr.state, ''),
+		               ' ', COALESCE(emp_addr.zip, '')) fullAddress,
+		        emp_type.employee_type AS employeeTypeName,
+		        tch.updated_on AS updateDatetime
+		FROM    CapsPay.em_employee cl_emp WITH ( NOLOCK )
+		        INNER JOIN CapsPay.cl_client cl WITH ( NOLOCK ) ON cl.client_id = cl_emp.client_id
+		                                                           AND cl.is_deleted = 0
+		        LEFT JOIN CapsPay.em_project_employee proj_emp WITH ( NOLOCK ) ON proj_emp.employee_id = cl_emp.employee_id
+		                                                              AND proj_emp.is_deleted = 0
+		                                                              AND proj_emp.contract_id IN (
+		                                                              SELECT
+		                                                              cl_cont.contract_id
+		                                                              FROM
+		                                                              CapsPay.cl_client_contract cl_cont
+		                                                              WHERE
+		                                                              cl_cont.client_id = cl.client_id
+		                                                              AND cl_cont.is_deleted = 0 )
+		        LEFT JOIN CapsPay.cl_project proj WITH ( NOLOCK ) ON proj.project_id = proj_emp.project_id
+		                                                             AND proj.is_deleted = 0
+		        LEFT JOIN CapsPay.cl_client_type cl_type ON cl_type.client_type_id = cl.client_type_id
+		                                                    AND cl_type.is_deleted = 0
+		        LEFT JOIN CapsPay.hg_contract_type cont_type ON cont_type.contract_type_id = proj.contract_type_id
+		                                                        AND cont_type.is_deleted = 0
+		        LEFT JOIN CapsPay.hg_union_contract un_cont WITH ( NOLOCK ) ON un_cont.union_contract_id = proj_emp.union_contract_id
+		                                                              AND un_cont.is_deleted = 0
+		        LEFT JOIN CapsPay.hg_contract cont WITH ( NOLOCK ) ON cont.contract_id = un_cont.contract_id
+		                                                              AND cont.is_deleted = 0
+		                                                              AND cont.contract_type_id = COALESCE(proj.contract_type_id,
+		                                                              cl.client_type_id)
+		        LEFT JOIN CapsPay.ax_union_local un WITH ( NOLOCK ) ON un.union_local_id = un_cont.union_local_id
+		                                                              AND un.is_deleted = 0
+		        LEFT JOIN CapsPay.hg_schedule sched WITH ( NOLOCK ) ON sched.schedule_id = proj_emp.schedule_id
+		                                                              AND sched.is_deleted = 0
+		        LEFT JOIN CapsPay.pa_batch pb WITH ( NOLOCK ) ON pb.project_id = proj.project_id
+		                                                         AND pb.is_deleted = 0
+		        LEFT JOIN CapsPay.em_occupation occ WITH ( NOLOCK ) ON occ.project_employee_id = proj_emp.project_employee_id
+		                                                              AND occ.is_deleted = 0
+		        LEFT JOIN CapsPay.tc_timecard_header tch WITH ( NOLOCK ) ON tch.batch_id = pb.batch_id
+		                                                              AND tch.is_deleted = 0
+		                                                              AND tch.occupation_id = occ.occupation_id
+		                                                              AND tch.project_employee_id = proj_emp.project_employee_id
+		        LEFT JOIN CapsPay.hg_schedule_occupation sched_occ WITH ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+		                                                              AND sched_occ.is_deleted = 0
+		        LEFT JOIN CapsPay.eo_eor_employee emp WITH ( NOLOCK ) ON emp.eor_employee_id = cl_emp.eor_employee_id
+		                                                              AND emp.is_deleted = 0
+		        LEFT JOIN CapsPay.eo_eor_employee_master emp_m WITH ( NOLOCK ) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		                                                              AND emp_m.is_deleted = 0
+		        LEFT JOIN CapsPay.eo_eor_employee_address emp_addr WITH ( NOLOCK ) ON emp_addr.eor_employee_id = emp.eor_employee_id
+		                                                              AND emp_addr.addr_type = 'P'
+		                                                              AND emp_addr.effective_date = ( SELECT
+		                                                              MAX(effective_date)
+		                                                              FROM
+		                                                              CapsPay.eo_eor_employee_address addr2
+		                                                              WHERE
+		                                                              addr2.eor_employee_id = emp.eor_employee_id
+		                                                              AND addr2.addr_type = 'P'
+		                                                              )
+		        LEFT JOIN CapsPay.aa_employee_type emp_type WITH ( NOLOCK ) ON emp_type.employee_type_id = emp.employee_type_id
+		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH ( NOLOCK ) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
+		                                                              AND eor_loc.is_deleted = 0
+		WHERE   cl_emp.is_deleted = 0
+		        AND cl_emp.ssn = #{ssn}
+		        AND cl_emp.eor_employee_id = #{eorEmployeeId}
+		        AND cl.eor_id = #{eorId}
+		ORDER BY sorter DESC,
+		        pb.work_start_date DESC,
+		        updateDatetime DESC,
+		        project_id DESC
+		 OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY
+    
+    </select>
+    
+    <select id="getBatchDefaultsByBatchId" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.BatchDefaultsDto">
+    
+		SELECT  pb.location_id AS locationId,
+		        pb.work_start_date AS workStartDate,
+		        ISNULL(pb.due_date, FORMAT(GETDATE(), 'yyyy-MM-dd')) AS dueDate,
+		        pb.batch_status AS batchStatus,
+		        pb.is_cfwt_exempt AS isCfwtExempt,
+		        cp.proj_name AS projectName,
+		        cp.is_sick_time_accrual AS isSickTimeAccrual
+		FROM    CapsPay.pa_batch pb
+		        INNER JOIN CapsPay.cl_project cp ON pb.project_id = cp.project_id
+		WHERE   pb.is_deleted = 0
+		        AND pb.batch_id = #{batchId};    	
+    
+    </select>
+    
+    <!-- <select id="getProjectNameById" parameterType="java.lang.Integer" resultType="java.lang.String">
+		
+		SELECT  t1.proj_name AS projName
+		FROM    CapsPay.cl_project t1
+		WHERE   t1.is_deleted = 0
+		        AND t1.project_id = #{projectId};     
+		    
+    </select>
+    
+    <select id="checkIsCfwtExcempt" parameterType="java.lang.Long" resultType="java.lang.Integer">
+
+		SELECT  pb.is_cfwt_exempt AS isCfwtExempt
+		FROM    CapsPay.pa_batch pb
+		WHERE   pb.batch_id = #{batchId}  
+		        AND pb.is_deleted = 0; 
+    
+    </select>
+    
+    <select id="checkIsSickTimeAccrual" parameterType="java.lang.Long" resultType="java.lang.Integer">
+    
+		SELECT  cp.is_sick_time_accrual
+		FROM    capspay.cl_project cp
+		        LEFT JOIN capspay.pa_batch pb ON cp.project_id = pb.project_id
+		WHERE   pb.batch_id = #{batchId}    
+		
+    
+    </select> -->
+    
+    </mapper>
