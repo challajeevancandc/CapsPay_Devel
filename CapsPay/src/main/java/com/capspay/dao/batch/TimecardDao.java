@@ -18,5 +18,9 @@ public interface TimecardDao {
 	public TimecardHeaderDetailsDto getTimecardStatus(Long batchId, Integer isClientUser);
 	
 	public Integer approveBatch(Long batchId, Integer updateUser);
+	
+	public Integer reOpenBatch(Long batchId, Integer updateUser);
+	
+	public Integer submitBatch(Long batchId, Integer updateUser);
 
 }

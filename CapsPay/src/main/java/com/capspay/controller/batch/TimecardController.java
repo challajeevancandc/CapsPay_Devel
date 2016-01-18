@@ -53,10 +53,10 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/timecardController/updateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer approveBatch(Long batchId, Integer updateUser) throws Exception {
-		logger.info("TimecardController -> approveBatch");
-		return timecardService.approveBatch(batchId, updateUser);
+	TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action) throws Exception {
+		logger.info("TimecardController -> updateBatch");
+		return timecardService.updateBatch(batchId, updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action);
 	}
 }

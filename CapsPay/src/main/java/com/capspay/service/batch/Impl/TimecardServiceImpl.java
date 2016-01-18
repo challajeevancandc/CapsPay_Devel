@@ -53,7 +53,6 @@ public class TimecardServiceImpl implements TimecardService {
 		try {
 			TimecardDto timecardDto = new TimecardDto(); 
 			TimecardHeaderDetailsDto timecardHeaderDetailsDto = new TimecardHeaderDetailsDto();
-			
 			// To get Batch Status
 			timecardHeaderDetailsDto = timecardDao.getTimecardStatus(batchId, isClientUser);
 			if (timecardHeaderDetailsDto != null) {
@@ -74,7 +73,6 @@ public class TimecardServiceImpl implements TimecardService {
 				timecardDto.setInvoiceGroupId(timecardHeaderDetailsDto.getInvoiceGroupId());
 				
 			}
-			
 			// To get Batch totals
 			timecardHeaderDetailsDto = timecardDao.getBatchTotals(batchId);
 			if (timecardHeaderDetailsDto != null) {
@@ -97,14 +95,59 @@ public class TimecardServiceImpl implements TimecardService {
 	}
 
 	@Override
-	public Integer approveBatch(Long batchId, Integer updateUser) throws Exception {
-		logger.info("TimecardServiceImpl -> approveBatch");
+	public TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action) throws Exception {
+		logger.info("TimecardServiceImpl -> updateBatch");
+		TimecardDto timecardDto = new TimecardDto();
+		System.out.println(action);
+		System.out.println(isErrored);
+		System.out.println(isZeroGross);
 		try {
-			return this.timecardDao.approveBatch(batchId, updateUser);
+			// Approve Batch
+			if (action.equalsIgnoreCase("Approve")) {
+				System.out.println("1");
+				if (isErrored == 1) {
+					System.out.println("2");
+					timecardDto.setErrorMessage("Cannot approve batch - there are cards with errors ");
+					timecardDto.setUpdateCount(-1);
+				} else if (isZeroGross == 1) {
+					System.out.println("3");
+					timecardDto.setErrorMessage("Cannot approve batch - there are cards with zero gross ");
+					timecardDto.setUpdateCount(-1);
+				} else {
+					System.out.println("4");
+					System.out.println("--Approve");
+					this.timecardDao.approveBatch(batchId, updateUser);
+				}
+			}
+			
+			// Submit to CAPS (Received by CAPS)
+			if (action.equalsIgnoreCase("SubmitToCaps")) {
+				System.out.println("5");
+				if (isErrored == 1) {
+					timecardDto.setErrorMessage("Cannot submit batch - there are cards with errors ");
+					timecardDto.setUpdateCount(-1);
+				} else if (isZeroGross == 1) {
+					System.out.println("6");
+					timecardDto.setErrorMessage("Cannot submit batch - there are cards with zero gross ");
+					timecardDto.setUpdateCount(-1);
+				} else {
+					System.out.println("7");
+					System.out.println("SubmitToCaps");
+					this.timecardDao.approveBatch(batchId, updateUser);
+				}
+			}
+			
+			//Reopen Approved Batch
+			if (action.equalsIgnoreCase("ReOpen")) {
+				System.out.println("8");
+				System.out.println("ReOpen");
+				this.timecardDao.reOpenBatch(batchId, updateUser);
+			}
+			
+			return timecardDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-
 }

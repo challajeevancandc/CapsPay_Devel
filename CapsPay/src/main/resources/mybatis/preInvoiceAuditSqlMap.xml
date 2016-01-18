@@ -29,7 +29,6 @@
 	<select id ="getMessagesOrWarnings" parameterType = "java.lang.Long" resultType = "com.capspay.dto.eor.TimeCardMessageDto">
 		SELECT     DISTINCT
 		        0 AS messageId,
-		        t1.drop_idinvoice_group AS invoiceGroupId,
 		        t1.batch_id AS batchId,
 		        t1.timecard_header_id AS timecardHeaderId,
 		        CONCAT('(', t1.severity, ') ', t1.compute_msg) AS computeMessage,
@@ -44,13 +43,11 @@
 		        INNER JOIN CapsPay.ps_pay_sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
 		                                              AND ps.is_deleted = 0
 		WHERE   ps.invoice_group_id = #{invoiceGroupId}
-		        AND t1.drop_idinvoice_group != 0
 		        AND t1.process_type != 'HTG'
 		        AND t1.is_deleted = 0
 		UNION
 		SELECT     DISTINCT
 		        0 AS messageId,
-		        inv.invoice_group_id AS invoiceGroupId,
 		        t1.batch_id AS batchId,
 		        t1.timecard_header_id AS timecardHeaderId,
 		        CONCAT('(', t1.severity, ') ', t1.compute_msg) AS computeMessage,

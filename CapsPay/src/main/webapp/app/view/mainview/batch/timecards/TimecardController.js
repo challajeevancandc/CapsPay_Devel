@@ -47,6 +47,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 					},
 					onApproveBatchBtnClick : function(btn) {
 						var me = this;
+						var process = "Approve";
 						Helper.showConfirmation('Are you sure you want to approve this batch?', 'Confirm', me.approveBatch);
 						Ext.Msg.show({
 							title :'Confirm',
@@ -55,7 +56,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 							icon : Ext.Msg.QUESTION,
 							fn :  function(btn) {
 								if (btn === 'yes') {
-									me.approveBatch(me);
+									me.updateBatch(me, process);
+									me.fetchTimecardList();
 								} else {
 									return;
 								}
@@ -63,26 +65,65 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 
 						});
 					},
-					approveBatch : function(btn) {
+					onReOpenBatchBtnClick : function(btn) {
 						var me = this;
-						/*var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+						var process = "ReOpen";
+						Helper.showConfirmation('Are you sure you want to re-open this batch?', 'Confirm', me.reOpenBatch);
+						Ext.Msg.show({
+							title :'Confirm',
+							msg : 'Are you sure you want to re-open this batch?',
+							buttons : Ext.Msg.YESNO,
+							icon : Ext.Msg.QUESTION,
+							fn :  function(btn) {
+								if (btn === 'yes') {
+										me.updateBatch(me, process);
+										me.fetchTimecardList();
+								} else {
+									return;
+								}
+							}
+						});
+					},
+					updateBatch : function(me, process) {
+						var me = this;
+						var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 						var paramsObject = {
 								batchId : batchId,
 								updateUser : Helper.getLoginUserId(),
+								batchStatus : me.lookupReference('hiddenBatchStatus').getValue(),
+								isFlagged : me.lookupReference('dspFlagged').getValue() <= 0 ? 0 : 1,
+								isErrored : me.lookupReference('dspErrors').getValue() <= 0 ? 0 : 1,
+								isContainTimecards : me.lookupReference('dspTimecards').getValue()  <= 0 ? 0 : 1,
+								isZeroGross :  me.lookupReference('dspTotalGross').getValue()  <= 0 ? 1 : 0,
+								action : process
 						};
-						Helper.sendAjaxRequest(me, 'timecardController/approveBatch', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'),true, '');*/
+						Helper.sendAjaxRequest(me, 'timecardController/updateBatch', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
+					},
+					reloadGrid : function(grid, form){
+						grid.getStore().reload();
 					},
 					onRejectBatchBtnClick : function(btn) {
 						// write code for reject batch
 					},
-					onReOpenBatchBtnClick : function(btn) {
-						// write code for reopen batch
-					},
+					
 					onReceivedByCapsBtnClick : function(btn) {
-						// write code for received by caps
 						var me = this;
-						Helper.showConfirmation('Are you sure you want to mark the batch as submitted to CAPS?',
-										'Confirm', me.submitToCaps);
+						var process = "SubmitToCaps";
+						Helper.showConfirmation('Are you sure you want to re-open this batch?', 'Confirm', me.reOpenBatch);
+						Ext.Msg.show({
+							title :'Confirm',
+							msg : 'Are you sure you want to re-open this batch?',
+							buttons : Ext.Msg.YESNO,
+							icon : Ext.Msg.QUESTION,
+							fn :  function(btn) {
+								if (btn === 'yes') {
+										me.updateBatch(me, process);
+										me.fetchTimecardList();
+								} else {
+									return;
+								}
+							}
+						});
 					},
 					onLookupEmployeeBtnClick : function(btn) {
 						// write code for look up employee
@@ -134,7 +175,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 						var eorEmpBtn = Ext.ComponentQuery.query('button[text="Eor-Emp"]', me.getView())[0];
 						var matchBtn = Ext.ComponentQuery.query('button[text="Match"]', me.getView())[0];
 						
-						if (selectedRecord != undefined) {
+						if (selectedRecord != undefined && selectedRecord.get('batchStatus') == "Open") {
 							notesBtn.setHidden(false);
 							editTimecardBtn.setHidden(false);
 							deleteTimecardBtn.setHidden(false);
@@ -143,7 +184,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 							employeeBtn.setHidden(false);
 							eorEmpBtn.setHidden(false);
 							matchBtn.setHidden(false);
-							this.enableButtonsOnRecordSelection(this.currentForm);
+//							me.enableButtonsOnRecordSelection(me.currentForm);
 						}
 						
 					},
@@ -405,7 +446,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 						Ext.create('CapsPay.view.mainview.batch.timecards.ChangeLocationWin');
 					},
 					onSearchBtnClick : function(btn) {
-						// write code for search button click
+						var me = this;
+						me.fetchTimecardList();
 					},
 					deleteTimecard : function(btn) {
 						var me = this;
@@ -463,9 +505,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 						if (headerBatchId > 0) {
 							timecardListStore.getProxy().setExtraParams({
 								'batchId' : headerBatchId,
-								'isShowFlagged' : isShowFlagged == false ? 0 : 1,
-								'isShowErrored' : isShowErrored == false ? 0 : 1,
-								'isShowNotes' : isShowNotes == false ? 0 : 1,
+								'isShowFlagged' : isShowFlagged == false ? null : 1,
+								'isShowErrored' : isShowErrored == false ? null : 1,
+								'isShowNotes' : isShowNotes == false ? null : 1,
 								'isClientUser' : Helper.isClientUser() == false ? 0 : 1
 							});
 							timecardListStore.load();
@@ -476,13 +518,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 								if (success) {
 									var timecardDetail = Ext.decode(operation._response.responseText);
 									me.lookupReference('dspTimecards').setValue(timecardDetail.timecardCount);
-									me.lookupReference('dspTotalGross').setValue(Ext.util.Format.number(timecardDetail.batchTotalGross , '0,000.00'));
+									me.lookupReference('dspTotalGross').setValue(Ext.util.Format.number(timecardDetail.batchTotalGross , '0,000.00')+"     "+"X");
 									me.lookupReference('dspTotalEstimated').setValue(Ext.util.Format.number(timecardDetail.batchTotalEstimatedGross , '0,000.00'));
 									me.lookupReference('dspFlagged').setValue(timecardDetail.batchFlaggedCount);
 									me.lookupReference('dspErrors').setValue(timecardDetail.batchErrorCount);
 									me.lookupReference('dspDueDate').setValue(Ext.util.Format.date(Ext.util.Format.date(new Date(timecardDetail.dueDate), Helper.getDefaultDateTimeFormat()), 'm/d/Y'));
 									me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(Ext.util.Format.date(new Date(timecardDetail.createdDate), Helper.getDefaultDateTimeFormat()), 'm/d/Y'));
 									
+									var batchType = timecardDetail.batchType;
+									var batchStatus = timecardDetail.batchStatus;
+									
+									if (timecardDetail.batchStatus == "Completed") {
+										batchStatus = "Input Complete";
+									}
+									if (timecardDetail.batchStatus == "Submitted") {
+										batchStatus = "Submitted to CAPS";
+									}
+									if (timecardDetail.batchStatus == "Approved") {
+										batchStatus = "Review Complete";
+									}
+									if (timecardDetail.batchStatus == "Sent") {
+										batchStatus = "Imported";
+									}
+									
+									me.lookupReference('titleInfo').setText(batchType+" Batch "+headerBatchId+" "+batchStatus);
 									notesBtn.setHidden(true);
 									editTimecardBtn.setHidden(true);
 									deleteTimecardBtn.setHidden(true);
@@ -491,22 +550,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 									employeeBtn.setHidden(true);
 									eorEmpBtn.setHidden(true);
 									matchBtn.setHidden(true);
+									rejectBatchBtn.setHidden(true);
 									
-									if (timecardDetail.batchStatus == 'Invoiced' || timecardDetail.batchStatus == 'Sent' || timecardDetail.batchStatus == 'Approved') {
+									if (batchStatus == 'Invoiced' || batchStatus == 'Imported' || batchStatus == 'Review Complete' || batchStatus == 'Sent to GL') {
 										newHourCardBtn.setDisabled(true);
 										newTimeCardBtn.setDisabled(true);
 										saveBtn.setDisabled(true);
 										clearBtn.setDisabled (true);
 										computeBatchBtn.setHidden(true);
+										calcBillingBtn.setHidden(true);
 										approveBatchBtn.setHidden(true);
-										if (timecardDetail.batchStatus == 'Approved') {
+										receivedByCapsBtn.setHidden(true);
+										
+										if (batchStatus == 'Review Complete') {
 											preInvoiceBtn.setHidden(false);
 											reOpenBatchBtn.setHidden(false);
 										} else {
 											preInvoiceBtn.setHidden(true);
 											reOpenBatchBtn.setHidden(true);
 										}
-									} else if (timecardDetail.batchStatus == 'Open' || timecardDetail.batchStatus == 'InReview' || timecardDetail.batchStatus == 'Submitted') {
+									} else if (batchStatus == 'Open' || batchStatus == 'InReview' || batchStatus == 'Submitted to CAPS') {
 										newTimeCardBtn.setDisabled(false);
 										newHourCardBtn.setDisabled(false);
 										saveBtn.setDisabled(false);
@@ -517,9 +580,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 										preInvoiceBtn.setHidden(true);
 										receivedByCapsBtn.setHidden(false);
 										reOpenBatchBtn.setHidden(true);
-										rejectBatchBtn.setHidden(true);
 									}
-									
 								}
 							});
 						}

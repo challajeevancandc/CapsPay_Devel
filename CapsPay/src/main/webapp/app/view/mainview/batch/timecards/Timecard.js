@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
-		titleText : 'Status',
+		titleText : 'Crew',
 		reference : 'timecardGrid',
 		dockedItems : [ {
 			xtype : 'toolbar',
@@ -85,7 +85,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			}, {
 				fieldLabel : 'Created Date',
 				reference : 'dspCreatedDate'
-			} ]
+			},
+			{
+				fieldLabel : 'Batch Status',
+				hidden : true,
+				reference : 'hiddenBatchStatus'
+			}]
 		}
 
 		],
