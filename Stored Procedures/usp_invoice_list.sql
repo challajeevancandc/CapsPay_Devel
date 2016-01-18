@@ -101,8 +101,7 @@ AS
                            AND (@p_Pay_Date_From IS NULL
                                  OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
                            AND (@p_Ig_Status IS NULL
-                                 OR iif(ig.is_sent_to_accounting = 1, 'Sent to GL', iif(ig.is_checks_printed = 1, iif(ig.is_on_hold = 1, ig.status + '-cp(H)', ig.status + '-cp'), ig.[status])) =
-                                    @p_Ig_Status)
+                                 OR ig.[status] =@p_Ig_Status)
                            AND (@p_batch_type IS NULL
                                  OR pb.batch_type = @p_batch_type)
 
@@ -144,8 +143,7 @@ AS
                            AND (@p_Pay_Date_From IS NULL
                                  OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
                            AND (@p_Ig_Status IS NULL
-                                 OR iif(ig.is_sent_to_accounting = 1, 'Sent to GL', iif(ig.is_checks_printed = 1, iif(ig.is_on_hold = 1, ig.status + '-cp(H)', ig.status + '-cp'), ig.[status])) =
-                                    @p_Ig_Status)
+                                 OR ig.[status] =@p_Ig_Status)
                            AND (@p_batch_type IS NULL
                                  OR pb.batch_type = @p_batch_type)
                 ORDER BY ig.Invoice_Group_Id DESC OFFSET @p_PageOffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
