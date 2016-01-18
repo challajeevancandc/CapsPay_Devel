@@ -92,9 +92,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 					}, {
 						"status" : "Errored",
 						"statusName" : "Errored"
-					}, {
-						"status" : "Sent to GL",
-						"statusName" : "Sent to GL"
 					}
 					]
 				},

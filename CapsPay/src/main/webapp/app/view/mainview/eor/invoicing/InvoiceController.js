@@ -120,24 +120,44 @@ Ext
 						// write code here on all Projects check box select
 						me.fetchInvoiceList();
 					},
+					onClearBtnClick : function(btn) {
+						var me = this;
+						me.enableDisablebuttons(null);
+					},
 					onUnFinalizeBtnClick : function(btn){
 						// write unfinalize code here 
+						debugger;
 						var me = this;
+						var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+						if (selectedRecord.isChecksPrinted > 0) {							
+							Helper.showConfirmation('WARNING: Checks have been printed for Invoice Group ' +selectedRecord.invoiceGroupId+ ' Are you sure you want to unfinalize this invoice group'+' ?', 'Confirm', me.unFinalizeInvoice);
+						}
+						else{
+							me.unFinalizeInvoice(me);
+						}
+						/*if (selectedRecord.isSentToAccounting > 0) {							
+							Helper.showMessage('Invoice Group '+selectedRecord.invoiceGroupId+' has been sent to accounting and cannot be unfinalized.');
+							 me.unFinalizeInvoice;
+						}
+					 else {
+						return;
+					}*/
 						
-						 var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-	                        if (selectedRecord.invoiceGroupId != null) {
-	                               var paramsObject = {
-	                            		   		 isExecutivePay : selectedRecord.isExecutivePay,
-	                                             userId : Helper.getLoginUserId(),
-	                                             procedureReturnCode : 0,
-	                                             invoiceGroupId : selectedRecord.invoiceGroupId
-	                               };
-	                               // update the due date
-	                               me.sendAjaxRequest(me, 'invoiceController/unFinalizeInvoice', paramsObject, me.lookupReference('invoiceGroupForm'), me.lookupReference('invoiceGroupListGrid'),true, '', false);
-	                        }
+					},
+				
+					unFinalizeInvoice : function(me) {
+						var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+                        if (selectedRecord.invoiceGroupId != null) {
+                               var paramsObject = {
+                            		   		 isExecutivePay : selectedRecord.isExecutivePay,
+                                             userId : Helper.getLoginUserId(),
+                                             procedureReturnCode : 0,
+                                             invoiceGroupId : selectedRecord.invoiceGroupId
+                               };
+                               // update the due date
+                               me.sendAjaxRequest(me, 'invoiceController/unFinalizeInvoice', paramsObject, me.lookupReference('invoiceGroupForm'), me.lookupReference('invoiceGroupListGrid'),true, '', false);
+                        }
 
-						
-						
 					},
 					sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message, isHoldBtnClick ){
 						Ext.Ajax.setTimeout(120000);
@@ -198,6 +218,7 @@ Ext
 						// write export report code here 
 					},
 					onHoldfromGLBtnClick : function(btn){
+						debugger;
 						// write hold from gl code here 
 						// write unfinalize code here 
 						var me = this;
@@ -359,7 +380,7 @@ Ext
 				    		me.fetchInvoiceList();
 				    	}
 				    },
-				    onRefreshBtnClick : function(btn) {
+				    onRefreshBtnClick : function(btn) {    	
 						var me = this;
 						me.lookupReference('batch').reset();
 						me.lookupReference('batchType').clearValue();
@@ -368,7 +389,7 @@ Ext
 						me.lookupReference('invoiceGroup').reset();
 						me.lookupReference('fromPayDate').reset();
 						me.lookupReference('toPayDate').reset();
-						me.fetchPreInvoiceGroupList();
+						me.fetchInvoiceList();
 					},
 					fetchInvoiceList : function() {
 						var me = this;
@@ -376,9 +397,9 @@ Ext
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 						var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 						var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+						var invoiceListStore = me.getStore('invoiceList');
 						
-						if (eorId > 0/* && ((clientId != null && clientId > 0) || currentForm.isFromAllClients) && ((projectId != null && projectId > 0) || currentForm.isFromAllProjects)*/) {
-							var invoiceListStore = me.getStore('invoiceList');
+						if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
 //							invoiceListStore.getProxy().jsonData = true;
 							invoiceListStore.getProxy().setExtraParams ({
 										'eorId' : eorId,
@@ -397,5 +418,8 @@ Ext
 									});
 							invoiceListStore.load();
 						} 
+						 else {
+							 invoiceListStore.removeAll();
+							}
 					}
 				});
