@@ -191,6 +191,8 @@ public class HourTimecardDto implements Serializable {
 	
 	private String contractType;
 	
+	private String message;
+	
 	//list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
 
@@ -865,6 +867,14 @@ public class HourTimecardDto implements Serializable {
 
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
 	}
 
 	public List<HourTimecardGrossDto> getHourTimecardGrossList() {

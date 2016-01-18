@@ -148,8 +148,11 @@ public class HourTimecardGrossDto implements Serializable {
 	
 	private Integer updateCount;
 
+	private Integer deleted;
+	
 	private String updateUser;
-
+	
+	
 	public Integer getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -711,6 +714,14 @@ public class HourTimecardGrossDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
 	public String getUpdateUser() {
 		return updateUser;
 	}
@@ -718,9 +729,6 @@ public class HourTimecardGrossDto implements Serializable {
 	public void setUpdateUser(String updateUser) {
 		this.updateUser = updateUser;
 	}
-
-	
-
 
 	
 }

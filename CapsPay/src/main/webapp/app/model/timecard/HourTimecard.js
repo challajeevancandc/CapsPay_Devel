@@ -220,6 +220,9 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 		name : 'updateCount',
 		type : 'int'
 	}, {
+		name : 'deleted',
+		type : 'int'
+	}, {
 		name : 'updateUser',
 		type : 'string'
 	} ]
