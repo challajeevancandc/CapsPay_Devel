@@ -126,7 +126,6 @@ Ext
 					},
 					onUnFinalizeBtnClick : function(btn){
 						// write unfinalize code here 
-						debugger;
 						var me = this;
 						var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 						if (selectedRecord.isChecksPrinted > 0) {							
@@ -218,7 +217,7 @@ Ext
 						// write export report code here 
 					},
 					onHoldfromGLBtnClick : function(btn){
-						debugger;
+
 						// write hold from gl code here 
 						// write unfinalize code here 
 						var me = this;
