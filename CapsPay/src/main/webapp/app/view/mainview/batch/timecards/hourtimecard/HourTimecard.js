@@ -1066,13 +1066,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								{
 									xtype : 'button',
 									text : 'View Fringes',
-									hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
+									//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 									handler : 'onViewFringesBtnClick'
 								},
 								{
 									xtype : 'button',
 									text : 'Recalc Fringes',
-									hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
+									//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 									handler : 'onRecalcFringesBtnClick'
 								},
 								{
@@ -1089,7 +1089,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									xtype : 'button',
 									text : 'Enable Fringes',
 									enableToggle :  true,
-									hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
+									//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 									handler : 'onEnableFringesBtnClick'
 								},
 								'->',
