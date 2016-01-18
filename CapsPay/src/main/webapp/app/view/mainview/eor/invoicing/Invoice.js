@@ -82,7 +82,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				columnWidth : .20,
 				maxWidth : 200,
 				defaults : {
-					labelWidth : 60
+					labelWidth : 60,
+					labelSeparator : ''
 				},
 				items : [ {
 					xtype : 'combo',
@@ -112,13 +113,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					},
 					defaults : {
 						inputValue : 1,
-						labelWidth : 52,
+						labelWidth : 60,
+						labelSeparator : '',
 						uncheckedValue : 0
 					},
 					items : [ 	{
 						xtype : 'checkbox',
 						fieldLabel : 'All Users',
-						width : 80,
+						width : 120,
 						reference : 'invoiceAllUsers',
 						name : 'isFromAllUsers',
 						listeners : {
@@ -130,6 +132,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 						reference : 'cbActive',
 						name : 'showActive',
 						checked : true,
+						labelWidth : 50,
 						flex : 1,
 						listeners : {
 							change : 'onInvoiceActiveSelect'
@@ -144,6 +147,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					inputValue : 1,
 					uncheckedValue : 0,
 					labelWidth : 72,
+					labelSeparator : '',
 					checked : false
 				},
 				items : [ {
@@ -167,7 +171,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				columnWidth : .15,
 				maxWidth : 150,
 				defaults : {
-					labelWidth : 60
+					labelWidth : 60,
+					labelSeparator : ''
 				},
 				items : [ {
 					xtype : 'numberfield',
@@ -212,7 +217,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				columnWidth : .15,
 				maxWidth : 150,
 				defaults : {
-					labelWidth : 60
+					labelWidth : 60,
+					labelSeparator : ''
 				},
 				items : [ {
 					xtype : 'numberfield',
@@ -256,7 +262,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				columnWidth : .15,
 				maxWidth : 150,
 				defaults : {
-					labelWidth : 60
+					labelWidth : 60,
+					labelSeparator : ''
 				},
 				items : [ {
 					xtype : 'numberfield',
@@ -280,7 +287,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				columnWidth : .18,
 				maxWidth : 210,
 				defaults : {
-					labelWidth : 95
+					labelWidth : 95,
+					labelSeparator : ''
 				},
 				items : [ {
 					xtype : 'datefield',
