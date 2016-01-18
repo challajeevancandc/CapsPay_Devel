@@ -102,6 +102,11 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	public <T> T  getEntityById(Class<T> entity, Integer id) {
 		return entityManager.find(entity, id);
 	}
+	
+	@Override
+	public <T> T  getEntityById(Class<T> entity, Long id) {
+		return entityManager.find(entity, id);
+	}
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;

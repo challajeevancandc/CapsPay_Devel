@@ -74,6 +74,9 @@ public class BatchDaoImpl implements BatchDao {
 	public List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) {
 		logger.info("BatchDaoImpl -> getBatchList");
 		List<BatchDto> batchDtoList = new ArrayList<BatchDto>();
+		if (batchStatus == "") {
+			batchStatus = null;
+		}
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
@@ -110,7 +113,47 @@ public class BatchDaoImpl implements BatchDao {
 		logger.info("BatchDaoImpl -> saveOrUpdateBatchDefault");
 		return entityManager.merge(batchDefault);
 	}
+	
+	@Override
+	public String getBatchStatus(Long batchId) {
+		logger.info("BatchDaoImpl -> getBatchStatus");
+		return sessionTemplate.selectOne("batchSqlMap.getBatchStatus", batchId);
+	}
+	
+	@Override
+	public void copyBatch(Long batchId, Long batchIdTo, Integer updateUser) {
+		logger.info("BatchDaoImpl -> copyBatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("batchIdTo", batchIdTo);
+		params.put("updateUser", updateUser);
+		sessionTemplate.insert("batchSqlMap.copyBatch", params);
+	}
 
+	@Override
+	public String checkRowInUse(Long batchId) {
+		logger.info("BatchDaoImpl -> checkRowInUse");
+		return sessionTemplate.selectOne("batchSqlMap.checkRowInUse", batchId);
+	}
+	
+	@Override
+	public void deleteOldPaBatchDefaults(Long batchId, Integer updateCount) {
+		logger.info("BatchDaoImpl -> deleteOldPaBatchDefaults");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateCount", updateCount);
+		sessionTemplate.update("batchSqlMap.deleteOldPaBatchDefaults", params);
+	}
+	
+	@Override
+	public void newBatchProc(Long batchId, Integer updateUser) {
+		logger.info("BatchDaoImpl -> newBatchProc");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.insert("batchSqlMap.newBatchProc", params);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

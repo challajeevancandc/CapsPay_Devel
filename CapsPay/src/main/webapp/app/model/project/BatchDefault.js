@@ -18,7 +18,8 @@ Ext.define('CapsPay.model.project.BatchDefault', {
 			},
 			{
 				name : 'shootDate',
-				type : 'string'
+				type : 'string'/*,
+				dateFormat : 'm/d/Y - D'*/
 			},
 			{
 				name : 'workZone',

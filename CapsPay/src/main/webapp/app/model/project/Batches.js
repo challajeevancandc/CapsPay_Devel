@@ -221,7 +221,10 @@ Ext.define('CapsPay.model.project.Batches', {
 			},
 			
 			
-			
+			{
+				name : 'isCopyCommand',
+				type : 'boolean'
+			},
 			{
 				name : 'employeeName',
 				type : 'string',

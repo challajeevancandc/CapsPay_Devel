@@ -77,6 +77,11 @@ public class BatchDto implements Serializable {
 	private Integer isAdjustment;
 
 	private List<BatchDefaultDto> batchDefaultDtoList;
+	
+	private Boolean isCopyCommand = false;
+	private Long batchIdTo;
+	private String comboDesc;
+	private String message;
 
 	public Long getBatchId() {
 		return batchId;
@@ -548,6 +553,38 @@ public class BatchDto implements Serializable {
 
 	public void setBatchDefaultDtoList(List<BatchDefaultDto> batchDefaultDtoList) {
 		this.batchDefaultDtoList = batchDefaultDtoList;
+	}
+
+	public Boolean getIsCopyCommand() {
+		return isCopyCommand;
+	}
+
+	public void setIsCopyCommand(Boolean isCopyCommand) {
+		this.isCopyCommand = isCopyCommand;
+	}
+
+	public Long getBatchIdTo() {
+		return batchIdTo;
+	}
+
+	public void setBatchIdTo(Long batchIdTo) {
+		this.batchIdTo = batchIdTo;
+	}
+
+	public String getComboDesc() {
+		return comboDesc;
+	}
+
+	public void setComboDesc(String comboDesc) {
+		this.comboDesc = comboDesc;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
 	}
 
 }

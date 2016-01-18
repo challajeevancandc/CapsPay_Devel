@@ -1,5 +1,7 @@
 package com.capspay.service.projects.impl;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -14,7 +16,9 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
+import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.model.projects.Batch;
+import com.capspay.model.projects.BatchDefault;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
 import com.capspay.utils.ApplicationConstants;
@@ -80,44 +84,147 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 
 	@Override
-	public BatchDto saveOrUpdateBatch(BatchDto batchDto) {
+	public BatchDto saveOrUpdateBatch(BatchDto batchDto) throws Exception {
 		logger.info("BatchServiceImpl -> saveOrUpdateBatch");
-		
-		Batch batch = new Batch();
-		
-		BeanUtils.copyProperties(batchDto, batch);
-		if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
-			batch.setBatchId(null);
-			batch.setUpdateCount(0);
-		} else {
-			batch.setUpdateCount(batchDto.getUpdateCount() + 1);
-		}
+		try {
+			Batch batch = new Batch();
 
-		batch.setUpdateDatetime(new Date());
-		batch = batchDao.saveOrUpdateBatch(batch);
-
-		/*if (batchDto.getBatchDefaultDto() != null) {
-			BatchDefault batchDefault = new BatchDefault();
-			BeanUtils.copyProperties(batchDto.getBatchDefaultDto(), batchDefault);
-			if (batchDefault.getBatchDefaultId() == null || batchDefault.getBatchDefaultId() <= 0) {
-				batchDefault.setBatchDefaultId(null);
+			String comboDesc = "";
+			boolean batchCreated = false;
+			
+			if (batchDto.getIsCopyCommand()) {
+				String status = (String) this.batchDao.getBatchStatus(batchDto.getBatchIdTo());
+				if ((status == null) || (status.isEmpty())) {
+					status = ApplicationConstants.EMPTY_STRING;
+				}
+				
+				if (status.equalsIgnoreCase("open")) {
+					//new batch row was inserted, now copy details
+					this.batchDao.copyBatch(batchDto.getBatchId(), batchDto.getBatchIdTo(), batchDto.getUpdateUser());
+				} else {
+					batchDto.setUpdateCount(-1);
+					batchDto.setMessage("Error: You cannot copy timecards into a batch that is not Open");
+					return batchDto;
+				}
+			} else {
+				if (batchDto.getBatchId() != null && batchDto.getBatchId() > 0) {
+					batch = getEntityById(Batch.class, batchDto.getBatchId());
+					checkConcurrencyControl(batch.getUpdateCount(), batchDto.getUpdateCount());
+				}
+				
+				if (batchDto.getOfficeInvoiceId() == null) {
+					batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
+				}
+				BeanUtils.copyProperties(batchDto, batch);
+				
+				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
+					// insert row
+					batch.setBatchId(null);
+					Date todaysDate = new Date();
+				    DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+				    String payDate = df.format(todaysDate);
+					batch.setPayDate(payDate);
+					batch.setUpdateCount(0);
+					batch.setUpdateCount(0);
+					batch.setUpdateDatetime(new Date());
+					batch = batchDao.saveOrUpdateBatch(batch);
+					
+					if (batch.getBatchId() > 0) {
+						BeanUtils.copyProperties(batch, batchDto);
+						batchCreated = true;
+						comboDesc = ApplicationConstants.EMPTY_STRING + batchDto.getBatchId();
+						try {
+							comboDesc = comboDesc + " - " + batchDto.getWorkStartDate() + " - " + leftStr(batchDto.getBatchDescription(), 10);
+						} catch (Exception e) {
+							e.printStackTrace();
+						}
+						batchDto.setComboDesc(comboDesc);
+					}
+				} else {
+					// update or delete row
+					boolean okToUpdate = true;
+					if (batchDto.getDeleted() == 1) {
+						String inUse = (String) this.batchDao.checkRowInUse(batchDto.getBatchId());
+						if ((inUse == null) || (inUse.length() == 0)) {
+							okToUpdate = true;
+						} else {
+							batchDto.setUpdateCount(-2);
+							batchDto.setMessage("Cannot delete batch - it has timecards");
+							okToUpdate = false;
+							return batchDto;
+						}
+					}
+					
+					if (okToUpdate) {
+						if ((batchDto.getBatchStatus() == null) || (batchDto.getBatchStatus().length() == 0)) {
+							batch.setBatchStatus("Open");
+						}
+						batch.setUpdateCount(batchDto.getUpdateCount() + 1);
+						batch.setUpdateDatetime(new Date());
+						batch = batchDao.saveOrUpdateBatch(batch);
+						
+						BeanUtils.copyProperties(batch, batchDto);
+					}
+				}
+				
+				//if batch inserted or updated, insert/update defaults
+				if (batchDto.getBatchDefaultDtoList() != null && !batchDto.getBatchDefaultDtoList().isEmpty()) {
+					for (BatchDefaultDto defaultDto : batchDto.getBatchDefaultDtoList()) {
+						BatchDefault batchDefault = new BatchDefault();
+						BeanUtils.copyProperties(defaultDto, batchDefault);
+						if (batchDefault.getBatchDefaultId() == null || batchDefault.getBatchDefaultId() <= 0) {
+							//insert row
+							batchDefault.setBatchDefaultId(null);
+							batchDefault.setDeleted(0);
+							batchDefault.setUpdateCount(batchDto.getUpdateCount());
+							batchDefault.setUpdateDatetime(new Date());
+							batchDefault.setUpdateUser(batchDto.getUpdateUser());
+							batchDefault = this.batchDao.saveOrUpdateBatchDefault(batchDefault);
+//							if (batchDefault.getBatchDefaultId() > 0) {
+//								BeanUtils.copyProperties(batchDefault, defaultDto);
+//							}
+						} else {
+							// update or delete row
+							batchDefault.setDeleted(0);
+							batchDefault.setUpdateCount(batchDto.getUpdateCount());
+							batchDefault.setUpdateDatetime(new Date());
+							batchDefault.setUpdateUser(batchDto.getUpdateUser());
+							batchDefault = this.batchDao.saveOrUpdateBatchDefault(batchDefault);
+							
+						}
+						BeanUtils.copyProperties(batchDefault, defaultDto);
+					}
+					
+				}
+				
+				this.batchDao.deleteOldPaBatchDefaults(batchDto.getBatchId(), batchDto.getUpdateCount());
+				if (batchCreated) {
+					this.batchDao.newBatchProc(batchDto.getBatchId(), batchDto.getUpdateUser());
+				}
 			}
-			batchDefault.setUpdateCount(batch.getUpdateCount());
-			batchDefault.setDeleted(batch.getDeleted());
-
-			batchDefault.setBatchId(batch.getBatchId());
-			batchDefault.setUpdateDatetime(new Date());
-			batchDefault.setUpdateUser(batch.getUpdateUser());
-
-			batchDefault = batchDao.saveOrUpdateBatchDefault(batchDefault);
-
-		}*/
-
-		BeanUtils.copyProperties(batch, batchDto);
-		return batchDto;
-
+			return batchDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
+	private String leftStr(String s, int n) {
+		String tempStr = "";
+		if (s == null) {
+			tempStr = "";
+		} else {
+			if (s.length() < n) {
+				tempStr = s;
+			} else {
+				try {
+					tempStr = s.substring(0, n);
+				} catch (Exception e) {}
+			}
+		}
+		return tempStr;
+	}
+	
 	public void setBatchDao(final BatchDao batchDao) {
 		this.batchDao = batchDao;
 	}
