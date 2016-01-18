@@ -32,7 +32,7 @@ Ext.define('CapsPay.model.eor.EorEmployee', {
 		name : 'corporation',
 		type : 'string'
 	}, {
-		name : 'address',
+		name : 'fullAddress',
 		type : 'string'
 	}
 	]

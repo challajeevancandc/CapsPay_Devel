@@ -314,7 +314,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var me = this;
 						var form = me.lookupReference('hourcardForm');
 						if(me.isValidContent() && form.isValid()) {
-							var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecard');
+							var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 							 if(me.lookupReference('workLocationCombo').getSelectedRecord()) {
 								 hourcardGross.set('geoCode' , me.lookupReference('workLocationCombo').getSelectedRecord().get('geocode'));
 								 hourcardGross.set('workLocation' , me.lookupReference('workLocationCombo').getSelectedRecord().get('locationCode'));
@@ -717,12 +717,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.lookupReference('employeePanel').loadRecord(selectedRecord);
 					},
 					
+					getEmployeeDetails : function(eorEmployeeId) {
+						
+					},
+					
+					loadEmployeeSearchData : function() {
+						
+					},
+					
 					onHourTimecardSelect : function(view, selectedRecord, item, index, event) {
 						if(selectedRecord != undefined) {
 							var me = this;
 							me.lookupReference('updateButton').enable();
 							me.lookupReference('deleteButton').enable();
-							var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecard');
+							var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 							Ext.apply(hourcardGrossRecord.data, selectedRecord.getData());
 							hourcardGrossRecord.set('workStartDate',Ext.util.Format.date(hourcardGrossRecord.get('workStartDate'), 'm/d/Y'));
 							hourcardGrossRecord.set('workEndDate',Ext.util.Format.date(hourcardGrossRecord.get('workEndDate'), 'm/d/Y'));
