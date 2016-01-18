@@ -146,6 +146,70 @@
     
     </select>
     
+     <select id="fetchHourTimecardFromBatch" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HourTimecardDto">
+     
+		SELECT  tch.batch_id AS batchId,
+		        tch.project_employee_id AS projectEmployeeId,
+		        tch.occupation_id AS occupationId,
+		        tch.timecard_header_id AS timecardHeaderId,
+		        tcha.timecard_header_adjustment_id AS timecardHeaderAdjustmentId,
+		        tcha.is_negative_adjustment AS isNegativeAdjustment,
+		        tcha.is_adjust_billing AS isAdjustBilling,
+		        tcha.is_adjust_eor AS isAdjustEOR,
+		        tcha.is_void_check AS isVoidCheck,
+		        tcha.is_adjust_orig_geocode AS isAdjustOrigGeocode,
+		        tcha.is_adjust_pending_eor_tax AS isAdjustPendingEORTax,
+		        tch.resident_geocode AS residentGeocode,
+		        tch.work_period_d AS workPeriodDay,
+		        tch.work_period_w AS workPeriodWeek,
+		        tch.work_period_bw AS workPeriodByWeek,
+		        tch.work_period_sm AS workPeriodSemiMonth,
+		        tch.work_period_m AS workPeriodMonth,
+		        tch.work_period_q AS workPeriodQuarter,
+		        tch.work_period_sa AS workPeriodSemiAnnual,
+		        tch.work_period_a AS workPeriodAnnual,
+		        tch.check_memo AS checkMemo,
+		        IIF(emp_type.employee_type = 'CORP', 1, 0) AS isCorp,
+		        eor.employee_type_id AS employeeTypeId,
+		        tch.is_flagged AS isFlagged,
+		        tch.is_deleted AS deleted,
+		        tch.update_count AS updateCount,
+		        tch.updated_on AS updateDatetime,
+		        tch.updated_by AS updateUser,
+		        ssu.user_id AS userId,
+		        tch.is_cfwt_exempt AS isCfwtExempt,
+		        tch.is_sick_time_accrual AS isSickTimeAccrual
+		FROM    CapsPay.tc_timecard_header tch
+		        INNER JOIN CapsPay.em_project_employee epe ON tch.project_employee_id = epe.project_employee_id
+		                                                      AND epe.is_deleted = 0
+		        INNER JOIN CapsPay.em_employee eme ON epe.employee_id = eme.employee_id
+		                                              AND eme.is_deleted = 0
+		        INNER JOIN CapsPay.eo_eor_employee eor ON eor.eor_employee_id = eme.eor_employee_id
+		        INNER JOIN CapsPay.pa_batch pb ON tch.batch_id = pb.batch_id
+		                                          AND pb.is_deleted = 0
+		        LEFT JOIN CapsPay.sys_security_user ssu ON ssu.security_user_id = tch.updated_by
+		        INNER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
+		        LEFT JOIN CapsPay.Aa_Employee_Type emp_type ON emp_type.Employee_Type_Id = eor.Employee_Type_Id
+		WHERE   tch.batch_id = #{batchId}
+		        AND ( eme.last_name ${sign} #{lastName}
+		              OR ( eme.last_name = #{lastName} AND eme.first_name ${sign} #{firstName})
+		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn ${sign} #{ssn} )
+		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn})
+				    AND ISNULL(tcha.Start_Of_Week, pb.work_start_date) ${sign} #{startOfWeek})
+		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn}
+				    AND COALESCE(tch.start_of_week, pb.work_start_date) = #{startOfWeek})
+		            )
+		        AND tch.is_deleted = 0
+		        AND tch.timecard_type_id = 5
+		        AND tcha.is_negative_adjustment = 0
+		ORDER BY eme.last_name,
+		        eme.first_name,
+		        eme.ssn,
+		        COALESCE(tch.start_of_week, pb.work_start_date);
+		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY     
+		
+     </select>
+    
     <!-- <select id="getProjectNameById" parameterType="java.lang.Integer" resultType="java.lang.String">
 		
 		SELECT  t1.proj_name AS projName
@@ -161,7 +225,6 @@
 		FROM    CapsPay.pa_batch pb
 		WHERE   pb.batch_id = #{batchId}  
 		        AND pb.is_deleted = 0; 
-    
     </select>
     
     <select id="checkIsSickTimeAccrual" parameterType="java.lang.Long" resultType="java.lang.Integer">
@@ -170,8 +233,6 @@
 		FROM    capspay.cl_project cp
 		        LEFT JOIN capspay.pa_batch pb ON cp.project_id = pb.project_id
 		WHERE   pb.batch_id = #{batchId}    
-		
-    
     </select> -->
     
     </mapper>

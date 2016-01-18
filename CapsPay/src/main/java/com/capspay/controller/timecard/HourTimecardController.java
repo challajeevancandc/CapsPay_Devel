@@ -1,9 +1,7 @@
 package com.capspay.controller.timecard;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,8 +55,9 @@ public class HourTimecardController extends ErrorHandlingController {
 	HourTimecardDto fetchHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception {
 		logger.info("HourTimecardController -> fetchHourTimecardFromBatch");
 		try {
-			HourTimecardDto hourTimecardDto = new HourTimecardDto();
-			//Type is either first, prev, next, last
+//			HourTimecardDto hourTimecardDto = new HourTimecardDto();
+			
+			/*//Type is either first, prev, next, last
 			String sign = ">"; //Default for next
 			String orderBy = "ASC"; //Default for next
 			if("prev".equals(type)) {
@@ -87,7 +86,8 @@ public class HourTimecardController extends ErrorHandlingController {
 			} else {
 				hourTimecardDto.setMessage("No more rows in the batch.");
 			}
-			return hourTimecardDto;
+			return hourTimecardDto;*/
+			return this.hourTimecardService.fetchHourTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
 		} catch (Exception e) {
 			throw e;
 		}
