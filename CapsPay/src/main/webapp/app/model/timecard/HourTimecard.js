@@ -7,38 +7,43 @@
 Ext.define('CapsPay.model.timecard.HourTimecard', {
 	extend : 'Ext.data.Model',
 	fields : [ {
-		name : 'startOfWeek',
-		type : 'string'
-	}, {
-		name : 'workStartDate',
-		type : 'string'
-	}, {
-		name : 'workEndDate',
-		type : 'string'
-	}, {
-		name : 'timecardGrossId',
-		type : 'int'
-	}, {
 		name : 'timecardHeaderId',
 		type : 'int'
 	}, {
-		name : 'timecardDayId',
+		name : 'eorId',
 		type : 'int'
 	}, {
-		name : 'workLocation',
+		name : 'clientId',
+		type : 'int'
+	}, {
+		name : 'clientType',
 		type : 'string'
 	}, {
-		name : 'workState',
+		name : 'projectId',
+		type : 'int'
+	}, {
+		name : 'projectName',
 		type : 'string'
 	}, {
-		name : 'locationId',
+		name : 'batchId',
 		type : 'int'
 	}, {
-		name : 'isSickTimeAccrual',
+		name : 'batchType',
+		type : 'string'
+	}, {
+		name : 'projectEmployeeId',
 		type : 'int'
 	}, {
-		name : 'multiplier',
-		defaultValue : 100,
+		name : 'checkMemo',
+		type : 'string'
+	}, {
+		name : 'employeeTypeId',
+		type : 'int'
+	}, {
+		name : 'flagged',
+		type : 'int'
+	}, {
+		name : 'employeeId',
 		type : 'int'
 	}, {
 		name : 'contractId',
@@ -68,88 +73,61 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 		name : 'occupationDescription',
 		type : 'string'
 	}, {
-		name : 'isHideRate',
+		name : 'wcompTypeCode',
+		type : 'string'
+	}, {
+		name : 'lastName',
+		type : 'string'
+	}, {
+		name : 'firstName',
+		type : 'string'
+	}, {
+		name : 'ssn',
+		type : 'string'
+	}, {
+		name : 'eorEmployeeId',
 		type : 'int'
 	}, {
-		name : 'isOverrideSickTimeHours',
-		type : 'int'
+		name : 'fullAddress',
+		type : 'string'
 	}, {
-		name : 'calculateRate',
-		type : 'float'
+		name : 'employeeTypeName',
+		type : 'string'
+	}, {
+		name : 'corporationName',
+		type : 'string'
 	}, {
 		name : 'payRate',
 		type : 'float'
 	}, {
+		name : 'rateUnits',
+		type : 'string'
+	}, {
 		name : 'hourlyPayRate',
+		type : 'float'
+	}, {
+		name : 'isPayPremiumOT',
+		type : 'int'
+	}, {
+		name : 'otPremiumBasedOn',
 		type : 'float'
 	}, {
 		name : 'hourlyOTRate',
 		type : 'float'
 	}, {
-		name : 'guaranteeHours',
-		type : 'float'
-	}, {
-		name : 'payUnits',
-		type : 'float'
-	}, {
-		name : 'payTypeId',
+		name : 'locationId',
 		type : 'int'
 	}, {
-		name : 'payTypeCode',
+		name : 'timecardType',
 		type : 'string'
 	}, {
-		name : 'payType',
+		name : 'prevTimecardType',
 		type : 'string'
 	}, {
-		name : 'payTypeDescription',
+		name : 'workStartWeek',
 		type : 'string'
 	}, {
-		name : 'scale',
-		type : 'float'
-	}, {
-		name : 'payAmount',
-		type : 'float'
-	}, {
-		name : 'isOverridePayAmount',
-		type : 'int'
-	}, {
-		name : 'pensionHours',
-		type : 'float'
-	}, {
-		name : 'sickTimeHours',
-		type : 'float'
-	}, {
-		name : 'actualWorkHours',
-		type : 'float'
-	}, {
-		name : 'tk1Value',
-		type : 'string'
-	}, {
-		name : 'tk2Value',
-		type : 'string'
-	}, {
-		name : 'tk3Value',
-		type : 'string'
-	}, {
-		name : 'tk4Value',
-		type : 'string'
-	}, {
-		name : 'tk5Value',
-		type : 'string'
-	}, {
-		name : 'tk6Value',
-		type : 'string'
-	}, {
-		name : 'tk7Value',
-		type : 'string'
-	}, {
-		name : 'tk8Value',
-		type : 'string'
-	}, {
-		name : 'tk9Value',
-		type : 'string'
-	}, {
-		name : 'tk10Value',
+		name : 'dueDate',
 		type : 'string'
 	}, {
 		name : 'clientProductionJobNumberId',
@@ -158,64 +136,26 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 		name : 'productionJobNumber',
 		type : 'string'
 	}, {
-		name : 'workZoneId',
-		type : 'int'
-	}, {
-		name : 'workZone',
+		name : 'batchStatus',
 		type : 'string'
 	}, {
-		name : 'isProduction',
-		type : 'int'
+		name : 'isCwftExempt',
+		type : 'int'  
+	},{
+		name : 'isCfwtExemptForBatch',
+		type : 'int'  
 	}, {
-		name : 'voucherNumber',
-		type : 'string'
+		name : 'isSickTimeAccrual',
+		type : 'int' 
+	},{
+		name : 'isSickTimeAccrualForProject',
+		type : 'int' 
 	}, {
-		name : 'workStatusId',
-		type : 'int'
-	}, {
-		name : 'workStatus',
-		type : 'string'
-	}, {
-		name : 'day',
-		type : 'int'
-	}, {
-		name : 'isMultiple',
-		defaultValue : 0,
-		type : 'int'
-	}, {
-		name : 'isUsage',
-		defaultValue : 0,
-		type : 'int'
-	}, {
-		name : 'isVacation',
-		defaultValue : 0,
-		type : 'int'
-	}, {
-		name : 'isHoliday',
-		defaultValue : 0,
-		type : 'int'
-	}, {
-		name : 'isTaxable',
-		defaultValue : 0,
-		type : 'int'
-	}, {
-		name : 'isCompable',
-		defaultValue : 0,
-		type : 'int'
-	}, {
-		name : 'isBillable',
-		defaultValue : 0,
-		type : 'int'
-	}, {
-		name : 'isActualWork',
-		defaultValue : 0,
+		name : 'isVacationAccrual',
 		type : 'int'
 	}, {
 		name : 'expenseLocation',
 		type : 'string'
-	}, {
-		name : 'isCwftExempt',
-		type : 'int'
 	}, {
 		name : 'updateCount',
 		type : 'int'
@@ -225,6 +165,15 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 	}, {
 		name : 'updateUser',
 		type : 'string'
+	}, {
+		name : 'projectLocationId',
+		type : 'int'
+	}, {
+		name : 'homeDivision',
+		type : 'string'
+	}, {
+		name : 'isCorp',
+		type : 'int'
 	} ]
 
 });

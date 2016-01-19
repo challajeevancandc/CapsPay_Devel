@@ -80,23 +80,6 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("startOfWeek",startOfWeek);
 		params.put("sign",sign);
 		params.put("orderBy",orderBy);
-		
-		
-		
-		
-		
-		
-		
-		
-		
-		
-		params.put("batchId", batchId);
-		params.put("timecardHeaderId", timecardHeaderId);
-		params.put("lastName", lastName);
-		params.put("firstName", firstName);
-		params.put("ssn", ssn);
-		params.put("startOfWeek", startOfWeek);
-		params.put("type", type);
 		return sessionTemplate.selectOne("hourTimecardSqlMap.fetchHourTimecardFromBatch", params);
 	}
 	

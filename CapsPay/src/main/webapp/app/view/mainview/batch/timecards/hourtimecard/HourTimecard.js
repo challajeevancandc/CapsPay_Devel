@@ -266,6 +266,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													hidden : true,
 													width : 205,
 													format : 'm/d/Y',
+													reference : 'startOfWeekField',
 													name : 'startOfWeek'
 												},{
 													xtype : 'datefield',
@@ -467,6 +468,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												fieldLabel : 'CWFT Exempt',
 												inputValue : 1,
 												uncheckedValue : 0,
+												reference : 'isCwftExemptCheckBox',
 												name : 'isCwftExempt'
 											}, {
 												xtype : 'checkbox',
@@ -620,6 +622,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												width : 150,
 												labelWidth : 90,
 												fieldLabel : 'Pension Hours',
+												reference : 'pensionHoursField',
 												name : 'pensionHours'
 											},{
 												xtype : 'customnumberfield',
@@ -636,6 +639,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												labelWidth : 100,
 												fieldLabel : 'Expense Location',
 												maxLength : 50,
+												reference : 'expenseLocationField',
 												name : 'expenseLocation'
 											}]
 										},{
@@ -653,32 +657,33 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														labelSeparator : '',
 														labelAlign : 'top',
 														margin : '0 5 0 0',
+														style : 'border-color:red',
 														width : 80
 													},
 													items : [{
 														xtype : 'textfield',
 														fieldLabel : 'TK1',
-														reference : 'tk1',
+														reference : 'tk1Name',
 														name : 'tk1Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK2',
-														reference : 'tk2',
+														reference : 'tk2Name',
 														name : 'tk2Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK3',
-														reference : 'tk3',
+														reference : 'tk3Name',
 														name : 'tk3Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK4',
-														reference : 'tk4',
+														reference : 'tk4Name',
 														name : 'tk4Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK5',
-														reference : 'tk5',
+														reference : 'tk5Name',
 														name : 'tk5Value'
 													}]
 												},{
@@ -688,32 +693,33 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														labelSeparator : '',
 														labelAlign : 'top',
 														margin : '0 5 0 0',
+														style : 'border-color:red',
 														width : 80
 													},
 													items : [{
 														xtype : 'textfield',
 														fieldLabel : 'TK6',
-														reference : 'tk6',
+														reference : 'tk6Name',
 														name : 'tk6Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK7',
-														reference : 'tk7',
+														reference : 'tk7Name',
 														name : 'tk7Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK8',
-														reference : 'tk8',
+														reference : 'tk8Name',
 														name : 'tk8Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK9',
-														reference : 'tk9',
+														reference : 'tk9Name',
 														name : 'tk9Value'
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK10',
-														reference : 'tk10',
+														reference : 'tk9Name',
 														name : 'tk10Value'
 													}]
 												}]
@@ -828,6 +834,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													    maxLength : 1,
 													    maxValue : 8,
 														fieldLabel : 'Day',
+														reference : 'dayField',
 														name : 'day'
 													}]
 												}]
@@ -966,70 +973,80 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									text : 'TK1',
 									dataIndex : 'tk1Value',
 									sortable : false,
-									hidden : true,
+									//hidden : true,
+									reference : 'tk1Column',
 									width : 100
 								},
 								{
 									text : 'TK2',
 									dataIndex : 'tk2Value',
 									sortable : false,
-									hidden : true,
+									//hidden : true,
+									reference : 'tk2Column',
 									width : 100
 								},
 								{
 									text : 'TK3',
 									dataIndex : 'tk3Value',
 									sortable : false,
-									hidden : true,
+									//hidden : true,
+									reference : 'tk3Column',
 									width : 100
 								},
 								{
 									text : 'TK4',
 									dataIndex : 'tk4Value',
 									sortable : false,
-									hidden : true,
+									//hidden : true,
+									reference : 'tk4Column',
 									width : 100
 								},
 								{
 									text : 'TK5',
 									dataIndex : 'tk5Value',
 									sortable : false,
-									hidden : true,
+									//hidden : true,
+									reference : 'tk5Column',
 									width : 100
 								},
 								{
 									text : 'TK6',
 									dataIndex : 'tk6Value',
 									sortable : false,
-									hidden : true,
+									//hidden : true,
+									reference : 'tk6Column',
 									width : 100
 								},
 								{
 									text : 'TK7',
 									dataIndex : 'tk7Value',
 									sortable : false,
-									hidden : true,
+									//hidden : true,
+									reference : 'tk7Column',
 									width : 100
 								},
 								{
 									text : 'TK8',
 									dataIndex : 'tk8Value',
 									sortable : false,
-									hidden : true,
+									//hidden : true,
+									reference : 'tk8Column',
 									width : 100
 								},
 								{
 									text : 'TK9',
 									dataIndex : 'tk9Value',
 									sortable : false,
-									hidden : true,
+									//hidden : true,
+									reference : 'tk9Column',
 									width : 100
 								},
 								{
 									text : 'TK10',
 									dataIndex : 'tk10Value',
 									sortable : false,
-									hidden : true,
+									//hidden : true,
+									reference : 'tk10Column',
 									width : 100
 								},
 								{
