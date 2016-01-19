@@ -88,21 +88,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onJobTitleSelect : function(combo, record) {
 						var me= this;
-						/*if ((currPcPayCardGrossRow != null) 
-								&& (currPcPayCardGrossRow.getCalcRate() != null) 
-								&& (currPcPayCardGrossRow.getCalcRate().doubleValue() > 0)) {
-									negRate.setValue(currPcPayCardGrossRow.getCalcRate());
-								} else {
-									if(row.getOccCode().equals(maintShell.getCurrPaycard().getOccCode()))
-										negRate.setValue(maintShell.getCurrPaycard().getPayRate());
-									else
-										negRate.setValue(row.getScaleRate());
-								}*/
-						if(record.get('occupationCode') == me.hourcardHeaderDetail.occupationCode) {
-							me.lookupReference('calculateRateField').setValue(me.hourcardHeaderDetail.payRate);
+						var selectedHourcardGross = me.lookupReference('hourcardGrid').getSelection()[0];
+						if(selectedHourcardGross != undefined && selectedHourcardGross.get('calculateRate') != null && parseFloat(selectedHourcardGross.get('calculateRate')) > 0) {
+							me.lookupReference('calculateRateField').setValue(selectedHourcardGross.get('calculateRate'));
 						} else {
-							me.lookupReference('calculateRateField').setValue(me.hourcardHeaderDetail.scaleRate);
+							if(record.get('occupationCode') == me.hourcardHeaderDetail.occupationCode) {
+								me.lookupReference('calculateRateField').setValue(me.hourcardHeaderDetail.payRate);
+							} else {
+								me.lookupReference('calculateRateField').setValue(record.get("scaleRate"));
+							}
 						}
+						
 						var payAmountField = me.lookupReference('payAmountField');
 						payAmountField.setValue(me.calculatePayAmount(me.lookupReference('calculateRateField'), me.lookupReference('scaleField'), me.lookupReference('payUnitsField')));
 					},
@@ -691,13 +687,56 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							 payTypeStore.load(function(records, operation, success) {
 								 if(success && operation._response.responseText != '') {
 									var payTypeRecord = Ext.decode(operation._response.responseText);
-									if(payTypeRecord) {
+									if(payTypeRecord[0] != undefined) {
 										me.payTypeInformation = payTypeRecord[0];
 										me.lookupReference('payTypeIdTxtField').setValue(payTypeRecord[0].payTypeId);
 										me.lookupReference('payTypeTxtField').setValue(payTypeRecord[0].payType);
 										me.lookupReference('payTypeDescription').setValue(payTypeRecord[0].description);
+										
+										me.lookupReference('scaleField').setValue(payTypeRecord[0].scale);
+										var overrideAmountField = me.lookupReference('overrideAmountCheckBox');
+										var isOverrideAmount = overrideAmountField.getValue();
+										if(!isOverrideAmount) {
+											payAmountField.setValue(me.calculatePayAmount(me.lookupReference('calculateRateField'), me.lookupReference('scaleField'), me.lookupReference('payUnitsField')));
+										} else {
+											me.lookupReference('calculateRateField').setValue(me.calculateRateAmount(me.lookupReference('scaleField'),me.lookupReference('payUnitsField'),me.lookupReference('payAmountField') ));
+										}
+										
+										if(payTypeRecord[0].isFringeable == 1) {
+											me.lookupReference('pensionHoursField').enable();
+										} else {
+											me.lookupReference('pensionHoursField').disable();
+										}
+										
+										if(payTypeRecord[0].isShowLocation == 1) {
+											me.lookupReference('expenseLocationField').show();
+										} else {
+											me.lookupReference('expenseLocationField').hide();
+											me.lookupReference('expenseLocationField').setValue('');
+										}
+										
+										if(me.lookupReference('sickTimeAccrualCheckBox').getValue() && payTypeRecord[0].isSickTimeAccrual == 1) {
+											me.lookupReference('sickTimeHoursField').show();
+											Helper.getIsMasterAdmin() ? me.lookupReference('overrideSickTimeHours').show() : me.lookupReference('overrideSickTimeHours').hide();
+										} else {
+											me.lookupReference('sickTimeHoursField').hide();
+											 me.lookupReference('overrideSickTimeHours').hide();
+										}
+									} else {
+										var msg = "This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.";
+										if(sessionStorage.getItem("tc_forceNoFringeCalculation") == 0 && me.isEnableFringes) {
+											msg = "This Pay Type is not a valid Employee Fringe. Please enter a valid Employee Fringe Type.";
+										}
+										Helper.showMessage('Information', msg, null, Ext.MessageBox.INFO);
+										me.lookupReference('payTypeIdTxtField').setValue('');
+										me.lookupReference('payTypeTxtField').setValue('');
+										me.lookupReference('payTypeDescription').setValue("");
+										me.lookupReference('payTypeTxtField').focus();
+										
 									}
 								 }
+
+									me.lookupReference('overrideSickTimeHours').getValue() ? me.lookupReference('sickTimeHoursField').enable() : me.lookupReference('sickTimeHoursField').disable() ;
 							 });
 						 }
 						
