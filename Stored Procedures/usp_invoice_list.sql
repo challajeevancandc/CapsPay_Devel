@@ -101,12 +101,8 @@ AS
                            AND (@p_Pay_Date_From IS NULL
                                  OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
                            AND ((@p_Ig_Status IS NULL
-                                 AND @p_show_active = 1)
-                                 OR iif(ig.is_sent_to_accounting = 0
-                                        AND ig.is_checks_printed = 1
-                                        AND ig.is_on_hold = 1, ig.status + '-cp(H)', iif(ig.is_sent_to_accounting = 0
-                                                                                         AND ig.is_checks_printed = 1
-                                                                                         AND ig.is_on_hold = 0, ig.[status] + '-cp', ig.[status])) = @p_Ig_Status)
+                                 AND @p_show_active = 1 AND ig.Is_Sent_To_Accounting=0)
+                                 OR iif(ig.is_checks_printed = 1,IIF(ig.is_on_hold = 1, ig.[status] + '-cp(H)', ig.[status] + '-cp'), ig.[status]) = @p_Ig_Status)
                            AND (@p_batch_type IS NULL
                                  OR pb.batch_type = @p_batch_type)
 
@@ -148,12 +144,8 @@ AS
                            AND (@p_Pay_Date_From IS NULL
                                  OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
                            AND ((@p_Ig_Status IS NULL
-                                 AND @p_show_active = 1)
-                                 OR iif(ig.is_sent_to_accounting = 0
-                                        AND ig.is_checks_printed = 1
-                                        AND ig.is_on_hold = 1, ig.status + '-cp(H)', iif(ig.is_sent_to_accounting = 0
-                                                                                         AND ig.is_checks_printed = 1
-                                                                                         AND ig.is_on_hold = 0, ig.[status] + '-cp', ig.[status])) = @p_Ig_Status)
+                                 AND @p_show_active = 1 AND ig.Is_Sent_To_Accounting=0)
+                                 OR iif(ig.is_checks_printed = 1,IIF(ig.is_on_hold = 1, ig.[status] + '-cp(H)', ig.[status] + '-cp'), ig.[status]) = @p_Ig_Status)
                            AND (@p_batch_type IS NULL
                                  OR pb.batch_type = @p_batch_type)
                 ORDER BY ig.Invoice_Group_Id DESC OFFSET @p_PageOffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
