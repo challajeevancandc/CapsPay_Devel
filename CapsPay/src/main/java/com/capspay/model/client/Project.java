@@ -202,7 +202,7 @@ public class Project implements Serializable {
 	@Column(name = "Is_Internal_Use")
 	private int isInternalUse;
 
-	@Column(name = "Is_Session")
+	@Column(name = "Is_Other_Pay")
 	private int isSession;
 
 	@Column(name = "Is_Cfwt_Exempt")

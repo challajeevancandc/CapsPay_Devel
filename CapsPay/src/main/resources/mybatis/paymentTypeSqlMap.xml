@@ -18,7 +18,7 @@
 		        t1.is_vacation AS isVacation,
 		        t1.is_usage AS isUsage,
 		        t1.is_taxable AS isTaxable,
-		        t1.is_session AS isSession,
+		        t1.is_other_pay AS isSession,
 		        t1.is_multiple AS isMultiple,
 		        t1.is_misc AS isMisc,
 		        t1.is_holiday AS isHoliday,

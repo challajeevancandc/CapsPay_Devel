@@ -179,7 +179,7 @@
 			                    OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
 			        ) AS reportAuditId,
 			        COALESCE(t1.office_id, 1) AS officeId,
-			        COALESCE(t1.office_invoice_id, 1) AS officeInvoiceId,
+			        COALESCE(t1.invoice_office_id, 1) AS officeInvoiceId,
 			        t1.is_etc_batch isEtcBatch,
 			        t1.is_reviewed isReviewed,
 			        COALESCE(ig.invoice_group_id, '') AS invoiceGroupId
