@@ -39,12 +39,12 @@ public class BatchGrossCostCode implements Serializable {
 	@Column(name = "Htg_Pay_Code")
 	private String htgPayCode;
 
-/*	@Column(name = "g_Mult")
-	private int multiplier;*/
+	@Column(name = "g_Mult")
+	private int multiplier;
 
-/*	@Column(name = "Day_Number")
+	@Column(name = "Day_Number")
 	private String dayNumber;
-*/
+
 	@Column(name = "Day_Of_Week")
 	private String dayOfWeek;
 
@@ -150,21 +150,21 @@ public class BatchGrossCostCode implements Serializable {
 		this.htgPayCode = htgPayCode;
 	}
 
-/*	public int getMultiplier() {
+	public int getMultiplier() {
 		return multiplier;
 	}
 
 	public void setMultiplier(int multiplier) {
 		this.multiplier = multiplier;
-	}*/
+	}
 
-/*	public String getDayNumber() {
+	public String getDayNumber() {
 		return dayNumber;
 	}
 
 	public void setDayNumber(String dayNumber) {
 		this.dayNumber = dayNumber;
-	}*/
+	}
 
 	public String getDayOfWeek() {
 		return dayOfWeek;
