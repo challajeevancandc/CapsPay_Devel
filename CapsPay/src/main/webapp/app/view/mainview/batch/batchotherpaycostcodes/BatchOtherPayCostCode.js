@@ -58,10 +58,10 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'BatchExpenseCostCode Id',
+							text : 'BatchOtherPayCostCode Id',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'batchExpenseCostCodeId'
+							dataIndex : 'batchOtherPayCostCodeId'
 						}, {
 							text : 'Contract Id',
 							minWidth : 100,

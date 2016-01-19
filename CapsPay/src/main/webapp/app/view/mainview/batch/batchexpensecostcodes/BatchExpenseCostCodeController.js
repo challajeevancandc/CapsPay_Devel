@@ -250,7 +250,9 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		formFieldValues.batchId = batchHeaderCmb.getValue();
 		formFieldValues.contractId = contractNameCmb.getValue();
 		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
-		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		if (this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
+			formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
+		}
 		formFieldValues.occupationCode = this.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
 		formFieldValues.expenseCode = this.lookupReference('expenseDefinitionCmb').getRawValue();
 		formFieldValues.budget = this.lookupReference('budgetCmb').getRawValue();
