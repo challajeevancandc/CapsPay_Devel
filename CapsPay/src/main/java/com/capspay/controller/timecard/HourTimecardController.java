@@ -43,7 +43,7 @@ public class HourTimecardController extends ErrorHandlingController {
 	HourTimecardDto saveOrUpdateHourTimecard(@RequestBody HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HourTimecardController -> saveOrUpdateHourTimecard");
 		try {
-			hourTimecardDto = null;//hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			return hourTimecardDto;
 		} catch (Exception e) {
 			throw e;

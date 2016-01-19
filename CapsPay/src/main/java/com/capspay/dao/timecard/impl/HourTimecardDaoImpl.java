@@ -16,7 +16,11 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.projects.BatchDefaultsDto;
+import com.capspay.dto.projects.ProjectEmployeeDto;
+import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.HourTimecardGrossDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 
 @Repository
 public class HourTimecardDaoImpl implements HourTimecardDao {
@@ -83,24 +87,78 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		return sessionTemplate.selectOne("hourTimecardSqlMap.fetchHourTimecardFromBatch", params);
 	}
 	
-	/*@Override
-	public String getProjectNameById(Integer projectId) {
-		logger.info("HourTimecardDaoImpl -> getBatchDefaultsByBatchId");
-		return sessionTemplate.selectOne("hourTimecardSqlMap.getProjectNameById", projectId);
+	@Override
+	public Integer getEmployeeInfoByEmployeeId(Integer employeeId) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 	@Override
-	public Integer checkIsCfwtExcempt(Long batchId) {
-		logger.info("HourTimecardDaoImpl -> checkIsCfwtExcempt");
-		return sessionTemplate.selectOne("hourTimecardSqlMap.checkIsCfwtExcempt", batchId);
+	public Integer addUpdateEmployee(Integer clientId, Integer eorEmployeeId,String lastName, String firstName, String ssn, String updateUser, String wcompTypeCode) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 	@Override
-	public Integer checkIsSickTimeAccrual(Long batchId) {
-		logger.info("HourTimecardDaoImpl -> checkIsSickTimeAccrual");
-		return sessionTemplate.selectOne("hourTimecardSqlMap.checkIsSickTimeAccrual", batchId);
-	}*/
-	
+	public ProjectEmployeeDto getProjectEmployeeDetail(Integer employeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public ProjectEmployeeOccupationDto getOccupationDetail(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public ProjectEmployeeOccupationDto createNewOccupation(HourTimecardGrossDto hourTimecardGrossDto, ProjectEmployeeDto projectEmployeeDto) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public ProjectEmployeeDto addUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public ProjectEmployeeOccupationDto addUpdateOccupation(ProjectEmployeeOccupationDto occupationDto) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public TimecardHeaderDto addUpdateTimecardHeader(TimecardHeaderDto timecardHeaderDto) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public TimecardHeaderDto getTimecardHeaderDetail(Long timecardHeaderId) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public void addUpdateTimecardDay(HourTimecardGrossDto hourTimecardGross) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void addUpdateTimecardGross(HourTimecardGrossDto hourTimecardGross) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public List<HourTimecardGrossDto> getHourTimecardGrossList(Long timecardHeaderId) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+		
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -108,5 +166,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+	
 
 }
