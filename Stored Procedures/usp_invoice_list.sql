@@ -58,6 +58,9 @@ AS
           IF OBJECT_ID('tempdb..#tmp_ig_fringes') IS NOT NULL
             DROP TABLE #tmp_ig_fringes
 
+		IF OBJECT_ID('tempdb..#tmp_ig_batch_invoice') IS NOT NULL
+            DROP TABLE #tmp_ig_batch_invoice
+
           ----------------------------------
           --Filtered Invoice Groups Ids list
           CREATE TABLE #tmp_ig_list
@@ -100,9 +103,9 @@ AS
                                  OR ig.updated_by = @p_User_id)
                            AND (@p_Pay_Date_From IS NULL
                                  OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
-                           AND ((@p_Ig_Status IS NULL
-                                 AND @p_show_active = 1 AND ig.Is_Sent_To_Accounting=0)
-                                 OR iif(ig.is_checks_printed = 1,IIF(ig.is_on_hold = 1, ig.[status] + '-cp(H)', ig.[status] + '-cp'), ig.[status]) = @p_Ig_Status)
+                           AND (@p_Ig_Status IS NULL
+                                 OR (@p_show_active = 0 AND ig.Is_Sent_To_Accounting=0
+                                 AND iif(ig.is_checks_printed = 1,IIF(ig.is_on_hold = 1, ig.[status] + '-cp(H)', ig.[status] + '-cp'), ig.[status]) = @p_Ig_Status))
                            AND (@p_batch_type IS NULL
                                  OR pb.batch_type = @p_batch_type)
 
@@ -143,9 +146,9 @@ AS
                                  OR ig.updated_by = @p_User_id)
                            AND (@p_Pay_Date_From IS NULL
                                  OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
-                           AND ((@p_Ig_Status IS NULL
-                                 AND @p_show_active = 1 AND ig.Is_Sent_To_Accounting=0)
-                                 OR iif(ig.is_checks_printed = 1,IIF(ig.is_on_hold = 1, ig.[status] + '-cp(H)', ig.[status] + '-cp'), ig.[status]) = @p_Ig_Status)
+                           AND (@p_Ig_Status IS NULL
+                                 OR (@p_show_active = 0 AND ig.Is_Sent_To_Accounting=0
+                                 AND iif(ig.is_checks_printed = 1,IIF(ig.is_on_hold = 1, ig.[status] + '-cp(H)', ig.[status] + '-cp'), ig.[status]) = @p_Ig_Status))
                            AND (@p_batch_type IS NULL
                                  OR pb.batch_type = @p_batch_type)
                 ORDER BY ig.Invoice_Group_Id DESC OFFSET @p_PageOffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
