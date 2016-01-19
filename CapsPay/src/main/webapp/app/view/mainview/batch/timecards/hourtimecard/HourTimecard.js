@@ -647,6 +647,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											layout : 'hbox',
 											items : [{
 												xtype : 'fieldset',
+												reference : 'trackingKeySetFieldset',
 												width : 500,
 												title : 'Tracking keys',
 												layout : 'vbox',
@@ -719,7 +720,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													},{
 														xtype : 'textfield',
 														fieldLabel : 'TK10',
-														reference : 'tk9Name',
+														reference : 'tk10Name',
 														name : 'tk10Value'
 													}]
 												}]

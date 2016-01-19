@@ -1,8 +1,7 @@
 /*
  * Header Section view controller
  */
-Ext.define('CapsPay.view.header.HeaderController',
-		{
+Ext.define('CapsPay.view.header.HeaderController', {
 			extend : 'Ext.app.ViewController',
 			alias : 'controller.headerctrl',
 			
@@ -604,11 +603,20 @@ Ext.define('CapsPay.view.header.HeaderController',
             	batchComboStore.load(function(records,operation,success) {
             		if (success) {
             			if (batchComboStore.getCount() > 0) {
-            				me.lookupReference('headerBatchCombo').setValue(batchComboStore.first().data.batchId);
+            				if(localStorage.getItem('batchId') != 0){
+            					me.lookupReference('headerBatchCombo').setValue(localStorage.getItem('batchId'));
+            				} else {
+            					me.lookupReference('headerBatchCombo').setValue(batchComboStore.first().data.batchId);
+            				}
+            				
             				// storing batch id value
-            				localStorage.setItem('batchId', batchComboStore.first().data.batchId);
-            				localStorage.setItem('batchType', batchComboStore.first().data.batchType); // kamal added
-            				Helper.setBatchType(batchComboStore.first().data.batchType); // kamal added
+            				if(me.lookupReference('headerBatchCombo').getSelectedRecord()) {
+            					localStorage.setItem('batchId', me.lookupReference('headerBatchCombo').getSelectedRecord().get('batchId'));
+                				localStorage.setItem('batchType', me.lookupReference('headerBatchCombo').getSelectedRecord().get('batchType')); 
+                				Helper.setBatchId(me.lookupReference('headerBatchCombo').getSelectedRecord().get('batchId'));
+                				Helper.setBatchType(me.lookupReference('headerBatchCombo').getSelectedRecord().get('batchType')); 
+            				}
+            				
             				/*if (localStorage.getItem('batchId') != '0') {
             					// set batch number
             					me.lookupReference('headerBatchCombo').setValue(localStorage.getItem('batchId'));

@@ -801,6 +801,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if(hourcardHeader.payRate != null) {
 							me.lookupReference('calculateRateField').setValue(hourcardHeader.payRate);
 						}
+						// setting tracking keys
 						Helper.setTrackingKeys(me);
 						me.lookupReference('pensionHoursField').reset();
 						me.lookupReference('dayField').setValue(1);
@@ -847,16 +848,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					
 					initViewModel : function(viewModel) {
-						var clientId = '10816';
-						var projectId = '32642';
-						var batchId = '236444';
-						var contractType = 'COMMERCIAL';
+						var clientId = Helper.getCurrentProjectData().clientId;
+						var projectId = Helper.getCurrentProjectData().projectId;
+						var batchId = Helper.getBatchId();
+						var contractType = Helper.getCurrentProjectData().contractType;
 						var contractId = 474;
 						var contractUnionId = 1187;
 						var contractUnionScheduleId = 3513;
 						var unionId = '600';
-						var locationId = 69;
-						
+						var locationId = Helper.getCurrentProjectData().locationId;
 						var me = this;
 						var workLocationStore = me.getStore('workLocationComboList');
 						workLocationStore.getProxy().setExtraParams({
@@ -880,7 +880,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							'batchId' : batchId
 						});
 						clientProdJobNumberStore.load();
-						me.loadDependentComboStore(contractId, contractUnionId, contractUnionScheduleId, 0, 0, 0, 0, 0, contractType, null);
+						// setting tracking keys
+						Helper.setTrackingKeys(me);
+						me.lookupReference('trackingKeySetFieldset').updateLayout();
+						me.loadDependentComboStore(contractId, contractUnionId, contractUnionScheduleId, 0, parseInt(locationId), 0, 0, 0, contractType, null);
 					},
 					
 					loadDependentComboStore : function(contractId, contractUnionId, contractUnionScheduleId, contractUnionScheduleOccupationId, locationId, clientProductionJobNumberId, workZoneId, workStatusId,  contractType, selectedRecord) {
@@ -920,28 +923,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 																		if(selectedRecord) {
 																			me.lookupReference('hourcardForm').loadRecord(selectedRecord);
 																		} else {
-																			if(contractId >= 0) {
+																			if(contractId > 0) {
 																				me.lookupReference('contractCombo').setValue(contractId);
 																			}
-																			if(contractUnionId >= 0) {
+																			if(contractUnionId > 0) {
 																				me.lookupReference('unionLocalCombo').setValue(contractUnionId);
 																			}
-																			if(contractUnionScheduleId >= 0) {
+																			if(contractUnionScheduleId > 0) {
 																				me.lookupReference('scheduleCombo').setValue(contractUnionScheduleId);
 																			}
-																			if(contractUnionScheduleOccupationId >= 0) {
+																			if(contractUnionScheduleOccupationId > 0) {
 																				me.lookupReference('jobTitleCombo').setValue(contractUnionScheduleOccupationId);
 																			}
-																			if(locationId >= 0) {
+																			if(locationId > 0) {
 																				me.lookupReference('workLocationCombo').setValue(locationId);
 																			}
-																			if(clientProductionJobNumberId >= 0) {
+																			if(clientProductionJobNumberId > 0) {
 																				me.lookupReference('clientProdJobNumberCombo').setValue(clientProductionJobNumberId);
 																			}
-																			if(workZoneId >= 0) {
+																			if(workZoneId > 0) {
 																				me.lookupReference('workZoneCombo').setValue(workZoneId);
 																			}
-																			if(workStatusId >= 0) {
+																			if(workStatusId > 0) {
 																				me.lookupReference('workStatusCombo').setValue(workStatusId);
 																			}
 																		}
