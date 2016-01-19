@@ -12,7 +12,7 @@ public class HourTimecardDto implements Serializable {
 
 	// Initialized from TimeCard
 
-	private Integer timecardHeaderId;
+	private Long timecardHeaderId;
 	private Integer eorId;
 	private Integer clientId;
 	private String clientType;
@@ -106,11 +106,13 @@ public class HourTimecardDto implements Serializable {
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
 
-	public Integer getTimecardHeaderId() {
+	
+
+	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
 
-	public void setTimecardHeaderId(Integer timecardHeaderId) {
+	public void setTimecardHeaderId(Long timecardHeaderId) {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
@@ -154,6 +156,7 @@ public class HourTimecardDto implements Serializable {
 		this.batchType = batchType;
 	}
 
+	
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
@@ -202,6 +205,7 @@ public class HourTimecardDto implements Serializable {
 		this.projectName = projectName;
 	}
 
+	
 	public Integer getEmployeeId() {
 		return employeeId;
 	}

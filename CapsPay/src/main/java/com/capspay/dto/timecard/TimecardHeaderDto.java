@@ -1,0 +1,438 @@
+package com.capspay.dto.timecard;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+
+
+
+public class TimecardHeaderDto implements Serializable {
+	
+	private static final long serialVersionUID = 1L;
+	
+	private Long timecardHeaderId;
+	private Integer locationId;
+	private Integer projectLocationId;
+	private Integer clientProdJobNumberId;
+	private Long batchId;
+	private Long projectEmployeeId;
+	private Long timecardHeaderAdjustedFromId;
+	private Integer timecardTypeId;
+	private Integer unionLocalId;
+	private Integer contractId;
+	private Integer paySheetId;
+	private String calcError;
+	private String startOfWeek;
+	private String createdBy;
+	private Integer isNoPension;
+	private Integer occupationId;
+	private BigDecimal payRate;
+	private String rateUnit;
+	private BigDecimal hourlyPayRate;
+	private Integer isPremiumOt;
+	private BigDecimal otPremiumBasedOn;
+	private BigDecimal hourlyOtRate;
+	private Integer priorPeriodWorkDays;
+	private Integer isOverrideConsecDays;
+	private BigDecimal guaranteeHours;
+	private Integer guaranteeDays;
+	private BigDecimal minCallHours;
+	private Integer isPayoutHoliday;
+	private Integer isPayoutVacation;
+	private Integer isPayoutOtOnly;
+	private Integer isPayoutStOnly;
+	private BigDecimal totalGross;
+	private BigDecimal totalExpenses;
+	private BigDecimal totalOtherPay;
+	private BigDecimal estimatedGross;
+	private String payFrequency;
+	private String voucherNumber;
+	private Integer isNewCommercial;
+	private Integer hireLocationId;
+	private Integer isAllowPartialWorkWeek;
+	private Integer isDeductionCalculated;
+	private Integer isFringesCalculated;
+	private Integer deleted;
+	private Integer updateCount;
+	private Date updatedOn;
+	private String updatedBy;
+	private String residentGeoCode;
+	private Integer workPeriodD;
+	private Integer workPeriodW;
+	private Integer workPeriodBW;
+	private Integer workPeriodSM;
+	private Integer workPeriodM;
+	private Integer workPeriodQ;
+	private Integer workPeriodSA;
+	private Integer workPeriodA;
+	private String checkMemo;
+	private Integer isFlagged;
+	private Integer isCfwtExempt;
+	private Integer isSickTimeAccrual;
+    private Integer prevTypeCardTypeId;
+    
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+	public Integer getLocationId() {
+		return locationId;
+	}
+	public void setLocationId(Integer locationId) {
+		this.locationId = locationId;
+	}
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
+	}
+	public Integer getClientProdJobNumberId() {
+		return clientProdJobNumberId;
+	}
+	public void setClientProdJobNumberId(Integer clientProdJobNumberId) {
+		this.clientProdJobNumberId = clientProdJobNumberId;
+	}
+	public Long getBatchId() {
+		return batchId;
+	}
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+	public Long getProjectEmployeeId() {
+		return projectEmployeeId;
+	}
+	public void setProjectEmployeeId(Long projectEmployeeId) {
+		this.projectEmployeeId = projectEmployeeId;
+	}
+	public Long getTimecardHeaderAdjustedFromId() {
+		return timecardHeaderAdjustedFromId;
+	}
+	public void setTimecardHeaderAdjustedFromId(Long timecardHeaderAdjustedFromId) {
+		this.timecardHeaderAdjustedFromId = timecardHeaderAdjustedFromId;
+	}
+	public Integer getTimecardTypeId() {
+		return timecardTypeId;
+	}
+	public void setTimecardTypeId(Integer timecardTypeId) {
+		this.timecardTypeId = timecardTypeId;
+	}
+	public Integer getUnionLocalId() {
+		return unionLocalId;
+	}
+	public void setUnionLocalId(Integer unionLocalId) {
+		this.unionLocalId = unionLocalId;
+	}
+	public Integer getContractId() {
+		return contractId;
+	}
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
+	}
+	public Integer getPaySheetId() {
+		return paySheetId;
+	}
+	public void setPaySheetId(Integer paySheetId) {
+		this.paySheetId = paySheetId;
+	}
+	public String getCalcError() {
+		return calcError;
+	}
+	public void setCalcError(String calcError) {
+		this.calcError = calcError;
+	}
+	
+	public String getStartOfWeek() {
+		return startOfWeek;
+	}
+	public void setStartOfWeek(String startOfWeek) {
+		this.startOfWeek = startOfWeek;
+	}
+	public String getCreatedBy() {
+		return createdBy;
+	}
+	public void setCreatedBy(String createdBy) {
+		this.createdBy = createdBy;
+	}
+	public Integer getIsNoPension() {
+		return isNoPension;
+	}
+	public void setIsNoPension(Integer isNoPension) {
+		this.isNoPension = isNoPension;
+	}
+	public Integer getOccupationId() {
+		return occupationId;
+	}
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
+	}
+	public BigDecimal getPayRate() {
+		return payRate;
+	}
+	public void setPayRate(BigDecimal payRate) {
+		this.payRate = payRate;
+	}
+	public String getRateUnit() {
+		return rateUnit;
+	}
+	public void setRateUnit(String rateUnit) {
+		this.rateUnit = rateUnit;
+	}
+	public BigDecimal getHourlyPayRate() {
+		return hourlyPayRate;
+	}
+	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
+		this.hourlyPayRate = hourlyPayRate;
+	}
+	public Integer getIsPremiumOt() {
+		return isPremiumOt;
+	}
+	public void setIsPremiumOt(Integer isPremiumOt) {
+		this.isPremiumOt = isPremiumOt;
+	}
+	public BigDecimal getOtPremiumBasedOn() {
+		return otPremiumBasedOn;
+	}
+	public void setOtPremiumBasedOn(BigDecimal otPremiumBasedOn) {
+		this.otPremiumBasedOn = otPremiumBasedOn;
+	}
+	public BigDecimal getHourlyOtRate() {
+		return hourlyOtRate;
+	}
+	public void setHourlyOtRate(BigDecimal hourlyOtRate) {
+		this.hourlyOtRate = hourlyOtRate;
+	}
+	public Integer getPriorPeriodWorkDays() {
+		return priorPeriodWorkDays;
+	}
+	public void setPriorPeriodWorkDays(Integer priorPeriodWorkDays) {
+		this.priorPeriodWorkDays = priorPeriodWorkDays;
+	}
+	public Integer getIsOverrideConsecDays() {
+		return isOverrideConsecDays;
+	}
+	public void setIsOverrideConsecDays(Integer isOverrideConsecDays) {
+		this.isOverrideConsecDays = isOverrideConsecDays;
+	}
+	public BigDecimal getGuaranteeHours() {
+		return guaranteeHours;
+	}
+	public void setGuaranteeHours(BigDecimal guaranteeHours) {
+		this.guaranteeHours = guaranteeHours;
+	}
+	public Integer getGuaranteeDays() {
+		return guaranteeDays;
+	}
+	public void setGuaranteeDays(Integer guaranteeDays) {
+		this.guaranteeDays = guaranteeDays;
+	}
+	public BigDecimal getMinCallHours() {
+		return minCallHours;
+	}
+	public void setMinCallHours(BigDecimal minCallHours) {
+		this.minCallHours = minCallHours;
+	}
+	public Integer getIsPayoutHoliday() {
+		return isPayoutHoliday;
+	}
+	public void setIsPayoutHoliday(Integer isPayoutHoliday) {
+		this.isPayoutHoliday = isPayoutHoliday;
+	}
+	public Integer getIsPayoutVacation() {
+		return isPayoutVacation;
+	}
+	public void setIsPayoutVacation(Integer isPayoutVacation) {
+		this.isPayoutVacation = isPayoutVacation;
+	}
+	public Integer getIsPayoutOtOnly() {
+		return isPayoutOtOnly;
+	}
+	public void setIsPayoutOtOnly(Integer isPayoutOtOnly) {
+		this.isPayoutOtOnly = isPayoutOtOnly;
+	}
+	public Integer getIsPayoutStOnly() {
+		return isPayoutStOnly;
+	}
+	public void setIsPayoutStOnly(Integer isPayoutStOnly) {
+		this.isPayoutStOnly = isPayoutStOnly;
+	}
+	public BigDecimal getTotalGross() {
+		return totalGross;
+	}
+	public void setTotalGross(BigDecimal totalGross) {
+		this.totalGross = totalGross;
+	}
+	public BigDecimal getTotalExpenses() {
+		return totalExpenses;
+	}
+	public void setTotalExpenses(BigDecimal totalExpenses) {
+		this.totalExpenses = totalExpenses;
+	}
+	public BigDecimal getTotalOtherPay() {
+		return totalOtherPay;
+	}
+	public void setTotalOtherPay(BigDecimal totalOtherPay) {
+		this.totalOtherPay = totalOtherPay;
+	}
+	public BigDecimal getEstimatedGross() {
+		return estimatedGross;
+	}
+	public void setEstimatedGross(BigDecimal estimatedGross) {
+		this.estimatedGross = estimatedGross;
+	}
+	public String getPayFrequency() {
+		return payFrequency;
+	}
+	public void setPayFrequency(String payFrequency) {
+		this.payFrequency = payFrequency;
+	}
+	public String getVoucherNumber() {
+		return voucherNumber;
+	}
+	public void setVoucherNumber(String voucherNumber) {
+		this.voucherNumber = voucherNumber;
+	}
+	public Integer getIsNewCommercial() {
+		return isNewCommercial;
+	}
+	public void setIsNewCommercial(Integer isNewCommercial) {
+		this.isNewCommercial = isNewCommercial;
+	}
+	public Integer getHireLocationId() {
+		return hireLocationId;
+	}
+	public void setHireLocationId(Integer hireLocationId) {
+		this.hireLocationId = hireLocationId;
+	}
+	public Integer getIsAllowPartialWorkWeek() {
+		return isAllowPartialWorkWeek;
+	}
+	public void setIsAllowPartialWorkWeek(Integer isAllowPartialWorkWeek) {
+		this.isAllowPartialWorkWeek = isAllowPartialWorkWeek;
+	}
+	public Integer getIsDeductionCalculated() {
+		return isDeductionCalculated;
+	}
+	public void setIsDeductionCalculated(Integer isDeductionCalculated) {
+		this.isDeductionCalculated = isDeductionCalculated;
+	}
+	public Integer getIsFringesCalculated() {
+		return isFringesCalculated;
+	}
+	public void setIsFringesCalculated(Integer isFringesCalculated) {
+		this.isFringesCalculated = isFringesCalculated;
+	}
+	public Integer getDeleted() {
+		return deleted;
+	}
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+	
+	public Date getUpdatedOn() {
+		return updatedOn;
+	}
+	public void setUpdatedOn(Date updatedOn) {
+		this.updatedOn = updatedOn;
+	}
+	public String getUpdatedBy() {
+		return updatedBy;
+	}
+	public void setUpdatedBy(String updatedBy) {
+		this.updatedBy = updatedBy;
+	}
+	public String getResidentGeoCode() {
+		return residentGeoCode;
+	}
+	public void setResidentGeoCode(String residentGeoCode) {
+		this.residentGeoCode = residentGeoCode;
+	}
+	public Integer getWorkPeriodD() {
+		return workPeriodD;
+	}
+	public void setWorkPeriodD(Integer workPeriodD) {
+		this.workPeriodD = workPeriodD;
+	}
+	public Integer getWorkPeriodW() {
+		return workPeriodW;
+	}
+	public void setWorkPeriodW(Integer workPeriodW) {
+		this.workPeriodW = workPeriodW;
+	}
+	public Integer getWorkPeriodBW() {
+		return workPeriodBW;
+	}
+	public void setWorkPeriodBW(Integer workPeriodBW) {
+		this.workPeriodBW = workPeriodBW;
+	}
+	public Integer getWorkPeriodSM() {
+		return workPeriodSM;
+	}
+	public void setWorkPeriodSM(Integer workPeriodSM) {
+		this.workPeriodSM = workPeriodSM;
+	}
+	public Integer getWorkPeriodM() {
+		return workPeriodM;
+	}
+	public void setWorkPeriodM(Integer workPeriodM) {
+		this.workPeriodM = workPeriodM;
+	}
+	public Integer getWorkPeriodQ() {
+		return workPeriodQ;
+	}
+	public void setWorkPeriodQ(Integer workPeriodQ) {
+		this.workPeriodQ = workPeriodQ;
+	}
+	public Integer getWorkPeriodSA() {
+		return workPeriodSA;
+	}
+	public void setWorkPeriodSA(Integer workPeriodSA) {
+		this.workPeriodSA = workPeriodSA;
+	}
+	public Integer getWorkPeriodA() {
+		return workPeriodA;
+	}
+	public void setWorkPeriodA(Integer workPeriodA) {
+		this.workPeriodA = workPeriodA;
+	}
+	public String getCheckMemo() {
+		return checkMemo;
+	}
+	public void setCheckMemo(String checkMemo) {
+		this.checkMemo = checkMemo;
+	}
+	public Integer getIsFlagged() {
+		return isFlagged;
+	}
+	public void setIsFlagged(Integer isFlagged) {
+		this.isFlagged = isFlagged;
+	}
+	public Integer getIsCfwtExempt() {
+		return isCfwtExempt;
+	}
+	public void setIsCfwtExempt(Integer isCfwtExempt) {
+		this.isCfwtExempt = isCfwtExempt;
+	}
+	public Integer getIsSickTimeAccrual() {
+		return isSickTimeAccrual;
+	}
+	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
+		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+	public Integer getPrevTypeCardTypeId() {
+		return prevTypeCardTypeId;
+	}
+	public void setPrevTypeCardTypeId(Integer prevTypeCardTypeId) {
+		this.prevTypeCardTypeId = prevTypeCardTypeId;
+	}
+    
+    
+}
