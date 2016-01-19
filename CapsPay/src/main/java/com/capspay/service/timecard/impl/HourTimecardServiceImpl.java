@@ -105,9 +105,6 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 			hourTimecardDto = this.hourTimecardDao.fetchHourTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
 			
 			if(hourTimecardDto.getHourTimecardGrossList().size() > 0) {
-				/*if (hourTimecardDto != null) {
-					
-				}*/
 				hourTimecardDto.setMessage("");
 			} else {
 				hourTimecardDto.setMessage("No more rows in the batch.");
