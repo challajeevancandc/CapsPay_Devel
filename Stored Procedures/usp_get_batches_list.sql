@@ -84,7 +84,7 @@ AS
                       pb.is_suppress_reg_pay AS isSuppressRegPay,
                       pb.is_ignore_producers_week AS isIgnoreProducersWeek,
                       pb.is_travel_at_ot_prem_rate AS isTravelAtOTPremRate,
-                      isnull(pb.office_invoice_id, '') AS officeInvoiceId,
+                      isnull(pb.invoice_office_id, '') AS officeInvoiceId,
                       pb.check_memo AS checkMemo,
                       isnull(pb.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
                       pb.signatory_number AS signatoryNumber,
