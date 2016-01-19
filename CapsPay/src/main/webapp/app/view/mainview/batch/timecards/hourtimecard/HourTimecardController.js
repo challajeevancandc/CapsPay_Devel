@@ -734,7 +734,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.hourcardHeaderDetail.set('fullAddress', selectedRecord.get('fullAddress'));
 						me.hourcardHeaderDetail.set('employeeTypeName', selectedRecord.get('employeeType'));
 						me.hourcardHeaderDetail.set('corporationName', selectedRecord.get('corporationName'));
-						loadEmployeeSearchData(me.hourcardHeaderDetail);
+						me.loadEmployeeSearchData(me.hourcardHeaderDetail);
 					},
 					
 					loadEmployeeSearchData : function(hourcardHeader) {
