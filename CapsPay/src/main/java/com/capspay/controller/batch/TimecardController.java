@@ -53,6 +53,14 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/timecardController/deleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	TimecardDto deleteTimecards(Integer updateUser, Long timecardHeaderId) throws Exception {
+		logger.info("TimecardController -> deleteTimecards");
+		return this.timecardService.deleteTimecards(updateUser, timecardHeaderId);
+	}
+	
+	
 	@RequestMapping(value = "/timecardController/updateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action) throws Exception {

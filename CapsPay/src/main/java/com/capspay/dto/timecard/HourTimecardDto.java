@@ -2,6 +2,7 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 
@@ -101,6 +102,9 @@ public class HourTimecardDto implements Serializable {
 	private Integer workPeriodQuarter;
 	private Integer workPeriodSemiAnnual;
 	private Integer workPeriodAnnual;
+	private Date updateDatetime;
+	private Integer workZoneId;
+	private Integer workStatusId;
 	
 
 	// list of HourTimecard Gross List
@@ -684,6 +688,30 @@ public class HourTimecardDto implements Serializable {
 
 	public void setWorkPeriodAnnual(Integer workPeriodAnnual) {
 		this.workPeriodAnnual = workPeriodAnnual;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Integer getWorkZoneId() {
+		return workZoneId;
+	}
+
+	public void setWorkZoneId(Integer workZoneId) {
+		this.workZoneId = workZoneId;
+	}
+
+	public Integer getWorkStatusId() {
+		return workStatusId;
+	}
+
+	public void setWorkStatusId(Integer workStatusId) {
+		this.workStatusId = workStatusId;
 	}
 
 	public List<HourTimecardGrossDto> getHourTimecardGrossList() {

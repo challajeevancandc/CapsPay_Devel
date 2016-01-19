@@ -537,7 +537,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var contractUnionScheduleId = 3513;
 						var unionId = '600';
 						var locationId = 69;*/
-						me.loadDependentComboStore(474, 1187, 3513,0,0,0,0,0, 'COMMERCIAL', null);
+						//me.loadDependentComboStore(474, 1187, 3513,0,0,0,0,0, 'COMMERCIAL', null);
+						if(me.hourcardHeaderDetail != null) {
+							var hourcardHeader = me.hourcardHeaderDetail;
+							me.loadDependentComboStore(hourcardHeader.contractId, hourcardHeader.contractUnionId, hourcardHeader.contractUnionScheduleId, hourcardHeader.contractUnionScheduleOccupationId, hourcardHeader.locationId, hourcardHeader.clientProductionJobNumberId, hourcardHeader.workZoneId, hourcardHeader.workStatusId, hourcardHeader.contractType, null);
+						}
+						
 					},
 					onSaveHourCardBtnClick : function() {
 						var me = this ;
@@ -702,7 +707,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					setProjectInfo : function(hourcardHeader) {
 						var me = this;
 						//var projectData = me.currentProjectData;
-						var projectInfo = "Project: "+hourcardHeader.projectName+"  Batch: "+batchId;
+						var projectInfo = "Project: "+hourcardHeader.projectName+"  Batch: "+hourcardHeader.batchId;
 						me.lookupReference('projectInfoLbl').setText(projectInfo);
 						if(Helper.getLoginData().userId == null && Helper.getLoginData().userId == "") {
 							me.lookupReference('computedByInfoLbl').setText("");
@@ -757,7 +762,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						storeObject.load(function(records, operation, success) {
 							if(success) {
 								if(operation._response.responseText != "") {
-									var hourcardHeader = Ext.decode(operation._response.responseText)[0];
+									var hourcardHeader = Ext.decode(operation._response.responseText);
 									me.loadHourcardDetailFromSSN(hourcardHeader);
 								}
 								
@@ -781,6 +786,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if(me.hourcardHeaderDetail == null) {
 							return ;
 						}
+						me.loadDependentComboStore(hourcardHeader.contractId, hourcardHeader.contractUnionId, hourcardHeader.contractUnionScheduleId, hourcardHeader.contractUnionScheduleOccupationId, hourcardHeader.locationId, hourcardHeader.clientProductionJobNumberId, hourcardHeader.workZoneId, hourcardHeader.workStatusId, hourcardHeader.contractType, null);
 						if(hourcardHeader.workStartWeek != null) {
 							me.lookupReference('startOfWeekField').setValue(hourcardHeader.workStartWeek);
 						}
@@ -852,11 +858,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var projectId = Helper.getCurrentProjectData().projectId;
 						var batchId = Helper.getBatchId();
 						var contractType = Helper.getCurrentProjectData().contractType;
-						var contractId = 474;
+						/*var contractId = 474;
 						var contractUnionId = 1187;
 						var contractUnionScheduleId = 3513;
 						var unionId = '600';
-						var locationId = Helper.getCurrentProjectData().locationId;
+						var locationId = Helper.getCurrentProjectData().locationId;*/
 						var me = this;
 						var workLocationStore = me.getStore('workLocationComboList');
 						workLocationStore.getProxy().setExtraParams({
@@ -883,8 +889,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						// setting tracking keys
 						Helper.setTrackingKeys(me);
 						me.lookupReference('trackingKeySetFieldset').updateLayout();
-						me.loadDependentComboStore(contractId, contractUnionId, contractUnionScheduleId, 0, parseInt(locationId), 0, 0, 0, contractType, null);
+						//me.loadDependentComboStore(contractId, contractUnionId, contractUnionScheduleId, 0, parseInt(locationId), 0, 0, 0, contractType, null);
 					},
+					
+					
 					
 					loadDependentComboStore : function(contractId, contractUnionId, contractUnionScheduleId, contractUnionScheduleOccupationId, locationId, clientProductionJobNumberId, workZoneId, workStatusId,  contractType, selectedRecord) {
 						var me = this;

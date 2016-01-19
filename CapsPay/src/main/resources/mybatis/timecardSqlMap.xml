@@ -210,7 +210,9 @@
 			        updated_on = GETDATE(),
 			        updated_by = #{updateUser}
 			WHERE   batch_id = #{batchId}
-			        AND batch_status IN ( 'Approved', 'Completed', 'Submitted' ); 
+			        AND ( batch_status IN ( 'Approved', 'Completed', 'Submitted' )
+			              OR batch_status NOT IN ( 'Invoiced' )
+			            ); 
 
       </update>
       
@@ -295,5 +297,15 @@
 		ORDER BY computeMessage;     
      </select>
      
-      
+     <!-- <parameterMap type="java.util.Map" id="deleteParams">
+     <parameter property="timecardHeaderId" jdbcType="NUMERIC" javaType="java.lang.Long" mode="IN"/>
+     <parameter property="updateCount" jdbcType="NUMERIC" javaType="java.lang.Integer" mode="IN"/>
+     <parameter property="return" jdbcType="NUMERIC" javaType="java.lang.Integer" mode="INOUT"/>
+     </parameterMap>
+     
+     <update id="deleteTimecard" parameterMap="deleteParams" statementType="CALLABLE">
+	     EXEC CAPSPAY.usp_delete_pay_card ?,?,?
+     </update> -->
+     
+     
     </mapper>
