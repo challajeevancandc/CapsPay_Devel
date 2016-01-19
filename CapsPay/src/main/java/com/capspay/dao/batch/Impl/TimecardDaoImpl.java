@@ -148,4 +148,14 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.update("timecardSqlMap.submitBatch", params);
 	}
 
+	@Override
+	public Integer deleteTimecards(Integer updateUser, Long timecardHeaderId) {
+		logger.info("TimecardDaoImpl -> deleteTimecards");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("updateUser", updateUser);
+		params.put("return", 0);
+		return sessionTemplate.update("timecardSqlMap.deleteTimecards", params);
+	}
+
 }

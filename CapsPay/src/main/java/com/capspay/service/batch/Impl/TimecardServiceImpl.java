@@ -127,8 +127,6 @@ public class TimecardServiceImpl implements TimecardService {
 			
 			//Reopen Approved Batch
 			if (action.equalsIgnoreCase("ReOpen")) {
-				System.out.println("8");
-				System.out.println("ReOpen");
 				this.timecardDao.reOpenBatch(batchId, updateUser);
 			}
 			
@@ -137,5 +135,19 @@ public class TimecardServiceImpl implements TimecardService {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+
+	@Override
+	public TimecardDto deleteTimecards(Integer updateUser, Long timecardHeaderId) throws Exception {
+		logger.info("TimecardServiceImpl -> deleteTimecards");
+		TimecardDto timecardDto = new TimecardDto();
+		Integer isDeleted = 0;
+		isDeleted = this.timecardDao.deleteTimecards(updateUser, timecardHeaderId);
+		if (isDeleted != null && isDeleted == 1) {
+			timecardDto.setErrorMessage("deleted");
+		} else {
+			timecardDto.setErrorMessage("Cannot be deleted");
+		}
+		return timecardDto;
 	}
 }

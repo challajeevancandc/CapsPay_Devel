@@ -17,8 +17,6 @@ public interface HourTimecardDao {
 	
 	public HourTimecardDto fetchHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type);
 	
-	public Integer getEmployeeInfoByEmployeeId(Integer employeeId);
-	
 	public Integer addUpdateEmployee(Integer clientId, Integer eorEmployeeId, String lastName, String firstName, String ssn, String updateUser, String wcompTypeCode);
 	
 	public ProjectEmployeeDto getProjectEmployeeDetail(Integer employeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId);

@@ -1,6 +1,10 @@
 package com.capspay.service.timecard;
 
+import java.util.List;
+
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.HourTimecardGrossDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 
 public interface HourTimecardService {
 
@@ -9,4 +13,8 @@ public interface HourTimecardService {
 	public HourTimecardDto fetchHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception;
 	
 	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) throws Exception;
+	
+	public TimecardHeaderDto getTimecardHeaderDetail(Long timecardHeaderId) throws Exception;
+	
+	public List<HourTimecardGrossDto> getHourTimecardGrossList(Long timecardHeaderId) throws Exception;
 }

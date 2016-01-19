@@ -4,9 +4,11 @@
 
 <mapper namespace="hourTimecardSqlMap">
     
-    <select id="getEmployeeDetailsBySSN" parameterType="java.util.Map" resultType="com.capspay.dao.timecard.HourTimecardDao">
+    <select id="getEmployeeDetailsBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HourTimecardDto">
 		SELECT  DISTINCT
 		        #{eorId} AS eorId,
+		        pb.batch_id AS batch_id,
+		        pb.batch_status AS batchStatus,
 		        CASE
 		          WHEN pb.batch_id = #{batchId}
 		               AND pb.batch_id IS NOT NULL THEN
@@ -61,7 +63,9 @@
 		               COALESCE(emp_addr.city, ''), ' ', COALESCE(emp_addr.state, ''),
 		               ' ', COALESCE(emp_addr.zip, '')) fullAddress,
 		        emp_type.employee_type AS employeeTypeName,
-		        tch.updated_on AS updateDatetime
+		        tch.updated_on AS updateDatetime,
+		        NULL AS workZoneId, 
+		        NULL AS workStatusId 
 		FROM    CapsPay.em_employee cl_emp WITH ( NOLOCK )
 		        INNER JOIN CapsPay.cl_client cl WITH ( NOLOCK ) ON cl.client_id = cl_emp.client_id
 		                                                           AND cl.is_deleted = 0
@@ -125,7 +129,7 @@
 		ORDER BY sorter DESC,
 		        pb.work_start_date DESC,
 		        updateDatetime DESC,
-		        project_id DESC
+		        projectId DESC
 		 OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY
     
     </select>
@@ -138,9 +142,13 @@
 		        pb.batch_status AS batchStatus,
 		        pb.is_cfwt_exempt AS isCfwtExempt,
 		        cp.proj_name AS projectName,
-		        cp.is_sick_time_accrual AS isSickTimeAccrual
+		        cp.is_sick_time_accrual AS isSickTimeAccrual,
+		        ct.Contract_Type AS contractType,
+		        NULL AS workZoneId,
+		        NULL AS workStatusId
 		FROM    CapsPay.pa_batch pb
 		        INNER JOIN CapsPay.cl_project cp ON pb.project_id = cp.project_id
+		        LEFT JOIN CapsPay.Hg_Contract_Type ct ON ct.Contract_Type_Id = cp.Contract_Type_Id
 		WHERE   pb.is_deleted = 0
 		        AND pb.batch_id = #{batchId};    	
     

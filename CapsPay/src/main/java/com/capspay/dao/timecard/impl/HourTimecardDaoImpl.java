@@ -87,11 +87,6 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		return sessionTemplate.selectOne("hourTimecardSqlMap.fetchHourTimecardFromBatch", params);
 	}
 	
-	@Override
-	public Integer getEmployeeInfoByEmployeeId(Integer employeeId) {
-		// TODO Auto-generated method stub
-		return null;
-	}
 
 	@Override
 	public Integer addUpdateEmployee(Integer clientId, Integer eorEmployeeId,String lastName, String firstName, String ssn, String updateUser, String wcompTypeCode) {
@@ -101,7 +96,12 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 
 	@Override
 	public ProjectEmployeeDto getProjectEmployeeDetail(Integer employeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId) {
-		// TODO Auto-generated method stub
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("employeeId",employeeId);
+		params.put("projectId",projectId);
+		params.put("contractUnionId",contractUnionId);
+		params.put("contractUnionScheduleId",contractUnionScheduleId);
+		sessionTemplate.selectList("hourTimecardSqlMap.getProjectEmployeeDetail", params);
 		return null;
 	}
 
@@ -166,7 +166,5 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
-	
 
 }
