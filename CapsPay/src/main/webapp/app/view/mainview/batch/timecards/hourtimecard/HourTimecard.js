@@ -609,7 +609,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												width : 115,
 												margin : '0 0 0 10',
 												fieldLabel :'Override Amount',
-												name : 'isOverrideAmount',
+												name : 'isOverridePayAmount',
 												reference : 'overrideAmountCheckBox',
 												inputValue : 1,
 												uncheckedValue : 0,
