@@ -45,7 +45,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("ssn", ssn);
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("timecardHeaderId", timecardHeaderId);
-		employeeList = sessionTemplate.selectOne("hourTimecardSqlMap.getBatchDefaultsByBatchId", params);
+		employeeList = sessionTemplate.selectList("hourTimecardSqlMap.getEmployeeDetailsBySSN", params);
 		return employeeList;
 	}
 	
@@ -96,19 +96,22 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 
 	@Override
 	public ProjectEmployeeDto getProjectEmployeeDetail(Integer employeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId) {
+		logger.info("HourTimecardDaoImpl -> getProjectEmployeeDetail");
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("employeeId",employeeId);
 		params.put("projectId",projectId);
 		params.put("contractUnionId",contractUnionId);
 		params.put("contractUnionScheduleId",contractUnionScheduleId);
-		sessionTemplate.selectList("hourTimecardSqlMap.getProjectEmployeeDetail", params);
-		return null;
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getProjectEmployeeDetail", params);
 	}
 
 	@Override
 	public ProjectEmployeeOccupationDto getOccupationDetail(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) {
-		// TODO Auto-generated method stub
-		return null;
+		logger.info("HourTimecardDaoImpl -> getOccupationDetail");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("projectEmployeeId",projectEmployeeId);
+		params.put("contractUnionScheduleOccupationId",contractUnionScheduleOccupationId);
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getProjectEmployeeDetail", params);
 	}
 
 	@Override
@@ -137,8 +140,8 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 
 	@Override
 	public TimecardHeaderDto getTimecardHeaderDetail(Long timecardHeaderId) {
-		// TODO Auto-generated method stub
-		return null;
+		logger.info("HourTimecardDaoImpl -> getOccupationDetail");
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getTimecardHeaderDetail", timecardHeaderId);
 	}
 
 	@Override

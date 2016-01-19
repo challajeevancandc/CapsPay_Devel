@@ -70,6 +70,7 @@ public class TimecardHeaderDto implements Serializable {
 	private Integer isCfwtExempt;
 	private Integer isSickTimeAccrual;
     private Integer prevTypeCardTypeId;
+    private String fullAddress;
     
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -432,6 +433,12 @@ public class TimecardHeaderDto implements Serializable {
 	}
 	public void setPrevTypeCardTypeId(Integer prevTypeCardTypeId) {
 		this.prevTypeCardTypeId = prevTypeCardTypeId;
+	}
+	public String getFullAddress() {
+		return fullAddress;
+	}
+	public void setFullAddress(String fullAddress) {
+		this.fullAddress = fullAddress;
 	}
     
     
