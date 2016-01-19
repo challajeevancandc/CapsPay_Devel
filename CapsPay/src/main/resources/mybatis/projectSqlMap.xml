@@ -101,7 +101,7 @@
 	            COALESCE(pl.update_count, '0') AS plUpdateCount,
 	            COALESCE(t1.report_group_id, '0') AS reportGroupId,
 	            t1.principal_photo_start_date AS principalPhotoStartDate,
-	            COALESCE(t1.is_session, '1') AS isSession,
+	            COALESCE(t1.is_other_pay, '1') AS isSession,
 	            COALESCE(t1.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
 	            t1.signatory_number AS signatoryNumber,
 	            COALESCE(t1.client_billing_contact_id, 0) AS clientBillingContactId,

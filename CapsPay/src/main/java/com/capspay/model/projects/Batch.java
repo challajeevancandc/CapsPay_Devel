@@ -27,7 +27,7 @@ public class Batch implements Serializable {
 	@Column(name = "Office_Id")
 	private Integer officeId;
 	
-	@Column(name = "Office_Invoice_Id")
+	@Column(name = "Invoice_Office_Id")
 	private Integer officeInvoiceId;
 	
 	@Column(name = "Location_Id")

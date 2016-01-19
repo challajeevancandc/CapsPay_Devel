@@ -43,7 +43,7 @@ public class PaymentType implements Serializable {
 	@Column(name = "Is_Usage")
 	private Integer isUsage;
 
-	@Column(name = "Is_Session")
+	@Column(name = "Is_Other_Pay")
 	private Integer isSession;
 
 	@Column(name = "Scale", precision = 16, scale = 4)
