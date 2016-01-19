@@ -92,6 +92,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel',
 					}, {
 						"status" : "Errored",
 						"statusName" : "Errored"
+					},
+					 {
+						"status" : "Processed-cp",
+						"statusName" : "Processed-cp"
+					},
+					{
+						"status" : "Processed-cp(H)",
+						"statusName" : "Processed-cp(H)"
 					}
 					]
 				},
