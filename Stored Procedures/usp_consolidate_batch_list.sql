@@ -32,7 +32,7 @@ AS
                           pb.batch_status,
                           format(pb.work_start_date, 'MM/dd/yyyy') AS workStartDate,
                           pb.office_id,
-                          isnull(pb.office_invoice_id, pb.office_id) AS idofficeInvoice,
+                          isnull(pb.invoice_office_id, pb.office_id) AS idofficeInvoice,
                           ofc.office_abrev,
                           cl.client_parent_id,
                           concat(cl_parent.client_name, ' - ', cl_parent.am_customer_num) AS clientParentName,
@@ -57,7 +57,7 @@ AS
                           AND (@p_Client_id IS NULL
                                 OR proj.client_id = @p_Client_id)
                           AND (@p_Office_id IS NULL
-                                OR pb.office_invoice_id = @p_Office_id)
+                                OR pb.invoice_office_id = @p_Office_id)
                           AND (@p_Project_id IS NULL
                                 OR pb.project_id = @p_Project_id)
                           AND (@p_Parent_Client_id IS NULL
