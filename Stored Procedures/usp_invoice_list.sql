@@ -100,8 +100,13 @@ AS
                                  OR ig.updated_by = @p_User_id)
                            AND (@p_Pay_Date_From IS NULL
                                  OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
-                           AND (@p_Ig_Status IS NULL
-                                 OR ig.[status] =@p_Ig_Status)
+                           AND ((@p_Ig_Status IS NULL
+                                 AND @p_show_active = 1)
+                                 OR iif(ig.is_sent_to_accounting = 0
+                                        AND ig.is_checks_printed = 1
+                                        AND ig.is_on_hold = 1, ig.status + '-cp(H)', iif(ig.is_sent_to_accounting = 0
+                                                                                         AND ig.is_checks_printed = 1
+                                                                                         AND ig.is_on_hold = 0, ig.[status] + '-cp', ig.[status])) = @p_Ig_Status)
                            AND (@p_batch_type IS NULL
                                  OR pb.batch_type = @p_batch_type)
 
@@ -142,8 +147,13 @@ AS
                                  OR ig.updated_by = @p_User_id)
                            AND (@p_Pay_Date_From IS NULL
                                  OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
-                           AND (@p_Ig_Status IS NULL
-                                 OR ig.[status] =@p_Ig_Status)
+                           AND ((@p_Ig_Status IS NULL
+                                 AND @p_show_active = 1)
+                                 OR iif(ig.is_sent_to_accounting = 0
+                                        AND ig.is_checks_printed = 1
+                                        AND ig.is_on_hold = 1, ig.status + '-cp(H)', iif(ig.is_sent_to_accounting = 0
+                                                                                         AND ig.is_checks_printed = 1
+                                                                                         AND ig.is_on_hold = 0, ig.[status] + '-cp', ig.[status])) = @p_Ig_Status)
                            AND (@p_batch_type IS NULL
                                  OR pb.batch_type = @p_batch_type)
                 ORDER BY ig.Invoice_Group_Id DESC OFFSET @p_PageOffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
@@ -404,14 +414,14 @@ AS
                                 igbi.projectname AS projectName,
                                 ig.invoice_group_id AS invoiceGroupId,
                                 igbi.invoicelist AS invoiceList,
-                                IIF(pb.batch_type = 'Adjustment', CONCAT(CONVERT(VARCHAR, pb.batch_id), '*'), CONVERT(VARCHAR(4000), igbi.batchlist)) AS batchList,
-                                IIF(ig.is_sent_to_accounting = 1, 'Sent to GL', IIF(ig.is_checks_printed = 1, IIF(ig.is_on_hold = 1, ig.status + '-cp(H)', ig.status + '-cp'), ig.status)) AS
+                                iif(pb.batch_type = 'Adjustment', concat(CONVERT(VARCHAR, pb.batch_id), '*'), CONVERT(VARCHAR(4000), igbi.batchlist)) AS batchList,
+                                iif(ig.is_sent_to_accounting = 1, 'Sent to GL', iif(ig.is_checks_printed = 1, iif(ig.is_on_hold = 1, ig.status + '-cp(H)', ig.status + '-cp'), ig.status)) AS
                                 invoiceGroupStatus,
-                                FORMAT(ig.due_date, 'yyyy-MM-dd') AS dueDate,
-                                FORMAT(ig.pay_date, 'yyyy-MM-dd') AS payDate,
-                                ISNULL(tinvc.num_of_invoices, 0) AS numberOfInvoices,
-                                ISNULL(ttc.num_of_tc, 0) AS numberOfTimecards,
-                                ISNULL(tin.num_of_notes, 0) AS notes,
+                                format(ig.due_date, 'yyyy-MM-dd') AS dueDate,
+                                format(ig.pay_date, 'yyyy-MM-dd') AS payDate,
+                                isnull(tinvc.num_of_invoices, 0) AS numberOfInvoices,
+                                isnull(ttc.num_of_tc, 0) AS numberOfTimecards,
+                                isnull(tin.num_of_notes, 0) AS notes,
                                 ig.update_count AS updateCount,
                                 CASE
                                   WHEN pb.batch_type = 'Adjustment'
@@ -430,15 +440,15 @@ AS
                                 ig.is_checks_printed AS isChecksPrinted,
                                 ig.is_sent_to_accounting AS isSentToAccounting,
                                 ig.is_on_hold AS isOnHold,
-                                ISNULL(chks.bank_no, '') AS bankNumber,
-                                ISNULL(chks.from_check_num, '') AS fromCheckNumber,
-                                ISNULL(chks.to_check_num, '') AS toCheckNumber,
-                                ISNULL(na.chks_count, 0) AS checksCount,
-                                ISNULL(na.net_amount, '0.00') AS netAmount,
-                                ISNULL(proj.report_group_id, 0) AS reportGroupId,
-                                FORMAT(ROUND(ISNULL(igb.bill_amount, 0)
-                                             + ISNULL(igf.fringe_amount, 0)
-                                             + ISNULL(igg.pay_amount, 0), 2), 'N') AS invoiceTotal,
+                                isnull(chks.bank_no, '') AS bankNumber,
+                                isnull(chks.from_check_num, '') AS fromCheckNumber,
+                                isnull(chks.to_check_num, '') AS toCheckNumber,
+                                isnull(na.chks_count, 0) AS checksCount,
+                                isnull(na.net_amount, '0.00') AS netAmount,
+                                isnull(proj.report_group_id, 0) AS reportGroupId,
+                                format(ROUND(isnull(igb.bill_amount, 0)
+                                             + isnull(igf.fringe_amount, 0)
+                                             + isnull(igg.pay_amount, 0), 2), 'N') AS invoiceTotal,
                                 ig.is_executive_pay AS isExecutivePay
                 FROM            #tmp_ig_list tig
                 INNER JOIN      capspay.pr_invoice_group ig ON tig.invoice_group_id = ig.invoice_group_id
@@ -451,7 +461,7 @@ AS
                                                            AND proj.is_deleted = 0
                 INNER JOIN      capspay.cl_client cl ON cl.client_id = proj.client_id
                                                         AND cl.is_deleted = 0
-                INNER JOIN      capspay.ax_office ofc ON ofc.office_id = ISNULL(ig.office_invoice_id, ig.office_id)
+                INNER JOIN      capspay.ax_office ofc ON ofc.office_id = isnull(ig.office_invoice_id, ig.office_id)
                 LEFT OUTER JOIN capspay.sys_security_user usr ON usr.security_user_id = ig.updated_by
                 LEFT OUTER JOIN #tmp_inv_count tinvc ON tinvc.invoice_group_id = ig.invoice_group_id
                 LEFT OUTER JOIN #tmp_tc_count ttc ON ttc.invoice_group_id = ig.invoice_group_id
@@ -516,7 +526,4 @@ AS
       END CATCH
   END
 
-
-GO
-
-
+GO 
