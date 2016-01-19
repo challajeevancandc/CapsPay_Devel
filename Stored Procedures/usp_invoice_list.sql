@@ -334,7 +334,7 @@ AS
                 --Batch and invoice List By Invoice Group
                 SELECT tig.invoice_group_id,
                        STUFF((SELECT DISTINCT
-                                     concat(',', pb.batch_id)
+                                     concat(',', iif(pb.batch_type = 'Adjustment', concat(CONVERT(VARCHAR, pb.batch_id), '*'),CONVERT(VARCHAR, pb.batch_id)))
                               FROM   CapsPay.pa_batch pb
                               JOIN   CapsPay.pr_invoice inv ON inv.invoice_id = pb.invoice_id
                                                                AND inv.is_deleted = 0
@@ -409,7 +409,7 @@ AS
                                 igbi.projectname AS projectName,
                                 ig.invoice_group_id AS invoiceGroupId,
                                 igbi.invoicelist AS invoiceList,
-                                iif(pb.batch_type = 'Adjustment', concat(CONVERT(VARCHAR, pb.batch_id), '*'), CONVERT(VARCHAR(4000), igbi.batchlist)) AS batchList,
+                                igbi.batchlist AS batchList,
                                 iif(ig.is_sent_to_accounting = 1, 'Sent to GL', iif(ig.is_checks_printed = 1, iif(ig.is_on_hold = 1, ig.status + '-cp(H)', ig.status + '-cp'), ig.status)) AS
                                 invoiceGroupStatus,
                                 format(ig.due_date, 'yyyy-MM-dd') AS dueDate,
