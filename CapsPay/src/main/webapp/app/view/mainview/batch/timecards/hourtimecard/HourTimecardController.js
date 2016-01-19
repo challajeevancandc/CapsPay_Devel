@@ -582,6 +582,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							jsonData : formValues,
 							success : function(response) {
 								try {
+									var hourcardDetail = Ext.decode(response._response.responseText);
+									if(hourcardDetail.hourTimecardGrossList != null) {
+										me.lookupReference('hourcardGrid').getStore().removeAll();
+										me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
+									}
+									
 								} catch (ex) {
 									//Hide the progress bar upon success of operation
 									Ext.MessageBox.hide();
