@@ -80,7 +80,7 @@ AS
                                  OR proj.project_id = @p_Project_id)
                            AND ig.is_sent_to_accounting = 0
                            AND (@p_Office_id IS NULL
-                                 OR isnull(ig.office_invoice_id, ig.office_id) = @p_Office_id)
+                                 OR isnull(ig.invoice_office_id, ig.office_id) = @p_Office_id)
                            AND (@p_User_id IS NULL
                                  OR ig.updated_by = @p_User_id)
                            AND (@p_Pay_Date_From IS NULL
@@ -124,7 +124,7 @@ AS
                                  OR proj.project_id = @p_Project_id)
                            AND ig.is_sent_to_accounting = 0
                            AND (@p_Office_id IS NULL
-                                 OR isnull(ig.office_invoice_id, ig.office_id) = @p_Office_id)
+                                 OR isnull(ig.invoice_office_id, ig.office_id) = @p_Office_id)
                            AND (@p_User_id IS NULL
                                  OR ig.updated_by = @p_User_id)
                            AND (@p_Pay_Date_From IS NULL
@@ -309,7 +309,7 @@ AS
                                                            AND proj.is_deleted = 0
                 INNER JOIN      capspay.cl_client cl ON cl.client_id = proj.client_id
                                                         AND cl.is_deleted = 0
-                INNER JOIN      capspay.ax_office ofc ON ofc.office_id = isnull(ig.office_invoice_id, ig.office_id)
+                INNER JOIN      capspay.ax_office ofc ON ofc.office_id = isnull(ig.invoice_office_id, ig.office_id)
                 LEFT OUTER JOIN capspay.sys_security_user usr ON usr.security_user_id = ig.updated_by
                 LEFT OUTER JOIN #tmp_inv_count tinvc ON tinvc.invoice_group_id = ig.invoice_group_id
                 LEFT OUTER JOIN #tmp_tc_count ttc ON ttc.invoice_group_id = ig.invoice_group_id
