@@ -687,6 +687,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							 payTypeStore.load(function(records, operation, success) {
 								 if(success && operation._response.responseText != '') {
 									var payTypeRecord = Ext.decode(operation._response.responseText);
+									if(payTypeRecord[0] != undefined){
+										if(sessionStorage.getItem("tc_forceNoFringeCalculation") == 0){
+											if(me.isEnableFringes && (payTypeRecord[0].isHoliday+payTypeRecord[0].isVacation) == 0 ){
+												payTypeRecord[0] = null;
+											}
+											else if(!(me.isEnableFringes) && (payTypeRecord[0].isHoliday+payTypeRecord[0].isVacation)>0){
+												payTypeRecord[0] = null;
+											}
+										}
+									}
 									if(payTypeRecord[0] != undefined) {
 										me.payTypeInformation = payTypeRecord[0];
 										me.lookupReference('payTypeIdTxtField').setValue(payTypeRecord[0].payTypeId);
@@ -697,7 +707,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 										var overrideAmountField = me.lookupReference('overrideAmountCheckBox');
 										var isOverrideAmount = overrideAmountField.getValue();
 										if(!isOverrideAmount) {
-											payAmountField.setValue(me.calculatePayAmount(me.lookupReference('calculateRateField'), me.lookupReference('scaleField'), me.lookupReference('payUnitsField')));
+											me.lookupReference('payAmountField').setValue(me.calculatePayAmount(me.lookupReference('calculateRateField'), me.lookupReference('scaleField'), me.lookupReference('payUnitsField')));
 										} else {
 											me.lookupReference('calculateRateField').setValue(me.calculateRateAmount(me.lookupReference('scaleField'),me.lookupReference('payUnitsField'),me.lookupReference('payAmountField') ));
 										}
