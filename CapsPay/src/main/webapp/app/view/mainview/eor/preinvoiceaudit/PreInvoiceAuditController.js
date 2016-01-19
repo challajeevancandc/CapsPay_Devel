@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					},
 					onPreInvoiceGroupSelection : function(selModel, selected, eOpts) {
 						var me = this;					
+						me.lookupReference('invoiceDate').setValue(new Date());
 						// to enable buttons on record selection 
 						me.enableDisablebuttons(selected);
 					},
@@ -85,8 +86,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						// write code here on all Projects check box select
 						me.fetchPreInvoiceGroupList();
 					},
+					
 					onClearBtnClick : function(btn) {
 						var me = this;
+						me.lookupReference('invoiceDate').setValue(new Date());
 						me.enableDisablebuttons(null);
 					},
 					onEnterClick : function(button, e, options) {
@@ -104,11 +107,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						me.lookupReference('invoiceGroup').reset();
 						me.lookupReference('fromPayDate').reset();
 						me.lookupReference('toPayDate').reset();
-						/*me.lookupReference('invoiceDate').setValue(new Date());*/
-//						me.fetchPreInvoiceGroupList();
+						me.lookupReference('invoiceDate').setValue(new Date());
 						me.lookupReference('preInvoiceAuditListGrid').getStore().removeAll();
+						me.fetchPreInvoiceGroupList();
 						me.enableDisablebuttons(null);
-						me.lookupReference('preInvoiceAuditListGrid').getStore().loadPage(1);
+						//me.lookupReference('preInvoiceAuditListGrid').getStore().loadPage(1);
+					
 						/*me.lookupReference('preInvoiceAuditForm').reset();*/
 					},
 					/*onNotesBtnClick : function(btn) {
