@@ -217,6 +217,241 @@
 		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY     
 		
      </select>
+     
+     <select id="getProjectEmployeeDetail" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
+		
+		SELECT TOP 1
+		        proj_emp.project_employee_id AS idProjectEmployee,
+		        proj_emp.project_id AS idProject,
+		        proj_emp.employee_id AS idEmployee,
+		        proj_emp.contract_id AS idContract,
+		        proj_emp.union_contract_id AS idUnionContract,
+		        proj_emp.schedule_id AS idSchedule,
+		        proj_emp.hire_location_id AS idUnionJurisdiction,
+		        proj_emp.wcomp_type_code AS wcompTypeCode,
+		        proj_emp.is_on_producer_week AS onProducerWeek,
+		        proj_emp.is_overtime_exempt AS overtimeExempt,
+		        proj_emp.is_restrict_to_8_per_day AS restrictTo8PerDay,
+		        proj_emp.is_allow_pay_below_scale AS allowPayBelowScale,
+		        proj_emp.accrual_paid_unworked_hol AS accrualPaidUnworkedHol,
+		        dept.department_name AS amDept,
+		        proj_emp.card_number AS cardNumber,
+		        proj_emp.is_active AS isActive,
+		        proj_emp.is_pay_expense_sep_check AS isPayExpenseSepCheck,
+		        proj_emp.is_deleted AS deleted,
+		        proj_emp.update_count AS updateCount,
+		        proj_emp.updated_on AS updateDatetime,
+		        proj_emp.updated_by AS updateUser
+		FROM    CapsPay.em_project_employee proj_emp
+		        LEFT OUTER JOIN CapsPay.cl_department dept ON dept.department_id = proj_emp.department_id
+		WHERE   proj_emp.is_deleted = 0
+		        AND proj_emp.schedule_id = #{contractUnionScheduleId}
+		        AND proj_emp.union_contract_id = #{contractUnionId}
+		        AND proj_emp.employee_id = #{employeeId}
+		        AND proj_emp.project_id = #{projectId}
+		ORDER BY proj_emp.project_employee_id;
+		     
+     </select>
+     
+     <select id="getOccupationDetail" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeOccupationDto">
+		SELECT TOP 1
+		        occ.occupation_id AS projectEmployeeOccupationId,
+		        occ.project_employee_id AS projectEmployeeId,
+		        occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
+		        occ.effective_date AS effectiveDate,
+		        occ.pay_rate AS payRate,
+		        occ.distant_pay_rate AS distantPayRate,
+		        occ.rate_units AS rateUnits,
+		        occ.hourly_pay_rate AS hourlyPayRate,
+		        occ.distant_hourly_pay_rate AS distantHourlyPayRate,
+		        occ.is_pay_premium_ot AS isPayPremiumOT,
+		        occ.ot_premium_based_on AS payPremiumOTBasedOn,
+		        occ.distant_ot_premium_based_on AS distantPayPremiumOTBasedOn,
+		        occ.hourly_ot_rate AS hourlyOTRate,
+		        occ.distant_hourly_ot_rate AS distantHourlyOTRate,
+		        occ.min_call_hrs AS minimumCallHours,
+		        occ.guarantee_hours AS guaranteeHours,
+		        occ.distant_guarantee_hours AS distantGuaranteeHours,
+		        occ.guarantee_days AS guaranteeDays,
+		        occ.distant_guarantee_days AS distantGuaranteeDays,
+		        occ.prod_fee AS productionFee,
+		        occ.distant_prod_fee AS distantProductionFee,
+		        occ.prod_fee_cap AS productionFeeCap,
+		        occ.distant_prod_fee_cap AS distantProductionFeeCap,
+		        occ.prod_fee_units AS productionFeeUnits,
+		        occ.tk1_default AS tK1Default,
+		        occ.tk2_default AS tK2Default,
+		        occ.tk3_default AS tK3Default,
+		        occ.tk4_default AS tK4Default,
+		        occ.tk5_default AS tK5Default,
+		        occ.tk6_default AS tK6Default,
+		        occ.tk7_default AS tK7Default,
+		        occ.tk8_default AS tK8Default,
+		        occ.tk9_default AS tK9Default,
+		        occ.tk10_default AS tK10Default,
+		        occ.distant_tk1_default AS distantTK1Default,
+		        occ.distant_tk2_default AS distantTK2Default,
+		        occ.distant_tk3_default AS distantTK3Default,
+		        occ.distant_tk4_default AS distantTK4Default,
+		        occ.distant_tk5_default AS distantTK5Default,
+		        occ.distant_tk6_default AS distantTK6Default,
+		        occ.distant_tk7_default AS distantTK7Default,
+		        occ.distant_tk8_default AS distantTK8Default,
+		        occ.distant_tk9_default AS distantTK9Default,
+		        occ.distant_tk10_default AS distantTK10Default,
+		        occ.is_deleted AS deleted,
+		        occ.update_count AS updateCount,
+		        occ.updated_on AS updateDatetime,
+		        occ.updated_by AS updateUser
+		FROM    CapsPay.em_occupation occ
+		        LEFT JOIN CapsPay.sys_security_user usr ON usr.security_user_id = occ.updated_by
+		WHERE   occ.is_deleted = 0
+		        AND occ.project_employee_id = #{projectEmployeeId}
+		        AND occ.schedule_occupation_id = #{contractUnionScheduleOccupationId}
+		        AND <![CDATA[occ.effective_date < GETDATE()]]>
+		ORDER BY occ.effective_date DESC; 
+     </select>
+     
+     <select id="getTimecardHeaderDetail" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TimecardHeaderDto">
+     
+		SELECT  tch.timecard_header_id AS timecardHeaderId,
+		        tch.batch_id AS batchId,
+		        tch.project_employee_id AS projectEmployeeId,
+		        tch.occupation_id AS occupationId,
+		        tch.timecard_header_adjustment_id AS timecardHeaderAdjustedFromId, 
+		        tcha.is_negative_adjustment AS isNegativeAdjustment,	     
+		        tcha.is_adjust_billing AS isAdjustBilling,			
+		        tcha.is_adjust_eor AS isAdjustEOR,				  
+		        tcha.is_void_check AS isVoidCheck,				  
+		        tcha.is_adjust_orig_geocode AS isAdjustOrigGeocode,	  
+		        tcha.is_adjust_pending_eor_tax AS isAdjustPendingEORTax, 
+		        tch.resident_geocode AS residentGeoCode,
+		        tch.work_period_d AS workPeriodD,
+		        tch.work_period_w AS workPeriodW,
+		        tch.work_period_bw AS workPeriodBw,
+		        tch.work_period_sm AS workPeriodSm,
+		        tch.work_period_m AS workPeriodM,
+		        tch.work_period_q AS workPeriodQ,
+		        tch.work_period_sa AS workPeriodSa,
+		        tch.work_period_a AS workPeriodA,
+		        tch.check_memo AS checkMemo,
+		        IIF(emp_type.employee_type_id = 2, 1, 0) AS isCorp,
+		        emp_type.employee_type_id AS employeeTypeId,
+		        tch.is_flagged AS isFlagged,
+		        cl.eor_id AS eorId,
+		        proj_emp.project_id AS projectId,
+		        proj.proj_name AS projectName,
+		        sched_occ.schedule_occupation_id AS scheduleOccupationId,
+		        sched_occ.occ_code AS occupationCode,
+		        sched_occ.[description] AS occupationDescription,
+		        sched.schedule_id AS contractUnionScheduleId,
+		        un_cont.union_contract_id AS contractUnionId,
+		        cont.contract_id AS contractId,
+		        cont.[contract_name] AS contractName,
+		        proj_emp.hire_location_id AS hireLocationId,
+		        proj_emp.wcomp_type_code AS wcompTypeCode,
+		        cl_emp.employee_id AS employeeId,
+		        cl_emp.eor_employee_id AS eorEmployeeId,
+		        cl_emp.client_id AS clientId,
+		        cl_emp.last_name AS lastName,
+		        cl_emp.first_name AS firstName,
+		        cl_emp.ssn AS ssn,
+		        COALESCE(tch.pay_rate, occ.pay_rate) AS payRate,
+		        COALESCE(tch.rate_units, occ.rate_units) AS rateUnit,
+		        COALESCE(tch.hourly_pay_rate, occ.hourly_pay_rate) AS hourlyPayRate,
+		        COALESCE(tch.location_id, pb.location_id) AS locationId,
+		        un.union_id AS unionId,
+		        tch.timecard_type_id AS timecardTypeId,
+		        tch.prev_timecard_type_id AS previousTimecardId,
+		        COALESCE(tch.start_of_week, pb.work_start_date) AS workStartWeek,
+		        pb.batch_status AS batchStatus,
+		        pb.batch_type AS batchType,
+		        COALESCE(pb.due_date, FORMAT(GETDATE(), 'yyyy-MM-dd')) AS dueDate,
+		        COALESCE(COALESCE(tch.client_prod_job_num_id,
+		                          pb.client_prod_job_num_id), 0) AS clientProductionJobNumberId,
+		        COALESCE(tk_set_proj.tk1_name, tk_set.tk1_name) AS tk1Name,
+		        COALESCE(tk_set_proj.is_tk1_allow, tk_set.is_tk1_allow) AS tk1Allow,
+		        COALESCE(tk_set_proj.is_tk1_req, tk_set.is_tk1_req) AS tk1Req,
+		        COALESCE(tk_set_proj.tk2_name, tk_set.tk2_name) AS tk2Name,
+		        COALESCE(tk_set_proj.is_tk2_allow, tk_set.is_tk2_allow) AS tk2Allow,
+		        COALESCE(tk_set_proj.is_tk2_req, tk_set.is_tk2_req) AS tk2Req,
+		        COALESCE(tk_set_proj.tk3_name, tk_set.tk3_name) AS tk3Name,
+		        COALESCE(tk_set_proj.is_tk3_allow, tk_set.is_tk3_allow) AS tk3Allow,
+		        COALESCE(tk_set_proj.is_tk3_req, tk_set.is_tk3_req) AS tk3Req,
+		        COALESCE(tk_set_proj.tk4_name, tk_set.tk4_name) AS tk4Name,
+		        COALESCE(tk_set_proj.is_tk4_allow, tk_set.is_tk4_allow) AS tk4Allow,
+		        COALESCE(tk_set_proj.is_tk4_req, tk_set.is_tk4_req) AS tk4Req,
+		        COALESCE(tk_set_proj.tk5_name, tk_set.tk5_name) AS tk5Name,
+		        COALESCE(tk_set_proj.is_tk5_allow, tk_set.is_tk5_allow) AS tk5Allow,
+		        COALESCE(tk_set_proj.is_tk5_req, tk_set.is_tk5_req) AS tk5Req,
+		        COALESCE(tk_set_proj.tk6_name, tk_set.tk6_name) AS tk6Name,
+		        COALESCE(tk_set_proj.is_tk6_allow, tk_set.is_tk6_allow) AS tk6Allow,
+		        COALESCE(tk_set_proj.is_tk6_req, tk_set.is_tk6_req) AS tk6Req,
+		        COALESCE(tk_set_proj.tk7_name, tk_set.tk7_name) AS tk7Name,
+		        COALESCE(tk_set_proj.is_tk7_allow, tk_set.is_tk7_allow) AS tk7Allow,
+		        COALESCE(tk_set_proj.is_tk7_req, tk_set.is_tk7_req) AS tk7Req,
+		        COALESCE(tk_set_proj.tk8_name, tk_set.tk8_name) AS tk8Name,
+		        COALESCE(tk_set_proj.is_tk8_allow, tk_set.is_tk8_allow) AS tk8Allow,
+		        COALESCE(tk_set_proj.is_tk8_req, tk_set.is_tk8_req) AS tk8Req,
+		        COALESCE(tk_set_proj.tk9_name, tk_set.tk9_name) AS tk9Name,
+		        COALESCE(tk_set_proj.is_tk9_allow, tk_set.is_tk9_allow) AS tk9Allow,
+		        COALESCE(tk_set_proj.is_tk9_req, tk_set.is_tk9_req) AS tk9Req,
+		        COALESCE(tk_set_proj.tk10_name, tk_set.tk10_name) AS tk10Name,
+		        COALESCE(tk_set_proj.is_tk10_allow, tk_set.is_tk10_allow) AS tk10Allow,
+		        COALESCE(tk_set_proj.is_tk10_req, tk_set.is_tk10_req) AS tk10Req,
+		        emp_m.home_division AS homeDivision,
+		        emp_m.home_department AS homeDepartment,
+		        tch.updated_on AS updateDatetime,
+		        tch.update_count AS updateCount,
+		        tch.updated_by AS updateUser,
+		        CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
+		               COALESCE(addr.addr_line_2, ''), ' ', COALESCE(addr.city, ''),
+		               ' ', COALESCE(addr.state, ''), ' ', COALESCE(addr.zip, '')) fullAddress,
+		        emp_type.employee_type AS employeeTypeName,
+		        eor_loc.corp_name AS corpName,
+		        tch.is_cfwt_exempt isCfwtExempt,
+		        pb.is_cfwt_exempt isCfwtExemptForBatch,
+		        tch.is_sick_time_accrual AS isSickTimeAccrual,
+		        proj.is_sick_time_accrual AS isSickTimeAccrualForProject
+		FROM    CapsPay.tc_timecard_header tch WITH ( NOLOCK )
+		        INNER JOIN CapsPay.em_project_employee proj_emp WITH ( NOLOCK ) ON proj_emp.project_employee_id = tch.project_employee_id
+		        INNER JOIN CapsPay.em_employee cl_emp WITH ( NOLOCK ) ON proj_emp.employee_id = cl_emp.employee_id
+		        INNER JOIN CapsPay.em_occupation occ WITH ( NOLOCK ) ON tch.occupation_id = occ.occupation_id
+		        INNER JOIN CapsPay.hg_schedule_occupation sched_occ WITH ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+		        INNER JOIN CapsPay.hg_schedule sched WITH ( NOLOCK ) ON sched.schedule_id = sched_occ.schedule_id
+		        INNER JOIN CapsPay.hg_union_contract un_cont WITH ( NOLOCK ) ON un_cont.union_contract_id = sched.union_contract_id
+		        INNER JOIN CapsPay.hg_contract cont WITH ( NOLOCK ) ON cont.contract_id = un_cont.contract_id
+		        INNER JOIN CapsPay.ax_union_local un WITH ( NOLOCK ) ON un_cont.union_local_id = un.union_local_id
+		        INNER JOIN CapsPay.pa_batch pb WITH ( NOLOCK ) ON pb.batch_id = tch.batch_id
+		        INNER JOIN CapsPay.cl_client cl WITH ( NOLOCK ) ON cl.client_id = cl_emp.client_id
+		        LEFT OUTER JOIN CapsPay.su_tracking_key_set tk_set WITH ( NOLOCK ) ON tk_set.tracking_key_set_id = cl.tracking_key_set_id
+		        INNER JOIN CapsPay.cl_project proj WITH ( NOLOCK ) ON proj_emp.project_id = proj.project_id
+		        LEFT OUTER JOIN CapsPay.su_tracking_key_set tk_set_proj WITH ( NOLOCK ) ON proj.tracking_key_set_id = tk_set_proj.tracking_key_set_id
+		        LEFT OUTER JOIN CapsPay.eo_eor_employee emp WITH ( NOLOCK ) ON cl_emp.eor_employee_id = emp.eor_employee_id
+		        LEFT OUTER JOIN CapsPay.eo_eor_employee_master emp_m WITH ( NOLOCK ) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		        LEFT OUTER JOIN CapsPay.eo_eor_employee_address addr WITH ( NOLOCK ) ON emp.eor_employee_id = addr.eor_employee_id
+		                                                              AND addr.addr_type = 'P'
+		                                                              AND addr.effective_date = ( SELECT
+		                                                              MAX(effective_date)
+		                                                              FROM
+		                                                              CapsPay.eo_eor_employee_address addr2
+		                                                              WITH ( NOLOCK )
+		                                                              WHERE
+		                                                              addr2.eor_employee_id = emp.eor_employee_id
+		                                                              AND addr2.addr_type = 'P'
+		                                                             <![CDATA[ AND addr2.EFFECTIVE_DATE <= GETDATE() ]]>
+		                                                              )
+		        LEFT OUTER JOIN CapsPay.aa_employee_type emp_type WITH ( NOLOCK ) ON emp_type.employee_type_id = emp.employee_type_id
+		        LEFT OUTER JOIN CapsPay.sys_security_user sys WITH ( NOLOCK ) ON sys.security_user_id = tch.updated_by
+		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH ( NOLOCK ) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
+		        LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_adjustment_id
+		                                                              AND tcha.is_deleted = 0
+		WHERE   tch.is_deleted = 0
+		        AND proj_emp.is_deleted = 0
+		        AND cl_emp.is_deleted = 0
+		        AND tch.timecard_header_id = #{timecardHeaderId}; 
+
+     </select>
     
     <!-- <select id="getProjectNameById" parameterType="java.lang.Integer" resultType="java.lang.String">
 		
