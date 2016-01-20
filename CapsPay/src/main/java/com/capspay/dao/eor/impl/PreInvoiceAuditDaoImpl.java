@@ -18,6 +18,7 @@ import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.utils.ApplicationConstants;
 
 @Repository
 public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
@@ -42,18 +43,18 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("officeId", officeId);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
-		parameters.put("batchType", (batchType == "" ? null : batchType));
-		parameters.put("status", (status == "" ? null : status));
+		parameters.put("batchType", (batchType == ApplicationConstants.EMPTY_STRING ? null : batchType));
+		parameters.put("status", (status == ApplicationConstants.EMPTY_STRING ? null : status));
 		parameters.put("loginUserId", loginUserId);
 
 
-		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == "") {
+		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == ApplicationConstants.EMPTY_STRING) {
 			parameters.put("searchStartDate", null);
 		} else {
 			parameters.put("searchStartDate", searchStartDate);
 		}
 		
-		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == "") {
+		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == ApplicationConstants.EMPTY_STRING) {
 			parameters.put("searchEndDate", null);
 		} else {
 			parameters.put("searchEndDate", searchEndDate);
@@ -125,17 +126,17 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("officeId", officeId);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
-		parameters.put("batchType", (batchType == "" ? null : batchType));
-		parameters.put("status", (status == "" ? null : status));
+		parameters.put("batchType", (batchType == ApplicationConstants.EMPTY_STRING ? null : batchType));
+		parameters.put("status", (status == ApplicationConstants.EMPTY_STRING ? null : status));
 		parameters.put("loginUserId", loginUserId);
 		
-		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == "") {
+		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == ApplicationConstants.EMPTY_STRING) {
 			parameters.put("searchStartDate", null);
 		} else {
 			parameters.put("searchStartDate", searchStartDate);
 		}
 		
-		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == "") {
+		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == ApplicationConstants.EMPTY_STRING) {
 			parameters.put("searchEndDate", null);
 		} else {
 			parameters.put("searchEndDate", searchEndDate);

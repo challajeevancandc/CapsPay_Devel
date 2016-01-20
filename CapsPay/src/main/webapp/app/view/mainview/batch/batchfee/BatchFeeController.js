@@ -29,10 +29,18 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
 		if (selectedRecord != undefined) {
 			me.currentForm = me.lookupReference(me.getView().formReference);
 			me.currentForm.loadRecord(selectedRecord);
-			me.getBatchStatus();
+			if(selectedRecord.get('batchStatus') == 'Open') {
+				saveBtn.setDisabled(false);
+				deleteBtn.setDisabled(false);
+			} else {
+				saveBtn.setDisabled(true);
+				deleteBtn.setDisabled(true);
+			}
 		}
 	},
 	onSaveBtnClick : function(btn) {

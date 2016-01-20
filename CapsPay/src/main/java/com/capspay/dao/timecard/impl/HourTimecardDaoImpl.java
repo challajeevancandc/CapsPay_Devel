@@ -21,6 +21,7 @@ import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.projects.ProjectEmployeeOccupation;
 
 @Repository
 public class HourTimecardDaoImpl implements HourTimecardDao {
@@ -59,11 +60,10 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public HourTimecardDto fetchHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) {
 		logger.info("HourTimecardDaoImpl -> fetchHourTimecardFromBatch");
 		Map<String, Object> params  = new HashMap<String, Object>();
-		
-		
 		//Type is either first, prev, next, last
 		String sign = ">"; //Default for next
 		String orderBy = "ASC"; //Default for next
+		
 		if("prev".equals(type)) {
 			sign = "<";
 			orderBy = "DESC";
@@ -116,8 +116,21 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 
 	@Override
 	public ProjectEmployeeOccupationDto createNewOccupation(HourTimecardGrossDto hourTimecardGrossDto, ProjectEmployeeDto projectEmployeeDto) {
-		// TODO Auto-generated method stub
+		ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
+		entityManager.merge(projectEmployeeOccupation);
 		return null;
+	}
+	
+	@Override
+	public TimecardHeaderDto getTimecardHeaderDetail(Long timecardHeaderId) {
+		logger.info("HourTimecardDaoImpl -> getOccupationDetail");
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getTimecardHeaderDetail", timecardHeaderId);
+	}
+	
+	@Override
+	public List<HourTimecardGrossDto> getHourTimecardGrossList(Long timecardHeaderId) {
+		logger.info("HourTimecardDaoImpl -> getHourTimecardGrossList");
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getHourTimecardGrossList", timecardHeaderId);
 	}
 
 	@Override
@@ -138,11 +151,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		return null;
 	}
 
-	@Override
-	public TimecardHeaderDto getTimecardHeaderDetail(Long timecardHeaderId) {
-		logger.info("HourTimecardDaoImpl -> getOccupationDetail");
-		return sessionTemplate.selectOne("hourTimecardSqlMap.getTimecardHeaderDetail", timecardHeaderId);
-	}
+	
 
 	@Override
 	public void addUpdateTimecardDay(HourTimecardGrossDto hourTimecardGross) {
@@ -156,12 +165,6 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		
 	}
 
-	@Override
-	public List<HourTimecardGrossDto> getHourTimecardGrossList(Long timecardHeaderId) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-		
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
