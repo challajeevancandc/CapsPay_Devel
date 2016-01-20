@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 		}
 		
 		// load copy to client combo list
-		this.fetchClientList(Helper.getClientId(), '');
+		me.fetchClientList(Helper.getClientId(), '');
 
 	},
 	
@@ -46,20 +46,23 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 	},
 	
 	initViewModel : function(viewModel) {
-		var copyContractBtn = Ext.ComponentQuery.query('button[text="Copy Contracts"]', this.getView())[0];
+		var me = this;
+		var copyContractBtn = Ext.ComponentQuery.query('button[text="Copy Contracts"]', me.getView())[0];
 		if (copyContractBtn != undefined) {
 			copyContractBtn.setDisabled(true);
 		}
 	},
 	onKeyEnter :  function(clientCombo, e) {
+		var me = this;
         if (e.getKey() == e.ENTER) {
-        	this.fetchClientList(Helper.getClientId(), clientCombo.getRawValue());
+        	me.fetchClientList(Helper.getClientId(), clientCombo.getRawValue());
         }
     },
 	
 	fetchClientList : function(clientId, clientName) {
+		var me = this;
 		var eorHeaderCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var copyToClientListStore = this.getStore('clientComboList');
+		var copyToClientListStore = me.getStore('clientComboList');
 		copyToClientListStore.getProxy().setExtraParams({
 			'eorId' : eorHeaderCombo.getValue(),
 			'clientId' : clientId,
@@ -69,41 +72,46 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 	},
 	
 	onContractSelect : function(field, newValue, oldValue) {
+		var me = this;
 		if (field.getSelectedRecord()) {
-			this.lookupReference('txtContractType').setValue(field.getSelectedRecord().get('contractType'));
+			me.lookupReference('txtContractType').setValue(field.getSelectedRecord().get('contractType'));
 		}
 	},
 	
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('clientContractsForm');
-		this.currentGrid = this.lookupReference('clientContractsGrid');
+		var me = this;
+		me.currentForm = me.lookupReference('clientContractsForm');
+		me.currentGrid = me.lookupReference('clientContractsGrid');
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var cmbContract = this.lookupReference('contractCmb').getRawValue();
-		var formFieldValues = this.currentForm.getValues();
+		var cmbContract = me.lookupReference('contractCmb').getRawValue();
+		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.clientId = clientCmb.getValue();
 		formFieldValues.contractName = cmbContract;
 		//Mixin - function to save the form
 		if (formFieldValues.clientContractId != null && formFieldValues.clientContractId != '') { // update the record
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
 	},
 	
 	onClearBtnClick : function() {
-		this.resetFormFields(this.lookupReference('clientContractsForm'));
-		this.lookupReference('contractCmb').show();
-		this.lookupReference('copyContractsFieldContainer').hide();
+		var me = this;
+		me.resetFormFields(me.lookupReference('clientContractsForm'));
+		me.lookupReference('contractCmb').show();
+		me.lookupReference('copyContractsFieldContainer').hide();
 	},
 	onRefreshBtnClick : function(btn) {
-		this.lookupReference('contractCmb').show();
-		this.lookupReference('copyContractsFieldContainer').hide();
-		this.reloadGrid(this.lookupReference('clientContractsGrid'), this.lookupReference('clientContractsForm'));
+		var me = this;
+		me.lookupReference('contractCmb').show();
+		me.lookupReference('copyContractsFieldContainer').hide();
+		me.reloadGrid(me.lookupReference('clientContractsGrid'), me.lookupReference('clientContractsForm'));
 	},
 	onToolBarCopyContractBtnClick : function(btn) {
-		this.lookupReference('contractCmb').hide();
-		this.lookupReference('copyContractsFieldContainer').show();
+		var me = this;
+		me.lookupReference('contractCmb').hide();
+		me.lookupReference('copyContractsFieldContainer').show();
 	},
 	onCopyContractsBtnClick : function(btn) {
 		var me = this;

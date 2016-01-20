@@ -71,6 +71,6 @@
                                                           AND cx.project_id = #{copyToProjectId}
         WHERE   cc.project_id = #{projectId}
                 AND cc.is_deleted = 0
-                AND cx.project_id_contract IS NULL;
+                AND cx.project_contract_id IS NULL;
     </insert>
 </mapper>
