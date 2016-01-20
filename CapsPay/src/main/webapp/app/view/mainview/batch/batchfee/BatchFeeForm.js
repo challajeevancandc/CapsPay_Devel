@@ -74,7 +74,12 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					name : 'rate',
 					maxValue : 9999999,
 					maxLength : 16
-				} ]
+				}, {
+					xtype : 'customtextfield',
+					hidden : true,
+					margin : '0 0 0 10',
+					name : 'createDatetime'
+				}  ]
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Flat Fee for Batch',
@@ -446,7 +451,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
+		}]
 	} ]
 
 });
