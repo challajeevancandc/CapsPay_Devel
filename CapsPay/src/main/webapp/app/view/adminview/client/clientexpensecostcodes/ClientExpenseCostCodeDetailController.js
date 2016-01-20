@@ -252,7 +252,9 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		formFieldValues.clientId = clientHeaderCmb.getValue();
 		formFieldValues.contractId = contractNameCmb.getValue();
 		formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
-		formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		if (this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
+			formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
+		}
 		formFieldValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
 		formFieldValues.expenseCode = me.lookupReference('expenseDefinitionCmb').getRawValue();
 		formFieldValues.budget = me.lookupReference('budgetCmb').getRawValue();
