@@ -1126,7 +1126,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									handler : 'onTotalsBtnClick'
 								},
 								{
-									xtype : 'tbtext',
+									xtype : 'label',
 									reference : 'totalGrossField',
 									text : 'Total Gross: 0.00'
 								}

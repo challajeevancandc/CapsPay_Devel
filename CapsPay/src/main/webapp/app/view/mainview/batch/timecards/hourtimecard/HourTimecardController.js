@@ -92,8 +92,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if(selectedHourcardGross != undefined && selectedHourcardGross.get('calculateRate') != null && parseFloat(selectedHourcardGross.get('calculateRate')) > 0) {
 							me.lookupReference('calculateRateField').setValue(selectedHourcardGross.get('calculateRate'));
 						} else {
-							if(record.get('occupationCode') == me.hourcardHeaderDetail.occupationCode && me.hourcardHeaderDetail != null) {
-								me.lookupReference('calculateRateField').setValue(me.hourcardHeaderDetail.payRate);
+							if(me.hourcardHeaderDetail != null) {
+								if(record.get('occupationCode') == me.hourcardHeaderDetail.occupationCode ) {
+									me.lookupReference('calculateRateField').setValue(me.hourcardHeaderDetail.payRate);
+								} else {
+									me.lookupReference('calculateRateField').setValue(record.get("scaleRate"));
+								}
 							} else {
 								me.lookupReference('calculateRateField').setValue(record.get("scaleRate"));
 							}
@@ -499,7 +503,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var total = 0.00;
 						hourcardGrossStore.each(function(record) {
 							if(record.get('payAmount') != null) {
-								total = total + record.get('payAmount');
+								total = total + parseFloat(record.get('payAmount'));
 							}
 						});
 						// code to show total
