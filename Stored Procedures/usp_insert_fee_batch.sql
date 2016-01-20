@@ -20,8 +20,6 @@ AS
 
           SELECT     batch_id,
                      fee_type_id,
-                     contract_id,
-                     union_local_id,
                      is_flat_fee_for_batch,
                      is_default,
                      rate,
@@ -61,8 +59,6 @@ AS
           INSERT INTO capspay.pa_batch_fee
                       (batch_id,
                        fee_type_id,
-                       contract_id,
-                       union_local_id,
                        is_flat_fee_for_batch,
                        is_default,
                        rate,
@@ -85,15 +81,13 @@ AS
                        tk8_val,
                        tk9_val,
                        tk10_val,
-                       deleted,
+                       is_deleted,
                        update_count,
-                       create_datetime,
-                       update_datetime,
-                       update_user)
+                       created_on,
+                       updated_on,
+                       updated_by)
           SELECT batch_id,
                  fee_type_id,
-                 contract_id,
-                 union_local_id,
                  is_flat_fee_for_batch,
                  is_default,
                  rate,
@@ -136,4 +130,4 @@ AS
       END CATCH
   END
 
-GO
+GO 
