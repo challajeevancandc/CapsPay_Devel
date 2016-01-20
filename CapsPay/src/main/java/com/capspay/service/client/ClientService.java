@@ -3,7 +3,6 @@ package com.capspay.service.client;
 import java.util.List;
 
 import com.capspay.dto.client.ClientDto;
-import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 
 public interface ClientService {
@@ -17,8 +16,4 @@ public interface ClientService {
 	List<ClientDto> getClientLists(Integer eorId, Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortOrder, String filterParam) throws Exception;
 	
 	Integer getTotalClients(Integer eorId, String filterParam) throws Exception;
-	
-	List<ClientComboDto> getClientItemSelectorList(Integer eorId) throws Exception;
-	
-	List<ClientComboDto> getBillingPoolClientItemSelectorList(Integer eorId, Integer clientBillingPoolId) throws Exception;
 }

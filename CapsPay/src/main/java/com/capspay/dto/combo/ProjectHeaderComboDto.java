@@ -58,6 +58,16 @@ public class ProjectHeaderComboDto implements Serializable {
 	private Integer tk4Allow;
 	private String tk5Name;
 	private Integer tk5Allow;
+	private String tk6Name;
+	private Integer tk6Allow;
+	private String tk7Name;
+	private Integer tk7Allow;
+	private String tk8Name;
+	private Integer tk8Allow;
+	private String tk9Name;
+	private Integer tk9Allow;
+	private String tk10Name;
+	private Integer tk10Allow;
 	private String projectCategory;
 	private String projectSpecialRule;
 	private String projectUserId;
@@ -439,6 +449,86 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	public void setTk5Allow(Integer tk5Allow) {
 		this.tk5Allow = tk5Allow;
+	}
+
+	public String getTk6Name() {
+		return tk6Name;
+	}
+
+	public void setTk6Name(String tk6Name) {
+		this.tk6Name = tk6Name;
+	}
+
+	public Integer getTk6Allow() {
+		return tk6Allow;
+	}
+
+	public void setTk6Allow(Integer tk6Allow) {
+		this.tk6Allow = tk6Allow;
+	}
+
+	public String getTk7Name() {
+		return tk7Name;
+	}
+
+	public void setTk7Name(String tk7Name) {
+		this.tk7Name = tk7Name;
+	}
+
+	public Integer getTk7Allow() {
+		return tk7Allow;
+	}
+
+	public void setTk7Allow(Integer tk7Allow) {
+		this.tk7Allow = tk7Allow;
+	}
+
+	public String getTk8Name() {
+		return tk8Name;
+	}
+
+	public void setTk8Name(String tk8Name) {
+		this.tk8Name = tk8Name;
+	}
+
+	public Integer getTk8Allow() {
+		return tk8Allow;
+	}
+
+	public void setTk8Allow(Integer tk8Allow) {
+		this.tk8Allow = tk8Allow;
+	}
+
+	public String getTk9Name() {
+		return tk9Name;
+	}
+
+	public void setTk9Name(String tk9Name) {
+		this.tk9Name = tk9Name;
+	}
+
+	public Integer getTk9Allow() {
+		return tk9Allow;
+	}
+
+	public void setTk9Allow(Integer tk9Allow) {
+		this.tk9Allow = tk9Allow;
+	}
+
+	public String getTk10Name() {
+		return tk10Name;
+	}
+
+	public void setTk10Name(String tk10Name) {
+		this.tk10Name = tk10Name;
+	}
+
+	public Integer getTk10Allow() {
+		return tk10Allow;
+	}
+
+	public void setTk10Allow(Integer tk10Allow) {
+		this.tk10Allow = tk10Allow;
 	}
 
 	public String getProjectCategory() {

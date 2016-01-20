@@ -169,29 +169,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			throw e;
 		}
 	}
-
-	@Override
-	public List<ClientComboDto> getClientItemSelectorList(Integer eorId) throws Exception {
-		logger.info("ClientServiceImpl -> getClientItemSelectorList");
-		try {
-			return this.clientDao.getClientItemSelectorList(eorId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
-	@Override
-	public List<ClientComboDto> getBillingPoolClientItemSelectorList(Integer eorId, Integer clientBillingPoolId) throws Exception {
-		logger.info("ClientServiceImpl -> getBillingPoolClientItemSelectorList");
-		try {
-			return this.clientDao.getBillingPoolClientItemSelectorList(eorId, clientBillingPoolId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
 	
 	private StringBuilder getFilterParams(String filterParam) {
 		StringBuilder filterParams = new StringBuilder();

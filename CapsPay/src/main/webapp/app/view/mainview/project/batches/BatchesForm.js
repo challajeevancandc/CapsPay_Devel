@@ -45,26 +45,26 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 			text : 'Notes',
 			iconCls : 'note-icon',
 			handler : 'onNotesBtnClick',
-			reference : 'notesBtn'
+			reference : 'tbNotesBtn'
 		}, {
 			text : 'Work Batch',
 			iconCls : 'timecards-icon',
 			handler : 'onWorkBatchBtnClick',
-			reference : 'workBatchBtn'
+			reference : 'tbWorkBatchBtn'
 		}, {
 			xtype : 'tbseparator',
 			reference : 'workBatchBtnSep'
 		}, {
 			text : 'Copy TimeCards',
 			handler : 'onCopyTimeCardsBtnClick',
-			reference : 'copyTimeCardsBtn'
+			reference : 'tbCopyTimeCardsBtn'
 		}, {
 			xtype : 'tbseparator',
 			reference : 'copyTimeCardsBtnSep'
 		}, {
 			text : 'Copy to diff. Projects',
 			handler : 'onCopyToDiffProjectsBtnClick',
-			reference : 'copyToDiffProjectsBtn'
+			reference : 'tbCopyToDiffProjectsBtn'
 		}, {
 			xtype : 'tbseparator',
 			reference : 'copyToDiffProjectsBtnSep'
@@ -86,14 +86,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 				border : false,
 				reference : 'batchesForm1',
 				items : [
-						{
+						/*{
 							xtype : 'customtextfield',
 							fieldLabel : 'Batch Id',
 							anchor : '40%',
 							maxLength : 15,
 							hidden : true,
 							name : 'batchId'
-						},
+						},*/
 						{
 							xtype : 'customtextfield',
 							fieldLabel : 'UpdateCount',
@@ -112,6 +112,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								width : '35%',
 								cls : 'displayfieldCls',
 								maxWidth : 240,
+								reference : 'batchNumber',
 								name : 'batchId'
 							}, {
 								xtype : 'displayfield',
@@ -143,12 +144,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 									{
 										xtype : 'datefield',
 										fieldLabel : 'Work Start Date',
+										allowBlank : false,
 										labelWidth : 130,
 										width : '35%',
 										maxWidth : 240,
 										format : Helper.getDefaultDateFormat(),
 										reference : 'txtWorkStartDate',
-										name : 'workStartDate'
+										name : 'workStartDate',
+										listeners : {
+											select : 'onworkStartDateChange'
+										}
 									},
 									{
 										xtype : 'datefield',
@@ -158,6 +163,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										width : '30%',
 										maxWidth : 200,
 										format : Helper.getDefaultDateFormat(),
+										reference : 'txtDueDate',
 										name : 'dueDate'
 									}, {
 										xtype : 'displayfield',
@@ -234,7 +240,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 						xtype : 'grid',
 						reference : 'batchDefaultListGrid',
 						// width : 382,
-						height : 150,
+						height : 250,
 						border : true,
 						autoScroll : true,
 						plugins : [ {
@@ -290,6 +296,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								{
 									text : 'Work Zone',
 									dataIndex : 'workZone',
+									reference : 'workZoneCol',
 									flex : 1,
 									editor : {
 										xtype : 'combo',
@@ -312,6 +319,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								{
 									text : 'General Crew Call',
 									dataIndex : 'crewCallTime',
+									reference : 'crewCallTimeCol',
+									renderer:  Ext.util.Format.numberRenderer('0.00'),
 									flex : 1,
 									editor : {
 										xtype : 'customnumberfield',
@@ -323,61 +332,73 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								{
 									xtype : 'checkcolumn',
 									text : 'Ndb',
+									reference : 'isNdbFlagCol',
 									dataIndex : 'isNdbFlag',
 									flex : 1,
 									editor : {
 										xtype : 'checkbox',
 										name : 'isNdbFlag',
+										reference : 'isNdbFlagCb',
 										cls : 'x-grid-checkheader-editor'
 									}
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Working Meal',
+									reference : 'isWalkingMealCol',
 									dataIndex : 'isWalkingMeal',
 									flex : 1,
 									editor : {
 										xtype : 'checkbox',
 										name : 'isWalkingMeal',
+										reference : 'isWalkingMealCb',
 										cls : 'x-grid-checkheader-editor'
 									}
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Grace Meal1',
+									reference : 'isGraceMeal1Col',
 									dataIndex : 'isGraceMeal1',
 									flex : 1,
 									editor : {
 										xtype : 'checkbox',
 										name : 'isGraceMeal1',
+										reference : 'isGraceMeal1Cb',
 										cls : 'x-grid-checkheader-editor'
 									}
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Grace Meal2',
+									reference : 'isGraceMeal2Col',
 									dataIndex : 'isGraceMeal2',
 									flex : 1,
 									editor : {
 										xtype : 'checkbox',
 										name : 'isGraceMeal2',
+										reference : 'isGraceMeal2Cb',
 										cls : 'x-grid-checkheader-editor'
 									}
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Grace Wrap',
+									reference : 'isGraceWrapCol',
 									dataIndex : 'isGraceWrap',
 									flex : 1,
 									editor : {
 										xtype : 'checkbox',
 										name : 'isGraceWrap',
+										reference : 'isGraceWrapCb',
 										cls : 'x-grid-checkheader-editor'
 									}
 								},
 								{
 									text : 'Time In',
+									reference : 'timeInCol',
 									dataIndex : 'timeIn',
+									renderer:  Ext.util.Format.numberRenderer('0.00'),
 									hidden : true,
 									flex : 1,
 									editor : {
@@ -389,7 +410,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								},
 								{
 									text : 'Meal Out',
+									reference : 'timeM1OutCol',
 									dataIndex : 'timeM1Out',
+									renderer:  Ext.util.Format.numberRenderer('0.00'),
 									hidden : true,
 									flex : 1,
 									editor : {
@@ -401,7 +424,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								},
 								{
 									text : 'Meal In',
+									reference : 'timeM1InCol',
 									dataIndex : 'timeM1In',
+									renderer:  Ext.util.Format.numberRenderer('0.00'),
 									hidden : true,
 									flex : 1,
 									editor : {
@@ -413,7 +438,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								},
 								{
 									text : 'Time Out',
+									reference : 'timeOutCol',
 									dataIndex : 'timeOut',
+									renderer:  Ext.util.Format.numberRenderer('0.00'),
 									hidden : true,
 									flex : 1,
 									editor : {
@@ -425,6 +452,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								},
 								{
 									text : 'Tk1 Val',
+									reference : 'tk1ValueCol',
 									dataIndex : 'tk1Value',
 									hidden : true,
 									flex : 1,
@@ -637,6 +665,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 											store : '{batchTypeList}'
 										},
 										value : 'Crew',
+										reference : 'BatchTypeCmb',
 										name : 'batchType'
 									},
 									{
@@ -741,6 +770,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										labelWidth : 120,
 										width : '35%',
 										maxWidth : 230,
+										reference : 'isUseFrenchHoursCb',
 										name : 'isUseFrenchHours',
 										listeners : {
 											change : 'onUseFrenchHoursChecked'

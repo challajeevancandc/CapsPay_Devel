@@ -103,32 +103,5 @@
 		        AND t1.eor_id = #{eorId}
 		        ${filterParams};
     </select>
-    
-    <select id="getClientItemSelectorList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientComboDto">
-		SELECT  t1.client_id AS clientId ,
-		        CONCAT(COALESCE(t1.client_name, ''), ' - ', COALESCE(t1.am_customer_num, '')) AS clientName ,
-		        t1.tracking_key_set_id AS trackingKeySetId
-		FROM    capspay.cl_client t1
-		WHERE   is_deleted = 0
-		        AND t1.is_active = 1
-		        AND t1.eor_id = #{eorId}
-		ORDER BY t1.client_name
-    </select>
-    
-     <select id="getBillingPoolClientItemSelectorList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientComboDto">
-    	SELECT t1.client_id as clientId,
-	           t1.client_name as clientName,
-	           t1.am_customer_num as amCustomerNum,
-	           t1.update_count as updateCount
-	      FROM 
-	          capspay.cl_client t1
-	          LEFT JOIN capspay.cl_client_billing_pool t2 ON t2.client_billing_pool_id = t1.client_billing_pool_id
-	      WHERE
-	          t1.is_deleted = 0
-	          AND (t2.client_billing_pool_id IS NULL OR t2.is_deleted = 1 OR t2.is_active = 0)
-	          AND (t1.client_billing_pool_id != #{clientBillingPoolId} OR t1.client_billing_pool_id IS NULL)
-	          AND t1.eor_id = #{eorId}         
-	      ORDER BY clientName
-    </select>
 </mapper>
 

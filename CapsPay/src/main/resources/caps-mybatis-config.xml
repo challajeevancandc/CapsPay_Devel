@@ -129,6 +129,7 @@
 		<mapper resource="mybatis/batchSqlMap.xml"/>
 		<mapper resource="mybatis/payTypeSqlMap.xml"/>
 		<mapper resource="mybatis/hourTimecardSqlMap.xml"/>
+		<mapper resource="mybatis/noteSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

@@ -39,7 +39,7 @@ public class Batch implements Serializable {
 	@Column(name = "Client_Prod_Job_Num_Id")
 	private Integer clientProductionJobNumberId;
 	
-	@Column(name = "Invoice_Id")
+	@Column(name = "Invoice_Id", updatable = false, insertable = false)
 	private Integer invoiceId;
 	
 	/*@Column(name = "idInvoice_group")

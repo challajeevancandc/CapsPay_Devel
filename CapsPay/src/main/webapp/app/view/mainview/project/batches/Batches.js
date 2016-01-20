@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		},
 		region : 'center',
 		reference : 'batchesGrid',
-
+		modelName : 'CapsPay.model.project.Batches',
 		tbar : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -328,7 +328,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		split : true
 	}, {
 		xtype : 'project-batchesform',
-		url : '',
+		url : 'batchController/saveOrUpdateBatch',
 		region : 'south',
 		flex : 1,
 		split : true,
