@@ -589,11 +589,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onSaveHourCardBtnClick : function() {
 						var me = this ;
 						var hourTimecardDto = {};
-						hourTimecardDto.eorId = Helper.getEorId();
+						
+						/*hourTimecardDto.eorId = Helper.getEorId();
 						hourTimecardDto.clientId = Helper.getCurrentClientData().clientId;
 						hourTimecardDto.projectId = Helper.getProjectId();
 						hourTimecardDto.batchId = Helper.getBatchId();
 						hourTimecardDto.batchType = Helper.getBatchType();
+						hourTimecardDto.contractType = Helper.getCurrentProjectData().contractType;*/
 						var wComp = "";
 						if( (Helper.getCurrentClientData() != null) && (Helper.getCurrentClientData().wcompTypeCode != null) ) {
 							wComp = Helper.getCurrentClientData().wcompTypeCode;
@@ -602,9 +604,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							wComp = Helper.getCurrentProjectData().workersCompensationTypeCode;
 						}
 						hourTimecardDto.wcompTypeCode = wComp;
-						//hourTimecardDto.paycardId = -1;
-						hourTimecardDto.timecardHeaderId = -1;
-						hourTimecardDto.contractType = Helper.getCurrentProjectData().contractType;
+						
+						me.hourcardHeaderDetail.set('eorId', Helper.getEorId());
+						me.hourcardHeaderDetail.set('clientId', Helper.getCurrentClientData().clientId);
+						me.hourcardHeaderDetail.set('projectId', Helper.getProjectId());
+						me.hourcardHeaderDetail.set('batchId', Helper.getBatchId());
+						me.hourcardHeaderDetail.set('batchType', Helper.getBatchType());
+						me.hourcardHeaderDetail.set('contractType', Helper.getCurrentProjectData().contractType);
+						me.hourcardHeaderDetail.set('wcompTypeCode', wComp);
+						me.hourcardHeaderDetail.set('ssn', me.lookupReference('ssnField').getValue());
+						me.hourcardHeaderDetail.set('updateUser', Helper.getLoginUserId());
+						hourTimecardDto = me.hourcardHeaderDetail.getData();
+						delete hourTimecardDto['id'];
 						var hourcardGrossList = [];
 						var count = me.modifiedRecords.length;//me.lookupReference('hourcardGrid').getStore().getCount();
 						for(var i = 0 ; i < count; i++) {
@@ -864,6 +875,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							if(success) {
 								if(operation._response.responseText != "") {
 									var hourcardHeader = Ext.decode(operation._response.responseText);
+									/*me.hourcardHeaderDetail.set('contractId', hourcardHeader.contractId);
+									me.hourcardHeaderDetail.set('contractUnionId', hourcardHeader.contractUnionId);
+									me.hourcardHeaderDetail.set('contractUnionScheduleId', hourcardHeader.contractUnionScheduleId);
+									me.hourcardHeaderDetail.set('contractUnionScheduleOccupationId', hourcardHeader.contractUnionScheduleOccupationId);
+									me.hourcardHeaderDetail.set('eorEmployeeId', hourcardHeader.eorEmployeeId);
+									me.hourcardHeaderDetail.set('locationId', hourcardHeader.locationId);
+									me.hourcardHeaderDetail.set('otPremiumBasedOn', hourcardHeader.otPremiumBasedOn);
+									me.hourcardHeaderDetail.set('rateUnits', hourcardHeader.rateUnits);
+									me.hourcardHeaderDetail.set('unionId', hourcardHeader.unionId);
+									me.hourcardHeaderDetail.set('workStartWeek', hourcardHeader.workStartWeek);*/
+									Ext.apply(me.hourcardHeaderDetail.data, hourcardHeader);
+									
+									
 									me.loadHourcardDetailFromSSN(hourcardHeader);
 								}
 								
