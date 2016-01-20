@@ -503,7 +503,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							}
 						});
 						// code to show total
-						me.lookupReference('totalGrossField').setValue('Total Gross: '+ total);
+						me.lookupReference('totalGrossField').setText('Total Gross: '+ total);
 						me.modifiedRecords.push(hourcardGross);
 						me.setDefaultValues();
 					},

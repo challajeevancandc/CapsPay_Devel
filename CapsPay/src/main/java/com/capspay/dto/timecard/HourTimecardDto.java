@@ -105,6 +105,7 @@ public class HourTimecardDto implements Serializable {
 	private Date updateDatetime;
 	private Integer workZoneId;
 	private Integer workStatusId;
+	private Integer deleted;
 	
 
 	// list of HourTimecard Gross List
@@ -712,6 +713,14 @@ public class HourTimecardDto implements Serializable {
 
 	public void setWorkStatusId(Integer workStatusId) {
 		this.workStatusId = workStatusId;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
 	}
 
 	public List<HourTimecardGrossDto> getHourTimecardGrossList() {
