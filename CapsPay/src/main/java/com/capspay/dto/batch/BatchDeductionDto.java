@@ -43,6 +43,7 @@ public class BatchDeductionDto implements Serializable {
     private String vendorZip;
     private String vendorCountry;
     private String deductionType;
+    private String batchStatus;
 
     public Integer getBatchDeductionId() {
 	return batchDeductionId;
@@ -315,5 +316,13 @@ public class BatchDeductionDto implements Serializable {
     public void setDeductionType(String deductionType) {
 	this.deductionType = deductionType;
     }
+
+	public String getBatchStatus() {
+		return batchStatus;
+	}
+
+	public void setBatchStatus(String batchStatus) {
+		this.batchStatus = batchStatus;
+	}
 
 }
