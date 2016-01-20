@@ -8,6 +8,10 @@ import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.timecard.TimecardDay;
+import com.capspay.model.timecard.TimecardGross;
+import com.capspay.model.timecard.TimecardHeader;
 
 public interface HourTimecardDao {
 	
@@ -17,26 +21,26 @@ public interface HourTimecardDao {
 	
 	public HourTimecardDto fetchHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type);
 	
-	public Integer addUpdateEmployee(Integer clientId, Integer eorEmployeeId, String lastName, String firstName, String ssn, String updateUser, String wcompTypeCode);
-	
 	public ProjectEmployeeDto getProjectEmployeeDetail(Integer employeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId);
 	
 	public ProjectEmployeeOccupationDto getOccupationDetail(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId);
 	
 	public ProjectEmployeeOccupationDto createNewOccupation(HourTimecardGrossDto hourTimecardGrossDto, ProjectEmployeeDto projectEmployeeDto);
 	
-	public ProjectEmployeeDto addUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto);
+	public ProjectEmployeeDto saveOrUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto);
 	
-	public ProjectEmployeeOccupationDto addUpdateOccupation(ProjectEmployeeOccupationDto occupationDto);
+	public ProjectEmployeeOccupationDto saveOrUpdateOccupation(ProjectEmployeeOccupationDto occupationDto);
 	
-	public TimecardHeaderDto addUpdateTimecardHeader(TimecardHeaderDto timecardHeaderDto);
+	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader);
 	
 	public TimecardHeaderDto getTimecardHeaderDetail(Long timecardHeaderId);
 	
-	public void addUpdateTimecardDay(HourTimecardGrossDto hourTimecardGross);
+	public TimecardDay saveOrUpdateTimecardDay(TimecardDay timecardDay);
 	
-	public void addUpdateTimecardGross(HourTimecardGrossDto hourTimecardGross);
+	public void saveOrUpdateTimecardGross(TimecardGross timecardGross);
 	
 	public List<HourTimecardGrossDto> getHourTimecardGrossList(Long timecardHeaderId);
+
+	ClientEmployee saveOrUpdateEmployee(ClientEmployee clientEmployee);
 }
  

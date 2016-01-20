@@ -7,7 +7,6 @@ public class HourTimecardGrossDto implements Serializable {
 	
 	private static final long serialVersionUID = -1985404879250899532L;
 
-		
 	private Long timecardGrossId;
 	
 	private Long timecardHeaderId;
@@ -153,12 +152,10 @@ public class HourTimecardGrossDto implements Serializable {
 	private String updateUser;
 	
 	private Long batchId;
+	
 	private String batchType;
+	
 	private Integer timecardExpenseId;
-	
-	
-	
-
 
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -737,6 +734,29 @@ public class HourTimecardGrossDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+
+	public String getBatchType() {
+		return batchType;
+	}
+
+	public void setBatchType(String batchType) {
+		this.batchType = batchType;
+	}
+
+	public Integer getTimecardExpenseId() {
+		return timecardExpenseId;
+	}
+
+	public void setTimecardExpenseId(Integer timecardExpenseId) {
+		this.timecardExpenseId = timecardExpenseId;
+	}
 	
 }
 

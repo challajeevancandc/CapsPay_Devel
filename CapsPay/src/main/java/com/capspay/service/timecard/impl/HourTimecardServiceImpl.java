@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +19,10 @@ import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.timecard.TimecardDay;
+import com.capspay.model.timecard.TimecardGross;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.ApplicationConstants;
 
@@ -122,25 +127,31 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HourTimecardServiceImpl -> saveOrUpdateHourTimecard");
 		Integer employeeId = hourTimecardDto.getEmployeeId();
+		TimecardHeader timecardHeader = new TimecardHeader();
+		TimecardDay timecardDay = new TimecardDay();
+		ClientEmployee clientEmployee = new ClientEmployee();
+		ProjectEmployeeDto projectEmployeeDto = new ProjectEmployeeDto();
 		if (hourTimecardDto.getEmployeeId() == null) {
-			// Update or create the ideor_employee in the em_employee regardless
-			// of being new or existing.
-			employeeId = hourTimecardDao.addUpdateEmployee(hourTimecardDto.getClientId(), hourTimecardDto.getEorEmployeeId(), hourTimecardDto.getLastName(), hourTimecardDto.getFirstName(), hourTimecardDto.getSsn(), hourTimecardDto.getUpdateUser(), hourTimecardDto.getWcompTypeCode());
+			// Update or create the ideor_employee in the em_employee regardless of being new or existing.
+			BeanUtils.copyProperties(hourTimecardDto, clientEmployee);
+			clientEmployee = hourTimecardDao.saveOrUpdateEmployee(clientEmployee);
+			employeeId = clientEmployee.getClientEmployeeId();
 		}
 		if (employeeId == null || employeeId == 0) {
 			throw new RuntimeException("EmEmployee failed to be created!");
 		}
-		// update paycard will throw NPE if insert failed
 		hourTimecardDto.setEmployeeId(employeeId);
 
 		// Check if an appropriate project employee already exists
 		// EmProjectEmployeeSqlServiceImpl.selectEmProjectEmployeeRowByParam(params);
-		ProjectEmployeeDto projectEmployeeDto = hourTimecardDao.getProjectEmployeeDetail(hourTimecardDto.getEmployeeId(), hourTimecardDto.getProjectId(), hourTimecardDto.getContractUnionId(), hourTimecardDto.getContractUnionScheduleId());
+		
+		projectEmployeeDto = hourTimecardDao.getProjectEmployeeDetail(hourTimecardDto.getEmployeeId(), hourTimecardDto.getProjectId(), hourTimecardDto.getContractUnionId(), hourTimecardDto.getContractUnionScheduleId());
 
 		// If EmProjectEmployee exists update the paycard and check if an
 		// appropriate EmOccupation exists
 		// if not create one.
 		ProjectEmployeeOccupationDto occupationDto;
+		
 		if (projectEmployeeDto != null) {
 			hourTimecardDto.setProjectEmployeeId(projectEmployeeDto.getProjectEmployeeId());
 			hourTimecardDto.setContractId(projectEmployeeDto.getContractId());
@@ -161,7 +172,7 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 			projectEmployeeDto.setContractUnionScheduleId(hourTimecardDto.getContractUnionScheduleId());
 			projectEmployeeDto.setHireLocationId(hourTimecardDto.getContractUnionId());
 			projectEmployeeDto.setWorkersCompensationType(hourTimecardDto.getWcompTypeCode());
-			projectEmployeeDto = hourTimecardDao.addUpdateProjectEmployee(projectEmployeeDto);
+			projectEmployeeDto = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployeeDto);
 			if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() == 0) {
 				throw new RuntimeException("EmProjectEmployee failed to be created!");
 			}
@@ -176,7 +187,7 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 			occupationDto.setPayRate(hourTimecardGrossDto.getPayRate());
 			occupationDto.setHourlyPayRate(hourTimecardGrossDto.getHourlyPayRate());
 			occupationDto.setEffectiveDate(hourTimecardDto.getWorkStartWeek());
-			occupationDto = hourTimecardDao.addUpdateOccupation(occupationDto);
+			occupationDto = hourTimecardDao.saveOrUpdateOccupation(occupationDto);
 			// Results need to be checked for null unlike EmProjectEmployee
 			// which
 			// will throw a NPE when the
@@ -191,6 +202,7 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 		hourTimecardDto.setHourlyPayRate(occupationDto.getHourlyPayRate());
 		// Update the TcTimecardHeader
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
+		TimecardGross timecardGross = new TimecardGross();
 		
 		if (hourTimecardDto.getTimecardHeaderId() == null) {
 			// Create the TcTimecardHeader
@@ -206,7 +218,10 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 			timecardHeaderDto.setClientProdJobNumberId(hourTimecardDto.getClientProductionJobNumberId());
 			timecardHeaderDto.setCreatedBy(hourTimecardDto.getUpdateUser());
 			timecardHeaderDto.setUpdatedBy(hourTimecardDto.getUpdateUser());
-			timecardHeaderDto = hourTimecardDao.addUpdateTimecardHeader(timecardHeaderDto);
+			
+			BeanUtils.copyProperties(timecardHeaderDto, timecardHeader);
+			timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+			BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 			// Check for success
 			if (timecardHeaderDto == null || timecardHeaderDto.getTimecardHeaderId() == 0) {
 				throw new RuntimeException("TcTimecardHeader failed to be created!");
@@ -224,13 +239,18 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 			timecardHeaderDto.setUpdateCount(hourTimecardDto.getUpdateCount());
 			timecardHeaderDto.setLocationId(hourTimecardDto.getLocationId());
 			timecardHeaderDto.setProjectLocationId(hourTimecardDto.getProjectLocationId());
-			timecardHeaderDto = hourTimecardDao.addUpdateTimecardHeader(timecardHeaderDto);
+			
+			BeanUtils.copyProperties(timecardHeaderDto, timecardHeader);
+			timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+			BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 		}
 
 		// add timecard day information
 		for (HourTimecardGrossDto row : hourTimecardDto.getHourTimecardGrossList()) {
-			hourTimecardDao.addUpdateTimecardDay(row);
-			hourTimecardDao.addUpdateTimecardGross(row);
+			BeanUtils.copyProperties(row, timecardDay);
+			hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
+			BeanUtils.copyProperties(row, timecardGross);
+			hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 		}
 
 		if (hourTimecardDto != null) {

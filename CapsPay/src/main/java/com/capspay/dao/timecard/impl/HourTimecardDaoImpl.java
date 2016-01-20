@@ -21,7 +21,10 @@ import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
-import com.capspay.model.projects.ProjectEmployeeOccupation;
+import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.timecard.TimecardDay;
+import com.capspay.model.timecard.TimecardGross;
+import com.capspay.model.timecard.TimecardHeader;
 
 @Repository
 public class HourTimecardDaoImpl implements HourTimecardDao {
@@ -87,13 +90,6 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		return sessionTemplate.selectOne("hourTimecardSqlMap.fetchHourTimecardFromBatch", params);
 	}
 	
-
-	@Override
-	public Integer addUpdateEmployee(Integer clientId, Integer eorEmployeeId,String lastName, String firstName, String ssn, String updateUser, String wcompTypeCode) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
 	@Override
 	public ProjectEmployeeDto getProjectEmployeeDetail(Integer employeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId) {
 		logger.info("HourTimecardDaoImpl -> getProjectEmployeeDetail");
@@ -116,9 +112,15 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 
 	@Override
 	public ProjectEmployeeOccupationDto createNewOccupation(HourTimecardGrossDto hourTimecardGrossDto, ProjectEmployeeDto projectEmployeeDto) {
-		ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
-		entityManager.merge(projectEmployeeOccupation);
+//		ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
+//		entityManager.merge(projectEmployeeOccupation);
 		return null;
+	}
+	
+	@Override
+	public ClientEmployee saveOrUpdateEmployee(ClientEmployee clientEmployee) {
+		logger.info("HourTimecardDaoImpl -> saveOrUpdateEmployee");
+		return entityManager.merge(clientEmployee);
 	}
 	
 	@Override
@@ -134,35 +136,33 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 
 	@Override
-	public ProjectEmployeeDto addUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto) {
-		// TODO Auto-generated method stub
+	public ProjectEmployeeDto saveOrUpdateProjectEmployee(ProjectEmployeeDto projectEmployee) {
+		logger.info("HourTimecardDaoImpl -> saveOrUpdateProjectEmployee");
+		return entityManager.merge(projectEmployee);
+	}
+
+	@Override
+	public ProjectEmployeeOccupationDto saveOrUpdateOccupation(ProjectEmployeeOccupationDto occupationDto) {
+		logger.info("HourTimecardDaoImpl -> saveOrUpdateOccupation");
 		return null;
 	}
 
 	@Override
-	public ProjectEmployeeOccupationDto addUpdateOccupation(ProjectEmployeeOccupationDto occupationDto) {
-		// TODO Auto-generated method stub
-		return null;
+	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
+		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardHeader");
+		return entityManager.merge(timecardHeader);
 	}
 
 	@Override
-	public TimecardHeaderDto addUpdateTimecardHeader(TimecardHeaderDto timecardHeaderDto) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	
-
-	@Override
-	public void addUpdateTimecardDay(HourTimecardGrossDto hourTimecardGross) {
-		// TODO Auto-generated method stub
-		
+	public TimecardDay saveOrUpdateTimecardDay(TimecardDay timecardDay) {
+		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardDay");
+		return entityManager.merge(timecardDay);
 	}
 
 	@Override
-	public void addUpdateTimecardGross(HourTimecardGrossDto hourTimecardGross) {
-		// TODO Auto-generated method stub
-		
+	public void saveOrUpdateTimecardGross(TimecardGross timecardGross) {
+		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardGross");
+		entityManager.merge(timecardGross);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
@@ -172,5 +172,6 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
 
 }
