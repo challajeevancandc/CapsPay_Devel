@@ -200,7 +200,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								isOverrideAmount ? payAmountField.enable() : payAmountField.disable();
 								if(!isOverrideAmount) {
 									//recalculate calcRate from payRate/hourlyRate
-									calculateRateField.setValue(1);
+									calculateRateField.setValue(calculateRateField.getValue());
 									payAmountField.setValue(me.calculatePayAmount(calculateRateField, me.lookupReference('scaleField'), me.lookupReference('payUnitsField')));
 									//negRate.setValue(currPcPayCardGrossRow.getHourlyPayRate());
 									//payAmount.setValue(calcPayAmount());
@@ -296,7 +296,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if(!isOverrideAmount) {
 							//recalculate calcRate from payRate/hourlyRate
 							//negRate.setValue(currPcPayCardGrossRow.getHourlyPayRate());
-							calculateRateField.setValue(1);
+							calculateRateField.setValue(calculateRateField.getValue());
 							payAmountField.setValue(me.calculatePayAmount(calculateRateField, me.lookupReference('scaleField'), me.lookupReference('payUnitsField')));
 						}
 					},
@@ -315,6 +315,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							 if(me.lookupReference('workLocationCombo').getSelectedRecord()) {
 								 hourcardGross.set('geoCode' , me.lookupReference('workLocationCombo').getSelectedRecord().get('geocode'));
 								 hourcardGross.set('workLocation' , me.lookupReference('workLocationCombo').getSelectedRecord().get('locationCode'));
+								 hourcardGross.set('workState' , me.lookupReference('workLocationCombo').getSelectedRecord().get('locationState'));
 							 }
 							 if(me.lookupReference('contractCombo').getSelectedRecord()) {
 								 hourcardGross.set('contractName' , me.lookupReference('contractCombo').getSelectedRecord().get('contractName'));
@@ -335,6 +336,51 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							 }
 							 if(me.lookupReference('workStatusCombo').getSelectedRecord()) {
 								 hourcardGross.set('workStatus' , me.lookupReference('workStatusCombo').getSelectedRecord().get('workStatus'));
+							 }
+							 
+							 hourcardGross.set('payRate',me.lookupReference('calculateRateField').getValue());
+							 hourcardGross.set('hourlyPayRate',me.lookupReference('calculateRateField').getValue());
+							 hourcardGross.set('multiplier',parseInt(parseFloat(me.lookupReference('scaleField').getValue())*100));
+							 if(me.payTypeInformation != null) {
+								 if(me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
+									 hourcardGross.set('payTypeCode', "FR-");
+								 } else {
+									 hourcardGross.set('payTypeCode', "");
+								 }
+								 hourcardGross.set('isMultiple', me.payTypeInformation.isMultiple);
+								 hourcardGross.set('isUsage', me.payTypeInformation.isUsage);
+								 hourcardGross.set('isVacation', me.payTypeInformation.isVacation);
+								 hourcardGross.set('isHoliday', me.payTypeInformation.isHoliday);
+								// hourcardGross.set('payTypeCode', me.payTypeInformation.isMisc);
+								 hourcardGross.set('isTaxable', me.payTypeInformation.isTaxable);
+								 hourcardGross.set('isCompable', me.payTypeInformation.isCompable);
+								// hourcardGross.set('payTypeCode', me.payTypeInformation.isFringeable);
+								// hourcardGross.set('payTypeCode', me.payTypeInformation.isCommissionable);
+								// hourcardGross.set('payTypeCode', me.payTypeInformation.isFeesable);
+								 //hourcardGross.set('payTypeCode', me.payTypeInformation.isSupplementalPay);
+								 
+								
+									
+									//ACTUAL_WORK_HOURS - replaces sp_accept_batch code l 205-210
+									if(me.payTypeInformation.isExpense == 1
+										|| me.payTypeInformation.isMisc ==  1
+										|| me.payTypeInformation.isHoliday == 1
+										|| me.payTypeInformation.isVacation == 1)
+									{
+										
+										hourcardGross.set('actualWorkHours','0.00');
+									}
+									else{
+										hourcardGross.set('actualWorkHours',me.lookupReference('payUnitsField').getValue());
+									}
+								 if(me.payTypeInformation.isFringeable == 1) {
+									 if(Ext.isEmpty(me.lookupReference('pensionHoursField').getValue())) {
+										 hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
+									 }
+								 } else {
+									 hourcardGross.set('pensionHours', "0.00");
+								 }
+								 
 							 }
 							
 							Ext.apply(hourcardGross.data, form.getValues());
