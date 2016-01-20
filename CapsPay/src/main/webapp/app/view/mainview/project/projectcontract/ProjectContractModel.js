@@ -19,10 +19,10 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractModel',
 						reader : {
 							type : 'json',
 							rootProperty : ''
-						},
-						listeners : {
-							datachanged : 'onStoreDataChange'
 						}
+					},
+					listeners : {
+						datachanged : 'onStoreDataChange'
 					}
 				},
 				contractList : {

@@ -95,6 +95,12 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
 				me.lookupReference('contractCmb').show();
 				me.lookupReference('copyContractsFieldContainer').hide();
 			},
+			onRefreshBtnClick : function(btn) {
+				var me = this;
+				me.lookupReference('contractCmb').show();
+				me.lookupReference('copyContractsFieldContainer').hide();
+				me.reloadGrid(this.lookupReference('projectContractGrid'), this.lookupReference('projectContractForm'));
+			},
 			onToolBarCopyContractBtnClick : function(btn) {
 				var me = this;
 				me.lookupReference('contractCmb').hide();
@@ -161,7 +167,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
 									});
 								}
 								 if (record.copyTargetHasContracts == false) {
-									 Helper.showMessage('Information', 'The contracts were copied to the selected Project', null, Ext.MessageBox.INFO);
+									 Helper.showMessage('Information', 'The contracts were copied to the selected project.', null, Ext.MessageBox.INFO);
 								 }
 							}
 						} catch (ex) {
