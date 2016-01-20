@@ -235,6 +235,17 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					},
 					finalizeInvoice : function(me) {
 						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+						var todayDate = Ext.util.Format.date(new Date(), 'Y-m-d '); 
+						var payDate = selectedRecord.payDate;
+						if (payDate != todayDate ){
+							var paramsObject = {
+									payDate : todayDate,
+									updateUser : Helper.getLoginUserId(),
+									invoiceGroupId : selectedRecord.invoiceGroupId
+							};
+							// update the due date
+							Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateDueDateOfInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, '');
+						}
 						var paramsObject = {
 								invoiceGroupId : selectedRecord.invoiceGroupId,
 								updateUser : Helper.getLoginUserId(),
