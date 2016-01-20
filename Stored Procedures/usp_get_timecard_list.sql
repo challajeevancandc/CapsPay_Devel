@@ -1,20 +1,21 @@
 DROP PROCEDURE CapsPay.usp_get_timecard_list
-
 GO
 
 CREATE PROCEDURE CapsPay.usp_get_timecard_list (@p_batch_id     BIGINT,
-                                    @p_Last_Name    VARCHAR(45),
-                                    @p_show_flagged BIT,
-                                    @p_show_errors  BIT,
-                                    @p_show_notes   BIT,
-                                    @p_order_by     VARCHAR(100),
-                                    @p_PageOffset   SMALLINT,
-                                    @p_PageLimit    SMALLINT)
+                                                @p_Last_Name    VARCHAR(45),
+                                                @p_show_flagged BIT,
+                                                @p_show_errors  BIT,
+                                                @p_show_notes   BIT,
+                                                @p_order_by     VARCHAR(100),
+                                                @p_PageOffset   SMALLINT,
+                                                @p_PageLimit    SMALLINT)
 AS
     SET NOCOUNT ON
     SET TRANSACTION isolation level READ uncommitted
 
   BEGIN
+      DECLARE @sql NVARCHAR(4000);
+
       WITH tcd_union_id(timecard_header_id, union_local_id)
            AS (SELECT DISTINCT
                       tcd.timecard_header_id,
@@ -26,13 +27,14 @@ AS
                WHERE  tcd.is_deleted = 0),
            tc_unions(timecard_header_id, unions)
            AS (SELECT DISTINCT
-                      tcd_union_id.timecard_header_id,
+                      tcdu.timecard_header_id,
                       STUFF((SELECT DISTINCT
                                     concat(',', un.union_id)
-                             FROM   tcd_union_id tcdu
-                             JOIN   CapsPay.ax_union_local un ON tcdu.union_local_id = un.union_local_id
+                             FROM   tcd_union_id itcdu
+                             JOIN   CapsPay.ax_union_local un ON itcdu.union_local_id = un.union_local_id
+					    WHERE itcdu.timecard_header_id=tcdu.timecard_header_id
                              FOR XML PATH('')), 1, 1, '') AS unions
-               FROM   tcd_union_id),
+               FROM   tcd_union_id tcdu),
            tc_occ_code(timecard_header_id, occ_code)
            AS (SELECT DISTINCT
                       tch.timecard_header_id,
@@ -70,7 +72,6 @@ AS
                GROUP  BY
                 txt.parent_key)
       --------------------------------------------------------------------------------------
-	 SELECT * FROM (
       SELECT          DISTINCT
                       cl_emp.last_name AS lastName,
                       cl_emp.first_name AS firstName,
@@ -121,6 +122,7 @@ AS
                       tch_adj.adjustment_type AS adjustmentType,
                       tch_adj.void_type AS voidType,
                       tc_u.unions AS unions
+      INTO            #tc_list
       FROM            CapsPay.tc_timecard_header tch
       INNER JOIN      CapsPay.em_project_employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
                                                               AND proj_emp.is_deleted = 0
@@ -128,10 +130,10 @@ AS
                                                     AND cl_emp.is_deleted = 0
       INNER JOIN      CapsPay.pa_batch pb ON pb.batch_id = tch.batch_id
                                              AND pb.is_deleted = 0
-      LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tch_adj ON tch_adj.timecard_header_adjustment_id = tch.timecard_header_adjustment_id
-                                                                       AND tch_adj.is_deleted = 0
       LEFT OUTER JOIN CapsPay.tc_timecard_header tch_adj_from ON tch_adj_from.timecard_header_id = tch.timecard_header_adjustment_id
                                                                  AND tch_adj_from.is_deleted = 0
+      LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tch_adj ON tch_adj.timecard_header_adjustment_id = tch.timecard_header_id
+                                                                       AND tch_adj.is_deleted = 0
       LEFT OUTER JOIN CapsPay.eo_eor_employee emp ON emp.eor_employee_id = cl_emp.employee_id
                                                      AND emp.is_deleted = 0
       LEFT OUTER JOIN CapsPay.eo_eor_employee_master emp_master ON emp_master.eor_employee_master_id = emp_master.eor_employee_master_id
@@ -142,17 +144,30 @@ AS
       LEFT OUTER JOIN capspay.tc_timecard_type prev_tc_tp ON prev_tc_tp.timecard_type_id = tch.prev_timecard_type_id
                                                              AND tc_tp.is_deleted = 0
       LEFT OUTER JOIN tc_notes tc_n ON tc_n.timecard_header_id = tch.timecard_header_id
-      LEFT OUTER JOIN tc_unions tc_u ON tc_u.timecard_header_id = tch.timecard_header_id AND tch.is_flagged = @p_show_flagged
+      LEFT OUTER JOIN tc_unions tc_u ON tc_u.timecard_header_id = tch.timecard_header_id
       LEFT OUTER JOIN tc_occ_code ON tc_occ_code.timecard_header_id = tch.timecard_header_id
       LEFT OUTER JOIN tc_occ_desc ON tc_occ_desc.timecard_header_id = tch.timecard_header_id
       WHERE           tch.batch_id = @p_batch_id
-                      AND (@p_Last_Name IS NULL OR cl_emp.last_name LIKE '%' + @p_Last_Name + '%')
+                      AND (@p_Last_Name IS NULL
+                            OR cl_emp.last_name LIKE '%' + @p_Last_Name + '%')
                       AND tch.is_deleted = 0
-				  AND (@p_show_notes IS NULL OR (@p_show_notes=1 AND tc_n.nt_count>=1))
-				  AND (@p_show_errors IS NULL OR tch.is_calc_error= @p_show_errors)
-				  AND (@p_show_flagged IS NULL OR tch.Is_Flagged=@p_show_flagged)
-  ) AS a
-  --ORDER BY IIF(@p_order_by IS NOT NULL,@p_order_by,CONVERT(VARCHAR,idtimecardHeader)) OFFSET @p_PageOffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
-  END
+                      AND (@p_show_notes IS NULL
+                            OR (@p_show_notes = 1
+                                AND tc_n.nt_count >= 1))
+                      AND (@p_show_errors IS NULL
+                            OR tch.is_calc_error = @p_show_errors)
+                      AND (@p_show_flagged IS NULL
+                            OR tch.is_flagged = @p_show_flagged)
 
-GO
+      SET @p_order_by = isnull(@p_order_by, 'idtimecardheader')
+      SET @sql = 'Select * From #tc_list ORDER BY '
+                 + @p_order_by + ' OFFSET '
+                 + CONVERT(VARCHAR, @p_PageOffset)
+                 + ' ROWS FETCH NEXT '
+                 + CONVERT(VARCHAR, @p_PageLimit)
+                 + ' ROWS ONLY'
+
+      EXEC sp_executesql
+        @sql
+  END
+GO 
