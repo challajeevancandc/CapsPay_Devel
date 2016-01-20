@@ -127,7 +127,11 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			name : 'vendorNumber',
 			maxWidth : 193,
 			reference : 'txtVendorNumber',
-			flex : 1
+			flex : 1,
+			listeners : {
+				change : 'onVendorNumberChange',
+				specialkey : 'onVendorNumberEnterClick'
+			}
 		}, {
 			xtype : 'button',
 			width : 25,
