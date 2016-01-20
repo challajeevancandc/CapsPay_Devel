@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.utils.ApplicationConstants;
 
 @Repository
 public class InvoiceDaoImpl implements InvoiceDao {
@@ -40,26 +41,26 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("officeId", officeId);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
-		if (batchType == null || batchType.length() <= 0 || batchType == "") {
+		if (batchType == null || batchType.length() <= 0 || batchType == ApplicationConstants.EMPTY_STRING) {
 			parameters.put("batchType", null);
 		} else {
 			parameters.put("batchType", batchType);
 		}
 
-		if (status == null || status.length() <= 0 || status == "") {
+		if (status == null || status.length() <= 0 || status == ApplicationConstants.EMPTY_STRING) {
 			parameters.put("status", null);
 		} else {
 			parameters.put("status", status);
 		}
 		parameters.put("showActive", showActive);
 		parameters.put("loginUserId", loginUserId);
-		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == "") {
+		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == ApplicationConstants.EMPTY_STRING) {
 			parameters.put("searchStartDate", null);
 		} else {
 			parameters.put("searchStartDate", searchStartDate);
 		}
 
-		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == "") {
+		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == ApplicationConstants.EMPTY_STRING) {
 			parameters.put("searchEndDate", null);
 		} else {
 			parameters.put("searchEndDate", searchEndDate);
@@ -123,13 +124,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("loginUserId", loginUserId);
 		parameters.put("pageOffset", null);
 		parameters.put("pageLimit", null);
-		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == "") {
+		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == ApplicationConstants.EMPTY_STRING) {
 			parameters.put("searchStartDate", null);
 		} else {
 			parameters.put("searchStartDate", searchStartDate);
 		}
 
-		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == "") {
+		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == ApplicationConstants.EMPTY_STRING) {
 			parameters.put("searchEndDate", null);
 		} else {
 			parameters.put("searchEndDate", searchEndDate);

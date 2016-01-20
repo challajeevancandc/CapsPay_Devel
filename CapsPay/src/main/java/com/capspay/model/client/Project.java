@@ -25,7 +25,7 @@ public class Project implements Serializable {
 	@Column(name = "Client_Id")
 	private Integer clientId;
 
-	@Column(name = "idTracking_key_set")
+	@Column(name = "Tracking_Key_Set_Id")
 	private Integer trackingKeySetId;
 
 	@Column(name = "Report_Group_Id")

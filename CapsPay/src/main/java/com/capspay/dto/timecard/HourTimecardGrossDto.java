@@ -152,6 +152,11 @@ public class HourTimecardGrossDto implements Serializable {
 	
 	private String updateUser;
 	
+	private Long batchId;
+	private String batchType;
+	private Integer timecardExpenseId;
+	
+	
 	
 
 
