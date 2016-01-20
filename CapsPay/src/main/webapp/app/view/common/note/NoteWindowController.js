@@ -1,0 +1,34 @@
+/**
+ * Admin's setup - cost code search view controller
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.common.note.NoteWindowController', {
+	extend : 'Ext.app.ViewController',
+	alias : 'controller.notewin-viewctrl',
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	
+	parentViewController : null,
+
+	onAddNoteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('noteWindowForm');
+		me.currentGrid = me.lookupReference('noteWindowGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.parentKey = me.lookupReference('txtParentKey').getValue();
+		formFieldValues.parentTable = me.lookupReference('txtParentTable').getValue();
+		if (me.currentForm.isValid()) {
+			// update the record
+			if (formFieldValues.textId != null && formFieldValues.textId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+			}
+		}
+	},
+	
+	onRefreshNoteBtnClick : function(btn) {
+		this.reloadGrid(this.lookupReference('noteWindowGrid'),	this.lookupReference('noteWindowForm'));
+	}
+});

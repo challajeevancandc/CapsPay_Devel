@@ -126,6 +126,8 @@ Ext.define('CapsPay.util.Helper', {
 					&& (Helper.getCurrentClientData().clientType.length > 0)) {
 						if ("COMMERCIAL"== Helper.getCurrentClientData().clientType.toUpperCase()) {
 							isCommercialClient = true;
+						} else {
+							isCommercialClient = false;
 						}
 			}
 			if ((isCommercialClient) 

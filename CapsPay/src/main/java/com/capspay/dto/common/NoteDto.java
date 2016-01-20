@@ -7,7 +7,6 @@ public class NoteDto implements Serializable {
 
 	private static final long serialVersionUID = -2097422378188970370L;
 
-	private Long invoiceGroupId;
 	private Integer textId;
 	private String parentTable;
 	private Integer parentKey;
@@ -18,14 +17,6 @@ public class NoteDto implements Serializable {
 	private Integer updateCount;
 	private Integer updateUser;
 	private String userId;
-
-	public Long getInvoiceGroupId() {
-		return invoiceGroupId;
-	}
-
-	public void setInvoiceGroupId(Long invoiceGroupId) {
-		this.invoiceGroupId = invoiceGroupId;
-	}
 
 	public Integer getTextId() {
 		return textId;

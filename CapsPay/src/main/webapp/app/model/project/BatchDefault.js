@@ -31,23 +31,23 @@ Ext.define('CapsPay.model.project.BatchDefault', {
 			},
 			{
 				name : 'isNdbFlag',
-				type : 'int'
+				type : 'bool'
 			},
 			{
 				name : 'isWalkingMeal',
-				type : 'int'
+				type : 'bool'
 			},
 			{
 				name : 'isGraceMeal1',
-				type : 'int'
+				type : 'bool'
 			},
 			{
 				name : 'isGraceMeal2',
-				type : 'int'
+				type : 'bool'
 			},
 			{
 				name : 'isGraceWrap' ,
-				type : 'int'
+				type : 'bool'
 			},
 			{
 				name : 'timeIn',

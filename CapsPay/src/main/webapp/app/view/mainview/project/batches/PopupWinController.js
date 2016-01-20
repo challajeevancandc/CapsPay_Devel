@@ -7,10 +7,7 @@ Ext.define('CapsPay.view.mainview.project.batches.PopupWinController', {
 	alias : 'controller.project-popupwin-viewctrl',
 	
 	/*Timecard Notes section*/
-	onRefreshNoteBtnClick : function(btn) {
-		this.lookupReference('batchNoteForm').reset();
-		this.getStore('batchNoteList').load();
-	},
+	
 	onAddNoteBtnClick : function(btn) {
 		alert('onEorEmployeeMatchBtnClick');
 	},

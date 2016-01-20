@@ -74,9 +74,6 @@ public class BatchDaoImpl implements BatchDao {
 	public List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) {
 		logger.info("BatchDaoImpl -> getBatchList");
 		List<BatchDto> batchDtoList = new ArrayList<BatchDto>();
-		if (batchStatus == "") {
-			batchStatus = null;
-		}
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);

@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientDto;
-import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.service.client.ClientService;
 import com.capspay.utils.ResponseList;
@@ -73,32 +72,6 @@ public class ClientController extends ErrorHandlingController {
 	List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId) throws Exception {
 		logger.info("clientController -> getCurrentClientDetailByClientId");
 		return clientService.getCurrentClientDetailByClientId(clientId);
-	}
-
-	@RequestMapping(value = "/clientsController/getClientItemSelectorList", method = RequestMethod.GET)
-	@ResponseBody
-	public List<ClientComboDto> getClientItemSelectorList(Integer eorId) throws Exception {
-		logger.info("ClientController -> getClientItemSelectorList");
-		List<ClientComboDto> clientComboDtoList = null;
-		try {
-			clientComboDtoList = clientService.getClientItemSelectorList(eorId);
-			return clientComboDtoList;
-		} catch (Exception e) {
-			throw e;
-		}
-	}
-	
-	@RequestMapping(value = "/clientsController/getBillingPoolClientItemSelectorList", method = RequestMethod.GET)
-	@ResponseBody
-	public List<ClientComboDto> getBillingPoolClientItemSelectorList(Integer eorId, Integer clientBillingPoolId) throws Exception {
-		logger.info("ClientController -> getBillingPoolClientItemSelectorList");
-		List<ClientComboDto> clientItemSelectorList = null;
-		try {
-			clientItemSelectorList = clientService.getBillingPoolClientItemSelectorList(clientBillingPoolId, clientBillingPoolId);
-			return clientItemSelectorList;
-		} catch (Exception e) {
-			throw e;
-		}
 	}
 	
 	public void setClientService(ClientService clientService) {

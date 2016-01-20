@@ -207,10 +207,7 @@ Ext.define('CapsPay.model.project.Batches', {
 			},
 			{
 				name : 'createDatetime',
-				type : 'date',
-					convert : function(v, record) {
-						return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
-					}
+				type : 'date'
 			},
 			{
 				name : 'updateDatetime',
@@ -218,19 +215,11 @@ Ext.define('CapsPay.model.project.Batches', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			},
-			
+			},			
 			
 			{
 				name : 'isCopyCommand',
 				type : 'boolean'
-			},
-			{
-				name : 'employeeName',
-				type : 'string',
-				persist : false,
-				convert : function(v, record) {return record.get('firstName') + ', '+ record.get('lastName');
-				}
 			},
 			{
 				name:'officeAbbreviation',	//Office
@@ -262,6 +251,10 @@ Ext.define('CapsPay.model.project.Batches', {
 			},
 			{
 				name:'isAdjustment',	//isAdjustment
+				type : 'int'
+			},
+			{
+				name : 'batchIdTo',
 				type : 'int'
 			}]
 
