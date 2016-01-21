@@ -65,7 +65,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWin', {
 		flex : 1,
 		autoScroll : true,
 		 title : 'Vendor Search Results',
-		columns : [ {
+		 
+		columns : [{
+			xtype : 'rownumberer',
+			minWidth : 30
+		},
+		           {
 			text : 'ipdrVendor',
 			dataIndex : 'ipdrVendor',
 			minWidth : 150,

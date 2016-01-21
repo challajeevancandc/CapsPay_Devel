@@ -128,6 +128,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 				    
 				    fetchVendorList : function() {
 						var me = this ; 
+						var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
 						var vendorSearchWindow = Ext.create('CapsPay.view.mainview.batch.batchdeductions.BatchVendorSearchWindow');
 						var vendorSearchViewController = vendorSearchWindow.getController();
 						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -149,6 +150,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 							}
 						}
 						vendorSearchViewController.parentViewController = me;
+						deleteBtn.setDisabled(true);
 					},
 					getBatchStatus : function() {
 						var me = this;

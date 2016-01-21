@@ -69,15 +69,7 @@ public class BatchDeductionDto implements Serializable {
 	this.deductionTypeId = deductionTypeId;
     }
 
-    public Date getDeductionDate() {
-	return deductionDate;
-    }
-
-    public void setDeductionDate(Date deductionDate) {
-	this.deductionDate = deductionDate;
-    }
-
-    public Integer getIsBillableDeduction() {
+	public Integer getIsBillableDeduction() {
 	return isBillableDeduction;
     }
 
@@ -323,6 +315,14 @@ public class BatchDeductionDto implements Serializable {
 
 	public void setBatchStatus(String batchStatus) {
 		this.batchStatus = batchStatus;
+	}
+
+	public Date getDeductionDate() {
+		return deductionDate;
+	}
+
+	public void setDeductionDate(Date deductionDate) {
+		this.deductionDate = deductionDate;
 	}
 
 }

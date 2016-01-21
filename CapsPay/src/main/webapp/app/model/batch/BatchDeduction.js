@@ -14,7 +14,7 @@ Ext.define('CapsPay.model.batch.BatchDeduction', {
 			},
 			{
 				name : 'deductionDate',
-				type : 'string',
+				type : 'date',
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.deductionDate), Helper.getDefaultDateFormat());
 				}
