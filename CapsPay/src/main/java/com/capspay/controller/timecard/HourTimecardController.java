@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.TimecardDayDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.timecard.HourTimecardService;
 
 @RestController
@@ -25,14 +27,14 @@ public class HourTimecardController extends ErrorHandlingController {
 	@Autowired
 	HourTimecardService hourTimecardService;
 
-	@RequestMapping(value = "/hourTimecardController/getHourTimecardList", method = RequestMethod.GET)
+	@RequestMapping(value = "/hourTimecardController/getTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
-	List<HourTimecardDto> getHourTimecardList(@RequestParam Long batchId, @RequestParam Integer contractId) throws Exception {
-		logger.info("HourTimecardController -> getHourTimecardList");
-		List<HourTimecardDto> hourTimecardDtoList = new ArrayList<HourTimecardDto>();
+	TimecardHeaderDto getTimecardHeaderDetail(@RequestParam Long timecardHeaderId) throws Exception {
+		logger.info("HourTimecardController -> getTimecardHeaderDetail");
+		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
 		try {
-			hourTimecardDtoList = null;//hourTimecardService.getHourTimecardList(batchId, contractId);
-			return hourTimecardDtoList;
+			timecardHeaderDto = hourTimecardService.getTimecardHeaderDetail(timecardHeaderId);
+			return timecardHeaderDto;
 		} catch (Exception e) {
 			throw e;
 		}
