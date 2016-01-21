@@ -13,7 +13,7 @@ Ext.define('CapsPay.model.inquiry.MonthlyWageCount', {
 			},
 			{
 				name : 'monthToDateGross',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'monthToDateCount',
