@@ -11,6 +11,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 							'CapsPay.view.mainview.batch.timecards.NoteWin',
 							'CapsPay.view.mainview.batch.timecards.MoveTimecardWin',
 							'CapsPay.view.mainview.batch.timecards.ChangeLocationWin' ],
+							
+					openTimeCardDetail : function(view, record, item, index, e, eOpts) {
+	                                // To Open hourcard Detail window
+	                                var me = this;
+	                                sessionStorage.setItem('fromTimecardScreen', true );
+	                                if(Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
+	                                    Helper.showMessage("Error", "Hourcards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
+	                                } else {
+	                                if(record.get('timecardType') == 'HRC') {
+	                                   me.openTimecard(record.get('timecardHeaderId'), record.get('timecardHeaderId'),Helper.getBatchId(),"HRC", record.get('previousTimecardType'), 0);
+	                                }              
+	                                }
+	                                var storeObject = Helper.getStoreObject('hourTimecardController/getTimecardHeaderDetail', 'CapsPay.model.timecard.HourTimecard', {'timecardHeaderId' : record.get('timecardHeaderId')}, false);
+	                                storeObject.load(function(records, operation, success) {
+	                                                if(success) {
+                                                        var hourcardDetail = Ext.decode(operation._response.responseText);
+                                                        if(hourcardDetail != undefined) {
+                                                        me.lookUpReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
+                                               }
+	                                      }
+	                      });
+	                },
+		
+							
 					onSaveBtnClick : function(btn) {
 						// write code for save
 					},

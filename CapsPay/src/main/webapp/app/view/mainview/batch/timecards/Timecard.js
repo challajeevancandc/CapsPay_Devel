@@ -284,7 +284,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		bind : {
 			store : '{timecardList}'
 		},
-		flex : 4
+		flex : 4,
+		listeners : {
+			itemdblclick : 'openTimeCardDetail'
+		}
 	}, {
 		xtype : 'batch-timecardform',
 		region : 'south',
