@@ -77,6 +77,7 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 		}, {
 			text : 'Show On Invoice',
 			dataIndex : 'isShowOnInvoice',
+			reference : 'isShowOnInvoiceColumn',
 			minWidth : 120
 		}, {
 			text : 'Date/time',
@@ -135,6 +136,7 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			fieldLabel : 'Show on Invoice',
+			reference : 'isShowOnInvoiceCb',
 			name : 'isShowOnInvoice',
 			width : '80%'
 		} ]

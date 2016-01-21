@@ -26,4 +26,29 @@
 		            )
 		ORDER BY t1.updated_on DESC;
     </select>
+    
+    <select id="getNoteInvgList" parameterType="java.util.Map" resultType="com.capspay.dto.common.NoteDto">
+    	SELECT  t1.text_id AS textId ,
+		        t1.updated_on AS updateDatetime ,
+		        t1.comment AS note ,
+		        t1.parent_table AS parentTable ,
+		        t1.parent_key AS parentKey ,
+		        t1.is_deleted AS deleted ,
+		        t1.is_show_on_invoice AS isShowOnInvoice ,
+		        t1.update_count AS updateCount ,
+		        t1.updated_by AS updateUser ,
+		        COALESCE(t2.user_id, '') AS userId
+		FROM    capspay.pr_invoice inv
+		        INNER JOIN capspay.pa_batch bat ON inv.invoice_id = bat.invoice_id
+		                                           AND bat.is_deleted = 0
+		        INNER JOIN capspay.su_text t1 ON t1.parent_key = bat.batch_id
+		                                         AND ( t1.parent_table = 'BAT'
+		                                               OR t1.parent_table = 'VABN'
+		                                             )
+		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		WHERE   inv.invoice_group_id = #{parentKey}
+		        AND t1.is_deleted = 0
+		ORDER BY t1.updated_by DESC;
+    </select>
+
 </mapper>

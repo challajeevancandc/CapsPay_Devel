@@ -1,5 +1,6 @@
 package com.capspay.dao.common.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,10 +32,16 @@ public class NoteDaoImpl implements NoteDao {
 	@Override
 	public List<NoteDto> getNoteList(String parentTable, Integer parentKey) {
 		logger.info("NoteDaoImpl -> getNoteList");
+		List<NoteDto> noteDto = new ArrayList<NoteDto>();
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("parentTable", parentTable);
 		param.put("parentKey", parentKey);
-		return sessionTemplate.selectList("noteSqlMap.getNoteList", param);
+		if (parentTable.equalsIgnoreCase("INVG")) {
+			noteDto = sessionTemplate.selectList("noteSqlMap.getNoteInvgList", param);
+		} else {
+			noteDto = sessionTemplate.selectList("noteSqlMap.getNoteList", param);
+		}
+		return noteDto;
 	}
 
 	@Override
