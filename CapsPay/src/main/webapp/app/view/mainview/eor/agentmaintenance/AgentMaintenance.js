@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenance',
 							minWidth : 100,
 							hidden : true
 						}, {
-							text : 'Agent Num',
+							text : 'Agent Number',
 							minWidth : 100,
 							dataIndex : 'agentNumber'
 						}, {
