@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 				store : '{deductionTypeComboList}'
 			},
 			valueField : 'deductionTypeId',
-			displayField : 'deductionType',
+			displayField : 'deductionTypeDescription',
 			queryMode : 'local',
 			allowBlank : false,
 			width : '50%',

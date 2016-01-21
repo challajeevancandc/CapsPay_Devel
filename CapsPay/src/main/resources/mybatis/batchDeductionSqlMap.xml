@@ -12,11 +12,12 @@
 			AND is_deleted = 0
     
     </select>
-    <select id="getDeductionTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.DeductionTypeDto">
+    <select id="getDeductionTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.DeductionTypeComboDto">
     
 		SELECT  t1.deduction_type_id AS deductionTypeId,
 		        t1.deduction_class_id AS deductionClassId,
 		        t1.deduction_type AS deductionType,
+		        CONCAT(t1.deduction_type,' - ',t1.description) AS deductionTypeDescription,
 		        t1.description AS description,
 		        t1.short_description AS shortDescription,
 		        t1.calc_by AS calculateBy,
