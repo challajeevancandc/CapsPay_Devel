@@ -125,7 +125,6 @@ Ext.define(
 																	reference : 'tk1Name',
 																	maxWidth : 150,
 																	maxLength : 20,
-																	allowBlank : false,
 																	name : 'tk1Value'
 																},
 																{
