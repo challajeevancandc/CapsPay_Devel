@@ -3,6 +3,7 @@ package com.capspay.dao.client;
 import java.util.List;
 
 import com.capspay.dto.client.ClientDto;
+import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.model.client.Client;
 
@@ -17,4 +18,6 @@ public interface ClientDao {
 	List<ClientDto> getClientList(Integer eorId, Integer page, Integer startIndex,Integer pageSize, String sortParams, String filterParams);
 	
 	Integer getTotalClients(Integer eorId, String filterParams);
+	
+	List<ClientComboDto> getClientItemSelectorList(Integer eorId);
 }

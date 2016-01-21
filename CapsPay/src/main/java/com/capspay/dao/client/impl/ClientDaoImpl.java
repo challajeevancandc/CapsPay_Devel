@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
+import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.model.client.Client;
 
@@ -80,6 +81,12 @@ public class ClientDaoImpl implements ClientDao {
 		logger.info("ClientDaoIpml -> saveOrUpdateClient");
 		client = entityManager.merge(client);
 		return client;
+	}
+	
+	@Override
+	public List<ClientComboDto> getClientItemSelectorList(Integer eorId) {
+		logger.info("ClientDaoIpml -> getClientItemSelectorList");
+		return sessionTemplate.selectList("clientSqlMap.getClientItemSelectorList", eorId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
