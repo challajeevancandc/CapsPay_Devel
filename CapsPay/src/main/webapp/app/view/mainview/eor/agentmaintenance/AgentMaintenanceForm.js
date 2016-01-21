@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 	{
 		fieldLabel : 'agentId',
 		hidden : true,
+		reference : 'txtAgentId',
 		name : 'agentId'
 	}, {
 		fieldLabel : 'UpdateCount',
