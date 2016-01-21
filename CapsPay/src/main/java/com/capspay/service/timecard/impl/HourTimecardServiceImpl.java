@@ -285,7 +285,10 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 	public TimecardHeaderDto getTimecardHeaderDetail(Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardServiceImpl -> getTimecardHeaderDetail");
 		try {
-			return this.hourTimecardDao.getTimecardHeaderDetail(timecardHeaderId);
+			TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
+			timecardHeaderDto = this.hourTimecardDao.getTimecardHeaderDetail(timecardHeaderId);
+			timecardHeaderDto.setHourTimecardGrossList(hourTimecardDao.getHourTimecardGrossList(timecardHeaderId));
+			return timecardHeaderDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

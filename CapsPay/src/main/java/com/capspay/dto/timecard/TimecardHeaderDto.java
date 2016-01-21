@@ -3,6 +3,7 @@ package com.capspay.dto.timecard;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 
 
@@ -71,6 +72,8 @@ public class TimecardHeaderDto implements Serializable {
 	private Integer isSickTimeAccrual;
     private Integer prevTypeCardTypeId;
     private String fullAddress;
+    
+    List<HourTimecardGrossDto> hourTimecardGrossList;
     
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -439,6 +442,12 @@ public class TimecardHeaderDto implements Serializable {
 	}
 	public void setFullAddress(String fullAddress) {
 		this.fullAddress = fullAddress;
+	}
+	public List<HourTimecardGrossDto> getHourTimecardGrossList() {
+		return hourTimecardGrossList;
+	}
+	public void setHourTimecardGrossList(List<HourTimecardGrossDto> hourTimecardGrossList) {
+		this.hourTimecardGrossList = hourTimecardGrossList;
 	}
     
     
