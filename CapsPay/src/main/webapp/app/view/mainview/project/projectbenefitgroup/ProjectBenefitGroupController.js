@@ -39,9 +39,12 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 						me.currentGrid = me.lookupReference('projectBenefitGroupGrid');
 						var projectHeaderCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 						var formFieldValues = me.currentForm.getValues();
+						
 						formFieldValues.projectId = projectHeaderCmb.getValue();
 						formFieldValues.benefitGroup = me.lookupReference('benefitGroupCmb').getRawValue();
 						formFieldValues.description = me.lookupReference('benefitGroupCmb').getSelectedRecord().get('description');
+						formFieldValues.benefitProject = me.lookupReference('benefitProjectListCmb').getRawValue();
+						formFieldValues.benefitSubProject = me.lookupReference('benefitSubProjectListCmb').getRawValue();
 						if (me.currentForm.isValid()) {
 							if (formFieldValues.projectBenefitGroupId != null && formFieldValues.projectBenefitGroupId != '') { // update the record
 								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);

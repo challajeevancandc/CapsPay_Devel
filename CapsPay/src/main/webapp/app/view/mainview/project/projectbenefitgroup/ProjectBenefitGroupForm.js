@@ -100,11 +100,13 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 					store : '{benefitProjectList}'
 				},
 				maxWidth : 250,
-				valueField : 'value',
+				valueField : 'lookupId',
 				displayField : 'value',
 				width : '25%',
 				queryMode : 'local',
-				name : 'benefitProject'
+				name : 'benefitProjectId',
+				reference : 'benefitProjectListCmb'
+				
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -113,11 +115,12 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 					store : '{benefitSubProjectList}'
 				},
 				maxWidth : 250,
-				valueField : 'value',
+				valueField : 'lookupId',
 				displayField : 'value',
 				width : '25%',
 				queryMode : 'local',
-				name : 'benefitSubProject'
+				name : 'benefitSubProjectId',
+				reference : 'benefitSubProjectListCmb'
 			},
 			{
 				xtype : 'container',
