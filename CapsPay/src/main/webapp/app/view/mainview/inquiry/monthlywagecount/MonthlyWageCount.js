@@ -176,6 +176,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 			flex : 1,
 			minWidth : 100,
 			summaryType: 'sum',
+			align : 'right',
 	        summaryRenderer: function(value, summaryData, dataIndex) {
 	            return Ext.String.format('<b>Total Gross: {0}</b>', Ext.util.Format.number(value, '0,000.00'));
 	        }
@@ -186,6 +187,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 			flex : 1,
 			minWidth : 100,
 			summaryType: 'sum',
+			align : 'right',
 			summaryRenderer: function(value, summaryData, dataIndex) {
 		        return Ext.String.format('<b>Total Count: {0}</b>', Ext.util.Format.number(value, '0,000'));
 		    }
