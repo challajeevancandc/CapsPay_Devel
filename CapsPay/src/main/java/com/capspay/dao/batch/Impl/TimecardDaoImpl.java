@@ -40,25 +40,25 @@ public class TimecardDaoImpl implements TimecardDao {
 		}
 		
 		if ("firstName".equalsIgnoreCase(sortColumn)) {
-			orderCols = "t3.first_name "+ sortOrder +", t3.last_name, t3.ssn, startOfWeek"; 
+			orderCols = "firstName "+ sortOrder +", lastName, ssn, startOfWeek"; 
 		} 
 		if ("lastName".equalsIgnoreCase(sortColumn)) {
-			orderCols = "t3.last_name "+ sortOrder +", t3.first_name, t3.ssn, startOfWeek";
+			orderCols = "lastName "+ sortOrder +", firstName, ssn, startOfWeek";
 		}
 		if ("ssn".equalsIgnoreCase(sortColumn)) {
-			orderCols = "t3.ssn "+sortOrder+", t3.last_name, t3.first_name, startOfWeek";
+			orderCols = "ssn "+sortOrder+", lastName, firstName, startOfWeek";
 		}
 		if ("occupationCode".equalsIgnoreCase(sortColumn)) {
-			orderCols = "t6.occ_code "+sortOrder+", t3.last_name, t3.first_name, t3.ssn, startOfWeek";
+			orderCols = "occupationCode "+sortOrder+", lastName, firstName, ssn, startOfWeek";
 		}
 		if ("jobTitle".equalsIgnoreCase(sortColumn)) {
-			orderCols = "t6.description "+sortOrder+", t3.last_name, t3.first_name, t3.ssn, startOfWeek";
+			orderCols = "jobTitle "+sortOrder+", lastName, firstName, ssn, startOfWeek";
 		}
 		if ("totalgross".equalsIgnoreCase(sortColumn)) {
-			orderCols = "total_gross "+sortOrder+", t3.last_name, t3.first_name, t3.ssn, startOfWeek";
+			orderCols = "totalgross "+sortOrder+", lastName, firstName, ssn, startOfWeek";
 		}
 		if (orderCols.isEmpty()) {
-			orderCols = "t3.last_name "+sortOrder+", t3.first_name, t3.ssn, startOfWeek";
+			orderCols = "lastName "+sortOrder+", firstName, ssn, startOfWeek";
 		}
 		
 		if (lastName == null) {
