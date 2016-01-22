@@ -29,7 +29,7 @@ public class BatchDeduction implements Serializable {
     private Integer deductionTypeId;
 
     @Column(name = "Deduction_Date")
-    private Date deductionDate;
+    private String deductionDate;
 
     @Column(name = "Is_Billable_Deduction")
     private Integer isBillableDeduction;
@@ -115,11 +115,11 @@ public class BatchDeduction implements Serializable {
 	this.deductionTypeId = deductionTypeId;
     }
 
-    public Date getDeductionDate() {
+    public String getDeductionDate() {
 	return deductionDate;
     }
 
-    public void setDeductionDate(Date deductionDate) {
+    public void setDeductionDate(String deductionDate) {
 	this.deductionDate = deductionDate;
     }
 
