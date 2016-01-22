@@ -16,6 +16,8 @@ import com.capspay.dto.eor.AgentMaintenanceDto;
 import com.capspay.model.eor.AgentMaintenance;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.AgentMaintenanceService;
+import com.capspay.utils.Filter;
+import com.capspay.utils.JsonUtil;
 
 @Service("agentMaintenanceService")
 @Transactional
@@ -31,7 +33,8 @@ public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtili
 		logger.info("AgentMaintenanceServiceImpl -> getAgentMaintenanceList");
 		List<AgentMaintenanceDto> agentMaintenanceDtoList = new ArrayList<AgentMaintenanceDto>();
 		try {
-			agentMaintenanceDtoList = agentMaintenanceDao.getAgentMaintenanceList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			StringBuilder filterParams = getFilterParams(filter);
+			agentMaintenanceDtoList = agentMaintenanceDao.getAgentMaintenanceList(page, startIndex, pageSize, sortColumn, sortDirection, filterParams.toString());
 			return agentMaintenanceDtoList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -80,6 +83,32 @@ public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtili
 		}
 	}
 
+	private StringBuilder getFilterParams(String filterParam) {
+		StringBuilder filterParams = new StringBuilder();
+		
+		if (filterParam != null && !filterParam.isEmpty()) {
+			// AND t1.client_name LIKE 'TEST%'
+			
+			List<Filter> filterList  = JsonUtil.getJsonFilterObject(filterParam);
+			
+			for (Filter filter : filterList) {
+				if ("agentNumber".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.agent_num LIKE '%" + filter.getValue() + "%'");	
+				} else if ("agentName".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.agent_name LIKE '%" + filter.getValue() + "%'");	
+				} else if ("city".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.city LIKE '%" + filter.getValue() + "%'");	
+				} else if ("zip".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.zip LIKE '%" + filter.getValue() + "%'");	
+				}
+			}
+		} else {
+			filterParams.append(" AND 1 = 1 ");	
+		}
+		
+		return filterParams;
+	}
+	
 	public void setAgentMaintenanceDao(AgentMaintenanceDao agentMaintenanceDao) {
 		this.agentMaintenanceDao = agentMaintenanceDao;
 	}
