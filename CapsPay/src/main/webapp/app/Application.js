@@ -235,9 +235,7 @@ Ext.define('CapsPay.Application', {
 			  'CapsPay.view.mainview.reports.reportmanager.ReportManager',
               'CapsPay.view.mainview.reports.submitreports.SubmitReport',
               /*timecards view like hour card, crew card, venue card , sag card and extra card*/
-              'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard',
-              'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardController'
-			  
+              'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard'
 	],
 	
 	getParameterByName : function(name) {

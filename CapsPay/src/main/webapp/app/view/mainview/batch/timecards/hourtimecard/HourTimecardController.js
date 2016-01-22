@@ -106,23 +106,25 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					getHourTimecardFromBatch : function(type) {
 						var me = this;
 						Helper.showProgressWin('Loading...','Please wait...');
-						var timecardsView = Ext.ComponentQuery.query('batch-timecard')[0];
+						/*var timecardsView = Ext.ComponentQuery.query('batch-timecard')[0];
 						var timecardController = timecardsView.getController();
 						timecardsGrid = timecardController.lookupReference('timecardGrid');
 						var selectedTimecard = timecardsGrid.getSelection()[0];
+						me.hourcardHeaderDetail = selectedTimecard.getData();*/
 						var requestParams = {
 							'batchId' : Helper.getBatchId(),
-							'timecardHeaderId' :  selectedTimecard != null ? selectedTimecard.get('timecardHeaderId') : 0,
-							'lastName' : selectedTimecard != null ? selectedTimecard.get('lastName') : '',
-							'firstName' :  selectedTimecard != null ? selectedTimecard.get('firstName') : '',
-							'ssn' : selectedTimecard != null ? selectedTimecard.get('ssn') : '',
-							'startOfWeek' : selectedTimecard != null ? selectedTimecard.get('startOfWeek') : me.lookupReference('startOfWeekField').getValue(),
+							'timecardHeaderId' :  me.hourcardHeaderDetail != null ? me.hourcardHeaderDetail.timecardHeaderId : 0,
+							'lastName' : me.hourcardHeaderDetail != null ? me.hourcardHeaderDetail.lastName : '',
+							'firstName' :  me.hourcardHeaderDetail != null ? me.hourcardHeaderDetail.firstName : '',
+							'ssn' : me.hourcardHeaderDetail != null ? me.hourcardHeaderDetail.ssn : '',
+							'startOfWeek' : me.hourcardHeaderDetail != null ? me.hourcardHeaderDetail.workStartWeek : me.lookupReference('startOfWeekField').getValue(),
 							'type' : type
 						};
 						var storeObject = Helper.getStoreObject('hourTimecardController/getHourTimecardFromBatch', 'CapsPay.model.timecard.HourTimecard', requestParams, false);
                         storeObject.load(function(records, operation, success) {
                                 if(success) {
                                     var hourcardDetail = Ext.decode(operation._response.responseText);
+                                    me.hourcardHeaderDetail = hourcardDetail;
                                     if(hourcardDetail.message != "") {
     									Helper.showMessage("Error", hourcardDetail.message, null , Ext.MessageBox.ERROR);
     								} else {
