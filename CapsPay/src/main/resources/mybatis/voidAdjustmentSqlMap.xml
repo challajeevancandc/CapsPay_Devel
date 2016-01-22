@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="voidAdjustmentSqlMap">
+    
+	<select id="getVoidAdjustmentList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.VoidAdjustmentDto">
+	
+		EXEC usp_void_get_adjustment_list  #{ssn}, #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, 0, #{isReIssuechecks};
+		
+	</select>
+	
+</mapper>

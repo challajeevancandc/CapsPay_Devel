@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWin', {
 			xtype : 'rownumberer',
 			minWidth : 30
 		},
-		           {
+		    {
 			text : 'ipdrVendor',
 			dataIndex : 'ipdrVendor',
 			minWidth : 150,
