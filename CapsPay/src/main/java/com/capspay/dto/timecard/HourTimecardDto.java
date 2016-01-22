@@ -93,7 +93,7 @@ public class HourTimecardDto implements Serializable {
 	private Integer isVoidCheck;
 	private Integer isAdjustOrigGeocode;
 	private Integer isAdjustPendingEORTax;
-	private Integer residentGeocode;
+	private String residentGeocode;
 	private Integer workPeriodDay;
 	private Integer workPeriodWeek;
 	private Integer workPeriodByWeek;
@@ -619,11 +619,11 @@ public class HourTimecardDto implements Serializable {
 		this.isAdjustPendingEORTax = isAdjustPendingEORTax;
 	}
 
-	public Integer getResidentGeocode() {
+	public String getResidentGeocode() {
 		return residentGeocode;
 	}
 
-	public void setResidentGeocode(Integer residentGeocode) {
+	public void setResidentGeocode(String residentGeocode) {
 		this.residentGeocode = residentGeocode;
 	}
 
