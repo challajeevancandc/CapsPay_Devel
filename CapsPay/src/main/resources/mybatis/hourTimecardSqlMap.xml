@@ -408,7 +408,7 @@
 		               COALESCE(addr.addr_line_2, ''), ' ', COALESCE(addr.city, ''),
 		               ' ', COALESCE(addr.state, ''), ' ', COALESCE(addr.zip, '')) fullAddress,
 		        emp_type.employee_type AS employeeTypeName,
-		        eor_loc.corp_name AS corpName,
+		        eor_loc.corp_name AS corporationName,
 		        tch.is_cfwt_exempt isCfwtExempt,
 		        pb.is_cfwt_exempt isCfwtExemptForBatch,
 		        tch.is_sick_time_accrual AS isSickTimeAccrual,

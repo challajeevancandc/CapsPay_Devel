@@ -21,6 +21,83 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					isNew : false,
 					isEnableFringes : false,
 					payTypeInformation : null,
+					
+					loadHourcard : function(timecardHeaderId, hourcardController) {
+						var me = hourcardController;
+						 var storeObject = Helper.getStoreObject('hourTimecardController/getTimecardHeaderDetail', 'CapsPay.model.timecard.HourTimecard', {'timecardHeaderId' : timecardHeaderId}, false);
+                         storeObject.load(function(records, operation, success) {
+                                 if(success) {
+                                     var hourcardDetail = Ext.decode(operation._response.responseText);
+                                     if(hourcardDetail != undefined) {
+                                     	if(hourcardDetail.hourTimecardGrossList != null) {
+                                     		me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
+                                     		me.setTotals(me.lookupReference('hourcardGrid').getStore());
+	                                       }
+	                                       me.loadDetail(hourcardDetail);      	
+	                                    }
+	                               }
+			               });
+					},
+					loadDetail : function(hourcardDetail) {
+						var me = this;
+						me.hourcardHeaderDetail = hourcardDetail;
+						if(hourcardDetail == null) {
+							Helper.showMessage('ERROR', "There was an error loading this Timecard.\nPlease resubmit.", null, Ext.MessageBox.ERROR);
+							me.getView().destroy();
+							return;
+						}
+						
+												
+						if(hourcardDetail.isSickTimeAccrualForProject == 1 && Helper.isInternalUser()) {
+							Permission.getIsMasterAdmin() ? me.lookupReference('sickTimeAccrualCheckBox').show() : me.lookupReference('sickTimeAccrualCheckBox').hide();
+							me.lookupReference('sickTimeAccrualCheckBox').setValue((hourcardDetail.isSickTimeAccrual == 1 ? true : false));
+							Permission.getIsMasterAdmin() ? me.lookupReference('overrideSickTimeHours').show() : me.lookupReference('overrideSickTimeHours').hide();
+							hourcardDetail.isSickTimeAccrual == 1 ? me.lookupReference('sickTimeHoursField').show() : me.lookupReference('sickTimeHoursField').hide();
+						} else {
+							me.lookupReference('sickTimeAccrualCheckBox').hide();
+							me.lookupReference('sickTimeAccrualCheckBox').setValue(false);
+							me.lookupReference('overrideSickTimeHours').hide();
+							me.lookupReference('sickTimeHoursField').hide();
+						}
+						
+												
+						if(hourcardDetail.isCfwtExemptForBatch == 1) {
+							me.lookupReference('isCwftExemptCheckBox').show();
+							me.lookupReference('sickTimeAccrualCheckBox').setValue((hourcardDetail.isCfwtExempt == 1 ? true : false));
+						} else {
+							me.lookupReference('isCwftExemptCheckBox').hide();
+							me.lookupReference('isCwftExemptCheckBox').setValue(false);
+						}
+						me.setProjectInfo(hourcardDetail);
+						me.lookupReference('ssnField').setValue(hourcardDetail.ssn);
+						me.lookupReference('lastNameField').setValue(hourcardDetail.lastName);
+						me.lookupReference('firstNameField').setValue(hourcardDetail.firstName);
+						if(hourcardDetail.fullAddress != null && hourcardDetail.fullAddress.trim().length > 0) {
+							me.lookupReference('addressField').show();
+							me.lookupReference('addressField').setValue(hourcardDetail.fullAddress);
+						} else {
+							me.lookupReference('addressField').hide();
+						}
+						
+						me.lookupReference('employeeTypeField').setValue(hourcardDetail.employeeTypeName);
+																		
+						if(hourcardDetail.employeeTypeName.indexOf('CORP') >= 0 ) {
+							me.lookupReference('corporationNameField').show();
+							var corporationName = hourcardDetail.corporationName;
+							if(corporationName == null) {
+								
+							}
+							me.lookupReference('corporationNameField').setValue(corporationName);
+						} else {
+							me.lookupReference('corporationNameField').setValue('');
+							me.lookupReference('corporationNameField').hide();
+						}
+						
+						me.loadHourcardDetail(hourcardDetail);
+						//
+						
+					},
+
 					onFirstBtnClick : function() {
 						var me = this;
 						me.fetchHourTimecardFromBatch("first");
@@ -499,17 +576,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								me.modifiedRecords.splice(i, 1);
 							}
 						}
-						
+						//set totals
+						me.setTotals(hourcardGrossStore);
+						me.modifiedRecords.push(hourcardGross);
+						me.setDefaultValues();
+					},
+					
+					setTotals : function(hourcardGrossListStore) {
+						var me = this;
 						var total = 0.00;
-						hourcardGrossStore.each(function(record) {
+						hourcardGrossListStore.each(function(record) {
 							if(record.get('payAmount') != null) {
 								total = total + parseFloat(record.get('payAmount'));
 							}
 						});
 						// code to show total
 						me.lookupReference('totalGrossField').setText('Total Gross: '+ total);
-						me.modifiedRecords.push(hourcardGross);
-						me.setDefaultValues();
 					},
 					
 					isValidContent : function() {

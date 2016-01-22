@@ -231,6 +231,15 @@ Ext.define('CapsPay.util.Helper', {
 		return (rc);*/
 		return true;
 	},
+	
+	/**
+	 * Checks if is internal user.
+	 *
+	 * @return true, if is internal user
+	 */
+	isInternalUser : function() {
+		return (Helper.getUserType() == "I" ? true : false);
+	},
 		
 	//Common Function to Show Screen if not openend as tab item
 	showScreen : function(nodeTxt, titleText, icon, xtypeofview, viewController, searchText) {
