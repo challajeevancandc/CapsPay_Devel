@@ -42,7 +42,9 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 						
 						formFieldValues.projectId = projectHeaderCmb.getValue();
 						formFieldValues.benefitGroup = me.lookupReference('benefitGroupCmb').getRawValue();
-						formFieldValues.description = me.lookupReference('benefitGroupCmb').getSelectedRecord().get('description');
+						if (me.lookupReference('benefitGroupCmb').getSelectedRecord() != undefined) {
+							formFieldValues.description = me.lookupReference('benefitGroupCmb').getSelectedRecord().get('description');
+						}
 						formFieldValues.benefitProject = me.lookupReference('benefitProjectListCmb').getRawValue();
 						formFieldValues.benefitSubProject = me.lookupReference('benefitSubProjectListCmb').getRawValue();
 						if (me.currentForm.isValid()) {
