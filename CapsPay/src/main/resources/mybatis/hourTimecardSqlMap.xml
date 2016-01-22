@@ -154,7 +154,7 @@
     
     </select>
     
-     <select id="fetchHourTimecardFromBatch" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HourTimecardDto">
+     <select id="getHourTimecardFromBatch" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HourTimecardDto">
      
 		SELECT  tch.batch_id AS batchId,
 		        tch.project_employee_id AS projectEmployeeId,

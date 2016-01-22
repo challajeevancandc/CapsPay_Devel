@@ -19,7 +19,7 @@ public interface HourTimecardDao {
 	
 	public BatchDefaultsDto getBatchDefaultsByBatchId(Long batchId);
 	
-	public HourTimecardDto fetchHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type);
+	public HourTimecardDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type);
 	
 	public ProjectEmployeeDto getProjectEmployeeDetail(Integer employeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId);
 	

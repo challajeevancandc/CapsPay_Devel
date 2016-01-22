@@ -1,7 +1,5 @@
 package com.capspay.controller.timecard;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.timecard.HourTimecardService;
 
@@ -52,12 +49,12 @@ public class HourTimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/hourTimecardController/fetchHourTimecardFromBatch", method = RequestMethod.GET, headers = "Accept=application/json")
+	@RequestMapping(value = "/hourTimecardController/getHourTimecardFromBatch", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	HourTimecardDto fetchHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception {
-		logger.info("HourTimecardController -> fetchHourTimecardFromBatch");
+	TimecardHeaderDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception {
+		logger.info("HourTimecardController -> getHourTimecardFromBatch");
 		try {
-			return this.hourTimecardService.fetchHourTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
+			return this.hourTimecardService.getHourTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
 		} catch (Exception e) {
 			throw e;
 		}

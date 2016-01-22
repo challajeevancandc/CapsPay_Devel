@@ -105,18 +105,20 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 	}
 
 	@Override
-	public HourTimecardDto fetchHourTimecardFromBatch(Integer batchId,Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) throws Exception {
-		logger.info("HourTimecardServiceImpl -> fetchHourTimecardFromBatch");
+	public TimecardHeaderDto getHourTimecardFromBatch(Integer batchId,Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) throws Exception {
+		logger.info("HourTimecardServiceImpl -> getHourTimecardFromBatch");
 		try {
 			HourTimecardDto hourTimecardDto = new HourTimecardDto();
-			hourTimecardDto = this.hourTimecardDao.fetchHourTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
+			TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
+			hourTimecardDto = this.hourTimecardDao.getHourTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
 
-			if (hourTimecardDto.getHourTimecardGrossList().size() > 0) {
-				hourTimecardDto.setMessage(ApplicationConstants.EMPTY_STRING);
+			if(hourTimecardDto != null) {
+				timecardHeaderDto.setMessage(ApplicationConstants.EMPTY_STRING);
+				timecardHeaderDto = hourTimecardDao.getTimecardHeaderDetail(hourTimecardDto.getTimecardHeaderId());
 			} else {
-				hourTimecardDto.setMessage("No more rows in the batch.");
+				timecardHeaderDto.setMessage("No more rows in the batch.");
 			}
-			return hourTimecardDto;
+			return timecardHeaderDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
