@@ -56,6 +56,7 @@
     </select>
     
     <select id="getBankAccountComboListAP" parameterType="java.util.Map" resultType="com.capspay.dto.combo.BankAccountComboDto">
+    
     	SELECT t1.bank_id AS bankAccountId,
 		       t1.bank_no AS bankNumber,
 		       CONCAT(t1.bank_no,' - ',t1.bank_name,' - ',t1.bank_account) AS bankName,
@@ -73,6 +74,7 @@
 			   t1.bank_no,
 			   t1.bank_name,
 			   t1.city,
-			   t1.bank_account;    	
+			   t1.bank_account; 
+			      	
     </select>
 </mapper>

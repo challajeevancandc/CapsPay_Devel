@@ -10,10 +10,11 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	alias : 'controller.client-clientemployee-viewctrl',
 	
 	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
+		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var clientEmployeeListStore = this.getStore('clientEmployeeList');
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.getView())[0];
+		var clientEmployeeListStore = me.getStore('clientEmployeeList');
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
 		// load cost group combo based on eor selection header combo
 		if (clientCmb.getValue()) {
 			clientEmployeeListStore.getProxy().setExtraParams({
@@ -25,6 +26,11 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		saveBtn.setDisabled(false);
 		deleteBtn.setDisabled(true);
 	},
+	
+	/*onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.populateClientEmployeeListBasedUponClient(); 
+	},*/
 	// Save Button
 	onSaveBtnClick : function(btn) {
 		var me = this;
@@ -37,7 +43,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var txtSsn1 = txtSsn.replace("-", "");
 		formFieldValues.ssn = txtSsn1.replace("-", "");
 		formFieldValues.clientId = clientHeaderCmb.getValue();
-		
 		
 		// Mixin - function to save the form/update the record
 		if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {

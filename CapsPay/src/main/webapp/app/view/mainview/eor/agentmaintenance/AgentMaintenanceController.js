@@ -35,5 +35,5 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceControlle
 						noteStore.load();
 				    	// pass parent controller to pop up window
 						agentNoteController.parentViewController = me;
-					},
+					}
 				});

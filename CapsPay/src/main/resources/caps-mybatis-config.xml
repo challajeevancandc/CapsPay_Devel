@@ -130,6 +130,8 @@
 		<mapper resource="mybatis/payTypeSqlMap.xml"/>
 		<mapper resource="mybatis/hourTimecardSqlMap.xml"/>
 		<mapper resource="mybatis/noteSqlMap.xml"/>
+		<mapper resource="mybatis/voidAdjustmentSqlMap.xml"/>
+		
 	</mappers>
 	
 </configuration>

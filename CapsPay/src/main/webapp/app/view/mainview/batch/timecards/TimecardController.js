@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 							'CapsPay.view.mainview.batch.timecards.NoteWin',
 							'CapsPay.view.mainview.batch.timecards.MoveTimecardWin',
 							'CapsPay.view.mainview.batch.timecards.ChangeLocationWin',
-							'CapsPay.controller.HourTimecardController'],
+							'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardController'],
 							
 					openTimeCardDetail : function(view, record, item, index, e, eOpts) {
                         // To Open hourcard Detail window

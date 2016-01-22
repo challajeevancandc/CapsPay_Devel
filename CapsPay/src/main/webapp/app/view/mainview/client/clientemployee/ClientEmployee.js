@@ -82,11 +82,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee',
 							flex : 1,
 							minWidth : 150
 						}, {
-							text : 'W-comp Type',
-							dataIndex : 'workersCompTypeCode',
-							minWidth : 100,
-							hidden : true
-						}, {
 							text : 'Am Employee Num',
 							dataIndex : 'amEmployeeNumber',
 							minWidth : 100,
