@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'batch-batchdeductionform',
-	bodyPadding : '5 15 10 10',
+	bodyPadding : '10 20 10 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor',
@@ -53,6 +53,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			queryMode : 'local',
 			allowBlank : false,
 			width : '50%',
+			margin : '5 0 0 0',
 			maxWidth : 220,
 			reference : 'deductionTypeCmb',
 			name : 'deductionTypeId',
@@ -89,6 +90,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			allowBlank : false,
 			width : '50%',
 			maxWidth : 220,
+			margin : '5 0 0 0',
 			valueField : 'calcByValue',
 			displayField : 'calcByDescription',
 			queryMode : 'local',
@@ -106,7 +108,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			minValue : 1,
 			maxWidth : 250,
 			maxLength : 16,
-			margin : '0 0 0 20',
+			margin : '5 0 0 20',
 			allowBlank : false,
 			maxValue : 9999999,
 			reference : 'calculateRateField',
@@ -125,7 +127,8 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			xtype : 'textfield',
 			fieldLabel : 'Vendor Number',
 			name : 'vendorNumber',
-			maxWidth : 193,
+			margin : '5 0 0 0',
+			maxWidth : 185,
 			reference : 'txtVendorNumber',
 			flex : 1,
 			listeners : {
@@ -134,15 +137,15 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			}
 		}, {
 			xtype : 'button',
-			width : 25,
-			margin : '0 0 0 2',
+			width : 33,
+			margin : '5 0 0 2',
 			iconCls : 'magnifier-icon',
 			listeners : {
 				click : 'onFindVendorBtnClick'
 			}
 		}, {
 			xtype : 'displayfield',
-			margin : '0 0 0 20',
+			margin : '5 0 0 20',
 			labelWidth : 130,
 			fieldLabel : 'Vendor Name',
 			reference : 'txtVendorName',
