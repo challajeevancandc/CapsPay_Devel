@@ -2,8 +2,7 @@
  * Batch - Timecards detail viewcontroller
  * @author kshahu
  * */
-Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
-				{
+Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.batch-timecard-viewctrl',
 					requires : [
