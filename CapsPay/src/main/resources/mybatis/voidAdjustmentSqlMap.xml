@@ -6,7 +6,7 @@
     
 	<select id="getVoidAdjustmentList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.VoidAdjustmentDto">
 	
-		EXEC usp_void_get_adjustment_list  #{ssn}, #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, 0, #{isReIssuechecks};
+		EXEC CAPSPAY.usp_get_void_adjustment_list  #{ssn}, #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, 0, 50, #{isReIssuechecks};
 		
 	</select>
 	

@@ -95,7 +95,7 @@ Ext.define(
 														 bind : {
 															store : '{projectList}'
 														},
-														name : 'project'
+														name : 'projectId'
 													},
 													{
 														columnWidth : .03,
@@ -296,7 +296,16 @@ Ext.define(
 								}, {
 									text : 'Check Numbers',
 									minWidth : 110,
-									dataIndex : 'checkNumbers'
+									dataIndex : 'checkNumbers',
+									renderer : function(value, record) {
+										record = record.record.data;
+										var val = record.checkNumbersMinimum + '';
+										if ((record.checkNumbersMaximum != 0)
+												&& (record.checkNumbersMaximum != record.checkNumbersMinimum)) {
+											val = val + ' - ' + record.checkNumbersMaximum; 
+										}
+										return val;
+									}
 								}, {
 									text : 'SSN',
 									minWidth : 50,
@@ -347,7 +356,7 @@ Ext.define(
 								}
 								],
 								bind : {
-									store : '{VoidAdjustmentList}'
+									store : '{voidAdjustmentList}'
 								},
 								flex : 1,
 								split : true
@@ -429,6 +438,7 @@ Ext.define(
 															forceSelection : true,
 															width : '100%',
 															maxWidth : 600,
+															reference : 'adjustmentCmb',
 															bind : {
 																store : '{adjustmentTypeComboList}'
 															},

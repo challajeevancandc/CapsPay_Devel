@@ -11,10 +11,17 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					requires : [ 'CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin' ],
 					
 					initViewModel : function(viewModel) {
-						var bankAccountcomboComboStore = this.getStore('bankAccountList');
 						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-						bankAccountcomboComboStore.getProxy().setExtraParams({
+						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+						var bankAccountComboStore = this.getStore('bankAccountList');
+						var projectComboStore = this.getStore('projectList');
+						
+						bankAccountComboStore.getProxy().setExtraParams({
 							'eorId' : eorCmb.getValue()
+						});
+						projectComboStore.getProxy().setExtraParams({
+							'clientId' : clientCmb.getValue(),
+							'projectId' : 0
 						});
 					},
 					
@@ -27,7 +34,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					},
 
 					onsSearchBtnClick : function(btn) {
-						Ext.Msg.alert('Void/Adjustment Search Error', 'At least one search parameter must be submitted.');
+						var me = this;
+						me.getVoidAdjustmentList();
+//						Ext.Msg.alert('Void/Adjustment Search Error', 'At least one search parameter must be submitted.');
 					},
 
 					onEorEmployeeBtnClick : function(btn) {
@@ -39,12 +48,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 											staticStoreData : empSearchComboStore
 										});
 					},
-					
-					
-
-					
+					onGridRecordSelect : function () {
+						Ext.Msg.alert('Warn', 'Only payments from the same project can be selected for processing.');
+					},
 					onAdjustmentTypeComboSelect : function(cmb, record, eOpts) {
-						
 						var me = this;
 						var adjustmentType = cmb.getValue();
 						var cbBilling = me.lookupReference('cbBilling');
@@ -220,6 +227,35 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 							dspAdjustmentBatch.show();
 						}
 
+					},
+					getVoidAdjustmentList : function() {
+						var me = this;
+						var currentForm = me.lookupReference('northVoidAdjustmentForm').getValues();
+						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+						var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
+						var voidAdjustmentListStore = me.getStore('voidAdjustmentList');
+						if (clientCmb) {
+							voidAdjustmentListStore.getProxy().setExtraParams({
+												'ssn' : '561537513',
+												'eorEmployeeId' : null,
+												'clientId' : null, // clientCmb.getValue(),
+												'projectId' : currentForm.projectId,
+												'officeId' : currentForm.officeId,
+												'bankId' : currentForm.bankId, 
+												'invoiceGroupIdFrom' : currentForm.invoiceGroupIdFrom,
+												'invoiceGroupIdTo' : currentForm.invoiceGroupIdTo,
+												'batchIdFrom' : currentForm.batchIdFrom,
+												'batchIdTo' : currentForm.batchIdTo,
+												'checkNumberFrom' : currentForm.checkNumberFrom,
+												'checkNumberTo' : currentForm.checkNumberTo,
+												'payDateFrom' : currentForm.payDateFrom,
+												'payDateTo' : currentForm.payDateTo,
+												'isReIssuechecks' : adjustmentType == "REISSUE_CHECK" ? 1 : 0
+											});
+							voidAdjustmentListStore.load();
+						} else {
+							voidAdjustmentListStore.removeAll();
+						}
 					}
 
 				});

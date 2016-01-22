@@ -9,7 +9,7 @@ public class VoidAdjustmentDto implements Serializable {
 	private static final long serialVersionUID = 9127271353282274094L;
 
 	private String bankName;
-	private Integer checkNumbers;
+//	private Integer checkNumbers;
 	private String ssn;
 	private String firstName;
 	private String lastName;
@@ -23,6 +23,10 @@ public class VoidAdjustmentDto implements Serializable {
 	private String eorStatus;
 	private BigDecimal paymentAmount;
 	private String employeeName;
+	private String bankNumber;
+	private Integer checkNumbersMinimum;
+	private Integer checkNumbersMaximum;
+	
 
 	public String getBankName() {
 		return bankName;
@@ -30,14 +34,6 @@ public class VoidAdjustmentDto implements Serializable {
 
 	public void setBankName(String bankName) {
 		this.bankName = bankName;
-	}
-
-	public Integer getCheckNumbers() {
-		return checkNumbers;
-	}
-
-	public void setCheckNumbers(Integer checkNumbers) {
-		this.checkNumbers = checkNumbers;
 	}
 
 	public String getSsn() {
@@ -142,6 +138,30 @@ public class VoidAdjustmentDto implements Serializable {
 
 	public void setEmployeeName(String employeeName) {
 		this.employeeName = employeeName;
+	}
+
+	public Integer getCheckNumbersMinimum() {
+		return checkNumbersMinimum;
+	}
+
+	public void setCheckNumbersMinimum(Integer checkNumbersMinimum) {
+		this.checkNumbersMinimum = checkNumbersMinimum;
+	}
+
+	public Integer getCheckNumbersMaximum() {
+		return checkNumbersMaximum;
+	}
+
+	public void setCheckNumbersMaximum(Integer checkNumbersMaximum) {
+		this.checkNumbersMaximum = checkNumbersMaximum;
+	}
+
+	public String getBankNumber() {
+		return bankNumber;
+	}
+
+	public void setBankNumber(String bankNumber) {
+		this.bankNumber = bankNumber;
 	}
 
 }
