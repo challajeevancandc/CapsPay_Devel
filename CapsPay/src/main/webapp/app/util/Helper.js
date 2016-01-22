@@ -63,7 +63,7 @@ Ext.define('CapsPay.util.Helper', {
 	 */
 	isAccrualPayoutBatch : function(batchType) {
 		var isAccrualPayoutBatch = false;
-		if ((batchType != null) &&  (batchType.length > 0) && (batchType.toUpperCase() == "Accr-Payout")) {
+		if ((batchType != null) &&  (batchType.length > 0) && (batchType.toUpperCase() == "ACCR-PAYOUT")) {
 			isAccrualPayoutBatch = true;
 		}
 		return isAccrualPayoutBatch;

@@ -202,10 +202,10 @@
 		        AND ( eme.last_name ${sign} #{lastName}
 		              OR ( eme.last_name = #{lastName} AND eme.first_name ${sign} #{firstName})
 		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn ${sign} #{ssn} )
-		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn})
+		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn}
 				    AND ISNULL(tch.Start_Of_Week, pb.work_start_date) ${sign} #{startOfWeek})
 		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn}
-				    AND COALESCE(tch.start_of_week, pb.work_start_date) = #{startOfWeek})
+				    AND COALESCE(tch.start_of_week, pb.work_start_date) = #{startOfWeek} AND tch.timecard_header_id ${sign} #{timecardHeaderId}))
 		        AND tch.is_deleted = 0
 		        AND tch.timecard_type_id = 5
 		        AND tcha.is_negative_adjustment = 0

@@ -60,6 +60,17 @@ public class HourTimecardController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/hourTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody
+	TimecardHeaderDto recalculateFringes(Integer batchId, Integer timecardHeaderId, String userId , boolean calculateAccruals) throws Exception {
+		logger.info("HourTimecardController -> recalculateFringes");
+		try {
+			return null;//this.hourTimecardService.recalculateFringes(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	@RequestMapping(value = "/hourTimecardController/getEmployeeDetailsBySSN", method = RequestMethod.GET)
 	public @ResponseBody
 	HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {

@@ -21,14 +21,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
                             Helper.showMessage("Error", "Hourcards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
                         } else {
                             if(record.get('timecardType') == 'HRC') {
+                            	//Close timecard window if exists
+        						me.closeTimecardScreenIfExists();
+                               //Open hourcard view
                                me.openTimecard(record.get('timecardHeaderId'), record.get('timecardHeaderId'),Helper.getBatchId(),"HRC", record.get('previousTimecardType'), 0);
-                               var hourcardController = Ext.ComponentQuery.query('batch-hourtimecard')[0].getController();
+                               // Get hourcard controller
+       							var hourcardView = Ext.ComponentQuery.query('#Timecard')[0];
+                               var hourcardController = hourcardView.getController();
+                               //Load hourcard detail
                                hourcardController.loadHourcard(record.get('timecardHeaderId'), hourcardController);
                             }              
                         }
-	                },
-		
-							
+	                },	
 					onSaveBtnClick : function(btn) {
 						// write code for save
 					},
@@ -165,9 +169,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 							} ]
 						});
 					},
+					closeTimecardScreenIfExists : function() {
+						//Get Tabpanel Object
+						var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+						//Get timecard view
+						var timecardView = Ext.ComponentQuery.query('#Timecard', tabPanel)[0];
+						if(timecardView != undefined) {
+							timecardView.destroy();
+						}
+					},
 					onNewTimecardBtnClick : function(btn) {
 						// write code for new timecard
 						var me = this;
+						//Close timecard window if exists
+						me.closeTimecardScreenIfExists();
 						sessionStorage.setItem('fromTimecardScreen', true );
 						if(Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
 							Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
@@ -409,6 +424,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 						if(Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
 							Helper.showMessage("Error", "Hourcards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
 						} else {
+							//Close timecard window if exists
+							me.closeTimecardScreenIfExists();
+							// open hourcard view
 							me.openTimecard("-1", "-1",Helper.getBatchId(),"HRC", "", 0);
 						}
 					},

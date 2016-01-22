@@ -238,7 +238,6 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard',
               'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardController'
 			  
-			  
 	],
 	
 	getParameterByName : function(name) {
