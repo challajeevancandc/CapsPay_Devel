@@ -69,8 +69,7 @@ Ext.define(
 																	margin : '0 0 0 10',
 																	maxWidth : 100,
 																	name : 'ssn',
-																	plugins : [ new CapsPay.util.InputTextMask(
-																			'999-99-9999') ]
+																	plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ]
 																},
 																{
 																	xtype : 'button',
@@ -87,16 +86,15 @@ Ext.define(
 														selectOnFocus : true,
 														fieldLabel : 'Project',
 														labelWidth : 110,
-														valueField : 'id',
-														displayField : 'value',
+														valueField : 'projectId',
+														displayField : 'projectName',
 														queryMode : 'local',
 														forceSelection : true,
 														width : '100%',
-														maxWidth : 400,
-														// bind : {
-														// store :
-														// '{projectList}'
-														// },
+														maxWidth : 500,
+														 bind : {
+															store : '{projectList}'
+														},
 														name : 'project'
 													},
 													{
@@ -110,7 +108,7 @@ Ext.define(
 														queryMode : 'local',
 														forceSelection : true,
 														width : '100%',
-														maxWidth : 300,
+														maxWidth : 500,
 														bind : {
 															store : '{officeList}'
 														},
@@ -121,21 +119,22 @@ Ext.define(
 														selectOnFocus : true,
 														fieldLabel : 'Bank Account',
 														labelWidth : 110,
-														valueField : 'id',
-														displayField : 'value',
+														valueField : 'bankAccountId',
+														displayField : 'bankName',
 														queryMode : 'local',
 														forceSelection : true,
 														width : '100%',
-														maxWidth : 300,
+														maxWidth : 500,
 														 bind : {
 															store : '{bankAccountList}'
 														},
-														name : 'bankAccount'
+														name : 'bankAccountId'
 													} ]
 										},
 										{
 											columnWidth : 0.5,
 											xtype : 'container',
+											margin : '0 0 0 40',
 											items : [
 													{
 														xtype : 'container',
@@ -175,13 +174,13 @@ Ext.define(
 																	xtype : 'textfield',
 																	fieldLabel : 'From',
 																	margin : '0 0 0 10',
-																	maxWidth : 100
+																	maxWidth : 200
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : 'To',
 																	margin : '0 0 0 10',
-																	maxWidth : 100
+																	maxWidth : 200
 																} ]
 													},
 													{
@@ -199,13 +198,13 @@ Ext.define(
 																	xtype : 'textfield',
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
-																	maxWidth : 100
+																	maxWidth : 200
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
-																	maxWidth : 100
+																	maxWidth : 200
 																} ]
 													},
 													{
@@ -223,13 +222,13 @@ Ext.define(
 																	xtype : 'textfield',
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
-																	maxWidth : 100
+																	maxWidth : 200
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
-																	maxWidth : 100
+																	maxWidth : 200
 																} ]
 													},
 													{
@@ -250,7 +249,7 @@ Ext.define(
 																	format : Helper
 																			.getDefaultDateFormat(),
 																	margin : '0 0 0 10',
-																	maxWidth : 100
+																	maxWidth : 200
 																},
 																{
 																	xtype : 'datefield',
@@ -259,7 +258,7 @@ Ext.define(
 																	format : Helper
 																			.getDefaultDateFormat(),
 																	margin : '0 0 0 10',
-																	maxWidth : 100
+																	maxWidth : 200
 																} ]
 													} ]
 										} ]

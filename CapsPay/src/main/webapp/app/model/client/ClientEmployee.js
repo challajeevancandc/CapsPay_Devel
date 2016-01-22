@@ -28,10 +28,10 @@ Ext.define('CapsPay.model.client.ClientEmployee', {
 				name : 'ssn',
 				type : 'string'
 			},
-			{
+			/*{
 				name : 'workersCompTypeCode',
 				type : 'string'
-			},
+			},*/
 			{
 				name : 'amEmployeeNumber',
 				type : 'string'
