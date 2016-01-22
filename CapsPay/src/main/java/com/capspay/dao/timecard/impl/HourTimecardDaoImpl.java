@@ -60,8 +60,8 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 	
 	@Override
-	public HourTimecardDto fetchHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) {
-		logger.info("HourTimecardDaoImpl -> fetchHourTimecardFromBatch");
+	public HourTimecardDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) {
+		logger.info("HourTimecardDaoImpl -> getHourTimecardFromBatch");
 		Map<String, Object> params  = new HashMap<String, Object>();
 		//Type is either first, prev, next, last
 		String sign = ">"; //Default for next
@@ -78,7 +78,8 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 			sign = ">";
 			orderBy = "DESC";
 		}
-		
+		sign = "=";
+		orderBy = "DESC";
 		params.put("batchId",batchId);
 		params.put("timecardHeaderId",timecardHeaderId);
 		params.put("lastName",lastName);
@@ -87,7 +88,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("startOfWeek",startOfWeek);
 		params.put("sign",sign);
 		params.put("orderBy",orderBy);
-		return sessionTemplate.selectOne("hourTimecardSqlMap.fetchHourTimecardFromBatch", params);
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getHourTimecardFromBatch", params);
 	}
 	
 	@Override

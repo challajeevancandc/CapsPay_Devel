@@ -79,6 +79,7 @@ public class TimecardHeaderDto implements Serializable {
     private String firstName;
     private String employeeTypeName;
     private String corporationName;
+    private String message;
     
     List<HourTimecardGrossDto> hourTimecardGrossList;
     
@@ -497,6 +498,12 @@ public class TimecardHeaderDto implements Serializable {
 	}
 	public void setCorporationName(String corporationName) {
 		this.corporationName = corporationName;
+	}
+	public String getMessage() {
+		return message;
+	}
+	public void setMessage(String message) {
+		this.message = message;
 	}
     
 	
