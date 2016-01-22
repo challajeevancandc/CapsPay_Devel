@@ -20,6 +20,7 @@
 				usr.user_id AS userId,
 				usr.is_active AS isActive,
 				usr.email AS email,
+				COALESCE(usr.office_id, 0) AS officeId,
 				usr.is_enforce_password_expire AS isEnforcePasswordExpire,
 				usr.is_internal_ops AS isInternalOps,
 				usr.is_locked AS isLocked,

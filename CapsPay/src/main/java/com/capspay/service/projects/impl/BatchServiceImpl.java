@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
@@ -203,6 +204,18 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 	}
 
+	@Override
+	public List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject) throws Exception {
+		logger.info("BatchServiceImpl -> getBatchComboList");
+		try {
+			List<BatchComboDto> batchComboDtoList = batchDao.getBatchComboList(batchId, isOpenDiffProject);
+			return batchComboDtoList;
+		} catch(Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	private String leftStr(String s, int n) {
 		String tempStr = ApplicationConstants.EMPTY_STRING;
 		if (s == null) {

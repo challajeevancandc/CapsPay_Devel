@@ -2,6 +2,7 @@ package com.capspay.dao.projects;
 
 import java.util.List;
 
+import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
@@ -31,4 +32,6 @@ public interface BatchDao {
 	void deleteOldPaBatchDefaults(Long batchId, Integer updateCount);
 	
 	void newBatchProc(Long batchId, Integer updateUser);
+	
+	List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject);
 }

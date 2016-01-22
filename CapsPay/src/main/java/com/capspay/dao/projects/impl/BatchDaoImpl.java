@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
@@ -89,7 +90,7 @@ public class BatchDaoImpl implements BatchDao {
 	
 	@Override
 	public List<BatchDefaultDto> getBatchDefaultList(Long batchId) {
-		logger.info("BatchDaoImpl -> getBatchList");
+		logger.info("BatchDaoImpl -> getBatchDefaultList");
 		List<BatchDefaultDto> batchDefaultDtoList = new ArrayList<BatchDefaultDto>();
 		try {
 			batchDefaultDtoList = sessionTemplate.selectList("batchSqlMap.getBatchDefaultList", batchId);
@@ -149,6 +150,20 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("batchId", batchId);
 		params.put("updateUser", updateUser);
 		sessionTemplate.insert("batchSqlMap.newBatchProc", params);
+	}
+	
+	@Override
+	public List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject) {
+		logger.info("BatchDaoImpl -> getBatchComboList");
+		List<BatchComboDto> batchComboDtoList = new ArrayList<BatchComboDto>();
+		try {
+			if (isOpenDiffProject) {
+				batchComboDtoList = sessionTemplate.selectList("batchComboSqlMap.getBatchComboListOpenDiffProject", batchId);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return batchComboDtoList;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
