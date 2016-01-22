@@ -10,13 +10,26 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel',
 					alias : 'viewmodel.eor-voidadjustment-viewmodel',
 					requires : [ 'CapsPay.model.eor.VoidAdjustment' ],
 					stores : {
-						VoidAdjustmentList : {
+						voidAdjustmentList : {
 							model : 'CapsPay.model.eor.VoidAdjustment',
 							autoLoad : false,
 							autoDestroy : true,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'voidAdjustmentController/getVoidAdjustmentList',
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
+						},
+						projectList : {
+							model : 'CapsPay.model.eor.VoidAdjustment',
+							autoLoad : true,
+							autoDestroy : true,
+							proxy : {
+								type : 'ajax',
+								url : 'projectController/getProjectHeaderComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''

@@ -6,13 +6,27 @@
 Ext.define('CapsPay.model.eor.VoidAdjustment', {
 	extend : 'Ext.data.Model',
 	fields : [
+			
 			{
-				name : 'bankName',
-				type : 'string'
+				name : 'checkNumbersMinimum',
+				type : 'int'
+			},
+			{
+				name : 'checkNumbersMaximum',
+				type : 'int'
 			},
 			{
 				name : 'checkNumbers',
-				type : 'int'
+				type : 'int'/*,
+				renderer : function(v, record) {
+					debugger;
+					var val = record.get('checkNumbersMinimum') + '';
+					if ((record.get('checkNumbersMaximum') != 0)
+							&& (record.get('checkNumbersMaximum') != record.get('checkNumbersMinimum'))) {
+						val = val + ' - ' + record.get('checkNumbersMaximum'); 
+					}
+					return val;
+				}*/
 			},
 			{
 				name : 'ssn',
@@ -27,8 +41,25 @@ Ext.define('CapsPay.model.eor.VoidAdjustment', {
 				type : 'string'
 			},
 			{
+				name : 'bankName',
+				type : 'string',
+				convert: function( v, record ) {
+				       return record.get( 'bankName' ) + ' ' + record.get( 'bankNumber' );
+				    }
+			},
+			{
+				name : 'employeeName',
+				type : 'string',
+				convert: function( v, record ) {
+				       return record.get( 'firstName' ) + ' ' + record.get( 'lastName' );
+				    }
+			},
+			{
 				name : 'payDate',
-				type : 'date'
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.payDate), Helper.getDefaultDateFormat());
+				}
 			},
 			{
 				name : 'clientName',
