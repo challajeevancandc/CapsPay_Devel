@@ -1,0 +1,82 @@
+package com.capspay.dto.combo;
+
+import java.io.Serializable;
+
+public class BatchComboDto implements Serializable {
+
+	private static final long serialVersionUID = -7579490318726432110L;
+
+	private Long batchId;
+	private Integer projectId;
+	private String batchType;
+	private String batchDescription;
+	private String batchStatus;
+	private Integer clientId;
+	private String clientName;
+	private Integer eorId;
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+
+	public Integer getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+
+	public String getBatchType() {
+		return batchType;
+	}
+
+	public void setBatchType(String batchType) {
+		this.batchType = batchType;
+	}
+
+	public String getBatchDescription() {
+		return batchDescription;
+	}
+
+	public void setBatchDescription(String batchDescription) {
+		this.batchDescription = batchDescription;
+	}
+
+	public String getBatchStatus() {
+		return batchStatus;
+	}
+
+	public void setBatchStatus(String batchStatus) {
+		this.batchStatus = batchStatus;
+	}
+
+	public Integer getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
+	}
+
+	public String getClientName() {
+		return clientName;
+	}
+
+	public void setClientName(String clientName) {
+		this.clientName = clientName;
+	}
+
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+	}
+
+}

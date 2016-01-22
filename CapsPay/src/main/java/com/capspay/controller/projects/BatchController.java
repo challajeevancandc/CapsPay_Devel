@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
@@ -82,6 +83,19 @@ public class BatchController {
 	BatchDto saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
 		logger.info("BatchFeeController -> saveOrUpdateBatch");
 		return batchService.saveOrUpdateBatch(batchDto);
+	}
+	
+	@RequestMapping(value = "/batchController/getBatchComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject) {
+		logger.info("BatchController -> getBatchComboList");
+		List<BatchComboDto> batchComboDtoList = new ArrayList<BatchComboDto>();
+		try {
+			batchComboDtoList = this.batchService.getBatchComboList(batchId, isOpenDiffProject);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return batchComboDtoList;
 	}
 	
 	public void setBatchService(BatchService batchService) {

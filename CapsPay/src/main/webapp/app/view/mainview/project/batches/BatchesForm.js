@@ -131,6 +131,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 							xtype : 'customtextarea',
 							fieldLabel : 'Batch Description',
 							allowBlank : false,
+							labelWidth : 130,
 							anchor : '70%',
 							maxWidth : 600,
 							maxLength : 255,
@@ -563,6 +564,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 			{
 				xtype : 'box',
 				hidden : false,
+				reference : 'horizontalLine',
 				autoEl : {
 					tag : 'hr'
 				}
@@ -686,6 +688,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										bind : {
 											store : '{specialRuleComboList}'
 										},
+										reference : 'projectSpecialRuleIdCmb',
 										name : 'projectSpecialRuleId'
 									} ]
 						},
@@ -705,6 +708,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										width : '35%',
 										maxWidth : 230,
 										hidden : true,
+										reference : 'isWaiveMpCb',
 										name : 'isWaiveMp'
 									},
 									{
@@ -724,6 +728,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
+										reference : 'isIgnorePremiumOTCb',
 										name : 'isIgnorePremiumOT'
 									},
 									{
@@ -732,6 +737,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
+										reference : 'isIgnoreProducersWeekCb',
 										name : 'isIgnoreProducersWeek'
 									},
 									{
@@ -752,6 +758,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										bind : {
 											store : '{workZoneComboList}'
 										},
+										reference : 'defaultWorkZoneCmb',
 										name : 'defaultWorkZone'
 									} ]
 						},
@@ -782,6 +789,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
+										reference : 'isAllowWalkingMealsCb',
 										name : 'isAllowWalkingMeals'
 									},
 									{
@@ -790,6 +798,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
+										reference : 'isTravelAtOTPremRateCb',
 										name : 'isTravelAtOTPremRate'
 									},
 									{
@@ -798,6 +807,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
+										reference : 'isDefaultOnProdCb',
 										name : 'isDefaultOnProd'
 									} ]
 						},
@@ -912,6 +922,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										labelWidth : 130,
 										width : '35%',
 										maxWidth : 230,
+										reference : 'isSuppressRegPayCb',
 										name : 'isSuppressRegPay'
 									},
 									{
@@ -920,6 +931,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
+										reference : 'isInternalUseCb',
 										name : 'isInternalUse'
 									},
 									{
@@ -929,6 +941,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '0 0 0 10',
 										width : '43%',
 										maxWidth : 430,
+										reference : 'txtcheckMemo',
 										name : 'checkMemo'
 									} ]
 						},
@@ -943,6 +956,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										labelWidth : 120,
 										width : '40%',
 										maxWidth : 410,
+										reference : 'clientProductionJobNumberIdCmb',
 										name : 'clientProductionJobNumberId'
 									},
 									{
@@ -956,6 +970,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '5 0 0 10',
 										width : '25%',
 										maxWidth : 185,
+										reference : 'txtSignatoryNumber',
 										name : 'signatoryNumber'
 									},
 									{

@@ -107,7 +107,7 @@
 	
 	<select id="getProjectLocationComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ProjectLocationComboDto">
 		SELECT  t1.project_location_id AS projectLocationId,
-		        t2.loc_code AS locationCode,
+		        CONCAT(t2.loc_code, ' - ' ,t1.zip) AS locationCode,
 		        t2.loc_name AS locationName,
 		        t2.loc_state AS locationState,
 		        t2.loc_local_tax_code AS locationLocalTaxCode,

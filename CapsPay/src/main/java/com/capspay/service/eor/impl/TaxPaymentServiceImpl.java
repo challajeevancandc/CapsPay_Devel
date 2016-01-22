@@ -14,7 +14,6 @@ import com.capspay.dto.eor.TaxPaymentDto;
 import com.capspay.model.eor.TaxPayment;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.TaxPaymentService;
-import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "taxPaymentService")
 public class TaxPaymentServiceImpl extends ConcurrencyControllServiceUtility implements TaxPaymentService {
@@ -28,8 +27,8 @@ public class TaxPaymentServiceImpl extends ConcurrencyControllServiceUtility imp
 	public List<TaxPaymentDto> getTaxPaymentList(Integer eorId, String state, Integer taxYear, Integer taxQuarter) throws Exception {
 		logger.info("TaxPaymentServiceImpl -> getTaxPaymentList");
 		// Reading Tax payment List
-		if (state == "FED") {
-			state = ApplicationConstants.EMPTY_STRING;
+		if (state.equals("FED")) {
+			state = null;
 		}
 		return taxPaymentDao.getTaxPaymentList(eorId, state, taxYear,taxQuarter);
 	}

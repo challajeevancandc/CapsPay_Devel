@@ -72,6 +72,7 @@ public class ProjectHeaderComboDto implements Serializable {
 	private String projectSpecialRule;
 	private String projectUserId;
 	private String locationId;
+	private Integer projectLocationId;
 	private Integer isUseCostCodeMapping;
 	private Integer isTravelAtOTpremiumRate;
 	private String userId;
@@ -82,7 +83,9 @@ public class ProjectHeaderComboDto implements Serializable {
 	private Integer contractTypeId;
 	private Integer projectSpecialRuleId;
 	private Integer projectCategoryId;
-
+	private Integer clientProductionJobNumberId;
+	private String signatoryNumber;
+	
 	public String getDescription() {
 		return description;
 	}
@@ -563,6 +566,14 @@ public class ProjectHeaderComboDto implements Serializable {
 		this.locationId = locationId;
 	}
 
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
+	}
+
 	public Integer getIsUseCostCodeMapping() {
 		return isUseCostCodeMapping;
 	}
@@ -681,6 +692,22 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	public void setProjectCategoryId(Integer projectCategoryId) {
 		this.projectCategoryId = projectCategoryId;
+	}
+
+	public Integer getClientProductionJobNumberId() {
+		return clientProductionJobNumberId;
+	}
+
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
+		this.clientProductionJobNumberId = clientProductionJobNumberId;
+	}
+
+	public String getSignatoryNumber() {
+		return signatoryNumber;
+	}
+
+	public void setSignatoryNumber(String signatoryNumber) {
+		this.signatoryNumber = signatoryNumber;
 	}
 
 }
