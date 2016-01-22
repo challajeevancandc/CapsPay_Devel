@@ -23,7 +23,7 @@ public class TimecardHeaderDto implements Serializable {
 	private Integer contractId;
 	private Integer paySheetId;
 	private String calcError;
-	private String startOfWeek;
+	private String workStartWeek;
 	private String createdBy;
 	private Integer isNoPension;
 	private Integer occupationId;
@@ -156,11 +156,11 @@ public class TimecardHeaderDto implements Serializable {
 		this.calcError = calcError;
 	}
 	
-	public String getStartOfWeek() {
-		return startOfWeek;
+	public String getWorkStartWeek() {
+		return workStartWeek;
 	}
-	public void setStartOfWeek(String startOfWeek) {
-		this.startOfWeek = startOfWeek;
+	public void setWorkStartWeek(String workStartWeek) {
+		this.workStartWeek = workStartWeek;
 	}
 	public String getCreatedBy() {
 		return createdBy;
