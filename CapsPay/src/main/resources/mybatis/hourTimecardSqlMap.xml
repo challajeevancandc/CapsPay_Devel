@@ -203,17 +203,16 @@
 		              OR ( eme.last_name = #{lastName} AND eme.first_name ${sign} #{firstName})
 		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn ${sign} #{ssn} )
 		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn})
-				    AND ISNULL(tcha.Start_Of_Week, pb.work_start_date) ${sign} #{startOfWeek})
+				    AND ISNULL(tch.Start_Of_Week, pb.work_start_date) ${sign} #{startOfWeek})
 		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn}
 				    AND COALESCE(tch.start_of_week, pb.work_start_date) = #{startOfWeek})
-		            )
 		        AND tch.is_deleted = 0
 		        AND tch.timecard_type_id = 5
 		        AND tcha.is_negative_adjustment = 0
 		ORDER BY eme.last_name,
 		        eme.first_name,
 		        eme.ssn,
-		        COALESCE(tch.start_of_week, pb.work_start_date);
+		        COALESCE(tch.start_of_week, pb.work_start_date)
 		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY     
 		
      </select>

@@ -78,8 +78,6 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 			sign = ">";
 			orderBy = "DESC";
 		}
-		sign = "=";
-		orderBy = "DESC";
 		params.put("batchId",batchId);
 		params.put("timecardHeaderId",timecardHeaderId);
 		params.put("lastName",lastName);
