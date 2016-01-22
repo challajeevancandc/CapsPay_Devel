@@ -1,7 +1,17 @@
-DROP PROCEDURE CapsPay.usp_get_timecard_list
+/****** Object:  StoredProcedure [CapsPay].[usp_get_timecard_list]    Script Date: 1/21/2016 5:17:55 PM ******/
+DROP PROCEDURE [CapsPay].[usp_get_timecard_list]
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_timecard_list (@p_batch_id     BIGINT,
+/****** Object:  StoredProcedure [CapsPay].[usp_get_timecard_list]    Script Date: 1/21/2016 5:17:55 PM ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+
+CREATE PROCEDURE [CapsPay].[usp_get_timecard_list] (@p_batch_id     BIGINT,
                                                 @p_Last_Name    VARCHAR(45),
                                                 @p_show_flagged BIT,
                                                 @p_show_errors  BIT,
@@ -11,7 +21,7 @@ CREATE PROCEDURE CapsPay.usp_get_timecard_list (@p_batch_id     BIGINT,
                                                 @p_PageLimit    SMALLINT)
 AS
     SET NOCOUNT ON
-    SET TRANSACTION isolation level READ uncommitted
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
 
   BEGIN
       DECLARE @sql NVARCHAR(4000);
@@ -29,7 +39,7 @@ AS
            AS (SELECT DISTINCT
                       tcdu.timecard_header_id,
                       STUFF((SELECT DISTINCT
-                                    concat(',', un.union_id)
+                                    CONCAT(',', un.union_id)
                              FROM   tcd_union_id itcdu
                              JOIN   CapsPay.ax_union_local un ON itcdu.union_local_id = un.union_local_id
 					    WHERE itcdu.timecard_header_id=tcdu.timecard_header_id
@@ -39,7 +49,7 @@ AS
            AS (SELECT DISTINCT
                       tch.timecard_header_id,
                       STUFF((SELECT     DISTINCT
-                                        concat(',', iif(sched_occ.is_active = 1, sched_occ.occ_code, NULL))
+                                        CONCAT(',', IIF(sched_occ.is_active = 1, sched_occ.occ_code, NULL))
                              FROM       CapsPay.em_occupation occ
                              INNER JOIN CapsPay.hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                                     AND sched_occ.is_deleted = 0
@@ -51,7 +61,7 @@ AS
            AS (SELECT DISTINCT
                       tch.timecard_header_id,
                       STUFF((SELECT     DISTINCT
-                                        concat(',', iif(sched_occ.is_active = 1, sched_occ.[description], NULL))
+                                        CONCAT(',', IIF(sched_occ.is_active = 1, sched_occ.[description], NULL))
                              FROM       CapsPay.em_occupation occ
                              INNER JOIN CapsPay.hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                                     AND sched_occ.is_deleted = 0
@@ -76,28 +86,28 @@ AS
                       cl_emp.last_name AS lastName,
                       cl_emp.first_name AS firstName,
                       cl_emp.ssn AS ssn,
-                      isnull(tch.start_of_week, pb.work_start_date) AS startofweek,
-                      isnull(tc_occ_code.occ_code, '***') AS occcode,
+                      isnull(tch.start_of_week, pb.work_start_date) AS startOfWeek,
+                      isnull(tc_occ_code.occ_code, '***') AS occupationCode,
                       isnull(tc_occ_desc.occ_desc, '***') AS jobTitle,
                       isnull(tch.total_gross, 0)
                       + isnull(tch.total_expenses, 0)
-                      + isnull(tch.total_otherpay, 0) AS totalgross,
-                      isnull(tch.estimated_gross, 0) AS estimatedgross,
+                      + isnull(tch.total_otherpay, 0) AS totalGross,
+                      isnull(tch.estimated_gross, 0) AS estimatedGross,
                       isnull(tc_tp.timecard_type, '') AS timecardType,
-                      isnull(prev_tc_tp.timecard_type, '') AS prevTimecardType,
-                      tch.batch_id AS idbatch,
-                      tch.project_employee_id AS idprojectEmployee,
-                      tch.occupation_id AS idoccupation,
-                      tch.timecard_header_id AS idtimecardHeader,
+                      isnull(prev_tc_tp.timecard_type, '') AS previousTimecardType,
+                      tch.batch_id AS batchId,
+                      tch.project_employee_id AS projectEmployeeId,
+                      tch.occupation_id AS occupationId,
+                      tch.timecard_header_id AS timecardHeaderId,
                       tch.is_deleted AS deleted,
                       tch.update_count AS updateCount,
                       tch.updated_by AS updateUser,
-                      tch.is_flagged AS flagged,
+                      tch.is_flagged AS isFlagged,
                       tch.check_memo AS checkMemo,
-                      isnull(tch_adj_from.batch_id, '') AS batchAdjFrom,
-                      isnull(tch.batch_id, '') AS batchAdjTo,
+                      isnull(tch_adj_from.batch_id, '') AS batchAdjustedFrom,
+                      isnull(tch.batch_id, '') AS batchAdjustedTo,
                       isnull(tc_n.nt_count, 0) AS notes,
-                      isnull(emp.eor_employee_id, '') AS idEorEmployee,
+                      isnull(emp.eor_employee_id, '') AS eorEmployeeId,
                       isnull(emp.pay_frequency, '') AS payFrequency,
                       CASE
                         WHEN isnull(emp.pay_frequency, '') = 'W' THEN
@@ -170,4 +180,8 @@ AS
       EXEC sp_executesql
         @sql
   END
-GO 
+
+
+GO
+
+
