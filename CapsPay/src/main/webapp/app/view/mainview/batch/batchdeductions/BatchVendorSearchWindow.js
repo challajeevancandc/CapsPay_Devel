@@ -70,6 +70,9 @@ Ext.define(
 						autoScroll : true,
 						title : 'Vendor Search Results',
 						columns : [ {
+							xtype : 'rownumberer', 
+							minWidth : 30
+						}, {
 							text : 'Vendor Id',
 							dataIndex : 'vendorId',
 							minWidth : 150,
