@@ -54,6 +54,7 @@ public class AgentMaintenanceDaoImpl implements AgentMaintenanceDao {
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("orderCols", orderCols);
 		parameterMap.put("startIndex", startIndex);
+		parameterMap.put("filter", filter);
 		return sessionTemplate.selectList("agentMaintenanceSqlMap.getAgentMaintenanceList", parameterMap);
 	}
 
