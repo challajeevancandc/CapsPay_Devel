@@ -132,7 +132,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	@Override
 	public List<HourTimecardGrossDto> getHourTimecardGrossList(Long timecardHeaderId) {
 		logger.info("HourTimecardDaoImpl -> getHourTimecardGrossList");
-		return sessionTemplate.selectOne("hourTimecardSqlMap.getHourTimecardGrossList", timecardHeaderId);
+		return sessionTemplate.selectList("hourTimecardSqlMap.getHourTimecardGrossList", timecardHeaderId);
 	}
 
 	@Override

@@ -69,9 +69,16 @@ public class TimecardHeaderDto implements Serializable {
 	private String checkMemo;
 	private Integer isFlagged;
 	private Integer isCfwtExempt;
+	private Integer isCfwtExemptForBatch;
+	private Integer isSickTimeAccrualForBatch;
 	private Integer isSickTimeAccrual;
     private Integer prevTypeCardTypeId;
     private String fullAddress;
+    private String ssn;
+    private String lastName;
+    private String firstName;
+    private String employeeTypeName;
+    private String corporationName;
     
     List<HourTimecardGrossDto> hourTimecardGrossList;
     
@@ -449,6 +456,49 @@ public class TimecardHeaderDto implements Serializable {
 	public void setHourTimecardGrossList(List<HourTimecardGrossDto> hourTimecardGrossList) {
 		this.hourTimecardGrossList = hourTimecardGrossList;
 	}
+	public Integer getIsCfwtExemptForBatch() {
+		return isCfwtExemptForBatch;
+	}
+	public void setIsCfwtExemptForBatch(Integer isCfwtExemptForBatch) {
+		this.isCfwtExemptForBatch = isCfwtExemptForBatch;
+	}
+	public Integer getIsSickTimeAccrualForBatch() {
+		return isSickTimeAccrualForBatch;
+	}
+	public void setIsSickTimeAccrualForBatch(Integer isSickTimeAccrualForBatch) {
+		this.isSickTimeAccrualForBatch = isSickTimeAccrualForBatch;
+	}
+	public String getSsn() {
+		return ssn;
+	}
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+	public String getLastName() {
+		return lastName;
+	}
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+	public String getFirstName() {
+		return firstName;
+	}
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+	public String getEmployeeTypeName() {
+		return employeeTypeName;
+	}
+	public void setEmployeeTypeName(String employeeTypeName) {
+		this.employeeTypeName = employeeTypeName;
+	}
+	public String getCorporationName() {
+		return corporationName;
+	}
+	public void setCorporationName(String corporationName) {
+		this.corporationName = corporationName;
+	}
     
+	
     
 }
