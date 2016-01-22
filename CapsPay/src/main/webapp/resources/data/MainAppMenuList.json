@@ -10,7 +10,7 @@
 	{'text':"Pre-Invoice/Audit",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-preinvoiceaudit',securableName : "PreInvAudit", categoryName : 'eor-category'},
 	{'text':"Invoicing",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-invoice',securableName : "Invoicing", categoryName : 'eor-category'},
 	{'text':"Agent Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'main-eor-agentmaintenance',securableName : "AxAgent", categoryName : 'eor-category'},
-	{'text':"Void/Adjustment",'leaf':true,'iconCls':"book-icon",'xtype':'eor-voidadjustments',securableName : "VoidAdjustments", categoryName : 'eor-category'}
+	{'text':"Void/Adjustment",'leaf':true,'iconCls':"book-icon",'xtype':'eor-voidadjustment',securableName : "VoidAdjustment", categoryName : 'eor-category'}
 	]
 },
 
