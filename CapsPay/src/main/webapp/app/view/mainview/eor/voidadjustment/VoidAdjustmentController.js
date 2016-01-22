@@ -9,6 +9,15 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.eor-voidadjustment-viewctrl',
 					requires : [ 'CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin' ],
+					
+					initViewModel : function(viewModel) {
+						var bankAccountcomboComboStore = this.getStore('bankAccountList');
+						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+						bankAccountcomboComboStore.getProxy().setExtraParams({
+							'eorId' : eorCmb.getValue()
+						});
+					},
+					
 					onClearSearchBtnClick : function(btn) {
 						var me = this;
 						// reset the North region form
@@ -30,7 +39,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 											staticStoreData : empSearchComboStore
 										});
 					},
+					
+					
 
+					
 					onAdjustmentTypeComboSelect : function(cmb, record, eOpts) {
 						
 						var me = this;
