@@ -128,9 +128,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     								} else {
     									 if(hourcardDetail != undefined) {
 	                                    	if(hourcardDetail.hourTimecardGrossList != null) {
+	                                    		//hourcrad gross list
 	                                    		me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
 	                                    		me.setTotals(me.lookupReference('hourcardGrid').getStore());
-		                                       }
+	                                       } else {
+	                                    	   me.lookupReference('hourcardGrid').getStore().removeAll();
+	                                       }
 		                                       me.loadDetail(hourcardDetail);      	
     		                             }
     								}
@@ -604,7 +607,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							}
 						});
 						// code to show total
-						me.lookupReference('totalGrossField').setText('Total Gross: '+ total);
+						me.lookupReference('totalGrossField').setText('Total Gross: '+ total.toFixed(2));
 					},
 					
 					isValidContent : function() {
@@ -661,28 +664,39 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onDeleteBtnClick : function() {
 						var me = this;
-						me.isNew = false;
-						//Remove the hourcard gross
-						var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 						var hourcardGross = me.lookupReference('hourcardGrid').getSelection()[0];
-						var recordIndex = hourcardGrossStore.findExact('id', hourcardGross.get('id'));
-						
-						if(hourcardGross.get('timecardGrossId') > 0) {
-							hourcardGross.set('deleted', 1);
-							for(var i= 0 ; i < me.modifiedRecords.length; i++) {
-								if(me.modifiedRecords[i].get('id') == hourcardGross.get('id')) {
-									me.modifiedRecords.splice(i, 1);
+						if(hourcardGross != null) {
+							me.isNew = false;
+							//Remove the hourcard gross
+							var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
+							var hourcardGross = me.lookupReference('hourcardGrid').getSelection()[0];
+							var recordIndex = hourcardGrossStore.findExact('id', hourcardGross.get('id'));
+							
+							if(hourcardGross.get('timecardGrossId') > 0) {
+								hourcardGross.set('deleted', 1);
+								for(var i= 0 ; i < me.modifiedRecords.length; i++) {
+									if(me.modifiedRecords[i].get('id') == hourcardGross.get('id')) {
+										me.modifiedRecords.splice(i, 1);
+									}
 								}
+								me.modifiedRecords.push(hourcardGross);
+								hourcardGrossStore.removeAt(recordIndex);
+							} else {
+								hourcardGrossStore.removeAt(recordIndex);
 							}
-							me.modifiedRecords.push(hourcardGross);
-							hourcardGrossStore.removeAt(recordIndex);
+							me.setDefaultValues();
 						} else {
-							hourcardGrossStore.removeAt(recordIndex);
+							me.lookupReference('saveAsNewButton').enable();
+							me.lookupReference('updateButton').disable();
+							me.lookupReference('deleteButton').disable();
+							Helper.showMessage('Error', 'Please select a row from the Pay Card list!', null, Ext.MessageBox.ERROR);
+							return ;
 						}
-						me.setDefaultValues();
+						
 					},
 					onClearBtnClick : function() {
 						var me = this;
+						me.modifiedRecords = [];
 						me.setDefaultValues();
 					},
 					setDefaultValues : function() {
@@ -715,14 +729,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onSaveHourCardBtnClick : function() {
 						var me = this ;
+						if(me.modifiedRecords.length == 0) {
+							Helper.showMessage('Warning', "No changes have been made to the HourCard." , null, Ext.MessageBox.WARNING);
+							return ;
+						}
+						if(me.hourcardHeaderDetail != null) {
+							if(Ext.isEmpty(me.hourcardHeaderDetail.get('firstName'))) {
+								Helper.showMessage('Error', "First Name cannot be blank." , null, Ext.MessageBox.ERROR);
+								return ;
+							}
+							if(Ext.isEmpty(me.hourcardHeaderDetail.get('lastName'))) {
+								Helper.showMessage('Error', "Last Name cannot be blank." , null, Ext.MessageBox.ERROR);
+								return ;
+							}
+						}
 						var hourTimecardDto = {};
-						
-						/*hourTimecardDto.eorId = Helper.getEorId();
-						hourTimecardDto.clientId = Helper.getCurrentClientData().clientId;
-						hourTimecardDto.projectId = Helper.getProjectId();
-						hourTimecardDto.batchId = Helper.getBatchId();
-						hourTimecardDto.batchType = Helper.getBatchType();
-						hourTimecardDto.contractType = Helper.getCurrentProjectData().contractType;*/
 						var wComp = "";
 						if( (Helper.getCurrentClientData() != null) && (Helper.getCurrentClientData().wcompTypeCode != null) ) {
 							wComp = Helper.getCurrentClientData().wcompTypeCode;
@@ -754,6 +775,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.saveHourTimecard(hourTimecardDto, "hourTimecardController/saveOrUpdateHourTimecard");
 					},
 					saveHourTimecard : function(formValues, url) {
+						var me = this;
 						// write code here to save hour card
 						Ext.Ajax.request({
 							url : url,
@@ -762,6 +784,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							jsonData : formValues,
 							success : function(response) {
 								try {
+									//reseting the modified records on save
+									me.modifiedRecords = [];
 									var hourcardDetail = Ext.decode(response._response.responseText);
 									if(hourcardDetail.hourTimecardGrossList != null) {
 										me.lookupReference('hourcardGrid').getStore().removeAll();
@@ -789,21 +813,50 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe');
 					},
 					onRecalcFringesBtnClick : function() {
-						alert('onRecalcFringesBtnClick');
 						var me = this ;
-						me.recalculateFringes();
+						if(me.modifiedRecords.length > 0) {
+							Helper.showMessage('Information', "The HourCard has changes that must be Saved to recalculate fringes." , null, Ext.MessageBox.INFO);
+							return ;
+						}
+						//Recalculate fringes
+						if(me.hourcardHeaderDetail != null)
+						me.recalculateFringes(me.hourcardHeaderDetail);
 					},
-					recalculateFringes : function() {
+					recalculateFringes : function(hourcardDetail) {
 						// write code here to recalculate fringes
+						var me = this;
+						var calculateAccruals = true;
+						if(hourcardDetail.get('batchType') != null && hourcardDetail.get('batchType').toUpperCase() == 'ACCR-PAYOUT') {
+							calculateAccruals = false;
+						}
+						var params = {
+							'batchId' : hourcardDetail.get('batchId'),
+							'timecardHeaderId' : hourcardDetail.get('timecardHeaderId'),
+							'userId' : Helper.getLoginUserId(),
+							'calculateAccruals' : calculateAccruals
+						};
+						var storeObject = Helper.getStoreObject('hourTimecardController/recalculateFringes' , 'CapsPay.model.timecard.HourTimecard', params, false);
+						storeObject.load(function(records, operation, success) {
+							if(success) {
+								var hourcardDetail = Ext.decode(operation._response.responseText);
+								if( hourcardDetail.message != '' || hourcardDetail.message == null) {
+									Helper.showMessage('Error', hourcardDetail.message , null, Ext.MessageBox.ERROR);
+								} else {
+									// load hourcard list
+									me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
+                             		me.setTotals(me.lookupReference('hourcardGrid').getStore());
+								}
+								// code to show fringe errors window
+								if(hourcardDetail.status == 'FRINGE ERROR') {
+									// WRITE CODE HER TO SHOW THE FRINGE ERROR WINDOW
+								}
+							}
+						});
 					},
 					onViewDeductionsBtnClick : function() {
 						Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction');
 					},
 					onCloseBtnClick : function() {
-						// close the hourtimecard button
-						/*var hourtimeCard = Ext.ComponentQuery.query('#Timecard')[0];
-						//Get Tabpanel Object
-						var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];*/
 						var me = this;
 						me.getView().destroy();
 					},
