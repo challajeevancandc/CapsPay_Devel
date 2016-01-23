@@ -211,7 +211,7 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 			timecardHeaderDto.setTimecardTypeId(5); // 5-HRC
 			timecardHeaderDto.setLocationId(hourTimecardDto.getLocationId());
 			timecardHeaderDto.setProjectLocationId(hourTimecardDto.getProjectLocationId());
-			//timecardHeaderDto.setStartOfWeek(hourTimecardDto.getWorkStartWeek());
+			timecardHeaderDto.setWorkStartWeek(hourTimecardDto.getWorkStartWeek());
 			timecardHeaderDto.setContractId(hourTimecardDto.getContractId());
 			timecardHeaderDto.setUnionLocalId(hourTimecardDto.getContractUnionId());
 			timecardHeaderDto.setOccupationId(hourTimecardDto.getContractUnionScheduleOccupationId());
