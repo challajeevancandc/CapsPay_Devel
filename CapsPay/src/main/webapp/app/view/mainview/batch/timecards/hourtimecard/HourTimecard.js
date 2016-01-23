@@ -260,7 +260,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												defaults : {
 													labelSeparator : ''
 												},
-												items : [{
+												items : [
+												  //hiddenfield is used to save or update
+												 {
+													xtype : 'hiddenfield',
+													value : 0,
+													name : 'timecardHeaderId'
+												},{
+													xtype : 'hiddenfield',
+													value : 0,
+													name : 'timecardGrossId'
+												},{
+													xtype : 'hiddenfield',
+													value : 0,
+													name : 'timecardDayId'
+												},
+												//End
+												{
 													xtype : 'datefield',
 													fieldLabel :'Start of Week',
 													hidden : true,
