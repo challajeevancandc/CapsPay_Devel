@@ -402,11 +402,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onSaveAsNewBtnClick : function() {
 						//alert('onSaveAsNewBtnClick');
 						var me = this;
-						me.isNew = true;
-						me.saveHourcardGross();
+						//me.isNew = true;
+						me.saveHourcardGross(false);
 						//me.setDefaultValues();
 					},
-					saveHourcardGross : function() {
+					saveHourcardGross : function(isUpdateClick) {
 						var me = this;
 						var form = me.lookupReference('hourcardForm');
 						if(me.isValidContent() && form.isValid()) {
@@ -450,13 +450,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								 hourcardGross.set('isUsage', me.payTypeInformation.isUsage);
 								 hourcardGross.set('isVacation', me.payTypeInformation.isVacation);
 								 hourcardGross.set('isHoliday', me.payTypeInformation.isHoliday);
-								// hourcardGross.set('payTypeCode', me.payTypeInformation.isMisc);
+								// hourcardGross.set('isMisc', me.payTypeInformation.isMisc);
 								 hourcardGross.set('isTaxable', me.payTypeInformation.isTaxable);
 								 hourcardGross.set('isCompable', me.payTypeInformation.isCompable);
-								// hourcardGross.set('payTypeCode', me.payTypeInformation.isFringeable);
-								// hourcardGross.set('payTypeCode', me.payTypeInformation.isCommissionable);
-								// hourcardGross.set('payTypeCode', me.payTypeInformation.isFeesable);
-								 //hourcardGross.set('payTypeCode', me.payTypeInformation.isSupplementalPay);
+								// hourcardGross.set('isFringeable', me.payTypeInformation.isFringeable);
+								// hourcardGross.set('isCommissionable', me.payTypeInformation.isCommissionable);
+								// hourcardGross.set('isFeesable', me.payTypeInformation.isFeesable);
+								 //hourcardGross.set('isSupplementalPay', me.payTypeInformation.isSupplementalPay);
 								 
 								
 									
@@ -481,47 +481,60 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								 }
 								 
 							 }
-							
+							/* if(form.getValues().timecardGrossId != '' && form.getValues().timecardGrossId != 0) {
+								 Ext.apply(hourcardGross.data, form.getValues());
+							 } else {
+								 hourcardGross.set('timecardGrossId' , new Date().getTime());
+								 Ext.apply(hourcardGross.data, form.getValues());
+							 }*/
 							Ext.apply(hourcardGross.data, form.getValues());
 							hourcardGross.commit();
-							me.validateWorkStartAndEndDate(hourcardGross);
+							me.validateWorkStartAndEndDate(hourcardGross, isUpdateClick);
 						}
 					},
-					validateWorkStartAndEndDate : function(hourcardGross, isUpdate) {
+					checkDate : function(isOldDate, isFutureDate) {
+						var me = this;
+						var maxDate = new Date();
+						var minDate = new Date();
+						var workStartDate = new Date(me.lookupReference('workStartDateField').getValue());
+						var workEndDate = new Date(me.lookupReference('workEndDateField').getValue());
+						minDate.setDate(minDate.getDate() -180);
+						maxDate.setDate(maxDate.getDate() +180);
+						if(workStartDate > maxDate || workStartDate < minDate) {
+							isOldDate = true;
+						}
+						if(workEndDate > maxDate) {
+							isFutureDate = true;
+						}
+					},
+					validateWorkStartAndEndDate : function(hourcardGross, isUpdateClick) {
 						var me = this;
 						var isOldDate = false;
 						var isFutureDate = false;
-						if(hourcardGross.get('timecardGrossId') <= 0) {
-							var maxDate = new Date();
-							var minDate = new Date();
-							var workStartDate = new Date(me.lookupReference('workStartDateField').getValue());
-							var workEndDate = new Date(me.lookupReference('workEndDateField').getValue());
-							minDate.setDate(minDate.getDate() -180);
-							maxDate.setDate(maxDate.getDate() +180);
-							if(workStartDate > maxDate || workStartDate < minDate) {
-								isOldDate = true;
+						if(isUpdateClick) {
+							if(hourcardGross.get('timecardGrossId') <= 0) {
+								me.checkDate(isOldDate, isFutureDate);
 							}
-							if(workEndDate > maxDate) {
-								isFutureDate = true;
-							}
+						} else {
+							me.checkDate(isOldDate, isFutureDate);
 						}
+						
 						
 						if(me.getStore('hourTimecardList').getCount() > 0) {
 							var duplicate = false;
 							var hourTimecardListStore = me.getStore('hourTimecardList');
 							hourTimecardListStore.each(function(record) {
-								if((record.get('workStartDate') == hourcardGross.get('workStartDate')) && (record.get('payType') == hourcardGross.get('payType')) && (record.get('id') != hourcardGross.get('id'))) {
-									duplicate = true;
-									
+								if(isUpdateClick) {
+									if((record.get('workStartDate') == hourcardGross.get('workStartDate')) && (record.get('payType') == hourcardGross.get('payType')) && (record.get('timecardGrossId') != hourcardGross.get('timecardGrossId'))) {
+										duplicate = true;
+										
+									}
+								} else {
+									if((record.get('workStartDate') == hourcardGross.get('workStartDate')) && (record.get('payType') == hourcardGross.get('payType'))) {
+										duplicate = true;
+										
+									}
 								}
-								/*if((record.get('workStartDate') == hourcardGross.get('workStartDate')) && (record.get('payType') == hourcardGross.get('payType')) && (record.get('timecardGrossId') != hourcardGross.get('timecardGrossId'))) {
-									duplicate = true;
-									
-								}*/
-								/*if((record.get('workStartDate') == hourcardGross.get('workStartDate')) && (record.get('payType') == hourcardGross.get('payType'))) {
-									duplicate = true;
-									
-								}*/
 							});
 							
 							if(duplicate) {
@@ -532,34 +545,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 									icon : Ext.Msg.QUESTION,
 									fn : function(btn) {
 										 if (btn === 'ok') {								
-											 me.validateDate(isOldDate, isFutureDate, hourcardGross);
+											 me.validateDate(isOldDate, isFutureDate, hourcardGross, isUpdateClick);
 									     }
 									}
 
 								});
 							} else {
-								me.validateDate(isOldDate, isFutureDate, hourcardGross);
+								me.validateDate(isOldDate, isFutureDate, hourcardGross, isUpdateClick);
 							}
 							
 						} else {
-							me.validateDate(isOldDate, isFutureDate, hourcardGross);
+							me.validateDate(isOldDate, isFutureDate, hourcardGross, isUpdateClick);
 						}
 					},
 					
-					validateDate : function(isOldDate, isFutureDate, hourcardGross) {
+					validateDate : function(isOldDate, isFutureDate, hourcardGross, isUpdateClick) {
 						var me = this;
 						if (isOldDate || isFutureDate) {
 							if (isFutureDate) {
-								me.showConfirmation("Work End Date is 6 months after the current date. Do you want to continue?", hourcardGross);
+								me.showConfirmation("Work End Date is 6 months after the current date. Do you want to continue?", hourcardGross, isUpdateClick);
 							}
 							if (isOldDate) {
-								me.showConfirmation("Work Start Date is 6 months before/after the current date. Do you want to continue?", hourcardGross);
+								me.showConfirmation("Work Start Date is 6 months before/after the current date. Do you want to continue?", hourcardGross, isUpdateClick);
 							}
 						} else {
-							me.addHourcardGross(hourcardGross);
+							me.addHourcardGross(hourcardGross, isUpdateClick);
 						}
 					},
-					showConfirmation : function(message, hourcardGross) {
+					showConfirmation : function(message, hourcardGross, isUpdateClick) {
 						var me = this;
 						Ext.Msg.show({
 							title : 'Confirm',
@@ -569,16 +582,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							fn : function(btn){
 								if(btn === "yes") {
 									// code to add hourcard gross
-									me.addHourcardGross(hourcardGross);
+									me.addHourcardGross(hourcardGross, isUpdateClick);
 								}
 							}
 						});
 					},
 					
-					addHourcardGross : function(hourcardGross) {
+					addHourcardGross : function(hourcardGross, isUpdateClick) {
 						var me = this;
 						var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
-						if(me.isNew) {
+						if(!isUpdateClick) {
+							hourcardGross.set('timecardGrossId', 0);
 							hourcardGrossStore.add(hourcardGross);
 						} else {
 							var id = me.lookupReference('hourcardGrid').getSelection()[0].get('id');
@@ -660,15 +674,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onUpdateBtnClick : function() {
 						var me = this;
-						me.isNew = false;
-						me.saveHourcardGross();
+						//me.isNew = false;
+						me.saveHourcardGross(true);
 						//me.setDefaultValues();
 					},
 					onDeleteBtnClick : function() {
 						var me = this;
 						var hourcardGross = me.lookupReference('hourcardGrid').getSelection()[0];
 						if(hourcardGross != null) {
-							me.isNew = false;
+							//me.isNew = false;
 							//Remove the hourcard gross
 							var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 							var hourcardGross = me.lookupReference('hourcardGrid').getSelection()[0];
@@ -1230,14 +1244,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 														var workZoneStore = me.getStore('workZoneComboList');
 														workZoneStore.getProxy().setExtraParams({
 															'contractType' : contractType,
-															'unionId' :  record.get('unionId')
+															'unionId' :  record == null ? '' : record.get('unionId')
 														});
 														workZoneStore.load(function(records,operation,success) {
 															if (success) {
 																var workStatusStore = me.getStore('workStatusComboList');
 																workStatusStore.getProxy().setExtraParams({
 																	'contractType' : contractType,
-																	'unionId' :  record.get('unionId')
+																	'unionId' :   record == null ? '' : record.get('unionId')
 																});
 																workStatusStore.load(function(records,operation,success) {
 																	if(success) {
