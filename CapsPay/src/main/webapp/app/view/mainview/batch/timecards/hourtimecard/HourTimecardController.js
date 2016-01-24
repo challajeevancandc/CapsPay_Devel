@@ -542,6 +542,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 									title : "Hour-card",
 									msg : "This has the same start date and pay type as a row already in the list. Please click 'Confirm' to add this row to the list otherwise 'Cancel'",
 									buttons : Ext.Msg.OKCANCEL,
+									buttonText : {
+										ok: 'Confirm'
+									},
 									icon : Ext.Msg.QUESTION,
 									fn : function(btn) {
 										 if (btn === 'ok') {								
