@@ -848,7 +848,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													    hideTrigger : true,
 													    keyNavEnabled : false,
 													    mouseWheelEnabled : false,
-													    width : 40,
+													    width : 50,
 													    maxLength : 1,
 													    maxValue : 8,
 														fieldLabel : 'Day',
@@ -908,7 +908,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														else
 															val = value.toString();
 														return val;*/
-										return value;
+										if(value != null)
+										return Ext.util.format.date(value, 'D m/d/Y');
 									}
 								},
 								{
@@ -927,7 +928,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														else
 															val = value.toString();
 														return val;*/
-										return value;
+										if(value != null)
+											return Ext.util.format.date(value, 'D m/d/Y');
 									}
 								},
 								{
@@ -961,30 +963,35 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									text : 'Scale',
 									dataIndex : 'scale',
 									align : 'right',
+									renderer : Ext.util.format.numberRenderer('0.00'),
 									width : 100
 								},
 								{
 									text : 'Rate',
 									dataIndex : 'calculateRate',
 									align : 'right',
+									renderer : Ext.util.format.numberRenderer('0.0000'),
 									width : 100
 								},
 								{
 									text : 'Units',
 									dataIndex : 'payUnits',
 									align : 'right',
+									renderer : Ext.util.format.numberRenderer('0.0000'),
 									width : 100
 								},
 								{
 									text : 'Gross',
 									dataIndex : 'payAmount',
 									align : 'right',
+									renderer : Ext.util.format.numberRenderer('0.00'),
 									width : 150
 								},
 								{
 									text : 'Pen.Hrs.',
 									dataIndex : 'pensionHours',
 									align : 'right',
+									renderer : Ext.util.format.numberRenderer('0.00'),
 									width : 100
 								},
 								{
@@ -1077,6 +1084,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								{
 									text : 'sickTimeHours',
 									dataIndex : 'sickTimeHours',
+									renderer : Ext.util.format.numberRenderer('0.00'),
 									sortable : false,
 									hidden : true,
 									width : 100
