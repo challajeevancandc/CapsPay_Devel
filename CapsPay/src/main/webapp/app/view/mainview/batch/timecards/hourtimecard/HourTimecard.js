@@ -848,7 +848,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													    hideTrigger : true,
 													    keyNavEnabled : false,
 													    mouseWheelEnabled : false,
-													    width : 20,
+													    width : 40,
 													    maxLength : 1,
 													    maxValue : 8,
 														fieldLabel : 'Day',
