@@ -133,6 +133,7 @@
 		<mapper resource="mybatis/noteSqlMap.xml"/>
 		<mapper resource="mybatis/voidAdjustmentSqlMap.xml"/>
 		<mapper resource="mybatis/fringeSqlMap.xml"/>
+		<mapper resource="mybatis/deductionSqlMap.xml"/>
 		
 		
 	</mappers>
