@@ -54,10 +54,11 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 				hourTimecardDto.setFullAddress(hourTimecardDtoObj.getFullAddress());
 				hourTimecardDto.setCorporationName(hourTimecardDtoObj.getCorporationName());
 
-				if (clientId == hourTimecardDtoObj.getClientId()) {
+				if (clientId.equals(hourTimecardDtoObj.getClientId())) {
 					hourTimecardDto.setEmployeeId(hourTimecardDtoObj.getEmployeeId());
 					hourTimecardDto.setIsCorp(hourTimecardDtoObj.getIsCorp());
 				}
+				//Check for a valid contract
 				if (hourTimecardDtoObj.getContractName() != null) {
 					hourTimecardDto.setUnionId(hourTimecardDtoObj.getUnionId());
 					hourTimecardDto.setContractUnionId(hourTimecardDtoObj.getContractUnionId());
@@ -68,17 +69,17 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 					hourTimecardDto.setOccupationDescription(hourTimecardDtoObj.getOccupationDescription());
 					hourTimecardDto.setContractUnionScheduleOccupationId(hourTimecardDtoObj.getContractUnionScheduleOccupationId());
 					hourTimecardDto.setContractUnionScheduleOccupationId(hourTimecardDtoObj.getContractUnionScheduleOccupationId());
-					hourTimecardDto.setHourlyPayRate(hourTimecardDtoObj.getHourlyPayRate());
+					hourTimecardDto.setHourlyPayRate(hourTimecardDtoObj.getPayRate());
 					hourTimecardDto.setRateUnits(hourTimecardDtoObj.getRateUnits());
 				}
-
-				if (projectId == hourTimecardDtoObj.getProjectId()) {
+				//Same Project - OK to use rate info
+				if (projectId.equals(hourTimecardDtoObj.getProjectId())) {
 					hourTimecardDto.setProjectEmployeeId(hourTimecardDtoObj.getProjectEmployeeId());
 					hourTimecardDto.setPayRate(hourTimecardDtoObj.getPayRate());
 					hourTimecardDto.setProjectName(hourTimecardDtoObj.getProjectName());
 				}
-
-				if (batchId == hourTimecardDtoObj.getBatchId()) {
+				
+				if (batchId.equals(hourTimecardDtoObj.getBatchId())) {
 					hourTimecardDto.setLocationId(hourTimecardDtoObj.getLocationId());
 					hourTimecardDto.setWorkStartWeek(hourTimecardDtoObj.getWorkStartWeek());
 					hourTimecardDto.setClientProductionJobNumberId(hourTimecardDtoObj.getClientProductionJobNumberId());
@@ -91,7 +92,9 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 			hourTimecardDto.setBatchStatus(batchDefaultsDto.getBatchStatus());
 			hourTimecardDto.setDueDate(batchDefaultsDto.getDueDate());
 			hourTimecardDto.setIsCwftExempt(batchDefaultsDto.getIsCfwtExempt());
+			hourTimecardDto.setIsCfwtExemptForBatch(batchDefaultsDto.getIsCfwtExempt());
 			hourTimecardDto.setIsSickTimeAccrual(batchDefaultsDto.getIsSickTimeAccrual());
+			hourTimecardDto.setIsSickTimeAccrualForProject(batchDefaultsDto.getIsSickTimeAccrual());
 			hourTimecardDto.setLocationId(batchDefaultsDto.getLocationId());
 			hourTimecardDto.setProjectName(batchDefaultsDto.getProjectName());
 			hourTimecardDto.setWorkStartWeek(batchDefaultsDto.getWorkStartDate());

@@ -74,9 +74,9 @@ public class HourTimecardDto implements Serializable {
 
 	// EOR Employee
 	private Integer isCwftExempt;
-	private String isCfwtExemptForBatch;
+	private Integer isCfwtExemptForBatch;
 	private Integer isSickTimeAccrual;
-	private String isSickTimeAccrualForProject;
+	private Integer isSickTimeAccrualForProject;
 	private Integer isVacationAccrual;
 	private Integer updateCount;
 	private String updateUser;
@@ -467,11 +467,11 @@ public class HourTimecardDto implements Serializable {
 		this.isCwftExempt = isCwftExempt;
 	}
 
-	public String getIsCfwtExemptForBatch() {
+	public Integer getIsCfwtExemptForBatch() {
 		return isCfwtExemptForBatch;
 	}
 
-	public void setIsCfwtExemptForBatch(String isCfwtExemptForBatch) {
+	public void setIsCfwtExemptForBatch(Integer isCfwtExemptForBatch) {
 		this.isCfwtExemptForBatch = isCfwtExemptForBatch;
 	}
 
@@ -483,11 +483,11 @@ public class HourTimecardDto implements Serializable {
 		this.isSickTimeAccrual = isSickTimeAccrual;
 	}
 
-	public String getIsSickTimeAccrualForProject() {
+	public Integer getIsSickTimeAccrualForProject() {
 		return isSickTimeAccrualForProject;
 	}
 
-	public void setIsSickTimeAccrualForProject(String isSickTimeAccrualForProject) {
+	public void setIsSickTimeAccrualForProject(Integer isSickTimeAccrualForProject) {
 		this.isSickTimeAccrualForProject = isSickTimeAccrualForProject;
 	}
 
