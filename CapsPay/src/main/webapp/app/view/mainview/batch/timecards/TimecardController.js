@@ -509,6 +509,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							return;
 						}
 					},
+					onRefreshBtnClick : function(btn) {
+	            		var me = this;
+	            		me.lookupReference('timecardGrid').getStore().loadPage(1);
+	            	},
 					fetchTimecardList : function() {
 						var me = this;
 						var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
@@ -604,6 +608,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 										notesBtn.setHidden(false);
 										employeeBtn.setHidden(false);
 										eorEmpBtn.setHidden(false);
+										
 										if (batchStatus == 'Imported') {
 											reOpenBatchBtn.setHidden(false);
 											notesBtn.setHidden(true);
@@ -613,6 +618,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 										if (batchStatus == 'Review Complete') {
 											preInvoiceBtn.setHidden(false);
 											reOpenBatchBtn.setHidden(false);
+										}
+										if (batchStatus == 'Sent to GL') {
+											preInvoiceBtn.setHidden(true);
+											reOpenBatchBtn.setHidden(true);
+											notesBtn.setHidden(true);
+											employeeBtn.setHidden(true);
+											eorEmpBtn.setHidden(true);
 										}
 									} else if (batchStatus == 'Open' || batchStatus == 'InReview' || batchStatus == 'Submitted to CAPS') {
 										newTimeCardBtn.setDisabled(false);

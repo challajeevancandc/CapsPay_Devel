@@ -26,12 +26,12 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<TimecardDto>> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser) throws Exception {
+	ResponseList<List<TimecardDto>> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
 		logger.info("TimecardController -> getTimecardsList");
 		Integer totalRecords = 0;
 		try {
 			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
-			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser);
+			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize);
 			totalRecords = timecardService.getTimecardsListTotal(batchId, lastName);
 			ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(timecardsList, totalRecords, true);
 			return responseTimecardList;

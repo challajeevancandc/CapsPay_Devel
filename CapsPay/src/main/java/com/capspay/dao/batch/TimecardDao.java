@@ -7,7 +7,7 @@ import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 
 public interface TimecardDao {
 	
-	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser);
+	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize);
 	
 	public Integer getTimecardsListTotal(Long batchId, String lastName);
 	

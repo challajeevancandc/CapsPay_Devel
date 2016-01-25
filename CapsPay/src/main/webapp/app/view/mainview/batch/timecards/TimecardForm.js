@@ -130,6 +130,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 			text : 'Received By Caps',
 			handler : 'onReceivedByCapsBtnClick',
 			reference : 'tbReceivedByCapsBtn'
+		}, {
+			xtype : 'tbseparator',
+			reference : 'tbReceivedByCapsBtnSep'
+		}, {
+			text : 'Refresh List',
+			handler : 'onRefreshBtnClick',
+			reference : 'refreshBtn'
 		} ]
 	} ],
 	defaults : {

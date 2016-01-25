@@ -84,33 +84,28 @@
 		            )
 		ORDER BY ${orderCols}
 		OFFSET #{startIndex} ROWS
-		FETCH NEXT 101 ROWS ONLY;
+		FETCH NEXT #{pageSize} ROWS ONLY;
 		
     </select>
     
     <select id="getTimecardsList" parameterType="java.util.Map" resultType="com.capspay.dto.batch.TimecardDto">
     
-		EXEC CAPSPAY.usp_get_timecard_list #{batchId}, #{lastName}, #{isShowFlagged}, #{isShowErrored}, #{isShowNotes}, #{orderCols}, #{startIndex}, #{pageLimit}
+		EXEC CAPSPAY.usp_get_timecard_list #{batchId}, #{lastName}, #{isShowFlagged}, #{isShowErrored}, #{isShowNotes}, #{orderCols}, #{startIndex}, #{pageSize}
     
     </select>
     
      <select id="getTimecardsListTotal" parameterType="java.util.Map" resultType="java.lang.Integer">
      
-		SELECT  COUNT(t1.batch_id) AS totalRecords
+		SELECT  COUNT(*) AS totalRecords
 		FROM    CapsPay.tc_timecard_header t1 WITH ( NOLOCK )
-		        INNER JOIN CapsPay.em_project_employee t2 WITH ( NOLOCK ) ON t1.project_employee_id = t2.project_employee_id
-		        INNER JOIN CapsPay.em_employee t3 WITH ( NOLOCK ) ON t2.employee_id = t3.employee_id
-		        INNER JOIN CapsPay.em_occupation t5 WITH ( NOLOCK ) ON t5.occupation_id = t1.occupation_id
-		        INNER JOIN CapsPay.hg_schedule_occupation t6 WITH ( NOLOCK ) ON t6.schedule_occupation_id = t5.schedule_occupation_id
-		        INNER JOIN CapsPay.hg_schedule sched WITH ( NOLOCK ) ON t6.schedule_id = sched.schedule_id
-		        INNER JOIN CapsPay.pa_batch t7 WITH ( NOLOCK ) ON t7.batch_id = t1.batch_id
-		WHERE   t1.batch_id = #{batchId}
-		        AND t3.last_name LIKE #{lastName}
-		        AND t1.is_deleted = 0
-		        AND t2.is_deleted = 0
-		        AND t3.is_deleted = 0
-		        AND t7.is_deleted = 0
-		        AND ( t7.is_internal_use = 0 )
+		        INNER JOIN CapsPay.em_project_employee t2 WITH ( NOLOCK ) ON t2.project_employee_id = t1.project_employee_id
+		                                                              AND t2.is_deleted = 0
+		                                                              AND t1.is_deleted = 0
+		                                                              AND t1.batch_id = #{batchId}
+		        LEFT OUTER JOIN CapsPay.tc_timecard_header t4 ON t1.timecard_header_id = t4.timecard_header_id
+		                                                         AND t4.is_deleted = 0
+		        INNER JOIN CapsPay.em_employee t3 ON t2.employee_id = t3.employee_id
+		                                             AND t3.is_deleted = 0; 		        
 
     </select>
     
