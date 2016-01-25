@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="fringeSqlMap">
+
+    <select id="getTimecardFringeList" parameterType = "java.util.Map" resultType="com.capspay.dto.timecard.FringeDto">
+    SELECT  tcf.tc_fringe_id AS timecardFringeId ,
+            tcf.fringe_effective_date AS fringeEffectiveDate ,
+            tcf.timecard_header_id AS timecardHeaderId ,
+            tcf.timecard_day_id AS timecardDayId ,
+            tcf.fr_fringe_line_id AS fringeLineId ,
+            fl.is_pay_to_employee AS isPayToEmployee ,
+            fl.is_bill_to_client AS isBillToClient ,
+            <![CDATA[
+            CONCAT(FORMAT(tcd.g_date, 'MM/dd'), ' ', fr.fringe_code) AS fringeDescription ,
+            CONCAT(ft.fringe_type,
+                   CASE WHEN ft.fringe_sub_type > ''
+                        THEN CONCAT(' - ', ft.fringe_sub_type)
+                        ELSE ''
+                   END, CASE WHEN fl.is_pay_to_employee = 1 THEN ' (Employee)'
+                             WHEN fl.is_bill_to_client = 1 THEN ' (Employer)'
+                             ELSE ' (Accrue)'
+                        END, tcf.multiplier_code, ' @ ', tcf.Fringe_Quantity,
+                   ' X ', tcf.fringe_rate) AS fringeDescription2 ,
+            ]]>  
+            tcf.fringe_rate AS fringeRate ,
+            tcf.calc_by AS calculatedBy ,
+            tcf.fringe_quantity AS fringeQuantity ,
+            tcf.fringe_amount AS fringeAmount ,
+           <!--  tcf.Tk1_Val AS tk1Val ,
+            tcf.Tk2_Val AS tk2Val ,
+            tcf.Tk3_Val AS tk3Val ,
+            tcf.Tk4_Val AS tk4Val ,
+            tcf.Tk5_Val AS tk5Val ,
+            tcf.Tk6_Val AS tk6Val ,
+            tcf.Tk7_Val AS tk7Val ,
+            tcf.Tk8_Val AS tk8Val ,
+            tcf.Tk9_Val AS tk9Val ,
+            tcf.Tk10_Val AS tk10Val , -->
+            tcf.is_deleted AS deleted ,
+            tcf.update_count AS updateCount ,
+            tcf.updated_by AS updateUser
+    FROM    CapsPay.Tc_Fringe tcf
+            INNER JOIN CapsPay.Fr_Fringe_Line fl ON fl.fr_fringe_line_id = tcf.fr_fringe_line_id
+                                                    AND fl.is_deleted = 0
+            INNER JOIN CapsPay.Fr_Fringe_Type ft ON ft.fr_fringe_type_id = fl.fr_fringe_type_id
+                                                    AND ft.is_deleted = 0
+            INNER JOIN CapsPay.Fr_Fringe_Rule fr ON fr.fr_fringe_rule_id = fl.fr_fringe_rule_id
+                                                    AND fr.is_deleted = 0
+            LEFT OUTER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+                                                           AND tcd.is_deleted = 0
+    WHERE   tcf.timecard_header_id = #{timecardHeaderId}
+            AND tcf.fringe_amount != 0
+            AND tcf.is_deleted = 0
+            AND ( fl.is_pay_to_employee = 0
+                  OR 1 = #{isShowEmployeeFringes}
+                )
+    ORDER BY tcd.g_grid_index ,
+            ft.print_order ,
+            description;
+    </select>
+    
+     <select id="getTimecardFringeSummedList" parameterType = "java.util.Map" resultType="com.capspay.dto.timecard.FringeDto">
+     
+    SELECT  fr.fringe_code AS fringeDescription ,
+    	 <![CDATA[
+            CONCAT(ft.fringe_type,
+                   IIF(ft.fringe_sub_type > '', CONCAT(' - ',
+                                                       MAX(ft.fringe_sub_type)), ''),
+                   IIF(fl.is_pay_to_employee = 1, ' (Employee)', IIF(fl.is_bill_to_client = 1, ' (Employer)', ' (Accrue)')),
+                   tcf.multiplier_code, ' @ ', SUM(tcf.fringe_quantity), ' X ',
+                   SUM(tcf.fringe_rate)) AS fringeDescription2 ,
+         ]]> 
+            SUM(tcf.fringe_amount) AS fringeAmount
+    FROM    CapsPay.Tc_Fringe tcf WITH ( NOLOCK )
+            INNER JOIN CapsPay.Fr_Fringe_Line fl WITH ( NOLOCK ) ON fl.fr_fringe_line_id = tcf.fr_fringe_line_id
+                                                              AND fl.is_deleted = 0
+            INNER JOIN CapsPay.Fr_Fringe_Type ft WITH ( NOLOCK ) ON ft.fr_fringe_type_id = fl.fr_fringe_type_id
+                                                              AND ft.is_deleted = 0
+            INNER JOIN CapsPay.Fr_Fringe_Rule fr WITH ( NOLOCK ) ON fr.fr_fringe_rule_id = fl.fr_fringe_rule_id
+                                                              AND fr.is_deleted = 0
+            LEFT OUTER JOIN CapsPay.Tc_Timecard_Day tcd WITH ( NOLOCK ) ON tcd.timecard_day_id = tcf.timecard_day_id
+                                                              AND tcd.is_deleted = 0
+    WHERE   tcf.timecard_header_id = #{timecardHeaderId}
+            AND tcf.fringe_amount != 0
+            AND tcf.is_deleted = 0
+            AND ( fl.is_pay_to_employee = 0
+                  OR 1 = #{isShowEmployeeFringes}
+                )
+    GROUP BY description ,
+            tcf.fr_fringe_line_id ,
+            fr.fringe_code ,
+            ft.fringe_type ,
+            ft.fringe_sub_type ,
+            fl.is_pay_to_employee ,
+            fl.is_bill_to_client ,
+            tcf.multiplier_code
+    ORDER BY description ,
+            tcf.fr_fringe_line_id;
+  
+     </select>
+</mapper>
