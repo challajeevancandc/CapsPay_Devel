@@ -161,7 +161,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		},
 		
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer',
+			minWidth : 40
 		}, {
 			text : 'BatchId',
 			minWidth : 150,

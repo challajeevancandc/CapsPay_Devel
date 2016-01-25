@@ -24,11 +24,11 @@ public class TimecardServiceImpl implements TimecardService {
 	TimecardDao timecardDao;
 
 	@Override
-	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser) throws Exception {
+	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
 		logger.info("TimecardServiceImpl -> getTimecardsList");
 		try {
 			List<TimecardDto> tcList = new ArrayList<TimecardDto>();
-			tcList = timecardDao.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser);
+			tcList = timecardDao.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize);
 			return tcList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -63,7 +63,7 @@ public class TimecardServiceImpl implements TimecardService {
 				timecardDto.setCreatedDate(timecardHeaderDetailsDto.getCreatedDate());
 				timecardDto.setBatchType(timecardHeaderDetailsDto.getBatchType());
 				timecardDto.setIsChecksPrinted(timecardHeaderDetailsDto.getIsChecksPrinted());
-				if (timecardHeaderDetailsDto.getReportAuditId() != null){
+				if (timecardHeaderDetailsDto.getReportAuditId() != null) {
 					timecardDto.setReportAuditId(timecardHeaderDetailsDto.getReportAuditId());
 				}
 				timecardDto.setOfficeId(timecardHeaderDetailsDto.getOfficeId());

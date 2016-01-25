@@ -25,7 +25,7 @@ public class TimecardDaoImpl implements TimecardDao {
 	SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser) {
+	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) {
 		logger.info("TimecardDaoImpl -> getTimecardsList");
 		
 		List<TimecardDto> tcList = new ArrayList<TimecardDto>();
@@ -76,7 +76,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("sortColumn", sortColumn);
 		params.put("sortOrder", sortOrder);
 		params.put("orderCols", orderCols);
-		params.put("pageLimit", 101);
+		params.put("pageSize", pageSize);
 		
 		if (isClientUser == 1) {
 			tcList = sessionTemplate.selectList("timecardSqlMap.getTimecardsListforClientUser", params);
