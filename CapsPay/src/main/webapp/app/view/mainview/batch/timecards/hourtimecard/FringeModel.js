@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.FringeModel', {
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getTimecardFringeList',
+				url : 'fringeController/getTimecardFringeList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

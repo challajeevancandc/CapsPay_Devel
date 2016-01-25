@@ -7,7 +7,9 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.FringeController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.timecard-fringe-viewctrl',
+	timecardHeaderId : null,
 	parentViewController : null,
+	modifiedRecords : [],
 	onFringeCloseBtnClick : function(btn) {
 		// Destroy fringe view
 		var me = this;
@@ -15,8 +17,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.FringeController'
 	},
 	onFringeDaysBtnClick : function(btn) {
 		var me = this;
-		var fringeGrid = me.lookupReference('timecardFringeGrid');
-		if(fringeGrid.isDirty()) {
+		if(me.modifiedRecords.length > 0) {
 			Ext.Msg.show({
 				title : "Warning",
 				msg : "You have unsaved changes. Click 'Yes' to proceed or 'No' to return to save changes.",
@@ -24,19 +25,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.FringeController'
 				icon : Ext.Msg.QUESTION,
 				fn : function(btn){
 					if(btn == "Yes") {
-						me.fillListData(true);
+						me.getFringeList(1);
 					}
 				}
 
 			});
 		} else {
-			me.fillListData(true);
+			me.getFringeList(1);
 		}
 	},
 	onFringeSummedBtnClick : function(btn) {
 		var me = this;
-		var fringeGrid = me.lookupReference('timecardFringeGrid');
-		if(fringeGrid.isDirty()) {
+		if(me.modifiedRecords.length > 0) {
 			Ext.Msg.show({
 				title : "Warning",
 				msg : "You have unsaved changes. Click 'Yes' to proceed or 'No' to return to save changes.",
@@ -44,17 +44,27 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.FringeController'
 				icon : Ext.Msg.QUESTION,
 				fn : function(btn){
 					if(btn == "Yes") {
-						me.fillListData(false);
+						me.getFringeList(0);
 					}
 				}
 
 			});
 		} else {
-			me.fillListData(false);
+			me.getFringeList(0);
 		}
 	},
-	fillListData : function(isDays) {
-		
+	getFringeList : function(isDays) {
+		var me = this;
+		if(me.timecardHeaderId != null && me.timecardHeaderId >= 0) {
+			var extraParams = {
+					'timecardHeaderId' : me.timecardHeaderId ,
+					'isShowFringesByDay' : isDays,
+					'isShowEmployeeFringes' : 0
+			};
+			var fringeListStore = me.getStore('timecardFringeList');
+			fringeListStore.getProxy().setExtraParams(extraParams);
+			fringeListStore.load();
+		}
 	},
 	onFringeEditBtnClick : function(btn, pressed, eOpts) {
 		var me = this;
@@ -63,10 +73,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.FringeController'
 			me.reconfigureFringeGrid(true);
 		} else {
 			btn.setText("Edit");
-			if(!fringeGrid.isDirty()) {
+			if(me.modifiedRecords.length == 0) {
 				Helper.showMessage("Info", "No Fringes have been changed.", null, Ext.MessageBox.INFO);
 				return;
 			} else {
+				var noOfModifiedRecords = me.lookupReference('timecardFringeGrid').getStore().getModifiedRecords();
+				for(var i = 0 ; i < noOfModifiedRecords.length; i++) {
+					me.modifiedRecords.push(noOfModifiedRecords.getAt(i).getData());
+				}
 				me.saveFringeData();
 				me.reconfigureFringeGrid(false);
 			}
@@ -74,6 +88,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.FringeController'
 	},
 	
 	saveFringeData : function() {
+		var me = this;
+		me.modifiedRecords = [];
 		alert("saveFringeData");
 		// write code here to save the fringe data
 	},

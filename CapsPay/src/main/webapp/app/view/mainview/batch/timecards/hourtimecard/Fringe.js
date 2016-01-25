@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe', {
 					controller : 'timecard-fringe-viewctrl',
 					modal : true,
 					autoShow : true,
-					width : 700,
+					width : 750,
 					height : 500,
 
 					title : 'Fringes',
@@ -32,6 +32,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe', {
 						flex : 1,
 						scrollable : true,
 						columns : [ {
+							xtype : 'rownumberer',
+							width : 40,
+							resizable : true
+						} ,{
 							text : 'Timecard Fring Id',
 							dataIndex : 'timecardFringeId',
 							hidden : true,
@@ -40,19 +44,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe', {
 						}, {
 							text : 'Contract / Union',
 							dataIndex : 'fringeDescription',
-							minWidth : 150,
+							minWidth : 200,
 							flex : 1
 						}, {
 							text : 'Type / Sub-Type',
 							dataIndex : 'fringeDescription2',
 							flex : 1,
-							minWidth : 150
+							minWidth : 300
 						}, {
 							text : 'Amount',
 							dataIndex : 'fringeAmount',
 							align : 'right',
-							flex : 1,
-							minWidth : 150
+							renderer : Ext.util.Format.numberRenderer('0.00'),
+							width : 150
 						} ],
 						bind : {
 							store : '{timecardFringeList}'
