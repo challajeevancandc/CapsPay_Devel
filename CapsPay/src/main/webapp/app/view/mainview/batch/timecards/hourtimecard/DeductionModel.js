@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionModel', 
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getTimecardDeductionList',
+				url : 'deductionController/getTimecardDeductionList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

@@ -28,6 +28,12 @@ Ext.define('CapsPay.model.timecard.Deduction', {
 	}, {
 		name : 'vendorId',
 		type : 'int'
+	},{
+		name : 'vendorNumber',
+		type : 'string'
+	},{
+		name : 'vendorName',
+		type : 'string'
 	}, {
 		name : 'deductionDate',
 		type : 'string'
@@ -45,10 +51,10 @@ Ext.define('CapsPay.model.timecard.Deduction', {
 		type : 'string'
 	}, {
 		name : 'calculatedRate',
-		type : 'string'
+		type : 'float'
 	}, {
-		name : 'calculateOn',
-		type : 'string'
+		name : 'amountCalculatedOn',
+		type : 'float'
 	}, {
 		name : 'amount',
 		type : 'float'
@@ -60,6 +66,9 @@ Ext.define('CapsPay.model.timecard.Deduction', {
 		type : 'int'
 	}, {
 		name : 'isBillableDeduction',
+		type : 'int'
+	}, {
+		name : 'isZeroNet',
 		type : 'int'
 	}, {
 		name : 'isNotTaken',
@@ -111,10 +120,13 @@ Ext.define('CapsPay.model.timecard.Deduction', {
 		type : 'string'
 	}, {
 		name : 'clientProdJobNumberId',
-		type : 'string'
+		type : 'int'
 	}, {
 		name : 'batchType',
 		type : 'string'
+	}, {
+		name : 'deleted',
+		type : 'int'
 	}
 	]
 

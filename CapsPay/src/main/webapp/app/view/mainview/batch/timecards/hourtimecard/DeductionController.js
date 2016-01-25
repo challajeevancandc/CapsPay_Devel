@@ -9,6 +9,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionControll
 	alias : 'controller.timecard-deduction-viewctrl',
 	requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow'],
 	parentViewController : null,
+	timecardHeaderId : null,
 	onClearBtnClick : function(btn) {
 		alert('onClearBtnClick');
 	},
@@ -23,6 +24,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionControll
 	},
 	onCloseBtnClick : function(btn) {
 		alert('onCloseBtnClick');
+	},
+	getDeductionList : function(timecardHeaderId) {
+		var me = this;
+		if(timecardHeaderId != null && timecardHeaderId >= 0) {
+			var deductionListStore = me.getStore('timecardDeductionList');
+			deductionListStore.getProxy().setExtraParams({
+				'timecardHeaderId' : timecardHeaderId
+			});
+			
+			deductionListStore.load();
+		}
+		
 	},
 	onFindVendorBtnClick : function(btn) {
 		alert('onFindVendorBtnClick');
