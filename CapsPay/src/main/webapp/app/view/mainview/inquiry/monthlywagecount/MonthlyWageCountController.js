@@ -64,6 +64,8 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountContr
     		var monthlyWageCountListStore = me.getStore('monthlyWageCountList');
     		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
     		
+    		me.currentForm = me.lookupReference('monthlyWageDateSearchForm');
+    		if (me.currentForm.isValid()) {
     		monthlyWageCountListStore.getProxy().setExtraParams({
     			'eorId' : eorId,
 				'isAllWorkDates' : isAllWorkDates == false ? 0 : 1,
@@ -74,7 +76,9 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountContr
 				'workEndDate' : workEndDate  == '' ?  null : workEndDate
 			});
     		monthlyWageCountListStore.load();
+    		}
     	},
+ 
     	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
     		
     	}

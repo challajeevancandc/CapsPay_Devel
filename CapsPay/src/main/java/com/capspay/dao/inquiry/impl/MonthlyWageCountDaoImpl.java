@@ -30,7 +30,9 @@ public class MonthlyWageCountDaoImpl implements MonthlyWageCountDao {
 	@Override
 	public List<MonthlyWageCountDto> getMonthlyWageCountList(Integer eorId, String workStartDate, String workEndDate, Integer isAllWorkDates, String checkDateFrom, String checkDateTo, Integer isAllCheckDates) {
 		logger.info("MonthlyWageCountDaoImpl -> getMonthlyWageCountList");
+		
 		Map<String, Object> parameter = new HashMap<String, Object>();
+		
 		parameter.put("eorId", eorId);
 		parameter.put("workStartDate", workStartDate);
 		parameter.put("workEndDate", workEndDate);
@@ -38,14 +40,6 @@ public class MonthlyWageCountDaoImpl implements MonthlyWageCountDao {
 		parameter.put("checkDateFrom", checkDateFrom);
 		parameter.put("checkDateTo", checkDateTo);
 		parameter.put("isAllCheckDates", isAllCheckDates);
-		
-		System.out.println("eorId :: "+eorId);
-		System.out.println("workStartDate :: "+workStartDate);
-		System.out.println("workEndDate :: "+workEndDate);
-		System.out.println("isAllWorkDates :: "+isAllWorkDates);
-		System.out.println("checkDateFrom :: "+checkDateFrom);
-		System.out.println("checkDateTo :: "+checkDateTo);
-		System.out.println("isAllCheckDates :: "+isAllCheckDates);
 		
 		List<MonthlyWageCountDto> monthlyWageCountList = sessionTemplate.selectList("monthlyWageCountSqlMap.getMonthlyWageCountList", parameter);
 		return monthlyWageCountList;
