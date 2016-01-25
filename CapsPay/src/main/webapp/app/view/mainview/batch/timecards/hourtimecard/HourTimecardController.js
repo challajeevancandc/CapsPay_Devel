@@ -93,7 +93,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('corporationNameField').hide();
 						}
 						//initialize revert button
-						me.initializeRevertButton(hourcardDetail.prevTimecardType, hourcardHeader.prevTimecardType);
+						me.initializeRevertButton(hourcardDetail.prevTimecardType, hourcardDetail.prevTimecardType);
 						//setting the project info
 						me.setProjectInfo(hourcardDetail);
 						//load hourcard detail
@@ -831,7 +831,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						
 					},
 					onViewFringesBtnClick : function() {
-						Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe');
+						var me = this;
+						if(me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.timecardHeaderId != null && me.hourcardHeaderDetail.timecardHeaderId >= 0) {
+							var fringeView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe');
+							fringeView.getController().timecardHeaderId = timecardHeaderId;
+							fringeView.getController().getFringeList(1);
+						}
+						
 					},
 					onRecalcFringesBtnClick : function() {
 						var me = this ;
