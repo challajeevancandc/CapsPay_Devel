@@ -834,7 +834,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var me = this;
 						if(me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.timecardHeaderId != null && me.hourcardHeaderDetail.timecardHeaderId >= 0) {
 							var fringeView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe');
-							fringeView.getController().timecardHeaderId = timecardHeaderId;
+							fringeView.getController().timecardHeaderId = me.hourcardHeaderDetail.timecardHeaderId;
 							fringeView.getController().getFringeList(1);
 						}
 						
@@ -881,7 +881,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						});
 					},
 					onViewDeductionsBtnClick : function() {
-						Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction');
+						var me = this;
+						if(me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.timecardHeaderId != null && me.hourcardHeaderDetail.timecardHeaderId >= 0) {
+							var deductionView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction');
+							deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.timecardHeaderId;
+							deductionView.getController().getDeductionList(me.hourcardHeaderDetail.timecardHeaderId);
+						}
 					},
 					onCloseBtnClick : function() {
 						var me = this;
