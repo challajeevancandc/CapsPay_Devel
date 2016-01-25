@@ -450,7 +450,9 @@ img.logoImg {
   font-family: helvetica,arial,verdana,sans-serif;
   line-height: 16px;
 }
-
+.monthlyCls .x-panel-body-default {
+	background: none;
+}
 #forgetpassword {
     padding: 6px 0 4px 8px !important;
     border-style: solid !important;

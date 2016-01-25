@@ -36,6 +36,10 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 	        dock: 'bottom'
 	    }],
 		tbar : [ {
+			xtype : 'form',
+			reference : 'monthlyWageDateSearchForm',
+			cls : 'monthlyCls',
+			items : [{
 			xtype : 'container',
 			layout : 'vbox',
 			items : [
@@ -157,7 +161,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 					}
 				}]
 			} ]
-		}		
+		}]}		
 		],
 		
 		columns : [ {
@@ -198,8 +202,8 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 		flex : 1,
 		split : true
 	}
- ],
+ ]/*,
 	listeners : {
 		afterrender : 'fetchMonthlyWageCountList'
-	}
+	}*/
 });
