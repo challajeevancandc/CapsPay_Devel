@@ -444,7 +444,7 @@ img.logoImg {
 }
 
 .lblCls{
-  color: white !important;
+ /*  color: white !important; */
   font-size: 13px;
   font-weight: bold;
   font-family: helvetica,arial,verdana,sans-serif;
