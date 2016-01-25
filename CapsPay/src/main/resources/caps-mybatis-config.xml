@@ -132,6 +132,8 @@
 		<mapper resource="mybatis/hourTimecardSqlMap.xml"/>
 		<mapper resource="mybatis/noteSqlMap.xml"/>
 		<mapper resource="mybatis/voidAdjustmentSqlMap.xml"/>
+		<mapper resource="mybatis/fringeSqlMap.xml"/>
+		
 		
 	</mappers>
 	
