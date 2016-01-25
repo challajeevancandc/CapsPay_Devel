@@ -524,7 +524,7 @@
 			        pt.rev_mask AS revMask,
 			        pt.exp_mask AS expMask,
 			        tcd.g_work_zone AS workZone,
-			        tcd.is_g_on_prod AS isOnProd,
+			        tcd.g_is_on_prod AS isOnProd,
 			        tcg.work_div AS homeDivision,
 			        tcg.work_dept AS workDepartment,
 			        tcg.is_deleted AS deleted,
