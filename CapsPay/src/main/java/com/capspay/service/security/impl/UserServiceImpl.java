@@ -83,6 +83,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		User user = new User();
 		Integer existingUser = 0;
 		String otp = null;
+		
 		try {
 			if (securityUserDto.getUserId().length() > 0) {
 				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
@@ -91,6 +92,8 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			if (securityUserDto.getSecurityUserId() != null && securityUserDto.getSecurityUserId() > 0) {
 				user = getEntityById(User.class, securityUserDto.getSecurityUserId());
 				checkConcurrencyControl(user.getUpdateCount(), securityUserDto.getUpdateCount());
+				securityUserDto.setSalt(user.getSalt());
+				securityUserDto.setPasswordHash(user.getPasswordHash());
 			}
 			if (securityUserDto.getIsResetPassword() == null) {
 				securityUserDto.setIsResetPassword(0);
@@ -99,12 +102,14 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				otp = RandomStringUtils.random(10, true, true);
 			}
 			BeanUtils.copyProperties(securityUserDto, user);
+			
 			user.setUpdateDatetime(new Date());
 			user.setIsSupervisorFlag(0);
 			user.setNumOfFailedAttempts(0);
 			user.setIsInternalOps(0);
 			user.setIsLocked(0);
 			user.setSupervisorUserKey(0);
+			
 			if (user.getClientId() == null || user.getClientId() == 0) {
 				user.setClientId(null);
 			}
