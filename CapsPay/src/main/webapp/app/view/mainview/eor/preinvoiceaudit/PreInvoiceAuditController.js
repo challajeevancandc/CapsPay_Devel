@@ -108,7 +108,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						me.lookupReference('fromPayDate').reset();
 						me.lookupReference('toPayDate').reset();
 						me.lookupReference('invoiceDate').setValue(new Date());
-						me.lookupReference('preInvoiceAuditListGrid').getStore().removeAll();
+						//me.lookupReference('preInvoiceAuditListGrid').getStore().removeAll();
+						//preInvoiceGroupListStore.getProxy()
+						me.getStore('preInvoiceGroupList').removeAll();
+						me.getStore('preInvoiceGroupList').currentPage = 1;
+						//me.getStore('preInvoiceGroupList').getProxy().setExtraParam('page', 1);
 						me.fetchPreInvoiceGroupList();
 						me.enableDisablebuttons(null);
 						//me.lookupReference('preInvoiceAuditListGrid').getStore().loadPage(1);
