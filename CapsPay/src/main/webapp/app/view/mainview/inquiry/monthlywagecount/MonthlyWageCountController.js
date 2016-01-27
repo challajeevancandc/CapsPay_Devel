@@ -38,7 +38,9 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountContr
     	},
     	onClearBtnClick : function(btn) {
     		var me = this;
-    		me.lookupReference('cbAllCheckDates').setValue(false);
+    		me.lookupReference('monthlyWageDateSearchForm').reset();
+    		me.fetchMonthlyWageCountList();
+    		/*me.lookupReference('cbAllCheckDates').setValue(false);
     		me.lookupReference('cbAllWorkDates').setValue(false);
     		me.lookupReference('workEndDate').setDisabled(true);
 			me.lookupReference('workStartDate').setDisabled(true);
@@ -47,7 +49,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountContr
     		me.lookupReference('checkDateFrom').setValue('');
     		me.lookupReference('checkDateTo').setValue('');
     		me.lookupReference('workStartDate').setValue('');
-    		me.lookupReference('workEndDate').setValue('');
+    		me.lookupReference('workEndDate').setValue('');*/
     	},
     	onSearchBtnClick : function(btn) {
     		var me = this;
