@@ -6,7 +6,7 @@ import com.capspay.dto.client.ClientEmployeeDto;
 
 public interface ClientEmployeeService {
 	
-	public List<ClientEmployeeDto> getClientEmployeeList(Integer clientId, String lastName, Integer page, Integer startIndex,Integer pageSize, String sortColumn, String sortOrder, String filterParam) throws Exception;
+	public List<ClientEmployeeDto> getClientEmployeeList(Integer clientId, String lastName, Integer page, Integer startIndex,Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception;
 	
 	public ClientEmployeeDto saveOrUpdateClientEmployee(ClientEmployeeDto clientEmployeeDto) throws Exception;
 	

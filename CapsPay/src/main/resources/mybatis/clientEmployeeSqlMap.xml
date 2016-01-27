@@ -25,7 +25,7 @@
 				LEFT OUTER JOIN capspay.sys_security_user ssu ON ssu.security_user_id = t1.updated_by
 		WHERE   t1.is_deleted = 0
 		        AND t1.client_id = #{clientId}
-		        and t1.last_name like #{lastName}
+		        ${filterParam}
 		ORDER BY ${orderCols}
 		       OFFSET #{startIndex} ROWS 
 	     FETCH NEXT 100 ROWS ONLY; 

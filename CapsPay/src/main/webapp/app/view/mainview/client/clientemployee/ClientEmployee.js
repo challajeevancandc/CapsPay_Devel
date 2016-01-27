@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee',
 
 						columns : [ {
 							xtype : 'rownumberer',
-							minWidth : 40
+							minWidth : 50
 						}, {
 							text : 'clientId',
 							dataIndex : 'clientId',
@@ -94,7 +94,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee',
 						split : true
 					}, {
 						xtype : 'client-clientemployeeform',
-						url : 'clientEmployeeController/saveOrUpdateClientEmployee',
+						url : '',
+						//url : 'clientEmployeeController/saveOrUpdateClientEmployee',
 						region : 'south',
 						flex : 1,
 						split : true,
@@ -102,6 +103,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee',
 						hideCollapseTool : true,
 						header : false,
 						isEOREmpBtn : true,
+						isSaveBtn : false,
+						isDeleteBtn : false,
 						reference : 'clientEmployeeForm'
 					} ],
 					listeners : {

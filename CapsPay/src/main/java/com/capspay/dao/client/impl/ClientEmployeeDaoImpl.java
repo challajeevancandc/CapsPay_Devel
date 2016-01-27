@@ -43,21 +43,22 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		
 		if ((sortColumn == null) || (sortColumn.length() < 1)) {
-			sortColumn = " t1.last_name";
+			sortColumn = " lastName";
 		}
 		if ((sortOrder == null) || (sortOrder.length() < 1)) {
 			sortOrder = " ASC";
 		}
 		// Sorting by first name/SSN
 		String orderCols = ApplicationConstants.EMPTY_STRING;
+		
 		if ("firstName".equalsIgnoreCase(sortColumn)) {
-			orderCols = "t1.first_name "+sortOrder+", t1.last_name, t1.ssn, t1.employee_id";
+			orderCols = "firstName "+sortOrder+", lastName, ssn, clientEmployeeId";
 		} else {
 			if ("ssn".equalsIgnoreCase(sortColumn)) {
-				orderCols = "t1.ssn "+sortOrder+", t1.last_name, t1.first_name, t1.employee_id";
+				orderCols = "ssn "+sortOrder+", lastName, firstName, clientEmployeeId";
 			}
 			else {
-				orderCols = "t1.last_name "+sortOrder+", t1.first_name, t1.ssn, t1.employee_id";
+				orderCols = "lastName "+sortOrder+", firstName, ssn, clientEmployeeId";
 			}
 		}
 		if (lastName == null) {
@@ -66,9 +67,9 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		    lastName = lastName + "%";
 		}
 		params.put("clientId", clientId);
-		params.put("lastName", lastName);
 		params.put("startIndex", startIndex);
 		params.put("orderCols", orderCols);
+		params.put("filterParam", filterParam);
 		return sessionTemplate.selectList("clientEmployeeSqlMap.getClientEmployeeList", params);
 	}
 	

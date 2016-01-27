@@ -1,3 +1,4 @@
+
 /**
  * This is ClientEmployee
  * 
@@ -36,7 +37,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm',
 				xtype : 'customtextfield',
 				fieldLabel : 'Last Name',
 				maxWidth : 500,
-//				width : '100%',
 				allowBlank : false,
 				name : 'lastName',
 				maxLength : 30

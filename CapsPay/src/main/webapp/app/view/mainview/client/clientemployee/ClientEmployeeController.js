@@ -13,8 +13,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientEmployeeListStore = me.getStore('clientEmployeeList');
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
 		// load cost group combo based on eor selection header combo
 		if (clientCmb.getValue()) {
 			clientEmployeeListStore.getProxy().setExtraParams({
@@ -23,16 +21,15 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			});
 			clientEmployeeListStore.load();
 		}
-		saveBtn.setDisabled(false);
-		deleteBtn.setDisabled(true);
 	},
 	
-	/*onRefreshBtnClick : function(btn) {
+	
+	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.populateClientEmployeeListBasedUponClient(); 
-	},*/
+		me.lookupReference('clientEmployeeGrid').getStore().loadPage(1);
+	},
 	// Save Button
-	onSaveBtnClick : function(btn) {
+	/*onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('clientEmployeeForm');
 		me.currentGrid = me.lookupReference('clientEmployeeGrid');
@@ -50,7 +47,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		} else { // new record saving
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
-	},
+	},*/
 	// EOR - Employee Button 
 	onEOREmpBtnClick : function(btn) {
 		var me = this;

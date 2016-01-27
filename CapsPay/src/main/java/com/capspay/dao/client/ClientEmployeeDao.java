@@ -7,7 +7,7 @@ import com.capspay.model.client.ClientEmployee;
 
 public interface ClientEmployeeDao {
 
-    public List<ClientEmployeeDto> getClientEmployeeList(Integer clientId, String lastName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam);
+    public List<ClientEmployeeDto> getClientEmployeeList(Integer clientId, String lastName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParams);
 
     public ClientEmployee saveOrUpdateClientEmployee(ClientEmployee clientEmployee);
 
