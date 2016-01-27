@@ -89,27 +89,21 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public ProjectDto saveOrUpdateProject(ProjectDto projectDto)
-			throws Exception {
+	public ProjectDto saveOrUpdateProject(ProjectDto projectDto) throws Exception {
 		logger.info("ProjectServiceImpl -> saveOrUpdateProject");
 		try {
 			Project project = new Project();
 			// check for Concurrency Control
-			if (projectDto.getProjectId() != null
-					&& projectDto.getProjectId() > 0) {
-				project = getEntityById(Project.class,
-						projectDto.getProjectId());
-				checkConcurrencyControl(project.getUpdateCount(),
-						projectDto.getUpdateCount());
+			if (projectDto.getProjectId() != null && projectDto.getProjectId() > 0) {
+				project = getEntityById(Project.class, projectDto.getProjectId());
+				checkConcurrencyControl(project.getUpdateCount(), projectDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(projectDto, project);
 
 			// Checks for dulpicate projects
 			boolean duplicateProjectName = false;
 			String checkProject = ApplicationConstants.EMPTY_STRING;
-			checkProject = projectDao.checkForDuplicateProjectName(
-					projectDto.getClientId(), projectDto.getProjectName(),
-					projectDto.getProjectId());
+			checkProject = projectDao.checkForDuplicateProjectName(projectDto.getClientId(), projectDto.getProjectName(), projectDto.getProjectId());
 			if ((checkProject != null) && (checkProject.length() > 0)) {
 				duplicateProjectName = true;
 			}
@@ -118,9 +112,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			boolean duplicateJobNumber = false;
 			String checkJobNumber = ApplicationConstants.EMPTY_STRING;
 			if (projectDto.getJobNumber().trim().length() > 0) {
-				checkJobNumber = projectDao.checkForDuplicateJobNumber(
-						projectDto.getClientId(), projectDto.getJobNumber(),
-						projectDto.getProjectId());
+				checkJobNumber = projectDao.checkForDuplicateJobNumber(projectDto.getClientId(), projectDto.getJobNumber(), projectDto.getProjectId());
 				if ((checkJobNumber != null) && (checkJobNumber.length() > 0)) {
 					duplicateJobNumber = true;
 				}
@@ -144,47 +136,35 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());
 					project = this.projectDao.saveOrUpdateProject(project);
-					if ((project.getProjectId() != null)
-							&& project.getProjectId() > 0) {
-						projectDao
-								.insertProjectDefaults(project.getProjectId(),
-										project.getUpdateUser());
+					if ((project.getProjectId() != null) && project.getProjectId() > 0) {
+						projectDao.insertProjectDefaults(project.getProjectId(), project.getUpdateUser());
 						SecurityUserDto securityUserDto = new SecurityUserDto();
 						String prefix = projectDto.getUserIdPrefix();
-						prefix = prefix.replace(".",
-								ApplicationConstants.EMPTY_STRING);
-						prefix = prefix.replace("@",
-								ApplicationConstants.EMPTY_STRING);
-						prefix = prefix.replace("-",
-								ApplicationConstants.EMPTY_STRING);
-						prefix = prefix.replace("/",
-								ApplicationConstants.EMPTY_STRING);
-						prefix = prefix.replace("\\",
-								ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
+						prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
 						if (prefix.length() > 8) {
 							prefix = prefix.substring(0, 8);
 						}
 						prefix = prefix + ApplicationConstants.STR_PERIOD;
-						securityUserDto.setUserId(prefix
-								+ project.getProjectId());
+						securityUserDto.setUserId(prefix + project.getProjectId());
 						System.out.println(prefix + project.getProjectId());
 						securityUserDto.setLastName(projectDto.getClientName());
-						securityUserDto.setFirstName(projectDto
-								.getProjectName());
+						securityUserDto.setFirstName(projectDto.getProjectName());
 						securityUserDto.setEmail(projectDto.getContactEmail());
 						securityUserDto.setClientId(projectDto.getClientId());
 						securityUserDto.setProjectId(project.getProjectId());
 						securityUserDto.setIsActive(1);
-						securityUserDto
-								.setPasswordHash(ApplicationConstants.EMPTY_STRING);
+						securityUserDto.setPasswordHash(ApplicationConstants.EMPTY_STRING);
 						securityUserDto.setIsClientCoordinator(0);
 						securityUserDto.setIsSupervisorFlag(0);
 						securityUserDto.setSupervisorUserKey(0);
 						securityUserDto.setIsEnforcePasswordExpire(0);
 						securityUserDto.setUpdateCount(0);
 						securityUserDto.setDeleted(0);
-						securityUserDto.setUpdateUser(projectDto
-								.getUpdateUser());
+						securityUserDto.setUpdateUser(projectDto.getUpdateUser());
 
 						List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
 						UserRolesMappingDto userRoles = new UserRolesMappingDto();
@@ -193,12 +173,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						userRoles.setUpdateUser(projectDto.getUpdateUser());
 						userRolesMappingList.add(userRoles);
 
-						securityUserDto
-								.setUserRolesMappingDtoList(userRolesMappingList);
+						securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
 
 						userService.saveOrUpdateUserRoles(securityUserDto);
-						projectDto
-								.setProjectUserId(securityUserDto.getUserId());
+						projectDto.setProjectUserId(securityUserDto.getUserId());
 
 						// Mail Code need to be added
 					}
@@ -209,8 +187,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				boolean okToUpdate = true;
 				String inUse = ApplicationConstants.EMPTY_STRING;
 				if (project.getDeleted() == 1) {
-					inUse = projectDao
-							.checkProjectInUse(project.getProjectId());
+					inUse = projectDao.checkProjectInUse(project.getProjectId());
 					if ((inUse == null) || (inUse.length() == 0)) {
 						okToUpdate = true;
 					} else {
@@ -240,173 +217,126 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				ProjectLocationDto projectLocationDto = new ProjectLocationDto();
 				// Project Location 1
 				if (projectDto.getLocationId1() != null) {
-					if (projectDto.getProjectLocationId1() == null
-							|| projectDto.getProjectLocationId1() <= 0) {
+					if (projectDto.getProjectLocationId1() == null || projectDto.getProjectLocationId1() <= 0) {
 						projectLocationDto.setProjectLocationId(null);
 						projectLocationDto.setUpdateCount(0);
 					} else {
-						projectLocationDto.setProjectLocationId(projectDto
-								.getProjectLocationId1());
-						projectLocationDto.setUpdateCount(projectDto
-								.getProjectLocationUpdateCount1());
+						projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId1());
+						projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount1());
 					}
 
 					projectLocationDto.setProjectId(projectDto.getProjectId());
-					projectLocationDto.setLocationId(projectDto
-							.getLocationId1());
+					projectLocationDto.setLocationId(projectDto.getLocationId1());
 					projectLocationDto.setZip(projectDto.getLocationZip1());
 					projectLocationDto.setState(projectDto.getLocationState1());
-					projectLocationDto.setCountry(projectDto
-							.getLocationCountry1());
-					projectLocationDto.setGeocode(projectDto
-							.getLocationGeocode1());
-					projectLocationDto
-							.setUpdateUser(projectDto.getUpdateUser());
+					projectLocationDto.setCountry(projectDto.getLocationCountry1());
+					projectLocationDto.setGeocode(projectDto.getLocationGeocode1());
+					projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 
-					projectLocationService
-							.saveOrUpdateProjectLocation(projectLocationDto);
+					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
 					if (projectLocationDto.getGeocode() == null
 							|| projectLocationDto.getGeocode().isEmpty()) {
 						projectDto.setMessage("Project Location 1 ERROR");
 						return projectDto;
 					} else {
-						projectDto.setProjectLocationId1(projectLocationDto
-								.getProjectLocationId());
-						projectDto
-								.setProjectLocationUpdateCount1(projectLocationDto
-										.getUpdateCount());
+						projectDto.setProjectLocationId1(projectLocationDto.getProjectLocationId());
+						projectDto.setProjectLocationUpdateCount1(projectLocationDto.getUpdateCount());
 					}
 				}
 
 				// Project Location 2
 				if (projectDto.getLocationId2() != null) {
-					if (projectDto.getProjectLocationId2() == null
-							|| projectDto.getProjectLocationId2() <= 0) {
+					if (projectDto.getProjectLocationId2() == null || projectDto.getProjectLocationId2() <= 0) {
 						projectLocationDto.setProjectLocationId(null);
 						projectLocationDto.setUpdateCount(0);
 					} else {
-						projectLocationDto.setProjectLocationId(projectDto
-								.getProjectLocationId2());
-						projectLocationDto.setUpdateCount(projectDto
-								.getProjectLocationUpdateCount2());
+						projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId2());
+						projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount2());
 					}
 
 					projectLocationDto.setProjectId(projectDto.getProjectId());
-					projectLocationDto.setLocationId(projectDto
-							.getLocationId2());
+					projectLocationDto.setLocationId(projectDto.getLocationId2());
 					projectLocationDto.setZip(projectDto.getLocationZip2());
 					projectLocationDto.setState(projectDto.getLocationState2());
-					projectLocationDto.setCountry(projectDto
-							.getLocationCountry2());
-					projectLocationDto.setGeocode(projectDto
-							.getLocationGeocode2());
-					projectLocationDto
-							.setUpdateUser(projectDto.getUpdateUser());
+					projectLocationDto.setCountry(projectDto.getLocationCountry2());
+					projectLocationDto.setGeocode(projectDto.getLocationGeocode2());
+					projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 
-					projectLocationService
-							.saveOrUpdateProjectLocation(projectLocationDto);
+					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
-					if (projectLocationDto.getGeocode() == null
-							|| projectLocationDto.getGeocode().isEmpty()) {
+					if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {
 						projectDto.setMessage("Project Location 2 ERROR");
 						return projectDto;
 					} else {
-						projectDto.setProjectLocationId2(projectLocationDto
-								.getProjectLocationId());
-						projectDto
-								.setProjectLocationUpdateCount2(projectLocationDto
-										.getUpdateCount());
+						projectDto.setProjectLocationId2(projectLocationDto.getProjectLocationId());
+						projectDto.setProjectLocationUpdateCount2(projectLocationDto.getUpdateCount());
 					}
 				}
 
 				// Project Location 3
 				if (projectDto.getLocationId3() != null) {
-					if (projectDto.getProjectLocationId3() == null
-							|| projectDto.getProjectLocationId3() <= 0) {
+					if (projectDto.getProjectLocationId3() == null || projectDto.getProjectLocationId3() <= 0) {
 						projectLocationDto.setProjectLocationId(null);
 						projectLocationDto.setUpdateCount(0);
 					} else {
-						projectLocationDto.setProjectLocationId(projectDto
-								.getProjectLocationId3());
-						projectLocationDto.setUpdateCount(projectDto
-								.getProjectLocationUpdateCount3());
+						projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId3());
+						projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount3());
 					}
 
 					projectLocationDto.setProjectId(projectDto.getProjectId());
-					projectLocationDto.setLocationId(projectDto
-							.getLocationId3());
+					projectLocationDto.setLocationId(projectDto.getLocationId3());
 					projectLocationDto.setZip(projectDto.getLocationZip3());
 					projectLocationDto.setState(projectDto.getLocationState3());
-					projectLocationDto.setCountry(projectDto
-							.getLocationCountry3());
-					projectLocationDto.setGeocode(projectDto
-							.getLocationGeocode3());
-					projectLocationDto
-							.setUpdateUser(projectDto.getUpdateUser());
+					projectLocationDto.setCountry(projectDto.getLocationCountry3());
+					projectLocationDto.setGeocode(projectDto.getLocationGeocode3());
+					projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 
-					projectLocationService
-							.saveOrUpdateProjectLocation(projectLocationDto);
+					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
-					if (projectLocationDto.getGeocode() == null
-							|| projectLocationDto.getGeocode().isEmpty()) {
+					if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {
 						projectDto.setMessage("Project Location 3 ERROR");
 						return projectDto;
 					} else {
-						projectDto.setProjectLocationId3(projectLocationDto
-								.getProjectLocationId());
-						projectDto
-								.setProjectLocationUpdateCount3(projectLocationDto
-										.getUpdateCount());
+						projectDto.setProjectLocationId3(projectLocationDto.getProjectLocationId());
+						projectDto.setProjectLocationUpdateCount3(projectLocationDto.getUpdateCount());
 					}
 				}
 
 				// Project Location 4
 				if (projectDto.getLocationId4() != null) {
-					if (projectDto.getProjectLocationId4() == null
-							|| projectDto.getProjectLocationId4() <= 0) {
+					if (projectDto.getProjectLocationId4() == null || projectDto.getProjectLocationId4() <= 0) {
 						projectLocationDto.setProjectLocationId(null);
 						projectLocationDto.setUpdateCount(0);
 					} else {
-						projectLocationDto.setProjectLocationId(projectDto
-								.getProjectLocationId4());
-						projectLocationDto.setUpdateCount(projectDto
-								.getProjectLocationUpdateCount4());
+						projectLocationDto.setProjectLocationId(projectDto.getProjectLocationId4());
+						projectLocationDto.setUpdateCount(projectDto.getProjectLocationUpdateCount4());
 					}
 
 					projectLocationDto.setProjectId(projectDto.getProjectId());
-					projectLocationDto.setLocationId(projectDto
-							.getLocationId4());
+					projectLocationDto.setLocationId(projectDto.getLocationId4());
 					projectLocationDto.setZip(projectDto.getLocationZip4());
 					projectLocationDto.setState(projectDto.getLocationState4());
-					projectLocationDto.setCountry(projectDto
-							.getLocationCountry4());
-					projectLocationDto.setGeocode(projectDto
-							.getLocationGeocode4());
-					projectLocationDto
-							.setUpdateUser(projectDto.getUpdateUser());
+					projectLocationDto.setCountry(projectDto.getLocationCountry4());
+					projectLocationDto.setGeocode(projectDto.getLocationGeocode4());
+					projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 
-					projectLocationService
-							.saveOrUpdateProjectLocation(projectLocationDto);
+					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
-					if (projectLocationDto.getGeocode() == null
-							|| projectLocationDto.getGeocode().isEmpty()) {
+					if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {
 						projectDto.setMessage("Project Location 4 ERROR");
 						return projectDto;
 					} else {
-						projectDto.setProjectLocationId4(projectLocationDto
-								.getProjectLocationId());
-						projectDto
-								.setProjectLocationUpdateCount4(projectLocationDto
-										.getUpdateCount());
+						projectDto.setProjectLocationId4(projectLocationDto.getProjectLocationId());
+						projectDto.setProjectLocationUpdateCount4(projectLocationDto.getUpdateCount());
 					}
 				}
 
@@ -422,6 +352,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	public void setProjectDao(final ProjectDao projectDao) {
 		this.projectDao = projectDao;
+	}
+
+	public void setUserService(UserService userService) {
+		this.userService = userService;
+	}
+
+	public void setProjectLocationService(ProjectLocationService projectLocationService) {
+		this.projectLocationService = projectLocationService;
 	}
 
 }

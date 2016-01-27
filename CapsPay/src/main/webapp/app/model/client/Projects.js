@@ -393,6 +393,10 @@ Ext.define('CapsPay.model.client.Projects', {
 			{
 				name : 'clientName',
 				type : 'string'
+			},
+			{
+				name : 'isExternalUser',
+				type : 'int'
 			}
 			]
 
