@@ -513,7 +513,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												width : 205,
 												maxValue : 999999999,
 												decimalPrecision : 4 ,
-												name : 'calculateRate',
+												name : 'payRate',
 												reference : 'calculateRateField',
 												listeners : {
 													change : 'calculateAmount'
@@ -950,7 +950,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								},
 								{
 									text : 'Pay Type',
-									dataIndex : 'payType',
+									dataIndex : 'payTypeCode',
 									width : 140
 								},
 								{
@@ -968,7 +968,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								},
 								{
 									text : 'Rate',
-									dataIndex : 'calculateRate',
+									dataIndex : 'payRate',
 									align : 'right',
 									renderer : Ext.util.Format.numberRenderer('0.0000'),
 									width : 100
