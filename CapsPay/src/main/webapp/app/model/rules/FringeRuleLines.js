@@ -110,6 +110,10 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 				name : 'updateUser',
 				type : 'int'
 			},
+			{
+				name : 'userId',
+				type : 'string'
+			},
 			
 			{
 				name : 'fringeLineDetailId',
@@ -153,10 +157,6 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 			},
 			{
 				name : 'capAnnual',
-				type : 'float'
-			},
-			{
-				name : 'capAnnualPerClient',
 				type : 'float'
 			},
 			{
