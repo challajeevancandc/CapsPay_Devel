@@ -966,10 +966,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 									{
 										xtype : 'customtextfield',
 										fieldLabel : 'Signatory Number',
-										labelWidth : 100,
+										labelWidth : 103,
 										margin : '5 0 0 10',
 										width : '25%',
-										maxWidth : 185,
+										maxWidth : 180,
 										reference : 'txtSignatoryNumber',
 										name : 'signatoryNumber'
 									},
@@ -977,11 +977,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										xtype : 'button',
 										iconCls : 'magnifier-icon',
 										tooltip : 'Find Signatory',
-										margin : '5 0 0 0'
-									// listeners : {
-									// click :
-									// 'onFindSignatoryBtnClick'
-									// }
+										margin : '5 0 0 0',
+										listeners : {
+											click : 'onFindSignatoryBtnClick'
+										}
 									},
 									{
 										xtype : 'customtextfield',

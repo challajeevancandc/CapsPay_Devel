@@ -8,14 +8,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
     alias: 'controller.project-batches-viewctrl',
-    requires : ['CapsPay.view.mainview.project.batches.SignatorySearchWin',
+    requires : ['CapsPay.view.common.signatory.SignatorySearchWindow',
                 'CapsPay.view.common.note.NoteWindow',
                 'CapsPay.view.mainview.project.batches.CopyToDiffProjectWindow'],
     
     onFindSignatoryBtnClick : function(btn){
-    	//open tax type search window
-    	Ext.create('CapsPay.view.mainview.project.batches.SignatorySearchWin');
-    },
+		//To Open the Signatory search window
+		var me = this ;
+		var batchSignatorySearchWindow = Ext.create('CapsPay.view.common.signatory.SignatorySearchWindow');
+		var batchSignatorySearchViewController = batchSignatorySearchWindow.getController();
+    	// pass parent controller to pop up window
+		batchSignatorySearchViewController.parentViewController = me;
+	},
     
 	onNotesBtnClick : function(btn){
 		var me = this ;

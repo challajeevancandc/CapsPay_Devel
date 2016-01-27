@@ -219,6 +219,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		formFieldValues.clientId = clientCmb.getValue();
 		formFieldValues.clientName = clientName;
 		formFieldValues.userIdPrefix = userIdPrefix;
+		formFieldValues.isExternalUser = 0; //if External user then mail will send 
 		//Project Location 1 record
 		if (me.lookupReference('cmbLocationId1').getSelectedRecord()) {
 			formFieldValues.locationState1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('state');

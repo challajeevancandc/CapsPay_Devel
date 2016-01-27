@@ -51,6 +51,7 @@ Ext.define('CapsPay.Application', {
 				 'CapsPay.view.forgetpassword.ForgetPassword',
 				 'CapsPay.view.main.Main',
 				 'CapsPay.view.common.note.NoteWindow',
+				 'CapsPay.view.common.signatory.SignatorySearchWindow',
 				/*common field used */
 				'Ext.form.field.Date',
 				'Ext.form.field.Checkbox',

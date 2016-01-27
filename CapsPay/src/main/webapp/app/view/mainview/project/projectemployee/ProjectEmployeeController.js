@@ -9,6 +9,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	alias : 'controller.project-projectemployee-viewctrl',
 	currentRowIndex : null,
 	currentColIndex : null,
+	modifiedRecords : [],
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click
@@ -99,28 +100,34 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         this.newRecordId = newOccupation.get('projectEmployeeOccupationId');
 		var store = this.lookupReference('occupationListGrid').getStore();
 		newOccupation.data.projectEmployeeOccupationId = 0;
-        store.insert(0, newOccupation);
+        store.insert(store.getCount(), newOccupation);
 
-        rowEditing.startEdit(0, 0);
+        rowEditing.startEdit(store.getCount() - 1, 0);
         
         this.lookupReference('occupationListGrid').down('#removeEmployee').setDisabled(false);	
 	},
 	
 	removeOccupationBtnClick : function(btn) {
-		var sm = this.lookupReference('occupationListGrid').getSelectionModel();
-		var rowEditing = this.lookupReference('occupationListGrid').getPlugin('rowediting');
+		var me = this;
+		var sm = me.lookupReference('occupationListGrid').getSelectionModel();
+		var rowEditing = me.lookupReference('occupationListGrid').getPlugin('rowediting');
 		rowEditing.cancelEdit();
 		
-		var store = this.lookupReference('occupationListGrid').getStore();
+		var store = me.lookupReference('occupationListGrid').getStore();
 		
+		var projectEmployeeOccupationId = sm.getSelection()[0].get('projectEmployeeOccupationId'); 
 		if (store.count() > 1) {
+			// add removed records to modified the arrays 
+			if (projectEmployeeOccupationId != null && projectEmployeeOccupationId != 0) {
+				me.modifiedRecords.push(sm.getSelection());
+			}
 	        store.remove(sm.getSelection());
 	        if (store.count() == 1) {
-				this.lookupReference('occupationListGrid').down('#removeEmployee').setDisabled(true);
+	        	me.lookupReference('occupationListGrid').down('#removeEmployee').setDisabled(true);
 			}
-	        if (store.getCount() > 0) {
-	            sm.select(0);
-	        }
+//	        if (store.getCount() > 0) {
+//	            sm.select(0);
+//	        }
 		}
 	},
 	
@@ -134,7 +141,24 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	},
 	
 	occupationRowValidate : function() {
-		var contractUnoinSchedule = this.lookupReference('contractUnoinScheduleCmb');
+		var me = this;
+		var store = me.lookupReference('occupationListGrid').getStore();
+        var gridRows = store.getCount();
+//        var rowEditing = me.lookupReference('occupationListGrid').getPlugin('rowediting');
+//        var selRow = 0;
+        if (gridRows > 0) {
+        	var i = 0;
+        	var record = store.getAt(i);
+        	if (store.getAt(i) != null) {
+        		if (record.data.occupationCode == '') {
+        			Helper.showMessage('Error','You must select occupation',null,Ext.MessageBox.ERROR);
+        			return false;
+        		}
+        	}
+        
+        }
+        
+		/*var contractUnoinSchedule = this.lookupReference('contractUnoinScheduleCmb');
 		var occupation = this.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
 		var payRate = this.lookupReference('txtPayRate');
 		var rateUnits = this.lookupReference('cmbRateUnits');
@@ -219,7 +243,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				&& ((rateUnits.getValue() == 'W'))) {
 			Helper.showMessage('Error','Cannot be Weekly when guaranteed hours less than 24',null,Ext.MessageBox.ERROR);
 			return false;
-		}
+		}*/
 		this.addOccupationBtnClick();
 		return true;
 		
@@ -465,7 +489,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			if (clientEmpBtn != undefined) {
 				clientEmpBtn.setDisabled(false);
 			}
-			
+			me.modifiedRecords = [];
 			var projectEmployeeOccupationStore = me.getStore('occupationListStore');
 			projectEmployeeOccupationStore.getProxy().setExtraParams({
 				projectEmployeeId : selectedRecord.get('projectEmployeeId')
@@ -618,6 +642,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.resetFormFields(this.lookupReference('projectEmployeeForm'));
 		me.initViewModel();
 		me.lookupReference('btnReimbursement').hide();
+		me.modifiedRecords = [];
 		me.lookupReference('occupationListGrid').getStore().removeAll();
 	},
 	
@@ -626,6 +651,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.reloadGrid(this.lookupReference('projectEmployeeGrid'), this.lookupReference('projectEmployeeForm'));
 		me.initViewModel();
 		me.lookupReference('btnReimbursement').hide();
+		me.modifiedRecords = [];
 		me.lookupReference('occupationListGrid').getStore().removeAll();
 	},
 	
@@ -641,6 +667,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
+			me.modifiedRecords = [];
 			me.lookupReference('occupationListGrid').getStore().removeAll();
 		}
 	},
@@ -662,11 +689,17 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var projectEmployeeOccupationDtoList = [];
 		for (var i = 0; i < projectEmployeeOccupationStore.data.items.length; i++) {
 			
-			var record = projectEmployeeOccupationStore.data.items[i].getData();//projectEmployeeOccupationStore.data.items[i];
-			record.isPayPremiumOT = this.lookupReference('cbIsPayPremiumOT').getValue() ? 1 : 0;
-			record.updateDatetime = null;
-			projectEmployeeOccupationDtoList.push(record);
+			var peRecord = projectEmployeeOccupationStore.data.items[i].getData();//projectEmployeeOccupationStore.data.items[i];
+			peRecord.isPayPremiumOT = this.lookupReference('cbIsPayPremiumOT').getValue() ? 1 : 0;
+			peRecord.updateDatetime = null;
+			projectEmployeeOccupationDtoList.push(peRecord);
 		}
+		me.modifiedRecords.forEach(function(record){
+			record[0].data.deleted = 1;
+			record[0].data.isPayPremiumOT = record[0].data.isPayPremiumOT ? 1 : 0;
+			record[0].data.updateDatetime = null;
+			projectEmployeeOccupationDtoList.push(record[0].data);
+		});
 		formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
 		return formValues;
 	},

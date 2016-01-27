@@ -1,3 +1,4 @@
+
 package com.capspay.service.projects.impl;
 
 import java.util.Date;
@@ -137,8 +138,10 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			/*----begin check for employee in different client----*/
 			if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
 				if (employeeId != null && employeeId.length() > 0) {
+					//if idEmployee is set, check that it is for the right client
 					clientEmployeeDto = (ClientEmployeeDto) this.clientEmployeeDao.getOneEmEmployee(Integer.parseInt(employeeId));
 					if (clientEmployeeDto == null) {
+						//emp not found, insert new em_employee
 						employeeId = "";
 					} else {
 						if (clientEmployeeDto.getClientId() != projectEmployeeDto.getClientId()) {
@@ -147,8 +150,10 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					}
 				}
 			}
+			//----end check for employee in different client---- 
 			
 			if ((projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) && employeeId.length() < 1) {
+				//lookup client-emp key by name and SSN
 				Long key = (Long) this.clientEmployeeDao.getEmployeeKey(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getLastName(), projectEmployeeDto.getFirstName());
 				if (key == null) {
 					employeeId = "";
@@ -156,8 +161,10 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					employeeId = "" + key;
 				}
 				if ((employeeId != null) && (employeeId.length() > 1)) {
+					//if we found an employee-id, use it
 					projectEmployee.setEmployeeId(Integer.parseInt(employeeId));
 				} else {
+					//try to insert using name & SSN
 					employeeId = "";
 					clientEmployeeDto.setIsCorpInd(0);
 					clientEmployeeDto.setSutaState("CA");
@@ -187,6 +194,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				projectEmployeeDto.setMessage("Employee not found");
 				return projectEmployeeDto;
 			} else {
+				//save or update Project Employee 
 				if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
 					String name = (String) this.projectEmployeeDao.checkProjectEmployeeExists(projectEmployeeDto.getProjectId(), projectEmployeeDto.getEmployeeId(), 
 							projectEmployeeDto.getContractId(), projectEmployeeDto.getContractUnionId(), projectEmployeeDto.getContractUnionScheduleId(), projectEmployeeDto.getWorkersCompensationType());
@@ -211,6 +219,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					boolean okToUpdate = true;
 					
 					if (projectEmployeeDto.getDeleted() == 1) {
+						//To check employee in use or not
 						String inUse = (String) this.projectEmployeeDao.checkEmployeeInUse(projectEmployeeDto.getProjectEmployeeId());
 						if ((inUse == null) || (inUse.length() == 0)) {
 							okToUpdate = true;
