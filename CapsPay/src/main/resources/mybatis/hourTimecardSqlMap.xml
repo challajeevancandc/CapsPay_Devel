@@ -196,23 +196,25 @@
 		        INNER JOIN CapsPay.pa_batch pb ON tch.batch_id = pb.batch_id
 		                                          AND pb.is_deleted = 0
 		        LEFT JOIN CapsPay.sys_security_user ssu ON ssu.security_user_id = tch.updated_by
-		        INNER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
+		        LEFT JOIN CapsPay.tc_timecard_header_adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
 		        LEFT JOIN CapsPay.Aa_Employee_Type emp_type ON emp_type.Employee_Type_Id = eor.Employee_Type_Id
 		WHERE   tch.batch_id = #{batchId}
-		        AND ( eme.last_name ${sign} #{lastName}
+<!-- 		        AND ( eme.last_name ${sign} #{lastName}
 		              OR ( eme.last_name = #{lastName} AND eme.first_name ${sign} #{firstName})
-		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn ${sign} #{ssn} )
+		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn ${sign} #{ssn} )   
 		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn}
 				    AND ISNULL(tch.Start_Of_Week, pb.work_start_date) ${sign} #{startOfWeek})
 		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn}
-				    AND COALESCE(tch.start_of_week, pb.work_start_date) = #{startOfWeek} AND tch.timecard_header_id ${sign} #{timecardHeaderId}))
+				    AND COALESCE(tch.start_of_week, pb.work_start_date) = #{startOfWeek} AND tch.timecard_header_id ${sign} #{timecardHeaderId})) -->
+				    AND tch.timecard_header_id ${sign} #{timecardHeaderId}
 		        AND tch.is_deleted = 0
 		        AND tch.timecard_type_id = 5
 		        AND tcha.is_negative_adjustment = 0
-		ORDER BY eme.last_name,
+		ORDER BY tch.timecard_header_id
+		<!-- eme.last_name,
 		        eme.first_name,
 		        eme.ssn,
-		        COALESCE(tch.start_of_week, pb.work_start_date)
+		        COALESCE(tch.start_of_week, pb.work_start_date) -->
 		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY     
 		
      </select>
@@ -453,8 +455,9 @@
      </select>
      
      <select id="getHourTimecardGrossList" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.HourTimecardGrossDto">
+			CapsPay.usp_get_hour_card_data #{timecardHeaderId}
 			
-			SELECT  DISTINCT
+			<!-- SELECT  DISTINCT
 			        pb.batch_id AS batchId,
 			        pb.batch_type AS batchType,
 			        tcg.timecard_header_id AS timecardHeaderId,
@@ -588,7 +591,7 @@
 			        AND tcg.timecard_header_id = #{timecardHeaderId}
 			ORDER BY tcd.work_start_date,
 			        pt.pay_type,
-			        tcg.scale; 
+			        tcg.scale;  -->
 		     
      </select>
     
