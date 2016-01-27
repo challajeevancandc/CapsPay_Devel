@@ -50,12 +50,14 @@
 		        t1.Update_Count AS updateCount,
 		        t1.Updated_On AS updateDatetime,
 		        t1.Updated_By AS updateUser,
+		        COALESCE(t4.user_id, '') AS userId,
 		        t2.Fringe_Type AS fringeType,
 		        t2.Fringe_Sub_Type AS fringeSubType
 		FROM    CapsPay.Fr_Fringe_Line t1
 		        INNER JOIN CapsPay.Fr_Fringe_Type t2 ON t1.Fr_Fringe_Type_Id = t2.Fr_Fringe_Type_Id
 		        INNER JOIN CapsPay.Fr_Fringe_Line_Detail t3 ON t3.Fr_Fringe_Line_Id = t1.Fr_Fringe_Line_Id
 		                                                       AND t3.Is_Deleted = 0
+		        LEFT OUTER JOIN capspay.sys_security_user t4 ON t1.updated_by = t4.security_user_id
 		WHERE   t1.Is_Deleted = 0
 		        AND t2.Is_Deleted = 0
 		        AND t1.Fr_Fringe_Rule_Id = #{fringeRuleId};

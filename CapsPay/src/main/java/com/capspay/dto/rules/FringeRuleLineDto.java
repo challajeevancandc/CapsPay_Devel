@@ -33,7 +33,7 @@ public class FringeRuleLineDto implements Serializable {
 	private Integer updateUser;
 	private String fringeType;
 	private String fringeSubType;
-	
+	private String userId;
 	
 	private Integer fringeLineDetailId;
 	private BigDecimal amount;
@@ -433,6 +433,14 @@ public class FringeRuleLineDto implements Serializable {
 
 	public void setTk10Value(String tk10Value) {
 		this.tk10Value = tk10Value;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

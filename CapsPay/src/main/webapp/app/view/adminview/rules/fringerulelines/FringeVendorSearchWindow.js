@@ -68,6 +68,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindo
 		autoScroll : true,
 		 title : 'Vendor Search Results',
 		columns : [ {
+			xtype : 'rownumberer',
+			width : 40
+		}, {
 			text : 'Vendor Id',
 			dataIndex : 'vendorId',
 			minWidth : 150,
