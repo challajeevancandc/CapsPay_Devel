@@ -240,6 +240,16 @@ AS
                                          AND inv.is_deleted = 0
                               FOR XML PATH('')), 1, 1, '') AS clientId,
                        STUFF((SELECT     DISTINCT
+                                         concat(proj.Project_Id, ',')
+                              FROM       CapsPay.cl_project proj
+                              INNER JOIN CapsPay.pa_batch pb ON pb.project_id = proj.project_id
+                                                                AND pb.is_deleted = 0
+                              INNER JOIN CapsPay.pr_invoice inv ON inv.invoice_id = pb.invoice_id
+                                                                   AND inv.is_deleted = 0
+                              WHERE      inv.invoice_group_id = tig.invoice_group_id
+                                         AND inv.is_deleted = 0
+                              FOR XML PATH('')), 1, 1, '') AS projectId,
+                       STUFF((SELECT     DISTINCT
                                          concat(cl.client_name, ',')
                               FROM       CapsPay.cl_client cl
                               INNER JOIN CapsPay.cl_project proj ON proj.client_id = cl.client_id
@@ -269,9 +279,10 @@ AS
                 --Result
                 SELECT          ofc.office_id AS officeId,
                                 ofc.office_abrev AS officeName,
-                                igbi.clientName AS clientName,
+                                LEFT(igbi.clientName,LEN(igbi.clientName)-1) AS clientName,
                                 igbi.clientId AS clientId,
-                                igbi.projectName AS projectName,
+                                LEFT(igbi.projectName,LEN(igbi.projectName)-1) AS projectName,
+						  igbi.projectId AS projectId,
                                 ig.invoice_group_id AS invoiceGroupId,
                                 igbi.invoiceList AS invoiceList,
                                 CASE
