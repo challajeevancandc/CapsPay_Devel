@@ -129,6 +129,7 @@ public class ProjectDto implements Serializable {
 	
 	private String userIdPrefix;
 	private String clientName;
+	private Integer isExternalUser;
 	
 	private String message;
 	
@@ -994,6 +995,14 @@ public class ProjectDto implements Serializable {
 
 	public void setClientName(String clientName) {
 		this.clientName = clientName;
+	}
+
+	public Integer getIsExternalUser() {
+		return isExternalUser;
+	}
+
+	public void setIsExternalUser(Integer isExternalUser) {
+		this.isExternalUser = isExternalUser;
 	}
 
 	public String getMessage() {
