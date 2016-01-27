@@ -128,6 +128,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                                     var hourcardDetail = Ext.decode(operation._response.responseText);
                                     me.hourcardHeaderDetail = hourcardDetail;
                                     if(hourcardDetail.message != "") {
+                                    	Ext.MessageBox.hide();
     									Helper.showMessage("Error", hourcardDetail.message, null , Ext.MessageBox.ERROR);
     								} else {
     									 if(hourcardDetail != undefined) {
@@ -140,8 +141,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	                                       }
 		                                       me.loadDetail(hourcardDetail);      	
     		                             }
+    									 Ext.MessageBox.hide();
     								}
-    								Ext.MessageBox.hide();
+    								
 	                           }
 			               });
 						
