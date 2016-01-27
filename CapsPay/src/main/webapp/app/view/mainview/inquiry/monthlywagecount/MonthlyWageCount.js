@@ -12,7 +12,8 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 			'CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountModel',
 			'CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCountController',
 			'CapsPay.view.common.CustomForm',
-			'Ext.grid.feature.Summary'
+			'Ext.grid.feature.Summary',
+			'CapsPay.model.inquiry.MonthlyWageCount'
 			],
 	controller : 'inquiry-monthlywagecount-viewctrl',
 	viewModel : {
@@ -31,6 +32,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 		xtype : 'customgrid',
 		region : 'center',
 		reference : 'monthlyWageCountGrid',
+		modelName : 'CapsPay.model.inquiry.MonthlyWageCount',
 		features: [{
 	        ftype: 'summary',
 	        dock: 'bottom'
