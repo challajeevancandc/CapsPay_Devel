@@ -966,6 +966,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.showTotals();
 					},
 					showTotals : function() {
+						var me = this;
 						// write code here to show totals
 						var totalWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow');
 						var totalGrid = Ext.ComponentQuery.query('#totalsGrid', totalWindow)[0];
