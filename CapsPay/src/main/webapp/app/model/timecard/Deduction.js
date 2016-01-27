@@ -127,6 +127,12 @@ Ext.define('CapsPay.model.timecard.Deduction', {
 	}, {
 		name : 'deleted',
 		type : 'int'
+	}, {
+		name : 'updateUser',
+		type : 'string'
+	}, {
+		name : 'updateDatetime',
+		type : 'string'
 	}
 	]
 
