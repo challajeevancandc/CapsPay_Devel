@@ -404,9 +404,9 @@ AS
                 SELECT          DISTINCT
                                 ofc.office_id AS officeId,
                                 ofc.office_abrev AS officeName,
-                                igbi.clientname AS clientName,
+                                LEFT(igbi.clientname,LEN(igbi.clientName)-1) AS clientName,
                                 igbi.clientid AS clientId,
-                                igbi.projectname AS projectName,
+                                LEFT(igbi.projectname,LEN(igbi.projectName)-1) AS projectName,
                                 ig.invoice_group_id AS invoiceGroupId,
                                 igbi.invoicelist AS invoiceList,
                                 igbi.batchlist AS batchList,
