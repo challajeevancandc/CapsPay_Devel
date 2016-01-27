@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionModel', 
 		},
 		deductionTypeComboList : {
 			fields : [ {name : 'deductionTypeId', type : 'int'}, {name : 'deductionType', type : 'string'}, {name : 'description', type : 'string'}, {name : 'isBillableDeduction', type : 'int'}],
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
@@ -33,6 +33,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionModel', 
 					type : 'json',
 					rootProperty : ''
 				}
+			},
+			listeners : {
+				load : 'onDeductionTypeLoad'
 			}
 		},
 		calculatedOnComboList : {
@@ -44,8 +47,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionModel', 
 				"calculatedOn" : "TG",
 				"calculatedOnDescription" : "Taxable Gross"
 			}, {
-				"calculatedOn" : "TG",
-				"calculatedOnDescription" : "Taxable Gross"
+				"calculatedOn" : "PG",
+				"calculatedOnDescription" : "Pensionable Gross"
 			}, {
 				"calculatedOn" : "SG",
 				"calculatedOnDescription" : "Scale Gross"

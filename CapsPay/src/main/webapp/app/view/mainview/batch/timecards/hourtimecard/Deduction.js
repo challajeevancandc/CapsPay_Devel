@@ -264,7 +264,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
-		reference : 'timecardDeductionWindowForm',
+		reference : 'timecardDeductionForm',
 		layout : 'anchor',
 		bodyPadding : 5,
 		tbar : [{
@@ -316,9 +316,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
+				allowBlank : false,
 				labelWidth : 120,
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'deductionTypeId',
+				displayField : 'deductionType',
 				queryMode : 'local',
 				fieldLabel : 'Type',
 				width : '35%',
@@ -335,8 +336,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 				xtype : 'displayfield',
 				fieldLabel : 'Description',
 				margin : '0 0 0 10',
-				width : '15%',
-				maxWidth : 100,
+				width : '65%',
+				maxWidth : 600,
 				reference : 'dspDescription',
 				name : 'description'
 			}]
@@ -352,6 +353,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 			items : [ {
 				xtype : 'combo',
 				selectOnFocus : true,
+				allowBlank : false,
 				fieldLabel : 'Calculate On',
 				valueField : 'calculatedOn',
 				displayField : 'calculatedOnDescription',
@@ -370,6 +372,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 			}, {
 				xtype : 'combo',
 				fieldLabel : 'Calculate By',
+				allowBlank : false,
 				valueField : 'calculatedBy',
 				displayField : 'calculatedByDescription',
 				queryMode : 'local',
@@ -385,6 +388,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Rate',
+				allowBlank : false,
 				margin : '0 0 0 10',
 				width : '25%',
 				maxWidth : 120,

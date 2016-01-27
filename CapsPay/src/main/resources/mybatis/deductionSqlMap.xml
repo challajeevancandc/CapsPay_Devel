@@ -22,8 +22,8 @@
 		        t1.Cap_Month_Amt AS capMonthAmt ,
 		        t1.Cap_Check_Amt AS capCheckAmt ,
 		        t1.Is_Union_Deduction AS isUnionDeduction , -->
-		        t1.Is_Billable_Deduction AS isBillableDeduction ,
-		       <!--  t1.Is_Deleted AS deleted ,
+		        t1.Is_Billable_Deduction AS isBillableDeduction 
+		       <!--  ,t1.Is_Deleted AS deleted ,
 		        t1.Update_Count AS updateCount ,
 		        t1.Updated_On AS updateDatetime ,
 		        t1.Updated_By AS updateUser ,
