@@ -104,7 +104,7 @@ AS
                            AND (@p_Pay_Date_From IS NULL
                                  OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
                            AND (@p_Ig_Status IS NULL
-                                 OR (@p_show_active = 0 AND ig.Is_Sent_To_Accounting=0
+                                 OR (@p_show_active = 1 AND ig.Is_Sent_To_Accounting=0
                                  AND iif(ig.is_checks_printed = 1,IIF(ig.is_on_hold = 1, ig.[status] + '-cp(H)', ig.[status] + '-cp'), ig.[status]) = @p_Ig_Status))
                            AND (@p_batch_type IS NULL
                                  OR pb.batch_type = @p_batch_type)
@@ -147,7 +147,7 @@ AS
                            AND (@p_Pay_Date_From IS NULL
                                  OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
                            AND (@p_Ig_Status IS NULL
-                                 OR (@p_show_active = 0 AND ig.Is_Sent_To_Accounting=0
+                                 OR (@p_show_active = 1 AND ig.Is_Sent_To_Accounting=0
                                  AND iif(ig.is_checks_printed = 1,IIF(ig.is_on_hold = 1, ig.[status] + '-cp(H)', ig.[status] + '-cp'), ig.[status]) = @p_Ig_Status))
                            AND (@p_batch_type IS NULL
                                  OR pb.batch_type = @p_batch_type)
