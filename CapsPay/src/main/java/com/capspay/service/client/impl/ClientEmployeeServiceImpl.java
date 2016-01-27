@@ -3,6 +3,9 @@ package com.capspay.service.client.impl;
 import java.util.Date;
 import java.util.List;
 
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -26,9 +29,19 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 	private ClientEmployeeDao clientEmployeeDao;
 
 	@Override
-	public List<ClientEmployeeDto> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) throws Exception {
+	public List<ClientEmployeeDto> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, String filterParam) throws Exception {
 		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
 		try {
+			if (filterParam != null && !filterParam.isEmpty()) {
+				JSONParser parser = new JSONParser();
+				JSONArray filter = (JSONArray) parser.parse(filterParam);
+				JSONObject object = (JSONObject) filter.get(0);
+				if (object.get("value") != null) {
+					filterParam = "AND t1.last_name LIKE '%" + object.get("value").toString() + "%'";
+				} else {
+					filterParam = null;
+				}
+			}
 			return this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -89,7 +102,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 			throw e;
 		}
 	}
-
+	
 	public void setClientEmployeeDao(ClientEmployeeDao clientEmployeeDao) {
 		this.clientEmployeeDao = clientEmployeeDao;
 	}

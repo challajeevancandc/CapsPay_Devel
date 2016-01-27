@@ -6,7 +6,6 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -29,20 +28,20 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 	
 	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<ClientEmployeeDto>> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) throws Exception {
+	ResponseList<List<ClientEmployeeDto>> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filter) throws Exception {
 		logger.info("ClientEmployeeController -> getClientEmployeeList");
-		List<ClientEmployeeDto> clientEmployeeDtoList = this.clientEmployeeService.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
+		List<ClientEmployeeDto> clientEmployeeDtoList = this.clientEmployeeService.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filter);
 		totalNumberOfRecords = this.clientEmployeeService.getTotalClientEmployees(clientId, lastName);		
 		ResponseList<List<ClientEmployeeDto>> response = new ResponseList<List<ClientEmployeeDto>>(clientEmployeeDtoList, totalNumberOfRecords, true);
 		return response;
 	}
 	
-	@RequestMapping(value = "/clientEmployeeController/saveOrUpdateClientEmployee", method = RequestMethod.POST, headers = "Accept=application/json")
+	/*@RequestMapping(value = "/clientEmployeeController/saveOrUpdateClientEmployee", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ClientEmployeeDto saveOrUpdateClientEmployee(@RequestBody ClientEmployeeDto clientEmployeeDto) throws Exception {
 		logger.info("ClientEmployeeController -> saveOrUpdateClientEmployee");
 		return this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
-	}
+	}*/
 
 	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeSearchList", method = RequestMethod.GET)
 	public @ResponseBody
