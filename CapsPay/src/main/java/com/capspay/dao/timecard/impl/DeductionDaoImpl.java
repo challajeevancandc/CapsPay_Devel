@@ -1,7 +1,9 @@
 package com.capspay.dao.timecard.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -13,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.DeductionDao;
+import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.timecard.DeductionDto;
 
 @Repository
@@ -34,6 +37,17 @@ public class DeductionDaoImpl implements DeductionDao {
 		return deductionList;
 	}
 	
+	@Override
+	public List<DeductionTypeComboDto> getTimecardDeductionTypeComboList(String deductionTypeSearch, Integer isBillableDeduction) {
+		logger.info("DeductionDaoImpl -> getTimecardDeductionTypeComboList");
+		List<DeductionTypeComboDto> deductionTypeList = new ArrayList<DeductionTypeComboDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("deductionTypeSearch", deductionTypeSearch);
+		params.put("isBillableDeduction", isBillableDeduction);
+		deductionTypeList = sessionTemplate.selectList("deductionSqlMap.getTimecardDeductionTypeComboList", params);
+		return deductionTypeList;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -42,4 +56,5 @@ public class DeductionDaoImpl implements DeductionDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	
 }

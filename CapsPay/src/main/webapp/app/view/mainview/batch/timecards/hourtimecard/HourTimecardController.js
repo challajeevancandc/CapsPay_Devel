@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						
 						me.lookupReference('employeeTypeField').setValue(hourcardDetail.employeeTypeName);
 																		
-						if(hourcardDetail.employeeTypeName.indexOf('CORP') >= 0 ) {
+						if(!Ext.isEmpty(hourcardDetail.employeeTypeName) && hourcardDetail.employeeTypeName.indexOf('CORP') >= 0 ) {
 							me.lookupReference('corporationNameField').show();
 							var corporationName = hourcardDetail.corporationName;
 							if(corporationName == null) {
@@ -882,12 +882,70 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onViewDeductionsBtnClick : function() {
 						var me = this;
+						var deductionView = null;
 						if(me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.timecardHeaderId != null && me.hourcardHeaderDetail.timecardHeaderId >= 0) {
-							var deductionView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction');
+							deductionView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction');
+							deductionView.getController().hourcardController = me;
 							deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.timecardHeaderId;
+							deductionView.getController().batchStatus = me.hourcardHeaderDetail.batchStatus;
+							var expDate = me.getLastWorkedDate();
+							if (expDate == null) {
+								expDate = me.hourcardHeaderDetail.workStartWeek;
+							}
+							deductionView.getController().defaultDeductionDate = expDate;
 							deductionView.getController().getDeductionList(me.hourcardHeaderDetail.timecardHeaderId);
+							if (me.isOpen(me.hourcardHeaderDetail.batchStatus)) {
+								deductionView.getController().lookupReference('clearButton').enable();
+								deductionView.getController().lookupReference('saveButton').enable();
+							}
+							else {
+								deductionView.getController().lookupReference('clearButton').disable();
+								deductionView.getController().lookupReference('saveButton').disable();
+							}
+						}
+						else {
+							deductionView.getController().lookupReference('clearButton').enable();
+							deductionView.getController().lookupReference('saveButton').enable();
 						}
 					},
+					getLastWorkedDate : function() {
+						var me = this;
+						if(me.lookupReference('hourcardGrid').getStore().getCount() == 0) {
+							return null;
+						}
+						return me.lookupReference('hourcardGrid').getStore().last().data.workEndDate;
+					},
+					
+					/*
+					 * returns true if the passed status is 'Open'
+					 */
+		
+					isOpen : function() {
+						var me = this;
+						if ((Permission.isUserAuthorized("PcWorkBatch" , null) ? "1" : "0") == "0") {
+							return false;
+						}
+						
+						var isOpen = false;
+						var status = "";
+						var isNegativeAdjustment = false;
+						var isEtcBatch = false;
+						if(me.hourcardHeaderDetail != null) {
+							status = me.hourcardHeaderDetail.batchStatus;
+					    	isNegativeAdjustment = me.hourcardHeaderDetail.isNegativeAdjustment;
+					    	isEtcBatch = me.hourcardHeaderDetail.isEtcBatch == 1 ? true : false;
+						} else {
+							status = me.hourcardHeaderDetail.batchStatus;
+						     //If the pay amount for the PcPayCardGross is negative
+						    isNegativeAdjustment = me.hourcardHeaderDetail.isNegativeAdjustment == 1 ? true : false;
+						}
+						
+						if((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isClientUser() && ((isEtcBatch == false && status.toLowerCase() == 'submitted') ||  status.toLowerCase() == 'inreview' )  )) && (!isNegativeAdjustment)) {
+							 isOpen = true;
+						}
+						return isOpen;
+					},
+					
 					onCloseBtnClick : function() {
 						var me = this;
 						me.getView().destroy();

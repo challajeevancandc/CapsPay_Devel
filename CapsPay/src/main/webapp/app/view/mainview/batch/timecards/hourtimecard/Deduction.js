@@ -97,7 +97,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 			dataIndex : 'calculatedOn',
 			renderer : function(value, metaData, record) {
 				var calculatedOn = record.get('calculatedOn');
-				return (calculatedOn== null || Ext.isEmpty(calculatedOn)) ? "" : record.get('calculatedOnDescription');
+				return (calculatedOn== null || Ext.isEmpty(calculatedOn)) ? "" : calculatedOn;
 			}
 		}, {
 			text : 'Calc By',
@@ -106,22 +106,25 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 			dataIndex : 'calculatedBy',
 			renderer : function(value, metaData, record) {
 				var calculatedBy = record.get('calculatedBy');
-				return (calculatedBy== null || Ext.isEmpty(calculatedBy)) ? "" : record.get('calculatedByDescription');
+				return (calculatedBy== null || Ext.isEmpty(calculatedBy)) ? "" : calculatedBy;
 			}
 		}, {
 			text : 'Calc Rate',
 			minWidth : 100,
 			flex : 1,
+			renderer : Ext.util.Format.numberRenderer('0.0000'),
 			dataIndex : 'calculatedRate'
 		}, {
-			text : 'Calculated Om',
+			text : 'Calculated On',
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'calculateOn'
+			renderer : Ext.util.Format.numberRenderer('0.0000'),
+			dataIndex : 'amountCalculatedOn'
 		}, {
 			text : 'Amount',
 			minWidth : 100,
 			flex : 1,
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'amount'
 		}, {
 			text : 'Note',
@@ -137,6 +140,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 			text : 'Billable',
 			hidden : true,
 			minWidth : 100,
+			renderer : function(value) {
+				return value == 1 ? 'Yes' : 'No';
+			},
 			dataIndex : 'isBillableDeduction'
 		}, {
 			text : 'Not Taken',
@@ -171,51 +177,61 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 			text : 'TK1 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'tk1Column',
 			dataIndex : 'tk1Value'
 		}, {
 			text : 'TK2 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'tk2Column',
 			dataIndex : 'tk2Value'
 		}, {
 			text : 'TK3 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'tk3Column',
 			dataIndex : 'tk3Value'
 		}, {
 			text : 'TK4 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'tk4Column',
 			dataIndex : 'tk4Value'
 		}, {
 			text : 'TK5 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'tk5Column',
 			dataIndex : 'tk5Value'
 		}, {
 			text : 'TK6 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'tk6Column',
 			dataIndex : 'tk6Value'
 		}, {
 			text : 'TK7 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'tk7Column',
 			dataIndex : 'tk7Value'
 		}, {
 			text : 'TK8 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'tk8Column',
 			dataIndex : 'tk8Value'
 		}, {
 			text : 'TK9 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'tk9Column',
 			dataIndex : 'tk9Value'
 		}, {
 			text : 'TK10 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'tk10Column',
 			dataIndex : 'tk10Value'
 		}, {
 			text : 'Client Prod Job Number Id',
@@ -230,6 +246,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 		}],
 		bind : {
 			store : '{timecardDeductionList}'
+		},
+		listeners : {
+			itemclick : 'onDeductionSelect'
 		},
 		flex : 1
 	}, {
@@ -251,14 +270,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 		tbar : [{
 			xtype : 'button',
 			text : 'Clear',
+			reference : 'clearButton',
 			handler : 'onClearBtnClick'
 		},{
 			xtype : 'button',
 			text : 'Save',
+			reference : 'saveButton',
 			handler : 'onSaveBtnClick'
 		},{
 			xtype : 'button',
 			text : 'Delete',
+			reference : 'deleteButton',
 			handler : 'onDeleteBtnClick'
 		},{
 			xtype : 'button',
@@ -279,7 +301,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 //				labelAlign : 'top',
 				margin : '0 0 0 0'
 			},
-			items : [ {
+			items : [{
+				xtype : 'datefield',
+				reference : 'deductionDateField',
+				format : 'Y-m-d',
+				name : 'deductionDate',
+				hidden : true
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Type',
+				reference : 'deductionTypeCodeField',
+				submitValue : false,
+				hidden : true
+			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				labelWidth : 120,
@@ -289,9 +323,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 				fieldLabel : 'Type',
 				width : '35%',
 				maxWidth : 250,
+				reference : 'deductionTypeCombo',
 				name : 'deductionTypeId',
 				bind : {
 					store : '{deductionTypeComboList}'
+				},
+				listeners : {
+					select : 'onDeductionTypeSelect'
 				}
 			}, {
 				xtype : 'displayfield',
@@ -315,27 +353,32 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Calculate On',
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'calculatedOn',
+				displayField : 'calculatedOnDescription',
 				queryMode : 'local',
 				width : '35%',
 				maxWidth : 250,
 				name : 'calculatedOn',
+				reference : 'calculatedOnCombo',
 				labelWidth : 120,
 				bind : {
 					store : '{calculatedOnComboList}'
+				},
+				listeners : {
+					select : 'onCalculateOnSelect'
 				}
 			}, {
 				xtype : 'combo',
 				fieldLabel : 'Calculate By',
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'calculatedBy',
+				displayField : 'calculatedByDescription',
 				queryMode : 'local',
 				margin : '0 0 0 10',
 				width : '25%',
 				maxWidth : 200,
 				labelWidth : 80,
 				name : 'calculatedBy',
+				reference : 'calculatedByCombo',
 				bind : {
 					store : '{calculatedByComboList}'
 				}
@@ -346,19 +389,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 				width : '25%',
 				maxWidth : 120,
 				labelWidth : 50,
-				decimalPrecision : 6,
+				decimalPrecision : 4,
 				maxLength : 14,
-				name : 'rate'
+				maxValue : 999999999,
+				reference : 'rateField',
+				name : 'calculatedRate'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Calculated On',
 				margin : '0 0 0 10',
-				decimalPrecision : 6,
+				decimalPrecision : 4,
 				width : '25%',
 				maxWidth : 150,
 				labelWidth : 80,
 				maxValue : 999999999,
 				maxLength : 14,
+				readOnly : true,
+				name : 'amountCalculatedOn',
 				value : '0.00'
 			} ,{
 				xtype : 'customnumberfield',
@@ -371,6 +418,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 				labelWidth : 50,
 				value : '0.00',
 				maxLength : 13,
+				readOnly : true,
+				reference : 'amountField',
 				name : 'amount'
 			}]
 		},
@@ -385,11 +434,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 			},
 			items : [ {
 				xtype : 'displayfield',
-				fieldLabel : 'Billiable Deduction',
+				fieldLabel : 'Billable Deduction',
 				width : '35%',
 				labelWidth : 120,
 				maxWidth : 250,
-				name : 'billiable'
+				reference : 'billableDeduction',
+				name : 'isBillableDeduction'
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Is Not Taken',
@@ -405,27 +455,39 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 				labelWidth : 90,
 				width : '25%',
 				maxWidth : 120,
-				name : 'isZeroNetCheck'
+				name : 'isZeroNet',
+				reference : 'zeroNetCheckBox',
+				listeners : {
+					change : 'onZeroNetChange'
+				}
 			},{
 				xtype : 'combo',
 				fieldLabel : 'Client Prod Job Num',
-				valueField : 'id',
-				displayField : 'value',
-				queryMode : 'local',
 				margin : '0 0 0 10',
 				labelWidth : 120,
-				//width : '25%',
+				reference : 'clientProdjobNumberCombo',
 				maxWidth : 250,
-				name : 'clientProdjobNumber',
 				bind : {
 					store : '{clientProdJobNumberComboList}'
-				}
+				},
+				valueField : 'clientProductionJobNumberId',
+				displayField : 'productionJobNumber',
+				tpl: Ext.create('Ext.XTemplate',
+		                  '<tpl for=".">',
+		                   '<div class="x-boundlist-item">',
+		                     '{productionJobNumber} - {description}',
+		                   '</div>',
+		                  '</tpl>'
+				),
+				queryMode : 'local',
+				name : 'clientProdJobNumberId'
 			}]
 		}, 
 		{
 			xtype : 'fieldset',
 			width : 500,
 			title : 'Tracking keys',
+			reference : 'trackingKeysFieldSet',
 			layout : 'vbox',
 			items : [{
 				xtype : 'fieldcontainer',
@@ -439,23 +501,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 				items : [{
 					xtype : 'textfield',
 					fieldLabel : 'TK1',
-					name : 'tk1'
+					reference : 'tk1Name',
+					name : 'tk1Value'
 				},{
 					xtype : 'textfield',
 					fieldLabel : 'TK2',
-					name : 'tk2'
+					reference : 'tk2Name',
+					name : 'tk2Value'
 				},{
 					xtype : 'textfield',
 					fieldLabel : 'TK3',
-					name : 'tk3'
+					reference : 'tk3Name',
+					name : 'tk3Value'
 				},{
 					xtype : 'textfield',
 					fieldLabel : 'TK4',
-					name : 'tk4'
+					reference : 'tk4Name',
+					name : 'tk4Value'
 				},{
 					xtype : 'textfield',
 					fieldLabel : 'TK5',
-					name : 'tk5'
+					reference : 'tk5Name',
+					name : 'tk5Value'
 				}]
 			},{
 				xtype : 'fieldcontainer',
@@ -469,23 +536,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 				items : [{
 					xtype : 'textfield',
 					fieldLabel : 'TK6',
-					name : 'tk6'
+					reference : 'tk6Name',
+					name : 'tk6Value'
 				},{
 					xtype : 'textfield',
 					fieldLabel : 'TK7',
-					name : 'tk7'
+					reference : 'tk7Name',
+					name : 'tk7Value'
 				},{
 					xtype : 'textfield',
 					fieldLabel : 'TK8',
-					name : 'tk8'
+					reference : 'tk8Name',
+					name : 'tk8Value'
 				},{
 					xtype : 'textfield',
 					fieldLabel : 'TK9',
-					name : 'tk9'
+					reference : 'tk9Name',
+					name : 'tk9Value'
 				},{
 					xtype : 'textfield',
 					fieldLabel : 'TK10',
-					name : 'tk10'
+					reference : 'tk10Name',
+					name : 'tk10Value'
 				}]
 			}]
 		},
@@ -565,7 +637,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 				width : '65%',
 				maxWidth : 400,
 				reference : 'txtVendorName',
-				name : 'vendor Name'
+				name : 'vendorName'
 			}]
 		},
 		{
@@ -602,5 +674,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction', {
 		]
 	}
 
-	]
+	],
+	listeners : {
+		afterrender : 'onDeductionViewRender'
+	}
 });

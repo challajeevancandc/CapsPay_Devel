@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.DeductionDao;
+import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.service.timecard.DeductionService;
 
@@ -35,9 +36,22 @@ public class DeductionServiceImpl implements DeductionService {
 		}
 	}
 	
+	@Override
+	public List<DeductionTypeComboDto> getTimecardDeductionTypeComboList(String deductionTypeSearch, Integer isBillableDeduction) throws Exception {
+		logger.info("DeductionServiceImpl -> getTimecardDeductionTypeComboList");
+		List<DeductionTypeComboDto> deductionTypeDtoList = new ArrayList<DeductionTypeComboDto>();
+		try {
+			deductionTypeDtoList = deductionDao.getTimecardDeductionTypeComboList(deductionTypeSearch, isBillableDeduction);		
+			return deductionTypeDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 	
 	public void setDeductionDao(DeductionDao deductionDao) {
 		this.deductionDao = deductionDao;
 	}
 
+	
 }

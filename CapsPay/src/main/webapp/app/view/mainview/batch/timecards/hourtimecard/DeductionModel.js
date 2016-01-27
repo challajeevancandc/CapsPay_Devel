@@ -23,64 +23,67 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionModel', 
 			}
 		},
 		deductionTypeComboList : {
-			fields : [ 'empSearch', 'empSearchParam' ],
+			fields : [ {name : 'deductionTypeId', type : 'int'}, {name : 'deductionType', type : 'string'}, {name : 'description', type : 'string'}, {name : 'isBillableDeduction', type : 'int'}],
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'deductionController/getTimecardDeductionTypeComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		calculatedOnComboList : {
+			fields : [ 'calculatedOn', 'calculatedOnDescription' ],
 			data : [ {
-				"empSearch" : "employeeId",
-				"empSearchParam" : "Employee#"
+				"calculatedOn" : "G",
+				"calculatedOnDescription" : "Gross"
 			}, {
-				"empSearch" : "SSN",
-				"empSearchParam" : "SSN#"
+				"calculatedOn" : "TG",
+				"calculatedOnDescription" : "Taxable Gross"
 			}, {
-				"empSearch" : "SSN4LastName",
-				"empSearchParam" : "Last 4 of SSN# + Last Name"
+				"calculatedOn" : "TG",
+				"calculatedOnDescription" : "Taxable Gross"
 			}, {
-				"empSearch" : "Names",
-				"empSearchParam" : "Last Name, First Name"
+				"calculatedOn" : "SG",
+				"calculatedOnDescription" : "Scale Gross"
 			}, {
-				"empSearch" : "Phone",
-				"empSearchParam" : "Phone"
+				"calculatedOn" : "STG",
+				"calculatedOnDescription" : "Straight Time Gross"
 			}, {
-				"empSearch" : "Corp",
-				"empSearchParam" : "Corporation name"
+				"calculatedOn" : "STH",
+				"calculatedOnDescription" : "Straight Time Hours"
 			}, {
-				"empSearch" : "CorpFedId",
-				"empSearchParam" : "Corporation Federal ID"
+				"calculatedOn" : "H",
+				"calculatedOnDescription" : "Hours"
+			}, {
+				"calculatedOn" : "D",
+				"calculatedOnDescription" : "Day"
+			}, {
+				"calculatedOn" : "F",
+				"calculatedOnDescription" : "Flat"
 			}
 			]
 		},
-		calculatedOnComboList : {
-			model : 'CapsPay.model.eor.EorEmployee',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'commonController/getEmployeeList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
 		calculatedByComboList : {
-			model : 'CapsPay.model.eor.EorEmployee',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'commonController/getEmployeeList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
+			fields : [ 'calculatedBy', 'calculatedByDescription' ],
+			data : [ {
+				"calculatedBy" : "P",
+				"calculatedByDescription" : "Percentage"
+			}, {
+				"calculatedBy" : "F",
+				"calculatedByDescription" : "Flat"
 			}
+			]
 		},
 		clientProdJobNumberComboList : {
-			model : 'CapsPay.model.eor.EorEmployee',
+			model : 'CapsPay.model.client.ClientProdJobNumber',
 			autoLoad : false,
-			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getEmployeeList',
+				url : 'clientProdJobNumberController/getClientProdJobNumberComboListForTimecard',
 				reader : {
 					type : 'json',
 					rootProperty : ''

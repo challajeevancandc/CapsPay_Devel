@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.service.timecard.DeductionService;
 
@@ -31,6 +32,19 @@ public class DeductionController extends ErrorHandlingController  {
 		try {
 			deductionDtoList = deductionService.getTimecardDeductionList(timecardHeaderId);
 			return deductionDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/deductionController/getTimecardDeductionTypeComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<DeductionTypeComboDto> getTimecardDeductionTypeComboList(String deductionTypeSearch, Integer isBillableDeduction) throws Exception {
+		logger.info("DeductionController -> getTimecardDeductionTypeComboList");
+		List<DeductionTypeComboDto> deductionComboDtoList = new ArrayList<DeductionTypeComboDto>();
+		try {
+			deductionComboDtoList = deductionService.getTimecardDeductionTypeComboList(deductionTypeSearch, isBillableDeduction );
+			return deductionComboDtoList;
 		} catch (Exception e) {
 			throw e;
 		}
