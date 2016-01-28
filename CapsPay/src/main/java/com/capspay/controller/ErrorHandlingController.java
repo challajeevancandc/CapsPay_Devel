@@ -10,6 +10,7 @@ public class ErrorHandlingController {
 	@ResponseBody
 	@ResponseStatus(value = HttpStatus.BAD_REQUEST)
 	public String handleException(Exception e) {
+		e.printStackTrace();
 	    return e.getMessage();
 	}
 

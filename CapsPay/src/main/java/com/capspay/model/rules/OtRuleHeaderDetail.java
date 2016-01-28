@@ -18,7 +18,7 @@ public class OtRuleHeaderDetail implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Hg_Ot_Rule_Detail_Id")
+	@Column(name = "Ot_Rule_Detail_Id")
 	private Integer otRuleDetailId;
 
 	@Column(name = "Hg_Ot_Rule_Header_Id")

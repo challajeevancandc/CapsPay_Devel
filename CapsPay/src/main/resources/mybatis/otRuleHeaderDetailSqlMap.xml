@@ -6,8 +6,8 @@
     
      <select id="getOtRuleHeader" parameterType="java.util.Map" resultType="com.capspay.dto.rules.OtRuleHeaderDto">
 		SELECT 
-			t1.hg_ot_rule_header_id AS otRuleHeaderId,
-			t1.hg_ot_rule_id AS otRuleId,
+			t1.ot_rule_header_id AS otRuleHeaderId,
+			t1.ot_rule_id AS otRuleId,
 			t1.rule_long_day_id AS otRuleLongDayId,
 			t1.effective_date AS effectiveDate,
 			t1.wk_tot_1x AS weekTotal1x,
@@ -29,18 +29,18 @@
 			t1.updated_by AS updateUser
 		FROM   CapsPay.Hg_Ot_Rule_Header t1
 		WHERE  t1.is_deleted = 0
-		       AND t1.hg_ot_rule_id = #{otRuleId}  
+		       AND t1.ot_rule_id = #{otRuleId}  
 		       AND t1.effective_date = <![CDATA[ (SELECT MAX(effective_date)
 		                                FROM   CapsPay.Hg_Ot_Rule_Header
-		                                WHERE  hg_ot_rule_id = #{otRuleId}
+		                                WHERE  ot_rule_id = #{otRuleId}
 		                                       AND is_deleted = 0
 		                                       AND effective_date <= #{effectiveDate}) ]]>
     </select>
     
     <select id="getOtRuleHeaderDetails" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.OtRuleHeaderDetailDto">
 		SELECT 
-			hg_ot_rule_detail_id AS otRuleDetailId,
-			t1.hg_ot_rule_header_id AS otRuleHeaderId,
+			ot_rule_detail_id AS otRuleDetailId,
+			t1.ot_rule_header_id AS otRuleHeaderId,
 			t1.day_code AS dayCode,
 			t1.r1_100x AS r1100x,
 			t1.r2_150x AS r2150x,
@@ -71,7 +71,7 @@
 			t1.is_multi_gold_time_rule AS hasMultiGoldTimeRule
 		FROM   capspay.hg_ot_rule_detail t1
 		WHERE  t1.is_deleted = 0
-		       AND t1.hg_ot_rule_header_id = #{otRuleHeaderId}
+		       AND t1.ot_rule_header_id = #{otRuleHeaderId}
 		ORDER BY t1.day_code
     </select>
 </mapper>

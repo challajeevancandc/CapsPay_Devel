@@ -13,7 +13,10 @@ public class OtRuleHeaderDto implements Serializable {
 	private Integer otRuleId;
 	private Integer otRuleLongDayId;
 	private String effectiveDate;
+	
+	// week OT after
 	private BigDecimal weekTotal1x;
+	
 	private String weekTotalCalcMethod;
 	private String ruleCalcMethod;
 	private Integer otCalcElapsed;
