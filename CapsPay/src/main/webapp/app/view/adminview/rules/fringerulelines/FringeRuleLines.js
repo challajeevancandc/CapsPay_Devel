@@ -254,12 +254,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			reference : 'tk10Column',
 			dataIndex : 'tk10Value'
 		},{
-			text : 'Update User',
-			minWidth : 130,
-			hidden : true,
-			flex : 1,
-			dataIndex : 'updateUser'
-		}, {
 			text : 'updateDateTime',
 			minWidth : 130,
 			hidden : true,
