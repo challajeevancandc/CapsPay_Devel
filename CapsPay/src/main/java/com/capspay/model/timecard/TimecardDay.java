@@ -352,7 +352,7 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Sick_Or_Vacation_Hrs")
 	private BigDecimal sickOrVacationHours;
 
-	@Column(name = "Hg_Ot_Rule_Id")
+	@Column(name = "Ot_Rule_Id")
 	private Integer otRuleId;
 
 	@Column(name = "Meal_Penalty_Id")

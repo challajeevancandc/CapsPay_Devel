@@ -22,7 +22,7 @@ public class OtRuleAssignment implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Hg_Ot_Rule_Assignment_Id")
+	@Column(name = "Ot_Rule_Assignment_Id")
 	private Integer otRuleAssignmentId;
 
 	@Column(name = "Contract_Id")
@@ -79,7 +79,7 @@ public class OtRuleAssignment implements Serializable {
 	@Column(name = "Work_Status_Desc")
 	private String workStatusDescription;
 
-	@Column(name = "Hg_Ot_Rule_Id")
+	@Column(name = "Ot_Rule_Id")
 	private Integer otRuleId;
 
 	@Column(name = "Is_Deleted")
