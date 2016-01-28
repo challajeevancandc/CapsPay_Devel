@@ -9,6 +9,7 @@ CREATE PROCEDURE CapsPay.usp_prev_next_hour_card_data (@p_batch_id           BIG
                                                        @p_show_errors        BIT,
                                                        @p_show_notes         BIT,
                                                        @p_order_by           VARCHAR(100),
+											@p_is_client_user BIT,
 											@p_PageOffset		  INT,
 											@p_PageLimit		  INT,
                                                        @p_move               SMALLINT) -- -2 First, 2 Last, -1 Prev, 1 Next
@@ -62,6 +63,7 @@ AS
         @p_show_errors=@p_show_errors,
         @p_show_notes=@p_show_notes,
         @p_order_by=@p_order_by,
+	   @p_is_client_user=@p_is_client_user,
         @p_PageOffset=@p_PageOffset,
         @p_PageLimit=@p_PageLimit
 
