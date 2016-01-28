@@ -36,6 +36,7 @@
 		        t3.Cap_Episode AS capEpisode,
 		        t3.Cap_Project AS capProject,
 		        t3.Cap_Annual AS capAnnual,
+		        t3.cap_annual_per_client AS capAnnualPerClient,
 		        t3.Tk1_Val AS tk1Value,
 		        t3.Tk2_Val AS tk2Value,
 		        t3.Tk3_Val AS tk3Value,

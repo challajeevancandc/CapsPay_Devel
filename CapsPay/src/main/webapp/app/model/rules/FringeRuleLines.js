@@ -160,6 +160,10 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 				type : 'float'
 			},
 			{
+				name : 'capAnnualPerClient',
+				type : 'float'
+			},
+			{
 				name : 'tk1Value',
 				type : 'string'
 			},

@@ -3,6 +3,7 @@ package com.capspay.dto.rules;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 public class FringeRuleLineDto implements Serializable {
 
@@ -46,6 +47,7 @@ public class FringeRuleLineDto implements Serializable {
 	private BigDecimal capEpisode;
 	private BigDecimal capProject;
 	private BigDecimal capAnnual;
+	private BigDecimal capAnnualPerClient;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
@@ -57,7 +59,7 @@ public class FringeRuleLineDto implements Serializable {
 	private String tk9Value;
 	private String tk10Value;
 	
-	FringeRuleLineDetailDto fringeRuleLineDetailDto;
+	private List<FringeRuleLineDetailDto> fringeRuleLineDetailDto;
 
 	public Integer getFringeLineId() {
 		return fringeLineId;
@@ -243,11 +245,12 @@ public class FringeRuleLineDto implements Serializable {
 		this.fringeSubType = fringeSubType;
 	}
 
-	public FringeRuleLineDetailDto getFringeRuleLineDetailDto() {
+	public List<FringeRuleLineDetailDto> getFringeRuleLineDetailDto() {
 		return fringeRuleLineDetailDto;
 	}
 
-	public void setFringeRuleLineDetailDto(FringeRuleLineDetailDto fringeRuleLineDetailDto) {
+	public void setFringeRuleLineDetailDto(
+			List<FringeRuleLineDetailDto> fringeRuleLineDetailDto) {
 		this.fringeRuleLineDetailDto = fringeRuleLineDetailDto;
 	}
 
@@ -353,6 +356,14 @@ public class FringeRuleLineDto implements Serializable {
 
 	public void setCapAnnual(BigDecimal capAnnual) {
 		this.capAnnual = capAnnual;
+	}
+
+	public BigDecimal getCapAnnualPerClient() {
+		return capAnnualPerClient;
+	}
+
+	public void setCapAnnualPerClient(BigDecimal capAnnualPerClient) {
+		this.capAnnualPerClient = capAnnualPerClient;
 	}
 
 	public String getTk1Value() {

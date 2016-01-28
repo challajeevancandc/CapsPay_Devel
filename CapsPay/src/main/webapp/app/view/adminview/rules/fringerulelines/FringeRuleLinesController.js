@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 				if(success){
 					if(records.length > 0){
 						//load change of day rule detail
-						me.fetchFringeRuleLineDetail(selectedRecord.get('fringeLineId'),me.lookupReference('effectiveDate').getRawValue());
+						me.fetchFringeRuleLineDetail(selectedRecord.get('fringeLineId'),null);
 					}
 				}
 			});
@@ -216,6 +216,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		fringeRuleLine.capEpisode = fringeRuleLineDetails.capEpisode;
 		fringeRuleLine.capProject = fringeRuleLineDetails.capProject;
 		fringeRuleLine.capAnnual = fringeRuleLineDetails.capAnnual;
+		fringeRuleLine.capAnnualPerClient = fringeRuleLineDetails.capAnnualPerClient;
 		
 		fringeRuleLine.tk1Value = fringeRuleLineDetails.tk1Value;
 		fringeRuleLine.tk2Value = fringeRuleLineDetails.tk2Value;
@@ -233,7 +234,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var expiryDate = me.lookupReference('expiryDate').getRawValue();
 		fringeRuleLineDetails.effectiveDate = effectiveDate;
 		fringeRuleLineDetails.expiryDate = expiryDate;
-		fringeRuleLine.fringeRuleLineDetailDto = fringeRuleLineDetails;
+		var fringeRuleLineDetailsList = [];
+		fringeRuleLineDetailsList.push(fringeRuleLineDetails);
+		fringeRuleLine.fringeRuleLineDetailDto = fringeRuleLineDetailsList;
 		me.formFieldValues = fringeRuleLine;
 		return me.formFieldValues;
 	},
