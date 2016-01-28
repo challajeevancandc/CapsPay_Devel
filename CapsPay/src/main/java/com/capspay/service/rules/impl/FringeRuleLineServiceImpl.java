@@ -101,20 +101,25 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 				fringeRuleLine.setDeleted(0);
 			}
 			fringeRuleLine = fringeRuleLineDao.saveOrUpdateFringeRuleLine(fringeRuleLine);
-			if (fringeRuleLineDto.getFringeRuleLineDetailDto() != null) {
-				FringeRuleLineDetail fringeRuleLineDetail = new FringeRuleLineDetail();
-				BeanUtils.copyProperties(fringeRuleLineDto.getFringeRuleLineDetailDto(), fringeRuleLineDetail);
-				if (fringeRuleLineDetail.getFringeLineDetailId() == null || fringeRuleLineDetail.getFringeLineDetailId() <= 0) {
-					fringeRuleLineDetail.setFringeLineDetailId(null);
-					fringeRuleLineDetail.setUpdateCount(0);
-				} else {
-					fringeRuleLineDetail.setUpdateCount(fringeRuleLineDetail.getUpdateCount() + 1);
+			
+			if (fringeRuleLineDto.getFringeRuleLineDetailDto() != null && !fringeRuleLineDto.getFringeRuleLineDetailDto().isEmpty()) {
+				for (FringeRuleLineDetailDto fringeRuleLineDetailDto : fringeRuleLineDto.getFringeRuleLineDetailDto()) {
+					FringeRuleLineDetail fringeRuleLineDetail = new FringeRuleLineDetail();
+					BeanUtils.copyProperties(fringeRuleLineDetailDto, fringeRuleLineDetail);
+					if (fringeRuleLineDetail.getFringeLineDetailId() == null || fringeRuleLineDetail.getFringeLineDetailId() <= 0) {
+						fringeRuleLineDetail.setFringeLineDetailId(null);
+						fringeRuleLineDetail.setUpdateCount(0);
+					} else {
+						fringeRuleLineDetail.setUpdateCount(fringeRuleLineDetail.getUpdateCount() + 1);
+					}
+					fringeRuleLineDetail.setUpdateDatetime(new Date());
+					fringeRuleLineDetail.setUpdateUser(fringeRuleLine.getUpdateUser());
+					fringeRuleLineDetail.setDeleted(fringeRuleLine.getDeleted());
+					fringeRuleLineDetail.setFringeLineId(fringeRuleLine.getFringeLineId());
+					fringeRuleLineDetail = this.fringeRuleLineDao.saveOrUpdateFringeRuleLineDetail(fringeRuleLineDetail);
 				}
-				fringeRuleLineDetail.setUpdateUser(fringeRuleLine.getUpdateUser());
-				fringeRuleLineDetail.setUpdateDatetime(new Date());
-				fringeRuleLineDetail.setFringeLineId(fringeRuleLine.getFringeLineId());
-				fringeRuleLineDetail = fringeRuleLineDao.saveOrUpdateFringeRuleLineDetail(fringeRuleLineDetail);
 			}
+			BeanUtils.copyProperties(fringeRuleLine, fringeRuleLineDto);
 			return fringeRuleLineDto;
 		} catch (Exception e) {
 			e.printStackTrace();
