@@ -21,7 +21,7 @@ public class OtRuleHeader implements Serializable {
 	@Column(name = "Ot_Rule_Header_Id")
 	private Integer otRuleHeaderId;
 
-	@Column(name = "Hg_Ot_Rule_Id")
+	@Column(name = "Ot_Rule_Id")
 	private Integer otRuleId;
 
 	@Column(name = "Rule_Long_Day_Id")
