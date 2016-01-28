@@ -27,6 +27,7 @@
 		        COALESCE(ps.project_special_rule, '') AS projectSpecialRule,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
 		        t3.user_id AS userId,
 		        t1.prod_fee_assignment_id AS productionFeeAssignemntId,
 		        t1.is_pay_prod_fee AS payProductionFee,

@@ -179,12 +179,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			//flex : 1,
 			dataIndex : 'payProductionFee'
 		}, {
-			text : 'Update User',
-			minWidth : 130,
-			hidden : true,
-			flex : 1,
-			dataIndex : 'updateUser'
-		}, {
 			text : 'UpdateDateTime',
 			minWidth : 130,
 			hidden : true,
