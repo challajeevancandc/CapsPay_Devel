@@ -1,24 +1,24 @@
-/****** Object:  StoredProcedure [CapsPay].[usp_get_timecard_list]    Script Date: 1/21/2016 5:17:55 PM ******/
 DROP PROCEDURE [CapsPay].[usp_get_timecard_list]
+
 GO
 
-/****** Object:  StoredProcedure [CapsPay].[usp_get_timecard_list]    Script Date: 1/21/2016 5:17:55 PM ******/
 SET ANSI_NULLS ON
+
 GO
 
 SET QUOTED_IDENTIFIER ON
+
 GO
 
-
-
-CREATE PROCEDURE [CapsPay].[usp_get_timecard_list] (@p_batch_id     BIGINT,
-                                                @p_Last_Name    VARCHAR(45),
-                                                @p_show_flagged BIT,
-                                                @p_show_errors  BIT,
-                                                @p_show_notes   BIT,
-                                                @p_order_by     VARCHAR(100),
-                                                @p_PageOffset   SMALLINT,
-                                                @p_PageLimit    SMALLINT)
+CREATE PROCEDURE [CapsPay].[usp_get_timecard_list] (@p_batch_id       BIGINT,
+                                                    @p_Last_Name      VARCHAR(45),
+                                                    @p_show_flagged   BIT,
+                                                    @p_show_errors    BIT,
+                                                    @p_show_notes     BIT,
+                                                    @p_order_by       VARCHAR(100),
+                                                    @p_is_client_user BIT,
+                                                    @p_PageOffset     SMALLINT,
+                                                    @p_PageLimit      SMALLINT)
 AS
     SET NOCOUNT ON
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
@@ -39,17 +39,17 @@ AS
            AS (SELECT DISTINCT
                       tcdu.timecard_header_id,
                       STUFF((SELECT DISTINCT
-                                    CONCAT(',', un.union_id)
+                                    concat(',', un.union_id)
                              FROM   tcd_union_id itcdu
                              JOIN   CapsPay.ax_union_local un ON itcdu.union_local_id = un.union_local_id
-					    WHERE itcdu.timecard_header_id=tcdu.timecard_header_id
+                             WHERE  itcdu.timecard_header_id = tcdu.timecard_header_id
                              FOR XML PATH('')), 1, 1, '') AS unions
                FROM   tcd_union_id tcdu),
            tc_occ_code(timecard_header_id, occ_code)
            AS (SELECT DISTINCT
                       tch.timecard_header_id,
                       STUFF((SELECT     DISTINCT
-                                        CONCAT(',', IIF(sched_occ.is_active = 1, sched_occ.occ_code, NULL))
+                                        concat(',', iif(sched_occ.is_active = 1, sched_occ.occ_code, NULL))
                              FROM       CapsPay.em_occupation occ
                              INNER JOIN CapsPay.hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                                     AND sched_occ.is_deleted = 0
@@ -61,7 +61,7 @@ AS
            AS (SELECT DISTINCT
                       tch.timecard_header_id,
                       STUFF((SELECT     DISTINCT
-                                        CONCAT(',', IIF(sched_occ.is_active = 1, sched_occ.[description], NULL))
+                                        concat(',', iif(sched_occ.is_active = 1, sched_occ.[description], NULL))
                              FROM       CapsPay.em_occupation occ
                              INNER JOIN CapsPay.hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                                     AND sched_occ.is_deleted = 0
@@ -104,33 +104,33 @@ AS
                       tch.updated_by AS updateUser,
                       tch.is_flagged AS isFlagged,
                       tch.check_memo AS checkMemo,
-                      isnull(tch_adj_from.batch_id, '') AS batchAdjustedFrom,
-                      isnull(tch.batch_id, '') AS batchAdjustedTo,
-                      isnull(tc_n.nt_count, 0) AS notes,
-                      isnull(emp.eor_employee_id, '') AS eorEmployeeId,
-                      isnull(emp.pay_frequency, '') AS payFrequency,
-                      CASE
-                        WHEN isnull(emp.pay_frequency, '') = 'W' THEN
-                          isnull(tch.work_period_w, 0)
-                        WHEN isnull(emp.pay_frequency, '') = 'BW' THEN
-                          isnull(tch.work_period_bw, 0)
-                        WHEN isnull(emp.pay_frequency, '') = 'M' THEN
-                          isnull(tch.work_period_m, 0)
-                        WHEN isnull(emp.pay_frequency, '') = 'SM' THEN
-                          isnull(tch.work_period_sm, 0)
-                        WHEN isnull(emp.pay_frequency, '') = 'D' THEN
-                          isnull(tch.work_period_d, 0)
-                        WHEN isnull(emp.pay_frequency, '') = 'Q' THEN
-                          isnull(tch.work_period_q, 0)
-                        WHEN isnull(emp.pay_frequency, '') = 'A' THEN
-                          isnull(tch.work_period_a, 0)
-                        WHEN isnull(emp.pay_frequency, '') = 'SA' THEN
-                          isnull(tch.work_period_sa, 0)
-                        ELSE
-                          0
-                      END AS workPeriod,
-                      tch_adj.adjustment_type AS adjustmentType,
-                      tch_adj.void_type AS voidType,
+                      iif(@p_is_client_user = 1, NULL, isnull(tch_adj_from.batch_id, '')) AS batchAdjustedFrom,
+                      iif(@p_is_client_user = 1, NULL, isnull(tch.batch_id, '')) AS batchAdjustedTo,
+                      iif(@p_is_client_user = 1, NULL, isnull(tc_n.nt_count, 0)) AS notes,
+                      iif(@p_is_client_user = 1, NULL, isnull(emp.eor_employee_id, '')) AS eorEmployeeId,
+                      iif(@p_is_client_user = 1, NULL, isnull(emp.pay_frequency, '')) AS payFrequency,
+                      iif(@p_is_client_user = 1, NULL, CASE
+                                                          WHEN isnull(emp.pay_frequency, '') = 'W' THEN
+                                                            isnull(tch.work_period_w, 0)
+                                                          WHEN isnull(emp.pay_frequency, '') = 'BW' THEN
+                                                            isnull(tch.work_period_bw, 0)
+                                                          WHEN isnull(emp.pay_frequency, '') = 'M' THEN
+                                                            isnull(tch.work_period_m, 0)
+                                                          WHEN isnull(emp.pay_frequency, '') = 'SM' THEN
+                                                            isnull(tch.work_period_sm, 0)
+                                                          WHEN isnull(emp.pay_frequency, '') = 'D' THEN
+                                                            isnull(tch.work_period_d, 0)
+                                                          WHEN isnull(emp.pay_frequency, '') = 'Q' THEN
+                                                            isnull(tch.work_period_q, 0)
+                                                          WHEN isnull(emp.pay_frequency, '') = 'A' THEN
+                                                            isnull(tch.work_period_a, 0)
+                                                          WHEN isnull(emp.pay_frequency, '') = 'SA' THEN
+                                                            isnull(tch.work_period_sa, 0)
+                                                          ELSE
+                                                            0
+                                                        END) AS workPeriod,
+                      iif(pb.is_internal_use = 1, NULL, tch_adj.adjustment_type) AS adjustmentType,
+                      iif(pb.is_internal_use = 1, NULL, tch_adj.void_type) AS voidType,
                       tc_u.unions AS unions
       INTO            #tc_list
       FROM            CapsPay.tc_timecard_header tch
@@ -168,8 +168,10 @@ AS
                             OR tch.is_calc_error = @p_show_errors)
                       AND (@p_show_flagged IS NULL
                             OR tch.is_flagged = @p_show_flagged)
+                      AND (@p_is_client_user = 0 OR @p_is_client_user IS NULL
+                            OR pb.is_internal_use = @p_is_client_user)
 
-      SET @p_order_by = isnull(@p_order_by, 'idtimecardheader')
+      SET @p_order_by = isnull(@p_order_by, 'timecardHeaderId')
       SET @sql = 'Select * From #tc_list ORDER BY '
                  + @p_order_by + ' OFFSET '
                  + CONVERT(VARCHAR, @p_PageOffset)
@@ -181,7 +183,4 @@ AS
         @sql
   END
 
-
-GO
-
-
+GO 
