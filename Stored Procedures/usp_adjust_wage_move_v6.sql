@@ -6,7 +6,7 @@ CREATE PROCEDURE [CapsPay].[usp_adjust_wage_move_v6] @p_Pay_Sheet_Id           I
                                                      @p_Batch_Id_New           BIGINT,
                                                      @p_User_Id                INT,
                                                      @p_adjustment_type        VARCHAR(15),
-                                                     @p_Target_Eor_Employee_Id VARCHAR(255),
+                                                     @p_Target_Eor_Employee_Id INT,
                                                      @p_message                VARCHAR(255) OUTPUT
 AS
   BEGIN
