@@ -21,9 +21,17 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 	
     onProjectLocationViewRender : function() {
     	var me = this;
+    	var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
     	var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var store = me.getStore('projectLocationsList');
+		var projectLocationStore = me.getStore('locationComboList');
 		var updateUser = Helper.getLoginUserId();
+		if(clientCmb.getValue()){
+			projectLocationStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			projectLocationStore.load();
+		}
 		// load project combo based on client selection header combo
 		if (projectCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
@@ -103,7 +111,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		if (me.lookupReference('locationCmb').getSelectedRecord()) {
 			formFieldValues.locationCode = me.lookupReference('locationCmb').getSelectedRecord().get('locationCode');
 		}
-		if(me.currentForm.isValid()){
+		if(me.currentForm.isValid() && me.isValidContent()){
 			if (formFieldValues.projectLocationId != null && formFieldValues.projectLocationId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -112,13 +120,29 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		}
 	},
 	
-	isValidContent : function() { 
-		if(this.lookupReference('projectLocationsGrid').getStore().getCount() > 0){
-			var recordIndex = this.getStore('projectLocationsList').findExact('zip', this.lookupReference('txtZip').getValue());  
-			if (recordIndex >= 0) {
-				Helper.showMessage('Information', 'Zip code cannot be duplicated. Please select another zip code', null, Ext.MessageBox.INFO);
-				return false;
-			}
+	onDeleteBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('projectLocationsForm');
+		this.currentGrid = this.lookupReference('projectLocationsGrid');
+		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		var batchUse = selectedRecord.batchUse;
+		var locationCode = selectedRecord.locationCode;
+		if (batchUse.length < 0) {
+			this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+		} else {
+			Helper.showMessage('Error', 'Location ' + locationCode + ' is in use in batch ' + batchUse + '. No rows have been deleted.', null, Ext.MessageBox.INFO);
+			return false;
+		}
+		
+		
+		//Location "+projectLocationDto.getLocationCode()+ "is in use in batch "+projectLocationDto.getBatchUse()+". No rows have been deleted.
+	},
+	
+	isValidContent : function() {
+		var me = this;
+		if ((me.lookupReference('locationCmb').getSelectedRecord().get('locationCode')) != (me.lookupReference('cmbState').getValue())) {
+			Helper.showMessage('Address Error', 'The address State must match the state for the location.', null, Ext.MessageBox.INFO);
+			return false;
 		}
 		return true;
 	}

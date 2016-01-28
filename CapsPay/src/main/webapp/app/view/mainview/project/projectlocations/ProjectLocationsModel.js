@@ -22,11 +22,11 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsModel
 		},
 		// for location combo list
 		locationComboList : {
-			model : 'CapsPay.model.system.Location',
+			model : 'CapsPay.model.project.ProjectLocations',
 			autoLoad : true,
 			proxy : {
 			type : 'ajax',
-			url : 'locationController/getLocationComboList',
+			url : 'projectLocationController/getClientWorkLocationList',
 			reader : {
 					type : 'json',
 					rootProperty : ''
