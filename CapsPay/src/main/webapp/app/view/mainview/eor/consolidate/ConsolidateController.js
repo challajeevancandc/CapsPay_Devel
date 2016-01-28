@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 					alias : 'controller.main-eor-consolidate-viewctrl',
 					requires : [
-							'CapsPay.view.mainview.batch.timecards.NoteWin',
+							'CapsPay.view.common.note.NoteWindow',
 							'CapsPay.model.eor.Consolidate' ],
 
 					checkPreviledgeBeforeViewRender : function() {
@@ -22,29 +22,34 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						// priviledge
 					},
 					populateDefaultValuesAfterViewRender : function() {
+						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+						var clientBillingPoolComboStore = this.getStore('consolidateBillingPoolComboList');
+						var clientParentComboStore = this.getStore('consolidateClientParentComboList');
+
 						// Write code here to populate default values in view
 						// after view render
 						var me = this;
-						var invoiceOfficeStore = this.getViewModel().getStore(
+						var invoiceOfficeStore = me.getViewModel().getStore(
 								'consolidateOfficeComboList');
 						invoiceOfficeStore.load(function(records, operation,
 								success) {
 							if (success && records.length > 0) {
-								// set Default value for office combo
-								me.lookupReference('cmbInvoiceOffice')
-										.setValue(records[0].data.id);
+								me.lookupReference('cmbInvoiceOffice').setValue(1);
 							}
 						});
+						//populate client billing pool combo list
+						clientBillingPoolComboStore.getProxy().setExtraParams({
+							'eorId' : eorCmb.getValue()
+						});
+						clientBillingPoolComboStore.load();
+
+						//populate cost group combo list
+						clientParentComboStore.getProxy().setExtraParams({
+							'eorId' : eorCmb.getValue()
+						});
+						clientParentComboStore.load();
 					},
-					onConsolidateBatchesSelection : function(selModel,
-							selected, eOpts) {
-						if (selected.length > 0) {
-							this.lookupReference('btnGenerateInvoice').enable();
-						} else {
-							this.lookupReference('btnGenerateInvoice')
-									.disable();
-						}
-					},
+					
 					onConsolidateOfficeSelect : function(combo, record, eOpts) {
 						// write code here on office selection
 						this.fetchConsolidateList();
@@ -52,30 +57,67 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 					onConsolidateAllUsersSelect : function(field, newValue,
 							oldValue, eOpts) {
 						// write code here on all user check box select
+						this.fetchConsolidateList();
 					},
 					onConsolidateAllClientsSelect : function(field, newValue,
 							oldValue, eOpts) {
+						this.fetchConsolidateList();
 						// write code here on all client check box select
 					},
 					onConsolidateAllProjectsSelect : function(field, newValue,
 							oldValue, eOpts) {
+						this.fetchConsolidateList();
 						// write code here on all Projects check box select
 					},
 					onConsolidateBillingPoolSelect : function(combo, record,
 							eOpts) {
+						this.fetchConsolidateList();
 						// write code here on BillingPool select
 					},
 					onConsolidateClientParentSelect : function(combo, record,
 							eOpts) {
+						this.fetchConsolidateList();
 						// write code here on ClientParent select
 					},
-					onNotesBtnClick : function(btn) {
-						// Open Notes window
-						Ext
-								.create('CapsPay.view.mainview.batch.timecards.NoteWin');
+					onNotesBtnClick : function(btn){
+						var me = this ;
+						var consolidateNoteWindow = Ext.create('CapsPay.view.common.note.NoteWindow');
+						var consolidateNoteController = consolidateNoteWindow.getController();
+						
+						var parentKey = this.lookupReference('consolidateListGrid').getSelection()[0].get('batchId');
+						var parentTable = 'BAT';
+						
+						consolidateNoteController.lookupReference('txtParentKey').setValue(parentKey);
+						consolidateNoteController.lookupReference('txtParentTable').setValue(parentTable);
+						
+						consolidateNoteController.lookupReference('isShowOnInvoiceColumn').hide();
+						consolidateNoteController.lookupReference('isShowOnInvoiceCb').hide();
+						
+						
+						var noteStore = consolidateNoteController.getStore('noteWindowList');
+						noteStore.getProxy().setExtraParams({
+							'parentKey' : parentKey,
+							'parentTable' : parentTable
+						});
+						noteStore.load();
+				    	// pass parent controller to pop up window
+						consolidateNoteController.parentViewController = me;
 					},
 					onConsolidateSearchBtnClick : function(btn) {
-						// Add search button click code
+						var me = this;
+						me.fetchConsolidateList();
+					},
+				    onRefreshBtnClick : function(btn) {
+				    	debugger;
+						var me = this;
+						me.lookupReference('clientBillingPoolCmb').clearValue();
+						me.lookupReference('clientParentCmb').clearValue();
+						me.lookupReference('toDate').reset();
+						me.lookupReference('fromDate').reset();
+						me.lookupReference('invoiceDate').setValue(new Date());
+						me.getStore('consolidateBatchList').removeAll();
+						me.getStore('consolidateBatchList').currentPage = 1;
+						me.fetchConsolidateList();
 					},
 					onGenerateInvoiceBtnClick : function(btn) {
 						// Add code here for generating invoice
@@ -118,30 +160,31 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						return false;
 					},*/
 					fetchConsolidateList : function() {
+						debugger;
 						var me = this;
-						var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
+						var currentForm = me.lookupReference('panelConsolidateSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-						var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
-						var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+						var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+						var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+						var consolidateBatchStore = me.getStore('consolidateBatchList');
 						
-						if (eorId > 0/* && ((clientId != null && clientId > 0) || currentForm.isFromAllClients) && ((projectId != null && projectId > 0) || currentForm.isFromAllProjects)*/) {
-							var consolidateBatchStore = me.getStore('consolidateBatchList');
-							consolidateBatchStore.getProxy().jsonData = true;
-							consolidateBatchStore.getProxy().setExtraParams(
-									{
+						if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
+
+							consolidateBatchStore.getProxy().setExtraParams ({
 										'eorId' : eorId,
-										'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
-										'invoiceNumber' : currentForm.invoiceNumber,
-										'batchId' : currentForm.batchId > 0 ? currentForm.batchId : null,
-										'officeId' : currentForm.officeId, // need to add static data - all offices
- 										'clientId' : currentForm.isFromAllClients ? null : clientId,
-										'projectId' : currentForm.isFromAllProjects ? null :projectId,
-										'showActive'	: currentForm.showActive ? 0 : currentForm.showActive,
-										'loginUserId' : null,
-										'searchStartDate' : currentForm.fromPayDate,
-										'searchEndDate' : currentForm.toPayDate
+										'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId,// need to add static data - all offices
+									    'clientId' : currentForm.isFromAllClients ? null : clienHeaderId,
+										'projectId' : currentForm.isFromAllProjects ? null : projectHeaderId,
+										'clientParentId' : currentForm.clientId ? currentForm.clientId : null,
+										'billingPoolId'    : currentForm.clientBillingPoolId ? currentForm.clientBillingPoolId : null,
+									    'userId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper .getLoginUserId() : null,
+										'batchDueDateFrom' : currentForm.fromDate,
+										'batchDueDateTo' : currentForm.toDate
 									});
 							consolidateBatchStore.load();
 						} 
+						 else {
+							 consolidateBatchStore.removeAll();
+							}
 					}
 				});

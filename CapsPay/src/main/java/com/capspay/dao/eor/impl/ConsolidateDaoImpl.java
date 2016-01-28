@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.ConsolidateDao;
 import com.capspay.dto.eor.ConsolidateDto;
+import com.capspay.utils.ApplicationConstants;
 
 @Repository
 public class ConsolidateDaoImpl implements ConsolidateDao {
@@ -39,12 +40,34 @@ public class ConsolidateDaoImpl implements ConsolidateDao {
 		params.put("clientParentId", clientParentId);
 		params.put("billingPoolId", billingPoolId);
 		params.put("userId", userId);
-		params.put("batchDueDateFrom", batchDueDateFrom);
-		params.put("batchDueDateTo", batchDueDateTo);
+		params.put("batchDueDateFrom", batchDueDateFrom == ApplicationConstants.EMPTY_STRING ? null : batchDueDateFrom);
+		params.put("batchDueDateTo", batchDueDateTo == ApplicationConstants.EMPTY_STRING ? null : batchDueDateTo);
 		params.put("pageOffset", pageOffset);
 		params.put("pageLimit", pageLimit);
 		consolidateDtoList = sessionTemplate.selectList("consolidateSqlMap.getConsolidateList", params);
 		return consolidateDtoList;
+	}
+	
+	@Override
+	public Integer getConsolidateListCount(final Integer eorId, final Integer clientId, final Integer officeId, final Integer projectId, final Integer clientParentId, final Integer billingPoolId, final Integer userId, String batchDueDateFrom, String batchDueDateTo, Integer pageOffset, Integer pageLimit) {
+		logger.info("ConsolidateDaoImpl -> getConsolidateListCount");
+		
+		Integer consolidateListCount = 0;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("clientId", clientId);
+		params.put("officeId", officeId);
+		params.put("projectId", projectId);
+		params.put("clientParentId", clientParentId);
+		params.put("billingPoolId", billingPoolId);
+		params.put("userId", userId);
+		params.put("batchDueDateFrom", batchDueDateFrom == ApplicationConstants.EMPTY_STRING ? null : batchDueDateFrom);
+		params.put("batchDueDateTo", batchDueDateTo == ApplicationConstants.EMPTY_STRING ? null : batchDueDateTo);
+		params.put("pageOffset", null);
+		params.put("pageLimit", null);
+		
+		consolidateListCount =  sessionTemplate.selectOne("consolidateSqlMap.getConsolidateListCount", params);
+		return consolidateListCount;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

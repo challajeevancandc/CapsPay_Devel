@@ -5,7 +5,7 @@ import java.io.Serializable;
 public class ConsolidateDto implements Serializable {
 
 	private static final long serialVersionUID = 441423458113217102L;
-
+    
 	private String batchId;
 	private String batchType;
 	private String batchDescription;
@@ -18,7 +18,7 @@ public class ConsolidateDto implements Serializable {
 	private String officeName;
 	private String projectId;
 	private String projectName;
-	private String numberOfCards;
+	private String noOfTimecards;
 	private String notes;
 	private String clientParentId;
 	private String clientParentName;
@@ -123,12 +123,12 @@ public class ConsolidateDto implements Serializable {
 		this.projectName = projectName;
 	}
 
-	public String getNumberOfCards() {
-		return numberOfCards;
+	public String getNoOfTimecards() {
+		return noOfTimecards;
 	}
 
-	public void setNumberOfCards(String numberOfCards) {
-		this.numberOfCards = numberOfCards;
+	public void setNoOfTimecards(String noOfTimecards) {
+		this.noOfTimecards = noOfTimecards;
 	}
 
 	public String getNotes() {
@@ -186,5 +186,5 @@ public class ConsolidateDto implements Serializable {
 	public void setWageBasePerClient(String wageBasePerClient) {
 		this.wageBasePerClient = wageBasePerClient;
 	}
-
+	
 }

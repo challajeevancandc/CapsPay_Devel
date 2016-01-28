@@ -54,11 +54,11 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Invoice Office',
-					valueField : 'id',
+					valueField : 'officeId',
 					displayField : 'processCenterName',
 					forceSelection : true,
 					listConfig : {
-						minWidth : 300
+						minWidth : 200
 					},
 					queryMode : 'local',
 					bind : {
@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					listeners : {
 						select : 'onConsolidateOfficeSelect'
 					},
-					name : 'idOffice'
+					name : 'officeId'
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'All Users',
@@ -112,10 +112,11 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Client Parent',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'clientId',
+					displayField : 'clientName',
 					queryMode : 'local',
-					name : 'clientParent',
+					name : 'clientId',
+					reference : 'clientParentCmb',
 					listConfig : {
 						minWidth : 300
 					},
@@ -129,10 +130,11 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Billing Pool',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'clientBillingPoolId',
+					displayField : 'poolName',
 					queryMode : 'local',
-					name : 'billingPool',
+					name : 'clientBillingPoolId',
+					reference : 'clientBillingPoolCmb',
 					listConfig : {
 						minWidth : 300
 					},
@@ -151,14 +153,14 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					fieldLabel : 'From Due Date',
 					format : Helper.getDefaultDateFormat(), //'m/d/Y'
 					name : 'fromDate',
-					value : new Date(),
+					/*value : new Date(),*/
 					reference : 'fromDate'
 				}, {
 					xtype : 'datefield',
 					fieldLabel : 'To Due Date',
 					format : Helper.getDefaultDateFormat(),
 					name : 'toDate',
-					value : new Date(),
+					/*value : new Date(),*/
 					reference : 'toDate'
 				} ]
 			}, {
@@ -209,25 +211,25 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			hideable : false,
 			dataIndex : 'clientName'
 		}, {
-			text : 'IdClient',
+			text : 'ClientId',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'idClient'
+			dataIndex : 'clientId'
 		}, {
 			text : 'Project',
 			minWidth : 200,
 			hideable : false,
 			dataIndex : 'projectName'
 		}, {
-			text : 'IdProject',
+			text : 'ProjectId',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'idProject'
+			dataIndex : 'projectId'
 		}, {
-			text : 'Batch Num',
+			text : 'Batch Number',
 			minWidth : 150,
 			hideable : false,
-			dataIndex : 'idBatch'
+			dataIndex : 'batchId'
 		}, {
 			text : 'Batch Type',
 			minWidth : 100,
@@ -249,12 +251,12 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			text : 'Client Parent',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'clientParent'
+			dataIndex : 'clientParentName'
 		}, {
 			text : 'Billing Pool',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'billingPool'
+			dataIndex : 'billingPoolName'
 		}, {
 			text : 'Work Start Date',
 			minWidth : 120,
@@ -269,17 +271,17 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			text : 'Notes',
 			minWidth : 100,
 			hidden : (Helper.isClientUser() == true) ? true : false,
-			dataIndex : 'note'
+			dataIndex : 'notes'
 		}, {
-			text : 'IdOffice',
+			text : 'OfficeId',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'idOffice'
+			dataIndex : 'officeId'
 		}, {
-			text : 'IdOfficeInvoice',
+			text : 'InvoiceOfficeId',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'idOfficeInvoice'
+			dataIndex : 'officeInvoiceId'
 		}, {
 			text : 'WageBasePerClient',
 			minWidth : 150,
@@ -289,10 +291,10 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 		bind : {
 			store : '{consolidateBatchList}'
 		},
-		flex : 3,
+		flex : 3/*,
 		listeners : {
 			selectionchange : 'onConsolidateBatchesSelection'
-		}
+		}*/
 	}, {
 		xtype : 'main-eor-consolidateForm',
 		dockedItems : [ {
