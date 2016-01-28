@@ -118,10 +118,11 @@ Ext.define('CapsPay.model.client.Clients', {
 			},
 			{
 				name : 'startOfProducersWeek',
-				type : 'date',
+				type : 'string'
+				/*	,
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.startOfProducersWeek), Helper.getDefaultDateFormat());
-				}
+				}*/
 			},
 			{
 				name : 'unlockCommercialOccPayRates',
@@ -224,10 +225,11 @@ Ext.define('CapsPay.model.client.Clients', {
 			},
 			{
 				name : 'startOfWorkPeriod',
-				type : 'date',
+				type : 'string'
+				/*	,
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.startOfWorkPeriod), Helper.getDefaultDateFormat());
-				}
+				}*/
 			},
 			{
 				name : 'invoiceCount', 

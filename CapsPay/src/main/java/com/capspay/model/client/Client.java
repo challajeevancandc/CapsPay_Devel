@@ -85,10 +85,10 @@ public class Client implements Serializable {
 	private Integer hideGrossFromProjectUser;
 
 	@Column(name = "Start_Of_Producers_Week")
-	private Date startOfProducersWeek;
+	private String startOfProducersWeek;
 
 	@Column(name = "Start_Of_Work_Period")
-	private Date startOfWorkPeriod;
+	private String startOfWorkPeriod;
 
 	@Column(name = "Is_Unlock_Comm_Occ_Pay_Rates")
 	private Integer unlockCommercialOccPayRates;
@@ -358,19 +358,19 @@ public class Client implements Serializable {
 		this.hideGrossFromProjectUser = hideGrossFromProjectUser;
 	}
 
-	public Date getStartOfProducersWeek() {
+	public String getStartOfProducersWeek() {
 		return startOfProducersWeek;
 	}
 
-	public void setStartOfProducersWeek(Date startOfProducersWeek) {
+	public void setStartOfProducersWeek(String startOfProducersWeek) {
 		this.startOfProducersWeek = startOfProducersWeek;
 	}
 
-	public Date getStartOfWorkPeriod() {
+	public String getStartOfWorkPeriod() {
 		return startOfWorkPeriod;
 	}
 
-	public void setStartOfWorkPeriod(Date startOfWorkPeriod) {
+	public void setStartOfWorkPeriod(String startOfWorkPeriod) {
 		this.startOfWorkPeriod = startOfWorkPeriod;
 	}
 

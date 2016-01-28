@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										reference : 'txtClientName',
 										name : 'clientName', 
 										 listeners : { 
-											 specialkey : 'onClientNameEnter'
+											 blur : 'onClientNameEnter'
 										}
 									},
 									{
@@ -89,7 +89,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 												{
 													xtype : 'customtextfield',
 													fieldLabel : 'FEIN Number',
-													allowBlank : false,
 													margin : '0 0 0 10',
 													labelWidth : 100,
 													flex : 1,
@@ -128,6 +127,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										valueField : 'trackingKeySetId',
 										displayField : 'setName',
 										queryMode : 'local',
+										reference : 'trackingKeySetCombo',
 										bind : {
 											store : '{trackingKeySetComboList}'
 										},
@@ -151,7 +151,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													xtype : 'combo',
 													selectOnFocus : true,
 													fieldLabel : 'Default Department',
-													name : 'defaultDepartment',
+													//name : 'defaultDepartment',
 													valueField : 'lookupId',
 													displayField : 'value',
 													//maxWidth : 300,
@@ -233,12 +233,14 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													xtype : 'customtextfield',
 													fieldLabel : 'Home Venue',
 													flex : 1,
+													maxWidth : 300,
 													// width :
 													// '50%',
 													// maxWidth:350,
 													maxLength : 10,
 													name : 'homeVenue'
-												},
+												}
+												/*,
 												{
 													xtype : 'checkbox',
 													fieldLabel : 'Incl Gold Hrs In Week Gty',
@@ -252,7 +254,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													uncheckedValue : 0
 												// ,
 												// width : '50%'
-												}
+												}*/
 
 										]
 									},
@@ -311,7 +313,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										selectOnFocus : true,
 										fieldLabel : 'Report Group',
 										name : 'reportGroupId',
-//														allowBlank : false,
+										allowBlank : false,
 										valueField : 'reportGroupId',
 										displayField : 'reportGroupCode',
 										queryMode : 'local',
@@ -353,7 +355,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										xtype : 'datefield',
 										fieldLabel : 'Start Of 1st WorkPeriod (blank or start of 2013)',
 										name : 'startOfWorkPeriod',
+										reference : 'startOfWorkPeriodField',
 										format : Helper.getDefaultDateFormat(),
+										minValue : '2013-12-25',
+										maxValue : '2014-01-08',
 										maxWidth : 250
 									},
 									{
@@ -434,12 +439,21 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													xtype : 'customtextfield',
 													fieldLabel : 'External Client Id',
 													maxLength : 40,
+													reference : 'externalClientIdField',
 													name : 'externalClientId'
 												},
 												{
-													xtype : 'customtextfield',
+													xtype : 'numberfield',
 													fieldLabel : 'External Client Id Len',
 													name : 'externalClientIdLen',
+													reference : 'externalClientIdLenField',
+													allowDecimals : false,
+													maxValue : 99,
+												    minValue : 0, //prevents negative numbers
+												    // Remove spinner buttons, and arrow key and mouse wheel listeners
+												    hideTrigger : true,
+												    keyNavEnabled : false,
+												    mouseWheelEnabled : false,
 													flex : 1,
 													maxLength : 40,
 													//maxWidth : 220,
@@ -472,6 +486,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										maxLength : 50,
 										vtype : 'email',
 										name : 'clientCoordinatorEmail',
+										reference : 'clientCoordinatorField',
 										maxWidth : 500
 
 									},
@@ -493,8 +508,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													xtype : 'checkbox',
 													fieldLabel : 'Allow External Use',
 													name : 'allowClientUse',
+													reference : 'allowClientUseCheckBox',
 													bind : {
 														disabled : '{!rfActive.checked}'
+													},
+													listeners : {
+														change : 'onAllowExternalUseChange'
 													},
 													maxWidth : 180
 												},
@@ -547,10 +566,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										xtype : 'combo',
 										selectOnFocus : true,
 										fieldLabel : 'Time Card SOW',
+										allowBlank : false,
 										name : 'timeCardSow',
 										valueField : 'timeCardSow',
 										displayField : 'timecardSOWDescription',
 										queryMode : 'local',
+										value : 'ANY',
 										listConfig : {
 											minWidth : 500
 										},
@@ -568,13 +589,15 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										displayField : 'producersWeekSOWDesc',
 										reference : 'cmbProducersWeekSow',
 										queryMode : 'local',
+										value : 'ANY',
 										listConfig : {
 											minWidth : 500
 										},
 										bind : {
 											store : '{producersWeekSOWComboList}'
 										},
-										maxWidth : 500/*, 
+										maxWidth : 500
+										/*, 
 										 listeners : { 
 											 change : 'onProducersWeekSow'
 										}*/
@@ -603,6 +626,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 												{
 													xtype : 'combo',
 													selectOnFocus : true,
+													allowBlank : false,
 													fieldLabel : 'Premium OT',
 													name : 'ignorePremiumOt',
 													valueField : 'premiumOT',
@@ -616,6 +640,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 														minWidth : 300
 													},
 													flex : 1,
+													value : 2,
 													labelWidth : 80,
 													maxWidth : 300
 												}
@@ -640,7 +665,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										selectOnFocus : true,
 										fieldLabel : 'Product Line',
 										name : 'productLineId',
-//														allowBlank : false,
+										allowBlank : false,
 										valueField : 'productLineId',
 										displayField : 'productLine',
 										queryMode : 'local',
@@ -712,7 +737,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													xtype : 'combo',
 													selectOnFocus : true,
 													fieldLabel : 'Credit Terms',
-//																	allowBlank : false,
+													allowBlank : false,
 													name : 'creditTerms',
 													valueField : 'value',
 													displayField : 'description',
@@ -823,6 +848,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 									{
 										xtype : 'checkbox',
 										fieldLabel : "Sick Time Accrual",
+										reference : 'sickTimeAccrualField',
 										name : 'isSickTimeAccrual',
 										inputValue : 1,
 										uncheckedValue : 0,

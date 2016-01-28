@@ -7,6 +7,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	alias : 'controller.client-clients-viewctrl',
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	initViewModel : function(viewModel) {
+		var me = this;
 		var clientListStore = this.getStore('clientList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var clientBillingPoolComboStore = this.getStore('clientBillingPoolComboList');
@@ -36,6 +37,14 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			'eorId' : eorCmb.getValue()
 		});
 		clientParentComboStore.load();
+		
+		//code to show hide sick time accrual field
+		if(Permission.getIsMasterAdmin()) {
+			me.lookupReference('sickTimeAccrualField').show();
+		} else {
+			me.lookupReference('sickTimeAccrualField').hide();
+		}
+		
 	},
 	
 	// On Grid Data selection populate detail form
@@ -45,9 +54,11 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			//Getting the current form object
 			me.currentForm = me.lookupReference('clientsForm');
 			var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-			if(selectedRecord.get('clientParentId')) {
+			if(selectedRecord.get('clientParentId') > 0) {
 				me.getClientList(eorCombo.getValue(), '', selectedRecord.get('clientParentId'), true, selectedRecord);
 			} else {
+				//populate client combo list
+				me.loadDefaultClientParentList();
 				me.currentForm.loadRecord(selectedRecord);
 			}
 			
@@ -58,10 +69,31 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
-
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.reloadGrid(me.lookupReference('clientsGrid'), me.lookupReference('clientsForm'));
+		me.loadDefaultClientParentList();
+	},
+	loadDefaultClientParentList : function() {
+		var me = this;
+		//populate client combo list
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var clientParentComboStore = me.getStore('clientParentComboList');
+		clientParentComboStore.getProxy().setExtraParams({
+			'eorId' : eorCmb.getValue()
+		});
+		clientParentComboStore.load();
+	},
+	// Reseting the form
+	onClearBtnClick : function(btn) {
+		var me = this;
+		me.resetFormFields(me.lookupReference('clientsForm'));
+		me.loadDefaultClientParentList();
+	},
 	onClienTypeSelect : function(cmb, rec, eOpts) {
 		var me = this;
-		var clientType = me.lookupReference('clientTypeCmb').getValue();
+		var clientType = me.lookupReference('clientTypeCmb').getRawValue();
 		if ((clientType != null) && (clientType == 'VENUE')) {
 			me.lookupReference('cbIsUseShowMaint').enable();
 		} else {
@@ -84,8 +116,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	},
 
 	refreshClientList : function() {
+		var me = this;
 		var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var clientCombo = this.lookupReference('clientParentCombo');
+		var clientCombo = me.lookupReference('clientParentCombo');
 		if (Helper.getClientId() > 0) {
 			//if user locked to one client, don't fetch data
 			var clientStore = this.getStore('clientParentComboList');
@@ -97,11 +130,11 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				var record = clientStore.getAt(recordIndex);
 				clientCombo.setValue(record.get('clientId'));
 			} else {
-				this.getClientList(eorCombo.getValue(), '', 0, false, null);
+				me.getClientList(eorCombo.getValue(), '', 0, false, null);
 			}
 		} else {
 			if (Helper.getEorId() > 0) {
-				this.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), 0, false, null);
+				me.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), 0, false, null);
 			}
 		}
 	},
@@ -124,17 +157,21 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		});
 	},
 	onClientNameEnter : function(field, e) {
-		if (e.getKey() == e.ENTER) {
-			this.onClientName();
-		} else if (e.getKey() == e.TAB) {
-			this.onClientName();
+		var me = this;
+		//Setting the useridprefix
+		me.setUserIdPrefix();
+	},
+	onAllowExternalUseChange : function(field) {
+		if(field.getValue()) {
+			var me = this;
+			//Setting the useridprefix
+			me.setUserIdPrefix();
 		}
 	},
-	onClientName : function() {
+	setUserIdPrefix : function() {
 		var me = this;
 		var clientName = me.lookupReference('txtClientName').getValue();
 		var userIdPrefix = me.lookupReference('txtUserIdPrefix');
-		userIdPrefix.setValue();
 		if ((userIdPrefix.getValue().length < 1) && (clientName.length > 0)) {
 			var prefix = clientName.replace(/\s/g, "").toLowerCase();
 			prefix = prefix.replace(".", "");
@@ -153,13 +190,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var me = this;
 		var cmbProducersWeekSow = me.lookupReference('cmbProducersWeekSow').getValue();
 		var dfStartOfProducersWeek = me.lookupReference('dfStartOfProducersWeek');
-
 		if (cmbProducersWeekSow == 'ANY') {
 			dfStartOfProducersWeek.setDisabledDays();
 		} else if (cmbProducersWeekSow == 'SUNONLY') {
-
+			dfStartOfProducersWeek.setDisabledDays([1,2,3,4,5,6]);
 		} else {
-
+			dfStartOfProducersWeek.setDisabledDays([0,2,3,4,5,6]);
 		}
 	},
 	// Saving/Updating the form
@@ -178,12 +214,54 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
 		formFieldValues.createDate = Date.parse(me.lookupReference('createDateFld').getValue());
 
-		if (me.currentForm.isValid()) {
+		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
+	},
+	isValidContent : function() {
+		var me= this;
+		if(!me.lookupReference('rfActive').getValue()) {
+			me.lookupReference('allowClientUseCheckBox').setValue(false);
+		}
+		var feinNumberLength =  me.lookupReference('txtFeinNumber').getValue().replace(/-/g, '').length;
+		if(feinNumberLength != 0 && feinNumberLength < 9) {
+			Helper.showMessage('Error', 'FEIN number must be of 9 digits.', null, Ext.MessageBox.ERROR);
+			me.lookupReference('txtFeinNumber').focus();
+			return false;
+		}
+		if(me.lookupReference('allowClientUseCheckBox').getValue()) {
+			if(me.lookupReference('clientCoordinatorField').getRawValue().length < 2) {
+				Helper.showMessage('Error', 'For external use, you must enter a Client Email address', null, Ext.MessageBox.ERROR);
+				me.lookupReference('clientCoordinatorField').focus();
+				return false;
+			} 
+			
+			if(me.lookupReference('trackingKeySetCombo').getRawValue().length < 1) {
+				Helper.showMessage('Error', 'For external use, you must select a default Tracking Key Set', null, Ext.MessageBox.ERROR);
+				me.lookupReference('trackingKeySetCombo').focus();
+				return false;
+			} 
+			
+			if(me.lookupReference('departmentCmb').getRawValue().length < 1) {
+				Helper.showMessage('Error', 'For external use, you must select a default AM Department', null, Ext.MessageBox.ERROR);
+				me.lookupReference('departmentCmb').focus();
+				return false;
+			}
+		}
+		if(me.lookupReference('startOfWorkPeriodField').getRawValue().length > 1) {
+			Helper.showMessage('Warning', 'You set a value for the start of work period.  This should usually be left blank, and will have bad effects if it is set incorrectly.', null, Ext.MessageBox.WARNING);
+			
+		}
+		
+		if(me.lookupReference('txtUserIdPrefix').getRawValue().length < 1) {
+			//Setting the useridprefix
+			me.setUserIdPrefix();
+		}
+		
+		return true;
 	}
 });
