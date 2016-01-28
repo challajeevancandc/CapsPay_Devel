@@ -3,7 +3,7 @@ GO
 CREATE PROCEDURE CapsPay.usp_get_batches_list (@p_client_id    INT,
                                                @p_proj_id      INT,
                                                @p_Batch_Status VARCHAR(15),
-                                               @p_Internal_use BIT)
+                                               @p_Is_Client_User BIT)
 AS
   BEGIN
       WITH batch_Notes_Count(batchid, notes)
@@ -138,7 +138,7 @@ AS
                                                    ELSE
                                                      ig.status
                                                  END)
-                      AND pb.is_internal_use = @p_Internal_use
+                      AND (@p_Is_Client_User =0 OR pb.is_internal_use = 0)
       ORDER           BY
         pb.batch_id DESC
   END
