@@ -645,7 +645,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	
 	showInternalFields : function(show) {
 		var me = this;
-		me.lookupReference('batchesForm2').setVisible(show)
+		me.lookupReference('batchesForm2').setVisible(show);
 		/*me.lookupReference('horizontalLine').setVisible(show);
 		me.lookupReference('isAllowWalkingMealsCb').setVisible(show);
 		me.lookupReference('isUseFrenchHoursCb').setVisible(show);

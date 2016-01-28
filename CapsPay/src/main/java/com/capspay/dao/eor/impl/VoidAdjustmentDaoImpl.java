@@ -14,7 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.VoidAdjustmentDao;
+import com.capspay.dto.eor.AdjustmentBatchComboDto;
 import com.capspay.dto.eor.VoidAdjustmentDto;
+import com.capspay.utils.ApplicationConstants;
 
 @Repository
 public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
@@ -28,10 +30,15 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<VoidAdjustmentDto> getVoidAdjustmentList(String ssn ,Integer eorEmployeeId ,Integer clientId ,Integer projectId ,Integer officeId ,Integer bankId ,Long invoiceGroupIdFrom ,Long invoiceGroupIdTo ,Long batchIdFrom ,Long batchIdTo ,Integer checkNumberFrom ,Integer checkNumberTo ,String payDateFrom ,String payDateTo ,Integer isReIssuechecks) {
+	public List<VoidAdjustmentDto> getVoidAdjustmentList(String ssn, Integer eorEmployeeId, Integer clientId, Integer projectId, Integer officeId, Integer bankId, Long invoiceGroupIdFrom, Long invoiceGroupIdTo, Long batchIdFrom, Long batchIdTo, Integer checkNumberFrom, Integer checkNumberTo, String payDateFrom, String payDateTo, Integer isReIssuechecks, Integer startIndex, Integer pageSize) {
 		logger.info("VoidAdjustmentDaoImpl -> getVoidAdjustmentList");
+		
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("ssn", ssn);
+		if (ssn == null || ssn.length() <= 0) {
+			params.put("ssn", null);
+		} else {
+			params.put("ssn", ssn);
+		}
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
@@ -45,9 +52,65 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("payDateFrom", payDateFrom);
 		params.put("payDateTo", payDateTo);
 		params.put("isReIssuechecks", isReIssuechecks);
+		params.put("startIndex", startIndex);
+		params.put("pageSize", pageSize);
 		return sessionTemplate.selectList("voidAdjustmentSqlMap.getVoidAdjustmentList", params);
 	}
+	
+	@Override
+	public Integer getVoidAdjustmentListTotalCount(String ssn, Integer eorEmployeeId, Integer clientId, Integer projectId, Integer officeId, Integer bankId, Long invoiceGroupIdFrom, Long invoiceGroupIdTo, Long batchIdFrom, Long batchIdTo, Integer checkNumberFrom, Integer checkNumberTo, String payDateFrom, String payDateTo, Integer isReIssuechecks) {
+		logger.info("VoidAdjustmentDaoImpl -> getVoidAdjustmentListTotalCount");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		if (ssn == null || ssn.length() <= 0) {
+			params.put("ssn", null);
+		} else {
+			params.put("ssn", ssn);
+		}
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		params.put("officeId", officeId);
+		params.put("invoiceGroupIdFrom", invoiceGroupIdFrom);
+		params.put("invoiceGroupIdTo", invoiceGroupIdTo);
+		params.put("batchIdFrom", batchIdFrom);
+		params.put("batchIdTo", batchIdTo);
+		params.put("checkNumberFrom", checkNumberFrom);
+		params.put("checkNumberTo", checkNumberTo);
+		params.put("payDateFrom", payDateFrom);
+		params.put("payDateTo", payDateTo);
+		params.put("isReIssuechecks", isReIssuechecks);
+		params.put("startIndex", null);
+		params.put("pageSize", null);
+		return sessionTemplate.selectOne("voidAdjustmentSqlMap.getVoidAdjustmentListTotalCount", params);
+	}
 
+	@Override
+	public String saveOrUpdateVoidAdjustment(Integer paySheetId, Long newBatchId, Integer userId, String adjustmentType, Integer targetEmployeeId) {
+		logger.info("VoidAdjustmentDaoImpl -> saveOrUpdateVoidAdjustment");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		String message = ApplicationConstants.EMPTY_STRING;
+		params.put("paySheetId", paySheetId);
+		params.put("newBatchId", newBatchId);
+		params.put("userId", userId);
+		params.put("adjustmentType", adjustmentType);
+		params.put("targetEmployeeId", targetEmployeeId);
+		params.put("message", message);
+		
+		if (adjustmentType.equalsIgnoreCase("WAGE_MOVE")) {
+			message = sessionTemplate.selectOne("voidAdjustmentSqlMap.wageMoveOrMergeEmployeeRecords", params);
+		} else {
+			message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performVoidOrAdjustment", params);
+		}
+		return message;
+	}
+	
+	@Override
+	public List<AdjustmentBatchComboDto> getAdjustmentBatchList(Integer projectId) {
+		logger.info("VoidAdjustmentDaoImpl -> getAdjustmentBatchList");
+		return sessionTemplate.selectList("voidAdjustmentSqlMap.getAdjustmentBatchList", projectId);
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -58,4 +121,6 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+
+	
 }

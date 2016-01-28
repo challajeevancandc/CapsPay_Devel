@@ -6,7 +6,46 @@
     
 	<select id="getVoidAdjustmentList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.VoidAdjustmentDto">
 	
-		EXEC CAPSPAY.usp_get_void_adjustment_list  #{ssn}, #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, 0, 50, #{isReIssuechecks};
+		EXEC CAPSPAY.usp_get_void_adjustment_list  #{ssn}, #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, #{startIndex}, #{pageSize}, #{isReIssuechecks};
+		
+	</select>
+	
+	<select id="getVoidAdjustmentListTotalCount" parameterType="java.util.Map" resultType="java.lang.Integer">
+	
+		EXEC CAPSPAY.usp_get_void_adjustment_list  #{ssn}, #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, #{startIndex}, #{pageSize}, #{isReIssuechecks};
+		
+	</select>
+	
+	
+	
+	<select id="wageMoveOrMergeEmployeeRecords" parameterType="java.util.Map" resultType = "java.lang.String">
+	
+		EXEC CAPSPAY.usp_adjust_wage_move #{paySheetId}, #{newBatchId}, #{userId}, #{adjustmentType}, #{targetEmployeeId}, #{message}
+		
+	</select>
+	
+	<insert id="performVoidOrAdjustment" parameterType="java.util.Map" statementType="CALLABLE">
+	
+		EXEC CAPSPAY.usp_adjust_pay_card_v6 #{paySheetId}, #{newBatchId}, #{userId}, #{adjustmentType}, #{targetEmployeeId}, #{message}
+		
+	</insert>
+	
+	<select id="getAdjustmentBatchList" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.AdjustmentBatchComboDto">
+		
+		SELECT  pb.batch_id AS batchId,
+		        pb.project_id AS projectId,
+		        pb.office_id AS officeId,
+		        pb.invoice_office_id AS invoiceOfficeId,
+		        pb.batch_type AS batchType,
+		        pb.batch_description AS batchDescription
+		FROM    CapsPay.pa_batch pb
+		WHERE   pb.is_deleted = 0
+		        AND ( pb.batch_type = 'Adjustment'
+		              OR pb.batch_type = 'Reissue-Checks'
+		            )
+		        AND pb.batch_status = 'Open'
+		        AND pb.project_id = #{projectId}
+		ORDER BY pb.batch_id DESC; 
 		
 	</select>
 	

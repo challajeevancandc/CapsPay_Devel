@@ -9,7 +9,6 @@ public class VoidAdjustmentDto implements Serializable {
 	private static final long serialVersionUID = 9127271353282274094L;
 
 	private String bankName;
-//	private Integer checkNumbers;
 	private String ssn;
 	private String firstName;
 	private String lastName;
@@ -26,6 +25,8 @@ public class VoidAdjustmentDto implements Serializable {
 	private String bankNumber;
 	private Integer checkNumbersMinimum;
 	private Integer checkNumbersMaximum;
+	private Integer projectId;
+	private Long paySheetId;
 	
 
 	public String getBankName() {
@@ -162,6 +163,22 @@ public class VoidAdjustmentDto implements Serializable {
 
 	public void setBankNumber(String bankNumber) {
 		this.bankNumber = bankNumber;
+	}
+
+	public Integer getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+
+	public Long getPaySheetId() {
+		return paySheetId;
+	}
+
+	public void setPaySheetId(Long paySheetId) {
+		this.paySheetId = paySheetId;
 	}
 
 }
