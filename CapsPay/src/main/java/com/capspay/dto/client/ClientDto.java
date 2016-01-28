@@ -29,8 +29,8 @@ public class ClientDto implements Serializable {
     private String projectSpecialRule;
     private Integer projectSpecialRuleId;
     private Integer hideGrossFromProjectUser;
-    private Date startOfProducersWeek;
-    private Date startOfWorkPeriod;
+    private String startOfProducersWeek;
+    private String startOfWorkPeriod;
     private Integer unlockCommercialOccPayRates;
     private Integer isAutoTimecardRefresh;
     private Integer isAllowEmployeePunch;
@@ -57,7 +57,7 @@ public class ClientDto implements Serializable {
     private String externalClientId;
     private Integer externalClientIdLen;
     private Integer clientBillingPoolId;
-    private Date createDate;
+    private String createDate;
     private Integer wageBasePerClient;
     private String feinNumber;
     private Integer isSickTimeAccrual;
@@ -248,63 +248,63 @@ public class ClientDto implements Serializable {
 	}
 
 	public Integer getHideGrossFromProjectUser() {
-	return hideGrossFromProjectUser;
+		return hideGrossFromProjectUser;
     }
 
     public void setHideGrossFromProjectUser(Integer hideGrossFromProjectUser) {
-	this.hideGrossFromProjectUser = hideGrossFromProjectUser;
+    	this.hideGrossFromProjectUser = hideGrossFromProjectUser;
     }
 
-    public Date getStartOfProducersWeek() {
-	return startOfProducersWeek;
+    public String getStartOfProducersWeek() {
+    	return startOfProducersWeek;
     }
 
-    public void setStartOfProducersWeek(Date startOfProducersWeek) {
-	this.startOfProducersWeek = startOfProducersWeek;
+    public void setStartOfProducersWeek(String startOfProducersWeek) {
+    	this.startOfProducersWeek = startOfProducersWeek;
     }
 
-    public Date getStartOfWorkPeriod() {
-	return startOfWorkPeriod;
+    public String getStartOfWorkPeriod() {
+    	return startOfWorkPeriod;
     }
 
-    public void setStartOfWorkPeriod(Date startOfWorkPeriod) {
-	this.startOfWorkPeriod = startOfWorkPeriod;
+    public void setStartOfWorkPeriod(String startOfWorkPeriod) {
+    	this.startOfWorkPeriod = startOfWorkPeriod;
     }
 
     public Integer getUnlockCommercialOccPayRates() {
-	return unlockCommercialOccPayRates;
+    	return unlockCommercialOccPayRates;
     }
 
     public void setUnlockCommercialOccPayRates(Integer unlockCommercialOccPayRates) {
-	this.unlockCommercialOccPayRates = unlockCommercialOccPayRates;
+    	this.unlockCommercialOccPayRates = unlockCommercialOccPayRates;
     }
 
     public Integer getIsAutoTimecardRefresh() {
-	return isAutoTimecardRefresh;
+    	return isAutoTimecardRefresh;
     }
 
     public void setIsAutoTimecardRefresh(Integer isAutoTimecardRefresh) {
-	this.isAutoTimecardRefresh = isAutoTimecardRefresh;
+    	this.isAutoTimecardRefresh = isAutoTimecardRefresh;
     }
 
     public Integer getIsAllowEmployeePunch() {
-	return isAllowEmployeePunch;
+    	return isAllowEmployeePunch;
     }
 
     public void setIsAllowEmployeePunch(Integer isAllowEmployeePunch) {
-	this.isAllowEmployeePunch = isAllowEmployeePunch;
+    	this.isAllowEmployeePunch = isAllowEmployeePunch;
     }
 
     public Integer getIsForceSuiOnRes() {
-	return isForceSuiOnRes;
+    	return isForceSuiOnRes;
     }
 
     public void setIsForceSuiOnRes(Integer isForceSuiOnRes) {
-	this.isForceSuiOnRes = isForceSuiOnRes;
+    	this.isForceSuiOnRes = isForceSuiOnRes;
     }
 
     public Integer getIsForceWcOnRes() {
-	return isForceWcOnRes;
+    	return isForceWcOnRes;
     }
 
     public void setIsForceWcOnRes(Integer isForceWcOnRes) {
@@ -479,11 +479,11 @@ public class ClientDto implements Serializable {
 	this.clientBillingPoolId = clientBillingPoolId;
     }
 
-    public Date getCreateDate() {
+    public String getCreateDate() {
 	return createDate;
     }
 
-    public void setCreateDate(Date createDate) {
+    public void setCreateDate(String createDate) {
 	this.createDate = createDate;
     }
 

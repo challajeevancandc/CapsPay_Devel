@@ -285,6 +285,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'Credit Limit',
 			hidden : true,
 			minWidth : 100,
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'creditLimit'
 		}, {
 			text : 'Created Date',
