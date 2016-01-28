@@ -59,6 +59,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 				location = getEntityById(Location.class, locationDto.getLocationId());
 				checkConcurrencyControl(location.getUpdateCount(), locationDto.getUpdateCount());
 			}
+			if (locationDto.getCountry().equalsIgnoreCase("US") && locationDto.getDeleted() == 0) {
 			AddressVerificationData avd = new AddressVerificationData();
 			avd.setOriginalAddress1(locationDto.getAddress1());
 			avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
@@ -91,7 +92,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 				throw new Exception(
 						"Not able to geocode address. Please verify");
 			}
-
+			}
 			BeanUtils.copyProperties(locationDto, location);
 			if (location.getLocationId() == null || location.getLocationId() <= 0) {
 				location.setLocationId(null);
