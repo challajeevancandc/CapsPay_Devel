@@ -108,7 +108,6 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						me.fetchConsolidateList();
 					},
 				    onRefreshBtnClick : function(btn) {
-				    	debugger;
 						var me = this;
 						me.lookupReference('clientBillingPoolCmb').clearValue();
 						me.lookupReference('clientParentCmb').clearValue();
@@ -160,7 +159,6 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						return false;
 					},*/
 					fetchConsolidateList : function() {
-						debugger;
 						var me = this;
 						var currentForm = me.lookupReference('panelConsolidateSearch').getValues();
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();

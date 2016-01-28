@@ -5,42 +5,57 @@
 <mapper namespace="projectLocationSqlMap">
     
     <select id="getProjectLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
-    
-     SELECT t1.project_location_id AS projectLocationId ,
-            t2.loc_code AS locationCode ,
-            t2.loc_name AS locationName ,
-            t1.location_id AS locationId ,
-            t1.project_id AS projectId ,
-            t1.addr_line_1 AS address1 ,
-            t1.city AS city ,
-            t1.state AS state ,
-            t1.country AS country ,
-            COALESCE(t1.zip, t2.zip) AS zip ,
-            COALESCE(t1.geocode, t2.geocode) AS geocode ,
-            CASE WHEN t1.geocode IS NOT NULL THEN t1.municipality_code
-                 ELSE t2.municipality_code
-            END AS municipalitycode ,
-            CASE WHEN t1.geocode IS NOT NULL THEN t1.school_district_code
-                 ELSE t2.school_district_code
-            END AS schoolDistrictCode ,
-            CASE WHEN t1.geocode IS NOT NULL THEN t1.transit_district_code
-                 ELSE t2.transit_district_code
-            END AS transitDistrictCode ,
-            t1.is_deleted AS deleted ,
-            t1.update_count AS updateCount ,
-            t3.user_id AS userId,
-            t1.updated_on AS updateDatetime
-     FROM   capspay.cl_project_location t1
-            INNER JOIN capspay.su_location t2 ON t1.location_id = t2.location_id
-            LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
-     WHERE  t1.is_deleted = 0
-            AND t1.project_id = #{projectId}
-            AND ( #{isExternalUser} = 0
-                  OR t2.is_hide_on_external = 0
-                )
-     ORDER BY t2.loc_code ,
-            t2.loc_name;
-            
+          
+SELECT     proj_loc.project_location_id AS projectLocationId,
+           loc.loc_code AS locationCode,
+           loc.loc_name AS locationName,
+           proj_loc.location_id AS locationId,
+           proj_loc.project_id AS projectId,
+           proj_loc.addr_line_1 AS address1,
+           proj_loc.city AS city,
+           proj_loc.state AS state,
+           proj_loc.country AS country,
+           COALESCE(proj_loc.zip, loc.zip) AS zip,
+           COALESCE(proj_loc.geocode, loc.geocode) AS geocode,
+           CASE
+             WHEN proj_loc.geocode IS NOT NULL THEN
+               proj_loc.municipality_code
+             ELSE
+               loc.municipality_code
+           END AS municipalitycode,
+           CASE
+             WHEN proj_loc.geocode IS NOT NULL THEN
+               proj_loc.school_district_code
+             ELSE
+               loc.school_district_code
+           END AS schoolDistrictCode,
+           CASE
+             WHEN proj_loc.geocode IS NOT NULL THEN
+               proj_loc.transit_district_code
+             ELSE
+               loc.transit_district_code
+           END AS transitDistrictCode,
+           proj_loc.is_deleted AS deleted,
+           proj_loc.update_count AS updateCount,
+           usr.user_id AS userId,
+           proj_loc.updated_on AS updateDatetime,
+                      STUFF((SELECT DISTINCT
+                         concat(',', pb.batch_id)
+                  FROM   CapsPay.pa_batch pb
+                  WHERE  pb.project_id = proj_loc.project_id
+                  FOR XML PATH('')), 1, 1, '') AS batchUse
+FROM       capspay.cl_project_location proj_loc
+INNER JOIN capspay.su_location loc ON proj_loc.location_id = loc.location_id
+LEFT JOIN  capspay.sys_security_user usr ON usr.security_user_id = proj_loc.updated_by
+LEFT JOIN  CapsPay.pa_batch pb ON pb.project_id = proj_loc.project_id
+WHERE      proj_loc.is_deleted = 0
+           AND proj_loc.project_id = #{projectId}
+           AND ( #{isExternalUser} = 0
+                 OR loc.is_hide_on_external = 0)
+ORDER      BY
+  loc.loc_code,
+  loc.loc_name; 
+        
      </select>
      
      <select id="getProjectWorkLocationComboList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
@@ -125,4 +140,5 @@
 		ORDER BY t2.loc_code,
 		        t2.loc_name;
 	</select>
+	
 </mapper>
