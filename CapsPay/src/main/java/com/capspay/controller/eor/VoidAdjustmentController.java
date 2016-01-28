@@ -10,8 +10,10 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.eor.AdjustmentBatchComboDto;
 import com.capspay.dto.eor.VoidAdjustmentDto;
 import com.capspay.service.eor.VoidAdjustmentService;
+import com.capspay.utils.ResponseList;
 
 @RestController
 public class VoidAdjustmentController {
@@ -23,9 +25,29 @@ public class VoidAdjustmentController {
 	
 	@RequestMapping(value = "/voidAdjustmentController/getVoidAdjustmentList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<VoidAdjustmentDto> getVoidAdjustmentList(String ssn ,Integer eorEmployeeId ,Integer clientId ,Integer projectId ,Integer officeId ,Integer bankId ,Long invoiceGroupIdFrom ,Long invoiceGroupIdTo ,Long batchIdFrom ,Long batchIdTo ,Integer checkNumberFrom ,Integer checkNumberTo ,String payDateFrom ,String payDateTo ,Integer isReIssuechecks) throws Exception {
+	ResponseList<List<VoidAdjustmentDto>> getVoidAdjustmentList(String ssn ,Integer eorEmployeeId ,Integer clientId ,Integer projectId ,Integer officeId ,Integer bankId ,Long invoiceGroupIdFrom ,Long invoiceGroupIdTo ,Long batchIdFrom ,Long batchIdTo ,Integer checkNumberFrom ,Integer checkNumberTo ,String payDateFrom ,String payDateTo ,Integer isReIssuechecks, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("VoidAdjustmentController -> getVoidAdjustmentList");
-		return this.voidAdjustmentService.getVoidAdjustmentList(ssn, eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks);
+		try {
+			List<VoidAdjustmentDto> voidAdjustmentList = this.voidAdjustmentService.getVoidAdjustmentList(ssn, eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks, startIndex, pageSize);
+			Integer totalRecords = this.voidAdjustmentService.getVoidAdjustmentListTotalCount(ssn, eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks);
+			ResponseList<List<VoidAdjustmentDto>> response = new ResponseList<List<VoidAdjustmentDto>>(voidAdjustmentList, totalRecords, true);
+			return response;
+		} catch (Exception e) {
+			return new ResponseList<List<VoidAdjustmentDto>>(null, 0, false);
+		}
+	}
+	
+	@RequestMapping(value = "/voidAdjustmentController/getAdjustmentBatchList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<AdjustmentBatchComboDto> getAdjustmentBatchList(Integer projectId) throws Exception {
+		logger.info("VoidAdjustmentController -> getAdjustmentBatchList");
+		return this.voidAdjustmentService.getAdjustmentBatchList(projectId);
 	}
 
+	@RequestMapping(value = "/voidAdjustmentController/saveOrUpdateVoidAdjustment", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String saveOrUpdateVoidAdjustment(Integer paySheetId, Long newBatchId, Integer userId, String adjustmentType, Integer targetEmployeeId) throws Exception {
+		logger.info("VoidAdjustmentController -> getVoidAdjustmentList");
+		return this.voidAdjustmentService.saveOrUpdateVoidAdjustment(paySheetId, newBatchId, userId, adjustmentType, targetEmployeeId);
+	}
 }

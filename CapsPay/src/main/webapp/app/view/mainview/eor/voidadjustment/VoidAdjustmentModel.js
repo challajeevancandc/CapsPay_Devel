@@ -14,12 +14,23 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel',
 							model : 'CapsPay.model.eor.VoidAdjustment',
 							autoLoad : false,
 							autoDestroy : true,
+							pageSize : 100,
+							startIndex : 0,
+							remoteFilter : false,
 							proxy : {
 								type : 'ajax',
 								url : 'voidAdjustmentController/getVoidAdjustmentList',
+								simpleSortMode : true,
+								startParam : 'startIndex',
+								limitParam : 'pageSize',
+								actionMethods : {
+									read : 'GET'
+								},
+								jsonData : true,
 								reader : {
 									type : 'json',
-									rootProperty : ''
+									rootProperty : 'data',
+									totalProperty : 'total'
 								}
 							}
 						},
@@ -104,8 +115,20 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel',
 							}
 							// ...
 							]
+						},
+						adjustmentBatchList : {
+							model : 'CapsPay.model.eor.VoidAdjustment',
+							autoLoad : false,
+							autoDestroy : true,
+							proxy : {
+								type : 'ajax',
+								url : 'voidAdjustmentController/getAdjustmentBatchList',
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
 						}
-
 					}
 
 				});

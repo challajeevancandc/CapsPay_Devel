@@ -17,16 +17,7 @@ Ext.define('CapsPay.model.eor.VoidAdjustment', {
 			},
 			{
 				name : 'checkNumbers',
-				type : 'int'/*,
-				renderer : function(v, record) {
-					debugger;
-					var val = record.get('checkNumbersMinimum') + '';
-					if ((record.get('checkNumbersMaximum') != 0)
-							&& (record.get('checkNumbersMaximum') != record.get('checkNumbersMinimum'))) {
-						val = val + ' - ' + record.get('checkNumbersMaximum'); 
-					}
-					return val;
-				}*/
+				type : 'int'
 			},
 			{
 				name : 'ssn',
@@ -51,7 +42,7 @@ Ext.define('CapsPay.model.eor.VoidAdjustment', {
 				name : 'employeeName',
 				type : 'string',
 				convert: function( v, record ) {
-				       return record.get( 'firstName' ) + ' ' + record.get( 'lastName' );
+				       return record.get( 'lastName' ) + ', ' + record.get( 'firstName' );
 				    }
 			},
 			{
@@ -74,6 +65,10 @@ Ext.define('CapsPay.model.eor.VoidAdjustment', {
 				type : 'int'
 			},
 			{
+				name : 'projectId',
+				type : 'int'
+			},
+			{
 				name : 'batchType',
 				type : 'string'
 			},
@@ -92,6 +87,10 @@ Ext.define('CapsPay.model.eor.VoidAdjustment', {
 			{
 				name : 'paymentAmount',
 				type : 'float'
+			},
+			{
+				name : 'paySheetId',
+				type : 'int'
 			}
 			 ]
 });

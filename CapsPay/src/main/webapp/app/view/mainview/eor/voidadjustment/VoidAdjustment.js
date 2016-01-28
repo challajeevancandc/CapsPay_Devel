@@ -91,7 +91,7 @@ Ext.define(
 														queryMode : 'local',
 														forceSelection : true,
 														width : '100%',
-														maxWidth : 500,
+														maxWidth : 650,
 														 bind : {
 															store : '{projectList}'
 														},
@@ -108,7 +108,7 @@ Ext.define(
 														queryMode : 'local',
 														forceSelection : true,
 														width : '100%',
-														maxWidth : 500,
+														maxWidth : 650,
 														bind : {
 															store : '{officeList}'
 														},
@@ -124,7 +124,7 @@ Ext.define(
 														queryMode : 'local',
 														forceSelection : true,
 														width : '100%',
-														maxWidth : 500,
+														maxWidth : 650,
 														 bind : {
 															store : '{bankAccountList}'
 														},
@@ -134,7 +134,7 @@ Ext.define(
 										{
 											columnWidth : 0.5,
 											xtype : 'container',
-											margin : '0 0 0 40',
+											margin : '0 0 0 70',
 											items : [
 													{
 														xtype : 'container',
@@ -197,13 +197,13 @@ Ext.define(
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
-																	margin : '0 0 0 10',
+																	margin : '5 0 0 10',
 																	maxWidth : 200
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
-																	margin : '0 0 0 10',
+																	margin : '5 0 0 10',
 																	maxWidth : 200
 																} ]
 													},
@@ -221,13 +221,13 @@ Ext.define(
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
-																	margin : '0 0 0 10',
+																	margin : '5 0 0 10',
 																	maxWidth : 200
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
-																	margin : '0 0 0 10',
+																	margin : '5 0 0 10',
 																	maxWidth : 200
 																} ]
 													},
@@ -245,19 +245,19 @@ Ext.define(
 																{
 																	xtype : 'datefield',
 																	fieldLabel : '',
-																	value : new Date(),
+//																	value : new Date(),
 																	format : Helper
 																			.getDefaultDateFormat(),
-																	margin : '0 0 0 10',
+																	margin : '5 0 0 10',
 																	maxWidth : 200
 																},
 																{
 																	xtype : 'datefield',
 																	fieldLabel : '',
-																	value : new Date(),
+//																	value : new Date(),
 																	format : Helper
 																			.getDefaultDateFormat(),
-																	margin : '0 0 0 10',
+																	margin : '5 0 0 10',
 																	maxWidth : 200
 																} ]
 													} ]
@@ -267,6 +267,7 @@ Ext.define(
 								region : 'center',
 								reference : 'VoidAdjustmentGrid',
 								modelName : 'CapsPay.model.eor.VoidAdjustment',
+								enablePaging:{storeName : '{voidAdjustmentList}'},
 								tbar : [{
 									xtype : 'button',
 									text : 'Clear Search',
@@ -395,18 +396,17 @@ Ext.define(
 															selectOnFocus : true,
 															fieldLabel : 'Adjustment Batch',
 															labelWidth : 110,
-															valueField : 'id',
-															displayField : 'value',
+															valueField : 'batchId',
+															displayField : 'batchId',
 															queryMode : 'local',
 															forceSelection : true,
 															width : '100%',
 															maxWidth : 300,
 															reference : 'cmbAdjustmentBatch',
-															// bind : {
-															// store :
-															// '{adjustmentBatchList}'
-															// },
-															name : 'adjustmentBatch'
+															 bind : {
+																		store : '{adjustmentBatchList}'
+																	},
+															name : 'adjustmentBatchId'
 														},
 														{
 															columnWidth : .03,
@@ -645,6 +645,14 @@ Ext.define(
 																		disabled : true,
 																		reference : 'cbOrigResidentAddress',
 																		checked : true
+																	},{
+																		boxLabel : 'Force MTF Refund',
+																		width : 190,
+																		//name : 'typeofAdjustment',
+																		inputValue : '3',
+																		disabled : true,
+																		reference : 'cbForceMTFRefund',
+																		checked : false
 																	} ]
 														},
 														{
@@ -704,16 +712,15 @@ Ext.define(
 												maxWidth : 450,
 												items : [
 														{
-															columnWidth : .05,
 															xtype : 'customtextarea',
 															fieldLabel : 'Batch Notes',
-															labelWidth : 110,
+															labelWidth : 130,
+															anchor : '100%',
+															maxWidth : 600,
+															maxLength : 255,
 															labelAlign : 'top',
-															grow : true,
-															height : 60,
-															width : '100%',
-															maxWidth : 500,
-															name : 'batchNotes'
+															name : 'batchNotes',
+															allowBlank : false
 														},{
 															xtype : 'button',
 															text : 'Perform Void/Adjustment',
@@ -728,22 +735,19 @@ Ext.define(
 												maxWidth : 450,
 												items : [
 														{
-															columnWidth : .05,
 															xtype : 'customtextarea',
 															fieldLabel : 'Customer Notes',
-															labelWidth : 110,
 															labelAlign : 'top',
-															grow : true,
-															height : 60,
-															width : '100%',
-															maxWidth : 500,
+															labelWidth : 130,
+															anchor : '100%',
+															maxWidth : 600,
+															maxLength : 255,
 															name : 'customerNotes'
 														}]
 											}]
 										}
 									]
 							}
-
 					]
 
 				});
