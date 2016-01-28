@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					listConfig : {
 						minWidth : 200
 					},
-					maxWidth : 160,
+					maxWidth : 180,
 					width : '50%',
 					forceSelection : true,
 					valueField : 'state',
@@ -129,8 +129,8 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					xtype : 'customtextfield',
 					fieldLabel : 'Zip',
 					margin : '0 0 0 20',
-					maxWidth : 120,
-					labelWidth : 40,
+					maxWidth : 100,
+					labelWidth : 30,
 					minValue: 0,
 				    /*hideTrigger: true,
 				    keyNavEnabled: false,
@@ -138,7 +138,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					name : 'zip',
 					reference : 'txtZip',
 					width : '20%',
-					minLength :5,
+//					minLength :5,
 					maxLength : 10
 				}, {
 					xtype : 'combo',
@@ -154,7 +154,8 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					labelWidth : 50,
 					width : '30%',
 					margin : '0 0 0 20',
-					//forceSelection : true,
+					allowBlank:false,
+					forceSelection : true,
 					valueField : 'iso',
 					displayField : 'name',
 					value : 'US',
@@ -198,7 +199,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			}, {
 				xtype : 'textfield',
 				fieldLabel : 'Email',
-				maxWidth : 500,
+				maxWidth : 400,
 				name : 'email',
 				vtype:'email',
 				maxLength : 90
