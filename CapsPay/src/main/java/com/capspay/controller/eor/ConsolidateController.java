@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.ConsolidateDto;
 import com.capspay.service.eor.ConsolidateService;
+import com.capspay.utils.ResponseList;
 
 @RestController
 public class ConsolidateController extends ErrorHandlingController {
@@ -23,9 +24,12 @@ public class ConsolidateController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/consolidateController/getConsolidatedBatchList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ConsolidateDto> getConsolidateList(final Integer eorId, final Integer clientId, final Integer officeId, final Integer projectId, final Integer clientParentId, final Integer billingPoolId, final Integer userId, String batchDueDateFrom, String batchDueDateTo, Integer pageOffset, Integer pageLimit) throws Exception {
+	public ResponseList<List<ConsolidateDto>> getConsolidateList(final Integer eorId, final Integer clientId, final Integer officeId, final Integer projectId, final Integer clientParentId, final Integer billingPoolId, final Integer userId, String batchDueDateFrom, String batchDueDateTo, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("ConsolidateController -> getConsolidateList");
-		return consolidateService.getConsolidateList(eorId, clientId, officeId, projectId, clientParentId, billingPoolId, userId, batchDueDateFrom, batchDueDateTo, pageOffset, pageLimit);
+		List<ConsolidateDto> consolidateDtoList = consolidateService.getConsolidateList(eorId, clientId, officeId, projectId, clientParentId, billingPoolId, userId, batchDueDateFrom, batchDueDateTo, startIndex, pageSize);
+		Integer totalRecords = this.consolidateService.getConsolidateListCount(eorId, clientId, officeId, projectId, clientParentId, billingPoolId, userId, batchDueDateFrom, batchDueDateTo, startIndex, pageSize);
+		ResponseList<List<ConsolidateDto>> response = new ResponseList<List<ConsolidateDto>>(consolidateDtoList, totalRecords, true);
+		return response;
 	}
 	
 }

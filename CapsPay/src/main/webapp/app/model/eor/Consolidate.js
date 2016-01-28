@@ -9,11 +9,6 @@ Ext.define('CapsPay.model.eor.Consolidate', {
 	idProperty : 'consolidateId',
 	fields : [
 			{
-				name : 'consolidateId',
-				defaultValue : 0,
-				type : 'int'
-			},
-			{
 				name : 'officeName',
 				type : 'string'
 			},

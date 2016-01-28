@@ -28,4 +28,10 @@ public class ConsolidateServiceImpl implements ConsolidateService {
 		return consolidateDtoList;
 	}
 
+	@Override
+	public Integer getConsolidateListCount(final Integer eorId, final Integer clientId, final Integer officeId, final Integer projectId, final Integer clientParentId, final Integer billingPoolId, final Integer userId, String batchDueDateFrom, String batchDueDateTo, Integer pageOffset, Integer pageLimit) {
+		logger.info("ConsolidateServiceImpl -> getConsolidateListCount");
+		return this.consolidateDao.getConsolidateListCount(eorId, clientId, officeId, projectId, clientParentId, billingPoolId, userId, batchDueDateFrom, batchDueDateTo, pageOffset, pageLimit);
+	}
+	
 }

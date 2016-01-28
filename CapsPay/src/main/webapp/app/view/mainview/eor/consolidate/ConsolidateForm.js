@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateForm', {
 		xtype : 'datefield',
 		fieldLabel : 'Invoice Date',
 		allowBlank:false,
+		reference : 'invoiceDate',
 		width : '25%',
 		maxWidth : 210,
 		format : Helper.getDefaultDateFormat(),// 'm/d/Y',
