@@ -1,5 +1,15 @@
+/****** Object:  StoredProcedure [CapsPay].[usp_get_void_adjustment_list]    Script Date: 1/22/2016 6:46:46 PM ******/
 DROP PROCEDURE [CapsPay].[usp_get_void_adjustment_list]
 GO
+
+/****** Object:  StoredProcedure [CapsPay].[usp_get_void_adjustment_list]    Script Date: 1/22/2016 6:46:46 PM ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
 CREATE PROCEDURE [CapsPay].[usp_get_void_adjustment_list] (@p_SSN                   VARCHAR(10),
                                                            @p_eor_employee_id       INT,
                                                            @p_client_id             INT,
@@ -76,12 +86,12 @@ AS
 
 
           SELECT TOP(@p_PageLimit) *
-          FROM   (SELECT     bat.project_id AS idproject,
-                             ps.pay_sheet_id AS idpaySheet,
-                             bank.bank_no AS bankNo,
+          FROM   (SELECT     bat.project_id AS projectId,
+                             ps.pay_sheet_id AS paysheetId,
+                             bank.bank_no AS bankNumber,
                              bank.bank_name AS bankName,
-                             pmt.min_check_number AS minCheckNum,
-                             pmt.max_check_number AS maxCheckNum,
+                             pmt.min_check_number AS checkNumbersMinimum,
+                             pmt.max_check_number AS checkNumbersMaximum,
                              CASE
                                WHEN (pmt.payment_type = 'D'
                                       OR ps.net_amount = 0) THEN
@@ -95,11 +105,11 @@ AS
                              emp_m.first_name AS firstName,
                              ig.pay_date AS payDate,
                              bat.client_name AS clientName,
-                             bat.proj_name AS projName,
-                             bat.min_idbatch AS minIdbatch,
-                             bat.max_idbatch AS maxIdbatch,
+                             bat.proj_name AS projectName,
+                             bat.min_idbatch AS batchId,
+                             bat.max_idbatch AS maxBatchId,
                              bat.batch_type AS batchType,
-                             ps.net_amount AS amount,
+                             ps.net_amount AS paymentAmount,
                              'PensionAdjustments' AS eorStatus,
                              row_number()
                                OVER(
@@ -168,4 +178,8 @@ AS
           IF OBJECT_ID('tempdb..#tmp_pay_sheets') IS NOT NULL
             DROP TABLE #tmp_pay_sheets
   END
-  GO
+
+
+GO
+
+
