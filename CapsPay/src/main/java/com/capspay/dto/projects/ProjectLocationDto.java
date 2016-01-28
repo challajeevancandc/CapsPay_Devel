@@ -30,6 +30,7 @@ public class ProjectLocationDto implements Serializable {
 	private String locationName;
 	private String userId;
 	private String message;
+	private String batchUse;
 
 	public String getLocationState() {
 		return locationState;
@@ -207,4 +208,12 @@ public class ProjectLocationDto implements Serializable {
 		this.message = message;
 	}
 
+	public String getBatchUse() {
+		return batchUse;
+	}
+
+	public void setBatchUse(String batchUse) {
+		this.batchUse = batchUse;
+	}
+	
 }

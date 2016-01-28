@@ -58,37 +58,39 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				projectLocation = getEntityById(ProjectLocation.class, projectLocationDto.getProjectLocationId());
 				checkConcurrencyControl(projectLocation.getUpdateCount(), projectLocationDto.getUpdateCount());
 			}
-		
-			AddressVerificationData avd = new AddressVerificationData();
-			avd.setOriginalAddress1(projectLocationDto.getAddress1());
-			avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
-			avd.setOriginalCity(projectLocationDto.getCity());
-			avd.setOriginalState(projectLocationDto.getState());
-			avd.setOriginalZip(projectLocationDto.getZip());
 
-			avd.setOriginalAddress(projectLocationDto.getAddress1()
-					+ ApplicationConstants.STR_COMMA_SPACE
-					+ ApplicationConstants.EMPTY_STRING
-					+ ApplicationConstants.STR_COMMA_SPACE
-					+ projectLocationDto.getCity()
-					+ ApplicationConstants.STR_COMMA_SPACE
-					+ projectLocationDto.getState()
-					+ ApplicationConstants.STR_COMMA_SPACE
-					+ projectLocationDto.getZip());
-
-			avd = addressVerificationService.geoCodeAddress(avd);
-           // getting data from SymmetryAddressVerificationService
-			if (avd.isGeoCoded()) {
-				projectLocationDto.setAddress1(avd.getNormalizedAddress1());
-				projectLocationDto.setCity(avd.getNormalizedCity());
-				projectLocationDto.setState(avd.getNormalizedState());
-				projectLocationDto.setZip(avd.getNormalizedZip());
-				projectLocationDto.setGeocode(avd.getLocationCode());
-				projectLocationDto.setMunicipalityCode(avd.getMunicipalityCode());
-				projectLocationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
-				projectLocationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
-			} else {
-				throw new Exception("Not able to geocode address. Please verify");
+			if (projectLocationDto.getCountry().equalsIgnoreCase("US") && projectLocationDto.getDeleted() == 0) {
+				AddressVerificationData avd = new AddressVerificationData();
+				avd.setOriginalAddress1(projectLocationDto.getAddress1());
+				avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+				avd.setOriginalCity(projectLocationDto.getCity());
+				avd.setOriginalState(projectLocationDto.getState());
+				avd.setOriginalZip(projectLocationDto.getZip());
+	
+				avd.setOriginalAddress(projectLocationDto.getAddress1()
+						+ ApplicationConstants.STR_COMMA_SPACE
+						+ ApplicationConstants.EMPTY_STRING
+						+ ApplicationConstants.STR_COMMA_SPACE
+						+ projectLocationDto.getCity()
+						+ ApplicationConstants.STR_COMMA_SPACE
+						+ projectLocationDto.getState()
+						+ ApplicationConstants.STR_COMMA_SPACE
+						+ projectLocationDto.getZip());
+	
+				avd = addressVerificationService.geoCodeAddress(avd);
+	           // getting data from SymmetryAddressVerificationService
+				if (avd.isGeoCoded()) {
+					projectLocationDto.setAddress1(avd.getNormalizedAddress1());
+					projectLocationDto.setCity(avd.getNormalizedCity());
+					projectLocationDto.setState(avd.getNormalizedState());
+					projectLocationDto.setZip(avd.getNormalizedZip());
+					projectLocationDto.setGeocode(avd.getLocationCode());
+					projectLocationDto.setMunicipalityCode(avd.getMunicipalityCode());
+					projectLocationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
+					projectLocationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
+				} else {
+					throw new Exception("Not able to geocode address. Please verify");
+				}
 			}
 			BeanUtils.copyProperties(projectLocationDto, projectLocation);
 			// save/update/delete project location 

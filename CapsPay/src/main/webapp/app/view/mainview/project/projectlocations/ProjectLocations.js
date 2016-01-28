@@ -28,20 +28,20 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 	items : [ {
 		xtype : 'customgrid',
 		modelName : 'CapsPay.model.project.ProjectLocations',
-		titleText : 'ProjectLocations',
+/*		titleText : 'ProjectLocations',*/
 		reference : 'projectLocationsGrid',
 		region : 'center',
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'Idproject Location',
+			text : 'ProjectLocationId',
 			dataIndex : 'projectLocationId',
 			minWidth : 100,
 			// flex : 1,
 			hidden : true
 		}, {
-			text : 'locationId',
+			text : 'LocationId',
 			dataIndex : 'locationId',
 			minWidth : 100,
 			// flex : 1,
