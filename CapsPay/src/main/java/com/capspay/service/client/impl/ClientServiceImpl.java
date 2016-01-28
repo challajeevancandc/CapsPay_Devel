@@ -135,19 +135,29 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client.setUpdateCount(clientDto.getUpdateCount() + 1);
 			}
 			
+			if (client.getDiskFormatId() == null || client.getDiskFormatId() == 0) {
+				client.setDiskFormatId(null);
+			}
+			
 			if (client.getClientBillingPoolId() == null || client.getClientBillingPoolId() == 0) {
 				client.setClientBillingPoolId(null);
 			}
+			if (client.getProductLineId() == null || client.getProductLineId() == 0) {
+				client.setProductLineId(null);
+			}
+			if (client.getCostGroupId() == null || client.getCostGroupId() == 0) {
+				client.setCostGroupId(null);
+			}
+			if (client.getTrackingKeySetId() == null || client.getTrackingKeySetId() == 0) {
+				client.setTrackingKeySetId(null);
+			}
+			if (client.getWcGroupId() == null || client.getWcGroupId() == 0) {
+				client.setWcGroupId(null);
+			}
+			if (client.getClientParentId() == null || client.getClientParentId() == 0) {
+				client.setClientParentId(null);
+			}
 			
-			/*if (client.getCalcFringes() == null) {
-				client.setCalcFringes(1);
-			}
-			if (client.getCalcTaxes() == null) {
-				client.setCalcTaxes(1);
-			}
-			if (client.getIsCalcFlatPercent() == null) {
-				client.setIsCalcFlatPercent(0);
-			}*/
 			if (client.getIsSendCheckToClient() == null) {
 				client.setIsSendCheckToClient(0);
 			}
