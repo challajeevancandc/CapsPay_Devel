@@ -94,12 +94,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	onClienTypeSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var clientType = me.lookupReference('clientTypeCmb').getRawValue();
-		if ((clientType != null) && (clientType == 'VENUE')) {
+		/*if ((clientType != null) && (clientType == 'VENUE')) {
 			me.lookupReference('cbIsUseShowMaint').enable();
 		} else {
 			me.lookupReference('cbIsUseShowMaint').disable();
 			me.lookupReference('cbIsUseShowMaint').setValue(false);
-		}
+		}*/
 
 		if ((clientType != null) && (clientType == 'COMMERCIAL')) {
 			me.lookupReference('cbWaiveMp').hide();
