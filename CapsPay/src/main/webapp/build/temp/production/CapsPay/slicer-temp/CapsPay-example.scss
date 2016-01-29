@@ -2016,6 +2016,18 @@ $relative-image-path-for-uis: $capspay-theme-resource-path;
 @import '../../../../../packages/local/capspay-theme/sass/var/button/Button';
 @import '../../../../../packages/local/capspay-theme/sass/var/panel/Panel';
 @import '../../../../../packages/local/capspay-theme/sass/var/form/field/Base';
+@import '../../../../../packages/local/capspay-theme/sass/var/view/BoundList';
+@import '../../../../../packages/local/capspay-theme/sass/var/view/Table';
+@import '../../../../../packages/local/capspay-theme/sass/var/grid/header/Container';
+@import '../../../../../packages/local/capspay-theme/sass/var/grid/column/Column';
+@import '../../../../../packages/local/capspay-theme/sass/var/grid/column/Action';
+@import '../../../../../packages/local/capspay-theme/sass/var/grid/feature/Grouping';
+@import '../../../../../packages/local/capspay-theme/sass/var/grid/filters/Filters';
+@import '../../../../../packages/local/capspay-theme/sass/var/grid/locking/Lockable';
+@import '../../../../../packages/local/capspay-theme/sass/var/grid/plugin/RowExpander';
+@import '../../../../../packages/local/capspay-theme/sass/var/tab/Tab';
+@import '../../../../../packages/local/capspay-theme/sass/var/tab/Bar';
+@import '../../../../../packages/local/capspay-theme/sass/var/tree/View';
 
 /* including package ux */
 $ux-resource-root: 'ux' !default;
