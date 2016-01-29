@@ -7,6 +7,7 @@
 Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
+	
 	xtype : 'mainview.eor.agentmaintenanceform',
 	isDuplicateBtn : false,
 	autoScroll : true,
@@ -92,7 +93,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			selectOnFocus : true,
 			fieldLabel : 'State',
 			bind : {
-				store : '{stateList}'
+				store : '{stateComboList}'
 			},
 			listConfig : {
 				minWidth : 300
@@ -100,9 +101,17 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			valueField : 'state',
 			displayField : 'name',
 			queryMode : 'local',
+			reference : 'stateCombo',
+			tpl: Ext.create('Ext.XTemplate',
+	                  '<tpl for=".">',
+	                   '<div class="x-boundlist-item">',
+	                     '{state} - {name}',
+	                   '</div>',
+	                  '</tpl>'
+			),
 			name : 'state'
 		}, {
-			xtype : 'numberfield',
+			xtype : 'customtextfield',
 			maxWidth : 190,
 			labelWidth : 50,
 			margin : '0 0 0 10',
@@ -114,26 +123,30 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			mouseWheelEnabled : false,
 			fieldLabel : 'Zip',
 			maxLength : 10,
+			reference : 'txtZip',
 			name : 'zip'
 		} ]
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Country',
-		allowBlank : false,
-		maxWidth : 300,
-		value : 'US',
-		// forceSelection : true,
+		forceSelection : true,
 		bind : {
 			store : '{countryList}'
 		},
 		listConfig : {
 			minWidth : 300
 		},
+		maxWidth : 300,
 		valueField : 'iso',
 		displayField : 'name',
 		queryMode : 'local',
-		name : 'country'
+		reference : 'countryCombo',
+		value : 'US',
+		name : 'country',
+		listeners : {
+			select : 'onCountrySelect'
+		}
 	}, {
 
 		fieldLabel : 'Email',
