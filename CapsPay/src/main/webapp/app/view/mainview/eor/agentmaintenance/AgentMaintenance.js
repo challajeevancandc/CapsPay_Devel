@@ -142,5 +142,8 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenance',
 						reference : 'agentMaintenanceForm'
 					}
 
-					]
+					],
+					listeners : {
+						afterrender : 'afterViewRender'
+					}
 				});
