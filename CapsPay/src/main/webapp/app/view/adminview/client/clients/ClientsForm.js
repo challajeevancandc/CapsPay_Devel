@@ -597,11 +597,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										bind : {
 											store : '{producersWeekSOWComboList}'
 										},
-										maxWidth : 500
-										/*, 
-										 listeners : { 
+										maxWidth : 500, 
+										listeners : { 
 											 change : 'onProducersWeekSow'
-										}*/
+										}
 									},
 									{
 										xtype : 'fieldcontainer',

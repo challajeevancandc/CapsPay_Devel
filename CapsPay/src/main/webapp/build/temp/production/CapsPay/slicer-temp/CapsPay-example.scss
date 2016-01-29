@@ -1,6 +1,6 @@
 $app-name:  dynamic( 'CapsPay' );
-$image-search-path: 'C:/CapsPayWC/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
-$theme-name:  dynamic( 'theme-triton' );
+$image-search-path: 'C:/capspay-new/trunk/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
+$theme-name:  dynamic( 'capspay-theme' );
 $include-capspay-application: dynamic(true);;
 $include-capspay-model-combomodel: dynamic(true);;
 $include-capspay-model-navigationmenulist: dynamic(true);;
@@ -1817,6 +1817,14 @@ $current-resource-root: $theme-triton-resource-root;
 $relative-image-path-for-uis: $theme-triton-resource-path;
 @import '../../../../../ext/classic/theme-triton/sass/etc/all';
 
+/* including package capspay-theme */
+$capspay-theme-resource-root: '' !default;
+$capspay-theme-resource-path: 'images' !default;
+$current-package: 'capspay-theme';
+$current-resource-root: $capspay-theme-resource-root;
+$relative-image-path-for-uis: $capspay-theme-resource-path;
+@import '../../../../../packages/local/capspay-theme/sass/etc/all';
+
 /* including package CapsPay */
 $CapsPay-resource-root: '' !default;
 $CapsPay-resource-path: 'images' !default;
@@ -1997,6 +2005,17 @@ $relative-image-path-for-uis: $theme-triton-resource-path;
 @import '../../../../../ext/classic/theme-triton/sass/var/tab/Tab';
 @import '../../../../../ext/classic/theme-triton/sass/var/tab/Bar';
 @import '../../../../../ext/classic/theme-triton/sass/var/tree/View';
+
+/* including package capspay-theme */
+$capspay-theme-resource-root: '' !default;
+$capspay-theme-resource-path: 'images' !default;
+$current-package: 'capspay-theme';
+$current-resource-root: $capspay-theme-resource-root;
+$relative-image-path-for-uis: $capspay-theme-resource-path;
+@import '../../../../../packages/local/capspay-theme/sass/var/Component';
+@import '../../../../../packages/local/capspay-theme/sass/var/button/Button';
+@import '../../../../../packages/local/capspay-theme/sass/var/panel/Panel';
+@import '../../../../../packages/local/capspay-theme/sass/var/form/field/Base';
 
 /* including package ux */
 $ux-resource-root: 'ux' !default;
