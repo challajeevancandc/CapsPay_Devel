@@ -114,13 +114,8 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			align : 'center',
 			dataIndex : 'producersWeekSow'
-		}, {
-			text : 'Incl Gold Hrs In Weekly Gty',
-			flex : 1,
-			minWidth : 150,
-			hidden : true,
-			dataIndex : 'inclGoldHrsInWeeklyGty'
-		}, {
+		},
+		{
 			text : 'Costcode Mapping',
 			hidden : true,
 			minWidth : 120,
@@ -151,7 +146,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			dataIndex : 'unlockCommercialOccPayRates'
 		}, {
-			text : 'Id Eor',
+			text : 'Eor Id',
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
@@ -208,12 +203,6 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'isAutoTimecardRefresh'
-		}, {
-			text : 'Use Show Maint',
-			hidden : true,
-			minWidth : 100,
-			align : 'center',
-			dataIndex : 'isUseShowMaint'
 		}, {
 			text : 'Send Check To Client',
 			minWidth : 150,

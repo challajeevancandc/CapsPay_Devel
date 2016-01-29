@@ -563,7 +563,7 @@
         "classic": {
             "toolkit": "classic",
             
-            "theme": "theme-triton",
+            "theme": "capspay-theme",
             
             "sass": {
                 // "save": "classic/sass/save.scss"
