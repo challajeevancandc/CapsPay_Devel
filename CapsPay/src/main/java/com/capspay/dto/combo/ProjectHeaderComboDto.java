@@ -85,6 +85,7 @@ public class ProjectHeaderComboDto implements Serializable {
 	private Integer projectCategoryId;
 	private Integer clientProductionJobNumberId;
 	private String signatoryNumber;
+	private String reportGroupName;
 	
 	public String getDescription() {
 		return description;
@@ -708,6 +709,14 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	public void setSignatoryNumber(String signatoryNumber) {
 		this.signatoryNumber = signatoryNumber;
+	}
+
+	public String getReportGroupName() {
+		return reportGroupName;
+	}
+
+	public void setReportGroupName(String reportGroupName) {
+		this.reportGroupName = reportGroupName;
 	}
 
 }

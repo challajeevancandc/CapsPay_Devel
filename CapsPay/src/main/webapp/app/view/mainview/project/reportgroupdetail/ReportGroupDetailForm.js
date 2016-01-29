@@ -24,9 +24,9 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailFor
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Idreport Group Detail',
+		fieldLabel : 'Report Group Detail Id',
 		hidden : true,
-		name : 'id'
+		name : 'reportGroupDetailId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailFor
 		maxWidth : 150,
 		inputValue : 1,
 		uncheckedValue : 0,
-		name : 'isBreakCostCode'
+		name : 'isBreakOnCostCode'
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Report Order',
@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailFor
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
