@@ -36,25 +36,26 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 		tbar : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Report Group',
-			name:''
+			reference : 'reportGroupDspField',
+			name:'reportGroupName'
 		}],
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'Idreport Group Detail Project',
+			text : 'Report Group Detail Project Id',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'reportGroupDetailId'
 		}, {
 			text : 'Update Count',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'updateCount'
 		}, {
-			text : 'Idreport',
+			text : 'report Id',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'idreport'
+			dataIndex : 'reportId'
 		}, {
 			text : 'Report Name',
 			minWidth : 200,
@@ -75,7 +76,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 		},{
 			text : 'Break Cost Code',
 			minWidth : 120,
-			dataIndex : 'isBreakCostCode'
+			dataIndex : 'isBreakOnCostCode'
 		}, {
 			text : 'Report Order',
 			minWidth : 100,
@@ -102,7 +103,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 		split : true
 	}, {
 		xtype : 'project-reportgroupdetailform',
-		url : '',
+		url : 'reportGroupDetailController/saveOrUpateReportGroupDetail',
 		region : 'south',
 		flex : 1,
 		split : true,
@@ -112,6 +113,9 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 		reference : 'reportGroupDetailForm'
 	}
 
-	]
+	],
+	listeners : {
+		afterrender : 'onReportGroupDetailRender'
+	}
 
 });

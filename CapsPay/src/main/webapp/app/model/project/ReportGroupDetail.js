@@ -6,15 +6,16 @@
 
 Ext.define('CapsPay.model.project.ReportGroupDetail', {
 	extend : 'Ext.data.Model',
+	idProperty : 'reportGroupDetailId',
 	fields : [
 			{
-				name : 'id'
+				name : 'reportGroupDetailId'
 			},
 			{
 				name : 'reportName'
 			},
 			{
-				name : 'isBreakCostCode'
+				name : 'isBreakOnCostCode'
 			},
 			{
 				name : 'reportOrder'
@@ -32,9 +33,7 @@ Ext.define('CapsPay.model.project.ReportGroupDetail', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount'
