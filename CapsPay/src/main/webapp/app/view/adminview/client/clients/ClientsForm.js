@@ -409,7 +409,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													style : 'visibility : hidden',
 													submitValue : false,
 													flex : 1
-												},
+												}
+												/*,
 												{
 													xtype : 'checkbox',
 													fieldLabel : 'Use Show/Maint',
@@ -417,7 +418,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													reference : 'cbIsUseShowMaint',
 													name : 'isUseShowMaint',
 													margin : '0 0 0 20'
-												}
+												}*/
 
 										]
 									},
