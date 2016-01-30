@@ -21,6 +21,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 		xtype : 'container',
 		maxWidth : 100,
 		defaults : {
+			labelSeparator : '',
 			labelAlign : 'top'
 		},
 		items : [ {
@@ -40,6 +41,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 		maxWidth : 200,
 		defaults : {
 			labelAlign : 'top',
+			labelSeparator : '',
 			width : '100%',
 			maxWidth : 200
 		},
@@ -63,6 +65,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 		defaults : {
 			labelAlign : 'top',
 			maxWidth : 200,
+			labelSeparator : '',
 			width : '100%'
 		},
 		items : [ {
@@ -98,6 +101,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 		defaults : {
 			labelAlign : 'top',
 			width : '100%',
+			labelSeparator : '',
 			maxWidth : 300
 		},
 		items : [ {
@@ -120,12 +124,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 		columnWidth : 0.10,
 		xtype : 'container',
 		items : [{
-			xtype : 'label',
-			text : 'blank',
-			style : 'visibility : hidden;'
-		}, {
 			xtype : 'button',
 			text : 'Show Errors/Warnings',
+			margin : '25 0 0 0',
 			disabled : true,
 			reference : 'btnShowErrorWarnings',
 			handler : 'onShowErrorWarningsBtnClick'

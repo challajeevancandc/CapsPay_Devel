@@ -65,9 +65,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 									items : [
 											{
 												columnWidth : .20,
-												maxWidth : 200,
+												maxWidth : 240,
 												defaults : {
-													labelWidth : 60
+													labelWidth : 55,
+													labelSeparator : ''
 												},
 												items : [
 														{
@@ -104,11 +105,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 											},
 											{
 												columnWidth : .10,
-												maxWidth : 100,
+												maxWidth : 85,
 												defaults : {
 													inputValue : 1,
 													uncheckedValue : 0,
-													labelWidth : 72,
+													labelWidth : 65,
+													labelSeparator : '',
 													checked : false
 												},
 												items : [
@@ -133,9 +135,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 											},
 											{
 												columnWidth : .15,
-												maxWidth : 150,
+												maxWidth : 180,
 												defaults : {
-													labelWidth : 60
+													labelWidth : 60,
+													labelSeparator : ''
 												},
 												items : [ {
 													xtype : 'numberfield',
@@ -169,9 +172,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 											},
 											{
 												columnWidth : .15,
-												maxWidth : 150,
+												maxWidth : 170,
 												defaults : {
-													labelWidth : 60
+													labelWidth : 55,
+													labelSeparator : ''
 												},
 												items : [ {
 													xtype : 'numberfield',
@@ -207,7 +211,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												columnWidth : .15,
 												maxWidth : 150,
 												defaults : {
-													labelWidth : 60
+													labelWidth : 55,
+													labelSeparator : ''
 												},
 												items : [ {
 													xtype : 'numberfield',
@@ -227,7 +232,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												columnWidth : .18,
 												maxWidth : 210,
 												defaults : {
-													labelWidth : 95
+													labelWidth : 85,
+													labelSeparator : ''
 												},
 												items : [
 														{
@@ -248,8 +254,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 														} ]
 											},
 											{
-												columnWidth : .10,
-												maxWidth : 110,
+												columnWidth : .07,
+												maxWidth : 70,
 												layout : {
 													type : 'vbox',
 													pack : 'start'
