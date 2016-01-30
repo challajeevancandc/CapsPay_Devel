@@ -5348,7 +5348,7 @@ body > .x-mask {
     -ms-border-radius: 0;
     -o-border-radius: 0;
     border-radius: 0;
-    padding: 3px 3px 3px 3px;
+    padding: 2px 2px 2px 2px;
     border-width: 1px;
     border-style: solid;
     background-color: #5fa2dd;
@@ -5371,7 +5371,7 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-btn-default-small-frameInfo {
-    font-family: th-1-1-1-1-1-1-1-1-3-3-3-3;
+    font-family: th-1-1-1-1-1-1-1-1-2-2-2-2;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-btn-default-small-tl {
@@ -5444,7 +5444,7 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-btn-default-small-mc {
-    padding: 3px 3px 3px 3px;
+    padding: 2px 2px 2px 2px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-btn-default-small:before {
@@ -5538,7 +5538,7 @@ body > .x-mask {
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:574 */
 .x-btn-arrow-bottom > .x-btn-button-default-small,
 .x-btn-split-bottom > .x-btn-button-default-small {
-    padding-bottom: 3px;
+    padding-bottom: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:580 */
 .x-btn-wrap-default-small.x-btn-arrow-right:after {
@@ -5556,12 +5556,12 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:634 */
 .x-btn-wrap-default-small.x-btn-split-right > .x-btn-button {
-    padding-right: 3px;
+    padding-right: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:637 */
 .x-btn-wrap-default-small.x-btn-split-right > .x-btn-button.x-rtl {
     padding-right: 0;
-    padding-left: 3px;
+    padding-left: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:642 */
 .x-btn-wrap-default-small.x-btn-split-right > .x-btn-button:after {
@@ -5573,16 +5573,16 @@ body > .x-mask {
     content: "\f0d7";
     font: 16px/1 FontAwesome;
     color: #f0f0f0;
-    padding-left: 3px;
+    padding-left: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:663 */
 .x-btn-wrap-default-small.x-rtl.x-btn-split-right:after {
     padding-left: 0;
-    padding-right: 3px;
+    padding-right: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:673 */
 .x-btn-wrap-default-small.x-btn-split-bottom {
-    margin-bottom: -3px;
+    margin-bottom: -2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:675 */
 .x-btn-wrap-default-small.x-btn-split-bottom > .x-btn-button:after {
@@ -5617,7 +5617,7 @@ body > .x-mask {
     top: 0;
     right: 0;
     height: 100%;
-    width: 23px;
+    width: 22px;
     pointer-events: none;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:771 */
@@ -5801,7 +5801,7 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1102 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-default-small.x-segmented-button-first .x-btn-default-small-mc {
-    padding-right: 3px !important;
+    padding-right: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1106 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-default-small.x-segmented-button-middle {
@@ -5809,12 +5809,12 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1108 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-default-small.x-segmented-button-middle .x-btn-default-small-mc {
-    padding-right: 3px !important;
-    padding-left: 3px !important;
+    padding-right: 2px !important;
+    padding-left: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1114 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-default-small.x-segmented-button-last .x-btn-default-small-mc {
-    padding-left: 3px !important;
+    padding-left: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1121 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-default-small.x-segmented-button-first {
@@ -5822,7 +5822,7 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1123 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-default-small.x-segmented-button-first .x-btn-default-small-mc {
-    padding-bottom: 3px !important;
+    padding-bottom: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1127 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-default-small.x-segmented-button-middle {
@@ -5830,12 +5830,12 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1129 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-default-small.x-segmented-button-middle .x-btn-default-small-mc {
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1135 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-default-small.x-segmented-button-last .x-btn-default-small-mc {
-    padding-top: 3px !important;
+    padding-top: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1141 */
 .x-nbr .x-segmented-button-item.x-btn-default-small:after {
@@ -5922,7 +5922,7 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1246 */
 .x-button-default-small-cell > .x-grid-cell-inner {
-    padding-top: 0;
+    padding-top: 0px;
     padding-bottom: 0;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1251 */
@@ -7112,7 +7112,7 @@ body > .x-mask {
     -ms-border-radius: 0;
     -o-border-radius: 0;
     border-radius: 0;
-    padding: 3px 3px 3px 3px;
+    padding: 2px 2px 2px 2px;
     border-width: 1px;
     border-style: solid;
     background-color: #f6f6f6;
@@ -7135,7 +7135,7 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-btn-default-toolbar-small-frameInfo {
-    font-family: th-1-1-1-1-1-1-1-1-3-3-3-3;
+    font-family: th-1-1-1-1-1-1-1-1-2-2-2-2;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-btn-default-toolbar-small-tl {
@@ -7208,7 +7208,7 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-btn-default-toolbar-small-mc {
-    padding: 3px 3px 3px 3px;
+    padding: 2px 2px 2px 2px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-btn-default-toolbar-small:before {
@@ -7302,7 +7302,7 @@ body > .x-mask {
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:574 */
 .x-btn-arrow-bottom > .x-btn-button-default-toolbar-small,
 .x-btn-split-bottom > .x-btn-button-default-toolbar-small {
-    padding-bottom: 3px;
+    padding-bottom: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:580 */
 .x-btn-wrap-default-toolbar-small.x-btn-arrow-right:after {
@@ -7320,12 +7320,12 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:634 */
 .x-btn-wrap-default-toolbar-small.x-btn-split-right > .x-btn-button {
-    padding-right: 3px;
+    padding-right: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:637 */
 .x-btn-wrap-default-toolbar-small.x-btn-split-right > .x-btn-button.x-rtl {
     padding-right: 0;
-    padding-left: 3px;
+    padding-left: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:642 */
 .x-btn-wrap-default-toolbar-small.x-btn-split-right > .x-btn-button:after {
@@ -7337,16 +7337,16 @@ body > .x-mask {
     content: "\f0d7";
     font: 16px/1 FontAwesome;
     color: #606060;
-    padding-left: 3px;
+    padding-left: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:663 */
 .x-btn-wrap-default-toolbar-small.x-rtl.x-btn-split-right:after {
     padding-left: 0;
-    padding-right: 3px;
+    padding-right: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:673 */
 .x-btn-wrap-default-toolbar-small.x-btn-split-bottom {
-    margin-bottom: -3px;
+    margin-bottom: -2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:675 */
 .x-btn-wrap-default-toolbar-small.x-btn-split-bottom > .x-btn-button:after {
@@ -7381,7 +7381,7 @@ body > .x-mask {
     top: 0;
     right: 0;
     height: 100%;
-    width: 23px;
+    width: 22px;
     pointer-events: none;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:771 */
@@ -7565,7 +7565,7 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1102 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-default-toolbar-small.x-segmented-button-first .x-btn-default-toolbar-small-mc {
-    padding-right: 3px !important;
+    padding-right: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1106 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-default-toolbar-small.x-segmented-button-middle {
@@ -7573,12 +7573,12 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1108 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-default-toolbar-small.x-segmented-button-middle .x-btn-default-toolbar-small-mc {
-    padding-right: 3px !important;
-    padding-left: 3px !important;
+    padding-right: 2px !important;
+    padding-left: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1114 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-default-toolbar-small.x-segmented-button-last .x-btn-default-toolbar-small-mc {
-    padding-left: 3px !important;
+    padding-left: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1121 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-default-toolbar-small.x-segmented-button-first {
@@ -7586,7 +7586,7 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1123 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-default-toolbar-small.x-segmented-button-first .x-btn-default-toolbar-small-mc {
-    padding-bottom: 3px !important;
+    padding-bottom: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1127 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-default-toolbar-small.x-segmented-button-middle {
@@ -7594,12 +7594,12 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1129 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-default-toolbar-small.x-segmented-button-middle .x-btn-default-toolbar-small-mc {
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1135 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-default-toolbar-small.x-segmented-button-last .x-btn-default-toolbar-small-mc {
-    padding-top: 3px !important;
+    padding-top: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1141 */
 .x-nbr .x-segmented-button-item.x-btn-default-toolbar-small:after {
@@ -7686,7 +7686,7 @@ body > .x-mask {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1246 */
 .x-button-default-toolbar-small-cell > .x-grid-cell-inner {
-    padding-top: 0;
+    padding-top: 0px;
     padding-bottom: 0;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1251 */
@@ -15314,7 +15314,7 @@ a.x-color-picker-item:hover {
     -ms-border-radius: 0;
     -o-border-radius: 0;
     border-radius: 0;
-    padding: 3px 3px 3px 3px;
+    padding: 2px 2px 2px 2px;
     border-width: 1px;
     border-style: solid;
     background-color: #5fa2dd;
@@ -15337,7 +15337,7 @@ a.x-color-picker-item:hover {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-btn-grid-cell-small-frameInfo {
-    font-family: th-1-1-1-1-1-1-1-1-3-3-3-3;
+    font-family: th-1-1-1-1-1-1-1-1-2-2-2-2;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-btn-grid-cell-small-tl {
@@ -15410,7 +15410,7 @@ a.x-color-picker-item:hover {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-btn-grid-cell-small-mc {
-    padding: 3px 3px 3px 3px;
+    padding: 2px 2px 2px 2px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-btn-grid-cell-small:before {
@@ -15504,7 +15504,7 @@ a.x-color-picker-item:hover {
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:574 */
 .x-btn-arrow-bottom > .x-btn-button-grid-cell-small,
 .x-btn-split-bottom > .x-btn-button-grid-cell-small {
-    padding-bottom: 3px;
+    padding-bottom: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:580 */
 .x-btn-wrap-grid-cell-small.x-btn-arrow-right:after {
@@ -15522,12 +15522,12 @@ a.x-color-picker-item:hover {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:634 */
 .x-btn-wrap-grid-cell-small.x-btn-split-right > .x-btn-button {
-    padding-right: 3px;
+    padding-right: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:637 */
 .x-btn-wrap-grid-cell-small.x-btn-split-right > .x-btn-button.x-rtl {
     padding-right: 0;
-    padding-left: 3px;
+    padding-left: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:642 */
 .x-btn-wrap-grid-cell-small.x-btn-split-right > .x-btn-button:after {
@@ -15539,16 +15539,16 @@ a.x-color-picker-item:hover {
     content: "\f0d7";
     font: 16px/1 FontAwesome;
     color: #f0f0f0;
-    padding-left: 3px;
+    padding-left: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:663 */
 .x-btn-wrap-grid-cell-small.x-rtl.x-btn-split-right:after {
     padding-left: 0;
-    padding-right: 3px;
+    padding-right: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:673 */
 .x-btn-wrap-grid-cell-small.x-btn-split-bottom {
-    margin-bottom: -3px;
+    margin-bottom: -2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:675 */
 .x-btn-wrap-grid-cell-small.x-btn-split-bottom > .x-btn-button:after {
@@ -15580,7 +15580,7 @@ a.x-color-picker-item:hover {
     top: 0;
     right: 0;
     height: 100%;
-    width: 17px;
+    width: 16px;
     pointer-events: none;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:771 */
@@ -15747,7 +15747,7 @@ a.x-color-picker-item:hover {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1102 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-grid-cell-small.x-segmented-button-first .x-btn-grid-cell-small-mc {
-    padding-right: 3px !important;
+    padding-right: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1106 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-grid-cell-small.x-segmented-button-middle {
@@ -15755,12 +15755,12 @@ a.x-color-picker-item:hover {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1108 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-grid-cell-small.x-segmented-button-middle .x-btn-grid-cell-small-mc {
-    padding-right: 3px !important;
-    padding-left: 3px !important;
+    padding-right: 2px !important;
+    padding-left: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1114 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-grid-cell-small.x-segmented-button-last .x-btn-grid-cell-small-mc {
-    padding-left: 3px !important;
+    padding-left: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1121 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-grid-cell-small.x-segmented-button-first {
@@ -15768,7 +15768,7 @@ a.x-color-picker-item:hover {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1123 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-grid-cell-small.x-segmented-button-first .x-btn-grid-cell-small-mc {
-    padding-bottom: 3px !important;
+    padding-bottom: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1127 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-grid-cell-small.x-segmented-button-middle {
@@ -15776,12 +15776,12 @@ a.x-color-picker-item:hover {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1129 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-grid-cell-small.x-segmented-button-middle .x-btn-grid-cell-small-mc {
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1135 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-grid-cell-small.x-segmented-button-last .x-btn-grid-cell-small-mc {
-    padding-top: 3px !important;
+    padding-top: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1141 */
 .x-nbr .x-segmented-button-item.x-btn-grid-cell-small:after {
@@ -15852,7 +15852,7 @@ a.x-color-picker-item:hover {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1246 */
 .x-button-grid-cell-small-cell > .x-grid-cell-inner {
-    padding-top: 0;
+    padding-top: 0px;
     padding-bottom: 0;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1251 */
@@ -19227,7 +19227,7 @@ div.x-border-layout-ct {
     -ms-border-radius: 0;
     -o-border-radius: 0;
     border-radius: 0;
-    padding: 3px 3px 3px 3px;
+    padding: 2px 2px 2px 2px;
     border-width: 1px;
     border-style: solid;
     background-color: transparent;
@@ -19250,7 +19250,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-btn-plain-toolbar-small-frameInfo {
-    font-family: th-1-1-1-1-1-1-1-1-3-3-3-3;
+    font-family: th-1-1-1-1-1-1-1-1-2-2-2-2;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-btn-plain-toolbar-small-tl {
@@ -19306,7 +19306,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-btn-plain-toolbar-small-mc {
-    padding: 3px 3px 3px 3px;
+    padding: 2px 2px 2px 2px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-btn-plain-toolbar-small:before {
@@ -19400,7 +19400,7 @@ div.x-border-layout-ct {
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:574 */
 .x-btn-arrow-bottom > .x-btn-button-plain-toolbar-small,
 .x-btn-split-bottom > .x-btn-button-plain-toolbar-small {
-    padding-bottom: 3px;
+    padding-bottom: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:580 */
 .x-btn-wrap-plain-toolbar-small.x-btn-arrow-right:after {
@@ -19418,12 +19418,12 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:634 */
 .x-btn-wrap-plain-toolbar-small.x-btn-split-right > .x-btn-button {
-    padding-right: 3px;
+    padding-right: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:637 */
 .x-btn-wrap-plain-toolbar-small.x-btn-split-right > .x-btn-button.x-rtl {
     padding-right: 0;
-    padding-left: 3px;
+    padding-left: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:642 */
 .x-btn-wrap-plain-toolbar-small.x-btn-split-right > .x-btn-button:after {
@@ -19435,16 +19435,16 @@ div.x-border-layout-ct {
     content: "\f0d7";
     font: 16px/1 FontAwesome;
     color: #606060;
-    padding-left: 3px;
+    padding-left: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:663 */
 .x-btn-wrap-plain-toolbar-small.x-rtl.x-btn-split-right:after {
     padding-left: 0;
-    padding-right: 3px;
+    padding-right: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:673 */
 .x-btn-wrap-plain-toolbar-small.x-btn-split-bottom {
-    margin-bottom: -3px;
+    margin-bottom: -2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:675 */
 .x-btn-wrap-plain-toolbar-small.x-btn-split-bottom > .x-btn-button:after {
@@ -19479,7 +19479,7 @@ div.x-border-layout-ct {
     top: 0;
     right: 0;
     height: 100%;
-    width: 23px;
+    width: 22px;
     pointer-events: none;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:771 */
@@ -19663,7 +19663,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1102 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-plain-toolbar-small.x-segmented-button-first .x-btn-plain-toolbar-small-mc {
-    padding-right: 3px !important;
+    padding-right: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1106 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-plain-toolbar-small.x-segmented-button-middle {
@@ -19671,12 +19671,12 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1108 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-plain-toolbar-small.x-segmented-button-middle .x-btn-plain-toolbar-small-mc {
-    padding-right: 3px !important;
-    padding-left: 3px !important;
+    padding-right: 2px !important;
+    padding-left: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1114 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-plain-toolbar-small.x-segmented-button-last .x-btn-plain-toolbar-small-mc {
-    padding-left: 3px !important;
+    padding-left: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1121 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-plain-toolbar-small.x-segmented-button-first {
@@ -19684,7 +19684,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1123 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-plain-toolbar-small.x-segmented-button-first .x-btn-plain-toolbar-small-mc {
-    padding-bottom: 3px !important;
+    padding-bottom: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1127 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-plain-toolbar-small.x-segmented-button-middle {
@@ -19692,12 +19692,12 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1129 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-plain-toolbar-small.x-segmented-button-middle .x-btn-plain-toolbar-small-mc {
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1135 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-plain-toolbar-small.x-segmented-button-last .x-btn-plain-toolbar-small-mc {
-    padding-top: 3px !important;
+    padding-top: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1141 */
 .x-nbr .x-segmented-button-item.x-btn-plain-toolbar-small:after {
@@ -19784,7 +19784,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1246 */
 .x-button-plain-toolbar-small-cell > .x-grid-cell-inner {
-    padding-top: 0;
+    padding-top: 0px;
     padding-bottom: 0;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1251 */

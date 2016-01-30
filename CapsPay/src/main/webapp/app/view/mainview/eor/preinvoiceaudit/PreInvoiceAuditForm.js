@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		type : 'hbox'
 	},
 	defaults : {
+		labelSeparator : '',
 		margin : '0 0 0 10'
 	},
 	items : [ {
@@ -23,7 +24,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		width : '25%',
 		maxWidth : 210,
 		maxLength : 10,
-		format : Helper.getDefaultDateFormat(),// 'm/d/Y',
+		format : Helper.getDefaultDateFormat(),
 		value : new Date(),
 		reference : 'invoiceDate',
 		name : 'invoiceDate'
