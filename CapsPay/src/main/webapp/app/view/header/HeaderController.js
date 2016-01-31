@@ -349,8 +349,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
     	                     				localStorage.setItem('projectId', projectId);
     	                     				Helper.setProjectId(projectId);
     	                     				me.lookupReference('headerProjectCombo').setValue(projectId);
+    	                     				//load the tracking key detail
+    	                     				me.getTrackingKeyDetail(clientId, projectId, projectComboStore.getAt(0).get('trackingKeySetId'));
     	                     				//get batch  detail
-    	                     				//me.getBatchComboList(projectId,null,null);
     	                     				var batchComboStore =  me.getStore('batchComboList');
     	                                	batchComboStore.getProxy().setExtraParams(
     	                                			{'projectId' : projectId,

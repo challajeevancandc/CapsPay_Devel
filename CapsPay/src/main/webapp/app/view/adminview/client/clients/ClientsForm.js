@@ -477,7 +477,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 								pack : 'start'
 							},
 							defaults : {
-								labelWidth : 170,
+								labelWidth : 160,
 								width : '100%'
 							},
 							items : [
@@ -499,7 +499,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 											pack : 'start'
 										},
 										defaults : {
-											labelWidth : 170,
+											labelWidth : 160,
 											width : '50%',
 											inputValue : 1,
 											uncheckedValue : 0
@@ -516,23 +516,23 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													listeners : {
 														change : 'onAllowExternalUseChange'
 													},
-													maxWidth : 180
+													maxWidth : 200
 												},
 												{
 													xtype : 'checkbox',
 													fieldLabel : 'Hide Gross From Project User',
 													name : 'hideGrossFromProjectUser',
 													margin : '0 0 0 15',
-													labelWidth : 185,
-													maxWidth : 220
+													labelWidth : 170,
+													maxWidth : 200
 												},
 												{
 													xtype : 'checkbox',
 													fieldLabel : 'is Egnyte',
 													name : 'isEgnyte',
-													margin : '0 0 0 5',
-													labelWidth : 60,
-													maxWidth : 220
+													margin : '0 0 0 10',
+													labelWidth : 55,
+													maxWidth : 80
 												},
 												{
 													xtype : 'checkbox',
@@ -610,7 +610,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 											pack : 'start'
 										},
 										defaults : {
-											labelWidth : 170,
+											labelWidth : 160,
 											width : '50%'
 										},
 										items : [
@@ -711,7 +711,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 											pack : 'start'
 										},
 										defaults : {
-											labelWidth : 170,
+											labelWidth : 160,
 											width : '33%'
 										},
 										items : [
@@ -730,8 +730,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													inputValue : 1,
 													uncheckedValue : 0,
 													margin : '0 0 0 10',
-													labelWidth : 130,
-													maxWidth : 150
+													labelWidth : 115,
+													maxWidth : 140
 												},
 												{
 													xtype : 'combo',
@@ -750,7 +750,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 														store : '{creditTermsComboList}'
 													},
 													width : '40%',
-													labelWidth : 135,
+													labelWidth : 120,
 													maxWidth : 320
 												}
 
@@ -760,7 +760,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										xtype : 'container',
 										layout : 'hbox',
 										defaults : {
-											labelWidth : 170,
+											labelWidth : 160,
 											width : '33%'
 										},
 										items : [
@@ -779,8 +779,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													inputValue : 1,
 													uncheckedValue : 0,
 													margin : '0 0 0 10',
-													labelWidth : 130,
-													maxWidth : 150
+													labelWidth : 115,
+													maxWidth : 140
 												},
 												{
 													xtype : 'customnumberfield',
@@ -791,7 +791,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													maxValue : 9999999,
 													margin : '0 0 0 5',
 													width : '40%',
-													labelWidth : 135,
+													labelWidth : 120,
 													maxWidth : 320
 												}
 
@@ -801,7 +801,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										xtype : 'container',
 										layout : 'hbox',
 										defaults : {
-											labelWidth : 170,
+											labelWidth : 160,
 											inputValue : 1,
 											uncheckedValue : 0,
 											width : '33%'
@@ -819,15 +819,15 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													fieldLabel : "Force No Fringe Calc",
 													name : 'isForceNoFringeCalc',
 													margin : '0 0 0 10',
-													labelWidth : 130,
-													maxWidth : 150
+													labelWidth : 115,
+													maxWidth : 140
 												},
 												{
 													xtype : 'checkbox',
 													fieldLabel : "Wage Base Per Client",
 													name : 'wageBasePerClient',
 													margin : '0 0 0 5',
-													labelWidth : 135,
+													labelWidth : 120,
 													maxWidth : 320
 												}
 										/*,
@@ -852,7 +852,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										name : 'isSickTimeAccrual',
 										inputValue : 1,
 										uncheckedValue : 0,
-										labelWidth : 170,
+										labelWidth : 160,
 										maxWidth : 200
 									}
 
