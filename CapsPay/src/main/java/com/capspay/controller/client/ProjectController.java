@@ -95,15 +95,6 @@ public class ProjectController extends ErrorHandlingController {
 		logger.info("projectController -> saveOrUpdateProject");
 		try {
 			projectDto = projectService.saveOrUpdateProject(projectDto);
-			if (projectDto.getUpdateCount() == -1) {
-				projectDto.setMessage("Cannot create project - project name has been used on another row.");
-			} else if (projectDto.getUpdateCount() == -2) {
-				projectDto.setMessage("Job number cannot be duplicated.");
-			} else if (projectDto.getUpdateCount() == -3) {
-				projectDto.setMessage("Cannot delete project - it is in use in batch ");
-			} else if (projectDto.getUpdateCount() == -4) {
-				projectDto.setMessage("Cannot save project - project name has been used on another row.  Change it and try again.");
-			}
 			return projectDto;
 		} catch (Exception e) {
 			throw e;

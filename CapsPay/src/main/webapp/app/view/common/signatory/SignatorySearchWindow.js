@@ -33,6 +33,9 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindow', {
 		flex : 1,
 		autoScroll : true,
 		columns : [ {
+			xtype : 'rownumberer',
+			minWidth : 30
+		},{
 			text : 'Signatory Name',
 			dataIndex : 'signatoryName',
 			flex : 1,

@@ -24,7 +24,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 			}
 		},
 		projectTypeList : {
-			fields : [{name : 'contractType',type : 'string'}],
+			fields : [{name : 'contractType',type : 'string'},
+			          {name : 'contractTypeId', type : 'int'}],
 			autoLoad : false,
 			autoDestroy:true,
 			proxy : {
@@ -235,6 +236,22 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 					rootProperty : ''
 				}
 			}
+		},
+		
+		creditTermsList : {
+			fields : [ 'creditTerms', 'creditTermsDescription' ],
+			data : [ {
+				"creditTerms" : "COD ACH",
+				"creditTermsDescription" : "COD ACH - CAPS INITIATES NEXT-DAY ACH PAYMENT"
+			}, {
+				"creditTerms" : "COD CK",
+				"creditTermsDescription" : "COD CK - CLIENT SENDS PAPER CHECK"
+			}, {
+				"creditTerms" : "COD EFT",
+				"creditTermsDescription" : "COD EFT-CLIENT INITIATE THE WIRE SAME DAY"
+			} 
+			// ...
+			]
 		}
 	}
 

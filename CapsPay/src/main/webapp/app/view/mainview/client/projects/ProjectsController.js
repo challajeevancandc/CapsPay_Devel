@@ -8,15 +8,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
     alias: 'controller.client-projects-viewctrl',
-    requires : ['CapsPay.view.mainview.client.projects.ProjectSignatorySearchWindow'],
+    requires : ['CapsPay.view.common.signatory.SignatorySearchWindow'],
    
     onFindSignatoryBtnClick : function(btn){
-		//To Open the vendor search window
+		//To Open the Signatory search window
 		var me = this ;
-		var signatorySearchWindow = Ext.create('CapsPay.view.mainview.client.projects.ProjectSignatorySearchWindow');
-		var signatorySearchViewController = signatorySearchWindow.getController();
+		var batchSignatorySearchWindow = Ext.create('CapsPay.view.common.signatory.SignatorySearchWindow');
+		var batchSignatorySearchViewController = batchSignatorySearchWindow.getController();
     	// pass parent controller to pop up window
-		signatorySearchViewController.parentViewController = me;
+		batchSignatorySearchViewController.parentViewController = me;
 	},
 	
 	onClearBtnClick : function(btn) {
@@ -30,6 +30,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	},
 	
 	onProjectTypeSelect : function(cmb, record, eOpts) {
+		var me = this;
+		if (!Helper.isClientUser()) {
+			me.lookupReference('defaultWorkZoneCmb').setValue(cmb.getValue());
+		}
 		var contractType = this.lookupReference('contractTypeCmb').getRawValue();
 		if (contractType == "COMMERCIAL") {
 			this.lookupReference('isWaiveMPCb').hide();
@@ -52,17 +56,22 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     },
     
     onTrackingKeySetSelect : function(cmb, rec, eOpts) {
-    	var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
+//    	var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
     	var localIdTrackingKeySet = "";
-    	if (contractType == 'VENUE') {
+    	if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
     		if (localIdTrackingKeySet != cmb.getValue()) {
-    			this.setTrackingKeys();
+    			this.setDefaultTrackingKeys();
     		}
     	}
     },
-    setTrackingKeys : function() {
+    setDefaultTrackingKeys : function() {
     	var me = this;
+//    	if (Helper.getCurrentClientData().isUseShowMaint == 0) {
     	me.lookupReference('tk1').show();
+//    		me.lookupReference('tk1').setText("Tk 1");
+//    	} else {
+//    		me.lookupReference('tk1').hide();
+//    	}
     	me.lookupReference('tk2').show();
     	me.lookupReference('tk3').show();
     	me.lookupReference('tk4').show();
@@ -87,58 +96,114 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     	me.lookupReference('tk10').hide();
     },
     
+    setTrackingKeys : function() {
+    	var me = this;
+    	var trackingKeyRecord =  Helper.getCurrentTrackingKeyData();
+		if (trackingKeyRecord.tk1Allow == 1) {
+			me.lookupReference('tk1').show();
+			me.lookupReference('tk1').setFieldLabel(trackingKeyRecord.tk1Name);
+		} else {
+			me.lookupReference('tk1').hide();
+		}
+		
+		if (trackingKeyRecord.tk2Allow == 1) {
+			me.lookupReference('tk2').show();
+			me.lookupReference('tk2').setFieldLabel(trackingKeyRecord.tk2Name);
+		} else {
+			me.lookupReference('tk2').hide();
+		}
+		
+		if (trackingKeyRecord.tk3Allow == 1) {
+			me.lookupReference('tk3').show();
+			me.lookupReference('tk3').setFieldLabel(trackingKeyRecord.tk3Name);
+		} else {
+			me.lookupReference('tk3').hide();
+		}
+		
+		if (trackingKeyRecord.tk4Allow == 1) {
+			me.lookupReference('tk4').show();
+			me.lookupReference('tk4').setFieldLabel(trackingKeyRecord.tk4Name);
+		} else {
+			me.lookupReference('tk4').hide();
+		}
+		
+		if (trackingKeyRecord.tk5Allow == 1) {
+			me.lookupReference('tk5').show();
+			me.lookupReference('tk5').setFieldLabel(trackingKeyRecord.tk5Name);
+		} else {
+			me.lookupReference('tk5').hide();
+		}
+		
+		if (trackingKeyRecord.tk6Allow == 1) {
+			me.lookupReference('tk6').show();
+			me.lookupReference('tk6').setFieldLabel(trackingKeyRecord.tk6Name);
+		} else {
+			me.lookupReference('tk6').hide();
+		}
+		
+		if (trackingKeyRecord.tk7Allow == 1) {
+			me.lookupReference('tk7').show();
+			me.lookupReference('tk7').setFieldLabel(trackingKeyRecord.tk7Name);
+		} else {
+			me.lookupReference('tk7').hide();
+		}
+		
+		if (trackingKeyRecord.tk8Allow == 1) {
+			me.lookupReference('tk8').show();
+			me.lookupReference('tk8').setFieldLabel(trackingKeyRecord.tk8Name);
+		} else {
+			me.lookupReference('tk8').hide();
+		}
+		
+		if (trackingKeyRecord.tk9Allow == 1) {
+			me.lookupReference('tk9').show();
+			me.lookupReference('tk9').setFieldLabel(trackingKeyRecord.tk9Name);
+		} else {
+			me.lookupReference('tk9').hide();
+		}
+		
+		if (trackingKeyRecord.tk10Allow == 1) {
+			me.lookupReference('tk10').show();
+			me.lookupReference('tk10').setFieldLabel(trackingKeyRecord.tk10Name);
+		} else {
+			me.lookupReference('tk10').hide();
+		}
+    },
+    
     setDefaultValue : function() {
-    	var trackingKeySetId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('trackingKeySetId');
-    	var amDepartment = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('departmentId');
-    	var reportGroupId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('reportGroupId');
-    	var diskFormatId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('diskFormatId');
-    	var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
-    	var isSickTimeAccrual = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('isSickTimeAccrual');
-    	var useCostcodeMapping = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('useCostcodeMapping');
-    	var ignorePremiumOt = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('ignorePremiumOt');
-    	var isUseShowMaint = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('isUseShowMaint');
-    	
-    	this.lookupReference('trackingKeySetIdCmb').setValue(trackingKeySetId);
-    	this.lookupReference('amDepartmentCmb').setValue(amDepartment);
-    	this.lookupReference('reportGroupIdCmb').setValue(reportGroupId);
-    	this.lookupReference('diskFormatIdCmb').setValue(diskFormatId);
-    	
-    	if (contractType == 'COMMERCIAL') {
+    	if (Helper.getCurrentClientData().clientType.toUpperCase() == 'COMMERCIAL') {
 			this.lookupReference('isAllowWalkingMealsCb').setValue(true);
 		}
     	
-    	if (isSickTimeAccrual == '1') {
+    	if (Helper.getCurrentClientData().isSickTimeAccrual == '1') {
     		this.lookupReference('isSickTimeAccrualCb').setValue(true);
     	}
     	
-    	if (contractType == 'VENUE') {
+    	if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
     		this.lookupReference('defaultMealOutIn').show();
     		this.lookupReference('defaultOutInTimes').show();
+    		this.setTrackingKeys();
     	} else {
     		this.lookupReference('defaultMealOutIn').hide();
     		this.lookupReference('defaultOutInTimes').hide();
-    	}
-    	
-    	if ((contractType == 'VENUE') && (isUseShowMaint == '0')) {
-    		this.setTrackingKeys();
-    	} else {
     		this.hideTrackingKeys();
     	}
     	
-    	if (Ext.ComponentQuery.query('#headerClientComboItemId')[0]) {
-	    	if (useCostcodeMapping == '1') {
+    	if (Helper.getCurrentClientData() != null) {
+	    	if ((!Helper.isClientUser()) 
+	    			&& (Helper.getCurrentClientData().useCostcodeMapping == 1)) {
 	    		this.lookupReference('isUseCostcodeMappingCb').setDisabled(false);
-	    		this.lookupReference('isUseCostcodeMappingCb').setValue(false);
+	    		this.lookupReference('isUseCostcodeMappingCb').setValue(true);
 	    	} else {
 	    		this.lookupReference('isUseCostcodeMappingCb').setDisabled(true);
 	    		this.lookupReference('isUseCostcodeMappingCb').setValue(false);
 	    	}
-	    	if (ignorePremiumOt == '1') {
+	    	if (Helper.getCurrentClientData().ignorePremiumOt == 1) {
 	    		this.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
 	    		this.lookupReference('isIgnorePremiumOTCb').setValue(true);
 	    	} else {
 	    		this.lookupReference('isIgnorePremiumOTCb').setDisabled(false);
-	    		this.lookupReference('isIgnorePremiumOTCb').setValue(false);
+	    		this.lookupReference('isIgnorePremiumOTCb').setValue(true);
 	    	}
     	} else {
     		this.lookupReference('isUseCostcodeMappingCb').setDisabled(true);
@@ -147,6 +212,65 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     		this.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
     		this.lookupReference('isIgnorePremiumOTCb').setValue(true);
     	}
+    },
+    
+    clearFields : function() {
+    	var me = this;
+    	if (Helper.getCurrentClientData() != null) {
+    	
+	    	me.lookupReference('trackingKeySetIdCmb').setValue(Helper.getCurrentClientData().trackingKeySetId);
+//	    	me.lookupReference('trackingKeySetIdCmb').setValue(Helper.getCurrentClientData().wcompTypeCode);
+	    	me.lookupReference('projectSpecialRuleCb').setValue(Helper.getCurrentClientData().projectSpecialRuleId);
+	    	me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentClientData().departmentId);
+	    	me.lookupReference('isSickTimeAccrualCb').setValue(Helper.getCurrentClientData().isSickTimeAccrual);
+	    	
+	    	if (Helper.isCommercialClient()) {
+	    		me.lookupReference('isWaiveMPCb').setValue(false);
+	    	} else {
+	    		me.lookupReference('isWaiveMPCb').setValue(Helper.getCurrentClientData().waiveMp);
+	    	}
+	    	
+	    	me.lookupReference('isNoBillingCutOffsCb').setValue(Helper.getCurrentClientData().isNoBillingCutoffs);
+	    	me.lookupReference('reportGroupIdCmb').setValue(Helper.getCurrentClientData().reportGroupId);
+	    	me.lookupReference('diskFormatIdCmb').setValue(Helper.getCurrentClientData().diskFormatId);
+	    	
+	    	if (Helper.getCurrentClientData().waiveMp == 1) {
+	    		me.lookupReference('isOptionToWaiveMPCb').setValue(true);
+				me.lookupReference('isOptionToWaiveMPCb').setDisabled(true);
+	    	}
+	    	
+	    	if (Helper.getCurrentClientData().ignorePremiumOt == 1) {
+	    		me.lookupReference('isIgnorePremiumOTCb').setValue(true);
+				me.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
+	    	} else {
+	    		me.lookupReference('isIgnorePremiumOTCb').setValue(false);
+	    		if (!Helper.isClientUser()) {
+	    			me.lookupReference('isIgnorePremiumOTCb').setDisabled(false);
+	    		}
+	    	}
+	    	
+	    	me.lookupReference('isUseCostcodeMappingCb').setValue(Helper.getCurrentClientData().useCostcodeMapping);
+	    	
+	    	if ((Helper.getCurrentClientData().producersWeekSow == "SUNONLY")
+	    			|| (Helper.getCurrentClientData().producersWeekSow == "MONONLY")) {
+	    		var allowDay = 0;
+	    		if (Helper.getCurrentClientData().producersWeekSow == "MONONLY") {
+	    			allowDay = 1;
+	    		}
+	    		var disabledDays = [6];
+	    		var c = 0;
+	    		for (var d = 0; d <= 6; d++) {
+	    			if (d != allowDay) {
+	    				disabledDays[c] = d;
+	    				c++;
+	    			}
+	    		}
+	    		me.lookupReference('txtStartOfProducersWeek').setDisabledDays(disabledDays);
+   			} else {
+   				me.lookupReference('txtStartOfProducersWeek').setDisabledDays();
+	    	}
+    	}
+    	me.setDefaultValue();
     },
     
     initViewModel : function(viewModel) {
@@ -160,7 +284,23 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		
-		this.setDefaultValue();
+		if (Helper.isClientUser()) {
+			this.lookupReference('projectForm2').setVisible(false);
+		} else {
+			if (Helper.isCommercialClient()) {
+				this.lookupReference('isWaiveMPCb').show();
+				this.lookupReference('hiddendisplay').hide();
+			}
+		}
+		if (Helper.isClientUser()) {
+			this.lookupReference('txtCreditTerms').hide();
+			this.lookupReference('creditTermsHiddenDsp').show();
+		} else {
+			this.lookupReference('txtCreditTerms').show();
+			this.lookupReference('creditTermsHiddenDsp').hide();
+		}
+		
+		this.clearFields();
 		
 		if(clientCmb.getValue()){
 			store.getProxy().setExtraParams({
@@ -252,6 +392,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		}
 	},
+		
+	onClearBtnClick : function(btn) {
+		this.resetFormFields(this.lookupReference('projectsForm'));
+		this.clearFields();
+	},
+	
+	onRefreshBtnClick : function(btn) {
+		this.reloadGrid(this.lookupReference('projectsGrid'),	this.lookupReference('projectsForm'));
+		this.clearFields();
+	},
 	
 	isValidate : function() {
 		var me = this;
@@ -297,8 +447,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		
 		if ((plocation2.getRawValue().length > 0)
-				&& ((plocation3.getRawValue() == plocation2.getRawValue()) && (plZip3.getValue() == plZip2.getValue()))
-				|| ((plocation4.getRawValue() == plocation2.getRawValue()) && (plZip4.getValue() == plZip2.getValue()))) {
+				&& ((plocation3.getRawValue() == plocation2.getRawValue()) && (plZip3.getValue() == plZip2.getValue())
+				|| ((plocation4.getRawValue() == plocation2.getRawValue()) && (plZip4.getValue() == plZip2.getValue())))) {
 			Helper.showMessage('Error','You must not enter duplicate Project Locations',null,Ext.MessageBox.ERROR);
 			plocation2.focus();
 			return false;

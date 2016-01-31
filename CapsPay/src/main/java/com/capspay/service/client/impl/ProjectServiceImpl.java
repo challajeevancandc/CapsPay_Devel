@@ -98,8 +98,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				project = getEntityById(Project.class, projectDto.getProjectId());
 				checkConcurrencyControl(project.getUpdateCount(), projectDto.getUpdateCount());
 			}
+			if (projectDto.getStartOfProducersWeek().equals(ApplicationConstants.EMPTY_STRING)) {
+				projectDto.setStartOfProducersWeek(null);
+			}
+			if (projectDto.getPrincipalPhotoStartDate().equals(ApplicationConstants.EMPTY_STRING)) {
+				projectDto.setPrincipalPhotoStartDate(null);
+			}
 			BeanUtils.copyProperties(projectDto, project);
-
 			// Checks for dulpicate projects
 			boolean duplicateProjectName = false;
 			String checkProject = ApplicationConstants.EMPTY_STRING;
@@ -126,9 +131,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (project.getProjectId() == null || project.getProjectId() <= 0) {
 				if (duplicateProjectName) {
 					projectDto.setUpdateCount(-1);
+					projectDto.setMessage("Cannot create project - project name has been used on another row.");
 					return projectDto;
 				} else if (duplicateJobNumber) {
 					projectDto.setUpdateCount(-2);
+					projectDto.setMessage("Job number cannot be duplicated.");
 					return projectDto;
 				} else {
 					// save new project
@@ -193,6 +200,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					} else {
 						okToUpdate = false;
 						projectDto.setUpdateCount(-3);
+						projectDto.setMessage("Cannot delete project - it is in use in batch " + inUse);
 						return projectDto;
 					}
 				}
@@ -200,9 +208,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				if (okToUpdate) {
 					if (duplicateProjectName) {
 						projectDto.setUpdateCount(-4);
+						projectDto.setMessage("Cannot save project - project name has been used on another row.  Change it and try again.");
 						return projectDto;
 					} else if (duplicateJobNumber) {
 						projectDto.setUpdateCount(-2);
+						projectDto.setMessage("Job number cannot be duplicated.");
 						return projectDto;
 					} else {
 						project.setUpdateCount(projectDto.getUpdateCount() + 1);

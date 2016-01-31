@@ -343,8 +343,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		{
 			xtype : 'button',
 			iconCls : 'magnifier-icon',
+			cls : 'searchButton',
 			tooltip : 'Find Vendor',
-			margin : '30 10 0 10',
+			margin : '23 10 0 10',
 			listeners : {
 				click : 'onFindVendorBtnClick'
 			}

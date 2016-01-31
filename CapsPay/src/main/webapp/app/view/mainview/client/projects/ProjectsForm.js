@@ -85,13 +85,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			listConfig : {
 				minWidth : 300
 			},
-			valueField : 'contractType',
+			valueField : 'contractTypeId',
 			displayField : 'contractType',
 			queryMode : 'local',
 			selectOnFocus : true,
 			forceSelection : true,
 			reference : 'contractTypeCmb',
-			name : 'contractType',
+			name : 'contractTypeId',
 			listeners : {
 				change : 'onProjectTypeSelect'
 			}
@@ -511,6 +511,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		}  ]
 	},
 	{
+		xtype : 'form',
+		border : false,
+		reference : 'projectForm2',
+		items : [
+	{
 		xtype : 'box',
 		hidden : false,
 		autoEl : {
@@ -640,6 +645,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '25%',
 			maxWidth : 250,
 			format : Helper.getDefaultDateFormat(),
+			reference : 'txtStartOfProducersWeek',
 			name : 'startOfProducersWeek'
 		}, {
 			fieldLabel : 'Tracking Key Set',
@@ -675,6 +681,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{defaultWorkZoneComboList}'
 			},
+			reference : 'defaultWorkZoneCmb',
 			name : 'defaultWorkZone'
 		} ]
 	}, {
@@ -707,14 +714,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
-			valueField : 'value',
+			valueField : 'lookupId',
 			displayField : 'value',
 			queryMode : 'local',
 			forceSelection : true,
 			bind : {
 				store : '{projectCategoryList}'
 			},
-			name : 'projectCategory'
+			name : 'projectCategoryId'
 		}, {
 			fieldLabel : 'Cost Group',
 			selectOnFocus : true,
@@ -744,7 +751,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			labelWidth : 140,
 			width : '25%',
 			maxWidth : 250,
-			valueField : 'value',
+			valueField : 'lookupId',
 			displayField : 'value',
 			queryMode : 'local',
 			forceSelection : true,
@@ -754,7 +761,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			listConfig : {
 				minWidth : 150
 			},
-			name : 'budget'
+			name : 'budgetTypeId'
 		}, {
 			fieldLabel : 'Hiring Location',
 			selectOnFocus : true,
@@ -780,7 +787,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
-			valueField : 'value',
+			valueField : 'lookupId',
 			displayField : 'value',
 			queryMode : 'local',
 			forceSelection : true,
@@ -790,7 +797,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{specialRuleList}'
 			},
-			name : 'projectSpecialRule'
+			reference : 'projectSpecialRuleCb',
+			name : 'projectSpecialRuleId'
 		} ]
 	}, {
 		xtype : 'fieldcontainer',
@@ -876,11 +884,29 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Blank',
-			labelWidth : 210,
+			labelWidth : 110,
+			width : '30%',
+			maxWidth : 300,
+			hidden : true,
+			reference : 'creditTermsHiddenDsp',
 			labelStyle : 'visibility:hidden;'
-		}, {
-			xtype : 'tbspacer',
-			width : 95
+		},{
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'Credit Terms',
+			labelWidth : 110,
+			width : '30%',
+			maxWidth : 300,
+			margin : '0 0 0 10',
+			valueField : 'creditTerms',
+			displayField : 'creditTermsDescription',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{creditTermsList}'
+			},
+			reference : 'txtCreditTerms',
+			name : 'creditTerms'
 		}, {
 			fieldLabel : 'Default On-Prod',
 			labelWidth : 120,
@@ -894,6 +920,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
+			reference : 'isNoBillingCutOffsCb',
 			name : 'isNoBillingCutOffs'
 		} ]
 	}, {
@@ -972,15 +999,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			labelWidth : 120,
 			width : '25%',
 			maxWidth : 250,
-			margin : '0 0 0 10',
+			margin : '5 0 0 10',
 			reference : 'txtSignatoryNumber',
 			name : 'signatoryNumber'
 		}, {
 			xtype : 'button',
 			iconCls : 'magnifier-icon',
+			cls : 'searchButton',
 			tooltip : 'Find Signatory',
-			// margin : '5 5 0 0',
-			margin : '0 0 0 5',
+			margin : '5 0 0 5',
 			listeners : {
 				click : 'onFindSignatoryBtnClick'
 			}
@@ -1014,5 +1041,5 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			fieldLabel : '',
 			name : 'updateDatetime'
 		} ]
-	} ]
+	} ]}]
 });

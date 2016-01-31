@@ -49,7 +49,10 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 		modelName : 'CapsPay.model.common.Notes',
 		flex : 1,
 		autoScroll : true,
-		columns : [ {
+		columns : [{
+			xtype : 'rownumberer',
+			minWidth : 30
+		},{
 			text : 'Text Id',
 			dataIndex : 'textId',
 			minWidth : 100,
