@@ -215,7 +215,11 @@ Ext.define('CapsPay.model.project.Batches', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			},			
+			},
+			{
+				name : 'userId',
+				type : 'string'
+			},
 			
 			{
 				name : 'isCopyCommand',

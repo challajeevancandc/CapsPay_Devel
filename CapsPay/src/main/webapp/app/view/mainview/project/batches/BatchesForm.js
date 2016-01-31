@@ -70,8 +70,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 			reference : 'copyToDiffProjectsBtnSep'
 		}, {
 			text : 'Refresh List',
+			iconCls : 'refresh-icon',
 			handler : 'onRefreshBtnClick',
 			reference : 'refreshBtn'
+		}, {
+			xtype : 'tbseparator',
+			reference : 'refreshBtnSep'
+		}, {
+			text : 'Clear Filter',
+			iconCls : 'clearFilter-icon',
+			handler : 'onClearFilterBtnClick',
+			reference : 'clearFilterBtn'
 		} ]
 	} ],
 	defaults : {
@@ -724,7 +733,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 									},
 									{
 										fieldLabel : 'Ignore Premium OT',
-										labelWidth : 150,
+										labelWidth : 100,
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
@@ -785,7 +794,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 									},
 									{
 										fieldLabel : 'Allow Walking Meals',
-										labelWidth : 150,
+										labelWidth : 100,
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
@@ -798,6 +807,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
+										disabled : true,
 										reference : 'isTravelAtOTPremRateCb',
 										name : 'isTravelAtOTPremRate'
 									},
@@ -904,6 +914,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
+										inputValue : 1,
+										uncheckedValue : 0,
 										name : 'isCfwtExempt'
 									} ]
 						},
@@ -919,7 +931,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 							items : [
 									{
 										fieldLabel : 'Suppress Regular Pay',
-										labelWidth : 130,
+										labelWidth : 120,
 										width : '35%',
 										maxWidth : 230,
 										reference : 'isSuppressRegPayCb',
@@ -927,7 +939,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 									},
 									{
 										fieldLabel : 'Internal Use Only',
-										labelWidth : 150,
+										labelWidth : 100,
 										margin : '0 0 0 10',
 										width : '30%',
 										maxWidth : 210,
@@ -952,11 +964,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 							items : [
 									{
 										xtype : 'combo',
+										selectOnFocus : true,
 										fieldLabel : 'Client/Production Job Number',
 										labelWidth : 120,
 										width : '40%',
 										maxWidth : 410,
-										reference : 'clientProductionJobNumberIdCmb',
+										valueField : 'clientProductionJobNumberId',
+										displayField : 'description',
+										queryMode : 'local',
+										forceSelection : true,
+										bind : {
+											store : '{clientProdJobNumberComboList}'
+										},
+										reference : 'clientProductionJobNumberCmb',
 										name : 'clientProductionJobNumberId'
 									},
 									{
@@ -966,10 +986,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 									{
 										xtype : 'customtextfield',
 										fieldLabel : 'Signatory Number',
-										labelWidth : 103,
-										margin : '5 0 0 10',
+										labelWidth : 100,
+										margin : '0 0 0 10',
 										width : '25%',
-										maxWidth : 180,
+										maxWidth : 190,
 										reference : 'txtSignatoryNumber',
 										name : 'signatoryNumber'
 									},
@@ -977,7 +997,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										xtype : 'button',
 										iconCls : 'magnifier-icon',
 										tooltip : 'Find Signatory',
-										margin : '5 0 0 0',
+										cls : 'searchButton',
+										margin : '7 0 0 0',
 										listeners : {
 											click : 'onFindSignatoryBtnClick'
 										}
@@ -1004,7 +1025,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 					labelWidth : 120
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',

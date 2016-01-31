@@ -115,6 +115,35 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getOfficeInvoiceId() == null) {
 					batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
 				}
+				
+				if (batchDto.getDueDate().equals(ApplicationConstants.EMPTY_STRING)) {
+					batchDto.setDueDate(null);
+				}
+				if (batchDto.getWorkStartDate().equals(ApplicationConstants.EMPTY_STRING)) {
+					batchDto.setWorkStartDate(null);
+				}
+				if (batchDto.getFrenchHoursDay1().equals(ApplicationConstants.EMPTY_STRING)) {
+					batchDto.setFrenchHoursDay1(null);
+				}
+				if (batchDto.getFrenchHoursDay2().equals(ApplicationConstants.EMPTY_STRING)) {
+					batchDto.setFrenchHoursDay2(null);
+				}
+				if (batchDto.getFrenchHoursDay3().equals(ApplicationConstants.EMPTY_STRING)) {
+					batchDto.setFrenchHoursDay3(null);
+				}
+				if (batchDto.getFrenchHoursDay4().equals(ApplicationConstants.EMPTY_STRING)) {
+					batchDto.setFrenchHoursDay4(null);
+				}
+				if (batchDto.getFrenchHoursDay5().equals(ApplicationConstants.EMPTY_STRING)) {
+					batchDto.setFrenchHoursDay5(null);
+				}
+				if (batchDto.getFrenchHoursDay6().equals(ApplicationConstants.EMPTY_STRING)) {
+					batchDto.setFrenchHoursDay6(null);
+				}
+				if (batchDto.getFrenchHoursDay7().equals(ApplicationConstants.EMPTY_STRING)) {
+					batchDto.setFrenchHoursDay7(null);
+				}
+				
 				BeanUtils.copyProperties(batchDto, batch);
 				
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {

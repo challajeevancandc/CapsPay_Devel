@@ -449,6 +449,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var batchStore = me.getStore('batchesList');
 		var projectLocationStore = me.getStore('projectLocationComboList');
 		var workZoneStore = me.getStore('workZoneComboList');
+		var clientProdJobNumberStore = me.getStore('clientProdJobNumberComboList');
 		
 		// to load Batches
 		if(projectCmb.getValue()) {
@@ -474,6 +475,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					}
 				}
 			});
+		}
+		
+		if(clientCmb.getValue()){
+			clientProdJobNumberStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			clientProdJobNumberStore.load();
 		}
 		
 		workZoneStore.getProxy().setExtraParams({
@@ -628,7 +636,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('projectSpecialRuleIdCmb').setValue(Helper.getCurrentProjectData().projectSpecialRuleId);
 			me.lookupReference('isTravelAtOTPremRateCb').setValue(Helper.getCurrentProjectData().isTravelAtOTpremiumRate);
 			me.lookupReference('isDefaultOnProdCb').setValue(Helper.getCurrentProjectData().isDefaulOnProd);
-			me.lookupReference('clientProductionJobNumberIdCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
+			me.lookupReference('clientProductionJobNumberCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
 			me.lookupReference('txtSignatoryNumber').setValue(Helper.getCurrentProjectData().signatoryNumber);
 //			me.lookupReference('isCfwtExempt').setValue(Helper.getCurrentProjectData());
 		}
@@ -746,7 +754,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		minDate.setDate(minDate.getDate() -180);
 		maxDate.setDate(maxDate.getDate() +180);
 		if (workStartDate > maxDate || workStartDate < minDate) {
-			Helper.showMessage('Error','Work Start Date is 6 month before/after the current date. Please verify.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Error','Work Start Date is 6 months before/after the current date. Please verify.',null,Ext.MessageBox.ERROR);
 			me.lookupReference('txtWorkStartDate').focus();
 			return false;
 		}

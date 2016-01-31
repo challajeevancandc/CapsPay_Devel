@@ -1,5 +1,5 @@
 $app-name:  dynamic( 'CapsPay' );
-$image-search-path: 'C:/capspay-new/trunk/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
+$image-search-path: 'C:/CapsPayWC/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
 $theme-name:  dynamic( 'capspay-theme' );
 $include-capspay-application: dynamic(true);;
 $include-capspay-model-combomodel: dynamic(true);;
@@ -668,9 +668,6 @@ $include-capspay-view-mainview-client-clientemployee-clientemployee: dynamic(tru
 $include-capspay-view-mainview-client-clientemployee-clientemployeecontroller: dynamic(true);;
 $include-capspay-view-mainview-client-clientemployee-clientemployeeform: dynamic(true);;
 $include-capspay-view-mainview-client-clientemployee-clientemployeemodel: dynamic(true);;
-$include-capspay-view-mainview-client-projects-projectsignatorysearchwindow: dynamic(true);;
-$include-capspay-view-mainview-client-projects-projectsignatorysearchwindowcontroller: dynamic(true);;
-$include-capspay-view-mainview-client-projects-projectsignatorysearchwindowmodel: dynamic(true);;
 $include-capspay-view-mainview-client-projects-projects: dynamic(true);;
 $include-capspay-view-mainview-client-projects-projectscontroller: dynamic(true);;
 $include-capspay-view-mainview-client-projects-projectsform: dynamic(true);;
@@ -770,6 +767,7 @@ $include-capspay-view-mainview-project-projectemployee-projectemployee: dynamic(
 $include-capspay-view-mainview-project-projectemployee-projectemployeecontroller: dynamic(true);;
 $include-capspay-view-mainview-project-projectemployee-projectemployeeform: dynamic(true);;
 $include-capspay-view-mainview-project-projectemployee-projectemployeemodel: dynamic(true);;
+$include-capspay-view-mainview-project-projectemployee-projectemployeeoccupationform: dynamic(true);;
 $include-capspay-view-mainview-project-projectlocations-projectlocations: dynamic(true);;
 $include-capspay-view-mainview-project-projectlocations-projectlocationscontroller: dynamic(true);;
 $include-capspay-view-mainview-project-projectlocations-projectlocationsform: dynamic(true);;
