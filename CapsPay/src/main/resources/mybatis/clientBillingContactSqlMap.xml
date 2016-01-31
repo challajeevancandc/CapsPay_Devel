@@ -57,6 +57,8 @@
 		        t1.zip AS zip,
 		        t1.country AS country,
 		        t1.contact_title AS contactTitle,
+		        t1.contact_first_name AS contactFirst,
+        		CONCAT(t1.contact_first_name,' , ',t1.contact_last_name) AS contactLast,
 		        t1.phone1 AS phone1,
 		        t1.phone2 AS phone2,
 		        t1.fax AS fax,
@@ -72,6 +74,8 @@
 		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
 		WHERE   t1.is_deleted = 0
 		        AND t1.client_id = #{clientId}
+		ORDER BY t1.contact_last_name,
+        		 t1.contact_first_name;
 		
     </select>
 </mapper>

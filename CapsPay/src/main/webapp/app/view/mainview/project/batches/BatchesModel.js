@@ -124,6 +124,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			}
 		},
 		
+		clientProdJobNumberComboList : {
+			model : 'CapsPay.model.client.ClientProdJobNumber',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'clientProdJobNumberController/getClientProdJobNumberComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		shootDaysComboList : {
 			fields:[{name : 'shootDays'}],
 			autoLoad : true,
