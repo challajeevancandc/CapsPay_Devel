@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		// flex : 1,
 		}, {
 			text : 'Batches',
-			dataIndex : 'numBatches',
+			dataIndex : 'numberOfBatches',
 			minWidth : 100
 		// flex : 1,
 		}, {

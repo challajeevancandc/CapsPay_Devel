@@ -74,7 +74,7 @@ public class Project implements Serializable {
 	private Integer projectCategoryId;
 
 	@Column(name = "Project_Special_Rule_Id")
-	private String projectSpecialRuleId;
+	private Integer projectSpecialRuleId;
 
 	@Column(name = "Start_Of_Producers_Week")
 	private String startOfProducersWeek;
@@ -169,26 +169,26 @@ public class Project implements Serializable {
 	@Column(name = "Default_Tk10_Val")
 	private String defaultTK10Value;
 
-	@Column(name = "Is_Allow_Client_Use")
+/*	@Column(name = "Is_Allow_Client_Use")
 	private int isAllowClientUse;
 
 	@Column(name = "Is_Default_Sui_On_Res")
 	private int isDefaultSUIOnResident;
 
 	@Column(name = "Is_Default_Wc_On_Res")
-	private int isDefaultWCOnResident;
+	private int isDefaultWCOnResident;*/
 
 	@Column(name = "Is_No_Billing_Cutoffs")
 	private int isNoBillingCutOffs;
 
-	@Column(name = "Is_Send_Check_To_Client")
-	private int isSendCheckToClient;
+/*	@Column(name = "Is_Send_Check_To_Client")
+	private int isSendCheckToClient;*/
 
 	@Column(name = "Check_Stub_Detail")
 	private String checkStubDetail;
 
-	@Column(name = "Is_Email_Reports_To_Client")
-	private int isEmailReportsToClient;
+/*	@Column(name = "Is_Email_Reports_To_Client")
+	private int isEmailReportsToClient;*/
 
 /*	@Column(name = "is_zip_reports")
 	private int isZipReports;
@@ -373,11 +373,11 @@ public class Project implements Serializable {
 		this.projectCategoryId = projectCategoryId;
 	}
 
-	public String getProjectSpecialRuleId() {
+	public Integer getProjectSpecialRuleId() {
 		return projectSpecialRuleId;
 	}
 
-	public void setProjectSpecialRuleId(String projectSpecialRuleId) {
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
 		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
@@ -630,7 +630,7 @@ public class Project implements Serializable {
 		this.defaultTK10Value = defaultTK10Value;
 	}
 
-	public int getIsAllowClientUse() {
+	/*public int getIsAllowClientUse() {
 		return isAllowClientUse;
 	}
 
@@ -652,7 +652,7 @@ public class Project implements Serializable {
 
 	public void setIsDefaultWCOnResident(int isDefaultWCOnResident) {
 		this.isDefaultWCOnResident = isDefaultWCOnResident;
-	}
+	}*/
 
 	public int getIsNoBillingCutOffs() {
 		return isNoBillingCutOffs;
@@ -662,13 +662,13 @@ public class Project implements Serializable {
 		this.isNoBillingCutOffs = isNoBillingCutOffs;
 	}
 
-	public int getIsSendCheckToClient() {
+	/*public int getIsSendCheckToClient() {
 		return isSendCheckToClient;
 	}
 
 	public void setIsSendCheckToClient(int isSendCheckToClient) {
 		this.isSendCheckToClient = isSendCheckToClient;
-	}
+	}*/
 
 	public String getCheckStubDetail() {
 		return checkStubDetail;
@@ -678,13 +678,13 @@ public class Project implements Serializable {
 		this.checkStubDetail = checkStubDetail;
 	}
 
-	public int getIsEmailReportsToClient() {
+	/*public int getIsEmailReportsToClient() {
 		return isEmailReportsToClient;
 	}
 
 	public void setIsEmailReportsToClient(int isEmailReportsToClient) {
 		this.isEmailReportsToClient = isEmailReportsToClient;
-	}
+	}*/
 
 /*	public int getIsZipReports() {
 		return isZipReports;

@@ -69,16 +69,32 @@ Ext.define('CapsPay.model.client.Projects', {
 				type : 'string'
 			},
 			{
+				name : 'contractTypeId',
+				type : 'int'
+			},
+			{
 				name : 'contractType',
 				type : 'string'
+			},
+			{
+				name : 'budgetTypeId',
+				type : 'int'
 			},
 			{
 				name : 'budget',
 				type : 'string'
 			},
 			{
+				name : 'projectCategoryId',
+				type : 'int'
+			},
+			{
 				name : 'projectCategory',
 				type : 'string'
+			},
+			{
+				name : 'projectSpecialRuleId',
+				type : 'int'
 			},
 			{
 				name : 'projectSpecialRule',
@@ -304,7 +320,7 @@ Ext.define('CapsPay.model.client.Projects', {
 				type : 'string'
 			},
 			{
-				name : 'numBatches',
+				name : 'numberOfBatches',
 				type : 'string'
 			},
 			{
