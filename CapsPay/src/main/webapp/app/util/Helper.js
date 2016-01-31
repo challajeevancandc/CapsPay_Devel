@@ -427,7 +427,11 @@ Ext.define('CapsPay.util.Helper', {
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
 		if(trackingKeyRecord != undefined) {
 			if(trackingKeyRecord.tk1Allow == 1) {
-				me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk1Name);
+				if(trackingKeyRecord.tk1Req != null && trackingKeyRecord.tk1Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk1Name)) {
+					me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk1Name +  "<span class='required-cls'>*</span>");
+				} else {
+					me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk1Name);
+				}
 				me.lookupReference('tk1Column').setText(trackingKeyRecord.tk1Name);
 				me.lookupReference('tk1Name').show();
 				me.lookupReference('tk1Column').show();
@@ -436,7 +440,11 @@ Ext.define('CapsPay.util.Helper', {
 				me.lookupReference('tk1Column').hide();
 			}
 			if(trackingKeyRecord.tk2Allow == 1) {
-				me.lookupReference('tk2Name').setFieldLabel(trackingKeyRecord.tk2Name);
+				if(trackingKeyRecord.tk2Req != null && trackingKeyRecord.tk2Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk2Name)) {
+					me.lookupReference('tk2Name').setFieldLabel(trackingKeyRecord.tk2Name +  "<span class='required-cls'>*</span>");
+				} else {
+					me.lookupReference('tk2Name').setFieldLabel(trackingKeyRecord.tk2Name);
+				}
 				me.lookupReference('tk2Column').setText(trackingKeyRecord.tk2Name);
 				me.lookupReference('tk2Name').show();
 				me.lookupReference('tk2Column').show();
@@ -445,16 +453,24 @@ Ext.define('CapsPay.util.Helper', {
 				me.lookupReference('tk2Column').hide();
 			}
 			if(trackingKeyRecord.tk3Allow == 1) {
-				me.lookupReference('tk3Name').setFieldLabel(trackingKeyRecord.tk3Name);
+				if(trackingKeyRecord.tk3Req != null && trackingKeyRecord.tk3Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk3Name)) {
+					me.lookupReference('tk3Name').setFieldLabel(trackingKeyRecord.tk3Name +  "<span class='required-cls'>*</span>");
+				} else {
+					me.lookupReference('tk3Name').setFieldLabel(trackingKeyRecord.tk3Name);
+				}
 				me.lookupReference('tk3Column').setText(trackingKeyRecord.tk3Name);
-				me.lookupReference('tk3Name').show();
+				me.lookupReference('tk3Name').show(); 
 				me.lookupReference('tk3Column').show();
 			} else {
 				me.lookupReference('tk3Name').hide();
 				me.lookupReference('tk3Column').hide();
 			}
 			if(trackingKeyRecord.tk4Allow == 1) {
-				me.lookupReference('tk4Name').setFieldLabel(trackingKeyRecord.tk4Name);
+				if(trackingKeyRecord.tk4Req != null && trackingKeyRecord.tk4Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk4Name)) {
+					me.lookupReference('tk4Name').setFieldLabel(trackingKeyRecord.tk4Name +  "<span class='required-cls'>*</span>");
+				} else {
+					me.lookupReference('tk4Name').setFieldLabel(trackingKeyRecord.tk4Name);
+				}
 				me.lookupReference('tk4Column').setText(trackingKeyRecord.tk4Name);
 				me.lookupReference('tk4Name').show();
 				me.lookupReference('tk4Column').show();
@@ -463,7 +479,11 @@ Ext.define('CapsPay.util.Helper', {
 				me.lookupReference('tk4Column').hide();
 			}
 			if(trackingKeyRecord.tk5Allow == 1) {
-				me.lookupReference('tk5Name').setFieldLabel(trackingKeyRecord.tk5Name);
+				if(trackingKeyRecord.tk5Req != null && trackingKeyRecord.tk5Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk5Name)) {
+					me.lookupReference('tk5Name').setFieldLabel(trackingKeyRecord.tk5Name +  "<span class='required-cls'>*</span>");
+				} else {
+					me.lookupReference('tk5Name').setFieldLabel(trackingKeyRecord.tk5Name);
+				}
 				me.lookupReference('tk5Column').setText(trackingKeyRecord.tk5Name);
 				me.lookupReference('tk5Name').show();
 				me.lookupReference('tk5Column').show();
@@ -472,7 +492,11 @@ Ext.define('CapsPay.util.Helper', {
 				me.lookupReference('tk5Column').hide();
 			}
 			if(trackingKeyRecord.tk6Allow == 1) {
-				me.lookupReference('tk6Name').setFieldLabel(trackingKeyRecord.tk6Name);
+				if(trackingKeyRecord.tk6Req != null && trackingKeyRecord.tk6Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk6Name)) {
+					me.lookupReference('tk6Name').setFieldLabel(trackingKeyRecord.tk6Name +  "<span class='required-cls'>*</span>");
+				} else {
+					me.lookupReference('tk6Name').setFieldLabel(trackingKeyRecord.tk6Name);
+				}
 				me.lookupReference('tk6Column').setText(trackingKeyRecord.tk6Name);
 				me.lookupReference('tk6Name').show();
 				me.lookupReference('tk6Column').show();
@@ -481,7 +505,11 @@ Ext.define('CapsPay.util.Helper', {
 				me.lookupReference('tk6Column').hide();
 			}
 			if(trackingKeyRecord.tk7Allow == 1) {
-				me.lookupReference('tk7Name').setFieldLabel(trackingKeyRecord.tk7Name);
+				if(trackingKeyRecord.tk7Req != null && trackingKeyRecord.tk7Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk7Name)) {
+					me.lookupReference('tk7Name').setFieldLabel(trackingKeyRecord.tk7Name +  "<span class='required-cls'>*</span>");
+				} else {
+					me.lookupReference('tk7Name').setFieldLabel(trackingKeyRecord.tk7Name);
+				}
 				me.lookupReference('tk7Column').setText(trackingKeyRecord.tk7Name);
 				me.lookupReference('tk7Name').show();
 				me.lookupReference('tk7Column').show();
@@ -490,7 +518,11 @@ Ext.define('CapsPay.util.Helper', {
 				me.lookupReference('tk7Column').hide();
 			}
 			if(trackingKeyRecord.tk8Allow == 1) {
-				me.lookupReference('tk8Name').setFieldLabel(trackingKeyRecord.tk8Name);
+				if(trackingKeyRecord.tk8Req != null && trackingKeyRecord.tk8Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk8Name)) {
+					me.lookupReference('tk8Name').setFieldLabel(trackingKeyRecord.tk8Name +  "<span class='required-cls'>*</span>");
+				} else {
+					me.lookupReference('tk8Name').setFieldLabel(trackingKeyRecord.tk8Name);
+				}
 				me.lookupReference('tk8Column').setText(trackingKeyRecord.tk8Name);
 				me.lookupReference('tk8Name').show();
 				me.lookupReference('tk8Column').show();
@@ -499,7 +531,11 @@ Ext.define('CapsPay.util.Helper', {
 				me.lookupReference('tk8Column').hide();
 			}
 			if(trackingKeyRecord.tk9Allow == 1) {
-				me.lookupReference('tk9Name').setFieldLabel(trackingKeyRecord.tk9Name);
+				if(trackingKeyRecord.tk9Req != null && trackingKeyRecord.tk9Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk9Name)) {
+					me.lookupReference('tk9Name').setFieldLabel(trackingKeyRecord.tk9Name +  "<span class='required-cls'>*</span>");
+				} else {
+					me.lookupReference('tk9Name').setFieldLabel(trackingKeyRecord.tk9Name);
+				}
 				me.lookupReference('tk9Column').setText(trackingKeyRecord.tk9Name);
 				me.lookupReference('tk9Name').show();
 				me.lookupReference('tk9Column').show();
@@ -508,7 +544,11 @@ Ext.define('CapsPay.util.Helper', {
 				me.lookupReference('tk9Column').hide();
 			}
 			if(trackingKeyRecord.tk10Allow == 1) {
-				me.lookupReference('tk10Name').setFieldLabel(trackingKeyRecord.tk10Name);
+				if(trackingKeyRecord.tk10Req != null && trackingKeyRecord.tk10Req == 1 && !Ext.isEmpty(trackingKeyRecord.tk10Name)) {
+					me.lookupReference('tk10Name').setFieldLabel(trackingKeyRecord.tk10Name +  "<span class='required-cls'>*</span>");
+				} else {
+					me.lookupReference('tk10Name').setFieldLabel(trackingKeyRecord.tk10Name);
+				}
 				me.lookupReference('tk10Column').setText(trackingKeyRecord.tk10Name);
 				me.lookupReference('tk10Name').show();
 				me.lookupReference('tk10Column').show();
