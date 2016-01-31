@@ -390,10 +390,15 @@ Ext.define('CapsPay.view.header.HeaderController', {
             	clientStore.load(function(records,operation, success) {
             		if (success) {
             			if (records.length == 1) {
+            				//if only one record is there then select the client automatically
             				var selectedRecord = clientStore.getAt(0);
     						var headerClientCombo = me.lookupReference('headerClientCombo');
     						headerClientCombo.select(selectedRecord);
     						headerClientCombo.fireEvent('select',headerClientCombo,selectedRecord);
+            			} else if (records.length == 0) {
+            				Helper.showMessage('Information', 'Enter client does not exist.', null, Ext.MessageBox.INFO);
+            				//if client is not there then load default client list
+            				me.getClientList(eorId, '',  0);
             			}
             		}
             		
@@ -511,15 +516,19 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					localStorage.setItem('batchId', '0');
                 	// add code here on enter button click 
                 	var batchCombo = me.lookupReference('headerBatchCombo');
-                	var regExp = /^\.?\d+$/;
-                	if (!regExp.test(batchCombo.getRawValue().trim())) {
-                		Helper.showMessage('Information','Please enter valid batch number', null, Ext.MessageBox.INFO);
-                		batchCombo.setValue('');
-                		return ;
-                	}
-                	// search for batch
+                	// search for batchid in existing store
                 	var batchStore = me.getStore('batchComboList');
                 	var recordIndex = batchStore.findExact('batchId',parseInt(batchCombo.getRawValue()));
+                	// check for valid batch number
+                	if(recordIndex < 0) {
+                		var regExp = /^\.?\d+$/;
+                    	if (!regExp.test(batchCombo.getRawValue().trim())) {
+                    		Helper.showMessage('Information','Please enter valid batch number', null, Ext.MessageBox.INFO);
+                    		batchCombo.setValue('');
+                    		return ;
+                    	}
+                	}
+                	
                 	if (recordIndex >= 0) {
                 		/*var batchRecord = batchStore.getAt(recordIndex);
                 		var batchId = batchRecord.get('batchId');
