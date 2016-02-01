@@ -34,8 +34,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			this.lookupReference('projectForm2').setVisible(false);
 		} else {
 			if (Helper.isCommercialClient()) {
-				this.lookupReference('isWaiveMPCb').show();
-				this.lookupReference('hiddendisplay').hide();
+				this.lookupReference('isWaiveMPCb').hide();
+				this.lookupReference('hiddendisplay').show();
 			}
 		}
 		if (Helper.isClientUser()) {
@@ -409,7 +409,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	    		this.lookupReference('isIgnorePremiumOTCb').setValue(true);
 	    	} else {
 	    		this.lookupReference('isIgnorePremiumOTCb').setDisabled(false);
-	    		this.lookupReference('isIgnorePremiumOTCb').setValue(true);
+	    		this.lookupReference('isIgnorePremiumOTCb').setValue(false);
 	    	}
     	} else {
     		this.lookupReference('isUseCostcodeMappingCb').setDisabled(true);
