@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="batchInquirySqlMap">
+
+	<select id="getBatchInquiryList" resultType ="com.capspay.dto.inquiry.BatchInquiryDto" parameterType = "java.util.Map">
+	
+		EXEC capspay.usp_batch_inquiry_list  #{officeId},#{invoiceNumber}, #{batchId}, #{clientId}, #{projectId}, #{batchStatus}, #{allInvoice}, #{invoiceDateFrom}, #{invoiceDateTo}, #{allTrans}, #{transactionDateFrom}, #{transactionDateTo},#{allDue}, #{dueDateFrom}, #{dueDateTo}, #{pageOffset}, #{pageLimit};
+		
+	</select>
+		<!-- <select id="getBatchInquiryListCount" resultType ="java.lang.Integer" parameterType = "java.util.Map">
+	
+		EXEC capspay.usp_batch_inquiry_list #{officeId},#{invoiceNumber}, #{batchId}, #{clientId}, #{projectId}, #{batchStatus}, #{allInvoice}, #{invoiceDateFrom}, #{invoiceDateTo}, #{allDue}, #{dueDateFrom}, #{dueDateTo}, #{allTrans}, #{transactionDateFrom}, #{transactionDateTo},#{batchTotals}, #{pageOffset}, #{pageLimit};
+		
+	</select> -->
+
+	</mapper>

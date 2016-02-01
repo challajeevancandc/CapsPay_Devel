@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 		batchInquiryList : {
 			model : 'CapsPay.model.inquiry.Batch',
 			autoLoad : false,
-			autoDestroy : true,
+			//autoDestroy : true,
 			remoteSort : false,
 			pageSize : 100,//Helper.getDefaultPageSize(),
 			startIndex : 0,
