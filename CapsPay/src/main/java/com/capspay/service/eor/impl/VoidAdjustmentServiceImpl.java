@@ -70,5 +70,10 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		this.voidAdjustmentDao = voidAdjustmentDao;
 	}
 
+	@Override
+	public String performVoidAdjustment(Integer paySheetId, Long batchId, Integer userId, Integer isNegativeOnly,String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) throws Exception {
+		return this.voidAdjustmentDao.performVoidAdjustment(paySheetId, batchId, userId, isNegativeOnly, negativeType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn);
+	}
+
 	
 }

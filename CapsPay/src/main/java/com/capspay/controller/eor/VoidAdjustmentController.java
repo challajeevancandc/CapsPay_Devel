@@ -50,4 +50,11 @@ public class VoidAdjustmentController {
 		logger.info("VoidAdjustmentController -> getVoidAdjustmentList");
 		return this.voidAdjustmentService.saveOrUpdateVoidAdjustment(paySheetId, newBatchId, userId, adjustmentType, targetEmployeeId);
 	}
+	
+	@RequestMapping(value = "/voidAdjustmentController/performVoidAdjustment", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String performVoidAdjustment(Integer paySheetId, Long batchId, Integer userId, Integer isNegativeOnly,String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) throws Exception {
+		logger.info("VoidAdjustmentController -> performVoidAdjustment");
+		return this.voidAdjustmentService.performVoidAdjustment(paySheetId, batchId, userId, isNegativeOnly, negativeType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn);
+	}
 }

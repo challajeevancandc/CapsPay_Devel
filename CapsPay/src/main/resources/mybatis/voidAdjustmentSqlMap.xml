@@ -16,6 +16,11 @@
 		
 	</select>
 	
+	<select id="performVoidOrAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
+	
+	EXEC CAPSPAY.usp_adjust_timecard #{paySheetId}, #{batchId}, #{userId}, #{isNegativeOnly}, #{negativeType}, #{adjustmentType}, #{isAdjustBilling}, #{adjustEor}, #{isUseOriginalResidentGeoCode}, #{isUseOriginalFederalStateW4}, #{isRefundOriginalFees}, #{isForceMtfRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isCheckReissue}, #{isNetReturned}, #{targetEorEmployeeId}, #{targetSsn}, #{message};
+	
+	</select>
 	
 	
 	<select id="wageMoveOrMergeEmployeeRecords" parameterType="java.util.Map" resultType = "java.lang.String">
@@ -24,11 +29,11 @@
 		
 	</select>
 	
-	<insert id="performVoidOrAdjustment" parameterType="java.util.Map" statementType="CALLABLE">
+	<!-- <insert id="performVoidOrAdjustment" parameterType="java.util.Map" statementType="CALLABLE">
 	
 		EXEC CAPSPAY.usp_adjust_pay_card_v6 #{paySheetId}, #{newBatchId}, #{userId}, #{adjustmentType}, #{targetEmployeeId}, #{message}
 		
-	</insert>
+	</insert> -->
 	
 	<select id="getAdjustmentBatchList" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.AdjustmentBatchComboDto">
 		
