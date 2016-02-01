@@ -76,7 +76,8 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 				xtype : 'textfield',
 				maxWidth : 100,
 				 padding:'0 0 0 5',
-				name : ''
+				 reference : 'searchrfeild',
+				name : 'searchid'
 			} ]
 		}, {
 			xtype : 'combo',
