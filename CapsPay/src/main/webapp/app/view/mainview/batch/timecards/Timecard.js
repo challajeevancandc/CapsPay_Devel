@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
-		titleText : 'Crew',
+		titleText : ' ',
 		reference : 'timecardGrid',
 		selModel : {
 			mode : 'MULTI'
