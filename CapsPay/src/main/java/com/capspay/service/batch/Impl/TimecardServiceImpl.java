@@ -10,8 +10,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 
 @Service("timecardService")
@@ -138,16 +140,39 @@ public class TimecardServiceImpl implements TimecardService {
 	}
 
 	@Override
-	public TimecardDto deleteTimecards(Integer updateUser, Long timecardHeaderId) throws Exception {
+	public TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds) throws Exception {
 		logger.info("TimecardServiceImpl -> deleteTimecards");
 		TimecardDto timecardDto = new TimecardDto();
 		Integer isDeleted = 0;
-		isDeleted = this.timecardDao.deleteTimecards(updateUser, timecardHeaderId);
+		isDeleted = this.timecardDao.deleteTimecards(updateUser, timecardHeaderIds);
 		if (isDeleted != null && isDeleted == 1) {
 			timecardDto.setErrorMessage("deleted");
 		} else {
 			timecardDto.setErrorMessage("Cannot be deleted");
 		}
 		return timecardDto;
+	}
+
+	@Override
+	public List<OccupationcodeComboDto> getOccupationCodeList(Integer projectEmployeeId) throws Exception {
+		logger.info("TimecardServiceImpl -> getOccupationCodeList");
+		return this.timecardDao.getOccupationCodeList(projectEmployeeId);
+	}
+
+	@Override
+	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
+		logger.info("TimecardServiceImpl -> saveOrUpdateProjectEmployeeDetails");
+		try {
+			TimecardHeader timecardHeader = new TimecardHeader();
+			timecardHeader.setBatchId(batchId);
+			timecardHeader.setProjectEmployeeId(projectEmployeeId);
+			timecardHeader.setProjectEmployeeOccupationId(occupationId);
+			timecardHeader.setTimecardHeaderId(timecardHeaderId);
+			timecardHeader.setCheckMemo(checkMemo);
+			timecardHeader.setUpdatedBy(updateUser);
+			this.timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 	}
 }

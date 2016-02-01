@@ -97,7 +97,7 @@ AS
                       isnull(prev_tc_tp.timecard_type, '') AS previousTimecardType,
                       tch.batch_id AS batchId,
                       tch.project_employee_id AS projectEmployeeId,
-                      tch.occupation_id AS occupationId,
+                      tch.occupation_id AS projectEmployeeOccupationId,
                       tch.timecard_header_id AS timecardHeaderId,
                       tch.is_deleted AS deleted,
                       tch.update_count AS updateCount,

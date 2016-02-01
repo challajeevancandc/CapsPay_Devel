@@ -2,8 +2,10 @@ package com.capspay.dao.batch;
 
 import java.util.List;
 
+import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
+import com.capspay.model.timecard.TimecardHeader;
 
 public interface TimecardDao {
 	
@@ -23,6 +25,10 @@ public interface TimecardDao {
 	
 	public Integer submitBatch(Long batchId, Integer updateUser);
 	
-	public Integer deleteTimecards(Integer updateUser, Long timecardHeaderId);
+	public Integer deleteTimecards(Integer updateUser, String timecardHeaderIds);
+	
+	public List<OccupationcodeComboDto> getOccupationCodeList(Integer projectEmployeeId);
+	
+	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader);
 
 }

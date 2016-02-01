@@ -150,19 +150,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		maxLength : 45,
 		maxWidth : 150,
 		width : '20%',
-		name : 'lastName'
+		name : 'lastName',
+		reference : 'lastName'
 	}, {
 		fieldLabel : 'First Name',
 		maxLength : 45,
 		maxWidth : 150,
 		width : '20%',
-		name : 'lastName'
+		name : 'firstName',
+		reference : 'firstName'
 	}, {
 		fieldLabel : 'SSN',
 		maxLength : 9,
 		maxWidth : 100,
 		width : '20%',
-		name : 'lastName'
+		name : 'ssn',
+		reference : 'ssn'
 	}, {
 		xtype : 'fieldcontainer',
 		layout : 'vbox',
@@ -178,13 +181,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Occ Code',
-		valueField : 'id',
-		displayField : 'value',
+		valueField : 'projectEmployeeOccupationId',
+		displayField : 'occupationCode',
 		queryMode : 'local',
 		maxWidth : 150,
 		width : '20%',
+		name : 'projectEmployeeOccupationId',
+		reference : 'occupationCodeCmb',
 		bind : {
-			store : '{occCodeList}'
+			store : '{occupationCodeList}'
 		}
 	}, {
 		xtype : 'fieldcontainer',
@@ -201,7 +206,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		maxLength : 45,
 		maxWidth : 150,
 		width : '20%',
-		name : 'checkMemo'
+		name : 'checkMemo',
+		reference : 'checkMemoTxt'
+		
 	}, {
 		xtype : 'fieldcontainer',
 		layout : 'vbox',

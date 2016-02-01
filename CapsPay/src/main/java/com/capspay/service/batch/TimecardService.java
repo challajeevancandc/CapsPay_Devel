@@ -2,6 +2,7 @@ package com.capspay.service.batch;
 
 import java.util.List;
 
+import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 
 public interface TimecardService {
@@ -14,5 +15,9 @@ public interface TimecardService {
 	
 	public TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action) throws Exception;
 	
-	public TimecardDto deleteTimecards(Integer updateUser, Long timecardHeaderId) throws Exception;
+	public TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds) throws Exception;
+	
+	public List<OccupationcodeComboDto> getOccupationCodeList(Integer projectEmployeeId) throws Exception;
+	
+	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser ) throws Exception;
 }

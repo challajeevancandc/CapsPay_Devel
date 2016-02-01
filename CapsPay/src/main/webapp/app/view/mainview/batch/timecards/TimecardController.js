@@ -32,7 +32,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                         }
 	                },	
 					onSaveBtnClick : function(btn) {
-						// write code for save
+						var me = this;
+						me.saveTimecardDetails();
+					},
+					saveTimecardDetails :function() {
+						var me = this;
+						var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+						var projectEmployeeId  = null;
+						var timecardHeaderId  = null;
+						if (me.lookupReference('timecardGrid').getSelectionModel() != undefined) {
+							var selectedRecord  = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
+							projectEmployeeId = selectedRecord.projectEmployeeId;
+							timecardHeaderId  = selectedRecord.timecardHeaderId;
+						}
+						var projectEmployeeOccupationId = me.lookupReference('occupationCodeCmb').getValue();
+						var checkMemo = me.lookupReference('checkMemoTxt').getValue();
+						var paramsObject = {
+								batchId : batchId,
+								projectEmployeeId : projectEmployeeId,
+								projectEmployeeOccupationId : projectEmployeeOccupationId,
+								timecardHeaderId : timecardHeaderId,
+								checkMemo : checkMemo,
+								updateUser : Helper.getLoginUserId() 
+						};
+						Helper.sendAjaxRequest(me, 'timecardController/saveOrUpdateProjectEmployeeDetails', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
 					},
 					onClearBtnClick : function(btn) {
 						this.lookupReference('timecardForm').reset();
@@ -69,22 +92,27 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					onApproveBatchBtnClick : function(btn) {
 						var me = this;
 						var process = "Approve";
-						Helper.showConfirmation('Are you sure you want to approve this batch?', 'Confirm', me.approveBatch);
-						Ext.Msg.show({
-							title :'Confirm',
-							msg : 'Are you sure you want to approve this batch?',
-							buttons : Ext.Msg.YESNO,
-							icon : Ext.Msg.QUESTION,
-							fn :  function(btn) {
-								if (btn === 'yes') {
-									me.updateBatch(me, process);
-									me.fetchTimecardList();
-								} else {
-									return;
+						var timecardscount = me.lookupReference('timecardGrid').getStore().getCount();
+						var batchType = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+						if (timecardscount < 1 && batchType != 'FeeOnly') {
+							Helper.showMessage("Error", "There are no timecards in this Batch and the Batch Type is not Fee Only.", btn, Ext.MessageBox.ERROR);
+						} else {
+							Helper.showConfirmation('Are you sure you want to approve this batch?', 'Confirm', me.approveBatch);
+							Ext.Msg.show({
+								title :'Confirm',
+								msg : 'Are you sure you want to approve this batch?',
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn :  function(btn) {
+									if (btn === 'yes') {
+										me.updateBatch(me, process);
+										me.fetchTimecardList();
+									} else {
+										return;
+									}
 								}
-							}
-
-						});
+							});
+						}
 					},
 					onReOpenBatchBtnClick : function(btn) {
 						var me = this;
@@ -147,7 +175,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						});
 					},
 					onLookupEmployeeBtnClick : function(btn) {
-						// write code for look up employee
+						var me = this;
+						var firstName = me.lookupReference('firstName');
+						var lastName = me.lookupReference('lastName');
+						var ssn = me.lookupReference('ssn');
+						if (firstName == undefined && lastName == undefined && ssn == undefined) {
+							Helper.showMessage("", "To search for an employee, you must enter a partial name or SSN", btn, Ext.MessageBox.ERROR);
+						} else{
+							Helper.showScreen("Project Employees ","Project Employees ", "table-icon",'project-projectemployee', me); 
+						}
 					},
 					onTimecardSaveBtnClick : function(btn) {
 
@@ -198,6 +234,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					},
 					onGridRecordSelect : function (view, selectedRecord, item, index, event) {
 						var me = this;
+						me.currentForm = me.lookupReference('timecardForm');
 						var notesBtn = Ext.ComponentQuery.query('button[text="Notes"]', me.getView())[0];
 						var editTimecardBtn = Ext.ComponentQuery.query('button[text="Edit Timecard"]', me.getView())[0];
 						var deleteTimecardBtn = Ext.ComponentQuery.query('button[text="Delete Timecard"]', me.getView())[0];
@@ -206,19 +243,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						var employeeBtn = Ext.ComponentQuery.query('button[text="Employee"]', me.getView())[0];
 						var eorEmpBtn = Ext.ComponentQuery.query('button[text="Eor-Emp"]', me.getView())[0];
 						var matchBtn = Ext.ComponentQuery.query('button[text="Match"]', me.getView())[0];
+						var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
 						
-						if (selectedRecord != undefined && selectedRecord.get('batchStatus') == "Open" || selectedRecord.get('batchStatus') =="InReview") {
-							notesBtn.setHidden(false);
-							editTimecardBtn.setHidden(false);
-							deleteTimecardBtn.setHidden(false);
-							moveCardsBtn.setHidden(false);
-							changeLocationBtn.setHidden(false);
-							employeeBtn.setHidden(false);
-							eorEmpBtn.setHidden(false);
-							matchBtn.setHidden(false);
-//							me.enableButtonsOnRecordSelection(me.currentForm);
+						if(selectedRecord != undefined) {
+							me.currentForm.loadRecord(selectedRecord);
+							me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'));
+							if ((batchStatus == "Open" || batchStatus =="InReview" || (batchStatus == "Open" && selectedRecord.get('isEtc') == 1))) {
+								notesBtn.setHidden(false);
+								editTimecardBtn.setHidden(false);
+								deleteTimecardBtn.setHidden(false);
+								moveCardsBtn.setHidden(false);
+								changeLocationBtn.setHidden(false);
+								employeeBtn.setHidden(false);
+								eorEmpBtn.setHidden(false);
+								matchBtn.setHidden(false);
+							}
 						}
-						
+					},
+					loadOccupationcodeList : function (projectEmployeeId) {
+						var me = this;
+						var occupationCodeListStore = me.getStore('occupationCodeList');
+						occupationCodeListStore.getProxy().setExtraParams({
+							'projectEmployeeId' : projectEmployeeId
+						});
+						occupationCodeListStore.load();
 					},
 					
 					openTimecard : function (payCardId, timecardId, batchId, timecardType, previousTimecardType, onlyFlagged) {
@@ -419,7 +467,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						return isHideGross;
 					},
 					
-					
 					onNewHourcardBtnClick : function(btn) {
 						// write code for new hour card
 						var me = this;
@@ -445,18 +492,32 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					onDeleteTimecardBtnClick : function(btn) {
 						// write code for delete time card
 						var me = this;
-						if (me.checkStatusOpenOnly()) {
-							var numOfTimecards = me.lookupReference('timecardGrid').getSelection().length;
-							var msg = "Are you sure you want to delete";
-							if (numOfTimecards > 1) {
-								msg = msg + " these "+numOfTimecards+" timecards from the batch?";
-							} else {
-								msg = msg + " this timecard from the batch?";
-							}
-							
-							Helper.showConfirmation(msg,'Confirm', me.deleteTimecard);
+						var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
+						var numOfTimecards = me.lookupReference('timecardGrid').getSelection().length;
+						var msg = "Are you sure you want to delete";
+						
+						if (numOfTimecards > 1) {
+							msg = msg + " these "+numOfTimecards+" timecards from the batch?";
+						} else {
+							msg = msg + " this timecard from the batch?";
 						}
 						
+						if (batchStatus == 'Open') {
+							Helper.showConfirmation(msg, 'Confirm', me.deleteTimecard);
+							Ext.Msg.show({
+								title :'Confirm',
+								msg : msg,
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn :  function(btn) {
+									if (btn === 'yes') {
+										me.deleteTimecard();
+									} else {
+										return;
+									}
+								}
+							});
+						}
 					},
 					
 					/**
@@ -491,17 +552,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					},
 					deleteTimecard : function(btn) {
 						var me = this;
-						if (btn === 'yes') {
-							// Showing the progress bar
-							Helper.showProgressWin('Updating, please wait...', 'Updating...');
-							var timecards = me.lookupReference('timecardGrid').getSelection();
-							for (var i = 0; i < timecards.length; i++) {
-								timecards[i].set('deleted', 1);
-							}
-							// Hide the progress bar upon success of operation
-							Ext.MessageBox.hide();
-						} else {
-							return;
+						var timecards = me.lookupReference('timecardGrid');
+						var json = [];
+		    			var selectedId = "";
+		    			
+		    			for(var i =0 ; i < timecards.getSelection().length ; i++) {
+			                if (timecards.getSelection()[i].get('timecardHeaderId')) {
+			                    if (selectedId.length > 0) selectedId += ',';
+			                    selectedId += timecards.getSelection()[i].get('timecardHeaderId');
+			                    json[i] = timecards.getSelection()[i].get('timecardHeaderId'); 
+			                }
+			            }
+		    			
+						if (selectedId != null && selectedId != "") {
+							var paramsObject = {
+									timecardHeaderIds : selectedId,
+									updateUser : Helper.getLoginUserId()
+							};
+							Helper.sendAjaxRequest(me, 'timecardController/deleteTimecards', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), true, '');
 						}
 					},
 					
@@ -642,6 +710,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 										preInvoiceBtn.setHidden(true);
 										receivedByCapsBtn.setHidden(false);
 										reOpenBatchBtn.setHidden(true);
+										
 										if (batchStatus == 'InReview') {
 											rejectBatchBtn.setHidden(false);
 											receivedByCapsBtn.setHidden(true);
