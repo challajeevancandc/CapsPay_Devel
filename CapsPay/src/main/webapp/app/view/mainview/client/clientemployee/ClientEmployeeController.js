@@ -3,8 +3,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController',
-{
+Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController', {
 	extend : 'Ext.app.ViewController',
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.client-clientemployee-viewctrl',
@@ -26,7 +25,9 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		me.lookupReference('clientEmployeeGrid').getStore().removeAll();
 		me.lookupReference('clientEmployeeGrid').getStore().loadPage(1);
+		me.lookupReference('clientEmployeeForm').reset();
 	},
 	// Save Button
 	/*onSaveBtnClick : function(btn) {
