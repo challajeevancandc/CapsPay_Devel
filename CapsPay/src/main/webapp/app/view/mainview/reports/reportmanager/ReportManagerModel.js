@@ -25,25 +25,25 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerModel', {
 		reportIntervalComboList : {
 			fields : [ 'interval', 'intervalDescription' ],
 			data : [ {
-				"interval" : "TODAY",
+				"interval" : "0",
 				"intervalDescription" : "Today"
 			}, {
-				"interval" : "DAY_5",
+				"interval" : "5",
 				"intervalDescription" : "Last 5 days"
 			}, {
-				"interval" : "DAY_15",
+				"interval" : "15",
 				"intervalDescription" : "Last 15 days"
 			}, {
-				"interval" : "MONTH_1",
+				"interval" : "30",
 				"intervalDescription" : "Last month"
 			}, {
-				"interval" : "MONTH_3",
+				"interval" : "90",
 				"intervalDescription" : "Last 3 months"
 			}, {
-				"interval" : "YEAR_1",
+				"interval" : "365",
 				"intervalDescription" : "Last year"
 			}, {
-				"interval" : "ALL",
+				"interval" : "1",
 				"intervalDescription" : "All time"
 			}
 			// ...

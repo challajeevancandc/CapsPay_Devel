@@ -23,9 +23,9 @@ public class ReportManagerController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/reportManagerController/getReportManagerList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ReportManagerDto> getReportManagerList(Integer userId) throws Exception {
+	public List<ReportManagerDto> getReportManagerList(Integer userId, String reportInterval, String searchOptional, String searchText, String reportType, String programType) throws Exception {
 		logger.info("ReportManagerController -> getReportManagerList");
-		List<ReportManagerDto> reportGroupDtos = this.reportManagerService.getReportManagerList(userId);
+		List<ReportManagerDto> reportGroupDtos = this.reportManagerService.getReportManagerList(userId, reportInterval, searchOptional, searchText, reportType, programType);
 		return reportGroupDtos;
 	}
 }
