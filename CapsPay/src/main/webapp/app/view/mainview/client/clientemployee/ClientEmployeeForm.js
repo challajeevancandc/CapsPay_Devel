@@ -66,9 +66,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm',
 					fieldLabel : 'Email',
 					margin : '0 0 0 10',
 					maxWidth : 240,
-					labelWidth : 40,
+					labelWidth : 35,
 					name : 'email',
-					vtype : 'email',
 					width : '50%'
 				} ]
 			}, {
