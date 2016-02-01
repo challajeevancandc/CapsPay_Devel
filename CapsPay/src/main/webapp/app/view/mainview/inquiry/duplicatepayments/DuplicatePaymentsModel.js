@@ -9,16 +9,31 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsMod
     requires:['CapsPay.model.inquiry.DuplicatePayments'],
 	stores:{
 		duplicatePaymentsList:{
-			 model:'CapsPay.model.inquiry.DuplicatePayments',
-			 autoLoad: false,
-			 proxy: {
-		            type: 'ajax',
-		            url:'',
-		            reader: {
-		                type: 'json',
-		                rootProperty: 'd'
-		            }
-		        }
+			model : 'CapsPay.model.inquiry.DuplicatePayments',
+			autoLoad : false,
+			autoDestroy : true,
+			remoteSort : false,
+			pageSize : 100,//Helper.getDefaultPageSize(),
+			startIndex : 0,
+			remoteFilter : true,
+			proxy : {
+				type : 'ajax',
+				url : 'duplicatePaymentController/getDuplicatePaymentList',
+				simpleSortMode : true,
+				startParam : 'startIndex',
+				limitParam : 'pageSize',
+				sortParam : 'sortColumn',
+				directionParam : 'sortDirection',
+				actionMethods : {
+					read : 'GET'
+				},
+				jsonData : true,
+				reader : {
+					type : 'json',
+					rootProperty : 'data',
+					totalProperty : 'total'
+				}
+			}
 		}
 	}
    

@@ -134,7 +134,8 @@
 		<mapper resource="mybatis/voidAdjustmentSqlMap.xml"/>
 		<mapper resource="mybatis/fringeSqlMap.xml"/>
 		<mapper resource="mybatis/deductionSqlMap.xml"/>
-		
+		<mapper resource="mybatis/duplicatePaymentSqlMap.xml"/>
+		<mapper resource="mybatis/batchInquirySqlMap.xml"/>
 		
 	</mappers>
 	
