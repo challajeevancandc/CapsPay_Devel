@@ -13,20 +13,231 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     onFindSignatoryBtnClick : function(btn){
 		//To Open the Signatory search window
 		var me = this ;
-		var batchSignatorySearchWindow = Ext.create('CapsPay.view.common.signatory.SignatorySearchWindow');
-		var batchSignatorySearchViewController = batchSignatorySearchWindow.getController();
+		var projectSignatorySearchWindow = Ext.create('CapsPay.view.common.signatory.SignatorySearchWindow');
+		var projectSignatorySearchViewController = projectSignatorySearchWindow.getController();
     	// pass parent controller to pop up window
-		batchSignatorySearchViewController.parentViewController = me;
+		projectSignatorySearchViewController.parentViewController = me;
+	},
+	
+	initViewModel : function(viewModel) {
+		var store = viewModel.getStore('projectsList');
+		var contractTypeStore = viewModel.getStore('projectTypeList');
+		var billingStore = viewModel.getStore('clientBillingContactComboList');
+		var clientProdJobNumberStore = viewModel.getStore('clientProdJobNumberComboList');
+		var projectLocationStore = viewModel.getStore('projectLocationComboList');
+		
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		
+		if (Helper.isClientUser()) {
+			this.lookupReference('projectForm2').setVisible(false);
+		} else {
+			if (Helper.isCommercialClient()) {
+				this.lookupReference('isWaiveMPCb').show();
+				this.lookupReference('hiddendisplay').hide();
+			}
+		}
+		if (Helper.isClientUser()) {
+			this.lookupReference('txtCreditTerms').hide();
+			this.lookupReference('creditTermsHiddenDsp').show();
+		} else {
+			this.lookupReference('txtCreditTerms').show();
+			this.lookupReference('creditTermsHiddenDsp').hide();
+		}
+		
+		this.clearFields();
+		
+		if(clientCmb.getValue()){
+			store.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			store.load();
+			
+			billingStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			billingStore.load();
+			
+			clientProdJobNumberStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			clientProdJobNumberStore.load();
+			
+			projectLocationStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			projectLocationStore.load();
+		}
+		
+		if(projectCmb.getValue()){
+			contractTypeStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue(),
+				'projectId' : projectCmb.getValue()
+			});
+			contractTypeStore.load();
+		} else {
+			contractTypeStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			contractTypeStore.load();
+		}
+		
+		var costGroupStore = this.getStore('costGroupComboList');
+		// load cost group combo based on eor selection header combo
+		if (eorCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			costGroupStore.getProxy().setExtraParams({
+				'eorId' : eorCmb.getValue()
+			});
+			costGroupStore.load();
+		}
+	},
+	
+	onSaveBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('projectsForm');
+		me.currentGrid = me.lookupReference('projectsGrid');
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var clientName = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientName');
+		var userIdPrefix = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('userIdPrefix');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.clientId = clientCmb.getValue();
+		formFieldValues.clientName = clientName;
+		formFieldValues.userIdPrefix = userIdPrefix;
+		formFieldValues.isExternalUser = Helper.isClientUser() ? 1 : 0; //if External user then mail will send 
+		//Project Location 1 record
+		if (me.lookupReference('cmbLocationId1').getSelectedRecord()) {
+			formFieldValues.locationState1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('state');
+			formFieldValues.locationGeocode1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('country');
+		}
+		//Project Location 2 record
+		if (me.lookupReference('cmbLocationId2').getSelectedRecord()) {
+			formFieldValues.locationState2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('state');
+			formFieldValues.locationGeocode2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('country');
+		}
+		//Project Location 3 record
+		if (me.lookupReference('cmbLocationId3').getSelectedRecord()) {
+			formFieldValues.locationState3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('state');
+			formFieldValues.locationGeocode3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('country');
+		}
+		//Project Location 4 record
+		if (me.lookupReference('cmbLocationId4').getSelectedRecord()) {
+			formFieldValues.locationState4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('state');
+			formFieldValues.locationGeocode4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('geocode');
+			formFieldValues.locationCountry4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('country');
+		}
+		if (me.currentForm.isValid() && this.isValidate()) {
+			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+			}
+		}
 	},
 	
 	onClearBtnClick : function(btn) {
 		this.resetFormFields(this.lookupReference('projectsForm'));
-		this.setDefaultValue();
+		this.clearFields();
 	},
 	
 	onRefreshBtnClick : function(btn) {
-		this.reloadGrid(this.lookupReference('projectsGrid'), this.lookupReference('projectsForm'));
-		this.setDefaultValue();
+		this.reloadGrid(this.lookupReference('projectsGrid'),	this.lookupReference('projectsForm'));
+		this.clearFields();
+	},
+	
+	isValidate : function() {
+		var me = this;
+		var plocation1 = me.lookupReference('cmbLocationId1');
+		var plocation2 = me.lookupReference('cmbLocationId2');
+		var plocation3 = me.lookupReference('cmbLocationId3');
+		var plocation4 = me.lookupReference('cmbLocationId4');
+		var plZip1 = me.lookupReference('cmbZip1');
+		var plZip2 = me.lookupReference('cmbZip2');
+		var plZip3 = me.lookupReference('cmbZip3');
+		var plZip4 = me.lookupReference('cmbZip4');
+		if (plocation1.getValue() < 1) {
+			Helper.showMessage('Error','You must select at least one Project Location before saving',null,Ext.MessageBox.ERROR);
+			plocation1.focus();
+			return false;
+		}
+		
+		if ((plocation1.getRawValue().length == 0)
+				&& ((plocation2.getRawValue().length > 0)
+						|| (plocation3.getRawValue().length > 0)
+						|| (plocation4.getRawValue().length > 0))) {
+			Helper.showMessage('Error','You must enter Project Locations without any gaps',null,Ext.MessageBox.ERROR);
+			plocation1.focus();
+			return false;
+		}
+		
+		if ((plocation1.getRawValue().length > 0)
+				&& ((plocation2.getRawValue() == plocation1.getRawValue()) && (plZip2.getValue() == plZip1.getValue()))
+				|| ((plocation3.getRawValue() == plocation1.getRawValue()) && (plZip3.getValue() == plZip1.getValue()))
+				|| ((plocation4.getRawValue() == plocation1.getRawValue()) && (plZip4.getValue() == plZip1.getValue()))) {
+			Helper.showMessage('Error','You must not enter duplicate Project Locations',null,Ext.MessageBox.ERROR);
+			plocation1.focus();
+			return false;
+		}
+		
+		if ((plocation2.getRawValue().length == 0)
+				&& ((plocation3.getRawValue().length > 0)
+						|| (plocation4.getRawValue().length > 0))) {
+			Helper.showMessage('Error','You must enter Project Locations without any gaps',null,Ext.MessageBox.ERROR);
+			plocation2.focus();
+			return false;
+		}
+		
+		if ((plocation2.getRawValue().length > 0)
+				&& ((plocation3.getRawValue() == plocation2.getRawValue()) && (plZip3.getValue() == plZip2.getValue())
+				|| ((plocation4.getRawValue() == plocation2.getRawValue()) && (plZip4.getValue() == plZip2.getValue())))) {
+			Helper.showMessage('Error','You must not enter duplicate Project Locations',null,Ext.MessageBox.ERROR);
+			plocation2.focus();
+			return false;
+		}
+		
+		if ((plocation3.getRawValue().length == 0)
+				&& (plocation4.getRawValue().length > 0)) {
+			Helper.showMessage('Error','You must enter Project Locations without any gaps',null,Ext.MessageBox.ERROR);
+			plocation3.focus();
+			return false;
+		}
+		
+		if ((plocation3.getRawValue().length > 0)
+				&& ((plocation4.getRawValue() == plocation3.getRawValue()) && (plZip4.getValue() == plZip3.getValue()))) {
+			Helper.showMessage('Error','You must not enter duplicate Project Locations',null,Ext.MessageBox.ERROR);
+			plocation3.focus();
+			return false;
+		}
+		
+		if ((plocation1.getRawValue().length > 0)
+				&& (plZip1.getValue() == null)) {
+			Helper.showMessage('Error','You must enter a zip code for each Project Location',null,Ext.MessageBox.ERROR);
+			plZip1.focus();
+			return false;
+		}
+		if ((plocation2.getRawValue().length > 0)
+				&& (plZip2.getValue() == null)) {
+			Helper.showMessage('Error','You must enter a zip code for each Project Location',null,Ext.MessageBox.ERROR);
+			plZip2.focus();
+			return false;
+		}
+		if ((plocation3.getRawValue().length > 0)
+				&& (plZip3.getValue() == null)) {
+			Helper.showMessage('Error','You must enter a zip code for each Project Location',null,Ext.MessageBox.ERROR);
+			plZip3.focus();
+			return false;
+		}
+		if ((plocation4.getRawValue().length > 0)
+				&& (plZip4.getValue() == null)) {
+			Helper.showMessage('Error','You must enter a zip code for each Project Location',null,Ext.MessageBox.ERROR);
+			plZip4.focus();
+			return false;
+		}
+		return true;
 	},
 	
 	onProjectTypeSelect : function(cmb, record, eOpts) {
@@ -56,7 +267,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     },
     
     onTrackingKeySetSelect : function(cmb, rec, eOpts) {
-//    	var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
     	var localIdTrackingKeySet = "";
     	if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
     		if (localIdTrackingKeySet != cmb.getValue()) {
@@ -64,14 +274,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     		}
     	}
     },
+    
     setDefaultTrackingKeys : function() {
     	var me = this;
-//    	if (Helper.getCurrentClientData().isUseShowMaint == 0) {
     	me.lookupReference('tk1').show();
-//    		me.lookupReference('tk1').setText("Tk 1");
-//    	} else {
-//    		me.lookupReference('tk1').hide();
-//    	}
     	me.lookupReference('tk2').show();
     	me.lookupReference('tk3').show();
     	me.lookupReference('tk4').show();
@@ -271,227 +477,5 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	    	}
     	}
     	me.setDefaultValue();
-    },
-    
-    initViewModel : function(viewModel) {
-		var store = viewModel.getStore('projectsList');
-		var contractTypeStore = viewModel.getStore('projectTypeList');
-		var billingStore = viewModel.getStore('clientBillingContactComboList');
-		var clientProdJobNumberStore = viewModel.getStore('clientProdJobNumberComboList');
-		var projectLocationStore = viewModel.getStore('projectLocationComboList');
-		
-		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-		
-		if (Helper.isClientUser()) {
-			this.lookupReference('projectForm2').setVisible(false);
-		} else {
-			if (Helper.isCommercialClient()) {
-				this.lookupReference('isWaiveMPCb').show();
-				this.lookupReference('hiddendisplay').hide();
-			}
-		}
-		if (Helper.isClientUser()) {
-			this.lookupReference('txtCreditTerms').hide();
-			this.lookupReference('creditTermsHiddenDsp').show();
-		} else {
-			this.lookupReference('txtCreditTerms').show();
-			this.lookupReference('creditTermsHiddenDsp').hide();
-		}
-		
-		this.clearFields();
-		
-		if(clientCmb.getValue()){
-			store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
-			});
-			store.load();
-			
-			billingStore.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
-			});
-			billingStore.load();
-			
-			clientProdJobNumberStore.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
-			});
-			clientProdJobNumberStore.load();
-			
-			projectLocationStore.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
-			});
-			projectLocationStore.load();
-		}
-		
-		if(projectCmb.getValue()){
-			contractTypeStore.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'projectId' : projectCmb.getValue()
-			});
-			contractTypeStore.load();
-		} else {
-			contractTypeStore.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
-			});
-			contractTypeStore.load();
-		}
-		
-		var costGroupStore = this.getStore('costGroupComboList');
-		// load cost group combo based on eor selection header combo
-		if (eorCmb.getValue()) {
-			// To populate Union Local Combo based on contractID
-			costGroupStore.getProxy().setExtraParams({
-				'eorId' : eorCmb.getValue()
-			});
-			costGroupStore.load();
-		}
-	},
-	
-	onSaveBtnClick : function(btn) {
-		var me = this;
-		me.currentForm = me.lookupReference('projectsForm');
-		me.currentGrid = me.lookupReference('projectsGrid');
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var clientName = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientName');
-		var userIdPrefix = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('userIdPrefix');
-		var formFieldValues = me.currentForm.getValues();
-		formFieldValues.clientId = clientCmb.getValue();
-		formFieldValues.clientName = clientName;
-		formFieldValues.userIdPrefix = userIdPrefix;
-		formFieldValues.isExternalUser = 0; //if External user then mail will send 
-		//Project Location 1 record
-		if (me.lookupReference('cmbLocationId1').getSelectedRecord()) {
-			formFieldValues.locationState1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('state');
-			formFieldValues.locationGeocode1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('geocode');
-			formFieldValues.locationCountry1 = me.lookupReference('cmbLocationId1').getSelectedRecord().get('country');
-		}
-		//Project Location 2 record
-		if (me.lookupReference('cmbLocationId2').getSelectedRecord()) {
-			formFieldValues.locationState2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('state');
-			formFieldValues.locationGeocode2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('geocode');
-			formFieldValues.locationCountry2 = me.lookupReference('cmbLocationId2').getSelectedRecord().get('country');
-		}
-		//Project Location 3 record
-		if (me.lookupReference('cmbLocationId3').getSelectedRecord()) {
-			formFieldValues.locationState3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('state');
-			formFieldValues.locationGeocode3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('geocode');
-			formFieldValues.locationCountry3 = me.lookupReference('cmbLocationId3').getSelectedRecord().get('country');
-		}
-		//Project Location 4 record
-		if (me.lookupReference('cmbLocationId4').getSelectedRecord()) {
-			formFieldValues.locationState4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('state');
-			formFieldValues.locationGeocode4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('geocode');
-			formFieldValues.locationCountry4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('country');
-		}
-		if (me.currentForm.isValid() && this.isValidate()) {
-			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
-			}
-		}
-	},
-		
-	onClearBtnClick : function(btn) {
-		this.resetFormFields(this.lookupReference('projectsForm'));
-		this.clearFields();
-	},
-	
-	onRefreshBtnClick : function(btn) {
-		this.reloadGrid(this.lookupReference('projectsGrid'),	this.lookupReference('projectsForm'));
-		this.clearFields();
-	},
-	
-	isValidate : function() {
-		var me = this;
-		//me.lookupReference('').getValue()
-		var plocation1 = me.lookupReference('cmbLocationId1');
-		var plocation2 = me.lookupReference('cmbLocationId2');
-		var plocation3 = me.lookupReference('cmbLocationId3');
-		var plocation4 = me.lookupReference('cmbLocationId4');
-		var plZip1 = me.lookupReference('cmbZip1');
-		var plZip2 = me.lookupReference('cmbZip2');
-		var plZip3 = me.lookupReference('cmbZip3');
-		var plZip4 = me.lookupReference('cmbZip4');
-		if (plocation1.getValue() < 1) {
-			Helper.showMessage('Error','You must select at least one Project Location before saving',null,Ext.MessageBox.ERROR);
-			plocation1.focus();
-			return false;
-		}
-		
-		if ((plocation1.getRawValue().length == 0)
-				&& ((plocation2.getRawValue().length > 0)
-						|| (plocation3.getRawValue().length > 0)
-						|| (plocation4.getRawValue().length > 0))) {
-			Helper.showMessage('Error','You must enter Project Locations without any gaps',null,Ext.MessageBox.ERROR);
-			plocation1.focus();
-			return false;
-		}
-		
-		if ((plocation1.getRawValue().length > 0)
-				&& ((plocation2.getRawValue() == plocation1.getRawValue()) && (plZip2.getValue() == plZip1.getValue()))
-				|| ((plocation3.getRawValue() == plocation1.getRawValue()) && (plZip3.getValue() == plZip1.getValue()))
-				|| ((plocation4.getRawValue() == plocation1.getRawValue()) && (plZip4.getValue() == plZip1.getValue()))) {
-			Helper.showMessage('Error','You must not enter duplicate Project Locations',null,Ext.MessageBox.ERROR);
-			plocation1.focus();
-			return false;
-		}
-		
-		if ((plocation2.getRawValue().length == 0)
-				&& ((plocation3.getRawValue().length > 0)
-						|| (plocation4.getRawValue().length > 0))) {
-			Helper.showMessage('Error','You must enter Project Locations without any gaps',null,Ext.MessageBox.ERROR);
-			plocation2.focus();
-			return false;
-		}
-		
-		if ((plocation2.getRawValue().length > 0)
-				&& ((plocation3.getRawValue() == plocation2.getRawValue()) && (plZip3.getValue() == plZip2.getValue())
-				|| ((plocation4.getRawValue() == plocation2.getRawValue()) && (plZip4.getValue() == plZip2.getValue())))) {
-			Helper.showMessage('Error','You must not enter duplicate Project Locations',null,Ext.MessageBox.ERROR);
-			plocation2.focus();
-			return false;
-		}
-		
-		if ((plocation3.getRawValue().length == 0)
-				&& (plocation4.getRawValue().length > 0)) {
-			Helper.showMessage('Error','You must enter Project Locations without any gaps',null,Ext.MessageBox.ERROR);
-			plocation3.focus();
-			return false;
-		}
-		
-		if ((plocation3.getRawValue().length > 0)
-				&& ((plocation4.getRawValue() == plocation3.getRawValue()) && (plZip4.getValue() == plZip3.getValue()))) {
-			Helper.showMessage('Error','You must not enter duplicate Project Locations',null,Ext.MessageBox.ERROR);
-			plocation3.focus();
-			return false;
-		}
-		
-		if ((plocation1.getRawValue().length > 0)
-				&& (plZip1.getValue() == null)) {
-			Helper.showMessage('Error','You must enter a zip code for each Project Location',null,Ext.MessageBox.ERROR);
-			plZip1.focus();
-			return false;
-		}
-		if ((plocation2.getRawValue().length > 0)
-				&& (plZip2.getValue() == null)) {
-			Helper.showMessage('Error','You must enter a zip code for each Project Location',null,Ext.MessageBox.ERROR);
-			plZip2.focus();
-			return false;
-		}
-		if ((plocation3.getRawValue().length > 0)
-				&& (plZip3.getValue() == null)) {
-			Helper.showMessage('Error','You must enter a zip code for each Project Location',null,Ext.MessageBox.ERROR);
-			plZip3.focus();
-			return false;
-		}
-		if ((plocation4.getRawValue().length > 0)
-				&& (plZip4.getValue() == null)) {
-			Helper.showMessage('Error','You must enter a zip code for each Project Location',null,Ext.MessageBox.ERROR);
-			plZip4.focus();
-			return false;
-		}
-		return true;
-	}
+    }
 });

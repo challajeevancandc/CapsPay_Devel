@@ -143,49 +143,51 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());
 					project = this.projectDao.saveOrUpdateProject(project);
-					if ((project.getProjectId() != null) && project.getProjectId() > 0) {
-						projectDao.insertProjectDefaults(project.getProjectId(), project.getUpdateUser());
-						SecurityUserDto securityUserDto = new SecurityUserDto();
-						String prefix = projectDto.getUserIdPrefix();
-						prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
-						prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
-						prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
-						prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
-						prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
-						if (prefix.length() > 8) {
-							prefix = prefix.substring(0, 8);
+					if (projectDto.getIsExternalUser().equals(1)) {
+						if ((project.getProjectId() != null) && project.getProjectId() > 0) {
+							projectDao.insertProjectDefaults(project.getProjectId(), project.getUpdateUser());
+							SecurityUserDto securityUserDto = new SecurityUserDto();
+							String prefix = projectDto.getUserIdPrefix();
+							prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
+							prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
+							prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
+							prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
+							prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
+							if (prefix.length() > 8) {
+								prefix = prefix.substring(0, 8);
+							}
+							prefix = prefix + ApplicationConstants.STR_PERIOD;
+							securityUserDto.setUserId(prefix + project.getProjectId());
+							System.out.println(prefix + project.getProjectId());
+							securityUserDto.setLastName(projectDto.getClientName());
+							securityUserDto.setFirstName(projectDto.getProjectName());
+							securityUserDto.setEmail(projectDto.getContactEmail());
+							securityUserDto.setClientId(projectDto.getClientId());
+							securityUserDto.setProjectId(project.getProjectId());
+							securityUserDto.setIsActive(1);
+							securityUserDto.setPasswordHash(ApplicationConstants.EMPTY_STRING);
+							securityUserDto.setIsClientCoordinator(0);
+							securityUserDto.setIsSupervisorFlag(0);
+							securityUserDto.setSupervisorUserKey(0);
+							securityUserDto.setIsEnforcePasswordExpire(0);
+							securityUserDto.setUpdateCount(0);
+							securityUserDto.setDeleted(0);
+							securityUserDto.setUpdateUser(projectDto.getUpdateUser());
+	
+							List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
+							UserRolesMappingDto userRoles = new UserRolesMappingDto();
+							userRoles.setSecurityRoleId(7);
+							userRoles.setUpdateCount(0);
+							userRoles.setUpdateUser(projectDto.getUpdateUser());
+							userRolesMappingList.add(userRoles);
+	
+							securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
+	
+							userService.saveOrUpdateUserRoles(securityUserDto);
+							projectDto.setProjectUserId(securityUserDto.getUserId());
+	
+							// Mail Code need to be added
 						}
-						prefix = prefix + ApplicationConstants.STR_PERIOD;
-						securityUserDto.setUserId(prefix + project.getProjectId());
-						System.out.println(prefix + project.getProjectId());
-						securityUserDto.setLastName(projectDto.getClientName());
-						securityUserDto.setFirstName(projectDto.getProjectName());
-						securityUserDto.setEmail(projectDto.getContactEmail());
-						securityUserDto.setClientId(projectDto.getClientId());
-						securityUserDto.setProjectId(project.getProjectId());
-						securityUserDto.setIsActive(1);
-						securityUserDto.setPasswordHash(ApplicationConstants.EMPTY_STRING);
-						securityUserDto.setIsClientCoordinator(0);
-						securityUserDto.setIsSupervisorFlag(0);
-						securityUserDto.setSupervisorUserKey(0);
-						securityUserDto.setIsEnforcePasswordExpire(0);
-						securityUserDto.setUpdateCount(0);
-						securityUserDto.setDeleted(0);
-						securityUserDto.setUpdateUser(projectDto.getUpdateUser());
-
-						List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
-						UserRolesMappingDto userRoles = new UserRolesMappingDto();
-						userRoles.setSecurityRoleId(7);
-						userRoles.setUpdateCount(0);
-						userRoles.setUpdateUser(projectDto.getUpdateUser());
-						userRolesMappingList.add(userRoles);
-
-						securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
-
-						userService.saveOrUpdateUserRoles(securityUserDto);
-						projectDto.setProjectUserId(securityUserDto.getUserId());
-
-						// Mail Code need to be added
 					}
 				}
 
