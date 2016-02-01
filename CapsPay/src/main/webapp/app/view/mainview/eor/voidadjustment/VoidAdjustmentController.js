@@ -29,8 +29,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						var me = this;
 						var adjustmentBatchComboStore = me.getStore('adjustmentBatchList');
 						var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-						if (me.lookupReference('VoidAdjustmentGrid').getSelectionModel().getSelection()[0] != undefined) {
-							var selectedRecord  = me.lookupReference('VoidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
+						if (me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection()[0] != undefined) {
+							var selectedRecord  = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
 							adjustmentBatchComboStore.getProxy().setExtraParams({
 								'projectId' : projectCmb.getValue() != null ? projectCmb.getValue() : selectedRecord.projectId
 							});
@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						var me = this;
 						me.lookupReference('northVoidAdjustmentForm').reset();
 						me.lookupReference('southVoidAdjustmentForm').reset();
-						me.lookupReference('VoidAdjustmentGrid').getStore().removeAll();
+						me.lookupReference('voidAdjustmentGrid').getStore().removeAll();
 					},
 
 					onsSearchBtnClick : function(btn) {
@@ -61,13 +61,23 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 											staticStoreData : empSearchComboStore
 										});
 					},
+					
+					onCheckCashedCorrectChange : function(field, newVal, oldVal) {
+						var me = this;
+						if(field.getValue()) {
+							me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
+						} else {
+							me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
+						}
+					},
+					
 					onGridRecordSelect : function () {
 						var me = this;
 						var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 						var adjustmentBatchComboStore = me.getStore('adjustmentBatchList');
 						
-						if (me.lookupReference('VoidAdjustmentGrid').getSelectionModel().getSelection()[0] != undefined) {
-							var selectedRecord  = me.lookupReference('VoidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
+						if (me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection()[0] != undefined) {
+							var selectedRecord  = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
 							if (projectCmb.getValue() != selectedRecord.projectId) {
 								Ext.Msg.alert('Warn', 'Only payments from the same project can be selected for processing.');
 							} else {
@@ -79,12 +89,12 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					},
 					onRefreshBtnClick : function(btn) {
 	            		var me = this;
-	            		me.lookupReference('VoidAdjustmentGrid').getStore().load();// Page(1);
+	            		me.lookupReference('voidAdjustmentGrid').getStore().load();// Page(1);
 	            	},
 					onPerformVoidAdjustmentBtnClick : function () {
 						var me = this;
-						if(me.lookupReference('VoidAdjustmentGrid').getSelectionModel().getSelection()[0] != undefined) {
-							var selectedRecord  = me.lookupReference('VoidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
+						if(me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection()[0] != undefined) {
+							var selectedRecord  = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
 							var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
 							var targetssn = me.lookupReference('dspTargetEmployee').getValue();
 							var rdVoidCheck = me.lookupReference('rdVoidCheck');
@@ -140,7 +150,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					}
 					},
 					performVoidAdjustment : function() {
-						var selectedRecord  = me.lookupReference('VoidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
+						var selectedRecord  = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
 						var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
 						var newBatchId = me.lookupReference('cmbAdjustmentBatch').getValue();
 						var targetEmployeeId = me.lookupReference('dspTargetEmployee').getValue();
@@ -164,7 +174,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 								    adjustmentType : adjustmentType,
 								    targetEmployeeId : targetEmployeeId
 							};
-							me.sendAjaxRequest('voidAdjustmentController/saveOrUpdateVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('VoidAdjustmentGrid'),true);
+							me.sendAjaxRequest('voidAdjustmentController/saveOrUpdateVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'),true);
 						} else {
 							var paramsObject = {
 									paySheetId : selectedRecord.paySheetId,
@@ -186,7 +196,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 									targetSsn : '' // targetSsn
 								    
 							};
-							me.sendAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('VoidAdjustmentGrid'),true);
+							me.sendAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'),true);
 						}
 					},
 					reloadGrid : function(grid, form) {
