@@ -181,6 +181,11 @@
 .x-toolbar-default {
 	padding: 2px !important;
 }
+
+.x-toolbar-default .x-toolbar-separator-horizontal {
+	border-width : 0px 0px 0px 1px !important;
+}
+
 #nonSymmetricTaxClient-itemSelector .x-toolbar-default{
 	padding:4px 0 4px 0!important;
 	border-style:none!important;

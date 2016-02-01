@@ -1,5 +1,5 @@
 $app-name:  dynamic( 'CapsPay' );
-$image-search-path: 'C:/CapsPay_New/trunk/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
+$image-search-path: 'C:/capspay-new/trunk/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
 $theme-name:  dynamic( 'capspay-theme' );
 $include-capspay-application: dynamic(true);;
 $include-capspay-model-combomodel: dynamic(true);;
@@ -2011,8 +2011,10 @@ $current-resource-root: $capspay-theme-resource-root;
 $relative-image-path-for-uis: $capspay-theme-resource-path;
 @import '../../../../../packages/local/capspay-theme/sass/var/Component';
 @import '../../../../../packages/local/capspay-theme/sass/var/button/Button';
+@import '../../../../../packages/local/capspay-theme/sass/var/toolbar/Toolbar';
 @import '../../../../../packages/local/capspay-theme/sass/var/panel/Panel';
 @import '../../../../../packages/local/capspay-theme/sass/var/form/field/Base';
+@import '../../../../../packages/local/capspay-theme/sass/var/toolbar/Paging';
 @import '../../../../../packages/local/capspay-theme/sass/var/view/BoundList';
 @import '../../../../../packages/local/capspay-theme/sass/var/view/Table';
 @import '../../../../../packages/local/capspay-theme/sass/var/grid/header/Container';
