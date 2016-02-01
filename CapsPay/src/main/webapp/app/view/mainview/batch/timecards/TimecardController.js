@@ -613,7 +613,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						var eorEmpBtn = Ext.ComponentQuery.query('button[text="Eor-Emp"]', me.getView())[0];
 						var matchBtn = Ext.ComponentQuery.query('button[text="Match"]', me.getView())[0];
 						var rejectBatchBtn = Ext.ComponentQuery.query('button[text="Reject Batch"]', me.getView())[0];
-						
+						//load timecards list
 						if (headerBatchId > 0) {
 							timecardListStore.getProxy().setExtraParams({
 								'batchId' : headerBatchId,
@@ -659,14 +659,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									} else {
 										me.lookupReference('titleInfo').setText(batchType+" Batch "+headerBatchId+" "+batchStatus);
 									}
+									me.lookupReference('deleteTimecardBtnSep').hide();
 									notesBtn.setHidden(true);
+									me.lookupReference('newHourcardBtnSep').hide();
 									editTimecardBtn.setHidden(true);
+									me.lookupReference('editTimecardBtnSep').hide();
 									deleteTimecardBtn.setHidden(true);
+									me.lookupReference('notesBtnSep').hide();
 									moveCardsBtn.setHidden(true);
+									me.lookupReference('moveCardsBtnSep').hide();
 									changeLocationBtn.setHidden(true);
+									me.lookupReference('tbClearBtnSep').hide();
 									employeeBtn.setHidden(true);
+									me.lookupReference('tbEmployeeBtnSep').hide();
 									eorEmpBtn.setHidden(true);
+									me.lookupReference('tbEorEmployeeBtnSep').hide();
 									matchBtn.setHidden(true);
+									me.lookupReference('tbApproveBatchBtnSep').hide();
 									rejectBatchBtn.setHidden(true);
 									
 									if (batchStatus == 'Invoiced' || batchStatus == 'Imported' || batchStatus == 'Review Complete' || batchStatus == 'Sent to GL') {
@@ -674,29 +683,47 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 										newTimeCardBtn.setDisabled(true);
 										saveBtn.setDisabled(true);
 										clearBtn.setDisabled (true);
+										me.lookupReference('tbMatchBtnSep').hide();
 										computeBatchBtn.setHidden(true);
+										me.lookupReference('tbComputeBatchBtnSep').hide();
 										calcBillingBtn.setHidden(true);
+										me.lookupReference('tbPreInvoiceBtnSep').hide();
 										approveBatchBtn.setHidden(true);
+										me.lookupReference('tbReOpenBatchBtnSep').hide();
 										receivedByCapsBtn.setHidden(true);
+										me.lookupReference('deleteTimecardBtnSep').show();
 										notesBtn.setHidden(false);
+										me.lookupReference('tbClearBtnSep').show();
 										employeeBtn.setHidden(false);
+										me.lookupReference('tbEmployeeBtnSep').show();
 										eorEmpBtn.setHidden(false);
 										
 										if (batchStatus == 'Imported') {
+											me.lookupReference('tbRejectBatchBtnSep').show();
 											reOpenBatchBtn.setHidden(false);
+											me.lookupReference('deleteTimecardBtnSep').hide();
 											notesBtn.setHidden(true);
+											me.lookupReference('tbClearBtnSep').hide();
 											employeeBtn.setHidden(true);
+											me.lookupReference('tbEmployeeBtnSep').hide();
 											eorEmpBtn.setHidden(true);
 										}
 										if (batchStatus == 'Review Complete') {
+											me.lookupReference('tbPointZeroBtnSep').show();
 											preInvoiceBtn.setHidden(false);
+											me.lookupReference('tbRejectBatchBtnSep').show();
 											reOpenBatchBtn.setHidden(false);
 										}
 										if (batchStatus == 'Sent to GL') {
+											me.lookupReference('tbPointZeroBtnSep').hide();
 											preInvoiceBtn.setHidden(true);
+											me.lookupReference('tbRejectBatchBtnSep').hide();
 											reOpenBatchBtn.setHidden(true);
+											me.lookupReference('deleteTimecardBtnSep').hide();
 											notesBtn.setHidden(true);
+											me.lookupReference('tbClearBtnSep').hide();
 											employeeBtn.setHidden(true);
+											me.lookupReference('tbEmployeeBtnSep').hide();
 											eorEmpBtn.setHidden(true);
 										}
 									} else if (batchStatus == 'Open' || batchStatus == 'InReview' || batchStatus == 'Submitted to CAPS') {
@@ -704,15 +731,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 										newHourCardBtn.setDisabled(false);
 										saveBtn.setDisabled(false);
 										clearBtn.setDisabled(false);
+										me.lookupReference('tbMatchBtnSep').show();
 										computeBatchBtn.setHidden(false);
+										me.lookupReference('tbComputeBatchBtnSep').show();
 										calcBillingBtn.setHidden(false);
+										me.lookupReference('tbPreInvoiceBtnSep').show();
 										approveBatchBtn.setHidden(false);
+										me.lookupReference('tbPointZeroBtnSep').hide();
 										preInvoiceBtn.setHidden(true);
+										me.lookupReference('tbReOpenBatchBtnSep').show();
 										receivedByCapsBtn.setHidden(false);
+										me.lookupReference('tbRejectBatchBtnSep').hide();
 										reOpenBatchBtn.setHidden(true);
 										
 										if (batchStatus == 'InReview') {
+											me.lookupReference('tbApproveBatchBtnSep').show();
 											rejectBatchBtn.setHidden(false);
+											me.lookupReference('tbReOpenBatchBtnSep').hide();
 											receivedByCapsBtn.setHidden(true);
 										}
 									}

@@ -3249,7 +3249,7 @@ div.x-border-layout-ct {
     -ms-border-radius: 0;
     -o-border-radius: 0;
     border-radius: 0;
-    padding: 3px 3px 3px 3px;
+    padding: 2px 2px 2px 2px;
     border-width: 1px;
     border-style: solid;
     background-color: transparent;
@@ -3272,7 +3272,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-btn-plain-toolbar-small-frameInfo {
-    font-family: th-1-1-1-1-1-1-1-1-3-3-3-3;
+    font-family: th-1-1-1-1-1-1-1-1-2-2-2-2;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-btn-plain-toolbar-small-tl {
@@ -3328,7 +3328,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-btn-plain-toolbar-small-mc {
-    padding: 3px 3px 3px 3px;
+    padding: 2px 2px 2px 2px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-btn-plain-toolbar-small:before {
@@ -3422,7 +3422,7 @@ div.x-border-layout-ct {
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:574 */
 .x-btn-arrow-bottom > .x-btn-button-plain-toolbar-small,
 .x-btn-split-bottom > .x-btn-button-plain-toolbar-small {
-    padding-bottom: 3px;
+    padding-bottom: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:580 */
 .x-btn-wrap-plain-toolbar-small.x-btn-arrow-right:after {
@@ -3440,12 +3440,12 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:634 */
 .x-btn-wrap-plain-toolbar-small.x-btn-split-right > .x-btn-button {
-    padding-right: 3px;
+    padding-right: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:637 */
 .x-btn-wrap-plain-toolbar-small.x-btn-split-right > .x-btn-button.x-rtl {
     padding-right: 0;
-    padding-left: 3px;
+    padding-left: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:642 */
 .x-btn-wrap-plain-toolbar-small.x-btn-split-right > .x-btn-button:after {
@@ -3457,16 +3457,16 @@ div.x-border-layout-ct {
     content: "\f0d7";
     font: 16px/1 FontAwesome;
     color: #606060;
-    padding-left: 3px;
+    padding-left: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:663 */
 .x-btn-wrap-plain-toolbar-small.x-rtl.x-btn-split-right:after {
     padding-left: 0;
-    padding-right: 3px;
+    padding-right: 2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:673 */
 .x-btn-wrap-plain-toolbar-small.x-btn-split-bottom {
-    margin-bottom: -3px;
+    margin-bottom: -2px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:675 */
 .x-btn-wrap-plain-toolbar-small.x-btn-split-bottom > .x-btn-button:after {
@@ -3501,7 +3501,7 @@ div.x-border-layout-ct {
     top: 0;
     right: 0;
     height: 100%;
-    width: 23px;
+    width: 22px;
     pointer-events: none;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:771 */
@@ -3685,7 +3685,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1102 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-plain-toolbar-small.x-segmented-button-first .x-btn-plain-toolbar-small-mc {
-    padding-right: 3px !important;
+    padding-right: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1106 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-plain-toolbar-small.x-segmented-button-middle {
@@ -3693,12 +3693,12 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1108 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-plain-toolbar-small.x-segmented-button-middle .x-btn-plain-toolbar-small-mc {
-    padding-right: 3px !important;
-    padding-left: 3px !important;
+    padding-right: 2px !important;
+    padding-left: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1114 */
 .x-nbr .x-segmented-button-item-horizontal.x-btn-plain-toolbar-small.x-segmented-button-last .x-btn-plain-toolbar-small-mc {
-    padding-left: 3px !important;
+    padding-left: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1121 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-plain-toolbar-small.x-segmented-button-first {
@@ -3706,7 +3706,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1123 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-plain-toolbar-small.x-segmented-button-first .x-btn-plain-toolbar-small-mc {
-    padding-bottom: 3px !important;
+    padding-bottom: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1127 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-plain-toolbar-small.x-segmented-button-middle {
@@ -3714,12 +3714,12 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1129 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-plain-toolbar-small.x-segmented-button-middle .x-btn-plain-toolbar-small-mc {
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1135 */
 .x-nbr .x-segmented-button-item-vertical.x-btn-plain-toolbar-small.x-segmented-button-last .x-btn-plain-toolbar-small-mc {
-    padding-top: 3px !important;
+    padding-top: 2px !important;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1141 */
 .x-nbr .x-segmented-button-item.x-btn-plain-toolbar-small:after {
@@ -3806,7 +3806,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1246 */
 .x-button-plain-toolbar-small-cell > .x-grid-cell-inner {
-    padding-top: 0;
+    padding-top: 0px;
     padding-bottom: 0;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/button/Button.scss:1251 */
@@ -4985,57 +4985,57 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:306 */
 .x-panel-header-light-horizontal {
-    padding: 9px 9px 10px;
+    padding: 8px 8px 9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:310 */
 .x-panel-header-light-horizontal .x-panel-header-light-tab-bar {
-    margin-top: -9px;
-    margin-bottom: -10px;
+    margin-top: -8px;
+    margin-bottom: -9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:318 */
 .x-panel-header-light-horizontal.x-header-noborder {
-    padding: 10px 10px 10px 10px;
+    padding: 9px 9px 9px 9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:322 */
 .x-panel-header-light-horizontal.x-header-noborder .x-panel-header-light-tab-bar {
-    margin-top: -10px;
-    margin-bottom: -10px;
+    margin-top: -9px;
+    margin-bottom: -9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:330 */
 .x-panel-header-light-vertical {
-    padding: 9px 9px 9px 10px;
+    padding: 8px 8px 8px 9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:334 */
 .x-panel-header-light-vertical .x-panel-header-light-tab-bar {
-    margin-right: -9px;
-    margin-left: -10px;
+    margin-right: -8px;
+    margin-left: -9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:342 */
 .x-panel-header-light-vertical.x-header-noborder {
-    padding: 10px 10px 10px 10px;
+    padding: 9px 9px 9px 9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:346 */
 .x-panel-header-light-vertical.x-header-noborder .x-panel-header-light-tab-bar {
-    margin-right: -10px;
-    margin-left: -10px;
+    margin-right: -9px;
+    margin-left: -9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:355 */
 .x-rtl.x-panel-header-light-vertical {
-    padding: 9px 10px 9px 9px;
+    padding: 8px 9px 8px 8px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:359 */
 .x-rtl.x-panel-header-light-vertical .x-panel-header-light-tab-bar {
-    margin-left: -9px;
-    margin-right: -10px;
+    margin-left: -8px;
+    margin-right: -9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:367 */
 .x-rtl.x-panel-header-light-vertical.x-header-noborder {
-    padding: 10px 10px 10px 10px;
+    padding: 9px 9px 9px 9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:371 */
 .x-rtl.x-panel-header-light-vertical.x-header-noborder .x-panel-header-light-tab-bar {
-    margin-left: -10px;
-    margin-right: -10px;
+    margin-left: -9px;
+    margin-right: -9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:380 */
 .x-panel-header-title-light {
@@ -5343,57 +5343,57 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:306 */
 .x-panel-header-light-framed-horizontal {
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:310 */
 .x-panel-header-light-framed-horizontal .x-panel-header-light-framed-tab-bar {
-    margin-top: -8px;
-    margin-bottom: -8px;
+    margin-top: -7px;
+    margin-bottom: -7px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:318 */
 .x-panel-header-light-framed-horizontal.x-header-noborder {
-    padding: 10px 10px 8px 10px;
+    padding: 9px 9px 7px 9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:322 */
 .x-panel-header-light-framed-horizontal.x-header-noborder .x-panel-header-light-framed-tab-bar {
-    margin-top: -10px;
-    margin-bottom: -8px;
+    margin-top: -9px;
+    margin-bottom: -7px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:330 */
 .x-panel-header-light-framed-vertical {
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:334 */
 .x-panel-header-light-framed-vertical .x-panel-header-light-framed-tab-bar {
-    margin-right: -8px;
-    margin-left: -8px;
+    margin-right: -7px;
+    margin-left: -7px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:342 */
 .x-panel-header-light-framed-vertical.x-header-noborder {
-    padding: 10px 10px 10px 8px;
+    padding: 9px 9px 9px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:346 */
 .x-panel-header-light-framed-vertical.x-header-noborder .x-panel-header-light-framed-tab-bar {
-    margin-right: -10px;
-    margin-left: -8px;
+    margin-right: -9px;
+    margin-left: -7px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:355 */
 .x-rtl.x-panel-header-light-framed-vertical {
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:359 */
 .x-rtl.x-panel-header-light-framed-vertical .x-panel-header-light-framed-tab-bar {
-    margin-left: -8px;
-    margin-right: -8px;
+    margin-left: -7px;
+    margin-right: -7px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:367 */
 .x-rtl.x-panel-header-light-framed-vertical.x-header-noborder {
-    padding: 10px 8px 10px 10px;
+    padding: 9px 7px 9px 9px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:371 */
 .x-rtl.x-panel-header-light-framed-vertical.x-header-noborder .x-panel-header-light-framed-tab-bar {
-    margin-left: -10px;
-    margin-right: -8px;
+    margin-left: -9px;
+    margin-right: -7px;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/panel/Panel.scss:380 */
 .x-panel-header-title-light-framed {
@@ -5596,7 +5596,7 @@ div.x-border-layout-ct {
     -moz-border-radius-bottomleft: 0;
     -webkit-border-bottom-left-radius: 0;
     border-bottom-left-radius: 0;
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
     border-width: 2px 2px 0 2px;
     border-style: solid;
     background-color: #fff;
@@ -5619,7 +5619,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-panel-header-light-framed-top-frameInfo {
-    font-family: dh-2-2-0-2-2-2-0-2-8-8-8-8;
+    font-family: dh-2-2-0-2-2-2-0-2-7-7-7-7;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-panel-header-light-framed-top-tl {
@@ -5692,7 +5692,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-panel-header-light-framed-top-mc {
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-panel-header-light-framed-top:before {
@@ -5713,7 +5713,7 @@ div.x-border-layout-ct {
     -moz-border-radius-bottomleft: 0;
     -webkit-border-bottom-left-radius: 0;
     border-bottom-left-radius: 0;
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
     border-width: 2px 2px 2px 0;
     border-style: solid;
     background-color: #fff;
@@ -5741,7 +5741,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-panel-header-light-framed-right-frameInfo {
-    font-family: dh-2-2-2-0-2-2-2-0-8-8-8-8;
+    font-family: dh-2-2-2-0-2-2-2-0-7-7-7-7;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-panel-header-light-framed-right-tl {
@@ -5823,7 +5823,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-panel-header-light-framed-right-mc {
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-panel-header-light-framed-right:before {
@@ -5844,7 +5844,7 @@ div.x-border-layout-ct {
     -moz-border-radius-bottomleft: 0;
     -webkit-border-bottom-left-radius: 0;
     border-bottom-left-radius: 0;
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
     border-width: 0 2px 2px 2px;
     border-style: solid;
     background-color: #fff;
@@ -5867,7 +5867,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-panel-header-light-framed-bottom-frameInfo {
-    font-family: dh-0-2-2-2-0-2-2-2-8-8-8-8;
+    font-family: dh-0-2-2-2-0-2-2-2-7-7-7-7;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-panel-header-light-framed-bottom-tl {
@@ -5940,7 +5940,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-panel-header-light-framed-bottom-mc {
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-panel-header-light-framed-bottom:before {
@@ -5961,7 +5961,7 @@ div.x-border-layout-ct {
     -moz-border-radius-bottomleft: 0;
     -webkit-border-bottom-left-radius: 0;
     border-bottom-left-radius: 0;
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
     border-width: 2px 0 2px 2px;
     border-style: solid;
     background-color: #fff;
@@ -5989,7 +5989,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-panel-header-light-framed-left-frameInfo {
-    font-family: dh-2-0-2-2-2-0-2-2-8-8-8-8;
+    font-family: dh-2-0-2-2-2-0-2-2-7-7-7-7;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-panel-header-light-framed-left-tl {
@@ -6071,7 +6071,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-panel-header-light-framed-left-mc {
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-panel-header-light-framed-left:before {
@@ -6092,7 +6092,7 @@ div.x-border-layout-ct {
     -moz-border-radius-bottomleft: 0;
     -webkit-border-bottom-left-radius: 0;
     border-bottom-left-radius: 0;
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
     border-width: 2px;
     border-style: solid;
     background-color: #fff;
@@ -6115,7 +6115,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-panel-header-light-framed-collapsed-top-frameInfo {
-    font-family: dh-2-2-2-2-2-2-2-2-8-8-8-8;
+    font-family: dh-2-2-2-2-2-2-2-2-7-7-7-7;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-panel-header-light-framed-collapsed-top-tl {
@@ -6188,7 +6188,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-panel-header-light-framed-collapsed-top-mc {
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-panel-header-light-framed-collapsed-top:before {
@@ -6209,7 +6209,7 @@ div.x-border-layout-ct {
     -moz-border-radius-bottomleft: 0;
     -webkit-border-bottom-left-radius: 0;
     border-bottom-left-radius: 0;
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
     border-width: 2px;
     border-style: solid;
     background-color: #fff;
@@ -6237,7 +6237,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-panel-header-light-framed-collapsed-right-frameInfo {
-    font-family: dh-2-2-2-2-2-2-2-2-8-8-8-8;
+    font-family: dh-2-2-2-2-2-2-2-2-7-7-7-7;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-panel-header-light-framed-collapsed-right-tl {
@@ -6319,7 +6319,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-panel-header-light-framed-collapsed-right-mc {
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-panel-header-light-framed-collapsed-right:before {
@@ -6340,7 +6340,7 @@ div.x-border-layout-ct {
     -moz-border-radius-bottomleft: 0;
     -webkit-border-bottom-left-radius: 0;
     border-bottom-left-radius: 0;
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
     border-width: 2px;
     border-style: solid;
     background-color: #fff;
@@ -6363,7 +6363,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-panel-header-light-framed-collapsed-bottom-frameInfo {
-    font-family: dh-2-2-2-2-2-2-2-2-8-8-8-8;
+    font-family: dh-2-2-2-2-2-2-2-2-7-7-7-7;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-panel-header-light-framed-collapsed-bottom-tl {
@@ -6436,7 +6436,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-panel-header-light-framed-collapsed-bottom-mc {
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-panel-header-light-framed-collapsed-bottom:before {
@@ -6457,7 +6457,7 @@ div.x-border-layout-ct {
     -moz-border-radius-bottomleft: 0;
     -webkit-border-bottom-left-radius: 0;
     border-bottom-left-radius: 0;
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
     border-width: 2px;
     border-style: solid;
     background-color: #fff;
@@ -6485,7 +6485,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:281 */
 .x-panel-header-light-framed-collapsed-left-frameInfo {
-    font-family: dh-2-2-2-2-2-2-2-2-8-8-8-8;
+    font-family: dh-2-2-2-2-2-2-2-2-7-7-7-7;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:347 */
 .x-panel-header-light-framed-collapsed-left-tl {
@@ -6567,7 +6567,7 @@ div.x-border-layout-ct {
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/frame.scss:464 */
 .x-panel-header-light-framed-collapsed-left-mc {
-    padding: 8px 8px 8px 8px;
+    padding: 7px 7px 7px 7px;
 }
 /* http://localhost:1841/ext/classic/theme-base/sass/etc/mixins/slicer.scss:83 */
 .x-cmd-slicer.x-panel-header-light-framed-collapsed-left:before {
