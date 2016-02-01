@@ -5,6 +5,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,14 +15,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.ApplicationConstants;
 
 @Repository
 public class TimecardDaoImpl implements TimecardDao {
 	
 	private static final Logger logger = LoggerFactory.getLogger(TimecardDaoImpl.class);
+	
+	@PersistenceContext
+	EntityManager entityManager;
 	
 	@Autowired
 	SqlSessionTemplate sessionTemplate;
@@ -149,13 +157,39 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public Integer deleteTimecards(Integer updateUser, Long timecardHeaderId) {
+	public Integer deleteTimecards(Integer updateUser, String timecardHeaderIds) {
 		logger.info("TimecardDaoImpl -> deleteTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("timecardHeaderIds", timecardHeaderIds);
 		params.put("updateUser", updateUser);
 		params.put("return", 0);
 		return sessionTemplate.update("timecardSqlMap.deleteTimecards", params);
+	}
+
+	@Override
+	public List<OccupationcodeComboDto> getOccupationCodeList(Integer projectEmployeeId) {
+		logger.info("TimecardDaoImpl -> getOccupationCodeList");
+		return sessionTemplate.selectList("timecardSqlMap.getOccupationCodeList", projectEmployeeId);
+	}
+
+	/*@Override
+	public Integer saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Integer timecardHeaderId, String checkMemo, Integer updateUser ) {
+		logger.info("TimecardDaoImpl -> saveOrUpdateProjectEmployeeDetails");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("occupationId", occupationId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("checkMemo", checkMemo);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.insert("timecardSqlMap.saveOrUpdateProjectEmployeeDetails", params);
+	}*/
+
+	@Override
+	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
+		logger.info("TimecardDaoImpl -> saveOrUpdateTimecardHeader");
+		return entityManager.merge(timecardHeader);
 	}
 
 }

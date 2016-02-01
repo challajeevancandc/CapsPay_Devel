@@ -31,6 +31,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		xtype : 'customgrid',
 		titleText : 'Crew',
 		reference : 'timecardGrid',
+		selModel : {
+			mode : 'MULTI'
+		},
 		dockedItems : [ {
 			xtype : 'toolbar',
 			enableOverflow : true,
@@ -177,7 +180,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'OccupationId',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'occupationId'
+			dataIndex : 'projectEmployeeOccupationId'
 		}, {
 			text : 'Timecard Header Id',
 			minWidth : 120,

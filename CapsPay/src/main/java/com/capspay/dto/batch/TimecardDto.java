@@ -21,7 +21,7 @@ public class TimecardDto implements Serializable {
 	private String timecardType;
 	private String previousTimecardType;
 	private Integer projectEmployeeId;
-	private Integer occupationId;
+	private Integer projectEmployeeOccupationId;
 	private Integer deleted;
 	private Long updateUser;
 	private Integer isFlagged;
@@ -56,6 +56,7 @@ public class TimecardDto implements Serializable {
 	private Integer isReviewed;
 	private Long invoiceGroupId;
 	private String errorMessage; 
+	
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -161,12 +162,13 @@ public class TimecardDto implements Serializable {
 		this.projectEmployeeId = projectEmployeeId;
 	}
 
-	public Integer getOccupationId() {
-		return occupationId;
+
+	public Integer getProjectEmployeeOccupationId() {
+		return projectEmployeeOccupationId;
 	}
 
-	public void setOccupationId(Integer occupationId) {
-		this.occupationId = occupationId;
+	public void setProjectEmployeeOccupationId(Integer projectEmployeeOccupationId) {
+		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
 	}
 
 	public Integer getDeleted() {

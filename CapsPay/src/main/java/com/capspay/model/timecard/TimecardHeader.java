@@ -35,9 +35,9 @@ public class TimecardHeader implements Serializable {
 	private Long batchId;
 
     @Column(name = "Project_Employee_Id")
-	private Long projectEmployeeId;
+	private Integer projectEmployeeId;
 
-    @Column(name = "Timecard_Header_Adjusted_From_Id")
+    @Column(name = "Timecard_Header_Adjustment_Id")
 	private Long timecardHeaderAdjustedFromId;
 
     @Column(name = "Timecard_Type_Id")
@@ -58,14 +58,14 @@ public class TimecardHeader implements Serializable {
     @Column(name = "Start_Of_Week")
 	private Date startOfWeek;
     
-    @Column(name = "Batch_Deduction_Id")
+    @Column(name = "Created_By")
 	private String createdBy;
 
     @Column(name = "Is_No_Pension")
 	private Integer isNoPension;
 
     @Column(name = "Occupation_Id")
-	private Integer occupationId;
+	private Integer projectEmployeeOccupationId;
     
     @Column(name = "Pay_Rate")
 	private BigDecimal payRate;
@@ -155,7 +155,7 @@ public class TimecardHeader implements Serializable {
 	private Date updatedOn;
 
     @Column(name = "Updated_By")
-	private Date updatedBy;
+	private Integer updatedBy;
 
     @Column(name = "Resident_Geocode")
 	private String residentGeoCode;
@@ -239,11 +239,11 @@ public class TimecardHeader implements Serializable {
 		this.batchId = batchId;
 	}
 
-	public Long getProjectEmployeeId() {
+	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
 
-	public void setProjectEmployeeId(Long projectEmployeeId) {
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
 	}
 
@@ -320,12 +320,12 @@ public class TimecardHeader implements Serializable {
 		this.isNoPension = isNoPension;
 	}
 
-	public Integer getOccupationId() {
-		return occupationId;
+	public Integer getProjectEmployeeOccupationId() {
+		return projectEmployeeOccupationId;
 	}
 
-	public void setOccupationId(Integer occupationId) {
-		this.occupationId = occupationId;
+	public void setProjectEmployeeOccupationId(Integer projectEmployeeOccupationId) {
+		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
 	}
 
 	public BigDecimal getPayRate() {
@@ -560,11 +560,11 @@ public class TimecardHeader implements Serializable {
 		this.updatedOn = updatedOn;
 	}
 
-	public Date getUpdatedBy() {
+	public Integer getUpdatedBy() {
 		return updatedBy;
 	}
 
-	public void setUpdatedBy(Date updatedBy) {
+	public void setUpdatedBy(Integer updatedBy) {
 		this.updatedBy = updatedBy;
 	}
 

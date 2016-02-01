@@ -28,7 +28,7 @@
 		        tt.timecard_type AS prevTimecardType,
 		        t1.batch_id AS batchId,
 		        t1.project_employee_id AS projectEmployeeId,
-		        t1.occupation_id AS occupationId,
+		        t1.occupation_id AS projectEmployeeOccupationId,
 		        t1.timecard_header_id AS timecardHeaderId,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
@@ -121,6 +121,25 @@
 		        
      </select>
      
+     <select id="getOccupationCodeList" parameterType="java.lang.Integer" resultType="com.capspay.dto.batch.OccupationcodeComboDto">
+     
+		SELECT  t1.project_employee_id AS projectemployeeId,
+		        CONCAT(t2.occ_code,' - ',t2.description) AS occupationCode,
+		        t1.pay_rate AS payRate,
+		        t1.rate_units AS rateUnits,
+		        t1.min_call_hrs AS minimumCallHours,
+		        t1.schedule_occupation_id AS scheduleOccupationId,
+		        t1.occupation_id AS projectEmployeeOccupationId,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount
+		FROM    CapsPay.em_occupation t1
+		        INNER JOIN CapsPay.hg_schedule_occupation t2 ON t1.schedule_occupation_id = t2.schedule_occupation_id
+		WHERE   t1.is_deleted = 0
+		        AND t1.project_employee_id = #{projectEmployeeId}
+		ORDER BY occupationCode;      
+     
+     </select>
+     
       <select id="getBatchTotals" parameterType="java.lang.Long" resultType="com.capspay.dto.batch.TimecardHeaderDetailsDto">
       
 		SELECT  COUNT(*) AS timecardCount,
@@ -188,7 +207,6 @@
 
       </select>
       
-      
       <update id="approveBatch" parameterType = "java.util.Map">
       
 			UPDATE  CapsPay.pa_batch
@@ -196,6 +214,7 @@
 			        updated_on = GETDATE(),
 			        updated_by = #{updateUser}
 			WHERE   batch_id = #{batchId}       
+			
       </update>
       
       <update id="reOpenBatch" parameterType = "java.util.Map">
@@ -210,6 +229,32 @@
 			            ); 
 
       </update>
+      <!-- <insert id = "saveOrUpdateProjectEmployeeDetails" parameterType = "java.util.Map">
+      
+      		INSERT  INTO CapsPay.tc_timecard_header
+			        ( batch_id,
+			          project_employee_id,
+			          occupation_id,
+			          timecard_header_id,
+			          is_flagged,
+			          check_memo,
+			          is_deleted,
+			          update_count,
+			          updated_on,
+			          updated_by
+			        )
+			VALUES  ( #{batchId},
+			          #{projectEmployeeId},
+			          #{occupationId},
+			          #{timecardHeaderId},
+			          0,
+			          #{checkMemo},
+			          0,
+			          0,
+			          GETDATE(),
+			          #{updateUser}
+			        )     
+      </insert> -->
       
       <update id="rejectBatch" parameterType = "java.util.Map">
       
@@ -259,7 +304,7 @@
      </update>
      
      <select id ="getErrors" parameterType = "java.lang.Long" resultType = "com.capspay.dto.eor.TimeCardMessageDto">
-		SELECT     DISTINCT
+		SELECT  DISTINCT
 		        COALESCE(t1.batch_id, 0) AS batchId,
 		        COALESCE(t1.timecard_header_id, 0) AS timecardHeaderId,
 		        CONCAT('(', t1.severity, ') ', t1.compute_msg) AS computeMessage,
@@ -292,15 +337,10 @@
 		ORDER BY computeMessage;     
      </select>
      
-     <!-- <parameterMap type="java.util.Map" id="deleteParams">
-     <parameter property="timecardHeaderId" jdbcType="NUMERIC" javaType="java.lang.Long" mode="IN"/>
-     <parameter property="updateCount" jdbcType="NUMERIC" javaType="java.lang.Integer" mode="IN"/>
-     <parameter property="return" jdbcType="NUMERIC" javaType="java.lang.Integer" mode="INOUT"/>
-     </parameterMap>
+     <update id="deleteTimecards" parameterType = "java.util.Map">
      
-     <update id="deleteTimecard" parameterMap="deleteParams" statementType="CALLABLE">
-	     EXEC CAPSPAY.usp_delete_pay_card ?,?,?
-     </update> -->
-     
+	     EXEC CAPSPAY.usp_delete_timecard  #{timecardHeaderIds}, #{updateUser}, #{return}
+	     
+     </update> 
      
     </mapper>
