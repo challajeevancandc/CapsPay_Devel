@@ -85,10 +85,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 					type : 'json',
 					rootProperty : ''
 				}
-			}/*,
-	        listeners:{
-	        	load:'setDefaultOfficeValue'
-	        }*/
+			}
 		},
 		
 		officeComboListByVirtual : {
