@@ -4,9 +4,7 @@
  * @author svangara
  */
 
-Ext
-		.define(
-				'CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments',
+Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments',
 				{
 					extend : 'Ext.container.Container',
 					// extend : 'Ext.form.Panel',
@@ -30,7 +28,6 @@ Ext
 						type : 'border'
 					},
 					items : [ {
-
 						xtype : 'form',
 						region : 'north',
 						reference : 'duplicatePaymentsForm',
@@ -38,7 +35,7 @@ Ext
 							type : 'vbox',
 							align : 'stretch'
 						},
-						bodyPadding : 5,
+						bodyPadding : 10,
 						fieldDefaults : {
 							labelSeparator : ''
 						},
@@ -52,35 +49,35 @@ Ext
 							items : [ {
 								xtype : 'checkbox',
 								width : '20%',
-								maxWidth : 110,
-								labelWidth : 80,
-								margin : '0 0 0 10',
+								maxWidth : 130,
+								labelWidth : 100,
+								margin : '0 25 0 10',
 								inputValue : 1,
 								uncheckedValue : 0,
 								fieldLabel : 'Payment Type',
 								checked : true,
-								name : 'isPaymentType'
-							}, {
-								xtype : 'checkbox',
-								width : '20%',
-								maxWidth : 110,
-								labelWidth : 80,
-								margin : '0 0 0 10',
-								inputValue : 1,
-								uncheckedValue : 0,
-								fieldLabel : 'All Batches',
-								checked : true,
-								name : 'isAllBatches'
+								name : 'isCheckPaymentType'
 							}, {
 								xtype : 'checkbox',
 								width : '20%',
 								maxWidth : 130,
-								labelWidth : 105,
-								margin : '0 0 0 10',
+								labelWidth : 80,
+								margin : '0 20 0 20',
+								inputValue : 1,
+								uncheckedValue : 0,
+								fieldLabel : 'All Batches',
+								checked : true,
+								name : 'isShowAllBatches'
+							}, {
+								xtype : 'checkbox',
+								width : '20%',
+								maxWidth : 150,
+								labelWidth : 120,
+								margin : '0 20 0 20',
 								inputValue : 1,
 								uncheckedValue : 0,
 								fieldLabel : 'Performance Type',
-								name : 'isPerformanceType'
+								name : 'isCheckPerformanceType'
 							} ]
 						}, {
 							xtype : 'fieldcontainer',
@@ -92,52 +89,52 @@ Ext
 							items : [ {
 								xtype : 'checkbox',
 								width : '20%',
-								maxWidth : 110,
-								labelWidth : 80,
-								margin : '0 0 0 10',
+								maxWidth : 130,
+								labelWidth : 100,
+								margin : '0 25 0 10',
 								inputValue : 1,
 								uncheckedValue : 0,
 								fieldLabel : 'Cost Code',
-								name : 'isCostCode'
-							}, {
-								xtype : 'checkbox',
-								width : '20%',
-								maxWidth : 110,
-								labelWidth : 80,
-								margin : '0 0 0 10',
-								inputValue : 1,
-								uncheckedValue : 0,
-								fieldLabel : 'CPJN',
-								name : 'isCPJN'
+								name : 'isCheckCostCode'
 							}, {
 								xtype : 'checkbox',
 								width : '20%',
 								maxWidth : 130,
-								labelWidth : 105,
-								margin : '0 0 0 10',
+								labelWidth : 80,
+								margin : '0 20 0 20',
+								inputValue : 1,
+								uncheckedValue : 0,
+								fieldLabel : 'CPJN',
+								name : 'isCheckCpjn'
+							}, {
+								xtype : 'checkbox',
+								width : '20%',
+								maxWidth : 150,
+								labelWidth : 120,
+								margin : '0 20 0 20',
 								inputValue : 1,
 								uncheckedValue : 0,
 								checked : true,
 								fieldLabel : 'All Projects',
-								name : 'isAllProjects'
+								name : 'isShowAllProjects'
 							}, {
 								xtype : 'datefield',
 								fieldLabel : 'From',
 								labelWidth : 40,
-								margin : '0 0 0 10',
+								margin : '0 0 0 40',
 								format : Helper.getDefaultDateFormat(),
 								width : '20%',
 								maxWidth : 150,
-								name : 'fromDate'
+								name : 'workStartDateFrom'
 							}, {
 								xtype : 'datefield',
 								fieldLabel : 'To',
 								labelWidth : 20,
-								margin : '0 0 0 10',
+								margin : '0 0 0 60',
 								format : Helper.getDefaultDateFormat(),
 								width : '20%',
 								maxWidth : 130,
-								name : 'toDate'
+								name : 'workStartDateTo'
 							} ]
 						} ],
 						bbar : [ {
@@ -168,8 +165,8 @@ Ext
 							xtype : 'rownumberer',
 							minWidth : 40
 						}, {
-							text : 'Idpay Card',
-							dataIndex : 'id',
+							text : 'Pay Card Id',
+							dataIndex : 'timecardHeaderId',
 							minWidth : 100,
 							hidden : true
 						}, {
@@ -190,7 +187,7 @@ Ext
 							minWidth : 40
 						}, {
 							text : 'Batch',
-							dataIndex : 'batch',
+							dataIndex : 'batchId',
 							minWidth : 40
 						}, {
 							text : 'Work Start Date',
@@ -198,7 +195,7 @@ Ext
 							minWidth : 120
 						}, {
 							text : 'Performance Type',
-							dataIndex : 'occCode',
+							dataIndex : 'performanceType',
 							minWidth : 140
 						}, {
 							text : 'Payment Type',
@@ -210,11 +207,11 @@ Ext
 							minWidth : 50
 						}, {
 							text : 'CPJN',
-							dataIndex : 'cpjn',
+							dataIndex : 'clientProjectJobNumber',
 							minWidth : 20
 						}, {
 							text : 'Units',
-							dataIndex : 'PayUnits',
+							dataIndex : 'payUnits',
 							minWidth : 35
 						}, {
 							text : 'Pay Rate',

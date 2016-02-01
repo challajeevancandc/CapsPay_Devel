@@ -7,6 +7,39 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
     extend: 'Ext.app.ViewController',
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-    alias: 'controller.inquiry-duplicatepayments-viewctrl'
-
+    alias: 'controller.inquiry-duplicatepayments-viewctrl',
+    onSearchBtnClick : function(btn) {
+		var me = this;
+		me.fetchDuplicatePaymentList();
+	},
+	fetchDuplicatePaymentList : function() {
+		
+		var me = this;
+		var currentForm = me.lookupReference('duplicatePaymentsForm').getValues();
+		var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		var duplicatePaymentListStore = me.getStore('duplicatePaymentsList');
+		
+		duplicatePaymentListStore.getProxy().setExtraParams({
+			'clientId' : clientId,
+			'projectId' : projectId,
+			'batchId' : batchId,
+			'isCheckPaymentType' : currentForm.isCheckPaymentType,
+			'isShowAllBatches' : currentForm.isShowAllBatches,
+			'isCheckPerformanceType' : currentForm.isCheckPerformanceType,
+			'isCheckCostCode' : currentForm.isCheckCostCode,
+			'isCheckCpjn' : currentForm.isCheckCpjn,
+			'isShowAllProjects' : currentForm.isShowAllProjects,
+			'workStartDateFrom' : currentForm.workStartDateFrom,
+			'workStartDateTo' : currentForm.workStartDateTo
+		});
+		duplicatePaymentListStore.load(function(records, operation,success) {
+			if (success) {
+				if (duplicatePaymentListStore.getCount() < 1) {
+					 Helper.showMessage("Search completed", "No duplicate payments found for these parameters.", null, Ext.MessageBox.ERROR);
+				} 
+			}
+		});
+	}
 });

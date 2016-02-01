@@ -11,14 +11,13 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dao.inquiry.impl.MonthlyWageCountDaoImpl;
 import com.capspay.dto.inquiry.MonthlyWageCountDto;
 import com.capspay.service.inquiry.MonthlyWageCountService;
 
 @RestController
 public class MonthlyWageCountController extends ErrorHandlingController {
 	
-	private static final Logger logger = LoggerFactory.getLogger(MonthlyWageCountDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(MonthlyWageCountController.class);
 	
 	@Autowired
 	MonthlyWageCountService monthlyWageCountService;
@@ -29,4 +28,9 @@ public class MonthlyWageCountController extends ErrorHandlingController {
 		return this.monthlyWageCountService.getMonthlyWageCountList(eorId, workStartDate, workEndDate, isAllWorkDates, checkDateFrom, checkDateTo, isAllCheckDates);
 	}
 
+	public void setMonthlyWageCountService(MonthlyWageCountService monthlyWageCountService) {
+		this.monthlyWageCountService = monthlyWageCountService;
+	}
+
+	
 }

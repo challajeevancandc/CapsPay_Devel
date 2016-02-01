@@ -6,76 +6,71 @@
 
 Ext.define('CapsPay.model.inquiry.DuplicatePayments', {
 	extend : 'Ext.data.Model',
+	idProperty : 'timecardHeaderId',
 	fields : [
 			{
-				name : 'id'
+				name : 'timecardHeaderId',
+				type : 'int'
 			},
 			{
-				name : 'lastName'
+				name : 'lastName',
+				type : 'string'
 			},
 			{
-				name : 'firstName'
+				name : 'firstName',
+				type : 'string'
 			},
 			{
-				name : 'ssn'
+				name : 'ssn',
+				type : 'string'
 			},
 			{
-				name : 'projectName'
+				name : 'projectName',
+				type : 'string'
 			},
 			{
-				name : 'batch'
+				name : 'batchId',
+				type : 'int'
 			},
 			{
-				name : 'workStartDate'
+				name : 'workStartDate',
+				type : 'date'
 			},
 			{
-				name : 'occCode'
-			},
-			
-			{
-				name : 'paymentType'
+				name : 'performanceType',
+				type : 'string'
 			},
 			{
-				name : 'costCode'
+				name : 'paymentType',
+				type : 'string'
 			},
 			{
-				name : 'cpjn'
+				name : 'costCode',
+				type : 'string'
 			},
 			{
-				name : 'payUnits'
+				name : 'clientProjectJobNumber',
+				type : 'int'
 			},
 			{
-				name : 'payRate'
+				name : 'payUnits',
+				type : 'int'
 			},
 			{
-				name : 'payAmount'
+				name : 'payRate',
+				type : 'float'
 			},
 			{
-				name : 'isAdjustment'
+				name : 'payAmount',
+				type : 'float'
 			},
 			{
-				name : 'isCheckNumbersAssigned'
+				name : 'isAdjustment',
+				type : 'int'
 			},
 			{
-				name : 'batchStatus'
-			},
-			{
-				name : 'deleted'
-			},
-			{
-				name : 'updateCount'
-			},
-			{
-				name : 'updateUser'
-			},
-			{
-				name : 'updateDatetime',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
-				}
+				name : 'isCheckNumbersAssigned',
+				type : 'int'
 			}]
 
 });

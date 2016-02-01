@@ -88,7 +88,9 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 						if (me.lookupReference('deductionTypeCmb')) {
 							formFieldValues.deductionType = me.lookupReference('deductionTypeCmb').getRawValue();
 							formFieldValues.description = me.lookupReference('deductionTypeCmb').getSelectedRecord().get('description');
-							formFieldValues.isBillableDeduction = me.lookupReference('deductionTypeCmb').getSelectedRecord().get('isBillableDeduction');
+							if (me.lookupReference('deductionTypeCmb').getSelectedRecord()!= undefined) {
+								formFieldValues.isBillableDeduction = me.lookupReference('deductionTypeCmb').getSelectedRecord().get('isBillableDeduction');
+							}
 						}
 						if (me.currentForm.isValid()) {
 							// update the record

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="duplicatePaymentSqlMap">
+
+    <select id = "getDuplicatePaymentList" parameterType = "java.util.Map" resultType = "com.capspay.dto.inquiry.DuplicatePaymentDto">
+    	EXEC CapsPay.usp_duplicate_payments_inquiry_list  #{clientId}, #{projectId}, #{batchId}, #{isCheckPaymentType}, #{isShowAllBatches}, #{isCheckPerformanceType}, #{isCheckCostCode}, #{isCheckCpjn}, #{isShowAllProjects}, #{workStartFrom}, #{workStartTo}, #{startIndex}, #{pageSize};
+    </select>
+    
+</mapper>
