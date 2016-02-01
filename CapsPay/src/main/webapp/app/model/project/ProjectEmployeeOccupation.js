@@ -48,7 +48,7 @@ Ext.define('CapsPay.model.project.ProjectEmployeeOccupation', {
 			},
 			{
 				name : 'isPayPremiumOT',
-				type : 'bool'
+				type : 'int'
 			},
 			{
 				name : 'payPremiumOTBasedOn',
