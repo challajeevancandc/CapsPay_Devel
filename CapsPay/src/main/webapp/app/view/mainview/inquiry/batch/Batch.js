@@ -410,7 +410,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			minWidth : 80
 		}, {
 			text : 'Customer Number',
-			dataIndex : 'amCustomerNum',
+			dataIndex : 'customerNumber',
 			// flex : 1,
 			minWidth : 150
 		}, {
