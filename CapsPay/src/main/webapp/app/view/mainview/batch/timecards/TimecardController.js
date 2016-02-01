@@ -93,7 +93,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						var me = this;
 						var process = "Approve";
 						var timecardscount = me.lookupReference('timecardGrid').getStore().getCount();
-						var batchType = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+						var batchType = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchType');
 						if (timecardscount < 1 && batchType != 'FeeOnly') {
 							Helper.showMessage("Error", "There are no timecards in this Batch and the Batch Type is not Fee Only.", btn, Ext.MessageBox.ERROR);
 						} else {
@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								fn :  function(btn) {
 									if (btn === 'yes') {
 										me.updateBatch(me, process);
-										me.fetchTimecardList();
+										me.getTimecardList();
 									} else {
 										return;
 									}
@@ -126,7 +126,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							fn :  function(btn) {
 								if (btn === 'yes') {
 										me.updateBatch(me, process);
-										me.fetchTimecardList();
+										me.getTimecardList();
 								} else {
 									return;
 								}
@@ -167,7 +167,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							fn :  function(btn) {
 								if (btn === 'yes') {
 										me.updateBatch(me, process);
-										me.fetchTimecardList();
+										me.getTimecardList();
 								} else {
 									return;
 								}
@@ -548,7 +548,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					},
 					onSearchBtnClick : function(btn) {
 						var me = this;
-						me.fetchTimecardList();
+						me.getTimecardList();
 					},
 					deleteTimecard : function(btn) {
 						var me = this;
@@ -586,7 +586,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	            		var me = this;
 	            		me.lookupReference('timecardGrid').getStore().loadPage(1);
 	            	},
-					fetchTimecardList : function() {
+					getTimecardList : function() {
+						Helper.showProgressWin('Loading, please wait...', 'Loading..');
 						var me = this;
 						var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 						var isShowFlagged = me.lookupReference('cbFlagged').getValue();
@@ -628,6 +629,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails','CapsPay.model.batch.Timecard',{'batchId' : headerBatchId, 'isClientUser' : isClientUser} ,false);
 							timecardDetailStore.load(function(records, operation,success) {
 								if (success) {
+									//hide the progress window
+									Ext.MessageBox.hide();
 									var timecardDetail = Ext.decode(operation._response.responseText);
 									me.lookupReference('dspTimecards').setValue(timecardDetail.timecardCount);
 									me.lookupReference('dspTotalGross').setValue(Ext.util.Format.number(timecardDetail.batchTotalGross , '0,000.00')+"     "+"X");
