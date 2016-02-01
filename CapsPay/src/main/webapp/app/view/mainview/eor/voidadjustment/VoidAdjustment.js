@@ -553,13 +553,13 @@ Ext.define(
 															items : [
 															        {
 															        	xtype : 'checkbox',
-															        	fieldLabel : 'Net Required?',
+															        	fieldLabel : 'Net Returned?',
 															        	labelWidth : 110,
 															        	width : 130,
 															        	inputValue : 1,
 																		uncheckedValue : 0,
-																		name : 'netRequired',
-																		reference : 'cbNetRequired',
+																		name : 'netReturned',
+																		reference : 'cbNetReturned',
 																		bind : {
 															        		hidden : '{!rdCheckCashedCorrect.checked}'
 															        	}

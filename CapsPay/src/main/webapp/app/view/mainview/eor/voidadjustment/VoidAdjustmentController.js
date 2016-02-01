@@ -83,72 +83,111 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 	            	},
 					onPerformVoidAdjustmentBtnClick : function () {
 						var me = this;
-						var selectedRecord  = me.lookupReference('VoidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
-						var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
-						var targetssn = me.lookupReference('dspTargetEmployee').getValue();
-						var rdVoidCheck = me.lookupReference('rdVoidCheck');
-						var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect');
-						var newBatchId = me.lookupReference('cmbAdjustmentBatch').getValue();
-						if (selectedRecord != undefined) {
-							if (adjustmentType == 'WAGE_MOVE') {
-								/*if (selectedRecord == undefined) {
-									Ext.Msg.alert("Error","You must select one row in order to perform a wage move - all pay for that employee will be moved!");
-								} 
-								else*/ 
-								if (selectedRecord.ssn == targetssn) {
-									Ext.Msg.alert("Error","For a Wage Move, the SSNs must be different!");
-								} else if (selectedRecord.paymentStatus != 'C') {
-									Ext.Msg.alert("Error","Cannot use 'Check already cashed' with checks that are not cleared.");
-								} else {
-									Helper.showConfirmation('A Wage Move will move ALL pay (not just the selected pay-sheets) from the selected eor-employee record to the target eor-employee.  Are you sure?', 'Confirm', me.performVoidAdjustment);
-									Ext.Msg.show({
-										title :'Confirm',
-										msg : 'A Wage Move will move ALL pay (not just the selected pay-sheets) from the selected eor-employee record to the target eor-employee.  Are you sure?',
-										buttons : Ext.Msg.YESNO,
-										icon : Ext.Msg.QUESTION,
-										fn :  function(btn) {
-											if (btn === 'yes') {
-												me.performVoidAdjustment(me);
-											} else {
-												return;
-											}
-										}
-									});
-								}
-							} 
-							if (adjustmentType == null || !adjustmentType == 'WAGE_MOVE') {
-								if (selectedRecord.paymentStatus != null) {
-									if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect) {
+						if(me.lookupReference('VoidAdjustmentGrid').getSelectionModel().getSelection()[0] != undefined) {
+							var selectedRecord  = me.lookupReference('VoidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
+							var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
+							var targetssn = me.lookupReference('dspTargetEmployee').getValue();
+							var rdVoidCheck = me.lookupReference('rdVoidCheck');
+							var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect');
+							var newBatchId = me.lookupReference('cmbAdjustmentBatch').getValue();
+							if (selectedRecord != undefined) {
+								if (adjustmentType == 'WAGE_MOVE') {
+									/*if (selectedRecord == undefined) {
+										Ext.Msg.alert("Error","You must select one row in order to perform a wage move - all pay for that employee will be moved!");
+									} 
+									else*/ 
+									if (selectedRecord.ssn == targetssn) {
+										Ext.Msg.alert("Error","For a Wage Move, the SSNs must be different!");
+									} else if (selectedRecord.paymentStatus != 'C') {
 										Ext.Msg.alert("Error","Cannot use 'Check already cashed' with checks that are not cleared.");
-									} 
-									if (selectedRecord.paymentType != 'D' && rdVoidCheck) {
-										Ext.Msg.alert("Error","Cannot void checks that are cleared or voided.");
-									} 
-									if (adjustmentType != 'REISSUE_CHECK' && selectedRecord.eorStatus == 'Closed') {
-										Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period.");
+									} else {
+										Helper.showConfirmation('A Wage Move will move ALL pay (not just the selected pay-sheets) from the selected eor-employee record to the target eor-employee.  Are you sure?', 'Confirm', me.performVoidAdjustment);
+										Ext.Msg.show({
+											title :'Confirm',
+											msg : 'A Wage Move will move ALL pay (not just the selected pay-sheets) from the selected eor-employee record to the target eor-employee.  Are you sure?',
+											buttons : Ext.Msg.YESNO,
+											icon : Ext.Msg.QUESTION,
+											fn :  function(btn) {
+												if (btn === 'yes') {
+													me.performVoidAdjustment(me);
+												} else {
+													return;
+												}
+											}
+										});
+									}
+								} 
+								if (adjustmentType == null || !adjustmentType == 'WAGE_MOVE') {
+									if (selectedRecord.paymentStatus != null) {
+										if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect) {
+											Ext.Msg.alert("Error","Cannot use 'Check already cashed' with checks that are not cleared.");
+										} 
+										if (selectedRecord.paymentType != 'D' && rdVoidCheck) {
+											Ext.Msg.alert("Error","Cannot void checks that are cleared or voided.");
+										} 
+										if (adjustmentType != 'REISSUE_CHECK' && selectedRecord.eorStatus == 'Closed') {
+											Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period.");
+										}
+									}
+									if (newBatchId == null) {
+										Ext.Msg.alert("Error","Please select a valid Adjustment Batch.");
 									}
 								}
-								if (newBatchId == null) {
-									Ext.Msg.alert("Error","Please select a valid Adjustment Batch.");
-								}
-							}
-					} else if (selectedRecord == undefined) {
-							Ext.Msg.alert("Error","No rows are selected!");
 						}
+					}
+					 else  {
+						Ext.Msg.alert("Error","No rows are selected!");
+					}
 					},
-					//EXEC CAPSPAY.usp_adjust_wage_move_v6 #{paySheetId}, #{newBatchId}, #{userId}, #{adjustmentType}, #{targetEmployeeId}, #{message}
 					performVoidAdjustment : function() {
 						var selectedRecord  = me.lookupReference('VoidAdjustmentGrid').getSelectionModel().getSelection()[0].data;
 						var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
 						var newBatchId = me.lookupReference('cmbAdjustmentBatch').getValue();
 						var targetEmployeeId = me.lookupReference('dspTargetEmployee').getValue();
-						var paramsObject = {
-								paySheetId : selectedRecord.paySheetId,
-								newBatchId : newBatchId,
-							    adjustmentType : adjustmentType,
-							    targetEmployeeId : targetEmployeeId
-						};
-						me.sendAjaxRequest('voidAdjustmentController/saveOrUpdateVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('VoidAdjustmentGrid'),true);
+						var voidCheckRd = me.lookupReference('rdVoidCheck').getValue();
+						var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect').getValue();
+						var isAdjustBilling = me.lookupReference('cbBilling').getValue();
+						var isAdjustEor = me.lookupReference('cbEOR').getValue();
+						var isUseOriginalResidentGeoCode = me.lookupReference('cbOrigResidentAddress').getValue();
+						var isUseOriginalFederalStateW4 = me.lookupReference('cbOrigFedStateW4').getValue();
+						var isRefundOriginalFees = me.lookupReference('cbRefundOrigFees').getValue();
+						var isForceMtfRefund = me.lookupReference('cbForceMTFRefund').getValue();
+						var isReduceFwtToAvoidRecoup = me.lookupReference('cbReduceFwtToAvoidRecoup').getValue();
+						var isReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup').getValue();
+						var isNetReturned = me.lookupReference('cbNetReturned').getValue();
+						
+						if (adjustmentType == 'WAGE_MOVE') {
+							var paramsObject = {
+									paySheetId : selectedRecord.paySheetId,
+									newBatchId : newBatchId,
+									userId : Helper.getLoginUserId(),
+								    adjustmentType : adjustmentType,
+								    targetEmployeeId : targetEmployeeId
+							};
+							me.sendAjaxRequest('voidAdjustmentController/saveOrUpdateVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('VoidAdjustmentGrid'),true);
+						} else {
+							var paramsObject = {
+									paySheetId : selectedRecord.paySheetId,
+									batchId : newBatchId,
+									userId : Helper.getLoginUserId(),
+									isNegativeOnly : adjustmentType == 'CUSTOMER_VOID' ? 1 : 0,
+									negativeType : voidCheckRd == 1 ? voidCheckRd : rdCheckCashedCorrect,// negativeType,
+									isAdjustBilling : isAdjustBilling,
+									adjustEor : isAdjustEor,
+									isUseOriginalResidentGeoCode : isUseOriginalResidentGeoCode,
+									isUseOriginalFederalStateW4 : isUseOriginalFederalStateW4,
+									isRefundOriginalFees : isRefundOriginalFees,
+									isForceMtfRefund : isForceMtfRefund,
+									isReduceFwtToAvoidRecoup : isReduceFwtToAvoidRecoup,
+									isReduceSwtToAvoidRecoup : isReduceSwtToAvoidRecoup,
+									isCheckReissue : null, //isCheckReissue,
+									isNetReturned : isNetReturned,
+									targetEmployeeId : null,// targetEmployeeId,
+									targetSsn : '' // targetSsn
+								    
+							};
+							me.sendAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('VoidAdjustmentGrid'),true);
+						}
 					},
 					reloadGrid : function(grid, form) {
 						grid.getStore().loadPage(1);

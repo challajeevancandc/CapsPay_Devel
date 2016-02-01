@@ -14,5 +14,7 @@ public interface VoidAdjustmentService {
 	public List<AdjustmentBatchComboDto> getAdjustmentBatchList(Integer projectId) throws Exception;
 	
 	public Integer getVoidAdjustmentListTotalCount(String ssn ,Integer eorEmployeeId ,Integer clientId ,Integer projectId ,Integer officeId ,Integer bankId ,Long invoiceGroupIdFrom ,Long invoiceGroupIdTo ,Long batchIdFrom ,Long batchIdTo ,Integer checkNumberFrom ,Integer checkNumberTo ,String payDateFrom ,String payDateTo ,Integer isReIssuechecks) throws Exception;
+	
+	public String performVoidAdjustment(Integer paySheetId, Long batchId, Integer userId, Integer isNegativeOnly,String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) throws Exception;
 
 }
