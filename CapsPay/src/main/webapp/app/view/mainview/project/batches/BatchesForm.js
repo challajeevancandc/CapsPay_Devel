@@ -728,7 +728,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										maxWidth : 230,
 
 										cls : 'displayfieldCls',
-										reference : 'hiddendisplay',
+										reference : 'isWaiveDisplayField',
 										labelStyle : 'visibility:hidden;'
 									},
 									{

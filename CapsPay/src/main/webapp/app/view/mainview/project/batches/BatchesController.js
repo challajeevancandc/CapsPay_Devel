@@ -108,6 +108,113 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		copyToDiffProjectController.parentViewController = me;
 	},
 	
+	onBatchViewRender : function() {
+		var me = this;
+		me.setShootDateField();
+		if (Helper.isVenueClient()) {
+			me.setForVenue();
+		}
+		me.setFieldValues();
+		me.showInternalFields(!Helper.isClientUser());
+		
+		me.enableOrDisableButtons(false, true, true, true, true, true);
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var clientType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		var searchBatchStatus = me.lookupReference('searchBatchStatusCmb').getValue();
+		var clientUser = Helper.isClientUser() ? 1 : 0;
+		
+		var batchStore = me.getStore('batchesList');
+		var projectLocationStore = me.getStore('projectLocationComboList');
+		var workZoneStore = me.getStore('workZoneComboList');
+		var clientProdJobNumberStore = me.getStore('clientProdJobNumberComboList');
+		
+		// to load Batches
+		if(projectCmb.getValue()) {
+			batchStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue(),
+				'projectId' : projectCmb.getValue(),
+				'batchStatus' : searchBatchStatus,
+				'clientUser' : clientUser
+			});
+			batchStore.load();
+		}
+		
+		//to load project location combo
+		if(projectCmb.getValue()) {
+			projectLocationStore.getProxy().setExtraParams({
+				'projectId' : projectCmb.getValue()
+			});
+			projectLocationStore.load();
+			projectLocationStore.load(function(records,operation,success){
+				if(success){
+					if(projectLocationStore.getCount() == 1){
+						me.lookupReference('locationCmb').setValue(projectLocationStore.first().data.projectLocationId);
+					}
+				}
+			});
+		}
+		
+		if(clientCmb.getValue()){
+			clientProdJobNumberStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			clientProdJobNumberStore.load();
+		}
+		
+		workZoneStore.getProxy().setExtraParams({
+			'contractType' : clientType,
+			'unionLocalId' : 0
+		});
+		workZoneStore.load();
+		
+	},
+	
+	onBatchStatusSelect : function() {
+		var me = this;
+		me.loadBatchList();
+	},
+	
+	showAllProjectBatchClick : function() {
+		var me = this;
+		me.loadBatchList();
+	},
+	
+	loadBatchList : function() {
+		var me = this;
+		me.resetFormFields(me.lookupReference('batchesForm'));
+		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
+		me.setShootDateField();
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		var searchBatchStatus = me.lookupReference('searchBatchStatusCmb').getValue();
+		var clientUser = Helper.isClientUser() ? 1 : 0;
+		
+		var batchStore = me.getStore('batchesList');
+		
+		// to load Batches
+		if(me.lookupReference('showBatchesCb').getValue() == true) {
+			me.enableOrDisableButtons(true, true, true, true, true, true);
+			
+			batchStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue(),
+				'projectId' : null,
+				'batchStatus' : searchBatchStatus,
+				'clientUser' : clientUser
+			});
+			batchStore.load();
+		} else {
+			me.enableOrDisableButtons(false, true, true, true, true, true);
+			batchStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue(),
+				'projectId' : projectCmb.getValue(),
+				'batchStatus' : searchBatchStatus,
+				'clientUser' : clientUser
+			});
+			batchStore.load();
+		}
+	},
+	
 	enableOrDisableButtons : function(saveBtn, deleteBtn, notesBtn, workBatchBtn, copyTCBtn, copyProjBtn) {
 		var me = this;
 		var onSave = me.lookupReference('tbSaveBtn');
@@ -375,121 +482,79 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 	},
 	
-	setDefaultOfficeValue : function(store, records, success) {
+	setFieldValues : function() {
 		var me = this;
-		if (store.getCount() > 0) {
-			me.lookupReference('processingOfficeCmb').setValue(store.first().data.officeId);
-			me.lookupReference('officeInvoiceCmb').setValue(me.lookupReference('processingOfficeCmb').getValue());
-		}
-	},
-	
-	onBatchStatusSelect : function() {
-		var me = this;
-		me.loadBatchList();
-	},
-	
-	showAllProjectBatchClick : function() {
-		var me = this;
-		me.loadBatchList();
-	},
-	
-	loadBatchList : function() {
-		var me = this;
-		me.resetFormFields(me.lookupReference('batchesForm'));
-		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
-		me.setShootDateField();
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-		var searchBatchStatus = me.lookupReference('searchBatchStatusCmb').getValue();
-		var clientUser = Helper.isClientUser() ? 1 : 0;
-		
-		var batchStore = me.getStore('batchesList');
-		
-		
-		
-		// to load Batches
-		if(me.lookupReference('showBatchesCb').getValue() == true) {
-			me.enableOrDisableButtons(true, true, true, true, true, true);
+		if ((Helper.getCurrentProjectData().projectId > 0) && (Helper.getCurrentProjectData() != null)) {
+			if(!Helper.isClientUser()
+					&& (!Helper.isCommercialClient())
+					&& (Helper.getCurrentProjectData().defaultWorkZone != null) ) {
+				me.lookupReference('defaultWorkZoneCmb').setValue(Helper.getCurrentProjectData().defaultWorkZone);
+			}
 			
-			batchStore.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'projectId' : null,
-				'batchStatus' : searchBatchStatus,
-				'clientUser' : clientUser
-			});
-			batchStore.load();
-		} else {
-			me.enableOrDisableButtons(false, true, true, true, true, true);
-			batchStore.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'projectId' : projectCmb.getValue(),
-				'batchStatus' : searchBatchStatus,
-				'clientUser' : clientUser
-			});
-			batchStore.load();
+			if (Helper.isCommercialClient()) {
+				me.lookupReference('isWaiveMpCb').setValue(0);
+			} else {
+				if (Helper.getCurrentProjectData().isWaiveMP != null) {
+					me.lookupReference('isWaiveMpCb').setValue(Helper.getCurrentProjectData().isWaiveMP);
+				}
+			}
+			
+			if ((Helper.getCurrentClientData().ignorePremiumOt == 1)
+					|| (Helper.getCurrentProjectData().isIgnorePremiumOT == 1)) {
+				me.lookupReference('isIgnorePremiumOTCb').setValue(true);
+				me.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
+			} else {
+				me.lookupReference('isIgnorePremiumOTCb').setValue(false);
+				if (!Helper.isClientUser()) {
+					me.lookupReference('isIgnorePremiumOTCb').setDisabled(false);
+				}
+			}
+			
+			var isIgnorePremiumOTCb = me.lookupReference('isIgnorePremiumOTCb').getValue() ? 1 : 0;
+			
+			if (("COMMERCIAL"== Helper.getCurrentClientData().clientType.toUpperCase())
+					&& (isIgnorePremiumOTCb != null)
+//					&& (isIgnorePremiumOTCb.length > 0)
+					&& (isIgnorePremiumOTCb == 0)) {
+				me.lookupReference('payPremiumOvertimeCb').show();
+				me.lookupReference('dspNote').show();
+			} else {
+				me.lookupReference('payPremiumOvertimeCb').hide();
+				me.lookupReference('dspNote').hide();
+			}
+			
+			me.lookupReference('isAllowWalkingMealsCb').setValue(Helper.getCurrentProjectData().isAllowWalkingMeals);
+			me.lookupReference('isUseFrenchHoursCb').setValue(Helper.getCurrentProjectData().isUseFrenchHours);
+//			me.lookupReference('locationCmb').setValue(Helper.getCurrentProjectData());
+			me.lookupReference('locationCmb').setValue(Helper.getCurrentProjectData().projectLocationId);
+			me.lookupReference('projectSpecialRuleIdCmb').setValue(Helper.getCurrentProjectData().projectSpecialRuleId);
+			me.lookupReference('isTravelAtOTPremRateCb').setValue(Helper.getCurrentProjectData().isTravelAtOTpremiumRate);
+			me.lookupReference('isDefaultOnProdCb').setValue(Helper.getCurrentProjectData().isDefaulOnProd);
+			me.lookupReference('clientProductionJobNumberCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
+			me.lookupReference('txtSignatoryNumber').setValue(Helper.getCurrentProjectData().signatoryNumber);
+//			me.lookupReference('isCfwtExempt').setValue(Helper.getCurrentProjectData());
+		}
+		
+		if ((Helper.getLoginData() != null)
+				&& (Helper.getLoginData().officeId > 0)) {
+			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
+			me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
+		}
+		if (!Helper.isClientUser()) {
+			me.lookupReference('isInternalUseCb').setValue(1);
 		}
 	},
 	
-	onBatchViewRender : function() {
+	showInternalFields : function(show) {
 		var me = this;
-		me.setShootDateField();
-		if (Helper.isVenueClient()) {
-			me.setForVenue();
+		me.lookupReference('batchesForm2').setVisible(show);
+		if (Helper.isCommercialClient()) {
+			me.lookupReference('isWaiveMpCb').setVisible(false);
+			me.lookupReference('isWaiveDisplayField').show();
+		} else {
+			me.lookupReference('isWaiveMpCb').setVisible(show);
+			me.lookupReference('isWaiveDisplayField').hide();
 		}
-		me.setFieldValues();
-		me.showInternalFields(!Helper.isClientUser());
-		
-		me.enableOrDisableButtons(false, true, true, true, true, true);
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var clientType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
-		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-		var searchBatchStatus = me.lookupReference('searchBatchStatusCmb').getValue();
-		var clientUser = Helper.isClientUser() ? 1 : 0;
-		
-		var batchStore = me.getStore('batchesList');
-		var projectLocationStore = me.getStore('projectLocationComboList');
-		var workZoneStore = me.getStore('workZoneComboList');
-		var clientProdJobNumberStore = me.getStore('clientProdJobNumberComboList');
-		
-		// to load Batches
-		if(projectCmb.getValue()) {
-			batchStore.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'projectId' : projectCmb.getValue(),
-				'batchStatus' : searchBatchStatus,
-				'clientUser' : clientUser
-			});
-			batchStore.load();
-		}
-		
-		//to load project location combo
-		if(projectCmb.getValue()) {
-			projectLocationStore.getProxy().setExtraParams({
-				'projectId' : projectCmb.getValue()
-			});
-			projectLocationStore.load();
-			projectLocationStore.load(function(records,operation,success){
-				if(success){
-					if(projectLocationStore.getCount() == 1){
-						me.lookupReference('locationCmb').setValue(projectLocationStore.first().data.projectLocationId);
-					}
-				}
-			});
-		}
-		
-		if(clientCmb.getValue()){
-			clientProdJobNumberStore.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
-			});
-			clientProdJobNumberStore.load();
-		}
-		
-		workZoneStore.getProxy().setExtraParams({
-			'contractType' : clientType,
-			'unionLocalId' : 0
-		});
-		workZoneStore.load();
-		
 	},
 	
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
@@ -555,9 +620,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			var batchDefaultStore = me.getStore('batchDefaultListStore');
 			batchDefaultStore.getProxy().setExtraParams({
 				batchId : selectedRecord.get('batchId')
-			});
-//			batchDefaultStore.load();
-			
+			});			
 			batchDefaultStore.load(function(records,operation,success) {
 				if (success) {
 					
@@ -590,101 +653,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.setFieldValues();
 	},
 	
-	setFieldValues : function() {
-		var me = this;
-		if ((Helper.getCurrentProjectData().projectId > 0) && (Helper.getCurrentProjectData() != null)) {
-			if(!Helper.isClientUser()
-					&& (!Helper.isCommercialClient())
-					&& (Helper.getCurrentProjectData().defaultWorkZone != null) ) {
-				me.lookupReference('defaultWorkZoneCmb').setValue(Helper.getCurrentProjectData().defaultWorkZone);
-			}
-			
-			if (Helper.isCommercialClient()) {
-				me.lookupReference('isWaiveMpCb').setValue(0);
-			} else {
-				if (Helper.getCurrentProjectData().isWaiveMP != null) {
-					me.lookupReference('isWaiveMpCb').setValue(Helper.getCurrentProjectData().isWaiveMP);
-				}
-			}
-			
-			if ((Helper.getCurrentClientData().ignorePremiumOt == 1)
-					|| (Helper.getCurrentProjectData().isIgnorePremiumOT == 1)) {
-				me.lookupReference('isIgnorePremiumOTCb').setValue(1);
-				me.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
-			} else {
-				me.lookupReference('isIgnorePremiumOTCb').setValue(0);
-				if (!Helper.isClientUser()) {
-					me.lookupReference('isIgnorePremiumOTCb').setDisabled(false);
-				}
-			}
-			
-			if (("COMMERCIAL"== Helper.getCurrentClientData().clientType.toUpperCase())
-					&& (me.lookupReference('isIgnorePremiumOTCb').getValue() != null)
-					&& (me.lookupReference('isIgnorePremiumOTCb').getValue().length > 0)
-					&& (me.lookupReference('isIgnorePremiumOTCb').getValue() != 1)) {
-				me.lookupReference('payPremiumOvertimeCb').show();
-				me.lookupReference('dspNote').show();
-			} else {
-				me.lookupReference('payPremiumOvertimeCb').hide();
-				me.lookupReference('dspNote').hide();
-			}
-			
-			me.lookupReference('isAllowWalkingMealsCb').setValue(Helper.getCurrentProjectData().isAllowWalkingMeals);
-			me.lookupReference('isUseFrenchHoursCb').setValue(Helper.getCurrentProjectData().isUseFrenchHours);
-//			me.lookupReference('locationCmb').setValue(Helper.getCurrentProjectData());
-			me.lookupReference('locationCmb').setValue(Helper.getCurrentProjectData().projectLocationId);
-			me.lookupReference('projectSpecialRuleIdCmb').setValue(Helper.getCurrentProjectData().projectSpecialRuleId);
-			me.lookupReference('isTravelAtOTPremRateCb').setValue(Helper.getCurrentProjectData().isTravelAtOTpremiumRate);
-			me.lookupReference('isDefaultOnProdCb').setValue(Helper.getCurrentProjectData().isDefaulOnProd);
-			me.lookupReference('clientProductionJobNumberCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
-			me.lookupReference('txtSignatoryNumber').setValue(Helper.getCurrentProjectData().signatoryNumber);
-//			me.lookupReference('isCfwtExempt').setValue(Helper.getCurrentProjectData());
-		}
-		
-		if ((Helper.getLoginData() != null)
-				&& (Helper.getLoginData().officeId > 0)) {
-			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
-			me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
-		}
-		if (!Helper.isClientUser()) {
-			me.lookupReference('isInternalUseCb').setValue(1);
-		}
-	},
-	
-	showInternalFields : function(show) {
-		var me = this;
-		me.lookupReference('batchesForm2').setVisible(show);
-		/*me.lookupReference('horizontalLine').setVisible(show);
-		me.lookupReference('isAllowWalkingMealsCb').setVisible(show);
-		me.lookupReference('isUseFrenchHoursCb').setVisible(show);
-		me.lookupReference('defaultWorkZoneCmb').setVisible(show);
-		me.lookupReference('isIgnorePremiumOTCb').setVisible(show);
-		me.lookupReference('isIgnoreProducersWeekCb').setVisible(show);
-		me.lookupReference('isTravelAtOTPremRateCb').setVisible(show);
-		me.lookupReference('isDefaultOnProdCb').setVisible(show);
-		me.lookupReference('isSuppressRegPayCb').setVisible(show);
-		
-		if (Helper.isCommercialClient()) {
-			me.lookupReference('isWaiveMpCb').hide();
-		} else {
-			me.lookupReference('isWaiveMpCb').setVisible(show);
-		}
-		
-		me.lookupReference('BatchTypeCmb').setVisible(show);
-		me.lookupReference('projectSpecialRuleIdCmb').setVisible(show);
-		me.lookupReference('processingOfficeCmb').setVisible(show);
-		me.lookupReference('officeInvoiceCmb').setVisible(show);
-		me.lookupReference('locationCmb').setVisible(show);
-		me.lookupReference('txtFrenchHoursDay1').setVisible(show);
-		me.lookupReference('txtFrenchHoursDay2').setVisible(show);
-		me.lookupReference('txtFrenchHoursDay3').setVisible(show);
-		me.lookupReference('txtFrenchHoursDay4').setVisible(show);
-		me.lookupReference('txtFrenchHoursDay5').setVisible(show);
-		me.lookupReference('txtFrenchHoursDay6').setVisible(show);
-		me.lookupReference('txtFrenchHoursDay7').setVisible(show);*/
-		
-	},
-	
 	onSaveBtnClick : function() {
 		var me = this;
 		me.currentForm = me.lookupReference('batchesForm');
@@ -698,6 +666,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 			me.lookupReference('batchDefaultListGrid').getStore().removeAll();
+			me.setFieldValues();
 		}
 	},
 	
