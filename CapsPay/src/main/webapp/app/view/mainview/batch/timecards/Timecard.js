@@ -306,7 +306,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 	}
 	],
 	listeners : {
-		afterrender : 'fetchTimecardList',
+		afterrender : 'getTimecardList',
 		focus : 'computeOnFocus',
 		close : 'closeTimecardWindow'
 	}

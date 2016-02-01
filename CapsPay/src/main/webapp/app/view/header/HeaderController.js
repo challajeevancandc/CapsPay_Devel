@@ -364,7 +364,11 @@ Ext.define('CapsPay.view.header.HeaderController', {
     	                                				// storing the batchId
     	        	                     				localStorage.setItem('batchId', batchId);
     	        	                     				Helper.setBatchId(batchId);
-    	        	                     				me.lookupReference('headerBatchCombo').setValue(batchId);
+    	        	                    				//set the batch Number in batch combo
+    	        	            						var headerBatchCombo = me.lookupReference('headerBatchCombo');
+    	        	            						var selectedBatch = headerBatchCombo.findRecordByValue(batchId);
+    	        	            						headerBatchCombo.select(selectedBatch);
+    	        	            						headerBatchCombo.fireEvent('select',headerBatchCombo,selectedBatch);
     	                                			}
     	                                				
     	                                		}
@@ -501,12 +505,12 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					Helper.removeDependentTabItem('isBatchHeaderDependent');
 	            	Helper.setBatchId(record.get('batchId'));
 	            	Helper.setBatchType(record.get('batchType'));
-					var batchCombo = me.lookupReference('headerBatchCombo');
+					/*var batchCombo = me.lookupReference('headerBatchCombo');
 					// search for batch
                 	var batchStore = me.getStore('batchComboList');
-                	var recordIndex = batchStore.findExact('batchId', parseInt(batchCombo.getValue()));
+                	var recordIndex = batchStore.findExact('batchId', parseInt(batchCombo.getValue()));*/
                 	if(!Helper.getIsAdminApp()) {
-                		//me.openTimecardScreen(batchStore, recordIndex, batchCombo);
+                		me.openTimecardScreen();
                 	}
 				}
 			},
@@ -531,32 +535,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 	}
                 	
                 	if (recordIndex >= 0) {
-                		/*var batchRecord = batchStore.getAt(recordIndex);
-                		var batchId = batchRecord.get('batchId');
-                		var batchType = batchRecord.get('batchType');
-                		var batchDescriptiton = batchRecord.get('batchDescription');
-                		batchCombo.setValue(batchDescriptiton);
-                		// get tabPanel object
-                		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-                		var batchTab = Ext.ComponentQuery.query('project-batches',tabPanel)[0];
-                		//close the batch tab
-                		if (batchTab)
-                		tabPanel.remove(batchTab);
-                		        				        				
-        				Helper.showScreen("Timecards", "Timecards", 'timecards-icon', 'batch-timecard');
-        				//select  the node
-        				var navigationPanel = Ext.ComponentQuery.query('navigationpanel')[0];
-        				var navigationStore = navigationPanel.getStore();
-        				var recordIndex = navigationStore.findExact( 'text', 'Timecards'); 
-        				if (recordIndex >= 0 ) {
-        					navigationPanel.getSelectionModel().select(recordIndex);
-        				}
-        				
-        				if (Helper.isClientUser() || Helper.isProjectUser()) {
-        					this.removeAllTabs(tabPanel); // No tabs in external-client mode
-        				}*/
-        				
-        				//this.openTimecardScreen(batchStore, recordIndex, batchCombo);
+                		if(!Helper.getIsAdminApp()) {
+                    		me.openTimecardScreen();
+                    	}
         				
         				
                 	} else {
@@ -565,13 +546,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 }
             },
             
-            openTimecardScreen : function(batchStore, recordIndex, batchCombo) {
+            openTimecardScreen : function() {
             	var me = this;
-            	var batchRecord = batchStore.getAt(recordIndex);
-        		var batchId = batchRecord.get('batchId');
-        		var batchType = batchRecord.get('batchType');
-        		var batchDescriptiton = batchRecord.get('batchDescription');
-        		batchCombo.setValue(batchDescriptiton);
         		// get tabPanel object
         		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
         		var batchTab = Ext.ComponentQuery.query('project-batches',tabPanel)[0];
@@ -579,13 +555,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
         		if (batchTab)
         		tabPanel.remove(batchTab);
         		        				        				
-				Helper.showScreen("Timecards", "Timecards", 'timecards-icon', 'batch-timecard');
+				Helper.showScreen("Timecards", "Timecards", 'timecards-icon', 'batch-timecard', me);
 				//select  the node
-				var navigationPanel = Ext.ComponentQuery.query('navigationpanel')[0];
-				var navigationStore = navigationPanel.getStore();
-				var recordIndex = navigationStore.findExact( 'text', 'Timecards'); 
+				var menuList = Ext.ComponentQuery.query('#menuList')[0];
+				var menuListStore = menuList.getStore();
+				var recordIndex = menuListStore.findExact( 'text', 'Timecards'); 
 				if (recordIndex >= 0 ) {
-					navigationPanel.getSelectionModel().select(recordIndex);
+					menuList.getSelectionModel().select(recordIndex);
 				}
 				
 				if (Helper.isClientUser() || Helper.isProjectUser()) {
@@ -613,31 +589,25 @@ Ext.define('CapsPay.view.header.HeaderController', {
             	batchComboStore.load(function(records,operation,success) {
             		if (success) {
             			if (batchComboStore.getCount() > 0) {
-            				if(localStorage.getItem('batchId') != 0){
-            					me.lookupReference('headerBatchCombo').setValue(localStorage.getItem('batchId'));
+            				var batchId = 0;
+            				if(localStorage.getItem('batchId') != 0) {
+            					batchId = localStorage.getItem('batchId');
             				} else {
-            					me.lookupReference('headerBatchCombo').setValue(batchComboStore.first().data.batchId);
+            					batchId = batchComboStore.first().data.batchId;
             				}
+            				//set the batch Number in batch combo
+    						var headerBatchCombo = me.lookupReference('headerBatchCombo');
+    						var selectedBatch = headerBatchCombo.findRecordByValue(batchId);
+    						headerBatchCombo.select(selectedBatch);
+    						headerBatchCombo.fireEvent('select',headerBatchCombo,selectedBatch);
             				
             				// storing batch id value
-            				if(me.lookupReference('headerBatchCombo').getSelectedRecord()) {
-            					localStorage.setItem('batchId', me.lookupReference('headerBatchCombo').getSelectedRecord().get('batchId'));
-                				localStorage.setItem('batchType', me.lookupReference('headerBatchCombo').getSelectedRecord().get('batchType')); 
-                				Helper.setBatchId(me.lookupReference('headerBatchCombo').getSelectedRecord().get('batchId'));
-                				Helper.setBatchType(me.lookupReference('headerBatchCombo').getSelectedRecord().get('batchType')); 
+            				if(selectedBatch) {
+            					localStorage.setItem('batchId', selectedBatch.get('batchId'));
+                				localStorage.setItem('batchType', selectedBatch.get('batchType')); 
+                				Helper.setBatchId(selectedBatch.get('batchId'));
+                				Helper.setBatchType(selectedBatch.get('batchType')); 
             				}
-            				
-            				/*if (localStorage.getItem('batchId') != '0') {
-            					// set batch number
-            					me.lookupReference('headerBatchCombo').setValue(localStorage.getItem('batchId'));
-	            				// setBatchType all batches
-            					me.lookupReference('headerBatchType').setValue(0);
-            				} else {
-            					me.lookupReference('headerBatchCombo').setValue(batchComboStore.first().data.batchId);
-                				// storing batch id value
-                				localStorage.setItem('batchId', batchComboStore.first().data.batchId);
-            				}*/
-            				
             			}	
             		}
             	});
