@@ -321,7 +321,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						// set computed flag of timecard
 						this.setComputeFlag(false);
 						// refresh work batch 
-						this.setOnFocus();
+						//this.setOnFocus();
 						
 						timecardOpenedTime = new Date().getTime();
 						
@@ -338,7 +338,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						
 					},
 								
-					
+					/*
 					setOnFocus : function() {
 						var me = this;
 						window.onfocus = function () {
@@ -352,7 +352,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							}
 						};
 						
-					},
+					},*/
 					
 					/*
 					 * Set a sessionStorage for the compute flag.
@@ -378,16 +378,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					},
 					
 					/*
-					 * Fancy stuff.  this is the GWT function that is invoked through a javascript function
 					 * when the window gets focus.
-					 * Before transfering to the timecard window, the compute cookie is set to 'no'.
-					 * The timecard sets the compute cookie to 'yes' on every compute.
+					 * Before transfering to the timecard window, the compute sessionStorage is set to 'no'.
+					 * The timecard sets the compute sessionStorage to 'yes' on every compute.
 					 * If the window gets focus and the compute flag is 'yes', then the 'workBatch' aka 'timecards' screen 
 					 * is shown and the list is refreshed. 
 					 */
 					computeOnFocus : function() {
 						var me = this;
-						//System.out.println("called cpOnFocus()");
 						var timeNow = new Date().getTime();
 						if(((timeNow - timecardOpenedTime) > 5000) && (me.isComputed() && (Helper.getBatchId() != null) && (Helper.getBatchId().length > 0))) {
 							//show work batch screen
@@ -401,6 +399,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							// set Compute flag
 							me.setComputeFlag(false);
 						}
+					},
+					
+					// close hourtimecard/crewtimecard if timmecards window close
+					closeTimecardWindow : function() {
+						var timecardView = Ext.ComponentQuery.query('#Timecard')[0];
+						if(timecardView != undefined)
+						timecardView.destroy();
 					},
 					
 					isHideGross : function(currentClientData) {

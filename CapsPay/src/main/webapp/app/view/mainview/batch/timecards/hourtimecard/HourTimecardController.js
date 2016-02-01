@@ -98,6 +98,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.setProjectInfo(hourcardDetail);
 						//load hourcard detail
 						me.loadHourcardDetail(hourcardDetail);
+						
 					},
 
 					onFirstBtnClick : function() {
@@ -948,6 +949,50 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						return isOpen;
 					},
 					
+					enableDisableButtons : function(timecardGrossId) {
+						var me = this;
+						var status = me.isOpen();
+						var isFringeDeductionDisable = true;
+						if(me.hourcardHeaderDetail.timecardHeaderId != null && me.hourcardHeaderDetail.timecardHeaderId != 0){
+							isFringeDeductionDisable = false;
+						}
+						if(!status) {
+							me.lookupReference('updateButton').disable();
+							me.lookupReference('deleteButton').disable();
+							me.lookupReference('saveAsNewButton').disable();
+							me.lookupReference('saveHourcardButton').disable();
+							me.lookupReference('retainHourcardButton').disable();
+							me.lookupReference('removeHourcardButton').disable();
+							me.lookupReference('recalculateFringeButton').disable();
+						} else {
+							me.lookupReference('saveHourcardButton').enable();
+							me.lookupReference('retainHourcardButton').enable();
+							me.lookupReference('removeHourcardButton').enable();
+							if(timecardGrossId != null && timecardGrossId != 0) {
+								me.lookupReference('updateButton').enable();
+								me.lookupReference('deleteButton').enable();
+								me.lookupReference('saveAsNewButton').enable();
+							} else {
+								me.lookupReference('updateButton').disable();
+								me.lookupReference('deleteButton').disable();
+								me.lookupReference('saveAsNewButton').enable();
+							}
+							if(isFringeDeductionDisable) {
+								me.lookupReference('recalculateFringeButton').disable();
+							} else {
+								me.lookupReference('recalculateFringeButton').enable();
+							}
+						}
+						if(isFringeDeductionDisable) {
+							me.lookupReference('viewDeductionButton').disable();
+							me.lookupReference('viewFringeButton').disable();
+						} else {
+							me.lookupReference('viewDeductionButton').enable();
+							me.lookupReference('viewFringeButton').enable();
+						}
+					},
+					
+					
 					onCloseBtnClick : function() {
 						var me = this;
 						me.getView().destroy();
@@ -1212,13 +1257,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						
 					},
 					
-					/*
-					 * returns true if the passed status is 'Open'
-					 */
-					isOpen : function() {
-						//write code here to check status
-						return false;
-					},
 					
 					loadHourcardDetail : function(hourcardHeader) {
 					
@@ -1281,6 +1319,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('sickTimeAccrualCheckBox').setValue(false);
 						}*/
 						
+						//
+						me.enableDisableButtons(null);
+						
 					},
 					
 					onHourTimecardSelect : function(view, selectedRecord, item, index, event) {
@@ -1296,6 +1337,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							if(hourcardGrossRecord.get('contractType') == null) {
 								hourcardGrossRecord.set('contractType', Helper.getCurrentProjectData().contractType);
 							}
+							// enable disable hourcard buttons
+							me.enableDisableButtons(selectedRecord.get('timecardGrossId'));
 							//me.lookupReference('hourcardForm').loadRecord(hourcardGrossRecord);
 							me.loadDependentComboStore(hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'),
 									hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('locationId'), hourcardGrossRecord.get('clientProductionJobNumberId'),

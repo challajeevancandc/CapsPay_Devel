@@ -235,9 +235,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										handler : 'onLastBtnClick'
 									},{
 										text : 'New HourCard - Retain entries',
+										reference : 'retainHourcardButton',
 										handler : 'onHourCardRetainBtnClick'
 									},{
 										text : 'New HourCard - Remove entries',
+										reference : 'removeHourcardButton',
 										handler : 'onHourCardRemoveBtnClick'
 									}],
 									
@@ -1107,24 +1109,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								},
 								{
 									xtype : 'button',
+									reference : 'saveHourcardButton',
 									text : 'Save HourCard',
 									handler : 'onSaveHourCardBtnClick'
 								},
 								{
 									xtype : 'button',
 									text : 'View Fringes',
+									reference : 'viewFringeButton',
 									//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 									handler : 'onViewFringesBtnClick'
 								},
 								{
 									xtype : 'button',
 									text : 'Recalc Fringes',
+									reference : 'recalculateFringeButton',
 									//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 									handler : 'onRecalcFringesBtnClick'
 								},
 								{
 									xtype : 'button',
 									text : 'View Deductions',
+									reference : 'viewDeductionButton',
 									handler : 'onViewDeductionsBtnClick'
 								},
 								{
