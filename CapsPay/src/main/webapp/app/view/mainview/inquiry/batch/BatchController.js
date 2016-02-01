@@ -159,7 +159,14 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 								'dueDateFrom' : currentForm.dueDateFrom,
 								'dueDateTo' : currentForm.dueDateTo
 							});
-			batchInquiryListStore.load();
+			batchInquiryListStore.load(function(records, operation, success) {
+				if(success) {
+					var result = Ext.decode(operation._response.responseText);
+					me.lookupReference('dspTotalPayroll').setValue(result.payrollTotal);
+					me.lookupReference('dspTotalInvoice').setValue(result.invoiceTotal);
+					me.lookupReference('dspTotalPaid').setValue(result.invoiceTotal);
+				}
+			});
 		} else {
 			batchInquiryListStore.removeAll();
 		}

@@ -322,7 +322,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		region : 'center',
 		reference : 'batchGrid',
 		enablePaging : {
-			storeName : '{batchList}'
+			storeName : '{batchInquiryList}'
 		},
 		tbar : [ {
 			xtype : 'button',
@@ -355,14 +355,17 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			},*/
 			items : [ {
 				xtype : 'displayfield',
+				reference : 'dspTotalPayroll',
 				fieldLabel : 'Total Payrolled'
 			}, {
 				xtype : 'displayfield',
 				margin : '0 0 0 20',
+				reference : 'dspTotalInvoice',
 				fieldLabel : 'Total Invoiced'
 			}, {
 				xtype : 'displayfield',
 				margin : '0 0 0 20',
+				reference : 'dspTotalPaid',
 				fieldLabel : 'Total Paid'
 			} ]
 		} ],
