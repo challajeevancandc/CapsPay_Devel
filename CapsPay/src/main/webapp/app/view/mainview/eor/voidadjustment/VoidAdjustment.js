@@ -4,9 +4,7 @@
  * @author svangara
  */
 
-Ext.define(
-				'CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment',
-				{
+Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 					extend : 'Ext.container.Container',
 					xtype : 'eor-voidadjustment',
 					title : 'Void / Adjustments',
@@ -21,8 +19,8 @@ Ext.define(
 					},
 					// added property to get the grid object and form
 					// dynamically
-					gridReference : 'VoidAdjustmentGrid',
-					formReference : 'VoidAdjustmentForm',
+					gridReference : 'voidAdjustmentGrid',
+					formReference : 'voidAdjustmentForm',
 					// End
 
 					layout : {
@@ -174,13 +172,13 @@ Ext.define(
 																	xtype : 'textfield',
 																	fieldLabel : 'From',
 																	margin : '0 0 0 10',
-																	maxWidth : 200
+																	width : 120
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : 'To',
 																	margin : '0 0 0 10',
-																	maxWidth : 200
+																	width : 120
 																} ]
 													},
 													{
@@ -191,20 +189,19 @@ Ext.define(
 														cls : 'fieldContainerCls',
 														defaults : {
 															labelSeparator : ''
-														// labelAlign : 'top'
 														},
 														items : [
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
-																	margin : '5 0 0 10',
-																	maxWidth : 200
+																	margin : '0 0 0 10',
+																	width : 120
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
-																	margin : '5 0 0 10',
-																	maxWidth : 200
+																	margin : '0 0 0 10',
+																	width : 120
 																} ]
 													},
 													{
@@ -215,20 +212,19 @@ Ext.define(
 														cls : 'fieldContainerCls',
 														defaults : {
 															labelSeparator : ''
-														// labelAlign : 'top'
 														},
 														items : [
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
-																	margin : '5 0 0 10',
-																	maxWidth : 200
+																	margin : '0 0 0 10',
+																	width : 120
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
-																	margin : '5 0 0 10',
-																	maxWidth : 200
+																	margin : '0 0 0 10',
+																	width : 120
 																} ]
 													},
 													{
@@ -239,33 +235,28 @@ Ext.define(
 														cls : 'fieldContainerCls',
 														defaults : {
 															labelSeparator : ''
-														// labelAlign : 'top'
 														},
 														items : [
 																{
 																	xtype : 'datefield',
 																	fieldLabel : '',
-//																	value : new Date(),
-																	format : Helper
-																			.getDefaultDateFormat(),
-																	margin : '5 0 0 10',
-																	maxWidth : 200
+																	format : Helper.getDefaultDateFormat(),
+																	margin : '0 0 0 10',
+																	width : 120
 																},
 																{
 																	xtype : 'datefield',
 																	fieldLabel : '',
-//																	value : new Date(),
-																	format : Helper
-																			.getDefaultDateFormat(),
-																	margin : '5 0 0 10',
-																	maxWidth : 200
+																	format : Helper.getDefaultDateFormat(),
+																	margin : '0 0 0 10',
+																	maxWidth : 120
 																} ]
 													} ]
 										} ]
 							}, {
 								xtype : 'customgrid',
 								region : 'center',
-								reference : 'VoidAdjustmentGrid',
+								reference : 'voidAdjustmentGrid',
 								modelName : 'CapsPay.model.eor.VoidAdjustment',
 								enablePaging:{storeName : '{voidAdjustmentList}'},
 								tbar : [{
@@ -301,8 +292,7 @@ Ext.define(
 									renderer : function(value, record) {
 										record = record.record.data;
 										var val = record.checkNumbersMinimum + '';
-										if ((record.checkNumbersMaximum != 0)
-												&& (record.checkNumbersMaximum != record.checkNumbersMinimum)) {
+										if ((record.checkNumbersMaximum != 0) && (record.checkNumbersMaximum != record.checkNumbersMinimum)) {
 											val = val + ' - ' + record.checkNumbersMaximum; 
 										}
 										return val;
@@ -362,8 +352,6 @@ Ext.define(
 								flex : 1,
 								split : true
 							}, {
-								// xtype : 'eor-voidadjustmentform',
-								// url : '',
 								flex : 1,
 								split : true,
 								collapsible : true,
@@ -431,7 +419,7 @@ Ext.define(
 															xtype : 'combo',
 															selectOnFocus : true,
 															fieldLabel : 'Adjustment',
-															labelWidth : 110,
+															labelWidth : 114,
 															valueField : 'adjustmentId',
 															displayField : 'valueAdjustment',
 															queryMode : 'local',
@@ -454,12 +442,10 @@ Ext.define(
 															xtype : 'fieldcontainer',
 															layout : 'hbox',
 															fieldLabel : 'Type of Void',
-															labelWidth : 110,
-//															cls : 'fieldContainerCls',
+															labelWidth : 114,
 															defaults : {
 																xtype : 'radiofield',
 																labelSeparator : ''
-															// labelAlign : 'top'
 															},
 															items : [
 																	{
@@ -474,7 +460,10 @@ Ext.define(
 																		name : 'typeofVoid',
 																		inputValue : '2',
 																		margin : '0 0 0 12',
-																		reference : 'rdCheckCashedCorrect'
+																		reference : 'rdCheckCashedCorrect',
+																		listeners : {
+																			change : 'onCheckCashedCorrectChange'
+																		}
 																	},
 																	{
 																		boxLabel : 'Check cashed by wrong employee',
@@ -485,67 +474,11 @@ Ext.define(
 																		reference : 'rdCheckCashedWrong'
 																	}]
 														},
-														/*{
-															xtype : 'fieldcontainer',
-															layout : 'column',
-															fieldLabel : '',
-															labelWidth : 110,
-//															cls : 'fieldContainerCls',
-															defaults : {
-																xtype : 'checkbox',
-																labelSeparator : ''
-															// labelAlign : 'top'
-															},
-															items : [
-															        {   columnWidth : 0.20,
-															        	xtype : 'checkbox',
-															        	fieldLabel : 'Net Required?',
-															        	labelWidth : 110,
-															        	width : 130,
-															        	inputValue : 1,
-																		uncheckedValue : 0,
-																		name : 'netRequired',
-																		reference : 'cbNetRequired',
-																		bind : {
-															        		hidden : '{!rdCheckCashedCorrect.checked}'
-															        	}
-															        },
-															        {
-															        	xtype : 'displayfield',
-															        	fieldLabel : 'Blank',
-															        	labelWidth : 82,
-															        	width : 82,
-															        	reference : 'dspBlank',
-															        	labelStyle : 'visibility:hidden;'
-															        		,
-															        	bind : {
-															        		hidden : '{rdCheckCashedCorrect.checked}'
-															        	}
-															        },
-																	{   columnWidth : 0.30,
-															        	xtype : 'checkbox',
-																		boxLabel : 'Reduce FWT To Avoid Recoup',
-																		name : 'reduceAvoidRecoup',
-																		reference : 'cbReduceFwtToAvoidRecoup',
-																		checked : true,
-																		inputValue : '1'
-																	},
-																	{   columnWidth : 0.30,
-																		xtype : 'checkbox',
-																		boxLabel : 'Reduce SWT To Avoid Recoup',
-																		name : 'reduceAvoidRecoup',
-																		reference : 'cbReduceSwtToAvoidRecoup',
-																		checked : true,
-																		inputValue : '2',
-																		margin : '0 0 0 10'
-																	} ]	
-														},*/
 														{
 															xtype : 'fieldcontainer',
 															layout : 'hbox',
 															fieldLabel : '',
-															labelWidth : 110,
-//															cls : 'fieldContainerCls',
+															labelWidth : 114,
 															defaults : {
 																xtype : 'checkbox',
 																labelSeparator : ''
@@ -554,15 +487,13 @@ Ext.define(
 															        {
 															        	xtype : 'checkbox',
 															        	fieldLabel : 'Net Returned?',
-															        	labelWidth : 110,
+															        	labelWidth : 114,
 															        	width : 130,
 															        	inputValue : 1,
 																		uncheckedValue : 0,
 																		name : 'netReturned',
-																		reference : 'cbNetReturned',
-																		bind : {
-															        		hidden : '{!rdCheckCashedCorrect.checked}'
-															        	}
+																		style : 'visibility:hidden;',
+																		reference : 'cbNetReturned'
 															        },
 															        {
 															        	xtype : 'displayfield',
@@ -571,10 +502,6 @@ Ext.define(
 															        	width : 82,
 															        	reference : 'dspBlank',
 															        	labelStyle : 'visibility:hidden;'
-															        	/*	,
-															        	bind : {
-															        		hidden : '{rdCheckCashedCorrect.checked}'
-															        	}*/
 															        },
 																	{
 															        	xtype : 'checkbox',
@@ -596,7 +523,6 @@ Ext.define(
 														},
 														{
 															xtype : 'checkboxgroup',
-//															anchor : '35%',
 															fieldLabel : 'Type of Adjustment',
 															labelWidth : 110,
 															// Arrange radio buttons into two columns, distributed
@@ -607,7 +533,6 @@ Ext.define(
 																	{
 																		boxLabel : 'Billing',
 																		width : 180,
-																		//name : 'typeofAdjustment',
 																		inputValue : '1',
 																		disabled : true,
 																		reference : 'cbBilling',
@@ -616,7 +541,6 @@ Ext.define(
 																	{
 																		boxLabel : 'Use Original Fed/State W4s',
 																		width : 180,
-																		//name : 'typeofAdjustment',
 																		inputValue : '4',
 																		disabled : true,
 																		reference : 'cbOrigFedStateW4',
@@ -624,23 +548,20 @@ Ext.define(
 																	},
 																	{
 																		boxLabel : 'EOR',
-																		width : 190,
-																		//name : 'typeofAdjustment',
+																		width : 200,
 																		inputValue : '2',
 																		disabled : true,
 																		reference : 'cbEOR',
 																		checked : true
 																	},{
 																		boxLabel : 'Refund Original Handling Fees',
-																		width : 190,
-																		//name : 'typeofAdjustment',
+																		width : 200,
 																		disabled : true,
 																		reference : 'cbRefundOrigFees',
 																		inputValue : '5'
 																	},{
 																		boxLabel : 'Use Original Resident Address',
 																		width : 190,
-																		//name : 'typeofAdjustment',
 																		inputValue : '3',
 																		disabled : true,
 																		reference : 'cbOrigResidentAddress',
@@ -648,7 +569,6 @@ Ext.define(
 																	},{
 																		boxLabel : 'Force MTF Refund',
 																		width : 190,
-																		//name : 'typeofAdjustment',
 																		inputValue : '3',
 																		disabled : true,
 																		reference : 'cbForceMTFRefund',
@@ -664,7 +584,6 @@ Ext.define(
 															labelWidth : 120,
 															defaults : {
 																labelSeparator : ''
-															// labelAlign : 'top'
 															},
 															items : [
 																	{
@@ -703,20 +622,22 @@ Ext.define(
 											]},
 											{
 												xtype : 'fieldcontainer',
-												layout : 'hbox',
+												layout : {
+													type : 'column',
+													align : 'stretch'
+												},
 												
 												items : [
 											{
 												columnWidth : 0.3,
 												xtype : 'container',
-												maxWidth : 450,
+												maxWidth : 420,
 												items : [
 														{
 															xtype : 'customtextarea',
 															fieldLabel : 'Batch Notes',
 															labelWidth : 130,
-															anchor : '100%',
-															maxWidth : 600,
+															width : '100%',
 															maxLength : 255,
 															labelAlign : 'top',
 															name : 'batchNotes',
@@ -732,15 +653,14 @@ Ext.define(
 												columnWidth : 0.3,
 												margin : '0 0 0 10',
 												xtype : 'container',
-												maxWidth : 450,
+												maxWidth : 430,
 												items : [
 														{
 															xtype : 'customtextarea',
 															fieldLabel : 'Customer Notes',
 															labelAlign : 'top',
 															labelWidth : 130,
-															anchor : '100%',
-															maxWidth : 600,
+															width : '100%',
 															maxLength : 255,
 															name : 'customerNotes'
 														}]
