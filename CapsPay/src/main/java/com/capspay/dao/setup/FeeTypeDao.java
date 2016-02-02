@@ -10,9 +10,9 @@ import com.capspay.model.setup.FeeWorkersCompensation;
 
 public interface FeeTypeDao {
 
-	List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
+	List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String orderCols, String filterParams);
 
-	Integer getTotalFeeType(String filter);
+	Integer getTotalFeeType(String filterParams);
 
 	FeeType saveOrUpdateFeeType(FeeType feeType);
 

@@ -37,41 +37,20 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
+	public List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String orderCols, String filterParams) {
 		logger.info("FeeTypeDaoImpl -> getFeeTypeList");
-		if ((sortColumn == null) || (sortColumn.length() < 1)) {
-			sortColumn = "FeeType";
-		}
-		if ((sortDirection == null) || (sortDirection.length() < 1)) {
-			sortDirection = "ASC";
-		}
-
-		String orderCols = null;
-		if ("FeeType".equalsIgnoreCase(sortColumn)) {
-			orderCols = "t1.FEE_TYPE " + sortDirection;
-		} else {
-			if ("Description".equalsIgnoreCase(sortColumn)) {
-				orderCols = "t1.DESCRIPTION " + sortDirection + ", t1.FEE_TYPE";
-			} else if ("Rate".equalsIgnoreCase(sortColumn)) {
-				orderCols = "t1.RATE " + sortDirection + ", t1.FEE_TYPE";
-			} else if ("OverheadType".equalsIgnoreCase(sortColumn)) {
-				orderCols = "t4.OVERHEAD_TYPE " + sortDirection
-						+ ", t1.FEE_TYPE";
-			} else if ("Ratetype".equalsIgnoreCase(sortColumn)) {
-				orderCols = "t1.RATETYPE " + sortDirection + ", t1.FEE_TYPE";
-			} else {
-				orderCols = "t1.FEE_TYPE " + sortDirection;
-			}
-		}
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("orderCols", orderCols);
 		parameterMap.put("startIndex", startIndex);
+		parameterMap.put("filterParams", filterParams);
 		return sessionTemplate.selectList("feeTypeSqlMap.getFeeTypeList", parameterMap);
 	}
 
-	public Integer getTotalFeeType(String filter) {
+	public Integer getTotalFeeType(String filterParams) {
 		logger.info("FeeTypeDaoImpl -> getTotalFeeType");
-		return sessionTemplate.selectOne("feeTypeSqlMap.getTotalFeeType");
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("filterParams", filterParams);
+		return sessionTemplate.selectOne("feeTypeSqlMap.getTotalFeeType", parameterMap);
 
 	}
 

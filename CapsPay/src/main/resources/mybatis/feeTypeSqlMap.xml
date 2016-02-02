@@ -82,15 +82,16 @@
 				LEFT OUTER JOIN capspay.cc_overhead_type t5 ON t1.overhead_type_cc_id = t5.overhead_type_id AND t5.is_deleted = 0
 				LEFT OUTER JOIN capspay.cc_overhead_type t6 ON t1.overhead_type_uf_id = t6.overhead_type_id AND t6.is_deleted = 0
 		WHERE t1.is_deleted = 0
-		<!-- and t1.fee_type like #feetype:varchar# local filter enabled-->
+			  ${filterParams}
 		ORDER BY ${orderCols}
 		OFFSET #{startIndex} ROWS FETCH NEXT 100 ROWS ONLY
 	      
     </select>
-    <select id="getTotalFeeType" resultType="java.lang.Integer">
+    <select id="getTotalFeeType" parameterType ="java.util.Map" resultType="java.lang.Integer">
     	SELECT  COUNT(t1.fee_type_id)
 		FROM    capspay.cf_fee_type t1
 		WHERE   t1.is_deleted = 0
+				${filterParams}
     </select>
 </mapper>
 
