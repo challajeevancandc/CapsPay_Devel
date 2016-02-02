@@ -401,7 +401,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
     						headerClientCombo.select(selectedRecord);
     						headerClientCombo.fireEvent('select',headerClientCombo,selectedRecord);
             			} else if (records.length == 0) {
-            				Helper.showMessage('Information', 'Enter client does not exist.', null, Ext.MessageBox.INFO);
+            				Helper.showMessage('Information', 'The client you entered does not exist.', null, Ext.MessageBox.INFO);
             				//if client is not there then load default client list
             				me.getClientList(eorId, '',  0);
             			}
@@ -632,7 +632,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
             			} else {
             				//resetting local storage value
             				me.resetLocalStorageValue();
-            				Helper.showMessage('Information', 'The batch you entered does not exist', null, Ext.MessageBox.INFO);
+            				Helper.showMessage('Information', 'The batch you entered does not exist.', null, Ext.MessageBox.INFO);
             			}
             		}
             	});
