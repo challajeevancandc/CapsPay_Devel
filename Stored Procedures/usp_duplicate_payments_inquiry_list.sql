@@ -11,18 +11,18 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list] (@p_client_id                 INT,
-                                                             @p_project_id                INT,
-                                                             @p_batch_id                  BIGINT,
-                                                             @p_is_check_payment_type     INT,
-                                                             @p_show_all_batches          BIT,
-                                                             @p_is_check_performance_type BIT,
-                                                             @p_is_check_costcode         BIT,
-                                                             @p_is_check_cpjn             BIT,
-                                                             @p_show_all_projects         BIT,
-                                                             @p_work_start_date_from      DATE,
-                                                             @p_work_start_date_to        DATE,
-                                                             @p_pageoffset                SMALLINT,
-                                                             @p_PageLimit                 SMALLINT)
+                                                                  @p_project_id                INT,
+                                                                  @p_batch_id                  BIGINT,
+                                                                  @p_is_check_payment_type     INT,
+                                                                  @p_show_all_batches          BIT,
+                                                                  @p_is_check_performance_type BIT,
+                                                                  @p_is_check_costcode         BIT,
+                                                                  @p_is_check_cpjn             BIT,
+                                                                  @p_show_all_projects         BIT,
+                                                                  @p_work_start_date_from      DATE,
+                                                                  @p_work_start_date_to        DATE,
+                                                                  @p_pageoffset                SMALLINT,
+                                                                  @p_PageLimit                 SMALLINT)
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -87,7 +87,10 @@ AS
                            tcg.timecard_gross_id,
                            iif(tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0) AS is_adjustment,
                            pb.batch_status,
-                           tcg.pay_type_id
+                           tcg.pay_type_id,
+                           NULL AS rec_count,
+                           'details' AS detail_type
+          INTO             #tmp_pre_result
           FROM             CapsPay.tc_timecard_header tch
           INNER JOIN       CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                           AND tcd.is_deleted = 0
@@ -105,7 +108,7 @@ AS
           INNER JOIN       CapsPay.eo_eor_employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
           INNER JOIN       CapsPay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                    AND emp_m.is_deleted = 0
-          INNER JOIN       CapsPay.Cl_Client cl ON cl.client_id = proj. client_id
+          INNER JOIN       CapsPay.cl_client cl ON cl.client_id = proj. client_id
           INNER JOIN       CapsPay.hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = tcd.schedule_occupation_id
                                                                        AND sched_occ.is_deleted = 0
           LEFT JOIN        CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_adjustment_id
@@ -128,15 +131,41 @@ AS
                                  OR tcd.work_start_date BETWEEN @p_work_start_date_from AND @p_work_start_date_to)
                            AND (@p_is_check_performance_type = 0
                                  OR sched_occ.occ_code = dpk.occ_code)
+
+          SELECT *
+          INTO   #tmp_result
+          FROM   #tmp_pre_result
           ORDER            BY
-            last_name,
-            first_name,
-            work_start_date,
-            pay_type_id,
-            batch_id OFFSET @p_pageoffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
+                    last_name,
+                    first_name,
+                    work_start_date,
+                    pay_type_id,
+                    batch_id OFFSET @p_pageoffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
+
+          INSERT INTO #tmp_result
+          SELECT NULL AS last_name,
+                 NULL AS first_name,
+                 NULL AS ssn,
+                 NULL AS proj_name,
+                 NULL AS batch_id,
+                 NULL AS work_start_date,
+                 NULL AS occ_description,
+                 NULL AS pay_type,
+                 NULL AS tk1_val,
+                 NULL AS client_prod_job_num_id,
+                 NULL AS g_hours,
+                 NULL AS g_calc_pay_rate,
+                 NULL AS g_gross,
+                 NULL AS timecard_gross_id,
+                 NULL AS is_adjustment,
+                 NULL AS batch_status,
+                 NULL AS pay_type_id,
+                 COUNT(*) AS rec_count,
+                 'Totals' AS detail_type
+          FROM   #tmp_pre_result
       END Try
 
       BEGIN Catch
           THROW;
       END Catch
-  END
+  END 
