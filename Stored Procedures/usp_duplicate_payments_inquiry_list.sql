@@ -64,7 +64,7 @@ AS
                    WHERE      tch.is_deleted = 0
                               AND pb.batch_type != 'Adjustment'
                               AND proj.client_id = @p_client_id
-                              AND (@p_work_start_date_from IS NOT NULL
+                              AND (@p_work_start_date_from IS NULL
                                     OR (tcd.work_start_date BETWEEN @p_work_start_date_from AND @p_work_start_date_to))
                               AND (@p_show_all_projects = 1
                                     OR (proj.project_id = @p_project_id))
@@ -143,9 +143,9 @@ AS
                     batch_id OFFSET @p_pageoffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
 
           INSERT INTO #tmp_result
-          SELECT NULL AS last_name,
-                 NULL AS first_name,
-                 NULL AS ssn,
+          SELECT '' AS last_name,
+                 '' AS first_name,
+                 '' AS ssn,
                  NULL AS proj_name,
                  NULL AS batch_id,
                  NULL AS work_start_date,
@@ -157,12 +157,14 @@ AS
                  NULL AS g_calc_pay_rate,
                  NULL AS g_gross,
                  NULL AS timecard_gross_id,
-                 NULL AS is_adjustment,
+                 0 AS is_adjustment,
                  NULL AS batch_status,
                  NULL AS pay_type_id,
                  COUNT(*) AS rec_count,
                  'Totals' AS detail_type
           FROM   #tmp_pre_result
+
+		SELECT * FROM #tmp_result
       END Try
 
       BEGIN Catch
