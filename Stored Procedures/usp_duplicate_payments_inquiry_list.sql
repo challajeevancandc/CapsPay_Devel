@@ -84,10 +84,9 @@ AS
                            tcg.g_hours,
                            tcg.g_calc_pay_rate,
                            tcg.g_gross,
-                           tcg.timecard_gross_id,
+                           tcg.Timecard_Header_Id,
                            iif(tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0) AS is_adjustment,
-                           pb.batch_status,
-                           tcg.pay_type_id,
+                           pb.batch_status,                           
                            NULL AS rec_count,
                            'details' AS detail_type
           INTO             #tmp_pre_result
@@ -156,7 +155,7 @@ AS
                  NULL AS g_hours,
                  NULL AS g_calc_pay_rate,
                  NULL AS g_gross,
-                 NULL AS timecard_gross_id,
+                 NULL AS Timecard_Header_Id,
                  0 AS is_adjustment,
                  NULL AS batch_status,
                  NULL AS pay_type_id,
