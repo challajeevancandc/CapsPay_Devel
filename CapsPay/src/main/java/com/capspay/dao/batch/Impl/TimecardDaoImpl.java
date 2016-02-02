@@ -172,20 +172,6 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.selectList("timecardSqlMap.getOccupationCodeList", projectEmployeeId);
 	}
 
-	/*@Override
-	public Integer saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Integer timecardHeaderId, String checkMemo, Integer updateUser ) {
-		logger.info("TimecardDaoImpl -> saveOrUpdateProjectEmployeeDetails");
-		
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("batchId", batchId);
-		params.put("projectEmployeeId", projectEmployeeId);
-		params.put("occupationId", occupationId);
-		params.put("timecardHeaderId", timecardHeaderId);
-		params.put("checkMemo", checkMemo);
-		params.put("updateUser", updateUser);
-		return sessionTemplate.insert("timecardSqlMap.saveOrUpdateProjectEmployeeDetails", params);
-	}*/
-
 	@Override
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
 		logger.info("TimecardDaoImpl -> saveOrUpdateTimecardHeader");

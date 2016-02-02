@@ -236,6 +236,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					onGridRecordSelect : function (view, selectedRecord, item, index, event) {
 						var me = this;
 						me.currentForm = me.lookupReference('timecardForm');
+						var computeBatchBtn = Ext.ComponentQuery.query('button[text="Compute Batch"]', me.getView())[0];
+						var matchBtn = Ext.ComponentQuery.query('button[text="Match"]', me.getView())[0];
 						var notesBtn = Ext.ComponentQuery.query('button[text="Notes"]', me.getView())[0];
 						var editTimecardBtn = Ext.ComponentQuery.query('button[text="Edit Timecard"]', me.getView())[0];
 						var deleteTimecardBtn = Ext.ComponentQuery.query('button[text="Delete Timecard"]', me.getView())[0];
@@ -243,21 +245,41 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						var changeLocationBtn = Ext.ComponentQuery.query('button[text="Change Location"]', me.getView())[0];
 						var employeeBtn = Ext.ComponentQuery.query('button[text="Employee"]', me.getView())[0];
 						var eorEmpBtn = Ext.ComponentQuery.query('button[text="Eor-Emp"]', me.getView())[0];
-						var matchBtn = Ext.ComponentQuery.query('button[text="Match"]', me.getView())[0];
+						var displayReportBtn = Ext.ComponentQuery.query('button[text="Display Reports"]', me.getView())[0];
+						var lookupEmployeeBtn = me.lookupReference('lookupEmployeeBtn');
+						
 						var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
+	            		var isEtcBatch =  Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('isEtcBatch');
 						
 						if(selectedRecord != undefined) {
 							me.currentForm.loadRecord(selectedRecord);
 							me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'));
-							if ((batchStatus == "Open" || batchStatus =="InReview" || (batchStatus == "Open" && selectedRecord.get('isEtc') == 1))) {
-								notesBtn.setHidden(false);
+							
+							notesBtn.setHidden(false);
+							employeeBtn.setHidden(false);
+							eorEmpBtn.setHidden(false);
+							
+							if (batchStatus == "Open" || (batchStatus == "Submitted" && isEtcBatch == 0) || ( batchStatus == "InReview" && isEtcBatch == 1)) {
 								editTimecardBtn.setHidden(false);
 								deleteTimecardBtn.setHidden(false);
+								matchBtn.setHidden(false);
+								lookupEmployeeBtn.setDisabled(true);
 								moveCardsBtn.setHidden(false);
 								changeLocationBtn.setHidden(false);
-								employeeBtn.setHidden(false);
-								eorEmpBtn.setHidden(false);
-								matchBtn.setHidden(false);
+								if(batchStatus == "Submitted" && isEtcBatch == 0) {
+									displayReportBtn.setHidden(true);
+								}
+							} else if (batchStatus == "Submitted" && isEtcBatch == 1) {
+								matchBtn.show();
+								matchBtn.setDisabled(true);
+								notesBtn.setHidden(true);
+								employeeBtn.setHidden(true);
+								eorEmpBtn.setHidden(true);
+								computeBatchBtn.setHidden(true);
+							}
+							if (batchStatus == "Approved" && isEtcBatch == 1) {
+								matchBtn.show();
+								matchBtn.setDisabled(false);
 							}
 						}
 					},
@@ -585,7 +607,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					},
 					onRefreshBtnClick : function(btn) {
 	            		var me = this;
+	            		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+	            		var batchType = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchType');
+	            		var batchStatus =  Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
+	            		var isEtcBatch =  Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('isEtcBatch');
 	            		me.lookupReference('timecardGrid').getStore().loadPage(1);
+	            		me.lookupReference('timecardForm').reset();
+	            		me.manageToolbarButtons(isEtcBatch, batchType, batchStatus, headerBatchId);
 	            	},
 					getTimecardList : function() {
 						Helper.showProgressWin('Loading, please wait...', 'Loading..');
@@ -595,26 +623,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						var isShowErrored = me.lookupReference('cbErrors').getValue();
 						var isShowNotes = me.lookupReference('cbNotes').getValue();
 						var timecardListStore = me.getStore('timecardList');
-						
-						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-						var newHourCardBtn = Ext.ComponentQuery.query('button[text="New Hour Card"]', me.getView())[0];
-						var newTimeCardBtn = Ext.ComponentQuery.query('button[text="New Timecard"]', me.getView())[0];
-						var approveBatchBtn = Ext.ComponentQuery.query('button[text="Approve Batch"]', me.getView())[0];
-						var computeBatchBtn = Ext.ComponentQuery.query('button[text="Compute Batch"]', me.getView())[0];
-						var calcBillingBtn = Ext.ComponentQuery.query('button[text="Calc Billing"]', me.getView())[0];
-						var receivedByCapsBtn = Ext.ComponentQuery.query('button[text="Received By Caps"]', me.getView())[0];
-						var reOpenBatchBtn = Ext.ComponentQuery.query('button[text="ReOpen Batch"]', me.getView())[0];
-						var clearBtn = Ext.ComponentQuery.query('button[text="Clear"]', me.getView())[0];
-						var preInvoiceBtn = Ext.ComponentQuery.query('button[text="Pre-Invoice"]', me.getView())[0];
-						var notesBtn = Ext.ComponentQuery.query('button[text="Notes"]', me.getView())[0];
-						var editTimecardBtn = Ext.ComponentQuery.query('button[text="Edit Timecard"]', me.getView())[0];
-						var deleteTimecardBtn = Ext.ComponentQuery.query('button[text="Delete Timecard"]', me.getView())[0];
-						var moveCardsBtn = Ext.ComponentQuery.query('button[text="Move Cards"]', me.getView())[0];
-						var changeLocationBtn = Ext.ComponentQuery.query('button[text="Change Location"]', me.getView())[0];
-						var employeeBtn = Ext.ComponentQuery.query('button[text="Employee"]', me.getView())[0];
-						var eorEmpBtn = Ext.ComponentQuery.query('button[text="Eor-Emp"]', me.getView())[0];
-						var matchBtn = Ext.ComponentQuery.query('button[text="Match"]', me.getView())[0];
-						var rejectBatchBtn = Ext.ComponentQuery.query('button[text="Reject Batch"]', me.getView())[0];
 						//load timecards list
 						if (headerBatchId > 0) {
 							timecardListStore.getProxy().setExtraParams({
@@ -628,6 +636,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							//timecard details
 							var isClientUser = Helper.isClientUser() == false ? 0 : 1;
 							var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails','CapsPay.model.batch.Timecard',{'batchId' : headerBatchId, 'isClientUser' : isClientUser} ,false);
+							
+							// Set header details
 							timecardDetailStore.load(function(records, operation,success) {
 								if (success) {
 									//hide the progress window
@@ -641,122 +651,132 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									me.lookupReference('dspDueDate').setValue(Ext.util.Format.date(Ext.util.Format.date(new Date(timecardDetail.dueDate), Helper.getDefaultDateTimeFormat()), 'm/d/Y'));
 									me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(Ext.util.Format.date(new Date(timecardDetail.createdDate), Helper.getDefaultDateTimeFormat()), 'm/d/Y'));
 									
-									var isEtcBatch = timecardDetail.isEtcBatch;
+									var batchStatus = timecardDetail.batchStatus; 
 									
-									var batchType = timecardDetail.batchType;
-									var batchStatus = timecardDetail.batchStatus;
-									
-									if (timecardDetail.batchStatus == "Completed") {
+									if (batchStatus == "Completed") {
 										batchStatus = "Input Complete";
 									}
-									if (timecardDetail.batchStatus == "Submitted") {
+									if (batchStatus == "Submitted") {
 										batchStatus = "Submitted to CAPS";
 									}
-									if (timecardDetail.batchStatus == "Approved") {
+									if (batchStatus == "Approved") {
 										batchStatus = "Review Complete";
 									}
-									if (timecardDetail.batchStatus == "Sent") {
+									if (batchStatus == "Sent") {
 										batchStatus = "Imported";
 									}
-									if (isEtcBatch == 1) {
-										me.lookupReference('titleInfo').setText(batchType+" Batch "+headerBatchId+" "+batchStatus + " from ETC");
-									} else {
-										me.lookupReference('titleInfo').setText(batchType+" Batch "+headerBatchId+" "+batchStatus);
-									}
-									me.lookupReference('deleteTimecardBtnSep').hide();
-									notesBtn.setHidden(true);
-									me.lookupReference('newHourcardBtnSep').hide();
-									editTimecardBtn.setHidden(true);
-									me.lookupReference('editTimecardBtnSep').hide();
-									deleteTimecardBtn.setHidden(true);
-									me.lookupReference('notesBtnSep').hide();
-									moveCardsBtn.setHidden(true);
-									me.lookupReference('moveCardsBtnSep').hide();
-									changeLocationBtn.setHidden(true);
-									me.lookupReference('tbClearBtnSep').hide();
-									employeeBtn.setHidden(true);
-									me.lookupReference('tbEmployeeBtnSep').hide();
-									eorEmpBtn.setHidden(true);
-									me.lookupReference('tbEorEmployeeBtnSep').hide();
-									matchBtn.setHidden(true);
-									me.lookupReference('tbApproveBatchBtnSep').hide();
-									rejectBatchBtn.setHidden(true);
 									
-									if (batchStatus == 'Invoiced' || batchStatus == 'Imported' || batchStatus == 'Review Complete' || batchStatus == 'Sent to GL') {
-										newHourCardBtn.setDisabled(true);
-										newTimeCardBtn.setDisabled(true);
-										saveBtn.setDisabled(true);
-										clearBtn.setDisabled (true);
-										me.lookupReference('tbMatchBtnSep').hide();
-										computeBatchBtn.setHidden(true);
-										me.lookupReference('tbComputeBatchBtnSep').hide();
-										calcBillingBtn.setHidden(true);
-										me.lookupReference('tbPreInvoiceBtnSep').hide();
-										approveBatchBtn.setHidden(true);
-										me.lookupReference('tbReOpenBatchBtnSep').hide();
-										receivedByCapsBtn.setHidden(true);
-										me.lookupReference('deleteTimecardBtnSep').show();
-										notesBtn.setHidden(false);
-										me.lookupReference('tbClearBtnSep').show();
-										employeeBtn.setHidden(false);
-										me.lookupReference('tbEmployeeBtnSep').show();
-										eorEmpBtn.setHidden(false);
-										
-										if (batchStatus == 'Imported') {
-											me.lookupReference('tbRejectBatchBtnSep').show();
-											reOpenBatchBtn.setHidden(false);
-											me.lookupReference('deleteTimecardBtnSep').hide();
-											notesBtn.setHidden(true);
-											me.lookupReference('tbClearBtnSep').hide();
-											employeeBtn.setHidden(true);
-											me.lookupReference('tbEmployeeBtnSep').hide();
-											eorEmpBtn.setHidden(true);
-										}
-										if (batchStatus == 'Review Complete') {
-											me.lookupReference('tbPointZeroBtnSep').show();
-											preInvoiceBtn.setHidden(false);
-											me.lookupReference('tbRejectBatchBtnSep').show();
-											reOpenBatchBtn.setHidden(false);
-										}
-										if (batchStatus == 'Sent to GL') {
-											me.lookupReference('tbPointZeroBtnSep').hide();
-											preInvoiceBtn.setHidden(true);
-											me.lookupReference('tbRejectBatchBtnSep').hide();
-											reOpenBatchBtn.setHidden(true);
-											me.lookupReference('deleteTimecardBtnSep').hide();
-											notesBtn.setHidden(true);
-											me.lookupReference('tbClearBtnSep').hide();
-											employeeBtn.setHidden(true);
-											me.lookupReference('tbEmployeeBtnSep').hide();
-											eorEmpBtn.setHidden(true);
-										}
-									} else if (batchStatus == 'Open' || batchStatus == 'InReview' || batchStatus == 'Submitted to CAPS') {
-										newTimeCardBtn.setDisabled(false);
-										newHourCardBtn.setDisabled(false);
-										saveBtn.setDisabled(false);
-										clearBtn.setDisabled(false);
-										me.lookupReference('tbMatchBtnSep').show();
-										computeBatchBtn.setHidden(false);
-										me.lookupReference('tbComputeBatchBtnSep').show();
-										calcBillingBtn.setHidden(false);
-										me.lookupReference('tbPreInvoiceBtnSep').show();
-										approveBatchBtn.setHidden(false);
-										me.lookupReference('tbPointZeroBtnSep').hide();
-										preInvoiceBtn.setHidden(true);
-										me.lookupReference('tbReOpenBatchBtnSep').show();
-										receivedByCapsBtn.setHidden(false);
-										me.lookupReference('tbRejectBatchBtnSep').hide();
-										reOpenBatchBtn.setHidden(true);
-										
-										if (batchStatus == 'InReview') {
-											me.lookupReference('tbApproveBatchBtnSep').show();
-											rejectBatchBtn.setHidden(false);
-											me.lookupReference('tbReOpenBatchBtnSep').hide();
-											receivedByCapsBtn.setHidden(true);
-										}
+									if ((batchStatus == 'Pre-Invoiced' || batchStatus == 'Invoiced') && timecardDetail.invoiceGroupId != 0) {
+										batchStatus = batchStatus+ " as IG "+timecardDetail.invoiceGroupId;
 									}
+									/*if (batchStatus == "Open" && timecardDetail.isEtcBatch == 0) {
+										batchStatus = "Open / Internal-Only";
+									}*/
+									
+									if (timecardDetail.isEtcBatch == 1) {
+										me.lookupReference('titleInfo').setText(timecardDetail.batchType+" Batch "+headerBatchId+" "+batchStatus + " from ETC");
+									} else {
+										me.lookupReference('titleInfo').setText(timecardDetail.batchType+" Batch "+headerBatchId+" "+batchStatus);
+									} 
+									
+									me.manageToolbarButtons(timecardDetail.isEtcBatch, timecardDetail.batchType, timecardDetail.batchStatus, headerBatchId);
 								}
 							});
+						}
+					},
+					manageToolbarButtons : function(isEtcBatch, batchType, batchStatus, headerBatchId) {
+						
+						var me = this;
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+						var newHourCardBtn = Ext.ComponentQuery.query('button[text="New Hour Card"]', me.getView())[0];
+						var newTimeCardBtn = Ext.ComponentQuery.query('button[text="New Timecard"]', me.getView())[0];
+						var approveBatchBtn = Ext.ComponentQuery.query('button[text="Approve Batch"]', me.getView())[0];
+						var computeBatchBtn = Ext.ComponentQuery.query('button[text="Compute Batch"]', me.getView())[0];
+						var calcBillingBtn = Ext.ComponentQuery.query('button[text="Calc Billing"]', me.getView())[0];
+						var receivedByCapsBtn = Ext.ComponentQuery.query('button[text="Received By Caps"]', me.getView())[0];
+						var reOpenBatchBtn = Ext.ComponentQuery.query('button[text="ReOpen Batch"]', me.getView())[0];
+						var clearBtn = Ext.ComponentQuery.query('button[text="Clear"]', me.getView())[0];
+						var preInvoiceBtn = Ext.ComponentQuery.query('button[text="Pre-Invoice"]', me.getView())[0];
+						var matchBtn = Ext.ComponentQuery.query('button[text="Match"]', me.getView())[0];
+						var rejectBatchBtn = Ext.ComponentQuery.query('button[text="Reject Batch"]', me.getView())[0];
+						var notesBtn = Ext.ComponentQuery.query('button[text="Notes"]', me.getView())[0];
+						var editTimecardBtn = Ext.ComponentQuery.query('button[text="Edit Timecard"]', me.getView())[0];
+						var deleteTimecardBtn = Ext.ComponentQuery.query('button[text="Delete Timecard"]', me.getView())[0];
+						var moveCardsBtn = Ext.ComponentQuery.query('button[text="Move Cards"]', me.getView())[0];
+						var changeLocationBtn = Ext.ComponentQuery.query('button[text="Change Location"]', me.getView())[0];
+						var employeeBtn = Ext.ComponentQuery.query('button[text="Employee"]', me.getView())[0];
+						var eorEmpBtn = Ext.ComponentQuery.query('button[text="Eor-Emp"]', me.getView())[0];
+						var displayReportBtn = Ext.ComponentQuery.query('button[text="Display Reports"]', me.getView())[0];
+						var pointZeroBtn = Ext.ComponentQuery.query('button[text="PointZero"]', me.getView())[0];
+						var reviewBatchBtn = Ext.ComponentQuery.query('button[text="Review Batch"]', me.getView())[0];
+						var lookupEmployeeBtn = me.lookupReference('lookupEmployeeBtn');
+						var formSaveBtn = me.lookupReference('formSaveBtn');
+						
+						//Manage Buttons
+						notesBtn.hide(); me.lookupReference('notesBtnSep').hide();
+						editTimecardBtn.hide(); me.lookupReference('editTimecardBtnSep').hide();
+						deleteTimecardBtn.hide(); me.lookupReference('deleteTimecardBtnSep').hide();
+						moveCardsBtn.hide(); me.lookupReference('moveCardsBtnSep').hide();
+						changeLocationBtn.hide(); me.lookupReference('changeLocationBtnSep').hide();
+						employeeBtn.hide(); me.lookupReference('tbEmployeeBtnSep').hide();
+						eorEmpBtn.hide(); me.lookupReference('tbEorEmployeeBtnSep').hide();
+						matchBtn.hide(); me.lookupReference('tbMatchBtnSep').hide();
+						rejectBatchBtn.hide(); me.lookupReference('tbRejectBatchBtnSep').hide();
+						reOpenBatchBtn.hide(); me.lookupReference('tbReOpenBatchBtnSep').hide();
+						displayReportBtn.hide(); me.lookupReference('tbDisplayReportBtnSep').hide();
+						receivedByCapsBtn.hide();  me.lookupReference('tbReceivedByCapsBtnSep').hide();
+						preInvoiceBtn.hide(); me.lookupReference('tbPreInvoiceBtnSep').hide();
+						approveBatchBtn.hide(); me.lookupReference('tbApproveBatchBtnSep').hide();
+						rejectBatchBtn.hide(); me.lookupReference('tbRejectBatchBtnSep').hide();
+						calcBillingBtn.hide(); me.lookupReference('tbCalcBillingSep').hide();
+						reviewBatchBtn.hide(); 
+						
+						if ((batchStatus == 'Open' || batchStatus == 'Submitted' && isEtcBatch == 0) || ( batchStatus == 'InReview' && isEtcBatch == 1)) {
+							
+							newTimeCardBtn.setDisabled(false); me.lookupReference('newTimecardBtnSep').show();
+							newHourCardBtn.setDisabled(false); me.lookupReference('newHourcardBtnSep').show();
+							saveBtn.setDisabled(false); me.lookupReference('tbSaveBtnSep').show();
+							clearBtn.setDisabled(false); me.lookupReference('tbMatchBtnSep').show();
+							computeBatchBtn.setHidden(false); me.lookupReference('tbComputeBatchBtnSep').show();
+							calcBillingBtn.setHidden(false); me.lookupReference('tbCalcBillingSep').show();
+							approveBatchBtn.setHidden(false); me.lookupReference('tbApproveBatchBtnSep').show();
+							
+							if (batchStatus == 'Open') {
+								receivedByCapsBtn.setHidden(false); me.lookupReference('tbReceivedByCapsBtnSep').show();
+							} else if ((batchStatus == 'Submitted') || ( batchStatus == 'InReview' && isEtcBatch == 1)) {
+								rejectBatchBtn.setHidden(false);  me.lookupReference('tbRejectBatchBtnSep').show();
+								displayReportBtn.setHidden(false); me.lookupReference('tbDisplayReportBtnSep').show();
+							}
+						}
+						if ((batchStatus == 'Submitted' && isEtcBatch == 1) || (batchStatus == 'Sent' || batchStatus =='Completed') || batchStatus == 'Approved' || batchStatus == 'Pre-Invoiced' || batchStatus == 'Invoiced') {
+							newHourCardBtn.setDisabled(true);
+							newTimeCardBtn.setDisabled(true);
+							saveBtn.setDisabled(true);
+							clearBtn.setDisabled(true);
+							matchBtn.setDisabled(true);
+							reviewBatchBtn.show();
+							reviewBatchBtn.setDisabled(false);
+							formSaveBtn.setDisabled(true);
+							lookupEmployeeBtn.setDisabled(true);
+							
+							if ((batchStatus == 'Sent' || batchStatus =='Completed') || batchStatus == 'Approved' || batchStatus == 'Pre-Invoiced' ||  batchStatus == 'Invoiced') {
+								computeBatchBtn.hide();
+								reviewBatchBtn.hide(); 
+								pointZeroBtn.setDisabled(false);
+								reOpenBatchBtn.show(); me.lookupReference('tbReOpenBatchBtnSep').show();
+								if (batchStatus == 'Approved') {
+									preInvoiceBtn.show(); me.lookupReference('tbPreInvoiceBtnSep').show();
+								}
+								if (batchStatus == 'Pre-Invoiced' || batchStatus == 'Invoiced') {
+									reOpenBatchBtn.hide(); me.lookupReference('tbReOpenBatchBtnSep').hide();
+									if (isEtcBatch == 1) {
+										pointZeroBtn.hide();
+									}
+								}
+							} else {
+								computeBatchBtn.setDisabled(true);
+								pointZeroBtn.setDisabled(true);
+							}
 						}
 					}
 				});

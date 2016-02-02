@@ -14,6 +14,7 @@ public class BatchHeaderComboDto implements Serializable {
 	private Integer clientId;
 	private String clientName;
 	private Integer eorId;
+	private Integer isEtcBatch;
 
 	public Long getBatchId() {
 		return batchId;
@@ -77,6 +78,14 @@ public class BatchHeaderComboDto implements Serializable {
 
 	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
+	}
+
+	public Integer getIsEtcBatch() {
+		return isEtcBatch;
+	}
+
+	public void setIsEtcBatch(Integer isEtcBatch) {
+		this.isEtcBatch = isEtcBatch;
 	}
 
 }
