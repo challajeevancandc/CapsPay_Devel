@@ -11,7 +11,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					            'CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction',
 					            'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow',
 					            'CapsPay.model.timecard.PayType',
-					            'CapsPay.model.timecard.HourTimecard'
+					            'CapsPay.model.timecard.HourTimecard',
+					            'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow',
+					            'Ext.data.Store'
 					            ],
 					//timecardController : null,            
 					currentClientData : null,
@@ -1020,11 +1022,38 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.showTotals();
 					},
 					showTotals : function() {
-						var me = this;
 						// write code here to show totals
+						var me = this;
+						var hourcardGrossList = me.lookupReference('hourcardGrid').getStore();
 						var totalWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow');
-						var totalGrid = Ext.ComponentQuery.query('#totalsGrid', totalWindow)[0];
-						var totalsStore = me.getStore('totalsList');
+						if(hourcardGrossList.getCount() > 0) {
+							var totalGrid = Ext.ComponentQuery.query('#totalsGrid', totalWindow)[0];
+							var totalsStore = totalGrid.getStore();
+							totalsStore.removeAll();
+							var totalRecords = [];
+							hourcardGrossList.each(function(record) {
+								var recordObject = {};
+								var key = record.get('payTypeDescription') + record.get('scale') + record.get('payRate');
+								if(totalRecords[key] != undefined) {
+									var totalRecord = totalRecords[key];
+									totalRecord.total = totalRecord.total + record.get('payAmount');
+									totalRecord.hours = totalRecord.hours + record.get('payUnits');
+									totalRecords[key] = totalRecord;
+								} else {
+									recordObject.type = "Hours X " + (record.get('scale')).toFixed(2) + " @ " + (record.get('payRate')).toFixed(4) + " ("+ record.get('payTypeDescription') + ")";
+									recordObject.total = record.get('payAmount');
+									recordObject.hours = record.get('payUnits');
+									totalRecords[key] = recordObject;
+								}
+							});
+							
+							var totalGross = 0.00;
+							Ext.Array.forEach(Object.keys(totalRecords), function(item, index, allItems) {
+								totalsStore.add({ 'type' : ((totalRecords[item].hours).toFixed(2) + " " + totalRecords[item].type), 'total' : (totalRecords[item].total).toFixed(2) });
+								totalGross = totalGross + totalRecords[item].total;
+							});
+							totalsStore.add({'type' : 'Total Gross', 'total' : (totalGross).toFixed(2)});
+						}
 					},
 					fetchHourTimecard : function() {
 						// write code here to fetch the existing hour card details
