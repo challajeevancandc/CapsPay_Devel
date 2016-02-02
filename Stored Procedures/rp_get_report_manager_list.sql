@@ -1,8 +1,6 @@
-DROP PROCEDURE rp_get_report_manager_list
-
+DROP PROCEDURE [dbo].[rp_get_report_manager_list]
 GO
-
-CREATE PROCEDURE rp_get_report_manager_list (@p_Report_Inteval SMALLINT,-- 0-Today, 5-Last 5 Days, 30-Last month, 90-Last 3 months, 365-Last year,1-All time,
+CREATE PROCEDURE [dbo].[rp_get_report_manager_list] (@p_Report_Inteval SMALLINT,-- 0-Today, 5-Last 5 Days, 30-Last month, 90-Last 3 months, 365-Last year,1-All time,
                                              @p_based_on       VARCHAR(15),
                                              @p_based_on_id    BIGINT,
                                              @p_report_types   VARCHAR(10),
@@ -15,11 +13,11 @@ AS
   BEGIN
       SELECT    rp.report_audit_id AS reportAuditId,
                 rp.report_name_id AS reportNameId,
-                rp.file_ext AS File_Type,
+                rp.file_ext AS fileType,
                 rp.created_on AS createDatetime,
                 rp.file_name AS fileName,
                 rp.report_submit_type AS reportSubmitType,
-                iif(rp.is_crystal = 1, 'Crystal', 'Jasper') AS Program,
+                iif(rp.is_crystal = 1, 'Crystal', 'Jasper') AS program,
                 rp.report_params AS params
       FROM      capspay.rp_report_audit rp WITH ( NOLOCK )
       LEFT JOIN capspay.pr_invoice_group invGrp WITH ( NOLOCK ) ON invGrp.invoice_group_id = rp.invoice_group_id
@@ -45,4 +43,5 @@ AS
 	   ORDER BY rp.Created_On DESC 
   END
 
-GO 
+  GO
+
