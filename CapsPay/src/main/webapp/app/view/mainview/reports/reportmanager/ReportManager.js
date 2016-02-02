@@ -40,14 +40,17 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			reference : 'gridReportIntervalCmb',
 			valueField : 'interval',
 			displayField : 'intervalDescription',
-			value : 'DAY_5',
+			/*value : 'DAY_5',*/
 			queryMode : 'local',
 			forceSelection : true,
 			labelSeparator : '',
 			bind : {
 				store : '{reportIntervalComboList}'
 			},
-			name : 'reportInterval'
+			name : 'reportInterval',
+			listeners : {
+				specialkey : 'onFieldValueEnter'
+			}
 		}, {
 			xtype : 'fieldcontainer',
 			fieldLabel : 'Search options',
@@ -71,13 +74,19 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 				bind : {
 					store : '{reportSearchComboList}'
 				},
-				name : ''
+				name : 'option',
+				listeners : {
+					specialkey : 'onFieldValueEnter'
+				}
 			}, {
 				xtype : 'textfield',
 				maxWidth : 100,
 				 padding:'0 0 0 5',
 				 reference : 'searchrfeild',
-				name : 'searchid'
+				name : 'searchid',
+				listeners : {
+					specialkey : 'onFieldValueEnter'
+				}
 			} ]
 		}, {
 			xtype : 'combo',
@@ -97,7 +106,10 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			bind : {
 				store : '{reportTypesComboList}'
 			},
-			name : 'reportSubmitType'
+			name : 'reportSubmitType',
+			listeners : {
+				specialkey : 'onFieldValueEnter'
+			}
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -116,7 +128,10 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			bind : {
 				store : '{programTypesComboList}'
 			},
-			name : 'isCrystal'
+			name : 'isCrystal',
+			listeners : {
+				specialkey : 'onFieldValueEnter'
+			}
 		},
 		{
 			xtype : 'fieldcontainer',
@@ -140,23 +155,23 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'IdReportAudit',
+			text : 'reportManagerId',
 			dataIndex : 'reportManagerId',
 			minWidth : 100,
 			hidden : true
 		}, {
 			text : 'Report Name',
-			dataIndex : 'reportName',
+			dataIndex : 'reportNameId',
 			minWidth : 200,
 			flex : 1
 		}, {
 			text : 'Type',
-			dataIndex : 'fileExtension',
+			dataIndex : 'fileType',
 			minWidth : 100
 		}, {
 			text : 'Date',
 			dataIndex : 'createDatetime',
-			minWidth : 100
+			minWidth : 200
 		}, {
 			text : 'File Name',
 			dataIndex : 'fileName',
@@ -167,19 +182,15 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			minWidth : 100
 		}, {
 			text : 'Program',
-			dataIndex : 'isCrystal',
+			dataIndex : 'program',
 			minWidth : 100
 		}, {
 			text : 'Parameters',
-			dataIndex : 'parameters',
-			renderer: function(value,metaTd){
+			dataIndex : 'params',
+			/*renderer: function(value,metaTd){
 				return "<span onmouseover='javascript:showParams(this);' onmouseout='javascript:hideParams(this)'>"+value+"</span>";
-			},
+			},*/
 			minWidth : 100
-		}, {
-			text : 'Error',
-			dataIndex : 'isError',
-			width : 60
 		}, {
 			text : '',
 			dataIndex : '',
@@ -194,5 +205,8 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 		flex : 1,
 		split : true
 	}
-	]
+	],
+	listeners : {
+		afterrender : 'populateDefaultValuesRender'
+	}
 });

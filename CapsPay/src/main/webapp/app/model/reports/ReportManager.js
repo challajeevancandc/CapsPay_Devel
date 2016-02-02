@@ -46,7 +46,10 @@ Ext.define('CapsPay.model.reports.ReportManager', {
 			},
 			{
 				name : 'createDatetime',
-				type : 'date' 
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateFormat());
+				}
 			},
 			{
 				name : 'reportCompleteDatetime',

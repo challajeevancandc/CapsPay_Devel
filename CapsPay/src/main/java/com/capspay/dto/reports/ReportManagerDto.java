@@ -9,9 +9,10 @@ public class ReportManagerDto implements Serializable {
     
 	private Integer reportAuditId;
 	private String fileName;
-	private String fileExt;
+	private String fileType;
 	private Integer reportId;
 	private String reportNameId;
+	private String program;
 	private Integer reportGroupId;
 	private Integer invoiceGroupId;
 	private Integer projectId;
@@ -44,11 +45,11 @@ public class ReportManagerDto implements Serializable {
 	public void setFileName(String fileName) {
 		this.fileName = fileName;
 	}
-	public String getFileExt() {
-		return fileExt;
+	public String getFileType() {
+		return fileType;
 	}
-	public void setFileExt(String fileExt) {
-		this.fileExt = fileExt;
+	public void setFileType(String fileType) {
+		this.fileType = fileType;
 	}
 	public Integer getReportId() {
 		return reportId;
@@ -176,6 +177,11 @@ public class ReportManagerDto implements Serializable {
 	public void setIsError(int isError) {
 		this.isError = isError;
 	}
-
+	public String getProgram() {
+		return program;
+	}
+	public void setProgram(String program) {
+		this.program = program;
+	}
 
 }
