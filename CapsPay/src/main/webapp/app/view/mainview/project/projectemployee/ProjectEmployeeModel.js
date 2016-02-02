@@ -110,6 +110,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 				}
 			}
 		},
+		
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
@@ -146,6 +147,22 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 					rootProperty : ''
 				}
 			}
+		},
+		
+		payFreqList : {
+			fields : [ 'payFreq', 'payFreqDesc' ],
+			data : [ {
+				"payFreq" : "H",
+				"payFreqDesc" : "Hourly"
+			}, {
+				"payFreq" : "D",
+				"payFreqDesc" : "Daily"
+			}, {
+				"payFreq" : "W",
+				"payFreqDesc" : "Weekly"
+			}
+			// ...
+			]
 		}
 	/* declaration end */
 	}
