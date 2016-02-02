@@ -12,6 +12,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	modifiedRecords : [],
 	occIndex : 0,
 	occIndexMax : 0,
+	prevOccupationButton : 0,
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click
@@ -43,159 +44,55 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.setOccupationFieldForm();
     },
 
-    setOccupationFieldForm : function() {
-    	var me = this;
-    	me.setTrackingKeys();
-//		me.setOTFields();
-    },
-    
-    onOccBtnClick : function () {
-    	
-    },
-	
-	addOccupationBtnClick : function() {
-		var rowEditing = this.lookupReference('occupationListGrid').getPlugin('rowediting');
-		rowEditing.cancelEdit();
-		 // Create a model instance
-        var newOccupation = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation', {
-//        	projectEmployeeOccupationId : null
-        });
-        this.isNewRecord = true;
-        this.newRecordId = newOccupation.get('projectEmployeeOccupationId');
-		var store = this.lookupReference('occupationListGrid').getStore();
-		newOccupation.data.projectEmployeeOccupationId = 0;
-        store.insert(store.getCount(), newOccupation);
-
-        rowEditing.startEdit(store.getCount() - 1, 0);
-        
-        this.lookupReference('occupationListGrid').down('#removeEmployee').setDisabled(false);	
-	},
-	
-	addOccupation : function() {
-		var store = this.lookupReference('occupationListGrid').getStore();
-		if (store.count() < 1) {
-			this.addOccupationBtnClick();
-		} else {
-			this.occupationRowValidate();
-		}
-	},
-	
-	occupationRowValidate : function() {
+    onContractUnionLocalScheduleOccupationSelect : function(cmb, rec, eOpts) {
 		var me = this;
-		
-		var contractUnoinSchedule = this.lookupReference('contractUnoinScheduleCmb');
-		var occupation = this.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
-		var payRate = this.lookupReference('txtPayRate');
-		var rateUnits = this.lookupReference('cmbRateUnits');
-		var isPayPremiumOT = this.lookupReference('cbIsPayPremiumOT');
-		var payPremiumOTBasedOn = this.lookupReference('txtPayPremiumOTBasedOn');
-		var guaranteeDays = this.lookupReference('txtGuaranteeDays');
-		var guaranteeHours = this.lookupReference('txtGuaranteeHours');
-		if (occupation == null) {
-			Helper.showMessage('Error','You must select occupation',null,Ext.MessageBox.ERROR);
-			return false;
-		}
-		if (payRate.getRawValue().length < 1 || payRate <= 0) {
-			Helper.showMessage('Error','You must enter a pay rate',null,Ext.MessageBox.ERROR);
-			return false;
-		}
-		if (rateUnits.getRawValue().length < 1) {
-			Helper.showMessage('Error','You must select the pay units (H/D/W)',null,Ext.MessageBox.ERROR);
-			return false;
-		}
-		if (rateUnits.getValue() == 'H') {
-			if ((contractUnoinSchedule.getValue() != null) 
-					&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayHourlyOnTimeCard'))) {
-				Helper.showMessage('Error','You cannot pay employees as Hourly under this schedule',null,Ext.MessageBox.ERROR);
-				return false;
+    	if (rec != null) {
+			me.lookupReference('rateUnitsCmb').setValue(rec.get('rateUnits'));
+			if (Helper.getCurrentProjectData().isForceZeroScale == 1) {
+				me.lookupReference('txtPayRate').setValue('');
+				me.lookupReference('txtHourlyOTRate').setValue('');
+				
+				me.lookupReference('txtDistantPayRate').setValue('');
+				me.lookupReference('txtDistantHourlyOTRate').setValue('');
 			} else {
-				if ((guaranteeDays.getValue() > 0) 
-						&& (contractUnoinSchedule.getValue() != null) 
-						&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayHourlyGuaranteesOnTimeCard'))) {
-					Helper.showMessage('Error','You cannot specify an hourly guarantee under this schedule',null,Ext.MessageBox.ERROR);
-					return false;
-				}
+				me.lookupReference('txtPayRate').setValue(rec.get('scaleRate'));
+				me.lookupReference('txtHourlyOTRate').setValue(rec.get('hourlyScaleOtRate'));
+				me.lookupReference('txtPayPremiumOTBasedOn').setValue('');
+				
+				me.lookupReference('txtDistantPayRate').setValue(rec.get('distantScaleRate'));
+				me.lookupReference('txtDistantHourlyOTRate').setValue(rec.get('distantHourlyScaleOtRate'));
+				me.lookupReference('txtDistantPayPremiumOTBasedOn').setValue('');
 			}
+			
+			me.lookupReference('txtProductionFee').setValue(rec.get('scaleProdFee'));
+			me.lookupReference('txtProductionFeeCap').setValue('0.00');
+			me.lookupReference('productionFeeUnitsCmb').setValue(rec.get('scaleProdFeeUnits'));
+			me.lookupReference('txtDistantProductionFee').setValue(rec.get('distantScaleProdFee'));
+			me.lookupReference('txtDistantProductionFeeCap').setValue('0.00');
+			
+			me.setOTFields();
+			
+			me.lookupReference('txtGuaranteeDays').setValue(rec.get('guaranteeDays'));
+			me.lookupReference('txtGuaranteeHours').setValue(rec.get('guaranteeHours'));
+			me.lookupReference('txtDistantGuaranteeDays').setValue(rec.get('distantGuaranteeDays'));
+			me.lookupReference('txtDistantGuaranteeHours').setValue(rec.get('distantGuaranteeHours'));
+			
 		}
-		if (rateUnits.getValue() == 'D') {
-			if ((contractUnoinSchedule.getValue() != null) 
-					&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayDailyOnTimeCard'))) {
-				Helper.showMessage('Error','You cannot pay employees as Daily under this schedule',null,Ext.MessageBox.ERROR);
-				return false;
-			}
-		}
-		if (rateUnits.getValue() == 'W') {
-			if ((contractUnoinSchedule.getValue() != null) 
-					&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayWeeklyOnTimeCard'))) {
-				Helper.showMessage('Error','You cannot pay employees as Weekly under this schedule',null,Ext.MessageBox.ERROR);
-				return false;
-			}
-		}
-		if (isPayPremiumOT.getValue()) {
-			if (payPremiumOTBasedOn.getRawValue().length < 1) {
-				Helper.showMessage('Error','You must enter Pay Premium OT Based On when Pay Premium OT is checked',null,Ext.MessageBox.ERROR);
-				return false;
-			}
-		} else {
-			if ((payPremiumOTBasedOn.getRawValue().length > 0)
-					&& (payPremiumOTBasedOn.getRawValue() > 0)) {
-				Helper.showMessage('Error','You must not enter Pay Premium OT Based On when Pay Premium OT is not checked',null,Ext.MessageBox.ERROR);
-				return false;
-			}
-		}
-		if (rateUnits.getValue() == 'W') {
-			if (guaranteeDays.getValue() < 1) {
-				Helper.showMessage('Error','For a weekly rate, you must enter the guaranteed days',null,Ext.MessageBox.ERROR);
-				return false;
-			}
-		} else {
-			guaranteeDays.setValue(0);
-		}
-		if (guaranteeHours.getRawValue().length < 1) {
-			Helper.showMessage('Error','You must enter a valid number for guaranteed hours',null,Ext.MessageBox.ERROR);
-			return false;
-		}
-		if ((guaranteeHours.getValue() > 24)
-				&& ((rateUnits.getValue() == 'H') || (rateUnits.getValue() == 'D') )) {
-			Helper.showMessage('Error','Must be Weekly when Guaranteed hours greater than 24',null,Ext.MessageBox.ERROR);
-			return false;
-		} else if (((guaranteeHours.getValue() < 1)
-				&& (rateUnits.getValue() != 'H'))) {
-			Helper.showMessage('Error','Must be Hourly when guaranteed hours less than 1',null,Ext.MessageBox.ERROR);
-			return false;
-		}
-		if ((guaranteeHours.getValue() < 24)
-				&& ((rateUnits.getValue() == 'W'))) {
-			Helper.showMessage('Error','Cannot be Weekly when guaranteed hours less than 24',null,Ext.MessageBox.ERROR);
-			return false;
-		}
-		this.addOccupationBtnClick();
-		return true;
-		
 	},
 	
 	onRateUnitSelect : function() {
-//		this.setOTFields();
-	},
-	
-	setFieldValue : function() {
-		if (Helper.isVenueClient()) {
-			this.lookupReference('txtCardNumber').show();
-			this.lookupReference('txtCardNumber').setValue();
-		} else {
-			this.lookupReference('txtCardNumber').hide();
-			this.lookupReference('txtCardNumber').setValue("");
-		}
+		this.setOTFields();
 	},
 	
 	setOTFields : function() {
+		var me = this;
 		var visPremPay = false;
 		var visScaleOtPay = false;
 		var visHourlyPay = false;
 		var tempHideGtyInd = false;
 		
-		var contractUnoinSchedule = this.lookupReference('contractUnoinScheduleCmb');
-		var rateUnits = this.lookupReference('cmbRateUnits');
+		var contractUnoinSchedule = me.lookupReference('contractUnoinScheduleCmb');
+		var rateUnits = me.lookupReference('rateUnitsCmb');
 		
 		if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') != null)) {
 			if (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') == 1) {
@@ -215,10 +112,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		
 		if (Helper.isCommercialClient() && Helper.isCommercialProject()) {
 			
-			if (contractUnoinSchedule.getValue() != null) {
-				if (contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1) {
-					visScaleOtPay = true;
-				}
+			if (contractUnoinSchedule.getValue() != null && contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1) {
+				visScaleOtPay = true;
 			} else {
 				if ((Helper.getCurrentProjectData() != null) 
 						&& (Helper.getCurrentProjectData().isIgnorePremiumOT != 1)) {
@@ -238,36 +133,564 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		}
 		
 		if (visPremPay) {
-			this.lookupReference('isPayPremiumOTColumn').show();
-			this.lookupReference('payPremiumOTBasedOnColumn').show();
-			this.lookupReference('distantPayPremiumOTBasedOnColumn').show();
+			me.lookupReference('isPayPremiumOTCb').setDisabled(false);
+			me.lookupReference('txtPayPremiumOTBasedOn').setDisabled(false);
+			me.lookupReference('txtDistantPayPremiumOTBasedOn').setDisabled(false);
+			
+			me.lookupReference('lblIsPayPremiumOT').show();
+			me.lookupReference('isPayPremiumOTCb').show();
+			me.lookupReference('lblPayPremiumOTBasedOn').show();
+			me.lookupReference('txtPayPremiumOTBasedOn').show();
+			me.lookupReference('txtDistantPayPremiumOTBasedOn').show();
 		} else {
-			this.lookupReference('isPayPremiumOTColumn').hide();
-			this.lookupReference('payPremiumOTBasedOnColumn').hide();
-			this.lookupReference('distantPayPremiumOTBasedOnColumn').hide();
+			me.lookupReference('isPayPremiumOTCb').setValue(false);
+			me.lookupReference('isPayPremiumOTCb').setDisabled(true);
+			me.lookupReference('txtPayPremiumOTBasedOn').setValue();
+			me.lookupReference('txtPayPremiumOTBasedOn').setDisabled(true);
+			me.lookupReference('txtDistantPayPremiumOTBasedOn').setValue('');
+			me.lookupReference('txtDistantPayPremiumOTBasedOn').setDisabled(true);
+			
+			me.lookupReference('lblIsPayPremiumOT').hide();
+			me.lookupReference('isPayPremiumOTCb').hide();
+			me.lookupReference('hiddenPayPremiumOT').hide();
+			me.lookupReference('lblPayPremiumOTBasedOn').hide();
+			me.lookupReference('txtPayPremiumOTBasedOn').hide();
+			me.lookupReference('txtDistantPayPremiumOTBasedOn').hide();
 		}
 		
 		if (visScaleOtPay) {
-			this.lookupReference('hourlyOTRateColumn').show();
-			this.lookupReference('distantHourlyOTRateColumn').show();
+			this.lookupReference('lblHourlyOTRate').show();
+			this.lookupReference('txtHourlyOTRate').show();
+			this.lookupReference('txtDistantHourlyOTRate').show();
 		} else {
-			this.lookupReference('hourlyOTRateColumn').hide();
-			this.lookupReference('distantHourlyOTRateColumn').hide();
+			this.lookupReference('lblHourlyOTRate').hide();
+			this.lookupReference('txtHourlyOTRate').hide();
+			this.lookupReference('txtHourlyOTRate').setValue(0.00);
+			this.lookupReference('txtDistantHourlyOTRate').hide();
+			this.lookupReference('txtDistantHourlyOTRate').setValue(0.00);
 		}
 		
 		if (visHourlyPay) {
-			this.lookupReference('hourlyPayRateColumn').show();
-			this.lookupReference('distantHourlyPayRateColumn').show();
-			this.lookupReference('txtHourlyPayRate').setDisabled(false);
-			this.lookupReference('txtDistantHourlyPayRate').setDisabled(false);
+			this.lookupReference('lblHourlyPay').show();
+			this.lookupReference('txtHourlyPayRate').show();
+			this.lookupReference('txtDistantHourlyPayRate').show();
 		} else {
-			this.lookupReference('hourlyPayRateColumn').hide();
-			this.lookupReference('distantHourlyPayRateColumn').hide();
-			this.lookupReference('txtHourlyPayRate').setDisabled(true);
-			this.lookupReference('txtDistantHourlyPayRate').setDisabled(true);
+			this.lookupReference('lblHourlyPay').hide();
+			this.lookupReference('txtHourlyPayRate').hide();
+			this.lookupReference('txtHourlyPayRate').setValue(0.00);
+			this.lookupReference('txtDistantHourlyPayRate').hide();
+			this.lookupReference('txtDistantHourlyPayRate').setValue(0.00);
 		}
 		
+		var tempProdFeeInd = false;
+		if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isPayProdFee') != null)) {
+			if (contractUnoinSchedule.getSelectedRecord().get('isPayProdFee') == 1) {
+				tempProdFeeInd = true;
+			}
+		}
+		if (tempProdFeeInd) {
+			this.lookupReference('lblProdFee').show();
+			this.lookupReference('txtProductionFee').show();
+			this.lookupReference('txtDistantProductionFee').show();
+			this.lookupReference('lblProdFeeUnits').show();
+			this.lookupReference('productionFeeUnitsCmb').show();
+			this.lookupReference('lblProdFeeCap').show();
+			this.lookupReference('txtProductionFeeCap').show();
+			this.lookupReference('txtDistantProductionFeeCap').show();
+		} else {
+			this.lookupReference('lblProdFee').hide();
+			this.lookupReference('txtProductionFee').hide();
+			this.lookupReference('txtProductionFee').setValue(0.00);
+			this.lookupReference('txtDistantProductionFee').hide();
+			this.lookupReference('txtDistantProductionFee').setValue(0.00);
+			this.lookupReference('lblProdFeeUnits').hide();
+			this.lookupReference('productionFeeUnitsCmb').hide();
+			this.lookupReference('lblProdFeeCap').hide();
+			this.lookupReference('txtProductionFeeCap').hide();
+			this.lookupReference('txtProductionFeeCap').setValue(0.00);
+			this.lookupReference('txtDistantProductionFeeCap').hide();
+			this.lookupReference('txtDistantProductionFeeCap').setValue(0.00);
+		}
 		
+		if (rateUnits.getValue() == 'D') {
+			this.lookupReference('lblGtyHours').update('<br>Reg Day Min Call');
+		} else {
+			this.lookupReference('lblGtyHours').update('<br><br>Gty Hours');
+		}
+		
+		if (tempHideGtyInd) {
+			this.lookupReference('lblGtyHours').hide();
+			this.lookupReference('txtGuaranteeHours').hide();
+			this.lookupReference('txtDistantGuaranteeHours').hide();
+			if (rateUnits.getValue() == 'H') {
+				this.lookupReference('txtGuaranteeHours').setValue(0.00);
+				this.lookupReference('txtDistantGuaranteeHours').setValue(0.00);
+			} else {
+				this.lookupReference('txtGuaranteeHours').setValue(contractUnoinSchedule.getSelectedRecord().get('guaranteeHours'));
+				this.lookupReference('txtDistantGuaranteeHours').setValue(contractUnoinSchedule.getSelectedRecord().get('distantGuaranteeHours'));
+			}
+		} else {
+			if ((Helper.isCommercialClient())
+					|| (rateUnits.getValue() == 'D')
+					|| (rateUnits.getValue() == 'W')) {
+				this.lookupReference('lblGtyHours').show();
+				this.lookupReference('txtGuaranteeHours').show();
+				this.lookupReference('txtDistantGuaranteeHours').show();
+			} else {
+				this.lookupReference('lblGtyHours').hide();
+				this.lookupReference('txtGuaranteeHours').hide();
+				this.lookupReference('txtGuaranteeHours').setValue(0.00);
+				this.lookupReference('txtDistantGuaranteeHours').hide();
+				this.lookupReference('txtDistantGuaranteeHours').setValue(0.00);
+			}
+		}
+		if (rateUnits.getValue() == 'W') {
+			this.lookupReference('lblGtyDays').show();
+			this.lookupReference('txtGuaranteeDays').show();
+			this.lookupReference('txtDistantGuaranteeDays').show();
+		}
+	},
+	
+    setOccupationFieldForm : function() {
+    	var me = this;
+    	me.setTrackingKeys();
+		me.setOTFields();
+    },
+    
+    onOcc0BtnClick : function () {
+    	this.onOccBtnClick(0);
+    },
+    onOcc1BtnClick : function () {
+    	this.onOccBtnClick(1);
+    },
+    onOcc2BtnClick : function () {
+    	this.onOccBtnClick(2);
+    },
+    onOcc3BtnClick : function () {
+    	this.onOccBtnClick(3);
+    },
+    onOcc4BtnClick : function () {
+    	this.onOccBtnClick(4);
+    },
+    onOcc5BtnClick : function () {
+    	this.onOccBtnClick(5);
+    },
+    onOcc6BtnClick : function () {
+    	this.onOccBtnClick(6);
+    },
+    onOcc7BtnClick : function () {
+    	this.onOccBtnClick(7);
+    },
+    
+    onDeleteOccBtnClick : function () {
+    	this.onOccBtnClick('occDelete');
+    },
+    
+    onOccBtnClick : function (btnValue) {
+    	var me = this;
+    	if(me.prevOccupationButton == null) {
+    		me.prevOccupationButton = btnValue;
+    	}
+    	var occ0 = me.lookupReference('occ0');
+    	var occ1 = me.lookupReference('occ1');
+    	var occ2 = me.lookupReference('occ2');
+    	var occ3 = me.lookupReference('occ3');
+    	var occ4 = me.lookupReference('occ4');
+    	var occ5 = me.lookupReference('occ5');
+    	var occ6 = me.lookupReference('occ6');
+    	var occ7 = me.lookupReference('occ7');
+    	var deleteOcc = me.lookupReference('deleteOcc');
+    	
+    	if (deleteOcc.value == btnValue) {
+    		if ((me.occIndexMax == (me.occIndex) )
+					|| (me.modifiedRecords[me.occIndex] != undefined)) {
+				//last one, not saved, so just adjust max
+				me.occIndexMax--;
+				me.occIndex--;
+				//reset the fields from the prev index
+				me.lookupReference('projectemployeeoccupationform').reset();
+				me.setOccButtons();
+			} else {
+				Ext.Msg.show({
+					title : 'Confirm',
+					msg : 'Are you sure you want to delete this occupation? If you click Yes, you will have to save the employee to complete the deletion.',
+					buttons : Ext.Msg.YESNO,
+					icon : Ext.Msg.QUESTION,
+					fn : function(btn) {
+						if (btn === 'yes') {
+							//Showing the progress bar
+							me.modifiedRecords[me.occIndex].deleted = 1;
+							if (me.occIndex == 0) {
+								occ0.disable();
+							}
+							if (me.occIndex == 1) {
+								occ1.disable();
+							}
+							if (me.occIndex == 2) {
+								occ2.disable();
+							}
+							if (me.occIndex == 3) {
+								occ3.disable();
+							}
+							if (me.occIndex == 4) {
+								occ4.disable();
+							}
+							if (me.occIndex == 5) {
+								occ5.disable();
+							}
+							if (me.occIndex == 6) {
+								occ6.disable();
+							}
+							if (me.occIndex == 7) {
+								occ7.disable();
+							}
+						} else {
+							return;
+						}
+					}
+
+				});
+			}
+    	} else {
+    		if (me.occupationRowValidate()) {
+	    		// load previous record before moving to new 
+	    		if(me.prevOccupationButton != null && me.prevOccupationButton != btnValue) {
+	    			me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
+	    			me.lookupReference('projectemployeeoccupationform').reset();
+	    			me.prevOccupationButton = btnValue;
+	    		}
+	        	if (occ0.value == btnValue) {
+	        		me.occIndex = 0;
+	        		if (occ0.getText() == '+') {
+	        			me.occIndexMax++;
+	        		} else {
+	        			
+	        		}
+	        	}
+	        	if (occ1.value == btnValue) {
+	        		me.occIndex = 1;
+	        		if (occ1.getText() == '+') {
+	        			me.occIndexMax++;
+	        		} else {
+	        			
+	        		}
+	        	}
+	        	if (occ2.value == btnValue) {
+	        		me.occIndex = 2;
+	        		if (occ2.getText() == '+') {
+	        			me.occIndexMax++;
+	        		} else {
+	        			
+	        		}
+	        	}
+	        	if (occ3.value == btnValue) {
+	        		me.occIndex = 3;
+	        		if (occ3.getText() == '+') {
+	        			me.occIndexMax++;
+	        		} else {
+	        			
+	        		}
+	        	}
+	        	if (occ4.value == btnValue) {
+	        		me.occIndex = 4;
+	        		if (occ4.getText() == '+') {
+	        			me.occIndexMax++;
+	        		} else {
+	        			
+	        		}
+	        	}
+	        	if (occ5.value == btnValue) {
+	        		me.occIndex = 5;
+	        		if (occ5.getText() == '+') {
+	        			me.occIndexMax++;
+	        		} else {
+	        			
+	        		}
+	        	}
+	        	if (occ6.value == btnValue) {
+	        		me.occIndex = 6;
+	        		if (occ6.getText() == '+') {
+	        			me.occIndexMax++;
+	        		} else {
+	        			
+	        		}
+	        	}
+	        	if (occ7.value == btnValue) {
+	        		me.occIndex = 7;
+	        		if (occ7.getText() == '+') {
+	        			me.occIndexMax++;
+	        		} else {
+	        			
+	        		}
+	        	}
+	        	me.setOccButtons();
+	        	
+	        	if(me.modifiedRecords[me.occIndex] != undefined) {
+	        		var occupationModel = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation');
+	        		Ext.apply(occupationModel.data, me.modifiedRecords[me.occIndex]);
+	        		me.lookupReference('projectemployeeoccupationform').loadRecord(occupationModel);
+	        	} 
+        	
+    		}
+        	
+    	}
+    },
+    
+    setOccButtons : function() {
+    	var me = this;
+    	var occ0 = me.lookupReference('occ0');
+    	var occ1 = me.lookupReference('occ1');
+    	var occ2 = me.lookupReference('occ2');
+    	var occ3 = me.lookupReference('occ3');
+    	var occ4 = me.lookupReference('occ4');
+    	var occ5 = me.lookupReference('occ5');
+    	var occ6 = me.lookupReference('occ6');
+    	var occ7 = me.lookupReference('occ7');
+    	var deleteOcc = me.lookupReference('deleteOcc');
+    	
+    	occ0.setText('1');
+    	occ0.show();
+    	if (me.occIndexMax >= 1) {
+			occ1.setText("2");
+			occ1.setHidden(false);
+			occ1.show();
+
+			deleteOcc.setHidden(false);
+			deleteOcc.show();
+
+			if (me.modifiedRecords != null || me.modifiedRecords[me.occIndex] != undefined) {
+				//occ notsaved, only allow delete on last one 
+				if (me.occIndexMax != me.occIndex) {
+					deleteOcc.setDisabled(true);
+				} else {
+					deleteOcc.setDisabled(false);
+				}
+			}
+
+		} else {
+			occ1.setText("+");
+			occ1.setHidden(false);
+			occ1.show();
+
+			deleteOcc.setHidden(true);
+		}
+    	
+    	if (me.occIndexMax >= 2) {
+			occ2.setText("3");
+			occ2.setHidden(false);
+			occ2.show();
+		} else {
+			occ2.setText("+");
+			if (me.occIndexMax == 1) {
+				occ2.setHidden(false);
+				occ2.show();
+			} else {
+				occ2.setHidden(true);
+			}
+		}
+    	
+    	if (me.occIndexMax >= 3) {
+			occ3.setText("4");
+			occ3.setHidden(false);
+			occ3.show();
+		} else {
+			occ3.setText("+");
+			if (me.occIndexMax == 2) {
+				occ3.setHidden(false);
+				occ3.show();
+			} else {
+				occ3.setHidden(true);
+			}
+		}
+    	
+		if (me.occIndexMax >= 4) {
+			occ4.setText("5");
+			occ4.setHidden(false);
+			occ4.show();
+		} else {
+			occ4.setText("+");
+			if (me.occIndexMax == 3) {
+				occ4.setHidden(false);
+				occ4.show();
+			} else {
+				occ4.setHidden(true);
+			}
+		}
+		
+		if (me.occIndexMax >= 5) {
+			occ5.setText("6");
+			occ5.setHidden(false);
+			occ5.show();
+		} else {
+			occ5.setText("+");
+			if (me.occIndexMax == 4) {
+				occ5.setHidden(false);
+				occ5.show();
+			} else {
+				occ5.setHidden(true);
+			}
+		}
+		
+		if (me.occIndexMax >= 6) {
+			occ6.setText("7");
+			occ6.setHidden(false);
+			occ6.show();
+		} else {
+			occ6.setText("+");
+			if (me.occIndexMax == 5) {
+				occ6.setHidden(false);
+				occ6.show();
+			} else {
+				occ6.setHidden(true);
+			}
+		}
+		
+		if (me.occIndexMax >= 7) {
+			occ7.setText("8");
+			occ7.setHidden(false);
+			occ7.show();
+		} else {
+			occ7.setText("+");
+			if (me.occIndexMax == 6) {
+				occ7.setHidden(false);
+				occ7.show();
+			} else {
+				occ7.setHidden(true);
+			}
+		}
+    },
+    
+    resetOccButtons : function() {
+		var me = this;
+		var occ0 = me.lookupReference('occ0');
+		var deleteOcc = me.lookupReference('deleteOcc');
+    	me.occIndex = 0;
+		me.occIndexMax = 0;
+		me.setOccButtons();
+		occ0.toggle(true);
+		deleteOcc.setHidden(true);
+	},
+	
+	occupationRowValidate : function() {
+		var me = this;
+		
+		var contractUnoinSchedule = me.lookupReference('contractUnoinScheduleCmb');
+		var occupation = me.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
+		var payRate = me.lookupReference('txtPayRate');
+		var rateUnits = me.lookupReference('rateUnitsCmb');
+		var isPayPremiumOT = me.lookupReference('isPayPremiumOTCb');
+		var payPremiumOTBasedOn = me.lookupReference('txtPayPremiumOTBasedOn');
+		var guaranteeDays = me.lookupReference('txtGuaranteeDays');
+		var guaranteeHours = me.lookupReference('txtGuaranteeHours');
+		
+		if (occupation == null) {
+			Helper.showMessage('Error','You must select occupation',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		if (payRate.getRawValue().length < 1 || payRate <= 0) {
+			Helper.showMessage('Error','You must enter a pay rate',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		if (rateUnits.getRawValue().length < 1) {
+			Helper.showMessage('Error','You must select the pay units (H/D/W)',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		
+		if (rateUnits.getValue() == 'H') {
+			if ((contractUnoinSchedule.getValue() != null) 
+					&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayHourlyOnTimeCard'))) {
+				Helper.showMessage('Error','You cannot pay employees as Hourly under this schedule',null,Ext.MessageBox.ERROR);
+				rateUnits.focus();
+				return false;
+			} else {
+				if ((guaranteeDays.getValue() > 0) 
+						&& (contractUnoinSchedule.getValue() != null) 
+						&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayHourlyGuaranteesOnTimeCard'))) {
+					Helper.showMessage('Error','You cannot specify an hourly guarantee under this schedule',null,Ext.MessageBox.ERROR);
+					guaranteeHours.focus();
+					return false;
+				}
+			}
+		}
+		
+		if (rateUnits.getValue() == 'D') {
+			if ((contractUnoinSchedule.getValue() != null) 
+					&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayDailyOnTimeCard'))) {
+				Helper.showMessage('Error','You cannot pay employees as Daily under this schedule',null,Ext.MessageBox.ERROR);
+				rateUnits.focus();
+				return false;
+			}
+		}
+		
+		if (rateUnits.getValue() == 'W') {
+			if ((contractUnoinSchedule.getValue() != null) 
+					&& (contractUnoinSchedule.getSelectedRecord().get('isDisallowPayWeeklyOnTimeCard'))) {
+				Helper.showMessage('Error','You cannot pay employees as Weekly under this schedule',null,Ext.MessageBox.ERROR);
+				rateUnits.focus();
+				return false;
+			}
+		}
+		
+		if (isPayPremiumOT.getValue()) {
+			if (payPremiumOTBasedOn.getRawValue().length < 1) {
+				Helper.showMessage('Error','You must enter Pay Premium OT Based On when Pay Premium OT is checked',null,Ext.MessageBox.ERROR);
+				guaranteeDays.focus();
+				return false;
+			}
+		} else {
+			if ((payPremiumOTBasedOn.getRawValue().length > 0)
+					&& (payPremiumOTBasedOn.getRawValue() > 0)) {
+				Helper.showMessage('Error','You must not enter Pay Premium OT Based On when Pay Premium OT is not checked',null,Ext.MessageBox.ERROR);
+				guaranteeDays.focus();
+				return false;
+			}
+		}
+		
+		if (rateUnits.getValue() == 'W') {
+			if (guaranteeDays.getValue() < 1) {
+				Helper.showMessage('Error','For a weekly rate, you must enter the guaranteed days',null,Ext.MessageBox.ERROR);
+				guaranteeDays.focus();
+				return false;
+			}
+		} else {
+			guaranteeDays.setValue(0);
+		}
+		
+		if (guaranteeHours.getRawValue().length < 1) {
+			Helper.showMessage('Error','You must enter a valid number for guaranteed hours',null,Ext.MessageBox.ERROR);
+			guaranteeHours.focus();
+			return false;
+		}
+		
+		if ((guaranteeHours.getValue() > 24)
+				&& ((rateUnits.getValue() == 'H') || (rateUnits.getValue() == 'D') )) {
+			Helper.showMessage('Error','Must be Weekly when Guaranteed hours greater than 24',null,Ext.MessageBox.ERROR);
+			rateUnits.focus();
+			return false;
+		} else if (((guaranteeHours.getValue() < 1)
+				&& (rateUnits.getValue() != 'H'))) {
+			Helper.showMessage('Error','Must be Hourly when guaranteed hours less than 1',null,Ext.MessageBox.ERROR);
+			rateUnits.focus();
+			return false;
+		}
+		
+		if ((guaranteeHours.getValue() < 24)
+				&& ((rateUnits.getValue() == 'W'))) {
+			Helper.showMessage('Error','Cannot be Weekly when guaranteed hours less than 24',null,Ext.MessageBox.ERROR);
+			rateUnits.focus();
+			return false;
+		}
+		return true;
+	},
+	
+	setFieldValue : function() {
+		if (Helper.isVenueClient()) {
+			this.lookupReference('txtCardNumber').show();
+			this.lookupReference('txtCardNumber').setValue();
+		} else {
+			this.lookupReference('txtCardNumber').hide();
+			this.lookupReference('txtCardNumber').setValue("");
+		}
 	},
 	
     onContractSelect : function(cmb, rec, eOpts) {
@@ -386,7 +809,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			if (clientEmpBtn != undefined) {
 				clientEmpBtn.setDisabled(false);
 			}
-			/*me.modifiedRecords = [];
+			me.modifiedRecords = [];
+			var occ0 = me.lookupReference('occ0');
+	    	var occ1 = me.lookupReference('occ1');
+	    	var occ2 = me.lookupReference('occ2');
+	    	var occ3 = me.lookupReference('occ3');
+	    	var occ4 = me.lookupReference('occ4');
+	    	var occ5 = me.lookupReference('occ5');
+	    	var occ6 = me.lookupReference('occ6');
+	    	var occ7 = me.lookupReference('occ7');
 			var projectEmployeeOccupationStore = me.getStore('occupationListStore');
 			projectEmployeeOccupationStore.getProxy().setExtraParams({
 				projectEmployeeId : selectedRecord.get('projectEmployeeId')
@@ -396,13 +827,27 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				if (success) {
 					Ext.MessageBox.hide();
 					if (records.length > 0) {
-						var rowEditing = me.lookupReference('occupationListGrid').getPlugin('rowediting');
-						rowEditing.cancelEdit();
-
-				        rowEditing.startEdit(0, 0);
+						var occMax = records.length - 1;
+						me.modifiedRecords = records;
+						//populate the occupation list
+						for (var i = 0; i < me.modifiedRecords.length; i++) {
+							me.occIndexMax = occMax;
+							occ0.enable();
+							occ1.enable();
+							occ2.enable();
+							occ3.enable();
+							occ4.enable();
+							occ5.enable();
+							occ6.enable();
+							occ7.enable();
+							me.occIndex=0;
+							me.lookupReference('projectemployeeoccupationform').loadRecord(me.modifiedRecords[i]);
+							me.setOccButtons();
+						
+						}
 					}
 				}
-			});*/
+			});
 		}
 	},
 	
@@ -538,8 +983,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.resetFormFields(this.lookupReference('projectEmployeeForm'));
 		me.initViewModel();
 		me.lookupReference('btnReimbursement').hide();
-		/*me.modifiedRecords = [];
-		me.lookupReference('occupationListGrid').getStore().removeAll();*/
+		me.modifiedRecords = [];
+		me.resetOccButtons();
+		/*me.lookupReference('occupationListGrid').getStore().removeAll();*/
 	},
 	
 	onRefreshBtnClick : function(btn) {
@@ -547,8 +993,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.reloadGrid(this.lookupReference('projectEmployeeGrid'), this.lookupReference('projectEmployeeForm'));
 		me.initViewModel();
 		me.lookupReference('btnReimbursement').hide();
-		/*me.modifiedRecords = [];
-		me.lookupReference('occupationListGrid').getStore().removeAll();*/
+		me.modifiedRecords = [];
+		me.resetOccButtons();
+		/*me.lookupReference('occupationListGrid').getStore().removeAll();*/
 	},
 	
 	onSaveBtnClick : function() {
@@ -563,8 +1010,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
-			/*me.modifiedRecords = [];
-			me.lookupReference('occupationListGrid').getStore().removeAll();*/
+			me.modifiedRecords = [];
+			me.resetOccButtons();
 		}
 	},
 	
@@ -589,14 +1036,25 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			peRecord.isPayPremiumOT = this.lookupReference('cbIsPayPremiumOT').getValue() ? 1 : 0;
 			peRecord.updateDatetime = null;
 			projectEmployeeOccupationDtoList.push(peRecord);
+		}*/
+		var projectEmployeeOccupationDtoList = [];
+		if(me.prevOccupationButton != null && me.modifiedRecords[me.prevOccupationButton] == undefined) {
+			me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
 		}
 		me.modifiedRecords.forEach(function(record){
-			record[0].data.deleted = 1;
-			record[0].data.isPayPremiumOT = record[0].data.isPayPremiumOT ? 1 : 0;
-			record[0].data.updateDatetime = null;
-			projectEmployeeOccupationDtoList.push(record[0].data);
+			record.updateDatetime = null;
+			if (record.deleted == undefined) {
+				record.deleted = 0;
+			}
+			if (record.updateCount == '') {
+				record.updateCount = 0;
+			}
+			if (record.projectEmployeeOccupationId == '') {
+				record.projectEmployeeOccupationId = 0;
+			}
+			projectEmployeeOccupationDtoList.push(record);
 		});
-		formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;*/
+		formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
 		return formValues;
 	},
 	

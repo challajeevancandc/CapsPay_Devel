@@ -66,48 +66,57 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 													{
 														xtype : 'label',
 														margin : '0 0 0 10',
+														reference : 'lblIsPayPremiumOT',
 														html : '<br>Pay Prem. OT',
 														width : 75
 													},
 													{
 														xtype : 'label',
 														margin : '0 0 0 10',
+														reference : 'lblPayPremiumOTBasedOn',
 														html : 'Ot Premium Based on (hrs)',
 														labelWidth : 200,
 														width : 72
 													}, {
 														xtype : 'label',
 														margin : '0 0 0 10',
+														reference : 'lblHourlyPay',
 														html : '<br><br>Hourly Pay',
 														width : 72
 													},{
 														xtype : 'label',
 														margin : '0 0 0 10',
+														reference : 'lblHourlyOTRate',
 														html : '<br>Scale OT Rate',
 														width : 72
 													},{
 														xtype : 'label',
 														margin : '0 0 0 10',
+														reference : 'lblGtyDays',
 														html : '<br><br>Gty Days',
 														width : 70
 													},{
 														xtype : 'label',
 														margin : '0 0 0 10',
+														reference : 'lblGtyHours',
 														html : '<br><br>Gty Hours',
 														width : 70
 													},{
 														xtype : 'label',
 														margin : '0 0 0 10',
+														reference : 'lblProdFee',
 														html : '<br><br>Prod Fee',
 														width : 70
 													},{
 														xtype : 'label',
 														margin : '0 0 0 10',
+														reference : 'lblProdFeeUnits',
 														html : '<br><br>Units',
 														width : 55
 													}, {
 														xtype : 'label',
 														margin : '0 0 0 10',
+														reference : 'lblProdFeeCap',
 														html : '<br>Prod Fee Cap',
 														width : 70
 													} ]
@@ -127,12 +136,50 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														width : 90
 													},
 													{
+														xtype : 'hiddenfield',
+														fieldLabel : 'ProjectEmployeeOccupation Id',
+														name : 'projectEmployeeOccupationId'
+													},
+													{
+														xtype : 'hiddenfield',
+														fieldLabel : 'projectEmployee Id',
+														name : 'projectEmployeeId'
+													},
+													{
+														xtype : 'hiddenfield',
+														fieldLabel : 'updateCount',
+														name : 'updateCount'
+													},
+													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : '',
 														labelWidth : 130,
 														width : 130,
-														name : 'contractUnionScheduleOccupationId'
-														
+														triggerAction : 'all',
+														bind : {
+															store : '{contractUnionScheduleOccupationComboListByScheduleId}'
+														},
+														listConfig : {
+															minWidth : 350
+														},
+														valueField : 'contractUnionScheduleOccupationId',
+														displayField : 'occupationCode',
+														tpl : Ext.create(
+																		'Ext.XTemplate',
+																		'<tpl for=".">',
+																		'<div class="x-boundlist-item">',
+																		'{occupationCode} - {description}',
+																		'</div>',
+																		'</tpl>'),
+														queryMode : 'local',
+														reference : 'contractUnoinScheduleOccupationCmb',
+														forceSelection : true,
+														allowBlank : false,
+														name : 'contractUnionScheduleOccupationId',
+														listeners : {
+															select : 'onContractUnionLocalScheduleOccupationSelect'
+														}														
 													},
 													{
 														xtype : 'customnumberfield',
@@ -142,6 +189,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														maxLength : 20,
 														fieldLabel : '',
 														width : 72,
+														allowBlank : false,
+														reference : 'txtPayRate',
 														name : 'payRate'
 													},
 													{
@@ -152,13 +201,26 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														queryMode : 'local',
 														forceSelection : true,
 														width : 55,
-														name : 'rateUnits'
+														bind : {
+															store : '{payFreqList}'
+														},
+														valueField : 'payFreq',
+														displayField : 'payFreq',
+														allowBlank : false,
+														reference : 'rateUnitsCmb',
+														name : 'rateUnits',
+														listeners : {
+															select : 'onRateUnitSelect'
+														}
 													},
 													{
 														xtype : 'checkbox',
 														margin : '0 0 0 10',
 														fieldLabel : '',
 														width : 75,
+														inputValue : 1,
+														uncheckedValue : 0,
+														reference : 'isPayPremiumOTCb',
 														name : 'isPayPremiumOT'
 													},
 													{
@@ -169,6 +231,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														maxValue : 9999999,
 														decimalPrecision : 6,
 														maxLength : 20,
+														reference : 'txtPayPremiumOTBasedOn',
 														name : 'payPremiumOTBasedOn'
 													},
 													{
@@ -179,6 +242,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														maxValue : 9999999,
 														decimalPrecision : 6,
 														maxLength : 20,
+														reference : 'txtHourlyPayRate',
 														name : 'hourlyPayRate'
 													},
 													{
@@ -189,6 +253,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														maxValue : 9999999,
 														decimalPrecision : 6,
 														maxLength : 20,
+														reference : 'txtHourlyOTRate',
 														name : 'hourlyOTRate'
 													},
 													{
@@ -198,6 +263,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														width : 70,
 														maxValue : 7,
 														maxLength : 1,
+														decimalPrecision : 0,
+														reference : 'txtGuaranteeDays',
 														name : 'guaranteeDays'
 													},
 													{
@@ -207,6 +274,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														width : 70,
 														maxValue : 99,
 														maxLength : 6,
+														reference : 'txtGuaranteeHours',
 														name : 'guaranteeHours'
 													},
 													{
@@ -217,6 +285,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														maxLength : 20,
 														fieldLabel : '',
 														width : 70,
+														reference : 'txtProductionFee',
 														name : 'productionFee'
 													},
 													{
@@ -227,6 +296,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														queryMode : 'local',
 														forceSelection : true,
 														width : 55,
+														bind : {
+															store : '{payFreqList}'
+														},
+														valueField : 'payFreq',
+														displayField : 'payFreq',
+														reference : 'productionFeeUnitsCmb',
 														name : 'productionFeeUnits'
 													},
 													{
@@ -237,6 +312,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														maxLength : 20,
 														fieldLabel : '',
 														width : 70,
+														reference : 'txtProductionFeeCap',
 														name : 'productionFeeCap'
 													}]
 										},
@@ -269,18 +345,21 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														maxLength : 20,
 														fieldLabel : '',
 														width : 72,
+														reference : 'txtDistantPayRate',
 														name : 'distantPayRate'
 													},
 													{
 														xtype : 'displayfield',
 														margin : '0 0 0 10',
 														fieldLabel : '',
+														reference : 'hiddenRateUnits',
 														labelStyle : 'visibility:hidden;',
 														width : 55
 													},
 													{
 														xtype : 'displayfield',
 														margin : '0 0 0 10',
+														reference : 'hiddenPayPremiumOT',
 														labelStyle : 'visibility:hidden;',
 														fieldLabel : '',
 														width : 75
@@ -293,6 +372,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														maxValue : 9999999,
 														decimalPrecision : 6,
 														maxLength : 20,
+														reference : 'txtDistantPayPremiumOTBasedOn',
 														name : 'distantPayPremiumOTBasedOn'
 													},
 													{
@@ -303,6 +383,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														maxValue : 9999999,
 														decimalPrecision : 6,
 														maxLength : 20,
+														reference : 'txtDistantHourlyPayRate',
 														name : 'distantHourlyPayRate'
 													},
 													{
@@ -313,6 +394,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														maxValue : 9999999,
 														decimalPrecision : 6,
 														maxLength : 20,
+														reference : 'txtDistantHourlyOTRate',
 														name : 'distantHourlyOTRate'
 													},
 													{
@@ -322,6 +404,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														width : 70,
 														maxValue : 7,
 														maxLength : 1,
+														decimalPrecision : 0,
+														reference : 'txtDistantGuaranteeDays',
 														name : 'distantGuaranteeDays'
 													},
 													{
@@ -331,6 +415,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														width : 70,
 														maxValue : 99,
 														maxLength : 6,
+														reference : 'txtDistantGuaranteeHours',
 														name : 'distantGuaranteeHours'
 													},
 													{
@@ -340,6 +425,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														width : 70,
 														maxValue : 9999999,
 														maxLength : 20,
+														reference : 'txtDistantProductionFee',
 														name : 'distantProductionFee'
 													},
 													{
@@ -356,6 +442,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														width : 70,
 														maxValue : 9999999,
 														maxLength : 20,
+														reference : 'txtDistantProductionFeeCap',
 														name : 'distantProductionFeeCap'
 													}]
 										}

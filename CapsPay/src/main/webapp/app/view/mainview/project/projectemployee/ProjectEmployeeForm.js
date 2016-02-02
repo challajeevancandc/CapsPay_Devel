@@ -294,79 +294,98 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								xtype : 'button',
 								reference  : 'occ0',
 								text : '1',
+								value : 0,
+								pressed: true,
+			                    enableToggle: true,
 								listeners : {
-									click : 'onOccBtnClick'
+									click : 'onOcc0BtnClick'
 								}
 							}, {
 								xtype : 'button',
 								text : '+',
+								value : 1,
 								reference  : 'occ1',
+//								pressed: true,
+			                    enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
-									click : 'onOccBtnClick'
+									click : 'onOcc1BtnClick'
 								}
 							}, {
 								xtype : 'button',
 								text : '+',
+								value : 2,
 								reference  : 'occ2',
 								hidden : true,
+								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
-									click : 'onOccBtnClick'
+									click : 'onOcc2BtnClick'
 								}
 							}, {
 								xtype : 'button',
 								text : '+',
+								value : 3,
 								reference  : 'occ3',
 								hidden : true,
+								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
-									click : 'onOccBtnClick'
+									click : 'onOcc3BtnClick'
 								}
 							}, {
 								xtype : 'button',
 								text : '+',
+								value : 4,
 								reference  : 'occ4',
 								hidden : true,
+								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
-									click : 'onOccBtnClick'
+									click : 'onOcc4BtnClick'
 								}
 							}, {
 								xtype : 'button',
 								text : '+',
+								value : 5,
 								reference  : 'occ5',
 								hidden : true,
+								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
-									click : 'onOccBtnClick'
+									click : 'onOcc5BtnClick'
 								}
 							}, {
 								xtype : 'button',
 								text : '+',
+								value : 6,
 								reference  : 'occ6',
 								hidden : true,
+								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
-									click : 'onOccBtnClick'
+									click : 'onOcc6BtnClick'
 								}
 							}, {
 								xtype : 'button',
 								text : '+',
+								value : 7,
 								reference  : 'occ7',
 								hidden : true,
+								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
-									click : 'onOccBtnClick'
+									click : 'onOcc7BtnClick'
 								}
 							}, {
 								xtype : 'button',
 								text : 'Delete Occ',
 								reference  : 'deleteOcc',
 								hidden : true,
+								value : 'occDelete',
 								margin : '0 0 0 15',
 								listeners : {
-									click : 'onOccBtnClick'
+									click : 'onDeleteOccBtnClick'
 								}
 							} ]
 						},
