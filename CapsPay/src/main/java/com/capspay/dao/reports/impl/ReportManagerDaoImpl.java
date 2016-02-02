@@ -23,7 +23,7 @@ public class ReportManagerDaoImpl implements ReportManagerDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ReportManagerDto> getReportManagerList(Integer userId, String reportInterval, String searchOptional, String searchText, String reportType, String programType) {
+	public List<ReportManagerDto> getReportManagerList(Integer userId, String reportInterval, String searchOptional, Integer basedOnId, String reportType, Integer programType) {
 		logger.info("ReportManagerDaoImpl -> getReportManagerList");
 		List<ReportManagerDto> reportManagerList = new ArrayList<ReportManagerDto>();
 		try {
@@ -31,12 +31,12 @@ public class ReportManagerDaoImpl implements ReportManagerDao {
 			Map<String, Object> parameterMap = new HashMap<String, Object>();
 			parameterMap.put("userId", userId);
 			parameterMap.put("reportInterval", reportInterval);
-			parameterMap.put("searchOptional", searchOptional);
-			parameterMap.put("searchText", searchText);
+			parameterMap.put("searchOptional", searchOptional.equals(" ") ? "Automatic" : searchOptional);
+			parameterMap.put("basedOnId", basedOnId);
 			parameterMap.put("reportType", reportType);
 			parameterMap.put("programType", programType);
 			
-			reportManagerList = sessionTemplate.selectList("reportManagerSqlMap.getReportManagerList",parameterMap);
+			reportManagerList = sessionTemplate.selectList("reportManagerSqlMap.getReportManagerList", parameterMap);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

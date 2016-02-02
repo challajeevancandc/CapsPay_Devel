@@ -11,10 +11,6 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerController'
     
     onRefreshBtnClick : function(btn) {
 			var me = this;
-/*			me.lookupReference('gridReportIntervalCmb').clearValue();
-			me.lookupReference('gridSearchOptionCmb').clearValue();*/
-/*			me.lookupReference('gridReportTypesCmb').clearValue();
-			me.lookupReference('gridProgramTypesCmb').clearValue();*/
 			me.fetchReportManagerList();
 		
 			/*me.lookupReference('preInvoiceAuditForm').reset();*/
@@ -23,11 +19,11 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerController'
 			var me = this;
 			var userId = Helper.getLoginUserId();
 
-			var reportInterval = me.lookupReference('gridReportIntervalCmb').getRawValue();
+			var reportInterval = me.lookupReference('gridReportIntervalCmb').getValue();
 			var searchOptional = me.lookupReference('gridSearchOptionCmb').getRawValue();
 			var searchText = me.lookupReference('searchrfeild').getValue();
 			var reportType = me.lookupReference('gridReportTypesCmb').getRawValue();
-			var programTypes = me.lookupReference('gridProgramTypesCmb').getRawValue();
+			var programTypes = me.lookupReference('gridProgramTypesCmb').getValue();
 			
 			var reportManagerListStore = me.getStore('reportManagerList');
 			if (userId > 0) {
