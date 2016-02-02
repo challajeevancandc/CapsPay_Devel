@@ -1,16 +1,11 @@
-DROP PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list]
-
-GO
-
 SET ANSI_NULLS ON
-
 GO
 
 SET QUOTED_IDENTIFIER ON
-
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list] (@p_client_id                 INT,
+
+ALTER PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list] (@p_client_id                 INT,
                                                                   @p_project_id                INT,
                                                                   @p_batch_id                  BIGINT,
                                                                   @p_is_check_payment_type     INT,
@@ -71,25 +66,25 @@ AS
                               AND (@p_show_all_batches = 1
                                     OR pb.batch_id = @p_batch_id))
           SELECT           DISTINCT
-                           emp_m.last_name,
-                           emp_m.first_name,
-                           emp_m.ssn,
-                           proj.proj_name,
-                           pb.batch_id,
-                           tcd.work_start_date,
-                           sched_occ.[description] AS occ_description,
-                           tcg.pay_type,
-                           tcg.tk1_val,
-                           tcd.client_prod_job_num_id,
-                           tcg.g_hours,
-                           tcg.g_calc_pay_rate,
-                           tcg.g_gross,
-                           tcg.Timecard_Header_Id,
-                           iif(tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0) AS is_adjustment,
-                           pb.batch_status,                           
-                           NULL AS rec_count,
-                           'details' AS detail_type
-          INTO             #tmp_pre_result
+                           emp_m.last_name AS lastName,														
+                           emp_m.first_name AS firstName,														
+                           emp_m.ssn AS ssn,
+                           proj.proj_name AS projectName,
+                           pb.batch_id AS batchId,
+                           tcd.work_start_date AS workStartDate,
+                           sched_occ.[description] AS performanceType,
+                           tcg.pay_type AS paymentType,
+                           tcg.tk1_val AS costCode,
+                           tcd.client_prod_job_num_id AS clientProjectJobNumber,
+                           tcg.g_hours   AS payUnits,
+                           tcg.g_calc_pay_rate AS payRate,
+                           tcg.g_gross AS payAmount,
+                           tcg.Timecard_Header_Id AS timecardHeaderId,
+                           IIF(tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0)  AS isAdjustment,
+                           pb.batch_status AS batchStatus,
+                           NULL AS totalCount,																
+                           'details' AS detailType															
+          INTO             #tmp_pre_result																	
           FROM             CapsPay.tc_timecard_header tch
           INNER JOIN       CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                           AND tcd.is_deleted = 0
@@ -135,38 +130,40 @@ AS
           INTO   #tmp_result
           FROM   #tmp_pre_result
           ORDER            BY
-                    last_name,
-                    first_name,
-                    work_start_date,
-                    pay_type_id,
-                    batch_id OFFSET @p_pageoffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
+                    lastName,
+                    firstName,
+                    workStartDate,
+                    batchId OFFSET @p_pageoffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
 
           INSERT INTO #tmp_result
-          SELECT '' AS last_name,
-                 '' AS first_name,
-                 '' AS ssn,
-                 NULL AS proj_name,
-                 NULL AS batch_id,
-                 NULL AS work_start_date,
-                 NULL AS occ_description,
-                 NULL AS pay_type,
-                 NULL AS tk1_val,
-                 NULL AS client_prod_job_num_id,
-                 NULL AS g_hours,
-                 NULL AS g_calc_pay_rate,
-                 NULL AS g_gross,
-                 NULL AS Timecard_Header_Id,
-                 0 AS is_adjustment,
-                 NULL AS batch_status,
-                 NULL AS pay_type_id,
-                 COUNT(*) AS rec_count,
-                 'Totals' AS detail_type
+          SELECT ''	  AS lastName,
+                 ''	  AS firstName,
+                 ''	  AS ssn,
+                 NULL AS projectName,
+                 NULL AS batchId,
+                 NULL AS workStartDate,
+                 NULL AS performanceType,
+                 NULL AS paymentType,
+                 NULL AS costCode,
+                 NULL AS clientProjectJobNumber,
+                 NULL AS payUnits,
+                 NULL AS payRate,
+                 NULL AS payAmount,
+                 NULL AS timecardHeaderId,
+                 0	  AS isAdjustment,
+                 NULL AS batchStatus,
+                 COUNT(*) AS totalCount,
+                 'Totals' AS detailType
           FROM   #tmp_pre_result
 
 		SELECT * FROM #tmp_result
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END 
+
+GO
+
+
