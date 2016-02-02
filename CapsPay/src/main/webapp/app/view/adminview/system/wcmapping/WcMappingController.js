@@ -9,12 +9,16 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
     alias: 'controller.system-wcmapping-viewctrl',
     
     onContractTypeSelect:function(cmb,rec,eOpts) {
+    	debugger;
     	var me = this;
 		me.lookupReference('wcMappingForm').reset();
-		me.getStore('systemWcMappingList').removeAll();
+		me.getStore('systemWcTypeList').removeAll();
     	var store = me.getStore('systemWcTypeList');    	
     	//reload records based upon id selection
-    	Helper.getStoreRecordsBasedUponId(store,cmb);	 	
+    	store.getProxy().setExtraParams({
+			'contractType' : cmb.getValue()
+		});
+    	store.load();
     },
     
     onWorkCompTypeSelect:function(cmb,rec,eOpts) {

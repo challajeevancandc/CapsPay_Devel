@@ -95,12 +95,6 @@ Ext
 							flex : 1,
 							hidden : true
 						}, {
-							text : 'Contract Type',
-							dataIndex : 'contractType',
-							minWidth : 100,
-							flex : 1,
-							hidden : true
-						}, {
 							text : 'WcType Id',
 							dataIndex : 'workersCompensationId',
 							minWidth : 150,
