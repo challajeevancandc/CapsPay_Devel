@@ -38,7 +38,8 @@ public class DuplicatePaymentDaoImpl implements DuplicatePaymentDao {
 		parameter.put("workStartDateTo", workStartDateTo);
 		parameter.put("startIndex", startIndex);
 		parameter.put("pageSize", pageSize);
-		return sessionTemplate.selectList("duplicatePaymentSqlMap.getDuplicatePaymentList", parameter);
+		List<DuplicatePaymentDto>  list = sessionTemplate.selectList("duplicatePaymentSqlMap.getDuplicatePaymentList", parameter);
+		return list;
 	}
 
 }

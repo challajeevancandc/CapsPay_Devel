@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsMod
 			remoteSort : false,
 			pageSize : 100,//Helper.getDefaultPageSize(),
 			startIndex : 0,
-			remoteFilter : true,
+			remoteFilter : false,
 			proxy : {
 				type : 'ajax',
 				url : 'duplicatePaymentController/getDuplicatePaymentList',
@@ -36,5 +36,4 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsMod
 			}
 		}
 	}
-   
 });

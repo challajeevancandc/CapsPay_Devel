@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.inquiry.DuplicatePaymentDto;
 import com.capspay.service.inquiry.DuplicatePaymentService;
+import com.capspay.utils.ResponseList;
 
 @RestController
 public class DuplicatePaymentController {
@@ -22,9 +23,16 @@ public class DuplicatePaymentController {
 	private DuplicatePaymentService duplicatePaymentService;
 	
 	@RequestMapping(value = "/duplicatePaymentController/getDuplicatePaymentList", method = RequestMethod.GET)
-	public @ResponseBody List<DuplicatePaymentDto> getDuplicatePaymentList(Integer clientId, Integer projectId, Long batchId, Integer isCheckPaymentType, Integer isShowAllBatches, Integer isCheckPerformanceType, Integer isCheckCostCode, Integer isCheckCpjn, Integer isShowAllProjects, String workStartDateFrom, String workStartDateTo, Integer startIndex, Integer pageSize) throws Exception {
+	public @ResponseBody ResponseList<List<DuplicatePaymentDto>> getDuplicatePaymentList(Integer clientId, Integer projectId, Long batchId, Integer isCheckPaymentType, Integer isShowAllBatches, Integer isCheckPerformanceType, Integer isCheckCostCode, Integer isCheckCpjn, Integer isShowAllProjects, String workStartDateFrom, String workStartDateTo, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("DuplicatePaymentController -> getDuplicatePaymentList");
-		return this.duplicatePaymentService.getDuplicatePaymentList(clientId, projectId, batchId, isCheckPaymentType, isShowAllBatches, isCheckPerformanceType, isCheckCostCode, isCheckCpjn, isShowAllProjects, workStartDateFrom, workStartDateTo, startIndex, pageSize);
+		DuplicatePaymentDto duplicatePaymentDto = new DuplicatePaymentDto();
+		Integer totalRecords = 0;
+		List<DuplicatePaymentDto> duplicatePaymentList = this.duplicatePaymentService.getDuplicatePaymentList(clientId, projectId, batchId, isCheckPaymentType, isShowAllBatches, isCheckPerformanceType, isCheckCostCode, isCheckCpjn, isShowAllProjects, workStartDateFrom, workStartDateTo, startIndex, pageSize);
+		duplicatePaymentDto = duplicatePaymentList.get(0);
+		duplicatePaymentList.remove(0);
+		totalRecords = duplicatePaymentDto.getTotalCount();
+		ResponseList<List<DuplicatePaymentDto>> responseDuplicatePaymentList = new ResponseList<List<DuplicatePaymentDto>>(duplicatePaymentList, totalRecords, true);
+		return responseDuplicatePaymentList;
 	}
 
 	public void setDuplicatePaymentService(DuplicatePaymentService duplicatePaymentService) {

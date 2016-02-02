@@ -21,10 +21,11 @@ public class DuplicatePaymentDto implements Serializable {
 	private BigDecimal payUnits;
 	private BigDecimal payRate;
 	private BigDecimal payAmount;
-	private Long timecardHeaderId; // paycardId
+	private Long timecardHeaderId;
 	private Integer isAdjustment;
 	private Integer isCheckNumbersAssigned;
 	private String batchStatus;
+	private Integer totalCount;
 
 	public String getLastName() {
 		return lastName;
@@ -160,6 +161,14 @@ public class DuplicatePaymentDto implements Serializable {
 
 	public void setBatchStatus(String batchStatus) {
 		this.batchStatus = batchStatus;
+	}
+
+	public Integer getTotalCount() {
+		return totalCount;
+	}
+
+	public void setTotalCount(Integer totalCount) {
+		this.totalCount = totalCount;
 	}
 
 }

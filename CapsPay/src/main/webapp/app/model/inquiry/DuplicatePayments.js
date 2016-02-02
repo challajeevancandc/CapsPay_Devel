@@ -34,7 +34,10 @@ Ext.define('CapsPay.model.inquiry.DuplicatePayments', {
 			},
 			{
 				name : 'workStartDate',
-				type : 'date'
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.workStartDate), Helper.getDefaultDateFormat());
+				}
 			},
 			{
 				name : 'performanceType',
@@ -54,7 +57,7 @@ Ext.define('CapsPay.model.inquiry.DuplicatePayments', {
 			},
 			{
 				name : 'payUnits',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'payRate',
