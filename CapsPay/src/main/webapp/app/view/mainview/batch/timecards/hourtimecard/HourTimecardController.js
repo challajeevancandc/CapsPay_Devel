@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					            'CapsPay.model.timecard.PayType',
 					            'CapsPay.model.timecard.HourTimecard'
 					            ],
+					//timecardController : null,            
 					currentClientData : null,
 					currentProjectData : null,
 					loginData : null,
@@ -21,12 +22,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					isNew : false,
 					isEnableFringes : false,
 					payTypeInformation : null,
+					timecardHeaderId : null,
 					
 					loadHourcard : function(timecardHeaderId, hourcardController) {
 						var me = hourcardController;
 						 var storeObject = Helper.getStoreObject('hourTimecardController/getTimecardHeaderDetail', 'CapsPay.model.timecard.HourTimecard', {'timecardHeaderId' : timecardHeaderId}, false);
                          storeObject.load(function(records, operation, success) {
                                  if(success) {
+                                	 Ext.MessageBox.hide();
                                      var hourcardDetail = Ext.decode(operation._response.responseText);
                                      if(hourcardDetail != undefined) {
                                      	if(hourcardDetail.hourTimecardGrossList != null) {
@@ -108,46 +111,50 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					
 					getHourTimecardFromBatch : function(type) {
 						var me = this;
-						Helper.showProgressWin('Loading...','Please wait...');
-						/*var timecardsView = Ext.ComponentQuery.query('batch-timecard')[0];
-						var timecardController = timecardsView.getController();
-						timecardsGrid = timecardController.lookupReference('timecardGrid');
-						var selectedTimecard = timecardsGrid.getSelection()[0];
-						me.hourcardHeaderDetail = selectedTimecard.getData();*/
-						var requestParams = {
-							'batchId' : Helper.getBatchId(),
-							'timecardHeaderId' :  me.hourcardHeaderDetail != null ? me.hourcardHeaderDetail.timecardHeaderId : 0,
-							'lastName' : me.hourcardHeaderDetail != null ? me.hourcardHeaderDetail.lastName : '',
-							'firstName' :  me.hourcardHeaderDetail != null ? me.hourcardHeaderDetail.firstName : '',
-							'ssn' : me.hourcardHeaderDetail != null ? me.hourcardHeaderDetail.ssn : '',
-							'startOfWeek' : me.hourcardHeaderDetail != null ? me.hourcardHeaderDetail.workStartWeek : me.lookupReference('startOfWeekField').getValue(),
-							'type' : type
-						};
-						var storeObject = Helper.getStoreObject('hourTimecardController/getHourTimecardFromBatch', 'CapsPay.model.timecard.HourTimecard', requestParams, false);
-                        storeObject.load(function(records, operation, success) {
-                                if(success) {
-                                    var hourcardDetail = Ext.decode(operation._response.responseText);
-                                    me.hourcardHeaderDetail = hourcardDetail;
-                                    if(hourcardDetail.message != "") {
-                                    	Ext.MessageBox.hide();
-    									Helper.showMessage("Error", hourcardDetail.message, null , Ext.MessageBox.ERROR);
-    								} else {
-    									 if(hourcardDetail != undefined) {
-	                                    	if(hourcardDetail.hourTimecardGrossList != null) {
-	                                    		//hourcrad gross list
-	                                    		me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
-	                                    		me.setTotals(me.lookupReference('hourcardGrid').getStore());
-	                                       } else {
-	                                    	   me.lookupReference('hourcardGrid').getStore().removeAll();
-	                                       }
-		                                       me.loadDetail(hourcardDetail);      	
-    		                             }
-    									 Ext.MessageBox.hide();
-    								}
-    								
-	                           }
-			               });
-						
+                       //load hourtimecard from timecard List screen
+                       var timecardsView = Ext.ComponentQuery.query('batch-timecard')[0];
+					   var timecardController = timecardsView.getController();
+					   var timecardsGrid = timecardController.lookupReference('timecardGrid');
+					   var timecardListStore = timecardsGrid.getStore();
+					   var selectedTimecard = me.timecardHeaderId != null ? timecardListStore.findRecord('timecardHeaderId',me.timecardHeaderId) : timecardsGrid.getSelection()[0];
+					   // create store for filters hourcard list
+					   var hourcardListStore = Ext.create('Ext.data.Store');
+					   Ext.apply(hourcardListStore.data, timecardListStore.data);
+					   hourcardListStore.filter('timecardType', 'HRC');
+					   if(selectedTimecard != undefined) {
+						   var isHourcardInCurrentPage = false;
+						   var recordIndex = hourcardListStore.findExact('timecardHeaderId', selectedTimecard.get('timecardHeaderId'));
+						   if(type == 'next') {
+							   if(hourcardListStore.getAt(recordIndex + 1) != undefined) {
+								   me.timecardHeaderId = hourcardListStore.getAt(recordIndex +1).get('timecardHeaderId');
+								   isHourcardInCurrentPage = true;
+							   }
+						   } else if(type == 'prev') {
+							   if(hourcardListStore.getAt(recordIndex - 1) != undefined) {
+								   me.timecardHeaderId = hourcardListStore.getAt(recordIndex - 1).get('timecardHeaderId');
+								   isHourcardInCurrentPage = true;
+							   }
+						   } else if(type == 'first') {
+							   isHourcardInCurrentPage = true;
+							   me.timecardHeaderId = hourcardListStore.first().get('timecardHeaderId');
+						   } else if(type == 'last') {
+							   isHourcardInCurrentPage = true;
+							   me.timecardHeaderId = hourcardListStore.last().get('timecardHeaderId');
+						   }
+						   if(!isHourcardInCurrentPage) {
+							   Helper.showMessage('Information', 'There is no hourcard in current timecard page, goto next page by clicking next button in timecards screen.', null, Ext.MessageBox.INFO);
+							   return ; 
+						   }
+					   } else {
+						   Helper.showMessage('Information', 'Please select any timecard from timecard screen.', null, Ext.MessageBox.INFO);
+						   me.timecardHeaderId = null;
+						   return ;
+					   }
+					   //load hourcard detail
+					   if(me.timecardHeaderId != null) {
+						   Helper.showProgressWin('Loading...','Please wait...');
+						   me.loadHourcard( me.timecardHeaderId, me);
+					   }
 					},
 					onPrevBtnClick : function() {
 						var me = this;
