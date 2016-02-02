@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="reportSqlMap">
+    <select id="getReportById" parameterType ="java.lang.int" resultType="com.capspay.dto.reports.ReportComboDto">		
+ 		SELECT
+ 			report_id AS reportId,
+			report_code AS reportCode,
+			report_name AS reportName,
+			is_kodak_report AS isKodakReport,
+			is_usercol AS isUserColumn,
+			is_exportpdf AS isExportPdf,
+			export_dir AS exportDirectory,
+			is_crystal AS isCrystal,
+			file_name AS fileName,
+			is_database_connection AS isDatabaseConnection,
+			report_formats AS reportFormats,
+			sproc AS storeProcedureName,
+			is_generic_disk_export AS isGenericDiskExport,
+			update_count AS updateCount,
+			updated_by AS updateUser,
+			updated_on AS updateDatetime,
+			is_deleted AS deleted
+ 		FROM capspay.rp_report 
+ 		WHERE is_deleted = 0 
+ 		AND report_id = #{reportId}
+    </select>
+
+	<select id="getChildReportById" parameterType ="java.lang.int" resultType="com.capspay.dto.reports.ReportComboDto">		
+ 		SELECT
+ 			chRpt.report_id AS reportId,
+			chRpt.report_code AS reportCode,
+			chRpt.report_name AS reportName,
+			chRpt.is_kodak_report AS isKodakReport,
+			chRpt.is_usercol AS isUserColumn,
+			chRpt.is_exportpdf AS isExportPdf,
+			chRpt.export_dir AS exportDirectory,
+			chRpt.is_crystal AS isCrystal,
+			chRpt.file_name AS fileName,
+			chRpt.is_database_connection AS isDatabaseConnection,
+			chRpt.report_formats AS reportFormats,
+			chRpt.sproc AS storeProcedureName,
+			chRpt.is_generic_disk_export AS isGenericDiskExport,
+			chRpt.update_count AS updateCount,
+			chRpt.updated_by AS updateUser,
+			chRpt.updated_on AS updateDatetime,
+			chRpt.is_deleted AS deleted
+ 		FROM capspay.rp_report chRpt
+ 		INNER JOIN capspay.rp_report rpt ON chRpt.report_code = rpt.child_report_code 
+ 		WHERE is_deleted = 0 
+ 		AND rpt.report_id = #{reportId}
+    </select>
+    
+    <select id="getClientDiskReport" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ReportComboDto">
+		EXEC usp_getclientdiskreport #{reportId:varchar}, #{invoiceNum:varchar}, #{eorId:varchar};
+	</select>
+</mapper>

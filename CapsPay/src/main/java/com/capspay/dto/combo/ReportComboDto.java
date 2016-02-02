@@ -32,9 +32,13 @@ public class ReportComboDto implements Serializable {
 	
 	private String fileName;
 	
+	private Integer isDatabaseConnection;
+	
 	private String reportFormats;
 	
 	private String storeProcedureName;
+	
+	private Integer isGenericDiskExport;
 	
 	private Integer updateCount;
 	
@@ -45,6 +49,10 @@ public class ReportComboDto implements Serializable {
 	private String userId;
 	
 	private Integer deleted;
+	
+	private boolean child;
+	
+	private boolean diskExport = false;
 
 	public Integer getReportId() {
 		return reportId;
@@ -118,6 +126,14 @@ public class ReportComboDto implements Serializable {
 		this.fileName = fileName;
 	}
 
+	public Integer getIsDatabaseConnection() {
+		return isDatabaseConnection;
+	}
+
+	public void setIsDatabaseConnection(Integer isDatabaseConnection) {
+		this.isDatabaseConnection = isDatabaseConnection;
+	}
+
 	public String getReportFormats() {
 		return reportFormats;
 	}
@@ -132,6 +148,14 @@ public class ReportComboDto implements Serializable {
 
 	public void setStoreProcedureName(String storeProcedureName) {
 		this.storeProcedureName = storeProcedureName;
+	}
+
+	public Integer getIsGenericDiskExport() {
+		return isGenericDiskExport;
+	}
+
+	public void setIsGenericDiskExport(Integer isGenericDiskExport) {
+		this.isGenericDiskExport = isGenericDiskExport;
 	}
 
 	public Integer getUpdateCount() {
@@ -172,6 +196,22 @@ public class ReportComboDto implements Serializable {
 
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
+	}
+
+	public boolean isChild() {
+		return child;
+	}
+
+	public void setChild(boolean child) {
+		this.child = child;
+	}
+
+	public boolean isDiskExport() {
+		return diskExport;
+	}
+
+	public void setDiskExport(boolean diskExport) {
+		this.diskExport = diskExport;
 	}
 
 }
