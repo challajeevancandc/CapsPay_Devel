@@ -155,15 +155,28 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments',
 							listeners : {
 								click : 'onCSVBtnClick'
 							}
+						}, {
+							xtype : 'button',
+							text : 'Clear Filter',
+							cls : 'tbLblCls',
+							margin : '0 0 0 10',
+							iconCls : 'clearFilter-icon',
+							iconAlign : 'left',
+							scale : 'small',
+							disabled : true,
+							listeners : {
+								click : 'onClearFilterBtnClick'
+							}
 						} ]
 					}, {
 						xtype : 'customgrid',
 						region : 'center',
 						reference : 'duplicatePaymentsGrid',
+						enablePaging : {storeName : '{duplicatePaymentsList}'},
 						titleText : 'Duplicate Payment Inquiry',
 						columns : [ {
 							xtype : 'rownumberer',
-							minWidth : 40
+							minWidth : 60
 						}, {
 							text : 'Pay Card Id',
 							dataIndex : 'timecardHeaderId',
@@ -212,14 +225,17 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments',
 						}, {
 							text : 'Units',
 							dataIndex : 'payUnits',
+							renderer : Ext.util.Format.numberRenderer('0.00'),
 							minWidth : 35
 						}, {
 							text : 'Pay Rate',
 							dataIndex : 'payRate',
+							renderer : Ext.util.Format.numberRenderer('0.000000'),
 							minWidth : 40
 						}, {
 							text : 'Pay Amount',
 							dataIndex : 'payAmount',
+							renderer : Ext.util.Format.numberRenderer('0.00'),
 							minWidth : 80
 						}, {
 							text : 'Is Adjustment',

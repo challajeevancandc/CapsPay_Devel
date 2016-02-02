@@ -1,8 +1,11 @@
+/****** Object:  StoredProcedure [CapsPay].[usp_duplicate_payments_inquiry_list]    Script Date: 2/2/2016 7:55:15 PM ******/
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
+
+
 
 
 ALTER PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list] (@p_client_id                 INT,
@@ -72,7 +75,7 @@ AS
                            proj.proj_name AS projectName,
                            pb.batch_id AS batchId,
                            tcd.work_start_date AS workStartDate,
-                           sched_occ.[description] AS performanceType,
+					  CONCAT(sched_occ.occ_code, '-', sched_occ.[description]) AS performanceType,
                            tcg.pay_type AS paymentType,
                            tcg.tk1_val AS costCode,
                            tcd.client_prod_job_num_id AS clientProjectJobNumber,
@@ -142,7 +145,7 @@ AS
                  NULL AS projectName,
                  NULL AS batchId,
                  NULL AS workStartDate,
-                 NULL AS performanceType,
+                 '' AS performanceType,
                  NULL AS paymentType,
                  NULL AS costCode,
                  NULL AS clientProjectJobNumber,
@@ -156,13 +159,15 @@ AS
                  'Totals' AS detailType
           FROM   #tmp_pre_result
 
-		SELECT * FROM #tmp_result
+		SELECT * FROM #tmp_result ORDER BY timecardHeaderId DESC
       END TRY
 
       BEGIN CATCH
           THROW;
       END CATCH
   END 
+
+
 
 GO
 

@@ -13,7 +13,6 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 		me.fetchDuplicatePaymentList();
 	},
 	fetchDuplicatePaymentList : function() {
-		
 		var me = this;
 		var currentForm = me.lookupReference('duplicatePaymentsForm').getValues();
 		var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
@@ -38,8 +37,15 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 			if (success) {
 				if (duplicatePaymentListStore.getCount() < 1) {
 					 Helper.showMessage("Search completed", "No duplicate payments found for these parameters.", null, Ext.MessageBox.ERROR);
-				} 
+				} else {
+					 Helper.showMessage("Info", "Inquiry data loaded.", null, Ext.MessageBox.INFO);
+				}
 			}
 		});
-	}
+	},
+	onClearBtnClick : function() {
+		var me = this;
+		me.lookupReference('duplicatePaymentsGrid').getStore().removeAll();
+		me.lookupReference('duplicatePaymentsForm').reset();
+	}	
 });
