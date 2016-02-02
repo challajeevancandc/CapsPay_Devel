@@ -21,10 +21,10 @@ public class ReportMangerServiceImpl implements ReportManagerService {
 	ReportManagerDao reportManagerDao;
 
 	@Override
-	public List<ReportManagerDto> getReportManagerList(Integer userId, String reportInterval, String searchOptional, String searchText, String reportType, String programType) throws Exception {
+	public List<ReportManagerDto> getReportManagerList(Integer userId, String reportInterval, String searchOptional, Integer basedOnId, String reportType, Integer programType) throws Exception {
 		logger.info("ReportMangerServiceImpl -> getReportManagerList");
 		try {
-			List<ReportManagerDto> reportManagerList = reportManagerDao.getReportManagerList(userId, reportInterval, searchOptional, searchText, reportType, programType);
+			List<ReportManagerDto> reportManagerList = reportManagerDao.getReportManagerList(userId, reportInterval, searchOptional, basedOnId, reportType, programType);
 			return reportManagerList;
 		} catch (Exception e) {
 			e.printStackTrace();
