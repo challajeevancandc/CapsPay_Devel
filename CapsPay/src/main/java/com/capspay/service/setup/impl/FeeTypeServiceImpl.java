@@ -20,6 +20,8 @@ import com.capspay.model.setup.FeeType;
 import com.capspay.model.setup.FeeWorkersCompensation;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.FeeTypeService;
+import com.capspay.utils.Filter;
+import com.capspay.utils.JsonUtil;
 
 /**
  * 
@@ -39,7 +41,33 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 	public List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("FeeTypeServiceImpl -> getFeeTypeList");
 		try {
-			return feeTypeDao.getFeeTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			if ((sortColumn == null) || (sortColumn.length() < 1)) {
+				sortColumn = "FeeType";
+			}
+			if ((sortDirection == null) || (sortDirection.length() < 1)) {
+				sortDirection = "ASC";
+			}
+
+			String orderCols = null;
+			if ("FeeType".equalsIgnoreCase(sortColumn)) {
+				orderCols = "t1.FEE_TYPE " + sortDirection;
+			} else {
+				if ("Description".equalsIgnoreCase(sortColumn)) {
+					orderCols = "t1.DESCRIPTION " + sortDirection + ", t1.FEE_TYPE";
+				} else if ("Rate".equalsIgnoreCase(sortColumn)) {
+					orderCols = "t1.RATE " + sortDirection + ", t1.FEE_TYPE";
+				} else if ("OverheadType".equalsIgnoreCase(sortColumn)) {
+					orderCols = "t4.OVERHEAD_TYPE " + sortDirection
+							+ ", t1.FEE_TYPE";
+				} else if ("Ratetype".equalsIgnoreCase(sortColumn)) {
+					orderCols = "t1.RATETYPE " + sortDirection + ", t1.FEE_TYPE";
+				} else {
+					orderCols = "t1.FEE_TYPE " + sortDirection;
+				}
+			}
+			
+			StringBuilder filterParams = getFilterParams(filter);
+			return feeTypeDao.getFeeTypeList(page, startIndex, pageSize, orderCols.toString(), filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -50,7 +78,8 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 	public Integer getTotalFeeType(String filter) throws Exception {
 		logger.info("FeeTypeServiceImpl -> getTotalFeeType");
 		try {
-			return feeTypeDao.getTotalFeeType(filter);
+			StringBuilder filterParams = getFilterParams(filter);
+			return feeTypeDao.getTotalFeeType(filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -144,6 +173,27 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 	}
 
+	private StringBuilder getFilterParams(String filterParam) {
+		StringBuilder filterParams = new StringBuilder();
+		
+		if (filterParam != null && !filterParam.isEmpty()) {
+			
+			List<Filter> filterList  = JsonUtil.getJsonFilterObject(filterParam);
+			
+			for (Filter filter : filterList) {
+				if ("feeType".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.fee_type LIKE '%" + filter.getValue() + "%'");	
+				} else if ("description".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.description LIKE '%" + filter.getValue() + "%'");	
+				}
+			}
+		} else {
+			filterParams.append(" AND 1 = 1 ");	
+		}
+		
+		return filterParams;
+	}
+	
 	public void setFeeTypeDao(FeeTypeDao feeTypeDao) {
 		this.feeTypeDao = feeTypeDao;
 	}
