@@ -145,6 +145,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				xtype : 'tbseparator',
 				reference : 'notesBtnSep'
 			}, {
+				text : 'Refresh List',
+				handler : 'onRefreshBtnClick',
+				reference : 'refreshBtn'
+			}, {
 				xtype : 'button',
 				text : 'Move Cards',
 				handler : 'onMoveCardsBtnClick',

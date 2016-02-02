@@ -67,6 +67,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		}, {
 			xtype : 'tbseparator',
 			reference : 'tbComputeBatchBtnSep'
+		},{
+			text : 'Reject Batch',
+			handler : 'onRejectBatchBtnClick',
+			reference : 'tbRejectBatchBtn'
+		}, {
+			xtype : 'tbseparator',
+			reference : 'tbRejectBatchBtnSep'
 		}, {
 			text : 'Calc Billing',
 			handler : 'onCalcBillingBtnClick',
@@ -104,6 +111,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		}, {
 			xtype : 'tbseparator',
 			reference : 'tbPreInvoiceBtnSep'
+		},{
+			text : 'Display Reports',
+			handler : 'onDisplayReportBtnClick',
+			reference : 'tbDisplayReportBtn'
+		}, {
+			xtype : 'tbseparator',
+			reference : 'tbDisplayReportBtnSep'
 		}, {
 			text : 'Approve Batch',
 			handler : 'onApproveBatchBtnClick',
@@ -112,13 +126,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		}, {
 			xtype : 'tbseparator',
 			reference : 'tbApproveBatchBtnSep'
-		}, {
-			text : 'Reject Batch',
-			handler : 'onRejectBatchBtnClick',
-			reference : 'tbRejectBatchBtn'
-		}, {
-			xtype : 'tbseparator',
-			reference : 'tbRejectBatchBtnSep'
 		}, {
 			text : 'ReOpen Batch',
 			handler : 'onReOpenBatchBtnClick',
@@ -134,9 +141,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 			xtype : 'tbseparator',
 			reference : 'tbReceivedByCapsBtnSep'
 		}, {
-			text : 'Refresh List',
-			handler : 'onRefreshBtnClick',
-			reference : 'refreshBtn'
+			text : 'Review Batch',
+			handler : 'onReviewBatchBtnClick',
+			reference : 'reviewBatchBtn'
 		} ]
 	} ],
 	defaults : {
@@ -174,7 +181,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		items : [ {
 			xtype : 'button',
 			text : 'Lookup Employee',
-			reference : '',
+			reference : 'lookupEmployeeBtn',
 			handler : 'onLookupEmployeeBtnClick'
 		} ]
 	}, {
@@ -199,7 +206,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		items : [ {
 			xtype : 'button',
 			text : 'Save',
-			handler : 'onTimecardSaveBtnClick'
+			handler : 'onTimecardSaveBtnClick',
+			reference : 'formSaveBtn'
 		} ]
 	}, {
 		fieldLabel : 'Check Memo',

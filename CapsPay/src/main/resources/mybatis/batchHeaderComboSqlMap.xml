@@ -16,6 +16,7 @@
     		   END AS batchDescription,
     		   t1.is_deleted AS deleted,
     		   t1.update_count as updateCount,
+    		   t1.is_etc_batch AS isEtcBatch,
     		   t1.updated_by as updateUser
       	FROM   capspay.pa_batch t1
       	INNER JOIN capspay.cl_project pr ON t1.project_id = pr.project_id
@@ -53,6 +54,7 @@
 		        t1.Batch_Type AS batchType,
 		        t1.Batch_Description AS batchDescription,
 		        t1.Batch_Status AS batchStatus,
+		        t1.Is_Etc_Batch AS isEtcBatch,
 		        t1.is_deleted AS is_deleted,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser
