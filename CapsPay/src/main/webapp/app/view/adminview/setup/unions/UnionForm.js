@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				),
 				name : 'state'
 			}, {
-				xtype : 'numberfield',
+				xtype : 'customtextfield',
 				minValue : 0, // prevents negative numbers
 				// Remove spinner buttons, and arrow key and mouse wheel
 				// listeners
