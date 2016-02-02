@@ -36,7 +36,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow', {
 			flex : 1,
 			sortable : false,
 			minWidth : 150
-		}]
+		}],
+		store : {
+			fields : ['type', 'total'],
+			data : []
+		}
 	}
 	]
 });
