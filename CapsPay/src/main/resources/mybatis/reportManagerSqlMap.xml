@@ -5,7 +5,7 @@
 <mapper namespace="reportManagerSqlMap">
     <select id="getReportManagerList" parameterType ="java.util.Map" resultType="com.capspay.dto.reports.ReportManagerDto">
     
-	 EXEC rp_get_report_manager_list #{reportInterval}, #{searchOptional}, #{basedOnId}, #{reportType}, #{programType}, #{userId}  
+	 EXEC capspay.rp_get_report_manager_list #{reportInterval}, #{searchOptional}, #{basedOnId}, #{reportType}, #{programType}, #{userId}  
 	 
     </select>
 

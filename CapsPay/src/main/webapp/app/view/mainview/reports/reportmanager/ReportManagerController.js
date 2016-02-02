@@ -8,13 +8,32 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerController'
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
     alias: 'controller.reports-reportmanager-viewctrl',
-    
-    onRefreshBtnClick : function(btn) {
+	populateDefaultValuesRender : function() {
+		// Write code here to populate default values in view
+		// after view render
+		var me = this;
+		var reportIntervalStore = me.getStore('reportIntervalComboList');
+		reportIntervalStore.load(function(records, operation, success) {
+					if (success && records.length > 0) {
+						me.lookupReference('gridReportIntervalCmb').setValue(5);
+					}
+				});
+		// get list
+		me.fetchReportManagerList();
+	},
+        onRefreshBtnClick : function(btn) {
 			var me = this;
 			me.fetchReportManagerList();
-		
-			/*me.lookupReference('preInvoiceAuditForm').reset();*/
 		},
+		
+		onFieldValueEnter : function(field, e) {
+			var me = this;
+			 if (e.getKey() == e.ENTER) {
+				 me.fetchReportManagerList();
+			 }
+
+		},
+		
 		fetchReportManagerList : function() {
 			var me = this;
 			var userId = Helper.getLoginUserId();
