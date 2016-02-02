@@ -126,7 +126,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				reference : 'countryCombo',
 				name : 'country',
 				listeners : {
-					change : 'onCountrySelect'
+					select : 'onCountrySelect'
 				}
 			} ]
 		}, {

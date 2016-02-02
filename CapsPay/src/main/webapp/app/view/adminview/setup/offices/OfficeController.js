@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeController', {
 	afterViewRender : function(){
 		var me = this;
 		var stateStore = me.getStore('stateComboList');
-		stateStore.filter('iso' , 'None');
+		stateStore.filter('iso' , 'US');
 	},
 	onCountrySelect : function(cmb, rec, eOpts) {
 		var me = this;
