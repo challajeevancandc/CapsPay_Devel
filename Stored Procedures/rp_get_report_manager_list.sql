@@ -43,17 +43,12 @@ AS
       WHERE     rp.security_user_id = @p_User_Id
                 AND rp.is_user_viewable = 1
                 AND rp.remove_datetime IS NULL
-                AND (@p_Report_Inteval = 0
-                     AND CONVERT(DATE, rp.Created_On) = CONVERT(DATE, GETDATE())
-                      OR (@p_Report_Inteval = 5
-                          AND CONVERT(DATE, rp.Created_On) >= DATEADD(DAY, -5, GETDATE()))
-                      OR (@p_Report_Inteval = 30
-                          AND CONVERT(DATE, rp.Created_On) >= DATEADD(MONTH, -1, GETDATE()))
-                      OR (@p_Report_Inteval = 90
-                          AND CONVERT(DATE, rp.Created_On) >= DATEADD(MONTH, -3, GETDATE()))
-                      OR (@p_Report_Inteval = 365
-                          AND CONVERT(DATE, rp.Created_On) >= DATEADD(YEAR, -1, GETDATE())))
-                AND iif(@p_based_on = 'Batch', rp.batch_id, iif(@p_based_on = 'Invoice Group', rp.invoice_group_id, iif(@p_based_on = 'Client', invGrp.client_id, @p_based_on_id))) = @p_based_on_id
+			 AND (@p_Report_Inteval=1 OR rp.Created_On>=
+			     IIF(@p_Report_Inteval = 5,DATEADD(DAY, -5, CONVERT(DATE,GETDATE())),
+				IIF(@p_Report_Inteval = 30,DATEADD(MONTH, -1, CONVERT(DATE,GETDATE())),
+				IIF(@p_Report_Inteval = 90,DATEADD(QUARTER, -1, CONVERT(DATE,GETDATE())),
+				IIF(@p_Report_Inteval = 365,DATEADD(YEAR, -1, CONVERT(DATE,GETDATE())),CONVERT(DATE,GETDATE()))))))
+                AND (@p_based_on_id IS NULL OR IIF(@p_based_on = 'Batch', rp.batch_id, iif(@p_based_on = 'Invoice Group', rp.invoice_group_id, iif(@p_based_on = 'Client', invGrp.client_id, @p_based_on_id)))= @p_based_on_id) 
                 AND (@p_report_types IS NULL
                       OR rp.report_submit_type = @p_report_types)
                 AND (@p_program_types IS NULL
