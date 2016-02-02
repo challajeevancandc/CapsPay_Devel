@@ -19,14 +19,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                             Helper.showMessage("Error", "Hourcards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
                         } else {
                             if(record.get('timecardType') == 'HRC') {
-                            	//Close timecard window if exists
-        						me.closeTimecardScreenIfExists();
+                              //Close timecard window if exists
+        					   me.closeTimecardScreenIfExists();
                                //Open hourcard view
                                me.openTimecard(record.get('timecardHeaderId'), record.get('timecardHeaderId'),Helper.getBatchId(),"HRC", record.get('previousTimecardType'), 0);
                                // Get hourcard controller
-       							var hourcardView = Ext.ComponentQuery.query('#Timecard')[0];
+       						   var hourcardView = Ext.ComponentQuery.query('#Timecard')[0];
                                var hourcardController = hourcardView.getController();
                                //Load hourcard detail
+                               Helper.showProgressWin('Loading...','Please wait...');
                                hourcardController.loadHourcard(record.get('timecardHeaderId'), hourcardController);
                             }              
                         }
