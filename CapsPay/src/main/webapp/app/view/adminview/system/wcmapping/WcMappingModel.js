@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingModel', {
 
 		systemWcTypeList : {
 			model : 'CapsPay.model.system.WcType',
-			//	 autoLoad: true,
+		    /*autoLoad: true,*/
 			proxy : {
 				type : 'ajax',
 				url : 'wcTypeController/getAllWcTypeList',
