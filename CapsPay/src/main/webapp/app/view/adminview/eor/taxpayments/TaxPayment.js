@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			margin : '0 0 0 10',
 			valueField : 'taxYear',
 			displayField : 'taxYear',
-			value : '2015',
+			value : '2016',
 			reference : 'taxYearCmb',
 			queryMode : 'local',
 			fieldLabel : 'Tax Year',
@@ -179,8 +179,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				dataIndex : 'taxType'
 			}, {
 				text : 'Description',
-				minWidth : 300,
-				flex : 1,
+				minWidth : 220,
 				dataIndex : 'description'
 			}, {
 				text : 'MasterTax Code',
