@@ -295,7 +295,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								reference  : 'occ0',
 								text : '1',
 								value : 0,
-								pressed: true,
 			                    enableToggle: true,
 								listeners : {
 									click : 'onOcc0BtnClick'
@@ -305,7 +304,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								text : '+',
 								value : 1,
 								reference  : 'occ1',
-//								pressed: true,
 			                    enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
@@ -414,7 +412,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',
