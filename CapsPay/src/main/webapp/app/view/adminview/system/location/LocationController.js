@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationController', {
     afterViewRender : function(){
 		var me = this;
 		var stateStore = me.getStore('stateComboList');
+		me.lookupReference('countryCombo').setValue('US');
 		stateStore.filter('iso' , 'US');
 	},
 	
@@ -42,18 +43,20 @@ Ext.define('CapsPay.view.adminview.system.location.LocationController', {
 		me.currentForm = me.lookupReference('locationForm');
 		me.currentGrid = me.lookupReference('locationGrid');
 		var formFieldValues = me.currentForm.getValues();
-		if(me.currentForm.isValid() && Validation.isValidZipCode(me.lookupReference('countryCombo'), me.lookupReference('stateCombo'), me.lookupReference('txtZip'))){
+		if(me.currentForm.isValid() && !me.isDuplicateLocationCode() && Validation.isValidZipCode(me.lookupReference('countryCombo'), me.lookupReference('stateCombo'), me.lookupReference('txtZip'))){
 			// update the record
 			if (formFieldValues.locationId != 0) { 
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
+			me.lookupReference('countryCombo').setValue('US');
 		}
 	},
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('locationForm'));
+		me.lookupReference('countryCombo').setValue('US');
 		me.getStore('stateComboList').filter('iso' , 'US');
 	},
 	
@@ -61,6 +64,23 @@ Ext.define('CapsPay.view.adminview.system.location.LocationController', {
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.reloadGrid(me.lookupReference('locationGrid'), me.lookupReference('locationForm'));
+		me.lookupReference('countryCombo').setValue('US');
 		me.getStore('stateComboList').filter('iso' , 'US');
+	},
+	
+	isDuplicateLocationCode : function() {
+		var me = this;
+		var locationStore = me.getStore('systemLocations');
+		for(var i = 0; i < locationStore.getCount(); i++) {
+			if(locationStore.getAt(i).get('locationCode') == me.lookupReference('locationCodeField').getValue()) {
+				if(locationStore.getAt(i).get('locationId') != me.lookupReference('locationIdHiddenfield').getValue()) {
+					Helper.showMessage('Error','This Loc Code already exists!',null,Ext.MessageBox.ERROR);
+					me.lookupReference('locationCodeField').focus();
+					return true;
+					break;
+				}
+			}
+		}
+		return false;
 	}
 });
