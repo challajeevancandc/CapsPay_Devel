@@ -73,6 +73,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 			this.lookupReference('nfAmount').disable();
 			this.lookupReference('txtPaymentComment').disable();
 			this.resetFormFields(this.lookupReference(this.getView().formReference));
+			this.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue()+'12');
 		}
 		else {
 			this.lookupReference('dtSettlementDate').enable();
