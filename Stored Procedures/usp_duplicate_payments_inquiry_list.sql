@@ -86,7 +86,7 @@ AS
                            IIF(tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0)  AS isAdjustment,
                            pb.batch_status AS batchStatus,
                            NULL AS totalCount,																
-                           'details' AS detailType															
+                           '01-details' AS detailType															
           INTO             #tmp_pre_result																	
           FROM             CapsPay.tc_timecard_header tch
           INNER JOIN       CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -156,10 +156,10 @@ AS
                  0	  AS isAdjustment,
                  NULL AS batchStatus,
                  COUNT(*) AS totalCount,
-                 'Totals' AS detailType
+                 '02-Totals' AS detailType
           FROM   #tmp_pre_result
 
-		SELECT * FROM #tmp_result ORDER BY timecardHeaderId DESC
+		SELECT * FROM #tmp_result ORDER BY detailType
       END TRY
 
       BEGIN CATCH
