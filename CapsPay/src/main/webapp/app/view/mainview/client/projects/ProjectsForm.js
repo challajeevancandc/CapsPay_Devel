@@ -600,7 +600,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : 'isUseFrenchHours'
     	}, {
     		xtype : 'checkbox',
-			fieldLabel : 'Aloow Walking Meals',
+			fieldLabel : 'Allow Walking Meals',
 			labelWidth : 120,
 			maxWidth : 120,
 			inputValue : 1,
