@@ -206,7 +206,7 @@
     
     <select id="checkProjectInUse" parameterType="java.lang.Integer" resultType="java.lang.String">
     	SELECT  MAX(t1.batch_id) AS inUse
-		FROM    capspay.pc_pay_card t1 WITH ( NOLOCK )
+		FROM    capspay.tc_timecard_header t1 WITH ( NOLOCK )
 		        INNER JOIN capspay.em_project_employee t2 WITH ( NOLOCK ) ON t1.project_employee_id = t2.project_employee_id
 		                                                             AND t2.is_deleted = 0
 		WHERE   t2.project_id = #{projectId}
