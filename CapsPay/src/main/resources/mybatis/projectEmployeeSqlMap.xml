@@ -30,6 +30,7 @@
 			        t1.is_deleted AS deleted,
 			        t1.update_count AS updateCount,
 			        t1.updated_by AS updateUser,
+			        COALESCE(usr2.user_id, '') AS userId,
 			        COALESCE(co.contract_name, '') AS contractName,
 			        COALESCE(occ.occupation_id, 0) AS projectEmployeeOccupationId,
 			        COALESCE(occ.occ_code, '') AS occupationCode,
@@ -76,6 +77,7 @@
 			        COALESCE(occ.distant_tk10_default, '') AS distantTk10Default,
 			        COALESCE(occ.update_count, 0) AS occUpdateCount
 			FROM    capspay.em_project_employee t1
+					LEFT OUTER JOIN capspay.sys_security_user usr2 WITH ( NOLOCK ) ON usr2.security_user_id = t1.updated_by
 			        INNER JOIN capspay.em_employee t2 ON t1.employee_id = t2.employee_id
 			                                     AND t2.is_deleted = 0
 			        INNER JOIN capspay.hg_union_contract t3 ON t1.union_contract_id = t3.union_contract_id
