@@ -3,7 +3,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="reportSqlMap">
-    <select id="getReportById" parameterType ="java.lang.int" resultType="com.capspay.dto.reports.ReportComboDto">		
+    <select id="getReportById" parameterType ="java.lang.Integer" resultType="com.capspay.dto.combo.ReportComboDto">		
  		SELECT
  			report_id AS reportId,
 			report_code AS reportCode,
@@ -27,7 +27,7 @@
  		AND report_id = #{reportId}
     </select>
 
-	<select id="getChildReportById" parameterType ="java.lang.int" resultType="com.capspay.dto.reports.ReportComboDto">		
+	<select id="getChildReportById" parameterType ="java.lang.Integer" resultType="com.capspay.dto.combo.ReportComboDto">		
  		SELECT
  			chRpt.report_id AS reportId,
 			chRpt.report_code AS reportCode,
@@ -52,7 +52,7 @@
  		AND rpt.report_id = #{reportId}
     </select>
     
-    <select id="getClientDiskReport" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ReportComboDto">
-		EXEC usp_getclientdiskreport #{reportId:varchar}, #{invoiceNum:varchar}, #{eorId:varchar};
+    <select id="getClientDiskReport" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ReportComboDto">
+		EXEC usp_getclientdiskreport #{reportId}, #{invoiceNum}, #{eorId};
 	</select>
 </mapper>
