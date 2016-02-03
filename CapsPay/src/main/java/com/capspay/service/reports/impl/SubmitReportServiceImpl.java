@@ -69,7 +69,7 @@ import com.crystaldecisions.sdk.occa.report.lib.IStrings;
 import com.crystaldecisions.sdk.occa.report.lib.PropertyBag;
 
 @Service(value = "submitReportService")
-@PropertySource("file:///C:/var/capspay/login_new.properties")
+@PropertySource("file:///var/capspay/login.properties")
 @Transactional
 public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility implements SubmitReportService {
 
@@ -255,11 +255,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		//Create a list of reports to run
 		Deque<ReportComboDto> reports = new ArrayDeque<ReportComboDto>();
 		reports.add(mainReport);
-		int siz = reports.size();
 		//Add to this any child reports
 		reports.addAll(getChildReportsRecursively(mainReport.getReportId(), defaultParams));
 
-		int siz1 = reports.size();
 		
 		
 		for(ReportComboDto report : reports){

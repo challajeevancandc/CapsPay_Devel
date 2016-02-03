@@ -32,7 +32,7 @@ import com.itextpdf.text.DocumentException;
 import com.itextpdf.text.pdf.PdfCopy;
 import com.itextpdf.text.pdf.PdfReader;
 
-@PropertySource("file:///C:/var/capspay/login_new.properties")
+@PropertySource("file:///var/capspay/login.properties")
 public class ReportUtil {
 	
 	public static final Logger logger = LoggerFactory.getLogger(ReportUtil.class);
