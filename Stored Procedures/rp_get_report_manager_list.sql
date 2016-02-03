@@ -1,14 +1,16 @@
-DROP PROCEDURE [dbo].[rp_get_report_manager_list]
-GO
-CREATE PROCEDURE [dbo].[rp_get_report_manager_list] (@p_Report_Inteval SMALLINT,-- 0-Today, 5-Last 5 Days, 30-Last month, 90-Last 3 months, 365-Last year,1-All time,
-                                             @p_based_on       VARCHAR(15),
-                                             @p_based_on_id    BIGINT,
-                                             @p_report_types   VARCHAR(10),
-                                             @p_program_types  BIT,-- 1-Crystal, 0-Jasper, NULL-All,
-                                             @p_User_Id        INT)
+DROP PROCEDURE [CapsPay].[rp_get_report_manager_list]
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_get_report_manager_list] (@P_Report_Inteval SMALLINT,-- 0-Today, 5-Last 5 Days, 30-Last month, 90-Last 3 months, 365-Last year,1-All time,
+                                                         @P_Based_On       VARCHAR(15),
+                                                         @P_Based_On_Id    BIGINT,
+                                                         @P_Report_Types   VARCHAR(10),
+                                                         @P_Program_Types  BIT,-- 1-Crystal, 0-Jasper, NULL-All,
+                                                         @P_User_Id        INT)
 AS
-    SET NOCOUNT ON;
-    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    SET Nocount ON;
+    SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
       SELECT    rp.report_audit_id AS reportAuditId,
@@ -19,29 +21,29 @@ AS
                 rp.report_submit_type AS reportSubmitType,
                 iif(rp.is_crystal = 1, 'Crystal', 'Jasper') AS program,
                 rp.report_params AS params
-      FROM      capspay.rp_report_audit rp WITH ( NOLOCK )
-      LEFT JOIN capspay.pr_invoice_group invGrp WITH ( NOLOCK ) ON invGrp.invoice_group_id = rp.invoice_group_id
-      LEFT JOIN capspay.pa_batch paBch WITH ( NOLOCK ) ON paBch.batch_id = rp.batch_id
-      WHERE     rp.security_user_id = @p_User_Id
+      FROM      Capspay.Rp_Report_Audit rp WITH ( Nolock )
+      LEFT JOIN Capspay.Pr_Invoice_Group invGrp WITH ( Nolock ) ON invGrp.invoice_group_id = rp.invoice_group_id
+      LEFT JOIN Capspay.Pa_Batch paBch WITH ( Nolock ) ON paBch.batch_id = rp.batch_id
+      WHERE     rp.security_user_id = @P_User_Id
                 AND rp.is_user_viewable = 1
                 AND rp.remove_datetime IS NULL
-                AND (@p_Report_Inteval = 1
-                      OR rp.created_on >= iif(@p_Report_Inteval = 5, DATEADD(DAY, -5, CONVERT(DATE, GETDATE())), iif(@p_Report_Inteval = 30, DATEADD(MONTH, -1, CONVERT(DATE, GETDATE())),
-                                                                                                                                      iif(@p_Report_Inteval = 90, DATEADD(QUARTER, -1,
+                AND (@P_Report_Inteval = 1
+                      OR rp.created_on >= iif(@P_Report_Inteval = 5, DATEADD(Day, -5, CONVERT(DATE, GETDATE())), iif(@P_Report_Inteval = 30, DATEADD(Month, -1, CONVERT(DATE, GETDATE())),
+                                                                                                                                      iif(@P_Report_Inteval = 90, DATEADD(Quarter, -1,
                                                                                                                                                                   CONVERT(DATE, GETDATE()
                                                                                                                                                                   )), iif(
-                                                                                                                                      @p_Report_Inteval = 365,
-                                                                                                                                      DATEADD(YEAR, -1,
+                                                                                                                                      @P_Report_Inteval = 365,
+                                                                                                                                      DATEADD(Year, -1,
                                                                                                                                       CONVERT(DATE, GETDATE())), CONVERT(DATE, GETDATE()))))))
-                AND (@p_based_on_id IS NULL
-                      OR iif(@p_based_on = 'Batch', rp.batch_id, iif(@p_based_on = 'Invoice Group', rp.invoice_group_id, iif(@p_based_on = 'Client', invGrp.client_id, @p_based_on_id))) =
-                         @p_based_on_id)
-                AND (@p_report_types IS NULL
-                      OR rp.report_submit_type = @p_report_types)
-                AND (@p_program_types IS NULL
-                      OR rp.is_crystal = @p_program_types)
-	   ORDER BY rp.Created_On DESC 
+                AND (@P_Based_On_Id IS NULL
+                      OR iif(@P_Based_On = 'Batch', rp.batch_id, iif(@P_Based_On = 'Invoice Group', rp.invoice_group_id, iif(@P_Based_On = 'Client', invGrp.client_id, @P_Based_On_Id))) =
+                         @P_Based_On_Id)
+                AND (@P_Report_Types IS NULL
+                      OR rp.report_submit_type = @P_Report_Types)
+                AND (@P_Program_Types IS NULL
+                      OR rp.is_crystal = @P_Program_Types)
+      ORDER     BY
+        rp.created_on DESC
   END
 
-  GO
-
+Go 
