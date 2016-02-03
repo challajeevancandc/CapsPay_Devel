@@ -246,7 +246,7 @@
 			<artifactId>mail</artifactId>
 			<version>1.4.7</version>
 		</dependency>
-		
+		<!-- symmetry configuration -->
 		<dependency>
 			<groupId>com.symmetry</groupId>
 			<artifactId>ste</artifactId>
@@ -284,14 +284,27 @@
 			<artifactId>itextpdf</artifactId>
 			<version>5.5.8</version>
 		</dependency>
-		
+		<!-- jasper configuration -->
 		<dependency>
 			<groupId>net.sf.jasperreports</groupId>
 			<artifactId>jasperreports</artifactId>
 			<version>5.1.2</version>
 		</dependency>
 		
-								
+		<!-- crystal report configuration  -->
+		<dependency>
+			<groupId>com.crystal</groupId>
+			<artifactId>CrystalCommon2</artifactId>
+			<scope>provided</scope>
+			<version>1.0</version>
+		</dependency>	
+		
+		<dependency>
+			<groupId>com.crystal</groupId>
+			<artifactId>CrystalReportsRuntime</artifactId>
+			<scope>provided</scope>
+			<version>1.0</version>
+		</dependency>								
 		
     </dependencies>
     
