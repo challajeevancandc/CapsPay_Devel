@@ -23,7 +23,7 @@ public class AgentMaintenanceDto implements Serializable {
 	private Integer isActive;
 	private int deleted;
 	private int updateCount;
-	private Date createDatetime;
+	private String createDatetime;
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
@@ -156,11 +156,11 @@ public class AgentMaintenanceDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getCreateDatetime() {
+	public String getCreateDatetime() {
 		return createDatetime;
 	}
 
-	public void setCreateDatetime(Date createDatetime) {
+	public void setCreateDatetime(String createDatetime) {
 		this.createDatetime = createDatetime;
 	}
 
