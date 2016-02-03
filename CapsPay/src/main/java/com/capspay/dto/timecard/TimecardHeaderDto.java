@@ -14,8 +14,9 @@ public class TimecardHeaderDto implements Serializable {
 	private Long timecardHeaderId;
 	private Integer locationId;
 	private Integer projectLocationId;
-	private Integer clientProdJobNumberId;
+	private Integer clientProductionJobNumberId;
 	private Long batchId;
+	private String batchStatus;
 	private Long projectEmployeeId;
 	private Long timecardHeaderAdjustedFromId;
 	private Integer timecardTypeId;
@@ -49,6 +50,7 @@ public class TimecardHeaderDto implements Serializable {
 	private String payFrequency;
 	private String voucherNumber;
 	private Integer isNewCommercial;
+	private Integer isNegativeAdjustment;
 	private Integer hireLocationId;
 	private Integer isAllowPartialWorkWeek;
 	private Integer isDeductionCalculated;
@@ -101,11 +103,17 @@ public class TimecardHeaderDto implements Serializable {
 	public void setProjectLocationId(Integer projectLocationId) {
 		this.projectLocationId = projectLocationId;
 	}
-	public Integer getClientProdJobNumberId() {
-		return clientProdJobNumberId;
+	public Integer getClientProductionJobNumberId() {
+		return clientProductionJobNumberId;
 	}
-	public void setClientProdJobNumberId(Integer clientProdJobNumberId) {
-		this.clientProdJobNumberId = clientProdJobNumberId;
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
+		this.clientProductionJobNumberId = clientProductionJobNumberId;
+	}
+	public String getBatchStatus() {
+		return batchStatus;
+	}
+	public void setBatchStatus(String batchStatus) {
+		this.batchStatus = batchStatus;
 	}
 	public Long getBatchId() {
 		return batchId;
@@ -311,6 +319,13 @@ public class TimecardHeaderDto implements Serializable {
 	}
 	public void setIsNewCommercial(Integer isNewCommercial) {
 		this.isNewCommercial = isNewCommercial;
+	}
+	
+	public Integer getIsNegativeAdjustment() {
+		return isNegativeAdjustment;
+	}
+	public void setIsNegativeAdjustment(Integer isNegativeAdjustment) {
+		this.isNegativeAdjustment = isNegativeAdjustment;
 	}
 	public Integer getHireLocationId() {
 		return hireLocationId;
