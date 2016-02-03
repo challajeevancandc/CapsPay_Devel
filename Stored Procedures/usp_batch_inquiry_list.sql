@@ -229,7 +229,7 @@ AS
                           bfl.first_work_date AS first_work_date,
                           bfl.last_work_date AS last_work_date,
                           NULL AS offset_rec_count,
-                          'detail' AS detail_type
+                          '01-detail' AS detail_type
           INTO            #tmp_result
           FROM            #tmp_tc_List ttc
           INNER JOIN      CapsPay.pa_batch pb ON pb.batch_id = ttc.batch_id
@@ -277,7 +277,7 @@ AS
                           NULL AS first_work_date,
                           NULL AS last_work_date,
                           @offset_rec_count AS offset_rec_count,
-                          'Totals' AS detail_type
+                          '02-Totals' AS detail_type
           FROM            (SELECT DISTINCT
                                   batch_id
                            FROM   #tmp_tc_List) ttc
@@ -289,7 +289,7 @@ AS
           LEFT OUTER JOIN #tmp_batch_fl_date bfl ON bfl.batch_id = ttc.batch_id
 
           SELECT *
-          FROM   #tmp_result
+          FROM   #tmp_result ORDER BY detail_type
 
           --Drop temp tables
           IF OBJECT_ID('tempdb..#tmp_tc_List') IS NOT NULL
