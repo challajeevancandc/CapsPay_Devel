@@ -29,7 +29,7 @@ public class TimecardHeader implements Serializable {
 	private Integer projectLocationId;
 
     @Column(name = "Client_Prod_Job_Num_Id")
-	private Integer clientProdJobNumberId;
+	private Integer clientProductionJobNumberId;
 
     @Column(name = "Batch_Id")
 	private Long batchId;
@@ -223,12 +223,12 @@ public class TimecardHeader implements Serializable {
 		this.projectLocationId = projectLocationId;
 	}
 
-	public Integer getClientProdJobNumberId() {
-		return clientProdJobNumberId;
+	public Integer getClientProductionJobNumberId() {
+		return clientProductionJobNumberId;
 	}
 
-	public void setClientProdJobNumberId(Integer clientProdJobNumberId) {
-		this.clientProdJobNumberId = clientProdJobNumberId;
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
+		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
 	public Long getBatchId() {

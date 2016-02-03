@@ -4,7 +4,7 @@
 
 <mapper namespace="batchHeaderComboSqlMap">
     
-    <select id="getProjectHeaderComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
+    <select id="getBatchHeaderComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
     	SELECT t1.project_id AS projectId,
     		   t1.batch_id AS batchId,
     		   t1.batch_type AS batchType,
@@ -27,11 +27,12 @@
       	ORDER BY t1.batch_id DESC;	
     </select>
     
-    <select id="getProjectHeaderComboListOpenBatch" parameterType="java.util.Map" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
+    <select id="getOpenBatchHeaderComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
      	SELECT t1.project_id AS projectId,
      		   t1.batch_id AS batchId,
      		   t1.batch_type AS batchType,
      		   t1.batch_status AS batchStatus,
+     		   t1.is_etc_batch AS isEtcBatch,
      		   0 AS eorId,
      		   CONCAT(batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10)) as batchDescription,
      		   t1.is_deleted AS deleted,

@@ -154,6 +154,9 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 		name : 'isVacationAccrual',
 		type : 'int'
 	}, {
+		name : 'isNegativeAdjustment',
+		type : 'int'
+	}, {
 		name : 'expenseLocation',
 		type : 'string'
 	}, {

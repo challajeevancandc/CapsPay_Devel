@@ -220,7 +220,7 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 			timecardHeaderDto.setOccupationId(hourTimecardDto.getContractUnionScheduleOccupationId());
 			timecardHeaderDto.setPayRate(hourTimecardDto.getPayRate());
 			timecardHeaderDto.setRateUnit(hourTimecardDto.getRateUnits());
-			timecardHeaderDto.setClientProdJobNumberId(hourTimecardDto.getClientProductionJobNumberId());
+			timecardHeaderDto.setClientProductionJobNumberId(hourTimecardDto.getClientProductionJobNumberId());
 			timecardHeaderDto.setCreatedBy(hourTimecardDto.getUpdateUser());
 			timecardHeaderDto.setUpdatedBy(hourTimecardDto.getUpdateUser());
 			

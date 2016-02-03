@@ -934,6 +934,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		
 					isOpen : function() {
 						var me = this;
+						var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+						var batchInformation = null;
+						if(headerBatchCombo != undefined) {
+							batchInformation = headerBatchCombo.getSelectedRecord();
+						}
 						if ((Permission.isUserAuthorized("PcWorkBatch" , null) ? "1" : "0") == "0") {
 							return false;
 						}
@@ -943,12 +948,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var isNegativeAdjustment = false;
 						var isEtcBatch = false;
 						if(me.hourcardHeaderDetail != null) {
-							status = me.hourcardHeaderDetail.batchStatus;
+							status = batchInformation.get('batchStatus');
 					    	isNegativeAdjustment = me.hourcardHeaderDetail.isNegativeAdjustment;
-					    	isEtcBatch = me.hourcardHeaderDetail.isEtcBatch == 1 ? true : false;
+					    	isEtcBatch = batchInformation.get('isEtcBatch') == 1 ? true : false;
 						} else {
 							status = me.hourcardHeaderDetail.batchStatus;
-						     //If the pay amount for the PcPayCardGross is negative
+						     //If the pay amount for the hourcard gross is negative
 						    isNegativeAdjustment = me.hourcardHeaderDetail.isNegativeAdjustment == 1 ? true : false;
 						}
 						

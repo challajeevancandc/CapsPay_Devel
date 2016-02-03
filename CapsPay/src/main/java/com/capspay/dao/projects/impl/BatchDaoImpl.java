@@ -43,10 +43,10 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("batchType", batchType);
 		try {
 			if (batchStatus.isEmpty() && batchType.isEmpty()) {
-				batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getProjectHeaderComboList", projectId);
+				batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getBatchHeaderComboList", projectId);
 			} else {
-				logger.info("BatchDaoImpl -> getProjectHeaderComboListOpenBatch");
-				batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getProjectHeaderComboListOpenBatch", params);
+				logger.info("BatchDaoImpl -> getOpenBatchHeaderComboList");
+				batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getOpenBatchHeaderComboList", params);
 			}
 
 		} catch (Exception e) {
