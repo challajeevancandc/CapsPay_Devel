@@ -1,6 +1,7 @@
 package com.capspay.dto.inquiry;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 public class BatchInquiryDto implements Serializable {
 
@@ -27,8 +28,8 @@ public class BatchInquiryDto implements Serializable {
 	private String allInvoice;
 	private String allTrans;
 	private String allDue;
-	private String prTotal;
-	private String invoiceTotal;
+	private BigDecimal prTotal;
+	private BigDecimal invoiceTotal;
 	private String dueDate;
 	private String taxableWages;
 	private String nonTaxableWages;
@@ -44,9 +45,9 @@ public class BatchInquiryDto implements Serializable {
 	private int isAdjustment;
 	private int isCheckNumbersAssigned;
 	private String detailType;
-	private String sumOfPrTotal;
-	private String sumOfInvoiceTotal;
-	private String offsetRecordsCount;
+
+	private Integer offsetRecordsCount;
+	private String jobProduct;
 
 	public String getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -216,22 +217,6 @@ public class BatchInquiryDto implements Serializable {
 		this.allDue = allDue;
 	}
 
-	public String getPrTotal() {
-		return prTotal;
-	}
-
-	public void setPrTotal(String prTotal) {
-		this.prTotal = prTotal;
-	}
-
-	public String getInvoiceTotal() {
-		return invoiceTotal;
-	}
-
-	public void setInvoiceTotal(String invoiceTotal) {
-		this.invoiceTotal = invoiceTotal;
-	}
-
 	public String getDueDate() {
 		return dueDate;
 	}
@@ -352,28 +337,36 @@ public class BatchInquiryDto implements Serializable {
 		this.detailType = detailType;
 	}
 
-	public String getSumOfPrTotal() {
-		return sumOfPrTotal;
-	}
-
-	public void setSumOfPrTotal(String sumOfPrTotal) {
-		this.sumOfPrTotal = sumOfPrTotal;
-	}
-
-	public String getSumOfInvoiceTotal() {
-		return sumOfInvoiceTotal;
-	}
-
-	public void setSumOfInvoiceTotal(String sumOfInvoiceTotal) {
-		this.sumOfInvoiceTotal = sumOfInvoiceTotal;
-	}
-
-	public String getOffsetRecordsCount() {
+	public Integer getOffsetRecordsCount() {
 		return offsetRecordsCount;
 	}
 
-	public void setOffsetRecordsCount(String offsetRecordsCount) {
+	public void setOffsetRecordsCount(Integer offsetRecordsCount) {
 		this.offsetRecordsCount = offsetRecordsCount;
+	}
+
+	public String getJobProduct() {
+		return jobProduct;
+	}
+
+	public void setJobProduct(String jobProduct) {
+		this.jobProduct = jobProduct;
+	}
+
+	public BigDecimal getPrTotal() {
+		return prTotal;
+	}
+
+	public void setPrTotal(BigDecimal prTotal) {
+		this.prTotal = prTotal;
+	}
+
+	public BigDecimal getInvoiceTotal() {
+		return invoiceTotal;
+	}
+
+	public void setInvoiceTotal(BigDecimal invoiceTotal) {
+		this.invoiceTotal = invoiceTotal;
 	}
 	
 }

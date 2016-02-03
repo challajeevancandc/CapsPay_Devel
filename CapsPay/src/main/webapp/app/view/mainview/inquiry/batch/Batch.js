@@ -82,6 +82,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					valueField : 'projectId',
 					displayField : 'projectName',
 					queryMode : 'local',
+					reference : 'projectCombo',
 					listConfig : {
 						minWidth : 200
 					},
@@ -92,6 +93,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Invoice #',
+					referene : 'invoiceNumber',
 					width : '100%',
 					maxWidth : 220,
 					name : 'invoiceNumber'
@@ -99,6 +101,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					xtype : 'customtextfield',
 					fieldLabel : 'Batch #',
 					width : '100%',
+					referene : 'batch',
 					maxWidth : 220,
 					name : 'batchId'
 				} ]
@@ -198,16 +201,16 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					bind : {
 						disabled : '{cbInvoice.checked}'
 					},
+					disabled : true,
 					maxWidth : 100,
 					fieldLabel : 'To',
 					labelAlign : 'top',
 					//cls : 'tbLblCls',
 					labelSeparator : '',
-					disabled : true,
 					format : Helper.getDefaultDateFormat(),
 					//value : new Date(),
 					padding : '0 0 0 10',
-					reference : 'invoiceDateTo',
+					reference : 'toInvoiceDate',
 					name : 'invoiceDateTo'
 				} ]
 			}, {
@@ -240,7 +243,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					disabled : true,
 					maxWidth : 100,
 					padding : '0 0 0 5',
-					//fieldLabel : 'From',
+					/*fieldLabel : 'From',*/
 					//cls : 'tbLblCls',
 					labelSeparator : '',
 					labelAlign : 'top',
@@ -294,7 +297,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					format : Helper.getDefaultDateFormat(),
 					//value : new Date(),
 					padding : '0 0 0 5',
-					reference : 'dueDateFrom',
+					reference : 'fromDueDate',
 					name : 'dueDateFrom'
 				}, {
 					xtype : 'datefield',
@@ -306,7 +309,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					format : Helper.getDefaultDateFormat(),
 					//value : new Date(),
 					padding : '0 0 0 10',
-					reference : 'dueDateTo',
+					reference : 'toDueDate',
 					name : 'dueDateTo'
 				} ]
 			} ]
@@ -428,12 +431,12 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			dataIndex : 'invoiceTotal',
 			// flex : 1,
 			minWidth : 100
-		}, {
+		}, /*{
 			text : 'Amount Paid',
 			dataIndex : 'amountPaid',
 			// flex : 1,
 			minWidth : 70
-		}, {
+		},*/ {
 			text : 'Client Name',
 			dataIndex : 'clientName',
 			flex : 1,
@@ -449,12 +452,12 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			// flex : 1,
 			hidden : true,
 			minWidth : 100
-		}, {
+		}, /*{
 			text : 'Signatory',
 			dataIndex : 'signatory',
 			// flex : 1,
 			minWidth : 70
-		}, {
+		},*/ {
 			text : 'Company',
 			dataIndex : 'company',
 			// flex : 1,

@@ -28,14 +28,15 @@ public class BatchInquiryController extends ErrorHandlingController {
 	ResponseList<List<BatchInquiryDto>> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom,
 			String invoiceDateTo, Integer allDue, String dueStringFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("BatchInquiryController -> getBatchInquiryList");
-		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueStringFrom, dueDateTo, allTrans, transactionDateFrom, transactionDateTo, startIndex, pageSize);		
-		BatchInquiryDto batchInquiryDto=new BatchInquiryDto();
-		batchInquiryDto=batchInquiryDtoList.get(batchInquiryDtoList.size()-1);
+		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueStringFrom, dueDateTo,
+						allTrans, transactionDateFrom, transactionDateTo, startIndex, pageSize);
+		BatchInquiryDto batchInquiryDto = new BatchInquiryDto();
+		batchInquiryDto = batchInquiryDtoList.get(batchInquiryDtoList.size() - 1);
 		BigDecimal invoiceTotal, prTotal;
-		invoiceTotal = new BigDecimal(batchInquiryDto.getInvoiceTotal());
-		prTotal = new BigDecimal(batchInquiryDto.getPrTotal());
-		batchInquiryDtoList.remove(batchInquiryDtoList.size()-1);
-		ResponseList<List<BatchInquiryDto>> response = new ResponseList<List<BatchInquiryDto>>(batchInquiryDtoList,Integer.parseInt(batchInquiryDto.getOffsetRecordsCount()),invoiceTotal,prTotal,true);
+		invoiceTotal = batchInquiryDto.getInvoiceTotal();
+		prTotal = batchInquiryDto.getPrTotal();
+		batchInquiryDtoList.remove(batchInquiryDtoList.size() - 1);
+		ResponseList<List<BatchInquiryDto>> response = new ResponseList<List<BatchInquiryDto>>(batchInquiryDtoList, batchInquiryDto.getOffsetRecordsCount(), invoiceTotal, prTotal, true);
 		return response;
 	}
 }

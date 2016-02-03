@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 						if (success && records.length > 0) {
 							me.getStore('OfficeComboList').insert(0, { 'officeId' : 0, 'processCenterName' : '* - ALL OFFICES' });
 							// set Default value for office combo
-							me.lookupReference('batchInquiryOfficeCombo').setValue(1);
+							me.lookupReference('batchInquiryOfficeCombo').setValue(0);
 						}
 					});
 			// disable the buttons
@@ -124,7 +124,17 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 		}
 	},
 	onClearBtnClick : function(btn) {
-		this.lookupReference('batchForm').reset();
+		this.lookupReference('fromInvoiceDate').reset();
+		this.lookupReference('toInvoiceDate').reset();
+		this.lookupReference('fromBatchCreatedDate').reset();
+		this.lookupReference('toBatchCreatedDate').reset();
+		this.lookupReference('fromDueDate').reset();
+		this.lookupReference('toDueDate').reset();
+		this.lookupReference('batchStatusCmb').reset();
+		this.lookupReference('clientCombo').reset();
+		this.lookupReference('projectCombo').reset();
+		this.lookupReference('invoiceNumber').clearValue();
+		this.lookupReference('batch').clearValue();
 	},
 	onSearchBtnClick : function(btn) {
 		var me = this;
