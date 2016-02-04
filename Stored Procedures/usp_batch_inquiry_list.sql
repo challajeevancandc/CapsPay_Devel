@@ -1,8 +1,9 @@
+
 DROP PROCEDURE CapsPay.usp_batch_inquiry_list
 
 GO
 
-CREATE PROCEDURE CapsPay.usp_batch_inquiry_list (@p_office_id           TINYINT,
+CREATE PROCEDURE [CapsPay].[usp_batch_inquiry_list] (@p_office_id           TINYINT,
                                                  @p_invoice_num         BIGINT,
                                                  @p_batch_id            BIGINT,
                                                  @p_client_id           INT,
@@ -202,34 +203,34 @@ AS
             ttc.batch_id
 
           SELECT          DISTINCT
-                          proj.proj_name AS project_name,
-                          pb.batch_id AS batch_id,
-                          pb.batch_status AS batch_status,
-                          format(pb.created_on, 'yyyy-MM-dd') AS batch_created_date,
-                          format(ig.pay_date, 'yyyy-MM-dd') AS invoice_date,
-                          format(pb.due_date, 'yyyy-MM-dd') AS batch_due_date,
-                          cl.am_customer_num AS customer_number,
-                          inv.invoice_num AS invoice_number,
+                          proj.proj_name AS projectName,
+                          pb.batch_id AS batchId,
+                          pb.batch_status AS batchStatus,
+                          format(pb.created_on, 'yyyy-MM-dd') AS batchCreatedDate,
+                          format(ig.pay_date, 'yyyy-MM-dd') AS invoiceDateFrom,
+                          format(pb.due_date, 'yyyy-MM-dd') AS dueDateFrom,
+                          cl.am_customer_num AS customerNumber,
+                          inv.invoice_num AS invoiceNumber,
                           isnull(bg.gross_amount, 0)
                           + isnull(be.expense_amount, 0)
-                          + isnull(bo.other_pay_amount, 0) AS pr_total,
+                          + isnull(bo.other_pay_amount, 0) AS prTotal,
                           isnull(bg.gross_amount, 0)
                           + isnull(be.expense_amount, 0)
                           + isnull(bo.other_pay_amount, 0)
                           + isnull(bb.bill_amount, 0)
-                          + isnull(bf.fringe_amount, 0) AS invoice_total,
-                          cl.client_name AS client_name,
-                          cont_type.contract_type AS job_product,
+                          + isnull(bf.fringe_amount, 0) AS invoiceTotal,
+                          cl.client_name AS clientName,
+                          cont_type.contract_type AS jobProduct,
                           bg.taxable_gross + be.expense_taxable
-                          + bo.other_pay_non_corp AS taxable_wages,
+                          + bo.other_pay_non_corp AS taxableWages,
                           bg.nontaxable_gross
-                          + be.expense_non_taxable AS nontaxable_wages,
+                          + be.expense_non_taxable AS nonTaxableWages,
                           bg.corp_gross + be.corp_expense
-                          + bo.other_pay_corp AS corp_wages,
-                          bfl.first_work_date AS first_work_date,
-                          bfl.last_work_date AS last_work_date,
-                          NULL AS offset_rec_count,
-                          '01-detail' AS detail_type
+                          + bo.other_pay_corp AS corporateWages,
+                          bfl.first_work_date AS firstWorkDate,
+                          bfl.last_work_date AS lastWorkDate,
+                          NULL AS offsetRecordsCount,
+                          '01-detail' AS detailType
           INTO            #tmp_result
           FROM            #tmp_tc_List ttc
           INNER JOIN      CapsPay.pa_batch pb ON pb.batch_id = ttc.batch_id
@@ -322,3 +323,5 @@ AS
           THROW;
       END CATCH
   END
+
+  GO
