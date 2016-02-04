@@ -1163,17 +1163,33 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
 		}
 		me.modifiedRecords.forEach(function(record){
-			record.updateDatetime = null;
-			if (record.deleted == undefined) {
-				record.deleted = 0;
+			if (record.data != undefined) {
+				record.data.updateDatetime = null;
+				if (record.data.deleted == undefined) {
+					record.data.deleted = 0;
+				}
+				if (record.data.updateCount == '') {
+					record.updateCount = 0;
+				}
+				if (record.data.projectEmployeeOccupationId == '') {
+					record.projectEmployeeOccupationId = 0;
+				}
+				projectEmployeeOccupationDtoList.push(record.data);
+			} else {
+				record.updateDatetime = null;
+				if (record.deleted == undefined) {
+					record.deleted = 0;
+				}
+				if (record.updateCount == '') {
+					record.updateCount = 0;
+				}
+				if (record.projectEmployeeOccupationId == '') {
+					record.projectEmployeeOccupationId = 0;
+				}
+				projectEmployeeOccupationDtoList.push(record);
 			}
-			if (record.updateCount == '') {
-				record.updateCount = 0;
-			}
-			if (record.projectEmployeeOccupationId == '') {
-				record.projectEmployeeOccupationId = 0;
-			}
-			projectEmployeeOccupationDtoList.push(record);
+			
+			
 		});
 		formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
 		return formValues;
