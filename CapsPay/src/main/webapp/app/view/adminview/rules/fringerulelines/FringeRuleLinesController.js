@@ -18,12 +18,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	formFieldValues : '',
 	fringeLineId : null,
 	currentEffectiveDate : null,
-	
-	renderTrackingKeysField : function() {
-		var me = this;
-		Helper.setTrackingKeys(me);
-	},
-	
+		
 	onFringeRuleSelect : function(cmb, rec, eOpts) {
 		//reset the view fields
 		var me = this;
@@ -217,19 +212,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		fringeRuleLine.capProject = fringeRuleLineDetails.capProject;
 		fringeRuleLine.capAnnual = fringeRuleLineDetails.capAnnual;
 		fringeRuleLine.capAnnualPerClient = fringeRuleLineDetails.capAnnualPerClient;
-		
-		fringeRuleLine.tk1Value = fringeRuleLineDetails.tk1Value;
-		fringeRuleLine.tk2Value = fringeRuleLineDetails.tk2Value;
-		fringeRuleLine.tk3Value = fringeRuleLineDetails.tk3Value;
-		fringeRuleLine.tk4Value = fringeRuleLineDetails.tk4Value;
-		fringeRuleLine.tk5Value = fringeRuleLineDetails.tk5Value;
-		fringeRuleLine.tk6Value = fringeRuleLineDetails.tk6Value;
-		fringeRuleLine.tk7Value = fringeRuleLineDetails.tk7Value;
-		fringeRuleLine.tk8Value = fringeRuleLineDetails.tk8Value;
-		fringeRuleLine.tk9Value = fringeRuleLineDetails.tk9Value;
-		fringeRuleLine.tk10Value = fringeRuleLineDetails.tk10Value;
-		
-		
+			
 		var effectiveDate = me.lookupReference('effectiveDate').getRawValue();
 		var expiryDate = me.lookupReference('expiryDate').getRawValue();
 		fringeRuleLineDetails.effectiveDate = effectiveDate;
