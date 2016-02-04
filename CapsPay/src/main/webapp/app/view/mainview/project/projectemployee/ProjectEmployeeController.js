@@ -1144,20 +1144,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		
 		var projectEmployeeForm = me.lookupReference('projectemployeesform').getValues();
 		var formValues = projectEmployeeForm;
+		formValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+		formValues.scheduleCode = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		formValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
 		formValues.projectId = headerProjectCombo.getValue();
 		formValues.clientId = Helper.getCurrentClientData().clientId;
 
-		/*var projectEmployeeOccupationGrid = me.lookupReference('occupationListGrid');
-		var projectEmployeeOccupationStore = projectEmployeeOccupationGrid.getStore();
-		
-		var projectEmployeeOccupationDtoList = [];
-		for (var i = 0; i < projectEmployeeOccupationStore.data.items.length; i++) {
-			
-			var peRecord = projectEmployeeOccupationStore.data.items[i].getData();//projectEmployeeOccupationStore.data.items[i];
-			peRecord.isPayPremiumOT = this.lookupReference('cbIsPayPremiumOT').getValue() ? 1 : 0;
-			peRecord.updateDatetime = null;
-			projectEmployeeOccupationDtoList.push(peRecord);
-		}*/
 		var projectEmployeeOccupationDtoList = [];
 		if(me.prevOccupationButton != null && me.modifiedRecords[me.prevOccupationButton] == undefined) {
 			me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
