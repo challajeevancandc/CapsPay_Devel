@@ -32,8 +32,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 				jsonData : true,
 				reader : {
 					type : 'json',
-					rootProperty : 'data',
-					totalProperty : 'total'
+					rootProperty : 'dataList',
+					totalProperty : 'dataTotals'
 				}
 			}
 		},

@@ -21,7 +21,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 			// Write code here to populate default values in view
 			// after view render
 			var me = this;
-			var clientStore = me.getStore('clientComboList');
 			var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 			me.getClientList(eorCmb.getValue(), "", 0 );
 			
@@ -31,11 +30,9 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 						if (success && records.length > 0) {
 							me.getStore('OfficeComboList').insert(0, { 'officeId' : 0, 'processCenterName' : '* - ALL OFFICES' });
 							// set Default value for office combo
-							me.lookupReference('batchInquiryOfficeCombo').setValue(0);
+							/*me.lookupReference('employeeWorkedByStateOfficeCombo').setValue(0);*/
 						}
 					});
-			// disable the buttons
-			/*me.enableDisablebuttons(null);*/
 		},
 		
 		onClientEnter :  function(field, e) {
@@ -123,6 +120,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 			this.lookupReference(toRef).setValue('');
 		}
 	},
+	
+	onGridRecordSelect : function(){
+		
+	},
 	onClearBtnClick : function(btn) {
 		this.lookupReference('fromInvoiceDate').reset();
 		this.lookupReference('toInvoiceDate').reset();
@@ -144,7 +145,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 	fetchBatchInquiryList : function(){
 
 		var me = this;
-		var currentForm = me.lookupReference('batchForm').getValues();
+		var currentForm = me.lookupReference('batchsearchForm').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
@@ -158,7 +159,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 								'projectId' : currentForm.isFromAllProjects ? null : projectHeaderId,
 								'batchStatus' : currentForm.status ? currentForm.status : null,
 								'invoiceNumber' : currentForm.invoiceNumber,
-								'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId,
+								'officeId' : currentForm.officeId,
 								'allInvoice' : currentForm.allInvoice == 0 ? null : currentForm.allInvoice,
 								'allTrans' : currentForm.allTrans == 0 ? null : currentForm.allTrans,
 								'allDue' : currentForm.allDue == 0 ? null : currentForm.allDue,
@@ -171,10 +172,11 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 							});
 			batchInquiryListStore.load(function(records, operation, success) {
 				if(success) {
+					debugger;
 					var result = Ext.decode(operation._response.responseText);
-					me.lookupReference('dspTotalPayroll').setValue(result.payrollTotal);
-					me.lookupReference('dspTotalInvoice').setValue(result.invoiceTotal);
-					me.lookupReference('dspTotalPaid').setValue(result.invoiceTotal);
+					me.lookupReference('dspTotalPayroll').setValue(result.totalsData.prTotal);
+					me.lookupReference('dspTotalInvoice').setValue(result.totalsData.invoiceTotal);
+					me.lookupReference('dspTotalPaid').setValue(result.totalsData.invoiceTotal);
 				}
 			});
 		} else {
