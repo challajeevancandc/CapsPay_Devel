@@ -1,7 +1,7 @@
 package com.capspay.utils;
 
 import java.io.Serializable;
-import java.math.BigDecimal;
+import java.util.List;
 
 /*public class ResponseList {
 
@@ -22,9 +22,9 @@ public class ResponseList<T> implements Serializable {
 	private static final long serialVersionUID = -4158159925454762051L;
 
 	private Integer total;
-	private BigDecimal invoiceTotal;
-	private BigDecimal payrollTotal;
 	private T data;
+	private List<T> dataList;
+	private T dataTotals;
 	private Boolean success;
 
 	public ResponseList(T data, Integer total, Boolean success) {
@@ -33,11 +33,10 @@ public class ResponseList<T> implements Serializable {
 		this.success = success;
 	}
 	
-	public ResponseList(T data, Integer total, BigDecimal invoiceTotal, BigDecimal payrollTotal, Boolean success) {
-		this.data = data;
+	public ResponseList(List<T> dataList, Integer total, T dataTotals, Boolean success) {
+		this.setDataList(dataList);
 		this.total = total;
-		this.invoiceTotal = invoiceTotal;
-		this.payrollTotal = payrollTotal;
+		this.dataTotals = dataTotals;
 		this.success = success;
 	}
 
@@ -49,6 +48,14 @@ public class ResponseList<T> implements Serializable {
 		this.data = data;
 	}
 
+	public List<T> getDataList() {
+		return dataList;
+	}
+
+	public void setDataList(List<T> dataList) {
+		this.dataList = dataList;
+	}
+
 	public Integer getTotal() {
 		return total;
 	}
@@ -57,20 +64,12 @@ public class ResponseList<T> implements Serializable {
 		this.total = total;
 	}
 
-	public BigDecimal getInvoiceTotal() {
-		return invoiceTotal;
+	public T getTotalsData() {
+		return dataTotals;
 	}
 
-	public void setInvoiceTotal(BigDecimal invoiceTotal) {
-		this.invoiceTotal = invoiceTotal;
-	}
-
-	public BigDecimal getPayrollTotal() {
-		return payrollTotal;
-	}
-
-	public void setPayrollTotal(BigDecimal payrollTotal) {
-		this.payrollTotal = payrollTotal;
+	public void setTotalsData(T totalsData) {
+		this.dataTotals = totalsData;
 	}
 
 	public Boolean getSuccess() {

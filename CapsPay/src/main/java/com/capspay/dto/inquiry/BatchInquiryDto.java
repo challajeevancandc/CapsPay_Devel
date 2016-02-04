@@ -24,7 +24,7 @@ public class BatchInquiryDto implements Serializable {
 	private String invoiceNumber;
 	private String payDate;
 	private String customerNumber;
-	private String officeId;
+	private Integer officeId;
 	private String allInvoice;
 	private String allTrans;
 	private String allDue;
@@ -184,12 +184,12 @@ public class BatchInquiryDto implements Serializable {
 	public void setCustomerNumber(String customerNumber) {
 		this.customerNumber = customerNumber;
 	}
-
-	public String getOfficeId() {
+	
+	public Integer getOfficeId() {
 		return officeId;
 	}
 
-	public void setOfficeId(String officeId) {
+	public void setOfficeId(Integer officeId) {
 		this.officeId = officeId;
 	}
 

@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		region : 'north',
 		xtype : 'form',
 		// xtype : 'container',
-		reference : 'batchForm',
+		reference : 'batchsearchForm',
 		layout : 'column',
 		fieldDefaults : {
 			labelSeparator : ''
@@ -403,12 +403,12 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			minWidth : 120
 		}, {
 			text : 'Invoice Date',
-			dataIndex : 'invoiceDate',
+			dataIndex : 'invoiceDateFrom',
 			// flex : 1,
 			minWidth : 100
 		}, {
 			text : 'Due Date',
-			dataIndex : 'dueDate',
+			dataIndex : 'dueDateFrom',
 			// flex : 1,
 			minWidth : 80
 		}, {

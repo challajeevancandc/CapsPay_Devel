@@ -1,6 +1,5 @@
 package com.capspay.controller.inquiry;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -25,18 +24,15 @@ public class BatchInquiryController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchInquiryController/getBatchInquiryList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<BatchInquiryDto>> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom,
+	ResponseList<BatchInquiryDto> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom,
 			String invoiceDateTo, Integer allDue, String dueStringFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("BatchInquiryController -> getBatchInquiryList");
 		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueStringFrom, dueDateTo,
 						allTrans, transactionDateFrom, transactionDateTo, startIndex, pageSize);
 		BatchInquiryDto batchInquiryDto = new BatchInquiryDto();
 		batchInquiryDto = batchInquiryDtoList.get(batchInquiryDtoList.size() - 1);
-		BigDecimal invoiceTotal, prTotal;
-		invoiceTotal = batchInquiryDto.getInvoiceTotal();
-		prTotal = batchInquiryDto.getPrTotal();
 		batchInquiryDtoList.remove(batchInquiryDtoList.size() - 1);
-		ResponseList<List<BatchInquiryDto>> response = new ResponseList<List<BatchInquiryDto>>(batchInquiryDtoList, batchInquiryDto.getOffsetRecordsCount(), invoiceTotal, prTotal, true);
+		ResponseList<BatchInquiryDto> response = new ResponseList<BatchInquiryDto>(batchInquiryDtoList, batchInquiryDto.getOffsetRecordsCount(), batchInquiryDto, true);
 		return response;
 	}
 }

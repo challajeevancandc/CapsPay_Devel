@@ -32,7 +32,7 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 		parameters.put("projectId", projectId);
 		parameters.put("batchStatus", batchStatus == ApplicationConstants.EMPTY_STRING ? null : batchStatus);
 		parameters.put("invoiceNumber", invoiceNumber == ApplicationConstants.EMPTY_STRING ? null : invoiceNumber);
-		parameters.put("officeId", officeId);
+		parameters.put("officeId", officeId == 0 ? null : officeId);
 		parameters.put("allInvoice", allInvoice);
 		parameters.put("invoiceDateFrom", invoiceDateFrom == ApplicationConstants.EMPTY_STRING ? null : invoiceDateFrom);
 		parameters.put("invoiceDateTo", invoiceDateTo == ApplicationConstants.EMPTY_STRING ? null : invoiceDateTo);
