@@ -172,7 +172,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 							});
 			batchInquiryListStore.load(function(records, operation, success) {
 				if(success) {
-					debugger;
 					var result = Ext.decode(operation._response.responseText);
 					me.lookupReference('dspTotalPayroll').setValue(result.totalsData.prTotal);
 					me.lookupReference('dspTotalInvoice').setValue(result.totalsData.invoiceTotal);

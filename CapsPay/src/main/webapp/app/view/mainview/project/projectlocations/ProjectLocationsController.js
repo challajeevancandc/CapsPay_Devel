@@ -121,7 +121,6 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 	},
 	
 	onDeleteBtnClick : function(btn) {
-		debugger;
 		var me = this;
 		me.currentForm = me.lookupReference('projectLocationsForm');
 		me.currentGrid = me.lookupReference('projectLocationsGrid');
