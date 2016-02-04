@@ -5,8 +5,10 @@
  */
 
 Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
-	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	extend : 'Ext.form.Panel',
+	requires : [ 'Ext.form.Panel', 'Ext.button.Button',
+	 			'CapsPay.view.common.CustomTextField',
+				'Ext.grid.plugin.RowEditing' ],
 	xtype : 'eor-taxpaymentform',
 	autoScroll : true,
 	bodyPadding : '5 10 5 10',
@@ -14,6 +16,37 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 	layout : {
 		type : 'vbox'
 	},
+	dockedItems : [ {
+		xtype : 'toolbar',
+		dock : 'top',
+		enableOverflow : true,
+		defaults : {
+			xtype : 'button'
+		},
+		items : [ {
+			text : 'Clear',
+			handler : 'onClearBtnClick',
+			reference : 'tbClearBtn'
+		}, {
+			text : 'Save',
+			handler : 'onSaveBtnClick',
+			iconCls : 'save-icon',
+			reference : 'tbSaveBtn'
+		}, {
+			text : 'Refresh List',
+			iconCls : 'refresh-icon',
+			handler : 'onRefreshBtnClick',
+			reference : 'refreshBtn'
+		}, {
+			xtype : 'tbseparator',
+			reference : 'refreshBtnSep'
+		}, {
+			text : 'Clear Filter',
+			iconCls : 'clearFilter-icon',
+			handler : 'onClearFilterBtnClick',
+			reference : 'clearFilterBtn'
+		} ]
+	} ],
 	defaults : {
 		labelWidth : 130,
 		maxWidth : 800
@@ -46,16 +79,19 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		xtype : 'displayfield',
 		fieldLabel : 'Tax Type',
 		width : '100%',
+		reference : 'dspTaxType',
 		name : 'taxType'
 	}, {
 		xtype : 'displayfield',
 		fieldLabel : 'Description',
 		width : '100%',
+		reference : 'dspTaxTypeDescription',
 		name : 'description'
 	}, {
 		xtype : 'displayfield',
 		fieldLabel : 'Mastertax Code',
 		width : '100%',
+		reference : 'dspMasterTaxCode',
 		name : 'masterTaxCode'
 	}, {
 		xtype : 'fieldcontainer',
@@ -191,7 +227,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		maxLength : 10,
 		disabled : true,
 		reference : 'nfAmount',
-		name : 'amount'
+		name : 'taxDue'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Payment Comment',
