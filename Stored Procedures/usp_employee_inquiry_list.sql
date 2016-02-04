@@ -206,7 +206,7 @@ BEGIN
 
     ALTER TABLE #tmp_result ADD id INT IDENTITY
     
-    SET @P_Order_By = isnull(@P_Order_By, 'check_date')
+    SET @P_Order_By = isnull(@P_Order_By, 'checkDate')
     SET @Sql = 'Insert Into #tmp_result Select *, ''01-details'' AS detail_type From #tmp_pre_result ORDER BY '
                + @P_Order_By + ' OFFSET '
                + CONVERT(VARCHAR, @P_Pageoffset)
