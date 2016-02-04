@@ -1,8 +1,13 @@
-DROP PROCEDURE Capspay.Usp_employee_inquiry_list
+DROP PROCEDURE [CapsPay].[usp_employee_inquiry_list]
+GO
 
-Go
+SET ANSI_NULLS ON
+GO
 
-CREATE PROCEDURE Capspay.usp_employee_inquiry_list (@P_Ssn             VARCHAR(10),
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (@P_Ssn             VARCHAR(10),
                                                     @P_Client_Id       INT,
                                                     @P_Project_Id      INT,
                                                     @P_Union_Id        INT,
@@ -25,7 +30,6 @@ CREATE PROCEDURE Capspay.usp_employee_inquiry_list (@P_Ssn             VARCHAR(1
 AS
 SET Nocount ON;
 SET TRANSACTION Isolation Level READ Uncommitted;
-
 BEGIN
     DECLARE @Sql NVARCHAR(4000);
 
@@ -35,34 +39,34 @@ BEGIN
     IF OBJECT_ID('tempdb..#tmp_pre_result') IS NOT NULL
       DROP TABLE #tmp_pre_result
 
-    SELECT ssn,
-           emp_name,
-           proj_name,
-           batch_id,
-           MIN(work_start_date) AS Work_start_date,
-           MAX(work_end_date) AS Work_end_date,
-           location,
-           client_name,
-           occ_code,
-           pay_type,
-           SUM(g_hours) AS G_hours,
-           SUM(g_gross) AS G_gross,
-           hourly_scale_rate,
-           g_calc_pay_rate,
-           union_id,
-           contract_type,
-           agent,
-           invoice_num,
-           check_number,
-           check_date,
-           rev_mask,
-           exp_mask,
-           voucher_number,
-           job_number,
-           am_customer_num,
-           SUM(g_pension_hours) AS G_pension_hours,
-           payment_status,
-           iif(@P_Consolidated_By = 0, timecard_day_id, @P_Consolidated_By) AS Consolidated_by
+    SELECT ssn AS ssn,
+           emp_name AS employeeName,
+           proj_name AS projectName,
+           batch_id AS batchId,
+           MIN(work_start_date) AS workStartDate,
+           MAX(work_end_date) AS workEndDate,
+           location AS locationCode,
+           client_name AS clientName,
+           occ_code AS occupationcode,
+           pay_type AS PayCode,
+           SUM(g_hours) AS payUnits,
+           SUM(g_gross) AS payAmount,
+           hourly_scale_rate AS hourlyScaleRate,
+           g_calc_pay_rate AS payRate,
+           union_id AS unionId,
+           contract_type AS contractType,
+           agent AS agentNumber,
+           invoice_num AS invoiceNumber,
+           check_number AS checkNumber,
+           check_date AS checkDate,
+           rev_mask AS revMaskCorp,
+           exp_mask AS expMaskCorp,
+           voucher_number AS voucherNumber,
+           job_number AS jobNumber,
+           am_customer_num AS customerNumber,
+           SUM(g_pension_hours) AS pensionHours,
+           payment_status AS paymentStatus,	
+           iif(@P_Consolidated_By = 0, timecard_day_id, @P_Consolidated_By) AS consolidatedBy
     INTO   #tmp_pre_result
     FROM   (SELECT          Emp_m.ssn,
                             concat(Emp_m.last_name, ' ', Emp_m.first_name) AS Emp_name,
@@ -224,8 +228,8 @@ BEGIN
            '' AS Client_name,
            '' AS Occ_code,
            '' AS Pay_type,
-           SUM(g_hours) AS G_hours,
-           SUM(g_gross) AS G_gross,
+           SUM(payUnits) AS G_hours,
+           SUM(payAmount) AS G_gross,
            0 AS Hourly_scale_rate,
            0 AS G_calc_pay_rate,
            '' AS Union_id,
@@ -239,7 +243,7 @@ BEGIN
            '' AS Voucher_number,
            '' AS Job_number,
            '' AS Am_customer_num,
-           SUM(g_pension_hours) AS G_pension_hours,
+           SUM(pensionHours) AS G_pension_hours,
            '' AS Payment_status,
            '' AS Consolidated_by,
            '02-Totals' AS Detail_type
@@ -255,4 +259,7 @@ BEGIN
       DROP TABLE #tmp_pre_result
 END
 
-Go 
+
+GO
+
+
