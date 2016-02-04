@@ -126,53 +126,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 			me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue()+'12');
 		}
 	},
-	
-	onHeaderClick: function (view, selectedRecord, item, index, event) {
-		var me = this;
-		if (selectedRecord != undefined) {
-			//Getting the current form object
-			me.currentForm = me.lookupReference('taxPaymentForm');
-			var taxPaymentGrid = me.lookupReference('taxPaymentGrid');
-			// load record in form
-			if (me.lookupReference('ytdCalculation').getValue() == false) {
-				if (taxPaymentGrid.getSelection().length > 1) {
-					me.lookupReference('dspTaxType').setValue('Multiple taxes');
-					me.lookupReference('dspTaxTypeDescription').setValue('Multiple taxes');
-					me.lookupReference('dspMasterTaxCode').setValue('Multiple taxes');
-					me.lookupReference('dspTaxYearMonth').setValue(taxPaymentGrid.getSelection()[0].data.toPayYearMonth);
-					
-					var totalAmount = 0;
-					for(var i =0 ; i < taxPaymentGrid.getSelection().length ; i++) {
-		                if (taxPaymentGrid.getSelection()[i].get('taxDue')) {
-//		                    if (selectedId.length > 0) selectedId += ',';
-		                	totalAmount += taxPaymentGrid.getSelection()[i].get('taxDue');
-//		                    json[i] = timecards.getSelection()[i].get('timecardHeaderId'); 
-		                }
-		            }
-					me.lookupReference('nfAmount').setValue(totalAmount);
-					
-				} else {
-					me.lookupReference('taxPaymentForm').reset();
-					if (me.lookupReference('firstQtr').getValue() != false) {
-						me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue()+'03');
-					}
-					else if (me.lookupReference('secondQtr').getValue() != false) {
-						me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue()+'06');
-					}
-					else if (me.lookupReference('thirdQtr').getValue() != false) {
-						me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue()+'09');
-					}
-					else if (me.lookupReference('fourthQtr').getValue() != false) {
-						me.lookupReference('dspPaymentYearMonth').setValue(me.lookupReference('taxYearCmb').getValue()+'12');
-					}
-				}
-//				me.currentForm.loadRecord(selectedRecord);
-			}
-			// calling this mixin function to enable the toolbar
-			// buttons like save/delete/duplicate
-			me.enableButtonsOnRecordSelection(me.currentForm);
-		}
-	},
+
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
