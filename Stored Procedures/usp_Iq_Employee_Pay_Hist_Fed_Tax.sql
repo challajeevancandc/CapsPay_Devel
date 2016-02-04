@@ -14,8 +14,6 @@ CREATE PROCEDURE [CapsPay].[usp_iq_employee_pay_hist_fed_tax] @p_Eor_Employee_Id
                                                               @p_Tax_Year        INT,
                                                               @p_Quarter         INT
 AS
-    SPROC:
-
   BEGIN
       DECLARE @v_Pay_Year_Month_To INT
       DECLARE @v_Pay_Year_Month_From INT
@@ -32,7 +30,6 @@ AS
                 SET @v_Pay_Year_Month_From = (@v_Pay_Year_Month_To - 2)
             END
 
-          -- 
           SELECT     SUM(CASE
                            WHEN tt.tax_type LIKE '%-MEDI-%' THEN
                              eor_tax.amount_calculated_on
