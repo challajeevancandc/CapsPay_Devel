@@ -121,26 +121,38 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 	},
 	
 	onDeleteBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('projectLocationsForm');
-		this.currentGrid = this.lookupReference('projectLocationsGrid');
-		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		debugger;
+		var me = this;
+		me.currentForm = me.lookupReference('projectLocationsForm');
+		me.currentGrid = me.lookupReference('projectLocationsGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		var batchUse = selectedRecord.batchUse;
 		var locationCode = selectedRecord.locationCode;
-		if (batchUse.length < 0) {
-			this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+		if (batchUse.length == 0) {
+			me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 		} else {
-			Helper.showMessage('Error', 'Location ' + locationCode + ' is in use in batch ' + batchUse + '. No rows have been deleted.', null, Ext.MessageBox.INFO);
-			return false;
+               Ext.Msg.show({
+				title : 'Confirm',
+				msg : 'Are you sure you want to delete this row?',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn : function(btn) {
+					if (btn === 'yes') {
+						Helper.showMessage('Error', 'Location ' + locationCode + ' is in use in batch ' + batchUse + '. No rows have been deleted.', null, Ext.MessageBox.INFO);
+					} else {
+						return;
+					}
+				}
+
+			}); 
 		}
 		
-		
-		//Location "+projectLocationDto.getLocationCode()+ "is in use in batch "+projectLocationDto.getBatchUse()+". No rows have been deleted.
 	},
 	
 	isValidContent : function() {
 		var me = this;
-		if ((me.lookupReference('locationCmb').getSelectedRecord().get('locationCode')) != (me.lookupReference('cmbState').getValue())) {
+		if ((me.lookupReference('locationCmb').getSelectedRecord().get('state')) != (me.lookupReference('cmbState').getValue())) {
 			Helper.showMessage('Address Error', 'The address State must match the state for the location.', null, Ext.MessageBox.INFO);
 			return false;
 		}

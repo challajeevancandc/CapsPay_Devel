@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 			maxWidth : 300,
 			width : '40%',
 			valueField : 'state',
-			displayField : 'name',
+			displayField : 'state',
 			tpl: Ext.create('Ext.XTemplate',
 	                  '<tpl for=".">',
 	                   '<div class="x-boundlist-item">',
