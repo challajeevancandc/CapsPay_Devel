@@ -101,6 +101,19 @@ Ext.define('CapsPay.model.project.ProjectEmployee', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
+			},
+			
+			{
+				name : 'unionId',
+				type : 'string'
+			},
+			{
+				name : 'scheduleCode',
+				type : 'string'
+			},
+			{
+				name : 'occupationCode',
+				type : 'string'
 			}
 	]
 /*,
