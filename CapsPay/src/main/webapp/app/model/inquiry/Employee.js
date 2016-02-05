@@ -6,125 +6,116 @@
 
 Ext.define('CapsPay.model.inquiry.Employee', {
 	extend : 'Ext.data.Model',
+	idProperty : 'eorEmployeeId',
 	fields : [
 			{
-				name : 'id'
+				name : 'eorEmployeeId',
+				type : 'int'
 			},
 			{
-				name : 'idClient'
+				name : 'projectName',
+				type : 'string'
 			},
 			{
-				name : 'idOffice'
+				name : 'batchId',
+				type : 'int'
 			},
 			{
-				name : 'idProject'
-			},
-			{
-				name : 'projectName'
-			},
-			{
-				name : 'idBatch'
-			},
-			{
-				name : 'isAdjustment'
-			},
-			{
-				name : 'isCheckNumbersAssigned'
-			},
-			{
-				name : 'workStartDate'
-			},
-			{
-				name : 'workEndDate'
-			},
-			{
-				name : 'locCode'
-			},
-			{
-				name : 'locCode'
-			},
-			{
-				name : 'occCode'
-			},
-			{
-				name : 'amPayCode'
-			},
-			{
-				name : 'payUnits'
-			},
-			{
-				name : 'payAmount'
-			},
-			{
-				name : 'hourlyScaleRate'
-			},
-			{
-				name : 'payRate'
-			},
-			{
-				name : 'unionId'
-			},
-			{
-				name : 'amContractType'
-			},
-			{
-				name : 'agentNum'
-			},
-			{
-				name : 'invoiceNum'
-			},
-			{
-				name : 'checkNumber'
-			},
-			{
-				name : 'payDate'
-			},
-			{
-				name : 'expMaskCorp'
-			},
-			{
-				name : 'revMaskCorp'
-			},
-			{
-				name : 'amCustomerNum'
-			},
-			{
-				name : 'voucherNumber'
-			},
-			{
-				name : 'pensionHours'
-			},
-			{
-				name : 'paymentStatus'
-			},
-			{
-				name : 'ssn'
-			},
-			{
-				name : 'empName'
-			},
-			{
-				name : 'idEorEmployee'
-			},
-			{
-				name : 'payFrequency'
-			},
-			{
-				name : 'deleted'
-			},
-			{
-				name : 'updateCount'
-			},
-			{
-				name : 'updateUser'
-			},
-			{
-				name : 'updateDatetime',
+				name : 'workStartDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.workStartDate), Helper.getDefaultDateFormat());
 				}
+			},
+			{
+				name : 'workEndDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.workEndDate), Helper.getDefaultDateFormat());
+				}
+			},
+			{
+				name : 'locationCode',
+				type : 'string'
+			},
+			{
+				name : 'clientName',
+				type : 'string'
+			},
+			{
+				name : 'occupationCode',
+				type : 'string'
+			},
+			{
+				name : 'payCode',
+				type : 'string'
+			},
+			{
+				name : 'payUnits',
+				type : 'float'
+			},
+			{
+				name : 'payAmount',
+				type : 'float'
+			},
+			{
+				name : 'hourlyScaleRate',
+				type : 'float'
+			},
+			{
+				name : 'payRate',
+				type : 'float'
+			},
+			{
+				name : 'unionId',
+				type : 'string'
+			},
+			{
+				name : 'contractType',
+				type : 'string'
+			},
+			{
+				name : 'agentNumber',
+				type : 'string'
+			},
+			{
+				name : 'invoiceNumber',
+				type : 'int'
+			},
+			{
+				name : 'checkNumber',
+				type : 'int'
+			},
+			{
+				name : 'checkDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.checkDate), Helper.getDefaultDateFormat());
+				}
+			},
+			{
+				name : 'revMaskCorp',
+				type : 'string'
+			},
+			{
+				name : 'expMaskCorp',
+				type : 'string'
+			},
+			{
+				name : 'customerNumber',
+				type : 'string'
+			},
+			{
+				name : 'voucherNumber',
+				type : 'string'
+			},
+			{
+				name : 'pensionHours',
+				type : 'float'
+			},
+			{
+				name : 'paymentStatus',
+				type : 'string'
 			}]
 
 });
