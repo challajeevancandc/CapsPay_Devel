@@ -47,7 +47,7 @@ BEGIN
            MAX(work_end_date) AS workEndDate,
            location AS locationCode,
            client_name AS clientName,
-           occ_code AS occupationcode,
+           occ_code AS occupationCode,
            pay_type AS PayCode,
            SUM(g_hours) AS payUnits,
            SUM(g_gross) AS payAmount,
@@ -88,8 +88,8 @@ BEGIN
                             Inv.invoice_num,
                             Ps.check_number,
                             Ps.pay_date AS Check_date,
-                            NULL AS Rev_mask,
-                            NULL AS Exp_mask,
+                            tcg.rev_mask AS Rev_mask,
+                            tcg.exp_mask AS Exp_mask,
                             Tch.voucher_number,
                             Job_num.prod_job_num AS Job_number,
                             Cl.am_customer_num,
@@ -163,9 +163,9 @@ BEGIN
                                        OR (Ps.pay_date BETWEEN @P_Ck_From_Date AND @P_Ck_End_Date)))
                             AND (@P_All_Work_Dates = 1
                                   OR ((@P_Work_Start_Date IS NULL
-                                        OR Tcd.work_start_date = @P_Work_Start_Date)
+                                        OR Tcd.work_start_date >= @P_Work_Start_Date)
                                       AND (@P_Work_End_Date IS NULL
-                                            OR Tcd.work_end_date = @P_Work_End_Date)))
+                                            OR Tcd.work_end_date <= @P_Work_End_Date)))
                             AND (@P_Payment_Status = 1
                                   OR (@P_Payment_Status = 3
                                       AND (Ps.check_number IS NULL
@@ -261,5 +261,3 @@ END
 
 
 GO
-
-
