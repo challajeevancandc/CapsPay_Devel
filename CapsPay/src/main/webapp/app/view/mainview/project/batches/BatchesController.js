@@ -116,6 +116,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		me.setFieldValues();
 		me.showInternalFields(!Helper.isClientUser());
+		me.setWorkStartDateLimit();
 		
 		me.enableOrDisableButtons(false, true, true, true, true, true);
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -386,6 +387,39 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.setDefaultGrid(shootDays);
 		}
 		
+	},
+	
+	setWorkStartDateLimit : function() {
+		var me = this;
+		me.lookupReference('txtWorkStartDate').setVisible(false);
+		if ((Helper.getCurrentClientData() != null)
+				&& ((Helper.getCurrentClientData().timeCardSow == 'SUNONLY')
+						|| (Helper.getCurrentClientData().timeCardSow == 'MONONLY'))) {
+			var allowDay = 0;
+			if (Helper.getCurrentClientData().timeCardSow == 'MONONLY') {
+				allowDay = 1;
+			}
+			
+			var disabledDays = [6];
+			var c = 0;
+			for (var d = 0; d <= 6; d++) {
+				if (d != allowDay) {
+					disabledDays[c] = d;
+					c++;
+				}
+			}
+
+			me.lookupReference('txtWorkStartDate').setDisabledDays(disabledDays);
+//			me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week must start on a Sunday");
+		} else {
+			me.lookupReference('txtWorkStartDate').setDisabledDays();
+			if (Helper.getCurrentClientData().timeCardSow == 'SUNPRIOR') {
+//				me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week will start on the Sunday prior to the day you choose");
+			} else {
+//				me.lookupReference('txtWorkStartDate').setDisabledDaysText("The work-week may start on any day");
+			}
+		}
+		me.lookupReference('txtWorkStartDate').setVisible(true);
 	},
 	
 	onworkStartDateChange : function(field, newValue, oldValue) {

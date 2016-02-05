@@ -216,12 +216,95 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+				
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true);
 			}
 		}
 	},
+	
+	//common function to save/update the form
+	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh, isNew) {
+		formFieldValues.deleted = 0;
+		if (!currentForm.isValid()) {
+			return;
+		}
+		if (isUpdate) {
+			//Showing the progress bar
+			this.showProgressWindow('Updating, please wait...', 'Updating...');
+		} else {
+			//Showing the progress bar
+			this.showProgressWindow('Saving, please wait...', 'Saving...');
+		}
+		//code to save record(create/update operation)
+		this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
+	},
+	
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh, isNew) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		//Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						//me.showPageSpecificMessageBasedUponUpdateCount(record);
+						if(me.showPageSpecificMessageBasedUponUpdateCount(record)){
+							if(currentGrid.modelName != undefined ) {
+								if(isGridListRefresh == null || !isGridListRefresh) {
+									var modelObj = Ext.create(currentGrid.modelName);
+									// copy all record data to model object
+									Ext.apply(modelObj.data,record);
+									var uniqueFieldNameToSearch = modelObj.getIdProperty();
+									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+									//call here to update the current client detail information
+									if(!isNew) {
+										var clientHeaderCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+										if (clientHeaderCombo.getSelectedRecord() != undefined) {
+											if (clientHeaderCombo.getValue() == record.clientId) {
+												var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+												headerController.getTrackingKeyDetail(record.clientId, 0, record.trackingKeySetId);
+											}
+										}
+									}
+								}
+								else {
+									// reload grid data if isGridListRefresh = true
+									me.reloadGrid(currentGrid,	currentForm);
+									//me.lookupReference(me.getView().gridReference).reload();
+								}
+							}
+							else{
+								//Hide the progress bar upon success of operation
+								Ext.MessageBox.hide();
+							}
+					  }
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
 	isValidContent : function() {
 		var me= this;
 		if(!me.lookupReference('rfActive').getValue()) {

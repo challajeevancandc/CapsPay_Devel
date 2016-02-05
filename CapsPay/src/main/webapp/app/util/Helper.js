@@ -186,6 +186,19 @@ Ext.define('CapsPay.util.Helper', {
 		return (isProjectUser);
 	},
 	
+	/*
+	 * check if a user has a rol
+	 */
+	isUserHasRole : function(roleName){
+		var loginData = Helper.getLoginData().userRoles;
+		for (var i = 0; loginData.length; i++) {
+			if (roleName == loginData[i]) {
+				return true;
+			}
+		}
+		return false;
+	},
+	
 	/**
 	 * Checks if the client or card-type = venue.
 	 *

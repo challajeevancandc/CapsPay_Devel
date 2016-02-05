@@ -185,10 +185,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
             getTrackingKeyDetail : function(clientId, projectId, trackingKeySetId) {
             	var me = this;
             	//fetch current client data
+            	if(clientId != null && clientId != 0)
             	me.getCurrentClientDetail(clientId);
             	//fetch current project data
+            	if(projectId != null && projectId != 0)
             	me.getCurrentProjectDetail(projectId);
             	// fetch current tracking key detail based upon client/project
+            	if(trackingKeySetId != null && trackingKeySetId != 0)
             	me.getCurrentTrackingSetDetail(trackingKeySetId);
             },
             

@@ -31,10 +31,19 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			// based upon adjustment change the row
 			// color of grid row
 			getRowClass : function(record, rowIndex, rowParams, store) {
-				if (record.get('isAdjustment') === 1)
-					return 'bw-grid-adjustment';
-				else
-					return 'bw-grid-open';
+				if (record.get('isAdjustment') == 1) {
+					if (record.get('checksPrinted') == 1) {
+						return 'bw-grid-adjustment-cp';
+					} else {
+						return 'bw-grid-adjustment';
+					}
+				} else {
+					if (record.get('checksPrinted') == 1) {
+						return 'bw-grid-cp';
+					} else {
+						return 'bw-grid-open';
+					}
+				}
 			}
 		},
 		region : 'center',

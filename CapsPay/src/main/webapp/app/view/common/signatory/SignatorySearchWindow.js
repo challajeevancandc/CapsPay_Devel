@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindow', {
 		pack : 'start'
 	},
 	items : [ {
-		xtype : 'grid',
+		xtype : 'customgrid',
 		reference : 'signatorySearchGrid',
 		modelName : 'CapsPay.model.setup.SignatoryMaintenance',
 		flex : 1,
