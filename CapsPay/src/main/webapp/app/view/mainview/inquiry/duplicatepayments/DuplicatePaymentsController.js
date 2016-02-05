@@ -45,7 +45,8 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 	},
 	onClearBtnClick : function() {
 		var me = this;
-		me.lookupReference('duplicatePaymentsGrid').getStore().removeAll();
+		me.getStore('duplicatePaymentsList').getProxy().setExtraParams({});
+		me.getStore('duplicatePaymentsList').load();
 		me.lookupReference('duplicatePaymentsForm').reset();
 	}	
 });

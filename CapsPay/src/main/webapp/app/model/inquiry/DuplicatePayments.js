@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.inquiry.DuplicatePayments', {
 	extend : 'Ext.data.Model',
-	idProperty : 'timecardHeaderId',
+	//idProperty : 'timecardHeaderId',
 	fields : [
 			{
 				name : 'timecardHeaderId',
