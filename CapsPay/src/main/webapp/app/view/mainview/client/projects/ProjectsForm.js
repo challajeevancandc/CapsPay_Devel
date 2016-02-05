@@ -48,6 +48,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			maxWidth : 470,
 			maxLength : 45,
 			allowBlank : false,
+			reference : 'txtProjectName',
 			name : 'projectName'
     	}, {
     		xtype : 'customtextfield',
@@ -58,6 +59,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '20%',
 			margin : '0 0 0 10',
 			vtype : 'jobNumber',
+			reference : 'txtJobNumber',
 			name : 'jobNumber'
 		} ]
 	},
@@ -151,7 +153,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'locationId',
 			displayField : 'locationName',
 			queryMode : 'local',
-			forceSelection : true,
+//			forceSelection : true,
 			listConfig : {
 				minWidth : 200
 			},
@@ -191,7 +193,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'locationId',
 			displayField : 'locationName',
 			queryMode : 'local',
-			forceSelection : true,
 			listConfig : {
 				minWidth : 200
 			},
@@ -234,7 +235,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'locationId',
 			displayField : 'locationName',
 			queryMode : 'local',
-			forceSelection : true,
 			listConfig : {
 				minWidth : 200
 			},
@@ -274,7 +274,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'locationId',
 			displayField : 'locationName',
 			queryMode : 'local',
-			forceSelection : true,
 			listConfig : {
 				minWidth : 200
 			},
@@ -658,7 +657,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'trackingKeySetId',
 			displayField : 'setName',
 			queryMode : 'local',
-			forceSelection : true,
 //			allowBlank : false,
 			bind : {
 				store : '{trackingKeySetComboList}'
@@ -678,7 +676,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'workZone',
 			displayField : 'workZoneDescription',
 			queryMode : 'local',
-			forceSelection : true,
 			bind : {
 				store : '{defaultWorkZoneComboList}'
 			},
@@ -701,8 +698,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'lookupId',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
-			allowBlank : false,
 			bind : {
 				store : '{amDepartmentList}'
 			},
@@ -718,7 +713,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'lookupId',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
 			bind : {
 				store : '{projectCategoryList}'
 			},
@@ -733,7 +727,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'costGroupId',
 			displayField : 'costGroup',
 			queryMode : 'local',
-			forceSelection : true,
 			bind : {
 				store : '{costGroupComboList}'
 			},
@@ -755,7 +748,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'lookupId',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
 			bind : {
 				store : '{budgetList}'
 			},
@@ -773,7 +765,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'hireLocationId',
 			displayField : 'hireLocationName',
 			queryMode : 'local',
-			forceSelection : true,
 			listConfig : {
 				minWidth : 300
 			},
@@ -791,7 +782,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'lookupId',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
 			listConfig : {
 				minWidth : 250
 			},
@@ -817,7 +807,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'reportGroupId',
 			displayField : 'reportGroupCode',
 			queryMode : 'local',
-			forceSelection : true,
 //			allowBlank : false,
 			bind : {
 				store : '{reportGroupComboList}'
@@ -834,7 +823,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'clientBillingContactId',
 			displayField : 'contactLast',
 			queryMode : 'local',
-			forceSelection : true,
 			bind : {
 				store : '{clientBillingContactComboList}'
 			},
@@ -849,7 +837,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'diskFormatId',
 			displayField : 'diskFormat',
 			queryMode : 'local',
-			forceSelection : true,
 			listConfig : {
 				minWidth : 250
 			},
@@ -902,7 +889,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'creditTerms',
 			displayField : 'creditTermsDescription',
 			queryMode : 'local',
-			forceSelection : true,
 			bind : {
 				store : '{creditTermsList}'
 			},
@@ -943,7 +929,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'wcGroupId',
 			displayField : 'wcGroup',
 			queryMode : 'local',
-			forceSelection : true,
 			bind : {
 				store : '{wcGroupComboList}'
 			},
@@ -989,7 +974,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			valueField : 'clientProductionJobNumberId',
 			displayField : 'description',
 			queryMode : 'local',
-			forceSelection : true,
 			bind : {
 				store : '{clientProdJobNumberComboList}'
 			},
