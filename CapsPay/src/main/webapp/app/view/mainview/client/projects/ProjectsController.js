@@ -24,7 +24,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var contractTypeStore = viewModel.getStore('projectTypeList');
 		var billingStore = viewModel.getStore('clientBillingContactComboList');
 		var clientProdJobNumberStore = viewModel.getStore('clientProdJobNumberComboList');
-		var projectLocationStore = viewModel.getStore('projectLocationComboList');
+		var projectLocation1Store = viewModel.getStore('projectLocation1ComboList');
+		var projectLocation2Store = viewModel.getStore('projectLocation2ComboList');
+		var projectLocation3Store = viewModel.getStore('projectLocation3ComboList');
+		var projectLocation4Store = viewModel.getStore('projectLocation4ComboList');
 		
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -64,10 +67,25 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			clientProdJobNumberStore.load();
 			
-			projectLocationStore.getProxy().setExtraParams({
+			projectLocation1Store.getProxy().setExtraParams({
 				'clientId' : clientCmb.getValue()
 			});
-			projectLocationStore.load();
+			projectLocation1Store.load();
+			
+			projectLocation2Store.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			projectLocation2Store.load();
+			
+			projectLocation3Store.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			projectLocation3Store.load();
+			
+			projectLocation4Store.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			projectLocation4Store.load();
 		}
 		
 		if(projectCmb.getValue()){
@@ -236,6 +254,40 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			Helper.showMessage('Error','You must enter a zip code for each Project Location',null,Ext.MessageBox.ERROR);
 			plZip4.focus();
 			return false;
+		}
+		
+		if ((Helper.isClientUser()) && (me.lookupReference('txtContactEmail').getRawValue().length < 1)) {
+			Helper.showMessage('Error','You must enter an email address for the project user',null,Ext.MessageBox.ERROR);
+			me.lookupReference('txtContactEmail').focus();
+			return false;
+		}
+		if (me.lookupReference('trackingKeySetIdCmb').getRawValue().length < 1) {
+			if (Helper.isClientUser()) {
+				Helper.showMessage('Error','A Tracking Key set has not been defined for this client, so you cannot create a project. Please contact CAPS support',null,Ext.MessageBox.ERROR);
+				return false;
+			} else {
+				Helper.showMessage('Error','You must select a Tracking Key set before saving',null,Ext.MessageBox.ERROR);
+				me.lookupReference('trackingKeySetIdCmb').focus();
+				return false;
+			}
+		}
+		
+		if (me.lookupReference('reportGroupIdCmb').getRawValue().length < 1) {
+			if (Helper.isClientUser()) {
+				Helper.showMessage('Error','A Report Group has not been defined for this client, so you cannot create a project. Please contact CAPS support',null,Ext.MessageBox.ERROR);
+				return false;
+			} else {
+				Helper.showMessage('Error','You must select a Report Group',null,Ext.MessageBox.ERROR);
+				me.lookupReference('reportGroupIdCmb').focus();
+				return false;
+			}
+		}
+		if (!Helper.isClientUser()) {
+			if (me.lookupReference('amDepartmentCmb').getRawValue().length < 1) {
+				Helper.showMessage('Error','You must select a Department',null,Ext.MessageBox.ERROR);
+				me.lookupReference('amDepartmentCmb').focus();
+				return false;
+			}
 		}
 		return true;
 	},

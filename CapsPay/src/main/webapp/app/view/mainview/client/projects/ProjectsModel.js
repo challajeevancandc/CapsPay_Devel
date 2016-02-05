@@ -224,7 +224,46 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 			}
 		},
 		
-		projectLocationComboList : {
+		projectLocation1ComboList : {
+			model : 'CapsPay.model.project.ProjectLocations',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'projectLocationController/getClientWorkLocationList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		projectLocation2ComboList : {
+			model : 'CapsPay.model.project.ProjectLocations',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'projectLocationController/getClientWorkLocationList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		projectLocation3ComboList : {
+			model : 'CapsPay.model.project.ProjectLocations',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'projectLocationController/getClientWorkLocationList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		projectLocation4ComboList : {
 			model : 'CapsPay.model.project.ProjectLocations',
 			autoLoad : false,
 			autoDestroy : true,
