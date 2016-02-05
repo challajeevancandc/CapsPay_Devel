@@ -276,7 +276,7 @@
 		        AND t2.Is_Deleted = 0;
     </select>
     
-    <select id="checkEmployeeInUse" parameterType="java.lang.Long" resultType="java.lang.String">
+    <select id="checkEmployeeInUse" parameterType="java.lang.Integer" resultType="java.lang.String">
     	SELECT  CONCAT('', MAX(tch.Batch_Id)) AS fnd
 		FROM    CapsPay.Tc_Timecard_Header tch
 		        INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
@@ -294,9 +294,9 @@
     
     <update id="deleteEmProjectEmployeeByPrimaryKey" parameterType="java.util.Map">
     	UPDATE  CapsPay.Em_Project_Employee
-		SET     Is_Deleted = 1 ,
-		        Update_Count = Update_Count + 1 ,
-		        Updated_On = GETDATE() ,
+		SET     Is_Deleted = 1,
+		        Update_Count = Update_Count + 1,
+		        Updated_On = GETDATE(),
 		        Updated_By = #{updateUser}
 		WHERE   Project_Employee_Id = #{projectEmployeeId};
     </update>

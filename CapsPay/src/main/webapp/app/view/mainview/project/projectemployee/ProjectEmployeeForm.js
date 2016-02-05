@@ -197,7 +197,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 											minWidth : 300
 										},
 										queryMode : 'local',
-										forceSelection : true,
 										valueField : 'hireLocationId',
 										displayField : 'hireLocationName',
 										reference : 'hireLocationNameCmb',
@@ -217,7 +216,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										valueField : 'lookupId',
 										displayField : 'value',
 										queryMode : 'local',
-										forceSelection : true,
 										bind : {
 											store : '{amDepartmentList}'
 										},
