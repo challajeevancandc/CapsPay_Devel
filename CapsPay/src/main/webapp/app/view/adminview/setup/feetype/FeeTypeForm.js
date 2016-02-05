@@ -80,7 +80,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				valueField : 'contractId',
 				displayField : 'contractName',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'contractId'
 			}, {
 				xtype : 'combo',
@@ -96,7 +95,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				valueField : 'glAccountId',
 				displayField : 'glAccountName',
 				queryMode : 'local',
-				forceSelection : true,
 				reference : 'glAccountCmb',
 				name : 'accountId'
 			}, {
@@ -119,7 +117,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				valueField : 'unionLocalId',
 				displayField : 'unionId',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'unionLocalId'
 			}, {
 				xtype : 'combo',
@@ -206,7 +203,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				valueField : 'id',
 				displayField : 'value',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'employeeType'
 			}, {
 				xtype : 'checkbox',
