@@ -459,6 +459,11 @@ img.logoImg {
   font-family: helvetica,arial,verdana,sans-serif;
   line-height: 16px;
 }
+
+.timecardCls.x-form-item-label-top > .x-form-item-label-inner {
+	padding-bottom : 0px !important;
+}
+
 .monthlyCls .x-panel-body-default {
 	background: none;
 }

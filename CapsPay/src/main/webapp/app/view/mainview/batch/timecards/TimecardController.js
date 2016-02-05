@@ -405,7 +405,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						window.open (url,windowName);*/
 						
 						// new code to open hourcard as tabitem instead of browser tab
-						Helper.showScreen("Timecard", "HourTimecard", '', 'batch-hourtimecard', me, '');
+						if(timecardType == 'HRC') {
+							Helper.showScreen("Timecard", "HourTimecard", '', 'batch-hourtimecard', me, '');
+						} else if(timecardType == 'C' || timecardType == 'CREW') {
+							Helper.showScreen("Timecard", "CrewTimecard", '', 'crewtimecard', me, '');
+						}
+						
 						
 					},
 								
