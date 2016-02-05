@@ -236,7 +236,8 @@ Ext.define('CapsPay.Application', {
 			  'CapsPay.view.mainview.reports.reportmanager.ReportManager',
               'CapsPay.view.mainview.reports.submitreports.SubmitReport',
               /*timecards view like hour card, crew card, venue card , sag card and extra card*/
-              'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard'
+              'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard',
+              'CapsPay.view.timecard.crewtimecard.CrewTimecard'
 	],
 	
 	getParameterByName : function(name) {
@@ -247,6 +248,8 @@ Ext.define('CapsPay.Application', {
 	},
 	
     launch: function () {
+    	//initialize the tooltip
+    	 Ext.tip.QuickTipManager.init();
     	var windowName = this.getParameterByName("windowName");
       /* // function is used to update the layout after window resize
     	Ext.on('resize',function(){
@@ -254,6 +257,7 @@ Ext.define('CapsPay.Application', {
     	});*/
    
     	if(windowName == "") {
+    		
     		// Check to see the current value of the localStorage key
             var loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
 
@@ -406,6 +410,8 @@ Ext.define('CapsPay.Application', {
 	    				}
 	    				// clear the session storage
 	    				sessionStorage.removeItem("CapsPayLoggedIn");
+	    				//resetting the params on error
+	    				Helper.setIsAdminApp(true);
 	    				Ext.Ajax.setDefaultHeaders({'securedToken': ''});
 	    				// Open login window
 	    				Ext.widget('login');
