@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="employeeWorkedByStateSqlMap">
+
+	<select id="getEmployeeWorkedByStateSqlMapList" resultType ="com.capspay.dto.inquiry.EmployeeWorkedByStateDto" parameterType = "java.util.Map">
+	
+		EXEC capspay.usp_employee_worked_by_state_inquiry_list #{eorEmployeeId}, #{officeId}, #{workState}, #{allCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{allWorkDates}, #{workDateFrom}, #{workDateTo}, #{sortCol}, #{consolidatedBy},
+			#{weekStartDay}, #{pageOffset}, #{pageLimit};
+		
+	</select>
+
+	</mapper>
