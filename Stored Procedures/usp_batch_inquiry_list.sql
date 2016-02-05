@@ -1,4 +1,3 @@
-
 DROP PROCEDURE CapsPay.usp_batch_inquiry_list
 
 GO
@@ -18,6 +17,7 @@ CREATE PROCEDURE [CapsPay].[usp_batch_inquiry_list] (@p_office_id           TINY
                                                  @p_all_due_batches     BIT,
                                                  @p_batch_due_from      DATE,
                                                  @p_batch_due_to        DATE,
+									    @p_order_by		  VARCHAR(100),
                                                  @p_pageOffset          SMALLINT,
                                                  @p_pageLimit           SMALLINT)
 AS
@@ -28,6 +28,7 @@ AS
       /*Usage: Batch Enquiry Screen in the Main App*/
       BEGIN TRY
           DECLARE @offset_rec_count INT
+		DECLARE @sql NVARCHAR(4000)
 
           --Create Temp tables
           IF OBJECT_ID('tempdb..#tmp_tc_List') IS NOT NULL
@@ -289,8 +290,10 @@ AS
           LEFT OUTER JOIN #tmp_batch_fringe bf ON bf.batch_id = ttc.batch_id
           LEFT OUTER JOIN #tmp_batch_fl_date bfl ON bfl.batch_id = ttc.batch_id
 
-          SELECT *
-          FROM   #tmp_result ORDER BY detail_type
+
+		SET @sql='SELECT * FROM   #tmp_result ORDER BY detailType,'+ISNULL(@p_order_by,'batchId desc')
+
+		EXECUTE sp_executesql @sql
 
           --Drop temp tables
           IF OBJECT_ID('tempdb..#tmp_tc_List') IS NOT NULL
