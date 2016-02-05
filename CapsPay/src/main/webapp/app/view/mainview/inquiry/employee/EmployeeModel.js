@@ -13,15 +13,48 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 		employeeList : {
 			model : 'CapsPay.model.inquiry.Employee',
 			autoLoad : false,
+			autoDestroy : true,
+			remoteSort : true,
+			pageSize : 100,//Helper.getDefaultPageSize(),
+			startIndex : 0,
+			remoteFilter : false,
+			sorters : [ {
+				property : 'checkDate',
+				direction : 'DESC'
+			} ],
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'employeeInquiryController/getEmployeeInquiryList',
+				simpleSortMode : true,
+				startParam : 'startIndex',
+				limitParam : 'pageSize',
+				sortParam : 'sortColumn',
+				directionParam : 'sortOrder',
+				actionMethods : {
+					read : 'GET'
+				},
+				jsonData : true,
 				reader : {
 					type : 'json',
-					rootProperty : 'd'
+					rootProperty : 'dataList',
+					totalProperty : 'dataTotals'
 				}
 			}
-		},
+		
+		/*
+			model : 'CapsPay.model.inquiry.Employee',
+			autoLoad : false,
+			//jsonData : true,
+			proxy : {
+				type : 'ajax',
+				url : 'employeeInquiryController/getEmployeeInquiryList',
+				jsonData : true,
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		*/},
 
 		// for Consolidate Combo
 		consolidateByComboList : {

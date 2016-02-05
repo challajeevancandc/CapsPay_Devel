@@ -1,0 +1,12 @@
+package com.capspay.dao.inquiry;
+
+import java.util.List;
+
+import com.capspay.dto.inquiry.EmployeeInquiryDto;
+
+public interface EmployeeInquiryDao {
+	
+	public List<EmployeeInquiryDto> getEmployeeInquiryList(String ssn, Integer clientId, Integer projectId, Integer unionId, Integer occupationId, String payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates, 
+			String workStartDateFrom, String workStartDateTo, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer consolidatedBy, Integer paymentStatus, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize);
+
+}
