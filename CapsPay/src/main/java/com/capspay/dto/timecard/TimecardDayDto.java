@@ -20,7 +20,7 @@ public class TimecardDayDto implements Serializable {
 
 	private Integer projectLocationId;
 
-	private Integer clientProdJobNumberId;
+	private Integer clientProductionJobNumberId;
 
 	private Integer occupationId;
 
@@ -123,6 +123,7 @@ public class TimecardDayDto implements Serializable {
 	private BigDecimal sagNudePay;
 
 	private BigDecimal rvHours;
+	
 	private BigDecimal rvHoursOverride;
 
 	private Integer isWet;
@@ -265,7 +266,7 @@ public class TimecardDayDto implements Serializable {
 	
 	private Integer unionId;
 	
-	private Date unionLocalId;
+	private Integer unionLocalId;
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -315,12 +316,12 @@ public class TimecardDayDto implements Serializable {
 		this.projectLocationId = projectLocationId;
 	}
 
-	public Integer getClientProdJobNumberId() {
-		return clientProdJobNumberId;
+	public Integer getClientProductionJobNumberId() {
+		return clientProductionJobNumberId;
 	}
 
-	public void setClientProdJobNumberId(Integer clientProdJobNumberId) {
-		this.clientProdJobNumberId = clientProdJobNumberId;
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
+		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
 	public Integer getOccupationId() {
@@ -1300,12 +1301,14 @@ public class TimecardDayDto implements Serializable {
 		this.unionId = unionId;
 	}
 
-	public Date getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Date unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
+
+	
 
 }
