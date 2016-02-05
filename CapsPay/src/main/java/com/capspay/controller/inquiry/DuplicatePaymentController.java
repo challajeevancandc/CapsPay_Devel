@@ -28,8 +28,8 @@ public class DuplicatePaymentController {
 		DuplicatePaymentDto duplicatePaymentDto = new DuplicatePaymentDto();
 		Integer totalRecords = 0;
 		List<DuplicatePaymentDto> duplicatePaymentList = this.duplicatePaymentService.getDuplicatePaymentList(clientId, projectId, batchId, isCheckPaymentType, isShowAllBatches, isCheckPerformanceType, isCheckCostCode, isCheckCpjn, isShowAllProjects, workStartDateFrom, workStartDateTo, startIndex, pageSize);
-		duplicatePaymentDto = duplicatePaymentList.get(0);
-		duplicatePaymentList.remove(0);
+		duplicatePaymentDto = duplicatePaymentList.get(duplicatePaymentList.size() - 1);
+		duplicatePaymentList.remove(duplicatePaymentList.size() - 1);
 		totalRecords = duplicatePaymentDto.getTotalCount();
 		ResponseList<List<DuplicatePaymentDto>> responseDuplicatePaymentList = new ResponseList<List<DuplicatePaymentDto>>(duplicatePaymentList, totalRecords, true);
 		return responseDuplicatePaymentList;

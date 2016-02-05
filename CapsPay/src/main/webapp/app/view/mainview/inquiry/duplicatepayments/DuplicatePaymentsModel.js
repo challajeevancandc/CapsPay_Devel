@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsMod
     alias: 'viewmodel.inquiry-duplicatepayments-viewmodel',
     requires:['CapsPay.model.inquiry.DuplicatePayments'],
 	stores:{
-		duplicatePaymentsList:{
+		duplicatePaymentsList : {
 			model : 'CapsPay.model.inquiry.DuplicatePayments',
 			autoLoad : false,
 			autoDestroy : true,
