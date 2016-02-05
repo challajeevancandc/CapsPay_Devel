@@ -1,3 +1,7 @@
+DROP PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid]
+
+Go
+
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid] @P_Eor_Employee_Id INT,
                                                                              @P_Pay_Sheet_Id    BIGINT,
                                                                              @P_Chk_Num         INT,
@@ -7,8 +11,14 @@ CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid] @P_
                                                                              @P_Tax_Year        INT,
                                                                              @P_Quarter         INT -- 1 Q1, -- 2 Q2, -- 3 Q3, --4 Q4, --5 YTD
 AS
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
   BEGIN
       BEGIN Try
+          DECLARE @V_Pay_Period_Q INT
+
+          SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
+
           SELECT          ps.eor_employee_id,
                           garn_type.garnishment_type AS deductionCode,
                           garn_type.garnishment_type_description AS shortDesc,
@@ -26,7 +36,7 @@ AS
                                                      AND ps.is_deleted = 0
                                                      AND ded.is_deleted = 0
                                                      AND (@P_Pay_Sheet_Id IS NULL
-                                                           OR ps.pay_sheet_id = ps.pay_sheet_id)
+                                                           OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.is_checks_printed = 1
                                                          AND ig.is_deleted = 0
@@ -42,13 +52,13 @@ AS
                           AND (1900 > @P_Tax_Year
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
-                                          OR CONVERT(VARCHAR, ps.pay_period_q) = concat(@P_Tax_Year, @P_Quarter))))
+                                          OR ps.pay_period_q = @V_Pay_Period_Q)))
           GROUP           BY
             garn_type.garnishment_type,
             garn_type.garnishment_type_description,
             COALESCE(vendor.am_vendor_no, ''),
             ps.eor_employee_id
-          UNION
+          UNION ALL
           SELECT          ps.eor_employee_id,
                           concat('MTF ', mtf.state) AS deductionCode,
                           concat('Minor Trust ', mtf.state) AS shortDesc,
@@ -81,7 +91,7 @@ AS
                           AND (1900 > @P_Tax_Year
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
-                                          OR CONVERT(VARCHAR, ps.pay_period_q) = concat(@P_Tax_Year, @P_Quarter))))
+                                          OR ps.pay_period_q = @V_Pay_Period_Q)))
           GROUP           BY
             concat('MTF ', mtf.[state]),
             concat('Minor Trust ', mtf.[state]),
@@ -89,7 +99,7 @@ AS
             COALESCE(vendor.am_vendor_no, ''),
             ps.eor_employee_id,
             mtf.state
-          UNION
+          UNION ALL
           SELECT          ps.eor_employee_id,
                           ded_type.deduction_type AS deductionCode,
                           ded_type.short_description AS shortDesc,
@@ -127,7 +137,7 @@ AS
                           AND (1900 > @P_Tax_Year
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
-                                          OR CONVERT(VARCHAR, ps.pay_period_q) = concat(@P_Tax_Year, @P_Quarter))))
+                                          OR ps.pay_period_q = @V_Pay_Period_Q)))
           GROUP           BY
             ded_type.deduction_type,
             ded_type.short_description,
