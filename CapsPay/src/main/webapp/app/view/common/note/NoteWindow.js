@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 			}]
 		},{
 		region : 'center',
-		xtype : 'customgrid',
+		xtype : 'grid',
 		reference : 'noteWindowGrid',
 		modelName : 'CapsPay.model.common.Notes',
 		flex : 1,

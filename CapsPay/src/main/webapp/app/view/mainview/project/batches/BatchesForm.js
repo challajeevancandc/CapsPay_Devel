@@ -79,6 +79,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 		}, {
 			text : 'Clear Filter',
 			iconCls : 'clearFilter-icon',
+			disabled : true,
 			handler : 'onClearFilterBtnClick',
 			reference : 'clearFilterBtn'
 		} ]
