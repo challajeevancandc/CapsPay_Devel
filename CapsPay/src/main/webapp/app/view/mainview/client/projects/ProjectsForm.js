@@ -156,12 +156,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				minWidth : 200
 			},
 			bind : {
-				store : '{projectLocationComboList}'
+				store : '{projectLocation1ComboList}'
 			},
 			reference : 'cmbLocationId1',
 			name : 'locationId1'
     	}, {
-    		xtype : 'numberfield',
+    		xtype : 'customtextfield',
 			fieldLabel : 'Zip1',
 			hideTrigger : true,
 			labelWidth : 40,
@@ -196,12 +196,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				minWidth : 200
 			},
 			bind : {
-				store : '{projectLocationComboList}'
+				store : '{projectLocation2ComboList}'
 			},
 			reference : 'cmbLocationId2',
 			name : 'locationId2'
     	}, {
-    		xtype : 'numberfield',
+    		xtype : 'customtextfield',
 			fieldLabel : 'Zip2',
 			hideTrigger : true,
 			labelWidth : 40,
@@ -239,12 +239,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				minWidth : 200
 			},
 			bind : {
-				store : '{projectLocationComboList}'
+				store : '{projectLocation3ComboList}'
 			},
 			reference : 'cmbLocationId3',
 			name : 'locationId3'
     	}, {
-    		xtype : 'numberfield',
+    		xtype : 'customtextfield',
 			fieldLabel : 'Zip3',
 			hideTrigger : true,
 			labelWidth : 40,
@@ -279,12 +279,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				minWidth : 200
 			},
 			bind : {
-				store : '{projectLocationComboList}'
+				store : '{projectLocation4ComboList}'
 			},
 			reference : 'cmbLocationId4',
 			name : 'locationId4'
     	}, {
-    		xtype : 'numberfield',
+    		xtype : 'customtextfield',
 			fieldLabel : 'Zip4',
 			hideTrigger : true,
 			labelWidth : 40,
@@ -351,7 +351,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			maxWidth : 470,
 			maxLength : 90,
 			vtype : 'email',
-			allowBlank : false,
+			reference : 'txtContactEmail',
+//			allowBlank : false,
 			name : 'contactEmail'
     	}, {
 			xtype : 'fieldcontainer',
@@ -658,7 +659,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			displayField : 'setName',
 			queryMode : 'local',
 			forceSelection : true,
-			allowBlank : false,
+//			allowBlank : false,
 			bind : {
 				store : '{trackingKeySetComboList}'
 			},
@@ -817,7 +818,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			displayField : 'reportGroupCode',
 			queryMode : 'local',
 			forceSelection : true,
-			allowBlank : false,
+//			allowBlank : false,
 			bind : {
 				store : '{reportGroupComboList}'
 			},
