@@ -29,14 +29,14 @@ AS
       CREATE TABLE #tmp_pre_result
         (
            ssn             VARCHAR(10),
-           workstartdate   DATE,
-           workenddate     DATE,
-           workdays        INT,
-           workstate       VARCHAR(2),
-           payunits        DECIMAL(9, 2),
-           payamount       DECIMAL(20, 6),
-           taxablegross    DECIMAL(20, 6),
-           nontaxablegross DECIMAL(20, 6)
+           workStartDate   DATE,
+           workEndDate     DATE,
+           workDays        INT,
+           workState       VARCHAR(2),
+           payUnits        DECIMAL(9, 2),
+           grossAmount       DECIMAL(20, 6),
+           taxableGross    DECIMAL(20, 6),
+           nonTaxableGross DECIMAL(20, 6)
         )
 
       IF @P_Consolidated_By = 1
@@ -53,7 +53,7 @@ AS
                               ELSE
                                 0
                             END AS payUnits,
-                            tcg.g_gross AS payAmount,
+                            tcg.g_gross AS grossAmount,
                             CASE
                               WHEN tcg.is_taxable = 1 THEN
                                 tcg.g_gross
@@ -104,7 +104,7 @@ AS
                    1 + (DATEDIFF(Day, startofweek, endofweek)) AS workDays,
                    workstate,
                    SUM(payunits) AS payUnits,
-                   SUM(payamount) AS payAmount,
+                   SUM(grossAmount) AS grossAmount,
                    SUM(taxablegross) AS taxableGross,
                    SUM(nontaxablegross) AS nonTaxableGross
             FROM   (SELECT          emp_keys.eor_employee_id AS eor_employee_id,
@@ -129,7 +129,7 @@ AS
                                       ELSE
                                         0
                                     END AS payUnits,
-                                    tcg.g_gross AS payAmount,
+                                    tcg.g_gross AS grossAmount,
                                     CASE
                                       WHEN tcg.is_taxable = 1 THEN
                                         tcg.g_gross
@@ -182,7 +182,7 @@ AS
       FROM   #tmp_pre_result
 
       ALTER TABLE #tmp_result
-        ADD offset_rec_count INT
+        ADD offsetRecordsCount INT
 
       ALTER TABLE #tmp_result
         ADD detail_type VARCHAR(15)
@@ -191,7 +191,7 @@ AS
         ADD id INT IDENTITY
 
       SET @P_Order_By = isnull(@P_Order_By, 'workStartDate')
-      SET @Sql = 'Insert Into #tmp_result Select *,null as offset_rec_count, ''01-details'' as detail_type From #tmp_pre_result ORDER BY '
+      SET @Sql = 'Insert Into #tmp_result Select *,null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result ORDER BY '
                  + @P_Order_By + ' OFFSET '
                  + CONVERT(VARCHAR, @P_Pageoffset)
                  + ' ROWS FETCH NEXT '
@@ -208,10 +208,10 @@ AS
              SUM(workdays) AS workDays,
              '' AS workState,
              SUM(payunits) AS payUnits,
-             SUM(payamount) AS grossAmount,
+             SUM(grossAmount) AS grossAmount,
              SUM(taxablegross) AS taxableGross,
              SUM(nontaxablegross) AS nonTaxableGross,
-             COUNT(*) AS offset_rec_count,
+             COUNT(*) AS offsetRecordsCount,
              '02-Totals' AS detail_type
       FROM   #tmp_pre_result
 
@@ -220,3 +220,6 @@ AS
       ORDER  BY
         id
   END 
+
+  GO
+
