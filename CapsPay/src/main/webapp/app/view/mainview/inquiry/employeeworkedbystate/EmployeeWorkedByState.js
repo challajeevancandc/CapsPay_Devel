@@ -109,29 +109,46 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						margin : '-5 0 0 0',
 					    style : 'visibility:hidden;'
 					},
-					{
+					 {
 						xtype : 'combo',
-						selectOnFocus : true,
 						fieldLabel : 'Office',
-						valueField : 'id',
-						displayField : 'value',
-						queryMode : 'local',
 						width : '100%',
-						maxWidth : 350,
+						valueField : 'officeId',
+						displayField : 'processCenterName',
+						queryMode : 'local',
+						reference : 'employeeWorkedByStateOfficeCombo',
+						maxWidth : 250,
+						listConfig : {
+							minWidth : 200
+						},
+						bind : {
+							store : '{OfficeComboList}'
+						},
 						name : 'officeId'
 					},
-					{
+			        {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'State',
-						valueField : 'id',
-						displayField : 'value',
+						bind : {
+							store : '{stateComboList}'
+						},
+						listConfig : {
+							minWidth : 300
+						},
+						valueField : 'state',
+						displayField : 'name',
 						queryMode : 'local',
-						width : '100%',
-						maxWidth : 250,
+						reference : 'stateCombo',
+						tpl: Ext.create('Ext.XTemplate',
+				                  '<tpl for=".">',
+				                   '<div class="x-boundlist-item">',
+				                     '{state} - {name}',
+				                   '</div>',
+				                  '</tpl>'
+						),
 						name : 'state'
 					},
-
 					{
 						xtype : 'radiogroup',
 						//anchor : '35%',
@@ -145,7 +162,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						items : [ {
 							boxLabel : 'Show Daily Totals',
 							name : 'showTotals',
-							inputValue : 'shoeDailyTotal',
+							inputValue : 'showDailyTotal',
 							checked : true
 						}, {
 							boxLabel : 'Show Weekly Total',
@@ -473,6 +490,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		},
 		//flex : 1,
 		split : true
-	} ]
+	} ],
+	listeners : {
+		afterrender : 'onEmployeeWorkedByStateViewRender'
+	}
 });
 
