@@ -104,12 +104,12 @@ AS
                       tch.updated_by AS updateUser,
                       tch.is_flagged AS isFlagged,
                       tch.check_memo AS checkMemo,
-                      iif(@p_is_client_user = 1, NULL, isnull(tch_adj_from.batch_id, '')) AS batchAdjustedFrom,
-                      iif(@p_is_client_user = 1, NULL, isnull(tch.batch_id, '')) AS batchAdjustedTo,
-                      iif(@p_is_client_user = 1, NULL, isnull(tc_n.nt_count, 0)) AS notes,
-                      iif(@p_is_client_user = 1, NULL, isnull(emp.eor_employee_id, '')) AS eorEmployeeId,
-                      iif(@p_is_client_user = 1, NULL, isnull(emp.pay_frequency, '')) AS payFrequency,
-                      iif(@p_is_client_user = 1, NULL, CASE
+                      iif(@p_is_client_user = 0, NULL, isnull(tch_adj_from.batch_id, '')) AS batchAdjustedFrom,
+                      iif(@p_is_client_user = 0, NULL, isnull(tch.batch_id, '')) AS batchAdjustedTo,
+                      iif(@p_is_client_user = 0, NULL, isnull(tc_n.nt_count, 0)) AS notes,
+                      iif(@p_is_client_user = 0, NULL, isnull(emp.eor_employee_id, '')) AS eorEmployeeId,
+                      iif(@p_is_client_user = 0, NULL, isnull(emp.pay_frequency, '')) AS payFrequency,
+                      iif(@p_is_client_user = 0, NULL, CASE
                                                           WHEN isnull(emp.pay_frequency, '') = 'W' THEN
                                                             isnull(tch.work_period_w, 0)
                                                           WHEN isnull(emp.pay_frequency, '') = 'BW' THEN
@@ -129,8 +129,8 @@ AS
                                                           ELSE
                                                             0
                                                         END) AS workPeriod,
-                      iif(pb.is_internal_use = 1, NULL, tch_adj.adjustment_type) AS adjustmentType,
-                      iif(pb.is_internal_use = 1, NULL, tch_adj.void_type) AS voidType,
+                      iif(pb.is_internal_use = 0, NULL, tch_adj.adjustment_type) AS adjustmentType,
+                      iif(pb.is_internal_use = 0, NULL, tch_adj.void_type) AS voidType,
                       tc_u.unions AS unions
       INTO            #tc_list
       FROM            CapsPay.tc_timecard_header tch
@@ -144,7 +144,7 @@ AS
                                                                  AND tch_adj_from.is_deleted = 0
       LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tch_adj ON tch_adj.timecard_header_adjustment_id = tch.timecard_header_id
                                                                        AND tch_adj.is_deleted = 0
-      LEFT OUTER JOIN CapsPay.eo_eor_employee emp ON emp.eor_employee_id = cl_emp.employee_id
+      LEFT OUTER JOIN CapsPay.eo_eor_employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
                                                      AND emp.is_deleted = 0
       LEFT OUTER JOIN CapsPay.eo_eor_employee_master emp_master ON emp_master.eor_employee_master_id = emp_master.eor_employee_master_id
                                                                    AND emp_master.is_deleted = 0
@@ -169,7 +169,7 @@ AS
                       AND (@p_show_flagged IS NULL
                             OR tch.is_flagged = @p_show_flagged)
                       AND (@p_is_client_user = 0 OR @p_is_client_user IS NULL
-                            OR pb.is_internal_use = @p_is_client_user)
+                            OR pb.is_internal_use <> @p_is_client_user)
 
       SET @p_order_by = isnull(@p_order_by, 'timecardHeaderId')
       SET @sql = 'Select * From #tc_list ORDER BY '
