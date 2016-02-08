@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		       {
 		    	   region : 'north',
 		    	   xtype : 'form',
-		    	   reference : 'employeeWorkedByStateForm',
+		    	   reference : 'empWorkedByStateForm',
 		    	   layout : 'column',
 		    	  fieldDefaults :{
 		    		  labelSeparator : ''

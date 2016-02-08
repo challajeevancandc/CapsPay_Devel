@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		}
 	},
 	onClearBtnClick : function(btn){
-		this.lookupReference('employeeWorkedByStateForm').reset();
+		this.lookupReference('empWorkedByStateForm').reset();
 	},
 	onSearchBtnClick : function(btn){
      var me = this;
@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 	getEmployeeWorkedByStateList : function(){
 
 		var me = this;
-		var currentForm = me.lookupReference('employeeWorkedByStateForm').getValues();
+		var currentForm = me.lookupReference('empWorkedByStateForm').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 /*		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();*/
