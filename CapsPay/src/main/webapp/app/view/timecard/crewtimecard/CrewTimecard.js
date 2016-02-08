@@ -13,7 +13,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							'CapsPay.view.timecard.crewtimecard.CrewTimecardModel',
 							'CapsPay.view.common.CustomGrid' ,
 							'CapsPay.view.common.ComboGrid',
-							'Ext.PagingToolbar'],
+							'Ext.PagingToolbar',
+							'Ext.grid.plugin.CellEditing'],
 					controller : 'crewtimecard-viewctrl',
 					viewModel : {
 						type : 'crewtimecard-viewmodel'
@@ -102,7 +103,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								},{
 									xtype : 'label',
 									style : 'font-weight : bold;',
-									width : 400,
+									width : 200,
 									labelStyle : 'font-weight : bold;',
 									text : 'Project: TEST  Batch: 199626',
 									reference : 'projectInfoLbl'
@@ -244,10 +245,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															uncheckedValue : 0,
 															reference : 'sickTimeAccrualCheckBox',
 															name : 'isSickTimeAccrual',
-															labelClsExtra : 'timecardCls',
-															listeners : {
-																change : 'onSickTimeAccrualChange'
-															}
+															labelClsExtra : 'timecardCls'
 														} ]
 										}, {
 											xtype : 'fieldcontainer',
@@ -325,8 +323,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															displayField : 'type',
 															queryMode : 'local',
 															margin : '0 0 0 5',
-															//hidden : Helper.isInternalUser(),
-															//labelWidth : 90,
 															forceSelection : true,
 															allowBlank : false,
 															fieldLabel : 'Tax Frequency',
@@ -376,10 +372,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											items : [{
 															xtype : 'displayfield',
-															labelClsExtra : 'timecardCls',
 															margin : '0 10 0 0',
 															fieldLabel : 'Studio',
 															labelStyle : 'visibility : hidden;',
+															reference : 'studioDspField',
 															value : 'Studio'
 													}, {
 															xtype : 'customnumberfield',
@@ -440,6 +436,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															maxLength : 9,
 															maxValue : 100000,
 															width : 100,
+															//hidden :true,
 															decimalPrecision : 2 ,
 															name : 'scaleOTRate',
 															reference : 'scaleOTRateField'
@@ -455,6 +452,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															maxLength : 5,
 															maxValue : 7,
 															width : 80,
+															//hidden :true,
 															decimalPrecision : 0 ,
 															name : 'guaranteedDays',
 															reference : 'guaranteedDaysField'
@@ -463,6 +461,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															width : 150,
 															fieldLabel :'Allow Partial Work Week',
 															name : 'isAllowPartialWorkWeek',
+															reference : 'allowPartialWorkWeekCheckBox',
 															inputValue : 1,
 															uncheckedValue : 0
 														},
@@ -544,6 +543,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											layout : {
 												type : 'hbox'
 											},
+											reference : 'trackingKeysSetField',
 											defaults : {
 												xtype : 'textfield',
 												labelAlign : 'top',
@@ -607,183 +607,1331 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									store : '{timecardDayList}'
 								},
 								height : 450,
+								selModel: 'cellmodel',
+							    plugins: {
+							        ptype: 'cellediting',
+							        clicksToEdit: 1
+							    },
 								//flex : 1,
 								reference : 'crewTimecardGrid',
-								columns : [{
-									text : 'Work Start Date',
-									dataIndex : 'workStartDate',
-									width : 125
-								},
-								{
-									text : 'Work End Date',
-									dataIndex : 'workEndDate',
-									width : 125
-								},
-								{
-									text : 'Work Location',
-									dataIndex : 'workLocation',
-									width : 125
-								},
-								{
-									text : 'Union Local',
-									dataIndex : 'unionId',
-									width : 125
-								},
-								{
-									text : 'Job Title',
-									dataIndex : 'occupationDescription',
-									flex : 1,
-									minWidth : 200
-								},
-								{
-									text : 'Pay Type',
-									dataIndex : 'payTypeCode',
-									width : 140
-								},
-								{
-									text : 'CPJN',
-									dataIndex : 'productionJobNumber',
-									align : 'center',
-									width : 125
-								},
-								{
-									text : 'Scale',
-									dataIndex : 'scale',
-									align : 'right',
-									renderer : Ext.util.Format.numberRenderer('0.00'),
-									width : 100
-								},
-								{
-									text : 'Rate',
-									dataIndex : 'payRate',
-									align : 'right',
-									renderer : Ext.util.Format.numberRenderer('0.0000'),
-									width : 100
-								},
-								{
-									text : 'Units',
-									dataIndex : 'payUnits',
-									align : 'right',
-									renderer : Ext.util.Format.numberRenderer('0.0000'),
-									width : 100
-								},
-								{
-									text : 'Gross',
-									dataIndex : 'payAmount',
-									align : 'right',
-									renderer : Ext.util.Format.numberRenderer('0.00'),
-									width : 150
-								},
-								{
-									text : 'Pen.Hrs.',
-									dataIndex : 'pensionHours',
-									align : 'right',
-									renderer : Ext.util.Format.numberRenderer('0.00'),
-									width : 100
-								},
-								{
-									text : 'TK1',
-									dataIndex : 'tk1Value',
-									sortable : false,
-									//hidden : true,
-									reference : 'tk1Column',
-									width : 100
-								},
-								{
-									text : 'TK2',
-									dataIndex : 'tk2Value',
-									sortable : false,
-									//hidden : true,
-									reference : 'tk2Column',
-									width : 100
-								},
-								{
-									text : 'TK3',
-									dataIndex : 'tk3Value',
-									sortable : false,
-									//hidden : true,
-									reference : 'tk3Column',
-									width : 100
-								},
-								{
-									text : 'TK4',
-									dataIndex : 'tk4Value',
-									sortable : false,
-									//hidden : true,
-									reference : 'tk4Column',
-									width : 100
-								},
-								{
-									text : 'TK5',
-									dataIndex : 'tk5Value',
-									sortable : false,
-									//hidden : true,
-									reference : 'tk5Column',
-									width : 100
-								},
-								{
-									text : 'TK6',
-									dataIndex : 'tk6Value',
-									sortable : false,
-									//hidden : true,
-									reference : 'tk6Column',
-									width : 100
-								},
-								{
-									text : 'TK7',
-									dataIndex : 'tk7Value',
-									sortable : false,
-									//hidden : true,
-									reference : 'tk7Column',
-									width : 100
-								},
-								{
-									text : 'TK8',
-									dataIndex : 'tk8Value',
-									sortable : false,
-									//hidden : true,
-									reference : 'tk8Column',
-									width : 100
-								},
-								{
-									text : 'TK9',
-									dataIndex : 'tk9Value',
-									sortable : false,
-									//hidden : true,
-									reference : 'tk9Column',
-									width : 100
-								},
-								{
-									text : 'TK10',
-									dataIndex : 'tk10Value',
-									sortable : false,
-									//hidden : true,
-									reference : 'tk10Column',
-									width : 100
-								},
-								{
-									text : 'Expense Location',
-									dataIndex : 'expenseLocation',
-									sortable : false,
-									hidden : true,
-									width : 100
-								},
-								{
-									text : 'sickTimeHours',
-									dataIndex : 'sickTimeHours',
-									renderer : Ext.util.Format.numberRenderer('0.00'),
-									sortable : false,
-									hidden : true,
-									width : 100
-								},
-								{
-									text : 'isOverrideSickTimeHours',
-									dataIndex : 'isOverrideSickTimeHours',
-									sortable : false,
-									hidden : true,
-									width : 100
-								}
-								],
+								columns : {
+							        defaults : {
+							            menuDisabled : true,
+							            sortable : false
+							        },
+							        items : [{
+										text : '',
+										dataIndex : 'gridDayOfWeek',
+										hideable : false,
+										width : 60
+									},
+									{
+										text : 'Date',
+										dataIndex : 'gridDate',
+										hideable : false,
+										width : 100
+									},
+									{
+										text : 'Holiday',
+										dataIndex : 'isHoliday',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										renderer : function(value, metaData) {
+											return "<img src=\"js/ext/resources/images/default/menu/"
+													+ (value ? "checked.gif" : "unchecked.gif")
+													+ "\" align=\"middle\"/>";
+										},
+										minWidth : 70
+									},
+									{
+										text : 'Day',
+										dataIndex : 'gridDayNumber',
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'numberfield',
+											maxValue :  7,
+											minValue : 0, //prevents negative numbers
+										    // Remove spinner buttons, and arrow key and mouse wheel listeners
+										    hideTrigger : true,
+										    keyNavEnabled : false,
+										    mouseWheelEnabled : false
+										},
+										width : 60
+									},
+									{
+										text : 'Con',
+										dataIndex : 'con',
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'numberfield',
+											maxValue :  7,
+											minValue : 0, //prevents negative numbers
+										    // Remove spinner buttons, and arrow key and mouse wheel listeners
+										    hideTrigger : true,
+										    keyNavEnabled : false,
+										    mouseWheelEnabled : false
+										},
+										width : 80
+									},
+									{
+										text : "Key 1",
+										dataIndex : 'tk1Value',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'textfield',
+											selectOnFocus : true
+										},
+										minWidth : 60
+									},
+									{
+										text : "Key 2",
+										dataIndex : 'tk2Value',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'textfield',
+											selectOnFocus : true
+										},
+										minWidth : 60
+									},
+									{
+										text : "Key 3",
+										dataIndex : 'tk3Value',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'textfield',
+											selectOnFocus : true
+										},
+										minWidth : 60
+									},
+									{
+										text : "Key 4",
+										dataIndex : 'tk4Value',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'textfield',
+											selectOnFocus : true
+										},
+										minWidth : 60
+									},
+									{
+										text : "Key 5",
+										dataIndex : 'tk5Value',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'textfield',
+											selectOnFocus : true
+										},
+										minWidth : 60
+									},
+									{
+										text : "Key 6",
+										dataIndex : 'tk6Value',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'textfield',
+											selectOnFocus : true
+										},
+										minWidth : 60
+									},
+									{
+										text : "Key 7",
+										dataIndex : 'tk7Value',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'textfield',
+											selectOnFocus : true
+										},
+										minWidth : 60
+									},
+									{
+										text : "Key 8",
+										dataIndex : 'tk8Value',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'textfield',
+											selectOnFocus : true
+										},
+										minWidth : 60
+									},
+									{
+										text : "Key 9",
+										dataIndex : 'tk9Value',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'textfield',
+											selectOnFocus : true
+										},
+										minWidth : 60
+									},
+									{
+										text : "Key 10",
+										dataIndex : 'tk10Value',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'textfield',
+											selectOnFocus : true
+										},
+										minWidth : 60
+									},
+									{
+										text : "Cl/Prod Job Number",
+										dataIndex : 'clientProductionJobNumberId',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'combo',
+											selectOnFocus : true,
+											bind : {
+												store : '{clientProductionJobNumberComboList}'
+											},
+											listConfig : {
+												minWidth : 300
+											},
+											valueField : 'clientProductionJobNumberId',
+											displayField : 'productionJobNumber',
+											tpl: Ext.create('Ext.XTemplate',
+									                  '<tpl for=".">',
+									                   '<div class="x-boundlist-item">',
+									                     '{productionJobNumber} - {description}',
+									                   '</div>',
+									                  '</tpl>'
+											),
+											queryMode : 'local'
+										},
+										minWidth : 125
+									},
+									{
+										text : 'Halfday',
+										dataIndex : 'isHalfDay',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Work Status',
+										dataIndex : 'workStatus',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'combo',
+											selectOnFocus : true,
+											bind : {
+												store : '{workStatusComboList}'
+											},
+											valueField : 'workStatusId',
+											displayField : 'workStatus',
+											tpl: Ext.create('Ext.XTemplate',
+									                  '<tpl for=".">',
+									                   '<div class="x-boundlist-item">',
+									                     '{workStatus} - {workStatusDescription}',
+									                   '</div>',
+									                  '</tpl>'
+											),
+											queryMode : 'local'
+										},
+										minWidth : 100
+									},
+									{
+										text : 'On Production',
+										dataIndex : 'isOnProd',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 125
+									},
+									{
+										text : 'Work Zone',
+										dataIndex : 'workZone',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'combo',
+											selectOnFocus : true,
+											bind : {
+												store : '{workZoneComboList}'
+											},
+											listConfig : {
+												minWidth : 300
+											},
+											valueField : 'workZoneId',
+											displayField : 'workZone',
+											tpl: Ext.create('Ext.XTemplate',
+									                  '<tpl for=".">',
+									                   '<div class="x-boundlist-item">',
+									                     '{workZone} - {workZoneDescription}',
+									                   '</div>',
+									                  '</tpl>'
+											),
+											queryMode : 'local',
+											name : 'workZoneId'
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Trv. St.',
+										dataIndex : 'isTravelToLeave',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'numberfield',
+											selectOnFocus : true,
+											maxValue :  24,
+											minValue : 0, //prevents negative numbers
+										    // Remove spinner buttons, and arrow key and mouse wheel listeners
+										    hideTrigger : true,
+										    keyNavEnabled : false,
+										    mouseWheelEnabled : false
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Trv. End',
+										dataIndex : 'isTravelToArrive',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'numberfield',
+											selectOnFocus : true,
+											maxValue :  24,
+											minValue : 0, //prevents negative numbers
+										    // Remove spinner buttons, and arrow key and mouse wheel listeners
+										    hideTrigger : true,
+										    keyNavEnabled : false,
+										    mouseWheelEnabled : false
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Mkup In',
+										dataIndex : 'sagMakeUpWardToIn',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'numberfield',
+											selectOnFocus : true,
+											maxValue :  24,
+											minValue : 0, //prevents negative numbers
+										    // Remove spinner buttons, and arrow key and mouse wheel listeners
+										    hideTrigger : true,
+										    keyNavEnabled : false,
+										    mouseWheelEnabled : false
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Mkup Out',
+										dataIndex : 'sagMakeUpWardToOut',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'numberfield',
+											selectOnFocus : true,
+											maxValue :  24,
+											minValue : 0, //prevents negative numbers
+										    // Remove spinner buttons, and arrow key and mouse wheel listeners
+										    hideTrigger : true,
+										    keyNavEnabled : false,
+										    mouseWheelEnabled : false
+										},
+										minWidth : 100
+									},
+									{
+										text : "Hotel to Set Time",
+										dataIndex : 'actualUnPaidTravelHours',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : 'Time In',
+										dataIndex : 'timeIn',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  24,
+											minValue : 0, //prevents negative numbers
+										    // Remove spinner buttons, and arrow key and mouse wheel listeners
+										    hideTrigger : true,
+										    keyNavEnabled : false,
+										    mouseWheelEnabled : false
+										},
+										minWidth : 80
+									},
+									{
+										text : 'NDB',
+										dataIndex : 'isNdb',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 60
+									},
+									{
+										text : 'NDB Out',
+										dataIndex : 'ndbTimeOut',
+										flex : 1,
+										align : 'right',
+										reference : 'ndbTimeOutColumn',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  36
+										},
+										minWidth : 80
+									},
+									{
+										text : 'NDB In',
+										dataIndex : 'ndbTimeIn',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										reference : 'ndbTimeInColumn',
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  36
+										},
+										minWidth : 80
+									},
+									{
+										text : 'Meal 1 Grace',
+										dataIndex : 'meal1Grace',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										renderer : function(value, metaData) {
+											return "<img src=\"js/ext/resources/images/default/menu/"
+													+ (value ? "checked.gif" : "unchecked.gif")
+													+ "\" align=\"middle\"/>";
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Meal1 Out',
+										dataIndex : 'meal1TimeOut',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Meal1 In',
+										dataIndex : 'meal1TimeIn',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Walking',
+										dataIndex : 'isWalkingMeal1',
+										flex : 1,
+										align : 'center',
+										reference : 'walkingMeal1Column',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Meal 2 Grace',
+										dataIndex : 'meal2Grace',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										renderer : function(value, metaData) {
+											return "<img src=\"js/ext/resources/images/default/menu/"
+													+ (value ? "checked.gif" : "unchecked.gif")
+													+ "\" align=\"middle\"/>";
+										},
+										minWidth : 100
+									},
+									{
+										text : "Meal2 Out",
+										dataIndex : 'meal2TimeOut',
+										flex : 1,
+										align : 'right',
+										reference : 'meal2TimeOutColumn',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 80
+									},
+									{
+										text : "Meal2 In",
+										dataIndex : 'meal2TimeIn',
+										reference : 'meal2TimeInColumn',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 80
+									},
+									{
+										text : 'Walking',
+										dataIndex : 'isWalkingMeal2',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 80
+									},
+									{
+										text : 'Wrap Grace',
+										dataIndex : 'isApplyWrapPeriod',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										renderer : function(value, metaData) {
+											return "<img src=\"js/ext/resources/images/default/menu/"
+													+ (value ? "checked.gif" : "unchecked.gif")
+													+ "\" align=\"middle\"/>";
+										},
+										minWidth : 100
+									},
+									
+									{
+										text : "Teamster Set Dismissal",
+										dataIndex : 'timeSetDismissal',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 150
+									},
+									
+									{
+										text : "Out",
+										dataIndex : 'timeOut',
+										flex : 1,
+										align : 'right',
+										reference : 'timeOutColumn',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 60
+									},
+									{
+										text : "High Hours",
+										dataIndex : 'venueHighHours',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 80
+									},
+									{
+										text : "High Maint. Hours",
+										dataIndex : 'venueHighMaintenance',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Construction Hours",
+										dataIndex : 'venueConstructHours',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Construction Maint.",
+										dataIndex : 'venueConstructMaintenance',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Rigging Hours",
+										dataIndex : 'venueRiggingHours',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Rigging Maint.",
+										dataIndex : 'venueRiggingMaintenance',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Base Maint 1X Hours",
+										dataIndex : 'venueBaseMaintenance100',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Base Maint 1.5X Hours",
+										dataIndex : 'venueBaseMaintenance150',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Base Maint 2X Hours",
+										dataIndex : 'venueBaseMaintenance200',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Loading 1X Hours",
+										dataIndex : 'venueLoading100',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Loading 1.5X Hours",
+										dataIndex : 'venueLoading150',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Loading 2X Hours",
+										dataIndex : 'venueLoading200',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : 'Loading Meal Paid',
+										dataIndex : 'isVenueMealPaid',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 130
+									},
+									{
+										text : "Set to Hotel Time",
+										dataIndex : 'unPaidTravelHoursFrom',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 130
+									},
+									{
+										text : "Mkup In",
+										dataIndex : 'sagMakeUpWardFromIn',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 80
+									},
+									{
+										text : "Mkup Out",
+										dataIndex : 'sagMakeUpWardFromOut',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 80
+									},
+									
+									{
+										text : "Trv. St.",
+										dataIndex : 'travelFromLeave',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 80
+									},
+									{
+										text : "Trv. End",
+										dataIndex : 'travelFromArrive',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  99
+										},
+										minWidth : 80
+									},
+									{
+										text : 'Wet',
+										dataIndex : 'isWet',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 70
+									},
+									{
+										text : 'Smoke',
+										dataIndex : 'isSmoke',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 90
+									},
+									{
+										text : 'Dust',
+										dataIndex : 'isDust',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 60
+									},
+									{
+										text : 'Snow',
+										dataIndex : 'isSnow',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 60
+									},
+									{
+										text : 'Wig',
+										dataIndex : 'isWig',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 60
+									},
+									{
+										text : 'Makeup',
+										dataIndex : 'isMakeup',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 80
+									},
+									{
+										text : "Bump",
+										dataIndex : 'isBump',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxLength : 10,
+											maxValue :  9999999
+										},
+										minWidth : 80
+									},
+									{
+										text : "Allowance",
+										dataIndex : 'isAllowance',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxLength : 10,
+											maxValue :  9999999
+										},
+										minWidth : 100
+									},
+									{
+										text : "Stunt Adj.",
+										dataIndex : 'sagStuntAdjustment',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxLength : 10,
+											maxValue :  9999999
+										},
+										minWidth : 100
+									},
+									{
+										text : "Other Adj.",
+										dataIndex : 'OtherAdjustment',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxLength : 10,
+											maxValue :  9999999
+										},
+										minWidth : 100
+									},
+									{
+										text : "Drive Time",
+										dataIndex : 'driveTime',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											maxValue :  999
+										},
+										minWidth : 100
+									},
+									{   text : 'Work Location',
+										dataIndex : 'locationId',
+										flex : 1,
+										align : 'left',
+										hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'combo',
+											selectOnFocus : true,
+											valueField : 'locationId',
+											displayField : 'locationCode',
+											queryMode : 'local',
+											margin : '0 0 0 10',
+											//labelWidth : 90,
+											forceSelection : true,
+											allowBlank : false,
+											fieldLabel : 'Work Location',
+											name : 'locationId',
+											bind : {
+												store : '{workLocationComboList}'
+											}
+										},
+										minWidth : 125
+									},
+									{   text : 'State',
+										dataIndex : 'workState',
+										flex : 1,
+										align : 'left',
+										hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'textfield',
+											selectOnFocus : true
+										},
+										minWidth : 90
+									},
+									{   text : 'Job Title',
+										dataIndex : 'contractUnionScheduleOccupationId',
+										flex : 1,
+										align : 'left',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'combo',
+											selectOnFocus : true,
+											allowBlank : false,
+											forceSelection : true,
+											bind : {
+												store : '{jobTitleComboList}'
+											},
+											listConfig : {
+												minWidth : 300
+											},
+											valueField : 'contractUnionScheduleOccupationId',
+											displayField : 'description',
+											tpl: Ext.create('Ext.XTemplate',
+									                  '<tpl for=".">',
+									                   '<div class="x-boundlist-item">',
+									                     '{occupationCode} - {description}',
+									                   '</div>',
+									                  '</tpl>'
+											),
+											queryMode : 'local'
+										},
+										minWidth : 100
+									},
+									{
+										text : "Job 1X Hours",
+										dataIndex : 'job100',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 110
+									},
+									{
+										text : "Job 1.5X Hours",
+										dataIndex : 'job150',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Job 2X Hours",
+										dataIndex : 'job200',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 125
+									},
+									{
+										text : "Scale Rate",
+										dataIndex : 'payRate',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 4,
+											maxValue :  1000000
+										},
+										minWidth : 125
+									},
+									{
+										text : "Neg Rate",
+										dataIndex : 'payRate',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 4,
+											maxValue :  1000000
+										},
+										minWidth : 100
+									},
+									{
+										text : "Scale OT Rate",
+										dataIndex : 'scaleOTRate',
+										flex : 1,
+										align : 'right',
+										hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  1000000
+										},
+										minWidth : 150
+									},
+									{
+										text : "Guar Hours",
+										dataIndex : 'guaranteeHours',
+										flex : 1,
+										align : 'right',
+										hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  24
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Waive MP1',
+										dataIndex : 'isWaiveMp1',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Waive MP2',
+										dataIndex : 'isWaiveMp2',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 100
+									},
+									{
+										text : 'W. NP',
+										dataIndex : 'waiveNP',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 90
+									},
+									{
+										text : 'W. 150',
+										dataIndex : 'waive150',
+										flex : 1,
+										align : 'center',
+										hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'checkcolumn'
+										},
+										minWidth : 90
+									},
+									{
+										text : "Turnaround",
+										dataIndex : 'rvHours',
+										flex : 1,
+										align : 'right',
+										//hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'customnumberfield',
+											selectOnFocus : true,
+											decimalPrecision : 2,
+											maxValue :  99
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Turnaround',
+										dataIndex : 'rvHoursOverride',
+										flex : 1,
+										align : 'center',
+										//hidden : true,
+										hideable : false,
+										renderer : function(value, metaData) {
+											if ("Y" == value) {
+												return "<bold><span style='color:red;'>"
+														+ value + "</span></bold>";
+											} else {
+												return value;
+											}
+										},
+										minWidth : 100
+									},
+									{
+										text : 'Sick/Vacation',
+										dataIndex : 'sickOrVacation',
+										flex : 1,
+										align : 'center',
+										hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'combo',
+											selectOnFocus : true,
+											bind : {
+												store : '{sickOrVacationComboList}'
+											},
+											listConfig : {
+												minWidth : 300
+											},
+											valueField : 'sickOrVacation',
+											displayField : 'description',
+											tpl: Ext.create('Ext.XTemplate',
+									                  '<tpl for=".">',
+									                   '<div class="x-boundlist-item">',
+									                     '{sickOrVacation} - {description}',
+									                   '</div>',
+									                  '</tpl>'
+											),
+											queryMode : 'local',
+											name : 'sickOrVacation'
+										},
+										minWidth : 125
+									},
+									{
+										text : "Hours",
+										dataIndex : 'sickOrVacationHours',
+										flex : 1,
+										align : 'right',
+										hidden : true,
+										hideable : false,
+										editor : {
+											xtype : 'numberfield',
+											selectOnFocus : true,
+											minValue : 0,
+											maxValue :  8
+										},
+										minWidth : 60
+									}
+									]
+							    },
 								layout : 'fit',
 								margin : '1 2 1 2',
 							    dockedItems: [{
@@ -793,144 +1941,168 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							        items: [{
 										xtype : 'button',
 										text : 'Halfday',
+										enableToggle : true,
 										listeners : {
 											click : 'onHalfdayBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Ded 2nd Meal',
+										enableToggle : true,
 										listeners : {
 											click : 'onDed2ndMealBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Drive Time',
+										enableToggle : true,
 										listeners : {
 											click : 'onDriveTimeBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Unpaid Travel',
+										enableToggle : true,
 										listeners : {
 											click : 'onUnpaidTravelBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : "Add'l Job Title",
+										enableToggle : true,
 										listeners : {
 											click : 'onAdditionalJobTitleBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : "Add'l Work Locs",
+										enableToggle : true,
 										listeners : {
 											click : 'onAdditionalWorkLocationBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Status',
+										enableToggle : true,
 										listeners : {
 											click : 'onStatusBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'On Prod',
+										enableToggle : true,
 										listeners : {
 											click : 'onProdBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Work Zone ',
+										enableToggle : true,
 										listeners : {
 											click : 'onWorkZoneBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'NDB',
+										enableToggle : true,
 										listeners : {
 											click : 'onNDBBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Grace',
+										enableToggle : true,
 										listeners : {
 											click : 'onGraceBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Walking',
+										enableToggle : true,
 										listeners : {
 											click : 'onWalkingBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'MP',
+										enableToggle : true,
 										listeners : {
 											click : 'onMealPenaltyBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Travel Times',
+										enableToggle : true,
 										listeners : {
 											click : 'onTravelTimesBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Keys',
+										enableToggle : true,
 										listeners : {
 											click : 'onKeysBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Days',
+										enableToggle : true,
 										listeners : {
 											click : 'onDaysBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Make Up',
+										enableToggle : true,
 										listeners : {
 											click : 'onMakeUpBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'SAG Cbs',
+										enableToggle : true,
 										listeners : {
 											click : 'onSagBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'CPJN',
+										enableToggle : true,
 										listeners : {
 											click : 'onCPJNBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Maintenance',
+										enableToggle : true,
 										listeners : {
 											click : 'onMaintenanceBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Truck Loading',
+										enableToggle : true,
 										listeners : {
 											click : 'onTruckLoadingBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Job Title',
+										enableToggle : true,
 										listeners : {
 											click : 'onJobTitleBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Day Split',
+										enableToggle : true,
 										listeners : {
 											click : 'onDaySplitBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : "Add'l Work Location",
+										enableToggle : true,
 										listeners : {
 											click : 'onAdditionalWorkLocationBtnClick'
 										}
