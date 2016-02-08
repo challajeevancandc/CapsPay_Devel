@@ -1,3 +1,5 @@
+DROP PROCEDURE [CapsPay].[usp_iq_employee_pay_hist_eft_detail]
+GO
 CREATE PROCEDURE [CapsPay].[usp_iq_employee_pay_hist_eft_detail] @p_eor_employee_id INT
 AS
   BEGIN
@@ -20,4 +22,5 @@ AS
       BEGIN CATCH
           THROW;
       END CATCH
-  END 
+  END
+  GO
