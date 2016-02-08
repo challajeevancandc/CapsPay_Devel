@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		       {
 		    	   region : 'north',
 		    	   xtype : 'form',
-		    	   reference : 'employeeCheckForm',
+		    	   reference : 'empCheckForm',
 		    	   layout : 'column',
 		    	  fieldDefaults :{
 		    		  labelSeparator : ''
@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		    			width : '100%',
 						maxWidth : 200,
 						labelWidth : 80,
-		    			name : 'check'
+		    			name : 'checkNumber'
 		    		},
 		    		{
 						xtype : 'radiogroup',
@@ -290,14 +290,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							bind : {
 								store : '{taxYearList}'
 							},
-							name : '',
-							value : '2015'
+							name : 'taxYear',
+							value : '2016'
 						} ,{
 							boxLabel : 'YTD',
 							name : 'taxCalPeriod',
 							margin : '0 0 0 10',
 							checked : true,
-							inputValue : 1,
+							inputValue : 5,
 							maxWidth:50
 						}, {
 							xtype : 'displayfield',
@@ -309,22 +309,22 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							boxLabel : '1st',
 							name : 'taxCalPeriod',
 							margin : '0 0 0 10',
-							inputValue : 2
+							inputValue : 1
 						}, {
 							boxLabel : '2nd',
 							name : 'taxCalPeriod',
-							inputValue : 3,
+							inputValue : 2,
 							margin : '0 0 0 10'
 						}, {
 							boxLabel : '3rd',
 							name : 'taxCalPeriod',
 							margin : '0 0 0 10',
-							inputValue : 4
+							inputValue : 3
 						}, {
 							boxLabel : '4th',
 							name : 'taxCalPeriod',
 							margin : '0 0 0 10',
-							inputValue : 5
+							inputValue : 4
 						} ]
 					},{
 						xtype : 'container',
@@ -718,7 +718,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 	{
 		xtype : 'customgrid',
 		region : 'center',
-		reference : 'employeeGrid',
+		reference : 'employeeCheckGrid',
 		enablePaging : {
 			storeName : '{employeeCheckList}'
 		},
@@ -735,6 +735,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			},
 			items : [ {
 				xtype : 'displayfield',
+				reference : 'paidAmmount',
 				fieldLabel : 'Paid Amount'
 				} ]
 		} ],
@@ -742,31 +743,31 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'IdeorEmployee',
-			dataIndex : 'id',
+			text : 'eorEmployeeId',
+			dataIndex : 'eorEmployeeId',
 			minWidth : 80,
 			// flex : 1,
 			hidden : true
 		}, {
-			text : 'Idproject',
-			dataIndex : 'idProject',
+			text : 'projectId',
+			dataIndex : 'projectId',
 			minWidth : 60,
 			// flex : 1,
 			hidden : true
 		}, {
-			text : 'Idclient',
-			dataIndex : 'idClient',
+			text : 'clientId',
+			dataIndex : 'clientId',
 			minWidth : 60,
 			// flex : 1,
 			hidden : true
 		}, {
 			text : 'Check #',
-			dataIndex : 'checkNum',
+			dataIndex : 'checkNumber',
 			minWidth : 60
 		// flex : 1,
 		}, {
 			text : 'Bank #',
-			dataIndex : 'bankNum',
+			dataIndex : 'bankNumber',
 			minWidth : 60
 		// flex : 1,
 		}, {
@@ -822,7 +823,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			hidden : true
 		}, {
 			text : 'Taxable Amount',
-			dataIndex : 'taxableAmount',
+			dataIndex : 'taxAmount',
 			// flex : 1,
 			minWidth : 120
 		}, {
@@ -837,12 +838,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			minWidth : 60
 		}, {
 			text : 'Batch #',
-			dataIndex : 'idBatch',
+			dataIndex : 'batchId',
 			// flex : 1,
 			minWidth : 60
 		}, {
 			text : 'Invoice #',
-			dataIndex : 'invoiceNum',
+			dataIndex : 'invoiceNumber',
 			// flex : 1,
 			minWidth : 100
 		}, {

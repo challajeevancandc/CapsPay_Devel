@@ -140,6 +140,7 @@
 		<mapper resource="mybatis/reportSqlMap.xml"/>
 		<mapper resource="mybatis/employeeWorkedByStateSqlMap.xml"/>
 		<mapper resource="mybatis/employeeInquirySqlMap.xml"/>
+		<mapper resource="mybatis/employeeCheckSqlMap.xml"/>
 		
 	</mappers>
 	

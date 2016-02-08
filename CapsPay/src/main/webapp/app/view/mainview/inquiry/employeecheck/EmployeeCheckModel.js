@@ -9,16 +9,49 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.inquiry-employeecheck-viewmodel',
 	requires : [ 'CapsPay.model.inquiry.EmployeeCheck' ],
-	stores : {
+	stores : /*{
 		employeeCheckList : {
 			model : 'CapsPay.model.inquiry.EmployeeCheck',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'employeeCheckController/getEmployeeCheckList',
 				reader : {
 					type : 'json',
 					rootProperty : 'd'
+				}
+			}
+		},*/
+		
+		{
+			employeeCheckList : {
+			model : 'CapsPay.model.inquiry.EmployeeCheck',
+			autoLoad : false,
+			autoDestroy : true,
+			remoteSort : true,
+			pageSize : 100,//Helper.getDefaultPageSize(),
+			startIndex : 0,
+			remoteFilter : true,
+			sorters : [ {
+				property : 'checkNumber',
+				direction : 'asc'
+			} ],
+			proxy : {
+				type : 'ajax',
+				url : 'employeeCheckController/getEmployeeCheckList',
+				simpleSortMode : true,
+				startParam : 'startIndex',
+				limitParam : 'pageSize',
+				sortParam : 'sortColumn',
+				directionParam : 'sortOrder',
+				actionMethods : {
+					read : 'GET'
+				},
+				jsonData : true,
+				reader : {
+					type : 'json',
+					rootProperty : 'dataList',
+					totalProperty : 'total'
 				}
 			}
 		},
