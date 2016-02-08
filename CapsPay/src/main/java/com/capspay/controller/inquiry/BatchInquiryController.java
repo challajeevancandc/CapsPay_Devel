@@ -25,10 +25,10 @@ public class BatchInquiryController extends ErrorHandlingController {
 	@RequestMapping(value = "/batchInquiryController/getBatchInquiryList", method = RequestMethod.GET)
 	public @ResponseBody
 	ResponseList<BatchInquiryDto> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom,
-			String invoiceDateTo, Integer allDue, String dueStringFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, Integer startIndex, Integer pageSize) throws Exception {
+			String invoiceDateTo, Integer allDue, String dueStringFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("BatchInquiryController -> getBatchInquiryList");
 		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueStringFrom, dueDateTo,
-						allTrans, transactionDateFrom, transactionDateTo, startIndex, pageSize);
+						allTrans, transactionDateFrom, transactionDateTo,  sortColumn, sortDirection, startIndex, pageSize);
 		BatchInquiryDto batchInquiryDto = new BatchInquiryDto();
 		batchInquiryDto = batchInquiryDtoList.get(batchInquiryDtoList.size() - 1);
 		batchInquiryDtoList.remove(batchInquiryDtoList.size() - 1);

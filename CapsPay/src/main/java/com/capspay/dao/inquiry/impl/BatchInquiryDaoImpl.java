@@ -23,7 +23,7 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 	
 	@Override
 	public List<BatchInquiryDto> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom,
-			String invoiceDateTo, Integer allDue, String dueDateFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, Integer pageOffset, Integer pageLimit) {
+			String invoiceDateTo, Integer allDue, String dueDateFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, String sortColumn, String sortOrder, Integer pageOffset, Integer pageLimit) {
 		
 		logger.info("BatchInquiryDaoImpl -> getBatchInquiryList");
 		Map<String, Object> parameters = new HashMap<String, Object>();
@@ -32,7 +32,7 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 		parameters.put("projectId", projectId);
 		parameters.put("batchStatus", batchStatus == ApplicationConstants.EMPTY_STRING ? null : batchStatus);
 		parameters.put("invoiceNumber", invoiceNumber == ApplicationConstants.EMPTY_STRING ? null : invoiceNumber);
-		parameters.put("officeId", officeId == 0 ? null : officeId);
+		parameters.put("officeId", officeId);
 		parameters.put("allInvoice", allInvoice);
 		parameters.put("invoiceDateFrom", invoiceDateFrom == ApplicationConstants.EMPTY_STRING ? null : invoiceDateFrom);
 		parameters.put("invoiceDateTo", invoiceDateTo == ApplicationConstants.EMPTY_STRING ? null : invoiceDateTo);
@@ -42,6 +42,7 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 		parameters.put("allTrans", allTrans);
 		parameters.put("transactionDateFrom", transactionDateFrom == ApplicationConstants.EMPTY_STRING ? null : transactionDateFrom);
 		parameters.put("transactionDateTo",transactionDateTo == ApplicationConstants.EMPTY_STRING ? null : transactionDateTo);
+		parameters.put("sortCol", sortColumn +" "+sortOrder);
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
 		

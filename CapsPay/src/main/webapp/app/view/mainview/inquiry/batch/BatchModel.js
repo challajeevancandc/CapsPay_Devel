@@ -13,11 +13,15 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 		batchInquiryList : {
 			model : 'CapsPay.model.inquiry.Batch',
 			autoLoad : false,
-			//autoDestroy : true,
-			remoteSort : false,
+			autoDestroy : true,
+			remoteSort : true,
 			pageSize : 100,//Helper.getDefaultPageSize(),
 			startIndex : 0,
-			remoteFilter : false,
+			remoteFilter : true,
+			sorters : [ {
+				property : 'batchId',
+				direction : 'asc'
+			} ],
 			proxy : {
 				type : 'ajax',
 				url : 'batchInquiryController/getBatchInquiryList',
