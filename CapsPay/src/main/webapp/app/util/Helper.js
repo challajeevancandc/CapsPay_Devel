@@ -90,6 +90,14 @@ Ext.define('CapsPay.util.Helper', {
 	},
 	
 	/**
+	 * Code to check client type
+	 *
+	 */
+	getClientType : function() {
+		return Helper.getCurrentClientData().clientType;
+	},
+	
+	/**
 	 * Checks if is a venue/project user.
 	 *
 	 * @return true, if is venue/project user
