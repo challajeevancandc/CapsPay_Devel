@@ -34,6 +34,8 @@ public class TimecardDayDto implements Serializable {
 
 	private String workStatus;
 
+	private String workStatusDesc;
+	
 	private BigDecimal payRate;
 
 	private BigDecimal hourlyPayRate;
@@ -107,10 +109,16 @@ public class TimecardDayDto implements Serializable {
 	private BigDecimal travelHours;
 
 	private BigDecimal unPaidTravelHoursFrom;
+	
+	private BigDecimal unPaidTravelHoursTo;
 
 	private BigDecimal travelFromLeave;
 
 	private BigDecimal travelFromArrive;
+
+	private BigDecimal travelToLeave;
+
+	private BigDecimal travelToArrive;
 
 	private BigDecimal sagWardrobe;
 
@@ -200,7 +208,7 @@ public class TimecardDayDto implements Serializable {
 
 	private BigDecimal punchTimeOut;
 
-	private BigDecimal isVenueMealPaid;
+	private Integer isVenueMealPaid;
 
 	private BigDecimal venueBaseMaintenance100;
 
@@ -1037,11 +1045,11 @@ public class TimecardDayDto implements Serializable {
 		this.punchTimeOut = punchTimeOut;
 	}
 
-	public BigDecimal getIsVenueMealPaid() {
+	public Integer getIsVenueMealPaid() {
 		return isVenueMealPaid;
 	}
 
-	public void setIsVenueMealPaid(BigDecimal isVenueMealPaid) {
+	public void setIsVenueMealPaid(Integer isVenueMealPaid) {
 		this.isVenueMealPaid = isVenueMealPaid;
 	}
 
@@ -1307,6 +1315,38 @@ public class TimecardDayDto implements Serializable {
 
 	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
+	}
+
+	public BigDecimal getTravelToLeave() {
+		return travelToLeave;
+	}
+
+	public void setTravelToLeave(BigDecimal travelToLeave) {
+		this.travelToLeave = travelToLeave;
+	}
+
+	public BigDecimal getTravelToArrive() {
+		return travelToArrive;
+	}
+
+	public void setTravelToArrive(BigDecimal travelToArrive) {
+		this.travelToArrive = travelToArrive;
+	}
+
+	public BigDecimal getUnPaidTravelHoursTo() {
+		return unPaidTravelHoursTo;
+	}
+
+	public void setUnPaidTravelHoursTo(BigDecimal unPaidTravelHoursTo) {
+		this.unPaidTravelHoursTo = unPaidTravelHoursTo;
+	}
+
+	public String getWorkStatusDesc() {
+		return workStatusDesc;
+	}
+
+	public void setWorkStatusDesc(String workStatusDesc) {
+		this.workStatusDesc = workStatusDesc;
 	}
 
 	

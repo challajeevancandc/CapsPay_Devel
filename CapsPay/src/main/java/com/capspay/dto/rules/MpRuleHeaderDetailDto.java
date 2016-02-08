@@ -10,8 +10,12 @@ public class MpRuleHeaderDetailDto implements Serializable {
 
 	private Integer mpRuleMealId;
 	private Integer mpRuleDetailId;
+	
 	private Integer mealNumber;
+	private BigDecimal mealElapsedMinimum;
+	private BigDecimal mealElapsedMaximum;
 	private Integer mealIntervals;
+	
 	private String mealInterval1Code;
 	private BigDecimal mealInterval1Amount;
 	private Integer mealInterval1PayHour;
@@ -28,8 +32,7 @@ public class MpRuleHeaderDetailDto implements Serializable {
 	private BigDecimal mealInterval5Amount;
 	private Integer mealInterval5PayHour;
 	private Integer mealIntervalXMaximum;
-	private BigDecimal mealElapsedMinimum;
-	private BigDecimal mealElapsedMaximum;
+	
 	private BigDecimal mealLateFlat;
 	private BigDecimal mealMissedFlat;
 	private Integer deleted;
