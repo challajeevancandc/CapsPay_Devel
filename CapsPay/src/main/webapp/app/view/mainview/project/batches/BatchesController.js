@@ -53,6 +53,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 		headerController.openTimecardScreen();
 	},
+	
 	onCopyTimeCardsBtnClick : function(isCopyDiffProject, diffBatch) {
 		var me = this;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
