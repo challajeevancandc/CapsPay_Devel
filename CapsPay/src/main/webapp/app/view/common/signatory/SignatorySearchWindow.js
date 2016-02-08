@@ -32,6 +32,14 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindow', {
 		modelName : 'CapsPay.model.setup.SignatoryMaintenance',
 		flex : 1,
 		autoScroll : true,
+		tbar : [ {
+			xtype : 'button',
+			text : 'Clear Filter',
+			iconCls : 'clearFilter-icon',
+			disabled : true,
+			handler : 'onClearFilterBtnClick',
+			reference : 'clearFilterBtn'
+		}],
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 30

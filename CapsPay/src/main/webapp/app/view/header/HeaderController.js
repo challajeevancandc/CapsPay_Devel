@@ -555,8 +555,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
         		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
         		var batchTab = Ext.ComponentQuery.query('project-batches',tabPanel)[0];
         		//close the batch tab
-        		if (batchTab)
-        		tabPanel.remove(batchTab);
+//        		if (batchTab)
+//        		tabPanel.remove(batchTab);
         		        				        				
 				Helper.showScreen("Timecards", "Timecards", 'timecards-icon', 'batch-timecard', me);
 				//select  the node
