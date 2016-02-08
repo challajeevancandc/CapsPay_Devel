@@ -4,8 +4,9 @@
 
 <mapper namespace="projectSqlMap">
    
-    <select id="getProjectList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ProjectDto">    	
-    	WITH    Proj_Loc ( Project_Id, Project_Location_Id, Location_Id, Location_State, Zip, Geocode, updateCount, RowNum )
+    <select id="getProjectList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ProjectDto">
+    	EXEC CapsPay.usp_get_project_list #{clientId}
+    	<!-- WITH    Proj_Loc ( Project_Id, Project_Location_Id, Location_Id, Location_State, Zip, Geocode, updateCount, RowNum )
           AS ( <![CDATA[
           SELECT   *
                FROM     ( SELECT    projloc.project_id,
@@ -179,7 +180,7 @@
 	    WHERE   t1.is_deleted = 0
 	            AND t1.client_id = #{clientId}
 		ORDER BY t1.proj_name,
-	             pl.project_location_id;
+	             pl.project_location_id; -->
     </select>
     
     <select id="checkForDuplicateProjectName" parameterType="java.util.Map" resultType="java.lang.String">

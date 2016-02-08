@@ -9,6 +9,7 @@ public class ClientHeaderComboDto implements Serializable {
 
 	private Integer clientId;
 	private String clientName;
+	private Integer clientTypeId;
 	private String clientType;
 	private Integer trackingKeySetId;
 	private String userIdPrefix;
@@ -451,6 +452,14 @@ public class ClientHeaderComboDto implements Serializable {
 
 	public void setClientName(String clientName) {
 		this.clientName = clientName;
+	}
+
+	public Integer getClientTypeId() {
+		return clientTypeId;
+	}
+
+	public void setClientTypeId(Integer clientTypeId) {
+		this.clientTypeId = clientTypeId;
 	}
 
 	public String getClientType() {
