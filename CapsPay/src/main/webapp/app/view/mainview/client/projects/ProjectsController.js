@@ -20,6 +20,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	},
 	
 	initViewModel : function(viewModel) {
+		var me = this;
 		var store = viewModel.getStore('projectsList');
 		var contractTypeStore = viewModel.getStore('projectTypeList');
 		var billingStore = viewModel.getStore('clientBillingContactComboList');
@@ -34,22 +35,22 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		
 		if (Helper.isClientUser()) {
-			this.lookupReference('projectForm2').setVisible(false);
+			me.lookupReference('projectForm2').setVisible(false);
 		} else {
 			if (Helper.isCommercialClient()) {
-				this.lookupReference('isWaiveMPCb').hide();
-				this.lookupReference('hiddendisplay').show();
+				me.lookupReference('isWaiveMPCb').hide();
+				me.lookupReference('hiddendisplay').show();
 			}
 		}
 		if (Helper.isClientUser()) {
-			this.lookupReference('txtCreditTerms').hide();
-			this.lookupReference('creditTermsHiddenDsp').show();
+			me.lookupReference('txtCreditTerms').hide();
+			me.lookupReference('creditTermsHiddenDsp').show();
 		} else {
-			this.lookupReference('txtCreditTerms').show();
-			this.lookupReference('creditTermsHiddenDsp').hide();
+			me.lookupReference('txtCreditTerms').show();
+			me.lookupReference('creditTermsHiddenDsp').hide();
 		}
 		
-		this.clearFields();
+		me.clearFields();
 		
 		if(clientCmb.getValue()){
 			store.getProxy().setExtraParams({
@@ -101,7 +102,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			contractTypeStore.load();
 		}
 		
-		var costGroupStore = this.getStore('costGroupComboList');
+		var costGroupStore = me.getStore('costGroupComboList');
 		// load cost group combo based on eor selection header combo
 		if (eorCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
@@ -148,7 +149,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			formFieldValues.locationGeocode4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('geocode');
 			formFieldValues.locationCountry4 = me.lookupReference('cmbLocationId4').getSelectedRecord().get('country');
 		}
-		if (me.currentForm.isValid() && this.isValidate()) {
+		if (me.currentForm.isValid() && me.isValidate()) {
 			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
 			} else { // new record saving
@@ -159,19 +160,20 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	
 	//common function to save/update the form
 	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh, isNew) {
+		var me = this;
 		formFieldValues.deleted = 0;
 		if (!currentForm.isValid()) {
 			return;
 		}
 		if (isUpdate) {
 			//Showing the progress bar
-			this.showProgressWindow('Updating, please wait...', 'Updating...');
+			me.showProgressWindow('Updating, please wait...', 'Updating...');
 		} else {
 			//Showing the progress bar
-			this.showProgressWindow('Saving, please wait...', 'Saving...');
+			me.showProgressWindow('Saving, please wait...', 'Saving...');
 		}
 		//code to save record(create/update operation)
-		this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
+		me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
 	},
 	
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh, isNew) {
@@ -239,13 +241,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	},
 	
 	onClearBtnClick : function(btn) {
-		this.resetFormFields(this.lookupReference('projectsForm'));
-		this.clearFields();
+		var me = this;
+		me.resetFormFields(me.lookupReference('projectsForm'));
+		me.clearFields();
 	},
 	
 	onRefreshBtnClick : function(btn) {
-		this.reloadGrid(this.lookupReference('projectsGrid'),	this.lookupReference('projectsForm'));
-		this.clearFields();
+		var me = this;
+		me.reloadGrid(me.lookupReference('projectsGrid'), me.lookupReference('projectsForm'));
+		me.clearFields();
 	},
 	
 	isValidate : function() {
@@ -378,13 +382,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if (!Helper.isClientUser()) {
 			me.lookupReference('defaultWorkZoneCmb').setValue(cmb.getValue());
 		}
-		var contractType = this.lookupReference('contractTypeCmb').getRawValue();
+		var contractType = me.lookupReference('contractTypeCmb').getRawValue();
 		if (contractType == "COMMERCIAL") {
-			this.lookupReference('isWaiveMPCb').hide();
-			this.lookupReference('hiddendisplay').show();
+			me.lookupReference('isWaiveMPCb').hide();
+			me.lookupReference('hiddendisplay').show();
 		} else {
-			this.lookupReference('isWaiveMPCb').show();
-			this.lookupReference('hiddendisplay').hide();
+			me.lookupReference('isWaiveMPCb').show();
+			me.lookupReference('hiddendisplay').hide();
 		}
 	},
 	
@@ -510,46 +514,53 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     },
     
     setDefaultValue : function() {
+    	var me = this;
     	if (Helper.getCurrentClientData().clientType.toUpperCase() == 'COMMERCIAL') {
-			this.lookupReference('isAllowWalkingMealsCb').setValue(true);
+			me.lookupReference('isAllowWalkingMealsCb').setValue(true);
 		}
     	
     	if (Helper.getCurrentClientData().isSickTimeAccrual == '1') {
-    		this.lookupReference('isSickTimeAccrualCb').setValue(true);
+    		me.lookupReference('isSickTimeAccrualCb').setValue(true);
     	}
     	
     	if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
-    		this.lookupReference('defaultMealOutIn').show();
-    		this.lookupReference('defaultOutInTimes').show();
-    		this.setTrackingKeys();
+    		me.lookupReference('defaultMealOutIn').show();
+    		me.lookupReference('defaultOutInTimes').show();
+    		me.setTrackingKeys();
     	} else {
-    		this.lookupReference('defaultMealOutIn').hide();
-    		this.lookupReference('defaultOutInTimes').hide();
-    		this.hideTrackingKeys();
+    		me.lookupReference('defaultMealOutIn').hide();
+    		me.lookupReference('defaultOutInTimes').hide();
+    		me.hideTrackingKeys();
+    	}
+    	
+    	if (Permission.getIsMasterAdmin()) {
+    		me.lookupReference('isSickTimeAccrualCb').show();
+    	} else {
+    		me.lookupReference('isSickTimeAccrualCb').hide();
     	}
     	
     	if (Helper.getCurrentClientData() != null) {
 	    	if ((!Helper.isClientUser()) 
 	    			&& (Helper.getCurrentClientData().useCostcodeMapping == 1)) {
-	    		this.lookupReference('isUseCostcodeMappingCb').setDisabled(false);
-	    		this.lookupReference('isUseCostcodeMappingCb').setValue(true);
+	    		me.lookupReference('isUseCostcodeMappingCb').setDisabled(false);
+	    		me.lookupReference('isUseCostcodeMappingCb').setValue(true);
 	    	} else {
-	    		this.lookupReference('isUseCostcodeMappingCb').setDisabled(true);
-	    		this.lookupReference('isUseCostcodeMappingCb').setValue(false);
+	    		me.lookupReference('isUseCostcodeMappingCb').setDisabled(true);
+	    		me.lookupReference('isUseCostcodeMappingCb').setValue(false);
 	    	}
 	    	if (Helper.getCurrentClientData().ignorePremiumOt == 1) {
-	    		this.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
-	    		this.lookupReference('isIgnorePremiumOTCb').setValue(true);
+	    		me.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
+	    		me.lookupReference('isIgnorePremiumOTCb').setValue(true);
 	    	} else {
-	    		this.lookupReference('isIgnorePremiumOTCb').setDisabled(false);
-	    		this.lookupReference('isIgnorePremiumOTCb').setValue(false);
+	    		me.lookupReference('isIgnorePremiumOTCb').setDisabled(false);
+	    		me.lookupReference('isIgnorePremiumOTCb').setValue(false);
 	    	}
     	} else {
-    		this.lookupReference('isUseCostcodeMappingCb').setDisabled(true);
-    		this.lookupReference('isUseCostcodeMappingCb').setValue(false);
+    		me.lookupReference('isUseCostcodeMappingCb').setDisabled(true);
+    		me.lookupReference('isUseCostcodeMappingCb').setValue(false);
     		
-    		this.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
-    		this.lookupReference('isIgnorePremiumOTCb').setValue(true);
+    		me.lookupReference('isIgnorePremiumOTCb').setDisabled(true);
+    		me.lookupReference('isIgnorePremiumOTCb').setValue(true);
     	}
     	var numberOfBatches = 0;
     	if ((numberOfBatches > 0) && (!Helper.isUserHasRole('ChangeProjectNames'))) {

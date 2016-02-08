@@ -1107,7 +1107,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.lookupReference('txtFirstName').setReadOnly(false);
 		me.lookupReference('txtSSN').setReadOnly(false);
 		me.clearComboStore(true, true, true);
-		me.initViewModel();
+//		me.initViewModel();
 		me.lookupReference('btnReimbursement').hide();
 		me.modifiedRecords.length = 0;
 		me.modifiedRecords = [];
