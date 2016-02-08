@@ -7,6 +7,7 @@
 Ext.define('CapsPay.view.common.signatory.SignatorySearchWindowController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.common-signatory-signatorysearch-viewctrl',
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	parentViewController : null,
 	
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {

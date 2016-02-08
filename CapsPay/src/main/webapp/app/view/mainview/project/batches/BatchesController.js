@@ -41,7 +41,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	
 	onWorkBatchBtnClick : function(btn){
 		//Write code here for Work Batch 
-		Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);
+		var me = this;
+		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+		var batchNumber = me.lookupReference('batchNumber').getValue();
+		var batchType = me.lookupReference('BatchTypeCmb').getValue();
+		headerBatchCombo.setValue(batchNumber);
+		localStorage.setItem('batchId', batchNumber);
+		Helper.removeDependentTabItem('isBatchHeaderDependent');
+    	Helper.setBatchId(batchNumber);
+    	Helper.setBatchType(batchType);
+		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+		headerController.openTimecardScreen();
 	},
 	onCopyTimeCardsBtnClick : function(isCopyDiffProject, diffBatch) {
 		var me = this;
@@ -592,10 +602,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	},
 	
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
-		this.currentRowIndex = ctx.rowIdx;
-		this.currentColIndex = ctx.colIdx;
+		var me = this;
+		me.currentRowIndex = ctx.rowIdx;
+		me.currentColIndex = ctx.colIdx;
 		if (Helper.isVenueClient()) {
-			var rowEditing = this.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
+			var rowEditing = me.lookupReference('batchDefaultListGrid').getPlugin('rowediting');
     		rowEditing.cancelEdit();
     		ctx.record.set('shootDate', ctx.record.getData().shootDate);
     		rowEditing.editor.form.findField('shootDate').disable();
@@ -607,6 +618,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	},
 	
 	onGridEditorEdit: function (editor, ctx, eOpts) {
+		var me = this;
 	    ctx.record.set('deleted', 0);
 	    if (Helper.isVenueClient()) {
     		ctx.record.set('shootDate', ctx.record.getData().shootDate);
@@ -615,8 +627,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 //	    var sdate = this.changeShootDateFormat(ctx.record.getData().shootDate);
 //	    ctx.record.set('shootDate', sdate);
-	    this.isNewRecord = false;
-		this.newRecordId = null;
+	    me.isNewRecord = false;
+	    me.newRecordId = null;
 	},
 
 	changeShootDateFormat : function (value) {
@@ -624,10 +636,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	},
 	
 	onGridEditorCancelEdit: function (editor, ctx, eOpts) {
-	    if (this.newRecordId && ctx.record.get('batchDefaultId') === this.newRecordId && this.isNewRecord) {
+		var me = this;
+	    if (me.newRecordId && ctx.record.get('batchDefaultId') === me.newRecordId && me.isNewRecord) {
 	        ctx.grid.getStore().remove(ctx.record);
-	        this.isNewRecord = false;
-	        this.newRecordId = null;
+	        me.isNewRecord = false;
+	        me.newRecordId = null;
 	    }
 	},
 	
