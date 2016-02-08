@@ -68,6 +68,15 @@ public class ApplicationConstants {
 	public static final String  TC_STATUS_HOL_NO_PAY = "HOLNOPAY";
 	public static final String  TC_STATUS_HOL_PAY = "HOLPAY";
 	public static final String  TC_STATUS_DOWN = "DOWN";
+
+	public static final String 	TC_TYPE_CREW = "CREW";
+	public static final String 	TC_TYPE_VENUE = "VENUE";
+	public static final String 	TC_TYPE_SAG = "SAG";
+	public static final String 	TC_TYPE_7DAY_SAG = "7DSAG";
+	
+	public static final String MEAL = "MEAL";
+	public static final String WORK_MEAL = "WORKMEAL";
+	
 	
 	
 	

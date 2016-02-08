@@ -308,7 +308,7 @@ public class TimecardDay implements Serializable {
 	private BigDecimal punchTimeOut;
 
 	@Column(name = "Is_Venue_Meal_Paid")
-	private BigDecimal isVenueMealPaid;;
+	private Integer isVenueMealPaid;;
 
 	@Column(name = "Venue_Base_Maint_100")
 	private BigDecimal venueBaseMaintenance100;
@@ -1179,11 +1179,11 @@ public class TimecardDay implements Serializable {
 		this.punchTimeOut = punchTimeOut;
 	}
 
-	public BigDecimal getIsVenueMealPaid() {
+	public Integer getIsVenueMealPaid() {
 		return isVenueMealPaid;
 	}
 
-	public void setIsVenueMealPaid(BigDecimal isVenueMealPaid) {
+	public void setIsVenueMealPaid(Integer isVenueMealPaid) {
 		this.isVenueMealPaid = isVenueMealPaid;
 	}
 

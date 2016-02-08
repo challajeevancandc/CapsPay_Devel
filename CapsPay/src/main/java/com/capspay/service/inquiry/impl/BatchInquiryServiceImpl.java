@@ -25,6 +25,7 @@ public class BatchInquiryServiceImpl implements BatchInquiryService {
 		logger.info("BatchInquiryServiceImpl -> getBatchInquiryList");
 		try {
 			List<BatchInquiryDto> batchInquiryList = batchInquiryDao.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueDateFrom, dueDateTo, allTrans, transactionDateFrom, transactionDateTo, pageOffset, pageLimit);
+			
 			return batchInquiryList;
 		} catch (Exception e) {
 			e.printStackTrace();
