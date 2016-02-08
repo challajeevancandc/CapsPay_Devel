@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 		pack : 'start'
 	},
 	items : [ {
-		xtype : 'customgrid',
+		xtype : 'grid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.project.ProjectEmployeeExpense',

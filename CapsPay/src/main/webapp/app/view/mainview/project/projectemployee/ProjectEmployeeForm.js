@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										queryMode : 'local',
 										reference : 'contractNameCmb',
 										bind : {
-											store : '{contractList}'
+											store : '{contractComboListForClient}'
 										},
 										listConfig : {
 											minWidth : 350
