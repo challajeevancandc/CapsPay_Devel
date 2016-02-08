@@ -151,21 +151,42 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 
 	/*common code is used to provide the refresh ( grid list) functionality in the any form*/
 	reloadGrid : function(currentGrid, currentForm) { //onRefreshBtnClick
-		//Showing the progress bar
-		this.showProgressWindow('Loading, please wait...', 'Loading...');
-		// To remove the all filters from grid columns
-		currentGrid.clearFilters(true);
+		/*//Showing the progress bar
+		this.showProgressWindow('Loading, please wait...', 'Loading...');*/
+		//Searching the delete button
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
+		//disbale refresh button
+		if(refreshBtn != undefined) {
+			refreshBtn.disable();
+		}
 		//resetting the form on refresh button click
 		currentForm.reset();
 		//Disabling the buttons like delete and duplicate when list reload
 		this.disableButtonsOnListReload(currentForm);
 		// clearing the store of grid
 		currentGrid.getStore().removeAll();
-		//reload the store of grid
-		currentGrid.getStore().load(function() {
+		// To remove the all filters from grid columns
+		if(currentGrid.down('pagingtoolbar') != undefined) {
+			currentGrid.clearFilters(true);
+			//enable refresh button
+			if(refreshBtn != undefined) {
+				refreshBtn.enable();
+			}
 			//Hide the progress bar upon success of operation
-			Ext.MessageBox.hide();
-		});
+			//Ext.MessageBox.hide();
+		} else {
+			currentGrid.clearFilters(true);
+			//reload the store of grid
+			currentGrid.getStore().load(function() {
+				//Hide the progress bar upon success of operation
+				//Ext.MessageBox.hide();
+				//enable refresh button
+				if(refreshBtn != undefined) {
+					refreshBtn.enable();
+				}
+			});
+		}
+		
 	},
 
 	/*Provide common functionality to enable the delete/duplicate buttons*/
