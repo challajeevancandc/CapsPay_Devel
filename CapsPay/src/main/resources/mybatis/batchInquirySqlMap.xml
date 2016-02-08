@@ -6,13 +6,8 @@
 
 	<select id="getBatchInquiryList" resultType ="com.capspay.dto.inquiry.BatchInquiryDto" parameterType = "java.util.Map">
 	
-		EXEC capspay.usp_batch_inquiry_list  #{officeId},#{invoiceNumber}, #{batchId}, #{clientId}, #{projectId}, #{batchStatus}, #{allInvoice}, #{invoiceDateFrom}, #{invoiceDateTo}, #{allTrans}, #{transactionDateFrom}, #{transactionDateTo},#{allDue}, #{dueDateFrom}, #{dueDateTo}, #{pageOffset}, #{pageLimit};
+		EXEC capspay.usp_batch_inquiry_list  #{officeId},#{invoiceNumber}, #{batchId}, #{clientId}, #{projectId}, #{batchStatus}, #{allInvoice}, #{invoiceDateFrom}, #{invoiceDateTo}, #{allTrans}, #{transactionDateFrom}, #{transactionDateTo},#{allDue}, #{dueDateFrom}, #{dueDateTo}, #{sortCol}, #{pageOffset}, #{pageLimit};
 		
 	</select>
-		<!-- <select id="getBatchInquiryListCount" resultType ="java.lang.Integer" parameterType = "java.util.Map">
 	
-		EXEC capspay.usp_batch_inquiry_list #{officeId},#{invoiceNumber}, #{batchId}, #{clientId}, #{projectId}, #{batchStatus}, #{allInvoice}, #{invoiceDateFrom}, #{invoiceDateTo}, #{allDue}, #{dueDateFrom}, #{dueDateTo}, #{allTrans}, #{transactionDateFrom}, #{transactionDateTo},#{batchTotals}, #{pageOffset}, #{pageLimit};
-		
-	</select> -->
-
 	</mapper>

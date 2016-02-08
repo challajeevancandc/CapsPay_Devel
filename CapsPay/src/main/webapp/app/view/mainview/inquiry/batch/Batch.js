@@ -359,16 +359,28 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			items : [ {
 				xtype : 'displayfield',
 				reference : 'dspTotalPayroll',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 95,
+				value : '0.00',
+				//renderer : Ext.util.Format.numberRenderer('0,000.00'),
 				fieldLabel : 'Total Payrolled'
 			}, {
 				xtype : 'displayfield',
 				margin : '0 0 0 20',
 				reference : 'dspTotalInvoice',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 90,
+				value : '0.00',
+				//renderer : Ext.util.Format.numberRenderer('0,000.00'),
 				fieldLabel : 'Total Invoiced'
 			}, {
 				xtype : 'displayfield',
 				margin : '0 0 0 20',
 				reference : 'dspTotalPaid',
+				value : '0.00',
+				//renderer : Ext.util.Format.numberRenderer('00,000.00'),
+				labelWidth : 65,
+				labelStyle : 'font-weight : bold',
 				fieldLabel : 'Total Paid'
 			} ]
 		} ],
