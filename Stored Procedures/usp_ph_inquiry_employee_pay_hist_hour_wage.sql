@@ -1,9 +1,17 @@
 DROP PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_hour_wage]
+GO
 
-Go
+SET ANSI_NULLS ON
+GO
 
-CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_hour_wage] @P_Eor_Employee_Id INT Output,
-                                                                        @P_Pay_Sheet_Id    BIGINT Output,
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+
+
+CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_hour_wage] @P_Eor_Employee_Id INT OUTPUT,
+                                                                        @P_Pay_Sheet_Id    BIGINT OUTPUT,
                                                                         @P_Chk_Num         INT,
                                                                         @P_All_Chk_Dates   BIT,
                                                                         @P_Chk_Date_From   DATE,
@@ -12,14 +20,14 @@ CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_hour_wage] @P_Eor_E
                                                                         @P_Quarter         INT-- 1 Q1, -- 2 Q2, -- 3 Q3, --4 Q4, --5 YTD
 AS
   BEGIN
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       DECLARE @V_Pay_Period_Q INT
 
-      SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
+      SET @V_Pay_Period_Q=CONCAT(@P_Tax_Year, FORMAT(@P_Quarter, '00'))
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Chk_Num IS NOT NULL
             BEGIN
                 SET @P_Pay_Sheet_Id = (SELECT          COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id) AS idpay_sheet
@@ -100,24 +108,24 @@ AS
                                              tcg.g_gross
                                            ELSE
                                              0
-                                         END)), 2) AS otherTaxable,
+                                         END)), 2) AS otherTaxableWages,
                      Dbo.swf_format(SUM((CASE
                                            WHEN is_taxable = 0
                                                 AND pay_type_code NOT IN('REG', 'OREG') THEN
                                              tcg.g_gross
                                            ELSE
                                              0
-                                         END)), 2) AS otherNontaxable,
+                                         END)), 2) AS otherNonTaxableWages,
                      '0.00' AS tips,
                      '0.00' AS prepaid,
                      COALESCE(ps.ssn, '') AS payeeSSN,
-                     concat(COALESCE(ps.last_name, ''), ', ', COALESCE(ps.first_name, '')) AS payeeName,
+                     CONCAT(COALESCE(ps.last_name, ''), ', ', COALESCE(ps.first_name, '')) AS payeeName,
                      CASE
                        WHEN COALESCE(ps.eor_loan_out_corp_id, 0) > 0 THEN
                          ps.payee
                      END AS payeeCorp,
-                     ps.eor_employee_id AS ideorEmployee,
-                     @P_Pay_Sheet_Id idPaySheet
+                     ps.eor_employee_id AS eorEmployeeId,
+                     @P_Pay_Sheet_Id paySheetId
           FROM       Capspay.Tc_Timecard_Gross tcg
           INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tcg.timecard_header_id
                                                     AND tcd.is_deleted = 0
@@ -145,15 +153,21 @@ AS
                                      OR ps.pay_period_q = @V_Pay_Period_Q)))
           GROUP      BY
             COALESCE(ps.ssn, ''),
-            concat(COALESCE(ps.last_name, ''), ', ', COALESCE(ps.first_name, '')),
+            CONCAT(COALESCE(ps.last_name, ''), ', ', COALESCE(ps.first_name, '')),
             CASE
               WHEN COALESCE(ps.eor_loan_out_corp_id, 0) > 0 THEN
                 ps.payee
             END,
             ps.eor_employee_id
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END 
+
+
+
+GO
+
+

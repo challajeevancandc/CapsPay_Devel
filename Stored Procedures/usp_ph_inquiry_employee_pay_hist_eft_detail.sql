@@ -1,11 +1,19 @@
 DROP PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_eft_detail]
 GO
+
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_eft_detail] @p_eor_employee_id INT
 AS
   BEGIN
       BEGIN TRY
-          SELECT     pp.bank_acct AS accountNo,
-                     pp.bank_route AS routingNo,
+          SELECT     pp.bank_acct AS accountNumber,
+                     pp.bank_route AS routingNumber,
                      COALESCE(pp.acct_type, '') AS accountType,
                      pp.amount AS eftAmount
           FROM       CapsPay.ps_payment pp
@@ -23,4 +31,8 @@ AS
           THROW;
       END CATCH
   END
-  GO
+
+
+GO
+
+

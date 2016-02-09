@@ -1,6 +1,12 @@
 DROP PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_local]
+GO
 
-Go
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_local] @P_Eor_Employee_Id INT,
                                                                     @P_Pay_Sheet_Id    BIGINT,
@@ -17,7 +23,7 @@ AS
       DECLARE @V_Pay_Year_Month_To INT
       DECLARE @V_Pay_Year_Month_From INT
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Quarter = 5
             BEGIN
                 SET @V_Pay_Year_Month_To = (@P_Tax_Year * 100) + 12
@@ -55,11 +61,14 @@ AS
             tax_type.tax_type,
             tax_type.[state],
             tax_type.[description]
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
-Go 
+
+GO
+
+

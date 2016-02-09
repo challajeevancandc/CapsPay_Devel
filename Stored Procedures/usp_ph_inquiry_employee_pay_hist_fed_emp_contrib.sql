@@ -1,6 +1,13 @@
 DROP PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_emp_contrib]
+GO
 
-Go
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_emp_contrib] @P_Eor_Employee_Id INT,
                                                                               @P_Pay_Sheet_Id    BIGINT,
@@ -10,11 +17,11 @@ CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_emp_contrib] @P
                                                                               @P_Tax_Year        INT,
                                                                               @P_Quarter         INT-- 1 Q1, -- 2 Q2, -- 3 Q3, --4 Q4, --5 YTD
 AS
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
-      BEGIN Try
+      BEGIN TRY
           DECLARE @V_Pay_Year_Month_To INT
           DECLARE @V_Pay_Year_Month_From INT
 
@@ -34,38 +41,38 @@ AS
                                   eor_tax.amount_calculated_on
                                 ELSE
                                   0.00
-                              END) AS mediGrossEc,
+                              END) AS mediAmount,
                           SUM(CASE
                                 WHEN tax_type.overhead_type = 'MED' THEN
                                   eor_tax.amount
                                 ELSE
                                   0.00
-                              END) AS mediWhEc,
+                              END) AS mediWHAmount,
                           SUM(CASE
                                 WHEN tax_type.overhead_type = 'FICA' THEN
                                   eor_tax.amount_calculated_on
                                 ELSE
                                   0.00
-                              END) AS ficaGrossEc,
+                              END) AS ficaAmount,
                           SUM(CASE
                                 WHEN tax_type.overhead_type = 'FICA' THEN
                                   eor_tax.amount
                                 ELSE
                                   0.00
-                              END) AS ficaWhEc,
+                              END) AS ficaWHAmount,
                           --	  SUM(IF(tax_type.overhead_type = 'FUI',eor_tax.amount_calculated_on, 0)) as futaGrossEc, 
                           SUM(CASE
                                 WHEN tax_type.tax_type LIKE '%FUTA-000' THEN
                                   eor_tax.amount_calculated_on
                                 ELSE
                                   0.00
-                              END) AS futaGrossEc,-- Only want FUTA not supplemental
+                              END) AS futaTaxableAmount,-- Only want FUTA not supplemental
                           SUM(CASE
                                 WHEN tax_type.overhead_type = 'FUI' THEN
                                   eor_tax.amount
                                 ELSE
                                   0.00
-                              END) AS futaWhEc
+                              END) AS futaWHAmount
           FROM            Capspay.Ps_Eor_Tax eor_tax
           LEFT OUTER JOIN Capspay.Pr_Tax_Type tax_type ON eor_tax.tax_type_id = tax_type.tax_type_id
                                                           AND tax_type.is_fed = 1
@@ -88,11 +95,15 @@ AS
                           AND (@P_All_Chk_Dates = 1
                                 OR (@P_Chk_Date_From IS NOT NULL
                                     AND ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
-Go 
+
+
+GO
+
+
