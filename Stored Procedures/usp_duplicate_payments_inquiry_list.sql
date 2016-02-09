@@ -108,7 +108,7 @@ AS
           INNER JOIN       CapsPay.cl_client cl ON cl.client_id = proj. client_id
           INNER JOIN       CapsPay.hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = tcd.schedule_occupation_id
                                                                        AND sched_occ.is_deleted = 0
-          LEFT JOIN        CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_adjustment_id
+          LEFT JOIN        CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.Timecard_Header_Id
                                                                          AND tcha.is_deleted = 0
           LEFT JOIN        CapsPay.sys_security_user usr ON usr.security_user_id = tcg.updated_by
           WHERE            tch.is_deleted = 0
