@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="payrollHistorySqlMap">
+    
+    <select id="getPayrollHistoryDeductionsList" resultType="com.capspay.dto.inquiry.PayrollHistoryDeductionsDto" parameterType="java.util.Map">
+   		 EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_deduction_grid #{eorEmployeeId}, #{paySheetId}, #{checkNumber}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter};
+    </select>
+    
+    <select id="getPayrollHistoryEarningsDetails" resultType="com.capspay.dto.inquiry.PayrollHistoryEarningsDto" parameterType="java.util.Map">
+    	 EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_hour_wage #{eorEmployeeId}, #{paySheetId}, #{checkNumber}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter};
+    </select>
+    
+    <select id="getPayrollHistoryEtfInformationDetails" resultType="com.capspay.dto.inquiry.PayrollHistoryEftInformationDto" parameterType="java.util.Map">
+    	EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_eft_detail #{eorEmployeeId}
+    </select>
+    
+    <select id="getPayrollHistoryFedaralDetails" resultType="com.capspay.dto.inquiry.PayrollHistoryFedaralDto" parameterType="java.util.Map">
+    	EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_fed_tax #{eorEmployeeId}, #{paySheetId}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter};
+    </select>
+    
+   <select id="getPayrollHistoryLocalDetailList" resultType="com.capspay.dto.inquiry.PayrollHistoryLocalDto" parameterType="java.util.Map">
+    	EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_local #{eorEmployeeId}, #{paySheetId}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter};
+    </select>
+    
+   <select id="getPayrollHistoryStateDetailList" resultType="com.capspay.dto.inquiry.PayrollHistoryStateDto" parameterType="java.util.Map">
+    	EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_state #{eorEmployeeId}, #{paySheetId}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter};
+    </select>
+    
+    <select id="getPayrollHistoryW4InformationDetail" resultType="com.capspay.dto.inquiry.PayrollHistoryW4InformationDto" parameterType="java.util.Map">
+    	EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_w4_detail #{eorEmployeeId};
+    </select>
+    
+    <select id="getPayrollHistoryFedaralemployeeContributionDetails" resultType="com.capspay.dto.inquiry.PayrollHistoryEmployerContributionDto" parameterType="java.util.Map">
+    	EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_fed_emp_contrib #{eorEmployeeId}, #{paySheetId}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{taxYear}, #{quarter};
+    </select>
+    
+</mapper>
