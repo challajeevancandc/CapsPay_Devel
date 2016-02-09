@@ -1,6 +1,13 @@
 DROP PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_tax]
+GO
 
-Go
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_tax] @P_Eor_Employee_Id INT,
                                                                       @P_Pay_Sheet_Id    BIGINT,
@@ -17,7 +24,7 @@ AS
       DECLARE @V_Pay_Year_Month_To INT
       DECLARE @V_Pay_Year_Month_From INT
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Quarter = 5
             BEGIN
                 SET @V_Pay_Year_Month_To = (@P_Tax_Year * 100) + 12
@@ -34,13 +41,13 @@ AS
                              eor_tax.amount_calculated_on
                            ELSE
                              0
-                         END) AS mediGross,
+                         END) AS mediTaxableAmount,
                      SUM(CASE
                            WHEN tt.tax_type LIKE '%-MEDI%' THEN
                              eor_tax.amount
                            ELSE
                              0
-                         END) AS mediWh,
+                         END) AS mediWHAmount,
                      CASE
                        WHEN(SUM(CASE
                                   WHEN tt.tax_type LIKE '%-FICA-%' THEN
@@ -62,25 +69,25 @@ AS
                                ELSE
                                  0
                              END)
-                     END AS ficaGross,
+                     END AS ficaTaxableAmount,
                      SUM(CASE
                            WHEN tt.tax_type LIKE '%-FICA-%' THEN
                              eor_tax.amount
                            ELSE
                              0
-                         END) AS ficaWh,
+                         END) AS ficaWHAmount,
                      SUM(CASE
                            WHEN tt.tax_type LIKE '%-FIT-%' THEN
                              eor_tax.amount_calculated_on
                            ELSE
                              0
-                         END) AS fedGross,
+                         END) AS federalTaxableAmount,
                      SUM(CASE
                            WHEN tt.tax_type LIKE '%-FIT-%' THEN
                              eor_tax.amount
                            ELSE
                              0
-                         END) AS fedWh
+                         END) AS federalWHAmount
           FROM       Capspay.Ps_Eor_Tax eor_tax
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                        AND tch.is_deleted = 0
@@ -99,11 +106,15 @@ AS
           WHERE      eor_tax.is_employee_tax = 1
                      AND (@P_All_Chk_Dates = 1
                            OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
-Go 
+
+
+GO
+
+

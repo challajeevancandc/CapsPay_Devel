@@ -1,6 +1,13 @@
 DROP PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid]
+GO
 
-Go
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid] @P_Eor_Employee_Id INT,
                                                                              @P_Pay_Sheet_Id    BIGINT,
@@ -14,22 +21,22 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
   BEGIN
-      BEGIN Try
+      BEGIN TRY
           DECLARE @V_Pay_Period_Q INT
 
           SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
 
-          SELECT          ps.eor_employee_id,
+          SELECT          ps.eor_employee_id AS eorEmployeeId,
                           garn_type.garnishment_type AS deductionCode,
-                          garn_type.garnishment_type_description AS shortDesc,
-                          '' AS dedType,
-                          SUM(ded.amount) AS dedAmount,
-                          SUM(COALESCE(eor_gar.amt_due, 0)) AS dedTotal,
-                          0 AS minYtdGross,
-                          0 AS maxYtdGross,
-                          0 AS dedLimit,
-                          0 AS maxCheckDeduct,
-                          COALESCE(vendor.am_vendor_no, '') AS vendorNo
+                          garn_type.garnishment_type_description AS shortDescription,
+                          '' AS type,
+                          SUM(ded.amount) AS amount,
+                          SUM(COALESCE(eor_gar.amt_due, 0)) AS total,
+                          0 AS minimumYtdGross,
+                          0 AS maximumYtdGross,
+                          0 AS deductionLimit,
+                          0 AS maximumCheckDeduction,
+                          COALESCE(vendor.am_vendor_no, '') AS vendorNumber
           FROM            Capspay.Ps_Deduction ded
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = ded.pay_sheet_id
                                                      AND ps.eor_employee_id = @P_Eor_Employee_Id
@@ -59,17 +66,17 @@ AS
             COALESCE(vendor.am_vendor_no, ''),
             ps.eor_employee_id
           UNION ALL
-          SELECT          ps.eor_employee_id,
-                          concat('MTF ', mtf.state) AS deductionCode,
-                          concat('Minor Trust ', mtf.state) AS shortDesc,
-                          mtf.state AS dedType,
-                          SUM(ded.amount) AS dedAmount,
-                          0 AS dedTotal,
-                          COALESCE(SUM(minimum_contract_amount), 0) AS minYtdGross,
-                          0 AS maxYtdGross,
-                          0 AS dedLimit,
-                          0 AS maxCheckDeduct,
-                          COALESCE(vendor.am_vendor_no, '') AS vendorNo
+          SELECT          ps.eor_employee_id AS eorEmployeeId,
+                          CONCAT('MTF ', mtf.state) AS deductionCode,
+                          CONCAT('Minor Trust ', mtf.state) AS shortDescription,
+                          mtf.state AS type,
+                          SUM(ded.amount) AS amount,
+                          0 AS total,
+                          COALESCE(SUM(minimum_contract_amount), 0) AS minimumYtdGross,
+                          0 AS maximumYtdGross,
+                          0 AS deductionLimit,
+                          0 AS maximumCheckDeduction,
+                          COALESCE(vendor.am_vendor_no, '') AS vendorNumber
           FROM            Capspay.Ps_Deduction ded
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = ded.pay_sheet_id
                                                      AND ps.eor_employee_id = @P_Eor_Employee_Id
@@ -93,8 +100,8 @@ AS
                                     AND (@P_Quarter = 5
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
           GROUP           BY
-            concat('MTF ', mtf.[state]),
-            concat('Minor Trust ', mtf.[state]),
+            CONCAT('MTF ', mtf.[state]),
+            CONCAT('Minor Trust ', mtf.[state]),
             mtf.state,
             COALESCE(vendor.am_vendor_no, ''),
             ps.eor_employee_id,
@@ -148,13 +155,17 @@ AS
             ded_type.short_description,
             ded_type.calc_by
           ORDER           BY
-            eor_employee_id,
-            deductioncode
-      END Try
+            eorEmployeeId,
+            deductionCode
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
 
-Go 
+
+
+GO
+
+
