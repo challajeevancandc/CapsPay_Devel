@@ -49,7 +49,19 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						});
 						clientParentComboStore.load();
 					},
-					
+					onConsolidateAllClientsSelect : function(field, newValue, oldValue, eOpts) {
+						var me = this;
+						if (newValue) {
+							me.lookupReference('cbAllProjects').setValue(true);
+						} 
+						me.fetchConsolidateList();
+					},
+					onConsolidateAllProjectsSelect : function(field, newValue, oldValue, eOpts) {
+
+						var me = this;
+						// write code here on all Projects check box select
+						me.fetchConsolidateList();
+					},
 					onConsolidateOfficeSelect : function(combo, record, eOpts) {
 						// write code here on office selection
 						this.fetchConsolidateList();
@@ -59,16 +71,28 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						// write code here on all user check box select
 						this.fetchConsolidateList();
 					},
-					onConsolidateAllClientsSelect : function(field, newValue,
-							oldValue, eOpts) {
-						this.fetchConsolidateList();
-						// write code here on all client check box select
+					onConsolidateBatchesSelection : function(selModel, selected, eOpts) {
+						var me = this;					
+						me.lookupReference('invoiceDate').setValue(new Date());
+						// to enable buttons on record selection 
+						me.enableDisablebuttons(selected);
 					},
-					onConsolidateAllProjectsSelect : function(field, newValue,
-							oldValue, eOpts) {
-						this.fetchConsolidateList();
-						// write code here on all Projects check box select
+					enableDisablebuttons : function(selected) {
+						var me = this;
+						if (selected != null) {
+							me.lookupReference('btnGenerateInvoice').enable();
+							me.lookupReference('clearBtn').enable();
+							me.lookupReference('notes').enable();
+							me.lookupReference('refreshBtn').enable();
+
+						} else {
+							me.lookupReference('btnGenerateInvoice').disable();
+							me.lookupReference('clearBtn').disable();
+							me.lookupReference('notes').disable();
+							me.lookupReference('refreshBtn').disable();
+						}
 					},
+
 					onConsolidateBillingPoolSelect : function(combo, record,
 							eOpts) {
 						this.fetchConsolidateList();
@@ -114,9 +138,11 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						me.lookupReference('toDate').reset();
 						me.lookupReference('fromDate').reset();
 						me.lookupReference('invoiceDate').setValue(new Date());
+						me.lookupReference('consolidateListGrid').clearFilters(true);
 						me.getStore('consolidateBatchList').removeAll();
 						me.getStore('consolidateBatchList').currentPage = 1;
 						me.fetchConsolidateList();
+						me.lookupReference('btnGenerateInvoice').disable();
 					},
 					onGenerateInvoiceBtnClick : function(btn) {
 						// Add code here for generating invoice

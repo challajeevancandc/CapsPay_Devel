@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.eor.Consolidate', {
 	extend : 'Ext.data.Model',
-	idProperty : 'consolidateId',
+	/*idProperty : 'consolidateId',*/
 	fields : [
 			{
 				name : 'officeName',
@@ -18,7 +18,7 @@ Ext.define('CapsPay.model.eor.Consolidate', {
 			},
 			{
 				name : 'clientId',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'projectName',
@@ -26,11 +26,11 @@ Ext.define('CapsPay.model.eor.Consolidate', {
 			},
 			{
 				name : 'projectId',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'batchId',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'batchType',

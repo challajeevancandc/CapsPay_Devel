@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		modelName : 'CapsPay.model.eor.Consolidate',
 		titleText : 'Select Batches to consolidate',
 		dockedItems : [ {
 			xtype : 'form',
@@ -47,9 +48,13 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					pack : 'start'
 				}
 			},
+			
 			items : [ {
 				columnWidth : .25,
 				maxWidth : 250,
+				defaults : {
+					labelSeparator : ''
+				},
 				items : [ {
 					xtype : 'combo',
 					selectOnFocus : true,
@@ -84,6 +89,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 				columnWidth : .15,
 				maxWidth : 130,
 				defaults : {
+					labelSeparator : '',
 					inputValue : 1,
 					uncheckedValue : 0,
 					checked : true
@@ -108,6 +114,9 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			}, {
 				columnWidth : .25,
 				maxWidth : 250,
+				defaults : {
+					labelSeparator : ''
+				},
 				items : [ {
 					xtype : 'combo',
 					selectOnFocus : true,
@@ -148,6 +157,9 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			}, {
 				columnWidth : .20,
 				maxWidth : 210,
+				defaults : {
+					labelSeparator : ''
+				},
 				items : [ {
 					xtype : 'datefield',
 					fieldLabel : 'From Due Date',
@@ -291,10 +303,10 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 		bind : {
 			store : '{consolidateBatchList}'
 		},
-		flex : 3/*,
+		flex : 3,
 		listeners : {
 			selectionchange : 'onConsolidateBatchesSelection'
-		}*/
+		}
 	}, {
 		xtype : 'main-eor-consolidateForm',
 		dockedItems : [ {
@@ -304,15 +316,18 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			items : [ {
 				xtype : 'button',
 				text : 'Clear',
+				reference : 'clearBtn',
 				handler : 'onClearBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Notes',
 				iconCls : 'note-icon',
+				reference : 'notes',
 				handler : 'onNotesBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Refresh',
+				reference : 'refreshBtn',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
 			},
@@ -320,10 +335,9 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 				xtype : 'button',
 				text : 'Clear Filter',
 				iconCls : 'clearFilter-icon',
-				iconAlign : 'left',
-				scale : 'small',
 				disabled : true,
-				handler : 'onClearFilterBtnClick'
+				handler : 'onClearFilterBtnClick',
+				reference : 'clearFilterBtn'
 			}
 			]
 		} ],
