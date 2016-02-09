@@ -11,13 +11,13 @@ Ext.define('CapsPay.model.inquiry.EmployeeCheck', {
 				name : 'id'
 			},
 			{
-				name : 'idClient'
+				name : 'clientId'
 			},
 			{
-				name : 'idProject'
+				name : 'projectId'
 			},
 			{
-				name : 'idBatch'
+				name : 'batchId'
 			},
 			{
 				name : 'checkNum'
@@ -86,9 +86,7 @@ Ext.define('CapsPay.model.inquiry.EmployeeCheck', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}]
 
