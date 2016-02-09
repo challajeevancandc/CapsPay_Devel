@@ -151,9 +151,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		if (me.currentForm.isValid() && me.isValidate()) {
 			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true, false);
 			}
 		}
 	},
@@ -201,7 +201,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
 									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
 									//call here to update the current client detail information
-									if(!isNew) {
+									if(isNew) {
 										var projectHeaderCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 										if (projectHeaderCombo.getSelectedRecord() != undefined) {
 											if (projectHeaderCombo.getValue() == record.projectId) {

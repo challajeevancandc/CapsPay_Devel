@@ -104,7 +104,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (projectDto.getPrincipalPhotoStartDate().equals(ApplicationConstants.EMPTY_STRING)) {
 				projectDto.setPrincipalPhotoStartDate(null);
 			}
-			BeanUtils.copyProperties(projectDto, project);
+
 			// Checks for dulpicate projects
 			boolean duplicateProjectName = false;
 			String checkProject = ApplicationConstants.EMPTY_STRING;
@@ -123,12 +123,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 
-			if (project.getAmJobNumber() == null) {
-				project.setAmJobNumber(0);
+			if (projectDto.getAmJobNumber() == null) {
+				projectDto.setAmJobNumber(0);
 			}
 
 			// Save/Update
-			if (project.getProjectId() == null || project.getProjectId() <= 0) {
+			if (projectDto.getProjectId() == null || projectDto.getProjectId() <= 0) {
 				if (duplicateProjectName) {
 					projectDto.setUpdateCount(-1);
 					projectDto.setMessage("Cannot create project - project name has been used on another row.");
@@ -138,6 +138,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectDto.setMessage("Job number cannot be duplicated.");
 					return projectDto;
 				} else {
+					BeanUtils.copyProperties(projectDto, project);
 					// save new project
 					project.setProjectId(null);
 					project.setUpdateCount(0);
@@ -217,6 +218,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						projectDto.setMessage("Job number cannot be duplicated.");
 						return projectDto;
 					} else {
+						BeanUtils.copyProperties(projectDto, project);
 						project.setUpdateCount(projectDto.getUpdateCount() + 1);
 						project.setUpdateDatetime(new Date());
 						project = this.projectDao.saveOrUpdateProject(project);
