@@ -108,9 +108,9 @@ AS
                    LEFT OUTER JOIN CapsPay.ps_deduction newded ON ps.pay_sheet_id = newded.pay_sheet_id
                                                                   AND newded.eor_employee_minor_trust_fund_id = tcd.eor_employee_minor_trust_fund_id
                                                                   AND newded.is_deleted = 0
-                   INNER JOIN      CapsPay.tc_timecard_header tchold ON tch.Timecard_Header_Adjustment_Id = tchold.timecard_header_id
+                   INNER JOIN      CapsPay.tc_timecard_header tchold ON tch.Timecard_Header_Adjusted_From_Id = tchold.timecard_header_id
                                                                         AND tchold.is_deleted = 0
-			    INNER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Adjustment_Id=tch.Timecard_Header_Adjustment_Id AND tcha.Is_Deleted=0
+			    INNER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Adjustment_Id=tch.Timecard_Header_Id AND tcha.Is_Deleted=0
                    INNER JOIN      CapsPay.ps_pay_sheet psold ON tchold.pay_sheet_id = psold.pay_sheet_id
                                                                  AND psold.is_deleted = 0
                    INNER JOIN      CapsPay.ps_deduction ded ON psold.pay_sheet_id = ded.pay_sheet_id
