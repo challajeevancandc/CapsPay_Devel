@@ -319,7 +319,7 @@
 		        tch.batch_id AS batchId,
 		        tch.project_employee_id AS projectEmployeeId,
 		        tch.occupation_id AS occupationId,
-		        tch.timecard_header_adjustment_id AS timecardHeaderAdjustedFromId, 
+		        tch.timecard_header_adjusted_from_id AS timecardHeaderAdjustedFromId, 
 		        tcha.timecard_header_adjustment_id AS timecardHeaderAdjustmentId,
 		        tcha.is_negative_adjustment AS isNegativeAdjustment,	     
 		        tcha.is_adjust_billing AS isAdjustBilling,			
@@ -446,7 +446,7 @@
 		        LEFT OUTER JOIN CapsPay.aa_employee_type emp_type WITH ( NOLOCK ) ON emp_type.employee_type_id = emp.employee_type_id
 		        LEFT OUTER JOIN CapsPay.sys_security_user sys WITH ( NOLOCK ) ON sys.security_user_id = tch.updated_by
 		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH ( NOLOCK ) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
-		        LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_adjustment_id
+		        LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
 		                                                              AND tcha.is_deleted = 0
 		WHERE   tch.is_deleted = 0
 		        AND proj_emp.is_deleted = 0

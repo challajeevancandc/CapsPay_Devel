@@ -70,34 +70,34 @@ public class TimecardDay implements Serializable {
 	@Column(name = "G_Guarantee_Hours")
 	private BigDecimal guaranteeHours;
 
-	@Column(name = "Is_G_Waive_Mp1")
+	@Column(name = "G_Is_Waive_Mp1")
 	private Integer isWaiveMp1;
 
-	@Column(name = "Is_G_Waive_Mp2")
+	@Column(name = "G_Is_Waive_Mp2")
 	private Integer isWaiveMp2;
 
-	@Column(name = "Is_G_Apply_Grace_Period_1")
+	@Column(name = "G_Is_Apply_Grace_Period_1")
 	private Integer isApplyGracePeriod1;
 
-	@Column(name = "Is_G_Apply_Grace_Period_2")
+	@Column(name = "G_Is_Apply_Grace_Period_2")
 	private Integer isApplyGracePeriod2;
 
-	@Column(name = "Is_G_Apply_Wrap_Period")
+	@Column(name = "G_Is_Apply_Wrap_Period")
 	private Integer isApplyWrapPeriod;
 
-	@Column(name = "Is_G_Work")
+	@Column(name = "G_Is_Work")
 	private Integer isWork;
 
-	@Column(name = "Is_G_On_Prod")
+	@Column(name = "G_Is_On_Prod")
 	private Integer isOnProd;
 
-	@Column(name = "Is_G_Idle")
+	@Column(name = "G_Is_Idle")
 	private Integer isIdle;
 
-	@Column(name = "Is_G_Holiday")
+	@Column(name = "G_Is_Holiday")
 	private Integer isHoliday;
 
-	@Column(name = "Is_G_Travel")
+	@Column(name = "G_Is_Travel")
 	private Integer isTravel;
 	//
 	@Column(name = "G_Work_Zone")
@@ -127,10 +127,10 @@ public class TimecardDay implements Serializable {
 	@Column(name = "G_Time_In")
 	private BigDecimal timeIn;
 
-	@Column(name = "Is_G_Ndb")
+	@Column(name = "G_Is_Ndb")
 	private Integer isNdb;
 
-	@Column(name = "Is_G_Half_Day")
+	@Column(name = "G_Is_Half_Day")
 	private Integer isHalfDay;
 
 	@Column(name = "G_Time_Ndb_In")
@@ -145,7 +145,7 @@ public class TimecardDay implements Serializable {
 	@Column(name = "G_Time_M1_In")
 	private BigDecimal meal1TimeIn;
 
-	@Column(name = "Is_G_Walking_M1")
+	@Column(name = "G_Is_Walking_M1")
 	private BigDecimal isWalkingMeal1;
 
 	@Column(name = "G_Time_M2_Out")
@@ -154,7 +154,7 @@ public class TimecardDay implements Serializable {
 	@Column(name = "G_Time_M2_In")
 	private BigDecimal meal2TimeIn;
 
-	@Column(name = "Is_G_Walking_M2")
+	@Column(name = "G_Is_Walking_M2")
 	private BigDecimal isWalkingMeal2;
 
 	@Column(name = "G_Time_Set_Dismissal")
@@ -196,34 +196,34 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Rv_Hours_Override")
 	private BigDecimal rvHoursOverride;
 
-	@Column(name = "Is_G_Wet")
+	@Column(name = "G_Is_Wet")
 	private Integer isWet;
 
-	@Column(name = "Is_G_Smoke")
+	@Column(name = "G_Is_Smoke")
 	private Integer isSmoke;
 
-	@Column(name = "Is_G_Dust")
+	@Column(name = "G_Is_Dust")
 	private Integer isDust;
 
-	@Column(name = "Is_G_Snow")
+	@Column(name = "G_Is_Snow")
 	private Integer isSnow;
 
-	@Column(name = "Is_G_Wig")
+	@Column(name = "G_Is_Wig")
 	private Integer isWig;
 
-	@Column(name = "Is_G_Makeup")
+	@Column(name = "G_Is_Makeup")
 	private Integer isMakeup;
 
-	@Column(name = "G_Additional_Spot")
+	@Column(name = "G_Is_Additional_Spot")
 	private Integer isAdditionalSpot;
 
-	@Column(name = "Is_G_Photodouble")
+	@Column(name = "G_Is_Photodouble")
 	private Integer isPhotoDouble;
 
-	@Column(name = "G_Integration")
+	@Column(name = "G_Is_Integration")
 	private Integer isIntegration;
 
-	@Column(name = "G_Foreign_Use")
+	@Column(name = "G_Is_Foreign_Use")
 	private Integer isForeignUse;
 
 	@Column(name = "G_Bump")
@@ -247,7 +247,7 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Actual_Unpaid_Travel_Hours")
 	private BigDecimal actualUnPaidTravelHours;
 
-	@Column(name = "Is_G_Calc_Prod_Fee")
+	@Column(name = "G_Is_Calc_Prod_Fee")
 	private Integer isCalcProdFee;
 
 	@Column(name = "Unworked_Paid_Hrs")

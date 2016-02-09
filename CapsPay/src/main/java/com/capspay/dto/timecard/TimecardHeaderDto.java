@@ -23,7 +23,7 @@ public class TimecardHeaderDto implements Serializable {
 	private Integer unionLocalId;
 	private Integer contractId;
 	private Integer paySheetId;
-	private String calcError;
+	private Integer calcError;
 	private String workStartWeek;
 	private String createdBy;
 	private Integer isNoPension;
@@ -157,10 +157,10 @@ public class TimecardHeaderDto implements Serializable {
 	public void setPaySheetId(Integer paySheetId) {
 		this.paySheetId = paySheetId;
 	}
-	public String getCalcError() {
+	public Integer getCalcError() {
 		return calcError;
 	}
-	public void setCalcError(String calcError) {
+	public void setCalcError(Integer calcError) {
 		this.calcError = calcError;
 	}
 	
