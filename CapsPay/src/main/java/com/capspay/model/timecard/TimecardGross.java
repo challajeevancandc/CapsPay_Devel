@@ -40,7 +40,7 @@ public class TimecardGross implements Serializable {
 	@Column(name = "G_Mp2Units")
 	private Integer mp2Units;
 
-	@Column(name = "Is_G_Force")
+	@Column(name = "G_Is_Force")
 	private Integer isForce;
 
 	@Column(name = "G_Calc_Pay_Rate")

@@ -80,7 +80,7 @@
 		              OR ( COALESCE(t4.prev_timecard_type_id, 0) > 0 ) )
 		        AND ( ( 0 = #{isShowFlagged} AND 0 = #{isShowErrored} )
 		              OR ( t1.is_flagged = 1 AND 1 = #{isShowFlagged} )
-		              OR ( COALESCE(t4.calc_error, '') = 'Y' AND 1 = #{isShowErrored} )
+		              OR ( t4.is_calc_error = 1 AND 1 = #{isShowErrored} )
 		            )
 		ORDER BY ${orderCols}
 		OFFSET #{startIndex} ROWS
@@ -112,9 +112,7 @@
      <select id="getTimecardFlagsAndErrorCount" parameterType="java.lang.Long" resultType="com.capspay.dto.batch.TimecardHeaderDetailsDto">
      
 		SELECT  SUM(IIF(t1.is_flagged = 1, 1, 0)) AS batchFlaggedCount,
-		        SUM(CASE WHEN t1.calc_error = 'Y' THEN 1
-		                 ELSE 0
-		            END) AS batchErrorCount
+		        SUM(IIF(t1.is_calc_error = 1, 1, 0)) AS batchErrorCount
 		FROM    CapsPay.tc_timecard_header t1 WITH ( NOLOCK )
 		WHERE   t1.batch_id = #{batchId}
 		        AND t1.is_deleted = 0;

@@ -37,7 +37,7 @@ public class TimecardHeader implements Serializable {
     @Column(name = "Project_Employee_Id")
 	private Integer projectEmployeeId;
 
-    @Column(name = "Timecard_Header_Adjustment_Id")
+    @Column(name = "Timecard_Header_Adjusted_From_Id")
 	private Long timecardHeaderAdjustedFromId;
 
     @Column(name = "Timecard_Type_Id")
@@ -52,8 +52,8 @@ public class TimecardHeader implements Serializable {
     @Column(name = "Pay_Sheet_Id")
 	private Integer paySheetId;
 
-    @Column(name = "Calc_Error")
-	private String calcError;
+    @Column(name = "Is_Calc_Error")
+	private Integer calcError;
 
     @Column(name = "Start_Of_Week")
 	private Date startOfWeek;
@@ -288,11 +288,11 @@ public class TimecardHeader implements Serializable {
 		this.paySheetId = paySheetId;
 	}
 
-	public String getCalcError() {
+	public Integer getCalcError() {
 		return calcError;
 	}
 
-	public void setCalcError(String calcError) {
+	public void setCalcError(Integer calcError) {
 		this.calcError = calcError;
 	}
 
