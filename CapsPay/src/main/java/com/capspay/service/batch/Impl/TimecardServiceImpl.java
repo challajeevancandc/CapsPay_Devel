@@ -39,17 +39,6 @@ public class TimecardServiceImpl implements TimecardService {
 	}
 
 	@Override
-	public Integer getTimecardsListTotal(Long batchId, String lastName) throws Exception {
-		logger.info("TimecardServiceImpl -> getTimecardsListTotal");
-		try {
-			return timecardDao.getTimecardsListTotal(batchId, lastName);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
-	@Override
 	public TimecardDto getTimecardHeaderDetails(Long batchId,  Integer isClientUser) throws Exception {
 		logger.info("TimecardServiceImpl -> getTimecardHeaderDetails");
 		try {
@@ -125,6 +114,9 @@ public class TimecardServiceImpl implements TimecardService {
 				} else {
 					this.timecardDao.approveBatch(batchId, updateUser);
 				}
+			}
+			if (action.equalsIgnoreCase("reviewBatch")) {
+				this.timecardDao.reviewBatch(batchId, updateUser);
 			}
 			
 			//Reopen Approved Batch

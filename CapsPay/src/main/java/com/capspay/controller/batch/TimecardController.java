@@ -33,8 +33,11 @@ public class TimecardController extends ErrorHandlingController {
 		Integer totalRecords = 0;
 		try {
 			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
+			TimecardDto timecardDto = new TimecardDto();
 			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize);
-			totalRecords = timecardService.getTimecardsListTotal(batchId, lastName);
+			timecardDto = timecardsList.get(timecardsList.size() - 1);
+			timecardsList.remove(timecardsList.size() - 1);
+			totalRecords = timecardDto.getOffsetRecordCount();
 			ResponseList<List<TimecardDto>> responseTimecardList = new ResponseList<List<TimecardDto>>(timecardsList, totalRecords, true);
 			return responseTimecardList;
 		} catch (Exception e) {

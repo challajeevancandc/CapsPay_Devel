@@ -616,8 +616,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	            		var batchType = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchType');
 	            		var batchStatus =  Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
 	            		var isEtcBatch =  Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('isEtcBatch');
+	            		me.lookupReference('cbFlagged').setValue(false);
+						me.lookupReference('cbErrors').setValue(false);
+						me.lookupReference('cbNotes').setValue(false);
+						me.lookupReference('timecardForm').reset();
 	            		me.lookupReference('timecardGrid').getStore().loadPage(1);
-	            		me.lookupReference('timecardForm').reset();
 	            		me.manageToolbarButtons(isEtcBatch, batchType, batchStatus, headerBatchId);
 	            	},
 					getTimecardList : function() {

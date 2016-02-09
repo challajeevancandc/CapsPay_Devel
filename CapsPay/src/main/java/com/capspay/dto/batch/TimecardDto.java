@@ -56,6 +56,7 @@ public class TimecardDto implements Serializable {
 	private Integer isReviewed;
 	private Long invoiceGroupId;
 	private String errorMessage; 
+	private Integer offsetRecordCount;
 	
 
 	public Long getTimecardHeaderId() {
@@ -425,6 +426,14 @@ public class TimecardDto implements Serializable {
 
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
+	}
+
+	public Integer getOffsetRecordCount() {
+		return offsetRecordCount;
+	}
+
+	public void setOffsetRecordCount(Integer offsetRecordCount) {
+		this.offsetRecordCount = offsetRecordCount;
 	}
 
 }

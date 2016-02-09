@@ -85,27 +85,10 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("sortOrder", sortOrder);
 		params.put("orderCols", orderCols);
 		params.put("pageSize", pageSize);
+		params.put("isClientUser", isClientUser);
 		
-		if (isClientUser == 1) {
-			tcList = sessionTemplate.selectList("timecardSqlMap.getTimecardsListforClientUser", params);
-		} else {
-			tcList = sessionTemplate.selectList("timecardSqlMap.getTimecardsList", params);
-		}
+		tcList = sessionTemplate.selectList("timecardSqlMap.getTimecardsList", params);
 		return tcList;
-	}
-
-	@Override
-	public Integer getTimecardsListTotal(Long batchId, String lastName) {
-		logger.info("TimecardDaoImpl -> getTimecardsListTotal");
-		Map<String, Object> params = new HashMap<String, Object>();
-		if (lastName == null) {
-		    lastName = "%";
-		} else {
-		    lastName = lastName + "%";
-		}
-		params.put("batchId", batchId);
-		params.put("lastName", lastName);
-		return sessionTemplate.selectOne("timecardSqlMap.getTimecardsListTotal", params);
 	}
 
 	@Override
@@ -154,6 +137,15 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("batchId", batchId);
 		params.put("updateUser", updateUser);
 		return sessionTemplate.update("timecardSqlMap.submitBatch", params);
+	}
+	
+	@Override
+	public Integer reviewBatch(Long batchId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> reviewBatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("timecardSqlMap.reviewBatch", params);
 	}
 
 	@Override

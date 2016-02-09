@@ -11,8 +11,6 @@ public interface TimecardDao {
 	
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize);
 	
-	public Integer getTimecardsListTotal(Long batchId, String lastName);
-	
 	public TimecardHeaderDetailsDto getBatchTotals(Long batchId);
 	
 	public TimecardHeaderDetailsDto getTimecardFlagsAndErrorCount(Long batchId);
@@ -25,10 +23,14 @@ public interface TimecardDao {
 	
 	public Integer submitBatch(Long batchId, Integer updateUser);
 	
+	public Integer reviewBatch(Long batchId, Integer updateUser);
+	
 	public Integer deleteTimecards(Integer updateUser, String timecardHeaderIds);
 	
 	public List<OccupationcodeComboDto> getOccupationCodeList(Integer projectEmployeeId);
 	
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader);
+	
+	
 
 }
