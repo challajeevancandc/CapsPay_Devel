@@ -113,7 +113,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				queryMode : 'local',
 				width : '100%',
 				maxWidth : 450,
-				name : 'clientId'
+				name : 'clientId',
+				bind : {
+					store : '{clientComboList}'
+				},
+				listeners : {
+					select : 'onClientSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -123,7 +129,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				queryMode : 'local',
 				width : '100%',
 				maxWidth : 450,
-				name : 'projectNumber'
+				reference : 'projectCmb',
+				name : 'projectId',
+				bind : {
+					store : '{projectComboList}'
+				},
+				listeners : {
+					select : 'onProjectSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -133,17 +146,23 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				queryMode : 'local',
 				width : '100%',
 				maxWidth : 300,
-				name : 'unionId'
+				name : 'unionId',
+				bind : {
+					store : '{unionComboList}'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Perf Type',
-				valueField : 'occupationId',
-				displayField : 'value',
+				valueField : 'scheduleOccupationId',
+				displayField : 'occupationCode',
 				queryMode : 'local',
 				width : '100%',
 				maxWidth : 300,
-				name : 'perfType'
+				name : 'scheduleOccupationId',
+				bind : {
+					store : '{performanceTypeCmb}'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -153,7 +172,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				fieldLabel : 'Pay Type',
 				width : '100%',
 				maxWidth : 300,
-				name : 'payType'
+				name : 'payTypeId',
+				bind : {
+					store : '{payTypeCmb}'
+				}
 			}, {
 				xtype : 'radiogroup',
 				fieldLabel : 'Payment Status',
@@ -179,9 +201,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					inputValue : 'Unpaid'
 				} ]
 			} ]
-
 		},
-
 		//////////////////////////////Second column starts here //////////////////////////////////////////
 		{
 			columnWidth : 0.60,
@@ -207,13 +227,15 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 						xtype : 'displayfield',
 						fieldLabel : 'Current Employee',
 						labelWidth : 120,
-						name : 'employeeName'
+						name : 'employeeName',
+						reference : 'employeeNameTxt'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Current Corporation',
 						labelWidth : 120,
 						margin : '-5 0 0 0',
-						name : 'currentCorporation'
+						name : 'currentCorporation',
+						reference : 'employeeCorporationTxt'
 					} ]
 				}, {
 					width : 300,
@@ -238,9 +260,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				xtype : 'combo',
 				fieldLabel : 'Batch #',
 				width : '100%',
+				valueField : 'batchId',
+				displayField : 'batchDescription',
 				maxWidth : 400,
 				labelWidth : 120,
-				name : 'batchId'
+				name : 'batchId',
+				bind : {
+					store : '{batchComboList}'
+				}
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Voucher #',
