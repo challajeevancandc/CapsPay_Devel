@@ -250,7 +250,6 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				
 				if (projectEmployeeDto.getDeleted() != 1) {
 					if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
-//						List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList = new ArrayList<ProjectEmployeeOccupationDto>();
 						for (ProjectEmployeeOccupationDto occupationDto : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
 							ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
 							
@@ -276,11 +275,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								projectEmployeeOccupation.setUpdateCount(0);
 								projectEmployeeOccupation.setUpdateDatetime(new Date());
 								projectEmployeeOccupation.setUpdateUser(projectEmployeeDto.getUpdateUser());
+								projectEmployeeOccupation.setEffectiveDate(null);
 								projectEmployeeOccupation = this.projectEmployeeDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
-								
-//								if (projectEmployeeOccupation.getProjectEmployeeOccupationId() > 0) {
-//									
-//								}
+
 								BeanUtils.copyProperties(projectEmployeeOccupation, occupationDto);
 							} else {
 								//update or delete occupation
@@ -301,6 +298,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 									projectEmployeeOccupation.setUpdateCount(occupationDto.getUpdateCount() + 1);
 									projectEmployeeOccupation.setUpdateDatetime(new Date());
 									projectEmployeeOccupation.setUpdateUser(projectEmployeeDto.getUpdateUser());
+									projectEmployeeOccupation.setEffectiveDate(null);
 									projectEmployeeOccupation = this.projectEmployeeDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 									BeanUtils.copyProperties(projectEmployeeOccupation, occupationDto);
 								}

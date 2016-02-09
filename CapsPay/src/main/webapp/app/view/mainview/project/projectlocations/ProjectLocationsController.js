@@ -79,6 +79,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
     onCountrySelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var countryCombo = me.lookupReference('cmbCountry');
+		me.lookupReference('cmbState').clearValue();
 		var stateStore = me.getStore('stateComboList');
 		if (countryCombo.getValue()) {
 			stateStore.filter('iso' , countryCombo.getValue());

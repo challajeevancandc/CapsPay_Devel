@@ -107,7 +107,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 		flex : 1
 	}, {
 		xtype : 'customform',
-		id : 'projectexpenseCSS',
 		region : 'south',
 		url : 'projectEmployeeController/saveOrUpdateProjectEmployeeExpense',
 		flex : 2,
