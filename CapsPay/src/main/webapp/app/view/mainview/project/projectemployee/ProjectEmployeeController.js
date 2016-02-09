@@ -392,6 +392,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     
     deleteOcc : function(occDelete) {
     	var me = this;
+    	var occ0 = me.lookupReference('occ0');
+    	var occ1 = me.lookupReference('occ1');
+    	var occ2 = me.lookupReference('occ2');
+    	var occ3 = me.lookupReference('occ3');
+    	var occ4 = me.lookupReference('occ4');
+    	var occ5 = me.lookupReference('occ5');
+    	var occ6 = me.lookupReference('occ6');
+    	var occ7 = me.lookupReference('occ7');
+    	
     	me.deleteOccupationBtn = occDelete;
 		if ((me.occIndexMax == (me.occIndex) )
 				&& (me.modifiedRecords[me.occIndex] == undefined
@@ -419,8 +428,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				fn : function(btn) {
 					if (btn === 'yes') {
 						//Showing the progress bar
-						me.modifiedRecords[me.occIndex].data.deleted = 1;
-						me.modifiedRecords[me.occIndex] = me.modifiedRecords[me.occIndex].data;
+						if (me.modifiedRecords[me.occIndex].data != undefined) {
+							me.modifiedRecords[me.occIndex].data.deleted = 1;
+							me.modifiedRecords[me.occIndex] = me.modifiedRecords[me.occIndex].data;
+						}
 						if (me.occIndex == 0) {
 							occ0.disable();
 						}
