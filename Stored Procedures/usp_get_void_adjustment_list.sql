@@ -153,7 +153,7 @@ AS
                                                             AND pb.batch_status != 'open'
                      INNER JOIN      CapsPay.cl_project proj ON proj.project_id = pb.project_id
                      INNER JOIN      CapsPay.cl_client cl ON cl.client_id = proj.client_id
-                     LEFT OUTER JOIN CapsPay.tc_timecard_header tch_adj ON tch_adj.timecard_header_adjustment_id = tch.timecard_header_id
+                     LEFT OUTER JOIN CapsPay.tc_timecard_header tch_adj ON tch_adj.Timecard_Header_Adjusted_From_Id = tch.timecard_header_id
                                                                            AND tch_adj.is_deleted = 0
                      INNER JOIN      CapsPay.tc_timecard_header_adjustment tcha_adj ON tcha_adj.timecard_header_adjustment_id = tch_adj.timecard_header_id
                                                                                        AND tcha_adj.is_deleted = 0
