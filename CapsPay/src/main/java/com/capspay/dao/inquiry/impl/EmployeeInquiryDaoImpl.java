@@ -1,5 +1,6 @@
 package com.capspay.dao.inquiry.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +12,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.inquiry.EmployeeInquiryDao;
+import com.capspay.dto.batch.OccupationcodeComboDto;
+import com.capspay.dto.combo.UnionComboDto;
+import com.capspay.dto.inquiry.ClientInquiryDto;
+import com.capspay.dto.inquiry.EmployeeBatchInquiryDto;
 import com.capspay.dto.inquiry.EmployeeInquiryDto;
+import com.capspay.dto.inquiry.PayTypeComboDto;
+import com.capspay.dto.inquiry.ProjectInquiryDto;
 
 @Repository
 public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
@@ -53,6 +60,77 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		return sessionManager.selectList("employeeInquirySqlMap.getEmployeeInquiryDetails", params);
 	}
 
+	@Override
+	public List<ClientInquiryDto> getClientListOfEmployee(Integer eorEmployeeId) {
+		logger.info("EmployeeInquiryDaoImpl -> getClientListOfEmployee");
+		return sessionManager.selectList("employeeInquirySqlMap.getClientListOfEmployee", eorEmployeeId);
+	}
+
+	@Override
+	public List<ProjectInquiryDto> getProjectListOfEmployee(Integer eorEmployeeId, Integer clientId) {
+		logger.info("EmployeeInquiryDaoImpl -> getProjectListOfEmployee");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("clientId", clientId);
+		return sessionManager.selectList("employeeInquirySqlMap.getProjectListOfEmployee", params);
+	}
+
+	@Override
+	public List<EmployeeBatchInquiryDto> getBatchListOfEmployee(Integer eorEmployeeId, Integer clientId, Integer projectId) {
+		logger.info("EmployeeInquiryDaoImpl -> getBatchListOfEmployee");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		return sessionManager.selectList("employeeInquirySqlMap.getBatchListOfEmployee", params);
+	}
+	
+	@Override
+	public List<UnionComboDto> getUnionComboDetails(String contractType, Integer eorEmployeeId) {
+		logger.info("EmployeeInquiryDaoImpl -> getUnionComboDetails");
+		List<UnionComboDto> unionLocalComboList = new ArrayList<UnionComboDto>();
+		if (eorEmployeeId != null) {
+			unionLocalComboList = sessionManager.selectList("employeeInquirySqlMap.unionLocalComboByEorEmployeeId", eorEmployeeId);
+		} else if (contractType != null && contractType.length() > 0) {
+			unionLocalComboList = sessionManager.selectList("employeeInquirySqlMap.unionLocalComboByContractType", contractType);
+		} else {
+			unionLocalComboList = sessionManager.selectList("employeeInquirySqlMap.unionLocalCombo");
+		}
+		return unionLocalComboList;
+	}
+
+	@Override
+	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer scheduleOccupationId) {
+		logger.info("EmployeeInquiryDaoImpl -> getPerformanceTypeComboDetails");
+		List<OccupationcodeComboDto> occupationCodeList = new ArrayList<OccupationcodeComboDto>();
+		if (scheduleOccupationId == -1) {
+			occupationCodeList = sessionManager.selectList("timecardSqlMap.getOccupationCodeList", projectEmployeeId);
+		} else {
+			occupationCodeList = sessionManager.selectList("employeeInquirySqlMap.performanceComboListBasedOnScheduleOccupation", projectEmployeeId);
+		}
+		return occupationCodeList;
+	}
+
+	@Override
+	public List<PayTypeComboDto> getPayTypeComboDetails(String description, Integer eorEmployeeId) {
+		logger.info("EmployeeInquiryDaoImpl -> getPayTypeTypeComboDetails");
+		
+		List<PayTypeComboDto> payTypeComboList = new ArrayList<PayTypeComboDto>();
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("description", description);
+		
+		if (eorEmployeeId != null) {
+			payTypeComboList = sessionManager.selectList("employeeInquirySqlMap.payTypeComboListByEorEmployeeId", params);
+		} else {
+			payTypeComboList = sessionManager.selectList("employeeInquirySqlMap.payTypeComboList", description);
+		}
+		return payTypeComboList;
+	}
+	
 	public void setSessionManager(SqlSessionTemplate sessionManager) {
 		this.sessionManager = sessionManager;
 	}

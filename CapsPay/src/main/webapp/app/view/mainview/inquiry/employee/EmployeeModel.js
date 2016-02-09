@@ -40,21 +40,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 					totalProperty : 'dataTotals'
 				}
 			}
-		
-		/*
-			model : 'CapsPay.model.inquiry.Employee',
-			autoLoad : false,
-			//jsonData : true,
-			proxy : {
-				type : 'ajax',
-				url : 'employeeInquiryController/getEmployeeInquiryList',
-				jsonData : true,
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		*/},
+		},
 
 		// for Consolidate Combo
 		consolidateByComboList : {
@@ -101,7 +87,78 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			// ...
 			]
 		},
-
+		clientComboList : {
+			model : 'CapsPay.model.inquiry.Employee',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'employeeInquiryController/getClientListOfEmployee',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		projectComboList : {
+			model : 'CapsPay.model.inquiry.Employee',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'employeeInquiryController/getProjectListOfEmployee',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		batchComboList : {
+			model : 'CapsPay.model.inquiry.Employee',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'employeeInquiryController/getBatchListOfEmployee',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		unionComboList : {
+			model : 'CapsPay.model.inquiry.Employee',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'employeeInquiryController/getUnionComboDetails',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		performanceTypeCmb : {
+			model : 'CapsPay.model.inquiry.Employee',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'employeeInquiryController/getPerformanceTypeComboDetails',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		payTypeCmb : {
+			model : 'CapsPay.model.inquiry.Employee',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'employeeInquiryController/getPayTypeComboDetails',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// for Drill ID Combo
 		drillIdComboList : {
 			fields : [ 'drillId', 'drillIdDescription' ],
