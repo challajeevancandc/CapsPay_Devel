@@ -3,6 +3,7 @@ DROP PROCEDURE Capspay.[usp_get_security_user_list]
 Go
 
 CREATE PROCEDURE Capspay.usp_get_security_user_list (@P_Is_Show_Client_User BIT,
+                                                     @P_Filter              VARCHAR(250),
                                                      @P_Order_By            VARCHAR(100),
                                                      @P_Offset              INT,
                                                      @P_Pagelimit           INT)
@@ -13,10 +14,11 @@ AS
   BEGIN
       DECLARE @Sql NVARCHAR(4000)
 
-	 IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
-	 DROP TABLE #tmp_pre_results
-	 IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
-	 DROP TABLE #tmp_results
+      IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
+        DROP TABLE #tmp_pre_results
+
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results
 
       SELECT          T1.security_user_id AS Securityuserid,
                       T1.user_id AS Userid,
@@ -48,14 +50,21 @@ AS
                       AND ((@P_Is_Show_Client_User = 0)
                             OR (COALESCE(T1.client_id, 0) > 0))
 
-    SELECT TOP 0 * INTO #tmp_results FROM #tmp_pre_results
-    
-    ALTER TABLE #tmp_results ADD id INT IDENTITY
+      SELECT TOP 0 *
+      INTO   #tmp_results
+      FROM   #tmp_pre_results
 
+      ALTER TABLE #tmp_results
+        ADD id INT IDENTITY
 
-    SET @sql='Insert INTO #tmp_results SELECT * FROM   #tmp_pre_results ORDER BY '+ISNULL(@P_Order_By,'Userid')+' Offset '+CONVERT(VARCHAR,@P_Offset)+' Rows FETCH Next '+CONVERT(VARCHAR,@P_Pagelimit)+' Rows Only'
+      SET @Sql='Insert INTO #tmp_results SELECT * FROM   #tmp_pre_results ORDER BY '
+               + isnull(@P_Order_By, 'Userid') + ' Offset '
+               + CONVERT(VARCHAR, @P_Offset)
+               + ' Rows FETCH Next '
+               + CONVERT(VARCHAR, @P_Pagelimit)
+               + ' Rows Only'
 
-    EXECUTE sp_executesql
+      EXECUTE sp_executesql
         @Sql
 
       INSERT INTO #tmp_results
@@ -82,12 +91,16 @@ AS
              '02-Totals' AS Detail_type
       FROM   #tmp_pre_results
 
-	 SELECT * FROM #tmp_results ORDER BY id
+      SELECT *
+      FROM   #tmp_results
+      ORDER  BY
+        id
 
-	 IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
-	 DROP TABLE #tmp_pre_results
-	 IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
-	 DROP TABLE #tmp_results
+      IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
+        DROP TABLE #tmp_pre_results
+
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results
   END
 
-GO
+Go 
