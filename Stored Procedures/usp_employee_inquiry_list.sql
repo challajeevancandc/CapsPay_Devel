@@ -130,7 +130,7 @@ BEGIN
                                                       AND Inv.is_deleted = 0
             LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id
                                                            AND Ig.is_deleted = 0
-            LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_adjustment_id
+            LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.Timecard_Header_Id
                                                                           AND Tcha.is_deleted = 0
             LEFT OUTER JOIN Capspay.Hg_Contract cont ON Cont.contract_id = Tcd.contract_id
                                                         AND Cont.is_deleted = 0
