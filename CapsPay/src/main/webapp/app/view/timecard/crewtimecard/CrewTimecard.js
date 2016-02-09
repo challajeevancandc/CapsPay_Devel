@@ -470,7 +470,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															width : 100,
 															selectOnFocus : true,
 															valueField : 'hireLocationId',
-															displayField : 'hireLocation',
+															displayField : 'hireLocationCode',
 															queryMode : 'local',
 															//labelWidth : 90,
 															forceSelection : true,
@@ -478,6 +478,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															fieldLabel : 'Hire Location',
 															reference : 'hireLocationCombo',
 															name : 'hireLocationId',
+															tpl: Ext.create('Ext.XTemplate',
+													                  '<tpl for=".">',
+													                   '<div class="x-boundlist-item">',
+													                     '{hireLocationCode} - {hireLocationName}',
+													                   '</div>',
+													                  '</tpl>'
+															),
 															bind : {
 																store : '{hireLocationComboList}'
 															}
@@ -539,6 +546,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										
 										{
 											xtype : 'fieldcontainer',
+											reference : 'trackingKeysFieldSet',
 											//margin : '5 5 5 5',
 											layout : {
 												type : 'hbox'

@@ -10,6 +10,11 @@ public class UnionComboDto implements Serializable {
 	private String unionId;
 	private String description;
 	private String parentUnion;
+	
+	//extra property for timecard screen
+	private Integer isNonUnion;
+	private Integer isAllowOtPremium;
+	private Integer isHideDriveTime;
 
 	
 	public Integer getUnionLocalId() {
@@ -43,5 +48,31 @@ public class UnionComboDto implements Serializable {
 	public void setParentUnion(String parentUnion) {
 		this.parentUnion = parentUnion;
 	}
+
+	public Integer getIsNonUnion() {
+		return isNonUnion;
+	}
+
+	public void setIsNonUnion(Integer isNonUnion) {
+		this.isNonUnion = isNonUnion;
+	}
+
+	public Integer getIsAllowOtPremium() {
+		return isAllowOtPremium;
+	}
+
+	public void setIsAllowOtPremium(Integer isAllowOtPremium) {
+		this.isAllowOtPremium = isAllowOtPremium;
+	}
+
+	public Integer getIsHideDriveTime() {
+		return isHideDriveTime;
+	}
+
+	public void setIsHideDriveTime(Integer isHideDriveTime) {
+		this.isHideDriveTime = isHideDriveTime;
+	}
+	
+	
 
 }

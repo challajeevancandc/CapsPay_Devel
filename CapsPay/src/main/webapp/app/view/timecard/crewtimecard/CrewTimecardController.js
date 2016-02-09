@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					
 					initViewModel : function(viewModel) {
 						var me = this;
-						var consecutiveDayColumns = true;
+						/*var consecutiveDayColumns = true;
 						// check to display client prod job number based upon client type and user 
 						if((Helper.getClientType() == "COMMERCIAL" || Helper.getClientType() == "VENUE") && Helper.isInternalUser()) {
 							me.lookupReference('clientProdJobNumberCombo').show();
@@ -93,7 +93,60 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							me.lookupReference('meal2TimeOutColumn').setText("Meal2 Out");
 							me.lookupReference('meal2TimeInColumn').setText("Meal2 In");
 							me.lookupReference('timeOutColumn').setText("Out");
-						}
+						}*/
+						
+						
+						//load default combos
+						Helper.setClientId(Helper.getCurrentClientData().clientId);
+						//load work location combo
+						var workLocationStore = me.getStore('workLocationComboList');
+						workLocationStore.getProxy().setExtraParams({
+							'projectId' : Helper.getProjectId(),//Helper.getProjectId(),
+							'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0 // that is based upon external user
+						});
+						workLocationStore.load();
+						// load client production job number combo
+						var clientProdJobNumberStore = me.getStore('clientProductionJobNumberComboList');
+						clientProdJobNumberStore.getProxy().setExtraParams({
+							'clientId' : Helper.getClientId(),
+							'projectId' :  Helper.getProjectId(),
+							'batchId' : Helper.getBatchId()
+						});
+						clientProdJobNumberStore.load();
+						
+						//load union local combo
+						var unionLocalStore = me.getStore('unionLocalComboList');
+						unionLocalStore.getProxy().setExtraParams({
+							'clientId' : Helper.getClientId(),
+							'projectId' : Helper.getProjectId(),
+							'locationId' : 69, // batch location id,
+							'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
+							'isHRCSchedules' : 0
+						});
+						unionLocalStore.load();
+						
+						//load job titles
+						var jobTitleStore = me.getStore('jobTitleComboList');
+						jobTitleStore.getProxy().setExtraParams({
+							'clientId' : Helper.getClientId(),
+							'projectId' : Helper.getProjectId(),
+							'locationId' : 69, // batch location id,
+							'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
+							'unionId' : '600',// get union id based upon
+							'isHRCSchedules' : 0
+						});
+						jobTitleStore.load();
+						
+						
+						//load hirelocation combo
+						var hireLocationStore = me.getStore('hireLocationComboList');
+						hireLocationStore.getProxy().setExtraParams({
+							'clientId' : Helper.getClientId(),
+							'projectId' : Helper.getProjectId(),
+							'locationId' : 69, // batch location id,
+							'unionId' : '600'// get union id based upon
+						});
+						hireLocationStore.load();
 						
 					},
 					

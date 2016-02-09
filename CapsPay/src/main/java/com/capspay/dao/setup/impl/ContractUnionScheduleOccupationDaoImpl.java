@@ -35,6 +35,21 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
+	public List<ContractUnionScheduleOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) {
+		logger.info("ContractUnionScheduleOccupationDaoImpl -> getOccupationComboListForTimecard");
+		List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = new ArrayList<ContractUnionScheduleOccupationComboDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		params.put("unionId", unionId);
+		params.put("locationId", locationId);
+		params.put("contractType", contractType);
+		params.put("isHRCSchedules", isHRCSchedules);
+		contractUnionScheduleOccupationComboList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getOccupationComboListForTimecard", params);
+		return contractUnionScheduleOccupationComboList;
+	}
+	
+	@Override
 	public List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Integer contractUnionScheduleId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionScheduleOccupationComboListByScheduleId");
 		List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = new ArrayList<ContractUnionScheduleOccupationComboDto>();

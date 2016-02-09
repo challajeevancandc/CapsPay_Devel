@@ -1,7 +1,9 @@
 package com.capspay.dao.setup.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -64,6 +66,20 @@ public class UnionDaoImpl implements UnionDao {
 		List<UnionComboDto> unionComboListByContractType = new ArrayList<UnionComboDto>();
 		unionComboListByContractType = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListByContractType", contractType);
 		return unionComboListByContractType;
+	}
+	
+	@Override
+	public List<UnionComboDto> getUnionLocalComboListForTimecard(Integer clientId, Integer projectId, Integer locationId, String contractType, Integer isHRCSchedules) {
+		logger.info("UnionDaoImpl -> getUnionLocalComboListForTimecard");
+		List<UnionComboDto> unionLocalComboList = new ArrayList<UnionComboDto>();
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("clientId", clientId);
+		parameterMap.put("projectId", projectId);
+		parameterMap.put("locationId", locationId);
+		parameterMap.put("contractType", contractType);
+		parameterMap.put("isHRCSchedules", isHRCSchedules);
+		unionLocalComboList = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListForTimecard", parameterMap);
+		return unionLocalComboList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

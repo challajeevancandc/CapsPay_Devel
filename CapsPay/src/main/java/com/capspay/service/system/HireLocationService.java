@@ -12,4 +12,6 @@ public interface HireLocationService {
 	HireLocationDto saveOrUpdateHireLocation(HireLocationDto hireLocationDto) throws Exception;
 
 	List<HireLocationComboDto> getHireLocationComboList(String filterParam) throws Exception;
+	
+	List<HireLocationComboDto> getHireLocationComboListForTimecard(Integer clientId, Integer projectId, Integer locationId, String unionId) throws Exception;
 }

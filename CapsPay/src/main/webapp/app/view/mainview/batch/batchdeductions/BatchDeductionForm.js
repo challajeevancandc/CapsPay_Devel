@@ -153,6 +153,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 		} ]
 	}, {
 		xtype : 'fieldcontainer',
+		reference : 'trackingKeysFieldSet',
 		layout : {
 			type : 'hbox',
 			align : 'stretch',

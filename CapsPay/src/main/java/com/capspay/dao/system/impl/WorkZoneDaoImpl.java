@@ -51,23 +51,26 @@ public class WorkZoneDaoImpl implements WorkZoneDao {
 	@Override
 	public List<WorkZoneDto> getWorkZoneComboList(final String contractType, final Integer unionLocalId) {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneComboList");
-		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
+		List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractType", contractType);
 		params.put("unionLocalId", unionLocalId);
-		WorkZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboList", params);
-		return WorkZoneDtoList;
+		workZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboList", params);
+		return workZoneDtoList;
 	}
 	
 	@Override
 	public List<WorkZoneDto> getWorkZoneComboListByUnionId(final String contractType, final String unionId) {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneComboListByUnionId");
-		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
+		List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractType", contractType);
 		params.put("unionId", unionId);
-		WorkZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboListByUnionId", params);
-		return WorkZoneDtoList;
+		workZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboListByUnionId", params);
+		if(workZoneDtoList.size() == 0 && unionId.length() > 0) {
+			workZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboListWithNoUnion", contractType);
+		}
+		return workZoneDtoList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
