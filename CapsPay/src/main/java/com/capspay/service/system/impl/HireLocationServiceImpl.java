@@ -94,6 +94,19 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<HireLocationComboDto> getHireLocationComboListForTimecard(Integer clientId, Integer projectId, Integer locationId, String unionId) throws Exception {
+		logger.info("HireLocationServiceImpl -> getHireLocationComboListForTimecard");
+		try {
+			List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
+			hireLocationComboDtoList = hireLocationDao.getHireLocationComboListForTimecard(clientId, projectId, locationId, unionId);
+			return hireLocationComboDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
 	public void setHireLocationDao(HireLocationDao hireLocationDao) {
 		this.hireLocationDao = hireLocationDao;

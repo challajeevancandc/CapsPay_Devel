@@ -666,7 +666,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											layout : 'hbox',
 											items : [{
 												xtype : 'fieldset',
-												reference : 'trackingKeySetFieldset',
+												reference : 'trackingKeysFieldSet',
 												width : 500,
 												title : 'Tracking keys',
 												layout : 'vbox',

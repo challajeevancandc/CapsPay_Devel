@@ -171,6 +171,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'fieldcontainer',
+				reference : 'trackingKeysFieldSet',
 				layout :{
 					type:'hbox',
 					align : 'stretch',

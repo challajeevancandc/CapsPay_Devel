@@ -46,8 +46,15 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Integer contractUnionScheduleId) throws Exception {
-		logger.info("contractUnionScheduleController -> getContractUnionScheduleOccupationComboListByScheduleId");
+		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationComboListByScheduleId");
 		return this.contractUnionScheduleOccupationService.getContractUnionScheduleOccupationComboListByScheduleId(contractUnionScheduleId);
+	}
+	
+	@RequestMapping(value = "/contractUnionScheduleOccupationController/getOccupationComboListForTimecard", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ContractUnionScheduleOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) throws Exception {
+		logger.info("ContractUnionScheduleOccupationController -> getOccupationComboListForTimecard");
+		return this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, unionId, locationId, contractType, isHRCSchedules);
 	}
 
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationListByColumns", method = RequestMethod.GET)

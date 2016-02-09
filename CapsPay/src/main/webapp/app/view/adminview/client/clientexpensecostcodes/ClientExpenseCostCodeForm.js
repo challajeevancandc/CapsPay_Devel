@@ -175,6 +175,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 			}, 
 			{
 				xtype : 'container',
+				reference : 'trackingKeysFieldSet',
 				layout :{
 					type:'hbox',
 					align : 'stretch',
@@ -188,7 +189,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 					width:'9%',
 					hidden : false
 				},
-				
 				items : [ {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk1 Val',

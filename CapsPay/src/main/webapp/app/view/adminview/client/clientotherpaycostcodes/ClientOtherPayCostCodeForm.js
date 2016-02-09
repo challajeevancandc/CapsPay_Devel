@@ -203,7 +203,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					width:'9%',
 					hidden : false
 				},
-				
+				reference : 'trackingKeysFieldSet',
 				items : [ {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk1 Val',

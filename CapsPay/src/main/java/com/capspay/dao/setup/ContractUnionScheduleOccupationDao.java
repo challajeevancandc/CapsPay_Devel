@@ -19,4 +19,6 @@ public interface ContractUnionScheduleOccupationDao {
 	Long checkScheduleOccupationInUseOnDay(final Integer contractUnionScheduleOccupationId);
 
 	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String occupationType);
+	
+	List<ContractUnionScheduleOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules);
 }

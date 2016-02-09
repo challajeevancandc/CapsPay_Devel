@@ -187,6 +187,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 			}, 
 			{
 				xtype : 'fieldcontainer',
+				reference : 'trackingKeysFieldSet',
 				layout :{
 					type:'hbox',
 					align : 'stretch',

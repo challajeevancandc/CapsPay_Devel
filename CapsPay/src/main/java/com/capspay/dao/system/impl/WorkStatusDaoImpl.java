@@ -99,6 +99,9 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		params.put("contractType", contractType);
 		params.put("unionId", unionId);
 		workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListByUnionId", params);
+		if(workStatusComboDtoList.size() == 0 && unionId.length() > 0) {
+			workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListWithNoUnion", contractType);
+		}
 		return workStatusComboDtoList;
 	}
 

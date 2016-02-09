@@ -895,8 +895,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onViewDeductionsBtnClick : function() {
 						var me = this;
 						var deductionView = null;
+						deductionView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction');
 						if(me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.timecardHeaderId != null && me.hourcardHeaderDetail.timecardHeaderId >= 0) {
-							deductionView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction');
 							deductionView.getController().hourcardController = me;
 							deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.timecardHeaderId;
 							deductionView.getController().batchStatus = me.hourcardHeaderDetail.batchStatus;
@@ -1401,7 +1401,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var workLocationStore = me.getStore('workLocationComboList');
 						workLocationStore.getProxy().setExtraParams({
 							'projectId' : projectId,//Helper.getProjectId(),
-							'isExternalUser' : 0 // that is based upon external user
+							'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0 // that is based upon external user
 						});
 						workLocationStore.load();
 						
@@ -1422,7 +1422,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						clientProdJobNumberStore.load();
 						// setting tracking keys
 						Helper.setTrackingKeys(me);
-						me.lookupReference('trackingKeySetFieldset').updateLayout();
+						me.lookupReference('trackingKeysFieldSet').updateLayout();
 						//me.loadDependentComboStore(contractId, contractUnionId, contractUnionScheduleId, 0, parseInt(locationId), 0, 0, 0, contractType, null);
 					},
 					

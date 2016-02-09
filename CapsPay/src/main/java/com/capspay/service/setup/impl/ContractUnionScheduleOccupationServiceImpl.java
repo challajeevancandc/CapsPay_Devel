@@ -42,6 +42,18 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<ContractUnionScheduleOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) throws Exception {
+		logger.info("ContractUnionScheduleOccupationServiceImpl -> getOccupationComboListForTimecard");
+		try {
+			List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = contractUnionScheduleOccupationDao.getOccupationComboListForTimecard( clientId,  projectId,  unionId,  locationId,  contractType,  isHRCSchedules);
+			return contractUnionScheduleOccupationComboList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
 	@Override
 	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Integer contractUnionScheduleId, final int isActive) throws Exception {

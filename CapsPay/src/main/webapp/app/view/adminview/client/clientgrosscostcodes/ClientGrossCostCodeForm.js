@@ -172,6 +172,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					align : 'stretch',
 					pack:'start'
 				},
+				reference : 'trackingKeysFieldSet',
 				anchor : '100%',
 				defaults:{
 					labelAlign:'top',
