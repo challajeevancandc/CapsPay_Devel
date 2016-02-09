@@ -104,12 +104,6 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 			hidden : true,
 			minWidth : 100,
 			flex : 1
-		},{
-			text : 'User',
-			dataIndex : 'userId',
-			hidden : true,
-			minWidth : 100,
-			flex : 1
 		} ],
 		bind : {
 			store : '{projectLocationsList}'
