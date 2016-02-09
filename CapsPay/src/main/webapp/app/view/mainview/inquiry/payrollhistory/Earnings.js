@@ -24,7 +24,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			},
 			defaults : {
 				labelSeparator : '',
-				//style : 'font-size:10px !important;min-height:18px;',
 				cls:'lbl-cls'
 			},
 			items : [ {
@@ -96,8 +95,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			},
 			defaults : {
 				labelSeparator : '',
-				value : '0.00',
-				//style : 'font-size:10px;',
+				value : '',
 				cls:'lbl-cls'
 			},
 			items : [ {
@@ -107,25 +105,32 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				fieldLabel : 'Hours'
 			}, {
 				xtype : 'displayfield',
-				name : 'regularHrs'
+				name : 'regularHours',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'overtimeHrs'
+				name : 'overtimeHours',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'holidayHrs'
+				name : 'holidayHours',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'vacationHrs'
+				name : 'vacationHours',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'personalHrs'
+				name : 'personalHours',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'sickHrs'
+				name : 'sickHours',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'earningHrs'
+				name : 'earningHours',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : '',
@@ -140,7 +145,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				pack : 'start'
 			},
 			defaults : {
-				value : '0.00',
+				value : '',
 				labelSeparator : '',
 				//style : 'font-size:10px;',
 				cls:'lbl-cls'
@@ -152,25 +157,32 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				fieldLabel : 'Wages'
 			}, {
 				xtype : 'displayfield',
-				name : 'regularWages'
+				name : 'regularWages',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'overtimeWages'
+				name : 'overtimeWages',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'holidayWages'
+				name : 'holidayWages',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'vacationWages'
+				name : 'vacationWages',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'personalWages'
+				name : 'personalWages',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'sickWages'
+				name : 'sickWages',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'earningWages'
+				name : 'earningWages',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : '',
@@ -178,34 +190,44 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				labelStyle : 'visibility:hidden;'
 			}, {
 				xtype : 'displayfield',
-				name : 'otherTaxableWages'
+				name : 'otherTaxableWages',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'otherNonTaxableWages'
+				name : 'otherNonTaxableWages',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'tipsWages'
+				name : 'tips',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'prepaidWages'
+				name : 'prepaid',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'totalWages'
+				name : 'totalWages',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'totalDeductionsWages'
+				name : 'totalDeductions',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'federalTaxWages'
+				name : 'federalTax',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'stateTaxWages'
+				name : 'stateTax',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'localTaxWages'
+				name : 'localTax',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'netAmountWages'
+				name : 'netAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			} ]
 		} ]
 	}]

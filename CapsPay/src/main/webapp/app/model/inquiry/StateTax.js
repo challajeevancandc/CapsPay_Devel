@@ -8,28 +8,40 @@ Ext.define('CapsPay.model.inquiry.StateTax', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'state',
+				type : 'string'
 			},
 			{
-				name : 'state'
+				name : 'sutaTaxable',
+				type : 'float'
 			},
 			{
-				name : 'sutaTaxable'
+				name : 'sutaEr',
+				type : 'float'
 			},
 			{
-				name : 'sutaEr'
+				name : 'stateTaxable',
+				type : 'float'
 			},
 			{
-				name : 'stateTaxable'
+				name : 'stateWh',
+				type : 'float'
 			},
 			{
-				name : 'stateWh'
+				name : 'sdiTaxable',
+				type : 'float'
 			},
 			{
-				name : 'sdiTaxable'
+				name : 'sdiWh',
+				type : 'float'
 			},
 			{
-				name : 'sdiWh'
+				name : 'otherTaxable',
+				type : 'float'
+			},
+			{
+				name : 'otherWh',
+				type : 'float'
 			}]
 
 });

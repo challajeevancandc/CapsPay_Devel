@@ -7,38 +7,48 @@
 Ext.define('CapsPay.model.inquiry.Deduction', {
 	extend : 'Ext.data.Model',
 	fields : [
-			{
+		/*	{
 				name : 'id'
+			},*/
+			{
+				name : 'deductionCode',
+				type : 'string'
 			},
 			{
-				name : 'deductionCode'
+				name : 'shortDescription',
+				type : 'string'
 			},
 			{
-				name : 'shortDesc'
+				name : 'type',
+				type : 'string'
 			},
 			{
-				name : 'type'
+				name : 'amount',
+				type : 'float'
 			},
 			{
-				name : 'amtPctRate'
+				name : 'total',
+				type : 'float'
 			},
 			{
-				name : 'total'
+				name : 'minimumYtdGross',
+				type : 'float'
 			},
 			{
-				name : 'minYtdGross'
+				name : 'maximumYtdGross',
+				type : 'float'
 			},
 			{
-				name : 'maxYtdGross'
+				name : 'deductionLimit',
+				type : 'float'
 			},
 			{
-				name : 'deductionLimit'
+				name : 'maximumCheckDeduction',
+				type : 'float'
 			},
 			{
-				name : 'maxCheckDeduction'
-			},
-			{
-				name : 'vendorNumber'
+				name : 'vendorNumber',
+				type : 'string'
 			}
 			]
 

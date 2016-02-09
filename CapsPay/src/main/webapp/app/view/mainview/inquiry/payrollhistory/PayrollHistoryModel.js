@@ -41,29 +41,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryModel',
 					// ...
 					]
 				},
+				
 				stateTaxList : {
-					model : 'CapsPay.model.inquiry.StateTax',
-					autoLoad : false,
-					proxy : {
-						type : 'ajax',
-						url : 'payrollHistoryController/getStateTaxList',
-						reader : {
-							type : 'json',
-							rootProperty : 'd'
-						}
-					}
+					model : 'CapsPay.model.inquiry.StateTax'
 				},
 				localTaxList : {
-					model : 'CapsPay.model.inquiry.LocalTax',
-					autoLoad : false,
-					proxy : {
-						type : 'ajax',
-						url : 'payrollHistoryController/getLocalTaxList',
-						reader : {
-							type : 'json',
-							rootProperty : 'd'
-						}
-					}
+					model : 'CapsPay.model.inquiry.LocalTax'
 				},
 				taxYearList : {
 					fields : [ 'yearId', 'yearValue' ],
@@ -103,28 +86,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryModel',
 					} ]
 				},
 				taxDeductionList : {
-					model : 'CapsPay.model.inquiry.Deduction',
-					autoLoad : false,
-					proxy : {
-						type : 'ajax',
-						url : 'payrollHistoryController/getTaxDeductionList',
-						reader : {
-							type : 'json',
-							rootProperty : 'd'
-						}
-					}
+					model : 'CapsPay.model.inquiry.Deduction'
 				},
 				employeeEftAccountList:{
-					model : 'CapsPay.model.inquiry.EFTAccount',
-					autoLoad : false,
-					proxy : {
-						type : 'ajax',
-						url : 'payrollHistoryController/getEFTAccountList',
-						reader : {
-							type : 'json',
-							rootProperty : 'd'
-						}
-					}
+					model : 'CapsPay.model.inquiry.EFTAccount'
 				}
 			}
 
