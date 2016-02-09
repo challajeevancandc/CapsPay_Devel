@@ -139,7 +139,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							margin : '0 0 0 10',
 							inputValue : 'voidedChecks'
 						} ]
-					},
+					}/*,
 					{
 						xtype : 'radiogroup',
 						width : '100%',
@@ -156,7 +156,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							margin : '0 0 0 10',
 							inputValue : 'notdisplayw2Adj'
 						} ]
-					}]
+					}*/]
 		    		  
 		    	   },
 		    	   
@@ -253,7 +253,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							labelAlign : 'top',
 							padding : '0 0 0 5',
 							reference : 'fromCheckDate',
-							name : 'fromCheckDate'
+							name : 'checkDateFrom'
 						}, {
 							xtype : 'datefield',
 							bind:{
@@ -267,7 +267,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							labelAlign : 'top',
 							padding : '0 0 0 10',
 							reference : 'toCheckDate',
-							name : 'toCheckDate'
+							name : 'checkDateTo'
 						} ]
 					},
 					{
