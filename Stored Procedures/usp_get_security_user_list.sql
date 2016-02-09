@@ -3,6 +3,7 @@ DROP PROCEDURE Capspay.[usp_get_security_user_list]
 Go
 
 CREATE PROCEDURE Capspay.usp_get_security_user_list (@P_Is_Show_Client_User BIT,
+                                                     @P_Order_By            VARCHAR(100),
                                                      @P_Offset              INT,
                                                      @P_Pagelimit           INT)
 AS
@@ -10,6 +11,13 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
+      DECLARE @Sql NVARCHAR(4000)
+
+	 IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
+	 DROP TABLE #tmp_pre_results
+	 IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+	 DROP TABLE #tmp_results
+
       SELECT          T1.security_user_id AS Securityuserid,
                       T1.user_id AS Userid,
                       T1.last_name AS Lastname,
@@ -31,7 +39,7 @@ AS
                       T1.is_enforce_password_expire AS Isenforcepasswordexpire,
                       NULL AS Offset_rec_count,
                       '01-details' AS Detail_type
-      INTO            #tmp_results
+      INTO            #tmp_pre_results
       FROM            Capspay.Sys_Security_User t1
       LEFT OUTER JOIN Capspay.Cl_Client cl ON Cl.client_id = T1.client_id
       LEFT OUTER JOIN Capspay.Cl_Project proj ON Proj.project_id = T1.project_id
@@ -39,7 +47,16 @@ AS
       WHERE           T1.is_deleted = 0
                       AND ((@P_Is_Show_Client_User = 0)
                             OR (COALESCE(T1.client_id, 0) > 0))
-      ORDER BY Userid Offset @P_Offset Rows FETCH Next @P_Pagelimit Rows Only;
+
+    SELECT TOP 0 * INTO #tmp_results FROM #tmp_pre_results
+    
+    ALTER TABLE #tmp_results ADD id INT IDENTITY
+
+
+    SET @sql='Insert INTO #tmp_results SELECT * FROM   #tmp_pre_results ORDER BY '+ISNULL(@P_Order_By,'Userid')+' Offset '+CONVERT(VARCHAR,@P_Offset)+' Rows FETCH Next '+CONVERT(VARCHAR,@P_Pagelimit)+' Rows Only'
+
+    EXECUTE sp_executesql
+        @Sql
 
       INSERT INTO #tmp_results
       SELECT '' AS Securityuserid,
@@ -63,13 +80,14 @@ AS
              0 AS Isenforcepasswordexpire,
              COUNT(*) AS Offset_rec_count,
              '02-Totals' AS Detail_type
-      FROM   #tmp_results
+      FROM   #tmp_pre_results
 
-      SELECT *
-      FROM   #tmp_results
-      ORDER  BY
-        detail_type,
-        userid
+	 SELECT * FROM #tmp_results ORDER BY id
+
+	 IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
+	 DROP TABLE #tmp_pre_results
+	 IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+	 DROP TABLE #tmp_results
   END
 
-Go 
+GO
