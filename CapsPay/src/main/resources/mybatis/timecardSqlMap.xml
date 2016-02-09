@@ -4,7 +4,7 @@
 
 <mapper namespace="timecardSqlMap">
 
-    <select id="getTimecardsListforClientUser" parameterType="java.util.Map" resultType="com.capspay.dto.batch.TimecardDto">
+   <!--  <select id="getTimecardsListforClientUser" parameterType="java.util.Map" resultType="com.capspay.dto.batch.TimecardDto">
     
     		SELECT  t3.last_name AS lastName,
 		        t3.first_name AS firstName,
@@ -52,7 +52,7 @@
 		        INNER JOIN CapsPay.hg_schedule sched WITH ( NOLOCK ) ON t6.schedule_id = sched.schedule_id
 		        INNER JOIN CapsPay.pa_batch t7 WITH ( NOLOCK ) ON t7.batch_id = t1.batch_id
 		        LEFT JOIN ( SELECT  pcg.timecard_header_id
-		        <!-- need to change this stuff it is taking so much of time-->
+		        need to change this stuff it is taking so much of time
 		                            ,STUFF(( SELECT DISTINCT
 		                                            CONCAT(',', ttd.union_id) AS unions
 		                                    FROM    CapsPay.tc_timecard_day ttd
@@ -86,11 +86,11 @@
 		OFFSET #{startIndex} ROWS
 		FETCH NEXT #{pageSize} ROWS ONLY;
 		
-    </select>
+    </select> -->
     
     <select id="getTimecardsList" parameterType="java.util.Map" resultType="com.capspay.dto.batch.TimecardDto">
     
-		EXEC CAPSPAY.usp_get_timecard_list #{batchId}, #{lastName}, #{isShowFlagged}, #{isShowErrored}, #{isShowNotes}, #{orderCols}, 0, #{startIndex}, #{pageSize}
+		EXEC CAPSPAY.usp_get_timecard_list #{batchId}, #{lastName}, #{isShowFlagged}, #{isShowErrored}, #{isShowNotes}, #{orderCols}, #{isClientUser}, #{startIndex}, #{pageSize}
     
     </select>
     

@@ -132,7 +132,7 @@ AS
                       iif(pb.is_internal_use = 0, NULL, tch_adj.adjustment_type) AS adjustmentType,
                       iif(pb.is_internal_use = 0, NULL, tch_adj.void_type) AS voidType,
                       tc_u.unions AS unions,
-                      NULL AS offset_rec_count,
+                      NULL AS offsetRecordCount,
                       '01-details' AS detail_type
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
