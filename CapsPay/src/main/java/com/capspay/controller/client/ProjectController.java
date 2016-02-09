@@ -31,8 +31,7 @@ public class ProjectController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ProjectController.class);
 
 	@Autowired
-	private ProjectService projectService;
-	
+	private ProjectService projectService;	
 	
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -100,6 +99,7 @@ public class ProjectController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+	
 	public void setProjectService(ProjectService projectService) {
 		this.projectService = projectService;
 	}
