@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 			},
 			defaults : {
 				labelSeparator : '',
-				value : '0.00',
+				value : '',
 				//style : 'font-size:10px;',
 				cls:'lbl-cls'
 			},
@@ -76,25 +76,32 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				fieldLabel : ''
 			}, {
 				xtype : 'displayfield',
-				name : 'fedTaxableAmt'
+				name : 'federalTaxableAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'fedWhAmt'
+				name : 'federalWHAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'ficaTaxableAmt'
+				name : 'ficaTaxableAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'ficaWhAmt'
+				name : 'ficaWHAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'mediTaxableAmt'
+				name : 'mediTaxableAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'mediWhAmt'
+				name : 'mediWHAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'totalFedAmt'
+				name : 'totalFederalAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : '',
@@ -153,27 +160,29 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 			},
 			defaults : {
 				labelSeparator : '',
-				value : '0.00',
-				//style : 'font-size:10px;',
+				value : '',
 				cls:'lbl-cls'
 			},
 			items : [ {
 				xtype : 'displayfield',
-				//labelStyle : 'font-weight:bold;',
 				value : '',
 				fieldLabel : ''
 			}, {
 				xtype : 'displayfield',
-				name : 'futaTaxableAmt'
+				name : 'futaTaxableAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'futaWhAmt'
+				name : 'futaWHAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'ficaAmt'
+				name : 'ficaAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'mediAmt'
+				name : 'mediAmount',
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			} ]
 		} ]
 	} ]

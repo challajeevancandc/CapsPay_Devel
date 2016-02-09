@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
 	layout:'fit',
 	items:[{
 		xtype:'form',
+		itemId : 'eftDetailItemId',
 		bodyPadding : 5,
 		layout : {
 			type : 'vbox',

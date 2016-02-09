@@ -75,16 +75,16 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																},
 																{
 																	columnWidth : .01,
-																	// width :
-																	// 100,
 																	xtype : 'textfield',
 																	margin : '0 0 0 10',
 																	reference : 'txtSSN',
 																	width : '100%',
 																	maxWidth : 100,
 																	name : '',
-																	plugins : [ new CapsPay.util.InputTextMask(
-																			'999-99-9999') ]
+																	plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ],
+																	listeners : {
+																		specialkey : 'onEnterKeyPressed'
+																	}
 																},
 																{
 																	columnWidth : .01,
@@ -120,7 +120,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	width : '50%',
 																	labelWidth : 80,
 																	fieldLabel : 'Check #',
-																	reference : 'checkNumber'
+																	reference : 'checkNumber',
+																	name : 'checkNumber'
 																},
 																{
 																	xtype : 'button',
@@ -156,16 +157,20 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	xtype : 'checkbox',
 																	fieldLabel : 'All',
 																	reference : 'chkAll',
+																	inputValue : 1,
+																	uncheckedValue : 0,
+																	name : 'isAllCheckDates',
 																	checked : true
 																},
 																{
 																	xtype : 'datefield',
 																	fieldLabel : 'From',
 																	value : new Date(),
-																	format : Helper
-																			.getDefaultDateFormat(),
+																	/*format : Helper
+																			.getDefaultDateFormat(),*/
 																	margin : '0 0 0 10',
 																	maxWidth : 100,
+																	name : 'checkDateFrom',
 																	bind : {
 																		disabled : '{chkAll.checked}'
 																	}
@@ -174,10 +179,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	xtype : 'datefield',
 																	fieldLabel : 'To',
 																	value : new Date(),
-																	format : Helper
-																			.getDefaultDateFormat(),
+																	/*format : Helper
+																			.getDefaultDateFormat(),*/
 																	margin : '0 0 0 10',
 																	maxWidth : 100,
+																	name : 'checkDateTo',
 																	bind : {
 																		disabled : '{chkAll.checked}'
 																	}
@@ -225,7 +231,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 														defaultType : 'radiofield',
 														width : '100%',
 														defaults : {
-															// flex : 1,
 															maxWidth : 40,
 															margin : '0 0 0 10'
 														},
@@ -241,55 +246,58 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	margin : '0 0 0 0',
 																	valueField : 'yearId',
 																	displayField : 'yearValue',
+																	value : '2016',
 																	bind : {
 																		store : '{taxYearList}'
-																	}
+																	},
+																	name : 'yearId'
 																},
 																{
 																	boxLabel : 'YTD',
 																	name : 'taxCalPeriod',
-																	inputValue : 1,
+																	inputValue : 5,
 																	maxWidth : 50,
-																	id : 'ytdCalculation'
+																	id : 'ytdCalculation',
+																	checked : true
 																},
 																{
 																	xtype : 'displayfield',
 																	width : null,
 																	labelWidth : 25,
-																	fieldLabel : 'QTR'
+																	fieldLabel : '  QTR :'
 																},
 																{
 																	boxLabel : '1st',
 																	name : 'taxCalPeriod',
-																	inputValue : 2,
+																	inputValue : 1,
 																	id : 'firstQtr'
 																},
 																{
 																	boxLabel : '2nd',
 																	name : 'taxCalPeriod',
-																	inputValue : 3,
+																	inputValue : 2,
 																	margin : '0 0 0 10',
 																	id : 'secondQtr'
 																},
 																{
 																	boxLabel : '3rd',
 																	name : 'taxCalPeriod',
-																	inputValue : 4,
+																	inputValue : 3,
 																	id : 'thirdQtr'
 																},
 																{
 																	boxLabel : '4th',
 																	name : 'taxCalPeriod',
-																	inputValue : 5,
+																	inputValue : 4,
 																	id : 'fourthQtr'
 																} ]
-													} ]
+													}]
 										} ]
 							}, {
 								xtype : 'form',
 								region : 'center',
 								scrollable : true,
-								border:false,
+								border : false,
 								layout : {
 									type : 'hbox',
 									pack : 'start'
@@ -324,28 +332,33 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 										}, {
 											text : 'Suta Taxable',
 											minWidth : 100,
-											dataIndex : 'sutaTaxable'
+											dataIndex : 'sutaTaxableGross'
 										}, {
 											text : 'Suta ER',
 											minWidth : 100,
-											dataIndex : 'sutaEr'
+											dataIndex : 'sutaWh',
+											renderer : Ext.util.Format.numberRenderer('0.00')
 										}, {
 											text : 'State Taxable',
 											minWidth : 100,
-											dataIndex : 'stateTaxable'
+											dataIndex : 'stateTaxableGross',
+											renderer : Ext.util.Format.numberRenderer('0.00')
 										}, {
 											text : 'State W/H',
 											minWidth : 100,
-											dataIndex : 'stateWh'
+											dataIndex : 'stateWh',
+											renderer : Ext.util.Format.numberRenderer('0.00')
 										}, {
 											text : 'SDI Taxable',
 											minWidth : 100,
-											dataIndex : 'sdiTaxable'
+											dataIndex : 'stateSDIGross',
+											renderer : Ext.util.Format.numberRenderer('0.00')
 										}, {
 											text : 'SDI W/H',
 											minWidth : 80,
 											flex : 1,
-											dataIndex : 'sdiWh'
+											dataIndex : 'stateSDIWh',
+											renderer : Ext.util.Format.numberRenderer('0.00')
 										} ],
 										bind : {
 											store : '{stateTaxList}'
@@ -365,11 +378,13 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 											text : 'Local Taxable',
 											minWidth : 120,
 											flex : 1,
-											dataIndex : 'localTaxable'
+											dataIndex : 'localGross',
+											renderer : Ext.util.Format.numberRenderer('0.00')
 										}, {
 											text : 'Local W/H',
 											minWidth : 100,
-											dataIndex : 'localWh'
+											dataIndex : 'localWh',
+											renderer : Ext.util.Format.numberRenderer('0.00')
 										} ],
 										bind : {
 											store : '{localTaxList}'
@@ -395,7 +410,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 									minWidth : 120
 								}, {
 									text : 'Short Desc',
-									dataIndex : 'shortDesc',
+									dataIndex : 'shortDescription',
 									flex : 1,
 									minWidth : 200
 								}, {
@@ -404,24 +419,28 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 									minWidth : 50
 								}, {
 									text : 'Amt/Pct/Rate',
-									dataIndex : 'amtPctRate',
-									minWidth : 100
+									dataIndex : 'amount',
+									minWidth : 100,
+									renderer : Ext.util.Format.numberRenderer('0.00')
 								}, {
 									text : 'Total',
 									dataIndex : 'total',
-									minWidth : 100
+									minWidth : 100,
+									renderer : Ext.util.Format.numberRenderer('0.00')
 								}, {
 									text : 'Min YTD Gross',
-									dataIndex : 'minYtdGross',
-									minWidth : 120
+									dataIndex : 'minimumYtdGross',
+									minWidth : 120,
+									renderer : Ext.util.Format.numberRenderer('0.00')
 								}, {
 									text : 'Deduction Limit',
 									dataIndex : 'deductionLimit',
 									minWidth : 120
 								}, {
 									text : 'Max Check Deduction',
-									dataIndex : 'maxCheckDeduction',
-									minWidth : 150
+									dataIndex : 'maximumCheckDeduction',
+									minWidth : 150,
+									renderer : Ext.util.Format.numberRenderer('0.00')
 								}, {
 									text : 'Vendor #',
 									dataIndex : 'vendorNumber',

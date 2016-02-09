@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 	layout : 'fit',
 	items : [ {
 		xtype : 'form',
+		itemId : 'w4InfoItemId',
 		bodyPadding : 5,
 		layout : {
 			type : 'vbox',
