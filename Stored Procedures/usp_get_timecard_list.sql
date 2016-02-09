@@ -181,8 +181,8 @@ AS
              '' AS startOfWeek,
              '' AS occupationCode,
              '' AS jobTitle,
-             NULL AS totalGross,
-             NULL AS estimatedGross,
+             0.00 AS totalGross,
+             0.00 AS estimatedGross,
              '' AS timecardType,
              '' AS previousTimecardType,
              '' AS batchId,
@@ -203,12 +203,12 @@ AS
              '' AS adjustmentType,
              ''AS voidType,
              '' AS unions,
-             COUNT(*) AS offset_rec_count,
+             COUNT(*) AS offsetRecordCount,
              '02-Totals' AS detail_type
       FROM   #tc_list
 
       SET @P_Order_By = isnull(@P_Order_By, 'timecardHeaderId')
-      SET @Sql = 'Select * From #tc_list ORDER BY detail_type'
+      SET @Sql = 'Select * From #tc_list ORDER BY detail_type,'
                  + @P_Order_By + ' OFFSET '
                  + CONVERT(VARCHAR, @P_Pageoffset)
                  + ' ROWS FETCH NEXT '
