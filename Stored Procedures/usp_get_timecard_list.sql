@@ -142,7 +142,7 @@ AS
                                                     AND cl_emp.is_deleted = 0
       INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                              AND pb.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.timecard_header_adjustment_id
+      LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.Timecard_Header_Adjusted_From_Id
                                                                  AND tch_adj_from.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tch_adj ON tch_adj.timecard_header_adjustment_id = tch.timecard_header_id
                                                                        AND tch_adj.is_deleted = 0
