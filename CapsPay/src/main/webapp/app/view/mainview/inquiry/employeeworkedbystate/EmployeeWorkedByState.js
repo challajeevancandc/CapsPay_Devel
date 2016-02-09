@@ -137,7 +137,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							minWidth : 300
 						},
 						valueField : 'state',
-						displayField : 'name',
+						displayField : 'state',
 						queryMode : 'local',
 						reference : 'stateCombo',
 						tpl: Ext.create('Ext.XTemplate',
@@ -393,32 +393,46 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			layout : 'hbox',
 			style : 'background-color:white;',
 			padding : '5 0 0 0',
-			defaults:{
+			/*defaults:{
 				labelSeparator : ''
-			},
+			},*/
 			items : [ {
 				xtype : 'displayfield',
 				fieldLabel : 'Total Units',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 80,
+				value : '0.00',
 				reference : 'dspTotalUnits'
 			}, {
 				xtype : 'displayfield',
 				margin : '0 0 0 20',
-				labelWidth : 150,
+				labelStyle : 'font-weight : bold',
+				labelWidth : 80,
+				value : '0.00',
 				fieldLabel : 'Total Days',
 				reference : 'dspTotalDays'
 			}, {
 				xtype : 'displayfield',
 				margin : '0 0 0 20',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 60,				
+				value : '0.00',
 				fieldLabel : 'Gross',
 				reference : 'dspGross'
 			}, {
 				xtype : 'displayfield',
 				margin : '0 0 0 20',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 75,
+				value : '0.00',
 				fieldLabel : 'Taxable',
 				reference : 'dspTaxable'
 			}, {
 				xtype : 'displayfield',
 				margin : '0 0 0 20',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 85,
+				value : '0.00',
 				fieldLabel : 'Non-Taxable',
 				reference : 'dspNonTaxable'
 			} ]
