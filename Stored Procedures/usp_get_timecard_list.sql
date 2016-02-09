@@ -142,7 +142,7 @@ AS
                                                     AND cl_emp.is_deleted = 0
       INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                              AND pb.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.Timecard_Header_Adjusted_From_Id
+      LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.timecard_header_adjusted_from_id
                                                                  AND tch_adj_from.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tch_adj ON tch_adj.timecard_header_adjustment_id = tch.timecard_header_id
                                                                        AND tch_adj.is_deleted = 0
@@ -174,7 +174,24 @@ AS
                             OR @P_Is_Client_User IS NULL
                             OR pb.is_internal_use <> @P_Is_Client_User)
 
-      INSERT INTO #tc_list
+      SELECT TOP 0 *
+      INTO   #tmp_results
+      FROM   #tc_list
+
+      ALTER TABLE #tmp_results
+        ADD id INT IDENTITY
+
+      SET @Sql = 'INSERT INTO #tmp_results Select * From #tc_list ORDER BY '
+                 + isnull(@P_Order_By, 'timecardHeaderId')
+                 + ' OFFSET ' + CONVERT(VARCHAR, @P_Pageoffset)
+                 + ' ROWS FETCH NEXT '
+                 + CONVERT(VARCHAR, @P_Pagelimit)
+                 + ' ROWS ONLY'
+
+      EXEC sp_executesql
+        @Sql
+
+      INSERT INTO #tmp_results
       SELECT '' AS lastName,
              '' AS firstName,
              '' AS ssn,
@@ -207,16 +224,10 @@ AS
              '02-Totals' AS detail_type
       FROM   #tc_list
 
-      SET @P_Order_By = isnull(@P_Order_By, 'timecardHeaderId')
-      SET @Sql = 'Select * From #tc_list ORDER BY detail_type,'
-                 + @P_Order_By + ' OFFSET '
-                 + CONVERT(VARCHAR, @P_Pageoffset)
-                 + ' ROWS FETCH NEXT '
-                 + CONVERT(VARCHAR, @P_Pagelimit)
-                 + ' ROWS ONLY'
-
-      EXEC sp_executesql
-        @Sql
+      SELECT *
+      FROM   #tmp_results
+      ORDER  BY
+        id
   END
 
 Go 
