@@ -11,12 +11,14 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateForm', {
 	xtype : 'main-eor-consolidateForm',
 	autoScroll : true,
 	bodyPadding : 10,
+	
 
 	layout : {
 		type : 'hbox'
 	},
 	defaults:{
-		margin:'0 0 0 10'
+		margin:'0 0 0 10',
+		labelSeparator : ''
 	},
 	items : [ {
 		xtype : 'checkbox',

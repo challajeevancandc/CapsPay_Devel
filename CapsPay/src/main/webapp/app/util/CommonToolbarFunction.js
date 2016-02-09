@@ -166,7 +166,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		// clearing the store of grid
 		currentGrid.getStore().removeAll();
 		// To remove the all filters from grid columns
-		if(currentGrid.down('pagingtoolbar') != undefined) {
+		if(currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
 			currentGrid.clearFilters(true);
 			//enable refresh button
 			if(refreshBtn != undefined) {
@@ -378,7 +378,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		for (var i = 0; i < len; i++) {
 			var filter = columns[i].filter;
 			//if (columns[i].xtype != 'rownumberer' && filter.inputItem != undefined) {
-			if (columns[i].xtype != 'rownumberer') {
+			if (columns[i].xtype != 'rownumberer' && columns[i].xtype != 'gridcolumn') {
 
 				if (filter.type == 'int' || filter.type == 'number' || filter.type == 'float') {
 					//filter.setValue(null);
