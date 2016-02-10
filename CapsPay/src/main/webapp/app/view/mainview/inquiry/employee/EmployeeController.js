@@ -58,8 +58,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController',
 					onSearchBtnClick : function(btn) {
 						var me = this;
 						var currentForm = me.lookupReference('employeeSearchForm').getValues();
-						currentForm.ssn = '131641761';
-						var eorEmployeeId = 1304564;
+						currentForm.ssn = currentForm.ssn;
+						var eorEmployeeId = currentForm.eorEmployeeId;
 						if ((currentForm.ssn == null || currentForm.batchId == undefined) && (currentForm.batchId == null || currentForm.ssn == undefined) && (currentForm.checkNumber == null || currentForm.checkNumber == undefined)) {
 							Helper.showMessage("Error", "You must enter either an SSN or a check number or a batch number.", Ext.MessageBox.ERROR);
 						} else {
@@ -134,7 +134,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController',
 							consolidatedBy = 2;
 						}
 						employeeInquiryListStore.getProxy().setExtraParams({
-							'ssn' : '131641761', // currentForm.ssn,
+							'ssn' : currentForm.ssn/*'131641761'*/, // currentForm.ssn,
 							'clientId' : currentForm.clientId,
 							'projectId' : currentForm.projectId,
 							'unionId' : currentForm.unionId,
@@ -168,8 +168,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController',
 					getClientList : function (eorEmployeeId) {
 						var me = this;
 						var employeeClientListStore = me.getStore('clientComboList');
+						var currentForm = me.lookupReference('employeeSearchForm').getValues();
 						employeeClientListStore.getProxy().setExtraParams({
-							'eorEmployeeId' :  1304564
+							'eorEmployeeId' :  currentForm.eorEmployeeId
 						});
 						employeeClientListStore.load();
 					},
@@ -180,7 +181,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController',
 						var currentForm = me.lookupReference('employeeSearchForm').getValues();
 						if (currentForm.clientId != null && currentForm.clientId != "") {
 							employeeProjectListStore.getProxy().setExtraParams({
-								'eorEmployeeId' :  1304564,
+								'eorEmployeeId' :  currentForm.eorEmployeeId,
 								'clientId' : currentForm.clientId
 							});
 							employeeProjectListStore.load();
@@ -193,7 +194,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController',
 						var currentForm = me.lookupReference('employeeSearchForm').getValues();
 						if (currentForm.projectId != null && currentForm.projectId != "") {
 							employeeBatchListStore.getProxy().setExtraParams({
-								'eorEmployeeId' :  1304564,
+								'eorEmployeeId' :  currentForm.eorEmployeeId,
 								'clientId' : currentForm.clientId,
 								'projectId' : currentForm.projectId
 							});
@@ -205,11 +206,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController',
 						var me = this;
 						var unionLocalComboStore = me.getStore('unionComboList');
 						var contarctType = '';
+						var currentForm = me.lookupReference('employeeSearchForm').getValues();
 						if (me.lookupReference('projectCmb').getSelectedRecord() != undefined) {
 							contarctType = me.lookupReference('projectCmb').getSelectedRecord().get('contractType');
 						}
 						unionLocalComboStore.getProxy().setExtraParams({
-							'eorEmployeeId' :  1304564,
+							'eorEmployeeId' :  currentForm.eorEmployeeId,
 							'contractType' : contarctType
 						});
 						unionLocalComboStore.load();
@@ -227,12 +229,134 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController',
 					
 					getPayTypeComboList : function() {
 						var me = this;
+						var currentForm = me.lookupReference('employeeSearchForm').getValues();
 						var payTypeComboStore = me.getStore('payTypeCmb');
 						payTypeComboStore.getProxy().setExtraParams({
-							'eorEmployeeId' :  1304564,
+							'eorEmployeeId' :  currentForm.eorEmployeeId,
 							'description' :  ''
 						});
 						payTypeComboStore.load();
+					},
+					onEmpSearchComboSelect : function(cmb, record, eOpts) {
+						var me = this;
+						var empSerch = cmb.getValue();
+						if (empSerch == 'SSN') {
+							me.lookupReference('txtSSN').show();
+							me.lookupReference('txtEmployee').hide();
+							me.lookupReference('txtEmployee1').hide();
+						} else if (empSerch == 'SSN4LastName') {
+							me.lookupReference('txtSSN').show();
+							me.lookupReference('txtEmployee').show();
+							me.lookupReference('txtEmployee1').hide();
+						} else if (empSerch == 'Names') {
+							me.lookupReference('txtSSN').hide();
+							me.lookupReference('txtEmployee').show();
+							me.lookupReference('txtEmployee1').show();
+						} else if (empSerch == 'employeeId' || empSerch == 'Phone' || empSerch == 'Corp' || empSerch == 'CorpFedId') {
+							me.lookupReference('txtSSN').hide();
+							me.lookupReference('txtEmployee').show();
+							me.lookupReference('txtEmployee1').hide();
+						}
+					},
+					
+					onEnterKeyPressed : function(field, e) {
+						var me = this;
+						if (e.getKey() == e.ENTER) {
+							me.loadEorEmployeeList();
+						}
+					},
+					
+					loadEorEmployeeList : function() {
+						var me = this;
+						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+						var employeeSearchCombo = me.lookupReference('empSearchCmb');
+						var searchType = employeeSearchCombo.getValue();
+						var params = {'eorId' : eorId, 'searchType' : searchType, 'ssn' : '', 'lastName' : '', 'employeeId' : '', 'phone' : '', 'corporation' : '', 'corporationFedId' : '','firstName' : ''};
+						if(employeeSearchCombo.getRawValue().trim().length < 0) {
+							Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
+							return false;
+						}
+						if(searchType == "SSN") {
+							var ssn = me.lookupReference('txtSSN').getValue();
+							ssn = ssn.replace(/-/g, "");
+							var regExp = /^\d{9}$/;
+							if(!regExp.test(ssn)) {
+								Helper.showMessage('Invalid Search', "Search must be a valid SSN with 9 digits.", null, Ext.MessageBox.INFO);
+								return ;
+							}
+							params.ssn = ssn;
+							me.getEorEmployeeList(params);
+							
+						} else if(searchType == "SSN4LastName") {
+							var ssn = me.lookupReference('txtSSN').getValue();
+							ssn = ssn.replace(/-/g, "");
+							var regExp = /^\d{4}$/;
+							if(!regExp.test(ssn)) {
+								Helper.showMessage('Invalid Search', "Search must be the last 4 digits of the SSN with or without a partial or whole Last name.", null, Ext.MessageBox.INFO);
+								return ;
+							}
+							params.ssn = ssn;
+							params.lastName = me.lookupReference('txtEmployee').getValue();
+							me.getEorEmployeeList(params);
+						} else if(searchType == "EmployeeId") {
+							params.employeeId = me.lookupReference('txtEmployee').getValue();
+							me.getEorEmployeeList(params);
+						} else if(searchType == "Phone") {
+							params.phone = phone;
+							me.getEorEmployeeList(params);
+						} else if(searchType == "Corp") {
+							params.corporation = corporation;
+							me.getEorEmployeeList(params);
+						} else if(searchType == "CorpFedId") {
+							params.corporationFedId = corporationFedId;
+							me.getEorEmployeeList(params);
+						} else {
+							params.lastName = me.lookupReference('txtEmployee').getValue();
+							params.firstName = me.lookupReference('txtEmployee1').getValue();
+							me.getEorEmployeeList(params);
+						}
+					},
+					
+					getEorEmployeeList : function(params) {
+						var me = this;
+						var eorEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
+						var eorEmployeeSearchViewController = eorEmployeeSearchWindow.getController();
+						
+						eorEmployeeSearchViewController.lookupReference('empSearchCombo').setValue(params.searchType);
+						if (params.searchType == "SSN") {
+							eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(params.ssn);
+						} else if(params.searchType == "SSN4LastName") {
+							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.ssn);
+						} else if(searchType == "EmployeeId") {
+							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.employeeId);
+						} else if(params.searchType == "Phone") {
+							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.phone);
+						} else if(params.searchType == "Corp") {
+							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.corporation);
+						} else if(params.searchType == "CorpFedId") {
+							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.corporationFedId);
+						} else {
+							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.lastName);
+							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.firstName);
+						}
+						
+						var eorEmployeeSearchStore = eorEmployeeSearchViewController.getStore('eorEmpolyeeSearchList');
+						eorEmployeeSearchStore.getProxy().setExtraParams(params);
+						eorEmployeeSearchStore.load(function(records,operation,success) {
+							if (success) {
+								/*if (eorEmployeeSearchStore.getCount() == 0) {
+									Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+								} else if(eorEmployeeSearchStore.getCount() == 1) {
+									var selectedRecord = eorEmployeeSearchStore.getAt(0);
+									me.lookupReference('empSearchCombo').setValue(params.searchType);
+									me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+									// close the window
+									eorEmployeeSearchWindow.destroy();
+								}*/
+							}
+						});
+				    	// pass parent controller to pop up window
+						eorEmployeeSearchViewController.parentViewController = me;
 					}
 					
 				});
