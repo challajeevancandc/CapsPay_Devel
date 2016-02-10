@@ -1,7 +1,8 @@
 DROP PROCEDURE [Capspay].[usp_get_project_employee_occupation_list]
-GO
-CREATE PROCEDURE [Capspay].[usp_get_project_employee_occupation_list] (@P_Project_Employee_Id            INT,
-                                                                   @P_Project_Employee_Occupation_Id INT)
+
+Go
+
+CREATE PROCEDURE [Capspay].[usp_get_project_employee_occupation_list] (@P_Project_Employee_Id            INT)
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;

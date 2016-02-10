@@ -3,7 +3,6 @@ DROP PROCEDURE Capspay.Usp_get_proj_employee_list
 Go
 
 CREATE PROCEDURE Capspay.usp_get_proj_employee_list (@P_Project_Id          INT,
-                                                     @P_Project_Employee_Id AS INT,
                                                      @P_Filter              VARCHAR(250),
                                                      @P_Order_By            VARCHAR(100),
                                                      @P_Offset              INT,
@@ -27,9 +26,7 @@ AS
                               MIN(occupation_id) AS Occupation_id
                    FROM       Capspay.Em_Occupation occ
                    INNER JOIN Capspay.Em_Project_Employee proj_emp ON Proj_emp.project_employee_id = Occ.project_employee_id
-                   WHERE      ((0 = @P_Project_Employee_Id
-                                AND Proj_emp.project_id = @P_Project_Id)
-                                OR Proj_emp.project_employee_id = @P_Project_Employee_Id)
+                   WHERE      Proj_emp.project_id = @P_Project_Id
                               AND Occ.is_deleted = 0
                               AND Proj_emp.is_deleted = 0
                    GROUP      BY
@@ -110,7 +107,7 @@ AS
                                                                       AND proj_emp.is_deleted = 0
                    INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
                                                            AND occ.is_deleted = 0
-                   WHERE      tch.project_employee_id = @P_Project_Employee_Id)
+                   WHERE      proj_emp.Project_Id = @P_Project_Id)
           --Results Loading
           SELECT          Proj_emp.project_employee_id AS Projectemployeeid,
                           Cl_emp.last_name AS Lastname,
@@ -209,9 +206,7 @@ AS
                                         AND Occ_in_use.union_contract_id = proj_emp.union_contract_id
                                         AND Occ_in_use.schedule_occupation_id = Occ.schedule_occupation_id
           WHERE           Proj_emp.is_deleted = 0
-                          AND (0 = @P_Project_Employee_Id
-                               AND Proj_emp.project_id = @P_Project_Id
-                                OR Proj_emp.project_employee_id = @P_Project_Employee_Id)
+                          AND Proj_emp.project_id = @P_Project_Id
 
           SELECT TOP 0 *
           INTO   #tmp_results
@@ -221,7 +216,7 @@ AS
             ADD id INT IDENTITY;
 
           --Insert detail records
-          SET @Sql = 'Insert INTO #tmp_results SELECT * FROM   #tmp_pre_results'
+          SET @Sql = 'Insert INTO #tmp_results SELECT * FROM   #tmp_pre_results Where '
                      + @P_Filter + ' ORDER BY '
                      + isnull(@P_Order_By, 'Userid') + ' Offset '
                      + CONVERT(VARCHAR, @P_Offset)
@@ -232,9 +227,10 @@ AS
           EXECUTE sp_executesql
             @Sql;
 
+
           --Insert Total Record
           SET @Sql =
-'INSERT INTO #tmp_results SELECT 0 AS Projectemployeeid,'''' AS Lastname,'''' AS Firstname,'''' AS Ssn,'''' AS Unionid,'''' AS Schedulecode,0 AS Employeeid,0 AS Contractid,0 AS Contractunionid,0 AS Hirelocationid,0 AS Contractunionscheduleid,'''' AS Workerscompensationtype,0 AS Isonproducerweek,0 AS Isovertimeexempt,0 AS Isrestrictto8perday,0 AS Projectid,0 AS Isallowpaybelowscale,0 AS Ispayexpensesepcheck,0 AS Cardnumber,0 AS Isactive,0 AS Departmentid,'''' AS Amdepartment,0 AS Deleted,0 AS Updatecount,0 AS Updateuser,0 AS Userid,'''' AS Contractname,0 AS Projectemployeeoccupationid,'''' AS Occupationcode,0 AS Contractunionscheduleoccupationid,0 AS Payrate,0 AS Rateunits,0 AS Hourlypayrate,0 AS Hourlyotrate,0 AS Ispaypremiumot,0 AS Paypremiumotbasedon,0 AS Minimumcallhours,0 AS Guaranteedays,0 AS Guaranteehours,0 AS Productionfee,0 AS Productionfeecap,0 AS Productionfeeunits,'''' AS Tk1default,'''' AS Tk2default,'''' AS Tk3default,'''' AS Tk4default,'''' AS Tk5default,'''' AS Tk6default,'''' AS Tk7default,'''' AS Tk8default,'''' AS Tk9default,'''' AS Tk10default,0 AS Distantpayrate,0 AS Distanthourlypayrate,0 AS Distanthourlyotrate,0 AS Distantpaypremiumotbasedon,0 AS Distantguaranteedays,0 AS Distantguaranteehours,0 AS Distantproductionfee,0 AS Distantproductionfeecap,'''' AS Distanttk1default,'''' AS Distanttk2default,'''' AS Distanttk3default,'''' AS Distanttk4default,'''' AS Distanttk5default,'''' AS Distanttk6default,'''' AS Distanttk7default,'''' AS Distanttk8default,'''' AS Distanttk9default,'''' AS Distanttk10default,0 AS Occupdatecount,0 AS isEnforcePasswordExpire,0 AS occ_in_use,COUNT(*) AS totalCount,''02-Totals'' AS Detail_type FROM   #tmp_pre_results Where '
+'INSERT INTO #tmp_results SELECT 0 AS Projectemployeeid,'''' AS Lastname,'''' AS Firstname,'''' AS Ssn,'''' AS Unionid,'''' AS Schedulecode,0 AS Employeeid,0 AS Contractid,0 AS Contractunionid,0 AS Hirelocationid,0 AS Contractunionscheduleid,'''' AS Workerscompensationtype,0 AS Isonproducerweek,0 AS Isovertimeexempt,0 AS Isrestrictto8perday,0 AS Projectid,0 AS Isallowpaybelowscale,0 AS Ispayexpensesepcheck,0 AS Cardnumber,0 AS Isactive,0 AS Departmentid,'''' AS Amdepartment,0 AS Deleted,0 AS Updatecount,0 AS Updateuser,0 AS Userid,'''' AS Contractname,0 AS Projectemployeeoccupationid,'''' AS Occupationcode,0 AS Contractunionscheduleoccupationid,0 AS Payrate,0 AS Rateunits,0 AS Hourlypayrate,0 AS Hourlyotrate,0 AS Ispaypremiumot,0 AS Paypremiumotbasedon,0 AS Minimumcallhours,0 AS Guaranteedays,0 AS Guaranteehours,0 AS Productionfee,0 AS Productionfeecap,0 AS Productionfeeunits,'''' AS Tk1default,'''' AS Tk2default,'''' AS Tk3default,'''' AS Tk4default,'''' AS Tk5default,'''' AS Tk6default,'''' AS Tk7default,'''' AS Tk8default,'''' AS Tk9default,'''' AS Tk10default,0 AS Distantpayrate,0 AS Distanthourlypayrate,0 AS Distanthourlyotrate,0 AS Distantpaypremiumotbasedon,0 AS Distantguaranteedays,0 AS Distantguaranteehours,0 AS Distantproductionfee,0 AS Distantproductionfeecap,'''' AS Distanttk1default,'''' AS Distanttk2default,'''' AS Distanttk3default,'''' AS Distanttk4default,'''' AS Distanttk5default,'''' AS Distanttk6default,'''' AS Distanttk7default,'''' AS Distanttk8default,'''' AS Distanttk9default,'''' AS Distanttk10default,0 AS Occupdatecount,0 AS occ_in_use,COUNT(*) AS totalCount,''02-Totals'' AS Detail_type FROM   #tmp_pre_results Where '
 + @P_Filter
 
     EXECUTE sp_executesql
