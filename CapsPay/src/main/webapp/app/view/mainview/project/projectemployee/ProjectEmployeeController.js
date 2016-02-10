@@ -83,8 +83,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		if (projectCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			store.getProxy().setExtraParams({
-				'projectId' : projectCmb.getValue(),
-				'projectEmployeeId' : 0
+				'projectId' : projectCmb.getValue()
 			});
 			store.load();
 		}
@@ -986,6 +985,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.projectEmployeeId = selectedRecord.get('projectEmployeeId');
 			
 			me.currentForm = me.lookupReference('projectEmployeeForm');
+			if (selectedRecord.get('occupationInUse') == 1) {
+				me.lookupReference('contractNameCmb').setDisabled(true);
+				me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
+				me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
+			} else {
+				me.lookupReference('contractNameCmb').setDisabled(false);
+				me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
+				me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+			}
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar

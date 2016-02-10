@@ -1,5 +1,6 @@
 package com.capspay.controller.projects;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -28,16 +29,21 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 
     @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeList", method = RequestMethod.GET)
     public @ResponseBody
-    ResponseList<List<ProjectEmployeeDto>> getProjectEmployeeList(@RequestParam Integer projectId, @RequestParam Integer projectEmployeeId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
+    ResponseList<List<ProjectEmployeeDto>> getProjectEmployeeList(@RequestParam Integer projectId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
 		logger.info("projectEmployeeController -> getProjectEmployeeList");
+		Integer totalRecords = 0;
 		try {
-		    List<ProjectEmployeeDto> projectEmployeeList = projectEmployeeService.getProjectEmployeeList(projectId, projectEmployeeId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
-		    Integer totalRecords = projectEmployeeService.getTotalProjectEmployee(projectId);
-		    ResponseList<List<ProjectEmployeeDto>> response = new ResponseList<List<ProjectEmployeeDto>>(projectEmployeeList, totalRecords, true);
-		    return response;
+			List<ProjectEmployeeDto> projectEmployeeList = new ArrayList<ProjectEmployeeDto>();
+			ProjectEmployeeDto projectEmployeeDto = new ProjectEmployeeDto();
+			projectEmployeeList = projectEmployeeService.getProjectEmployeeList(projectId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			projectEmployeeDto = projectEmployeeList.get(projectEmployeeList.size() - 1);
+			projectEmployeeList.remove(projectEmployeeList.size() - 1);
+			totalRecords = projectEmployeeDto.getTotalCount();
+			ResponseList<List<ProjectEmployeeDto>> responseProjectEmployeeList = new ResponseList<List<ProjectEmployeeDto>>(projectEmployeeList, totalRecords, true);
+			return responseProjectEmployeeList;
 		} catch (Exception e) {
-		    throw e;
-		    // return new ResponseList<List<GLAccountDto>>(null, 0L, false);
+			e.printStackTrace();
+			return new ResponseList<List<ProjectEmployeeDto>>(null, 0, false);
 		}
     }
 
