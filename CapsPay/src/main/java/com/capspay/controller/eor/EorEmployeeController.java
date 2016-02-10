@@ -1,21 +1,19 @@
 package com.capspay.controller.eor;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import org.mybatis.spring.SqlSessionTemplate;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.service.eor.EorEmployeeService;
 
 /**
  * EOR controller
@@ -30,22 +28,33 @@ public class EorEmployeeController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(EorEmployeeController.class);
 
 	@Autowired
-	SqlSessionTemplate sessionTemplate;
+	private EorEmployeeService eorEmployeeService;
 	
 	/**
-	 * get all Eor employee list 
+	 * get all Eor employee search list 
 	 * 
 	 * @return
 	 */
 	@RequestMapping(value = "/eorEmployeeController/getEorEmpolyeeSearchList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<EorEmployeeDto> getEorEmpolyeeSearchList(@RequestParam Integer eorId, @RequestParam String searchType, @RequestParam String ssn, @RequestParam String lastName, @RequestParam Integer employeeId, @RequestParam String phone, @RequestParam String corporation, @RequestParam String corporationFedId, @RequestParam String firstName, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection) throws Exception {
+	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId,
+			String searchType, String ssn, String lastName, Integer employeeId,
+			String phone, String corporation, String corporationFedId,
+			String firstName, Integer page, Integer startIndex,
+			Integer pageSize, String sortColumn, String sortDirection,
+			String filter) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmpolyeeSearchList");
-		Map<String, Object> map = new HashMap<String, Object>();
-		map.put("eorId", eorId);
-		map.put("ssn", ssn);
-		List<EorEmployeeDto> employeeList = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMatchSSN", map);
-		return employeeList;
+		try {
+			List<EorEmployeeDto> eorEmployeeDto = eorEmployeeService.getEorEmpolyeeSearchList(eorId, searchType, ssn, lastName, employeeId, phone, corporation, corporationFedId, firstName, page, startIndex, pageSize, sortColumn, sortDirection, filter);
+//			Integer totalRecords = glAccountService.getTotalGLAccount(filter);
+
+//			ResponseList<List<GLAccountDto>> response = new ResponseList<List<GLAccountDto>>(glAccountDtos, totalRecords, true);
+
+			return eorEmployeeDto;
+
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	/**
@@ -63,5 +72,9 @@ public class EorEmployeeController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
+
+	public void setEorEmployeeService(EorEmployeeService eorEmployeeService) {
+		this.eorEmployeeService = eorEmployeeService;
+	}
+		
 }

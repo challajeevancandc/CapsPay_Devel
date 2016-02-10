@@ -26,7 +26,7 @@ Ext.define('CapsPay.model.eor.EorEmployee', {
 		name : 'state',
 		type : 'string'
 	}, {
-		name : 'phone',
+		name : 'phone1',
 		type : 'string'
 	}, {
 		name : 'corporation',
