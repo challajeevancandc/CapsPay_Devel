@@ -57,14 +57,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							columnWidth : .50,
 							xtype : 'combo',
 							selectOnFocus : true,
-							valueField : 'empSearch',
-							displayField : 'empSearchParam',
+							valueField : 'searchType',
+							displayField : 'searchBy',
 							reference : 'empSearchCmb',
 							value : 'SSN',
 							queryMode : 'local',
 							forceSelection : true,
 							bind : {
-								store : '{empSearchComboList}'
+								store : '{eorEmployeeSearchComboList}'
 							},
 							name : '',
 							listeners : {
@@ -82,7 +82,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							width : '100%',
 							maxWidth : 100,
 							name : '',
-							plugins: [new CapsPay.util.InputTextMask('999-99-9999')]
+							plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
+							listeners : {
+								specialkey : 'onEnterKeyPressed'
+							}
 						},{
 							columnWidth : .20,
 							xtype : 'textfield',
@@ -91,7 +94,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							hidden : true,
 							width : '100%',
 							maxWidth : 100,
-							name : ''
+							name : '',
+							listeners : {
+								specialkey : 'onEnterKeyPressed'
+							}
 						},{
 							columnWidth : .20,
 							xtype : 'textfield',
@@ -100,7 +106,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							hidden : true,
 							width : '100%',
 							maxWidth : 100,
-							name : ''
+							name : '',
+							listeners : {
+								specialkey : 'onEnterKeyPressed'
+							}
 						} ]
 					},
 					{
@@ -108,6 +117,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						fieldLabel : 'Blank',
 						margin : '-5 0 0 0',
 					    style : 'visibility:hidden;'
+					},
+					{
+						xtype : 'hiddenfield',
+						margin : '0 0 0 10',
+						reference : 'txtEorEmployeeId',
+						width : '100%',
+						maxWidth : 100,
+						name : 'eorEmployeeId',
 					},
 					 {
 						xtype : 'combo',
