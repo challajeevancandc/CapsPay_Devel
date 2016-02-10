@@ -58,14 +58,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							columnWidth : .50,
 							xtype : 'combo',
 							selectOnFocus : true,
-							valueField : 'empSearch',
-							displayField : 'empSearchParam',
-							reference : 'empSearchCmb',
+							valueField : 'searchType',
+							displayField : 'searchBy',
+							reference : 'empSearchCombo',
 							value : 'SSN',
 							queryMode : 'local',
 							forceSelection : true,
 							bind : {
-								store : '{empSearchComboList}'
+								store : '{eorEmployeeSearchComboList}'
 							},
 							name : '',
 							listeners : {
@@ -77,31 +77,37 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							xtype : 'textfield',
 							margin : '0 0 0 10',
 							reference : 'txtSSN',
-//							vtype : 'ssn',
-//							plugins: [new Ux.InputTextMask('(99) 9999-9999')]
-							//value:'___-__-____',
-							width : '100%',
-							maxWidth : 100,
-							name : '',
-							plugins: [new CapsPay.util.InputTextMask('999-99-9999')]
+							width : '105%',
+							maxWidth : 110,
+							name : 'ssn',
+							plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
+							listeners : {
+								specialkey : 'onEnterKeyPressed'
+							}
 						},{
 							columnWidth : .20,
 							xtype : 'textfield',
 							margin : '0 0 0 10',
 							reference : 'txtEmployee',
 							hidden : true,
-							width : '100%',
-							maxWidth : 100,
-							name : ''
+							width : '105%',
+							maxWidth : 110,
+							name : '',
+							listeners : {
+								specialkey : 'onEnterKeyPressed'
+							}
 						},{
 							columnWidth : .20,
 							xtype : 'textfield',
 							margin : '0 0 0 10',
 							reference : 'txtEmployee1',
 							hidden : true,
-							width : '100%',
-							maxWidth : 100,
-							name : ''
+							width : '105%',
+							maxWidth : 110,
+							name : '',
+							listeners : {
+								specialkey : 'onEnterKeyPressed'
+							}
 						} ]
 					},
 					{
