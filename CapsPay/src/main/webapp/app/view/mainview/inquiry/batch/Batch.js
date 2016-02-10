@@ -93,7 +93,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Invoice #',
-					referene : 'invoiceNumber',
+					reference : 'invoiceNumber',
 					width : '100%',
 					maxWidth : 220,
 					name : 'invoiceNumber'
@@ -101,7 +101,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					xtype : 'customtextfield',
 					fieldLabel : 'Batch #',
 					width : '100%',
-					referene : 'batch',
+					reference : 'batch',
 					maxWidth : 220,
 					name : 'batchId'
 				} ]

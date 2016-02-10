@@ -117,6 +117,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 					    style : 'visibility:hidden;'
 					},
 					{
+						xtype : 'hiddenfield',
+						margin : '0 0 0 10',
+						reference : 'txtEorEmployeeId',
+						width : '100%',
+						maxWidth : 100,
+						name : 'eorEmployeeId',
+					},
+					{
 		    			xtype:'customtextfield',
 		    			fieldLabel:'Check #',
 		    			width : '100%',

@@ -129,6 +129,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 		
 	},
 	onClearBtnClick : function(btn) {
+		debugger;
 		var me = this;
 		me.lookupReference('fromInvoiceDate').reset();
 		me.lookupReference('toInvoiceDate').reset();
@@ -139,8 +140,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 		me.lookupReference('batchStatusCmb').reset();
 		me.lookupReference('clientCombo').reset();
 		me.lookupReference('projectCombo').reset();
-		me.lookupReference('invoiceNumber').clearValue();
-		me.lookupReference('batch').clearValue();
+		me.lookupReference('invoiceNumber').reset();
+		me.lookupReference('batch').reset();
 	},
 	onSearchBtnClick : function(btn) {
 		var me = this;

@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			}
 			employeeCheckListStore.getProxy().setExtraParams({
 								'eorId' : eorId,
-				                'eorEmployeeId' : 1511456,
+				                'eorEmployeeId' : currentForm.eorEmployeeId,
 								'checkNumber' : currentForm.checkNumber,
 								'searchState' : currentForm.state ? currentForm.state : null,
 								'allCheckDates' : currentForm.isCheckDate ? 1 : 0,							
