@@ -87,6 +87,8 @@ public class ProjectEmployeeDto implements Serializable {
 	private String occupationCode;
 
 	private String message;
+	private Integer occupationInUse;
+	private Integer totalCount;
 	
 	private List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList;
 	
@@ -688,6 +690,22 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setMessage(String message) {
 		this.message = message;
+	}
+
+	public Integer getOccupationInUse() {
+		return occupationInUse;
+	}
+
+	public void setOccupationInUse(Integer occupationInUse) {
+		this.occupationInUse = occupationInUse;
+	}
+
+	public Integer getTotalCount() {
+		return totalCount;
+	}
+
+	public void setTotalCount(Integer totalCount) {
+		this.totalCount = totalCount;
 	}
 
 	public List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationDtoList() {

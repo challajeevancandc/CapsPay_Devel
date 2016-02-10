@@ -33,9 +33,8 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId,
-			Integer projectEmployeeId, Integer page, Integer startIndex,
-			Integer pageSize, String sortColumn, String sortDirection,
-			String filter) {
+			Integer page, Integer startIndex, Integer pageSize,
+			String sortColumn, String sortDirection, String filter) {
 		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeList");
 
 		if ((sortColumn == null) || (sortColumn.length() < 1)) {
@@ -47,28 +46,23 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 
 		String orderCols = "";
 		if ("firstName".equalsIgnoreCase(sortColumn)) {
-			orderCols = "t2.first_name " + sortDirection
-					+ ", t2.last_name, t2.ssn, t1.project_employee_id";
+			orderCols = " firstName " + sortDirection
+					+ ", lastName, ssn, projectEmployeeId";
 		} else {
 			if ("ssn".equalsIgnoreCase(sortColumn)) {
-				orderCols = "t2.ssn " + sortDirection + ", t2.last_name, t2.first_name, t1.project_employee_id";
+				orderCols = "ssn " + sortDirection + ", lastName, firstName, projectEmployeeId";
 			} else {
-				orderCols = "t2.last_name " + sortDirection + ", t2.first_name, t2.ssn, t1.project_employee_id";
+				orderCols = "lastName " + sortDirection + ", firstName, ssn, projectEmployeeId";
 			}
 		}
 
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
-		params.put("projectEmployeeId", projectEmployeeId);
 		params.put("startIndex", startIndex);
+		params.put("pageSize", pageSize);
 		params.put("orderCols", orderCols);
+		params.put("filter", filter);
 		return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeList", params);
-	}
-
-	@Override
-	public Integer getTotalProjectEmployee(Integer projectId) {
-		logger.info("ProjectEmployeeDaoImpl -> getTotalProjectEmployee");
-		return sessionTemplate.selectOne("projectEmployeeSqlMap.getTotalProjectEmployee", projectId);
 	}
 
 	@Override
