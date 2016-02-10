@@ -65,7 +65,7 @@ AS
       ALTER TABLE #tmp_results
         ADD id INT IDENTITY;
 
-      SET @Sql = 'Insert INTO #tmp_results SELECT * FROM   #tmp_pre_results ORDER BY '
+      SET @Sql = 'Insert INTO #tmp_results SELECT * FROM   #tmp_pre_results'+@P_Filter+' ORDER BY '
                  + isnull(@P_Order_By, 'Userid') + ' Offset '
                  + CONVERT(VARCHAR, @P_Offset)
                  + ' Rows FETCH Next '
