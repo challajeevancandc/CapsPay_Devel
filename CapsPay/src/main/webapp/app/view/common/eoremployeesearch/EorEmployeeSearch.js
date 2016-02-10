@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			store : '{eorEmpolyeeSearchList}'
 		},
 		listeners : {
-			itemdblclick : 'onEmployeeSelect'
+			itemdblclick : 'onGridRecordSelect'
 		},
 	 dockedItems: [{
 	        xtype: 'pagingtoolbar',

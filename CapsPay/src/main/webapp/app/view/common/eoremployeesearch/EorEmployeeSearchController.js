@@ -49,10 +49,11 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 		}
 	},
 
-	onEmployeeSelect : function(view, selectedRecord, item, index, event) {
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
 			me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+			me.parentViewController.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 			// close the window
 			me.getView().destroy();
 		}

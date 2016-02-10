@@ -58,16 +58,16 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					columnWidth : .50,
 					xtype : 'combo',
 					selectOnFocus : true,
-					valueField : 'empSearch',
-					displayField : 'empSearchParam',
+					valueField : 'searchType',
+					displayField : 'searchBy',
 					reference : 'empSearchCmb',
 					value : 'SSN',
 					queryMode : 'local',
 					forceSelection : true,
 					bind : {
-						store : '{empSearchComboList}'
+						store : '{eorEmployeeSearchComboList}'
 					},
-					name : 'ssn',
+					name : '',
 					listeners : {
 						select : 'onEmpSearchComboSelect'
 					}
@@ -78,8 +78,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					reference : 'txtSSN',
 					width : '100%',
 					maxWidth : 100,
-					name : '',
-					plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ]
+					name : 'ssn',
+					plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ],
+					listeners : {
+						specialkey : 'onEnterKeyPressed'
+					}
 				}, {
 					columnWidth : .20,
 					xtype : 'textfield',
@@ -88,7 +91,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					hidden : true,
 					width : '100%',
 					maxWidth : 100,
-					name : ''
+					name : '',
+					listeners : {
+						specialkey : 'onEnterKeyPressed'
+					}
 				}, {
 					columnWidth : .20,
 					xtype : 'textfield',
@@ -97,13 +103,24 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					hidden : true,
 					width : '100%',
 					maxWidth : 100,
-					name : ''
+					name : '',
+					listeners : {
+						specialkey : 'onEnterKeyPressed'
+					}
 				} ]
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Blank',
 				margin : '-5 0 0 0',
 				style : 'visibility:hidden;'
+			},
+			{
+				xtype : 'hiddenfield',
+				margin : '0 0 0 10',
+				reference : 'txtEorEmployeeId',
+				width : '100%',
+				maxWidth : 100,
+				name : 'eorEmployeeId',
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -532,7 +549,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			text : 'Agent',
 			dataIndex : 'agentNumber',
 			hidden : true,
-			hidden : true,
 			minWidth : 50
 		}, {
 			text : 'Invoice Number',
@@ -542,7 +558,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		}, {
 			text : 'Check Number',
 			dataIndex : 'checkNumber',
-			hidden : true,
 			hidden : true,
 			minWidth : 80
 		}, {
