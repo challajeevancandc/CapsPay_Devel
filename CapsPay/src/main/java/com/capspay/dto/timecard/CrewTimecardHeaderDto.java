@@ -12,15 +12,25 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private String startOfWeek;
 
+	private Integer locationId;
+	
+	private Integer projectLocationId;
+	
 	private String workLocation;
 
+	private Integer unionLocalId;
+	
 	private String unionLocal;
+	
+	private Integer occupationId;
 
 	private String jobTitle;
 
 	private String taxFrequency;
 
-	private String cpjn;
+	private Integer clientProductionJobNumberId;
+	
+	private String clientProductionJobNumber;
 
 	private BigDecimal negotiationRate;
 
@@ -28,11 +38,108 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private BigDecimal guaranteeHours;
 	
-	private Integer guaranteeDays;
-
+	private BigDecimal hourlyPayRate;
+	
 	private Integer isPayPremiumOt;
 	
+	private BigDecimal scaleOtRate;
+	
+	private Integer guaranteeDays;
+	
+	private Integer isAllowPartialWorkWeek;
+	
+	private Integer isCfwtExempt;
+	
+	private Integer isSickTimeAccrual;
+    
+    private Integer hireLocationId;
+    
+    private BigDecimal dayOverride;
+    
+    //Default batch Information
+    private Long batchId;
+    
+    private String batchStatus ;
+    
+    private String workStartDate;
+    
+    private String timecardSOW;
+    
+    private String defaultWorkZone;
+    
+    private Integer isAllowWalkingMeals;
+    
+    private Integer isSuppressRegPay;
+    
+    private Integer isTravelAtOTPremRate;
+    
+    private Integer isDefaultOnProd;
+	
+	private Integer isWaiveMp;
+	
+	private Integer isIgnorePremiumOT;
+	
+	private Integer isAllowPremiumOT;
+	
+	private String contractType ;
+	
+	private String amDepartment;
+	
+	private Integer isOptionToWaiveMp;
+	
+	private Integer isForceToZeroScale;
+	
+	private Integer isUnlockCommOccPayRates;
+	
+	private Integer isUseCostcodeMapping;
+	    
+   //Tracking keys information
+    
+    private String tk1Value;
+
+	private String tk2Value;
+
+	private String tk3Value;
+
+	private String tk4Value;
+
+	private String tk5Value;
+
+	private String tk6Value;
+
+	private String tk7Value;
+
+	private String tk8Value;
+
+	private String tk9Value;
+
+	private String tk10Value;
+	
+	//Employee information
+    
+	private String ssn;
+	    
+	private String lastName;
+	    
+	private String firstName;
+	
+    private String fullAddress;
+    
+    private String employeeTypeName;
+    
+    private String corporationName;
+    
+    private String message;
+	
 	private List<TimecardDayDto> timecardDayList;
+
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
 
 	public String getStartOfWeek() {
 		return startOfWeek;
@@ -40,6 +147,22 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setStartOfWeek(String startOfWeek) {
 		this.startOfWeek = startOfWeek;
+	}
+
+	public Integer getLocationId() {
+		return locationId;
+	}
+
+	public void setLocationId(Integer locationId) {
+		this.locationId = locationId;
+	}
+
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
 	}
 
 	public String getWorkLocation() {
@@ -50,12 +173,28 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.workLocation = workLocation;
 	}
 
+	public Integer getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(Integer unionLocalId) {
+		this.unionLocalId = unionLocalId;
+	}
+
 	public String getUnionLocal() {
 		return unionLocal;
 	}
 
 	public void setUnionLocal(String unionLocal) {
 		this.unionLocal = unionLocal;
+	}
+
+	public Integer getOccupationId() {
+		return occupationId;
+	}
+
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
 	}
 
 	public String getJobTitle() {
@@ -74,12 +213,20 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.taxFrequency = taxFrequency;
 	}
 
-	public String getCpjn() {
-		return cpjn;
+	public Integer getClientProductionJobNumberId() {
+		return clientProductionJobNumberId;
 	}
 
-	public void setCpjn(String cpjn) {
-		this.cpjn = cpjn;
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
+		this.clientProductionJobNumberId = clientProductionJobNumberId;
+	}
+
+	public String getClientProductionJobNumber() {
+		return clientProductionJobNumber;
+	}
+
+	public void setClientProductionJobNumber(String clientProductionJobNumber) {
+		this.clientProductionJobNumber = clientProductionJobNumber;
 	}
 
 	public BigDecimal getNegotiationRate() {
@@ -102,8 +249,16 @@ public class CrewTimecardHeaderDto implements Serializable {
 		return guaranteeHours;
 	}
 
-	public void setGuaranteeHours(BigDecimal guaranteedHours) {
-		this.guaranteeHours = guaranteedHours;
+	public void setGuaranteeHours(BigDecimal guaranteeHours) {
+		this.guaranteeHours = guaranteeHours;
+	}
+
+	public BigDecimal getHourlyPayRate() {
+		return hourlyPayRate;
+	}
+
+	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
+		this.hourlyPayRate = hourlyPayRate;
 	}
 
 	public Integer getIsPayPremiumOt() {
@@ -114,12 +269,12 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.isPayPremiumOt = isPayPremiumOt;
 	}
 
-	public List<TimecardDayDto> getTimecardDayList() {
-		return timecardDayList;
+	public BigDecimal getScaleOtRate() {
+		return scaleOtRate;
 	}
 
-	public void setTimecardDayList(List<TimecardDayDto> timecardDayList) {
-		this.timecardDayList = timecardDayList;
+	public void setScaleOtRate(BigDecimal scaleOtRate) {
+		this.scaleOtRate = scaleOtRate;
 	}
 
 	public Integer getGuaranteeDays() {
@@ -130,12 +285,335 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.guaranteeDays = guaranteeDays;
 	}
 
-	public Long getTimecardHeaderId() {
-		return timecardHeaderId;
+	public Integer getIsAllowPartialWorkWeek() {
+		return isAllowPartialWorkWeek;
 	}
 
-	public void setTimecardHeaderId(Long timecardHeaderId) {
-		this.timecardHeaderId = timecardHeaderId;
+	public void setIsAllowPartialWorkWeek(Integer isAllowPartialWorkWeek) {
+		this.isAllowPartialWorkWeek = isAllowPartialWorkWeek;
 	}
 
+	public Integer getIsCfwtExempt() {
+		return isCfwtExempt;
+	}
+
+	public void setIsCfwtExempt(Integer isCfwtExempt) {
+		this.isCfwtExempt = isCfwtExempt;
+	}
+
+	public Integer getIsSickTimeAccrual() {
+		return isSickTimeAccrual;
+	}
+
+	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
+		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+
+	public Integer getHireLocationId() {
+		return hireLocationId;
+	}
+
+	public void setHireLocationId(Integer hireLocationId) {
+		this.hireLocationId = hireLocationId;
+	}
+
+	public BigDecimal getDayOverride() {
+		return dayOverride;
+	}
+
+	public void setDayOverride(BigDecimal dayOverride) {
+		this.dayOverride = dayOverride;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+
+	public String getBatchStatus() {
+		return batchStatus;
+	}
+
+	public void setBatchStatus(String batchStatus) {
+		this.batchStatus = batchStatus;
+	}
+
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+
+	public String getTimecardSOW() {
+		return timecardSOW;
+	}
+
+	public void setTimecardSOW(String timecardSOW) {
+		this.timecardSOW = timecardSOW;
+	}
+
+	public String getDefaultWorkZone() {
+		return defaultWorkZone;
+	}
+
+	public void setDefaultWorkZone(String defaultWorkZone) {
+		this.defaultWorkZone = defaultWorkZone;
+	}
+
+	public Integer getIsAllowWalkingMeals() {
+		return isAllowWalkingMeals;
+	}
+
+	public void setIsAllowWalkingMeals(Integer isAllowWalkingMeals) {
+		this.isAllowWalkingMeals = isAllowWalkingMeals;
+	}
+
+	public Integer getIsSuppressRegPay() {
+		return isSuppressRegPay;
+	}
+
+	public void setIsSuppressRegPay(Integer isSuppressRegPay) {
+		this.isSuppressRegPay = isSuppressRegPay;
+	}
+
+	public Integer getIsTravelAtOTPremRate() {
+		return isTravelAtOTPremRate;
+	}
+
+	public void setIsTravelAtOTPremRate(Integer isTravelAtOTPremRate) {
+		this.isTravelAtOTPremRate = isTravelAtOTPremRate;
+	}
+
+	public Integer getIsDefaultOnProd() {
+		return isDefaultOnProd;
+	}
+
+	public void setIsDefaultOnProd(Integer isDefaultOnProd) {
+		this.isDefaultOnProd = isDefaultOnProd;
+	}
+
+	public Integer getIsWaiveMp() {
+		return isWaiveMp;
+	}
+
+	public void setIsWaiveMp(Integer isWaiveMp) {
+		this.isWaiveMp = isWaiveMp;
+	}
+
+	public Integer getIsIgnorePremiumOT() {
+		return isIgnorePremiumOT;
+	}
+
+	public void setIsIgnorePremiumOT(Integer isIgnorePremiumOT) {
+		this.isIgnorePremiumOT = isIgnorePremiumOT;
+	}
+
+	public Integer getIsAllowPremiumOT() {
+		return isAllowPremiumOT;
+	}
+
+	public void setIsAllowPremiumOT(Integer isAllowPremiumOT) {
+		this.isAllowPremiumOT = isAllowPremiumOT;
+	}
+
+	public String getContractType() {
+		return contractType;
+	}
+
+	public void setContractType(String contractType) {
+		this.contractType = contractType;
+	}
+
+	public String getAmDepartment() {
+		return amDepartment;
+	}
+
+	public void setAmDepartment(String amDepartment) {
+		this.amDepartment = amDepartment;
+	}
+
+	public Integer getIsOptionToWaiveMp() {
+		return isOptionToWaiveMp;
+	}
+
+	public void setIsOptionToWaiveMp(Integer isOptionToWaiveMp) {
+		this.isOptionToWaiveMp = isOptionToWaiveMp;
+	}
+
+	public Integer getIsForceToZeroScale() {
+		return isForceToZeroScale;
+	}
+
+	public void setIsForceToZeroScale(Integer isForceToZeroScale) {
+		this.isForceToZeroScale = isForceToZeroScale;
+	}
+
+	public Integer getIsUnlockCommOccPayRates() {
+		return isUnlockCommOccPayRates;
+	}
+
+	public void setIsUnlockCommOccPayRates(Integer isUnlockCommOccPayRates) {
+		this.isUnlockCommOccPayRates = isUnlockCommOccPayRates;
+	}
+
+	public Integer getIsUseCostcodeMapping() {
+		return isUseCostcodeMapping;
+	}
+
+	public void setIsUseCostcodeMapping(Integer isUseCostcodeMapping) {
+		this.isUseCostcodeMapping = isUseCostcodeMapping;
+	}
+
+	public String getTk1Value() {
+		return tk1Value;
+	}
+
+	public void setTk1Value(String tk1Value) {
+		this.tk1Value = tk1Value;
+	}
+
+	public String getTk2Value() {
+		return tk2Value;
+	}
+
+	public void setTk2Value(String tk2Value) {
+		this.tk2Value = tk2Value;
+	}
+
+	public String getTk3Value() {
+		return tk3Value;
+	}
+
+	public void setTk3Value(String tk3Value) {
+		this.tk3Value = tk3Value;
+	}
+
+	public String getTk4Value() {
+		return tk4Value;
+	}
+
+	public void setTk4Value(String tk4Value) {
+		this.tk4Value = tk4Value;
+	}
+
+	public String getTk5Value() {
+		return tk5Value;
+	}
+
+	public void setTk5Value(String tk5Value) {
+		this.tk5Value = tk5Value;
+	}
+
+	public String getTk6Value() {
+		return tk6Value;
+	}
+
+	public void setTk6Value(String tk6Value) {
+		this.tk6Value = tk6Value;
+	}
+
+	public String getTk7Value() {
+		return tk7Value;
+	}
+
+	public void setTk7Value(String tk7Value) {
+		this.tk7Value = tk7Value;
+	}
+
+	public String getTk8Value() {
+		return tk8Value;
+	}
+
+	public void setTk8Value(String tk8Value) {
+		this.tk8Value = tk8Value;
+	}
+
+	public String getTk9Value() {
+		return tk9Value;
+	}
+
+	public void setTk9Value(String tk9Value) {
+		this.tk9Value = tk9Value;
+	}
+
+	public String getTk10Value() {
+		return tk10Value;
+	}
+
+	public void setTk10Value(String tk10Value) {
+		this.tk10Value = tk10Value;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getFullAddress() {
+		return fullAddress;
+	}
+
+	public void setFullAddress(String fullAddress) {
+		this.fullAddress = fullAddress;
+	}
+
+	public String getEmployeeTypeName() {
+		return employeeTypeName;
+	}
+
+	public void setEmployeeTypeName(String employeeTypeName) {
+		this.employeeTypeName = employeeTypeName;
+	}
+
+	public String getCorporationName() {
+		return corporationName;
+	}
+
+	public void setCorporationName(String corporationName) {
+		this.corporationName = corporationName;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
+
+	public List<TimecardDayDto> getTimecardDayList() {
+		return timecardDayList;
+	}
+
+	public void setTimecardDayList(List<TimecardDayDto> timecardDayList) {
+		this.timecardDayList = timecardDayList;
+	}
+
+	
+	
+	
 }

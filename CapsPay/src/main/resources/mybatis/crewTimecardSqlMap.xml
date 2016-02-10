@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="crewTimecardSqlMap">
+    
+    <select id="getCrewTimecardDefaultsSettingBySsn" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimecardHeaderDto">
+		
+    
+    </select>
+    
+    <select id="getCrewTimecardDefaultsSettingByBatchId" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.CrewTimecardHeaderDto">
+    
+		SELECT  pb.Is_Use_French_Hours AS isUseFrenchHours ,
+		        pb.French_Hours_Day_1 AS frenchHoursDay1 ,
+		        pb.French_Hours_Day_2 AS frenchHoursDay2 ,
+		        pb.French_Hours_Day_3 AS frenchHoursDay3 ,
+		        pb.French_Hours_Day_4 AS frenchHoursDay4 ,
+		        pb.French_Hours_Day_5 AS frenchHoursDay5 ,
+		        pb.French_Hours_Day_6 AS frenchHoursDay6 ,
+		        pb.French_Hours_Day_7 AS frenchHoursDay7 ,
+		        pb.Is_Allow_Walking_Meals AS isAllowWalkingMeals ,
+		        pb.Is_Suppress_Reg_Pay AS isSuppressRegPay ,
+		        pb.Default_Work_Zone AS defaultWorkZone ,
+		        pb.Is_Travel_At_Ot_Prem_Rate AS isTravelAtOTPremRate ,
+		        CASE WHEN cl_type.Client_Type = 'COMMERCIAL' THEN '0'
+		             ELSE pb.Is_Waive_Mp
+		        END AS isWaiveMp ,
+		        pb.Is_Ignore_Premium_Ot AS isIgnorePremiumOT ,
+		        pb.Is_Allow_Premium_Ot AS isAllowPremiumOT ,
+		        pb.Work_Start_Date AS workStartDate ,
+		        pb.Work_Start_Date AS startOfWeek ,
+		        pb.Batch_Status AS batchStatus ,
+		        CASE WHEN COALESCE(pb.Due_Date, FORMAT(GETDATE(), 'yyyy-MM-dd')) >= FORMAT(GETDATE(),'yyyy-MM-dd')
+		             THEN COALESCE(pb.Due_Date, FORMAT(GETDATE(), 'yyyy-MM-dd'))
+		             ELSE FORMAT(GETDATE(), 'yyyy-MM-dd')
+		        END AS dueDate ,
+		        proj.Start_Of_Producers_Week AS startOfProducersWeek ,
+		        proj.Project_Id AS projectId ,
+		        proj.Proj_Name AS projectName ,
+		        cont_type.Contract_Type AS contractType ,
+		        COALESCE(proj_cat.Project_Category, '') AS projectCategory ,
+		        COALESCE(proj_spr.Project_Special_Rule, '') AS projectSpecialRule ,
+		        dept.Department_Name AS amDepartment ,
+		        budget.Budget_Type AS budget ,
+		        proj.Client_Id AS clientId ,
+		        CASE WHEN cl_type.Client_Type = 'COMMERCIAL' THEN '0'
+		             ELSE proj.Is_Option_To_Waive_Mp
+		        END AS isOptionToWaiveMp ,
+		        proj.Is_Force_Zero_Scale AS isForceToZeroScale ,
+		                --Cl.calc_fringes AS Clientcalcfringes,
+		        cl.Is_Calc_Taxes AS isClientTaxCalculated ,
+		        COALESCE(cl.Is_Unlock_Comm_Occ_Pay_Rates, 0) AS isUnlockCommOccPayRates ,
+		        cl.Time_Card_Sow AS timecardSOW ,
+		                --Cl.incl_gold_hrs_in_weekly_gty AS Inclgoldhrsinweeklyqty,
+		        cl.Is_Use_Costcode_Mapping AS useCostcodeMapping ,
+		        cl.Ignore_Premium_Ot AS payPremiumOtType ,
+		        COALESCE(cl.Is_Auto_Timecard_Refresh, 0) AS isAutoTimecardRefresh ,
+		        pb.Location_Id AS locationId ,
+		        pb.Project_Location_Id AS projectlocationId ,
+		        COALESCE(loc.Loc_Name, '') AS worklocation ,
+		        COALESCE(loc.Loc_State, '') AS workstate ,
+		       <!--  COALESCE(tks.Set_Name, '') AS Setname ,
+		        COALESCE(tks.Tk1_Name, '') AS Tk1name ,
+		        COALESCE(tks.Is_Tk1_Allow, '0') AS Tk1allow ,
+		        COALESCE(tks.Is_Tk1_Req, '0') AS Tk1req ,
+		        COALESCE(tks.Tk2_Name, '') AS Tk2name ,
+		        COALESCE(tks.Is_Tk2_Allow, '0') AS Tk2allow ,
+		        COALESCE(tks.Is_Tk2_Req, '0') AS Tk2req ,
+		        COALESCE(tks.Tk3_Name, '') AS Tk3name ,
+		        COALESCE(tks.Is_Tk3_Allow, '0') AS Tk3allow ,
+		        COALESCE(tks.Is_Tk3_Req, '0') AS Tk3req ,
+		        COALESCE(tks.Tk4_Name, '') AS Tk4name ,
+		        COALESCE(tks.Is_Tk4_Allow, '0') AS Tk4allow ,
+		        COALESCE(tks.Is_Tk4_Req, '0') AS Tk4req ,
+		        COALESCE(tks.Tk5_Name, '') AS Tk5name ,
+		        COALESCE(tks.Is_Tk5_Allow, '0') AS Tk5allow ,
+		        COALESCE(tks.Is_Tk5_Req, '0') AS Tk5req ,
+		        COALESCE(tks.Tk6_Name, '') AS Tk6name ,
+		        COALESCE(tks.Is_Tk6_Allow, '0') AS Tk6allow ,
+		        COALESCE(tks.Is_Tk6_Req, '0') AS Tk6req ,
+		        COALESCE(tks.Tk7_Name, '') AS Tk7name ,
+		        COALESCE(tks.Is_Tk7_Allow, '0') AS Tk7allow ,
+		        COALESCE(tks.Is_Tk7_Req, '0') AS Tk7req ,
+		        COALESCE(tks.Tk8_Name, '') AS Tk8name ,
+		        COALESCE(tks.Is_Tk8_Allow, '0') AS Tk8allow ,
+		        COALESCE(tks.Is_Tk8_Req, '0') AS Tk8req ,
+		        COALESCE(tks.Tk9_Name, '') AS Tk9name ,
+		        COALESCE(tks.Is_Tk9_Allow, '0') AS Tk9allow ,
+		        COALESCE(tks.Is_Tk9_Req, '0') AS Tk9req ,
+		        COALESCE(tks.Tk10_Name, '') AS Tk10name ,
+		        COALESCE(tks.Is_Tk10_Allow, '0') AS Tk10allow ,
+		        COALESCE(tks.Is_Tk10_Req, '0') AS Tk10req , -->
+			   pb.is_cfwt_exempt AS isCfwtExempt,
+			   proj.is_sick_time_accrual AS isSickTimeAccrual,
+		        Is_Etc_Batch AS isEtcBatch ,
+		        CASE WHEN proj.Start_Of_Producers_Week IS NOT NULL THEN 1
+		             ELSE 0
+		        END AS isProducersWeek
+		FROM    CapsPay.Pa_Batch pb WITH ( NOLOCK )
+		        INNER JOIN CapsPay.Su_Location loc WITH ( NOLOCK ) ON pb.Location_Id = loc.Location_Id AND loc.Is_Deleted = 0
+		        INNER JOIN CapsPay.Cl_Project proj WITH ( NOLOCK ) ON pb.Project_Id = proj.Project_Id AND proj.Is_Deleted = 0
+		        INNER JOIN CapsPay.Cl_Client cl WITH ( NOLOCK ) ON proj.Client_Id = cl.Client_Id AND cl.Is_Deleted = 0
+		        INNER JOIN CapsPay.Cl_Client_Type cl_type ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted = 0
+		        <!-- INNER JOIN CapsPay.Su_Tracking_Key_Set tks WITH ( NOLOCK ) ON proj.Tracking_Key_Set_Id = tks.Tracking_Key_Set_Id AND tks.Is_Deleted = 0 -->
+		        LEFT OUTER JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.Contract_Type_Id = proj.Contract_Type_Id AND cont_type.Is_Deleted = 0
+		        LEFT OUTER JOIN CapsPay.Cl_Project_Category proj_cat ON proj_cat.Project_Category_Id = proj.Project_Category_Id AND proj_cat.Is_Deleted = 0
+		        LEFT OUTER JOIN CapsPay.Cl_Project_Special_Rule proj_spr ON proj_spr.Project_Special_Rule_Id = pb.Project_Special_Rule_Id
+		        LEFT OUTER JOIN CapsPay.Cl_Department dept ON dept.Department_Id = proj.Department_Id AND dept.Is_Deleted = 0
+		        LEFT OUTER JOIN CapsPay.Cl_Budget_Type budget ON budget.Budget_Type_Id = proj.Budget_Type_Id AND budget.Is_Deleted = 0
+		WHERE   pb.Is_Deleted = 0
+		        AND pb.Batch_Id = #{batchId};
+    </select>
+            
+     <select id="getCrewTimecardFromBatch" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimecardDto">
+     
+		SELECT  tch.batch_id AS batchId,
+		        tch.project_employee_id AS projectEmployeeId,
+		        tch.occupation_id AS occupationId,
+		        tch.timecard_header_id AS timecardHeaderId,
+		        tcha.timecard_header_adjustment_id AS timecardHeaderAdjustmentId,
+		        tcha.is_negative_adjustment AS isNegativeAdjustment,
+		        tcha.is_adjust_billing AS isAdjustBilling,
+		        tcha.is_adjust_eor AS isAdjustEOR,
+		        tcha.is_void_check AS isVoidCheck,
+		        tcha.is_adjust_orig_geocode AS isAdjustOrigGeocode,
+		        tcha.is_adjust_pending_eor_tax AS isAdjustPendingEORTax,
+		        tch.resident_geocode AS residentGeocode,
+		        tch.work_period_d AS workPeriodDay,
+		        tch.work_period_w AS workPeriodWeek,
+		        tch.work_period_bw AS workPeriodByWeek,
+		        tch.work_period_sm AS workPeriodSemiMonth,
+		        tch.work_period_m AS workPeriodMonth,
+		        tch.work_period_q AS workPeriodQuarter,
+		        tch.work_period_sa AS workPeriodSemiAnnual,
+		        tch.work_period_a AS workPeriodAnnual,
+		        tch.check_memo AS checkMemo,
+		        IIF(emp_type.employee_type = 'CORP', 1, 0) AS isCorp,
+		        eor.employee_type_id AS employeeTypeId,
+		        tch.is_flagged AS isFlagged,
+		        tch.is_deleted AS deleted,
+		        tch.update_count AS updateCount,
+		        tch.updated_on AS updateDatetime,
+		        tch.updated_by AS updateUser,
+		        ssu.user_id AS userId,
+		        tch.is_cfwt_exempt AS isCfwtExempt,
+		        tch.is_sick_time_accrual AS isSickTimeAccrual
+		FROM    CapsPay.tc_timecard_header tch
+		        INNER JOIN CapsPay.em_project_employee epe ON tch.project_employee_id = epe.project_employee_id
+		                                                      AND epe.is_deleted = 0
+		        INNER JOIN CapsPay.em_employee eme ON epe.employee_id = eme.employee_id
+		                                              AND eme.is_deleted = 0
+		        INNER JOIN CapsPay.eo_eor_employee eor ON eor.eor_employee_id = eme.eor_employee_id
+		        INNER JOIN CapsPay.pa_batch pb ON tch.batch_id = pb.batch_id
+		                                          AND pb.is_deleted = 0
+		        LEFT JOIN CapsPay.sys_security_user ssu ON ssu.security_user_id = tch.updated_by
+		        LEFT JOIN CapsPay.tc_timecard_header_adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
+		        LEFT JOIN CapsPay.Aa_Employee_Type emp_type ON emp_type.Employee_Type_Id = eor.Employee_Type_Id
+		WHERE   tch.batch_id = #{batchId}
+<!-- 		        AND ( eme.last_name ${sign} #{lastName}
+		              OR ( eme.last_name = #{lastName} AND eme.first_name ${sign} #{firstName})
+		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn ${sign} #{ssn} )   
+		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn}
+				    AND ISNULL(tch.Start_Of_Week, pb.work_start_date) ${sign} #{startOfWeek})
+		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn}
+				    AND COALESCE(tch.start_of_week, pb.work_start_date) = #{startOfWeek} AND tch.timecard_header_id ${sign} #{timecardHeaderId})) -->
+				    AND tch.timecard_header_id ${sign} #{timecardHeaderId}
+		        AND tch.is_deleted = 0
+		        AND tch.timecard_type_id = 5
+		        AND tcha.is_negative_adjustment = 0
+		ORDER BY tch.timecard_header_id
+		<!-- eme.last_name,
+		        eme.first_name,
+		        eme.ssn,
+		        COALESCE(tch.start_of_week, pb.work_start_date) -->
+		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY     
+		
+     </select>
+     
+     <select id="getProjectEmployeeDetail" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
+		
+		SELECT TOP 1
+		        proj_emp.project_employee_id AS idProjectEmployee,
+		        proj_emp.project_id AS idProject,
+		        proj_emp.employee_id AS idEmployee,
+		        proj_emp.contract_id AS idContract,
+		        proj_emp.union_contract_id AS idUnionContract,
+		        proj_emp.schedule_id AS idSchedule,
+		        proj_emp.hire_location_id AS idUnionJurisdiction,
+		        proj_emp.wcomp_type_code AS wcompTypeCode,
+		        proj_emp.is_on_producer_week AS onProducerWeek,
+		        proj_emp.is_overtime_exempt AS overtimeExempt,
+		        proj_emp.is_restrict_to_8_per_day AS restrictTo8PerDay,
+		        proj_emp.is_allow_pay_below_scale AS allowPayBelowScale,
+		        proj_emp.accrual_paid_unworked_hol AS accrualPaidUnworkedHol,
+		        dept.department_name AS amDept,
+		        proj_emp.card_number AS cardNumber,
+		        proj_emp.is_active AS isActive,
+		        proj_emp.is_pay_expense_sep_check AS isPayExpenseSepCheck,
+		        proj_emp.is_deleted AS deleted,
+		        proj_emp.update_count AS updateCount,
+		        proj_emp.updated_on AS updateDatetime,
+		        proj_emp.updated_by AS updateUser
+		FROM    CapsPay.em_project_employee proj_emp
+		        LEFT OUTER JOIN CapsPay.cl_department dept ON dept.department_id = proj_emp.department_id
+		WHERE   proj_emp.is_deleted = 0
+		        AND proj_emp.schedule_id = #{contractUnionScheduleId}
+		        AND proj_emp.union_contract_id = #{contractUnionId}
+		        AND proj_emp.employee_id = #{employeeId}
+		        AND proj_emp.project_id = #{projectId}
+		ORDER BY proj_emp.project_employee_id;
+		     
+     </select>
+     
+     <select id="getOccupationDetail" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeOccupationDto">
+		SELECT TOP 1
+		        occ.occupation_id AS projectEmployeeOccupationId,
+		        occ.project_employee_id AS projectEmployeeId,
+		        occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
+		        occ.effective_date AS effectiveDate,
+		        occ.pay_rate AS payRate,
+		        occ.distant_pay_rate AS distantPayRate,
+		        occ.rate_units AS rateUnits,
+		        occ.hourly_pay_rate AS hourlyPayRate,
+		        occ.distant_hourly_pay_rate AS distantHourlyPayRate,
+		        occ.is_pay_premium_ot AS isPayPremiumOT,
+		        occ.ot_premium_based_on AS payPremiumOTBasedOn,
+		        occ.distant_ot_premium_based_on AS distantPayPremiumOTBasedOn,
+		        occ.hourly_ot_rate AS hourlyOTRate,
+		        occ.distant_hourly_ot_rate AS distantHourlyOTRate,
+		        occ.min_call_hrs AS minimumCallHours,
+		        occ.guarantee_hours AS guaranteeHours,
+		        occ.distant_guarantee_hours AS distantGuaranteeHours,
+		        occ.guarantee_days AS guaranteeDays,
+		        occ.distant_guarantee_days AS distantGuaranteeDays,
+		        occ.prod_fee AS productionFee,
+		        occ.distant_prod_fee AS distantProductionFee,
+		        occ.prod_fee_cap AS productionFeeCap,
+		        occ.distant_prod_fee_cap AS distantProductionFeeCap,
+		        occ.prod_fee_units AS productionFeeUnits,
+		        occ.tk1_default AS tK1Default,
+		        occ.tk2_default AS tK2Default,
+		        occ.tk3_default AS tK3Default,
+		        occ.tk4_default AS tK4Default,
+		        occ.tk5_default AS tK5Default,
+		        occ.tk6_default AS tK6Default,
+		        occ.tk7_default AS tK7Default,
+		        occ.tk8_default AS tK8Default,
+		        occ.tk9_default AS tK9Default,
+		        occ.tk10_default AS tK10Default,
+		        occ.distant_tk1_default AS distantTK1Default,
+		        occ.distant_tk2_default AS distantTK2Default,
+		        occ.distant_tk3_default AS distantTK3Default,
+		        occ.distant_tk4_default AS distantTK4Default,
+		        occ.distant_tk5_default AS distantTK5Default,
+		        occ.distant_tk6_default AS distantTK6Default,
+		        occ.distant_tk7_default AS distantTK7Default,
+		        occ.distant_tk8_default AS distantTK8Default,
+		        occ.distant_tk9_default AS distantTK9Default,
+		        occ.distant_tk10_default AS distantTK10Default,
+		        occ.is_deleted AS deleted,
+		        occ.update_count AS updateCount,
+		        occ.updated_on AS updateDatetime,
+		        occ.updated_by AS updateUser
+		FROM    CapsPay.em_occupation occ
+		        LEFT JOIN CapsPay.sys_security_user usr ON usr.security_user_id = occ.updated_by
+		WHERE   occ.is_deleted = 0
+		        AND occ.project_employee_id = #{projectEmployeeId}
+		        AND occ.schedule_occupation_id = #{contractUnionScheduleOccupationId}
+		        AND <![CDATA[occ.effective_date < GETDATE()]]>
+		ORDER BY occ.effective_date DESC; 
+     </select>
+     
+
+    
+    </mapper>
