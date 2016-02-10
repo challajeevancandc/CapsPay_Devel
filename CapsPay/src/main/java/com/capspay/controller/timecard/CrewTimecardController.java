@@ -1,0 +1,102 @@
+package com.capspay.controller.timecard;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.timecard.CrewTimecardDto;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.service.timecard.CrewTimecardService;
+
+@RestController
+public class CrewTimecardController extends ErrorHandlingController  {
+
+	private static final Logger logger = LoggerFactory.getLogger(CrewTimecardController.class);
+
+	@Autowired
+	CrewTimecardService crewTimecardService;
+	
+	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET)
+	public @ResponseBody
+	CrewTimecardDto getCrewTimecardHeaderDetail(@RequestParam Long timecardHeaderId) throws Exception {
+		logger.info("CrewTimecardController -> getCrewTimecardHeaderDetail");
+		CrewTimecardDto timecardHeaderDto = new CrewTimecardDto();
+		try {
+			timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId);
+			return timecardHeaderDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/crewTimecardController/saveOrUpdateCrewTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	CrewTimecardDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardDto CrewTimecardDto) throws Exception {
+		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
+		try {
+			CrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(CrewTimecardDto);
+			return CrewTimecardDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/crewTimecardController/getCrewTimecardFromBatch", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody
+	CrewTimecardDto getCrewTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception {
+		logger.info("CrewTimecardController -> getCrewTimecardFromBatch");
+		try {
+			return this.crewTimecardService.getCrewTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/crewTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody
+	CrewTimecardDto recalculateFringes(Integer batchId, Integer timecardHeaderId, String userId , boolean calculateAccruals) throws Exception {
+		logger.info("CrewTimecardController -> recalculateFringes");
+		try {
+			return null;//this.crewTimecardService.recalculateFringes(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/crewTimecardController/getCrewTimecardDefaultsSettingByBatchId", method = RequestMethod.GET)
+	public @ResponseBody
+	CrewTimecardHeaderDto getCrewTimecardDefaultsSettingByBatchId(Long batchId) throws Exception {
+		logger.info("CrewTimecardController -> getCrewTimecardDefaultsSettingByBatchId");
+		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
+		try {
+			crewTimecardDto = this.crewTimecardService.getCrewTimecardDefaultsSettingByBatchId(batchId);
+			return crewTimecardDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/crewTimecardController/getCrewTimecardDefaultsSettingBySsn", method = RequestMethod.GET)
+	public @ResponseBody
+	CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
+		logger.info("CrewTimecardController -> getCrewTimecardDefaultsSettingBySsn");
+		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
+		try {
+			crewTimecardHeaderDto = this.crewTimecardService.getCrewTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
+			return crewTimecardHeaderDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	public void setCrewTimecardService(CrewTimecardService crewTimecardService) {
+		this.crewTimecardService = crewTimecardService;
+	}
+}
