@@ -1,5 +1,6 @@
 package com.capspay.controller.security;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -16,6 +17,7 @@ import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.security.UserService;
+import com.capspay.utils.ResponseList;
 
 /**
  * @author apuppala
@@ -35,9 +37,17 @@ public class UserController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/userController/getUserList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<UserDto> getUserList(Integer isShowClientUser) throws Exception {
+	public ResponseList<List<UserDto>> getUserList(Integer isShowClientUser, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception {
 		logger.info("UserController -> getUserList");
-		return userService.getUserList(isShowClientUser);
+		Integer totalRecords = 0;
+		UserDto userDto = new UserDto();
+		List<UserDto> userList = new ArrayList<UserDto>();
+		userList = userService.getUserList(isShowClientUser, startIndex, pageSize, sortColumn, sortOrder, filter);
+		userDto = userList.get(userList.size() - 1);
+		totalRecords = userDto.getTotalCount();
+		userList.remove(userList.size() - 1);
+		ResponseList<List<UserDto>> responseList =  new ResponseList<List<UserDto>>(userList, totalRecords, true);
+		return responseList;
 	}
 	
 	/**
