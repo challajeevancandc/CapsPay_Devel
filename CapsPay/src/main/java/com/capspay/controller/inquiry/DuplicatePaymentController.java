@@ -23,11 +23,11 @@ public class DuplicatePaymentController {
 	private DuplicatePaymentService duplicatePaymentService;
 	
 	@RequestMapping(value = "/duplicatePaymentController/getDuplicatePaymentList", method = RequestMethod.GET)
-	public @ResponseBody ResponseList<List<DuplicatePaymentDto>> getDuplicatePaymentList(Integer clientId, Integer projectId, Long batchId, Integer isCheckPaymentType, Integer isShowAllBatches, Integer isCheckPerformanceType, Integer isCheckCostCode, Integer isCheckCpjn, Integer isShowAllProjects, String workStartDateFrom, String workStartDateTo, Integer startIndex, Integer pageSize) throws Exception {
+	public @ResponseBody ResponseList<List<DuplicatePaymentDto>> getDuplicatePaymentList(Integer clientId, Integer projectId, Long batchId, Integer isCheckPaymentType, Integer isShowAllBatches, Integer isCheckPerformanceType, Integer isCheckCostCode, Integer isCheckCpjn, Integer isShowAllProjects, String workStartDateFrom, String workStartDateTo, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception {
 		logger.info("DuplicatePaymentController -> getDuplicatePaymentList");
 		DuplicatePaymentDto duplicatePaymentDto = new DuplicatePaymentDto();
 		Integer totalRecords = 0;
-		List<DuplicatePaymentDto> duplicatePaymentList = this.duplicatePaymentService.getDuplicatePaymentList(clientId, projectId, batchId, isCheckPaymentType, isShowAllBatches, isCheckPerformanceType, isCheckCostCode, isCheckCpjn, isShowAllProjects, workStartDateFrom, workStartDateTo, startIndex, pageSize);
+		List<DuplicatePaymentDto> duplicatePaymentList = this.duplicatePaymentService.getDuplicatePaymentList(clientId, projectId, batchId, isCheckPaymentType, isShowAllBatches, isCheckPerformanceType, isCheckCostCode, isCheckCpjn, isShowAllProjects, workStartDateFrom, workStartDateTo, startIndex, pageSize, sortColumn, sortOrder, filter);
 		duplicatePaymentDto = duplicatePaymentList.get(duplicatePaymentList.size() - 1);
 		duplicatePaymentList.remove(duplicatePaymentList.size() - 1);
 		totalRecords = duplicatePaymentDto.getTotalCount();

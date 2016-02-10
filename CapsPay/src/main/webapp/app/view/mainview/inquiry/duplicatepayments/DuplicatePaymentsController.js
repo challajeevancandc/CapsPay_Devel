@@ -8,10 +8,27 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
     alias: 'controller.inquiry-duplicatepayments-viewctrl',
+    
+    initViewModel : function(viewModel) {
+		var me = this;
+		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		if (projectId != undefined && projectId != null && projectId > 0) {
+			me.lookupReference('isShowAllProjectsCb').setValue(false);
+		} else {
+			me.lookupReference('isShowAllProjectsCb').setValue(true);
+		}
+		if (batchId != undefined && batchId != null && batchId > 0) {
+			me.lookupReference('isShowAllBatchesCb').setValue(false);
+		} else {
+			me.lookupReference('isShowAllBatchesCb').setValue(true);
+		}
+    },
     onSearchBtnClick : function(btn) {
 		var me = this;
 		me.fetchDuplicatePaymentList();
 	},
+	
 	fetchDuplicatePaymentList : function() {
 		var me = this;
 		var currentForm = me.lookupReference('duplicatePaymentsForm').getValues();
@@ -48,5 +65,6 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 		me.getStore('duplicatePaymentsList').getProxy().setExtraParams({});
 		me.getStore('duplicatePaymentsList').load();
 		me.lookupReference('duplicatePaymentsForm').reset();
+		me.lookupReference('duplicatePaymentsGrid').clearFilters(true);
 	}	
 });
