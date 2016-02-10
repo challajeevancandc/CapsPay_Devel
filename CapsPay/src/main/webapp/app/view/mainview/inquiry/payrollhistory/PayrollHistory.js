@@ -56,8 +56,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	columnWidth : .02,
 																	xtype : 'combo',
 																	selectOnFocus : true,
-																	valueField : 'empSearch',
-																	displayField : 'empSearchParam',
+																	valueField : 'searchType',
+																	displayField : 'searchBy',
 																	reference : 'empSearchCmb',
 																	value : 'SSN',
 																	queryMode : 'local',
@@ -66,7 +66,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																		minWidth : 300
 																	},
 																	bind : {
-																		store : '{empSearchComboList}'
+																		store : '{eorEmployeeSearchComboList}'
 																	},
 																	name : '',
 																	listeners : {
@@ -94,7 +94,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	hidden : true,
 																	width : '100%',
 																	maxWidth : 100,
-																	name : ''
+																	name : '',
+																	listeners : {
+																		specialkey : 'onEnterKeyPressed'
+																	}
 																},
 																{
 																	columnWidth : .01,
@@ -104,7 +107,18 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	hidden : true,
 																	width : '100%',
 																	maxWidth : 100,
-																	name : ''
+																	name : '',
+																	listeners : {
+																		specialkey : 'onEnterKeyPressed'
+																	}
+																},
+																{
+																	xtype : 'hiddenfield',
+																	margin : '0 0 0 10',
+																	reference : 'txtEorEmployeeId',
+																	width : '100%',
+																	maxWidth : 100,
+																	name : 'eorEmployeeId',
 																} ]
 													},
 													{

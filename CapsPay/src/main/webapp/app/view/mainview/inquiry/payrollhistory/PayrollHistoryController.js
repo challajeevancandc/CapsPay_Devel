@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		if (e.getKey() == e.ENTER) {
 			var currentForm = me.lookupReference('northEmpSearchForm').getValues();
 			var paramsObject = {
-					eorEmployeeId : 663289,
+					eorEmployeeId : currentForm.eorEmployeeId,
 					paySheetId : 0,
 					checkNumber : currentForm.checkNumber,
 					isAllCheckDates : currentForm.isAllCheckDates,
