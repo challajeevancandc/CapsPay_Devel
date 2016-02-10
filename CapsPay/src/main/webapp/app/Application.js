@@ -52,6 +52,7 @@ Ext.define('CapsPay.Application', {
 				 'CapsPay.view.main.Main',
 				 'CapsPay.view.common.note.NoteWindow',
 				 'CapsPay.view.common.signatory.SignatorySearchWindow',
+				 
 				/*common field used */
 				'Ext.form.field.Date',
 				'Ext.form.field.Checkbox',
@@ -227,6 +228,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
               /*EOR*/
               'CapsPay.view.mainview.eor.eoremployee.EorEmployee',
+              'CapsPay.view.common.eoremployeesearch.EorEmployeeSearch',
               'CapsPay.view.mainview.eor.consolidate.Consolidate',
               'CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
               'CapsPay.view.mainview.eor.invoicing.Invoice',
