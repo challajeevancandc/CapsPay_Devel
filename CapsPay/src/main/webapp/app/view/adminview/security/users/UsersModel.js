@@ -41,19 +41,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 					totalProperty : 'total'
 				}
 			}
-		/*
-			model : 'CapsPay.model.security.User',
-			autoLoad : true,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'userController/getUserList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		*/},
+		},
 		assignedRoleListBasedUponUser : {
 			model : 'CapsPay.model.security.Role',
 			autoLoad : true,

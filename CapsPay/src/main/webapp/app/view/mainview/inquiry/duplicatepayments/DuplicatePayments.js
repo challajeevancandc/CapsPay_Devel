@@ -67,7 +67,8 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments',
 								uncheckedValue : 0,
 								fieldLabel : 'All Batches',
 								checked : true,
-								name : 'isShowAllBatches'
+								name : 'isShowAllBatches',
+								reference : 'isShowAllBatchesCb'
 							}, {
 								xtype : 'checkbox',
 								width : '20%',
@@ -116,7 +117,8 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments',
 								uncheckedValue : 0,
 								checked : true,
 								fieldLabel : 'All Projects',
-								name : 'isShowAllProjects'
+								name : 'isShowAllProjects',
+								reference : 'isShowAllProjectsCb'
 							}, {
 								xtype : 'datefield',
 								fieldLabel : 'From',

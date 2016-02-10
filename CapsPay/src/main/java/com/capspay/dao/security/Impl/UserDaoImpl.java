@@ -21,6 +21,7 @@ import com.capspay.model.security.SecurityUserHistory;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 import com.capspay.service.security.impl.UserServiceImpl;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * @author apuppala
@@ -50,7 +51,7 @@ public class UserDaoImpl implements UserDao {
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);
 		params.put("orderParams", orderParams);
-		params.put("filter", filter == null ? "" : filter);
+		params.put("filter", filter == null ? ApplicationConstants.EMPTY_STRING : filter);
 		
 		return sessionTemplate.selectList("userSqlMap.getUserList", params);
 	}

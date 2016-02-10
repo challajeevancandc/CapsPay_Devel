@@ -1,4 +1,6 @@
-/****** Object:  StoredProcedure [CapsPay].[usp_duplicate_payments_inquiry_list]    Script Date: 2/2/2016 7:55:15 PM ******/
+DROP PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list]
+GO
+
 SET ANSI_NULLS ON
 GO
 
@@ -6,9 +8,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-
-
-ALTER PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list] (@p_client_id                 INT,
+CREATE PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list] (@p_client_id                 INT,
                                                                   @p_project_id                INT,
                                                                   @p_batch_id                  BIGINT,
                                                                   @p_is_check_payment_type     INT,
@@ -18,8 +18,10 @@ ALTER PROCEDURE [CapsPay].[usp_duplicate_payments_inquiry_list] (@p_client_id   
                                                                   @p_is_check_cpjn             BIT,
                                                                   @p_show_all_projects         BIT,
                                                                   @p_work_start_date_from      DATE,
-                                                                  @p_work_start_date_to        DATE,
-                                                                  @p_pageoffset                SMALLINT,
+                                                                  @p_work_start_date_to        DATE,                                                                  
+													 @P_Filter				VARCHAR(250),
+													 @P_Order_By				VARCHAR(100),
+													 @P_Offset                 SMALLINT,
                                                                   @p_PageLimit                 SMALLINT)
 AS
   BEGIN
@@ -27,6 +29,7 @@ AS
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       BEGIN TRY
+	 DECLARE @Sql NVARCHAR(4000);
           WITH dpk_pmt_keys(timecard_gross_id, timecard_header_id, timecard_day_id, eor_employee_id, project_id, client_id, pay_type_id, work_start_date, occ_code, tk1_val, client_prod_job_num_id)
                AS (SELECT     tcg.timecard_gross_id,
                               tch.timecard_header_id,
@@ -87,7 +90,7 @@ AS
                            pb.batch_status AS batchStatus,
                            NULL AS totalCount,																
                            '01-details' AS detailType															
-          INTO             #tmp_pre_result																	
+          INTO             #tmp_pre_results																	
           FROM             CapsPay.tc_timecard_header tch
           INNER JOIN       CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                           AND tcd.is_deleted = 0
@@ -129,43 +132,37 @@ AS
                            AND (@p_is_check_performance_type = 0
                                  OR sched_occ.occ_code = dpk.occ_code)
 
-          SELECT *
-          INTO   #tmp_result
-          FROM   #tmp_pre_result
-          ORDER            BY
-                    lastName,
-                    firstName,
-                    workStartDate,
-                    batchId OFFSET @p_pageoffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
+                SELECT TOP 0
+                *
+        INTO    #tmp_results
+        FROM    #tmp_pre_results;
 
-          INSERT INTO #tmp_result
-          SELECT ''	  AS lastName,
-                 ''	  AS firstName,
-                 ''	  AS ssn,
-                 NULL AS projectName,
-                 NULL AS batchId,
-                 NULL AS workStartDate,
-                 '' AS performanceType,
-                 NULL AS paymentType,
-                 NULL AS costCode,
-                 NULL AS clientProjectJobNumber,
-                 NULL AS payUnits,
-                 NULL AS payRate,
-                 NULL AS payAmount,
-                 NULL AS timecardHeaderId,
-                 0	  AS isAdjustment,
-                 NULL AS batchStatus,
-                 COUNT(*) AS totalCount,
-                 '02-Totals' AS detailType
-          FROM   #tmp_pre_result
+	   ALTER TABLE #tmp_results
+        ADD id INT IDENTITY;
+	   
 
-		SELECT * FROM #tmp_result ORDER BY detailType
+	   --Results Insert
+        SET @Sql = 'INSERT INTO #tmp_results SELECT * FROM #tmp_pre_results WHERE 1 = 1' + @P_Filter + 
+          'ORDER BY '+@P_Order_By+' OFFSET '+CONVERT(VARCHAR, @P_Offset)+' ROWS FETCH NEXT '+CONVERT(VARCHAR, @P_Pagelimit)+' ROWS ONLY'
+
+        EXECUTE sp_executesql @Sql;
+
+	   --Total Records Insert
+        SET @Sql = 'INSERT INTO #tmp_results SELECT '''' AS lastName, '''' AS firstName, '''' AS ssn, NULL AS projectName, 
+	   NULL AS batchId, NULL AS workStartDate, '''' AS performanceType, NULL AS paymentType, NULL AS costCode, NULL AS clientProjectJobNumber, NULL AS payUnits, NULL AS payRate, 
+	   NULL AS payAmount, NULL AS timecardHeaderId, 0AS isAdjustment, NULL AS batchStatus, COUNT(*) AS totalCount, ''02-Totals'' AS detailType FROM #tmp_pre_results WHERE 1 = 1'+ @P_Filter;
+        EXECUTE sp_executesql @Sql;
+
+
+		SELECT * FROM #tmp_results ORDER BY id
       END TRY
 
       BEGIN CATCH
           THROW;
       END CATCH
   END 
+
+
 
 
 

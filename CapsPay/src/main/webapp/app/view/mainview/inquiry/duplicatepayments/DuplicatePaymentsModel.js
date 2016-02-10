@@ -12,10 +12,10 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsMod
 			model : 'CapsPay.model.inquiry.DuplicatePayments',
 			autoLoad : false,
 			autoDestroy : true,
-			remoteSort : false,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			remoteSort : true,
+			pageSize : 100,
 			startIndex : 0,
-			remoteFilter : false,
+			remoteFilter : true,
 			proxy : {
 				type : 'ajax',
 				url : 'duplicatePaymentController/getDuplicatePaymentList',
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsMod
 				startParam : 'startIndex',
 				limitParam : 'pageSize',
 				sortParam : 'sortColumn',
-				directionParam : 'sortDirection',
+				directionParam : 'sortOrder',
 				actionMethods : {
 					read : 'GET'
 				},
