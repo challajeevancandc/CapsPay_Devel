@@ -8,7 +8,7 @@ import com.capspay.dto.security.RoleMappingDto;
 
 public interface UserService {
 	
-	 List<UserDto> getUserList(Integer isShowClientUser) throws Exception;
+	 List<UserDto> getUserList(Integer isShowClientUser, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception;
 	 
 	 List<RoleMappingDto> getUserRoleList(Integer securityUserId) throws Exception;
 

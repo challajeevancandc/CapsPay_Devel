@@ -1,6 +1,8 @@
 package com.capspay.dao.security.Impl;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -40,9 +42,17 @@ public class UserDaoImpl implements UserDao {
 	 * To get User List
 	 */
 	@Override
-	public List<UserDto> getUserList(Integer isShowClientUser) {
+	public List<UserDto> getUserList(Integer isShowClientUser, Integer startIndex, Integer pageSize, String orderParams, String filter) {
 		logger.info("UserDaoImpl -> getUserList");
-		return sessionTemplate.selectList("userSqlMap.getUserList", isShowClientUser);
+		Map<String, Object> params = new HashMap<String, Object>();
+		
+		params.put("isShowClientUser", isShowClientUser == null ? 0 : isShowClientUser);
+		params.put("startIndex", startIndex);
+		params.put("pageSize", pageSize);
+		params.put("orderParams", orderParams);
+		params.put("filter", filter == null ? "" : filter);
+		
+		return sessionTemplate.selectList("userSqlMap.getUserList", params);
 	}
 
 	/**

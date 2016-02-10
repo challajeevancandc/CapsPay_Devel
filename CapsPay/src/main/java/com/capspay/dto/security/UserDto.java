@@ -55,6 +55,7 @@ public class UserDto implements Serializable {
 	private boolean isSystemDown;
 	private boolean isAdmin;
 	private String clientName;
+	private Integer totalCount;
 	
 	
 	private String projectName;
@@ -446,6 +447,14 @@ public class UserDto implements Serializable {
 
 	public void setUpdatedUserId(String updatedUserId) {
 		this.updatedUserId = updatedUserId;
+	}
+
+	public Integer getTotalCount() {
+		return totalCount;
+	}
+
+	public void setTotalCount(Integer totalCount) {
+		this.totalCount = totalCount;
 	}
 
 }

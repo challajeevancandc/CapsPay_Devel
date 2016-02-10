@@ -47,6 +47,7 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 		}],
 		region : 'center',
 		reference : 'usersGrid',
+		enablePaging : {storeName : '{userList}'},
 		columns : [ {
 			xtype : 'rownumberer', minWidth : 40
 		}, {

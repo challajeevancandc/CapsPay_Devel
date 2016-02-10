@@ -15,6 +15,36 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 			model : 'CapsPay.model.security.User',
 			autoLoad : true,
 			autoDestroy : true,
+			remoteSort : true,
+			pageSize : 500,//Helper.getDefaultPageSize(),
+			startIndex : 0,
+			remoteFilter : true,
+			sorters : [ {
+				property : 'userId',
+				direction : 'asc'
+			} ],
+			proxy : {
+				type : 'ajax',
+				url : 'userController/getUserList',
+				simpleSortMode : true,
+				startParam : 'startIndex',
+				limitParam : 'pageSize',
+				sortParam : 'sortColumn',
+				directionParam : 'sortOrder',
+				actionMethods : {
+					read : 'GET'
+				},
+				jsonData : true,
+				reader : {
+					type : 'json',
+					rootProperty : 'data',
+					totalProperty : 'total'
+				}
+			}
+		/*
+			model : 'CapsPay.model.security.User',
+			autoLoad : true,
+			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'userController/getUserList',
@@ -23,7 +53,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 					rootProperty : ''
 				}
 			}
-		},
+		*/},
 		assignedRoleListBasedUponUser : {
 			model : 'CapsPay.model.security.Role',
 			autoLoad : true,

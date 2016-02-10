@@ -51,8 +51,8 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	
 	getRoleList : function(securityUserId) {
 		var me =  this ;
-		this.lookupReference('userRolesGrid').getStore().removeAll();
-		var rolesListStore = this.getStore('assignedRoleListBasedUponUser');
+		me.lookupReference('userRolesGrid').getStore().removeAll();
+		var rolesListStore = me.getStore('assignedRoleListBasedUponUser');
 		rolesListStore.getProxy().setExtraParams({
 			securityUserId : securityUserId
 		});
@@ -78,60 +78,68 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	},
 	
 	onClearBtnClick : function() {
+		var me = this;
 		//Searching the delete button
-		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.lookupReference('usersForm'))[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.lookupReference('usersForm'))[0];
 		if (deleteBtn) {
 			//enabling delete button
 			deleteBtn.setDisabled(true);
 		}
-		this.lookupReference('usersForm').reset();
-		this.clientRenderer();
+		me.lookupReference('usersForm').reset();
+		me.clientRenderer();
 		//load all roles list
-		this.getRoleList(null);
+		me.getRoleList(null);
 	},
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.reloadGrid(this.lookupReference('usersGrid'),	this.lookupReference('usersForm'));
-		this.clientRenderer();
-		this.getRoleList(null);
+		var me = this;
+		// code to clear filters and store reload
+		me.lookupReference('usersGrid').clearFilters(true);
+		me.lookupReference('usersForm').reset();
+		me.clientRenderer();
+		me.getRoleList(null);
 	},
 	
 	showClientUsersOnly : function(checkBoxField, newValue, oldValue, eOpts) {
+		var me = this;
 		if (checkBoxField.getValue()) {
-			this.getUserList(1);
+			me.getUserList(1);
 		} else {
-			this.getUserList(0);
+			me.getUserList(0);
 		}
 	},
 	
 	//overriding save/update functionality
 	onSaveBtnClick : function(btn) {
-		this.saveUserDetails(0);
+		var me = this;
+		me.saveUserDetails(0);
 	},
 	
 	saveUserDetails : function(isResetPassword) {
-		this.currentForm = this.lookupReference('usersForm');
-		this.currentGrid = this.lookupReference('usersGrid');
-		var formFieldValues = this.prepareRequestObject(isResetPassword);
+		var me = this;
+		me.currentForm = me.lookupReference('usersForm');
+		me.currentGrid = me.lookupReference('usersGrid');
+		var formFieldValues = me.prepareRequestObject(isResetPassword);
 		//Mixin - function to save the form
-		if (this.currentForm.isValid()) {
+		if (me.currentForm.isValid()) {
 			if (formFieldValues.securityUserId != null && formFieldValues.securityUserId != '') { // update the record
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},
 	
 	// Deleting the form
 	onDeleteBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('usersForm');
-		this.currentGrid = this.lookupReference('usersGrid');
-		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		var me = this;
+		me.currentForm = me.lookupReference('usersForm');
+		me.currentGrid = me.lookupReference('usersGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
-		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
-		//this.getRoleList(null);
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+		//me.getRoleList(null);
 	},
 	
 	/*function is called to save/delete/update/duplicate the form */
@@ -192,12 +200,12 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		var me = this;	
 		var headerClientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-		this.currentForm = this.lookupReference('usersForm');
-		this.currentGrid = this.lookupReference('usersGrid');
-		var rolesGrid = this.lookupReference('userRolesGrid');
-		var formValues = this.currentForm.getValues();
-		formValues.clientId = (this.lookupReference('cbIsAttachToClient').getValue() == 1 ) ? headerClientCombo.getValue() : null; 
-		formValues.projectId = (this.lookupReference('lockToProjectCheckBox').getValue() == 1) ? headerProjectCombo.getValue() : null;
+		me.currentForm = me.lookupReference('usersForm');
+		me.currentGrid = me.lookupReference('usersGrid');
+		var rolesGrid = me.lookupReference('userRolesGrid');
+		var formValues = me.currentForm.getValues();
+		formValues.clientId = (me.lookupReference('cbIsAttachToClient').getValue() == 1 ) ? headerClientCombo.getValue() : null; 
+		formValues.projectId = (me.lookupReference('lockToProjectCheckBox').getValue() == 1) ? headerProjectCombo.getValue() : null;
 		formValues.isResetPassword = isResetPassword;
 		var currentSelectedRoles = rolesGrid.getSelectionModel().getSelection();
 		var currentSelectedRolesCount = currentSelectedRoles.length;
@@ -254,7 +262,8 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	},
 	
 	getUserList : function(isClientUser) {
-		var usersListStore = this.getStore('userList');
+		var me = this;
+		var usersListStore = me.getStore('userList');
 		usersListStore.getProxy().setExtraParams({
 			isShowClientUser : isClientUser
 		});
@@ -263,7 +272,6 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	clientRenderer : function() {
 		var me = this;
 		 var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-//		 var projectCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		 if (clientCmb.getValue() != null) {
 			 me.lookupReference('cbIsAttachToClient').setDisabled(false);
 		 } else {
@@ -271,25 +279,27 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		 }
 	},
 	onClientChecked : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		if (newValue) {
-			 this.lookupReference('refClient').setValue(clientCmb.getRawValue());
+			 me.lookupReference('refClient').setValue(clientCmb.getRawValue());
 			 if (projectCmb.getValue() != null) {
-				 this.lookupReference('lockToProjectCheckBox').setDisabled(false);
+				 me.lookupReference('lockToProjectCheckBox').setDisabled(false);
 			 }
 		} else {
-			this.lookupReference('refClient').setValue('');
-			this.lookupReference('lockToProjectCheckBox').setDisabled(true);
-			this.lookupReference('lockToProjectCheckBox').setValue(false);
+			me.lookupReference('refClient').setValue('');
+			me.lookupReference('lockToProjectCheckBox').setDisabled(true);
+			me.lookupReference('lockToProjectCheckBox').setValue(false);
 		}
 	},
 	onProjectChecked : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		if (newValue) {
-			 this.lookupReference('projectNameDisplayField').setValue(projectCmb.getRawValue());
+			 me.lookupReference('projectNameDisplayField').setValue(projectCmb.getRawValue());
 		} else {
-			this.lookupReference('projectNameDisplayField').setValue('');
+			me.lookupReference('projectNameDisplayField').setValue('');
 		}
 	},
 	

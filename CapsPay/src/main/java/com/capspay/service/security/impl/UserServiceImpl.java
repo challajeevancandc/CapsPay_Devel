@@ -22,6 +22,8 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.security.UserService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
+import com.capspay.utils.Filter;
+import com.capspay.utils.JsonUtil;
 import com.capspay.utils.PasswordEncryptionService;
 
 /**
@@ -45,13 +47,20 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	 * @throws Exception
 	 */
 	@Override
-	public List<UserDto> getUserList(Integer isShowClientUser) throws Exception {
+	public List<UserDto> getUserList(Integer isShowClientUser, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception {
 		logger.info("UserServiceImpl -> getUserList");
 		try {
-			if(isShowClientUser == null){
-				isShowClientUser = 0;
+			if (sortColumn == null || sortOrder.isEmpty()) {
+				sortColumn = "userId";
 			}
-			return userDao.getUserList(isShowClientUser);
+			if (sortOrder == null || sortOrder.isEmpty()) {
+				sortOrder = "ASC";
+			}
+			if (filter != null) {
+				StringBuilder filterParams = getFilterParams(filter);
+				filter = filterParams.toString();
+			}
+			return userDao.getUserList(isShowClientUser, startIndex, pageSize, sortColumn+" "+sortOrder , filter);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -60,7 +69,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 
 	/**
 	 * To get Role List for Users
-	 * @throws Exception
+	 * @throws Exception 
 	 */
 	@Override
 	public List<RoleMappingDto> getUserRoleList(Integer securityUserId) throws Exception {
@@ -184,5 +193,24 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		
 		emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
 		
+	}
+	
+	private StringBuilder getFilterParams(String filterParam) {
+
+		StringBuilder filterParams = new StringBuilder();
+		if (filterParam != null && !filterParam.isEmpty()) {
+			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
+			for (Filter filter : filterList) {
+				if ("userId".equals(filter.getProperty())) {
+					filterParams.append(" AND userId LIKE '%" + filter.getValue() + "%'");
+				} else if ("lastName".equals(filter.getProperty())) {
+					filterParams.append(" AND lastName LIKE '%" + filter.getValue() + "%'");
+				}
+			}
+		} else {
+			filterParams.append(" AND 1 = 1 ");
+		}
+
+		return filterParams;
 	}
 }

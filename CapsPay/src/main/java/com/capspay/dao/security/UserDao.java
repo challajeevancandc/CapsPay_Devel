@@ -15,7 +15,7 @@ import com.capspay.model.security.UserRolesMapping;
  */
 public interface UserDao {
 	
-	List<UserDto> getUserList(Integer isShowClientUser);
+	List<UserDto> getUserList(Integer isShowClientUser, Integer startIndex, Integer pageSize, String orderParams, String filter);
 	
 	List<RoleMappingDto> getUserRoleList(Integer securityUserId);
 	

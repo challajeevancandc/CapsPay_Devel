@@ -56,6 +56,7 @@ public class SecurityUserDto implements Serializable {
 	private boolean isSystemDown;
 	private boolean isAdmin;
 	private String securedToken;
+	private Integer totalCount;
 	
 	private String updatedUserId;
 	
@@ -472,6 +473,14 @@ public class SecurityUserDto implements Serializable {
 
 	public void setUpdatedUserId(String updatedUserId) {
 		this.updatedUserId = updatedUserId;
+	}
+
+	public Integer getTotalCount() {
+		return totalCount;
+	}
+
+	public void setTotalCount(Integer totalCount) {
+		this.totalCount = totalCount;
 	}
 
 }

@@ -90,8 +90,10 @@
 		        AND user_id = #{userName};
     </select>
     
-    <select id="getUserList" parameterType="java.lang.Integer" resultType="com.capspay.dto.security.UserDto">
-		SELECT  t1.security_user_id AS securityUserId , 
+    <select id="getUserList" parameterType="java.util.Map" resultType="com.capspay.dto.security.UserDto">
+    	EXEC Capspay.Usp_get_security_user_list #{isShowClientUser}, #{filter}, #{orderParams}, #{startIndex}, #{pageSize}
+    
+		<!-- SELECT  t1.security_user_id AS securityUserId , 
 		        t1.user_id AS userId ,
 		        t1.last_name AS lastName ,
 		        t1.first_name AS firstName ,
@@ -118,7 +120,8 @@
 		        AND ( ( #{isShowClientUser} = 0 )
 		              OR ( COALESCE(t1.client_id, 0) > 0 )
 		            )
-		ORDER BY t1.user_id; 		
+		            filter
+		ORDER BY t1.user_id;  -->		
 
     </select>
     
