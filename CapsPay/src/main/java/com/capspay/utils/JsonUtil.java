@@ -20,9 +20,11 @@ public class JsonUtil {
 			 for (int i = 0;i < filterArray.size(); i++) {
 				 Filter filter = new Filter();
 				 JSONObject object = (JSONObject) filterArray.get(i);
-				 filter.setOperator(object.get("operator").toString());
-				 filter.setProperty(object.get("property").toString());
-				 filter.setValue(object.get("value").toString());
+				 if (object.get("value") != null) {
+					 filter.setOperator(object.get("operator").toString());
+					 filter.setProperty(object.get("property").toString());
+					 filter.setValue(object.get("value").toString());
+				 }
 				 filterList.add(filter);
 			 }
 			 
