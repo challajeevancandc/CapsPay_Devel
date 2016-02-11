@@ -1,8 +1,6 @@
-DROP PROCEDURE Capspay.Usp_get_timecard_header_details
-
-Go
-
-CREATE PROCEDURE Capspay.usp_get_timecard_header_details @P_Client_Id       INT,
+DROP PROCEDURE [CapsPay].[usp_get_timecard_header_details]
+GO
+CREATE PROCEDURE [CapsPay].[usp_get_timecard_header_details] @P_Client_Id       INT,
                                                          @P_Project_Id      INT,
                                                          @P_Batch_Id        BIGINT,
                                                          @P_Eor_Id          TINYINT,
@@ -14,93 +12,96 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
-      SELECT          Proj_emp.project_id AS Idproject,
-                      iif(Proj_emp.project_id = @P_Project_Id
+      SELECT          Proj_emp.project_id AS projectId,
+                      IIF(Proj_emp.project_id = @P_Project_Id
                           AND Tch.timecard_header_id IS NOT NULL
-                          AND Tch.timecard_header_id = @P_Tch_Id, 5, iif(Proj_emp.project_id = @P_Project_Id
-                                                                         AND Tch.timecard_header_id IS NOT NULL, 4, iif(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id = @P_Tch_Id, 5, IIF(Proj_emp.project_id = @P_Project_Id
+                                                                         AND Tch.timecard_header_id IS NOT NULL, 4, IIF(Proj_emp.project_id = @P_Project_Id
                                                                                                                         AND Tch.timecard_header_id IS NULL, 3,
-                                                                                                                    iif(Proj_emp.project_id IS NOT NULL
+                                                                                                                    IIF(Proj_emp.project_id IS NOT NULL
                                                                                                                         AND Cl_emp.client_id = @P_Client_Id, 2,
-                                                                                                                    iif (Cl_emp.client_id = @P_Client_Id, 1, 0)
+                                                                                                                    IIF (Cl_emp.client_id = @P_Client_Id, 1, 0)
                                                                                                                     ))))
                       AS Sorter,
-                      Cl_emp.last_name AS Lastname,
-                      Cl_emp.first_name AS Firstname,
-                      Cl_emp.ssn AS Ssn,
-                      Un.union_id AS Unionid,
-                      Sched.schedule_code AS Schedulecode,
-                      Cl_emp.employee_id AS Idemployee,
-                      Proj_emp.project_employee_id AS Idprojectemployee,
-                      Proj_emp.union_contract_id AS Idunioncontract,
-                      Proj_emp.schedule_id AS Idschedule,
-                      Proj_emp.wcomp_type_code AS Wcompcode,
-                      Sched.is_exempt_ind AS Overtimeexempt,
-                      Proj_emp.is_restrict_to_8_per_day AS Restrictto8perday,
-                      Proj_emp.is_allow_pay_below_scale AS Allowpaybelowscale,
-                      Proj_emp.is_deleted AS Pedeleted,
-                      Proj_emp.update_count AS Peupdatecount,
-                      Occ.update_count AS Peoccupdatecount,
-                      Proj_emp.updated_by AS Peupdateuser,
-                      iif(Proj_emp.project_id = @P_Project_Id
-                          AND Tch.timecard_header_id IS NOT NULL, Tch.pay_rate, iif(Proj_emp.project_id = @P_Project_Id
-                                                                                    AND Tch.timecard_header_id IS NULL, Occ.pay_rate, 0)) AS Payrate,
-                      iif(Proj_emp.project_id = @P_Project_Id
-                          AND Tch.timecard_header_id IS NOT NULL, Tch.rate_units, iif(Proj_emp.project_id = @P_Project_Id
-                                                                                      AND Tch.timecard_header_id IS NULL, Occ.rate_units, '')) AS Rateunits,
-                      iif(Proj_emp.project_id = @P_Project_Id
-                          AND Tch.timecard_header_id IS NOT NULL, Sched_occ.occ_code, iif(Proj_emp.project_id = @P_Project_Id
-                                                                                          AND Tch.timecard_header_id IS NULL, Sched_occ.occ_code, '')) AS Occcode,
-                      iif(Proj_emp.project_id = @P_Project_Id
-                          AND Tch.timecard_header_id IS NOT NULL, Sched_occ.[description], iif(Proj_emp.project_id = @P_Project_Id
-                                                                                               AND Tch.timecard_header_id IS NULL, Sched_occ.[description], '')) AS Jobtitle,
-                      iif(Proj_emp.project_id = @P_Project_Id
-                          AND Tch.timecard_header_id IS NOT NULL, Tch.hourly_ot_rate, iif(Proj_emp.project_id = @P_Project_Id
-                                                                                          AND Tch.timecard_header_id IS NULL, Occ.hourly_ot_rate, 0)) AS Hourlyotrate,
-                      iif(Proj_emp.project_id = @P_Project_Id
-                          AND Tch.timecard_header_id IS NOT NULL, Tch.min_call_hrs, iif(Proj_emp.project_id = @P_Project_Id
-                                                                                        AND Tch.timecard_header_id IS NULL, Occ.min_call_hrs, 0)) AS Mincallhrs,
-                      iif(Proj_emp.project_id = @P_Project_Id
-                          AND Tch.timecard_header_id IS NOT NULL, Tch.guarantee_hours, iif(Proj_emp.project_id = @P_Project_Id
-                                                                                           AND Tch.timecard_header_id IS NULL, Occ.guarantee_hours, 0)) AS Guaranteehours,
-                      iif(Proj_emp.project_id = @P_Project_Id
-                          AND Tch.timecard_header_id IS NOT NULL, Tch.guarantee_days, iif(Proj_emp.project_id = @P_Project_Id
-                                                                                          AND Tch.timecard_header_id IS NULL, Occ.guarantee_days, 0)) AS Guaranteedays,
-                      iif(Proj_emp.project_id = @P_Project_Id
-                          AND Tch.timecard_header_id IS NOT NULL, Tch.is_pay_premium_ot, iif(Proj_emp.project_id = @P_Project_Id
-                                                                                             AND Tch.timecard_header_id IS NULL, Occ.is_pay_premium_ot, 0)) AS Paypremiumot,
-                      iif(Proj_emp.project_id = @P_Project_Id
-                          AND Tch.timecard_header_id IS NOT NULL, Tch.ot_premium_based_on, iif(Proj_emp.project_id = @P_Project_Id
-                                                                                               AND Tch.timecard_header_id IS NULL, Occ.ot_premium_based_on, 0)) AS Paypremiumotbasedon,
-                      0 AS Allowpartialworkweek,
-                      Pb.batch_id AS Idbatch,
-                      Eo_lo_corp.corp_name AS Corpname,
-                      Pb.is_cfwt_exempt AS Iscfwtexempt,
-                      Pb.is_cfwt_exempt AS Iscfwtexemptforbatch
-      FROM            Capspay.Em_Employee cl_emp WITH (Nolock)
-      LEFT JOIN       Capspay.Em_Project_Employee proj_emp WITH (Nolock) ON Proj_emp.employee_id = Cl_emp.employee_id
+                      Cl_emp.last_name AS lastName,
+                      Cl_emp.first_name AS firstName,
+                      Cl_emp.ssn AS ssn,
+                      Un.union_id AS unionId,
+                      Sched.schedule_code AS scheduleCode,
+                      Cl_emp.employee_id AS employeeId,
+                      Proj_emp.project_employee_id AS projectEmployeeId,
+                      Proj_emp.union_contract_id AS contractUnionId,
+                      Proj_emp.schedule_id AS scheduleId,
+                      Proj_emp.wcomp_type_code AS wcompCode,
+                      Sched.is_exempt_ind AS overtimeExempt,
+                      Proj_emp.is_restrict_to_8_per_day AS restrictTo8Perday,
+                      Proj_emp.is_allow_pay_below_scale AS isAllowpayBelowScale,
+                      Proj_emp.is_deleted AS isProjectEmployeeDeteled,
+                      Proj_emp.update_count AS projectEmployeeUpdateCount,
+                      Occ.update_count AS occupationUpdateCount,
+                      Proj_emp.updated_by AS projectEmployeeUpdateUser,
+                      IIF(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id IS NOT NULL, Tch.pay_rate, IIF(Proj_emp.project_id = @P_Project_Id
+                                                                                    AND Tch.timecard_header_id IS NULL, Occ.pay_rate, 0)) AS payRate,
+                      IIF(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id IS NOT NULL, Tch.rate_units, IIF(Proj_emp.project_id = @P_Project_Id
+                                                                                      AND Tch.timecard_header_id IS NULL, Occ.rate_units, '')) AS rateUnit,
+                      IIF(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id IS NOT NULL, Sched_occ.occ_code, IIF(Proj_emp.project_id = @P_Project_Id
+                                                                                          AND Tch.timecard_header_id IS NULL, Sched_occ.occ_code, '')) AS occupationCode,
+                      IIF(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id IS NOT NULL, Sched_occ.[description], IIF(Proj_emp.project_id = @P_Project_Id
+                                                                                               AND Tch.timecard_header_id IS NULL, Sched_occ.[description], '')) AS jobTitle,
+                      IIF(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id IS NOT NULL, Tch.hourly_ot_rate, IIF(Proj_emp.project_id = @P_Project_Id
+                                                                                          AND Tch.timecard_header_id IS NULL, Occ.hourly_ot_rate, 0)) AS hourlyOTRate,
+                      IIF(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id IS NOT NULL, Tch.min_call_hrs, IIF(Proj_emp.project_id = @P_Project_Id
+                                                                                        AND Tch.timecard_header_id IS NULL, Occ.min_call_hrs, 0)) AS minCallHours,
+                      IIF(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id IS NOT NULL, Tch.guarantee_hours, IIF(Proj_emp.project_id = @P_Project_Id
+                                                                                           AND Tch.timecard_header_id IS NULL, Occ.guarantee_hours, 0)) AS guaranteeHours,
+                      IIF(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id IS NOT NULL, Tch.guarantee_days, IIF(Proj_emp.project_id = @P_Project_Id
+                                                                                          AND Tch.timecard_header_id IS NULL, Occ.guarantee_days, 0)) AS guaranteeDays,
+                      IIF(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id IS NOT NULL, Tch.is_pay_premium_ot, IIF(Proj_emp.project_id = @P_Project_Id
+                                                                                             AND Tch.timecard_header_id IS NULL, Occ.is_pay_premium_ot, 0)) AS isPayPremiumOt,
+                      IIF(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id IS NOT NULL, Tch.ot_premium_based_on, IIF(Proj_emp.project_id = @P_Project_Id
+                                                                                               AND Tch.timecard_header_id IS NULL, Occ.ot_premium_based_on, 0)) AS isPayPremiumOTBasedOn,
+                      0 AS isAllowPartialWorkWeek,
+                      Pb.batch_id AS batchId,
+                      Eo_lo_corp.corp_name AS corporationName,
+                      Pb.is_cfwt_exempt AS isCfwtExempt,
+                     -- Pb.is_cfwt_exempt AS Iscfwtexemptforbatch
+				 emp.Eor_Employee_Id AS eorEmployeeId,
+				 occ.Occupation_Id AS occupationId,
+				 tch.Hourly_Pay_Rate AS hourlyPayRate
+      FROM            Capspay.Em_Employee cl_emp WITH (NOLOCK)
+      LEFT JOIN       Capspay.Em_Project_Employee proj_emp WITH (NOLOCK) ON Proj_emp.employee_id = Cl_emp.employee_id
                                                                             AND Proj_emp.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Cl_Project proj WITH (Nolock) ON Proj.project_id = Proj_emp.project_id
+      LEFT OUTER JOIN Capspay.Cl_Project proj WITH (NOLOCK) ON Proj.project_id = Proj_emp.project_id
                                                                AND Proj.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont WITH (Nolock) ON Proj_emp.union_contract_id = Un_cont.union_contract_id
+      LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont WITH (NOLOCK) ON Proj_emp.union_contract_id = Un_cont.union_contract_id
                                                                          AND Un_cont.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Ax_Union_Local un WITH (Nolock) ON Un.union_local_id = Un_cont.union_local_id
+      LEFT OUTER JOIN Capspay.Ax_Union_Local un WITH (NOLOCK) ON Un.union_local_id = Un_cont.union_local_id
                                                                  AND Un.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Hg_Schedule sched WITH (Nolock) ON Sched.schedule_id = Proj_emp.schedule_id
+      LEFT OUTER JOIN Capspay.Hg_Schedule sched WITH (NOLOCK) ON Sched.schedule_id = Proj_emp.schedule_id
                                                                  AND Sched.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Pa_Batch pb WITH (Nolock) ON Pb.project_id = Proj_emp.project_id
+      LEFT OUTER JOIN Capspay.Pa_Batch pb WITH (NOLOCK) ON Pb.project_id = Proj_emp.project_id
                                                            AND Pb.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Em_Occupation occ WITH (Nolock) ON Occ.project_employee_id = Proj_emp.project_employee_id
+      LEFT OUTER JOIN Capspay.Em_Occupation occ WITH (NOLOCK) ON Occ.project_employee_id = Proj_emp.project_employee_id
                                                                  AND Occ.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Tc_Timecard_Header Tch WITH (Nolock) ON Tch.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Tc_Timecard_Header Tch WITH (NOLOCK) ON Tch.is_deleted = 0
                                                                       AND Occ.occupation_id = Tch.occupation_id
                                                                       AND Tch.batch_id = Pb.batch_id
                                                                       AND Proj_emp.project_employee_id = Tch.project_employee_id
-      LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ WITH (Nolock) ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
+      LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ WITH (NOLOCK) ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                                 AND Sched_occ.is_deleted = 0
-      LEFT JOIN       Capspay.Eo_Eor_Employee emp WITH (Nolock) ON Cl_emp.eor_employee_id = Emp.eor_employee_id
+      LEFT JOIN       Capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON Cl_emp.eor_employee_id = Emp.eor_employee_id
                                                                    AND Emp.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eo_lo_corp WITH (Nolock) ON Eo_lo_corp.eor_loan_out_corp_id = Emp.eor_loan_out_corp_id
+      LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eo_lo_corp WITH (NOLOCK) ON Eo_lo_corp.eor_loan_out_corp_id = Emp.eor_loan_out_corp_id
                                                                                AND Eo_lo_corp.is_deleted = 0
       WHERE           Cl_emp.is_deleted = 0
                       AND Cl_emp.ssn = @P_Ssn
@@ -112,7 +113,6 @@ AS
         COALESCE(Tch.start_of_week, '2000-01-01') DESC,
         Proj_emp.updated_on DESC,
         Occ.updated_on DESC,
-        Proj_emp.project_employee_id Offset 0 Rows FETCH Next 5 Rows Only
+        Proj_emp.project_employee_id OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY
   END
-
-Go 
+GO
