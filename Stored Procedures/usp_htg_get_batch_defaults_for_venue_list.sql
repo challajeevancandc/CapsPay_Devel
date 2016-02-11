@@ -96,7 +96,3 @@ AS
   END
 
 Go
-
-GRANT EXECUTE ON [dbo].[usp_htg_get_batch_defaults_for_venue_list] TO [db_executor]
-
-Go
