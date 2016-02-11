@@ -14,7 +14,7 @@ AS
         DROP TABLE #tmp_eor_employee_master_id
 
       DECLARE @Sql NVARCHAR(2000)
-      DECLARE @Sql_Where NVARCHAR(100)
+      DECLARE @Sql_Where NVARCHAR(2000)
       DECLARE @V_Last_Name VARCHAR(200)
       DECLARE @V_First_Name VARCHAR(200)
 
@@ -31,12 +31,11 @@ AS
         END
       ELSE IF @P_Filter_Type = 'SSN'
         BEGIN
-            SET @Sql_Where=' Where emp_m.SSN = ''' + @P_Filter_Id + ''''
+            SET @Sql_Where=' Where (IIF(emp_m.ssn_1 = '+SUBSTRING(@P_Filter_Id, 1,1)+',1,0) +IIF(emp_m.ssn_2 = '+SUBSTRING(@P_Filter_Id, 2,1)+',1,0) +IIF(emp_m.ssn_3 = '+SUBSTRING(@P_Filter_Id, 3,1)+',1,0) +IIF(emp_m.ssn_4 = '+SUBSTRING(@P_Filter_Id, 4,1)+',1,0) +IIF(emp_m.ssn_5 = '+SUBSTRING(@P_Filter_Id, 5,1)+',1,0) +IIF(emp_m.ssn_6 = '+SUBSTRING(@P_Filter_Id, 6,1)+',1,0) +IIF(emp_m.ssn_7 = '+SUBSTRING(@P_Filter_Id, 7,1)+',1,0) +IIF(emp_m.ssn_8 = '+SUBSTRING(@P_Filter_Id, 8,1)+',1,0) +IIF(emp_m.ssn_9 = '+SUBSTRING(@P_Filter_Id, 9,1)+',1,0)) > 6'
         END
       ELSE IF @P_Filter_Type = 'SSN4LastName'
         BEGIN
-            SET @Sql_Where=' Where Right(emp_m.SSN,4)+emp_m.Last_Name = '''
-                           + @P_Filter_Id + ''''
+            SET @Sql_Where=' Where Right(emp_m.SSN,4)='''+SUBSTRING(@P_Filter_Id, 1,4)+IIF(SUBSTRING(@P_Filter_Id, 5,200) IS NOT NULL,''' AND emp_m.Last_Name Like '''+ SUBSTRING(@P_Filter_Id, 5,200) + '%''','')
         END
       ELSE IF @P_Filter_Type = 'Names'
         BEGIN
@@ -62,14 +61,14 @@ AS
         END
 
       CREATE TABLE #tmp_results
-        (  Eor_Employee_Id INT,
-           last_name     VARCHAR(200),
-           first_name    VARCHAR(200),
+        (  eorEmployeeId INT,
+           lastName     VARCHAR(200),
+           firstName    VARCHAR(200),
            ssn           VARCHAR(10),
-           employee_type VARCHAR(15),
+           employeeType VARCHAR(15),
            [state]       VARCHAR(2),
            phone         VARCHAR(20),
-           corp_name     VARCHAR(100),
+           corporationName     VARCHAR(100),
 		 totalcount INT,
 		 detail_type VARCHAR(15),
            id            INT IDENTITY PRIMARY KEY
@@ -84,7 +83,7 @@ AS
              + ' ROWS FETCH NEXT '
              + CONVERT(VARCHAR, @P_Pagelimit)
              + ' ROWS ONLY'
-
+		   PRINT @Sql
     EXEC sp_executesql
       @Sql;
 
