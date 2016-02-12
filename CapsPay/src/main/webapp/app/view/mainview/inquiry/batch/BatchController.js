@@ -129,7 +129,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 		
 	},
 	onClearBtnClick : function(btn) {
-		debugger;
 		var me = this;
 		me.lookupReference('fromInvoiceDate').reset();
 		me.lookupReference('toInvoiceDate').reset();

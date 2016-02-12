@@ -21,7 +21,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 	stores : {
 		/* Crew Timecard store declaration */
 		timecardDayList : {
-			model : 'CapsPay.model.timecard.TimecardDay',
+			model : 'CapsPay.model.timecard.TimecardDay'
+			/*	,
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -30,7 +31,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 					type : 'json',
 					rootProperty : ''
 				}
-			}
+			}*/
 		},
 		/*timecardDayList : {
 			model : 'CapsPay.model.timecard.TimecardDay',

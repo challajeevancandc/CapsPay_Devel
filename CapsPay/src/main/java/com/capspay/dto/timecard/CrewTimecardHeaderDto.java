@@ -37,7 +37,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String rateUnit;
 
 	private BigDecimal guaranteeHours;
-	
+		
 	private BigDecimal hourlyPayRate;
 	
 	private Integer isPayPremiumOt;
@@ -55,6 +55,10 @@ public class CrewTimecardHeaderDto implements Serializable {
     private Integer hireLocationId;
     
     private BigDecimal dayOverride;
+    
+    private String timecardType;
+    
+    private String clientType;
     
     //Default batch Information
     private Long batchId;
@@ -128,6 +132,30 @@ public class CrewTimecardHeaderDto implements Serializable {
     private String employeeTypeName;
     
     private String corporationName;
+    
+    private Long eorEmployeeId;
+    
+    private Long employeeId;
+    
+    private Integer isCorp;
+    
+    private Integer contractId;
+    
+    private String unionId;
+    
+    private Integer contractUnionId;
+    
+    private Integer projectId;
+    
+    private Integer projectEmployeeId;
+    
+    private BigDecimal payRate;
+    
+    private Integer isPayPremiumOTBasedOn;
+    
+    private BigDecimal hourlyOTRate;
+    
+    private BigDecimal minCallHours;
     
     private String message;
 	
@@ -323,6 +351,22 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setDayOverride(BigDecimal dayOverride) {
 		this.dayOverride = dayOverride;
+	}
+
+	public String getTimecardType() {
+		return timecardType;
+	}
+
+	public void setTimecardType(String timecardType) {
+		this.timecardType = timecardType;
+	}
+
+	public String getClientType() {
+		return clientType;
+	}
+
+	public void setClientType(String clientType) {
+		this.clientType = clientType;
 	}
 
 	public Long getBatchId() {
@@ -597,6 +641,102 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.corporationName = corporationName;
 	}
 
+	public Long getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Long eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public Long getEmployeeId() {
+		return employeeId;
+	}
+
+	public void setEmployeeId(Long employeeId) {
+		this.employeeId = employeeId;
+	}
+
+	public Integer getIsCorp() {
+		return isCorp;
+	}
+
+	public void setIsCorp(Integer isCorp) {
+		this.isCorp = isCorp;
+	}
+
+	public Integer getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
+	}
+
+	public Integer getContractUnionId() {
+		return contractUnionId;
+	}
+
+	public void setContractUnionId(Integer contractUnionId) {
+		this.contractUnionId = contractUnionId;
+	}
+
+	public Integer getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+
+	public Integer getProjectEmployeeId() {
+		return projectEmployeeId;
+	}
+
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
+		this.projectEmployeeId = projectEmployeeId;
+	}
+
+	public BigDecimal getPayRate() {
+		return payRate;
+	}
+
+	public void setPayRate(BigDecimal payRate) {
+		this.payRate = payRate;
+	}
+
+	public Integer getIsPayPremiumOTBasedOn() {
+		return isPayPremiumOTBasedOn;
+	}
+
+	public void setIsPayPremiumOTBasedOn(Integer isPayPremiumOTBasedOn) {
+		this.isPayPremiumOTBasedOn = isPayPremiumOTBasedOn;
+	}
+
+	public BigDecimal getHourlyOTRate() {
+		return hourlyOTRate;
+	}
+
+	public void setHourlyOTRate(BigDecimal hourlyOTRate) {
+		this.hourlyOTRate = hourlyOTRate;
+	}
+
+	public BigDecimal getMinCallHours() {
+		return minCallHours;
+	}
+
+	public void setMinCallHours(BigDecimal minCallHours) {
+		this.minCallHours = minCallHours;
+	}
+
 	public String getMessage() {
 		return message;
 	}
@@ -613,7 +753,5 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.timecardDayList = timecardDayList;
 	}
 
-	
-	
 	
 }

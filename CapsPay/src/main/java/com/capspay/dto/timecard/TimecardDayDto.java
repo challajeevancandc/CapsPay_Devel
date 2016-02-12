@@ -26,7 +26,7 @@ public class TimecardDayDto implements Serializable {
 
 	private Integer scheduleOccupationId;
 
-	private Date gridDate;
+	private String gridDate;
 
 	private Integer gridDayOfWeek;
 
@@ -35,6 +35,10 @@ public class TimecardDayDto implements Serializable {
 	private String workStatus;
 
 	private String workStatusDesc;
+	
+	private String workZone;
+
+	private String workZoneDesc;
 	
 	private BigDecimal payRate;
 
@@ -94,13 +98,13 @@ public class TimecardDayDto implements Serializable {
 
 	private BigDecimal meal1TimeIn;
 
-	private BigDecimal isWalkingMeal1;
+	private Integer isWalkingMeal1;
 
 	private BigDecimal meal2TimeOut;
 
 	private BigDecimal meal2TimeIn;
 
-	private BigDecimal isWalkingMeal2;
+	private Integer isWalkingMeal2;
 
 	private BigDecimal timeSetDismissal;
 
@@ -268,13 +272,17 @@ public class TimecardDayDto implements Serializable {
 
 	private String tk10Value;
 	
-	private Date workStartDate;
+	private String workStartDate;
 	
-	private Date workEndDate;
+	private String workEndDate;
 	
 	private Integer unionId;
 	
 	private Integer unionLocalId;
+	
+	private Integer isContractUnionHoliday;
+	
+	private String holidayName;
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -348,11 +356,11 @@ public class TimecardDayDto implements Serializable {
 		this.scheduleOccupationId = scheduleOccupationId;
 	}
 
-	public Date getGridDate() {
+	public String getGridDate() {
 		return gridDate;
 	}
 
-	public void setGridDate(Date gridDate) {
+	public void setGridDate(String gridDate) {
 		this.gridDate = gridDate;
 	}
 
@@ -612,11 +620,11 @@ public class TimecardDayDto implements Serializable {
 		this.meal1TimeIn = meal1TimeIn;
 	}
 
-	public BigDecimal getIsWalkingMeal1() {
+	public Integer getIsWalkingMeal1() {
 		return isWalkingMeal1;
 	}
 
-	public void setIsWalkingMeal1(BigDecimal isWalkingMeal1) {
+	public void setIsWalkingMeal1(Integer isWalkingMeal1) {
 		this.isWalkingMeal1 = isWalkingMeal1;
 	}
 
@@ -636,11 +644,11 @@ public class TimecardDayDto implements Serializable {
 		this.meal2TimeIn = meal2TimeIn;
 	}
 
-	public BigDecimal getIsWalkingMeal2() {
+	public Integer getIsWalkingMeal2() {
 		return isWalkingMeal2;
 	}
 
-	public void setIsWalkingMeal2(BigDecimal isWalkingMeal2) {
+	public void setIsWalkingMeal2(Integer isWalkingMeal2) {
 		this.isWalkingMeal2 = isWalkingMeal2;
 	}
 
@@ -1285,19 +1293,19 @@ public class TimecardDayDto implements Serializable {
 		this.tk10Value = tk10Value;
 	}
 
-	public Date getWorkStartDate() {
+	public String getWorkStartDate() {
 		return workStartDate;
 	}
 
-	public void setWorkStartDate(Date workStartDate) {
+	public void setWorkStartDate(String workStartDate) {
 		this.workStartDate = workStartDate;
 	}
 
-	public Date getWorkEndDate() {
+	public String getWorkEndDate() {
 		return workEndDate;
 	}
 
-	public void setWorkEndDate(Date workEndDate) {
+	public void setWorkEndDate(String workEndDate) {
 		this.workEndDate = workEndDate;
 	}
 
@@ -1315,6 +1323,22 @@ public class TimecardDayDto implements Serializable {
 
 	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
+	}
+
+	public Integer getIsContractUnionHoliday() {
+		return isContractUnionHoliday;
+	}
+
+	public void setIsContractUnionHoliday(Integer isContractUnionHoliday) {
+		this.isContractUnionHoliday = isContractUnionHoliday;
+	}
+
+	public String getHolidayName() {
+		return holidayName;
+	}
+
+	public void setHolidayName(String holidayName) {
+		this.holidayName = holidayName;
 	}
 
 	public BigDecimal getTravelToLeave() {
@@ -1347,6 +1371,22 @@ public class TimecardDayDto implements Serializable {
 
 	public void setWorkStatusDesc(String workStatusDesc) {
 		this.workStatusDesc = workStatusDesc;
+	}
+
+	public String getWorkZone() {
+		return workZone;
+	}
+
+	public void setWorkZone(String workZone) {
+		this.workZone = workZone;
+	}
+
+	public String getWorkZoneDesc() {
+		return workZoneDesc;
+	}
+
+	public void setWorkZoneDesc(String workZoneDesc) {
+		this.workZoneDesc = workZoneDesc;
 	}
 
 	

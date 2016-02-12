@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.crewtimecard-viewctrl',
-					requires : ['Ext.data.Store'],          
+					requires : ['Ext.data.Store', 'CapsPay.model.timecard.CrewTimecard'],          
 					currentClientData : null,
 					currentProjectData : null,
 					loginData : null,
@@ -151,14 +151,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					},
 					
 					onEmployeeSelect : function(view, selectedRecord, item, index, event) {
-						//this.lookupReference('eorEmployeeSearchList').setValue(selectedRecord.get('firstName'));
 						var me = this;
-						me.lookupReference('employeePanel').loadRecord(selectedRecord);
-						me.getEmployeeDetails(selectedRecord);
+						//this.lookupReference('eorEmployeeSearchList').setValue(selectedRecord.get('firstName'));
+						/*var me = this;
+						me.lookupReference('employeePanel').loadRecord(selectedRecord);*/
+						me.getCrewTimecardDefaultsSettingBySsn(selectedRecord);
 					},
 					
-					getEmployeeDetails : function(selectedRecord) {
-						var me = this;
+					getCrewTimecardDefaultsSettingBySsn : function(selectedRecord) {
+						/*var me = this;
 						me.hourcardHeaderDetail = Ext.create('CapsPay.model.timecard.HourTimecard');
 						me.hourcardHeaderDetail.set('eorId', Helper.getCurrentClientData().eorId);
 						me.hourcardHeaderDetail.set('clientId', Helper.getCurrentClientData().clientId);
@@ -171,11 +172,39 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						me.hourcardHeaderDetail.set('eorEmployeeId', selectedRecord.get('eorEmployeeId'));
 						me.hourcardHeaderDetail.set('fullAddress', selectedRecord.get('fullAddress'));
 						me.hourcardHeaderDetail.set('employeeTypeName', selectedRecord.get('employeeType'));
-						me.hourcardHeaderDetail.set('corporationName', selectedRecord.get('corporationName'));
-						me.loadEmployeeSearchData(me.hourcardHeaderDetail);
+						me.hourcardHeaderDetail.set('corporationName', selectedRecord.get('corporationName'));*/
+						//me.loadEmployeeSearchData(me.hourcardHeaderDetail);
+						var me = this;
+						var extraParams = {
+								'eorId' : selectedRecord.get('eorId'),
+								'clientId' : Helper.getCurrentClientData().clientId,
+								'projectId' : Helper.getCurrentProjectData().projectId,
+								'batchId' : Helper.getBatchId(),
+								'ssn' : selectedRecord.get('ssn'),
+								'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
+								'timecardHeaderId' : null
+						};
+						var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
+						storeObject.load(function(records, operation, success) {
+							if(success) {
+								if(operation._response.responseText != "") {
+									var crewTimecardData = Ext.decode(operation._response.responseText);
+									//Ext.apply(me.hourcardHeaderDetail.data, hourcardHeader);
+									//me.loadHourcardDetailFromSSN(hourcardHeader);
+									me.loadCrewTimecard(crewTimecardData);
+								}
+								
+							}
+						});
 					},
 					
-					loadEmployeeSearchData : function(hourcardHeader) {
+					loadCrewTimecard : function(crewTimecardData) {
+						var me = this;
+						//load timecard day data
+						me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
+					},
+					
+					/*loadEmployeeSearchData : function(hourcardHeader) {
 						var me = this;
 						me.getEmployeeDetailsBySsn(hourcardHeader.get('eorId'), hourcardHeader.get('clientId'),hourcardHeader.get('projectId'),hourcardHeader.get('batchId'),hourcardHeader.get('ssn'),hourcardHeader.get('eorEmployeeId'),hourcardHeader.get('timecardHeaderId'));
 					},
@@ -201,7 +230,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 								
 							}
 						});
-					},
+					},*/
 					
 					onUnionLocalSelect : function(combo, record) {
 						

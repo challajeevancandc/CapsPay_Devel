@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.dto.projects.BatchDefaultDto;
+import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardDayDto;
@@ -95,9 +97,45 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 	
 	@Override
+	public List<BatchDefaultDto> getBatchDefaultList(Long batchId) {
+		logger.info("CrewTimecardDaoImpl -> getBatchDefaultList");
+		return sessionTemplate.selectList("crewTimecardSqlMap.getBatchDefaultList", batchId);
+	}
+	
+	@Override
+	public List<BatchDefaultDto> getBatchDefaultListForVenueClient(Long batchId, Integer occupationId) {
+		logger.info("CrewTimecardDaoImpl -> getBatchDefaultListForVenueClient");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("occupationId", occupationId);
+		return sessionTemplate.selectList("crewTimecardSqlMap.getBatchDefaultListForVenueClient", params);
+	}
+	
+	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingByBatchId(Long batchId) {
 		logger.info("CrewTimecardDaoImpl -> getCrewTimecardDefaultsSettingByBatchId");
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getCrewTimecardDefaultsSettingByBatchId", batchId);
+	}
+	
+	@Override
+	public List<HolidayDateDto> getWorkWeeksHolidayListForContractUnion(Integer contractId, String unionId, String startOfWeek, String endOfWeek) {
+		logger.info("CrewTimecardDaoImpl -> getWorkWeeksHolidayListForContractUnion");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("contractId", contractId);
+		params.put("unionId", unionId);
+		params.put("startOfWeek", startOfWeek);
+		params.put("endOfWeek", endOfWeek);
+		return sessionTemplate.selectList("crewTimecardSqlMap.getWorkWeeksHolidayListForContractUnion", params);
+	}
+	
+	@Override
+	public List<HolidayDateDto> getWorkWeeksHolidayList(Long timecardHeaderId, String startOfWeek, String endOfWeek) {
+		logger.info("CrewTimecardDaoImpl -> getWorkWeeksHolidayList");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("startOfWeek", startOfWeek);
+		params.put("endOfWeek", endOfWeek);
+		return sessionTemplate.selectList("crewTimecardSqlMap.getWorkWeeksHolidayList", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
