@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel', {
 			} ],
 			proxy : {
 				type : 'ajax',
-				url : 'eorEmployeeController/getEorEmpolyeeSearchList',
+				url : 'eorEmployeeController/getEorEmployeeSearchByParams',
 				simpleSortMode : true,
 				startParam : 'startIndex',
 				limitParam : 'pageSize',

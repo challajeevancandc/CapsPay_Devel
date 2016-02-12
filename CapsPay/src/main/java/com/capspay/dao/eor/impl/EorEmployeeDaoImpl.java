@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 /**
  * DB layer for pr_gl_acct(GLAccount) table
@@ -33,10 +34,24 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<EorEmployeeSearchDto> getEorEmpolyeeSearchList(Integer eorId,
+	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId,
+			String searchType, String ssn, String lastName, Integer employeeId,
+			String phone, String corporation, String corporationFedId,
+			String firstName, Integer page, Integer startIndex,
+			Integer pageSize, String sortColumn, String sortDirection, String filter) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmpolyeeSearchList");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMatchSSN", params);
+	}
+	
+	@Override
+	public List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId,
 			String searchType, String searchBy, Integer startIndex,
 			Integer pageSize, String sortParams) {
-		logger.info("EorEmployeeDaoImpl -> getEorEmpolyeeSearchList");
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeSearchByParams");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
@@ -45,19 +60,8 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("sortParams", sortParams);
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);
-		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMatchSSN", params);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeSearchByParams", params);
 	}
-	
-	/*@Override
-	public List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex, Integer pageSize, String sortParams, String filterParams) {
-		logger.info("GLAccountDaoImpl -> getGLAccountList");
-		
-		Map<String, Object> parameterMap = new HashMap<String, Object>();
-		parameterMap.put("sortParams", sortParams);
-		parameterMap.put("startIndex", startIndex);
-		parameterMap.put("filterParams", filterParams);
-		return sessionTemplate.selectList("glAccountSqlMap.getGLAccountList", parameterMap);
-	}*/
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
