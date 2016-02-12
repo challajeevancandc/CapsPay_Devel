@@ -1,5 +1,5 @@
 $app-name:  dynamic( 'CapsPay' );
-$image-search-path: 'C:/CapsPay_New/trunk/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
+$image-search-path: 'C:/capspay-new/trunk/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
 $theme-name:  dynamic( 'capspay-theme' );
 $include-capspay-application: dynamic(true);;
 $include-capspay-model-combomodel: dynamic(true);;
@@ -170,6 +170,7 @@ $include-capspay-model-system-wcmapping: dynamic(true);;
 $include-capspay-model-system-wctype: dynamic(true);;
 $include-capspay-model-system-workstatus: dynamic(true);;
 $include-capspay-model-system-workzone: dynamic(true);;
+$include-capspay-model-timecard-crewtimecard: dynamic(true);;
 $include-capspay-model-timecard-deduction: dynamic(true);;
 $include-capspay-model-timecard-fringe: dynamic(true);;
 $include-capspay-model-timecard-hourtimecard: dynamic(true);;

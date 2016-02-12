@@ -5,7 +5,58 @@
 <mapper namespace="crewTimecardSqlMap">
     
     <select id="getCrewTimecardDefaultsSettingBySsn" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimecardHeaderDto">
-		
+		CapsPay.usp_get_timecard_header_details #{clientId},  #{projectId},  #{batchId}, #{eorId}, #{eorEmployeeId}, #{timecardHeaderId}, #{ssn} 
+    
+    </select>
+    
+    <select id="getBatchDefaultList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.BatchDefaultDto">
+		CapsPay.usp_htg_get_batch_defaults_list #{batchId}; 
+    
+    </select>
+    
+    <select id="getBatchDefaultListForVenueClient" parameterType="java.util.Map" resultType="com.capspay.dto.projects.BatchDefaultDto">
+		CapsPay.usp_htg_get_batch_defaults_for_venue_list  #{batchId}, #{occupationId}; 
+    
+    </select>
+    
+     <select id="getWorkWeeksHolidayListForContractUnion"  parameterType="java.util.Map" resultType="com.capspay.dto.setup.HolidayDateDto">
+     
+		SELECT  hol_date.Holiday_Date AS holidayDate ,
+		        hol_def.Holiday_Name AS holidayName
+		FROM    CapsPay.Hg_Union_Contract union_cont WITH ( NOLOCK )
+		        INNER JOIN CapsPay.Ax_Union_Local union_loc WITH ( NOLOCK ) ON union_loc.Union_Local_Id = union_cont.Union_Local_Id AND union_loc.Is_Deleted = 0
+		        INNER JOIN CapsPay.Ax_Union_Holiday union_hol WITH ( NOLOCK ) ON union_cont.Contract_Id = union_hol.Contract_Id AND union_hol.Union_Local_Id = union_loc.Union_Local_Id AND union_hol.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Date hol_date WITH ( NOLOCK ) ON hol_date.Holiday_Def_Id = hol_date.Holiday_Def_Id AND hol_date.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Def hol_def WITH ( NOLOCK ) ON hol_date.Holiday_Def_Id = hol_def.Holiday_Def_Id AND hol_def.Is_Deleted = 0
+		WHERE   union_cont.Contract_Id = #{contractId} 
+		        AND union_loc.Union_Id = #{unionId} 
+				  <![CDATA[
+					   AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) >= DATEDIFF(day , '1900-01-01', #{startOfWeek}) 
+					   AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) <= DATEDIFF(day , '1900-01-01', #{endOfWeek}) 
+					]]>     
+		        AND union_cont.Is_Deleted = 0
+		ORDER BY hol_date.Holiday_Date;
+    
+    </select>
+    
+    <select id="getWorkWeeksHolidayList"  parameterType="java.util.Map" resultType="com.capspay.dto.setup.HolidayDateDto">
+     
+		SELECT  t7.Holiday_Date AS holidayDate ,
+		        t8.Holiday_Name AS holidayName
+		FROM    CapsPay.Tc_Timecard_Header t1 WITH ( NOLOCK )
+		        INNER JOIN CapsPay.Em_Project_Employee t2 WITH ( NOLOCK ) ON t1.Project_Employee_Id = t2.Project_Employee_Id AND t2.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Schedule t3 WITH ( NOLOCK ) ON t2.Schedule_Id = t3.Schedule_Id AND t3.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Union_Contract t4 WITH ( NOLOCK ) ON t4.Union_Contract_Id = t3.Union_Contract_Id AND t4.Is_Deleted = 0
+		        INNER JOIN CapsPay.Ax_Union_Local t5 WITH ( NOLOCK ) ON t5.Union_Local_Id = t4.Union_Local_Id  AND t5.Is_Deleted = 0
+		        INNER JOIN CapsPay.Ax_Union_Holiday t6 WITH ( NOLOCK ) ON t6.Union_Local_Id = t5.Union_Local_Id AND t6.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Date t7 WITH ( NOLOCK ) ON t6.Holiday_Def_Id = t7.Holiday_Def_Id  AND t7.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Def t8 WITH ( NOLOCK ) ON t7.Holiday_Def_Id = t8.Holiday_Def_Id AND t8.Is_Deleted = 0
+		WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
+		   <![CDATA[ AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) >= DATEDIFF(day , '1900-01-01', #{startOfWeek}) 
+					 AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) <= DATEDIFF(day , '1900-01-01', #{endOfWeek}) 
+			]]>  
+		        AND t1.Is_Deleted = 0
+		ORDER BY t7.Holiday_Date;
     
     </select>
     
@@ -31,6 +82,7 @@
 		        pb.Work_Start_Date AS workStartDate ,
 		        pb.Work_Start_Date AS startOfWeek ,
 		        pb.Batch_Status AS batchStatus ,
+		        pb.batch_Id AS batchId,
 		        CASE WHEN COALESCE(pb.Due_Date, FORMAT(GETDATE(), 'yyyy-MM-dd')) >= FORMAT(GETDATE(),'yyyy-MM-dd')
 		             THEN COALESCE(pb.Due_Date, FORMAT(GETDATE(), 'yyyy-MM-dd'))
 		             ELSE FORMAT(GETDATE(), 'yyyy-MM-dd')
@@ -59,7 +111,7 @@
 		        pb.Location_Id AS locationId ,
 		        pb.Project_Location_Id AS projectlocationId ,
 		        COALESCE(loc.Loc_Name, '') AS worklocation ,
-		        COALESCE(loc.Loc_State, '') AS workstate ,
+		        COALESCE(loc.Loc_State, '') AS workState ,
 		       <!--  COALESCE(tks.Set_Name, '') AS Setname ,
 		        COALESCE(tks.Tk1_Name, '') AS Tk1name ,
 		        COALESCE(tks.Is_Tk1_Allow, '0') AS Tk1allow ,
@@ -93,8 +145,9 @@
 		        COALESCE(tks.Is_Tk10_Req, '0') AS Tk10req , -->
 			   pb.is_cfwt_exempt AS isCfwtExempt,
 			   proj.is_sick_time_accrual AS isSickTimeAccrual,
-		        Is_Etc_Batch AS isEtcBatch ,
-		        CASE WHEN proj.Start_Of_Producers_Week IS NOT NULL THEN 1
+			   cl_type.Client_Type AS clientType,
+		       Is_Etc_Batch AS isEtcBatch ,
+		       CASE WHEN proj.Start_Of_Producers_Week IS NOT NULL THEN 1
 		             ELSE 0
 		        END AS isProducersWeek
 		FROM    CapsPay.Pa_Batch pb WITH ( NOLOCK )

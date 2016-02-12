@@ -631,7 +631,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										text : '',
 										dataIndex : 'gridDayOfWeek',
 										hideable : false,
-										width : 60
+										width : 60,
+										renderer : function (value, metaData) {
+											var dayNames = ["","Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+											return dayNames[value];
+										}
 									},
 									{
 										text : 'Date',
@@ -647,9 +651,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										//hidden : true,
 										hideable : false,
 										renderer : function(value, metaData) {
-											return "<img src=\"js/ext/resources/images/default/menu/"
+											/*return "<img src=\"js/ext/resources/images/default/menu/"
 													+ (value ? "checked.gif" : "unchecked.gif")
-													+ "\" align=\"middle\"/>";
+													+ "\" align=\"middle\"/>";*/
+											return value;
 										},
 										minWidth : 70
 									},
@@ -847,15 +852,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										minWidth : 125
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Halfday',
 										dataIndex : 'isHalfDay',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
+										/*,
 										editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 100
 									},
 									{
@@ -885,15 +892,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										minWidth : 100
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'On Production',
 										dataIndex : 'isOnProd',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 125
 									},
 									{
@@ -1078,17 +1086,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										minWidth : 80
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Meal 1 Grace',
 										dataIndex : 'meal1Grace',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										renderer : function(value, metaData) {
+										/*renderer : function(value, metaData) {
 											return "<img src=\"js/ext/resources/images/default/menu/"
 													+ (value ? "checked.gif" : "unchecked.gif")
 													+ "\" align=\"middle\"/>";
-										},
+										},*/
 										minWidth : 100
 									},
 									{
@@ -1120,6 +1129,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										minWidth : 100
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Walking',
 										dataIndex : 'isWalkingMeal1',
 										flex : 1,
@@ -1127,23 +1137,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'walkingMeal1Column',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 100
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Meal 2 Grace',
 										dataIndex : 'meal2Grace',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										renderer : function(value, metaData) {
+										/*renderer : function(value, metaData) {
 											return "<img src=\"js/ext/resources/images/default/menu/"
 													+ (value ? "checked.gif" : "unchecked.gif")
 													+ "\" align=\"middle\"/>";
-										},
+										},*/
 										minWidth : 100
 									},
 									{
@@ -1177,29 +1188,31 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										minWidth : 80
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Walking',
 										dataIndex : 'isWalkingMeal2',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 80
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Wrap Grace',
 										dataIndex : 'isApplyWrapPeriod',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										renderer : function(value, metaData) {
+										/*renderer : function(value, metaData) {
 											return "<img src=\"js/ext/resources/images/default/menu/"
 													+ (value ? "checked.gif" : "unchecked.gif")
 													+ "\" align=\"middle\"/>";
-										},
+										},*/
 										minWidth : 100
 									},
 									
@@ -1414,15 +1427,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										minWidth : 125
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Loading Meal Paid',
 										dataIndex : 'isVenueMealPaid',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 130
 									},
 									{
@@ -1497,75 +1511,80 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										minWidth : 80
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Wet',
 										dataIndex : 'isWet',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 70
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Smoke',
 										dataIndex : 'isSmoke',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 90
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Dust',
 										dataIndex : 'isDust',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 60
 									},
-									{
+									{	xtype : 'checkcolumn',
 										text : 'Snow',
 										dataIndex : 'isSnow',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 60
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Wig',
 										dataIndex : 'isWig',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 60
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Makeup',
 										dataIndex : 'isMakeup',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 80
 									},
 									{
@@ -1814,51 +1833,54 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										minWidth : 100
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'Waive MP1',
 										dataIndex : 'isWaiveMp1',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 100
 									},
-									{
+									{	xtype : 'checkcolumn',
 										text : 'Waive MP2',
 										dataIndex : 'isWaiveMp2',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 100
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'W. NP',
 										dataIndex : 'waiveNP',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 90
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'W. 150',
 										dataIndex : 'waive150',
 										flex : 1,
 										align : 'center',
 										hidden : true,
 										hideable : false,
-										editor : {
+										/*editor : {
 											xtype : 'checkcolumn'
-										},
+										},*/
 										minWidth : 90
 									},
 									{
