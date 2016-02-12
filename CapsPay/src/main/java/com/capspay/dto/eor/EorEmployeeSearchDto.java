@@ -1,0 +1,118 @@
+package com.capspay.dto.eor;
+
+import java.io.Serializable;
+
+public class EorEmployeeSearchDto implements Serializable {
+
+	private static final long serialVersionUID = -6964296775255196906L;
+	
+	private Integer eorId;
+	private Integer eorEmployeeId;
+	private String lastName;
+	private String firstName;
+	private String ssn;
+	private Integer employeeTypeId;
+	private Integer eorLoanOutCorpId;
+	private String phone;
+	private String corporationName;
+	private String state;
+	private String employeeType;
+	private Integer totalCount;
+
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public Integer getEmployeeTypeId() {
+		return employeeTypeId;
+	}
+
+	public void setEmployeeTypeId(Integer employeeTypeId) {
+		this.employeeTypeId = employeeTypeId;
+	}
+
+	public Integer getEorLoanOutCorpId() {
+		return eorLoanOutCorpId;
+	}
+
+	public void setEorLoanOutCorpId(Integer eorLoanOutCorpId) {
+		this.eorLoanOutCorpId = eorLoanOutCorpId;
+	}
+
+	public String getPhone() {
+		return phone;
+	}
+
+	public void setPhone(String phone) {
+		this.phone = phone;
+	}
+
+	public String getCorporationName() {
+		return corporationName;
+	}
+
+	public void setCorporationName(String corporationName) {
+		this.corporationName = corporationName;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
+	}
+
+	public String getEmployeeType() {
+		return employeeType;
+	}
+
+	public void setEmployeeType(String employeeType) {
+		this.employeeType = employeeType;
+	}
+
+	public Integer getTotalCount() {
+		return totalCount;
+	}
+
+	public void setTotalCount(Integer totalCount) {
+		this.totalCount = totalCount;
+	}
+
+}
