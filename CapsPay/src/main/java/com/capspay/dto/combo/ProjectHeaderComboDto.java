@@ -27,6 +27,7 @@ public class ProjectHeaderComboDto implements Serializable {
 	private Integer isForceZeroScale; 
 	private Integer isCfwtExempt;
 	private Integer isActive;
+	private Integer isCFWTExempt;
 	private String contactName;
 	private String contactEmail;
 	private String contactPhone;
@@ -205,6 +206,14 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	public void setIsActive(Integer isActive) {
 		this.isActive = isActive;
+	}
+
+	public Integer getIsCFWTExempt() {
+		return isCFWTExempt;
+	}
+
+	public void setIsCFWTExempt(Integer isCFWTExempt) {
+		this.isCFWTExempt = isCFWTExempt;
 	}
 
 	public String getContactName() {

@@ -63,6 +63,7 @@
 		        t1.is_ignore_premium_OT AS isIgnorePremiumOT,
 		        t1.is_force_zero_scale AS isForceZeroScale,
 		        t1.is_active AS isActive,
+		        t1.is_cfwt_exempt AS isCFWTExempt,
 		        t1.Contact_Name AS contactName,
 		        t1.Contact_Email AS contactEmail,
 		        t1.Contact_Phone AS contactPhone,
