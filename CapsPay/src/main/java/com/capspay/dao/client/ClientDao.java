@@ -20,4 +20,6 @@ public interface ClientDao {
 	Integer getTotalClients(Integer eorId, String filterParams);
 	
 	List<ClientComboDto> getClientItemSelectorList(Integer eorId);
+	
+	List<ClientComboDto> getClientParentList(final Integer eorId);
 }
