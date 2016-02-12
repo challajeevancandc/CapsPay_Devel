@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	selectOnFocus : true,
 																	valueField : 'searchType',
 																	displayField : 'searchBy',
-																	reference : 'empSearchCmb',
+																	reference : 'empSearchCombo',
 																	value : 'SSN',
 																	queryMode : 'local',
 																	forceSelection : true,
@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	},
 																	name : '',
 																	listeners : {
-																		select : 'onEmpSearchComboSelect'
+																		change : 'onEmpSearchComboSelect'
 																	}
 																},
 																{
@@ -88,7 +88,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																},
 																{
 																	columnWidth : .01,
-																	xtype : 'textfield',
+																	xtype : 'customtextfield',
 																	margin : '0 0 0 10',
 																	reference : 'txtEmployee',
 																	hidden : true,
@@ -101,7 +101,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																},
 																{
 																	columnWidth : .01,
-																	xtype : 'textfield',
+																	xtype : 'customtextfield',
 																	margin : '0 0 0 10',
 																	reference : 'txtEmployee1',
 																	hidden : true,

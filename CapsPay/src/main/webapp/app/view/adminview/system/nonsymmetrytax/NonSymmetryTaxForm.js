@@ -484,6 +484,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 			                  '</tpl>'
 					),
 					queryMode : 'local',
+					reference : 'cmbState',
 					name : 'state'
 				//allowBlank : false
 				}, {

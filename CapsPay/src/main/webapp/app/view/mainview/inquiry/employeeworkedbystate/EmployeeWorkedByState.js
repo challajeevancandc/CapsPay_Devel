@@ -54,24 +54,27 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							pack : 'start'
 						},
 						items : [ {
-							columnWidth : .50,
+							columnWidth : .40,
 							xtype : 'combo',
 							selectOnFocus : true,
 							valueField : 'searchType',
 							displayField : 'searchBy',
-							reference : 'empSearchCmb',
+							reference : 'empSearchCombo',
 							value : 'SSN',
 							queryMode : 'local',
 							forceSelection : true,
 							bind : {
 								store : '{eorEmployeeSearchComboList}'
 							},
+							listConfig : {
+								minWidth : 300
+							},
 							name : '',
 							listeners : {
-								select : 'onEmpSearchComboSelect'
+								change : 'onEmpSearchComboSelect'
 							}
 						}, {
-							columnWidth : .20,
+							columnWidth : .25,
 							//width : 100,
 							xtype : 'textfield',
 							margin : '0 0 0 10',
@@ -87,8 +90,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 								specialkey : 'onEnterKeyPressed'
 							}
 						},{
-							columnWidth : .20,
-							xtype : 'textfield',
+							columnWidth : .25,
+							xtype : 'customtextfield',
 							margin : '0 0 0 10',
 							reference : 'txtEmployee',
 							hidden : true,
@@ -99,8 +102,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 								specialkey : 'onEnterKeyPressed'
 							}
 						},{
-							columnWidth : .20,
-							xtype : 'textfield',
+							columnWidth : .25,
+							xtype : 'customtextfield',
 							margin : '0 0 0 10',
 							reference : 'txtEmployee1',
 							hidden : true,
@@ -220,6 +223,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		    								xtype : 'displayfield',
 		    								fieldLabel : 'Current Employee',
 		    								labelWidth : 120,
+		    								reference : 'dspCurrentEmployee',
 		    								name : 'currentEmployee'
 		    							// labelStyle : 'visibility:hidden;'
 		    							}, {
@@ -227,6 +231,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		    								fieldLabel : 'Current Corporation',
 		    								labelWidth : 120,
 		    								margin : '-5 0 0 0',
+		    								reference : 'dspCurrentCorporation',
 		    								name : 'currentCorporation'
 		    							// labelStyle : 'visibility:hidden;'
 		    							} ]

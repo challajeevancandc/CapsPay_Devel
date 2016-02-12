@@ -55,24 +55,27 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					pack : 'start'
 				},
 				items : [ {
-					columnWidth : .50,
+					columnWidth : .40,
 					xtype : 'combo',
 					selectOnFocus : true,
 					valueField : 'searchType',
 					displayField : 'searchBy',
-					reference : 'empSearchCmb',
+					reference : 'empSearchCombo',
 					value : 'SSN',
 					queryMode : 'local',
 					forceSelection : true,
 					bind : {
 						store : '{eorEmployeeSearchComboList}'
 					},
+					listConfig : {
+						minWidth : 300
+					},
 					name : '',
 					listeners : {
-						select : 'onEmpSearchComboSelect'
+						change : 'onEmpSearchComboSelect'
 					}
 				}, {
-					columnWidth : .20,
+					columnWidth : .25,
 					xtype : 'textfield',
 					margin : '0 0 0 10',
 					reference : 'txtSSN',
@@ -84,8 +87,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 						specialkey : 'onEnterKeyPressed'
 					}
 				}, {
-					columnWidth : .20,
-					xtype : 'textfield',
+					columnWidth : .25,
+					xtype : 'customtextfield',
 					margin : '0 0 0 10',
 					reference : 'txtEmployee',
 					hidden : true,
@@ -96,8 +99,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 						specialkey : 'onEnterKeyPressed'
 					}
 				}, {
-					columnWidth : .20,
-					xtype : 'textfield',
+					columnWidth : .25,
+					xtype : 'customtextfield',
 					margin : '0 0 0 10',
 					reference : 'txtEmployee1',
 					hidden : true,
@@ -245,14 +248,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 						fieldLabel : 'Current Employee',
 						labelWidth : 120,
 						name : 'employeeName',
-						reference : 'employeeNameTxt'
+						reference : 'dspCurrentEmployee'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Current Corporation',
 						labelWidth : 120,
 						margin : '-5 0 0 0',
 						name : 'currentCorporation',
-						reference : 'employeeCorporationTxt'
+						reference : 'dspCurrentCorporation'
 					} ]
 				}, {
 					width : 300,
