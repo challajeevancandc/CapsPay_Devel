@@ -199,6 +199,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					},
 					
 					loadCrewTimecard : function(crewTimecardData) {
+						//timecardHeaderPanel
 						var me = this;
 						//load timecard day data
 						me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);

@@ -1044,15 +1044,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										minWidth : 80
 									},
 									{
+										xtype : 'checkcolumn',
 										text : 'NDB',
 										dataIndex : 'isNdb',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
 										hideable : false,
-										editor : {
-											xtype : 'checkcolumn'
-										},
 										minWidth : 60
 									},
 									{
