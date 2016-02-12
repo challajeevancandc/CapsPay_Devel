@@ -56,13 +56,35 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-			me.parentViewController.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
-			var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
-			me.parentViewController.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
-			me.parentViewController.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
+			var eorEmployeeId = selectedRecord.get('eorEmployeeId');
+			if (me.parentViewController.type == 'batch-hourtimecard-viewctrl') { //Hour Timecard
+				me.parentViewController.onEmployeeSelect(selectedRecord);
+			} else if (me.parentViewController.type == 'inquiry-employeecheck-viewctrl') { // Employee Check - Inquiry
+				me.setDefaultValues(selectedRecord);
+				me.parentViewController.getEmployeeCheckList();
+			} else {
+				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+				me.parentViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
+				var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
+				if (me.parentViewController.lookupReference('dspCurrentEmployee') != null || me.parentViewController.lookupReference('dspCurrentEmployee') != undefined) {
+					me.parentViewController.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
+					me.parentViewController.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
+				}
+			}
 			// close the window
 			me.getView().destroy();
+		}
+	},
+	
+	setDefaultValues : function(selectedRecord) {
+		var me = this;
+		var eorEmployeeId = selectedRecord.get('eorEmployeeId');
+		me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+		me.parentViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
+		var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
+		if (me.parentViewController.lookupReference('dspCurrentEmployee') != null || me.parentViewController.lookupReference('dspCurrentEmployee') != undefined) {
+			me.parentViewController.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
+			me.parentViewController.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
 		}
 	},
 	

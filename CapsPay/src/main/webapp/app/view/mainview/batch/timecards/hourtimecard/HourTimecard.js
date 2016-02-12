@@ -28,7 +28,93 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								height : 100,
 								margin : '1 2 1 2',
 								layout : 'vbox',
-								tbar : [{
+								tbar : [ {
+						    		   columnWidth : 0.40,
+						    		   xtype : 'container',
+						    		  // margin : '5 0 0 10',
+						    		   maxWidth : 400,
+						    		   layout : {
+						    			   type : 'vbox',
+						    			   align : 'stretch',
+						    			   pack : 'start'
+						    		   },
+						    		   items : [{
+						   				xtype : 'fieldcontainer',
+										layout : {
+											type : 'column',
+											pack : 'start'
+										},
+										items : [ {
+											columnWidth : .40,
+											xtype : 'combo',
+											selectOnFocus : true,
+											valueField : 'searchType',
+											displayField : 'searchBy',
+											reference : 'empSearchCombo',
+											value : 'SSN',
+											queryMode : 'local',
+											forceSelection : true,
+											bind : {
+												store : '{eorEmployeeSearchComboList}'
+											},
+											listConfig : {
+												minWidth : 300
+											},
+											name : '',
+											listeners : {
+												change : 'onEmpSearchComboSelect'
+											}
+										}, {
+											columnWidth : .25,
+											//width : 100,
+											xtype : 'textfield',
+											margin : '0 0 0 10',
+											reference : 'txtSSN',
+											width : '100%',
+											maxWidth : 100,
+											name : 'ssn',
+											plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
+											listeners : {
+												specialkey : 'onEnterKeyPressed'
+											}
+										},{
+											columnWidth : .25,
+											xtype : 'customtextfield',
+											margin : '0 0 0 10',
+											reference : 'txtEmployee',
+											hidden : true,
+											width : '100%',
+											maxWidth : 100,
+											name : '',
+											listeners : {
+												specialkey : 'onEnterKeyPressed'
+											}
+										},{
+											columnWidth : .25,
+											xtype : 'customtextfield',
+											margin : '0 0 0 10',
+											reference : 'txtEmployee1',
+											hidden : true,
+											width : '100%',
+											maxWidth : 100,
+											name : '',
+											listeners : {
+												specialkey : 'onEnterKeyPressed'
+											}
+										} ]
+									},
+									{
+										xtype : 'hiddenfield',
+										margin : '0 0 0 10',
+										reference : 'txtEorEmployeeId',
+										width : '100%',
+										maxWidth : 100,
+										name : 'eorEmployeeId'
+									}]
+						    		  
+						    	   }
+								        
+								        /*{
 									xtype : 'combogrid',
 									reference : 'eorEmployeeSearchList',
 									fieldLabel : 'Eor Employee Search',
@@ -96,7 +182,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									       // dock: 'bottom',
 									        displayInfo: true
 									    }]
-								       /*columns: [
+								       columns: [
 								           {
 								           header: 'Name',
 								           dataIndex: 'name'
@@ -106,10 +192,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											displayInfo : true,
 											displayMsg : 'Displaying {0} - {1} of {2}',
 											emptyMsg : "No data to display"
-										})*/
+										})
 								    },
 									reference : 'eorEmployeeSearchCombo'
-								},{
+								}*/,{
 									xtype : 'label',
 									style : 'font-weight : bold;',
 									width : 400,

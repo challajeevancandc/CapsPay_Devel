@@ -34,6 +34,35 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			model : 'CapsPay.model.timecard.HourTimecardGross',
 			data : [{'workStartDate' : 'Fri 11/27/2015','workEndDate' : 'Fri 11/27/2015','workLocation': 'OR', 'unionLocal' : 'NON','jobTitle' : 'TOUR MANAGER','payType':'6-BONUS','productionJobNumber' : '','scale' : '1.0000','calculateRate' : '1000.0000','payUnits' : '1.0000','payAmount' : '1000.00','pensionHours' : '1.00'}]
 		},*/
+		
+		// for Employee Search Combo
+		eorEmployeeSearchComboList : {
+			fields : [ 'searchType', 'searchBy' ],
+			data : [ {
+				"searchType" : "EmployeeId",
+				"searchBy" : "Employee#"
+			}, {
+				"searchType" : "SSN",
+				"searchBy" : "SSN#"
+			}, {
+				"searchType" : "SSN4LastName",
+				"searchBy" : "Last 4 of SSN# + Last Name"
+			}, {
+				"searchType" : "Names",
+				"searchBy" : "Last Name, First Name"
+			}, {
+				"searchType" : "Phone",
+				"searchBy" : "Phone"
+			}, {
+				"searchType" : "Corp",
+				"searchBy" : "Corporation name"
+			}, {
+				"searchType" : "CorpFedId",
+				"searchBy" : "Corporation Federal ID"
+			}
+			]
+		},
+		
 		eorEmpolyeeSearchList1 : {
 			model : 'CapsPay.model.eor.EorEmployee',
 			autoLoad : true,
