@@ -118,7 +118,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	reference : 'txtEorEmployeeId',
 																	width : '100%',
 																	maxWidth : 100,
-																	name : 'eorEmployeeId',
+																	name : 'eorEmployeeId'
 																} ]
 													},
 													{
