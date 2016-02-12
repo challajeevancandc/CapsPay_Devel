@@ -120,7 +120,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				reference : 'txtEorEmployeeId',
 				width : '100%',
 				maxWidth : 100,
-				name : 'eorEmployeeId',
+				name : 'eorEmployeeId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
