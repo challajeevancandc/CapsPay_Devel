@@ -66,7 +66,7 @@ public class AgentMaintenance implements Serializable {
 	@Column(name = "Update_Count")
 	private int updateCount;
 
-	@Column(name = "Created_On", updatable = false)
+	@Column(name = "Created_On")
 	private Date createDatetime;
 
 	@Column(name = "Updated_On")
