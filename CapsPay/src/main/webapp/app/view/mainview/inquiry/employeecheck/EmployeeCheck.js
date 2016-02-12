@@ -122,7 +122,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						reference : 'txtEorEmployeeId',
 						width : '100%',
 						maxWidth : 100,
-						name : 'eorEmployeeId',
+						name : 'eorEmployeeId'
 					},
 					{
 		    			xtype:'customtextfield',
