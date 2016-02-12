@@ -1,5 +1,6 @@
 DROP PROCEDURE [CapsPay].[usp_get_timecard_header_details]
 GO
+
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_header_details] @P_Client_Id       INT,
                                                          @P_Project_Id      INT,
                                                          @P_Batch_Id        BIGINT,
@@ -15,7 +16,8 @@ AS
       SELECT          Proj_emp.project_id AS projectId,
                       IIF(Proj_emp.project_id = @P_Project_Id
                           AND Tch.timecard_header_id IS NOT NULL
-                          AND Tch.timecard_header_id = @P_Tch_Id, 5, IIF(Proj_emp.project_id = @P_Project_Id
+                          AND Tch.timecard_header_id = @P_Tch_Id, 5, 
+					 IIF(Proj_emp.project_id = @P_Project_Id
                                                                          AND Tch.timecard_header_id IS NOT NULL, 4, IIF(Proj_emp.project_id = @P_Project_Id
                                                                                                                         AND Tch.timecard_header_id IS NULL, 3,
                                                                                                                     IIF(Proj_emp.project_id IS NOT NULL
@@ -26,6 +28,12 @@ AS
                       Cl_emp.last_name AS lastName,
                       Cl_emp.first_name AS firstName,
                       Cl_emp.ssn AS ssn,
+				  CONCAT(COALESCE(emp_addr.addr_line_1, ''), ' ',
+		               COALESCE(emp_addr.addr_line_2, ''), ' ',
+		               COALESCE(emp_addr.city, ''), ' ', COALESCE(emp_addr.state, ''),
+		               ' ', COALESCE(emp_addr.zip, '')) fullAddress,
+				  emp_type.employee_type AS employeeTypeName,
+				  eo_lo_corp.corp_name AS corporationName,
                       Un.union_id AS unionId,
                       Sched.schedule_code AS scheduleCode,
                       Cl_emp.employee_id AS employeeId,
@@ -72,7 +80,6 @@ AS
                                                                                                AND Tch.timecard_header_id IS NULL, Occ.ot_premium_based_on, 0)) AS isPayPremiumOTBasedOn,
                       0 AS isAllowPartialWorkWeek,
                       Pb.batch_id AS batchId,
-                      Eo_lo_corp.corp_name AS corporationName,
                       Pb.is_cfwt_exempt AS isCfwtExempt,
                      -- Pb.is_cfwt_exempt AS Iscfwtexemptforbatch
 				 emp.Eor_Employee_Id AS eorEmployeeId,
@@ -101,11 +108,22 @@ AS
                                                                                 AND Sched_occ.is_deleted = 0
       LEFT JOIN       Capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON Cl_emp.eor_employee_id = Emp.eor_employee_id
                                                                    AND Emp.is_deleted = 0
+	 LEFT JOIN CapsPay.eo_eor_employee_address emp_addr WITH ( NOLOCK ) ON emp_addr.eor_employee_id = emp.eor_employee_id
+		                                                              AND emp_addr.addr_type = 'P'
+		                                                              AND emp_addr.effective_date = ( SELECT
+		                                                              MAX(effective_date)
+		                                                              FROM
+		                                                              CapsPay.eo_eor_employee_address addr2
+		                                                              WHERE
+		                                                              addr2.eor_employee_id = emp.eor_employee_id
+		                                                              AND addr2.addr_type = 'P'
+		                                                              )
+	 LEFT JOIN CapsPay.aa_employee_type emp_type WITH ( NOLOCK ) ON emp_type.employee_type_id = emp.employee_type_id
       LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eo_lo_corp WITH (NOLOCK) ON Eo_lo_corp.eor_loan_out_corp_id = Emp.eor_loan_out_corp_id
                                                                                AND Eo_lo_corp.is_deleted = 0
       WHERE           Cl_emp.is_deleted = 0
                       AND Cl_emp.ssn = @P_Ssn
-                      AND Pb.batch_id = @P_Batch_Id
+                     -- AND Pb.batch_id = @P_Batch_Id
                       AND emp.eor_id = @P_Eor_Id
                       AND emp.eor_employee_id = @P_Eor_Employee_Id
       ORDER           BY
@@ -115,4 +133,8 @@ AS
         Occ.updated_on DESC,
         Proj_emp.project_employee_id OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY
   END
+
+
 GO
+
+
