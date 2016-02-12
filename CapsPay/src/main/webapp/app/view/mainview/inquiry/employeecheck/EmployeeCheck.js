@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							}
 						},{
 							columnWidth : .20,
-							xtype : 'textfield',
+							xtype : 'customtextfield',
 							margin : '0 0 0 10',
 							reference : 'txtEmployee',
 							hidden : true,
@@ -98,7 +98,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							}
 						},{
 							columnWidth : .20,
-							xtype : 'textfield',
+							xtype : 'customtextfield',
 							margin : '0 0 0 10',
 							reference : 'txtEmployee1',
 							hidden : true,
