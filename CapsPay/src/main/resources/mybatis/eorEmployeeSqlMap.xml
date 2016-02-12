@@ -4,20 +4,9 @@
 
 <mapper namespace="eorEmployeeSqlMap">
     
-    <select id="getEorEmployeeByParam" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
-		
-    </select>
-    <select id="getEorEmployeeByCorpName" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
-		
-    </select>
-    <select id="getEorEmployeeByEmployeeNum" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
-		
-    </select>
-    <select id="getEorEmployeeByEmployeeId" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
-		
-    </select>
-    <select id="getEorEmployeeMatchSSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">
-        SELECT  t1.eor_id AS eorId,
+   <select id="getEorEmployeeMatchSSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeSearchDto">
+        EXEC capspay.usp_employee_search #{searchType}, #{searchBy}, #{eorId}, #{sortParams}, #{startIndex}, #{pageSize}
+        <!-- SELECT  t1.eor_id AS eorId,
                 t1.eor_employee_id AS eorEmployeeId,
                 emp.last_name AS lastName,
                 emp.first_name AS firstName,
@@ -79,7 +68,7 @@
                 AND t1.eor_id = #{eorId}
                 AND emp.ssn = #{ssn}
         ORDER BY emp.ssn
-                OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
+                OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY; -->
     </select>
 </mapper>
 

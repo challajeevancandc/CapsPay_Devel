@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 					},
 					name : '',
 					listeners : {
-						select : 'onEmpSearchComboSelect'
+						change : 'onEmpSearchComboSelect'
 					}
 				}, {
 					// width : 100,
@@ -109,6 +109,9 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 		autoScroll : true,
 		title : 'Search Results',
 		columns : [ {
+			xtype : 'rownumberer',
+			minWidth : 30
+		},{
 			text : 'Last Name',
 			dataIndex : 'lastName',
 			minWidth : 150,
@@ -135,7 +138,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			minWidth : 150
 		},  {
 			text : 'Phone',
-			dataIndex : 'phone1',
+			dataIndex : 'phone',
 			flex : 1,
 			minWidth : 150
 		} , {

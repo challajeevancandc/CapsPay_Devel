@@ -1,5 +1,6 @@
 package com.capspay.controller.eor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -13,7 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.utils.ResponseList;
 
 /**
  * EOR controller
@@ -36,24 +39,25 @@ public class EorEmployeeController extends ErrorHandlingController {
 	 * @return
 	 */
 	@RequestMapping(value = "/eorEmployeeController/getEorEmpolyeeSearchList", method = RequestMethod.GET)
-	@ResponseBody
-	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId,
-			String searchType, String ssn, String lastName, Integer employeeId,
-			String phone, String corporation, String corporationFedId,
-			String firstName, Integer page, Integer startIndex,
-			Integer pageSize, String sortColumn, String sortDirection,
-			String filter) throws Exception {
+	public @ResponseBody
+	ResponseList<List<EorEmployeeSearchDto>> getEorEmpolyeeSearchList(
+			Integer eorId, String searchType, String searchBy, Integer page,
+			Integer startIndex, Integer pageSize, String sortColumn,
+			String sortDirection) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmpolyeeSearchList");
+		Integer totalRecords = 0;
 		try {
-			List<EorEmployeeDto> eorEmployeeDto = eorEmployeeService.getEorEmpolyeeSearchList(eorId, searchType, ssn, lastName, employeeId, phone, corporation, corporationFedId, firstName, page, startIndex, pageSize, sortColumn, sortDirection, filter);
-//			Integer totalRecords = glAccountService.getTotalGLAccount(filter);
-
-//			ResponseList<List<GLAccountDto>> response = new ResponseList<List<GLAccountDto>>(glAccountDtos, totalRecords, true);
-
-			return eorEmployeeDto;
-
+			List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
+			EorEmployeeSearchDto eorEmployeeSearchDto = new EorEmployeeSearchDto();
+			employeeSearchList = eorEmployeeService.getEorEmpolyeeSearchList(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection);
+			eorEmployeeSearchDto = employeeSearchList.get(employeeSearchList.size() - 1);
+			employeeSearchList.remove(employeeSearchList.size() - 1);
+			totalRecords = eorEmployeeSearchDto.getTotalCount();
+			ResponseList<List<EorEmployeeSearchDto>> responseEorEmployeeList = new ResponseList<List<EorEmployeeSearchDto>>(employeeSearchList, totalRecords, true);
+			return responseEorEmployeeList;
 		} catch (Exception e) {
-			throw e;
+			e.printStackTrace();
+			return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, false);
 		}
 	}
 
