@@ -50,13 +50,20 @@
            t1.update_count AS updateCount,
            t1.updated_on AS updateDatetime,
            t1.updated_by AS updateUser,
-           t2.user_id AS userId
+           t2.user_id AS userId,
+           cl.eor_id AS eorId,
+           eor.corp_code AS corpCode,
+		   prtt.sort_order,
+  		   t1.effective_date
     FROM   capspay.pr_tax_non_symmetry t1
 	INNER JOIN capspay.pr_tax_type prtt ON prtt.tax_type_id = t1.tax_type_id
 	LEFT JOIN  capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
-	LEFT JOIN  capspay.pr_tax_type prtt2 ON prtt2.tax_type_id = t1.Tax_Type_To_Replace_Id
+	LEFT JOIN  capspay.pr_tax_type prtt2 ON prtt2.tax_type_id = t1.tax_type_to_replace_id
 	LEFT JOIN  capspay.aa_employee_type emType ON emType.employee_type_id = t1.employee_type_id
                AND emType.is_deleted = 0
+   	LEFT JOIN  capspay.pr_tax_non_symmetry_client tax_ns_cl ON tax_ns_cl.tax_non_symmetry_id = t1.tax_non_symmetry_id
+	LEFT JOIN  capspay.cl_client cl ON cl.client_id=tax_ns_cl.client_id 
+	LEFT JOIN  capspay.aa_eor eor ON eor.eor_id = cl.eor_id
 	WHERE t1.is_deleted = 0
 	ORDER BY prtt.sort_order,
   			 t1.effective_date; 
