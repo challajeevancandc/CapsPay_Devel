@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							},
 							name : '',
 							listeners : {
-								select : 'onEmpSearchComboSelect'
+								change : 'onEmpSearchComboSelect'
 							}
 						}, {
 							columnWidth : .20,
@@ -203,6 +203,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		    								xtype : 'displayfield',
 		    								fieldLabel : 'Current Employee',
 		    								labelWidth : 120,
+		    								reference : 'dspCurrentEmployee',
 		    								name : 'currentEmployee'
 		    							// labelStyle : 'visibility:hidden;'
 		    							}, {
@@ -210,6 +211,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		    								fieldLabel : 'Current Corporation',
 		    								labelWidth : 120,
 		    								margin : '-5 0 0 0',
+		    								reference : 'dspCurrentCorporation',
 		    								name : 'currentCorporation'
 		    							// labelStyle : 'visibility:hidden;'
 		    							} ]
