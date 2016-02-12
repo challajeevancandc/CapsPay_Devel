@@ -16,6 +16,7 @@ public class EorEmployeeSearchDto implements Serializable {
 	private String phone;
 	private String corporationName;
 	private String state;
+	private String fullAddress;
 	private String employeeType;
 	private Integer totalCount;
 
@@ -97,6 +98,14 @@ public class EorEmployeeSearchDto implements Serializable {
 
 	public void setState(String state) {
 		this.state = state;
+	}
+
+	public String getFullAddress() {
+		return fullAddress;
+	}
+
+	public void setFullAddress(String fullAddress) {
+		this.fullAddress = fullAddress;
 	}
 
 	public String getEmployeeType() {

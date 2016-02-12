@@ -261,14 +261,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 					var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
 					var ssn = me.lookupReference('txtSSN').getValue();
 					ssn = ssn.replace(/-/g, "");
-					if (searchType == 'SSN') {
-						if (selectedRecord.get('ssn') != ssn) {
-							eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
-							eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
-						}
+					if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+						eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+						eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
 					} else {
 						var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName');
 						me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+						me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
 						// close the window
