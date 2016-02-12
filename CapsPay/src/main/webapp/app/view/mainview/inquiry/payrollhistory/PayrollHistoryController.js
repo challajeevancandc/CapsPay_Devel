@@ -10,29 +10,31 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 	requires:['CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin','CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo'],
 	employeePayrollHistoryResult : null,
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
+		var me = this;
 		var empSerch = cmb.getValue();
-		
 		if (empSerch == 'SSN') {
-			this.lookupReference('txtSSN').show();
-			this.lookupReference('txtEmployee').hide();
-			this.lookupReference('txtEmployee1').hide();
+			me.lookupReference('txtSSN').show();
+			me.lookupReference('txtEmployee').hide();
+			me.lookupReference('txtEmployee1').hide();
+			me.lookupReference('txtSSN').reset();
+		} else if (empSerch == 'SSN4LastName') {
+			me.lookupReference('txtSSN').hide();
+			me.lookupReference('txtEmployee').show();
+			me.lookupReference('txtEmployee1').show();
+			me.lookupReference('txtEmployee').reset();
+			me.lookupReference('txtEmployee1').reset();
+		} else if (empSerch == 'Names') {
+			me.lookupReference('txtSSN').hide();
+			me.lookupReference('txtEmployee').show();
+			me.lookupReference('txtEmployee1').show();
+			me.lookupReference('txtEmployee').reset();
+			me.lookupReference('txtEmployee1').reset();
+		} else if (empSerch == 'EmployeeId' || empSerch == 'Phone' || empSerch == 'Corp' || empSerch == 'CorpFedId') {
+			me.lookupReference('txtSSN').hide();
+			me.lookupReference('txtEmployee').show();
+			me.lookupReference('txtEmployee1').hide();
+			me.lookupReference('txtEmployee').reset();
 		}
-		else if (empSerch == 'SSN4LastName') {
-			this.lookupReference('txtSSN').show();
-			this.lookupReference('txtEmployee').show();
-			this.lookupReference('txtEmployee1').hide();
-		}
-		else if (empSerch == 'Names') {
-			this.lookupReference('txtSSN').hide();
-			this.lookupReference('txtEmployee').show();
-			this.lookupReference('txtEmployee1').show();
-		}
-		else if (empSerch == 'idEmployee' || empSerch == 'Phone' || empSerch == 'Corp' || empSerch == 'CorpFedId') {
-			this.lookupReference('txtSSN').hide();
-			this.lookupReference('txtEmployee').show();
-			this.lookupReference('txtEmployee1').hide();
-		}
-		
 	},
 	
 	onW4InfoBtnClick : function(btn){

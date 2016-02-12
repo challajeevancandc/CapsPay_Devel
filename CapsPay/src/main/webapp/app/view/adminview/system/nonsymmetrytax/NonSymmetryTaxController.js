@@ -67,6 +67,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 	onCountrySelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var countryCombo = me.lookupReference('countryCombo');
+		me.lookupReference('cmbState').clearValue();
 		var stateStore = me.getStore('stateComboList');
 		if (countryCombo.getValue()) {
 			stateStore.filter('iso' , countryCombo.getValue());
