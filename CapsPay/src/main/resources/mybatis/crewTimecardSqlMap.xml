@@ -6,17 +6,14 @@
     
     <select id="getCrewTimecardDefaultsSettingBySsn" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimecardHeaderDto">
 		CapsPay.usp_get_timecard_header_details #{clientId},  #{projectId},  #{batchId}, #{eorId}, #{eorEmployeeId}, #{timecardHeaderId}, #{ssn} 
-    
     </select>
     
     <select id="getBatchDefaultList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.BatchDefaultDto">
-		CapsPay.usp_htg_get_batch_defaults_list #{batchId}; 
-    
+		CapsPay.usp_htg_get_batch_defaults_list #{batchId};
     </select>
     
     <select id="getBatchDefaultListForVenueClient" parameterType="java.util.Map" resultType="com.capspay.dto.projects.BatchDefaultDto">
 		CapsPay.usp_htg_get_batch_defaults_for_venue_list  #{batchId}, #{occupationId}; 
-    
     </select>
     
      <select id="getWorkWeeksHolidayListForContractUnion"  parameterType="java.util.Map" resultType="com.capspay.dto.setup.HolidayDateDto">
