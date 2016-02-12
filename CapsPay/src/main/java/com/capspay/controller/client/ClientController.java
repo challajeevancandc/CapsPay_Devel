@@ -88,6 +88,18 @@ public class ClientController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/clientsController/getClientParentList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<ClientComboDto> getClientParentList(Integer eorId) throws Exception {
+		logger.info("ClientController -> getClientParentList");
+		List<ClientComboDto> clientComboDtoList = null;
+		try {
+			clientComboDtoList = clientService.getClientParentList(eorId);
+			return clientComboDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 	public void setClientService(ClientService clientService) {
 		this.clientService = clientService;
 	}

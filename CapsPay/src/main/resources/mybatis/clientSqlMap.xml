@@ -118,5 +118,24 @@
 		        AND t1.eor_id = #{eorId}
 		ORDER BY t1.client_name
     </select>
+    
+    <select id="getClientParentComboList" resultType="com.capspay.dto.combo.ClientComboDto" parameterType="java.util.Map">
+	SELECT  t1.client_id AS clientId ,
+	        t1.client_name AS clientName ,
+	        t1.am_customer_num AS amCustomerNum
+	FROM    capspay.cl_client t1 WITH ( NOLOCK )
+	        LEFT JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON t2.security_user_id = t1.updated_by
+	WHERE   t1.is_deleted = 0
+	        AND t1.is_active = 1
+	        AND t1.eor_id = #{eorId}
+	        AND t1.client_id IN ( SELECT DISTINCT
+	                                        client_parent_id
+	                              FROM      capspay.cl_client
+	                              WHERE     eor_id = #{eorId}
+	                                        AND t1.is_deleted = 0
+	                                        AND is_active = 1 )
+	        ORDER BY
+	        t1.client_name;                                        
+	</select>
 </mapper>
 

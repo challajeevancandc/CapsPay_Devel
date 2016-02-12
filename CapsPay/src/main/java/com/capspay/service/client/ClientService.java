@@ -19,4 +19,6 @@ public interface ClientService {
 	Integer getTotalClients(Integer eorId, String filterParam) throws Exception;
 	
 	List<ClientComboDto> getClientItemSelectorList(Integer eorId) throws Exception;
+	
+	List<ClientComboDto> getClientParentList(final Integer eorId) throws Exception;
 }

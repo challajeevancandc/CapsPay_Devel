@@ -22,13 +22,13 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						// priviledge
 					},
 					populateDefaultValuesAfterViewRender : function() {
-						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-						var clientBillingPoolComboStore = this.getStore('consolidateBillingPoolComboList');
-						var clientParentComboStore = this.getStore('consolidateClientParentComboList');
-
 						// Write code here to populate default values in view
 						// after view render
 						var me = this;
+						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+						var clientBillingPoolComboStore = me.getStore('consolidateBillingPoolComboList');
+						var clientParentComboStore = me.getStore('consolidateClientParentComboList');
+						me.lookupReference('notes').disable();
 						var invoiceOfficeStore = me.getViewModel().getStore(
 								'consolidateOfficeComboList');
 						invoiceOfficeStore.load(function(records, operation,

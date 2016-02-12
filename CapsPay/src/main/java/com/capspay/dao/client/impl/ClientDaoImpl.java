@@ -89,6 +89,12 @@ public class ClientDaoImpl implements ClientDao {
 		return sessionTemplate.selectList("clientSqlMap.getClientItemSelectorList", eorId);
 	}
 	
+	@Override
+	public List<ClientComboDto> getClientParentList(final Integer eorId) {
+		logger.info("ClientDaoIpml -> getClientParentList");
+		return sessionTemplate.selectList("clientSqlMap.getClientParentComboList", eorId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
