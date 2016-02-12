@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.EorEmployeeService;
@@ -29,13 +30,28 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
     @Autowired
     EorEmployeeDao eorEmployeeDao;
 
+    @Override
+	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId,
+			String searchType, String ssn, String lastName, Integer employeeId,
+			String phone, String corporation, String corporationFedId,
+			String firstName, Integer page, Integer startIndex,
+			Integer pageSize, String sortColumn, String sortDirection, String filter)
+			throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getEorEmpolyeeSearchList");
+		try {
+			return eorEmployeeDao.getEorEmpolyeeSearchList(eorId, searchType, ssn, lastName, employeeId, phone, corporation, corporationFedId, firstName, page, startIndex, pageSize, sortColumn, sortDirection, filter);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
 	@Override
-	public List<EorEmployeeSearchDto> getEorEmpolyeeSearchList(Integer eorId,
+	public List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId,
 			String searchType, String searchBy, Integer page,
 			Integer startIndex, Integer pageSize, String sortColumn,
 			String sortDirection) throws Exception {
-		logger.info("EorEmployeeServiceImpl -> getEorEmpolyeeSearchList");
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeSearchByParams");
 		try {
 			if ((sortColumn == null) || (sortColumn.length() < 1)) {
 				sortColumn = "Last_Name ";
@@ -52,40 +68,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				sortParams = "ssn " + sortDirection;
 			}
 			
-			return eorEmployeeDao.getEorEmpolyeeSearchList(eorId, searchType, searchBy, startIndex, pageSize, sortParams.toString());
+			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
-	}
-    
-    
-    /*@Override
-    public List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
-		logger.info("GLAccountServiceImpl -> getGLAccountList");
-		try {
-		    // Reading GL Account List
-		    if ((sortColumn == null) || (sortColumn.length() < 1)) {
-			sortColumn = "t1.GL_ACCT ";
-		    }
-		    if ((sortDirection == null) || (sortDirection.length() < 1)) {
-			sortDirection = "ASC";
-		    }
-		    String sortParams = null;
-		    if ("Description".equalsIgnoreCase(sortColumn)) {
-			sortParams = "t1.description " + sortDirection;
-		    } else {
-			sortParams = "t1.gl_acct " + sortDirection;
-		    }
-		    StringBuilder filterParams = getFilterParams(filter);
-		    return glAccountDao.getGLAccountList(page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
-		} catch (Exception e) {
-		    e.printStackTrace();
-		    throw e;
-		}
-    }*/
-
-	
+	}	
     
 /*    private StringBuilder getFilterParams(String filterParam) {
 	StringBuilder filterParams = new StringBuilder();
