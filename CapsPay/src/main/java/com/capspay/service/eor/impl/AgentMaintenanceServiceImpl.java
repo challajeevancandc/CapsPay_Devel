@@ -72,7 +72,7 @@ public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtili
 			} else {
 				agentMaintenance.setUpdateCount(agentMaintenanceDto.getUpdateCount() + 1);
 			}
-			
+			agentMaintenance.setCreateDatetime(new Date());
 			agentMaintenance.setUpdateDatetime(new Date());
 			agentMaintenance = agentMaintenanceDao.saveOrUpdateAgentMaintenance(agentMaintenance);
 			BeanUtils.copyProperties(agentMaintenance, agentMaintenanceDto);
