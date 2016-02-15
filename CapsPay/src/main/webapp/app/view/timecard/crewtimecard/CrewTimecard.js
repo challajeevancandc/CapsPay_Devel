@@ -160,7 +160,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														fieldLabel : 'Employee Type',
 														value : 'W2',
 														width : 150,
-														name : 'employeeType',
+														name : 'employeeTypeName',
 														labelClsExtra : 'timecardCls',
 														reference : 'employeeTypeField'
 													},
@@ -200,11 +200,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															margin : '0 0 0 5',
 															width : 100,
 															format : 'm/d/Y',
-															name : 'startofWeek',
+															submitFormat : 'm/d/Y',
+															name : 'startOfWeek',
 															qtip: "Date of the start of the week.",
 															tooltip : 'Date of the start of the week.',
 															labelClsExtra : 'timecardCls',
-															reference : 'startofWeekField'
+															reference : 'startofWeekField',
+															listeners : {
+																change : 'setGridDates'
+															}
 														},
 														{
 															xtype : 'combo',
@@ -222,6 +226,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															labelClsExtra : 'timecardCls',
 															bind : {
 																store : '{workLocationComboList}'
+															},
+															listeners : {
+																select : 'onWorkLocationSelect'
 															}
 														},
 														 {
@@ -234,7 +241,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															uncheckedValue : 0,
 															reference : 'isCwftExemptCheckBox',
 															labelClsExtra : 'timecardCls',
-															name : 'isCwftExempt'
+															name : 'isCfwtExempt'
 														},
 														{
 															xtype : 'checkbox',
@@ -274,10 +281,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															listConfig : {
 																minWidth : 300
 															},
-															valueField : 'contractUnionId',
+															valueField : 'unionId',//'contractUnionId',
 															displayField : 'unionId',
 															queryMode : 'local',
-															name : 'contractUnionId',
+															name : 'unionId',
 															reference : 'unionLocalCombo',
 															labelClsExtra : 'timecardCls',
 															listeners : {
@@ -300,7 +307,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															listConfig : {
 																minWidth : 300
 															},
-															valueField : 'contractUnionScheduleOccupationId',
+															valueField : 'occupationId',
 															displayField : 'description',
 															tpl: Ext.create('Ext.XTemplate',
 													                  '<tpl for=".">',
@@ -310,7 +317,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													                  '</tpl>'
 															),
 															queryMode : 'local',
-															name : 'contractUnionScheduleOccupationId',
+															name : 'occupationId',
 															listeners : {
 																select : 'onJobTitleSelect'
 															}
@@ -327,7 +334,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															allowBlank : false,
 															fieldLabel : 'Tax Frequency',
 															reference : 'taxFrequencyCombo',
-															name : 'type',
+															name : 'taxFrequency',
 															bind : {
 																store : '{taxFrequencyComboList}'
 															}
@@ -410,7 +417,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															width : 80,
 															decimalPrecision : 4 ,
 															name : 'guaranteedHours',
-															reference : 'GuaranteedHoursField'
+															reference : 'guaranteedHoursField'
 														},
 														{
 															xtype : 'customnumberfield',
@@ -633,7 +640,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										hideable : false,
 										width : 60,
 										renderer : function (value, metaData) {
-											var dayNames = ["","Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+											var dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 											return dayNames[value];
 										}
 									},
@@ -641,11 +648,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										text : 'Date',
 										dataIndex : 'gridDate',
 										hideable : false,
+										renderer : Ext.util.Format.dateRenderer( 'm/d/y' ),
 										width : 100
 									},
 									{
 										text : 'Holiday',
 										dataIndex : 'isHoliday',
+										reference : 'holidayColumn',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
@@ -855,6 +864,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'checkcolumn',
 										text : 'Halfday',
 										dataIndex : 'isHalfDay',
+										reference : 'halfDayColumn',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
@@ -878,8 +888,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											bind : {
 												store : '{workStatusComboList}'
 											},
-											valueField : 'workStatusId',
-											displayField : 'workStatus',
+											valueField : 'workStatus',//'workStatusId',
+											displayField : 'workStatusDescription',
 											tpl: Ext.create('Ext.XTemplate',
 									                  '<tpl for=".">',
 									                   '<div class="x-boundlist-item">',
@@ -920,8 +930,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											listConfig : {
 												minWidth : 300
 											},
-											valueField : 'workZoneId',
-											displayField : 'workZone',
+											valueField : 'workZone',
+											displayField : 'workZoneDescription',
 											tpl: Ext.create('Ext.XTemplate',
 									                  '<tpl for=".">',
 									                   '<div class="x-boundlist-item">',
@@ -1262,6 +1272,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "High Maint. Hours",
 										dataIndex : 'venueHighMaintenance',
+										reference : 'venueHighMaintenanceColumn',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -1292,6 +1303,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Construction Maint.",
 										dataIndex : 'venueConstructMaintenance',
+										reference : 'venueConstructMaintenanceColumn',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -1322,6 +1334,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Rigging Maint.",
 										dataIndex : 'venueRiggingMaintenance',
+										reference : 'venueRiggingMaintenanceColumn',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -1337,6 +1350,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Base Maint 1X Hours",
 										dataIndex : 'venueBaseMaintenance100',
+										reference : 'venueBaseMaintenance100Column',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -1352,6 +1366,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Base Maint 1.5X Hours",
 										dataIndex : 'venueBaseMaintenance150',
+										reference : 'venueBaseMaintenance150Column',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -1367,6 +1382,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Base Maint 2X Hours",
 										dataIndex : 'venueBaseMaintenance200',
+										reference : 'venueBaseMaintenance200Column',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -1652,6 +1668,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										align : 'right',
 										//hidden : true,
 										hideable : false,
+										reference : 'driveTimeColumn',
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1916,6 +1933,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : 'Sick/Vacation',
 										dataIndex : 'sickOrVacation',
+										reference : 'sickOrVacationColumn',
 										flex : 1,
 										align : 'center',
 										hidden : true,
@@ -1946,6 +1964,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Hours",
 										dataIndex : 'sickOrVacationHours',
+										reference : 'sickOrVacationHoursColumn',
 										flex : 1,
 										align : 'right',
 										hidden : true,
@@ -1969,6 +1988,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							        items: [{
 										xtype : 'button',
 										text : 'Halfday',
+										reference : 'halfdayButton',
 										enableToggle : true,
 										listeners : {
 											click : 'onHalfdayBtnClick'
@@ -1984,6 +2004,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'button',
 										text : 'Drive Time',
 										enableToggle : true,
+										reference : 'hideDriveTimeButton',
 										listeners : {
 											click : 'onDriveTimeBtnClick'
 										}
@@ -1997,6 +2018,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},{
 										xtype : 'button',
 										text : "Add'l Job Title",
+										reference : 'addJobTitleButton',
 										enableToggle : true,
 										listeners : {
 											click : 'onAdditionalJobTitleBtnClick'
@@ -2173,6 +2195,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											labelWidth : 50,
 											width : 80,
 											labelSeparator : '',
+											reference : 'flaggedCheckBox',
 											fieldLabel : 'Flagged'
 										},{
 											xtype : 'checkbox',
@@ -2225,11 +2248,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							        	items: [ {
 									        xtype : 'button'	,
 									        text : 'Print',
+									        reference : 'printButton',
 									        handler : 'onPrintBtnClick'
 								        },
 										{
 											xtype : 'button',
 											text : 'Compute+Save',
+											reference : 'computeAndSaveButton',
 											handler : 'onComputeAndSaveClick'
 										},{
 											xtype : 'button',
@@ -2238,10 +2263,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										},{
 											xtype : 'button',
 											text : 'Refresh',
+											reference : 'refreshButton',
 											handler : 'onRefreshBtnClick'
 										},{
 											xtype : 'button',
 											text : 'Save Only',
+											reference : 'saveOnlyButton',
 											handler : 'onSaveOnlyBtnClick'
 										},{
 											xtype : 'button',
@@ -2260,6 +2287,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										{
 											xtype : 'button',
 											text : 'Override',
+											reference : 'overrideButton',
 											handler : 'onOverrideBtnClick'
 										},
 										{
@@ -2280,6 +2308,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										{
 											xtype : 'button',
 											text : 'Recalc Fringes',
+											reference : 'recalculateFringeButton',
 											handler : 'onRecalcFringesBtnClick'
 										},
 										{
@@ -2294,6 +2323,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										{
 											xtype : 'button',
 											text : 'Sick/Vacation',
+											reference : 'sickVacationButton',
 											handler : 'onSickVacationBtnClick'
 										},
 										{
@@ -2310,6 +2340,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									        width : 300,
 									        labelAlign : 'top',
 									        labelClsExtra : 'timecardCls',
+									        reference : 'notesField',
 									        fieldLabel : 'Notes'
 								        },
 										{

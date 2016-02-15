@@ -218,7 +218,68 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			// Reading Employee timecard details that match with SSN
 			employeeTimecardList = this.crewTimecardDao.getCrewTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
 			
-			Iterator<CrewTimecardHeaderDto> timecardIterator = employeeTimecardList.iterator();
+			boolean isEmployeeTimecardExist = false;
+			for(CrewTimecardHeaderDto crewTimecardHeaderDto : employeeTimecardList) {
+				isEmployeeTimecardExist = true;
+				crewTimecardDto.setSsn(crewTimecardHeaderDto.getSsn());
+				crewTimecardDto.setFirstName(crewTimecardHeaderDto.getFirstName());
+				crewTimecardDto.setLastName(crewTimecardHeaderDto.getLastName());
+				crewTimecardDto.setEmployeeTypeName(crewTimecardHeaderDto.getEmployeeTypeName());
+				crewTimecardDto.setEorEmployeeId(crewTimecardHeaderDto.getEorEmployeeId());
+				crewTimecardDto.setEmployeeId(crewTimecardHeaderDto.getEmployeeId());
+				crewTimecardDto.setFullAddress(crewTimecardHeaderDto.getFullAddress());
+				crewTimecardDto.setCorporationName(crewTimecardHeaderDto.getCorporationName());
+				crewTimecardDto.setUnionId(crewTimecardHeaderDto.getUnionId());
+				crewTimecardDto.setContractUnionId(crewTimecardHeaderDto.getContractUnionId());
+				crewTimecardDto.setOccupationId(crewTimecardHeaderDto.getOccupationId());
+				
+				//Same Project - OK to use rate info
+				if (projectId.equals(crewTimecardHeaderDto.getProjectId())) {
+					crewTimecardDto.setProjectEmployeeId(crewTimecardHeaderDto.getProjectEmployeeId());
+					crewTimecardDto.setNegotiationRate(crewTimecardHeaderDto.getPayRate());
+					crewTimecardDto.setHourlyPayRate(crewTimecardHeaderDto.getHourlyPayRate());
+					crewTimecardDto.setRateUnit(crewTimecardHeaderDto.getRateUnit());
+					crewTimecardDto.setIsPayPremiumOt(crewTimecardHeaderDto.getIsPayPremiumOt());
+					crewTimecardDto.setIsPayPremiumOTBasedOn(crewTimecardHeaderDto.getIsPayPremiumOTBasedOn());
+					crewTimecardDto.setHourlyOTRate(crewTimecardHeaderDto.getHourlyOTRate());
+					crewTimecardDto.setMinCallHours(crewTimecardHeaderDto.getMinCallHours());
+					crewTimecardDto.setGuaranteeHours(crewTimecardHeaderDto.getGuaranteeHours());
+					crewTimecardDto.setGuaranteeDays(crewTimecardHeaderDto.getGuaranteeDays());
+					crewTimecardDto.setIsAllowPartialWorkWeek(crewTimecardHeaderDto.getIsAllowPartialWorkWeek());
+				} else {
+					crewTimecardDto.setProjectEmployeeId(0);
+					crewTimecardDto.setNegotiationRate(new BigDecimal(0.00)); 
+					crewTimecardDto.setHourlyPayRate(new BigDecimal(0.00));
+					crewTimecardDto.setRateUnit("");
+					crewTimecardDto.setIsPayPremiumOt(crewTimecardDto.getIsAllowPremiumOT());  //Use Batch Default 
+					crewTimecardDto.setIsPayPremiumOTBasedOn(0);
+					crewTimecardDto.setHourlyOTRate(new BigDecimal(0.00));
+					crewTimecardDto.setMinCallHours(new BigDecimal(0.00));
+					crewTimecardDto.setGuaranteeHours(new BigDecimal(0.00));
+					crewTimecardDto.setGuaranteeDays(0);
+					crewTimecardDto.setIsAllowPartialWorkWeek(0);
+				}
+			}
+			
+			if(!isEmployeeTimecardExist) {
+				crewTimecardDto.setUnionId("");
+				crewTimecardDto.setEmployeeId(0L);
+				crewTimecardDto.setContractUnionId(0);
+				crewTimecardDto.setProjectEmployeeId(0);
+				crewTimecardDto.setOccupationId(0);
+				crewTimecardDto.setNegotiationRate(new BigDecimal(0.00)); 
+				crewTimecardDto.setHourlyPayRate(new BigDecimal(0.00));
+				crewTimecardDto.setRateUnit("");
+				crewTimecardDto.setIsPayPremiumOt(crewTimecardDto.getIsAllowPremiumOT());  //Use Batch Default 
+				crewTimecardDto.setIsPayPremiumOTBasedOn(0);
+				crewTimecardDto.setHourlyOTRate(new BigDecimal(0.00));
+				crewTimecardDto.setMinCallHours(new BigDecimal(0.00));
+				crewTimecardDto.setGuaranteeHours(new BigDecimal(0.00));
+				crewTimecardDto.setGuaranteeDays(0);
+				crewTimecardDto.setIsAllowPartialWorkWeek(0);
+			}
+			
+			/*Iterator<CrewTimecardHeaderDto> timecardIterator = employeeTimecardList.iterator();
 			
 			if(timecardIterator.hasNext()) {
 				CrewTimecardHeaderDto crewTimecardHeaderDto = (CrewTimecardHeaderDto)timecardIterator.next();
@@ -275,7 +336,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				crewTimecardDto.setGuaranteeHours(new BigDecimal(0.00));
 				crewTimecardDto.setGuaranteeDays(0);
 				crewTimecardDto.setIsAllowPartialWorkWeek(0);
-			}
+			}*/
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

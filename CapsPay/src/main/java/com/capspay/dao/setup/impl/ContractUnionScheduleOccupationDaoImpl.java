@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupation;
 
 /**
@@ -35,9 +36,9 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<ContractUnionScheduleOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) {
+	public List<TimecardOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> getOccupationComboListForTimecard");
-		List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = new ArrayList<ContractUnionScheduleOccupationComboDto>();
+		List<TimecardOccupationComboDto> contractUnionScheduleOccupationComboList = new ArrayList<TimecardOccupationComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);

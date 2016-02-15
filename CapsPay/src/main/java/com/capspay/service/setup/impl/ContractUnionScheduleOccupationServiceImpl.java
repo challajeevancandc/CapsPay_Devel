@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupation;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
@@ -44,11 +45,11 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 	}
 	
 	@Override
-	public List<ContractUnionScheduleOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) throws Exception {
+	public List<TimecardOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) throws Exception {
 		logger.info("ContractUnionScheduleOccupationServiceImpl -> getOccupationComboListForTimecard");
 		try {
-			List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = contractUnionScheduleOccupationDao.getOccupationComboListForTimecard( clientId,  projectId,  unionId,  locationId,  contractType,  isHRCSchedules);
-			return contractUnionScheduleOccupationComboList;
+			List<TimecardOccupationComboDto> occupationComboList = contractUnionScheduleOccupationDao.getOccupationComboListForTimecard( clientId,  projectId,  unionId,  locationId,  contractType,  isHRCSchedules);
+			return occupationComboList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
