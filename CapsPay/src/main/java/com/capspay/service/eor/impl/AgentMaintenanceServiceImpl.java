@@ -64,15 +64,16 @@ public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtili
 				agentMaintenance = getEntityById(AgentMaintenance.class, agentMaintenanceDto.getAgentId());
 				checkConcurrencyControl(agentMaintenance.getUpdateCount(), agentMaintenanceDto.getUpdateCount());
 			}
+			agentMaintenanceDto.setCreateDatetime(agentMaintenance.getCreateDatetime());
 			BeanUtils.copyProperties(agentMaintenanceDto, agentMaintenance);
 			// Save/Update
 			if (agentMaintenance.getAgentId() == null || agentMaintenance.getAgentId() <= 0) {
 				agentMaintenance.setAgentId(null);
 				agentMaintenance.setUpdateCount(0);
+				agentMaintenance.setCreateDatetime(new Date());
 			} else {
 				agentMaintenance.setUpdateCount(agentMaintenanceDto.getUpdateCount() + 1);
 			}
-			agentMaintenance.setCreateDatetime(new Date());
 			agentMaintenance.setUpdateDatetime(new Date());
 			agentMaintenance = agentMaintenanceDao.saveOrUpdateAgentMaintenance(agentMaintenance);
 			BeanUtils.copyProperties(agentMaintenance, agentMaintenanceDto);
