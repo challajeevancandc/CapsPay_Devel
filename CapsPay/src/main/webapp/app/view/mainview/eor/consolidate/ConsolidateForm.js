@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateForm', {
 		fieldLabel : 'One invoice per batch',
 		width : '25%',
 		maxWidth : 160,
-		labelWidth:140,
+		labelWidth:125,
 		inputValue:1,
 		uncheckedValue:0,
 		name : 'oneInvoicePerBatch'
