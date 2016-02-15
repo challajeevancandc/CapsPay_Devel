@@ -6,6 +6,7 @@ CREATE PROCEDURE Capspay.[usp_get_projects_accrued_list] (@P_Project_Id         
                                                           @P_Start_Of_Week_From DATE,
                                                           @P_Start_Of_Week_To   DATE,
                                                           @P_Fringe_Type_Id     SMALLINT,
+                                                          @P_Show_Pending_Batches BIT,
                                                           @P_Filter             VARCHAR(250),
                                                           @P_Order_By           VARCHAR(100),
                                                           @P_Offset             INT,
@@ -100,7 +101,8 @@ AS
                       AND Frl.is_bill_to_client = 0
                       AND Tcf.fringe_amount > 0
                       AND Tch.is_deleted = 0
-                      AND Pb.batch_status != 'Open'
+                      AND (@P_Show_Pending_Batches = 1
+                            OR pb.batch_status != 'Open')
                       AND Tch.start_of_week BETWEEN isnull(@P_Start_Of_Week_From, Tch.start_of_week) AND isnull(@P_Start_Of_Week_To, Tch.start_of_week)
                       AND Frt.fr_fringe_type_id = isnull(@P_Fringe_Type_Id, Frt.fr_fringe_type_id)
       GROUP           BY
