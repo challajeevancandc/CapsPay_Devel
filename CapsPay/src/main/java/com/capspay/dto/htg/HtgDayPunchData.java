@@ -14,12 +14,22 @@ public class HtgDayPunchData implements Serializable {
 	private Integer isActualWork;
 
 	private Integer isTravel;
-	
+
 	private Integer isGuaranteedWork;
-	
+
 	private BigDecimal startTime;
-	
+
 	private BigDecimal endTime;
+
+	private BigDecimal rate;
+
+	private BigDecimal multiplier;
+	
+	private Integer isOnGoldTime;
+	
+	private Integer isCalculated;
+	
+	private Integer isWorkOnGoldTime;
 
 	public BigDecimal getPunchTime() {
 		return punchTime;
@@ -75,6 +85,46 @@ public class HtgDayPunchData implements Serializable {
 
 	public void setEndTime(BigDecimal endTime) {
 		this.endTime = endTime;
+	}
+
+	public BigDecimal getRate() {
+		return rate;
+	}
+
+	public void setRate(BigDecimal rate) {
+		this.rate = rate;
+	}
+
+	public BigDecimal getMultiplier() {
+		return multiplier;
+	}
+
+	public void setMultiplier(BigDecimal multiplier) {
+		this.multiplier = multiplier;
+	}
+
+	public Integer getIsOnGoldTime() {
+		return isOnGoldTime;
+	}
+
+	public void setIsOnGoldTime(Integer isOnGoldTime) {
+		this.isOnGoldTime = isOnGoldTime;
+	}
+
+	public Integer getIsCalculated() {
+		return isCalculated;
+	}
+
+	public void setIsCalculated(Integer isCalculated) {
+		this.isCalculated = isCalculated;
+	}
+
+	public Integer getIsWorkOnGoldTime() {
+		return isWorkOnGoldTime;
+	}
+
+	public void setIsWorkOnGoldTime(Integer isWorkOnGoldTime) {
+		this.isWorkOnGoldTime = isWorkOnGoldTime;
 	}
 
 }

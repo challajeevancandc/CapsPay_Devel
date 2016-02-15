@@ -1,0 +1,34 @@
+package com.capspay.utils;
+
+import java.math.BigDecimal;
+
+public class HtgConstants {
+
+	public static final String RATE_UNIT_DAY = "D";
+	public static final String RATE_UNIT_WEEK = "W";
+	public static final String RATE_UNIT_HOUR = "H";
+
+	public static final String PAY_TYPE_REG_CODE = "REG";
+	public static final String PAY_TYPE_REG = "10";
+	public static final BigDecimal MULTIPLIER_100X = new BigDecimal("100");
+
+	public static final BigDecimal MINUTES_IN_HOUR = new BigDecimal("60");
+
+	public static final String TC_STATUS_WORK = "Work";
+	public static final String TC_STATUS_PREP = "PREP";
+	public static final String TC_STATUS_HOA = "HOA";
+	public static final String TC_STATUS_TRAVEL = "TRVD";
+	public static final String TC_STATUS_HOL = "HOL";
+	public static final String TC_STATUS_HOL_NO_PAY = "HOLNOPAY";
+	public static final String TC_STATUS_HOL_PAY = "HOLPAY";
+	public static final String TC_STATUS_DOWN = "DOWN";
+
+	public static final String TC_TYPE_CREW = "CREW";
+	public static final String TC_TYPE_VENUE = "VENUE";
+	public static final String TC_TYPE_SAG = "SAG";
+	public static final String TC_TYPE_7DAY_SAG = "7DSAG";
+
+	public static final String PUNCH_TYPE_WORK = "WORK";
+	public static final String PUNCH_TYPE_MEAL = "MEAL";
+	public static final String PUNCH_TYPE_WORK_MEAL = "WORKMEAL";
+}
