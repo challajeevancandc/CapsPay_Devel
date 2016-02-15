@@ -161,6 +161,10 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private String venueMaintCostcodeValue;
     //buttons hide or show porperty in timecard day grid
+    private Integer isVenueConstructTime;
+    
+    private Integer isVenueRiggingTime;
+    
     private Integer isRequiredHireLocation;
     
     private Integer isWorkStatusFound;
@@ -829,6 +833,22 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setVenueMaintCostcodeValue(String venueMaintCostcodeValue) {
 		this.venueMaintCostcodeValue = venueMaintCostcodeValue;
+	}
+
+	public Integer getIsVenueConstructTime() {
+		return isVenueConstructTime;
+	}
+
+	public void setIsVenueConstructTime(Integer isVenueConstructTime) {
+		this.isVenueConstructTime = isVenueConstructTime;
+	}
+
+	public Integer getIsVenueRiggingTime() {
+		return isVenueRiggingTime;
+	}
+
+	public void setIsVenueRiggingTime(Integer isVenueRiggingTime) {
+		this.isVenueRiggingTime = isVenueRiggingTime;
 	}
 
 	public Integer getIsRequiredHireLocation() {

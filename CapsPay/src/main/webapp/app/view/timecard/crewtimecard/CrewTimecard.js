@@ -670,6 +670,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : 'Day',
 										dataIndex : 'gridDayNumber',
+										reference : 'consecutiveDayNumberColumn',
 										align : 'right',
 										//hidden : true,
 										hideable : false,
@@ -687,6 +688,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : 'Con',
 										dataIndex : 'con',
+										reference : 'consecutiveColumn',
 										align : 'right',
 										//hidden : true,
 										hideable : false,
@@ -704,6 +706,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Key 1",
 										dataIndex : 'tk1Value',
+										reference : 'tk1Column',
 										flex : 1,
 										align : 'left',
 										//hidden : true,
@@ -717,6 +720,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Key 2",
 										dataIndex : 'tk2Value',
+										reference : 'tk2Column',
 										flex : 1,
 										align : 'left',
 										//hidden : true,
@@ -730,6 +734,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Key 3",
 										dataIndex : 'tk3Value',
+										reference : 'tk3Column',
 										flex : 1,
 										align : 'left',
 										//hidden : true,
@@ -743,6 +748,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Key 4",
 										dataIndex : 'tk4Value',
+										reference : 'tk4Column',
 										flex : 1,
 										align : 'left',
 										//hidden : true,
@@ -756,6 +762,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Key 5",
 										dataIndex : 'tk5Value',
+										reference : 'tk5Column',
 										flex : 1,
 										align : 'left',
 										//hidden : true,
@@ -769,6 +776,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Key 6",
 										dataIndex : 'tk6Value',
+										reference : 'tk6Column',
 										flex : 1,
 										align : 'left',
 										//hidden : true,
@@ -782,6 +790,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Key 7",
 										dataIndex : 'tk7Value',
+										reference : 'tk7Column',
 										flex : 1,
 										align : 'left',
 										//hidden : true,
@@ -795,6 +804,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Key 8",
 										dataIndex : 'tk8Value',
+										reference : 'tk8Column',
 										flex : 1,
 										align : 'left',
 										//hidden : true,
@@ -808,6 +818,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Key 9",
 										dataIndex : 'tk9Value',
+										reference : 'tk9Column',
 										flex : 1,
 										align : 'left',
 										//hidden : true,
@@ -821,6 +832,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Key 10",
 										dataIndex : 'tk10Value',
+										reference : 'tk10Column',
 										flex : 1,
 										align : 'left',
 										//hidden : true,
@@ -834,6 +846,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Cl/Prod Job Number",
 										dataIndex : 'clientProductionJobNumberId',
+										reference : 'cpjnColumn',
 										flex : 1,
 										align : 'left',
 										//hidden : true,
@@ -867,17 +880,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'halfDayColumn',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
-										/*,
-										editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 100
 									},
 									{
 										text : 'Work Status',
 										dataIndex : 'workStatus',
+										reference : 'workStatusColumn',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
@@ -905,6 +913,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'checkcolumn',
 										text : 'On Production',
 										dataIndex : 'isOnProd',
+										reference : 'onProductionColumn',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
@@ -917,6 +926,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : 'Work Zone',
 										dataIndex : 'workZone',
+										reference : 'workZoneColumn',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
@@ -946,7 +956,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},
 									{
 										text : 'Trv. St.',
-										dataIndex : 'isTravelToLeave',
+										dataIndex : 'travelToLeave',
+										reference : 'travelToLeaveColumn',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -965,7 +976,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},
 									{
 										text : 'Trv. End',
-										dataIndex : 'isTravelToArrive',
+										dataIndex : 'travelToArrive',
+										reference : 'travelToArriveColumn',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -985,6 +997,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : 'Mkup In',
 										dataIndex : 'sagMakeUpWardToIn',
+										reference : 'sagMakeUpWardToInColumn',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -1004,6 +1017,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : 'Mkup Out',
 										dataIndex : 'sagMakeUpWardToOut',
+										reference : 'sagMakeUpWardToOutColumn',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -1022,7 +1036,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},
 									{
 										text : "Hotel to Set Time",
-										dataIndex : 'actualUnPaidTravelHours',
+										dataIndex : 'unPaidTravelHoursFrom',
+										reference : 'unPaidTravelHoursFromColumn',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -1055,6 +1070,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},
 									{
 										xtype : 'checkcolumn',
+										reference : 'ndbColumn',
 										text : 'NDB',
 										dataIndex : 'isNdb',
 										flex : 1,
@@ -1097,6 +1113,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'checkcolumn',
 										text : 'Meal 1 Grace',
 										dataIndex : 'meal1Grace',
+										reference : 'meal1GraceColumn',
 										flex : 1,
 										align : 'center',
 										//hidden : true,
@@ -1111,6 +1128,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : 'Meal1 Out',
 										dataIndex : 'meal1TimeOut',
+										reference : 'meal1TimeOutColumn',
 										flex : 1,
 										align : 'right',
 										//hidden : true,
@@ -1143,8 +1161,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										flex : 1,
 										align : 'center',
 										reference : 'walkingMeal1Column',
-										//hidden : true,
-										hideable : false,
 										/*editor : {
 											xtype : 'checkcolumn'
 										},*/
@@ -1154,10 +1170,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'checkcolumn',
 										text : 'Meal 2 Grace',
 										dataIndex : 'meal2Grace',
+										reference : 'meal2GraceColumn',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
 										/*renderer : function(value, metaData) {
 											return "<img src=\"js/ext/resources/images/default/menu/"
 													+ (value ? "checked.gif" : "unchecked.gif")
@@ -1171,8 +1186,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										flex : 1,
 										align : 'right',
 										reference : 'meal2TimeOutColumn',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1186,8 +1199,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'meal2TimeInColumn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1199,10 +1210,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'checkcolumn',
 										text : 'Walking',
 										dataIndex : 'isWalkingMeal2',
+										reference : 'meal2WalkingColumn',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
 										/*editor : {
 											xtype : 'checkcolumn'
 										},*/
@@ -1212,10 +1222,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'checkcolumn',
 										text : 'Wrap Grace',
 										dataIndex : 'isApplyWrapPeriod',
+										reference : 'wrapGraceColumn',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
 										/*renderer : function(value, metaData) {
 											return "<img src=\"js/ext/resources/images/default/menu/"
 													+ (value ? "checked.gif" : "unchecked.gif")
@@ -1229,8 +1238,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'timeSetDismissal',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1245,8 +1252,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										flex : 1,
 										align : 'right',
 										reference : 'timeOutColumn',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1259,8 +1264,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'venueHighHours',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1275,8 +1278,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'venueHighMaintenanceColumn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1290,8 +1291,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'venueConstructHours',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1306,8 +1305,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'venueConstructMaintenanceColumn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1321,8 +1318,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'venueRiggingHours',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1337,8 +1332,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'venueRiggingMaintenanceColumn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1353,8 +1346,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'venueBaseMaintenance100Column',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1385,8 +1376,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'venueBaseMaintenance200Column',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1398,10 +1387,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Loading 1X Hours",
 										dataIndex : 'venueLoading100',
+										reference : 'venueLoading100Column',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1413,10 +1401,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Loading 1.5X Hours",
 										dataIndex : 'venueLoading150',
+										reference : 'venueLoading150Column',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1428,10 +1415,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Loading 2X Hours",
 										dataIndex : 'venueLoading200',
+										reference : 'venueLoading200Column',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1446,20 +1432,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'isVenueMealPaid',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
-										/*editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 130
 									},
 									{
 										text : "Set to Hotel Time",
-										dataIndex : 'unPaidTravelHoursFrom',
+										dataIndex : 'unPaidTravelHoursTo',
+										reference : 'unPaidTravelHoursToColumn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1470,10 +1450,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Mkup In",
 										dataIndex : 'sagMakeUpWardFromIn',
+										reference : 'sagMakeUpWardFromInColumn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1484,10 +1463,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Mkup Out",
 										dataIndex : 'sagMakeUpWardFromOut',
+										reference : 'sagMakeUpWardFromOutColumn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1499,10 +1477,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Trv. St.",
 										dataIndex : 'travelFromLeave',
+										reference : 'travelFromLeaveColumn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1513,10 +1490,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Trv. End",
 										dataIndex : 'travelFromArrive',
+										reference : 'travelFromArriveColumn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1528,10 +1504,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'checkcolumn',
 										text : 'Wet',
 										dataIndex : 'isWet',
+										reference : 'wetColumn',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
 										/*editor : {
 											xtype : 'checkcolumn'
 										},*/
@@ -1540,65 +1515,45 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										xtype : 'checkcolumn',
 										text : 'Smoke',
+										reference : 'smokeColumn',
 										dataIndex : 'isSmoke',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
-										/*editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 90
 									},
 									{
 										xtype : 'checkcolumn',
 										text : 'Dust',
+										reference : 'dustColumn',
 										dataIndex : 'isDust',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
-										/*editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 60
 									},
 									{	xtype : 'checkcolumn',
 										text : 'Snow',
+										reference : 'snowColumn',
 										dataIndex : 'isSnow',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
-										/*editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 60
 									},
 									{
 										xtype : 'checkcolumn',
 										text : 'Wig',
+										reference : 'wigColumn',
 										dataIndex : 'isWig',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
-										/*editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 60
 									},
 									{
 										xtype : 'checkcolumn',
 										text : 'Makeup',
+										reference : 'makeUpColumn',
 										dataIndex : 'isMakeup',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
-										/*editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 80
 									},
 									{
@@ -1606,8 +1561,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'isBump',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1621,8 +1574,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'isAllowance',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1636,8 +1587,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'sagStuntAdjustment',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1651,8 +1600,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'OtherAdjustment',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1666,8 +1613,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'driveTime',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										reference : 'driveTimeColumn',
 										editor : {
 											xtype : 'customnumberfield',
@@ -1678,10 +1623,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},
 									{   text : 'Work Location',
 										dataIndex : 'locationId',
+										reference : 'workLocationColumn',
 										flex : 1,
 										align : 'left',
-										hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'combo',
 											selectOnFocus : true,
@@ -1702,10 +1646,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},
 									{   text : 'State',
 										dataIndex : 'workState',
+										reference : 'workStateColumn',
 										flex : 1,
 										align : 'left',
-										hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'textfield',
 											selectOnFocus : true
@@ -1714,10 +1657,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},
 									{   text : 'Job Title',
 										dataIndex : 'contractUnionScheduleOccupationId',
+										reference : 'jobTitleColumn',
 										flex : 1,
 										align : 'left',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'combo',
 											selectOnFocus : true,
@@ -1745,10 +1687,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Job 1X Hours",
 										dataIndex : 'job100',
+										reference : 'job100Column',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1760,10 +1701,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Job 1.5X Hours",
 										dataIndex : 'job150',
+										reference : 'job150Column',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1775,10 +1715,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Job 2X Hours",
 										dataIndex : 'job200',
+										reference : 'job200Column',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1790,10 +1729,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Scale Rate",
 										dataIndex : 'payRate',
+										reference : 'scaleRateColumn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1805,10 +1743,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Neg Rate",
 										dataIndex : 'payRate',
+										reference : 'negotiateRateColumn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1820,10 +1757,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Scale OT Rate",
 										dataIndex : 'scaleOTRate',
+										reference : 'scaleOTRateColumn',
 										flex : 1,
 										align : 'right',
-										hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1835,10 +1771,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Guar Hours",
 										dataIndex : 'guaranteeHours',
+										reference : 'guaranteeHoursColumn',
 										flex : 1,
 										align : 'right',
-										hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1851,25 +1786,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'checkcolumn',
 										text : 'Waive MP1',
 										dataIndex : 'isWaiveMp1',
+										reference : 'waiveMp1Column',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
-										/*editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 100
 									},
 									{	xtype : 'checkcolumn',
 										text : 'Waive MP2',
+										reference : 'waiveMp2Column',
 										dataIndex : 'isWaiveMp2',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
-										/*editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 100
 									},
 									{
@@ -1878,11 +1805,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'waiveNP',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
-										/*editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 90
 									},
 									{
@@ -1891,11 +1813,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'waive150',
 										flex : 1,
 										align : 'center',
-										hidden : true,
-										hideable : false,
-										/*editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 90
 									},
 									{
@@ -1903,8 +1820,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'rvHours',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
 											selectOnFocus : true,
@@ -1918,8 +1833,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'rvHoursOverride',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
-										hideable : false,
 										renderer : function(value, metaData) {
 											if ("Y" == value) {
 												return "<bold><span style='color:red;'>"
@@ -1936,8 +1849,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'sickOrVacationColumn',
 										flex : 1,
 										align : 'center',
-										hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'combo',
 											selectOnFocus : true,
@@ -1967,8 +1878,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'sickOrVacationHoursColumn',
 										flex : 1,
 										align : 'right',
-										hidden : true,
-										hideable : false,
 										editor : {
 											xtype : 'numberfield',
 											selectOnFocus : true,
@@ -1990,171 +1899,192 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										text : 'Halfday',
 										reference : 'halfdayButton',
 										enableToggle : true,
+										tooltip : "Click this button to pay a half day.  *Please note that for the majority of commercial union contracts half days are not permitted and 8 hours at scale is the minimum that can be paid.",
 										listeners : {
-											click : 'onHalfdayBtnClick'
+											toggle : 'showHideHalfdayColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Ded 2nd Meal',
+										reference : 'meal2',
 										enableToggle : true,
+										tooltip : "Click this button to add 2nd Meal in and out times that are to be DEDUCTED from hours paid.",
 										listeners : {
-											click : 'onDed2ndMealBtnClick'
+											toggle : 'showHideMeal2Columns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Drive Time',
 										enableToggle : true,
+										tooltip : "Click this button to add drive time that is to be paid at STRAIGHT TIME (usually used when a job is 'out of the zone').  The value for this field should be the  TOTAL drive time for the day to be paid at straight time.  *Please note this field should NOT be used when a location is considered to be distant/overnight.",
 										reference : 'hideDriveTimeButton',
 										listeners : {
-											click : 'onDriveTimeBtnClick'
+											toggle : 'showHideTravelColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Unpaid Travel',
+										tooltip : "Click this button to indicate the amount of time to be deducted for travel to/from hotel to/from set on a DISTANT location under the CPA.  *Please note the maximum deductible travel time is 1 hour total per day.  If you enter more than I hour on any given day, the maximum that will be deducted is 1 hour starting from the 1st part of the day.  Use hotel departure and arrival for your 'Time In' and 'Out'.  You must enter time both at the beginning and end of the day.",
 										enableToggle : true,
 										listeners : {
-											click : 'onUnpaidTravelBtnClick'
+											toggle : 'showHideUnpaidTravelColumns'
 										}
 									},{
 										xtype : 'button',
 										text : "Add'l Job Title",
 										reference : 'addJobTitleButton',
+										tooltip : "Click this button to change an employee's job title within the same union and/or rate for the day.  To change an employee's job title AND union, open a separate   *Please note two different unions for the same employee cannot be paid on the same",
 										enableToggle : true,
 										listeners : {
-											click : 'onAdditionalJobTitleBtnClick'
+											toggle : 'showHideOccupationColumns'
 										}
 									},{
 										xtype : 'button',
 										text : "Add'l Work Locs",
+										tooltip : "Click this button to change the location on any given day for an employee.  If a location is not indicated on a day, the day's location will default from the timecard header.  *Please note the only locations that will be available for selection will be those that have been indicated as locations for the project by the production company administrator of CAPSPay.  If you require an additional location to be added please speak to the company administrator.",
 										enableToggle : true,
 										listeners : {
-											click : 'onAdditionalWorkLocationBtnClick'
+											toggle : 'showHideLocationColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Status',
 										enableToggle : true,
+										reference : 'workStatusButton',
 										listeners : {
-											click : 'onStatusBtnClick'
+											toggle : 'showHideStatusColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'On Prod',
+										reference : 'onProdButton',
 										enableToggle : true,
 										listeners : {
-											click : 'onProdBtnClick'
+											toggle : 'showHideOnProdColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Work Zone ',
+										reference : 'workZoneButton',
 										enableToggle : true,
 										listeners : {
-											click : 'onWorkZoneBtnClick'
+											toggle : 'showHideWorkZoneColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'NDB',
+										reference : 'ndbButton',
 										enableToggle : true,
 										listeners : {
-											click : 'onNDBBtnClick'
+											toggle : 'showHideNDBColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Grace',
+										tooltip : "Click this button if you would like to indicate 'grace' was called for the first meal or at wrap for any given day.",
 										enableToggle : true,
 										listeners : {
-											click : 'onGraceBtnClick'
+											toggle : 'showHideMeal1GraceColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Walking',
+										tooltip : 'Click this button to indicate when a walking meal was provided to an employee for any given day.',
 										enableToggle : true,
 										listeners : {
-											click : 'onWalkingBtnClick'
+											toggle : 'showHideMeal1WalkingColumn'
 										}
 									},{
 										xtype : 'button',
 										text : 'MP',
 										enableToggle : true,
+										reference : 'mealPenaltyButton',
 										listeners : {
-											click : 'onMealPenaltyBtnClick'
+											toggle : 'showHideMPColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Travel Times',
+										reference : 'travelTimeButton',
 										enableToggle : true,
 										listeners : {
-											click : 'onTravelTimesBtnClick'
+											toggle : 'showHideTravelTimeColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Keys',
 										enableToggle : true,
+										reference : 'trackingKeysButton',
 										listeners : {
-											click : 'onKeysBtnClick'
+											toggle : 'showHideTrackingKeysColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Days',
+										reference : 'consecutiveDaysButton',
 										enableToggle : true,
 										listeners : {
-											click : 'onDaysBtnClick'
+											toggle : 'showHideConsecdayColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Make Up',
+										reference : 'makeUpButton',
 										enableToggle : true,
 										listeners : {
-											click : 'onMakeUpBtnClick'
+											toggle : 'showHideMakeUpColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'SAG Cbs',
+										reference : 'sagCheckBoxButton',
 										enableToggle : true,
 										listeners : {
-											click : 'onSagBtnClick'
+											click : 'showHideSagCheckBoxes'
 										}
 									},{
 										xtype : 'button',
 										text : 'CPJN',
 										enableToggle : true,
 										listeners : {
-											click : 'onCPJNBtnClick'
+											toggle : 'showHideClientProdJobNumColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Maintenance',
 										enableToggle : true,
 										listeners : {
-											click : 'onMaintenanceBtnClick'
+											toggle : 'onMaintenanceBtnClick'
 										}
 									},{
 										xtype : 'button',
 										text : 'Truck Loading',
 										enableToggle : true,
 										listeners : {
-											click : 'onTruckLoadingBtnClick'
+											click : 'showHideVenueLoadingColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Job Title',
 										enableToggle : true,
 										listeners : {
-											click : 'onJobTitleBtnClick'
+											click : 'showHideOccupationColumns'
 										}
 									},{
 										xtype : 'button',
 										text : 'Day Split',
 										enableToggle : true,
+										tooltip : "Click this button to split hours between the employee's regular job and temporary position.",
 										listeners : {
-											click : 'onDaySplitBtnClick'
+											click : 'showHideDaySplitColumns'
 										}
 									},{
 										xtype : 'button',
 										text : "Add'l Work Location",
 										enableToggle : true,
+										tooltip : "Multiple locations can now be paid on one   Click this button to change the location on any given day for an employee.  If a location is not indicated on a day, the day's location will default from the timecard header.  *Please note the only locations that will be available for selection will be those that have been indicated as locations for the project by the production company administrator of CAPSPay.  If you require an additional location to be added please speak to the company administrator.",
 										listeners : {
-											click : 'onAdditionalWorkLocationBtnClick'
+											click : 'showHideLocationColumns'
 										}
 									}]
 							 }, {
