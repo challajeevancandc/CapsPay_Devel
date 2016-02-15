@@ -152,7 +152,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 	
 	isValidContent : function() {
 		var me = this;
-		if ((me.lookupReference('locationCmb').getSelectedRecord().get('state')) != (me.lookupReference('cmbState').getValue())) {
+		if ((me.lookupReference('locationCmb').getSelectedRecord().get('state').trim()) != (me.lookupReference('cmbState').getRawValue())) {
 			Helper.showMessage('Address Error', 'The address State must match the state for the location.', null, Ext.MessageBox.INFO);
 			return false;
 		}
