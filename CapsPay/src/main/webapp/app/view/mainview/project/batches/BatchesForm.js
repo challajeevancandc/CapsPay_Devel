@@ -917,6 +917,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										maxWidth : 210,
 										inputValue : 1,
 										uncheckedValue : 0,
+										reference : 'cbIsCfwtExempt',
 										name : 'isCfwtExempt'
 									} ]
 						},
