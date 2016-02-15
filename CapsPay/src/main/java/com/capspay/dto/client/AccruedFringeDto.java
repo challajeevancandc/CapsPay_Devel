@@ -16,6 +16,7 @@ public class AccruedFringeDto implements Serializable {
 	private String multiplierCode;
 	private BigDecimal fringeRate;
 	private String calcBy;
+	private Integer total;
 	private BigDecimal fringeQuantity;
 	private BigDecimal fringeAmount;
 	private Integer clientProdJobNumberId;
@@ -350,6 +351,14 @@ public class AccruedFringeDto implements Serializable {
 
 	public void setPayTypeCode(String payTypeCode) {
 		this.payTypeCode = payTypeCode;
+	}
+
+	public Integer getTotal() {
+		return total;
+	}
+
+	public void setTotal(Integer total) {
+		this.total = total;
 	}
 
 }

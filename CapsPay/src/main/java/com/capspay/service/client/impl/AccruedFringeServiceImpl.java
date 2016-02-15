@@ -12,6 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.client.AccruedFringeDao;
 import com.capspay.dto.client.AccruedFringeDto;
 import com.capspay.service.client.AccruedFringeService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.Filter;
+import com.capspay.utils.JsonUtil;
 
 @Service("accruedFringeService")
 @Transactional
@@ -23,20 +26,41 @@ public class AccruedFringeServiceImpl implements AccruedFringeService {
 	AccruedFringeDao accruedFringeDao;
 
 	@Override
-	public List<AccruedFringeDto> getAccruedFringeList(Integer eorId, Integer clientId, Integer fringeTypeId, Integer isPending) throws Exception {
+	public List<AccruedFringeDto> getAccruedFringeList(Integer eorId, Integer clientId,  Integer showAllClients,  Integer fringeTypeId,  Integer showPendingBatches, String filter, String sortColumn, String sortDirection, Integer pageOffset, Integer pageLimit) throws Exception {
 		logger.info("AccruedFringeServiceImpl -> getAccruedFringeList");
 		List<AccruedFringeDto> accruedFringeDtoList = new ArrayList<AccruedFringeDto>();
 		try {
-			if (isPending == 1) {
-				accruedFringeDtoList = accruedFringeDao.getPendingAccruedFringeList(eorId, clientId, fringeTypeId);
+			if (filter != null) {
+				StringBuilder filterParams = getFilterParams(filter);
+				filter = filterParams.toString();
 			} else {
-				accruedFringeDtoList = accruedFringeDao.getAccruedFringeList(eorId, clientId, fringeTypeId);
+				filter = ApplicationConstants.EMPTY_STRING;
 			}
+			accruedFringeDtoList = accruedFringeDao.getAccruedFringeList(eorId, clientId, showAllClients, fringeTypeId, showPendingBatches, filter, sortColumn, sortDirection, pageOffset, pageLimit);
 			return accruedFringeDtoList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
+		}		
+	}
+	
+	private StringBuilder getFilterParams(String filterParam) {
+
+		StringBuilder filterParams = new StringBuilder();
+		if (filterParam != null && !filterParam.isEmpty()) {
+			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
+			for (Filter filter : filterList) {
+				if ("clientName".equals(filter.getProperty())) {
+					filterParams.append(" AND clientName LIKE '%" + filter.getValue() + "%'");
+				} else if ("projectName".equals(filter.getProperty())) {
+					filterParams.append(" AND projectName LIKE '%" + filter.getValue() + "%'");
+				}
+			}
+		} else {
+			filterParams.append(" AND 1 = 1 ");
 		}
+
+		return filterParams;
 	}
 
 	public void setAccruedFringeDao(AccruedFringeDao accruedFringeDao) {

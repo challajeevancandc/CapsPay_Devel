@@ -28,23 +28,19 @@ public class AccruedFringeDaoImpl implements AccruedFringeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<AccruedFringeDto> getAccruedFringeList(Integer eorId, Integer clientId, Integer fringeTypeId) {
+	public List<AccruedFringeDto> getAccruedFringeList(Integer eorId, Integer clientId,  Integer showAllClients,  Integer fringeTypeId,  Integer showPendingBatches, String filter, String sortColumn, String sortDirection, Integer pageOffset, Integer pageLimit) {
 		logger.info("AccruedFringeDaoImpl -> getAccruedFringeList");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("eorId", eorId);
 		parameterMap.put("clientId", clientId);
+		parameterMap.put("showAllClients", showAllClients);
 		parameterMap.put("fringeTypeId", fringeTypeId);
+		parameterMap.put("showPendingBatches", showPendingBatches);
+		parameterMap.put("filter", filter);
+		parameterMap.put("orderBy", sortColumn +" "+ sortDirection);
+		parameterMap.put("pageOffset", pageOffset);
+		parameterMap.put("pageLimit", pageLimit);
 		return sessionTemplate.selectList("accruedFringeSqlMap.getAccruedFringeList", parameterMap);
-	}
-
-	@Override
-	public List<AccruedFringeDto> getPendingAccruedFringeList(Integer eorId, Integer clientId, Integer fringeTypeId) {
-		logger.info("AccruedFringeDaoImpl -> getAccruedFringeList");
-		Map<String, Object> parameters = new HashMap<String, Object>();
-		parameters.put("eorId", eorId);
-		parameters.put("clientId", clientId);
-		parameters.put("fringeTypeId", fringeTypeId);
-		return sessionTemplate.selectList("accruedFringeSqlMap.getPendingAccruedFringeList", parameters);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
