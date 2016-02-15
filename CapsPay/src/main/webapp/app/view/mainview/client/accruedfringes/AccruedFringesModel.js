@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesModel', {
 	alias : 'viewmodel.client-accruedfringes-viewmodel',
 	requires : [ 'CapsPay.model.client.AccruedFringes' ],
 	stores : {
-		accruedFringesList : {
+/*		accruedFringesList : {
 			model : 'CapsPay.model.client.AccruedFringes',
 			autoLoad : true,
 			proxy : {
@@ -21,8 +21,39 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesModel', {
 					rootProperty : ''
 				}
 			}
+		},*/
+		accruedFringesList : {
+			model : 'CapsPay.model.client.AccruedFringes',
+			autoLoad : false,
+			autoDestroy : true,
+			remoteSort : true,
+			pageSize : 100,//Helper.getDefaultPageSize(),
+			startIndex : 0,
+			remoteFilter : true,
+			sorters : [ {
+				property : 'clientName',
+				direction : 'asc'
+			} ],
+			proxy : {
+				type : 'ajax',
+				url : 'accruedFringeController/getAccruedFringeList',
+				simpleSortMode : true,
+				startParam : 'startIndex',
+				limitParam : 'pageSize',
+				sortParam : 'sortColumn',
+				directionParam : 'sortDirection',
+				actionMethods : {
+					read : 'GET'
+				},
+				jsonData : true,
+				reader : {
+					type : 'json',
+					rootProperty : 'dataList',
+					totalProperty : 'dataTotals'
+				}
+			}
 		},
-
+			
 		// Fringe Type and sub type combo list
 		fringeTypeList : {
 			model : 'CapsPay.model.rules.FringeType',

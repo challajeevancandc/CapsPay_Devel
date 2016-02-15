@@ -27,30 +27,22 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesController
 	},
 	
 	populateFringesBasedOnClientId : function() {
+		debugger;
 		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var fringeTypeCmb = me.lookupReference('fringeTypeCmb');
-		var store = me.getStore('accruedFringesList');
-		var isPendingCb = me.lookupReference('cbIsShowPending').getValue() ? 1 : 0;
-		var isClientCb = me.lookupReference('cbIsShowAllClients').getValue();
-		
-		if (isClientCb) {
-			store.getProxy().setExtraParams({
-				'clientId' : 0,
-				'eorId' : eorCmb.getValue(),
-				'fringeTypeId' : fringeTypeCmb.getValue(),
-				'isPending' : isPendingCb
-			});
-			store.load();
-		} else {
-			store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'eorId' : eorCmb.getValue(),
-				'fringeTypeId' : fringeTypeCmb.getValue(),
-				'isPending' : isPendingCb
-			});
-			store.load();
-		}
+		var accruedFringesStore = me.getStore('accruedFringesList');
+		var showPendingBatches = me.lookupReference('cbIsShowPending').getValue() ? 1 : 0;
+		var showAllClients = me.lookupReference('cbIsShowAllClients').getValue() ? 1 : 0;
+		accruedFringesStore.getProxy().setExtraParams({
+			'clientId' : clientCmb.getValue() ? clientCmb.getValue() : 0,
+			'eorId' : eorCmb.getValue(),
+			'fringeTypeId' : fringeTypeCmb.getValue(),
+			'showPendingBatches' : showPendingBatches,
+			'showAllClients' : showAllClients
+		});
+		accruedFringesStore.load();
+
 	}
 });
