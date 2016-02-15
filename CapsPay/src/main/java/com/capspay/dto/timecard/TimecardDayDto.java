@@ -57,6 +57,8 @@ public class TimecardDayDto implements Serializable {
 	private Integer isApplyGracePeriod2;
 
 	private Integer isApplyWrapPeriod;
+	
+	private Integer isAutoApplyWrapGrace;
 
 	private Integer isWork;
 
@@ -279,6 +281,11 @@ public class TimecardDayDto implements Serializable {
 	private Integer unionId;
 	
 	private Integer unionLocalId;
+	// Only for HTG Calculation
+	
+	private BigDecimal mpAmount;
+	private BigDecimal npAmount;
+	private BigDecimal np1xAmount;
 	
 	private Integer isContractUnionHoliday;
 	
@@ -1373,6 +1380,38 @@ public class TimecardDayDto implements Serializable {
 		this.workStatusDesc = workStatusDesc;
 	}
 
+	public Integer getIsAutoApplyWrapGrace() {
+		return isAutoApplyWrapGrace;
+	}
+
+	public void setIsAutoApplyWrapGrace(Integer isAutoApplyWrapGrace) {
+		this.isAutoApplyWrapGrace = isAutoApplyWrapGrace;
+	}
+
+	public BigDecimal getMpAmount() {
+		return mpAmount;
+	}
+
+	public void setMpAmount(BigDecimal mpAmount) {
+		this.mpAmount = mpAmount;
+	}
+
+	public BigDecimal getNpAmount() {
+		return npAmount;
+	}
+
+	public void setNpAmount(BigDecimal npAmount) {
+		this.npAmount = npAmount;
+	}
+
+	public BigDecimal getNp1xAmount() {
+		return np1xAmount;
+	}
+
+	public void setNp1xAmount(BigDecimal np1xAmount) {
+		this.np1xAmount = np1xAmount;
+	}
+
 	public String getWorkZone() {
 		return workZone;
 	}
@@ -1388,7 +1427,4 @@ public class TimecardDayDto implements Serializable {
 	public void setWorkZoneDesc(String workZoneDesc) {
 		this.workZoneDesc = workZoneDesc;
 	}
-
-	
-
 }

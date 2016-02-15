@@ -29,7 +29,7 @@ public class HtgMpRule implements Serializable {
 
 	private Integer gracePeriod;
 
-	private Integer gracePeriod2Diff;
+	private Integer isGracePeriod2Diff;
 
 	private Integer gracePeriod2;
 
@@ -53,7 +53,7 @@ public class HtgMpRule implements Serializable {
 
 	private Integer mealNdInGoldTime;
 
-	private Integer subtractMealInGoldTime;
+	private Integer isSubtractMealInGoldTime;
 
 	private BigDecimal mpBuyoutAmount;
 
@@ -170,12 +170,12 @@ public class HtgMpRule implements Serializable {
 		this.gracePeriod = gracePeriod;
 	}
 
-	public Integer getGracePeriod2Diff() {
-		return gracePeriod2Diff;
+	public Integer getIsGracePeriod2Diff() {
+		return isGracePeriod2Diff;
 	}
 
-	public void setGracePeriod2Diff(Integer gracePeriod2Diff) {
-		this.gracePeriod2Diff = gracePeriod2Diff;
+	public void setIsGracePeriod2Diff(Integer isGracePeriod2Diff) {
+		this.isGracePeriod2Diff = isGracePeriod2Diff;
 	}
 
 	public Integer getGracePeriod2() {
@@ -267,12 +267,12 @@ public class HtgMpRule implements Serializable {
 		this.mealNdInGoldTime = mealNdInGoldTime;
 	}
 
-	public Integer getSubtractMealInGoldTime() {
-		return subtractMealInGoldTime;
+	public Integer getIsSubtractMealInGoldTime() {
+		return isSubtractMealInGoldTime;
 	}
 
-	public void setSubtractMealInGoldTime(Integer subtractMealInGoldTime) {
-		this.subtractMealInGoldTime = subtractMealInGoldTime;
+	public void setIsSubtractMealInGoldTime(Integer isSubtractMealInGoldTime) {
+		this.isSubtractMealInGoldTime = isSubtractMealInGoldTime;
 	}
 
 	public BigDecimal getMpBuyoutAmount() {

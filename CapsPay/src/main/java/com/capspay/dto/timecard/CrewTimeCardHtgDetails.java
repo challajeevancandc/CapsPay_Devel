@@ -9,6 +9,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	// Contract
 	private Integer timeRoundingMinutes;
+	private Integer isGoldTimeSupported;
 
 	// Schedule
 	private Integer isExemptIndicator;
@@ -47,14 +48,20 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal guaranteeHours;
 	private BigDecimal previousDayTimeOut;
 	private String rateUnit;
-	private String typeCardType;
-	
-	
+	private String timecardType;
+
 	// For Day & Weekly calculation
-	private BigDecimal totalHorus;
+	private BigDecimal totalHours;
 	private BigDecimal workedHours;
 	private BigDecimal totalWeeklyHours;
-	
+	private BigDecimal totalWeeklyWorkedHours;
+	private BigDecimal totalMealHours;
+
+	// Used for RV & NP calculation
+	private BigDecimal workStartTime;
+	private BigDecimal workEndTime;
+	private BigDecimal hourlyBumpRate;
+
 	public Integer getTimeRoundingMinutes() {
 		return timeRoundingMinutes;
 	}
@@ -231,20 +238,20 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.rateUnit = rateUnit;
 	}
 
-	public String getTypeCardType() {
-		return typeCardType;
+	public String getTimecardType() {
+		return timecardType;
 	}
 
-	public void setTypeCardType(String typeCardType) {
-		this.typeCardType = typeCardType;
+	public void setTimecardType(String timecardType) {
+		this.timecardType = timecardType;
 	}
 
-	public BigDecimal getTotalHorus() {
-		return totalHorus;
+	public BigDecimal getTotalHours() {
+		return totalHours;
 	}
 
-	public void setTotalHorus(BigDecimal totalHorus) {
-		this.totalHorus = totalHorus;
+	public void setTotalHours(BigDecimal totalHours) {
+		this.totalHours = totalHours;
 	}
 
 	public BigDecimal getWorkedHours() {
@@ -261,6 +268,54 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setTotalWeeklyHours(BigDecimal totalWeeklyHours) {
 		this.totalWeeklyHours = totalWeeklyHours;
+	}
+
+	public BigDecimal getTotalMealHours() {
+		return totalMealHours;
+	}
+
+	public void setTotalMealHours(BigDecimal totalMealHours) {
+		this.totalMealHours = totalMealHours;
+	}
+
+	public BigDecimal getWorkStartTime() {
+		return workStartTime;
+	}
+
+	public void setWorkStartTime(BigDecimal workStartTime) {
+		this.workStartTime = workStartTime;
+	}
+
+	public BigDecimal getWorkEndTime() {
+		return workEndTime;
+	}
+
+	public void setWorkEndTime(BigDecimal workEndTime) {
+		this.workEndTime = workEndTime;
+	}
+
+	public BigDecimal getHourlyBumpRate() {
+		return hourlyBumpRate;
+	}
+
+	public void setHourlyBumpRate(BigDecimal hourlyBumpRate) {
+		this.hourlyBumpRate = hourlyBumpRate;
+	}
+
+	public Integer getIsGoldTimeSupported() {
+		return isGoldTimeSupported;
+	}
+
+	public void setIsGoldTimeSupported(Integer isGoldTimeSupported) {
+		this.isGoldTimeSupported = isGoldTimeSupported;
+	}
+
+	public BigDecimal getTotalWeeklyWorkedHours() {
+		return totalWeeklyWorkedHours;
+	}
+
+	public void setTotalWeeklyWorkedHours(BigDecimal totalWeeklyWorkedHours) {
+		this.totalWeeklyWorkedHours = totalWeeklyWorkedHours;
 	}
 
 }
