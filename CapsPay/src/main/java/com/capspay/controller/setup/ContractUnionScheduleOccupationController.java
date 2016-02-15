@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 
 /**
@@ -52,7 +53,7 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getOccupationComboListForTimecard", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) throws Exception {
+	List<TimecardOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getOccupationComboListForTimecard");
 		return this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, unionId, locationId, contractType, isHRCSchedules);
 	}

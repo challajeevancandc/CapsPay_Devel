@@ -158,6 +158,82 @@ public class CrewTimecardHeaderDto implements Serializable {
     private BigDecimal minCallHours;
     
     private String message;
+    
+    private String venueMaintCostcodeValue;
+    //buttons hide or show porperty in timecard day grid
+    private Integer isRequiredHireLocation;
+    
+    private Integer isWorkStatusFound;
+    
+    private Integer isOnProductionFound;
+    
+    private Integer isWorkZoneFound;
+    
+    private Integer isMeal2Found;
+    
+    private Integer isWaiveMPFound;
+    
+    private Integer isTrackingKeyFound;
+    
+    private Integer isHalfDayFound;
+    
+    private Integer isTravelHoursFound;
+    
+    private Integer isUnpaidTravelHoursFound;
+    
+    private Integer isSetDismissalFound;
+    
+    private Integer isTravelTimesFound;
+    
+    private Integer isMakeupFound;
+    
+    private Integer isNdbFound;
+    
+    private Integer isLocationFound;
+    
+    private Integer isForceFound;
+    
+    private Integer isForceHoursFound;
+    
+    private Integer isWalkingFound;
+    
+    private Integer isGraceFound;
+    
+    private Integer isWaive150Found;
+    
+    private Integer isWaiveNPFound;
+    
+    private Integer isHolidayFound;
+    
+    private Integer isOccFound;
+    
+    private Integer isMaintFound;
+    
+    private Integer isLoadingFound;
+    
+    private Integer isDaySplitFound;
+    
+    private Integer isNonUnion;
+    
+    private Integer isContractUnionHoliday;
+    
+    private Integer isHideDriveTime;
+    
+    private Integer isHalfDayAllowed;
+    
+    private Integer isHideGuaranteedHours;
+    
+    private Integer isVenueMaintCostcodeTime;
+    
+    private Integer isVenueLoadingTime;
+    
+    private Integer isVenueJobTitleDaySplit;
+    
+    private Integer isScaleOT;
+    
+    private Integer isFlagged;
+    
+    private String notes;
 	
 	private List<TimecardDayDto> timecardDayList;
 
@@ -743,6 +819,312 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setMessage(String message) {
 		this.message = message;
+	}
+	
+	
+
+	public String getVenueMaintCostcodeValue() {
+		return venueMaintCostcodeValue;
+	}
+
+	public void setVenueMaintCostcodeValue(String venueMaintCostcodeValue) {
+		this.venueMaintCostcodeValue = venueMaintCostcodeValue;
+	}
+
+	public Integer getIsRequiredHireLocation() {
+		return isRequiredHireLocation;
+	}
+
+	public void setIsRequiredHireLocation(Integer isRequiredHireLocation) {
+		this.isRequiredHireLocation = isRequiredHireLocation;
+	}
+
+	public Integer getIsWorkStatusFound() {
+		return isWorkStatusFound;
+	}
+
+	public void setIsWorkStatusFound(Integer isWorkStatusFound) {
+		this.isWorkStatusFound = isWorkStatusFound;
+	}
+
+	public Integer getIsOnProductionFound() {
+		return isOnProductionFound;
+	}
+
+	public void setIsOnProductionFound(Integer isOnProductionFound) {
+		this.isOnProductionFound = isOnProductionFound;
+	}
+
+	public Integer getIsWorkZoneFound() {
+		return isWorkZoneFound;
+	}
+
+	public void setIsWorkZoneFound(Integer isWorkZoneFound) {
+		this.isWorkZoneFound = isWorkZoneFound;
+	}
+
+	public Integer getIsMeal2Found() {
+		return isMeal2Found;
+	}
+
+	public void setIsMeal2Found(Integer isMeal2Found) {
+		this.isMeal2Found = isMeal2Found;
+	}
+
+	public Integer getIsWaiveMPFound() {
+		return isWaiveMPFound;
+	}
+
+	public void setIsWaiveMPFound(Integer isWaiveMPFound) {
+		this.isWaiveMPFound = isWaiveMPFound;
+	}
+
+	public Integer getIsTrackingKeyFound() {
+		return isTrackingKeyFound;
+	}
+
+	public void setIsTrackingKeyFound(Integer isTrackingKeyFound) {
+		this.isTrackingKeyFound = isTrackingKeyFound;
+	}
+
+	public Integer getIsHalfDayFound() {
+		return isHalfDayFound;
+	}
+
+	public void setIsHalfDayFound(Integer isHalfDayFound) {
+		this.isHalfDayFound = isHalfDayFound;
+	}
+
+	public Integer getIsTravelHoursFound() {
+		return isTravelHoursFound;
+	}
+
+	public void setIsTravelHoursFound(Integer isTravelHoursFound) {
+		this.isTravelHoursFound = isTravelHoursFound;
+	}
+
+	public Integer getIsUnpaidTravelHoursFound() {
+		return isUnpaidTravelHoursFound;
+	}
+
+	public void setIsUnpaidTravelHoursFound(Integer isUnpaidTravelHoursFound) {
+		this.isUnpaidTravelHoursFound = isUnpaidTravelHoursFound;
+	}
+
+	public Integer getIsSetDismissalFound() {
+		return isSetDismissalFound;
+	}
+
+	public void setIsSetDismissalFound(Integer isSetDismissalFound) {
+		this.isSetDismissalFound = isSetDismissalFound;
+	}
+
+	public Integer getIsTravelTimesFound() {
+		return isTravelTimesFound;
+	}
+
+	public void setIsTravelTimesFound(Integer isTravelTimesFound) {
+		this.isTravelTimesFound = isTravelTimesFound;
+	}
+
+	public Integer getIsMakeupFound() {
+		return isMakeupFound;
+	}
+
+	public void setIsMakeupFound(Integer isMakeupFound) {
+		this.isMakeupFound = isMakeupFound;
+	}
+
+	public Integer getIsNdbFound() {
+		return isNdbFound;
+	}
+
+	public void setIsNdbFound(Integer isNdbFound) {
+		this.isNdbFound = isNdbFound;
+	}
+
+	public Integer getIsLocationFound() {
+		return isLocationFound;
+	}
+
+	public void setIsLocationFound(Integer isLocationFound) {
+		this.isLocationFound = isLocationFound;
+	}
+
+	public Integer getIsForceFound() {
+		return isForceFound;
+	}
+
+	public void setIsForceFound(Integer isForceFound) {
+		this.isForceFound = isForceFound;
+	}
+
+	public Integer getIsForceHoursFound() {
+		return isForceHoursFound;
+	}
+
+	public void setIsForceHoursFound(Integer isForceHoursFound) {
+		this.isForceHoursFound = isForceHoursFound;
+	}
+
+	public Integer getIsWalkingFound() {
+		return isWalkingFound;
+	}
+
+	public void setIsWalkingFound(Integer isWalkingFound) {
+		this.isWalkingFound = isWalkingFound;
+	}
+
+	public Integer getIsGraceFound() {
+		return isGraceFound;
+	}
+
+	public void setIsGraceFound(Integer isGraceFound) {
+		this.isGraceFound = isGraceFound;
+	}
+
+	public Integer getIsWaive150Found() {
+		return isWaive150Found;
+	}
+
+	public void setIsWaive150Found(Integer isWaive150Found) {
+		this.isWaive150Found = isWaive150Found;
+	}
+
+	public Integer getIsWaiveNPFound() {
+		return isWaiveNPFound;
+	}
+
+	public void setIsWaiveNPFound(Integer isWaiveNPFound) {
+		this.isWaiveNPFound = isWaiveNPFound;
+	}
+
+	public Integer getIsHolidayFound() {
+		return isHolidayFound;
+	}
+
+	public void setIsHolidayFound(Integer isHolidayFound) {
+		this.isHolidayFound = isHolidayFound;
+	}
+
+	public Integer getIsOccFound() {
+		return isOccFound;
+	}
+
+	public void setIsOccFound(Integer isOccFound) {
+		this.isOccFound = isOccFound;
+	}
+
+	public Integer getIsMaintFound() {
+		return isMaintFound;
+	}
+
+	public void setIsMaintFound(Integer isMaintFound) {
+		this.isMaintFound = isMaintFound;
+	}
+
+	public Integer getIsLoadingFound() {
+		return isLoadingFound;
+	}
+
+	public void setIsLoadingFound(Integer isLoadingFound) {
+		this.isLoadingFound = isLoadingFound;
+	}
+
+	public Integer getIsDaySplitFound() {
+		return isDaySplitFound;
+	}
+
+	public void setIsDaySplitFound(Integer isDaySplitFound) {
+		this.isDaySplitFound = isDaySplitFound;
+	}
+
+	public Integer getIsNonUnion() {
+		return isNonUnion;
+	}
+
+	public void setIsNonUnion(Integer isNonUnion) {
+		this.isNonUnion = isNonUnion;
+	}
+
+	public Integer getIsContractUnionHoliday() {
+		return isContractUnionHoliday;
+	}
+
+	public void setIsContractUnionHoliday(Integer isContractUnionHoliday) {
+		this.isContractUnionHoliday = isContractUnionHoliday;
+	}
+
+	public Integer getIsHalfDayAllowed() {
+		return isHalfDayAllowed;
+	}
+
+	public void setIsHalfDayAllowed(Integer isHalfDayAllowed) {
+		this.isHalfDayAllowed = isHalfDayAllowed;
+	}
+
+	public Integer getIsVenueMaintCostcodeTime() {
+		return isVenueMaintCostcodeTime;
+	}
+
+	public void setIsVenueMaintCostcodeTime(Integer isVenueMaintCostcodeTime) {
+		this.isVenueMaintCostcodeTime = isVenueMaintCostcodeTime;
+	}
+
+	public Integer getIsVenueLoadingTime() {
+		return isVenueLoadingTime;
+	}
+
+	public void setIsVenueLoadingTime(Integer isVenueLoadingTime) {
+		this.isVenueLoadingTime = isVenueLoadingTime;
+	}
+
+	public Integer getIsVenueJobTitleDaySplit() {
+		return isVenueJobTitleDaySplit;
+	}
+
+	public void setIsVenueJobTitleDaySplit(Integer isVenueJobTitleDaySplit) {
+		this.isVenueJobTitleDaySplit = isVenueJobTitleDaySplit;
+	}
+
+	public Integer getIsFlagged() {
+		return isFlagged;
+	}
+
+	public void setIsFlagged(Integer isFlagged) {
+		this.isFlagged = isFlagged;
+	}
+
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
+	}
+
+	public Integer getIsHideDriveTime() {
+		return isHideDriveTime;
+	}
+
+	public void setIsHideDriveTime(Integer isHideDriveTime) {
+		this.isHideDriveTime = isHideDriveTime;
+	}
+
+	public Integer getIsHideGuaranteedHours() {
+		return isHideGuaranteedHours;
+	}
+
+	public void setIsHideGuaranteedHours(Integer isHideGuaranteedHours) {
+		this.isHideGuaranteedHours = isHideGuaranteedHours;
+	}
+
+	public Integer getIsScaleOT() {
+		return isScaleOT;
+	}
+
+	public void setIsScaleOT(Integer isScaleOT) {
+		this.isScaleOT = isScaleOT;
 	}
 
 	public List<TimecardDayDto> getTimecardDayList() {

@@ -9,7 +9,7 @@ public class HireLocationComboDto implements Serializable {
 	private Integer hireLocationId;
 	private String hireLocationCode;
 	private String hireLocationName;
-
+	private String unionId;
 	
 
 	public Integer getHireLocationId() {
@@ -34,6 +34,14 @@ public class HireLocationComboDto implements Serializable {
 
 	public void setHireLocationName(String hireLocationName) {
 		this.hireLocationName = hireLocationName;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
 	}
 
 }

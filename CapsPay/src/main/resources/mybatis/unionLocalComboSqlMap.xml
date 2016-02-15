@@ -34,7 +34,7 @@
 		        t2.Union_Id AS unionId ,
 		        t2.Description AS description ,
 		        t2.Union_Local_Id AS unionLocalId ,
-		        t2.Is_Non_Union AS nonUnion ,
+		        t2.Is_Non_Union AS isNonUnion ,
 		        t2.Is_Allow_Ot_Premium AS isAllowOtPremium ,
 		        co.Is_Hide_Drive_Time AS isHideDriveTime
 		 FROM   CapsPay.Hg_Union_Contract t1

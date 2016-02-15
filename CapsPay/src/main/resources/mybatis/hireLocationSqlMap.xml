@@ -45,6 +45,7 @@
                         t1.Hire_Location_Id AS hireLocationId ,
                         t1.Hire_Location_Name AS hireLocationName ,
                         t1.Hire_Location_Code AS hireLocationCode ,
+                        ul.Union_Id AS unionId,
                         t1.Is_Deleted AS deleted ,
                         t1.Update_Count AS updateCount ,
                         t1.Updated_By AS updateUser
