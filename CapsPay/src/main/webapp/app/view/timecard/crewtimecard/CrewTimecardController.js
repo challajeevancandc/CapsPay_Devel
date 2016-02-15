@@ -71,6 +71,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						} else {
 							me.lookupReference('trackingKeysSetField').show();
 						}
+						
+						if(Helper.getClientType() == "VENUE") {
+							me.lookupReference('meal2').setText("2nd Meal");
+						} else {
+							me.lookupReference('meal2').setText("Ded 2nd Meal");
+						}
+						
 						//hide columns
 						if(Helper.getClientType() == "COMMERCIAL" && !Helper.isInternalUser()) {
 							me.lookupReference('ndbTimeOutColumn').hide();
@@ -97,6 +104,39 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							me.lookupReference('meal2TimeInColumn').setText("Meal2 In");
 							me.lookupReference('timeOutColumn').setText("Out");
 						}*/
+						
+						if(Helper.getClientType() != "COMMERCIAL" && Helper.isInternalUser()) {
+							me.lookupReference('workStatusButton').hide();
+							me.lookupReference('onProdButton').hide();
+							me.lookupReference('workZoneButton').hide();
+							me.lookupReference('ndbButton').hide();
+							if(Helper.getCurrentProjectData().isOptionToWaiveMP == 1) {
+								me.lookupReference('mealPenaltyButton').show();
+							} else {
+								me.lookupReference('mealPenaltyButton').hide();
+							}
+							if(Helper.getClientType() != "COMMERCIAL") {
+								me.lookupReference('travelTimeButton').show();
+							} else {
+								me.lookupReference('travelTimeButton').hide();
+							}
+							me.lookupReference('trackingKeysButton').show();
+							me.lookupReference('consecutiveDaysButton').show();
+							if(Helper.isInternalUser()) {
+								me.lookupReference('makeUpButton').show();
+							} else {
+								me.lookupReference('makeUpButton').hide();
+							}
+							me.lookupReference('sagCheckBoxButton').show();
+						} else {
+							me.lookupReference('workStatusButton').show();
+							me.lookupReference('onProdButton').show();
+							me.lookupReference('workZoneButton').show();
+							me.lookupReference('ndbButton').show();
+							me.lookupReference('trackingKeysButton').hide();
+							me.lookupReference('consecutiveDaysButton').hide();
+							me.lookupReference('sagCheckBoxButton').hide();
+						}
 						
 						
 						//load default combos
@@ -247,6 +287,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						});
 						hireLocationStore.load();
 					},
+					
+					
 					
 					/**
 					 * Sets the grid dates.
@@ -1019,77 +1061,251 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							me.lookupReference('hideDriveTimeButton').show();
 						}
 					},
-					onHalfdayBtnClick : function (btn, pressed) {
-						
+					showHideHalfdayColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('halfDayColumn').setHidden(pressed);
 					},
-					onDed2ndMealBtnClick : function (btn, pressed) {
-											
+					showHideMeal2Columns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('meal2TimeOutColumn').setHidden(pressed);
+						me.lookupReference('meal2TimeInColumn').setHidden(pressed);
+						me.lookupReference('meal2GraceColumn').setHidden(pressed);
+						if(me.crewTimecardData.clientType != "COMMERCIAL" ) {
+							if(me.crewTimecardData.isAllowWalkingMeals == 1) {
+								me.lookupReference('meal2WalkingColumn').show();
+							} else {
+								me.lookupReference('meal2WalkingColumn').hide();
+							}
+						}
 					},
-					onDriveTimeBtnClick : function (btn, pressed) {
-											
+					showHideTravelColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('driveTimeColumn').setHidden(pressed);
 					},
-					onUnpaidTravelBtnClick : function (btn, pressed) {
-											
+					
+					showHideUnpaidTravelColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('unPaidTravelHoursFromColumn').setHidden(pressed);
+						me.lookupReference('unPaidTravelHoursToColumn').setHidden(pressed);
 					},
-					onAdditionalJobTitleBtnClick : function (btn, pressed) {
-											
+					
+					showHideOccupationColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('scaleRateColumn').hide();
+						me.lookupReference('jobTitleColumn').setHidden(pressed);
+						me.lookupReference('negotiateRateColumn').setHidden(pressed);
+						if(me.crewTimecardData.isScaleOT == 1) {
+							me.lookupReference('scaleOTRateColumn').show();
+						} else{
+							me.lookupReference('scaleOTRateColumn').hide();
+						}
+						me.lookupReference('guaranteeHoursColumn').setHidden(pressed);
+						if(me.crewTimecardData.clientType == "VENUE" ) {
+							me.lookupReference('negotiateRateColumn').hide();
+							me.lookupReference('scaleOTRateColumn').hide();
+							me.lookupReference('guaranteeHoursColumn').hide();
+						}
 					},
-					onAdditionalWorkLocationBtnClick : function (btn, pressed) {
-											
+					
+					showHideLocationColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('workStateColumn').hide();
+						me.lookupReference('workLocationColumn').setHidden(pressed);
 					},
-					onStatusBtnClick : function (btn, pressed) {
-											
+					showHideStatusColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('workStatusColumn').setHidden(pressed);
 					},
-					onProdBtnClick : function (btn, pressed) {
-											
+					showHideOnProdColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('onProductionColumn').setHidden(pressed);
 					},
-					onWorkZoneBtnClick : function (btn, pressed) {
-											
+					showHideWorkZoneColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('workZoneColumn').setHidden(pressed);
 					},
-					onNDBBtnClick : function (btn, pressed) {
-											
+					showHideNDBColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('ndbColumn').setHidden(pressed);
+						if(me.crewTimecardData.clientType != "COMMERCIAL" || Helper.isInternalUser()) {
+							me.lookupReference('ndbTimeOutColumn').setHidden(pressed);
+							me.lookupReference('ndbTimeInColumn').setHidden(pressed);
+						}
 					},
-					onGraceBtnClick : function (btn, pressed) {
-											
+					showHideMeal1GraceColumns :function(btn, pressed) {
+						var me = this;
+						me.lookupReference('meal1GraceColumn').setHidden(pressed);
+						me.lookupReference('wrapGraceColumn').setHidden(pressed);
+						me.showHideMeal2GraceColumns(btn, pressed);
 					},
-					onWalkingBtnClick : function (btn, pressed) {
-											
+					showHideMeal2GraceColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('meal2GraceColumn').setHidden(pressed);
 					},
-					onMealPenaltyBtnClick : function (btn, pressed) {
-											
+					showHideMeal1WalkingColumn : function(btn, pressed) {
+						var me = this;
+						// Ignore clicks if Walking Meals not allowed
+						if(me.crewTimecardData.isAllowWalkingMeals == 1) {
+							if(me.crewTimecardData.clientType == "COMMERCIAL") {
+								me.lookupReference('meal2WalkingColumn').setHidden(pressed);
+							} else {
+								me.lookupReference('walkingMeal1Column').setHidden(pressed);
+								me.lookupReference('meal2WalkingColumn').setHidden(pressed);
+							}
+						}
 					},
-					onTravelTimesBtnClick : function (btn, pressed) {
-											
+					
+					showHideMPColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('waiveMp1Column').setHidden(pressed);
+						me.lookupReference('waiveMp2Column').setHidden(pressed);
 					},
-					onKeysBtnClick : function (btn, pressed) {
-											
+					
+					showHideTravelTimeColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('travelToLeaveColumn').setHidden(pressed);
+						me.lookupReference('travelToArriveColumn').setHidden(pressed);
+						me.lookupReference('travelFromLeaveColumn').setHidden(pressed);
+						me.lookupReference('travelFromArriveColumn').setHidden(pressed);
 					},
-					onDaysBtnClick : function (btn, pressed) {
-											
+					showHideMakeUpColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('sagMakeUpWardFromInColumn').setHidden(pressed);
+						me.lookupReference('sagMakeUpWardFromOutColumn').setHidden(pressed);
+						me.lookupReference('sagMakeUpWardToInColumn').setHidden(pressed);
+						me.lookupReference('sagMakeUpWardToOutColumn').setHidden(pressed);
 					},
-					onMakeUpBtnClick : function (btn, pressed) {
-											
+					
+					showHideClientProdJobNumColumns : function(btn, pressed) {
+						var me = this;
+						if(!Helper.isInternalUser()) {
+							return ;
+						}
+						me.lookupReference('cpjnColumn').setHidden(pressed);
 					},
-					onSagBtnClick : function (btn, pressed) {
-						
+					
+					showHideSagCheckBoxes : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('wetColumn').setHidden(pressed);
+						me.lookupReference('smokeColumn').setHidden(pressed);
+						me.lookupReference('dustColumn').setHidden(pressed);
+						me.lookupReference('snowColumn').setHidden(pressed);
+						me.lookupReference('wigColumn').setHidden(pressed);
+						me.lookupReference('makeUpColumn').setHidden(pressed);
 					},
-					onCPJNBtnClick : function (btn, pressed) {
-											
+					
+					onMaintenanceBtnClick : function(btn, pressed) {
+						var me = this;
+						if(me.crewTimecardData.isVenueConstructTime == 1) {
+							me.lookupReference('venueConstructMaintenanceColumn').setHidden(pressed);
+						}
+						if(me.crewTimecardData.isVenueRiggingTime == 1) {
+							me.lookupReference('venueRiggingMaintenanceColumn').setHidden(pressed);
+						}
+						me.showHideVenueMaintCols(btn, pressed);
 					},
-					onMaintenanceBtnClick : function (btn, pressed) {
-											
+					
+					showHideVenueMaintCols : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('venueBaseMaintenance100Column').setHidden(pressed);
+						me.lookupReference('venueBaseMaintenance150Column').setHidden(pressed);
+						me.lookupReference('venueBaseMaintenance200Column').setHidden(pressed);
 					},
-					onTruckLoadingBtnClick : function (btn, pressed) {
-											
+					showHideVenueLoadingColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('venueLoading100Column').setHidden(pressed);
+						me.lookupReference('venueLoading150Column').setHidden(pressed);
+						me.lookupReference('venueLoading200Column').setHidden(pressed);
 					},
-					onJobTitleBtnClick : function (btn, pressed) {
-											
+					
+					showHideDaySplitColumns : function(btn, pressed) {
+						var me = this;
+						me.lookupReference('job100Column').setHidden(pressed);
+						me.lookupReference('job150Column').setHidden(pressed);
+						me.lookupReference('job200Column').setHidden(pressed);
 					},
-					onDaySplitBtnClick : function (btn, pressed) {
-						
+					
+					showHideTrackingKeysColumns : function (btn, pressed) {
+						var me = this;
+						if(pressed) {
+							var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+							if(trackingKeyRecord.tk1Allow == 1) {
+								me.lookupReference('tk1Column').setHeader(trackingKeyRecord.tk1Name);
+								me.lookupReference('tk1Column').show();
+							} else {
+								me.lookupReference('tk1Column').hide();
+							}
+							if(trackingKeyRecord.tk2Allow == 1) {
+								me.lookupReference('tk2Column').setHeader(trackingKeyRecord.tk2Name);
+								me.lookupReference('tk2Column').show();
+							} else {
+								me.lookupReference('tk2Column').hide();
+							}
+							if(trackingKeyRecord.tk3Allow == 1) {
+								me.lookupReference('tk3Column').setHeader(trackingKeyRecord.tk3Name);
+								me.lookupReference('tk3Column').show();
+							} else {
+								me.lookupReference('tk3Column').hide();
+							}
+							if(trackingKeyRecord.tk4Allow == 1) {
+								me.lookupReference('tk4Column').setText(trackingKeyRecord.tk4Name);
+								me.lookupReference('tk4Column').show();
+							} else {
+								me.lookupReference('tk4Column').hide();
+							}
+							if(trackingKeyRecord.tk5Allow == 1) {
+								me.lookupReference('tk5Column').setText(trackingKeyRecord.tk5Name);
+								me.lookupReference('tk5Column').show();
+							} else {
+								me.lookupReference('tk5Column').hide();
+							}
+							if(trackingKeyRecord.tk6Allow == 1) {
+								me.lookupReference('tk6Column').setText(trackingKeyRecord.tk6Name);
+								me.lookupReference('tk6Column').show();
+							} else {
+								me.lookupReference('tk6Column').hide();
+							}
+							if(trackingKeyRecord.tk7Allow == 1) {
+								me.lookupReference('tk7Column').setText(trackingKeyRecord.tk7Name);
+								me.lookupReference('tk7Column').show();
+							} else {
+								me.lookupReference('tk7Column').hide();
+							}
+							if(trackingKeyRecord.tk8Allow == 1) {
+								me.lookupReference('tk8Column').setText(trackingKeyRecord.tk8Name);
+								me.lookupReference('tk8Column').show();
+							} else {
+								me.lookupReference('tk8Column').hide();
+							}
+							if(trackingKeyRecord.tk9Allow == 1) {
+								me.lookupReference('tk9Column').setText(trackingKeyRecord.tk9Name);
+								me.lookupReference('tk9Column').show();
+							} else {
+								me.lookupReference('tk9Column').hide();
+							}
+							if(trackingKeyRecord.tk10Allow == 1) {
+								me.lookupReference('tk10Column').setText(trackingKeyRecord.tk10Name);
+								me.lookupReference('tk10Column').show();
+							} else {
+								me.lookupReference('tk10Column').hide();
+							}
+						} else {
+							me.lookupReference('tk1Column').hide();
+							me.lookupReference('tk2Column').hide();
+							me.lookupReference('tk3Column').hide();
+							me.lookupReference('tk4Column').hide();
+							me.lookupReference('tk5Column').hide();
+							me.lookupReference('tk6Column').hide();
+							me.lookupReference('tk7Column').hide();
+							me.lookupReference('tk8Column').hide();
+							me.lookupReference('tk9Column').hide();
+							me.lookupReference('tk10Column').hide();
+						}					
 					},
-					onAdditionalWorkLocationBtnClick : function (btn, pressed) {
-											
+					showHideConsecdayColumns : function (btn, pressed) {
+						var me = this;
+						me.lookupReference('consecutiveDayNumberColumn').setHidden(pressed);
+						me.lookupReference('consecutiveColumn').setHidden(pressed);
 					},
 					
 					//Navigation buttons handler
