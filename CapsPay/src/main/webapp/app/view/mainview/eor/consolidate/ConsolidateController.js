@@ -143,6 +143,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						me.getStore('consolidateBatchList').currentPage = 1;
 						me.fetchConsolidateList();
 						me.lookupReference('btnGenerateInvoice').disable();
+						me.lookupReference('notes').disable();
 					},
 					onGenerateInvoiceBtnClick : function(btn) {
 						// Add code here for generating invoice

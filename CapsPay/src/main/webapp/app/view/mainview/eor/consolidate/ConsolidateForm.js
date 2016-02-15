@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateForm', {
 	},
 	items : [ {
 		xtype : 'checkbox',
-		fieldLabel : 'One invoice per batch',
+		fieldLabel : 'One Invoice per batch',
 		width : '25%',
 		maxWidth : 160,
 		labelWidth:125,
