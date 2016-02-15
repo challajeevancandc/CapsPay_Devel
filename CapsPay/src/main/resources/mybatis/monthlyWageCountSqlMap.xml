@@ -20,7 +20,7 @@
 		        INNER JOIN CapsPay.pr_invoice t4 ON t4.invoice_id = t3.invoice_id
 		                                            AND t4.is_deleted = 0
 		        INNER JOIN CapsPay.pr_invoice_group t5 ON t5.invoice_group_id = t4.invoice_group_id
-		        INNER JOIN CapsPay.tc_timecard_day t6 ON t1.timecard_header_id = t6.timecard_header_id
+		        INNER JOIN CapsPay.tc_timecard_day t6 ON t1.timecard_day_id = t6.timecard_day_id
 		                                                 AND t5.is_finalized = 1
 		                                                 AND t5.eor_id = #{eorId}
 		                                                 AND t5.is_deleted = 0
