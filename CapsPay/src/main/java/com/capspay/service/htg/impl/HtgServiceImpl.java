@@ -7,8 +7,8 @@ import static com.capspay.utils.HtgConstants.MULTIPLIER_100X;
 import static com.capspay.utils.HtgConstants.PUNCH_TYPE_MEAL;
 import static com.capspay.utils.HtgConstants.PUNCH_TYPE_WORK;
 import static com.capspay.utils.HtgConstants.PUNCH_TYPE_WORK_MEAL;
-import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
 import static com.capspay.utils.HtgConstants.RATE_UNIT_HOUR;
+import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOA;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOL;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_NO_PAY;
@@ -150,9 +150,7 @@ public class HtgServiceImpl // implements HtgService
 			totalHours = crewTimeCardHtgDetails.getMinimumCallHours();
 		}
 		
-		BigDecimal remainingHours = totalWorkedHours;
 		
-		BigDecimal calculatedHours = new BigDecimal("0.00"); 
 		
 		// meal1hours > MP rule's allowed meal hours		
 		if (meal1Hours.compareTo(mpRule.getMealLengthMaximum()) > 0) {
@@ -160,9 +158,6 @@ public class HtgServiceImpl // implements HtgService
 		}
 		
 		// else deduct actual meal hours
-		if (otRule.getIsOtOnElapsed() == 0) { 
-			remainingHours = remainingHours.subtract(meal1Hours);
-		}
 		
 		// TODO : Check for OT Percentage
 		
@@ -927,8 +922,9 @@ public class HtgServiceImpl // implements HtgService
 				&& crewTimeCardHtgDetails.getTotalHours().compareTo(otRule.getGoldTimeAfterHours()) > 0) {
 			BigDecimal goldHours = crewTimeCardHtgDetails.getTotalHours().subtract(otRule.getGoldTimeAfterHours());
 			
-			// For gold time - take last multiplier will from the list 
+			// For gold time - take last multiplier from the list 
 			otRuleMultiplier = otRuleDetailMultipliers.get(otRuleDetailMultipliers.size() - 1);
+			otRule.setCurrentIndicator(otRuleDetailMultipliers.size() - 1);
 			
 			for (int j = punchList.size() - 1; j >= 0 && goldHours.compareTo(BigDecimal.ZERO) > 0; j--) {
 				HtgDayPunchData htgDayPunchData = punchList.get(j);
@@ -986,6 +982,8 @@ public class HtgServiceImpl // implements HtgService
 			// Always load OT current gird
 			otRuleMultiplier = otRuleDetailMultipliers.get(i);
 			
+			otRule.setCurrentIndicator(i);
+			
 			while (htgDayPunchData.getIsCalculated() == 0) {
 				
 				HtgDayPunchData punchData = new HtgDayPunchData();
@@ -1026,6 +1024,7 @@ public class HtgServiceImpl // implements HtgService
 						
 						// Load next OT rule grid details
 						otRuleMultiplier = otRuleDetailMultipliers.get(++i);
+						otRule.setCurrentIndicator(i);
 					}
 				} else {
 					
@@ -1043,7 +1042,7 @@ public class HtgServiceImpl // implements HtgService
 			}
 		}
 		
-		// If there are punches at gold time. Add it to the end of other punhches
+		// If there are punches at gold time. Add it to the end of other punches
 		if (!goldTimePunches.isEmpty()) {
 			for (i = goldTimePunches.size() - 1; i >= 0; i--) {
 				correctPunchList.add(goldTimePunches.get(i));
@@ -1055,8 +1054,8 @@ public class HtgServiceImpl // implements HtgService
 			System.out.println(htgDayPunchData2.getStartTime() + " -- " + htgDayPunchData2.getEndTime() + "--" +  htgDayPunchData2.getPunchType() + " :::: -- Hours " + htgDayPunchData2.getPunchTime() + " allocated in " + htgDayPunchData2.getMultiplier());
 		}
 		return correctPunchList;
-		
 	}
+	
 	private BigDecimal roundHoursByPunchTime(BigDecimal hours,
 			Integer roundingPunchTime) {
 		if (roundingPunchTime < 1000  || roundingPunchTime == 1545) {
