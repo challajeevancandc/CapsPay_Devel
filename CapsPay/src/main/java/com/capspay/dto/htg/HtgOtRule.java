@@ -42,6 +42,8 @@ public class HtgOtRule implements Serializable {
 	private Integer isTravelCountsToGold;
 
 	List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList;
+	
+	private int currentIndicator = 0;
 
 	public Integer getOtRuleId() {
 		return otRuleId;
@@ -235,6 +237,14 @@ public class HtgOtRule implements Serializable {
 	public void setOtRuleMultiplierDetailList(
 			List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList) {
 		this.otRuleMultiplierDetailList = otRuleMultiplierDetailList;
+	}
+
+	public int getCurrentIndicator() {
+		return currentIndicator;
+	}
+
+	public void setCurrentIndicator(int currentIndicator) {
+		this.currentIndicator = currentIndicator;
 	}
 
 }
