@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesController
 	},
 	
 	populateFringesBasedOnClientId : function() {
-		debugger;
+		//debugger;
 		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
