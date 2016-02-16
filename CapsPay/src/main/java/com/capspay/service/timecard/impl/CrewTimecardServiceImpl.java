@@ -194,7 +194,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					timecardDayDto.setIsHoliday(0);
 				}
 				cal.setTime(tempDate);
-				int day = cal.get(Calendar.DAY_OF_WEEK);
+				int day = cal.get(Calendar.DAY_OF_WEEK)-1;
 	           // String dow = getDOW(day);
 	            timecardDayDto.setGridDayOfWeek(day);
 				Date newDate2 = new Date(tempDate.getTime() + (24*3600000));
@@ -207,7 +207,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					if(holidayDateDto.getHolidayDate().equals(sdf.format(timecardDayDto.getGridDate()))) {
 						timecardDayDto.setIsContractUnionHoliday(1);
 						timecardDayDto.setHolidayName(holidayDateDto.getHolidayName());
-						if(crewTimecardDto.getTimecardHeaderId() < 1) {
+						if(crewTimecardDto.getTimecardHeaderId() == null || crewTimecardDto.getTimecardHeaderId() < 1) {
 							//Only set for unsaved days or changed date/union 
 							timecardDayDto.setIsHoliday(1);
 						}
