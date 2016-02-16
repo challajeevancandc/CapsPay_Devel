@@ -382,7 +382,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															xtype : 'displayfield',
 															margin : '0 10 0 0',
 															fieldLabel : 'Studio',
-															hidden : true,
+															//hidden : true,
 															labelStyle : 'visibility : hidden;',
 															reference : 'studioDspField',
 															value : 'Studio'
