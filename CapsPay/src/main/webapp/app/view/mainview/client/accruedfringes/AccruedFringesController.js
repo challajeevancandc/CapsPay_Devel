@@ -25,9 +25,12 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesController
 	onShowPendingChecked : function(checkbox, newValue, oldValue, eOpts) {
 		this.populateFringesBasedOnClientId();
 	},
-	
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.populateFringesBasedOnClientId();
+	},
+
 	populateFringesBasedOnClientId : function() {
-		//debugger;
 		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
