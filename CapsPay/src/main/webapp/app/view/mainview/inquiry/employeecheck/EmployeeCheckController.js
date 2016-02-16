@@ -272,6 +272,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
 						// close the window
 						eorEmployeeCheckSearchWindow.destroy();
+						me.getEmployeeCheckList();
 					}
 				} else {
 					if(params.searchType == "SSN4LastName") {
