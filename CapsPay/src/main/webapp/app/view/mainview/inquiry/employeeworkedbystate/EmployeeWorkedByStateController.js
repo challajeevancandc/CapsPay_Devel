@@ -224,10 +224,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					} else {
 						var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName');
 						me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+						me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
 						// close the window
 						eorEmployeeWorkedSearchWindow.destroy();
+						me.getEmployeeWorkedByStateList();
 					}
 				} else {
 					if(params.searchType == "SSN4LastName") {

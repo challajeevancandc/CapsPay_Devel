@@ -64,6 +64,16 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 			} else if (me.parentViewController.type == 'inquiry-employeecheck-viewctrl') { // Employee Check - Inquiry
 				me.setDefaultValues(selectedRecord);
 				me.parentViewController.getEmployeeCheckList();
+			} else if (me.parentViewController.type == 'inquiry-employee-viewctrl') { // Employee - Inquiry
+				me.setDefaultValues(selectedRecord);
+				me.parentViewController.getEmployeeDetails();
+				me.parentViewController.getClientList(eorEmployeeId);
+			} else if (me.parentViewController.type == 'inquiry-payrollhistory-viewctrl') { // Employee - Inquiry
+				me.setDefaultValues(selectedRecord);
+				me.parentViewController.getPayrollHistory();
+			} else if (me.parentViewController.type == 'inquiry-employeeworkedbystate-viewctrl') { // Employee - Inquiry
+				me.setDefaultValues(selectedRecord);
+				me.parentViewController.getEmployeeWorkedByStateList();
 			} else {
 				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 				me.parentViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
