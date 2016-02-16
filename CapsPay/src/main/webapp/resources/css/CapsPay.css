@@ -226,6 +226,9 @@ img.logoImg {
 	/* border-radius:5px; */
 }
 
+.x-toolbar.x-docked.x-toolbar-default {
+	background-color : #ECECEC !important;
+}
 .x-form-text-wrap {
 	/*display:block !important;*/
 	

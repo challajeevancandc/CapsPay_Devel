@@ -7,7 +7,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.batch-hourtimecard-viewctrl',
 					requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch',
-//					            'CapsPay.view.mainview.batch.timecards.hourtimecard.EorEmployeeSearch',
 					            'CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe',
 					            'CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction',
 					            'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow',

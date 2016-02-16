@@ -32,75 +32,73 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								height : 270,
 								margin : '1 2 1 2',
 								layout : 'vbox',
-								tbar : [{
-									xtype : 'combogrid',
-									reference : 'eorEmployeeSearchList',
-									fieldLabel : 'Eor Employee Search',
-									emptyText : "Please enter SSN,Last Name,First Name",
-									labelWidth : 130,
-									width : 400,
-									valueField : 'lastName',
-									displayField : 'lastName',
-									pageSize : 25,
-									queryMode : 'remote',
-									triggerAction : 'all',
-								    listConfig: {
-								    	height: 200,
-										minWidth: 700,
-										columns : [ {
-											text : 'Last Name',
-											dataIndex : 'lastName',
-											minWidth : 150,
-											flex : 1
-										}, {
-											text : 'First Name',
-											dataIndex : 'firstName',
-											flex : 1,
-											minWidth : 150
-										}, {
-											text : 'SSN',
-											dataIndex : 'ssn',
-											flex : 1,
-											minWidth : 150
-										},  {
-											text : 'Employee Type',
-											dataIndex : 'employeeType',
-											flex : 1,
-											minWidth : 150
-										},  {
-											text : 'State',
-											dataIndex : 'state',
-											flex : 1,
-											minWidth : 150
-										},  {
-											text : 'Phone',
-											dataIndex : 'phone',
-											flex : 1,
-											minWidth : 150
-										} , {
-											text : 'Corporation',
-											dataIndex : 'corporation',
-											flex : 1,
-											minWidth : 150
-										}]
-								      ,
-										bind : {
-											store : '{eorEmpolyeeSearchList1}'
-										},
-										listeners : {
-											itemclick : 'onEmployeeSelect'
-										},
-										bbar: [{
-									        xtype: 'pagingtoolbar',
-									        bind : {
-									        	store: '{eorEmpolyeeSearchList1}' // same store GridPanel is using
-									        },
-									       // dock: 'bottom',
-									        displayInfo: true
-									    }]
-								    },
-									reference : 'eorEmployeeSearchCombo'
-								},{
+								tbar : [
+										{
+											xtype : 'fieldcontainer',
+											layout : {
+												type : 'column',
+												pack : 'start'
+											},
+											items : [ {
+												columnWidth : .40,
+												xtype : 'combo',
+												selectOnFocus : true,
+												valueField : 'searchType',
+												displayField : 'searchBy',
+												reference : 'empSearchCombo',
+												value : 'SSN',
+												queryMode : 'local',
+												forceSelection : true,
+												bind : {
+													store : '{eorEmployeeSearchComboList}'
+												},
+												listConfig : {
+													minWidth : 300
+												},
+												name : '',
+												listeners : {
+													change : 'onEmpSearchComboSelect'
+												}
+											}, {
+												columnWidth : .25,
+												//width : 100,
+												xtype : 'textfield',
+												margin : '0 0 0 10',
+												reference : 'txtSSN',
+												width : '100%',
+												maxWidth : 100,
+												name : 'ssn',
+												plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
+												listeners : {
+													specialkey : 'onEnterKeyPressed'
+												}
+											},{
+												columnWidth : .25,
+												xtype : 'customtextfield',
+												margin : '0 0 0 10',
+												reference : 'txtEmployee',
+												hidden : true,
+												width : '100%',
+												maxWidth : 100,
+												name : '',
+												listeners : {
+													specialkey : 'onEnterKeyPressed'
+												}
+											},{
+												columnWidth : .25,
+												xtype : 'customtextfield',
+												margin : '0 0 0 10',
+												reference : 'txtEmployee1',
+												hidden : true,
+												width : '100%',
+												maxWidth : 100,
+												name : '',
+												listeners : {
+													specialkey : 'onEnterKeyPressed'
+												}
+											} ]
+										}
+										,{
 									xtype : 'label',
 									style : 'font-weight : bold;',
 									width : 200,
@@ -159,7 +157,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														xtype : 'displayfield',
 														fieldLabel : 'Employee Type',
 														value : 'W2',
-														width : 150,
+														width : 100,
 														name : 'employeeTypeName',
 														labelClsExtra : 'timecardCls',
 														reference : 'employeeTypeField'
@@ -167,7 +165,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													{
 														xtype : 'displayfield',
 														fieldLabel : 'Address',
-														width : 300,
+														width : 350,
 														value : '7650 ISABEL DR COTATI CA 94931-4134',
 														//hidden : true,
 														name : 'fullAddress',
@@ -212,6 +210,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														},
 														{
 															xtype : 'combo',
+															width : 200,
 															selectOnFocus : true,
 															valueField : 'locationId',
 															displayField : 'locationCode',
@@ -268,6 +267,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											items : [{
 															xtype : 'combo',
 															margin : '0 0 0 5',
+															width : 100,
 															//margin : '0 0 0 5',
 															//labelWidth : 90,
 															fieldLabel : 'Union Local',
@@ -295,7 +295,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															xtype : 'combo',
 															margin : '0 0 0 5',
 															fieldLabel :'Job Title',
-															width : 400,
+															width : 200,
 															selectOnFocus : true,
 															allowBlank : false,
 															forceSelection : true,
@@ -324,6 +324,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														},
 														{
 															xtype : 'combo',
+															width : 100,
 															selectOnFocus : true,
 															labelClsExtra : 'timecardCls',
 															valueField : 'type',
@@ -381,13 +382,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															xtype : 'displayfield',
 															margin : '0 10 0 0',
 															fieldLabel : 'Studio',
+															hidden : true,
 															labelStyle : 'visibility : hidden;',
 															reference : 'studioDspField',
 															value : 'Studio'
 													}, {
 															xtype : 'customnumberfield',
 															fieldLabel :'Neg. Rate',
-															width : 80,
+															margin : '0 0 0 0',
+															width : 100,
 															maxValue : 999999999,
 															decimalPrecision : 4 ,
 															maxLength : 14,
