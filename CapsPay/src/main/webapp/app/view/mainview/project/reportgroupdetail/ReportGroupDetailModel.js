@@ -9,13 +9,13 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailMod
 	alias : 'viewmodel.project-reportgroupdetail-viewmodel',
 	requires : [ 'CapsPay.model.project.ReportGroupDetail'],
 	stores : {
-		reportGroupDetailList : {
+		reportGroupDetailProjectList : {
 			model : 'CapsPay.model.project.ReportGroupDetail',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'reportGroupDetailController/getReportGroupDetailList',
+				url : 'reportGroupDetailProjectController/getReportGroupDetailProjectList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

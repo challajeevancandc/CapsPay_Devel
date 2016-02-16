@@ -143,6 +143,8 @@
 		<mapper resource="mybatis/employeeCheckSqlMap.xml"/>
 		<mapper resource="mybatis/payrollHistorySqlMap.xml"/>
 		<mapper resource="mybatis/crewTimecardSqlMap.xml"/>
+		<mapper resource="mybatis/projectAccruedSqlMap.xml"/>
+		<mapper resource="mybatis/reportGroupDetailProjectSqlMap.xml"/>
 		
 		
 	</mappers>

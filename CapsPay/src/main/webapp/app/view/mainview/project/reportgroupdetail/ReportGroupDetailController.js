@@ -13,13 +13,12 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailCon
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.project-reportgroupdetail-viewctrl',
 	onReportGroupDetailRender : function() {
+	
 		var me = this;
 		//load report list
-		var reportGroupStore = me.getStore('reportGroupDetailList');
-	 /*   var reportGroupName = Helper.getCurrentProjectData().reportGroupName;*/
-		var reportGroupName = Helper.getCurrentProjectData().reportGroupName;
-		this.lookupReference('reportGroupDspField').setValue(reportGroupName);
-		reportGroupStore.getProxy().setExtraParams({'reportGroupId' : Helper.getCurrentProjectData().reportGroupId});
+		var reportGroupStore = me.getStore('reportGroupDetailProjectList');
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		reportGroupStore.getProxy().setExtraParams({'projectId' : projectCmb.getValue()});
 		reportGroupStore.load();
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
@@ -35,31 +34,48 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailCon
 	},
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
+		
 		var me = this;
 		var form = me.lookupReference('reportGroupDetailForm');
 		var grid = me.lookupReference('reportGroupDetailGrid');
 		var formFieldValues = form.getValues();
 		formFieldValues.reportGroupId = Helper.getCurrentProjectData().reportGroupId;
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var selectedRecord = me.lookupReference('reportGroupDetailGrid').getSelection()[0];
 		if(selectedRecord != undefined) {
 			formFieldValues.reportId = selectedRecord.get('reportId');
 			formFieldValues.reportName = selectedRecord.get('reportName');
 			formFieldValues.reportCode = selectedRecord.get('reportCode');
+			formFieldValues.projectId = projectCmb.getValue();
 		}
 		//Mixin - function to save the form
 		// update the record
 		if(form.isValid()) {
-			if (formFieldValues.reportGroupDetailId != null && formFieldValues.reportGroupDetailId != '') { 
-				me.saveFormDetails(grid, form, formFieldValues, true);
+			if (formFieldValues.reportGroupDetailProjectId != 0 && formFieldValues.reportGroupDetailProjectId != '') { 
+				me.saveFormDetails(grid, form, formFieldValues, true, true);
 			} else { // new record saving
-				me.saveFormDetails(grid, form, formFieldValues, false);
+				me.saveFormDetails(grid, form, formFieldValues, false, true);
 			}
 		}
 	},
+	
 	onResetDefaultBtnClick : function(btn) {
+		
 		// write code for Copy TimeCards
 		var me = this;
-		Helper.showConfirmation('Are you sure you want to reset this row?', 'Confirm', me.payout);
+		//Helper.showConfirmation('Are you sure you want to reset this row?', 'Confirm', me.deletefunction());
+		me.deletefunction();
+
+	},
+	
+	deletefunction :function(){
+		var me = this;
+		me.currentForm =  me.lookupReference('reportGroupDetailForm');
+		me.currentGrid = me.lookupReference('reportGroupDetailGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+		
 	},
 	/*
 	 * used this viewmodel initialization function to disable the save
