@@ -6,28 +6,41 @@
 
 Ext.define('CapsPay.model.project.ReportGroupDetail', {
 	extend : 'Ext.data.Model',
-	idProperty : 'reportGroupDetailId',
+	//idProperty : 'reportGroupDetailProjectId',
 	fields : [
 			{
-				name : 'reportGroupDetailId'
+				name : 'reportGroupDetailProjectId',
+				type : 'int'
 			},
 			{
-				name : 'reportName'
+				name : 'projectId',
+				type : 'int'
+				
 			},
 			{
-				name : 'isBreakOnCostCode'
+				name : 'reportName',
+				type : 'string'
+				
 			},
 			{
-				name : 'reportOrder'
+				name : 'isBreakOnCostCode',
+				type : 'int'
 			},
 			{
-				name : 'batchCopies'
+				name : 'reportOrder',
+				type : 'int'
 			},
 			{
-				name : 'editCopies'
+				name : 'batchCopies',
+				type : 'int'
 			},
 			{
-				name : 'invoiceCopies'
+				name : 'editCopies',
+				type : 'int'
+			},
+			{
+				name : 'invoiceCopies',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -36,8 +49,10 @@ Ext.define('CapsPay.model.project.ReportGroupDetail', {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			}]
 });

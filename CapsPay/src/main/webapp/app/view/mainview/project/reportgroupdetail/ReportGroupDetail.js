@@ -11,6 +11,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 	title : 'Report Group Detail',
 	requires : [
 			'Ext.container.Container',
+			'CapsPay.model.project.ReportGroupDetail',
 			'CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailModel',
 			'CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailController',
 			'CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailForm' ],
@@ -31,6 +32,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 	},
 	items : [ {
 		xtype : 'customgrid',
+		modelName : 'CapsPay.model.project.ReportGroupDetail',
 		region : 'center',
 		reference : 'reportGroupDetailGrid',
 		tbar : [ {
@@ -45,7 +47,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 			text : 'Report Group Detail Project Id',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'reportGroupDetailId'
+			dataIndex : 'reportGroupDetailProjectId'
 		}, {
 			text : 'Update Count',
 			minWidth : 100,
@@ -97,13 +99,13 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 		],
 		region : 'center',
 		bind : {
-			store : '{reportGroupDetailList}'
+			store : '{reportGroupDetailProjectList}'
 		},
 		flex : 1,
 		split : true
 	}, {
 		xtype : 'project-reportgroupdetailform',
-		url : 'reportGroupDetailController/saveOrUpateReportGroupDetail',
+		url : 'reportGroupDetailProjectController/saveOrUpateReportGroupDetail',
 		region : 'south',
 		flex : 1,
 		split : true,
