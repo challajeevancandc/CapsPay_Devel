@@ -177,7 +177,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					},
 					initViewModel : function(viewModel) {
 						var me = this;
-						/*var consecutiveDayColumns = true;
+						var consecutiveDayColumns = true;
 						// check to display client prod job number based upon client type and user 
 						if((Helper.getClientType() == "COMMERCIAL" || Helper.getClientType() == "VENUE") && Helper.isInternalUser()) {
 							me.lookupReference('clientProdJobNumberCombo').show();
@@ -258,7 +258,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							me.lookupReference('meal2TimeOutColumn').setText("Meal2 Out");
 							me.lookupReference('meal2TimeInColumn').setText("Meal2 In");
 							me.lookupReference('timeOutColumn').setText("Out");
-						}*/
+						}
 						
 						if(Helper.getClientType() != "COMMERCIAL" && Helper.isInternalUser()) {
 							me.lookupReference('workStatusButton').hide();
@@ -960,7 +960,127 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					},
 					
 					setPayLineInfoForCommercial : function (timecardHeaderRecord) {
+						var me = this;
+						var unionRecord = me.lookupReference('unionLocalCombo').getSelectedRecord();
+						if(timecardHeaderRecord.get('negotiationRate') > 0) {
+							timecardHeaderRecord.set('isPayPremiumOt', me.crewTimecardData.isPayPremiumOt);
+							timecardHeaderRecord.set('isPayPremiumOTBasedOn', me.crewTimecardData.isPayPremiumOTBasedOn);
+							me.lookupReference('negotiatedRateField').setValue(me.crewTimecardData.negotiationRate);
+							if(parseFloat(me.crewTimecardData.guaranteeHours) > 0) {
+								me.lookupReference('guaranteedHoursField').setValue(me.crewTimecardData.guaranteeHours);
+							} else {
+								me.lookupReference('guaranteedHoursField').setValue(0.00);
+							}
+							if(timecardHeaderRecord.get('rateUnit') == "WEEK") {
+								me.lookupReference('rateUnitCombo').setValue("WEEK");
+							} else {
+								if(timecardHeaderRecord.get('rateUnit') == "DAY") {
+									me.lookupReference('rateUnitCombo').setValue("DAY");
+								} else {
+									me.lookupReference('rateUnitCombo').setValue("HOUR");
+								}
+							}
+							
+							
+						} else {
+							me.lookupReference('negotiatedRateField').reset();
+							me.lookupReference('rateUnitCombo').reset();
+							me.lookupReference('guaranteedHoursField').reset();
+							me.lookupReference('hourlyRateField').reset();
+							me.lookupReference('guaranteedDaysField').reset();
+							me.lookupReference('scaleOTRateField').reset();
+						}
 						
+						// Now set Visibility
+						
+						if(timecardHeaderRecord.get('isUnlockCommOccPayRates') != 1 
+								&& unionRecord != undefined 
+								&& unionRecord.get('isNonUnion') != 1
+								//&& 	unionRecord.
+								&& timecardHeaderRecord.get('negotiatedRate') > 0
+								) {
+							me.lookupReference('negotiatedRateField').setReadOnly(true);
+							if(unionRecord.get('isNonUnion') == 1) {
+								me.showHideNonUnionField();
+							} else {
+								me.lookupReference('guaranteedDaysField').hide();
+								if(timecardHeaderRecord.get('rateUnit') == "WEEK") {
+									me.lookupReference('guaranteedDaysField').setReadOnly(true);
+									me.lookupReference('hourlyRateField').setReadOnly(true);
+								}
+								me.lookupReference('rateUnitCombo').setReadOnly(true);
+								me.lookupReference('guaranteedHoursField').setReadOnly(true);
+								me.lookupReference('hourlyRateField').setReadOnly(true);
+								if(timecardHeaderRecord.get('isScaleOT') == 1) {
+									me.lookupReference('scaleOTRateField').show();
+									me.hideOtPrem();
+								} else {
+									me.lookupReference('scaleOTRateField').hide();
+									if((timecardHeaderRecord.get('isIgnorePremiumOT') != 1 && !Helper.isClientUser())
+										&& timecardHeaderRecord.get('rateUnit') == "DAY"
+									) {
+										me.showOtPremReadOnly();
+									} else {
+										me.hideOtPrem();
+									}
+								}
+							}
+						} else {
+							me.lookupReference('negotiatedRateField').show();
+							if(unionRecord.get('isNonUnion') == 1) {
+								me.showHideNonUnionField();
+							} else {
+								me.lookupReference('rateUnitCombo').show();
+								me.lookupReference('guaranteedHoursField').show();
+								me.lookupReference('hourlyRateField').hide();
+								if(timecardHeaderRecord.get('rateUnit') == "WEEK") {
+									me.lookupReference('guaranteedDaysField').show();
+								} else {
+									me.lookupReference('guaranteedDaysField').hide();
+								}
+								
+								if(timecardHeaderRecord.get('isScaleOT') == 1) {
+									me.lookupReference('scaleOTRateField').show();
+									me.hideOtPrem();
+								} else {
+									me.lookupReference('scaleOTRateField').hide();
+									if(timecardHeaderRecord.get('timecardHeaderId') == null || timecardHeaderRecord.get('timecardHeaderId') < 0) {
+										// Reset to Batch Default for new TCs without prior payments for this employee
+										timecardHeaderRecord.set('isPayPremiumOt', timecardHeaderRecord.get('isAllowPremiumOT'));
+									}
+									if(timecardHeaderRecord.get('rateUnit') == "DAY") {
+										me.checkAndHideOrShowOtPrem(unionRecord);
+									} else {
+										me.hideOtPrem();
+									}
+								}
+								
+							}
+						}
+					},
+					
+					showHideNonUnionField : function() {
+						var me = this;
+						me.lookupReference('guaranteedDaysField').hide();
+						me.lookupReference('hourlyRateField').hide();
+						me.lookupReference('guaranteedHoursField').hide();
+						me.lookupReference('rateUnitCombo').setValue('HOUR');
+						me.lookupReference('rateUnitCombo').setReadOnly(true);
+						me.lookupReference('scaleOTRateField').hide();
+						me.hideOtPrem();
+					},
+					
+					/**
+					 * Show ot prem read only.
+					 */
+					showOtPremReadOnly : function() {
+						var me = this;
+						me.lookupReference('payPremiumOTCheckBox').setReadOnly(true);
+						if(me.crewTimecardData.isPayPremiumOt == 1) {
+							me.lookupReference('payPremiumOTCheckBox').setValue(1);
+						} else {
+							me.hideOtPrem();
+						}
 					},
 					
 					showHideHolidayCols : function(timecardHeaderRecord) {
