@@ -60,11 +60,7 @@ Ext.define('CapsPay.model.project.ProjectAccrued', {
 			},
 			{
 				name : 'employeeName',
-				type : 'string',
-				convert : function(v, record) {
-					return record.get('firstName') + ', '
-							+ record.get('lastName')
-				}
+				type : 'string'
 			}]
 
 });
