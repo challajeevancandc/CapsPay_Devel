@@ -104,12 +104,12 @@ AS
                       tch.updated_by AS updateUser,
                       tch.is_flagged AS isFlagged,
                       tch.check_memo AS checkMemo,
-                      iif(@P_Is_Client_User = 0, NULL, isnull(tch_adj_from.batch_id, '')) AS batchAdjustedFrom,
-                      iif(@P_Is_Client_User = 0, NULL, isnull(tch.batch_id, '')) AS batchAdjustedTo,
-                      iif(@P_Is_Client_User = 0, NULL, isnull(tc_n.nt_count, 0)) AS notes,
-                      iif(@P_Is_Client_User = 0, NULL, isnull(emp.eor_employee_id, '')) AS eorEmployeeId,
-                      iif(@P_Is_Client_User = 0, NULL, isnull(emp.pay_frequency, '')) AS payFrequency,
-                      iif(@P_Is_Client_User = 0, NULL, CASE
+                      iif(@P_Is_Client_User = 1, NULL, isnull(tch_adj_from.batch_id, '')) AS batchAdjustedFrom,
+                      iif(@P_Is_Client_User = 1, NULL, isnull(tch.batch_id, '')) AS batchAdjustedTo,
+                      iif(@P_Is_Client_User = 1, NULL, isnull(tc_n.nt_count, 0)) AS notes,
+                      iif(@P_Is_Client_User = 1, NULL, isnull(emp.eor_employee_id, '')) AS eorEmployeeId,
+                      iif(@P_Is_Client_User = 1, NULL, isnull(emp.pay_frequency, '')) AS payFrequency,
+                      iif(@P_Is_Client_User = 1, NULL, CASE
                                                          WHEN isnull(emp.pay_frequency, '') = 'W' THEN
                                                            isnull(tch.work_period_w, 0)
                                                          WHEN isnull(emp.pay_frequency, '') = 'BW' THEN
@@ -129,8 +129,8 @@ AS
                                                          ELSE
                                                            0
                                                        END) AS workPeriod,
-                      iif(pb.is_internal_use = 0, NULL, tch_adj.adjustment_type) AS adjustmentType,
-                      iif(pb.is_internal_use = 0, NULL, tch_adj.void_type) AS voidType,
+                      iif(@P_Is_Client_User = 1, NULL, tch_adj.adjustment_type) AS adjustmentType,
+                      iif(@P_Is_Client_User = 1, NULL, tch_adj.void_type) AS voidType,
                       tc_u.unions AS unions,
                       NULL AS offsetRecordCount,
                       '01-details' AS detail_type
