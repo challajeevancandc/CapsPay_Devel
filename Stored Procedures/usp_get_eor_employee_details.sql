@@ -7,7 +7,8 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
-      SELECT          Emp_m.ssn,
+      SELECT          emp.eor_employee_id,
+				  Emp_m.ssn,
                       Emp_m.[status],
                       Emp.term_date,
                       Emp_m.last_name,
