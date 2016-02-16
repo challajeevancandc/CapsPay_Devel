@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			xtype : 'datefield',
 			cls : 'tbLblCls',
 			labelSeparator : '',
+			reference : 'startOfWeekFrom',
 			fieldLabel : 'From Date',
 			width : '20%',
 			labelWidth : 70,
@@ -43,46 +44,50 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			cls : 'tbLblCls',
 			margin : '0 0 0 10',
 			labelSeparator : '',
+			reference : 'startOfWeekTo',
 			fieldLabel : 'To Date',
 			labelWidth : 55,
 			width : '20%',
 			maxWidth : 160
-		}, {
+		},  {
 			xtype : 'combo',
-			cls : 'tbLblCls',
-			margin : '0 0 0 10',
-			labelSeparator : '',
 			selectOnFocus : true,
 			fieldLabel : 'Fringe Type',
+			cls : 'tbLblCls',
 			labelWidth : 80,
-			width : '20%',
-			maxWidth : 250,
 			emptyText : 'Select Fringe Type...',
-			reference : 'gridFringeTypeCmb',
-			valueField : 'id',
+			reference : 'fringeTypeCmb',
+			valueField : 'fringeTypeId',
 			displayField : 'fringeTypes',
 			queryMode : 'local',
 			forceSelection : true,
-			// listConfig : {
-			// minWidth : 350
-			// },
-			// bind : {
-			// store : '{fringeTypeList}'
-			// },
-			name : 'idfrFringeType'
-		// listeners : {
-		// select : 'onFringeTypeSelect'
-		// }
+			width : '30%',
+			maxWidth : 250,
+			labelSeparator : '',
+			listConfig : {
+				minWidth : 350
+			},
+			bind : {
+				store : '{fringeTypeList}'
+			},
+			name : 'fringeTypeId',
+			listeners : {
+				select : 'onFringeTypeSelect'
+			}
 		}, {
 			xtype : 'checkbox',
 			cls : 'tbLblCls',
 			margin : '0 0 0 10',
 			labelSeparator : '',
+			reference : 'cbIsShowPending',
 			fieldLabel : 'Show Pending',
 			width : '20%',
 			maxWidth : 120,
 			inputValue : 1,
-			uncheckedValue : 0
+			uncheckedValue : 0,
+			listeners : {
+				change : 'onShowPendingChecked'
+			}
 		}, {
 			xtype : 'button',
 			margin : '0 0 0 10',
@@ -115,6 +120,13 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 				text:'Payout',
 				iconCls:'',
 				handler:'onPayoutBtnClick'
+			},{
+				xtype:'tbseparator'
+			},{
+				xtype:'button',
+				text:'Refresh List',
+				iconCls:'',
+				handler:'onRefreshBtnClick'
 			}
 			]
 		},
@@ -123,8 +135,8 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'IdProject',
-			dataIndex : 'idproject',
+			text : 'projectId',
+			dataIndex : 'projectId',
 			minWidth : 100,
 			// flex : 1,
 			hidden : true
@@ -180,5 +192,9 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 		//flex : 1,
 		split : true
 	}
-	]
+	],
+
+	listeners : {
+		afterrender : 'populateDefaultValuesAfterViewRender'
+	}
 });
