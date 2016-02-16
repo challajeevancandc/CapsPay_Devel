@@ -156,7 +156,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 		employeeSearchStore.load(function(records, operation,success) {
 //			Ext.MessageBox.hide();
 			if(success) {
-				if (eorEmployeeSearchStore.getCount() == 0) {
+				if (employeeSearchStore.getCount() == 0) {
 					if (searchType == "EmployeeId") {
 						Helper.showMessage('No Employee','No Employee with EmployeeId like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
@@ -170,12 +170,12 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 					} else if (searchType == "CorpFedId") {
 						Helper.showMessage('No Employee','No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} 
-				}else if(eorEmployeeSearchStore.getCount() == 1) {
-					var selectedRecord = eorEmployeeSearchStore.getAt(0);
+				}else if(employeeSearchStore.getCount() == 1) {
+					var selectedRecord = employeeSearchStore.getAt(0);
 					var ssn = me.lookupReference('txtSSN').getValue();
 					ssn = ssn.replace(/-/g, "");
 					if (selectedRecord.get('ssn') != ssn) {
-						eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+						me.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 					} /*else {
 						var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName');
 						me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));

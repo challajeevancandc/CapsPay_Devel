@@ -75,6 +75,34 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 			}
 		},
 		
+		// for Employee Search Combo
+		eorEmployeeSearchComboList : {
+			fields : [ 'searchType', 'searchBy' ],
+			data : [ {
+				"searchType" : "EmployeeId",
+				"searchBy" : "Employee#"
+			}, {
+				"searchType" : "SSN",
+				"searchBy" : "SSN#"
+			}, {
+				"searchType" : "SSN4LastName",
+				"searchBy" : "Last 4 of SSN# + Last Name"
+			}, {
+				"searchType" : "Names",
+				"searchBy" : "Last Name, First Name"
+			}, {
+				"searchType" : "Phone",
+				"searchBy" : "Phone"
+			}, {
+				"searchType" : "Corp",
+				"searchBy" : "Corporation name"
+			}, {
+				"searchType" : "CorpFedId",
+				"searchBy" : "Corporation Federal ID"
+			}
+			]
+		},
+		
 		workLocationComboList : {
 			model : 'CapsPay.model.system.Location',
 			autoLoad : false,
