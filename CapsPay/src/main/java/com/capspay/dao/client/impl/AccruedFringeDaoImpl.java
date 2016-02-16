@@ -4,9 +4,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,9 +17,6 @@ import com.capspay.dto.client.AccruedFringeDto;
 public class AccruedFringeDaoImpl implements AccruedFringeDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(AccruedFringeDaoImpl.class);
-
-	@PersistenceContext
-	EntityManager entityManager;
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
@@ -41,10 +35,6 @@ public class AccruedFringeDaoImpl implements AccruedFringeDao {
 		parameterMap.put("pageOffset", pageOffset);
 		parameterMap.put("pageLimit", pageLimit);
 		return sessionTemplate.selectList("accruedFringeSqlMap.getAccruedFringeList", parameterMap);
-	}
-
-	public void setEntityManager(EntityManager entityManager) {
-		this.entityManager = entityManager;
 	}
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {

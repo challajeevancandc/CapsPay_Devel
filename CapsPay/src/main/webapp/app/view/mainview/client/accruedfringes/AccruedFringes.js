@@ -102,7 +102,13 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 				handler : 'onReportBtnClick'
 			}, {
 				xtype : 'tbseparator'
-			} ]
+			} ,{
+				xtype : 'button',
+				text : 'Refresh List',
+				iconCls : '',
+				handler : 'onRefreshBtnClick'
+			}
+			]
 		},
 		columns : [ {
 			xtype : 'rownumberer',
