@@ -26,7 +26,7 @@ public class ProjectEmployee implements Serializable {
 	private Integer projectId;
 	
 	@Column(name = "Employee_Id")
-	private Integer employeeId;
+	private Integer clientEmployeeId;
 	
 	@Column(name = "Contract_Id")
 	private Integer contractId;
@@ -98,12 +98,12 @@ public class ProjectEmployee implements Serializable {
 		this.projectId = projectId;
 	}
 
-	public Integer getEmployeeId() {
-		return employeeId;
+	public Integer getClientEmployeeId() {
+		return clientEmployeeId;
 	}
 
-	public void setEmployeeId(Integer employeeId) {
-		this.employeeId = employeeId;
+	public void setClientEmployeeId(Integer clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
 	}
 
 	public Integer getContractId() {

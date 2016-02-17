@@ -84,7 +84,7 @@ public class TimecardComputeServiceImpl {
 			timecardGross.setTcFringePayoutId(null);
 			timecardGross.setTcTimecardDayHnwPayoutId(null);
 			timecardGross.setDeleted(0);
-			timecardGross.setUpdatedCount(0);
+			timecardGross.setUpdateCount(0);
 			timecardGross.setHourlyScaleRate(ZERO);
 			timecardGross.setBenefitHourlyScaleRate(ZERO);
 			timecardGross.setSickTimeHours(ZERO);

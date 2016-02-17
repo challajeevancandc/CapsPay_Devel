@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 					'ssn' : "111111111",
 					'searchType':'',
 					'lastName':'',
-					'employeeId': 0,
+					'clientEmployeeId': 0,
 					'phone':'',
 					'corporation':'',
 					'corporationFedId':'',

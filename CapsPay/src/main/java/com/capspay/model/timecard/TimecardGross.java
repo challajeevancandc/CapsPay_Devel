@@ -70,6 +70,7 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Is_Holidayable")
 	private Integer isHolidayable;
 
+	@Column(name = "is_vacationable")
 	private Integer isVacationable;
 
 	@Column(name = "Is_Taxable")
@@ -95,13 +96,13 @@ public class TimecardGross implements Serializable {
 	private Integer deleted;
 
 	@Column(name = "Update_Count")
-	private Integer updatedCount;
+	private Integer updateCount;
 
 	@Column(name = "Updated_On")
-	private Date updatedOn;
+	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private String updatedBy;
+	private String updateUser;
 
 	@Column(name = "Tk1_Val")
 	private String tk1Value;
@@ -385,28 +386,28 @@ public class TimecardGross implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public Integer getUpdatedCount() {
-		return updatedCount;
+	public Integer getUpdateCount() {
+		return updateCount;
 	}
 
-	public void setUpdatedCount(Integer updatedCount) {
-		this.updatedCount = updatedCount;
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
 	}
 
-	public Date getUpdatedOn() {
-		return updatedOn;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdatedOn(Date updatedOn) {
-		this.updatedOn = updatedOn;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
-	public String getUpdatedBy() {
-		return updatedBy;
+	public String getUpdateUser() {
+		return updateUser;
 	}
 
-	public void setUpdatedBy(String updatedBy) {
-		this.updatedBy = updatedBy;
+	public void setUpdateUser(String updateUser) {
+		this.updateUser = updateUser;
 	}
 
 	public String getTk1Value() {

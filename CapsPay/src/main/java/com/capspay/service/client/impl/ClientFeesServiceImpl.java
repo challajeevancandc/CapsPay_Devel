@@ -47,6 +47,7 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 		logger.info("ClientFeesServiceImpl -> saveOrUpdateClientFees");
 		try {
 			ClientFees clientFees = new ClientFees();
+			//Concurrency Check
 			if (clientFeesDto.getClientFeeId() != null && clientFeesDto.getClientFeeId() > 0) {
 				clientFees = getEntityById(ClientFees.class, clientFeesDto.getClientFeeId());
 				checkConcurrencyControl(clientFees.getUpdateCount(), clientFeesDto.getUpdateCount());

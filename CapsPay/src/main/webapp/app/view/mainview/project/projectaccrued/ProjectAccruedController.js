@@ -24,7 +24,6 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 	},
 	
 	getPayOut : function(){
-		debugger;
 		var me = this;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
@@ -42,7 +41,6 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 		}
 	},
 	onProjectAccruedBtnClick : function(btn) {
-		debugger;
 		var me = this;
 		me.getProjectAccruedList();
 	},
@@ -58,7 +56,6 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 	},
 	
 	  getProjectAccruedList : function() {
-		debugger;
 		var me = this;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var fringeTypeCmb = me.lookupReference('fringeTypeCmb');

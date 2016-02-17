@@ -47,7 +47,7 @@ public class TimecardDay implements Serializable {
 	private Integer scheduleOccupationId;
 
 	@Column(name = "G_Date")
-	private Date gridDate;
+	private String gridDate;
 
 	@Column(name = "G_Day_Of_Week")
 	private Integer gridDayOfWeek;
@@ -66,6 +66,9 @@ public class TimecardDay implements Serializable {
 
 	@Column(name = "Ot_Premium_Based_On")
 	private BigDecimal otPremiumBasedOn;
+	
+	@Column(name = "Hourly_Ot_Rate")
+	private BigDecimal hourlyOTRate;
 
 	@Column(name = "G_Guarantee_Hours")
 	private BigDecimal guaranteeHours;
@@ -101,16 +104,16 @@ public class TimecardDay implements Serializable {
 	private Integer isTravel;
 	//
 	@Column(name = "G_Work_Zone")
-	private Integer isWorkZone;
+	private String workZone;
 
 	@Column(name = "Travel_To_Leave")
-	private Integer isTravelToLeave;
+	private BigDecimal travelToLeave;
 
 	@Column(name = "Travel_To_Arrive")
-	private Integer isTravelToArrive;
+	private BigDecimal travelToArrive;
 
 	@Column(name = "G_Unpaid_Travel_Hours_To")
-	private Integer isUnPaidTravelHoursTo;
+	private BigDecimal unPaidTravelHoursTo;
 
 	@Column(name = "Sag_Makeup_Ward_To_In")
 	private BigDecimal sagMakeUpWardToIn;
@@ -146,7 +149,7 @@ public class TimecardDay implements Serializable {
 	private BigDecimal meal1TimeIn;
 
 	@Column(name = "G_Is_Walking_M1")
-	private BigDecimal isWalkingMeal1;
+	private Integer isWalkingMeal1;
 
 	@Column(name = "G_Time_M2_Out")
 	private BigDecimal meal2TimeOut;
@@ -155,7 +158,7 @@ public class TimecardDay implements Serializable {
 	private BigDecimal meal2TimeIn;
 
 	@Column(name = "G_Is_Walking_M2")
-	private BigDecimal isWalkingMeal2;
+	private Integer isWalkingMeal2;
 
 	@Column(name = "G_Time_Set_Dismissal")
 	private BigDecimal timeSetDismissal;
@@ -227,16 +230,16 @@ public class TimecardDay implements Serializable {
 	private Integer isForeignUse;
 
 	@Column(name = "G_Bump")
-	private Integer isBump;
+	private BigDecimal bump;
 
 	@Column(name = "G_Allowance")
-	private Integer isAllowance;
+	private BigDecimal allowance;
 
 	@Column(name = "G_Other_Adjustment")
-	private Integer isOtherAdjustment;
+	private BigDecimal otherAdjustment;
 
 	@Column(name = "G_Stunt_Adjustment")
-	private Integer isStuntAdjustment;
+	private BigDecimal stuntAdjustment;
 
 	@Column(name = "Is_Day_Ended_In_Gold")
 	private Integer isDayEndedInGold;
@@ -341,10 +344,10 @@ public class TimecardDay implements Serializable {
 	private Integer updateCount;
 
 	@Column(name = "Updated_On")
-	private Date updatedOn;
+	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Integer updatedBy;
+	private Integer updateUser;
 
 	@Column(name = "Sick_Or_Vacation")
 	private String sickOrVacation;
@@ -398,16 +401,16 @@ public class TimecardDay implements Serializable {
 	private String tk10Value;
 	
 	@Column(name = "Work_Start_Date")
-	private Date workStartDate;
+	private String workStartDate;
 	
 	@Column(name = "Work_End_Date")
-	private Date workEndDate;
+	private String workEndDate;
 	
 	@Column(name = "Union_Id")
-	private Integer unionId;
+	private String unionId;
 	
 	@Column(name = "Union_Local_Id")
-	private Date unionLocalId;
+	private Integer unionLocalId;
 	
 
 	public Long getTimecardDayId() {
@@ -482,11 +485,11 @@ public class TimecardDay implements Serializable {
 		this.scheduleOccupationId = scheduleOccupationId;
 	}
 
-	public Date getGridDate() {
+	public String getGridDate() {
 		return gridDate;
 	}
 
-	public void setGridDate(Date gridDate) {
+	public void setGridDate(String gridDate) {
 		this.gridDate = gridDate;
 	}
 
@@ -528,6 +531,14 @@ public class TimecardDay implements Serializable {
 
 	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
 		this.hourlyPayRate = hourlyPayRate;
+	}
+
+	public BigDecimal getHourlyOTRate() {
+		return hourlyOTRate;
+	}
+
+	public void setHourlyOTRate(BigDecimal hourlyOTRate) {
+		this.hourlyOTRate = hourlyOTRate;
 	}
 
 	public BigDecimal getOtPremiumBasedOn() {
@@ -626,36 +637,36 @@ public class TimecardDay implements Serializable {
 		this.isTravel = isTravel;
 	}
 
-	public Integer getIsWorkZone() {
-		return isWorkZone;
+	public String getWorkZone() {
+		return workZone;
 	}
 
-	public void setIsWorkZone(Integer isWorkZone) {
-		this.isWorkZone = isWorkZone;
+	public void setWorkZone(String workZone) {
+		this.workZone = workZone;
 	}
 
-	public Integer getIsTravelToLeave() {
-		return isTravelToLeave;
+	public BigDecimal getTravelToLeave() {
+		return travelToLeave;
 	}
 
-	public void setIsTravelToLeave(Integer isTravelToLeave) {
-		this.isTravelToLeave = isTravelToLeave;
+	public void setTravelToLeave(BigDecimal travelToLeave) {
+		this.travelToLeave = travelToLeave;
 	}
 
-	public Integer getIsTravelToArrive() {
-		return isTravelToArrive;
+	public BigDecimal getTravelToArrive() {
+		return travelToArrive;
 	}
 
-	public void setIsTravelToArrive(Integer isTravelToArrive) {
-		this.isTravelToArrive = isTravelToArrive;
+	public void setTravelToArrive(BigDecimal travelToArrive) {
+		this.travelToArrive = travelToArrive;
 	}
 
-	public Integer getIsUnPaidTravelHoursTo() {
-		return isUnPaidTravelHoursTo;
+	public BigDecimal getUnPaidTravelHoursTo() {
+		return unPaidTravelHoursTo;
 	}
 
-	public void setIsUnPaidTravelHoursTo(Integer isUnPaidTravelHoursTo) {
-		this.isUnPaidTravelHoursTo = isUnPaidTravelHoursTo;
+	public void setUnPaidTravelHoursTo(BigDecimal unPaidTravelHoursTo) {
+		this.unPaidTravelHoursTo = unPaidTravelHoursTo;
 	}
 
 	public BigDecimal getSagMakeUpWardToIn() {
@@ -746,11 +757,11 @@ public class TimecardDay implements Serializable {
 		this.meal1TimeIn = meal1TimeIn;
 	}
 
-	public BigDecimal getIsWalkingMeal1() {
+	public Integer getIsWalkingMeal1() {
 		return isWalkingMeal1;
 	}
 
-	public void setIsWalkingMeal1(BigDecimal isWalkingMeal1) {
+	public void setIsWalkingMeal1(Integer isWalkingMeal1) {
 		this.isWalkingMeal1 = isWalkingMeal1;
 	}
 
@@ -770,11 +781,11 @@ public class TimecardDay implements Serializable {
 		this.meal2TimeIn = meal2TimeIn;
 	}
 
-	public BigDecimal getIsWalkingMeal2() {
+	public Integer getIsWalkingMeal2() {
 		return isWalkingMeal2;
 	}
 
-	public void setIsWalkingMeal2(BigDecimal isWalkingMeal2) {
+	public void setIsWalkingMeal2(Integer isWalkingMeal2) {
 		this.isWalkingMeal2 = isWalkingMeal2;
 	}
 
@@ -962,36 +973,36 @@ public class TimecardDay implements Serializable {
 		this.isForeignUse = isForeignUse;
 	}
 
-	public Integer getIsBump() {
-		return isBump;
+	public BigDecimal getBump() {
+		return bump;
 	}
 
-	public void setIsBump(Integer isBump) {
-		this.isBump = isBump;
+	public void setBump(BigDecimal bump) {
+		this.bump = bump;
 	}
 
-	public Integer getIsAllowance() {
-		return isAllowance;
+	public BigDecimal getAllowance() {
+		return allowance;
 	}
 
-	public void setIsAllowance(Integer isAllowance) {
-		this.isAllowance = isAllowance;
+	public void setAllowance(BigDecimal allowance) {
+		this.allowance = allowance;
 	}
 
-	public Integer getIsOtherAdjustment() {
-		return isOtherAdjustment;
+	public BigDecimal getOtherAdjustment() {
+		return otherAdjustment;
 	}
 
-	public void setIsOtherAdjustment(Integer isOtherAdjustment) {
-		this.isOtherAdjustment = isOtherAdjustment;
+	public void setOtherAdjustment(BigDecimal otherAdjustment) {
+		this.otherAdjustment = otherAdjustment;
 	}
 
-	public Integer getIsStuntAdjustment() {
-		return isStuntAdjustment;
+	public BigDecimal getStuntAdjustment() {
+		return stuntAdjustment;
 	}
 
-	public void setIsStuntAdjustment(Integer isStuntAdjustment) {
-		this.isStuntAdjustment = isStuntAdjustment;
+	public void setStuntAdjustment(BigDecimal stuntAdjustment) {
+		this.stuntAdjustment = stuntAdjustment;
 	}
 
 	public Integer getIsDayEndedInGold() {
@@ -1267,20 +1278,20 @@ public class TimecardDay implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdatedOn() {
-		return updatedOn;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdatedOn(Date updatedOn) {
-		this.updatedOn = updatedOn;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
-	public Integer getUpdatedBy() {
-		return updatedBy;
+	public Integer getUpdateUser() {
+		return updateUser;
 	}
 
-	public void setUpdatedBy(Integer updatedBy) {
-		this.updatedBy = updatedBy;
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
 	}
 
 	public String getSickOrVacation() {
@@ -1419,35 +1430,35 @@ public class TimecardDay implements Serializable {
 		this.tk10Value = tk10Value;
 	}
 
-	public Date getWorkStartDate() {
+	public String getWorkStartDate() {
 		return workStartDate;
 	}
 
-	public void setWorkStartDate(Date workStartDate) {
+	public void setWorkStartDate(String workStartDate) {
 		this.workStartDate = workStartDate;
 	}
 
-	public Date getWorkEndDate() {
+	public String getWorkEndDate() {
 		return workEndDate;
 	}
 
-	public void setWorkEndDate(Date workEndDate) {
+	public void setWorkEndDate(String workEndDate) {
 		this.workEndDate = workEndDate;
 	}
 
-	public Integer getUnionId() {
+	public String getUnionId() {
 		return unionId;
 	}
 
-	public void setUnionId(Integer unionId) {
+	public void setUnionId(String unionId) {
 		this.unionId = unionId;
 	}
 
-	public Date getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(Date unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 

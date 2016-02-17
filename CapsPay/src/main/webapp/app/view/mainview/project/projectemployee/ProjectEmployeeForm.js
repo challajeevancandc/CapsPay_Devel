@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										xtype : 'hiddenfield',
 										fieldLabel : 'Employee Id',
 										reference : 'txtEmployeeId',
-										name : 'employeeId'
+										name : 'clientEmployeeId'
 									},
 									{
 										xtype : 'customtextfield',

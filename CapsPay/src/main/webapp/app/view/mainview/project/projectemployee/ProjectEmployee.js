@@ -89,7 +89,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'employeeId'
+			dataIndex : 'clientEmployeeId'
 		},{
 			text : 'Contract Id',
 			minWidth : 50,

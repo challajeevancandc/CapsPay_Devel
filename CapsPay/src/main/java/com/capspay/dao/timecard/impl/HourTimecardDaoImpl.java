@@ -22,6 +22,8 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.projects.ProjectEmployee;
+import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
@@ -59,7 +61,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		return sessionTemplate.selectOne("hourTimecardSqlMap.getBatchDefaultsByBatchId", batchId);
 	}
 	
-	@Override
+	/*@Override
 	public HourTimecardDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) {
 		logger.info("HourTimecardDaoImpl -> getHourTimecardFromBatch");
 		Map<String, Object> params  = new HashMap<String, Object>();
@@ -87,13 +89,13 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("sign",sign);
 		params.put("orderBy",orderBy);
 		return sessionTemplate.selectOne("hourTimecardSqlMap.getHourTimecardFromBatch", params);
-	}
+	}*/
 	
 	@Override
-	public ProjectEmployeeDto getProjectEmployeeDetail(Integer employeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId) {
+	public ProjectEmployeeDto getProjectEmployeeDetail(Integer clientEmployeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId) {
 		logger.info("HourTimecardDaoImpl -> getProjectEmployeeDetail");
 		Map<String, Object> params  = new HashMap<String, Object>();
-		params.put("employeeId",employeeId);
+		params.put("clientEmployeeId",clientEmployeeId);
 		params.put("projectId",projectId);
 		params.put("contractUnionId",contractUnionId);
 		params.put("contractUnionScheduleId",contractUnionScheduleId);
@@ -110,15 +112,15 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 
 	@Override
-	public ProjectEmployeeOccupationDto createNewOccupation(HourTimecardGrossDto hourTimecardGrossDto, ProjectEmployeeDto projectEmployeeDto) {
+	public ProjectEmployeeOccupationDto createNewOccupation(HourTimecardGrossDto HourTimecardGrossDto, ProjectEmployeeDto projectEmployeeDto) {
 //		ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
 //		entityManager.merge(projectEmployeeOccupation);
 		return null;
 	}
 	
 	@Override
-	public ClientEmployee saveOrUpdateEmployee(ClientEmployee clientEmployee) {
-		logger.info("HourTimecardDaoImpl -> saveOrUpdateEmployee");
+	public ClientEmployee saveOrUpdateClientEmployee(ClientEmployee clientEmployee) {
+		logger.info("HourTimecardDaoImpl -> saveOrUpdateClientEmployee");
 		return entityManager.merge(clientEmployee);
 	}
 	
@@ -135,21 +137,22 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 
 	@Override
-	public ProjectEmployeeDto saveOrUpdateProjectEmployee(ProjectEmployeeDto projectEmployee) {
+	public ProjectEmployee saveOrUpdateProjectEmployee(ProjectEmployee projectEmployee) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateProjectEmployee");
 		return entityManager.merge(projectEmployee);
 	}
 
 	@Override
-	public ProjectEmployeeOccupationDto saveOrUpdateOccupation(ProjectEmployeeOccupationDto occupationDto) {
-		logger.info("HourTimecardDaoImpl -> saveOrUpdateOccupation");
-		return null;
+	public ProjectEmployeeOccupation saveOrUpdateProjectEmployeeOccupation(ProjectEmployeeOccupation projectEmployeeOccupation) {
+		logger.info("HourTimecardDaoImpl -> saveOrUpdateProjectEmployeeOccupation");
+		return entityManager.merge(projectEmployeeOccupation);
 	}
 
 	@Override
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardHeader");
-		return entityManager.merge(timecardHeader);
+		timecardHeader = entityManager.merge(timecardHeader);
+		return timecardHeader;
 	}
 
 	@Override
@@ -159,9 +162,24 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 
 	@Override
-	public void saveOrUpdateTimecardGross(TimecardGross timecardGross) {
+	public TimecardGross saveOrUpdateTimecardGross(TimecardGross timecardGross) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardGross");
-		entityManager.merge(timecardGross);
+		return entityManager.merge(timecardGross);
+	}
+	
+	@Override
+	public Long getTimecardDayId(Long timecardHeaderId, String workStartDate, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId) {
+		logger.info("HourTimecardDaoImpl -> getTimecardDayId");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("workStartDate", workStartDate);
+		params.put("contractId", contractId);
+		params.put("occupationId", occupationId);
+		params.put("projectLocationId", projectLocationId);
+		params.put("unionLocalId", unionLocalId);
+		params.put("contractUnionScheduleId", contractUnionScheduleId);
+		Long timecardDayId = sessionTemplate.selectOne("hourTimecardSqlMap.getTimecardDayId", params);
+		return timecardDayId;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
@@ -171,6 +189,5 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
 
 }
