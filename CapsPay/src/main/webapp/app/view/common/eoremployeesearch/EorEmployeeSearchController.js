@@ -97,7 +97,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 		var me = this;
 		var eorEmployeeId = selectedRecord.get('eorEmployeeId');
 		me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-		if (me.parentViewController.lookupReference('dspCurrentEmployee') != null) {
+		if (me.parentViewController.lookupReference('txtEorEmployeeId') != null) {
 			me.parentViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
 		}
 		var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');

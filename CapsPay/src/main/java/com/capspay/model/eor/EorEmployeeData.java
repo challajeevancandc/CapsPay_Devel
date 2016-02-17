@@ -1,0 +1,242 @@
+package com.capspay.model.eor;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+@Entity
+@Table(name = "Eo_Eor_Employee")
+public class EorEmployeeData implements Serializable {
+
+	private static final long serialVersionUID = 4721561695226574758L;
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "Eor_Employee_Id")
+	private Integer eorEmployeeId;
+	
+	@Column(name = "Eor_Employee_Master_Id")
+	private Integer eorEmployeeMasterId;
+	
+	@Column(name = "Eor_Id")
+	private Integer eorId;
+	
+	@Column(name = "Employee_Type_Id")
+	private Integer employeeTypeId;
+	
+	@Column(name = "Eor_Loan_Out_Corp_Id")
+	private Integer eorLoanOutOfCorp;
+	
+	@Column(name = "Pay_Frequency")
+	private String payFrequency;
+	
+	@Column(name = "Eor_Hire_Date")
+	private String eorHireDate;
+	
+	@Column(name = "Is_Pay_To_Agent")
+	private Integer isPayToAgent;
+	
+	@Column(name = "Is_Direct_Deposit")
+	private Integer isDirectDeposit;
+	
+	@Column(name = "Is_Expense_On_Sep_Check")
+	private Integer isExpenseOnSepCheck;
+	
+	@Column(name = "Agent_Id")
+	private Integer agentId;
+	
+	@Column(name = "Agent_Commission")
+	private BigDecimal agentCommission;
+	
+	@Column(name = "Term_Date")
+	private String termDate;
+	
+	@Column(name = "Warning_Message")
+	private String warningMessage;
+	
+	@Column(name = "Check_Memo")
+	private String checkMemo;
+	
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
+	
+	@Column(name = "Update_Count")
+	private Integer updateCount;
+	
+	@Column(name = "Updated_By")
+	private Integer updateUser;
+	
+	@Column(name = "Updated_On")
+	private Date updateDatetime;
+	
+	@Column(name = "Created_On", updatable = false)
+	private Date createDatetime;
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public Integer getEorEmployeeMasterId() {
+		return eorEmployeeMasterId;
+	}
+
+	public void setEorEmployeeMasterId(Integer eorEmployeeMasterId) {
+		this.eorEmployeeMasterId = eorEmployeeMasterId;
+	}
+
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+	}
+
+	public Integer getEmployeeTypeId() {
+		return employeeTypeId;
+	}
+
+	public void setEmployeeTypeId(Integer employeeTypeId) {
+		this.employeeTypeId = employeeTypeId;
+	}
+
+	public Integer getEorLoanOutOfCorp() {
+		return eorLoanOutOfCorp;
+	}
+
+	public void setEorLoanOutOfCorp(Integer eorLoanOutOfCorp) {
+		this.eorLoanOutOfCorp = eorLoanOutOfCorp;
+	}
+
+	public String getPayFrequency() {
+		return payFrequency;
+	}
+
+	public void setPayFrequency(String payFrequency) {
+		this.payFrequency = payFrequency;
+	}
+
+	public String getEorHireDate() {
+		return eorHireDate;
+	}
+
+	public void setEorHireDate(String eorHireDate) {
+		this.eorHireDate = eorHireDate;
+	}
+
+	public Integer getIsPayToAgent() {
+		return isPayToAgent;
+	}
+
+	public void setIsPayToAgent(Integer isPayToAgent) {
+		this.isPayToAgent = isPayToAgent;
+	}
+
+	public Integer getIsDirectDeposit() {
+		return isDirectDeposit;
+	}
+
+	public void setIsDirectDeposit(Integer isDirectDeposit) {
+		this.isDirectDeposit = isDirectDeposit;
+	}
+
+	public Integer getIsExpenseOnSepCheck() {
+		return isExpenseOnSepCheck;
+	}
+
+	public void setIsExpenseOnSepCheck(Integer isExpenseOnSepCheck) {
+		this.isExpenseOnSepCheck = isExpenseOnSepCheck;
+	}
+
+	public Integer getAgentId() {
+		return agentId;
+	}
+
+	public void setAgentId(Integer agentId) {
+		this.agentId = agentId;
+	}
+
+	public BigDecimal getAgentCommission() {
+		return agentCommission;
+	}
+
+	public void setAgentCommission(BigDecimal agentCommission) {
+		this.agentCommission = agentCommission;
+	}
+
+	public String getTermDate() {
+		return termDate;
+	}
+
+	public void setTermDate(String termDate) {
+		this.termDate = termDate;
+	}
+
+	public String getWarningMessage() {
+		return warningMessage;
+	}
+
+	public void setWarningMessage(String warningMessage) {
+		this.warningMessage = warningMessage;
+	}
+
+	public String getCheckMemo() {
+		return checkMemo;
+	}
+
+	public void setCheckMemo(String checkMemo) {
+		this.checkMemo = checkMemo;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
+	}
+
+}
