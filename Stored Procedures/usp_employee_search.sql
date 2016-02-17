@@ -85,13 +85,13 @@ AS
              + ' ROWS FETCH NEXT '
              + CONVERT(VARCHAR, @P_Pagelimit)
              + ' ROWS ONLY'
-		   
+		   PRINT @TotSql
     EXEC sp_executesql
       @TotSql;
 
 	 IF @P_Filter_Type = 'SSN' AND NOT EXISTS(SELECT DISTINCT 1 FROM #tmp_results)
 	 BEGIN
-	     SET @Sql_Where=' Where  (IIF(emp_m.ssn_1 = '+SUBSTRING(@P_Filter_Id, 1,1)+',1,0) +IIF(emp_m.ssn_2 = '+SUBSTRING(@P_Filter_Id, 2,1)+',1,0) +IIF(emp_m.ssn_3 = '+SUBSTRING(@P_Filter_Id, 3,1)+',1,0) +IIF(emp_m.ssn_4 = '+SUBSTRING(@P_Filter_Id, 4,1)+',1,0) +IIF(emp_m.ssn_5 = '+SUBSTRING(@P_Filter_Id, 5,1)+',1,0) +IIF(emp_m.ssn_6 = '+SUBSTRING(@P_Filter_Id, 6,1)+',1,0) +IIF(emp_m.ssn_7 = '+SUBSTRING(@P_Filter_Id, 7,1)+',1,0) +IIF(emp_m.ssn_8 = '+SUBSTRING(@P_Filter_Id, 8,1)+',1,0) +IIF(emp_m.ssn_9 = '+SUBSTRING(@P_Filter_Id, 9,1)+',1,0)) > 6'
+	     SET @Sql_Where=' Where  (IIF(SUBSTRING(emp_m.ssn, 1,1) = '''+SUBSTRING(@P_Filter_Id, 1,1)+''',1,0) +IIF(SUBSTRING(emp_m.ssn, 2,1) = '''+SUBSTRING(@P_Filter_Id, 2,1)+''',1,0) +IIF(SUBSTRING(emp_m.ssn, 3,1) = '''+SUBSTRING(@P_Filter_Id, 3,1)+''',1,0) +IIF(SUBSTRING(emp_m.ssn, 4,1) = '''+SUBSTRING(@P_Filter_Id, 4,1)+''',1,0) +IIF(SUBSTRING(emp_m.ssn, 5,1) = '''+SUBSTRING(@P_Filter_Id, 5,1)+''',1,0) +IIF(SUBSTRING(emp_m.ssn, 6,1) = '''+SUBSTRING(@P_Filter_Id, 6,1)+''',1,0) +IIF(SUBSTRING(emp_m.ssn, 7,1)= '''+SUBSTRING(@P_Filter_Id, 7,1)+''',1,0) +IIF(SUBSTRING(emp_m.ssn, 8,1) = '''+SUBSTRING(@P_Filter_Id, 8,1)+''',1,0) +IIF(SUBSTRING(emp_m.ssn, 9,1) = '''+SUBSTRING(@P_Filter_Id, 9,1)+''',1,0)) > 6'
 		
 		SET @TotSql=@Sql + @Sql_Where + ' AND emp.Eor_Id='
              + CONVERT(VARCHAR, @P_Eor_Id) + ' Order By '
@@ -100,7 +100,7 @@ AS
              + ' ROWS FETCH NEXT '
              + CONVERT(VARCHAR, @P_Pagelimit)
              + ' ROWS ONLY'
-		   
+		   PRINT @TotSql
     EXEC sp_executesql
       @TotSql;
 	 END
