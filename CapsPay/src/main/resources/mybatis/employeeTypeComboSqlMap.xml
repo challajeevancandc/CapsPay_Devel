@@ -8,6 +8,7 @@
     	SELECT  t1.employee_type_id AS employeeTypeId,
 		        t1.description AS employeeTypeDescription,
 		        t1.employee_type AS employeeType,
+		        t1.Is_Allow_Fed_W4_Override AS allowFedW4Override,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser

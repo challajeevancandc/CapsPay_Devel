@@ -73,5 +73,28 @@
         ORDER BY emp.ssn
                 OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
     </select>
+    
+    <select id="getEorEmployeeDataDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDataDto">
+    	EXEC capspay.usp_get_eor_employee_details #{eorId}, #{eorEmployeeId} 
+    </select>
+    
+    <select id="getEorEmployeeClientRehireList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeClientRehireDto">
+    	 SELECT DISTINCT t2.Client_Id        AS clientId,
+		                 t2.Client_Name      AS clientName,
+		                 t2.Am_Customer_Num  AS amCustomerNum,
+		                 t3.Client_Hire_Date AS clientHireDate,
+		                 t3.Rehire_Date      AS rehireDate
+		 FROM   CapsPay.cl_client t2
+		        LEFT JOIN CapsPay.Eo_Eor_Employee_Client_Rehire t3
+		               ON t2.client_id = t3.client_id
+		                  AND t3.eor_employee_id = #{eorEmployeeId}
+		                  AND t3.Is_Deleted = 0
+		 WHERE  t2.Is_Deleted = 0
+		        AND t2.Eor_Id = #{eorId}
+		        AND ( t2.Client_Id = #{clientId}
+		               OR #{clientId} = 0 )
+		 ORDER  BY t2.Client_Name ASC;
+    </select>
+    
 </mapper>
 

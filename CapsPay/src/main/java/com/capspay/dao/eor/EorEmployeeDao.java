@@ -2,6 +2,8 @@ package com.capspay.dao.eor;
 
 import java.util.List;
 
+import com.capspay.dto.eor.EorEmployeeClientRehireDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 
@@ -16,4 +18,8 @@ public interface EorEmployeeDao {
 	List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId,
 			String searchType, String searchBy, Integer startIndex,
 			Integer pageSize, String sortParams);
+	
+	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId);
+	
+	List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId);
 }

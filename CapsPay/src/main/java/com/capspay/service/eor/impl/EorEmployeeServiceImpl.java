@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.eor.EorEmployeeClientRehireDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -75,26 +77,27 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}	
     
-/*    private StringBuilder getFilterParams(String filterParam) {
-	StringBuilder filterParams = new StringBuilder();
-	
-	if (filterParam != null && !filterParam.isEmpty()) {
-		
-		List<Filter> filterList  = JsonUtil.getJsonFilterObject(filterParam);
-		
-		for (Filter filter : filterList) {
-			if ("glAccount".equals(filter.getProperty())) {
-				filterParams.append(" AND t1.gl_acct LIKE '%" + filter.getValue() + "%'");	
-			} else if ("description".equals(filter.getProperty())) {
-				filterParams.append(" AND t1.description LIKE '%" + filter.getValue() + "%'");	
-			}
+	@Override
+	public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeDataDetails");
+		try {
+			return eorEmployeeDao.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-	} else {
-		filterParams.append(" AND 1 = 1 ");	
 	}
 	
-	return filterParams;
-}*/
+	@Override
+	public List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeClientRehireList");
+		try {
+			return eorEmployeeDao.getEorEmployeeClientRehireList(eorId, clientId, eorEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
     
     public void setEorEmployeeDao(EorEmployeeDao eorEmployeeDao) {
 		this.eorEmployeeDao = eorEmployeeDao;

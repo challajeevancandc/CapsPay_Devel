@@ -4,1137 +4,1052 @@
  * @author svangara
  */
 
-Ext
-		.define(
-				'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
+Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
+	extend : 'Ext.container.Container',
+	requires : [ 'Ext.container.Container',
+			'Ext.grid.filters.Filters' ],
+	xtype : 'eoremployee-data',
+	// added property to get the grid object and form
+	// dynamically
+//	gridReference : 'eoremployeedataGrid',
+//	formReference : 'eoremployeedataForm',
+	bodyPadding : '10 10 20 10',
+	autoScroll : true,
+	// End
+	layout : {
+		type : 'vbox',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		xtype : 'form',
+		border : false,
+		reference : 'eorEmployeeDataForm',
+		bodyPadding : 5,
+		margin : '5 0 0 0',
+		defaults : {
+			labelSeparator : '',
+			labelWidth : 120
+		},
+		layout : {
+			type : 'vbox',
+			align : 'stretch',
+			pack : 'start'
+		},
+		items : [
 				{
-					extend : 'Ext.container.Container',
-					requires : [ 'Ext.container.Container',
-							'Ext.grid.filters.Filters' ],
-					xtype : 'eoremployee-data',
-					// added property to get the grid object and form
-					// dynamically
-					gridReference : 'eoremployeedataGrid',
-					formReference : 'eoremployeedataForm',
-					bodyPadding : '10 10 20 10',
-					autoScroll : true,
-					// End
-					layout : {
-						type : 'vbox',
-						align : 'stretch',
-						pack : 'start'
-					},
+					xtype : 'form',
+					border : false,
+					reference : 'eorEmployeeDataDetails',
 					items : [ {
-						xtype : 'form',
-						border : false,
-						reference : 'eorEmployeeDataForm',
-						bodyPadding : 5,
-						margin : '5 0 0 0',
-						defaults : {
-							labelSeparator : '',
-							labelWidth : 120
-						},
+						xtype : 'container',
 						layout : {
-							type : 'vbox',
-							align : 'stretch',
+							type : 'column',
 							pack : 'start'
 						},
 						items : [
 								{
-									xtype : 'fieldcontainer',
-									// anchor : '100%',
-									layout : {
-										type : 'hbox',
-										pack : 'start'
+									xtype : 'container',
+									layout : 'vbox',
+									defaults : {
+										labelWidth : 100,
+										labelSeparator : ''
+									},
+									items : [
+									        {
+									        	xtype : 'hiddenfield',
+									        	name : 'eorEmployeeId'
+									        },
+									        {
+									        	xtype : 'hiddenfield',
+									        	name : 'updateCount'
+									        },
+											{
+												xtype : 'textfield',
+												fieldLabel : 'SSN',
+												maxWidth : 210,
+												allowBlank : false,
+												plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ],
+												reference : 'txtEmployeeDataSSN',
+												name : 'ssn'
+											},
+											{
+												xtype : 'customtextfield',
+												fieldLabel : 'Last Name',
+												maxWidth : 320,
+												maxLength : 45,
+												vtype : 'name',
+												allowBlank : false,
+												name : 'lastName'
+											},
+											{
+												xtype : 'combo',
+												selectOnFocus : true,
+												fieldLabel : 'Gender',
+												forceSelection : true,
+												maxWidth : 210,
+												bind : {
+													store : '{employeeGenderList}'
+												},
+												valueField : 'genderId',
+												displayField : 'genderName',
+												queryMode : 'local',
+												allowBlank : false,
+												name : 'gender'
+											},
+											{
+												xtype : 'datefield',
+												fieldLabel : 'Birth Date',
+												maxWidth : 210,
+												allowBlank : false,
+												format : Helper.getDefaultDateFormat(),
+												maxValue : new Date(),
+												itemId : 'birthDate',
+												endDateField : 'eorHireDate',
+												vtype : 'daterange',
+												reference : 'dtEmployeeBirthDate',
+												name : 'birthDate',
+												listeners : {
+													select : 'onBirthDateSelect'
+												}
+											},
+											{
+												xtype : 'textfield',
+												fieldLabel : 'Email',
+												maxWidth : 320,
+												vtype : 'email',
+												name : 'email'
+											},
+											{
+												xtype : 'container',
+												layout : 'hbox',
+												anchor : '100%',
+												defaults : {
+													labelSeparator : '',
+													labelWidth : 100
+												},
+												items : [
+														{
+															xtype : 'checkbox',
+															fieldLabel : 'Pay to Agent',
+															inputValue : 1,
+															uncheckedValue : 0,
+															reference : 'cbPayToAgent',
+															name : 'isPayToAgent'
+														},
+														{
+															xtype : 'textfield',
+															fieldLabel : 'Agent Number',
+															labelWidth : 90,
+															margin : '0 0 0 20',
+															maxWidth : 150,
+															bind : {
+																disabled : '{!cbPayToAgent.checked}'
+															},
+															reference : 'nfAgentNumber',
+															name : 'agentNum'
+														},
+														{
+															xtype : 'button',
+															iconCls : 'magnifier-icon',
+															margin : '0 0 0 5',
+															tooltip : 'Find Agent',
+															bind : {
+																disabled : '{!cbPayToAgent.checked}'
+															},
+															listeners : {
+																click : 'onFindAgentBtnClick'
+															}
+														} ]
+											},
+											{
+
+												xtype : 'combo',
+												selectOnFocus : true,
+												fieldLabel : 'Pay Frequency',
+												margin : '10 0 0 0',
+												forceSelection : true,
+												maxWidth : 210,
+												valueField : 'payFrequencyId',
+												displayField : 'payFrequencyValue',
+												value : 'W',
+												queryMode : 'local',
+												allowBlank : false,
+												bind : {
+													store : '{garnishmentPayCycleList}'
+												},
+												name : 'payFrequency'
+											},
+											{
+												xtype : 'customtextfield',
+												fieldLabel : 'Home Venue',
+												margin : '5 0 0 0',
+												maxWidth : 320,
+												name : 'homeVenue'
+											},
+											{
+												xtype : 'combo',
+												selectOnFocus : true,
+												fieldLabel : 'Client',
+												margin : '5 0 0 0',
+												forceSelection : true,
+												maxWidth : 320,
+												bind : {
+													store : '{eorEmployeeClientRehireComboList}'
+												},
+												listConfig : {
+													minWidth : 400
+												},
+												valueField : 'clientId',
+												displayField : 'clientName',
+												queryMode : 'local',
+												reference : 'clientRehireCombo',
+												name : 'clientId',
+												listeners : {
+													select : 'onClientRehireSelect'
+												}
+											},
+											{
+												xtype : 'displayfield',
+												margin : '5 0 0 0',
+												fieldLabel : 'Update Userid',
+												name : 'userId'
+											} ]
+								},
+								{
+									xtype : 'container',
+									margin : '0 0 0 10',
+									layout : 'vbox',
+									defaults : {
+										labelWidth : 100,
+										labelSeparator : ''
 									},
 									items : [
 											{
-												xtype : 'fieldcontainer',
-												anchor : '100%',
-												layout : {
-													type : 'vbox',
-													pack : 'start'
+												xtype : 'combo',
+												selectOnFocus : true,
+												fieldLabel : 'Status',
+												forceSelection : true,
+												maxWidth : 210,
+												bind : {
+													store : '{employeeStatusList}'
 												},
-												defaults : {
-													labelWidth : 100,
-													labelSeparator : ''
-												},
-												items : [
-														{
-															xtype : 'textfield',
-															fieldLabel : 'SSN',
-															anchor : '20%',
-															maxWidth : 200,
-															name : 'ssn',
-															reference : 'txtEmployeeDataSSN',
-															allowBlank : false,
-															plugins : [ new CapsPay.util.InputTextMask(
-																	'999-99-9999') ]
-														},
-														{
-															xtype : 'customtextfield',
-															fieldLabel : 'Last Name',
-															anchor : '40%',
-															maxWidth : 400,
-															vtype : 'name',
-															allowBlank : false,
-															// margin : '0 0 0
-															// 20',
-															name : 'lastName'
-														},
-														{
-															xtype : 'combo',
-															selectOnFocus : true,
-															fieldLabel : 'Gender',
-															valueField : 'idGender',
-															displayField : 'valueGender',
-															queryMode : 'local',
-															forceSelection : true,
-															allowBlank : false,
-															anchor : '20%',
-															maxWidth : 200,
-															 bind : {
-																store : '{employeeGenderList}'
-															},
-															name : 'gender'
-														},
-														{
-															xtype : 'datefield',
-															fieldLabel : 'Birth Date',
-															// margin : '0 0 0
-															// 10',
-															anchor : '23%',
-															maxWidth : 230,
-															allowBlank : false,
-															maxValue: new Date(),
-															itemId : 'birthDate',
-															endDateField: 'eorHireDate',
-															vtype : 'daterange',
-															reference : 'dtEmployeeBirthDate',
-															name : 'birthDate',
-															listeners : {
-																select : 'onBirthDateSelect'
-															}
-														},
-														{
-															xtype : 'textfield',
-															fieldLabel : 'Email',
-															// margin : '0 0 0
-															// 10',
-															anchor : '40%',
-															maxWidth : 400,
-															vtype : 'email',
-															name : 'email'
-														},
-														{
-															xtype : 'fieldcontainer',
-															anchor : '100%',
-															layout : {
-																type : 'hbox',
-																pack : 'start'
-															},
-															defaults : {
-																labelWidth : 80,
-																labelSeparator : ''
-															},
-															items : [
-																	{
-																		xtype : 'checkbox',
-																		fieldLabel : 'Pay to Agent',
-																		inputValue : 1,
-																		uncheckedValue : 0,
-																		// margin
-																		// : '5
-																		// 0 0
-																		// 10',
-																		reference : 'cbPayToAgent',
-																		name : 'paytoAgent'
-																	},
-																	{
-																		xtype : 'numberfield',
-																		fieldLabel : 'Agent Number',
-																		labelWidth : 90,
-																		hideTrigger : true,
-																		margin : '0 0 5 0',
-																		anchor : '15%',
-																		maxWidth : 150,
-																		bind : {
-																			disabled : '{!cbPayToAgent.checked}'
-																		},
-																		reference : 'nfAgentNumber',
-																		name : 'agentNumber'
-																	},
-																	{
-																		xtype : 'button',
-																		iconCls : 'magnifier-icon',
-																		tooltip : 'Find Agent',
-																		bind : {
-																			disabled : '{!cbPayToAgent.checked}'
-																		},
-																		listeners : {
-																			click : 'onFindAgentBtnClick'
-																		}
-																	} ]
-														},
-														{
-															xtype : 'combo',
-															selectOnFocus : true,
-															fieldLabel : 'Pay Frequency',
-															valueField : 'idPay',
-															displayField : 'valuePay',
-															value : 'W',
-															queryMode : 'local',
-															forceSelection : true,
-															allowBlank : false,
-															anchor : '23%',
-															maxWidth : 230,
-															bind : {
-																store : '{garnishmentPayCycleList}'
-															},
-															name : 'payFrequency'
-														},
-														{
-															xtype : 'customtextfield',
-															fieldLabel : 'Home Venue',
-															anchor : '40%',
-															maxWidth : 400,
-															// margin : '0 0 0
-															// 20',
-															name : 'homeVenue'
-														},
-														{
-															xtype : 'combo',
-															selectOnFocus : true,
-															fieldLabel : 'Client',
-															valueField : 'id',
-															displayField : 'value',
-															queryMode : 'local',
-															forceSelection : true,
-															anchor : '40%',
-															maxWidth : 400,
-															// margin : '0 0 0
-															// 20',
-															// bind : {
-															// store : '{}'
-															// },
-															name : 'client'
-														},
-														{
-															xtype : 'displayfield',
-															fieldLabel : 'Update Userid',
-															anchor : '40%',
-															maxWidth : 400,
-															// margin : '0 0 0
-															// 20',
-															name : 'updateUser'
-														} ]
+												valueField : 'statusId',
+												displayField : 'statusDescription',
+												value : 'A',
+												queryMode : 'local',
+												allowBlank : false,
+												reference : 'cmbEmployeeStatus',
+												name : 'employeeStatus',
+												listeners : {
+													select : 'onEmployeeStatusComboSelect'
+												}
 											},
 											{
-												xtype : 'fieldcontainer',
-												anchor : '100%',
-												layout : {
-													type : 'vbox',
-													pack : 'start'
+												xtype : 'customtextfield',
+												fieldLabel : 'First Name',
+												maxWidth : 320,
+												maxLength : 45,
+												vtype : 'name',
+												allowBlank : false,
+												name : 'firstName'
+											},
+											{
+												xtype : 'combo',
+												selectOnFocus : true,
+												fieldLabel : 'Citizen Status',
+												forceSelection : true,
+												maxWidth : 210,
+												bind : {
+													store : '{employeeCitizenStatusList}'
 												},
+												valueField : 'citizenId',
+												displayField : 'citizenDes',
+												queryMode : 'local',
+												allowBlank : false,
+												reference : 'cmbEmployeeCitizen',
+												name : 'citizenStatus'
+											},
+											{
+												xtype : 'datefield',
+												fieldLabel : 'EOR Hire Date',
+												maxWidth : 210,
+												allowBlank : false,
+												format : Helper.getDefaultDateFormat(),
+												maxValue : new Date(),
+												itemId : 'eorHireDate',
+												vtype : 'daterange',
+												startDateField : 'birthDate',
+												endDateField : 'rehireDate',
+												reference : 'dtEorHireDate',
+												name : 'eorHireDate'
+											},
+											{
+												xtype : 'textfield',
+												fieldLabel : 'Phone 1',
+												maxWidth : 210,
+												plugins : [ new CapsPay.util.InputTextMask('999-999-9999') ],
+												name : 'phone1'
+											},
+											{
+												xtype : 'displayfield',
+												fieldLabel : 'Agent Name',
+												name : 'agentName'
+											},
+											{
+												xtype : 'checkbox',
+												fieldLabel : 'Expenses on Separate Check',
+												labelWidth : 190,
+												inputValue : 1,
+												uncheckedValue : 0,
+												name : 'isExpenseOnSepCheck'
+											},
+											{
+												xtype : 'customtextfield',
+												fieldLabel : 'Home Division',
+												maxWidth : 320,
+												name : 'homeDivision'
+											},
+											{
+												xtype : 'datefield',
+												fieldLabel : 'Client Hire Date',
+												maxWidth : 210,
+												format : Helper.getDefaultDateFormat(),
+												reference : 'dfClientHireDate',
+												name : 'clientHireDate'
+											},
+											{
+												xtype : 'displayfield',
+												fieldLabel : 'Update Date',
+												maxWidth : 320,
+												name : 'updateDatetime'
+											} ]
+								},
+								{
+									xtype : 'container',
+									margin : '0 0 0 10',
+									layout : 'vbox',
+									defaults : {
+										labelWidth : 120,
+										labelSeparator : ''
+									},
+									items : [
+											{
+												xtype : 'datefield',
+												fieldLabel : 'Term Date',
+												maxWidth : 230,
+												reference : 'dtTermDate',
+												name : 'termDate'
+											},
+											{
+												xtype : 'container',
+												layout : 'hbox',
+												anchor : '100%',
 												defaults : {
-													labelWidth : 100,
-													labelSeparator : ''
+													labelSeparator : '',
+													labelWidth : 120
 												},
 												items : [
-														{
-															xtype : 'combo',
-															selectOnFocus : true,
-															fieldLabel : 'Status',
-															valueField : 'idStatus',
-															displayField : 'valueStatus',
-															value : 'A',
-															queryMode : 'local',
-															forceSelection : true,
-															allowBlank : false,
-															anchor : '20%',
-															maxWidth : 200,
-															margin : '0 0 0 10',
-															 bind : {
-																store : '{employeeStatusList}'
-															},
-															reference : 'cmbEmployeeStatus',
-															name : 'status'
-														},
-														{
-															xtype : 'customtextfield',
-															fieldLabel : 'First Name',
-															anchor : '40%',
-															maxWidth : 400,
-															margin : '5 0 0 10',
-															vtype : 'name',
-															allowBlank : false,
-															name : 'firstName'
-														},
-														{
-															xtype : 'combo',
-															selectOnFocus : true,
-															fieldLabel : 'Citizen Status',
-															valueField : 'idCitizen',
-															displayField : 'valueCitizen',
-															queryMode : 'local',
-															forceSelection : true,
-															allowBlank : false,
-															anchor : '25%',
-															maxWidth : 250,
-															margin : '5 0 0 10',
-															 bind : {
-																store : '{employeeCitizenStatusList}'
-															},
-															reference : 'cmbEmployeeCitizen',
-															name : 'citizenStatus'
-														},
-														{
-															xtype : 'datefield',
-															fieldLabel : 'EOR Hire Date',
-															margin : '5 0 0 10',
-															allowBlank : false,
-															maxValue: new Date(),
-															itemId : 'eorHireDate',
-															vtype : 'daterange',
-															startDateField: 'birthDate',
-															endDateField: 'rehireDate',
-															anchor : '25%',
-															maxWidth : 250,
-															reference : 'dtEorHireDate',
-															name : 'eorHireDate'
-														},
-														{
-															xtype : 'textfield',
-															reference : 'txtPhone1',
-															fieldLabel : 'Phone 1',
-															margin : '5 0 0 10',
-															anchor : '25%',
-															maxWidth : 250,
-															name : 'phone1',
-															plugins : [ new CapsPay.util.InputTextMask(
-																	'999-999-9999') ]
-														},
-														{
-															xtype : 'displayfield',
-															fieldLabel : 'Agent Name',
-															margin : '5 0 0 10',
-															anchor : '30%',
-															maxWidth : 300,
-															name : 'agentName'
-														},
 														{
 															xtype : 'checkbox',
-															fieldLabel : 'Expenses on Separate Check',
-															labelWidth : 190,
+															fieldLabel : 'CFWT Exempt',
+															maxWidth : 120,
 															inputValue : 1,
 															uncheckedValue : 0,
-															margin : '5 0 0 10',
-															name : 'expensesonSeparateCheck'
+															disabled : true,
+															name : 'isCFWTExempt'
 														},
 														{
 															xtype : 'customtextfield',
-															fieldLabel : 'Home Division',
-															anchor : '40%',
-															maxWidth : 400,
-															margin : '5 0 0 10',
-															name : 'homeDivision'
-														},
-														{
-															xtype : 'datefield',
-															fieldLabel : 'Client Hire Date',
-															anchor : '40%',
-															maxWidth : 400,
-//															itemId : 'clientHireDate',
-//															vtype : 'daterange',
-//															startDateField: 'eorHireDate',
-															margin : '5 0 0 10',
-															name : 'clientHireDate'
-														},
-														{
-															xtype : 'displayfield',
-															fieldLabel : 'Update Date',
-															anchor : '40%',
-															maxWidth : 400,
-															margin : '5 0 0 10',
-															name : 'updateDatetime'
+															fieldLabel : 'MI',
+															margin : '0 0 0 20',
+															labelWidth : 20,
+															maxWidth : 60,
+															maxLength : 2,
+															name : 'middleInitial'
 														} ]
 											},
 											{
-												xtype : 'fieldcontainer',
+												xtype : 'container',
+												layout : 'hbox',
 												anchor : '100%',
-												layout : {
-													type : 'vbox',
-													pack : 'start'
-												},
 												defaults : {
-													labelWidth : 120,
-													labelSeparator : ''
+													labelSeparator : '',
+													labelWidth : 120
 												},
 												items : [
-														{
-															xtype : 'datefield',
-															fieldLabel : 'Term Date',
-															margin : '0 0 0 10',
-															anchor : '25%',
-															maxWidth : 250,
-															reference : 'dtTermDate',
-															name : 'termDate'
-														},
-														{
-															xtype : 'fieldcontainer',
-															anchor : '100%',
-															layout : {
-																type : 'hbox',
-																pack : 'start'
-															},
-															defaults : {
-																labelAlign : 'right',
-																labelSeparator : ''
-															},
-															items : [
-																	{
-																		xtype : 'customtextfield',
-																		fieldLabel : 'MI',
-																		labelWidth : 120,
-																		anchor : '15%',
-																		maxWidth : 150,
-																		margin : '5 0 0 10',
-																		name : 'mi'
-																	},
-																	{
-																		xtype : 'checkbox',
-																		fieldLabel : 'CFWT Exempt',
-																		inputValue : 1,
-																		uncheckedValue : 0,
-																		margin : '5 0 0 10',
-																		name : 'cfwtExempt'
-																	} ]
-														},
 														{
 															xtype : 'combo',
 															selectOnFocus : true,
 															fieldLabel : 'Employee Type',
-															valueField : 'employeeType',
-															displayField : 'description',
-															queryMode : 'local',
 															forceSelection : true,
-															allowBlank : false,
-															anchor : '30%',
-															maxWidth : 300,
-															margin : '5 0 0 10',
-															 bind : {
+															margin : '5 0 0 0',
+															maxWidth : 320,
+															bind : {
 																store : '{employeeTypeComboList}'
 															},
 															listConfig : {
-																 minWidth : 500
+																minWidth : 500
 															},
+															valueField : 'employeeTypeId',
+															displayField : 'employeeTypeDescription',
+															queryMode : 'local',
+															allowBlank : false,
 															reference : 'cmbEorDataEmployeeType',
-															name : 'employeeType',
+															name : 'employeeTypeId',
 															listeners : {
 																select : 'onEmployeeTypeComboSelect'
 															}
 														},
 														{
-															xtype : 'combo',
-															selectOnFocus : true,
-															fieldLabel : 'Ethnicity',
-															valueField : 'idEthnicity',
-															displayField : 'valueEthnicity',
-															queryMode : 'local',
-															forceSelection : true,
-															anchor : '30%',
-															maxWidth : 300,
-															margin : '5 0 0 10',
-															 bind : {
-																store : '{employeeEthnicityList}'
-															},
-															listConfig : {
-																 minWidth : 200
-															},
-															name : 'ethnicity'
-														},
-														{
-															xtype : 'textfield',
-															fieldLabel : 'Phone 2',
-															reference : 'txtPhone2',
-															margin : '5 0 0 10',
-															anchor : '25%',
-															maxWidth : 250,
-															name : 'phone2',
-															plugins : [ new CapsPay.util.InputTextMask(
-																	'999-999-9999') ]
-														},
-														{
-															xtype : 'customtextfield',
-															fieldLabel : 'Warning',
-															margin : '5 0 0 10',
-															anchor : '40%',
-															maxWidth : 400,
-															name : 'warning'
-														},
-														{
-															xtype : 'customtextfield',
-															fieldLabel : 'Check Memo',
-															margin : '5 0 0 10',
-															anchor : '40%',
-															maxWidth : 400,
-															name : 'checkMemo'
-														},
-														{
-															xtype : 'customtextfield',
-															fieldLabel : 'Home Department',
-															margin : '5 0 0 10',
-															anchor : '40%',
-															maxWidth : 400,
-															name : 'homeDepartment'
-														},
-														{
 															xtype : 'datefield',
-															fieldLabel : 'Rehire Date',
-															margin : '5 0 0 10',
-															anchor : '23%',
-															maxWidth : 230,
-															itemId : 'rehireDate',
-															vtype : 'daterange',
-															startDateField: 'eorHireDate',
-															reference : 'dtRehireDate',
-															name : 'rehireDate'
+															fieldLabel : 'NRA Expiry Date',
+															margin : '0 0 0 20',
+															labelWidth : 100,
+															maxWidth : 210,
+															hidden : true,
+															reference : 'dfNraExpiryDate',
+															name : 'nraExpiryDate'
 														} ]
+											},
+											{
+												xtype : 'combo',
+												selectOnFocus : true,
+												fieldLabel : 'Ethnicity',
+												forceSelection : true,
+												margin : '5 0 0 0',
+												maxWidth : 320,
+												bind : {
+													store : '{employeeEthnicityList}'
+												},
+												valueField : 'idEthnicity',
+												displayField : 'valueEthnicity',
+												queryMode : 'local',
+												name : 'ethnicity'
+											},
+											{
+												xtype : 'textfield',
+												fieldLabel : 'Phone 2',
+												maxWidth : 230,
+												margin : '5 0 0 0',
+												plugins : [ new CapsPay.util.InputTextMask('999-999-9999') ],
+												name : 'phone2'
+											},
+											{
+												xtype : 'customtextfield',
+												fieldLabel : 'Warning',
+												margin : '5 0 0 0',
+												maxWidth : 320,
+												name : 'warningMessage'
+											},
+											{
+												xtype : 'customtextfield',
+												fieldLabel : 'Check Memo',
+												margin : '5 0 0 0',
+												maxWidth : 320,
+												name : 'checkMemo'
+											},
+											{
+												xtype : 'customtextfield',
+												fieldLabel : 'Home Department',
+												margin : '5 0 0 0',
+												maxWidth : 320,
+												name : 'homeDepartment'
+											},
+											{
+												xtype : 'datefield',
+												fieldLabel : 'Rehire Date',
+												margin : '5 0 0 0',
+												maxWidth : 230,
+												itemId : 'rehireDate',
+												vtype : 'daterange',
+												startDateField : 'eorHireDate',
+												reference : 'dtRehireDate',
+												name : 'rehireDate'
 											} ]
-								},
-								{
-									xtype : 'panel',
-									title : 'Permanent Address',
-									tools : [ {
-										type : 'restore',
-										callback : function() {
-											// show help here
-										}
-									} ],
-									items : [ {
-										xtype : 'fieldcontainer',
-										anchor : '100%',
-										layout : {
-											type : 'hbox',
-											pack : 'start'
-										},
-										items : [
-												{
-													xtype : 'fieldcontainer',
-													anchor : '100%',
-													layout : {
-														type : 'vbox',
-														pack : 'start'
-													},
-													defaults : {
-														labelWidth : 100,
-														labelSeparator : ''
-													},
-													items : [
-															{
-																xtype : 'customtextfield',
-																fieldLabel : 'Address1',
-																margin : '5 0 0 5',
-																anchor : '40%',
-																maxWidth : 400,
-																name : 'address1'
-															},
-															{
-																xtype : 'customtextfield',
-																fieldLabel : 'City',
-																margin : '5 0 0 5',
-																anchor : '40%',
-																maxWidth : 400,
-																name : 'city'
-															},
-															{
-																xtype : 'numberfield',
-																fieldLabel : 'Zip',
-																hideTrigger : true,
-																keyNavEnabled : false,
-																mouseWheelEnabled : false,
-																margin : '5 0 0 5',
-																anchor : '40%',
-																maxWidth : 400,
-																name : 'zip'
-															},
-															{
-																xtype : 'displayfield',
-																fieldLabel : 'Update UserId',
-																margin : '5 0 0 5',
-																anchor : '40%',
-																maxWidth : 400,
-																name : 'updateUser'
-															} ]
-												},
-												{
-													xtype : 'fieldcontainer',
-													anchor : '100%',
-													layout : {
-														type : 'vbox',
-														pack : 'start'
-													},
-													defaults : {
-														labelWidth : 100,
-														labelSeparator : ''
-													},
-													items : [
-															{
-																xtype : 'customtextfield',
-																fieldLabel : 'Address2',
-																margin : '5 0 0 10',
-																anchor : '40%',
-																maxWidth : 400,
-																name : 'address2'
-															},
-															{
-																xtype : 'fieldcontainer',
-																anchor : '100%',
-																layout : {
-																	type : 'hbox',
-																	pack : 'start'
-																},
-																defaults : {
-																	labelSeparator : ''
-																},
-																items : [
-																		{
-																			xtype : 'combo',
-																			selectOnFocus : true,
-																			fieldLabel : 'State',
-																			valueField : 'state',
-																			displayField : 'name',
-																			queryMode : 'local',
-																			forceSelection : true,
-																			anchor : '20%',
-																			maxWidth : 200,
-																			margin : '5 0 0 10',
-																			bind : {
-																				store : '{stateList}'
-																			},
-																			listConfig : {
-																				minWidth : 200
-																			},
-																			name : 'state'
-																		},
-																		{
-																			xtype : 'combo',
-																			selectOnFocus : true,
-																			fieldLabel : 'Country',
-																			labelWidth : 60,
-																			valueField : 'iso',
-																			displayField : 'name',
-																			value : Helper.getDefaultCountry(),
-																			queryMode : 'local',
-																			//forceSelection : true,
-																			anchor : '30%',
-																			maxWidth : 300,
-																			margin : '5 0 0 10',
-																			bind : {
-																				store : '{countryList}'
-																			},
-																			listConfig : {
-																				minWidth : 200
-																			},
-																			name : 'country',
-																			listeners : {
-																				select : 'onCountryComboSelect'
-																			}
-																		} ]
-															},
-															{
-																xtype : 'displayfield',
-																fieldLabel : 'Address Geocode',
-																labelWidth : 120,
-																anchor : '30%',
-																maxWidth : 300,
-																margin : '0 0 0 10',
-																name : 'addressGeocode'
-															},
-															{
-																xtype : 'displayfield',
-																fieldLabel : 'Update Date',
-																anchor : '30%',
-																maxWidth : 300,
-																margin : '0 0 0 10',
-																name : 'updateDatetime'
-															} ]
-												} ]
-									} ]
-								},
-								{
-									xtype : 'tbspacer',
-									height : 1
-								},
-								{
-									xtype : 'panel',
-									title : 'Mailing Address',
-									useArrows : true,
-									collapsible : true,
-									collapsed : true,
-									tools : [ {
-										type : 'restore',
-										callback : function() {
-											// show help here
-										}
-									} ],
-									layout : 'fit',
-									items : [ {
-										xtype : 'fieldcontainer',
-										// anchor : '100%',
-										layout : {
-											type : 'hbox',
-											pack : 'start'
-										},
-										items : [
-												{
-													xtype : 'fieldcontainer',
-													// anchor : '100%',
-													layout : {
-														type : 'vbox',
-														pack : 'start'
-													},
-													defaults : {
-														labelWidth : 100,
-														labelSeparator : ''
-													},
-													items : [
-															{
-																xtype : 'customtextfield',
-																fieldLabel : 'Address1',
-																margin : '5 0 0 5',
-																anchor : '40%',
-																maxWidth : 400,
-																name : 'address1'
-															},
-															{
-																xtype : 'customtextfield',
-																fieldLabel : 'City',
-																margin : '5 0 0 5',
-																anchor : '40%',
-																maxWidth : 400,
-																name : 'city'
-															},
-															{
-																xtype : 'numberfield',
-																fieldLabel : 'Zip',
-																hideTrigger : true,
-																keyNavEnabled : false,
-																mouseWheelEnabled : false,
-																margin : '5 0 0 5',
-																anchor : '40%',
-																maxWidth : 400,
-																name : 'zip'
-															},
-															{
-																xtype : 'displayfield',
-																fieldLabel : 'Blank',
-																labelStyle : 'visibility:hidden',
-																margin : '0 0 0 10'
-															},
-															{
-																xtype : 'displayfield',
-																fieldLabel : 'Update UserId',
-																margin : '5 0 0 5',
-																anchor : '40%',
-																maxWidth : 400,
-																name : 'updateUser'
-															} ]
-												},
-												{
-													xtype : 'fieldcontainer',
-													anchor : '100%',
-													layout : {
-														type : 'vbox',
-														pack : 'start'
-													},
-													defaults : {
-														labelWidth : 100,
-														labelSeparator : ''
-													},
-													items : [
-															{
-																xtype : 'customtextfield',
-																fieldLabel : 'Address2',
-																margin : '5 0 0 10',
-																anchor : '40%',
-																maxWidth : 400,
-																name : 'address2'
-															},
-															{
-																xtype : 'fieldcontainer',
-																anchor : '100%',
-																layout : {
-																	type : 'hbox',
-																	pack : 'start'
-																},
-																defaults : {
-																	labelSeparator : ''
-																},
-																items : [
-																		{
-																			xtype : 'combo',
-																			selectOnFocus : true,
-																			fieldLabel : 'State',
-																			valueField : 'state',
-																			displayField : 'name',
-																			queryMode : 'local',
-																			forceSelection : true,
-																			anchor : '20%',
-																			maxWidth : 200,
-																			margin : '5 0 0 10',
-																			bind : {
-																				store : '{stateList}'
-																			},
-																			listConfig : {
-																				minWidth : 200
-																			},
-																			name : 'state'
-																		},
-																		{
-																			xtype : 'combo',
-																			selectOnFocus : true,
-																			fieldLabel : 'Country',
-																			labelWidth : 60,
-																			valueField : 'iso',
-																			displayField : 'name',
-																			value : Helper.getDefaultCountry(),
-																			queryMode : 'local',
-																			//forceSelection : true,
-																			anchor : '30%',
-																			maxWidth : 300,
-																			margin : '5 0 0 10',
-																			bind : {
-																				store : '{countryList}'
-																			},
-																			listConfig : {
-																				minWidth : 200
-																			},
-																			name : 'country'
-																		} ]
-															},
-															{
-																xtype : 'displayfield',
-																fieldLabel : 'Address Geocode',
-																labelWidth : 120,
-																anchor : '30%',
-																maxWidth : 300,
-																margin : '0 0 0 10',
-																name : 'addressGeocode'
-															},
-															{
-																xtype : 'checkbox',
-																// fieldLabel :
-																// 'Is Active',
-																inputValue : 1,
-																uncheckedValue : 0,
-																margin : '0 0 0 10',
-																name : 'isActive',
-																boxLabel : 'Is Active'
-															},
-															{
-																xtype : 'displayfield',
-																fieldLabel : 'Update Date',
-																anchor : '30%',
-																maxWidth : 300,
-																margin : '0 0 0 10',
-																name : 'updateDatetime'
-															} ]
-												} ]
-									} ]
-								},
-								{
-									xtype : 'tbspacer',
-									height : 2
-								},
-								{
-									xtype : 'panel',
-									title : 'W4 Federal data',
-									layout : 'fit',
-									reference : 'feldsetW4Federal',
-//									disabled : true,
-									items : [ {
-										xtype : 'fieldcontainer',
-										// anchor : '100%',
-										layout : {
-											type : 'hbox',
-											pack : 'start'
-										},
-										items : [
-												{
-													xtype : 'fieldcontainer',
-													// anchor : '100%',
-													layout : {
-														type : 'vbox',
-														pack : 'start'
-													},
-													defaults : {
-														labelWidth : 100,
-														labelSeparator : ''
-													},
-													items : [
-															{
-																xtype : 'combo',
-																selectOnFocus : true,
-																fieldLabel : 'Filing Status',
-																valueField : 'filingStatus',
-																displayField : 'filingStatusDesc',
-																value : '1',
-																queryMode : 'local',
-																forceSelection : true,
-																anchor : '40%',
-																maxWidth : 400,
-																margin : '5 0 0 5',
-																bind : {
-																	store : '{filingStatusList}',
-																	disabled : '{rfLookIRSStatus.checked}'
-																},
-																listConfig : {
-																	minWidth : 200
-																},
-																name : 'filingStatus',
-																reference : 'cmbFilingStatus',
-																listeners : {
-																	select : 'onFilingComboSelect'
-																}
-															},
-															{
-																xtype : 'customnumberfield',
-																fieldLabel : 'Additional Wh',
-																margin : '5 0 0 5',
-																anchor : '20%',
-																maxWidth : 200,
-																reference : 'nfAdditionalWh',
-																name : 'additionalWh'
-															},
-															{
-																xtype : 'checkbox',
-																fieldLabel : 'Sui Res State',
-																inputValue : 1,
-																uncheckedValue : 0,
-																margin : '5 0 0 5',
-																reference : 'cbSuiResState',
-																name : 'suiResState'
-															},
-															{
-																xtype : 'displayfield',
-																fieldLabel : 'Effective Date',
-																margin : '5 0 0 5',
-																anchor : '40%',
-																value : Ext.util.Format.date(new Date(),'m/d/Y'),
-//																format : Helper.getDefaultDateFormat(),
-																maxWidth : 400,
-																name : 'effectiveDate'
-															} ]
-												},
-												{
-													xtype : 'fieldcontainer',
-													anchor : '100%',
-													layout : {
-														type : 'vbox',
-														pack : 'start'
-													},
-													defaults : {
-														labelWidth : 120,
-														labelSeparator : ''
-													},
-													items : [
-															{
-																xtype : 'numberfield',
-																fieldLabel : 'Num Allowances',
-																hideTrigger : true,
-																keyNavEnabled : false,
-																mouseWheelEnabled : false,
-																margin : '5 0 0 10',
-																anchor : '20%',
-																maxWidth : 200,
-																disabled : true,
-																value : '0',
-																reference : 'nfNumAllowances',
-																name : 'numAllowances'
-															},
-															{
-																xtype : 'checkbox',
-																fieldLabel : 'Fwt Exempt',
-																inputValue : 1,
-																uncheckedValue : 0,
-																margin : '5 0 0 10',
-																reference : 'cbFwtExempt',
-																name : 'fwtExempt'
-															},
-															{
-																xtype : 'checkbox',
-																fieldLabel : 'Specify Sui State',
-																inputValue : 1,
-																uncheckedValue : 0,
-																margin : '5 0 0 10',
-																reference : 'cbSpecifySuiState',
-																name : 'specifySuiState'
-															},
-															{
-																xtype : 'displayfield',
-																fieldLabel : 'Update UserId',
-																anchor : '30%',
-																maxWidth : 300,
-																margin : '0 0 0 10',
-																name : 'updateUser'
-															} ]
-												},
-												{
-													xtype : 'fieldcontainer',
-													anchor : '100%',
-													layout : {
-														type : 'vbox',
-														pack : 'start'
-													},
-													defaults : {
-														labelWidth : 100,
-														labelSeparator : ''
-													},
-													items : [
-															{
-																xtype : 'checkbox',
-																fieldLabel : 'Look IRS Status',
-																inputValue : 1,
-																uncheckedValue : 0,
-																margin : '5 0 0 10',
-																reference : 'rfLookIRSStatus',
-																name : 'lookIRSStatus'
-															},
-															{
-																xtype : 'datefield',
-																fieldLabel : 'Exempt Expiry',
-																anchor : '23%',
-																maxWidth : 230,
-																margin : '5 0 0 10',
-																reference : 'dtExemptExpiry',
-																name : 'exemptExpiry'
-															},
-															{
-																xtype : 'combo',
-																selectOnFocus : true,
-																fieldLabel : 'Sui State',
-																valueField : 'state',
-																displayField : 'name',
-																queryMode : 'local',
-																forceSelection : true,
-																anchor : '20%',
-																maxWidth : 200,
-																margin : '5 0 0 10',
-																bind : {
-																	store : '{stateList}'
-																},
-																listConfig : {
-																	minWidth : 200
-																},
-																reference : 'cmbSuiState',
-																name : 'suiState'
-															},
-															{
-																xtype : 'displayfield',
-																fieldLabel : 'Update Date',
-																anchor : '30%',
-																maxWidth : 300,
-																margin : '0 0 0 10',
-																name : 'updateDatetime'
-															} ]
-												} ]
-									} ]
-								},
-								{
-									xtype : 'tbspacer',
-									height : 1
-								},
-								{
-									xtype : 'panel',
-									title : 'Notes',
-									layout : {
-										type : 'vbox',
-//										align : 'stretch',
-										pack : 'start'
-									},
-									items : [{
-										xtype : 'grid',
-										margin : '10 0 0 5',
-										width : '85%',
-										height : 100,
-										border : true,
-										autoScroll : true,
-										columns : [ {
-											text : 'Comment',
-											dataIndex : 'comment',
-											flex : 1,
-											minWidth : 350
-										}, {
-											text : 'By',
-											dataIndex : 'by',
-											// flex : 1,
-											minWidth : 120
-										}, {
-											text : 'Date',
-											dataIndex : 'date',
-											// flex : 1,
-											minWidth : 120
-										} ],
-										bind : {
-											store : '{commentEmployeeDataList}'
-										},
-										flex : 1,
-										split : true
-									},
+								} ]
+					} ]
+				},
+
+				// Permanent Address
+				{
+					xtype : 'form',
+					border : false,
+					reference : 'eorEmployeeDataPR',
+					items : [ {
+						xtype : 'panel',
+						title : 'Permanent Address',
+						tools : [ {
+							type : 'restore',
+							callback : function() {
+								// show help here
+							}
+						} ],
+						items : [ {
+							xtype : 'container',
+							margin : '5 0 0 0',
+							layout : {
+								type : 'column',
+								pack : 'start'
+							},
+							items : [
 									{
-										xtype : 'fieldcontainer',
-										margin : '5 0 0 30',
-										layout : {
-											type : 'hbox',
-											pack:'center'
+										xtype : 'container',
+										layout : 'vbox',
+										defaults : {
+											labelWidth : 100,
+											labelSeparator : ''
 										},
-										items : [ {
-											xtype : 'button',
-											text : 'Add / Update',
-											handler : 'onAddUpdateBtnClick'//onSaveBtnClick
-										}, {
-											xtype : 'button',
-											text : 'Clear',
-											margin : '0 0 0 10',
-											handler : 'onClearBtnClick'
-										},{
-											xtype : 'button',
-											text : 'Delete',
-											margin : '0 0 0 10',
-											handler : 'onDeleteBtnClick'
-										} ]
-									},
-									{
-										xtype : 'customtextarea',
-										fieldLabel : 'Note',
-										labelAlign : 'top',
-										margin : '5 0 0 5',
-										width : '60%',
-										height : '20',
-										name : 'note'
+										items : [
+										        {
+										        	xtype : 'hiddenfield',
+										        	name : 'pEorEmployeeAddressId'
+										        },
+												{
+													xtype : 'customtextfield',
+													fieldLabel : 'Address 1',
+													maxWidth : 320,
+													name : 'pAddressLine1'
+												},
+												{
+													xtype : 'customtextfield',
+													fieldLabel : 'City',
+													maxWidth : 320,
+													name : 'pCity'
+												},
+												{
+													xtype : 'customtextfield',
+													fieldLabel : 'Zip',
+													maxWidth : 320,
+													name : 'pZip'
+												},
+												{
+													xtype : 'displayfield',
+													fieldLabel : 'Update Userid',
+													name : 'pUserId'
+												} ]
 									},
 									{
 										xtype : 'container',
-										layout : 'hbox',
-										padding : '5 5 0 5',
-										// anchor : '80%',
-										items : [ {
-											xtype : 'displayfield',
-											fieldLabel : 'Updated Userid',
-											name : 'updateUser'
-										}, {
-											xtype : 'tbspacer',
-											width : 90
-										}, {
-											xtype : 'displayfield',
-											fieldLabel : 'Update Date',
-											name : 'updateDatetime'
-										} ]
-									}]
-								}]
-					}
+										margin : '0 0 0 10',
+										layout : 'vbox',
+										defaults : {
+											labelWidth : 100,
+											labelSeparator : ''
+										},
+										items : [
+												{
+													xtype : 'customtextfield',
+													fieldLabel : 'Address 2',
+													maxWidth : 320,
+													name : 'pAddressLine2'
+												},
+												{
+													xtype : 'container',
+													layout : 'hbox',
+													anchor : '100%',
+													defaults : {
+														labelSeparator : '',
+														labelWidth : 100
+													},
+													items : [
+															{
+																xtype : 'combo',
+																selectOnFocus : true,
+																fieldLabel : 'State',
+																forceSelection : true,
+																maxWidth : 160,
+																bind : {
+																	store : '{stateComboList}'
+																},
+																listConfig : {
+																	minWidth : 300
+																},
+																valueField : 'state',
+																displayField : 'state',
+																tpl: Ext.create('Ext.XTemplate',
+														                  '<tpl for=".">',
+														                   '<div class="x-boundlist-item">',
+														                     '{state} - {name}',
+														                   '</div>',
+														                  '</tpl>'
+																),
+																queryMode : 'local',
+																reference : 'stateCombo',
+																name : 'pState'
+															},
+															{
+																xtype : 'combo',
+																selectOnFocus : true,
+																fieldLabel : 'Country',
+																margin : '0 0 0 10',
+																labelWidth : 60,
+																forceSelection : true,
+																maxWidth : 210,
+																bind : {
+																	store : '{countryList}'
+																},
+																valueField : 'iso',
+																displayField : 'name',
+																value : 'US',
+																queryMode : 'local',
+																name : 'pCountry',
+																listeners : {
+																	select : 'onCountryComboSelect'
+																}
+															} ]
+												},
+												{
+													xtype : 'displayfield',
+													fieldLabel : 'Address Geocode',
+													margin : '5 0 0 0',
+													maxWidth : 320,
+													name : 'pAddressGeocode'
+												},
+												{
+													xtype : 'displayfield',
+													fieldLabel : 'Update Date',
+													maxWidth : 320,
+													name : 'pUpdateDatetime'
+												} ]
+									} ]
+						} ]
+					} ]
+				},
+				{
+					xtype : 'tbspacer',
+					height : 1
+				},
 
-					]
-
-				});
+				// Mailing Address
+				{
+					xtype : 'form',
+					border : false,
+					reference : 'eorEmployeeDataMailing',
+					items : [ {
+						xtype : 'panel',
+						title : 'Mailing Address',
+						useArrows : true,
+						collapsible : true,
+						collapsed : true,
+						tools : [ {
+							type : 'restore',
+							callback : function() {
+								// show help here
+							}
+						} ],
+						items : [ {
+							xtype : 'container',
+							margin : '5 0 0 0',
+							layout : {
+								type : 'column',
+								pack : 'start'
+							},
+							items : [
+									{
+										xtype : 'container',
+										layout : 'vbox',
+										defaults : {
+											labelWidth : 100,
+											labelSeparator : ''
+										},
+										items : [
+												{
+													xtype : 'hiddenfield',
+													name : 'mailingEorEmployeeAddressId'
+												},
+												{
+													xtype : 'customtextfield',
+													fieldLabel : 'Address 1',
+													maxWidth : 320,
+													name : 'mailingAddressLine1'
+												},
+												{
+													xtype : 'customtextfield',
+													fieldLabel : 'City',
+													maxWidth : 320,
+													name : 'mailingCity'
+												},
+												{
+													xtype : 'customtextfield',
+													fieldLabel : 'Zip',
+													maxWidth : 320,
+													name : 'mailingZip'
+												},
+												{
+													xtype : 'displayfield',
+													fieldLabel : 'Update Userid',
+													name : 'mailingUserId'
+												} ]
+									},
+									{
+										xtype : 'container',
+										margin : '0 0 0 10',
+										layout : 'vbox',
+										defaults : {
+											labelWidth : 100,
+											labelSeparator : ''
+										},
+										items : [
+												{
+													xtype : 'customtextfield',
+													fieldLabel : 'Address 2',
+													maxWidth : 320,
+													name : 'mailingAddressLine2'
+												},
+												{
+													xtype : 'container',
+													layout : 'hbox',
+													anchor : '100%',
+													defaults : {
+														labelSeparator : '',
+														labelWidth : 100
+													},
+													items : [
+															{
+																xtype : 'combo',
+																selectOnFocus : true,
+																fieldLabel : 'State',
+																forceSelection : true,
+																maxWidth : 160,
+																bind : {
+																	store : '{stateComboMailingList}'
+																},
+																listConfig : {
+																	minWidth : 300
+																},
+																valueField : 'state',
+																displayField : 'state',
+																tpl: Ext.create('Ext.XTemplate',
+														                  '<tpl for=".">',
+														                   '<div class="x-boundlist-item">',
+														                     '{state} - {name}',
+														                   '</div>',
+														                  '</tpl>'
+																),
+																queryMode : 'local',
+																reference : 'stateComboMailing',
+																name : 'mailingState'
+															},
+															{
+																xtype : 'combo',
+																selectOnFocus : true,
+																fieldLabel : 'Country',
+																margin : '0 0 0 10',
+																labelWidth : 60,
+																forceSelection : true,
+																maxWidth : 210,
+																bind : {
+																	store : '{countryList}'
+																},
+																valueField : 'iso',
+																displayField : 'name',
+																value : 'US',
+																queryMode : 'local',
+																name : 'mailingCountry',
+																listeners : {
+																	select : 'onCountryComboMailingSelect'
+																}
+															} ]
+												},
+												{
+													xtype : 'displayfield',
+													fieldLabel : 'Address Geocode',
+													margin : '5 0 0 0',
+													maxWidth : 320,
+													name : 'mailingAddressGeocode'
+												},
+												{
+													xtype : 'checkbox',
+													inputValue : 1,
+													uncheckedValue : 0,
+													margin : '0 0 0 10',
+													name : 'mailingIsMailingActive',
+													boxLabel : 'Is Active'
+												},
+												{
+													xtype : 'displayfield',
+													fieldLabel : 'Update Date',
+													maxWidth : 320,
+													name : 'mailingUpdateDatetime'
+												} ]
+									} ]
+						} ]
+					} ]
+				},
+				{
+					xtype : 'tbspacer',
+					height : 1
+				},
+				// W4 Federal Data
+				{
+					xtype : 'form',
+					border : false,
+					reference : 'eorEmployeeDataFederal',
+					items : [ {
+						xtype : 'panel',
+						title : 'W4 Federal data',
+						reference : 'feldsetW4Federal',
+						items : [ {
+							xtype : 'container',
+							margin : '5 0 0 0',
+							layout : {
+								type : 'column',
+								pack : 'start'
+							},
+							items : [
+									{
+										xtype : 'container',
+										layout : 'vbox',
+										defaults : {
+											labelWidth : 100,
+											labelSeparator : ''
+										},
+										items : [
+										        {
+										        	xtype : 'hiddenfield',
+										        	name : 'eorEmployeeW4FedId'
+										        },
+												{
+													xtype : 'combo',
+													selectOnFocus : true,
+													fieldLabel : 'Filing Status',
+													forceSelection : true,
+													maxWidth : 320,
+													bind : {
+														store : '{filingStatusList}',
+														disabled : '{rfLookIRSStatus.checked}'
+													},
+													valueField : 'filingStatus',
+													displayField : 'filingStatusDesc',
+													value : '1',
+													queryMode : 'local',
+													name : 'filingStatus',
+													reference : 'cmbFilingStatus',
+													listeners : {
+														select : 'onFilingComboSelect'
+													}
+												},
+												{
+													xtype : 'customnumberfield',
+													fieldLabel : 'Additional Wh',
+													maxWidth : 210,
+													reference : 'nfAdditionalWh',
+													name : 'additionalWh'
+												},
+												{
+													xtype : 'checkbox',
+													fieldLabel : 'Sui Res State',
+													inputValue : 1,
+													uncheckedValue : 0,
+													reference : 'cbSuiResState',
+													name : 'isSuiResState'
+												},
+												{
+													xtype : 'displayfield',
+													fieldLabel : 'Effective Date',
+													value : Ext.util.Format.date(new Date(), 'm/d/Y'),
+													// format : Helper.getDefaultDateFormat(),
+													maxWidth : 320,
+													name : 'effectiveDate'
+												} ]
+									},
+									{
+										xtype : 'container',
+										margin : '0 0 0 10',
+										layout : 'vbox',
+										defaults : {
+											labelWidth : 100,
+											labelSeparator : ''
+										},
+										items : [
+												{
+													xtype : 'numberfield',
+													fieldLabel : 'Num Allowances',
+													hideTrigger : true,
+													keyNavEnabled : false,
+													mouseWheelEnabled : false,
+													maxWidth : 210,
+													disabled : true,
+													value : '0',
+													reference : 'nfNumAllowances',
+													name : 'numAllowances'
+												},
+												{
+													xtype : 'checkbox',
+													fieldLabel : 'Fwt Exempt',
+													inputValue : 1,
+													uncheckedValue : 0,
+													reference : 'cbFwtExempt',
+													name : 'isFwtExempt'
+												},
+												{
+													xtype : 'checkbox',
+													fieldLabel : 'Specify Sui State',
+													inputValue : 1,
+													uncheckedValue : 0,
+													reference : 'cbSpecifySuiState',
+													name : 'isSpecifySuiState'
+												},
+												{
+													xtype : 'displayfield',
+													fieldLabel : 'Update UserId',
+													maxWidth : 320,
+													name : 'w4FedUserId'
+												} ]
+									},
+									{
+										xtype : 'container',
+										margin : '0 0 0 10',
+										layout : 'vbox',
+										defaults : {
+											labelWidth : 100,
+											labelSeparator : ''
+										},
+										items : [
+												{
+													xtype : 'checkbox',
+													fieldLabel : 'Look IRS Status',
+													inputValue : 1,
+													uncheckedValue : 0,
+													reference : 'rfLookIRSStatus',
+													name : 'isIrsStatusLock'
+												},
+												{
+													xtype : 'datefield',
+													fieldLabel : 'Exempt Expiry',
+													maxWidth : 210,
+													reference : 'dtExemptExpiry',
+													name : 'exemptExpiry'
+												},
+												{
+													xtype : 'combo',
+													selectOnFocus : true,
+													fieldLabel : 'Sui State',
+													valueField : 'state',
+													displayField : 'name',
+													queryMode : 'local',
+													forceSelection : true,
+													maxWidth : 210,
+													bind : {
+														store : '{stateList}'
+													},
+													listConfig : {
+														minWidth : 200
+													},
+													reference : 'cmbSuiState',
+													name : 'suiState'
+												},
+												{
+													xtype : 'displayfield',
+													fieldLabel : 'Update Date',
+													maxWidth : 320,
+													name : 'w4FedUpdateDatetime'
+												} ]
+									} ]
+						} ]
+					} ]
+				},
+				{
+					xtype : 'tbspacer',
+					height : 1
+				},
+				{
+					xtype : 'form',
+					border : false,
+					reference : 'eorEmployeeDataNotes',
+					items : [ {
+						xtype : 'panel',
+						title : 'Notes',
+						layout : {
+							type : 'vbox',
+							pack : 'start'
+						},
+						items : [
+								{
+									xtype : 'grid',
+									margin : '10 0 0 5',
+									width : '85%',
+									height : 100,
+									border : true,
+									autoScroll : true,
+									columns : [ {
+										text : 'Comment',
+										dataIndex : 'comment',
+										flex : 1,
+										minWidth : 350
+									}, {
+										text : 'By',
+										dataIndex : 'by',
+										minWidth : 120
+									}, {
+										text : 'Date',
+										dataIndex : 'date',
+										minWidth : 120
+									} ],
+									bind : {
+										store : '{commentEmployeeDataList}'
+									},
+									flex : 1,
+									split : true
+								},
+								{
+									xtype : 'fieldcontainer',
+									margin : '5 0 0 30',
+									layout : {
+										type : 'hbox',
+										pack : 'center'
+									},
+									items : [
+											{
+												xtype : 'button',
+												text : 'Add / Update',
+												handler : 'onAddUpdateBtnClick'// onSaveBtnClick
+											},
+											{
+												xtype : 'button',
+												text : 'Clear',
+												margin : '0 0 0 10',
+												handler : 'onClearBtnClick'
+											},
+											{
+												xtype : 'button',
+												text : 'Delete',
+												margin : '0 0 0 10',
+												handler : 'onDeleteBtnClick'
+											} ]
+								},
+								{
+									xtype : 'customtextarea',
+									fieldLabel : 'Note',
+									labelAlign : 'top',
+									margin : '5 0 0 5',
+									width : '60%',
+									height : '20',
+									name : 'note'
+								},
+								{
+									xtype : 'container',
+									layout : 'hbox',
+									padding : '5 5 0 5',
+									items : [
+											{
+												xtype : 'displayfield',
+												fieldLabel : 'Updated Userid',
+												name : 'updateUser'
+											},
+											{
+												xtype : 'tbspacer',
+												width : 90
+											},
+											{
+												xtype : 'displayfield',
+												fieldLabel : 'Update Date',
+												name : 'updateDatetime'
+											} ]
+								} ]
+					} ]
+				} ]
+	}
+	]
+});

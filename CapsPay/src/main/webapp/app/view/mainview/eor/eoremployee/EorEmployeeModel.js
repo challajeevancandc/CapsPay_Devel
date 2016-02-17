@@ -6,12 +6,14 @@
  */
 Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.common.EmployeeType', 'CapsPay.model.ComboModel' ],
+	requires : ['CapsPay.model.common.EmployeeType',
+	            'CapsPay.model.eor.EorEmployeeData',
+	            'CapsPay.model.eor.EorEmployeeClientRehire'],
 	alias : 'viewmodel.eor-eoremployee-viewmodel',
 	stores : {
 		/* Employee Data store */
-		commentEmployeeDataList : {
-			model : 'CapsPay.model.ComboModel',
+		eorEmployeeDataList : {
+			model : 'CapsPay.model.eor.EorEmployeeData',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
@@ -23,6 +25,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				}
 			}
 		},
+		
+		//For Eor Employee Client Rehire Combo List
+		eorEmployeeClientRehireComboList : {
+			model : 'CapsPay.model.eor.EorEmployeeClientRehire',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeClientRehireList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		//For Employee Type Combo List
 		employeeTypeComboList : {
 			model : 'CapsPay.model.common.EmployeeType',
@@ -39,32 +57,32 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		},
 		// For Employee Gender Combo List
 		employeeGenderList : {
-			fields : [ 'idGender', 'valueGender' ],
+			fields : [ 'genderId', 'genderName' ],
 			data : [ {
-				"idGender" : "M",
-				"valueGender" : "Male"
+				"genderId" : "M",
+				"genderName" : "Male"
 			}, {
-				"idGender" : "F",
-				"valueGender" : "Female"
+				"genderId" : "F",
+				"genderName" : "Female"
 			}
 			// ...
 			]
 		},
 		// For Employee Citizen Status Combo List
 		employeeCitizenStatusList : {
-			fields : [ 'idCitizen', 'valueCitizen' ],
+			fields : [ 'citizenId', 'citizenDes' ],
 			data : [ {
-				"idCitizen" : "C",
-				"valueCitizen" : "Citizen"
+				"citizenId" : "C",
+				"citizenDes" : "Citizen"
 			}, {
-				"idCitizen" : "G",
-				"valueCitizen" : "Green Card"
+				"citizenId" : "G",
+				"citizenDes" : "Green Card"
 			}, {
-				"idCitizen" : "A",
-				"valueCitizen" : "Non-res alien"
+				"citizenId" : "A",
+				"citizenDes" : "Non-res alien"
 			}, {
-				"idCitizen" : "N",
-				"valueCitizen" : "Non-citizen"
+				"citizenId" : "N",
+				"citizenDes" : "Non-citizen"
 			}
 			// ...
 			]
@@ -99,19 +117,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		},
 		// For Employee Status Combo List
 		employeeStatusList : {
-			fields : [ 'idStatus', 'valueStatus' ],
+			fields : [ 'statusId', 'statusDescription' ],
 			data : [ {
-				"idStatus" : "A",
-				"valueStatus" : "Active"
+				"statusId" : "A",
+				"statusDescription" : "Active"
 			}, {
-				"idStatus" : "N",
-				"valueStatus" : "Do not use"
+				"statusId" : "N",
+				"statusDescription" : "Do not use"
 			}, {
-				"idStatus" : "I",
-				"valueStatus" : "Inactive"
+				"statusId" : "I",
+				"statusDescription" : "Inactive"
 			}, {
-				"idStatus" : "T",
-				"valueStatus" : "Terminated"
+				"statusId" : "T",
+				"statusDescription" : "Terminated"
 			}
 			// ...
 			]
@@ -260,31 +278,31 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		},
 		// For Garnishment Pay Cycle Combo List
 		garnishmentPayCycleList : {
-			fields : [ 'idPay', 'valuePay' ],
+			fields : [ 'payFrequencyId', 'payFrequencyValue' ],
 			data : [ {
-				"idPay" : "D",
-				"valuePay" : "Daily"
+				"payFrequencyId" : "D",
+				"payFrequencyValue" : "Daily"
 			}, {
-				"idPay" : "W",
-				"valuePay" : "Weekly"
+				"payFrequencyId" : "W",
+				"payFrequencyValue" : "Weekly"
 			}, {
-				"idPay" : "BW",
-				"valuePay" : "Biweekly"
+				"payFrequencyId" : "BW",
+				"payFrequencyValue" : "Biweekly"
 			}, {
-				"idPay" : "SW",
-				"valuePay" : "Semi-Monthly"
+				"payFrequencyId" : "SW",
+				"payFrequencyValue" : "Semi-Monthly"
 			}, {
-				"idPay" : "M",
-				"valuePay" : "Monthly"
+				"payFrequencyId" : "M",
+				"payFrequencyValue" : "Monthly"
 			}, {
-				"idPay" : "Q",
-				"valuePay" : "Quarterly"
+				"payFrequencyId" : "Q",
+				"payFrequencyValue" : "Quarterly"
 			}, {
-				"idPay" : "SA",
-				"valuePay" : "Semi-Annual"
+				"payFrequencyId" : "SA",
+				"payFrequencyValue" : "Semi-Annual"
 			}, {
-				"idPay" : "A",
-				"valuePay" : "Annual"
+				"payFrequencyId" : "A",
+				"payFrequencyValue" : "Annual"
 			}
 			// ...
 			]
@@ -471,30 +489,203 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}
 		},
 		// for Employee Search Combo
-		empSearchComboList : {
-			fields : [ 'empSearch', 'empSearchParam' ],
+		eorEmployeeSearchComboList : {
+			fields : [ 'searchType', 'searchBy' ],
 			data : [ {
-				"empSearch" : "idEmployee",
-				"empSearchParam" : "Employee#"
+				"searchType" : "EmployeeId",
+				"searchBy" : "Employee#"
 			}, {
-				"empSearch" : "SSN",
-				"empSearchParam" : "SSN#"
+				"searchType" : "SSN",
+				"searchBy" : "SSN#"
 			}, {
-				"empSearch" : "SSN4LastName",
-				"empSearchParam" : "Last 4 of SSN# + Last Name"
+				"searchType" : "SSN4LastName",
+				"searchBy" : "Last 4 of SSN# + Last Name"
 			}, {
-				"empSearch" : "Names",
-				"empSearchParam" : "Last Name, First Name"
+				"searchType" : "Names",
+				"searchBy" : "Last Name, First Name"
 			}, {
-				"empSearch" : "Phone",
-				"empSearchParam" : "Phone"
+				"searchType" : "Phone",
+				"searchBy" : "Phone"
 			}, {
-				"empSearch" : "Corp",
-				"empSearchParam" : "Corporation name"
+				"searchType" : "Corp",
+				"searchBy" : "Corporation name"
 			}, {
-				"empSearch" : "CorpFedId",
-				"empSearchParam" : "Corporation Federal ID"
+				"searchType" : "CorpFedId",
+				"searchBy" : "Corporation Federal ID"
 			}
+			]
+		},
+		
+		// For Country combo list
+		countryList : {
+			model : 'CapsPay.model.common.Country',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getCountryList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// for State combo list
+		stateComboList : {
+			fields : ['state', 'iso', 'name'],
+			data : [{"state" : "AL", "iso" : "US", "name" : "ALABAMA"},
+			        {"state" : "AK", "iso" : "US", "name" : "ALASKA"},
+			        {"state" : "AS", "iso" : "US", "name" : "AMERICAN SAMOA"},
+			        {"state" : "AZ", "iso" : "US", "name" : "ARIZONA"},
+			        {"state" : "AR", "iso" : "US", "name" : "ARKANSAS"},
+			        {"state" : "CA", "iso" : "US", "name" : "CALIFORNIA"},
+			        {"state" : "CO", "iso" : "US", "name" : "COLORADO"},
+			        {"state" : "CT", "iso" : "US", "name" : "CONNECTICUT"},
+			        {"state" : "DE", "iso" : "US", "name" : "DELAWARE"},
+			        {"state" : "DC", "iso" : "US", "name" : "DISTRICT OF COLUMBIA"},
+			        {"state" : "FM", "iso" : "US", "name" : "FEDERATED STATES OF MICRONESIA"},
+			        {"state" : "FL", "iso" : "US", "name" : "FLORIDA"},
+			        {"state" : "GA", "iso" : "US", "name" : "GEORGIA"},
+			        {"state" : "GU", "iso" : "US", "name" : "GUAM"},
+			        {"state" : "HI", "iso" : "US", "name" : "HAWAII"},
+			        {"state" : "ID", "iso" : "US", "name" : "IDAHO"},
+			        {"state" : "IL", "iso" : "US", "name" : "ILLINOIS"},
+			        {"state" : "IN", "iso" : "US", "name" : "INDIANA"},
+			        {"state" : "IA", "iso" : "US", "name" : "IOWA"},
+			        {"state" : "KS", "iso" : "US", "name" : "KANSAS"},
+			        {"state" : "KY", "iso" : "US", "name" : "KENTUCKY"},
+			        {"state" : "LA", "iso" : "US", "name" : "LOUISIANA"},
+			        {"state" : "ME", "iso" : "US", "name" : "MAINE"},
+			        {"state" : "MH", "iso" : "US", "name" : "MARSHALL ISLANDS"},
+			        {"state" : "MD", "iso" : "US", "name" : "MARYLAND"},
+			        {"state" : "MA", "iso" : "US", "name" : "MASSACHUSETTS"},
+			        {"state" : "MI", "iso" : "US", "name" : "MICHIGAN"},
+			        {"state" : "MN", "iso" : "US", "name" : "MINNESOTA"},
+			        {"state" : "MS", "iso" : "US", "name" : "MISSISSIPPI"},
+			        {"state" : "MO", "iso" : "US", "name" : "MISSOURI"},
+			        {"state" : "MT", "iso" : "US", "name" : "MONTANA"},
+			        {"state" : "NE", "iso" : "US", "name" : "NEBRASKA"},
+					  {"state" : "NV", "iso" : "US", "name" : "NEVADA"},
+					  {"state" : "NH", "iso" : "US", "name" : "NEW HAMPSHIRE"},
+					  {"state" : "NJ", "iso" : "US", "name" : "NEW JERSEY"},
+					  {"state" : "NM", "iso" : "US", "name" : "NEW MEXICO"},
+					  {"state" : "NY", "iso" : "US", "name" : "NEW YORK"},
+					  {"state" : "NC", "iso" : "US", "name" : "NORTH CAROLINA"},
+					  {"state" : "ND", "iso" : "US", "name" : "NORTH DAKOTA"},
+					  {"state" : "MP", "iso" : "US", "name" : "NORTHERN MARIANA ISLANDS"},
+					  {"state" : "OH", "iso" : "US", "name" : "OHIO"},
+					  {"state" : "OK", "iso" : "US", "name" : "OKLAHOMA"},
+					  {"state" : "OR", "iso" : "US", "name" : "OREGON"},
+					  {"state" : "PW", "iso" : "US", "name" : "PALAU"},
+					  {"state" : "PA", "iso" : "US", "name" : "PENNSYLVANIA"},
+					  {"state" : "PR", "iso" : "US", "name" : "PUERTO RICO"},
+					  {"state" : "RI", "iso" : "US", "name" : "RHODE ISLAND"},
+					  {"state" : "SC", "iso" : "US", "name" : "SOUTH CAROLINA"},
+					  {"state" : "SD", "iso" : "US", "name" : "SOUTH DAKOTA"},
+					  {"state" : "TN", "iso" : "US", "name" : "TENNESSEE"},
+					  {"state" : "TX", "iso" : "US", "name" : "TEXAS"},
+					  {"state" : "UT", "iso" : "US", "name" : "UTAH"},
+					  {"state" : "VT", "iso" : "US", "name" : "VERMONT"},
+					  {"state" : "VI", "iso" : "US", "name" : "VIRGIN ISLANDS"},
+					  {"state" : "VA", "iso" : "US", "name" : "VIRGINIA"},
+					  {"state" : "WA", "iso" : "US", "name" : "WASHINGTON"},
+					  {"state" : "WV", "iso" : "US", "name" : "WEST VIRGINIA"},
+					  {"state" : "WI", "iso" : "US", "name" : "WISCONSIN"},
+					  {"state" : "WY", "iso" : "US", "name" : "WYOMING"},
+			          //CANADIAN
+			          {"state" : "AB", "iso" : "CA", "name" : "ALBERTA"},
+			          {"state" : "BC", "iso" : "CA", "name" : "BRITISH"},
+			          {"state" : "MB", "iso" : "CA", "name" : "MANITOBA"},
+			          {"state" : "NB", "iso" : "CA", "name" : "NEW BRUNSWICK"},
+			          {"state" : "NL", "iso" : "CA", "name" : "NEWFOUNDLAND AND LABRADOR"},
+			          {"state" : "NT", "iso" : "CA", "name" : "NORTHWEST TERRITORIES"},
+			          {"state" : "NS", "iso" : "CA", "name" : "NOVA SCOTIA"},
+			          {"state" : "NU", "iso" : "CA", "name" : "NUNAVUT"},
+			          {"state" : "PE", "iso" : "CA", "name" : "PRINCE EDWARD ISLAND"},
+			          {"state" : "SK", "iso" : "CA", "name" : "SASKATCHEWAN"},
+			          {"state" : "ON", "iso" : "CA", "name" : "ONTARIO"},
+			          {"state" : "QC", "iso" : "CA", "name" : "QUEBEC"},
+			          {"state" : "YT", "iso" : "CA", "name" : "YUKON"}
+
+			// ...
+			]
+		},
+		
+		stateComboMailingList : {
+			fields : ['state', 'iso', 'name'],
+			data : [{"state" : "AL", "iso" : "US", "name" : "ALABAMA"},
+			        {"state" : "AK", "iso" : "US", "name" : "ALASKA"},
+			        {"state" : "AS", "iso" : "US", "name" : "AMERICAN SAMOA"},
+			        {"state" : "AZ", "iso" : "US", "name" : "ARIZONA"},
+			        {"state" : "AR", "iso" : "US", "name" : "ARKANSAS"},
+			        {"state" : "CA", "iso" : "US", "name" : "CALIFORNIA"},
+			        {"state" : "CO", "iso" : "US", "name" : "COLORADO"},
+			        {"state" : "CT", "iso" : "US", "name" : "CONNECTICUT"},
+			        {"state" : "DE", "iso" : "US", "name" : "DELAWARE"},
+			        {"state" : "DC", "iso" : "US", "name" : "DISTRICT OF COLUMBIA"},
+			        {"state" : "FM", "iso" : "US", "name" : "FEDERATED STATES OF MICRONESIA"},
+			        {"state" : "FL", "iso" : "US", "name" : "FLORIDA"},
+			        {"state" : "GA", "iso" : "US", "name" : "GEORGIA"},
+			        {"state" : "GU", "iso" : "US", "name" : "GUAM"},
+			        {"state" : "HI", "iso" : "US", "name" : "HAWAII"},
+			        {"state" : "ID", "iso" : "US", "name" : "IDAHO"},
+			        {"state" : "IL", "iso" : "US", "name" : "ILLINOIS"},
+			        {"state" : "IN", "iso" : "US", "name" : "INDIANA"},
+			        {"state" : "IA", "iso" : "US", "name" : "IOWA"},
+			        {"state" : "KS", "iso" : "US", "name" : "KANSAS"},
+			        {"state" : "KY", "iso" : "US", "name" : "KENTUCKY"},
+			        {"state" : "LA", "iso" : "US", "name" : "LOUISIANA"},
+			        {"state" : "ME", "iso" : "US", "name" : "MAINE"},
+			        {"state" : "MH", "iso" : "US", "name" : "MARSHALL ISLANDS"},
+			        {"state" : "MD", "iso" : "US", "name" : "MARYLAND"},
+			        {"state" : "MA", "iso" : "US", "name" : "MASSACHUSETTS"},
+			        {"state" : "MI", "iso" : "US", "name" : "MICHIGAN"},
+			        {"state" : "MN", "iso" : "US", "name" : "MINNESOTA"},
+			        {"state" : "MS", "iso" : "US", "name" : "MISSISSIPPI"},
+			        {"state" : "MO", "iso" : "US", "name" : "MISSOURI"},
+			        {"state" : "MT", "iso" : "US", "name" : "MONTANA"},
+			        {"state" : "NE", "iso" : "US", "name" : "NEBRASKA"},
+					  {"state" : "NV", "iso" : "US", "name" : "NEVADA"},
+					  {"state" : "NH", "iso" : "US", "name" : "NEW HAMPSHIRE"},
+					  {"state" : "NJ", "iso" : "US", "name" : "NEW JERSEY"},
+					  {"state" : "NM", "iso" : "US", "name" : "NEW MEXICO"},
+					  {"state" : "NY", "iso" : "US", "name" : "NEW YORK"},
+					  {"state" : "NC", "iso" : "US", "name" : "NORTH CAROLINA"},
+					  {"state" : "ND", "iso" : "US", "name" : "NORTH DAKOTA"},
+					  {"state" : "MP", "iso" : "US", "name" : "NORTHERN MARIANA ISLANDS"},
+					  {"state" : "OH", "iso" : "US", "name" : "OHIO"},
+					  {"state" : "OK", "iso" : "US", "name" : "OKLAHOMA"},
+					  {"state" : "OR", "iso" : "US", "name" : "OREGON"},
+					  {"state" : "PW", "iso" : "US", "name" : "PALAU"},
+					  {"state" : "PA", "iso" : "US", "name" : "PENNSYLVANIA"},
+					  {"state" : "PR", "iso" : "US", "name" : "PUERTO RICO"},
+					  {"state" : "RI", "iso" : "US", "name" : "RHODE ISLAND"},
+					  {"state" : "SC", "iso" : "US", "name" : "SOUTH CAROLINA"},
+					  {"state" : "SD", "iso" : "US", "name" : "SOUTH DAKOTA"},
+					  {"state" : "TN", "iso" : "US", "name" : "TENNESSEE"},
+					  {"state" : "TX", "iso" : "US", "name" : "TEXAS"},
+					  {"state" : "UT", "iso" : "US", "name" : "UTAH"},
+					  {"state" : "VT", "iso" : "US", "name" : "VERMONT"},
+					  {"state" : "VI", "iso" : "US", "name" : "VIRGIN ISLANDS"},
+					  {"state" : "VA", "iso" : "US", "name" : "VIRGINIA"},
+					  {"state" : "WA", "iso" : "US", "name" : "WASHINGTON"},
+					  {"state" : "WV", "iso" : "US", "name" : "WEST VIRGINIA"},
+					  {"state" : "WI", "iso" : "US", "name" : "WISCONSIN"},
+					  {"state" : "WY", "iso" : "US", "name" : "WYOMING"},
+			          //CANADIAN
+			          {"state" : "AB", "iso" : "CA", "name" : "ALBERTA"},
+			          {"state" : "BC", "iso" : "CA", "name" : "BRITISH"},
+			          {"state" : "MB", "iso" : "CA", "name" : "MANITOBA"},
+			          {"state" : "NB", "iso" : "CA", "name" : "NEW BRUNSWICK"},
+			          {"state" : "NL", "iso" : "CA", "name" : "NEWFOUNDLAND AND LABRADOR"},
+			          {"state" : "NT", "iso" : "CA", "name" : "NORTHWEST TERRITORIES"},
+			          {"state" : "NS", "iso" : "CA", "name" : "NOVA SCOTIA"},
+			          {"state" : "NU", "iso" : "CA", "name" : "NUNAVUT"},
+			          {"state" : "PE", "iso" : "CA", "name" : "PRINCE EDWARD ISLAND"},
+			          {"state" : "SK", "iso" : "CA", "name" : "SASKATCHEWAN"},
+			          {"state" : "ON", "iso" : "CA", "name" : "ONTARIO"},
+			          {"state" : "QC", "iso" : "CA", "name" : "QUEBEC"},
+			          {"state" : "YT", "iso" : "CA", "name" : "YUKON"}
+
 			// ...
 			]
 		}

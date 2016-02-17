@@ -14,10 +14,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.eor.EorEmployeeClientRehireDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 /**
- * DB layer for pr_gl_acct(GLAccount) table
  * 
  * @author svangara
  * 
@@ -61,6 +62,27 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeSearchByParams", params);
+	}
+	
+	@Override
+	public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDataDetails");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDataDetails", params);
+	}
+	
+	@Override
+	public List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeClientRehireList");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("clientId", clientId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeClientRehireList", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
