@@ -87,7 +87,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 			text : 'Update User',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'updateUser'
+			dataIndex : 'userId'
 		}, {
 			text : 'Update DateTime',
 			minWidth : 150,

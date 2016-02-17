@@ -51,6 +51,9 @@ Ext.define('CapsPay.model.project.ReportGroupDetail', {
 			}, {
 				name : 'updateCount',
 				type : 'int'
+			},{
+				name : 'userId',
+				type : 'string'
 			}, {
 				name : 'updateUser',
 				type : 'int'

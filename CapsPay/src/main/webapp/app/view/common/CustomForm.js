@@ -144,6 +144,16 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				handler : 'onCopyBtnClick'
 			});
 		}
+		
+		if (me.isResetDefaultBtn) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Reset to Default',
+				hidden : !isPermitable,
+				handler : 'onResetDefaultBtnClick'
+			});
+		}
+		
 		if (me.isRefreshBtn) {
 			tbarItems.push({
 				xtype : 'button',
@@ -200,14 +210,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				handler : 'onAddAllLocationsBtnClick'
 			});
 		}
-		if (me.isResetDefaultBtn) {
-			tbarItems.push({
-				xtype : 'button',
-				text : 'Reset to Default',
-				hidden : !isPermitable,
-				handler : 'onResetDefaultBtnClick'
-			});
-		}
+		
 		if (me.isNotesBtn) {
 			tbarItems.push({
 				xtype : 'button',
