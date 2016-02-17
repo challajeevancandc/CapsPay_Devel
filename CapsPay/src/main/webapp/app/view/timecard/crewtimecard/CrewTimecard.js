@@ -1078,7 +1078,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'isNdb',
 										flex : 1,
 										align : 'center',
-										//hidden : true,
 										hideable : false,
 										minWidth : 60
 									},
@@ -1088,7 +1087,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										flex : 1,
 										align : 'right',
 										reference : 'ndbTimeOutColumn',
-										//hidden : true,
 										hideable : false,
 										editor : {
 											xtype : 'customnumberfield',
@@ -1102,7 +1100,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										dataIndex : 'ndbTimeIn',
 										flex : 1,
 										align : 'right',
-										//hidden : true,
 										reference : 'ndbTimeInColumn',
 										hideable : false,
 										editor : {
@@ -1239,6 +1236,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Teamster Set Dismissal",
 										dataIndex : 'timeSetDismissal',
+										reference : 'setDismissalColumn',
 										flex : 1,
 										align : 'right',
 										editor : {
@@ -1265,6 +1263,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "High Hours",
 										dataIndex : 'venueHighHours',
+										reference : 'venueHighHoursColumn',
 										flex : 1,
 										align : 'right',
 										editor : {
@@ -1292,6 +1291,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Construction Hours",
 										dataIndex : 'venueConstructHours',
+										reference : 'venueConstructHoursColumn',
 										flex : 1,
 										align : 'right',
 										editor : {
@@ -1319,6 +1319,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Rigging Hours",
 										dataIndex : 'venueRiggingHours',
+										reference : 'venueRiggingHoursColumn',
 										flex : 1,
 										align : 'right',
 										editor : {
@@ -1433,6 +1434,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'checkcolumn',
 										text : 'Loading Meal Paid',
 										dataIndex : 'isVenueMealPaid',
+										reference : 'isVenueMealPaidColumn',
 										flex : 1,
 										align : 'center',
 										minWidth : 130
@@ -1650,6 +1652,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{   text : 'State',
 										dataIndex : 'workState',
 										reference : 'workStateColumn',
+										hidden : true,
 										flex : 1,
 										align : 'left',
 										editor : {
@@ -1821,6 +1824,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Turnaround",
 										dataIndex : 'rvHours',
+										reference : 'forceHoursColumn',
 										flex : 1,
 										align : 'right',
 										editor : {
@@ -1834,6 +1838,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : 'Turnaround',
 										dataIndex : 'rvHoursOverride',
+										reference : 'forceColumn',
 										flex : 1,
 										align : 'center',
 										renderer : function(value, metaData) {

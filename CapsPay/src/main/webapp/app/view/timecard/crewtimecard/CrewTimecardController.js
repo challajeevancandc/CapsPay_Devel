@@ -178,6 +178,77 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					initViewModel : function(viewModel) {
 						var me = this;
 						var consecutiveDayColumns = true;
+						
+						/***Time Card Grid Start***/
+						/***default setting for Commercials client ***/
+						if(Helper.getClientType() == "COMMERCIAL") {
+							me.lookupReference('holidayColumn').setHidden(true);
+							me.lookupReference('consecutiveDayNumberColumn').setHidden(true);
+							me.lookupReference('consecutiveColumn').setHidden(true);
+							me.lookupReference('tk1Column').setHidden(false);
+							me.lookupReference('tk2Column').setHidden(false);
+							me.lookupReference('tk3Column').setHidden(false);
+							me.lookupReference('tk4Column').setHidden(false);
+							me.lookupReference('tk5Column').setHidden(false);
+							me.lookupReference('tk6Column').setHidden(false);
+							me.lookupReference('tk7Column').setHidden(false);
+							me.lookupReference('tk8Column').setHidden(false);
+							me.lookupReference('tk9Column').setHidden(false);
+							me.lookupReference('tk10Column').setHidden(false);
+							me.lookupReference('cpjnColumn').setHidden(false);
+							me.lookupReference('halfDayColumn').setHidden(true);
+							me.lookupReference('workStatusColumn').setHidden(false);
+							me.lookupReference('onProductionColumn').setHidden(true);
+							me.lookupReference('workZoneColumn').setHidden(false);
+							me.lookupReference('driveTimeColumn').setHidden(true);
+							me.lookupReference('workLocationColumn').setHidden(true);
+							me.lookupReference('jobTitleColumn').setHidden(true);
+							me.lookupReference('ndbColumn').setHidden(false);
+							me.lookupReference('ndbTimeOutColumn').setHidden(false);
+							me.lookupReference('ndbTimeInColumn').setHidden(false);
+							me.lookupReference('travelToLeaveColumn').setHidden(true);
+							me.lookupReference('travelToArriveColumn').setHidden(true);
+							me.lookupReference('travelFromLeaveColumn').setHidden(true);
+							me.lookupReference('travelFromArriveColumn').setHidden(true);
+							me.lookupReference('sagMakeUpWardFromInColumn').setHidden(true);
+							me.lookupReference('sagMakeUpWardFromOutColumn').setHidden(true);
+							me.lookupReference('sagMakeUpWardToInColumn').setHidden(true);
+							me.lookupReference('sagMakeUpWardToOutColumn').setHidden(true);
+							me.lookupReference('unPaidTravelHoursFromColumn').setHidden(true);
+							me.lookupReference('unPaidTravelHoursToColumn').setHidden(true);
+							me.lookupReference('setDismissalColumn').setHidden(true);
+							me.lookupReference('meal2WalkingColumn').setHidden(true);
+							me.lookupReference('walkingMeal1Column').setHidden(true);
+							me.lookupReference('wrapGraceColumn').setHidden(true);
+							me.lookupReference('meal1GraceColumn').setHidden(true);
+							me.lookupReference('meal2GraceColumn').setHidden(true);
+							me.lookupReference('meal2TimeOutColumn').setHidden(true);
+							me.lookupReference('meal2TimeInColumn').setHidden(true);
+							me.lookupReference('waiveMp1Column').setHidden(true);
+							me.lookupReference('waiveMp2Column').setHidden(true);
+							me.lookupReference('forceHoursColumn').setHidden(true);
+							me.lookupReference('forceColumn').setHidden(true);
+							me.lookupReference('venueHighHoursColumn').setHidden(true);
+							me.lookupReference('venueConstructHoursColumn').setHidden(true);
+							me.lookupReference('venueRiggingHoursColumn').setHidden(true);
+							me.lookupReference('venueHighMaintenanceColumn').setHidden(true);
+							me.lookupReference('venueConstructMaintenanceColumn').setHidden(true);
+							me.lookupReference('venueRiggingMaintenanceColumn').setHidden(true);
+							me.lookupReference('venueBaseMaintenance100Column').setHidden(true);
+							me.lookupReference('venueBaseMaintenance150Column').setHidden(true);
+							me.lookupReference('venueBaseMaintenance200Column').setHidden(true);
+							me.lookupReference('venueLoading100Column').setHidden(true);
+							me.lookupReference('venueLoading150Column').setHidden(true);
+							me.lookupReference('venueLoading200Column').setHidden(true);
+							me.lookupReference('isVenueMealPaidColumn').setHidden(true);
+							me.lookupReference('job100Column').setHidden(true);
+							me.lookupReference('job150Column').setHidden(true);
+							me.lookupReference('job200Column').setHidden(true);
+						}
+						/***end of default setting for Commercials client ***/
+						/***Time Card Grid Start***/
+						
+						
 						// check to display client prod job number based upon client type and user 
 						if((Helper.getClientType() == "COMMERCIAL" || Helper.getClientType() == "VENUE") && Helper.isInternalUser()) {
 							me.lookupReference('clientProdJobNumberCombo').show();
