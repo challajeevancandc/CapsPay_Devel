@@ -1560,8 +1560,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},
 									{
 										text : "Bump",
-										dataIndex : 'isBump',
-										reference : 'isBumpColumn',
+										dataIndex : 'bump',
+										reference : 'bumpColumn',
 										flex : 1,
 										align : 'right',
 										editor : {
@@ -1574,8 +1574,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},
 									{
 										text : "Allowance",
-										dataIndex : 'isAllowance',
-										reference : 'isAllowanceColumn',
+										dataIndex : 'allowance',
+										reference : 'allowanceColumn',
 										flex : 1,
 										align : 'right',
 										editor : {
