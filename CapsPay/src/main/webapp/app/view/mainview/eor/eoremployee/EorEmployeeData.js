@@ -342,6 +342,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 												name : 'termDate'
 											},
 											{
+												xtype : 'customtextfield',
+												fieldLabel : 'MI',
+												labelAlign : 'right',
+												maxWidth : 150,
+												maxLength : 2,
+												name : 'middleInitial'
+											}, 
+											/*{
 												xtype : 'container',
 												layout : 'hbox',
 												anchor : '100%',
@@ -368,7 +376,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 															maxLength : 2,
 															name : 'middleInitial'
 														} ]
-											},
+											},*/
 											{
 												xtype : 'container',
 												layout : 'hbox',

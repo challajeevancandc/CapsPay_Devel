@@ -108,17 +108,18 @@ public class EorEmployeeController extends ErrorHandlingController {
 	 * eo_eor_employee(Eor employee) table data
 	 * 
 	 */
-	@RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployee", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	EorEmployeeDto saveOrUpdateEorEmployee(@RequestBody EorEmployeeDto eorEmployeeDto) throws Exception {
-		logger.info("eorEmployeeController -> saveOrUpdateEorEmployee");
+	EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		try {
+			logger.info("BillingSuiController -> saveOrUpdateEorEmployeeData");
+//			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 			return null;
 		} catch (Exception e) {
 			throw e;
 		}
 	}
-
+	
 	public void setEorEmployeeService(EorEmployeeService eorEmployeeService) {
 		this.eorEmployeeService = eorEmployeeService;
 	}

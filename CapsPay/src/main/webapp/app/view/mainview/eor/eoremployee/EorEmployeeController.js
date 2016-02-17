@@ -138,6 +138,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 //					Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
 					if (searchType == "EmployeeId") {
 						Helper.showMessage('No Employee','No Employee with EmployeeId like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
+					} else if (searchType == "SSN") {
+						Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
 						Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} else if (searchType == "Names") {
@@ -317,8 +319,35 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    }
 	  
 	},
+	onSaveBtnClick : function() {
+		var me = this;
+		var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
+		Ext.Ajax.request({
+			url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			jsonData : currentForm,
+			success : function(response) {
+				try {
+					
+				
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
 	
-	onSaveBtnClick : function(btn) {
+	isEorEmployeeDataValid : function(btn) {
 		var me = this;
 		var txtEmployeeSSN = me.lookupReference('txtEmployeeDataSSN');
 		var cmbCitizen = me.lookupReference('cmbEmployeeCitizen');
