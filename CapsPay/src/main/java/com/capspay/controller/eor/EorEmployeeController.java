@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.eor.EorEmployeeClientRehireDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.service.eor.EorEmployeeService;
@@ -77,6 +79,30 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
+	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeDataDetails", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeDataDetails");
+		try {
+			List<EorEmployeeDataDto> eorEmployeeDataDto = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+			return eorEmployeeDataDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeClientRehireList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeClientRehireList");
+		try {
+			List<EorEmployeeClientRehireDto> eorEmployeeClientRehireList = eorEmployeeService.getEorEmployeeClientRehireList(eorId, clientId, eorEmployeeId);
+			return eorEmployeeClientRehireList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	/**
 	 * For adding/Updating/Deleting(means just update deleted column)
 	 * eo_eor_employee(Eor employee) table data

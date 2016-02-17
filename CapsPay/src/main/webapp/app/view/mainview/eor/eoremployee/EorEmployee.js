@@ -30,102 +30,136 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 	},
 	items : [ {
 		region : 'north',
-		maxHeight : 80,
-		height : '12%',
-		layout : 'vbox',
-		defaults : {
-			labelWidth : 100,
-			width : '100%'
+		xtype : 'form',
+		layout : 'column',
+		fieldDefaults : {
+			labelSeparator : ''
 		},
-		bodyPadding : 10,
-		flex : 1,
-		items : [ {
-			xtype : 'fieldcontainer',
+		items : [/*{
+			xtype : 'form',
+			reference : 'employeeForm',
+			items : [*/
+		//////////////////////////////First column starts here //////////////////////////////////////////  
+		{
+			columnWidth : 0.70,
+			xtype : 'container',
+			margin : '5 0 0 10',
+			maxWidth : 430,
 			layout : {
-				type : 'hbox',
+				type : 'vbox',
+				align : 'stretch',
 				pack : 'start'
 			},
 			items : [ {
 				xtype : 'fieldcontainer',
 				layout : {
-					type : 'hbox',
+					type : 'column',
 					pack : 'start'
 				},
 				items : [ {
+					columnWidth : .40,
 					xtype : 'combo',
 					selectOnFocus : true,
-					valueField : 'empSearch',
-					displayField : 'empSearchParam',
-					reference : 'empSearchCmb',
+					valueField : 'searchType',
+					displayField : 'searchBy',
+					reference : 'empSearchCombo',
 					value : 'SSN',
 					queryMode : 'local',
 					forceSelection : true,
+					bind : {
+						store : '{eorEmployeeSearchComboList}'
+					},
 					listConfig : {
 						minWidth : 300
 					},
-					bind : {
-						store : '{empSearchComboList}'
-					},
 					name : '',
 					listeners : {
-						select : 'onEmpSearchComboSelect'
+						change : 'onEmpSearchComboSelect'
 					}
 				}, {
-					// width : 100,
+					columnWidth : .25,
 					xtype : 'textfield',
 					margin : '0 0 0 10',
 					reference : 'txtSSN',
 					width : '100%',
 					maxWidth : 100,
 					name : 'ssn',
-					plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ]
+					plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ],
+					listeners : {
+						specialkey : 'onEnterKeyPressed'
+					}
 				}, {
-					xtype : 'textfield',
+					columnWidth : .25,
+					xtype : 'customtextfield',
 					margin : '0 0 0 10',
 					reference : 'txtEmployee',
 					hidden : true,
 					width : '100%',
 					maxWidth : 100,
-					name : ''
+					name : '',
+					listeners : {
+						specialkey : 'onEnterKeyPressed'
+					}
 				}, {
-					xtype : 'textfield',
-					margin : '0 0 0 10',
+					columnWidth : .25,
+					xtype : 'customtextfield',
+					margin : '0 0 0 5',
 					reference : 'txtEmployee1',
 					hidden : true,
 					width : '100%',
 					maxWidth : 100,
-					name : ''
+					name : '',
+					listeners : {
+						specialkey : 'onEnterKeyPressed'
+					}
 				}, {
 					xtype : 'button',
+					margin : '0 0 0 5',
 					text : 'Submit',
-					margin : '0 0 0 10',
 					listeners : {
-						click : 'onSubmitBtnClick'
+						click : 'loadEorEmployeeList'
 					}
 				} ]
-			}, {
-				xtype : 'fieldcontainer',
-				margin : '0 0 0 20',
-				layout : 'vbox',
-				defaults : {
-					// labelWidth : 100,
-					xtype : 'combo'
-				},
+			}]
+		},
+		//////////////////////////////Second column starts here //////////////////////////////////////////
+		{
+			columnWidth : 0.60,
+			xtype : 'container',
+			margin : '5 0 0 10',
+			layout : {
+				type : 'vbox',
+				align : 'stretch',
+				pack : 'start'
+			},
+			items : [ {
+				xtype : 'container',
+				layout : 'column',
 				items : [ {
-					xtype : 'displayfield',
-					fieldLabel : 'Current Employee',
-					labelWidth : 130,
-					name : ''
-				// labelStyle : 'visibility:hidden;'
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Current Corporation',
-					labelWidth : 130,
-					margin : '-10 0 0 0',
-					name : ''
-				// labelStyle : 'visibility:hidden;'
-				} ]
+					columnWidth : 1.0,
+					maxWidth : 300,
+					xtype : 'fieldcontainer',
+					layout : 'vbox',
+					defaults : {
+						xtype : 'combo'
+					},
+					items : [ {
+						xtype : 'displayfield',
+						fieldLabel : 'Current Employee',
+						labelWidth : 120,
+						name : 'employeeName',
+						reference : 'dspCurrentEmployee'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Current Corporation',
+						labelWidth : 120,
+						margin : '-5 0 0 0',
+						name : 'currentCorporation',
+						reference : 'dspCurrentCorporation'
+					} ]
+				}]
 			} ]
+
 		} ]
 	}, {
 		xtype : 'tabpanel',
@@ -188,8 +222,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 	}
 
 	],
-
- listeners:{
- afterrender : 'onEorEmployeeDataRender'
-}
+	listeners:{
+		afterrender : 'onEorEmployeeDataRender'
+	}
 });

@@ -2,6 +2,8 @@ package com.capspay.service.eor;
 
 import java.util.List;
 
+import com.capspay.dto.eor.EorEmployeeClientRehireDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 
@@ -19,5 +21,7 @@ public interface EorEmployeeService {
 			Integer startIndex, Integer pageSize, String sortColumn,
 			String sortDirection) throws Exception;
 
+	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) throws Exception;
 	
+	List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) throws Exception;
 }
