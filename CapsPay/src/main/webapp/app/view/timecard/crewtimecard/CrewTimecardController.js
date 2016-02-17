@@ -244,6 +244,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							me.lookupReference('job100Column').setHidden(true);
 							me.lookupReference('job150Column').setHidden(true);
 							me.lookupReference('job200Column').setHidden(true);
+							me.lookupReference('wetColumn').setHidden(true);
+							me.lookupReference('smokeColumn').setHidden(true);
+							me.lookupReference('dustColumn').setHidden(true);
+							me.lookupReference('snowColumn').setHidden(true);
+							me.lookupReference('wigColumn').setHidden(true);
+							me.lookupReference('makeUpColumn').setHidden(true);
+							me.lookupReference('isBumpColumn').setHidden(true);
+							me.lookupReference('isAllowanceColumn').setHidden(true);
+							me.lookupReference('sagStuntAdjustmentColumn').setHidden(true);
+							me.lookupReference('otherAdjustmentColumn').setHidden(true);
+							me.lookupReference('scaleRateColumn').setHidden(true);
+							me.lookupReference('negotiateRateColumn').setHidden(true);
+							me.lookupReference('scaleOTRateColumn').setHidden(true);
+							me.lookupReference('guaranteeHoursColumn').setHidden(true);
+							me.lookupReference('sickOrVacationHoursColumn').setHidden(true);
+							me.lookupReference('waiveNPColumn').setHidden(true);
+							me.lookupReference('waive150Column').setHidden(true);
+							me.lookupReference('sickOrVacationColumn').setHidden(true);
 						}
 						/***end of default setting for Commercials client ***/
 						/***Time Card Grid Start***/

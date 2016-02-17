@@ -1512,9 +1512,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'wetColumn',
 										flex : 1,
 										align : 'center',
-										/*editor : {
-											xtype : 'checkcolumn'
-										},*/
 										minWidth : 70
 									},
 									{
@@ -1564,6 +1561,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Bump",
 										dataIndex : 'isBump',
+										reference : 'isBumpColumn',
 										flex : 1,
 										align : 'right',
 										editor : {
@@ -1577,6 +1575,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Allowance",
 										dataIndex : 'isAllowance',
+										reference : 'isAllowanceColumn',
 										flex : 1,
 										align : 'right',
 										editor : {
@@ -1590,6 +1589,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Stunt Adj.",
 										dataIndex : 'sagStuntAdjustment',
+										reference : 'sagStuntAdjustmentColumn',
 										flex : 1,
 										align : 'right',
 										editor : {
@@ -1603,6 +1603,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										text : "Other Adj.",
 										dataIndex : 'OtherAdjustment',
+										reference : 'otherAdjustmentColumn',
 										flex : 1,
 										align : 'right',
 										editor : {
@@ -1809,6 +1810,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'checkcolumn',
 										text : 'W. NP',
 										dataIndex : 'waiveNP',
+										reference : 'waiveNPColumn',
 										flex : 1,
 										align : 'center',
 										minWidth : 90
@@ -1817,6 +1819,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										xtype : 'checkcolumn',
 										text : 'W. 150',
 										dataIndex : 'waive150',
+										reference : 'waive150Column',
 										flex : 1,
 										align : 'center',
 										minWidth : 90
