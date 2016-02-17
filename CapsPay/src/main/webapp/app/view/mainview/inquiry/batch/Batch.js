@@ -388,8 +388,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'Idpay Card Gross',
-			dataIndex : 'id',
+			text : 'payCardGrossId',
+			dataIndex : 'payCardGrossId',
 			minWidth : 100,
 			// flex : 1,
 			hidden : true
@@ -458,24 +458,24 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			dataIndex : 'jobProduct',
 			// flex : 1,
 			minWidth : 80
-		}, {
+		},/* {
 			text : 'Production Company',
 			dataIndex : 'productionCompany',
 			// flex : 1,
 			hidden : true,
 			minWidth : 100
-		}, /*{
+		}, {
 			text : 'Signatory',
 			dataIndex : 'signatory',
 			// flex : 1,
 			minWidth : 70
-		},*/ {
+		}, {
 			text : 'Company',
 			dataIndex : 'company',
 			// flex : 1,
 			hidden : true,
 			minWidth : 70
-		}, {
+		},*/ {
 			text : 'Taxable Wages',
 			dataIndex : 'taxableWages',
 			// flex : 1,

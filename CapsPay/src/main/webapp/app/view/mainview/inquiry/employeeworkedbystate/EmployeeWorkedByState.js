@@ -463,7 +463,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
-		}, {
+		}, /*{
 			text : 'IdEorEmployee',
 			dataIndex : 'id',
 			minWidth : 100,
@@ -481,7 +481,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			minWidth : 100,
 			// flex : 1,
 			hidden : true
-		}, {
+		},*/ {
 			text : 'First Work Date',
 			dataIndex : 'workStartDate',
 			minWidth : 130
