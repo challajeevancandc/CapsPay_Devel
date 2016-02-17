@@ -68,15 +68,20 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				me.setDefaultValues(selectedRecord);
 				me.parentViewController.getEmployeeDetails();
 				me.parentViewController.getClientList(eorEmployeeId);
-			} else if (me.parentViewController.type == 'inquiry-payrollhistory-viewctrl') { // Employee - Inquiry
+			} else if (me.parentViewController.type == 'inquiry-payrollhistory-viewctrl') { // Payroll History - Inquiry
 				me.setDefaultValues(selectedRecord);
 				me.parentViewController.getPayrollHistory();
-			} else if (me.parentViewController.type == 'inquiry-employeeworkedbystate-viewctrl') { // Employee - Inquiry
+			} else if (me.parentViewController.type == 'inquiry-employeeworkedbystate-viewctrl') { // Employee Worked By state - Inquiry
 				me.setDefaultValues(selectedRecord);
 				me.parentViewController.getEmployeeWorkedByStateList();
+			} else if (me.parentViewController.type == 'eor-eoremployee-viewctrl') { // Eor Employee
+				me.setDefaultValues(selectedRecord);
+				me.parentViewController.loadEorEmployeeData(selectedRecord);;
 			} else {
 				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-				me.parentViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
+				if (me.parentViewController.lookupReference('dspCurrentEmployee') != null) {
+					me.parentViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
+				}
 				var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
 				if (me.parentViewController.lookupReference('dspCurrentEmployee') != null || me.parentViewController.lookupReference('dspCurrentEmployee') != undefined) {
 					me.parentViewController.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
@@ -92,7 +97,9 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 		var me = this;
 		var eorEmployeeId = selectedRecord.get('eorEmployeeId');
 		me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-		me.parentViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
+		if (me.parentViewController.lookupReference('dspCurrentEmployee') != null) {
+			me.parentViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
+		}
 		var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
 		if (me.parentViewController.lookupReference('dspCurrentEmployee') != null || me.parentViewController.lookupReference('dspCurrentEmployee') != undefined) {
 			me.parentViewController.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
@@ -166,6 +173,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 		employeeSearchStore.load(function(records, operation,success) {
 //			Ext.MessageBox.hide();
 			if(success) {
+				var selectedRecord = employeeSearchStore.getAt(0);
 				if (employeeSearchStore.getCount() == 0) {
 					if (searchType == "EmployeeId") {
 						Helper.showMessage('No Employee','No Employee with EmployeeId like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
@@ -181,7 +189,6 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 						Helper.showMessage('No Employee','No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} 
 				}else if(employeeSearchStore.getCount() == 1) {
-					var selectedRecord = employeeSearchStore.getAt(0);
 					var ssn = me.lookupReference('txtSSN').getValue();
 					ssn = ssn.replace(/-/g, "");
 					if (selectedRecord.get('ssn') != ssn) {
@@ -194,6 +201,12 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 						// close the window
 						eorEmployeeSearchWindow.destroy();
 					}*/
+				} else {
+					var ssn = me.lookupReference('txtSSN').getValue();
+					ssn = ssn.replace(/-/g, "");
+					if (selectedRecord.get('ssn') != ssn) {
+						me.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+					}
 				}
 			}
 		});
