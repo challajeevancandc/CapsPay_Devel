@@ -8,154 +8,81 @@ public class HourTimecardGrossDto implements Serializable {
 	private static final long serialVersionUID = -1985404879250899532L;
 
 	private Long timecardGrossId;
-	
 	private Long timecardHeaderId;
-	
 	private Integer timecardDayId;
-	
 	private String tk1Value;
-
 	private String tk2Value;
-
 	private String tk3Value;
-
 	private String tk4Value;
-
 	private String tk5Value;
-
 	private String tk6Value;
-
 	private String tk7Value;
-
 	private String tk8Value;
-
 	private String tk9Value;
-
 	private String tk10Value;
-
 	private Integer payTypeId;
-	
 	private String payType;
-	
 	private String payTypeCode;
-
 	private String payTypeDescription;
-		
 	private Integer multiplier;
-	
 	private BigDecimal guaranteeHours;
-	
 	private String workState;
-	
 	private Integer isMultiple;
-	
 	private Integer isUsage;
-	
 	private Integer isOverridePayAmount;
-	
 	private Integer isOverrideSickTimeHours;
-	
 	private Integer isHideRate;
-	
 	private Integer isVacation;
-	
 	private Integer isHoliday;
-	
 	private Integer isTaxable;
-	
 	private Integer isCompable;
-	
 	private Integer isBillable;
-	
 	private Integer isPensionable;
-	
 	private Integer isActualWork;
-	
 	private BigDecimal pensionHours;
-
 	private BigDecimal sickTimeHours;
-	
 	private BigDecimal actualWorkHours;
-	
 	private Integer contractId;
-	
 	private String contractType;
-	
 	private String contractName;
-
 	private Integer contractUnionId;
-	
 	private String unionId;
-
 	private Integer contractUnionScheduleId;
-
 	private Integer contractUnionScheduleOccupationId;
-	
 	private String occupationCode;
-	
 	private String occupationDescription;
-	
 	private String startOfWeek;
-	
 	private String workStartDate;
-
 	private String workEndDate;
-
 	private String workLocation;
-
 	private Integer locationId;
-	
 	private String geoCode;
-	
 	private BigDecimal payRate;
-	
 	private BigDecimal hourlyPayRate;
-	
 	private BigDecimal hourlyOTRate;
-		
 	private Integer workZoneId;
-	
 	private String workZone;
-	
 	private Integer workStatusId;
-	
 	private String workStatus;
-		
 	private Integer isSickTimeAccrual;
-
 	private BigDecimal calculateRate;
-
 	private BigDecimal payUnits;
-	
 	private BigDecimal scale;
-
 	private BigDecimal payAmount;
-	
 	private Integer clientProductionJobNumberId;
-
 	private String productionJobNumber;
-	
 	private Integer isProduction;
-
 	private String voucherNumber;
-
 	private Integer day;
-	
 	private String expenseLocation;
-	
 	private Integer isCwftExempt;
-	
 	private Integer updateCount;
-
 	private Integer deleted;
-	
 	private String updateUser;
-	
 	private Long batchId;
-	
 	private String batchType;
-	
 	private Integer timecardExpenseId;
+	private Integer projectLocationId;
 
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -756,6 +683,14 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setTimecardExpenseId(Integer timecardExpenseId) {
 		this.timecardExpenseId = timecardExpenseId;
+	}
+
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
 	}
 	
 }

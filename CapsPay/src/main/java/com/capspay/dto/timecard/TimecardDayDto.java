@@ -278,7 +278,7 @@ public class TimecardDayDto implements Serializable {
 	
 	private String workEndDate;
 	
-	private Integer unionId;
+	private String unionId;
 	
 	private Integer unionLocalId;
 	// Only for HTG Calculation
@@ -290,6 +290,7 @@ public class TimecardDayDto implements Serializable {
 	private Integer isContractUnionHoliday;
 	
 	private String holidayName;
+	private BigDecimal hourlyOTRate;
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -1316,11 +1317,11 @@ public class TimecardDayDto implements Serializable {
 		this.workEndDate = workEndDate;
 	}
 
-	public Integer getUnionId() {
+	public String getUnionId() {
 		return unionId;
 	}
 
-	public void setUnionId(Integer unionId) {
+	public void setUnionId(String unionId) {
 		this.unionId = unionId;
 	}
 
@@ -1426,5 +1427,13 @@ public class TimecardDayDto implements Serializable {
 
 	public void setWorkZoneDesc(String workZoneDesc) {
 		this.workZoneDesc = workZoneDesc;
+	}
+
+	public BigDecimal getHourlyOTRate() {
+		return hourlyOTRate;
+	}
+
+	public void setHourlyOTRate(BigDecimal hourlyOTRate) {
+		this.hourlyOTRate = hourlyOTRate;
 	}
 }

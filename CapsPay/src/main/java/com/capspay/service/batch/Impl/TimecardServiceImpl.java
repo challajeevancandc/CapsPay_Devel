@@ -161,7 +161,7 @@ public class TimecardServiceImpl implements TimecardService {
 			timecardHeader.setProjectEmployeeOccupationId(occupationId);
 			timecardHeader.setTimecardHeaderId(timecardHeaderId);
 			timecardHeader.setCheckMemo(checkMemo);
-			timecardHeader.setUpdatedBy(updateUser);
+			timecardHeader.setUpdateUser(updateUser);
 			this.timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		} catch (Exception e) {
 			e.printStackTrace();

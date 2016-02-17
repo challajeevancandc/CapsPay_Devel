@@ -43,7 +43,7 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 		name : 'flagged',
 		type : 'int'
 	}, {
-		name : 'employeeId',
+		name : 'clientEmployeeId',
 		type : 'int'
 	}, {
 		name : 'contractId',
@@ -115,7 +115,7 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 		name : 'hourlyOTRate',
 		type : 'float'
 	}, {
-		name : 'locationId',
+		name : 'projectLocationId',
 		type : 'int'
 	}, {
 		name : 'timecardType',
@@ -177,6 +177,9 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 	}, {
 		name : 'isCorp',
 		type : 'int'
-	} ]
+	}/*, {
+		name : 'isHideRate',
+		type : 'int'
+	} */]
 
 });

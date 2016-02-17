@@ -23,6 +23,7 @@ import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.ProjectEmployeeService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
 
@@ -143,7 +144,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			BeanUtils.copyProperties(projectEmployeeDto, projectEmployee);
 			
 			ClientEmployeeDto clientEmployeeDto = new ClientEmployeeDto();
-			String employeeId = Integer.toString(projectEmployeeDto.getEmployeeId());
+			String employeeId = Integer.toString(projectEmployeeDto.getClientEmployeeId());
 			
 			/*----begin check for employee in different client----*/
 			if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
@@ -166,13 +167,13 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				//lookup client-emp key by name and SSN
 				Long key = (Long) this.clientEmployeeDao.getEmployeeKey(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getLastName(), projectEmployeeDto.getFirstName());
 				if (key == null) {
-					employeeId = "";
+					employeeId = ApplicationConstants.EMPTY_STRING;
 				} else {
-					employeeId = "" + key;
+					employeeId = ApplicationConstants.EMPTY_STRING + key;
 				}
 				if ((employeeId != null) && (employeeId.length() > 1)) {
 					//if we found an employee-id, use it
-					projectEmployee.setEmployeeId(Integer.parseInt(employeeId));
+					projectEmployee.setClientEmployeeId(Integer.parseInt(employeeId));
 				} else {
 					//try to insert using name & SSN
 					employeeId = "";
@@ -188,7 +189,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						clientEmployeeDto = this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
 						if (clientEmployeeDto.getClientEmployeeId() > 0) {
 							employeeId = Integer.toString(clientEmployeeDto.getClientEmployeeId());
-							projectEmployee.setEmployeeId(Integer.parseInt(employeeId));
+							projectEmployee.setClientEmployeeId(Integer.parseInt(employeeId));
 						}
 					} else {
 						projectEmployeeDto.setUpdateCount(-1);
@@ -206,7 +207,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			} else {
 				//save or update Project Employee 
 				if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
-					String name = (String) this.projectEmployeeDao.checkProjectEmployeeExists(projectEmployeeDto.getProjectId(), projectEmployeeDto.getEmployeeId(), 
+					String name = (String) this.projectEmployeeDao.checkProjectEmployeeExists(projectEmployeeDto.getProjectId(), projectEmployeeDto.getClientEmployeeId(), 
 							projectEmployeeDto.getContractId(), projectEmployeeDto.getContractUnionId(), projectEmployeeDto.getContractUnionScheduleId(), projectEmployeeDto.getWorkersCompensationType());
 					if ((name == null) || (name.length() == 0)) {
 						//insert row
@@ -218,7 +219,6 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 //							projectEmployeeDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 //						}
 						BeanUtils.copyProperties(projectEmployee, projectEmployeeDto);
-						
 					} else {
 						projectEmployeeDto.setUpdateCount(-5);
 						projectEmployeeDto.setMessage("Error: That project employee already exists as: " + name);

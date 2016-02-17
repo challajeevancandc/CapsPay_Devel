@@ -24,7 +24,7 @@ public class HourTimecardController extends ErrorHandlingController {
 	@Autowired
 	HourTimecardService hourTimecardService;
 
-	@RequestMapping(value = "/hourTimecardController/getTimecardHeaderDetail", method = RequestMethod.GET)
+	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
 	TimecardHeaderDto getTimecardHeaderDetail(@RequestParam Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardController -> getTimecardHeaderDetail");
@@ -49,7 +49,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/hourTimecardController/getHourTimecardFromBatch", method = RequestMethod.GET, headers = "Accept=application/json")
+	/*@RequestMapping(value = "/hourTimecardController/getHourTimecardFromBatch", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	TimecardHeaderDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception {
 		logger.info("HourTimecardController -> getHourTimecardFromBatch");
@@ -58,7 +58,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-	}
+	}*/
 	
 	@RequestMapping(value = "/hourTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody

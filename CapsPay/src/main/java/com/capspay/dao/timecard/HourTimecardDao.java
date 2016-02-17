@@ -9,6 +9,8 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.projects.ProjectEmployee;
+import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
@@ -19,17 +21,17 @@ public interface HourTimecardDao {
 	
 	public BatchDefaultsDto getBatchDefaultsByBatchId(Long batchId);
 	
-	public HourTimecardDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type);
+//	public HourTimecardDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type);
 	
-	public ProjectEmployeeDto getProjectEmployeeDetail(Integer employeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId);
+	public ProjectEmployeeDto getProjectEmployeeDetail(Integer clientEmployeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId);
 	
 	public ProjectEmployeeOccupationDto getOccupationDetail(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId);
 	
 	public ProjectEmployeeOccupationDto createNewOccupation(HourTimecardGrossDto hourTimecardGrossDto, ProjectEmployeeDto projectEmployeeDto);
 	
-	public ProjectEmployeeDto saveOrUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto);
+	public ProjectEmployee saveOrUpdateProjectEmployee(ProjectEmployee projectEmployee);
 	
-	public ProjectEmployeeOccupationDto saveOrUpdateOccupation(ProjectEmployeeOccupationDto occupationDto);
+	public ProjectEmployeeOccupation saveOrUpdateProjectEmployeeOccupation(ProjectEmployeeOccupation projectEmployeeOccupation);
 	
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader);
 	
@@ -37,10 +39,13 @@ public interface HourTimecardDao {
 	
 	public TimecardDay saveOrUpdateTimecardDay(TimecardDay timecardDay);
 	
-	public void saveOrUpdateTimecardGross(TimecardGross timecardGross);
+	public TimecardGross saveOrUpdateTimecardGross(TimecardGross timecardGross);
 	
 	public List<HourTimecardGrossDto> getHourTimecardGrossList(Long timecardHeaderId);
 
-	ClientEmployee saveOrUpdateEmployee(ClientEmployee clientEmployee);
+	public ClientEmployee saveOrUpdateClientEmployee(ClientEmployee clientEmployee);
+	
+	public Long getTimecardDayId(Long timecardHeaderId, String workStartDate, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId);
+
 }
  

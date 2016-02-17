@@ -56,10 +56,10 @@ public class TimecardHeader implements Serializable {
 	private Integer calcError;
 
     @Column(name = "Start_Of_Week")
-	private Date startOfWeek;
+	private String startOfWeek;
     
     @Column(name = "Created_By")
-	private String createdBy;
+	private Integer createdBy;
 
     @Column(name = "Is_No_Pension")
 	private Integer isNoPension;
@@ -77,13 +77,13 @@ public class TimecardHeader implements Serializable {
 	private BigDecimal hourlyPayRate;
 
     @Column(name = "Is_Pay_Premium_Ot")
-	private Integer isPremiumOt;
+	private Integer isPayPremiumOT;
 
     @Column(name = "Ot_Premium_Based_On")
 	private BigDecimal otPremiumBasedOn;
 
     @Column(name = "Hourly_Ot_Rate")
-	private BigDecimal hourlyOtRate;
+	private BigDecimal hourlyOTRate;
 
     @Column(name = "Prior_Period_Work_Days")
 	private Integer priorPeriodWorkDays;
@@ -152,10 +152,10 @@ public class TimecardHeader implements Serializable {
 	private Integer updateCount;
 
     @Column(name = "Updated_On")
-	private Date updatedOn;
+	private Date updateDatetime;
 
     @Column(name = "Updated_By")
-	private Integer updatedBy;
+	private Integer updateUser;
 
     @Column(name = "Resident_Geocode")
 	private String residentGeoCode;
@@ -296,19 +296,19 @@ public class TimecardHeader implements Serializable {
 		this.calcError = calcError;
 	}
 
-	public Date getStartOfWeek() {
+	public String getStartOfWeek() {
 		return startOfWeek;
 	}
 
-	public void setStartOfWeek(Date startOfWeek) {
+	public void setStartOfWeek(String startOfWeek) {
 		this.startOfWeek = startOfWeek;
 	}
 
-	public String getCreatedBy() {
+	public Integer getCreatedBy() {
 		return createdBy;
 	}
 
-	public void setCreatedBy(String createdBy) {
+	public void setCreatedBy(Integer createdBy) {
 		this.createdBy = createdBy;
 	}
 
@@ -352,12 +352,12 @@ public class TimecardHeader implements Serializable {
 		this.hourlyPayRate = hourlyPayRate;
 	}
 
-	public Integer getIsPremiumOt() {
-		return isPremiumOt;
+	public Integer getIsPayPremiumOT() {
+		return isPayPremiumOT;
 	}
 
-	public void setIsPremiumOt(Integer isPremiumOt) {
-		this.isPremiumOt = isPremiumOt;
+	public void setIsPayPremiumOT(Integer isPayPremiumOT) {
+		this.isPayPremiumOT = isPayPremiumOT;
 	}
 
 	public BigDecimal getOtPremiumBasedOn() {
@@ -368,12 +368,12 @@ public class TimecardHeader implements Serializable {
 		this.otPremiumBasedOn = otPremiumBasedOn;
 	}
 
-	public BigDecimal getHourlyOtRate() {
-		return hourlyOtRate;
+	public BigDecimal getHourlyOTRate() {
+		return hourlyOTRate;
 	}
 
-	public void setHourlyOtRate(BigDecimal hourlyOtRate) {
-		this.hourlyOtRate = hourlyOtRate;
+	public void setHourlyOTRate(BigDecimal hourlyOTRate) {
+		this.hourlyOTRate = hourlyOTRate;
 	}
 
 	public Integer getPriorPeriodWorkDays() {
@@ -552,20 +552,20 @@ public class TimecardHeader implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdatedOn() {
-		return updatedOn;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdatedOn(Date updatedOn) {
-		this.updatedOn = updatedOn;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
-	public Integer getUpdatedBy() {
-		return updatedBy;
+	public Integer getUpdateUser() {
+		return updateUser;
 	}
 
-	public void setUpdatedBy(Integer updatedBy) {
-		this.updatedBy = updatedBy;
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
 	}
 
 	public String getResidentGeoCode() {

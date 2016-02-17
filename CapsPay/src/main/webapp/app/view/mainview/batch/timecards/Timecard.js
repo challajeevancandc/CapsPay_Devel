@@ -210,6 +210,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'firstName'
+		} , {
+			text : 'SSN',
+			minWidth : 100,
+			flex : 1,
+			dataIndex : 'ssn'
 		}, {
 			text : 'Pay Freq',
 			minWidth : 100,

@@ -12,7 +12,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private Integer projectEmployeeId;
 	private Integer clientId;
 	private Integer projectId;
-	private Integer employeeId;
+	private Integer clientEmployeeId;
 	private Integer contractId;
 	private Integer contractUnionId;
 	private Integer contractUnionScheduleId;
@@ -116,12 +116,12 @@ public class ProjectEmployeeDto implements Serializable {
 		this.projectId = projectId;
 	}
 
-	public Integer getEmployeeId() {
-		return employeeId;
+	public Integer getClientEmployeeId() {
+		return clientEmployeeId;
 	}
 
-	public void setEmployeeId(Integer employeeId) {
-		this.employeeId = employeeId;
+	public void setClientEmployeeId(Integer clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
 	}
 
 	public Integer getContractId() {

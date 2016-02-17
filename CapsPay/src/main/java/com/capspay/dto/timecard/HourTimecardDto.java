@@ -28,7 +28,7 @@ public class HourTimecardDto implements Serializable {
 	// From ClProject
 	private String projectName;
 	// From EmProjectEmployee
-	private Integer employeeId;
+	private Integer clientEmployeeId;
 	private String contractName;
 	private Integer contractId;
 	private Integer contractUnionId;
@@ -56,6 +56,7 @@ public class HourTimecardDto implements Serializable {
 	private Integer locationId;
 	// From AxUnionLocal
 	private String unionId;
+	private Integer unionLocalId;
 	// Coalesce From TimeCardHeader - EmScheduleOccupation
 	private Integer contractUnionScheduleOccupationId;
 	private String occupationCode;
@@ -71,7 +72,6 @@ public class HourTimecardDto implements Serializable {
 	private Integer clientProductionJobNumberId;
 	private String productionJobNumber;
 	private String batchStatus;
-
 	// EOR Employee
 	private Integer isCwftExempt;
 	private Integer isCfwtExemptForBatch;
@@ -79,7 +79,7 @@ public class HourTimecardDto implements Serializable {
 	private Integer isSickTimeAccrualForProject;
 	private Integer isVacationAccrual;
 	private Integer updateCount;
-	private String updateUser;
+	private Integer updateUser;
 	private String expenseLocation;
 	private Integer projectLocationId;
 	private String contractType;
@@ -106,12 +106,54 @@ public class HourTimecardDto implements Serializable {
 	private Integer workZoneId;
 	private Integer workStatusId;
 	private Integer deleted;
+	private Integer priorPeriodWorkDays;
+	private Integer isNoPension;
+	private Long timecardHeaderAdjustedFromId;
+	private Integer timecardTypeId;
 	
+	//TCH 
+	private Integer paySheetId;
+	private Integer calcError;
+	private String startOfWeek;
+	private Integer createdBy;
+	private Integer occupationId;
+	private String rateUnit;
+	private Integer isOverrideConsecDays;
+	private BigDecimal guaranteeHours;
+	private Integer guaranteeDays;
+	private BigDecimal minCallHours;
+	private Integer isPayoutHoliday;
+	private Integer isPayoutVacation;
+	private Integer isPayoutOtOnly;
+	private Integer isPayoutStOnly;
+	private BigDecimal totalGross;
+	private BigDecimal totalExpenses;
+	private BigDecimal totalOtherPay;
+	private BigDecimal estimatedGross;
+	private String payFrequency;
+	private String voucherNumber;
+	private Integer isNewCommercial;
+	private Integer hireLocationId;
+	private Integer isAllowPartialWorkWeek;
+	private Integer isDeductionCalculated;
+	private Integer isFringesCalculated;
+	private String residentGeoCode;
+	private Integer workPeriodD;
+	private Integer workPeriodW;
+	private Integer workPeriodBW;
+	private Integer workPeriodSM;
+	private Integer workPeriodM;
+	private Integer workPeriodQ;
+	private Integer workPeriodSA;
+	private Integer workPeriodA;
+	private Integer isFlagged;
+	private Integer isCfwtExempt;
+	private Integer isSickTimeAccrualForBatch;
+	private Integer prevTypeCardTypeId;
+	private Integer projectEmployeeOccupationId;
 
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
-
-	
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -210,13 +252,12 @@ public class HourTimecardDto implements Serializable {
 		this.projectName = projectName;
 	}
 
-	
-	public Integer getEmployeeId() {
-		return employeeId;
+	public Integer getClientEmployeeId() {
+		return clientEmployeeId;
 	}
 
-	public void setEmployeeId(Integer employeeId) {
-		this.employeeId = employeeId;
+	public void setClientEmployeeId(Integer clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
 	}
 
 	public String getContractName() {
@@ -379,6 +420,14 @@ public class HourTimecardDto implements Serializable {
 		this.unionId = unionId;
 	}
 
+	public Integer getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(Integer unionLocalId) {
+		this.unionLocalId = unionLocalId;
+	}
+
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
@@ -507,11 +556,11 @@ public class HourTimecardDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public String getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(String updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -723,6 +772,38 @@ public class HourTimecardDto implements Serializable {
 		this.deleted = deleted;
 	}
 
+	public Integer getPriorPeriodWorkDays() {
+		return priorPeriodWorkDays;
+	}
+
+	public void setPriorPeriodWorkDays(Integer priorPeriodWorkDays) {
+		this.priorPeriodWorkDays = priorPeriodWorkDays;
+	}
+
+	public Integer getIsNoPension() {
+		return isNoPension;
+	}
+
+	public void setIsNoPension(Integer isNoPension) {
+		this.isNoPension = isNoPension;
+	}
+
+	public Long getTimecardHeaderAdjustedFromId() {
+		return timecardHeaderAdjustedFromId;
+	}
+
+	public void setTimecardHeaderAdjustedFromId(Long timecardHeaderAdjustedFromId) {
+		this.timecardHeaderAdjustedFromId = timecardHeaderAdjustedFromId;
+	}
+
+	public Integer getTimecardTypeId() {
+		return timecardTypeId;
+	}
+
+	public void setTimecardTypeId(Integer timecardTypeId) {
+		this.timecardTypeId = timecardTypeId;
+	}
+
 	public List<HourTimecardGrossDto> getHourTimecardGrossList() {
 		return hourTimecardGrossList;
 	}
@@ -731,4 +812,315 @@ public class HourTimecardDto implements Serializable {
 		this.hourTimecardGrossList = hourTimecardGrossList;
 	}
 
+	public Integer getPaySheetId() {
+		return paySheetId;
+	}
+
+	public void setPaySheetId(Integer paySheetId) {
+		this.paySheetId = paySheetId;
+	}
+
+	public Integer getCalcError() {
+		return calcError;
+	}
+
+	public void setCalcError(Integer calcError) {
+		this.calcError = calcError;
+	}
+
+	public String getStartOfWeek() {
+		return startOfWeek;
+	}
+
+	public void setStartOfWeek(String startOfWeek) {
+		this.startOfWeek = startOfWeek;
+	}
+
+	public Integer getCreatedBy() {
+		return createdBy;
+	}
+
+	public void setCreatedBy(Integer createdBy) {
+		this.createdBy = createdBy;
+	}
+
+	public Integer getOccupationId() {
+		return occupationId;
+	}
+
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
+	}
+
+	public String getRateUnit() {
+		return rateUnit;
+	}
+
+	public void setRateUnit(String rateUnit) {
+		this.rateUnit = rateUnit;
+	}
+
+	public Integer getIsOverrideConsecDays() {
+		return isOverrideConsecDays;
+	}
+
+	public void setIsOverrideConsecDays(Integer isOverrideConsecDays) {
+		this.isOverrideConsecDays = isOverrideConsecDays;
+	}
+
+	public BigDecimal getGuaranteeHours() {
+		return guaranteeHours;
+	}
+
+	public void setGuaranteeHours(BigDecimal guaranteeHours) {
+		this.guaranteeHours = guaranteeHours;
+	}
+
+	public Integer getGuaranteeDays() {
+		return guaranteeDays;
+	}
+
+	public void setGuaranteeDays(Integer guaranteeDays) {
+		this.guaranteeDays = guaranteeDays;
+	}
+
+	public BigDecimal getMinCallHours() {
+		return minCallHours;
+	}
+
+	public void setMinCallHours(BigDecimal minCallHours) {
+		this.minCallHours = minCallHours;
+	}
+
+	public Integer getIsPayoutHoliday() {
+		return isPayoutHoliday;
+	}
+
+	public void setIsPayoutHoliday(Integer isPayoutHoliday) {
+		this.isPayoutHoliday = isPayoutHoliday;
+	}
+
+	public Integer getIsPayoutVacation() {
+		return isPayoutVacation;
+	}
+
+	public void setIsPayoutVacation(Integer isPayoutVacation) {
+		this.isPayoutVacation = isPayoutVacation;
+	}
+
+	public Integer getIsPayoutOtOnly() {
+		return isPayoutOtOnly;
+	}
+
+	public void setIsPayoutOtOnly(Integer isPayoutOtOnly) {
+		this.isPayoutOtOnly = isPayoutOtOnly;
+	}
+
+	public Integer getIsPayoutStOnly() {
+		return isPayoutStOnly;
+	}
+
+	public void setIsPayoutStOnly(Integer isPayoutStOnly) {
+		this.isPayoutStOnly = isPayoutStOnly;
+	}
+
+	public BigDecimal getTotalGross() {
+		return totalGross;
+	}
+
+	public void setTotalGross(BigDecimal totalGross) {
+		this.totalGross = totalGross;
+	}
+
+	public BigDecimal getTotalExpenses() {
+		return totalExpenses;
+	}
+
+	public void setTotalExpenses(BigDecimal totalExpenses) {
+		this.totalExpenses = totalExpenses;
+	}
+
+	public BigDecimal getTotalOtherPay() {
+		return totalOtherPay;
+	}
+
+	public void setTotalOtherPay(BigDecimal totalOtherPay) {
+		this.totalOtherPay = totalOtherPay;
+	}
+
+	public BigDecimal getEstimatedGross() {
+		return estimatedGross;
+	}
+
+	public void setEstimatedGross(BigDecimal estimatedGross) {
+		this.estimatedGross = estimatedGross;
+	}
+
+	public String getPayFrequency() {
+		return payFrequency;
+	}
+
+	public void setPayFrequency(String payFrequency) {
+		this.payFrequency = payFrequency;
+	}
+
+	public String getVoucherNumber() {
+		return voucherNumber;
+	}
+
+	public void setVoucherNumber(String voucherNumber) {
+		this.voucherNumber = voucherNumber;
+	}
+
+	public Integer getIsNewCommercial() {
+		return isNewCommercial;
+	}
+
+	public void setIsNewCommercial(Integer isNewCommercial) {
+		this.isNewCommercial = isNewCommercial;
+	}
+
+	public Integer getHireLocationId() {
+		return hireLocationId;
+	}
+
+	public void setHireLocationId(Integer hireLocationId) {
+		this.hireLocationId = hireLocationId;
+	}
+
+	public Integer getIsAllowPartialWorkWeek() {
+		return isAllowPartialWorkWeek;
+	}
+
+	public void setIsAllowPartialWorkWeek(Integer isAllowPartialWorkWeek) {
+		this.isAllowPartialWorkWeek = isAllowPartialWorkWeek;
+	}
+
+	public Integer getIsDeductionCalculated() {
+		return isDeductionCalculated;
+	}
+
+	public void setIsDeductionCalculated(Integer isDeductionCalculated) {
+		this.isDeductionCalculated = isDeductionCalculated;
+	}
+
+	public Integer getIsFringesCalculated() {
+		return isFringesCalculated;
+	}
+
+	public void setIsFringesCalculated(Integer isFringesCalculated) {
+		this.isFringesCalculated = isFringesCalculated;
+	}
+
+	public String getResidentGeoCode() {
+		return residentGeoCode;
+	}
+
+	public void setResidentGeoCode(String residentGeoCode) {
+		this.residentGeoCode = residentGeoCode;
+	}
+
+	public Integer getWorkPeriodD() {
+		return workPeriodD;
+	}
+
+	public void setWorkPeriodD(Integer workPeriodD) {
+		this.workPeriodD = workPeriodD;
+	}
+
+	public Integer getWorkPeriodW() {
+		return workPeriodW;
+	}
+
+	public void setWorkPeriodW(Integer workPeriodW) {
+		this.workPeriodW = workPeriodW;
+	}
+
+	public Integer getWorkPeriodBW() {
+		return workPeriodBW;
+	}
+
+	public void setWorkPeriodBW(Integer workPeriodBW) {
+		this.workPeriodBW = workPeriodBW;
+	}
+
+	public Integer getWorkPeriodSM() {
+		return workPeriodSM;
+	}
+
+	public void setWorkPeriodSM(Integer workPeriodSM) {
+		this.workPeriodSM = workPeriodSM;
+	}
+
+	public Integer getWorkPeriodM() {
+		return workPeriodM;
+	}
+
+	public void setWorkPeriodM(Integer workPeriodM) {
+		this.workPeriodM = workPeriodM;
+	}
+
+	public Integer getWorkPeriodQ() {
+		return workPeriodQ;
+	}
+
+	public void setWorkPeriodQ(Integer workPeriodQ) {
+		this.workPeriodQ = workPeriodQ;
+	}
+
+	public Integer getWorkPeriodSA() {
+		return workPeriodSA;
+	}
+
+	public void setWorkPeriodSA(Integer workPeriodSA) {
+		this.workPeriodSA = workPeriodSA;
+	}
+
+	public Integer getWorkPeriodA() {
+		return workPeriodA;
+	}
+
+	public void setWorkPeriodA(Integer workPeriodA) {
+		this.workPeriodA = workPeriodA;
+	}
+
+	public Integer getIsFlagged() {
+		return isFlagged;
+	}
+
+	public void setIsFlagged(Integer isFlagged) {
+		this.isFlagged = isFlagged;
+	}
+
+	public Integer getIsCfwtExempt() {
+		return isCfwtExempt;
+	}
+
+	public void setIsCfwtExempt(Integer isCfwtExempt) {
+		this.isCfwtExempt = isCfwtExempt;
+	}
+
+	public Integer getIsSickTimeAccrualForBatch() {
+		return isSickTimeAccrualForBatch;
+	}
+
+	public void setIsSickTimeAccrualForBatch(Integer isSickTimeAccrualForBatch) {
+		this.isSickTimeAccrualForBatch = isSickTimeAccrualForBatch;
+	}
+
+	public Integer getPrevTypeCardTypeId() {
+		return prevTypeCardTypeId;
+	}
+
+	public void setPrevTypeCardTypeId(Integer prevTypeCardTypeId) {
+		this.prevTypeCardTypeId = prevTypeCardTypeId;
+	}
+
+	public Integer getProjectEmployeeOccupationId() {
+		return projectEmployeeOccupationId;
+	}
+
+	public void setProjectEmployeeOccupationId(Integer projectEmployeeOccupationId) {
+		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
+	}
 }

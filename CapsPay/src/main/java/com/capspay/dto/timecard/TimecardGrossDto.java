@@ -8,114 +8,71 @@ public class TimecardGrossDto implements Serializable {
 
 	private static final long serialVersionUID = 519128516820077602L;
 
+	private Long timecardGrossId;
 	private Long timecardDayId;
-
 	private Long timecardHeaderId;
-
 	private String payTypeCode;
-
 	private String payType;
-
 	private Integer mp1Units;
-
 	private Integer mp2Units;
-
 	private Integer isForce;
-
 	private BigDecimal calcPayRate;
-
 	private BigDecimal multiplier;
-
 	private BigDecimal hours;
-
 	private BigDecimal gross;
-
 	private Integer isActualWork;
-
 	private Integer isPensionable;
-
 	private Integer isCompable;
-
 	private Integer isBillable;
-
 	private Integer isHolidayable;
-
 	private Integer isVacationable;
-
 	private Integer isTaxable;
-
 	private BigDecimal pensionHours;
-
 	private Integer isFromCalculation;
-
 	private Integer scheduleOccupationId;
-
 	private Integer tcFringePayoutId;
-
 	// HNW = Holiday Not worked
 	private Integer tcTimecardDayHnwPayoutId;
-
 	private Integer deleted;
-
-	private Integer updatedCount;
-
-	private Date updatedOn;
-
+	private Integer updateCount;
+	private Date updateOn;
 	private String updatedBy;
-
 	private String tk1Value;
-
 	private String tk2Value;
-
 	private String tk3Value;
-
 	private String tk4Value;
-
 	private String tk5Value;
-
 	private String tk6Value;
-
 	private String tk7Value;
-
 	private String tk8Value;
-
 	private String tk9Value;
-
 	private String tk10Value;
-	
 	private BigDecimal hourlyScaleRate;
-	
 	private BigDecimal benefitHourlyScaleRate;
-	
 	private Integer payTypeId;
-	
 	private BigDecimal scale;
-	
 	private String jobGl;
-	
 	private String projectGl;
-	
 	private String workDivision;
-	
 	private String workDepartment;
-	
 	private Integer isHideRate;
-	
 	private Integer isOverrideSickTimeHours;
-	
 	private BigDecimal sickTimeHours;
-	
 	private Integer isOverridePayAmount;
-	
 	private Integer workState;
-	
 	private BigDecimal actualWorkHours;
-	
 	private Integer sortOrder;
-	
 	private Integer isMultiple;
-	
 	private Integer isUsage;
+
+	
+	public Long getTimecardGrossId() {
+		return timecardGrossId;
+	}
+
+	public void setTimecardGrossId(Long timecardGrossId) {
+		this.timecardGrossId = timecardGrossId;
+	}
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -309,20 +266,20 @@ public class TimecardGrossDto implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public Integer getUpdatedCount() {
-		return updatedCount;
+	public Integer getUpdateCount() {
+		return updateCount;
 	}
 
-	public void setUpdatedCount(Integer updatedCount) {
-		this.updatedCount = updatedCount;
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
 	}
 
-	public Date getUpdatedOn() {
-		return updatedOn;
+	public Date getUpdateOn() {
+		return updateOn;
 	}
 
-	public void setUpdatedOn(Date updatedOn) {
-		this.updatedOn = updatedOn;
+	public void setUpdateOn(Date updateOn) {
+		this.updateOn = updateOn;
 	}
 
 	public String getUpdatedBy() {
