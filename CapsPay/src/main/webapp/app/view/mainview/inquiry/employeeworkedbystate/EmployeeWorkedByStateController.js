@@ -56,8 +56,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		var me = this;
 		var currentForm = me.lookupReference('empWorkedByStateForm').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-/*		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
-		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();*/
 		var employeeWorkedByStateListStore = me.getStore('employeeWorkedByStateList');
 		if (eorId > 0 ){
 			employeeWorkedByStateListStore.getProxy().setExtraParams({

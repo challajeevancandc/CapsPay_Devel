@@ -152,16 +152,13 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 		var me = this;
 		var currentForm = me.lookupReference('batchsearchForm').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
-		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 		var batchInquiryListStore = me.getStore('batchInquiryList');
-		if (eorId > 0 /*&& ((clienHeaderId != null && clienHeaderId > 0)) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)*/) {
+		if (eorId > 0) {
 			
-			//preInvoiceGroupListStore.getProxy().jsonData = true;
 			batchInquiryListStore.getProxy().setExtraParams({
 								'batchId' : currentForm.batchId > 0 ? currentForm.batchId : null,
-								'clientId' : currentForm.clientId ? currentForm.clientId : clienHeaderId,
-								'projectId' : currentForm.projectId ? currentForm.projectId : projectHeaderId,
+								'clientId' : currentForm.clientId ? currentForm.clientId : null,
+								'projectId' : currentForm.projectId ? currentForm.projectId : null,
 								'batchStatus' : currentForm.status ? currentForm.status : null,
 								'invoiceNumber' : currentForm.invoiceNumber,
 								'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId,
