@@ -77,7 +77,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailFor
 			hideTrigger : true,
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
-			maxLength : 2,
+			maxLength : 1,
 			allowBlank : false,
 			maxWidth : 50,
 			width : '30%'

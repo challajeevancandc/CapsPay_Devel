@@ -21,7 +21,7 @@
 	        COALESCE(t1.invoice_copies, t2.invoice_copies) AS invoiceCopies,
 	        COALESCE(t1.is_batch_copies, t2.is_batch_copies) AS batchCopies,
 	        COALESCE(t1.report_order, t2.report_order) AS reportOrder,
-	        COALESCE(t1.is_break_cost_code, t2.is_break_cost_code) AS isBreakCostCode,
+	        COALESCE(t1.is_break_cost_code, t2.is_break_cost_code) AS isBreakOnCostCode,
 	        t1.updated_on AS updateDatetime,
 	        COALESCE(t1.is_deleted, 0) AS deleted,
 	        COALESCE(t1.update_count, 0) AS updateCount,
@@ -40,7 +40,7 @@
 	                                                              AND t1.report_group_id = t2.report_group_id
 	                                                              AND t1.report_id = t2.report_id
 	                                                              AND t1.is_deleted = 0
-	        LEFT OUTER JOIN CapsPay.sys_security_user t4 ON t1.updated_by = t4.updated_by
+	        LEFT OUTER JOIN CapsPay.sys_security_user t4 ON t1.updated_by = t4.security_user_id
 	WHERE   pr.project_id = #{projectId}
 	        AND pr.is_deleted = 0
 	ORDER BY COALESCE(t1.report_order, t2.report_order),
