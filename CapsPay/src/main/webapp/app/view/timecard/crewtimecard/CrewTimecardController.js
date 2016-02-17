@@ -250,8 +250,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							me.lookupReference('snowColumn').setHidden(true);
 							me.lookupReference('wigColumn').setHidden(true);
 							me.lookupReference('makeUpColumn').setHidden(true);
-							me.lookupReference('isBumpColumn').setHidden(true);
-							me.lookupReference('isAllowanceColumn').setHidden(true);
+							me.lookupReference('bumpColumn').setHidden(true);
+							me.lookupReference('allowanceColumn').setHidden(true);
 							me.lookupReference('sagStuntAdjustmentColumn').setHidden(true);
 							me.lookupReference('otherAdjustmentColumn').setHidden(true);
 							me.lookupReference('scaleRateColumn').setHidden(true);
@@ -386,65 +386,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						//load default combos
 						Helper.setClientId(Helper.getCurrentClientData().clientId);
 						//load work location combo
-						var workLocationStore = me.getStore('workLocationComboList');
-						workLocationStore.getProxy().setExtraParams({
-							'projectId' : Helper.getProjectId(),//Helper.getProjectId(),
-							'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0 // that is based upon external user
-						});
-						workLocationStore.load(function(records, operation, success){
-							if(success) {
-								if(workLocationStore.getCount() == 1) {
-									var selectedRecord = workLocationStore.getAt(0);
-									var workLocationCombo = me.lookupReference('workLocationCombo');
-									workLocationCombo.select(selectedRecord);
-									workLocationCombo.fireEvent('select',workLocationCombo,selectedRecord);
-								}
-							}
-						});
+						me.loadWorkLocations();
 						// load client production job number combo
-						var clientProdJobNumberStore = me.getStore('clientProductionJobNumberComboList');
-						clientProdJobNumberStore.getProxy().setExtraParams({
-							'clientId' : Helper.getClientId(),
-							'projectId' :  Helper.getProjectId(),
-							'batchId' : Helper.getBatchId()
-						});
-						clientProdJobNumberStore.load();
-						
-						/*//load union local combo
-						var unionLocalStore = me.getStore('unionLocalComboList');
-						unionLocalStore.getProxy().setExtraParams({
-							'clientId' : Helper.getClientId(),
-							'projectId' : Helper.getProjectId(),
-							'locationId' : 69, // batch location id,
-							'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
-							'isHRCSchedules' : 0
-						});
-						unionLocalStore.load();
-						
-						//load job titles
-						var jobTitleStore = me.getStore('jobTitleComboList');
-						jobTitleStore.getProxy().setExtraParams({
-							'clientId' : Helper.getClientId(),
-							'projectId' : Helper.getProjectId(),
-							'locationId' : 69, // batch location id,
-							'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
-							'unionId' : '600',// get union id based upon
-							'isHRCSchedules' : 0
-						});
-						jobTitleStore.load();
-						
-						
-						//load hirelocation combo
-						var hireLocationStore = me.getStore('hireLocationComboList');
-						hireLocationStore.getProxy().setExtraParams({
-							'clientId' : Helper.getClientId(),
-							'projectId' : Helper.getProjectId(),
-							'locationId' : 69, // batch location id,
-							'unionId' : '600'// get union id based upon
-						});
-						hireLocationStore.load();*/
-						
+						me.loadClientProdJobNumbers();
+						//set tracking key column in timecard day grid
+						me.setTrackingKeysColumn();
 					},
+										
 					loadWorkZones : function(unionId) {
 						var me = this;
 						var workZoneStore = me.getStore('workZoneComboList');
@@ -470,7 +418,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							'projectId' : Helper.getProjectId(),//Helper.getProjectId(),
 							'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0 // that is based upon external user
 						});
-						workLocationStore.load();
+						workLocationStore.load(function(records, operation, success){
+							if(success) {
+								if(workLocationStore.getCount() == 1) {
+									var selectedRecord = workLocationStore.getAt(0);
+									var workLocationCombo = me.lookupReference('workLocationCombo');
+									workLocationCombo.select(selectedRecord);
+									workLocationCombo.fireEvent('select',workLocationCombo,selectedRecord);
+								}
+							}
+						});
 					},
 					
 					loadClientProdJobNumbers : function () {
@@ -965,12 +922,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						if(timecardHeaderRecord.get('clientType') == "VENUE") {
 							if(timecardHeaderRecord.get('isVenueMaintCostcodeTime') == 1) {
 								me.lookupReference('venueMaintenanceButton').setText(timecardHeaderRecord.get('venueMaintCostcodeValue'));
-								me.lookupReference('venueHighMaintenanceColumn').setHeader("High " + timecardHeaderRecord.get('venueMaintCostcodeValue') + " Hours");
-								me.lookupReference('venueConstructMaintenanceColumn').setHeader("Construction " + timecardHeaderRecord.get('venueMaintCostcodeValue'));
-								me.lookupReference('venueRiggingMaintenanceColumn').setHeader("Rigging " + timecardHeaderRecord.get('venueMaintCostcodeValue'));
-								me.lookupReference('venueBaseMaintenance100Column').setHeader("Base " + timecardHeaderRecord.get('venueMaintCostcodeValue') + "1X Hours");
-								me.lookupReference('venueBaseMaintenance150Column').setHeader("Base " + timecardHeaderRecord.get('venueMaintCostcodeValue') + "1.5X Hours");
-								me.lookupReference('venueBaseMaintenance200Column').setHeader("Base " + timecardHeaderRecord.get('venueMaintCostcodeValue')+ "2X Hours");
+								me.lookupReference('venueHighMaintenanceColumn').setText("High " + timecardHeaderRecord.get('venueMaintCostcodeValue') + " Hours");
+								me.lookupReference('venueConstructMaintenanceColumn').setText("Construction " + timecardHeaderRecord.get('venueMaintCostcodeValue'));
+								me.lookupReference('venueRiggingMaintenanceColumn').setText("Rigging " + timecardHeaderRecord.get('venueMaintCostcodeValue'));
+								me.lookupReference('venueBaseMaintenance100Column').setText("Base " + timecardHeaderRecord.get('venueMaintCostcodeValue') + "1X Hours");
+								me.lookupReference('venueBaseMaintenance150Column').setText("Base " + timecardHeaderRecord.get('venueMaintCostcodeValue') + "1.5X Hours");
+								me.lookupReference('venueBaseMaintenance200Column').setText("Base " + timecardHeaderRecord.get('venueMaintCostcodeValue')+ "2X Hours");
 								me.lookupReference('venueMaintenanceButton').show();
 							} else {
 								me.lookupReference('venueMaintenanceButton').hide();
@@ -1590,24 +1547,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						me.lookupReference('job200Column').setHidden(pressed);
 					},
 					
-					showHideTrackingKeysColumns : function (btn, pressed) {
+					setTrackingKeysColumn : function() {
 						var me = this;
-						if(pressed) {
-							var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+						var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+						if(trackingKeyRecord != undefined) {
 							if(trackingKeyRecord.tk1Allow == 1) {
-								me.lookupReference('tk1Column').setHeader(trackingKeyRecord.tk1Name);
+								me.lookupReference('tk1Column').setText(trackingKeyRecord.tk1Name);
 								me.lookupReference('tk1Column').show();
 							} else {
 								me.lookupReference('tk1Column').hide();
 							}
 							if(trackingKeyRecord.tk2Allow == 1) {
-								me.lookupReference('tk2Column').setHeader(trackingKeyRecord.tk2Name);
+								me.lookupReference('tk2Column').setText(trackingKeyRecord.tk2Name);
 								me.lookupReference('tk2Column').show();
 							} else {
 								me.lookupReference('tk2Column').hide();
 							}
 							if(trackingKeyRecord.tk3Allow == 1) {
-								me.lookupReference('tk3Column').setHeader(trackingKeyRecord.tk3Name);
+								me.lookupReference('tk3Column').setText(trackingKeyRecord.tk3Name);
 								me.lookupReference('tk3Column').show();
 							} else {
 								me.lookupReference('tk3Column').hide();
@@ -1654,6 +1611,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							} else {
 								me.lookupReference('tk10Column').hide();
 							}
+						}
+					},
+					
+					showHideTrackingKeysColumns : function (btn, pressed) {
+						var me = this;
+						if(pressed) {
+							me.setTrackingKeysColumn();
 						} else {
 							me.lookupReference('tk1Column').hide();
 							me.lookupReference('tk2Column').hide();
