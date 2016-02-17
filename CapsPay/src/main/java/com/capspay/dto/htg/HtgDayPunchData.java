@@ -11,11 +11,11 @@ public class HtgDayPunchData implements Serializable {
 
 	private String punchType;
 
-	private Integer isActualWork;
+	private int isActualWork;
 
-	private Integer isTravel;
+	private int isTravel;
 
-	private Integer isGuaranteedWork;
+	private int isGuaranteedWork;
 
 	private BigDecimal startTime;
 
@@ -25,11 +25,13 @@ public class HtgDayPunchData implements Serializable {
 
 	private BigDecimal multiplier;
 	
-	private Integer isOnGoldTime;
+	private int isOnGoldTime;
 	
-	private Integer isCalculated;
+	private int isCalculated;
 	
-	private Integer isWorkOnGoldTime;
+	private int isWorkOnGoldTime;
+	
+	private int isLongMeal;
 
 	public BigDecimal getPunchTime() {
 		return punchTime;
@@ -47,27 +49,27 @@ public class HtgDayPunchData implements Serializable {
 		this.punchType = punchType;
 	}
 
-	public Integer getIsActualWork() {
+	public int getIsActualWork() {
 		return isActualWork;
 	}
 
-	public void setIsActualWork(Integer isActualWork) {
+	public void setIsActualWork(int isActualWork) {
 		this.isActualWork = isActualWork;
 	}
 
-	public Integer getIsTravel() {
+	public int getIsTravel() {
 		return isTravel;
 	}
 
-	public void setIsTravel(Integer isTravel) {
+	public void setIsTravel(int isTravel) {
 		this.isTravel = isTravel;
 	}
 
-	public Integer getIsGuaranteedWork() {
+	public int getIsGuaranteedWork() {
 		return isGuaranteedWork;
 	}
 
-	public void setIsGuaranteedWork(Integer isGuaranteedWork) {
+	public void setIsGuaranteedWork(int isGuaranteedWork) {
 		this.isGuaranteedWork = isGuaranteedWork;
 	}
 
@@ -103,28 +105,36 @@ public class HtgDayPunchData implements Serializable {
 		this.multiplier = multiplier;
 	}
 
-	public Integer getIsOnGoldTime() {
+	public int getIsOnGoldTime() {
 		return isOnGoldTime;
 	}
 
-	public void setIsOnGoldTime(Integer isOnGoldTime) {
+	public void setIsOnGoldTime(int isOnGoldTime) {
 		this.isOnGoldTime = isOnGoldTime;
 	}
 
-	public Integer getIsCalculated() {
+	public int getIsCalculated() {
 		return isCalculated;
 	}
 
-	public void setIsCalculated(Integer isCalculated) {
+	public void setIsCalculated(int isCalculated) {
 		this.isCalculated = isCalculated;
 	}
 
-	public Integer getIsWorkOnGoldTime() {
+	public int getIsWorkOnGoldTime() {
 		return isWorkOnGoldTime;
 	}
 
-	public void setIsWorkOnGoldTime(Integer isWorkOnGoldTime) {
+	public void setIsWorkOnGoldTime(int isWorkOnGoldTime) {
 		this.isWorkOnGoldTime = isWorkOnGoldTime;
+	}
+
+	public int getIsLongMeal() {
+		return isLongMeal;
+	}
+
+	public void setIsLongMeal(int isLongMeal) {
+		this.isLongMeal = isLongMeal;
 	}
 
 }

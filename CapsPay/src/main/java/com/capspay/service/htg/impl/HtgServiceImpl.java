@@ -117,6 +117,41 @@ public class HtgServiceImpl // implements HtgService
 			
 			// Calculate punch time, type of punch and total worked hours & apply Rest Violation rule
 			actualPunchList = calculatePunchTime(timecardDay, crewTimeCardHtgDetails, otRule, mpRule);
+			
+			BigDecimal extraMealHours = ZERO;
+			// Check for meal length. Drop extra meals if possible.
+			for (int i = 0; i < modifiedPunchList.size(); i++) {
+				HtgDayPunchData htgDayPunchData = modifiedPunchList.get(i);
+				if (PUNCH_TYPE_MEAL.equalsIgnoreCase(htgDayPunchData.getPunchType())) {
+					if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMinimum()) < 0) {
+						// If meal taken is less than allowed minimum length of meal. then ignore this meal
+						htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
+						
+					} else if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMaximum()) > 0) {
+						// If meal taken is greater than allowed minimum length of meal. then correct the meal hours, rest will become the work hours
+						extraMealHours = htgDayPunchData.getPunchTime().subtract(mpRule.getMealLengthMaximum());
+						
+						htgDayPunchData.setPunchTime(mpRule.getMealLengthMaximum());
+						htgDayPunchData.setEndTime(htgDayPunchData.getEndTime().subtract(mpRule.getMealLengthMaximum()));
+						
+						HtgDayPunchData longMeal = new HtgDayPunchData();
+						
+						longMeal.setStartTime(htgDayPunchData.getEndTime());
+						longMeal.setEndTime(longMeal.getStartTime().add(extraMealHours));
+						longMeal.setPunchTime(extraMealHours);
+						longMeal.setIsActualWork(0);
+						longMeal.setIsLongMeal(1);
+						longMeal.setPunchType(PUNCH_TYPE_WORK);
+						modifiedPunchList.add(i++, longMeal);
+						
+						crewTimeCardHtgDetails.setWorkedHours(crewTimeCardHtgDetails.getWorkedHours().add(extraMealHours));
+						crewTimeCardHtgDetails.setTotalHours(crewTimeCardHtgDetails.getTotalHours().add(extraMealHours));
+						crewTimeCardHtgDetails.setTotalMealHours(crewTimeCardHtgDetails.getTotalMealHours().subtract(extraMealHours));
+					}
+				}
+			}
+			
+			
 		} 
 		
 		// Calculate hourly pay rate if rate unit is Day/Week
@@ -172,12 +207,12 @@ public class HtgServiceImpl // implements HtgService
 		if (mpRule != null && (crewTimeCardHtgDetails.getIsOnCallIndicator() == 0 || crewTimeCardHtgDetails.getIsOnCallPaySameAsNonExempt() == 1 || crewTimeCardHtgDetails.getIsOnCallPayMp() == 1)
 				&& crewTimeCardHtgDetails.getIsBatchWaiveMp() == 0 && TC_STATUS_WORK.equals(timecardDay.getWorkStatus()) 
 				&& !("VACATION".equalsIgnoreCase(timecardDay.getWorkStatusDesc())  || "SICK PAY".equalsIgnoreCase(timecardDay.getWorkStatusDesc()))) {
-			applyMealPenaltyRule(mpRule, modifiedPunchList, timecardDay);
+			applyMealPenaltyRule(mpRule, modifiedPunchList, timecardDay, crewTimeCardHtgDetails);
 		}
 		
 		// TODO: 14718 - Verify functionality
 		
-		if (npRule != null  && (crewTimeCardHtgDetails.getIsOnCallIndicator() == 0 || crewTimeCardHtgDetails.getIsOnCallPaySameAsNonExempt() == 1 || crewTimeCardHtgDetails.getIsOnCallPayNp() == 1)) {
+		if (npRule != null  && timecardDay.getTimeIn().compareTo(ZERO) == 0 && (crewTimeCardHtgDetails.getIsOnCallIndicator() == 0 || crewTimeCardHtgDetails.getIsOnCallPaySameAsNonExempt() == 1 || crewTimeCardHtgDetails.getIsOnCallPayNp() == 1)) {
 			applyNightPremiumRule(npRule, crewTimeCardHtgDetails, timecardDay, modifiedPunchList);
 		}
 	
@@ -186,16 +221,17 @@ public class HtgServiceImpl // implements HtgService
 	
 
 	// Based on rule set up, check meal penalties
-	private void applyMealPenaltyRule(HtgMpRule mpRule, List<HtgDayPunchData> dayPunchDataList, TimecardDayDto tcd) {
+	private void applyMealPenaltyRule(HtgMpRule mpRule, List<HtgDayPunchData> dayPunchDataList, TimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails) {
 		// Iterate each each punch data and check for meal penalties.
 		
 		BigDecimal hoursSincePriorMeal = ZERO, temp = ZERO;
 		int totalMeals = 0, mealsWithPenalties = 0;
 		HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(0);
+		int mealDetailIndex = 0;
 		
 		for (HtgDayPunchData punchData : dayPunchDataList) {
 			if (PUNCH_TYPE_WORK_MEAL.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_MEAL.equalsIgnoreCase(punchData.getPunchType())) {
-				int mealDetailIndex = 0;
+				
 				
 				if (totalMeals == 0 || mpRule.getIsMeal2SameAsMeal1() == 1) {
 					mealDetailIndex = 0;
@@ -274,11 +310,9 @@ public class HtgServiceImpl // implements HtgService
 				}
 			} else {
 				// Calculate hours before meal
-				
 				// TODO: Check the functionality of meal cancelled;
-				// TODO : check functionality of long meal
 				if ((punchData.getIsActualWork() == 1 || (punchData.getIsTravel() == 1 && mpRule.getPortalToPortal() == 1))
-						&& (punchData.getIsTravel() == 0 || mpRule.getPortalToPortal() == 1)) {
+						&& (punchData.getIsTravel() == 0 || mpRule.getPortalToPortal() == 1) && punchData.getIsLongMeal() == 0) {
 					
 					// Check time dis-missal
 					if (punchData.getEndTime().compareTo(tcd.getTimeOut()) == 0) {
@@ -323,7 +357,6 @@ public class HtgServiceImpl // implements HtgService
 					}
 					
 					// If wrap period
-					
 					if ((tcd.getIsApplyWrapPeriod() == 1 || tcd.getIsAutoApplyWrapGrace() == 1)
 							&& mpRule.getGracePeriod() > 0) {
 						temp = new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
@@ -343,8 +376,34 @@ public class HtgServiceImpl // implements HtgService
 			} else if (totalMeals > 0
 					&& tcd.getIsWaiveMp2() == 1
 					&& hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0
-					&& mealDetail.getElapsedMaxHours().compareTo(ZERO) > 0){
+					&& mealDetail.getElapsedMaxHours().compareTo(ZERO) > 0) {
 				
+				if ((tcd.getIsApplyWrapPeriod() == 1 || TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType())) && mpRule.getWrapGracePeriod() > 0) {
+					temp = new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+					temp = temp.add(mealDetail.getElapsedMaxHours());
+				} else {
+					temp = temp.add(mealDetail.getElapsedMaxHours());
+				}
+				
+				if (hoursSincePriorMeal.compareTo(temp) <= 0) {
+					// TODO : Check for supress mp logic
+					if (tcd.getIsApplyWrapPeriod() == 1) {
+						// TODO - Warning message -  Meal Penalties waived as within Wrap Period on #12554
+					}
+					return;
+				}
+				
+				// Check for French hours
+				
+				// TODO: Add French hour logic
+				
+				// TODO: Add walking meal functionality;
+				
+				if (mpRule.getIsMeal2SameAsMeal1() != 1) {
+					mealDetailIndex = 1;
+				}
+				
+				calcMealPenalties(mpRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties);
 			}
 		}
 	}
@@ -473,6 +532,19 @@ public class HtgServiceImpl // implements HtgService
 			}
 				
 		}
+		
+		if (!nightRates) {
+			for (HtgNpRuleDetail npDetail : npRule.getNpRuleDetailList()) {
+				if (npDetail.getWorkDayStartBegin().compareTo(ZERO) == 0 && npDetail.getWorkDayStartEnd().compareTo(ZERO) == 0) {
+					// No Meal penalties for this configuration
+					break;
+				}
+				//This is a "Night Premium" Rule, i.e. it only uses "Time Worked" 
+				calcNightPremium(npDetail, crewTimeCardHtgDetails, tcd, punchList);
+					
+			}
+		}
+		// TODO : Add functionality of #2026 in calling method
 	}
 	
 	private void calcNightPremium(HtgNpRuleDetail npDetail, CrewTimeCardHtgDetails crewTimeCardHtgDetails, TimecardDayDto tcd, List<HtgDayPunchData> punchList) {
@@ -962,6 +1034,10 @@ public class HtgServiceImpl // implements HtgService
 					}
 				} else {
 					// Meal
+					if (mpRule != null && htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMinimum()) < 0) {
+						
+					}
+					
 					htgDayPunchData.setIsCalculated(1);
 				}
 				
