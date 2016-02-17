@@ -197,6 +197,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		eorEmployeeWorkedSearchStore.getProxy().setExtraParams(params);
 		eorEmployeeWorkedSearchStore.load(function(records,operation,success) {
 			if (success) {
+				var selectedRecord = eorEmployeeWorkedSearchStore.getAt(0);
 				Ext.MessageBox.hide();
 				if (eorEmployeeWorkedSearchStore.getCount() == 0) {
 					eorEmployeeWorkedSearchWindow.destroy();
@@ -215,7 +216,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						Helper.showMessage('No Employee','No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
 					}
 				} else if(eorEmployeeWorkedSearchStore.getCount() == 1) {
-					var selectedRecord = eorEmployeeWorkedSearchStore.getAt(0);
 					var ssn = me.lookupReference('txtSSN').getValue();
 					ssn = ssn.replace(/-/g, "");
 					if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
@@ -232,15 +232,22 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						me.getEmployeeWorkedByStateList();
 					}
 				} else {
-					if(params.searchType == "SSN4LastName") {
-						eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
-						eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
-					} else if(params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
-						eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
+					var ssn = me.lookupReference('txtSSN').getValue();
+					ssn = ssn.replace(/-/g, "");
+					if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+						eorEmployeeWorkedSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+						eorEmployeeWorkedSearchViewController.lookupReference('txtSSN').setValue(ssn);
 					} else {
-						eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
-						eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
-					}
+						if(params.searchType == "SSN4LastName") {
+							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
+							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
+						} else if(params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
+							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
+						} else {
+							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
+							eorEmployeeWorkedSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
+						}
+					} 
 				}
 			}
 			

@@ -204,6 +204,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		eorEmployeeSearchStore.getProxy().setExtraParams(params);
 		eorEmployeeSearchStore.load(function(records,operation,success) {
 			if (success) {
+				var selectedRecord = eorEmployeeSearchStore.getAt(0);
 				Ext.MessageBox.hide();
 				if (eorEmployeeSearchStore.getCount() == 0) {
 					payrollEmployeeSearchWindow.destroy();
@@ -222,7 +223,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 						Helper.showMessage('No Employee','No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
 					}
 				} else if(eorEmployeeSearchStore.getCount() == 1) {
-					var selectedRecord = eorEmployeeSearchStore.getAt(0);
 					var ssn = me.lookupReference('txtSSN').getValue();
 					ssn = ssn.replace(/-/g, "");
 					if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
@@ -239,14 +239,21 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 						me.getPayrollHistory();
 					}
 				} else {
-					if(params.searchType == "SSN4LastName") {
-						payrollEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
-						payrollEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
-					} else if(params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
-						payrollEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
+					var ssn = me.lookupReference('txtSSN').getValue();
+					ssn = ssn.replace(/-/g, "");
+					if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+						payrollEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+						payrollEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
 					} else {
-						payrollEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
-						payrollEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
+						if(params.searchType == "SSN4LastName") {
+							payrollEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
+							payrollEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
+						} else if(params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
+							payrollEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
+						} else {
+							payrollEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
+							payrollEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
+						}
 					}
 				}
 			}

@@ -287,6 +287,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				name : 'batchId',
 				bind : {
 					store : '{batchComboList}'
+				},
+				listeners : {
+					select : 'onBatchSelect'
 				}
 			}, {
 				xtype : 'customtextfield',
