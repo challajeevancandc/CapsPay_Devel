@@ -3,6 +3,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="crewTimecardSqlMap">
+
+	<select id="getCrewTimecardHeaderDetail" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.CrewTimecardHeaderDto">
+		CapsPay.usp_htg_get_timecard_details_list #{timecardHeaderId}
+    </select>
+    
+    <select id="getCrewTimecardDayList" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TimecardDayDto">
+		CapsPay.usp_htg_get_time_card_day_list #{timecardHeaderId}
+    </select>
     
     <select id="getCrewTimecardDefaultsSettingBySsn" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimecardHeaderDto">
 		CapsPay.usp_get_timecard_header_details #{clientId},  #{projectId},  #{batchId}, #{eorId}, #{eorEmployeeId}, #{timecardHeaderId}, #{ssn} 
@@ -161,6 +169,8 @@
 		WHERE   pb.Is_Deleted = 0
 		        AND pb.Batch_Id = #{batchId};
     </select>
+    
+    
             
      <select id="getCrewTimecardFromBatch" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimecardDto">
      
