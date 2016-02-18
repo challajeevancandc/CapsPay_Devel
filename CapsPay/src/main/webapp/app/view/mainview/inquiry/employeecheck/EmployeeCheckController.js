@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			var checkStatus = 0;
 			var quarter = 0;
 			if (currentForm.checks == 'allChecks') {
-				checkStatus = null;
+				checkStatus = 'A';
 			} else if (currentForm.checks == 'activeChecks') {
 				checkStatus = 'C';
 			} else {
