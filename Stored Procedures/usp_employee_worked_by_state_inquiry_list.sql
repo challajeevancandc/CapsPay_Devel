@@ -101,7 +101,7 @@ AS
             SELECT ssn,
                    startofweek AS workStartDate,
                    endofweek AS workEndDate,
-                   1 + (DATEDIFF(Day, startofweek, endofweek)) AS workDays,
+                   SUM(workDays) AS workDays,
                    workstate,
                    SUM(payunits) AS payUnits,
                    SUM(grossAmount) AS grossAmount,
