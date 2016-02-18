@@ -41,8 +41,12 @@ public class TimecardDayDto implements Serializable {
 	private String workZoneDesc;
 	
 	private BigDecimal payRate;
+	
+	private BigDecimal scaleOtRate;
 
 	private BigDecimal hourlyPayRate;
+	
+	private BigDecimal hourlyOtRate;
 
 	private BigDecimal otPremiumBasedOn;
 
@@ -51,6 +55,10 @@ public class TimecardDayDto implements Serializable {
 	private Integer isWaiveMp1;
 
 	private Integer isWaiveMp2;
+	
+	private Integer isWaiveNp;
+	
+	private Integer isWaive150;
 
 	private Integer isApplyGracePeriod1;
 
@@ -160,11 +168,11 @@ public class TimecardDayDto implements Serializable {
 
 	private Integer isForeignUse;
 
-	private Integer isBump;
+	private BigDecimal bump;
 
-	private Integer isAllowance;
+	private BigDecimal allowance;
 
-	private Integer isOtherAdjustment;
+	private BigDecimal otherAdjustment;
 
 	private Integer isStuntAdjustment;
 
@@ -400,6 +408,14 @@ public class TimecardDayDto implements Serializable {
 		return payRate;
 	}
 
+	public BigDecimal getScaleOtRate() {
+		return scaleOtRate;
+	}
+
+	public void setScaleOtRate(BigDecimal scaleOtRate) {
+		this.scaleOtRate = scaleOtRate;
+	}
+
 	public void setPayRate(BigDecimal payRate) {
 		this.payRate = payRate;
 	}
@@ -410,6 +426,14 @@ public class TimecardDayDto implements Serializable {
 
 	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
 		this.hourlyPayRate = hourlyPayRate;
+	}
+
+	public BigDecimal getHourlyOtRate() {
+		return hourlyOtRate;
+	}
+
+	public void setHourlyOtRate(BigDecimal hourlyOtRate) {
+		this.hourlyOtRate = hourlyOtRate;
 	}
 
 	public BigDecimal getOtPremiumBasedOn() {
@@ -442,6 +466,22 @@ public class TimecardDayDto implements Serializable {
 
 	public void setIsWaiveMp2(Integer isWaiveMp2) {
 		this.isWaiveMp2 = isWaiveMp2;
+	}
+
+	public Integer getIsWaiveNp() {
+		return isWaiveNp;
+	}
+
+	public void setIsWaiveNp(Integer isWaiveNp) {
+		this.isWaiveNp = isWaiveNp;
+	}
+
+	public Integer getIsWaive150() {
+		return isWaive150;
+	}
+
+	public void setIsWaive150(Integer isWaive150) {
+		this.isWaive150 = isWaive150;
 	}
 
 	public Integer getIsApplyGracePeriod1() {
@@ -844,28 +884,28 @@ public class TimecardDayDto implements Serializable {
 		this.isForeignUse = isForeignUse;
 	}
 
-	public Integer getIsBump() {
-		return isBump;
+	public BigDecimal getBump() {
+		return bump;
 	}
 
-	public void setIsBump(Integer isBump) {
-		this.isBump = isBump;
+	public void setBump(BigDecimal bump) {
+		this.bump = bump;
 	}
 
-	public Integer getIsAllowance() {
-		return isAllowance;
+	public BigDecimal getAllowance() {
+		return allowance;
 	}
 
-	public void setIsAllowance(Integer isAllowance) {
-		this.isAllowance = isAllowance;
+	public void setAllowance(BigDecimal allowance) {
+		this.allowance = allowance;
 	}
 
-	public Integer getIsOtherAdjustment() {
-		return isOtherAdjustment;
+	public BigDecimal getOtherAdjustment() {
+		return otherAdjustment;
 	}
 
-	public void setIsOtherAdjustment(Integer isOtherAdjustment) {
-		this.isOtherAdjustment = isOtherAdjustment;
+	public void setOtherAdjustment(BigDecimal otherAdjustment) {
+		this.otherAdjustment = otherAdjustment;
 	}
 
 	public Integer getIsStuntAdjustment() {
