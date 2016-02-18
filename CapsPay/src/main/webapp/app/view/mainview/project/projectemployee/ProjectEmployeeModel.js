@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 					rootProperty : ''
 				}
 			}
-	        /*data : [{projectEmployeeOccupationId : 0}],
+	        /*data : [{occupationId : 0}],
 	        proxy: {
 	            type: 'memory'
 	        }*/

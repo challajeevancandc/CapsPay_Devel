@@ -149,7 +149,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			minWidth : 50,
 			hidden:true,
 			// flex : 1,
-			dataIndex : 'projectEmployeeOccupationId'
+			dataIndex : 'occupationId'
 		},{
 			text : 'Effective Date',
 			minWidth : 70,
