@@ -1,17 +1,17 @@
 DROP PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_hour_wage]
-GO
 
-SET ANSI_NULLS ON
-GO
+Go
 
-SET QUOTED_IDENTIFIER ON
-GO
+SET Ansi_nulls ON
 
+Go
 
+SET Quoted_identifier ON
 
+Go
 
-CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_hour_wage] @P_Eor_Employee_Id INT OUTPUT,
-                                                                        @P_Pay_Sheet_Id    BIGINT OUTPUT,
+CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_hour_wage] @P_Eor_Employee_Id INT Output,
+                                                                        @P_Pay_Sheet_Id    BIGINT Output,
                                                                         @P_Chk_Num         INT,
                                                                         @P_All_Chk_Dates   BIT,
                                                                         @P_Chk_Date_From   DATE,
@@ -20,14 +20,14 @@ CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_hour_wage] @P_Eor_E
                                                                         @P_Quarter         INT-- 1 Q1, -- 2 Q2, -- 3 Q3, --4 Q4, --5 YTD
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @V_Pay_Period_Q INT
 
-      SET @V_Pay_Period_Q=CONCAT(@P_Tax_Year, FORMAT(@P_Quarter, '00'))
+      SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
 
-      BEGIN TRY
+      BEGIN Try
           IF @P_Chk_Num IS NOT NULL
             BEGIN
                 SET @P_Pay_Sheet_Id = (SELECT          COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id) AS idpay_sheet
@@ -50,124 +50,136 @@ AS
                                           WHERE  ps.pay_sheet_id = @P_Pay_Sheet_Id)
             END
 
-          SELECT     SUM((CASE
-                            WHEN pay_type_code = 'REG' THEN
-                              tcg.g_hours
-                            ELSE
-                              0
-                          END)) AS regularHours,
-                     SUM((CASE
-                            WHEN pay_type_code = 'OREG' THEN
-                              tcg.g_hours
-                            ELSE
-                              0
-                          END)) AS overtimeHours,
-                     SUM((CASE
-                            WHEN tcg.is_holidayable = 1 THEN
-                              tcg.g_hours
-                            ELSE
-                              0
-                          END)) AS holidayHours,
-                     SUM((CASE
-                            WHEN is_vacationable = 1 THEN
-                              tcg.g_hours
-                            ELSE
-                              0
-                          END)) AS vacationHours,
-                     '0.00' AS personalHours,
-                     '0.00' AS sickHours,
-                     Dbo.swf_format(SUM((CASE
-                                           WHEN pay_type_code = 'REG' THEN
-                                             tcg.g_gross
-                                           ELSE
-                                             0
-                                         END)), 2) AS regularWages,
-                     Dbo.swf_format(SUM((CASE
-                                           WHEN pay_type_code = 'OREG' THEN
-                                             tcg.g_gross
-                                           ELSE
-                                             0
-                                         END)), 2) AS overtimeWages,
-                     Dbo.swf_format(SUM((CASE
-                                           WHEN tcg.is_holidayable = 1 THEN
-                                             tcg.g_gross
-                                           ELSE
-                                             0
-                                         END)), 2) AS holidayWages,
-                     Dbo.swf_format(SUM((CASE
-                                           WHEN tcg.is_vacationable = 1 THEN
-                                             tcg.g_gross
-                                           ELSE
-                                             0
-                                         END)), 2) AS vacationWages,
-                     '0.00' AS personalWages,
-                     '0.00' AS sickWages,
-                     Dbo.swf_format(SUM((CASE
-                                           WHEN is_taxable = 1
-                                                AND pay_type_code NOT IN('REG', 'OREG') THEN
-                                             tcg.g_gross
-                                           ELSE
-                                             0
-                                         END)), 2) AS otherTaxableWages,
-                     Dbo.swf_format(SUM((CASE
-                                           WHEN is_taxable = 0
-                                                AND pay_type_code NOT IN('REG', 'OREG') THEN
-                                             tcg.g_gross
-                                           ELSE
-                                             0
-                                         END)), 2) AS otherNonTaxableWages,
-                     '0.00' AS tips,
-                     '0.00' AS prepaid,
-                     COALESCE(ps.ssn, '') AS payeeSSN,
-                     CONCAT(COALESCE(ps.last_name, ''), ', ', COALESCE(ps.first_name, '')) AS payeeName,
-                     CASE
-                       WHEN COALESCE(ps.eor_loan_out_corp_id, 0) > 0 THEN
-                         ps.payee
-                     END AS payeeCorp,
-                     ps.eor_employee_id AS eorEmployeeId,
-                     @P_Pay_Sheet_Id paySheetId
-          FROM       Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tcg.timecard_header_id
-                                                    AND tcd.is_deleted = 0
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                       AND tch.is_deleted = 0
-          INNER JOIN Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
-                                                             AND proj_emp.is_deleted = 0
-          INNER JOIN Capspay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
-                                                   AND cl_emp.is_deleted = 0
-          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                AND ps.is_deleted = 0
-                                                AND cl_emp.eor_employee_id = @P_Eor_Employee_Id
-                                                AND (@P_Pay_Sheet_Id IS NULL
-                                                      OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
-          INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
-                                                    AND ig.is_checks_printed = 1
-          WHERE      cl_emp.eor_employee_id = @P_Eor_Employee_Id
-                     AND tcg.is_deleted = 0
-                     AND (@P_All_Chk_Dates = 1
-                           OR (@P_Chk_Date_From IS NULL
-                                OR ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                     AND (1900 > @P_Tax_Year
-                           OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
-                               AND (@P_Quarter = 5
-                                     OR ps.pay_period_q = @V_Pay_Period_Q)))
-          GROUP      BY
-            COALESCE(ps.ssn, ''),
-            CONCAT(COALESCE(ps.last_name, ''), ', ', COALESCE(ps.first_name, '')),
-            CASE
-              WHEN COALESCE(ps.eor_loan_out_corp_id, 0) > 0 THEN
-                ps.payee
-            END,
-            ps.eor_employee_id
-      END TRY
+          SELECT *,
+                 isnull(regularhours, 0)
+                 + isnull(overtimehours, 0)
+                 + isnull(holidayhours, 0)
+                 + isnull(vacationhours, 0)
+                 + isnull(personalhours, 0)
+                 + isnull(sickhours, 0)
+                 + isnull(regularwages, 0)
+                 + isnull(overtimewages, 0)
+                 + isnull(holidaywages, 0)
+                 + isnull(vacationwages, 0)
+                 + isnull(personalwages, 0)
+                 + isnull(sickwages, 0)
+                 + isnull(othertaxablewages, 0)
+                 + isnull(othernontaxablewages, 0)
+                 + isnull(tips, 0) + isnull(prepaid, 0) AS total
+          FROM   (SELECT     SUM((CASE
+                                    WHEN pay_type_code = 'REG' THEN
+                                      tcg.g_hours
+                                    ELSE
+                                      0
+                                  END)) AS regularHours,
+                             SUM((CASE
+                                    WHEN pay_type_code = 'OREG' THEN
+                                      tcg.g_hours
+                                    ELSE
+                                      0
+                                  END)) AS overtimeHours,
+                             SUM((CASE
+                                    WHEN tcg.is_holidayable = 1 THEN
+                                      tcg.g_hours
+                                    ELSE
+                                      0
+                                  END)) AS holidayHours,
+                             SUM((CASE
+                                    WHEN is_vacationable = 1 THEN
+                                      tcg.g_hours
+                                    ELSE
+                                      0
+                                  END)) AS vacationHours,
+                             '0.00' AS personalHours,
+                             '0.00' AS sickHours,
+                             SUM((CASE
+                                    WHEN pay_type_code = 'REG' THEN
+                                      tcg.g_gross
+                                    ELSE
+                                      0
+                                  END)) AS regularWages,
+                             SUM((CASE
+                                    WHEN pay_type_code = 'OREG' THEN
+                                      tcg.g_gross
+                                    ELSE
+                                      0
+                                  END)) AS overtimeWages,
+                             SUM((CASE
+                                    WHEN tcg.is_holidayable = 1 THEN
+                                      tcg.g_gross
+                                    ELSE
+                                      0
+                                  END)) AS holidayWages,
+                             SUM((CASE
+                                    WHEN tcg.is_vacationable = 1 THEN
+                                      tcg.g_gross
+                                    ELSE
+                                      0
+                                  END)) AS vacationWages,
+                             '0.00' AS personalWages,
+                             '0.00' AS sickWages,
+                             SUM((CASE
+                                    WHEN is_taxable = 1
+                                         AND pay_type_code NOT IN('REG', 'OREG') THEN
+                                      tcg.g_gross
+                                    ELSE
+                                      0
+                                  END)) AS otherTaxableWages,
+                             SUM((CASE
+                                    WHEN is_taxable = 0
+                                         AND pay_type_code NOT IN('REG', 'OREG') THEN
+                                      tcg.g_gross
+                                    ELSE
+                                      0
+                                  END)) AS otherNonTaxableWages,
+                             '0.00' AS tips,
+                             '0.00' AS prepaid,
+                             COALESCE(ps.ssn, '') AS payeeSSN,
+                             concat(COALESCE(ps.last_name, ''), ', ', COALESCE(ps.first_name, '')) AS payeeName,
+                             CASE
+                               WHEN COALESCE(ps.eor_loan_out_corp_id, 0) > 0 THEN
+                                 ps.payee
+                             END AS payeeCorp,
+                             ps.eor_employee_id AS eorEmployeeId,
+                             @P_Pay_Sheet_Id paySheetId
+                  FROM       Capspay.Tc_Timecard_Gross tcg
+                  INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tcg.timecard_header_id
+                                                            AND tcd.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
+                                                               AND tch.is_deleted = 0
+                  INNER JOIN Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
+                                                                     AND proj_emp.is_deleted = 0
+                  INNER JOIN Capspay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
+                                                           AND cl_emp.is_deleted = 0
+                  INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                        AND ps.is_deleted = 0
+                                                        AND cl_emp.eor_employee_id = @P_Eor_Employee_Id
+                                                        AND (@P_Pay_Sheet_Id IS NULL
+                                                              OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
+                  INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
+                                                            AND ig.is_checks_printed = 1
+                  WHERE      cl_emp.eor_employee_id = @P_Eor_Employee_Id
+                             AND tcg.is_deleted = 0
+                             AND (@P_All_Chk_Dates = 1
+                                   OR (@P_Chk_Date_From IS NULL
+                                        OR ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+                             AND (1900 > @P_Tax_Year
+                                   OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
+                                       AND (@P_Quarter = 5
+                                             OR ps.pay_period_q = @V_Pay_Period_Q)))
+                  GROUP      BY
+                   COALESCE(ps.ssn, ''),
+                   concat(COALESCE(ps.last_name, ''), ', ', COALESCE(ps.first_name, '')),
+                   CASE
+                     WHEN COALESCE(ps.eor_loan_out_corp_id, 0) > 0 THEN
+                       ps.payee
+                   END,
+                   ps.eor_employee_id) AS a
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
-  END 
+      END Catch
+  END
 
-
-
-GO
-
-
+Go 

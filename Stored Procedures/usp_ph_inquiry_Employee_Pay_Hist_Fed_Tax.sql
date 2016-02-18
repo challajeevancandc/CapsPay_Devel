@@ -1,13 +1,14 @@
 DROP PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_tax]
-GO
 
-SET ANSI_NULLS ON
-GO
+Go
 
-SET QUOTED_IDENTIFIER ON
-GO
+SET Ansi_nulls ON
 
+Go
 
+SET Quoted_identifier ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_tax] @P_Eor_Employee_Id INT,
                                                                       @P_Pay_Sheet_Id    BIGINT,
@@ -24,7 +25,7 @@ AS
       DECLARE @V_Pay_Year_Month_To INT
       DECLARE @V_Pay_Year_Month_From INT
 
-      BEGIN TRY
+      BEGIN Try
           IF @P_Quarter = 5
             BEGIN
                 SET @V_Pay_Year_Month_To = (@P_Tax_Year * 100) + 12
@@ -36,85 +37,88 @@ AS
                 SET @V_Pay_Year_Month_From = (@V_Pay_Year_Month_To - 2)
             END
 
-          SELECT     SUM(CASE
-                           WHEN tt.tax_type LIKE '%-MEDI-%' THEN
-                             eor_tax.amount_calculated_on
-                           ELSE
-                             0
-                         END) AS mediTaxableAmount,
-                     SUM(CASE
-                           WHEN tt.tax_type LIKE '%-MEDI%' THEN
-                             eor_tax.amount
-                           ELSE
-                             0
-                         END) AS mediWHAmount,
-                     CASE
-                       WHEN(SUM(CASE
-                                  WHEN tt.tax_type LIKE '%-FICA-%' THEN
-                                    eor_tax.amount_calculated_on
-                                  ELSE
-                                    0
-                                END)) > 116995
-                           AND (SUM(CASE
-                                      WHEN tt.tax_type LIKE '%-FICA-%' THEN
-                                        eor_tax.amount_calculated_on
-                                      ELSE
-                                        0
-                                    END)) < 117005 THEN
-                         117000.00
-                       ELSE
-                         SUM(CASE
-                               WHEN tt.tax_type LIKE '%-FICA-%' THEN
-                                 eor_tax.amount_calculated_on
+          SELECT *,
+                 isnull(meditaxableamount, 0)
+                 + isnull(mediwhamount, 0)
+                 + isnull(ficataxableamount, 0)
+                 + isnull(ficawhamount, 0)
+                 + isnull(federaltaxableamount, 0)
+                 + isnull(federalwhamount, 0) AS total
+          FROM   (SELECT     SUM(CASE
+                                   WHEN tt.tax_type LIKE '%-MEDI-%' THEN
+                                     eor_tax.amount_calculated_on
+                                   ELSE
+                                     0
+                                 END) AS mediTaxableAmount,
+                             SUM(CASE
+                                   WHEN tt.tax_type LIKE '%-MEDI%' THEN
+                                     eor_tax.amount
+                                   ELSE
+                                     0
+                                 END) AS mediWHAmount,
+                             CASE
+                               WHEN(SUM(CASE
+                                          WHEN tt.tax_type LIKE '%-FICA-%' THEN
+                                            eor_tax.amount_calculated_on
+                                          ELSE
+                                            0
+                                        END)) > 116995
+                                   AND (SUM(CASE
+                                              WHEN tt.tax_type LIKE '%-FICA-%' THEN
+                                                eor_tax.amount_calculated_on
+                                              ELSE
+                                                0
+                                            END)) < 117005 THEN
+                                 117000.00
                                ELSE
-                                 0
-                             END)
-                     END AS ficaTaxableAmount,
-                     SUM(CASE
-                           WHEN tt.tax_type LIKE '%-FICA-%' THEN
-                             eor_tax.amount
-                           ELSE
-                             0
-                         END) AS ficaWHAmount,
-                     SUM(CASE
-                           WHEN tt.tax_type LIKE '%-FIT-%' THEN
-                             eor_tax.amount_calculated_on
-                           ELSE
-                             0
-                         END) AS federalTaxableAmount,
-                     SUM(CASE
-                           WHEN tt.tax_type LIKE '%-FIT-%' THEN
-                             eor_tax.amount
-                           ELSE
-                             0
-                         END) AS federalWHAmount
-          FROM       Capspay.Ps_Eor_Tax eor_tax
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
-                                                       AND tch.is_deleted = 0
-          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                AND ps.eor_employee_id = @P_Eor_Employee_Id
-                                                AND eor_tax.is_deleted = 0
-                                                AND ps.is_deleted = 0
-                                                AND (@P_Pay_Sheet_Id IS NULL
-                                                      OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
-                                                AND (1900 > @P_Tax_Year
-                                                      OR (eor_tax.pay_year_month BETWEEN @V_Pay_Year_Month_From AND @V_Pay_Year_Month_To))
-          INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
-                                                    AND ig.is_checks_printed = 1
-          INNER JOIN Capspay.Pr_Tax_Type tt ON tt.tax_type_id = eor_tax.tax_type_id
-                                               AND tt.is_deleted = 0
-          WHERE      eor_tax.is_employee_tax = 1
-                     AND (@P_All_Chk_Dates = 1
-                           OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-      END TRY
+                                 SUM(CASE
+                                       WHEN tt.tax_type LIKE '%-FICA-%' THEN
+                                         eor_tax.amount_calculated_on
+                                       ELSE
+                                         0
+                                     END)
+                             END AS ficaTaxableAmount,
+                             SUM(CASE
+                                   WHEN tt.tax_type LIKE '%-FICA-%' THEN
+                                     eor_tax.amount
+                                   ELSE
+                                     0
+                                 END) AS ficaWHAmount,
+                             SUM(CASE
+                                   WHEN tt.tax_type LIKE '%-FIT-%' THEN
+                                     eor_tax.amount_calculated_on
+                                   ELSE
+                                     0
+                                 END) AS federalTaxableAmount,
+                             SUM(CASE
+                                   WHEN tt.tax_type LIKE '%-FIT-%' THEN
+                                     eor_tax.amount
+                                   ELSE
+                                     0
+                                 END) AS federalWHAmount
+                  FROM       Capspay.Ps_Eor_Tax eor_tax
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
+                                                               AND tch.is_deleted = 0
+                  INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                        AND ps.eor_employee_id = @P_Eor_Employee_Id
+                                                        AND eor_tax.is_deleted = 0
+                                                        AND ps.is_deleted = 0
+                                                        AND (@P_Pay_Sheet_Id IS NULL
+                                                              OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
+                                                        AND (1900 > @P_Tax_Year
+                                                              OR (eor_tax.pay_year_month BETWEEN @V_Pay_Year_Month_From AND @V_Pay_Year_Month_To))
+                  INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
+                                                            AND ig.is_checks_printed = 1
+                  INNER JOIN Capspay.Pr_Tax_Type tt ON tt.tax_type_id = eor_tax.tax_type_id
+                                                       AND tt.is_deleted = 0
+                  WHERE      eor_tax.is_employee_tax = 1
+                             AND (@P_All_Chk_Dates = 1
+                                   OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))) AS a
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
   END
 
-
-
-GO
-
-
+Go 
