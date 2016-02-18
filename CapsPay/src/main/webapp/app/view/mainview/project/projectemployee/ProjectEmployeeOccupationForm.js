@@ -138,7 +138,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 													{
 														xtype : 'hiddenfield',
 														fieldLabel : 'ProjectEmployeeOccupation Id',
-														name : 'projectEmployeeOccupationId'
+														name : 'occupationId'
 													},
 													{
 														xtype : 'hiddenfield',

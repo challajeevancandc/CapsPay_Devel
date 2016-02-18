@@ -403,7 +403,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     	me.deleteOccupationBtn = occDelete;
 		if ((me.occIndexMax == (me.occIndex) )
 				&& (me.modifiedRecords[me.occIndex] == undefined
-						|| me.modifiedRecords[me.occIndex].projectEmployeeOccupationId == '')) {
+						|| me.modifiedRecords[me.occIndex].occupationId == '')) {
 			//last one, not saved, so just adjust max
 			
 			me.occIndexMax--;
@@ -1219,8 +1219,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				if (record.data.updateCount == '') {
 					record.updateCount = 0;
 				}
-				if (record.data.projectEmployeeOccupationId == '') {
-					record.projectEmployeeOccupationId = 0;
+				if (record.data.occupationId == '') {
+					record.occupationId = 0;
 				}
 				projectEmployeeOccupationDtoList.push(record.data);
 			} else {
@@ -1231,8 +1231,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				if (record.updateCount == '') {
 					record.updateCount = 0;
 				}
-				if (record.projectEmployeeOccupationId == '') {
-					record.projectEmployeeOccupationId = 0;
+				if (record.occupationId == '') {
+					record.occupationId = 0;
 				}
 				projectEmployeeOccupationDtoList.push(record);
 			}
