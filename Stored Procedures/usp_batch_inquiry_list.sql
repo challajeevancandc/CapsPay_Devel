@@ -52,6 +52,9 @@ AS
           IF OBJECT_ID('tempdb..#tmp_batch_fringe') IS NOT NULL
             DROP TABLE #tmp_batch_fringe
 
+          IF OBJECT_ID('tempdb..#tmp_result') IS NOT NULL
+            DROP TABLE #tmp_result
+
           CREATE TABLE #tmp_tc_List
             (
                batch_id           BIGINT,
@@ -85,7 +88,7 @@ AS
                           AND (@p_project_id IS NULL
                                 OR proj.project_id = @p_project_id)
                           AND (@p_batch_status IS NULL
-                                OR iif(@p_batch_status = 'Open', iif(@p_batch_status IN ('open', 'pre-invoiced', 'approved'), 1, 0), iif(@p_batch_status IN ('invoiced', 'sent'), 1, 0)) = 1)
+                                OR iif(@p_batch_status = 'Open', iif(pb.batch_status IN ('open', 'pre-invoiced', 'approved'), 1, 0), iif(pb.batch_status IN ('invoiced', 'sent'), 1, 0)) = 1)
                           AND (@p_all_invoices = 1
                                 OR (ig.pay_date BETWEEN @p_inv_pay_date_from AND @p_inv_pay_date_to))
                           AND (@p_all_created_batches = 1
@@ -222,12 +225,12 @@ AS
                           + isnull(bf.fringe_amount, 0) AS invoiceTotal,
                           cl.client_name AS clientName,
                           cont_type.contract_type AS jobProduct,
-                          bg.taxable_gross + be.expense_taxable
-                          + bo.other_pay_non_corp AS taxableWages,
-                          bg.nontaxable_gross
-                          + be.expense_non_taxable AS nonTaxableWages,
-                          bg.corp_gross + be.corp_expense
-                          + bo.other_pay_corp AS corporateWages,
+                          ISNULL(bg.taxable_gross,0) + ISNULL(be.expense_taxable,0)
+                          + ISNULL(bo.other_pay_non_corp,0) AS taxableWages,
+                          ISNULL(bg.nontaxable_gross,0)
+                          + ISNULL(be.expense_non_taxable,0) AS nonTaxableWages,
+                          ISNULL(bg.corp_gross,0) + ISNULL(be.corp_expense,0)
+                          + ISNULL(bo.other_pay_corp,0) AS corporateWages,
                           bfl.first_work_date AS firstWorkDate,
                           bfl.last_work_date AS lastWorkDate,
                           NULL AS offsetRecordsCount,
