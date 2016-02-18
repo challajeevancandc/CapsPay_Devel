@@ -79,9 +79,9 @@ public class EmployeeInquiryController {
 	}
 	
 	@RequestMapping(value = "/employeeInquiryController/getPerformanceTypeComboDetails", method = RequestMethod.GET)
-	public @ResponseBody List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer scheduleOccupationId) throws Exception {
+	public @ResponseBody List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) throws Exception {
 		logger.info("EmployeeInquiryController -> getPerformanceTypeComboDetails");
-		return this.employeeInquiryService.getPerformanceTypeComboDetails(projectEmployeeId, scheduleOccupationId);
+		return this.employeeInquiryService.getPerformanceTypeComboDetails(projectEmployeeId, contractUnionScheduleOccupationId);
 	}
 	
 	@RequestMapping(value = "/employeeInquiryController/getPayTypeComboDetails", method = RequestMethod.GET)

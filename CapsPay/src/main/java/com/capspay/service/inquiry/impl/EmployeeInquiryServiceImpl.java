@@ -83,10 +83,10 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 	}
 
 	@Override
-	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer scheduleOccupationId) throws Exception {
+	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) throws Exception {
 		logger.info("EmployeeInquiryServiceImpl -> getPerformanceTypeComboDetails");
 		try {
-			return this.employeeInquiryDao.getPerformanceTypeComboDetails(projectEmployeeId, scheduleOccupationId);
+			return this.employeeInquiryDao.getPerformanceTypeComboDetails(projectEmployeeId, contractUnionScheduleOccupationId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

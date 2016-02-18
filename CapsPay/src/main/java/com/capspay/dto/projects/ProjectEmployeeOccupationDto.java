@@ -8,7 +8,7 @@ public class ProjectEmployeeOccupationDto implements Serializable {
 
 	private static final long serialVersionUID = 7162483162611353591L;
 	
-	private Integer projectEmployeeOccupationId;
+	private Integer occupationId;
 	private Integer projectEmployeeId;
 	private Integer contractUnionScheduleOccupationId;
 	private String effectiveDate;
@@ -99,12 +99,12 @@ public class ProjectEmployeeOccupationDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public Integer getProjectEmployeeOccupationId() {
-		return projectEmployeeOccupationId;
+	public Integer getOccupationId() {
+		return occupationId;
 	}
 
-	public void setProjectEmployeeOccupationId(Integer projectEmployeeOccupationId) {
-		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
 	}
 
 	public Integer getContractUnionScheduleOccupationId() {

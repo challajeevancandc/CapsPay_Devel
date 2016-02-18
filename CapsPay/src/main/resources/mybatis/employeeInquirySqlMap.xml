@@ -119,7 +119,7 @@
 		        occ.pay_rate AS payRate,
 		        occ.rate_units AS rateUnits,
 		        occ.min_call_hrs AS minimumCallHours,
-		        occ.schedule_occupation_id AS scheduleOccupationId,
+		        occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
 		        occ.occupation_id AS occupationId
 		FROM    Capspay.tc_timecard_header tch
 		        INNER JOIN Capspay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id

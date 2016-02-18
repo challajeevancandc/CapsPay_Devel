@@ -138,21 +138,21 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 	}
 	
 	@Override
-	public Integer CheckIsExistingOccupation(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, Integer projectEmployeeOccupationId) {
+	public Integer CheckIsExistingOccupation(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, Integer occupationId) {
 		logger.info("ProjectEmployeeDaoImpl -> CheckIsExistingOccupation");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectEmployeeId", projectEmployeeId);
 		params.put("contractUnionScheduleOccupationId", contractUnionScheduleOccupationId);
-		params.put("projectEmployeeOccupationId", projectEmployeeOccupationId);
+		params.put("occupationId", occupationId);
 		return sessionTemplate.selectOne("projectEmployeeSqlMap.CheckIsExistingOccupation", params);
 	}
 	
 	@Override
-	public String checkOccupationInUse(Integer projectEmployeeId, Integer projectEmployeeOccupationId) {
+	public String checkOccupationInUse(Integer projectEmployeeId, Integer occupationId) {
 		logger.info("ProjectEmployeeDaoImpl -> checkOccupationInUse");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectEmployeeId", projectEmployeeId);
-		params.put("projectEmployeeOccupationId", projectEmployeeOccupationId);
+		params.put("occupationId", occupationId);
 		return sessionTemplate.selectOne("projectEmployeeSqlMap.checkOccupationInUse", params);
 	}
 	

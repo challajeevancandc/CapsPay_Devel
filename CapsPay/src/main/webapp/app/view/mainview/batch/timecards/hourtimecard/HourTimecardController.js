@@ -183,6 +183,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					
 					loadHourcard : function(timecardHeaderId, hourcardController) {
 						var me = hourcardController;
+						//resetting the modified gross records
+						me.modifiedRecords = [];
 						 var storeObject = Helper.getStoreObject('hourTimecardController/getHourTimecardHeaderDetail', 'CapsPay.model.timecard.HourTimecard', {'timecardHeaderId' : timecardHeaderId}, false);
                          storeObject.load(function(records, operation, success) {
                                  if(success) {

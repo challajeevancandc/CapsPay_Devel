@@ -1,10 +1,10 @@
 Ext.define('CapsPay.model.project.ProjectEmployeeOccupation', {
 	extend : 'Ext.data.Model',
-	idProperty : 'projectEmployeeOccupationId',
+	idProperty : 'occupationId',
 	fields : [
 			/* Project Employees model for grid store */
 			{
-				name : 'projectEmployeeOccupationId',
+				name : 'occupationId',
 				type : 'int'
 			},
 			{

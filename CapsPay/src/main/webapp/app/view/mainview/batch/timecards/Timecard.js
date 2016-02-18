@@ -184,7 +184,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'OccupationId',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'projectEmployeeOccupationId'
+			dataIndex : 'occupationId'
 		}, {
 			text : 'Timecard Header Id',
 			minWidth : 120,

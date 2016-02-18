@@ -116,7 +116,6 @@ public class HourTimecardDto implements Serializable {
 	private Integer calcError;
 	private String startOfWeek;
 	private Integer createdBy;
-	private Integer occupationId;
 	private String rateUnit;
 	private Integer isOverrideConsecDays;
 	private BigDecimal guaranteeHours;
@@ -146,11 +145,11 @@ public class HourTimecardDto implements Serializable {
 	private Integer workPeriodQ;
 	private Integer workPeriodSA;
 	private Integer workPeriodA;
-	private Integer isFlagged;
+	private Integer isFlagged = 0;
 	private Integer isCfwtExempt;
 	private Integer isSickTimeAccrualForBatch;
 	private Integer prevTypeCardTypeId;
-	private Integer projectEmployeeOccupationId;
+	private Integer occupationId;
 
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
@@ -1116,11 +1115,4 @@ public class HourTimecardDto implements Serializable {
 		this.prevTypeCardTypeId = prevTypeCardTypeId;
 	}
 
-	public Integer getProjectEmployeeOccupationId() {
-		return projectEmployeeOccupationId;
-	}
-
-	public void setProjectEmployeeOccupationId(Integer projectEmployeeOccupationId) {
-		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
-	}
 }

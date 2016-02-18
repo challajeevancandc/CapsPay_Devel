@@ -83,7 +83,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private String batchType;
 	private Integer timecardExpenseId;
 	private Integer projectLocationId;
-
+	private Integer unionLocalId;
+	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -416,8 +417,7 @@ public class HourTimecardGrossDto implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -691,6 +691,14 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setProjectLocationId(Integer projectLocationId) {
 		this.projectLocationId = projectLocationId;
+	}
+
+	public Integer getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(Integer unionLocalId) {
+		this.unionLocalId = unionLocalId;
 	}
 	
 }

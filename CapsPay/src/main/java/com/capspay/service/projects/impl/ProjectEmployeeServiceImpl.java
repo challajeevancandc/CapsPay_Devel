@@ -270,7 +270,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							if ((occupationDto.getContractUnionScheduleOccupationId() != null || occupationDto.getContractUnionScheduleOccupationId() > 0) 
 									&& !isOccDeleted) {
 								projectEmployeeOccupation.setProjectEmployeeId(projectEmployeeDto.getProjectEmployeeId());
-								existingOcc = (Integer) this.projectEmployeeDao.CheckIsExistingOccupation(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getContractUnionScheduleOccupationId(), occupationDto.getProjectEmployeeOccupationId());
+								existingOcc = (Integer) this.projectEmployeeDao.CheckIsExistingOccupation(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getContractUnionScheduleOccupationId(), occupationDto.getOccupationId());
 							}
 							if (existingOcc > 0) {
 								projectEmployeeDto.setUpdateCount(-7);
@@ -278,9 +278,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								return projectEmployeeDto;
 							}
 							
-							if (occupationDto.getProjectEmployeeOccupationId() < 1 && existingOcc <= 0) {
+							if (occupationDto.getOccupationId() < 1 && existingOcc <= 0) {
 								//insert occupation 
-								projectEmployeeOccupation.setProjectEmployeeOccupationId(null);
+								projectEmployeeOccupation.setOccupationId(null);
 								projectEmployeeOccupation.setDeleted(0);
 								projectEmployeeOccupation.setUpdateCount(0);
 								projectEmployeeOccupation.setUpdateDatetime(new Date());
@@ -293,7 +293,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								//update or delete occupation
 								boolean okToUpdate = true;
 								if (occupationDto.getDeleted() == 1) {
-									String inOccupationUse = (String) this.projectEmployeeDao.checkOccupationInUse(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getProjectEmployeeOccupationId());
+									String inOccupationUse = (String) this.projectEmployeeDao.checkOccupationInUse(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getOccupationId());
 									if ((inOccupationUse == null) || (inOccupationUse.length() == 0)) {
 										okToUpdate = true;
 									} else {

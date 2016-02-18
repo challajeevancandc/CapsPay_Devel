@@ -34,7 +34,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private Integer updateUser;
 	private String userId;
 
-	private Integer projectEmployeeOccupationId;
+	private Integer occupationId;
 	private Integer contractUnionScheduleOccupationId;
 	private String effectiveDate;
 	private BigDecimal payRate;
@@ -284,12 +284,12 @@ public class ProjectEmployeeDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public Integer getProjectEmployeeOccupationId() {
-		return projectEmployeeOccupationId;
+	public Integer getOccupationId() {
+		return occupationId;
 	}
 
-	public void setProjectEmployeeOccupationId(Integer projectEmployeeOccupationId) {
-		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
 	}
 
 	public Integer getContractUnionScheduleOccupationId() {

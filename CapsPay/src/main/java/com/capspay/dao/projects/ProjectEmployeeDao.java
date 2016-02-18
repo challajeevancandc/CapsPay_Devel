@@ -31,7 +31,7 @@ public interface ProjectEmployeeDao {
     
     void updateEmProjectEmployeeByPrimaryKey(Integer projectEmployeeId, Integer updateUser);
     
-    Integer CheckIsExistingOccupation(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, Integer projectEmployeeOccupationId);
+    Integer CheckIsExistingOccupation(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, Integer occupationId);
     
-    String checkOccupationInUse(Integer projectEmployeeId, Integer projectEmployeeOccupationId);
+    String checkOccupationInUse(Integer projectEmployeeId, Integer occupationId);
 }

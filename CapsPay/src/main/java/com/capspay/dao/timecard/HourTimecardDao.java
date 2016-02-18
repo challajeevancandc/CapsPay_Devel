@@ -23,7 +23,7 @@ public interface HourTimecardDao {
 	
 //	public HourTimecardDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type);
 	
-	public ProjectEmployeeDto getProjectEmployeeDetail(Integer clientEmployeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId);
+//	public ProjectEmployeeDto getProjectEmployeeDetail(Integer clientEmployeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId);
 	
 	public ProjectEmployeeOccupationDto getOccupationDetail(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId);
 	
@@ -41,11 +41,13 @@ public interface HourTimecardDao {
 	
 	public TimecardGross saveOrUpdateTimecardGross(TimecardGross timecardGross);
 	
-	public List<HourTimecardGrossDto> getHourTimecardGrossList(Long timecardHeaderId);
+	public List<HourTimecardGrossDto> getHourTimecardHeaderDetail(Long timecardHeaderId);
 
 	public ClientEmployee saveOrUpdateClientEmployee(ClientEmployee clientEmployee);
 	
 	public Long getTimecardDayId(Long timecardHeaderId, String workStartDate, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId);
+
+	public ProjectEmployeeDto getProjectEmployeeDetail(Integer projectEmployeeId);
 
 }
  

@@ -31,7 +31,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		name : 'occupationId',
 		type : 'int'
 	}, {
-		name : 'scheduleOccupationId',
+		name : 'contractUnionScheduleOccupationId',
 		type : 'int'
 	}, {
 		name : 'gridDate',

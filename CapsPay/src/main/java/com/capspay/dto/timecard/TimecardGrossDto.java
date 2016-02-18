@@ -29,7 +29,7 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isTaxable;
 	private BigDecimal pensionHours;
 	private Integer isFromCalculation;
-	private Integer scheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 	private Integer tcFringePayoutId;
 	// HNW = Holiday Not worked
 	private Integer tcTimecardDayHnwPayoutId;
@@ -59,7 +59,7 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isOverrideSickTimeHours;
 	private BigDecimal sickTimeHours;
 	private Integer isOverridePayAmount;
-	private Integer workState;
+	private String workState;
 	private BigDecimal actualWorkHours;
 	private Integer sortOrder;
 	private Integer isMultiple;
@@ -234,12 +234,12 @@ public class TimecardGrossDto implements Serializable {
 		this.isFromCalculation = isFromCalculation;
 	}
 
-	public Integer getScheduleOccupationId() {
-		return scheduleOccupationId;
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
 
-	public void setScheduleOccupationId(Integer scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
 	public Integer getTcFringePayoutId() {
@@ -466,11 +466,11 @@ public class TimecardGrossDto implements Serializable {
 		this.isOverridePayAmount = isOverridePayAmount;
 	}
 
-	public Integer getWorkState() {
+	public String getWorkState() {
 		return workState;
 	}
 
-	public void setWorkState(Integer workState) {
+	public void setWorkState(String workState) {
 		this.workState = workState;
 	}
 
