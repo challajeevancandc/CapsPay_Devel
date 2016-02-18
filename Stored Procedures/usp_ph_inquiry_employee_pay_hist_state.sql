@@ -36,7 +36,25 @@ AS
                 SET @V_Pay_Year_Month_From = @V_Pay_Year_Month_To - 2
             END
 
-          SELECT     SUM(CASE
+          CREATE TABLE #tmp_results
+            (
+               totals           VARCHAR(10),
+               sutaGross        DECIMAL(18, 2),
+               sutaWh           DECIMAL(18, 2),
+               stateGross       DECIMAL(18, 2),
+               stateWh          DECIMAL(18, 2),
+               stateSDIGross    DECIMAL(18, 2),
+               stateSDIWh       DECIMAL(18, 2),
+               stateOtherGross  DECIMAL(18, 2),
+               stateOtherWh     DECIMAL(18, 2),
+               [state]          VARCHAR(2),
+               taxType          VARCHAR(50),
+               stateDescription VARCHAR(255)
+            )
+	     
+		INSERT INTO #tmp_results
+          SELECT     'Totals' AS Totals,
+				  SUM(CASE
                            WHEN tax_type.is_employer = 1
                                 AND eor_tax.amount != 0
                                 AND tax_type.tax_type LIKE '%-ER_SUTA-%' THEN
@@ -95,7 +113,7 @@ AS
                            ELSE
                              0
                          END) AS stateOtherWh,
-                     tax_type.state AS state,
+                     tax_type.[state] AS state,
                      MAX(tax_type.tax_type) AS taxType,
                      MAX(tax_type.description) AS stateDescription
           FROM       Capspay.Ps_Eor_Tax eor_tax
@@ -118,7 +136,24 @@ AS
                            OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
           GROUP      BY
             tax_type.[state]
+
+          SELECT 
+               SUM(sutaGross) AS sutaGross,
+               SUM(sutaWh) AS sutaWh,
+               SUM(stateGross) AS stateGross,
+               SUM(stateWh) AS stateWh,
+               SUM(stateSDIGross) AS stateSDIGross,
+               SUM(stateSDIWh) AS stateSDIWh,
+               SUM(stateOtherGross) AS stateOtherGross,
+               SUM(stateOtherWh) AS stateOtherWh,
+               [state],
+               taxType,
+               stateDescription
+          FROM   #tmp_results
+          GROUP  BY
+            Grouping Sets(([state],taxType,stateDescription), (Totals))
       END TRY
+
 
       BEGIN CATCH
           THROW;
