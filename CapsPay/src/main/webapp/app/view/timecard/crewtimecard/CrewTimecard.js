@@ -1616,7 +1616,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},
 									{
 										text : "Drive Time",
-										dataIndex : 'driveTime',
+										dataIndex : 'travelHours',
 										flex : 1,
 										align : 'right',
 										reference : 'driveTimeColumn',
@@ -1809,7 +1809,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										xtype : 'checkcolumn',
 										text : 'W. NP',
-										dataIndex : 'waiveNP',
+										dataIndex : 'isWaiveNp',
 										reference : 'waiveNPColumn',
 										flex : 1,
 										align : 'center',
@@ -1818,7 +1818,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									{
 										xtype : 'checkcolumn',
 										text : 'W. 150',
-										dataIndex : 'waive150',
+										dataIndex : 'isWaive150',
 										reference : 'waive150Column',
 										flex : 1,
 										align : 'center',

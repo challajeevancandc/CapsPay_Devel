@@ -96,6 +96,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private Integer isUnlockCommOccPayRates;
 	
 	private Integer isUseCostcodeMapping;
+	
+	private BigDecimal distantPayRate;
+	
+	private BigDecimal distantGuaranteeHours;
+	
+	private Integer isForcePremOtBased10;
+	
+	private Integer isRetainColumns;
 	    
    //Tracking keys information
     
@@ -159,63 +167,64 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private String message;
     
-    private String venueMaintCostcodeValue;
     //buttons hide or show porperty in timecard day grid
+    private String venueMaintCostcodeValue;
+   
     private Integer isVenueConstructTime;
     
     private Integer isVenueRiggingTime;
     
     private Integer isRequiredHireLocation;
     
-    private Integer isWorkStatusFound;
+    private Integer isWorkStatusFound = 0;
     
-    private Integer isOnProductionFound;
+    private Integer isOnProductionFound = 0;
     
-    private Integer isWorkZoneFound;
+    private Integer isWorkZoneFound = 0;
     
-    private Integer isMeal2Found;
+    private Integer isMeal2Found = 0;
     
-    private Integer isWaiveMPFound;
+    private Integer isWaiveMPFound = 0;
     
-    private Integer isTrackingKeyFound;
+    private Integer isTrackingKeyFound = 0;
     
-    private Integer isHalfDayFound;
+    private Integer isHalfDayFound = 0;
     
-    private Integer isTravelHoursFound;
+    private Integer isTravelHoursFound = 0;
     
-    private Integer isUnpaidTravelHoursFound;
+    private Integer isUnpaidTravelHoursFound = 0;
     
-    private Integer isSetDismissalFound;
+    private Integer isSetDismissalFound = 0;
     
-    private Integer isTravelTimesFound;
+    private Integer isTravelTimesFound = 0;
     
-    private Integer isMakeupFound;
+    private Integer isMakeupFound = 0;
     
-    private Integer isNdbFound;
+    private Integer isNdbFound = 0;
     
-    private Integer isLocationFound;
+    private Integer isLocationFound = 0;
     
-    private Integer isForceFound;
+    private Integer isForceFound = 0;
     
-    private Integer isForceHoursFound;
+    private Integer isForceHoursFound = 0;
     
-    private Integer isWalkingFound;
+    private Integer isWalkingFound = 0;
     
-    private Integer isGraceFound;
+    private Integer isGraceFound = 0;
     
-    private Integer isWaive150Found;
+    private Integer isWaive150Found = 0;
     
-    private Integer isWaiveNPFound;
+    private Integer isWaiveNPFound = 0;
     
-    private Integer isHolidayFound;
+    private Integer isHolidayFound = 0;
     
-    private Integer isOccFound;
+    private Integer isOccFound = 0;
     
-    private Integer isMaintFound;
+    private Integer isMaintFound = 0;
     
-    private Integer isLoadingFound;
+    private Integer isLoadingFound = 0;
     
-    private Integer isDaySplitFound;
+    private Integer isDaySplitFound = 0;
     
     private Integer isNonUnion;
     
@@ -238,6 +247,8 @@ public class CrewTimecardHeaderDto implements Serializable {
     private Integer isFlagged;
     
     private String notes;
+    
+    private Integer isCalcError;
 	
 	private List<TimecardDayDto> timecardDayList;
 
@@ -591,6 +602,46 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsUseCostcodeMapping(Integer isUseCostcodeMapping) {
 		this.isUseCostcodeMapping = isUseCostcodeMapping;
+	}
+
+	public BigDecimal getDistantPayRate() {
+		return distantPayRate;
+	}
+
+	public void setDistantPayRate(BigDecimal distantPayRate) {
+		this.distantPayRate = distantPayRate;
+	}
+
+	public BigDecimal getDistantGuaranteeHours() {
+		return distantGuaranteeHours;
+	}
+
+	public void setDistantGuaranteeHours(BigDecimal distantGuaranteeHours) {
+		this.distantGuaranteeHours = distantGuaranteeHours;
+	}
+	
+	public Integer getIsRetainColumns() {
+		return isRetainColumns;
+	}
+
+	public void setIsRetainColumns(Integer isRetainColumns) {
+		this.isRetainColumns = isRetainColumns;
+	}
+
+	public Integer getIsForcePremOtBased10() {
+		return isForcePremOtBased10;
+	}
+
+	public void setIsForcePremOtBased10(Integer isForcePremOtBased10) {
+		this.isForcePremOtBased10 = isForcePremOtBased10;
+	}
+
+	public Integer getIsCalcError() {
+		return isCalcError;
+	}
+
+	public void setIsCalcError(Integer isCalcError) {
+		this.isCalcError = isCalcError;
 	}
 
 	public String getTk1Value() {

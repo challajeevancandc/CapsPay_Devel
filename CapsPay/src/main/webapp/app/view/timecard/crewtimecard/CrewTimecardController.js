@@ -672,11 +672,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							
 						}
 						
-						//show holiday
+						if(timecardHeaderRecord.get('ssn').length >= 9 || timecardHeaderRecord.get('timecardHeaderId') > 0) {
+							//set project info
+							var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+							me.lookupReference('projectInfoLbl').setText("Project: "+headerProjectCombo.getRawValue() + "  Batch: "+ timecardHeaderRecord.get('batchId'));
+							if(timecardHeaderRecord.get('isCalcError') == 1) {
+								Helper.showMessage('Error', 'Error in Timecard', null, Ext.MessageBox.ERROR);
+							}
+						}
+						
+						//show/hide holidaycolumns
 						me.showHideHolidayCols(timecardHeaderRecord);
-						//set project info
-						var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-						me.lookupReference('projectInfoLbl').setText("Project: "+headerProjectCombo.getRawValue() + "  Batch: "+ timecardHeaderRecord.get('batchId'));
+						
 						
 						if(timecardHeaderRecord.get('clientType') == "VENUE") {
 							me.lookupReference('startofWeekField').hide();
@@ -732,7 +739,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							me.lookupReference('sickTimeAccrualCheckBox').setValue(0);
 						}
 						
-						if(timecardHeaderRecord.get('guaranteeHours') > 0 && timecardHeaderRecord.get('guaranteeHours') <= 24) {
+						if(parseFloat(timecardHeaderRecord.get('guaranteeHours')) > 0 && parseFloat(timecardHeaderRecord.get('guaranteeHours')) <= 24) {
 							me.lookupReference('guaranteedHoursField').setValue(timecardHeaderRecord.get('guaranteeHours'));
 						} else {
 							if(timecardHeaderRecord.get('guaranteeHours') > 0 && timecardHeaderRecord.get('guaranteeHours') > 24) {
@@ -740,6 +747,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							}
 						}
 						if(timecardHeaderRecord.get('clientType') == "COMMERCIAL") {
+							//load pay line info for commercials
 							me.setPayLineInfoForCommercial(timecardHeaderRecord);
 						} else {
 							me.lookupReference('negotiatedRateField').setValue(timecardHeaderRecord.get('negotiatedRate'));
@@ -917,7 +925,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							me.lookupReference('addJobTitleButton').show();
 						}
 						
-						///kamal start from here 
+						
 						
 						if(timecardHeaderRecord.get('clientType') == "VENUE") {
 							if(timecardHeaderRecord.get('isVenueMaintCostcodeTime') == 1) {
@@ -947,60 +955,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							}
 							
 						}
-						
+						//check halfday allowed or not
 						if(timecardHeaderRecord.get('isHalfDayAllowed') == 1) {
 							me.lookupReference('halfdayButton').show();
 						} else {
 							me.lookupReference('halfdayButton').hide();
 						}
 						
-						//Day Grid buttons
-						 	var statusFound = false;
-					        var prodFound = false;
-					        var workZoneFound = false;
-					        var m2Found = false;
-					    	var waiveMPFound = false;
-					        var keyFound = false;
-					        var halfFound = false;
-					        var travelHoursFound = false;
-					        var unpaidTravelHoursFound = false;
-					        var setDismissalFound = false;
-					        var travelTimesFound = false;
-					        var mkupFound = false;
-					        var ndbFound = false;
-					        var locationFound = false;
-					        var forceFound = false;
-					        var forceHoursFound = false;
-					        var walkingFound = false;
-					        var graceFound = false;
-					    	var waive150Found = false;
-					    	var waiveNPFound = false;
-					        var holidayFound = false;
-					        var occFound = false;
-					        var maintFound = false;
-					        var loadingFound = false;
-					        var daySplitFound = false;
-					        var timecardDayList = timecardHeaderRecord.get('timecardDayList');
-					        for (var i = 0; i < timecardDayList.length; i++) {
-					        	 if(timecardHeaderRecord.get('isHalfDayAllowed') == 1) {
-							        	holidayFound = true;
-							        }
-							        if(timecardHeaderRecord.get('isNonUnion') == 1) {
-							        } else {
-							        	//Only Unions can have half days 
-							        	if(timecardHeaderRecord.get('isHalfDayAllowed') == 1) {
-							        		if(timecardDayList[i].isHalfDay == 1) {
-							        			halfFound = true;
-							        		}
-							        		
-								        }
-							        }
-							        
-							        if(timecardDayList[i].workStatus != null && timecardDayList[i].workStatus != "") {
-							        	statusFound = true;
-							        }
-							        
-					        }
+						//kamal add code here to hide/show the buttons/columns 
+							
+					     //Enf of Day Grid buttons
 					       
 						
 					},

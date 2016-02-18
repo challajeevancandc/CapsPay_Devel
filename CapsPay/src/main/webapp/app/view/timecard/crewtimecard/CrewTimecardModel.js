@@ -21,60 +21,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 	stores : {
 		/* Crew Timecard store declaration */
 		timecardDayList : {
-			model : 'CapsPay.model.timecard.TimecardDay'
-			/*	,
+			model : 'CapsPay.model.timecard.TimecardDay',
 			autoLoad : false,
 			proxy : {
-				type : 'ajax',
-				url : 'crewTimecardController/getTimecardDayList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}*/
-		},
-		/*timecardDayList : {
-			model : 'CapsPay.model.timecard.TimecardDay',
-			data : [{'workStartDate' : 'Fri 11/27/2015','workEndDate' : 'Fri 11/27/2015','workLocation': 'OR', 'unionLocal' : 'NON','jobTitle' : 'TOUR MANAGER','payType':'6-BONUS','productionJobNumber' : '','scale' : '1.0000','calculateRate' : '1000.0000','payUnits' : '1.0000','payAmount' : '1000.00','pensionHours' : '1.00'}]
-		},*/
-		eorEmpolyeeSearchList1 : {
-			model : 'CapsPay.model.eor.EorEmployee',
-			autoLoad : true,
-			autoDestroy : true,
-			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
-			startIndex : 0,
-			remoteFilter : true,
-			sorters : [ {
-				property : "lastName",
-				direction : "asc"
-			} ],
-			proxy : {
-				type : 'ajax',
-				extraParams : {
-					'eorId' : 1,
-					'ssn' : "111111111",
-					'searchType':'',
-					'lastName':'',
-					'employeeId': 0,
-					'phone':'',
-					'corporation':'',
-					'corporationFedId':'',
-					'firstName' : ''
-				},
-				url : 'eorEmployeeController/getEorEmpolyeeSearchList',
-				simpleSortMode : true,
-				startParam : 'startIndex',
-				limitParam : 'pageSize',
-				sortParam : 'sortColumn',
-				directionParam : 'sortDirection',
+				type : 'memory',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		
 		// for Employee Search Combo
 		eorEmployeeSearchComboList : {
 			fields : [ 'searchType', 'searchBy' ],
