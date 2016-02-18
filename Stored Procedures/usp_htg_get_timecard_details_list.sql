@@ -343,9 +343,9 @@ AS
                                                             AND dept.is_deleted = 0
               LEFT JOIN       Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = Cl.client_type_id
                                                                 AND cl_type.is_deleted = 0
-              INNER JOIN      Capspay.Tc_Timecard_Type tch_tc_type ON tch_tc_type.timecard_type_id = tch_tc_type.timecard_type_id
+              INNER JOIN      Capspay.Tc_Timecard_Type tch_tc_type ON tch_tc_type.timecard_type_id = tch.timecard_type_id
                                                                       AND tch_tc_type.is_deleted = 0
-              INNER JOIN      Capspay.Tc_Timecard_Type sched_tc_type ON sched_tc_type.timecard_type_id = sched_tc_type.timecard_type_id
+              INNER JOIN      Capspay.Tc_Timecard_Type sched_tc_type ON sched_tc_type.timecard_type_id = sched.timecard_type_id
                                                                         AND sched_tc_type.is_deleted = 0
               LEFT JOIN       Capspay.Tc_Timecard_Type tch_prev_tc_type ON tch_prev_tc_type.timecard_type_id = tch.prev_timecard_type_id
                                                                            AND tch_prev_tc_type.is_deleted = 0
