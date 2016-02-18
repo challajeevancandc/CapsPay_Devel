@@ -296,8 +296,11 @@ public class HourTimecardServiceImpl implements HourTimecardService {
 							timecardGrossDto.setTimecardDayId(timecardDay.getTimecardDayId());
 							timecardGrossDto.setBenefitHourlyScaleRate(new BigDecimal(0)); // change
 							timecardGrossDto.setHourlyScaleRate(new BigDecimal(0)); // change
+							timecardGrossDto.setCalcPayRate(hourTimecardGross.getPayRate());
+							timecardGrossDto.setHours(hourTimecardGross.getPayUnits());
 							timecardGrossDto.setSortOrder(0);  // change load it from paytype
 							timecardGrossDto.setWorkState(hourTimecardGross.getWorkState());
+							timecardGrossDto.setGross(hourTimecardGross.getPayAmount());
 							BeanUtils.copyProperties(timecardGrossDto, timecardGross);
 							this.hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 						}
