@@ -49,9 +49,14 @@
 		        INNER JOIN Capspay.vw_employee_keys emp_keys ON tch_keys.project_employee_id = emp_keys.project_employee_id
 		        INNER JOIN Capspay.pa_batch pb ON pb.batch_id = tch_keys.batch_id
 		                                          AND pb.is_deleted = 0
-		WHERE   tch_keys.client_id = #{clientId}
-		        AND tch_keys.project_id = #{projectId}
-		        AND emp_keys.eor_employee_id = #{eorEmployeeId}
+		WHERE
+				<if test="clientId != null">
+					tch_keys.client_id = #{clientId} AND
+				</if>   
+				<if test="projectId != null">
+					tch_keys.project_id = #{projectId} AND
+				</if>
+				emp_keys.eor_employee_id = #{eorEmployeeId}
 		ORDER BY batchId ASC; 
 		
 	</select>

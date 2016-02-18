@@ -188,6 +188,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				'clientId' : currentForm.clientId
 			});
 			employeeProjectListStore.load();
+			me.getBatchList();
 			me.getEmployeeDetails();
 		}
 	},
@@ -205,6 +206,20 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			employeeBatchListStore.load();
 			me.getEmployeeDetails();
 		}
+	},
+	
+	getBatchList : function() {
+		var me = this;
+		var employeeBatchListStore = me.getStore('batchComboList');
+		var currentForm = me.lookupReference('employeeSearchForm').getValues();
+//		if (currentForm.projectId != null && currentForm.projectId != "") {
+			employeeBatchListStore.getProxy().setExtraParams({
+				'eorEmployeeId' :  currentForm.eorEmployeeId,
+				'clientId' : currentForm.clientId,
+				'projectId' : currentForm.projectId
+			});
+			employeeBatchListStore.load();
+//		}
 	},
 	
 	onBatchSelect : function() {
@@ -381,6 +396,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 						eorEmployeeSearchWindow.destroy();
 						me.getEmployeeDetails();
 						me.getClientList(selectedRecord.get('eorEmployeeId'));
+						me.getBatchList();
 					}
 				} else {
 					var ssn = me.lookupReference('txtSSN').getValue();
