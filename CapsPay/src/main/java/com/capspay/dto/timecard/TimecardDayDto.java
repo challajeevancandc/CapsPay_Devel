@@ -14,7 +14,7 @@ public class TimecardDayDto implements Serializable {
 
 	private Integer contractId;
 
-	private Integer grindIndex;
+	private Integer gridIndex;
 
 	private Integer locationId;
 
@@ -174,7 +174,7 @@ public class TimecardDayDto implements Serializable {
 
 	private BigDecimal otherAdjustment;
 
-	private Integer isStuntAdjustment;
+	private Integer stuntAdjustment;
 
 	private Integer isDayEndedInGold;
 
@@ -257,6 +257,8 @@ public class TimecardDayDto implements Serializable {
 	private Integer mPRuleId;
 
 	private Integer cdRuleId;
+	
+	private Integer codRuleId;
 
 	private Integer rvRuleId;
 
@@ -292,12 +294,15 @@ public class TimecardDayDto implements Serializable {
 	// Only for HTG Calculation
 	
 	private BigDecimal mpAmount;
+	
 	private BigDecimal npAmount;
+	
 	private BigDecimal np1xAmount;
 	
 	private Integer isContractUnionHoliday;
 	
 	private String holidayName;
+	
 	private BigDecimal hourlyOTRate;
 
 	public Long getTimecardDayId() {
@@ -324,12 +329,12 @@ public class TimecardDayDto implements Serializable {
 		this.contractId = contractId;
 	}
 
-	public Integer getGrindIndex() {
-		return grindIndex;
+	public Integer getGridIndex() {
+		return gridIndex;
 	}
 
-	public void setGrindIndex(Integer grindIndex) {
-		this.grindIndex = grindIndex;
+	public void setGridIndex(Integer gridIndex) {
+		this.gridIndex = gridIndex;
 	}
 
 	public Integer getLocationId() {
@@ -404,8 +409,36 @@ public class TimecardDayDto implements Serializable {
 		this.workStatus = workStatus;
 	}
 
+	public String getWorkStatusDesc() {
+		return workStatusDesc;
+	}
+
+	public void setWorkStatusDesc(String workStatusDesc) {
+		this.workStatusDesc = workStatusDesc;
+	}
+
+	public String getWorkZone() {
+		return workZone;
+	}
+
+	public void setWorkZone(String workZone) {
+		this.workZone = workZone;
+	}
+
+	public String getWorkZoneDesc() {
+		return workZoneDesc;
+	}
+
+	public void setWorkZoneDesc(String workZoneDesc) {
+		this.workZoneDesc = workZoneDesc;
+	}
+
 	public BigDecimal getPayRate() {
 		return payRate;
+	}
+
+	public void setPayRate(BigDecimal payRate) {
+		this.payRate = payRate;
 	}
 
 	public BigDecimal getScaleOtRate() {
@@ -414,10 +447,6 @@ public class TimecardDayDto implements Serializable {
 
 	public void setScaleOtRate(BigDecimal scaleOtRate) {
 		this.scaleOtRate = scaleOtRate;
-	}
-
-	public void setPayRate(BigDecimal payRate) {
-		this.payRate = payRate;
 	}
 
 	public BigDecimal getHourlyPayRate() {
@@ -506,6 +535,14 @@ public class TimecardDayDto implements Serializable {
 
 	public void setIsApplyWrapPeriod(Integer isApplyWrapPeriod) {
 		this.isApplyWrapPeriod = isApplyWrapPeriod;
+	}
+
+	public Integer getIsAutoApplyWrapGrace() {
+		return isAutoApplyWrapGrace;
+	}
+
+	public void setIsAutoApplyWrapGrace(Integer isAutoApplyWrapGrace) {
+		this.isAutoApplyWrapGrace = isAutoApplyWrapGrace;
 	}
 
 	public Integer getIsWork() {
@@ -732,6 +769,14 @@ public class TimecardDayDto implements Serializable {
 		this.unPaidTravelHoursFrom = unPaidTravelHoursFrom;
 	}
 
+	public BigDecimal getUnPaidTravelHoursTo() {
+		return unPaidTravelHoursTo;
+	}
+
+	public void setUnPaidTravelHoursTo(BigDecimal unPaidTravelHoursTo) {
+		this.unPaidTravelHoursTo = unPaidTravelHoursTo;
+	}
+
 	public BigDecimal getTravelFromLeave() {
 		return travelFromLeave;
 	}
@@ -746,6 +791,22 @@ public class TimecardDayDto implements Serializable {
 
 	public void setTravelFromArrive(BigDecimal travelFromArrive) {
 		this.travelFromArrive = travelFromArrive;
+	}
+
+	public BigDecimal getTravelToLeave() {
+		return travelToLeave;
+	}
+
+	public void setTravelToLeave(BigDecimal travelToLeave) {
+		this.travelToLeave = travelToLeave;
+	}
+
+	public BigDecimal getTravelToArrive() {
+		return travelToArrive;
+	}
+
+	public void setTravelToArrive(BigDecimal travelToArrive) {
+		this.travelToArrive = travelToArrive;
 	}
 
 	public BigDecimal getSagWardrobe() {
@@ -908,12 +969,12 @@ public class TimecardDayDto implements Serializable {
 		this.otherAdjustment = otherAdjustment;
 	}
 
-	public Integer getIsStuntAdjustment() {
-		return isStuntAdjustment;
+	public Integer getStuntAdjustment() {
+		return stuntAdjustment;
 	}
 
-	public void setIsStuntAdjustment(Integer isStuntAdjustment) {
-		this.isStuntAdjustment = isStuntAdjustment;
+	public void setStuntAdjustment(Integer stuntAdjustment) {
+		this.stuntAdjustment = stuntAdjustment;
 	}
 
 	public Integer getIsDayEndedInGold() {
@@ -992,8 +1053,7 @@ public class TimecardDayDto implements Serializable {
 		return venueConstructMaintenance;
 	}
 
-	public void setVenueConstructMaintenance(
-			BigDecimal venueConstructMaintenance) {
+	public void setVenueConstructMaintenance(BigDecimal venueConstructMaintenance) {
 		this.venueConstructMaintenance = venueConstructMaintenance;
 	}
 
@@ -1245,6 +1305,14 @@ public class TimecardDayDto implements Serializable {
 		this.cdRuleId = cdRuleId;
 	}
 
+	public Integer getCodRuleId() {
+		return codRuleId;
+	}
+
+	public void setCodRuleId(Integer codRuleId) {
+		this.codRuleId = codRuleId;
+	}
+
 	public Integer getRvRuleId() {
 		return rvRuleId;
 	}
@@ -1373,62 +1441,6 @@ public class TimecardDayDto implements Serializable {
 		this.unionLocalId = unionLocalId;
 	}
 
-	public Integer getIsContractUnionHoliday() {
-		return isContractUnionHoliday;
-	}
-
-	public void setIsContractUnionHoliday(Integer isContractUnionHoliday) {
-		this.isContractUnionHoliday = isContractUnionHoliday;
-	}
-
-	public String getHolidayName() {
-		return holidayName;
-	}
-
-	public void setHolidayName(String holidayName) {
-		this.holidayName = holidayName;
-	}
-
-	public BigDecimal getTravelToLeave() {
-		return travelToLeave;
-	}
-
-	public void setTravelToLeave(BigDecimal travelToLeave) {
-		this.travelToLeave = travelToLeave;
-	}
-
-	public BigDecimal getTravelToArrive() {
-		return travelToArrive;
-	}
-
-	public void setTravelToArrive(BigDecimal travelToArrive) {
-		this.travelToArrive = travelToArrive;
-	}
-
-	public BigDecimal getUnPaidTravelHoursTo() {
-		return unPaidTravelHoursTo;
-	}
-
-	public void setUnPaidTravelHoursTo(BigDecimal unPaidTravelHoursTo) {
-		this.unPaidTravelHoursTo = unPaidTravelHoursTo;
-	}
-
-	public String getWorkStatusDesc() {
-		return workStatusDesc;
-	}
-
-	public void setWorkStatusDesc(String workStatusDesc) {
-		this.workStatusDesc = workStatusDesc;
-	}
-
-	public Integer getIsAutoApplyWrapGrace() {
-		return isAutoApplyWrapGrace;
-	}
-
-	public void setIsAutoApplyWrapGrace(Integer isAutoApplyWrapGrace) {
-		this.isAutoApplyWrapGrace = isAutoApplyWrapGrace;
-	}
-
 	public BigDecimal getMpAmount() {
 		return mpAmount;
 	}
@@ -1453,20 +1465,20 @@ public class TimecardDayDto implements Serializable {
 		this.np1xAmount = np1xAmount;
 	}
 
-	public String getWorkZone() {
-		return workZone;
+	public Integer getIsContractUnionHoliday() {
+		return isContractUnionHoliday;
 	}
 
-	public void setWorkZone(String workZone) {
-		this.workZone = workZone;
+	public void setIsContractUnionHoliday(Integer isContractUnionHoliday) {
+		this.isContractUnionHoliday = isContractUnionHoliday;
 	}
 
-	public String getWorkZoneDesc() {
-		return workZoneDesc;
+	public String getHolidayName() {
+		return holidayName;
 	}
 
-	public void setWorkZoneDesc(String workZoneDesc) {
-		this.workZoneDesc = workZoneDesc;
+	public void setHolidayName(String holidayName) {
+		this.holidayName = holidayName;
 	}
 
 	public BigDecimal getHourlyOTRate() {
@@ -1476,4 +1488,6 @@ public class TimecardDayDto implements Serializable {
 	public void setHourlyOTRate(BigDecimal hourlyOTRate) {
 		this.hourlyOTRate = hourlyOTRate;
 	}
+
+	
 }
