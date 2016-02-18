@@ -7,7 +7,7 @@
     <select id="getEmployeeDetailsBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HourTimecardDto">
 		SELECT  DISTINCT
 		        #{eorId} AS eorId,
-		        pb.batch_id AS batch_id,
+		        pb.batch_id AS batchId,
 		        pb.batch_status AS batchStatus,
 		        CASE
 		          WHEN pb.batch_id = #{batchId}
@@ -38,7 +38,7 @@
 		        cl_emp.client_id AS clientId,
 		        un.union_id AS unionId,
 		        sched.schedule_code AS scheduleCode,
-		        cl_emp.employee_id AS employeeId,
+		        cl_emp.employee_id AS clientEmployeeId,
 		        cl_emp.eor_employee_id AS eorEmployeeId,
 		        proj_emp.project_employee_id AS projectEmployeeId,
 		        proj_emp.union_contract_id AS contractUnionId,
@@ -219,23 +219,23 @@
 		
      </select>
      
-     <select id="getProjectEmployeeDetail" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
+     <select id="getProjectEmployeeDetail" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
 		
 		SELECT TOP 1
-		        proj_emp.project_employee_id AS idProjectEmployee,
-		        proj_emp.project_id AS idProject,
-		        proj_emp.employee_id AS idEmployee,
-		        proj_emp.contract_id AS idContract,
-		        proj_emp.union_contract_id AS idUnionContract,
-		        proj_emp.schedule_id AS idSchedule,
-		        proj_emp.hire_location_id AS idUnionJurisdiction,
-		        proj_emp.wcomp_type_code AS wcompTypeCode,
-		        proj_emp.is_on_producer_week AS onProducerWeek,
-		        proj_emp.is_overtime_exempt AS overtimeExempt,
-		        proj_emp.is_restrict_to_8_per_day AS restrictTo8PerDay,
-		        proj_emp.is_allow_pay_below_scale AS allowPayBelowScale,
+		        proj_emp.project_employee_id AS projectEmployeeId,
+		        proj_emp.project_id AS projectId,
+		        proj_emp.employee_id AS clientEmployeeId,
+		        proj_emp.contract_id AS contractId,
+		        proj_emp.union_contract_id AS contractUnionId,
+		        proj_emp.schedule_id AS contractUnionScheduleId,
+		        proj_emp.hire_location_id AS hireLocationId,
+		        proj_emp.wcomp_type_code AS workersCompensationType,
+		        proj_emp.is_on_producer_week AS isOnProducerWeek,
+		        proj_emp.is_overtime_exempt AS isOvertimeExempt,
+		        proj_emp.is_restrict_to_8_per_day AS isRestrictTo8PerDay,
+		        proj_emp.is_allow_pay_below_scale AS isAllowPayBelowScale,
 		        proj_emp.accrual_paid_unworked_hol AS accrualPaidUnworkedHol,
-		        dept.department_name AS amDept,
+		        dept.department_name AS amDepartment,
 		        proj_emp.card_number AS cardNumber,
 		        proj_emp.is_active AS isActive,
 		        proj_emp.is_pay_expense_sep_check AS isPayExpenseSepCheck,
@@ -246,17 +246,14 @@
 		FROM    CapsPay.em_project_employee proj_emp
 		        LEFT OUTER JOIN CapsPay.cl_department dept ON dept.department_id = proj_emp.department_id
 		WHERE   proj_emp.is_deleted = 0
-		        AND proj_emp.schedule_id = #{contractUnionScheduleId}
-		        AND proj_emp.union_contract_id = #{contractUnionId}
-		        AND proj_emp.employee_id = #{clientEmployeeId}
-		        AND proj_emp.project_id = #{projectId}
+		        AND proj_emp.Project_Employee_Id = #{projectEmployeeId}
 		ORDER BY proj_emp.project_employee_id;
 		     
      </select>
      
      <select id="getOccupationDetail" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeOccupationDto">
 		SELECT TOP 1
-		        occ.occupation_id AS projectEmployeeOccupationId,
+		        occ.occupation_id AS occupationId,
 		        occ.project_employee_id AS projectEmployeeId,
 		        occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
 		        occ.effective_date AS effectiveDate,
@@ -343,7 +340,7 @@
 		        cl.eor_id AS eorId,
 		        proj_emp.project_id AS projectId,
 		        proj.proj_name AS projectName,
-		        sched_occ.schedule_occupation_id AS scheduleOccupationId,
+		        sched_occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
 		        sched_occ.occ_code AS occupationCode,
 		        sched_occ.[description] AS occupationDescription,
 		        sched.schedule_id AS contractUnionScheduleId,
@@ -352,7 +349,7 @@
 		        cont.[contract_name] AS contractName,
 		        proj_emp.hire_location_id AS hireLocationId,
 		        proj_emp.wcomp_type_code AS wcompTypeCode,
-		        cl_emp.employee_id AS employeeId,
+		        cl_emp.employee_id AS clientEmployeeId,
 		        cl_emp.eor_employee_id AS eorEmployeeId,
 		        cl_emp.client_id AS clientId,
 		        cl_emp.last_name AS lastName,
@@ -456,7 +453,7 @@
 
      </select>
      
-     <select id="getHourTimecardGrossList" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.HourTimecardGrossDto">
+     <select id="getHourTimecardHeaderDetail" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.HourTimecardGrossDto">
 			EXEC CapsPay.usp_get_hour_card_data #{timecardHeaderId}
      </select>
      
@@ -471,7 +468,7 @@
 			              OR t1.occupation_id = #{occupationId}
 			              OR t1.project_location_id = #{projectLocationId}
 			              OR t1.union_local_id = #{unionLocalId}
-			              OR t1.schedule_occupation_id = #{scheduleOccupationId}
+			              OR t1.schedule_occupation_id = #{contractUnionScheduleOccupationId}
 			            )
      </select>
     

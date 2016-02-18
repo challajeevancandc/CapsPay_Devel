@@ -124,7 +124,7 @@
 			        t1.is_sicktime_accrual AS isSickTimeAccrual
 			FROM    capspay.pr_pay_type t1
 			        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
-			WHERE   t1.deleted = 0;
+			WHERE   t1.is_deleted = 0
 					AND t1.pay_type_id = #{payTypeId};
 	</select>
 </mapper>

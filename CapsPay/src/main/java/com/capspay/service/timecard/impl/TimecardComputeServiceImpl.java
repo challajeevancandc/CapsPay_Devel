@@ -80,7 +80,7 @@ public class TimecardComputeServiceImpl {
 			timecardGross.setHours(workedHours);
 			timecardGross.setIsFromCalculation(1);
 			timecardGross.setPensionHours(ZERO);
-			timecardGross.setScheduleOccupationId(timecardDay.getScheduleOccupationId());
+			timecardGross.setContractUnionScheduleOccupationId(timecardDay.getContractUnionScheduleOccupationId());
 			timecardGross.setTcFringePayoutId(null);
 			timecardGross.setTcTimecardDayHnwPayoutId(null);
 			timecardGross.setDeleted(0);

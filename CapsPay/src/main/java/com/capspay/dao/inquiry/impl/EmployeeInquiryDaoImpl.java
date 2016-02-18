@@ -102,10 +102,10 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 	}
 
 	@Override
-	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer scheduleOccupationId) {
+	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) {
 		logger.info("EmployeeInquiryDaoImpl -> getPerformanceTypeComboDetails");
 		List<OccupationcodeComboDto> occupationCodeList = new ArrayList<OccupationcodeComboDto>();
-		if (scheduleOccupationId == -1) {
+		if (contractUnionScheduleOccupationId == -1) {
 			occupationCodeList = sessionManager.selectList("timecardSqlMap.getOccupationCodeList", projectEmployeeId);
 		} else {
 			occupationCodeList = sessionManager.selectList("employeeInquirySqlMap.performanceComboListBasedOnScheduleOccupation", projectEmployeeId);

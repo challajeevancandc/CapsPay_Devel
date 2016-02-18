@@ -28,7 +28,7 @@
 		        tt.timecard_type AS prevTimecardType,
 		        t1.batch_id AS batchId,
 		        t1.project_employee_id AS projectEmployeeId,
-		        t1.occupation_id AS projectEmployeeOccupationId,
+		        t1.occupation_id AS occupationId,
 		        t1.timecard_header_id AS timecardHeaderId,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
@@ -126,8 +126,8 @@
 		        t1.pay_rate AS payRate,
 		        t1.rate_units AS rateUnits,
 		        t1.min_call_hrs AS minimumCallHours,
-		        t1.schedule_occupation_id AS scheduleOccupationId,
-		        t1.occupation_id AS projectEmployeeOccupationId,
+		        t1.schedule_occupation_id AS contractUnionScheduleOccupationId,
+		        t1.occupation_id AS occupationId,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount
 		FROM    CapsPay.em_occupation t1

@@ -274,7 +274,7 @@
      
      <select id="getOccupationDetail" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeOccupationDto">
 		SELECT TOP 1
-		        occ.occupation_id AS projectEmployeeOccupationId,
+		        occ.occupation_id AS occupationId,
 		        occ.project_employee_id AS projectEmployeeId,
 		        occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
 		        occ.effective_date AS effectiveDate,

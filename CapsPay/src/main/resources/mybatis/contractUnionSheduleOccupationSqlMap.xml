@@ -46,7 +46,7 @@
 		             ELSE COALESCE(t2.distant_scale_prod_fee, 0)
 		        END AS distantScaleProdFee ,
 		        t1.schedule_occupation_id AS contractUnionScheduleOccupationId ,
-		        t1.is_deleted AS is_deleted ,
+		        t1.is_deleted AS deleted ,
 		        t1.update_count AS updateCount ,
 		        t1.updated_by AS updateUser
 		 FROM   capspay.hg_schedule_occupation t1
@@ -108,7 +108,7 @@
 		        t1.is_allowed_for_corp AS isAllowedForCorp,
 		        t1.is_talent AS isTalent,
 		        t1.is_active AS isActive,
-		        t1.is_deleted AS is_deleted,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
 		        t1.updated_on AS updateDatetime,

@@ -15,7 +15,7 @@ Ext.define('CapsPay.model.batch.Timecard', {
 		name : 'projectEmployeeId',
 		type : 'int'
 	}, {
-		name : 'projectEmployeeOccupationId',
+		name : 'contractUnionScheduleOccupationId',
 		type : 'int'
 	}, {
 		name : 'timecardHeaderId',

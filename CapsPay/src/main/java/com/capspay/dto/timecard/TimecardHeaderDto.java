@@ -84,7 +84,7 @@ public class TimecardHeaderDto implements Serializable {
 	private String employeeTypeName;
 	private String corporationName;
 	private String message;
-	private Integer projectEmployeeOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 	List<HourTimecardGrossDto> hourTimecardGrossList;
 
@@ -675,13 +675,12 @@ public class TimecardHeaderDto implements Serializable {
 		this.message = message;
 	}
 
-	public Integer getProjectEmployeeOccupationId() {
-		return projectEmployeeOccupationId;
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
 
-	public void setProjectEmployeeOccupationId(
-			Integer projectEmployeeOccupationId) {
-		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
 }

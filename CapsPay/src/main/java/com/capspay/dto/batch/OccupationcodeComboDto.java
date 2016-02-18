@@ -13,8 +13,7 @@ public class OccupationcodeComboDto implements Serializable {
 	private BigDecimal payRate;
 	private String rateUnits;
 	private BigDecimal minimumCallHours;
-	private Integer scheduleOccupationId;
-	private Integer projectEmployeeOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 	private Integer deleted;
 	private Integer updateCount;
 	private Integer occupationId;
@@ -67,20 +66,12 @@ public class OccupationcodeComboDto implements Serializable {
 		this.minimumCallHours = minimumCallHours;
 	}
 
-	public Integer getScheduleOccupationId() {
-		return scheduleOccupationId;
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
 
-	public void setScheduleOccupationId(Integer scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
-	}
-
-	public Integer getProjectEmployeeOccupationId() {
-		return projectEmployeeOccupationId;
-	}
-
-	public void setProjectEmployeeOccupationId(Integer projectEmployeeOccupationId) {
-		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
 	public Integer getDeleted() {

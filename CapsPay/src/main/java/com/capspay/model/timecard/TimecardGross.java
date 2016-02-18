@@ -83,7 +83,7 @@ public class TimecardGross implements Serializable {
 	private Integer isFromCalculation;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Integer scheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 	@Column(name = "Tc_Fringe_Payout_Id")
 	private Integer tcFringePayoutId;
@@ -171,7 +171,7 @@ public class TimecardGross implements Serializable {
 	private Integer isOverridePayAmount;
 	
 	@Column(name = "Work_State")
-	private Integer workState;
+	private String workState;
 	
 	@Column(name = "Actual_Work_Hours")
 	private BigDecimal actualWorkHours;
@@ -354,12 +354,12 @@ public class TimecardGross implements Serializable {
 		this.isFromCalculation = isFromCalculation;
 	}
 
-	public Integer getScheduleOccupationId() {
-		return scheduleOccupationId;
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
 
-	public void setScheduleOccupationId(Integer scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
 	public Integer getTcFringePayoutId() {
@@ -586,11 +586,11 @@ public class TimecardGross implements Serializable {
 		this.isOverridePayAmount = isOverridePayAmount;
 	}
 
-	public Integer getWorkState() {
+	public String getWorkState() {
 		return workState;
 	}
 
-	public void setWorkState(Integer workState) {
+	public void setWorkState(String workState) {
 		this.workState = workState;
 	}
 

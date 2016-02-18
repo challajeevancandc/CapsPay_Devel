@@ -188,12 +188,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Occ Code',
-		valueField : 'projectEmployeeOccupationId',
+		valueField : 'occupationId',
 		displayField : 'occupationCode',
 		queryMode : 'local',
 		maxWidth : 150,
 		width : '20%',
-		name : 'projectEmployeeOccupationId',
+		name : 'occupationId',
 		reference : 'occupationCodeCmb',
 		bind : {
 			store : '{occupationCodeList}'

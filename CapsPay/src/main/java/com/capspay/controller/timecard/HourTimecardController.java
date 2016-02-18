@@ -26,11 +26,11 @@ public class HourTimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
-	TimecardHeaderDto getTimecardHeaderDetail(@RequestParam Long timecardHeaderId) throws Exception {
-		logger.info("HourTimecardController -> getTimecardHeaderDetail");
+	TimecardHeaderDto getHourTimecardHeaderDetail(@RequestParam Long timecardHeaderId) throws Exception {
+		logger.info("HourTimecardController -> getHourTimecardHeaderDetail");
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
 		try {
-			timecardHeaderDto = hourTimecardService.getTimecardHeaderDetail(timecardHeaderId);
+			timecardHeaderDto = hourTimecardService.getHourTimecardHeaderDetail(timecardHeaderId);
 			return timecardHeaderDto;
 		} catch (Exception e) {
 			throw e;
@@ -48,17 +48,6 @@ public class HourTimecardController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	/*@RequestMapping(value = "/hourTimecardController/getHourTimecardFromBatch", method = RequestMethod.GET, headers = "Accept=application/json")
-	public @ResponseBody
-	TimecardHeaderDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception {
-		logger.info("HourTimecardController -> getHourTimecardFromBatch");
-		try {
-			return this.hourTimecardService.getHourTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
-		} catch (Exception e) {
-			throw e;
-		}
-	}*/
 	
 	@RequestMapping(value = "/hourTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody

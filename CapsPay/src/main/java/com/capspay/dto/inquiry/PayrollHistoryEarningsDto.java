@@ -21,8 +21,8 @@ public class PayrollHistoryEarningsDto implements Serializable {
 	private BigDecimal sickWages;
 	private BigDecimal earningHours;
 	private BigDecimal earningWages;
-	private String otherTaxableWages;
-	private String otherNonTaxableWages;
+	private BigDecimal otherTaxableWages;
+	private BigDecimal otherNonTaxableWages;
 	private BigDecimal tips;
 	private BigDecimal prepaid;
 	private BigDecimal totalWages;
@@ -151,19 +151,19 @@ public class PayrollHistoryEarningsDto implements Serializable {
 		this.earningWages = earningWages;
 	}
 
-	public String getOtherTaxableWages() {
+	public BigDecimal getOtherTaxableWages() {
 		return otherTaxableWages;
 	}
 
-	public void setOtherTaxableWages(String otherTaxableWages) {
+	public void setOtherTaxableWages(BigDecimal otherTaxableWages) {
 		this.otherTaxableWages = otherTaxableWages;
 	}
 
-	public String getOtherNonTaxableWages() {
+	public BigDecimal getOtherNonTaxableWages() {
 		return otherNonTaxableWages;
 	}
 
-	public void setOtherNonTaxableWages(String otherNonTaxableWages) {
+	public void setOtherNonTaxableWages(BigDecimal otherNonTaxableWages) {
 		this.otherNonTaxableWages = otherNonTaxableWages;
 	}
 

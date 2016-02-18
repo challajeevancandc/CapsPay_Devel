@@ -23,7 +23,7 @@ public interface EmployeeInquiryDao {
 	
 	public List<UnionComboDto> getUnionComboDetails(String contractType, Integer eorEmployeeId);
 	
-	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer scheduleOccupationId);
+	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId);
 	
 	public List<PayTypeComboDto> getPayTypeComboDetails(String description, Integer eorEmployeeId);
 	

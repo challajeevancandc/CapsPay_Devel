@@ -44,7 +44,7 @@ public class TimecardDay implements Serializable {
 	private Integer occupationId;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Integer scheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 	@Column(name = "G_Date")
 	private String gridDate;
@@ -477,12 +477,13 @@ public class TimecardDay implements Serializable {
 		this.occupationId = occupationId;
 	}
 
-	public Integer getScheduleOccupationId() {
-		return scheduleOccupationId;
+
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
 
-	public void setScheduleOccupationId(Integer scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
 	public String getGridDate() {

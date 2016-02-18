@@ -141,7 +141,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			'clientId' : currentForm.clientId,
 			'projectId' : currentForm.projectId,
 			'unionId' : currentForm.unionId,
-			'occupationId' : currentForm.scheduleOccupationId,
+			'occupationId' : currentForm.contractUnionScheduleOccupationId,
 			'payType' : currentForm.payTypeId,
 			'batchId' : currentForm.batchId,
 			'voucherNumber' : currentForm.voucherNumber,
@@ -247,7 +247,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		var performanceTypeComboStore = me.getStore('performanceTypeCmb');
 		performanceTypeComboStore.getProxy().setExtraParams({
 			'projectEmployeeId' :  1304564,
-			'scheduleOccupationId' : 0
+			'contractUnionScheduleOccupationId' : 0
 		});
 		performanceTypeComboStore.load();
 	},

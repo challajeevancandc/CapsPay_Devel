@@ -46,12 +46,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							projectEmployeeId = selectedRecord.projectEmployeeId;
 							timecardHeaderId  = selectedRecord.timecardHeaderId;
 						}
-						var projectEmployeeOccupationId = me.lookupReference('occupationCodeCmb').getValue();
+						var occupationId = me.lookupReference('occupationCodeCmb').getValue();
 						var checkMemo = me.lookupReference('checkMemoTxt').getValue();
 						var paramsObject = {
 								batchId : batchId,
 								projectEmployeeId : projectEmployeeId,
-								projectEmployeeOccupationId : projectEmployeeOccupationId,
+								occupationId : occupationId,
 								timecardHeaderId : timecardHeaderId,
 								checkMemo : checkMemo,
 								updateUser : Helper.getLoginUserId() 

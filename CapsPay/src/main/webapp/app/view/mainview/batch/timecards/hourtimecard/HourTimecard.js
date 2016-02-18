@@ -406,7 +406,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											},{
 												xtype : 'combo',
 												selectOnFocus : true,
-												valueField : 'projectLocationId',
+												valueField : 'locationId',
 												displayField : 'locationCode',
 												queryMode : 'local',
 												margin : '0 0 0 10',
@@ -415,7 +415,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												allowBlank : false,
 												fieldLabel : 'Work Location',
 												reference : 'workLocationCombo',
-												name : 'projectLocationId',
+												name : 'locationId',
 												bind : {
 													store : '{workLocationComboList}'
 												}
@@ -482,10 +482,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												listConfig : {
 													minWidth : 300
 												},
-												valueField : 'contractUnionId',
+												valueField : 'unionLocalId',
 												displayField : 'unionId',
 												queryMode : 'local',
-												name : 'contractUnionId',
+												name : 'unionLocalId',
 												reference : 'unionLocalCombo',
 												listeners : {
 													select : 'onUnionLocalSelect'
@@ -608,7 +608,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												}
 											},{
 												xtype : 'customnumberfield',
-												fieldLabel :'Pay Units',
+												fieldLabel :'Pay Units',	
 												width : 205,
 												margin : '0 0 0 10',
 												decimalPrecision : 4 ,
@@ -1022,7 +1022,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								},
 								{
 									text : 'Work Location',
-									dataIndex : 'workLocation',
+									dataIndex : 'workState',
 									width : 125
 								},
 								{

@@ -83,7 +83,7 @@
 		WHERE   Project_Employee_Id = #{projectEmployeeId}
 		        AND Is_Deleted = 0
 		        AND Schedule_Occupation_Id = #{contractUnionScheduleOccupationId}
-		        AND Occupation_Id != #{projectEmployeeOccupationId};
+		        AND Occupation_Id != #{occupationId};
     </select>
     
     <select id="checkOccupationInUse" parameterType="java.util.Map" resultType="java.lang.String">
@@ -96,7 +96,7 @@
 		        INNER JOIN CapsPay.Em_Occupation t5 ON t5.Occupation_Id = t1.Occupation_Id
 		                                               AND t5.Is_Deleted = 0
 		WHERE   t1.Project_Employee_Id = #{projectEmployeeId}
-		        AND t5.Occupation_Id = #{projectEmployeeOccupationId}
+		        AND t5.Occupation_Id = #{occupationId}
 		        AND t1.Is_Deleted = 0;
     </select>
 </mapper>

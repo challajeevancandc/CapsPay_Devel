@@ -158,7 +158,7 @@ public class TimecardServiceImpl implements TimecardService {
 			TimecardHeader timecardHeader = new TimecardHeader();
 			timecardHeader.setBatchId(batchId);
 			timecardHeader.setProjectEmployeeId(projectEmployeeId);
-			timecardHeader.setProjectEmployeeOccupationId(occupationId);
+			timecardHeader.setOccupationId(occupationId);
 			timecardHeader.setTimecardHeaderId(timecardHeaderId);
 			timecardHeader.setCheckMemo(checkMemo);
 			timecardHeader.setUpdateUser(updateUser);

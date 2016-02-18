@@ -61,45 +61,10 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		return sessionTemplate.selectOne("hourTimecardSqlMap.getBatchDefaultsByBatchId", batchId);
 	}
 	
-	/*@Override
-	public HourTimecardDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) {
-		logger.info("HourTimecardDaoImpl -> getHourTimecardFromBatch");
-		Map<String, Object> params  = new HashMap<String, Object>();
-		//Type is either first, prev, next, last
-		String sign = ">"; //Default for next
-		String orderBy = "ASC"; //Default for next
-		
-		if("prev".equals(type)) {
-			sign = "<";
-			orderBy = "DESC";
-		}
-		else if("first".equals(type)) {
-			sign = "<";
-		}
-		else if("last".equals(type)) {
-			sign = ">";
-			orderBy = "DESC";
-		}
-		params.put("batchId",batchId);
-		params.put("timecardHeaderId",timecardHeaderId);
-		params.put("lastName",lastName);
-		params.put("firstName",firstName);
-		params.put("ssn",ssn);
-		params.put("startOfWeek",startOfWeek);
-		params.put("sign",sign);
-		params.put("orderBy",orderBy);
-		return sessionTemplate.selectOne("hourTimecardSqlMap.getHourTimecardFromBatch", params);
-	}*/
-	
 	@Override
-	public ProjectEmployeeDto getProjectEmployeeDetail(Integer clientEmployeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId) {
+	public ProjectEmployeeDto getProjectEmployeeDetail(Integer projectEmployeeId) {
 		logger.info("HourTimecardDaoImpl -> getProjectEmployeeDetail");
-		Map<String, Object> params  = new HashMap<String, Object>();
-		params.put("clientEmployeeId",clientEmployeeId);
-		params.put("projectId",projectId);
-		params.put("contractUnionId",contractUnionId);
-		params.put("contractUnionScheduleId",contractUnionScheduleId);
-		return sessionTemplate.selectOne("hourTimecardSqlMap.getProjectEmployeeDetail", params);
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getProjectEmployeeDetail", projectEmployeeId);
 	}
 
 	@Override
@@ -108,7 +73,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("projectEmployeeId",projectEmployeeId);
 		params.put("contractUnionScheduleOccupationId",contractUnionScheduleOccupationId);
-		return sessionTemplate.selectOne("hourTimecardSqlMap.getProjectEmployeeDetail", params);
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getOccupationDetail", params);
 	}
 
 	@Override
@@ -131,9 +96,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 	
 	@Override
-	public List<HourTimecardGrossDto> getHourTimecardGrossList(Long timecardHeaderId) {
-		logger.info("HourTimecardDaoImpl -> getHourTimecardGrossList");
-		return sessionTemplate.selectList("hourTimecardSqlMap.getHourTimecardGrossList", timecardHeaderId);
+	public List<HourTimecardGrossDto> getHourTimecardHeaderDetail(Long timecardHeaderId) {
+		logger.info("HourTimecardDaoImpl -> getHourTimecardHeaderDetail");
+		return sessionTemplate.selectList("hourTimecardSqlMap.getHourTimecardHeaderDetail", timecardHeaderId);
 	}
 
 	@Override

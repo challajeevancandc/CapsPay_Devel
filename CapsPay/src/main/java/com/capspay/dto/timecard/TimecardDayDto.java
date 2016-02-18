@@ -24,7 +24,7 @@ public class TimecardDayDto implements Serializable {
 
 	private Integer occupationId;
 
-	private Integer scheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 	private String gridDate;
 
@@ -369,12 +369,12 @@ public class TimecardDayDto implements Serializable {
 		this.occupationId = occupationId;
 	}
 
-	public Integer getScheduleOccupationId() {
-		return scheduleOccupationId;
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
 
-	public void setScheduleOccupationId(Integer scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
 	public String getGridDate() {

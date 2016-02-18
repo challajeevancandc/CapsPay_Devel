@@ -174,12 +174,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Perf Type',
-				valueField : 'scheduleOccupationId',
+				valueField : 'contractUnionScheduleOccupationId',
 				displayField : 'occupationCode',
 				queryMode : 'local',
 				width : '100%',
 				maxWidth : 300,
-				name : 'scheduleOccupationId',
+				name : 'contractUnionScheduleOccupationId',
 				bind : {
 					store : '{performanceTypeCmb}'
 				}
@@ -605,6 +605,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		}],
 		bind : {
 			store : '{employeeList}'
+		},
+		listeners : {
+			itemdblclick : 'drillDownTo'
 		},
 		flex : 1,
 		split : true

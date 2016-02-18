@@ -20,7 +20,7 @@ public class ProjectEmployeeOccupation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Occupation_Id")
-	private Integer projectEmployeeOccupationId;
+	private Integer occupationId;
 	
 	@Column(name = "Project_Employee_Id")
 	private Integer projectEmployeeId;
@@ -163,12 +163,12 @@ public class ProjectEmployeeOccupation implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
-	public Integer getProjectEmployeeOccupationId() {
-		return projectEmployeeOccupationId;
+	public Integer getOccupationId() {
+		return occupationId;
 	}
 
-	public void setProjectEmployeeOccupationId(Integer projectEmployeeOccupationId) {
-		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
 	}
 
 	public Integer getProjectEmployeeId() {

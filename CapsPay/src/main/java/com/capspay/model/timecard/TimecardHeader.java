@@ -65,7 +65,7 @@ public class TimecardHeader implements Serializable {
 	private Integer isNoPension;
 
     @Column(name = "Occupation_Id")
-	private Integer projectEmployeeOccupationId;
+	private Integer occupationId;
     
     @Column(name = "Pay_Rate")
 	private BigDecimal payRate;
@@ -320,12 +320,12 @@ public class TimecardHeader implements Serializable {
 		this.isNoPension = isNoPension;
 	}
 
-	public Integer getProjectEmployeeOccupationId() {
-		return projectEmployeeOccupationId;
+	public Integer getOccupationId() {
+		return occupationId;
 	}
 
-	public void setProjectEmployeeOccupationId(Integer projectEmployeeOccupationId) {
-		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
 	}
 
 	public BigDecimal getPayRate() {
