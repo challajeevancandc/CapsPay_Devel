@@ -35,7 +35,17 @@ AS
                 SET @V_Pay_Year_Month_From = @V_Pay_Year_Month_To - 2
             END
 
-          SELECT     SUM(eor_tax.amount_calculated_on) AS localGross,
+          CREATE TABLE #tmp_results
+            (
+               Totals           VARCHAR(10),
+               localGross    DECIMAL(18, 2),
+               localWh DECIMAL(18, 2),
+               localCode       VARCHAR(50)
+            )
+	     
+		INSERT INTO #tmp_results
+          SELECT     'Totals' AS Totals,
+		           SUM(eor_tax.amount_calculated_on) AS localGross,
                      SUM(eor_tax.amount) AS localWh,
                      tax_type.[description] AS localCode
           FROM       Capspay.Ps_Eor_Tax eor_tax
@@ -61,6 +71,15 @@ AS
             tax_type.tax_type,
             tax_type.[state],
             tax_type.[description]
+
+          SELECT 
+                 SUM(localGross) AS localGross,
+                 SUM(localWh) AS localWh,
+                 localCode
+          FROM   #tmp_results
+          GROUP  BY
+            Grouping Sets((localCode), (Totals))
+
       END TRY
 
       BEGIN CATCH

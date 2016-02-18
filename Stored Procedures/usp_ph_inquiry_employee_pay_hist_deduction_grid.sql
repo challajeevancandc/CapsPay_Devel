@@ -18,15 +18,34 @@ CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid] @P_
                                                                              @P_Tax_Year        INT,
                                                                              @P_Quarter         INT -- 1 Q1, -- 2 Q2, -- 3 Q3, --4 Q4, --5 YTD
 AS
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+    SET Nocount ON;
+    SET TRANSACTION Isolation Level READ Uncommitted;
+
   BEGIN
       BEGIN TRY
           DECLARE @V_Pay_Period_Q INT
 
           SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
 
-          SELECT          ps.eor_employee_id AS eorEmployeeId,
+          CREATE TABLE #tmp_results
+            (
+               Totals           VARCHAR(10),
+               eoremployeeid  INT,
+               deductioncode  VARCHAR(30),
+               shortdesc      VARCHAR(255),
+               dedtype        VARCHAR(1),
+               dedamount      DECIMAL(18, 2),
+               dedtotal       DECIMAL(18, 2),
+               minytdgross    DECIMAL(18, 2),
+               maxytdgross    DECIMAL(18, 2),
+			dedLimit       DECIMAL(18, 2),
+               maxcheckdeduct DECIMAL(18, 2),
+               vendorno       VARCHAR(20)
+            )
+
+          INSERT INTO #tmp_results
+          SELECT          'Totals' AS Totals,
+					 ps.eor_employee_id AS eoremployeeid,
                           garn_type.garnishment_type AS deductionCode,
                           garn_type.garnishment_type_description AS shortDescription,
                           '' AS type,
@@ -65,18 +84,21 @@ AS
             garn_type.garnishment_type_description,
             COALESCE(vendor.am_vendor_no, ''),
             ps.eor_employee_id
-          UNION ALL
-          SELECT          ps.eor_employee_id AS eorEmployeeId,
-                          CONCAT('MTF ', mtf.state) AS deductionCode,
-                          CONCAT('Minor Trust ', mtf.state) AS shortDescription,
-                          mtf.state AS type,
-                          SUM(ded.amount) AS amount,
-                          0 AS total,
-                          COALESCE(SUM(minimum_contract_amount), 0) AS minimumYtdGross,
-                          0 AS maximumYtdGross,
-                          0 AS deductionLimit,
-                          0 AS maximumCheckDeduction,
-                          COALESCE(vendor.am_vendor_no, '') AS vendorNumber
+
+
+          INSERT INTO #tmp_results
+          SELECT          'Totals' AS Totals,
+					 ps.eor_employee_id,
+                          concat('MTF ', mtf.state) AS deductionCode,
+                          concat('Minor Trust ', mtf.state) AS shortDesc,
+                          mtf.state AS dedType,
+                          SUM(ded.amount) AS dedAmount,
+                          0 AS dedTotal,
+                          COALESCE(SUM(minimum_contract_amount), 0) AS minYtdGross,
+                          0 AS maxYtdGross,
+                          0 AS dedLimit,
+                          0 AS maxCheckDeduct,
+                          COALESCE(vendor.am_vendor_no, '') AS vendorNo
           FROM            Capspay.Ps_Deduction ded
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = ded.pay_sheet_id
                                                      AND ps.eor_employee_id = @P_Eor_Employee_Id
@@ -106,8 +128,10 @@ AS
             COALESCE(vendor.am_vendor_no, ''),
             ps.eor_employee_id,
             mtf.state
-          UNION ALL
-          SELECT          ps.eor_employee_id,
+
+          INSERT INTO #tmp_results
+          SELECT          'Totals' AS Totals,
+		                ps.eor_employee_id,
                           ded_type.deduction_type AS deductionCode,
                           ded_type.short_description AS shortDesc,
                           ded_type.calc_by AS dedType,
@@ -154,10 +178,25 @@ AS
             ded_type.deduction_type,
             ded_type.short_description,
             ded_type.calc_by
+
+          SELECT eoremployeeid,
+                 deductioncode,
+                 shortdesc,
+                 dedtype,
+                 SUM(dedamount) AS dedAmount,
+                 SUM(dedtotal) AS dedTotal,
+                 SUM(minytdgross) AS minYtdGross,
+                 SUM(maxytdgross) AS maxYtdGross,
+                 SUM(dedlimit) AS dedLimit,
+                 SUM(maxcheckdeduct) AS maxCheckDeduct,
+                 vendorno
+          FROM   #tmp_results
+          GROUP  BY
+            Grouping Sets((eoremployeeid, deductioncode, shortdesc, dedtype, vendorno), (Totals))
           ORDER           BY
-            eorEmployeeId,
-            deductionCode
-      END TRY
+            eoremployeeid,
+            deductioncode
+      END Try
 
       BEGIN CATCH
           THROW;
