@@ -31,7 +31,7 @@ AS
                               tcd.g_is_holiday AS isHoliday,
                               COALESCE(tcd.g_is_half_day, 0) AS isHalfDay,
                               tcd.g_is_travel AS isTravel,
-                              tcd.g_is_work AS gWork,
+                              tcd.g_is_work AS isWork,
                               tcd.g_is_on_prod AS isOnProd,
                               COALESCE(tcd.travel_to_leave, '') AS travelToLeave,
                               COALESCE(tcd.travel_to_arrive, '') AS travelToArrive,
