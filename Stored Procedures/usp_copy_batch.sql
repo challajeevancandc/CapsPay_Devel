@@ -1270,7 +1270,8 @@ AS
       END Try
 
       BEGIN Catch
-          ROLLBACK;
+          ROLLBACK TRANSACTION;
+		THROW;
       END Catch
   END
 Go 
