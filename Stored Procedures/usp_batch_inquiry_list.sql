@@ -213,7 +213,6 @@ AS
                               AND Ig.is_sent_to_accounting = 0, 'Invoiced', iif(Ig.is_finalized = 0, 'Pre-Invoiced', iif(Ig.is_sent_to_accounting = 1, 'Sent to GL',
                                                                                                                      iif(Pb.batch_status = 'Submitted', 'Submitted to CAPS',
                           iif(Pb.batch_status = 'Sent', 'Imported', Pb.batch_status))))) AS Batchstatus,
-                          Pb.batch_status AS Batchstatus,
                           format(Pb.created_on, 'yyyy-MM-dd') AS Batchcreateddate,
                           format(Ig.pay_date, 'yyyy-MM-dd') AS Invoicedatefrom,
                           format(Pb.due_date, 'yyyy-MM-dd') AS Duedatefrom,
