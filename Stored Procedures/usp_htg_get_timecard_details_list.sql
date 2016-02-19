@@ -111,7 +111,7 @@ AS
                               --COALESCE(sched.max_mult_when_ot_cap_reached, '0.00') AS Maxmultwhenotcapreached,
                               --COALESCE(sched.prem_cap_day_6, '0.00') AS premCapDay6,
                              -- COALESCE(sched.prem_cap_day_7, '0.00') AS premCapDay7,
-                              COALESCE(sched.weekly_cap, 0.00) AS Weeklycap,
+                              COALESCE(sched.weekly_cap, 0.00) AS weeklyCap,
                              -- COALESCE(sched.max_basic_hourly_rate, '0.00') AS maxBasicHourlyRate,
                               COALESCE(sched.sum_to_total, '') AS sumToTotal,
                               COALESCE(sched.is_pay_prod_fee, 0) AS isPayProdFee,
@@ -150,7 +150,7 @@ AS
                                 ELSE
                                   COALESCE(tch_tc_type.timecard_type, sched_tc_type.timecard_type, '')
                               END AS timecardType,
-                              COALESCE(tch_prev_tc_type.timecard_type, '') AS Prevtimecardtype,
+                              COALESCE(tch_prev_tc_type.timecard_type, '') AS prevTimecardType,
                               CASE
                                 WHEN COALESCE(sched_tc_type.timecard_type, tch_tc_type.timecard_type, '') = '1DSAG' THEN
                                   COALESCE(pb_loc.loc_name, '')
@@ -271,7 +271,7 @@ AS
                               COALESCE(Tch.estimated_gross, 0.00) AS estimatedGross,
                               COALESCE(Tch.total_expenses, 0.00) AS totalExpenses,
                               COALESCE(Tch.total_otherpay, 0.00) AS totalOtherPay,
-                              COALESCE(Tch.pay_freq, '') AS payfrequency,
+                              COALESCE(Tch.pay_freq, '') AS taxFrequency,
                               COALESCE(Tch.voucher_number, '') AS voucherNumber,
                               COALESCE(Tch.is_deductions_calced, 0) AS isDeductionCalculated,
                               COALESCE(occ.prod_fee, 0.00) AS prodFee,
