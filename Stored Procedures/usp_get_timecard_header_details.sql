@@ -109,15 +109,7 @@ AS
       LEFT JOIN       Capspay.Eo_Eor_Employee emp WITH (NOLOCK) ON Cl_emp.eor_employee_id = Emp.eor_employee_id
                                                                    AND Emp.is_deleted = 0
 	 LEFT JOIN CapsPay.eo_eor_employee_address emp_addr WITH ( NOLOCK ) ON emp_addr.eor_employee_id = emp.eor_employee_id
-		                                                              AND emp_addr.addr_type = 'P'
-		                                                              AND emp_addr.effective_date = ( SELECT
-		                                                              MAX(effective_date)
-		                                                              FROM
-		                                                              CapsPay.eo_eor_employee_address addr2
-		                                                              WHERE
-		                                                              addr2.eor_employee_id = emp.eor_employee_id
-		                                                              AND addr2.addr_type = 'P'
-		                                                              )
+		                                                              AND emp_addr.addr_type = 'P' AND emp_addr.Is_Latest=1
 	 LEFT JOIN CapsPay.aa_employee_type emp_type WITH ( NOLOCK ) ON emp_type.employee_type_id = emp.employee_type_id
       LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eo_lo_corp WITH (NOLOCK) ON Eo_lo_corp.eor_loan_out_corp_id = Emp.eor_loan_out_corp_id
                                                                                AND Eo_lo_corp.is_deleted = 0
