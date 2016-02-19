@@ -142,11 +142,11 @@ AS
                           pcx.enddate,
                           SUM(iif(pp.payment_type = 'C', pp.amount, 0)) AS checkAmount,
                           SUM(iif(pp.payment_type = 'D', pp.amount, 0)) AS eftAmount,
-                          SUM(iif(ig.is_checks_printed = 1, pp.amount, 0))
-                          + SUM(iif(ig.is_checks_printed = 1, pd.amount, 0)) AS paid,
-                          iif(ig.is_checks_printed = 1, ig.pay_date, '') AS paidDate,
+                          SUM(iif(ig.is_checks_printed = 1, ISNULL(pp.amount,0), 0))
+                          + SUM(iif(ig.is_checks_printed = 1, ISNULL(pd.amount,0), 0)) AS paid,
+                          iif(ig.is_checks_printed = 1, ig.pay_date, null) AS paidDate,
                           SUM(iif(ppv.payment_status = 'V', pp.amount, 0)) AS voided,
-                          iif(ppv.payment_status = 'V', ppv.pay_date, '') AS voidDate,
+                          iif(ppv.payment_status = 'V', ppv.pay_date, null) AS voidDate,
                           '' AS taxState,
                           SUM(iif(zz.batch_type != 'Reissue-Checks', pcx.taxamount, 0)) AS taxAmount,
                           SUM(iif(zz.batch_type != 'Reissue-Checks', pcx.nontaxamount, 0)) AS nontaxAmount,
@@ -195,8 +195,8 @@ AS
             ps.pay_date,
             pcx.startdate,
             pcx.enddate,
-            iif(ig.is_checks_printed = 1, ig.pay_date, ''),
-            iif(ppv.payment_status = 'V', ppv.pay_date, ''),
+            iif(ig.is_checks_printed = 1, ig.pay_date, null),
+            iif(ppv.payment_status = 'V', ppv.pay_date, null),
             iif(pp.payment_type = 'C'
                 AND zz.batch_type = 'Reissue-Checks', 'Reissue', iif(ps_mpt.max_payment_type != ps_mpt.min_payment_type, 'Check/DD', iif(pp.payment_type = 'D', 'Deposit',
                                                                                                                                      iif(pp.payment_type != 'D', 'Check', ''
