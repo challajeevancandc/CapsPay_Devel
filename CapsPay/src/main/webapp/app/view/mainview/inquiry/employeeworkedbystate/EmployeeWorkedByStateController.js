@@ -46,17 +46,18 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 	},
 	onSearchBtnClick : function(btn){
      var me = this;
+     me.validateEmployee();
      me.getEmployeeWorkedByStateList();
 	},
 	onCSVBtnClick : function(btn){
 		
 	},
 	getEmployeeWorkedByStateList : function(){
-
 		var me = this;
 		var currentForm = me.lookupReference('empWorkedByStateForm').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var employeeWorkedByStateListStore = me.getStore('employeeWorkedByStateList');
+		
 		if (eorId > 0 ){
 			employeeWorkedByStateListStore.getProxy().setExtraParams({
 				               
@@ -70,7 +71,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 								'checkDateFrom' : currentForm.checkDateFrom ? currentForm.checkDateFrom : null,
 								'checkDateTo' : currentForm.checkDateTo ? currentForm.checkDateTo : null,
 								'consolidateBy' : currentForm.showTotals == 'showDailyTotal' ? 1 : 2,
-								'workStartDate' : currentForm.endOfWeek == 'sunday' ? 2 : 1
+								'weekStartDay' : currentForm.endOfWeek == 'sunday' ? 2 : 1
 	
 							});
 			employeeWorkedByStateListStore.load(function(records, operation, success) {
@@ -178,6 +179,19 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			params.searchBy = lastName + '#' + firstName;
 			me.getEorEmployeeList(params);
 		}
+	},
+	
+	validateEmployee : function() {
+		var me = this;
+		var ssnValue = me.lookupReference('txtSSN').getValue();
+		var employeeValue = me.lookupReference('txtEmployee').getValue();
+		var lastName = me.lookupReference('txtEmployee1').getValue();
+		ssnValue = ssnValue.replace(/-/g, "").replace(/_/g, "");
+		if((ssnValue == null || ssnValue == "") && (employeeValue == null || employeeValue == "" ) && (lastName == null || lastName == "" )) {
+			Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
+			return ;
+		}
+		
 	},
 	
 	getEorEmployeeList : function(params) {
