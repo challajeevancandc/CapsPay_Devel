@@ -79,7 +79,8 @@ AS
                       cpjn.[description] AS productionJobDescription,
                       tcg.is_hide_rate AS isHideRateOnAudit,
                       tcg.sick_time_hours AS sickTimeHours,
-                      tcg.is_override_sick_time_hours AS isOverrideSickTimeHours
+                      tcg.is_override_sick_time_hours AS isOverrideSickTimeHours,
+					  CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) AS productionJobNumberDescription
       FROM            CapsPay.tc_timecard_header tch
       JOIN            CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
