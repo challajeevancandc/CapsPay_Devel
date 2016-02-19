@@ -79,6 +79,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							xtype : 'textfield',
 							margin : '0 0 0 10',
 							reference : 'txtSSN',
+							allowBlank : false,
 //							vtype : 'ssn',
 //							plugins: [new Ux.InputTextMask('(99) 9999-9999')]
 							//value:'___-__-____',
