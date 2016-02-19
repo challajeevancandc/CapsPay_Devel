@@ -11,7 +11,7 @@ AS
   BEGIN
       SELECT          Emp.eor_employee_id AS eorEmployeeId,
                       Emp.eor_id AS eorId,
-					  Emp_m.Eor_Employee_Master_Id AS eorEmployeeMasterId,
+			       Emp_m.Eor_Employee_Master_Id AS eorEmployeeMasterId,
                       Emp_m.ssn AS ssn,
                       Emp_m.[status] AS employeeStatus,
                       Emp.term_date AS termDate,
@@ -133,12 +133,12 @@ AS
                                                                     AND Mailing_addr_usr.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed Emp_w4_fed ON Emp_w4_fed.eor_employee_id = Emp.eor_employee_id
                                                                    AND Emp_w4_fed.is_deleted = 0
-      INNER JOIN      (SELECT w4.eor_employee_id,
+      LEFT OUTER JOIN     (SELECT w4.eor_employee_id,
                               MAX(w4.effective_date) AS max_Effective_Date
                        FROM   Capspay.Eo_Eor_Employee_W4_Fed w4
                        WHERE  W4.effective_date <= GETDATE()
                        GROUP  BY
-                        w4.eor_employee_id) latest_Emp_w4_fed_match ON latest_Emp_w4_fed_match.eor_employee_id = Emp.eor_employee_id
+                        w4.eor_employee_id) latest_Emp_w4_fed_match ON latest_Emp_w4_fed_match.eor_employee_id = Emp_w4_fed.eor_employee_id
                                                                        AND latest_Emp_w4_fed_match.max_effective_date = Emp_w4_fed.effective_date
       LEFT OUTER JOIN Capspay.Sys_Security_User Emp_w4_fed_usr ON Emp_w4_fed_usr.security_user_id = Emp_w4_fed.updated_by
                                                                   AND Emp_w4_fed_usr.is_deleted = 0
