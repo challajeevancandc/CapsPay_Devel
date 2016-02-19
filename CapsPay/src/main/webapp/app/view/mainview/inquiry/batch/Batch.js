@@ -388,12 +388,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'payCardGrossId',
-			dataIndex : 'payCardGrossId',
-			minWidth : 100,
-			// flex : 1,
-			hidden : true
-		}, {
 			text : 'Project',
 			dataIndex : 'projectName',
 			flex : 1,

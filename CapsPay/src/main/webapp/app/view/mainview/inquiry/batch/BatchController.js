@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 	
 	},
 	fetchBatchInquiryList : function(){
-
+      debugger;
 		var me = this;
 		var currentForm = me.lookupReference('batchsearchForm').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
@@ -159,7 +159,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 								'batchId' : currentForm.batchId > 0 ? currentForm.batchId : null,
 								'clientId' : currentForm.clientId ? currentForm.clientId : null,
 								'projectId' : currentForm.projectId ? currentForm.projectId : null,
-								'batchStatus' : currentForm.status ? currentForm.status : null,
+								'batchStatus' : currentForm.batchStatus ? currentForm.batchStatus : null,
 								'invoiceNumber' : currentForm.invoiceNumber,
 								'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId,
 								'allInvoice' : currentForm.allInvoice == 0 ? null : currentForm.allInvoice,
