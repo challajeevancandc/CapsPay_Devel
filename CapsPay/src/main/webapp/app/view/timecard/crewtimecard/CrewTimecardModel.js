@@ -111,9 +111,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 		
 		rateUnitComboList : {
 			fields : ['rateUnit', 'description'],
-			data : [{'rateUnit' : 'HOUR', 'description' : 'Hour'},
-			        {'rateUnit' : 'DAY', 'description' : 'Day'},
-			        {'rateUnit' : 'WEEK', 'description' : 'Week'}]
+			data : [{'rateUnit' : 'H', 'description' : 'Hour'},
+			        {'rateUnit' : 'D', 'description' : 'Day'},
+			        {'rateUnit' : 'W', 'description' : 'Week'}]
 		},
 		
 		sickOrVacationComboList : {
