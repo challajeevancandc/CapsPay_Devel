@@ -446,7 +446,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															maxLength : 9,
 															maxValue : 100000,
 															width : 100,
-															//hidden :true,
+															hidden :true,
 															decimalPrecision : 2 ,
 															name : 'scaleOTRate',
 															reference : 'scaleOTRateField'
@@ -1602,7 +1602,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},
 									{
 										text : "Other Adj.",
-										dataIndex : 'OtherAdjustment',
+										dataIndex : 'otherAdjustment',
 										reference : 'otherAdjustmentColumn',
 										flex : 1,
 										align : 'right',
@@ -1917,7 +1917,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},{
 										xtype : 'button',
 										text : 'Ded 2nd Meal',
-										reference : 'meal2',
+										reference : 'meal2DeductionButton',
 										enableToggle : true,
 										tooltip : "Click this button to add 2nd Meal in and out times that are to be DEDUCTED from hours paid.",
 										listeners : {
@@ -1935,6 +1935,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},{
 										xtype : 'button',
 										text : 'Unpaid Travel',
+										reference : 'unpaidTravelButton',
 										tooltip : "Click this button to indicate the amount of time to be deducted for travel to/from hotel to/from set on a DISTANT location under the CPA.  *Please note the maximum deductible travel time is 1 hour total per day.  If you enter more than I hour on any given day, the maximum that will be deducted is 1 hour starting from the 1st part of the day.  Use hotel departure and arrival for your 'Time In' and 'Out'.  You must enter time both at the beginning and end of the day.",
 										enableToggle : true,
 										listeners : {
@@ -2051,11 +2052,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'sagCheckBoxButton',
 										enableToggle : true,
 										listeners : {
-											click : 'showHideSagCheckBoxes'
+											toggle : 'showHideSagCheckBoxes'
 										}
 									},{
 										xtype : 'button',
 										text : 'CPJN',
+										reference : 'cpjnButton',
 										enableToggle : true,
 										listeners : {
 											toggle : 'showHideClientProdJobNumColumns'
@@ -2063,6 +2065,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},{
 										xtype : 'button',
 										text : 'Maintenance',
+										reference : 'maintenanceButton',
 										enableToggle : true,
 										listeners : {
 											toggle : 'onMaintenanceBtnClick'
@@ -2070,6 +2073,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},{
 										xtype : 'button',
 										text : 'Truck Loading',
+										reference : 'truckLoadingButton',
 										enableToggle : true,
 										listeners : {
 											click : 'showHideVenueLoadingColumns'
@@ -2077,6 +2081,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},{
 										xtype : 'button',
 										text : 'Job Title',
+										reference : 'jobTitleButton',
+										tooltip : "Click this button to change an employee's job title within the same union and/or rate for the day.  To change an employee's job title AND union, open a separate   *Please note two different unions for the same employee cannot be paid on the same",
 										enableToggle : true,
 										listeners : {
 											click : 'showHideOccupationColumns'
@@ -2084,6 +2090,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},{
 										xtype : 'button',
 										text : 'Day Split',
+										reference : 'daySplitButton',
 										enableToggle : true,
 										tooltip : "Click this button to split hours between the employee's regular job and temporary position.",
 										listeners : {
@@ -2091,7 +2098,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										}
 									},{
 										xtype : 'button',
-										text : "Add'l Work Location",
+										text : "Add'l Work Locs",
+										reference : 'additionalWorkLocationButton',
 										enableToggle : true,
 										tooltip : "Multiple locations can now be paid on one   Click this button to change the location on any given day for an employee.  If a location is not indicated on a day, the day's location will default from the timecard header.  *Please note the only locations that will be available for selection will be those that have been indicated as locations for the project by the production company administrator of CAPSPay.  If you require an additional location to be added please speak to the company administrator.",
 										listeners : {

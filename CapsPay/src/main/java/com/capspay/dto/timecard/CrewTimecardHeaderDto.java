@@ -46,6 +46,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private Integer isPayPremiumOt;
 	
+	private Integer payPremiumOtType;
+	
+	private BigDecimal scaleRate;
+	
+	private String scaleRateUnit;
+	
+	private BigDecimal hourlyScaleRate;
+	
 	private BigDecimal scaleOtRate;
 	
 	private Integer guaranteeDays;
@@ -66,11 +74,40 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private String clientType;
     
+    private String prevTimecardType;
+    
+    private Integer otRoundingMinutes;
+    
+    private BigDecimal weeklyCap;
+    
+    private BigDecimal sumToTatal;
+    
+    private Integer isClientCalcTax;
+    
+    private Integer isPayProdFee;
+    
+    
     //Default batch Information
     private Long batchId;
     
     private String batchStatus ;
     
+   /* private Integer isUseFrenchHours;
+    
+    private String frenchHoursDay1;
+    
+    private String frenchHoursDay2;
+    
+    private String frenchHoursDay3;
+    
+    private String frenchHoursDay4;
+    
+    private String frenchHoursDay5;
+    
+    private String frenchHoursDay6;
+    
+    private String frenchHoursDay7;
+    */
     private String workStartDate;
     
     private String timecardSOW;
@@ -78,6 +115,12 @@ public class CrewTimecardHeaderDto implements Serializable {
     private String defaultWorkZone;
     
     private Integer isAllowWalkingMeals;
+    
+    private Integer isAllowPayBelowScale;
+    
+    private Integer isGoldTimeSuppoted;
+    
+    private Integer isSundayIsDay7;
     
     private Integer isSuppressRegPay;
     
@@ -96,6 +139,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String amDepartment;
 	
 	private Integer isOnProducerWeek;
+	
+	private Integer restrictTo8PerDay;
 	
 	private String startOfProducersWeek;
 	
@@ -177,9 +222,23 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private Integer isPayPremiumOTBasedOn;
     
+    private Integer isPayAtScaleRate;
+    
     private BigDecimal hourlyOTRate;
     
     private BigDecimal minCallHours;
+    
+    //total property
+    private BigDecimal totalGross;
+    
+    private BigDecimal totalExpenses;
+    
+    private BigDecimal totalOtherPay;
+    
+    private BigDecimal estimatedGross;
+    
+    private BigDecimal totalEmployeeGross;
+    
     
     private String message;
     
@@ -252,6 +311,8 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private Integer isHideDriveTime;
     
+    private Integer isCalcProdFee;
+    
     private Integer isHalfDayAllowed;
     
     private Integer isNdbAllowed;
@@ -268,9 +329,53 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private Integer isFlagged;
     
+    private Integer isPay2ndMeal;
+    
+    private Integer isPayWklyUnWorkedHrsAt1x;
+    
+    private Integer isAutoApplyWrapGrace;
+    
+    private Integer isSuppressDailyGuarForWkly;
+    
+    private Integer isDisplayMpMsg;
+    
+    private Integer isSuppressMpWaivedMsg;
+    
+    private Integer isStayOnDay7UntilBreak;
+    
+    private Integer isOneIdleBreaksWeek;
+    
+    private Integer priorPeriodWorkDays;
+    
+    private Integer isOverrideConsecutiveDay;
+    
+    private Integer isPayoutHoliday;
+    
+    private Integer isPayoutVacation;
+    
+    private Integer isPayoutOtOnly;
+    
+    private Integer isPayoutStOnly;
+    
+    private Integer isDeductionCalculated;
+    
+    private BigDecimal prodFee;
+    
+    private BigDecimal prodFeeCap;
+    
+    private BigDecimal distantProdFee;
+    
+    private BigDecimal distantProdFeeCap;
+    
+    private String prodFeeUnits;
+    
     private String notes;
     
+    private String wCompcode;
+    
     private Integer isCalcFringes;
+    
+    private Integer isSameBumpOnPremiumDay;
     
     private Integer isCalcError;
     
@@ -279,6 +384,18 @@ public class CrewTimecardHeaderDto implements Serializable {
     private Integer deleted;
     
     private Integer updateUser;
+    
+    private Integer projectEmployeeUpdateCount;
+    
+    private Integer occUpdateCount;
+    
+    private String projectName;
+    
+    private String budgetType;
+    
+    private Integer isPrevWkConsecDays;
+    
+    private Integer textUpdateCount;
 	
 	private List<TimecardDayDto> timecardDayList;
 
@@ -434,6 +551,38 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.isPayPremiumOt = isPayPremiumOt;
 	}
 
+	public Integer getPayPremiumOtType() {
+		return payPremiumOtType;
+	}
+
+	public void setPayPremiumOtType(Integer payPremiumOtType) {
+		this.payPremiumOtType = payPremiumOtType;
+	}
+
+	public BigDecimal getScaleRate() {
+		return scaleRate;
+	}
+
+	public void setScaleRate(BigDecimal scaleRate) {
+		this.scaleRate = scaleRate;
+	}
+
+	public String getScaleRateUnit() {
+		return scaleRateUnit;
+	}
+
+	public void setScaleRateUnit(String scaleRateUnit) {
+		this.scaleRateUnit = scaleRateUnit;
+	}
+
+	public BigDecimal getHourlyScaleRate() {
+		return hourlyScaleRate;
+	}
+
+	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
+		this.hourlyScaleRate = hourlyScaleRate;
+	}
+
 	public BigDecimal getScaleOtRate() {
 		return scaleOtRate;
 	}
@@ -514,6 +663,54 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.clientType = clientType;
 	}
 
+	public String getPrevTimecardType() {
+		return prevTimecardType;
+	}
+
+	public void setPrevTimecardType(String prevTimecardType) {
+		this.prevTimecardType = prevTimecardType;
+	}
+
+	public Integer getOtRoundingMinutes() {
+		return otRoundingMinutes;
+	}
+
+	public void setOtRoundingMinutes(Integer otRoundingMinutes) {
+		this.otRoundingMinutes = otRoundingMinutes;
+	}
+
+	public BigDecimal getWeeklyCap() {
+		return weeklyCap;
+	}
+
+	public void setWeeklyCap(BigDecimal weeklyCap) {
+		this.weeklyCap = weeklyCap;
+	}
+
+	public BigDecimal getSumToTatal() {
+		return sumToTatal;
+	}
+
+	public void setSumToTatal(BigDecimal sumToTatal) {
+		this.sumToTatal = sumToTatal;
+	}
+
+	public Integer getIsClientCalcTax() {
+		return isClientCalcTax;
+	}
+
+	public void setIsClientCalcTax(Integer isClientCalcTax) {
+		this.isClientCalcTax = isClientCalcTax;
+	}
+
+	public Integer getIsPayProdFee() {
+		return isPayProdFee;
+	}
+
+	public void setIsPayProdFee(Integer isPayProdFee) {
+		this.isPayProdFee = isPayProdFee;
+	}
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -560,6 +757,30 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsAllowWalkingMeals(Integer isAllowWalkingMeals) {
 		this.isAllowWalkingMeals = isAllowWalkingMeals;
+	}
+
+	public Integer getIsAllowPayBelowScale() {
+		return isAllowPayBelowScale;
+	}
+
+	public void setIsAllowPayBelowScale(Integer isAllowPayBelowScale) {
+		this.isAllowPayBelowScale = isAllowPayBelowScale;
+	}
+
+	public Integer getIsGoldTimeSuppoted() {
+		return isGoldTimeSuppoted;
+	}
+
+	public void setIsGoldTimeSuppoted(Integer isGoldTimeSuppoted) {
+		this.isGoldTimeSuppoted = isGoldTimeSuppoted;
+	}
+
+	public Integer getIsSundayIsDay7() {
+		return isSundayIsDay7;
+	}
+
+	public void setIsSundayIsDay7(Integer isSundayIsDay7) {
+		this.isSundayIsDay7 = isSundayIsDay7;
 	}
 
 	public Integer getIsSuppressRegPay() {
@@ -632,6 +853,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsOnProducerWeek(Integer isOnProducerWeek) {
 		this.isOnProducerWeek = isOnProducerWeek;
+	}
+
+	public Integer getRestrictTo8PerDay() {
+		return restrictTo8PerDay;
+	}
+
+	public void setRestrictTo8PerDay(Integer restrictTo8PerDay) {
+		this.restrictTo8PerDay = restrictTo8PerDay;
 	}
 
 	public String getStartOfProducersWeek() {
@@ -938,6 +1167,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.isPayPremiumOTBasedOn = isPayPremiumOTBasedOn;
 	}
 
+	public Integer getIsPayAtScaleRate() {
+		return isPayAtScaleRate;
+	}
+
+	public void setIsPayAtScaleRate(Integer isPayAtScaleRate) {
+		this.isPayAtScaleRate = isPayAtScaleRate;
+	}
+
 	public BigDecimal getHourlyOTRate() {
 		return hourlyOTRate;
 	}
@@ -952,6 +1189,46 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setMinCallHours(BigDecimal minCallHours) {
 		this.minCallHours = minCallHours;
+	}
+
+	public BigDecimal getTotalGross() {
+		return totalGross;
+	}
+
+	public void setTotalGross(BigDecimal totalGross) {
+		this.totalGross = totalGross;
+	}
+
+	public BigDecimal getTotalExpenses() {
+		return totalExpenses;
+	}
+
+	public void setTotalExpenses(BigDecimal totalExpenses) {
+		this.totalExpenses = totalExpenses;
+	}
+
+	public BigDecimal getTotalOtherPay() {
+		return totalOtherPay;
+	}
+
+	public void setTotalOtherPay(BigDecimal totalOtherPay) {
+		this.totalOtherPay = totalOtherPay;
+	}
+
+	public BigDecimal getEstimatedGross() {
+		return estimatedGross;
+	}
+
+	public void setEstimatedGross(BigDecimal estimatedGross) {
+		this.estimatedGross = estimatedGross;
+	}
+
+	public BigDecimal getTotalEmployeeGross() {
+		return totalEmployeeGross;
+	}
+
+	public void setTotalEmployeeGross(BigDecimal totalEmployeeGross) {
+		this.totalEmployeeGross = totalEmployeeGross;
 	}
 
 	public String getMessage() {
@@ -1234,6 +1511,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.isHideDriveTime = isHideDriveTime;
 	}
 
+	public Integer getIsCalcProdFee() {
+		return isCalcProdFee;
+	}
+
+	public void setIsCalcProdFee(Integer isCalcProdFee) {
+		this.isCalcProdFee = isCalcProdFee;
+	}
+
 	public Integer getIsHalfDayAllowed() {
 		return isHalfDayAllowed;
 	}
@@ -1298,6 +1583,166 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.isFlagged = isFlagged;
 	}
 
+	public Integer getIsPay2ndMeal() {
+		return isPay2ndMeal;
+	}
+
+	public void setIsPay2ndMeal(Integer isPay2ndMeal) {
+		this.isPay2ndMeal = isPay2ndMeal;
+	}
+
+	public Integer getIsPayWklyUnWorkedHrsAt1x() {
+		return isPayWklyUnWorkedHrsAt1x;
+	}
+
+	public void setIsPayWklyUnWorkedHrsAt1x(Integer isPayWklyUnWorkedHrsAt1x) {
+		this.isPayWklyUnWorkedHrsAt1x = isPayWklyUnWorkedHrsAt1x;
+	}
+
+	public Integer getIsAutoApplyWrapGrace() {
+		return isAutoApplyWrapGrace;
+	}
+
+	public void setIsAutoApplyWrapGrace(Integer isAutoApplyWrapGrace) {
+		this.isAutoApplyWrapGrace = isAutoApplyWrapGrace;
+	}
+
+	public Integer getIsSuppressDailyGuarForWkly() {
+		return isSuppressDailyGuarForWkly;
+	}
+
+	public void setIsSuppressDailyGuarForWkly(Integer isSuppressDailyGuarForWkly) {
+		this.isSuppressDailyGuarForWkly = isSuppressDailyGuarForWkly;
+	}
+
+	public Integer getIsDisplayMpMsg() {
+		return isDisplayMpMsg;
+	}
+
+	public void setIsDisplayMpMsg(Integer isDisplayMpMsg) {
+		this.isDisplayMpMsg = isDisplayMpMsg;
+	}
+
+	public Integer getIsSuppressMpWaivedMsg() {
+		return isSuppressMpWaivedMsg;
+	}
+
+	public void setIsSuppressMpWaivedMsg(Integer isSuppressMpWaivedMsg) {
+		this.isSuppressMpWaivedMsg = isSuppressMpWaivedMsg;
+	}
+
+	public Integer getIsStayOnDay7UntilBreak() {
+		return isStayOnDay7UntilBreak;
+	}
+
+	public void setIsStayOnDay7UntilBreak(Integer isStayOnDay7UntilBreak) {
+		this.isStayOnDay7UntilBreak = isStayOnDay7UntilBreak;
+	}
+
+	public Integer getIsOneIdleBreaksWeek() {
+		return isOneIdleBreaksWeek;
+	}
+
+	public void setIsOneIdleBreaksWeek(Integer isOneIdleBreaksWeek) {
+		this.isOneIdleBreaksWeek = isOneIdleBreaksWeek;
+	}
+
+	public Integer getPriorPeriodWorkDays() {
+		return priorPeriodWorkDays;
+	}
+
+	public void setPriorPeriodWorkDays(Integer priorPeriodWorkDays) {
+		this.priorPeriodWorkDays = priorPeriodWorkDays;
+	}
+
+	public Integer getIsOverrideConsecutiveDay() {
+		return isOverrideConsecutiveDay;
+	}
+
+	public void setIsOverrideConsecutiveDay(Integer isOverrideConsecutiveDay) {
+		this.isOverrideConsecutiveDay = isOverrideConsecutiveDay;
+	}
+
+	public Integer getIsPayoutHoliday() {
+		return isPayoutHoliday;
+	}
+
+	public void setIsPayoutHoliday(Integer isPayoutHoliday) {
+		this.isPayoutHoliday = isPayoutHoliday;
+	}
+
+	public Integer getIsPayoutVacation() {
+		return isPayoutVacation;
+	}
+
+	public void setIsPayoutVacation(Integer isPayoutVacation) {
+		this.isPayoutVacation = isPayoutVacation;
+	}
+
+	public Integer getIsPayoutOtOnly() {
+		return isPayoutOtOnly;
+	}
+
+	public void setIsPayoutOtOnly(Integer isPayoutOtOnly) {
+		this.isPayoutOtOnly = isPayoutOtOnly;
+	}
+
+	public Integer getIsPayoutStOnly() {
+		return isPayoutStOnly;
+	}
+
+	public void setIsPayoutStOnly(Integer isPayoutStOnly) {
+		this.isPayoutStOnly = isPayoutStOnly;
+	}
+
+	public Integer getIsDeductionCalculated() {
+		return isDeductionCalculated;
+	}
+
+	public void setIsDeductionCalculated(Integer isDeductionCalculated) {
+		this.isDeductionCalculated = isDeductionCalculated;
+	}
+
+	public BigDecimal getProdFee() {
+		return prodFee;
+	}
+
+	public void setProdFee(BigDecimal prodFee) {
+		this.prodFee = prodFee;
+	}
+
+	public BigDecimal getProdFeeCap() {
+		return prodFeeCap;
+	}
+
+	public void setProdFeeCap(BigDecimal prodFeeCap) {
+		this.prodFeeCap = prodFeeCap;
+	}
+
+	public BigDecimal getDistantProdFee() {
+		return distantProdFee;
+	}
+
+	public void setDistantProdFee(BigDecimal distantProdFee) {
+		this.distantProdFee = distantProdFee;
+	}
+
+	public BigDecimal getDistantProdFeeCap() {
+		return distantProdFeeCap;
+	}
+
+	public void setDistantProdFeeCap(BigDecimal distantProdFeeCap) {
+		this.distantProdFeeCap = distantProdFeeCap;
+	}
+
+	public String getProdFeeUnits() {
+		return prodFeeUnits;
+	}
+
+	public void setProdFeeUnits(String prodFeeUnits) {
+		this.prodFeeUnits = prodFeeUnits;
+	}
+
 	public String getNotes() {
 		return notes;
 	}
@@ -1306,12 +1751,28 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.notes = notes;
 	}
 
+	public String getwCompcode() {
+		return wCompcode;
+	}
+
+	public void setwCompcode(String wCompcode) {
+		this.wCompcode = wCompcode;
+	}
+
 	public Integer getIsCalcFringes() {
 		return isCalcFringes;
 	}
 
 	public void setIsCalcFringes(Integer isCalcFringes) {
 		this.isCalcFringes = isCalcFringes;
+	}
+
+	public Integer getIsSameBumpOnPremiumDay() {
+		return isSameBumpOnPremiumDay;
+	}
+
+	public void setIsSameBumpOnPremiumDay(Integer isSameBumpOnPremiumDay) {
+		this.isSameBumpOnPremiumDay = isSameBumpOnPremiumDay;
 	}
 
 	public Integer getIsCalcError() {
@@ -1346,6 +1807,54 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public Integer getProjectEmployeeUpdateCount() {
+		return projectEmployeeUpdateCount;
+	}
+
+	public void setProjectEmployeeUpdateCount(Integer projectEmployeeUpdateCount) {
+		this.projectEmployeeUpdateCount = projectEmployeeUpdateCount;
+	}
+
+	public Integer getOccUpdateCount() {
+		return occUpdateCount;
+	}
+
+	public void setOccUpdateCount(Integer occUpdateCount) {
+		this.occUpdateCount = occUpdateCount;
+	}
+
+	public String getProjectName() {
+		return projectName;
+	}
+
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
+	}
+
+	public String getBudgetType() {
+		return budgetType;
+	}
+
+	public void setBudgetType(String budgetType) {
+		this.budgetType = budgetType;
+	}
+
+	public Integer getIsPrevWkConsecDays() {
+		return isPrevWkConsecDays;
+	}
+
+	public void setIsPrevWkConsecDays(Integer isPrevWkConsecDays) {
+		this.isPrevWkConsecDays = isPrevWkConsecDays;
+	}
+
+	public Integer getTextUpdateCount() {
+		return textUpdateCount;
+	}
+
+	public void setTextUpdateCount(Integer textUpdateCount) {
+		this.textUpdateCount = textUpdateCount;
+	}
+
 	public List<TimecardDayDto> getTimecardDayList() {
 		return timecardDayList;
 	}
@@ -1353,8 +1862,5 @@ public class CrewTimecardHeaderDto implements Serializable {
 	public void setTimecardDayList(List<TimecardDayDto> timecardDayList) {
 		this.timecardDayList = timecardDayList;
 	}
-
-	
-
 	
 }

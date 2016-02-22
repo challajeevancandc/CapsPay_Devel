@@ -10,7 +10,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							'CapsPay.view.mainview.batch.timecards.NoteWin',
 							'CapsPay.view.mainview.batch.timecards.MoveTimecardWin',
 							'CapsPay.view.mainview.batch.timecards.ChangeLocationWin'],
-							
+					
+					//Function open respective timecard based upon timecard type on double click
 					openTimeCardDetail : function(view, record, item, index, e, eOpts) {
                         // To Open hourcard Detail window
                         var me = this;
@@ -18,6 +19,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                         if(Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
                             Helper.showMessage("Error", "Hourcards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
                         } else {
+                        	Helper.setTimecardType(record.get('timecardType'));
                             if(record.get('timecardType') == 'HRC') {
                               //Close timecard window if exists
         					   me.closeTimecardScreenIfExists();
@@ -29,7 +31,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                                //Load hourcard detail
                                Helper.showProgressWin('Loading...','Please wait...');
                                hourcardController.loadHourcard(record.get('timecardHeaderId'), hourcardController);
-                            }              
+                            }
+                            if(record.get('timecardType') == 'CREW') {
+                               //Close timecard window if exists
+         					   me.closeTimecardScreenIfExists();
+         					  //Open crewtimecard view
+                               me.openTimecard(record.get('timecardHeaderId'), record.get('timecardHeaderId'),Helper.getBatchId(),"CREW", record.get('previousTimecardType'), 0);
+                               // Get crewtimecard controller
+       						   var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+                               var crewTimecardController = crewTimecardView.getController();
+                               //Load crewtimecard detail
+                               Helper.showProgressWin('Loading...','Please wait...');
+                               crewTimecardController.loadExistingCrewTimecard(record.get('timecardHeaderId'), 'CREW');
+                            }
                         }
 	                },	
 					onSaveBtnClick : function(btn) {
@@ -389,6 +403,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						sessionStorage.setItem("tc_isMasterAdmin", Permission.getIsMasterAdmin() ? 1: 0);
 						sessionStorage.setItem("tc_editFringe", Permission.isUserPermitable("EditFringe") ? "1" : "0");
 						sessionStorage.setItem("tc_isTimecardPermission", Permission.isUserAuthorized("PcWorkBatch" , null) ? "1" : "0");
+						Helper.setTimecardType(timecardType);
 						// set computed flag of timecard
 						this.setComputeFlag(false);
 						// refresh work batch 
