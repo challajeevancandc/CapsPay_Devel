@@ -15,7 +15,7 @@ public class ClientProdJobNumberDto implements Serializable {
 
 	private Integer clientProductionJobNumberId;
 	private String productionJobNumber;
-	private String description;
+	private String productionJobNumberDescription;
 	private Integer clientId;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
@@ -56,12 +56,12 @@ public class ClientProdJobNumberDto implements Serializable {
 		this.productionJobNumber = productionJobNumber;
 	}
 
-	public String getDescription() {
-		return description;
+	public String getProductionJobNumberDescription() {
+		return productionJobNumberDescription;
 	}
 
-	public void setDescription(String description) {
-		this.description = description;
+	public void setProductionJobNumberDescription(String productionJobNumberDescription) {
+		this.productionJobNumberDescription = productionJobNumberDescription;
 	}
 
 	public Integer getDeleted() {

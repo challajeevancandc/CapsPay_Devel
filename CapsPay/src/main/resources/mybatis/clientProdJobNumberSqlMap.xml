@@ -10,7 +10,7 @@
 		        RIGHT(CONCAT('000000000000000', t1.prod_job_num), 15) AS paddedNumber,
 		        t1.client_id AS clientId,
 		        t1.prod_job_num AS productionJobNumber,
-		        t1.description AS description,
+		        t1.description AS productionJobNumberDescription,
 		        t1.updated_on AS updateDatetime,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
@@ -36,7 +36,7 @@
 		        t1.client_id AS clientId,
 		        t1.prod_job_num AS productionJobNumber,
 		        t2.user_id AS userId,
-		        CONCAT(t1.prod_job_num, ' : ',t1.description) AS description
+		        CONCAT(t1.prod_job_num, ' : ',t1.description) AS productionJobNumberDescription
 		FROM    capspay.cl_client_prod_job_num t1
 		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
 		WHERE   t1.is_deleted = 0
@@ -48,24 +48,17 @@
 				t1.client_prod_job_num_id as clientProductionJobNumberId,
 				t1.client_id as clientId,
 				t1.prod_job_num AS productionJobNumber,
-				RIGHT(REPLICATE('0', 15) + t1.prod_job_num, 15) AS paddedNum,
-				t1.description AS description,
-				--t1.is_deleted AS deleted,
-				--t1.update_count AS updateCount,
-				--t1.created_on AS createDatetime,
-				--t1.updated_on AS updateDatetime,
-				--t1.updated_by AS updateUser,
-				--t2.user_id AS userId,
+				CONCAT(t1.prod_job_num, ' : ', t1.description) AS productionJobNumberDescription,
 				COALESCE(case when t4.batch_id = #{batchId} then 'BATCH_DEFAULT' end,
-							case when t3.project_id = #{projectId} then 'PROJECT_DEFAULT' end) AS defaultType
+							case when t3.project_id =  #{projectId} then 'PROJECT_DEFAULT' end) AS defaultType
 		FROM 	capspay.cl_client_prod_job_num t1 
-				LEFT JOIN capspay.cl_project t3 ON t1.client_prod_job_num_id = t3.client_prod_job_num_id AND t3.project_id = #{projectId}
+				LEFT JOIN capspay.cl_project t3 ON t1.client_prod_job_num_id = t3.client_prod_job_num_id AND t3.project_id =  #{projectId}
 				LEFT JOIN capspay.pa_batch t4 ON t1.client_prod_job_num_id = t4.client_prod_job_num_id AND t4.batch_id = #{batchId}
 				--LEFT JOIN sys_security_user t2 ON t2.security_user_id = t1.update_by
 		WHERE 
 				t1.is_deleted = 0
 				AND t1.client_id = #{clientId}
-		ORDER BY paddedNum, t1.description;
+		ORDER BY productionJobNumberDescription;
 </select>
 </mapper>
 

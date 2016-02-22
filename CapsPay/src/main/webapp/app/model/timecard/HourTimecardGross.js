@@ -221,6 +221,39 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 		name : 'isCwftExempt',
 		type : 'int'
 	}, {
+		name : 'revMask' ,
+		type : 'string'
+	}, {
+		name : 'expMask' ,
+		type : 'string'
+	}, {
+		name : 'revMaskCorp' ,
+		type : 'string'
+	}, {
+		name : 'expMaskCorp' ,
+		type : 'string'
+	}, {
+		name : 'isCommissionable' ,
+		type : 'int'
+	}, {
+		name : 'isFeesable' ,
+		type : 'int'
+	}, {
+		name : 'isSupplementalPay' ,
+		type : 'int'
+	}, {
+		name : 'isMisc' ,
+		type : 'int' 
+	}, {
+		name : 'sortOrder' ,
+		type : 'int'
+	}, {
+		name : 'isSession' ,
+		type : 'int'
+	},  {
+		name : 'isExpense' ,
+		type : 'int'
+	}, {
 		name : 'updateCount',
 		type : 'int'
 	}, {

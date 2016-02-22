@@ -133,7 +133,7 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 		name : 'clientProductionJobNumberId',
 		type : 'int'
 	}, {
-		name : 'productionJobNumber',
+		name : 'productionJobNumberDescription',
 		type : 'string'
 	}, {
 		name : 'batchStatus',
@@ -177,9 +177,9 @@ Ext.define('CapsPay.model.timecard.HourTimecard', {
 	}, {
 		name : 'isCorp',
 		type : 'int'
-	}/*, {
-		name : 'isHideRate',
-		type : 'int'
-	} */]
+	}, {
+		name : 'userId',
+		type : 'string'
+	} ]
 
 });
