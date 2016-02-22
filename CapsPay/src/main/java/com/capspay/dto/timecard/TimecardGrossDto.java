@@ -24,19 +24,20 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isPensionable;
 	private Integer isCompable;
 	private Integer isBillable;
-	private Integer isHolidayable;
-	private Integer isVacationable;
+	private Integer isHoliday;
+	private Integer isVacation;
 	private Integer isTaxable;
 	private BigDecimal pensionHours;
 	private Integer isFromCalculation;
 	private Integer contractUnionScheduleOccupationId;
 	private Integer tcFringePayoutId;
+	
 	// HNW = Holiday Not worked
 	private Integer tcTimecardDayHnwPayoutId;
 	private Integer deleted;
 	private Integer updateCount;
-	private Date updateOn;
-	private String updatedBy;
+	private Date updateDatetime;
+	private Integer updateUser;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
@@ -64,6 +65,16 @@ public class TimecardGrossDto implements Serializable {
 	private Integer sortOrder;
 	private Integer isMultiple;
 	private Integer isUsage;
+	private String expMask;
+	private String expMaskCorp;
+	private Integer isCommissionable;
+	private Integer isExpense;
+	private Integer isFeesable;
+	private Integer isMisc;
+	private Integer isOtherPay;
+	private Integer isSupplementalPay;
+	private String revMask;
+	private String revMaskCorp;
 
 	
 	public Long getTimecardGrossId() {
@@ -194,20 +205,20 @@ public class TimecardGrossDto implements Serializable {
 		this.isBillable = isBillable;
 	}
 
-	public Integer getIsHolidayable() {
-		return isHolidayable;
+	public Integer getIsHoliday() {
+		return isHoliday;
 	}
 
-	public void setIsHolidayable(Integer isHolidayable) {
-		this.isHolidayable = isHolidayable;
+	public void setIsHoliday(Integer isHoliday) {
+		this.isHoliday = isHoliday;
 	}
 
-	public Integer getIsVacationable() {
-		return isVacationable;
+	public Integer getIsVacation() {
+		return isVacation;
 	}
 
-	public void setIsVacationable(Integer isVacationable) {
-		this.isVacationable = isVacationable;
+	public void setIsVacation(Integer isVacation) {
+		this.isVacation = isVacation;
 	}
 
 	public Integer getIsTaxable() {
@@ -274,20 +285,20 @@ public class TimecardGrossDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdateOn() {
-		return updateOn;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdateOn(Date updateOn) {
-		this.updateOn = updateOn;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
-	public String getUpdatedBy() {
-		return updatedBy;
+	public Integer getUpdateUser() {
+		return updateUser;
 	}
 
-	public void setUpdatedBy(String updatedBy) {
-		this.updatedBy = updatedBy;
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
 	}
 
 	public String getTk1Value() {
@@ -504,6 +515,86 @@ public class TimecardGrossDto implements Serializable {
 
 	public void setIsUsage(Integer isUsage) {
 		this.isUsage = isUsage;
+	}
+
+	public String getExpMask() {
+		return expMask;
+	}
+
+	public void setExpMask(String expMask) {
+		this.expMask = expMask;
+	}
+
+	public String getExpMaskCorp() {
+		return expMaskCorp;
+	}
+
+	public void setExpMaskCorp(String expMaskCorp) {
+		this.expMaskCorp = expMaskCorp;
+	}
+
+	public Integer getIsCommissionable() {
+		return isCommissionable;
+	}
+
+	public void setIsCommissionable(Integer isCommissionable) {
+		this.isCommissionable = isCommissionable;
+	}
+
+	public Integer getIsExpense() {
+		return isExpense;
+	}
+
+	public void setIsExpense(Integer isExpense) {
+		this.isExpense = isExpense;
+	}
+
+	public Integer getIsFeesable() {
+		return isFeesable;
+	}
+
+	public void setIsFeesable(Integer isFeesable) {
+		this.isFeesable = isFeesable;
+	}
+
+	public Integer getIsMisc() {
+		return isMisc;
+	}
+
+	public void setIsMisc(Integer isMisc) {
+		this.isMisc = isMisc;
+	}
+
+	public Integer getIsOtherPay() {
+		return isOtherPay;
+	}
+
+	public void setIsOtherPay(Integer isOtherPay) {
+		this.isOtherPay = isOtherPay;
+	}
+
+	public Integer getIsSupplementalPay() {
+		return isSupplementalPay;
+	}
+
+	public void setIsSupplementalPay(Integer isSupplementalPay) {
+		this.isSupplementalPay = isSupplementalPay;
+	}
+
+	public String getRevMask() {
+		return revMask;
+	}
+
+	public void setRevMask(String revMask) {
+		this.revMask = revMask;
+	}
+
+	public String getRevMaskCorp() {
+		return revMaskCorp;
+	}
+
+	public void setRevMaskCorp(String revMaskCorp) {
+		this.revMaskCorp = revMaskCorp;
 	}
 
 }

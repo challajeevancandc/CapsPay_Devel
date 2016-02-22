@@ -85,6 +85,7 @@ public class TimecardHeaderDto implements Serializable {
 	private String corporationName;
 	private String message;
 	private Integer contractUnionScheduleOccupationId;
+	private String userId;
 
 	List<HourTimecardGrossDto> hourTimecardGrossList;
 
@@ -116,17 +117,8 @@ public class TimecardHeaderDto implements Serializable {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(
-			Integer clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
-	}
-
-	public String getBatchStatus() {
-		return batchStatus;
-	}
-
-	public void setBatchStatus(String batchStatus) {
-		this.batchStatus = batchStatus;
 	}
 
 	public Long getBatchId() {
@@ -135,6 +127,14 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
+	}
+
+	public String getBatchStatus() {
+		return batchStatus;
+	}
+
+	public void setBatchStatus(String batchStatus) {
+		this.batchStatus = batchStatus;
 	}
 
 	public Integer getProjectEmployeeId() {
@@ -149,8 +149,7 @@ public class TimecardHeaderDto implements Serializable {
 		return timecardHeaderAdjustedFromId;
 	}
 
-	public void setTimecardHeaderAdjustedFromId(
-			Long timecardHeaderAdjustedFromId) {
+	public void setTimecardHeaderAdjustedFromId(Long timecardHeaderAdjustedFromId) {
 		this.timecardHeaderAdjustedFromId = timecardHeaderAdjustedFromId;
 	}
 
@@ -578,6 +577,22 @@ public class TimecardHeaderDto implements Serializable {
 		this.isCfwtExempt = isCfwtExempt;
 	}
 
+	public Integer getIsCfwtExemptForBatch() {
+		return isCfwtExemptForBatch;
+	}
+
+	public void setIsCfwtExemptForBatch(Integer isCfwtExemptForBatch) {
+		this.isCfwtExemptForBatch = isCfwtExemptForBatch;
+	}
+
+	public Integer getIsSickTimeAccrualForBatch() {
+		return isSickTimeAccrualForBatch;
+	}
+
+	public void setIsSickTimeAccrualForBatch(Integer isSickTimeAccrualForBatch) {
+		this.isSickTimeAccrualForBatch = isSickTimeAccrualForBatch;
+	}
+
 	public Integer getIsSickTimeAccrual() {
 		return isSickTimeAccrual;
 	}
@@ -600,31 +615,6 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setFullAddress(String fullAddress) {
 		this.fullAddress = fullAddress;
-	}
-
-	public List<HourTimecardGrossDto> getHourTimecardGrossList() {
-		return hourTimecardGrossList;
-	}
-
-	public void setHourTimecardGrossList(
-			List<HourTimecardGrossDto> hourTimecardGrossList) {
-		this.hourTimecardGrossList = hourTimecardGrossList;
-	}
-
-	public Integer getIsCfwtExemptForBatch() {
-		return isCfwtExemptForBatch;
-	}
-
-	public void setIsCfwtExemptForBatch(Integer isCfwtExemptForBatch) {
-		this.isCfwtExemptForBatch = isCfwtExemptForBatch;
-	}
-
-	public Integer getIsSickTimeAccrualForBatch() {
-		return isSickTimeAccrualForBatch;
-	}
-
-	public void setIsSickTimeAccrualForBatch(Integer isSickTimeAccrualForBatch) {
-		this.isSickTimeAccrualForBatch = isSickTimeAccrualForBatch;
 	}
 
 	public String getSsn() {
@@ -681,6 +671,23 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public List<HourTimecardGrossDto> getHourTimecardGrossList() {
+		return hourTimecardGrossList;
+	}
+
+	public void setHourTimecardGrossList(
+			List<HourTimecardGrossDto> hourTimecardGrossList) {
+		this.hourTimecardGrossList = hourTimecardGrossList;
 	}
 
 }

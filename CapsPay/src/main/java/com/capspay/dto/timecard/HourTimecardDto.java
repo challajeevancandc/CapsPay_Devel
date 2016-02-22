@@ -145,11 +145,13 @@ public class HourTimecardDto implements Serializable {
 	private Integer workPeriodQ;
 	private Integer workPeriodSA;
 	private Integer workPeriodA;
-	private Integer isFlagged = 0;
+	private Integer isFlagged;
 	private Integer isCfwtExempt;
 	private Integer isSickTimeAccrualForBatch;
 	private Integer prevTypeCardTypeId;
 	private Integer occupationId;
+	private String userId;
+	private String productionJobNumberDescription;
 
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
@@ -178,6 +180,14 @@ public class HourTimecardDto implements Serializable {
 		this.clientId = clientId;
 	}
 
+	public String getClientType() {
+		return clientType;
+	}
+
+	public void setClientType(String clientType) {
+		this.clientType = clientType;
+	}
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -202,21 +212,12 @@ public class HourTimecardDto implements Serializable {
 		this.batchType = batchType;
 	}
 
-	
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
 
 	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
-	}
-
-	public String getClientType() {
-		return clientType;
-	}
-
-	public void setClientType(String clientType) {
-		this.clientType = clientType;
 	}
 
 	public String getCheckMemo() {
@@ -431,7 +432,8 @@ public class HourTimecardDto implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -803,14 +805,6 @@ public class HourTimecardDto implements Serializable {
 		this.timecardTypeId = timecardTypeId;
 	}
 
-	public List<HourTimecardGrossDto> getHourTimecardGrossList() {
-		return hourTimecardGrossList;
-	}
-
-	public void setHourTimecardGrossList(List<HourTimecardGrossDto> hourTimecardGrossList) {
-		this.hourTimecardGrossList = hourTimecardGrossList;
-	}
-
 	public Integer getPaySheetId() {
 		return paySheetId;
 	}
@@ -841,14 +835,6 @@ public class HourTimecardDto implements Serializable {
 
 	public void setCreatedBy(Integer createdBy) {
 		this.createdBy = createdBy;
-	}
-
-	public Integer getOccupationId() {
-		return occupationId;
-	}
-
-	public void setOccupationId(Integer occupationId) {
-		this.occupationId = occupationId;
 	}
 
 	public String getRateUnit() {
@@ -1113,6 +1099,39 @@ public class HourTimecardDto implements Serializable {
 
 	public void setPrevTypeCardTypeId(Integer prevTypeCardTypeId) {
 		this.prevTypeCardTypeId = prevTypeCardTypeId;
+	}
+
+	public Integer getOccupationId() {
+		return occupationId;
+	}
+
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public String getProductionJobNumberDescription() {
+		return productionJobNumberDescription;
+	}
+
+	public void setProductionJobNumberDescription(
+			String productionJobNumberDescription) {
+		this.productionJobNumberDescription = productionJobNumberDescription;
+	}
+
+	public List<HourTimecardGrossDto> getHourTimecardGrossList() {
+		return hourTimecardGrossList;
+	}
+
+	public void setHourTimecardGrossList(List<HourTimecardGrossDto> hourTimecardGrossList) {
+		this.hourTimecardGrossList = hourTimecardGrossList;
 	}
 
 }

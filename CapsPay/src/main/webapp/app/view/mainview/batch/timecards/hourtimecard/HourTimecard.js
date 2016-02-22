@@ -200,13 +200,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									style : 'font-weight : bold;',
 									width : 400,
 									labelStyle : 'font-weight : bold;',
-									text : 'Project: TEST  Batch: 199626',
+//									text : 'Project: TEST  Batch: 199626',
 									reference : 'projectInfoLbl'
 								},'->',{
 									xtype : 'label',
 									style : 'font-weight : bold;',
 									labelStyle : 'font-weight : bold;',
-									text : 'Last Computed By: kshahu  On: Tue Dec 15 16:24:51 GMT+530 2015',
+//									text : 'Last Computed By: kshahu  On: Tue Dec 15 16:24:51 GMT+530 2015',
 									reference : 'computedByInfoLbl'
 								}],
 								items : [
@@ -641,20 +641,76 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													fieldLabel :'Pay Type Id',
 													reference : 'payTypeIdTxtField',
 													name : 'payTypeId'
-												},{
+												}, {
 													xtype : 'button',
 													iconCls : 'magnifier-icon',
 													tooltip : 'Find PayType',
 													listeners : {
 														click : 'onFindPayTypeBtnClick'
 													}
-												}]
+												}/*, {
+													xtype : 'hiddenfield',
+													fieldLabel :'revMask',
+													reference : 'revMask',
+													name : 'revMask'
+												}, {
+													xtype : 'hiddenfield',
+													fieldLabel :'revMaskCorp',
+													reference : 'revMaskCorp',
+													name : 'revMaskCorp'
+												}, {
+													xtype : 'hiddenfield',
+													fieldLabel :'expMask',
+													reference : 'expMask',
+													name : 'expMask'
+												}, {
+													xtype : 'hiddenfield',
+													fieldLabel :'expMaskCorp',
+													reference : 'expMaskCorp',
+													name : 'expMaskCorp'
+												}, {
+													xtype : 'hiddenfield',
+													fieldLabel :'isCommissionable',
+													reference : 'isCommissionable',
+													name : 'isCommissionable'
+												}, {
+													xtype : 'hiddenfield',
+													fieldLabel :'isFeesable',
+													reference : 'isFeesable',
+													name : 'isFeesable'
+												}, {
+													xtype : 'hiddenfield',
+													fieldLabel :'isMisc',
+													reference : 'isMisc',
+													name : 'isMisc'
+												}, {
+													xtype : 'hiddenfield',
+													fieldLabel :'isSession',
+													reference : 'isSession',
+													name : 'isSession'
+												}, {
+													xtype : 'hiddenfield',
+													fieldLabel :'isSupplementalPay',
+													reference : 'isSupplementalPay',
+													name : 'isSupplementalPay'
+												}, {
+													xtype : 'hiddenfield',
+													fieldLabel :'isMisc',
+													reference : 'isMisc',
+													name : 'isMisc'
+												}, {
+													xtype : 'hiddenfield',
+													fieldLabel :'isCompable',
+													reference : 'isCompable',
+													name : 'isCompable'
+												}*/]
 											},{
 												xtype : 'displayfield',
 												margin : '0 0 0 10',
 												width : 300,
 												submitValue : false,
-												reference : 'payTypeDescription'
+												reference : 'payTypeDescription',
+												name : 'payTypeDescription'
 											}
 											
 											/*{
@@ -694,6 +750,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												fieldLabel : 'Scale',
 												name : 'scale',
 												readOnly : true,
+												decimalPrecision : 4 ,
 												reference : 'scaleField',
 												listeners : {
 													specialkey : 'onScaleEnter',
@@ -856,14 +913,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 															minWidth : 300
 														},
 														valueField : 'clientProductionJobNumberId',
-														displayField : 'productionJobNumber',
-														tpl: Ext.create('Ext.XTemplate',
-												                  '<tpl for=".">',
-												                   '<div class="x-boundlist-item">',
-												                     '{productionJobNumber} - {description}',
-												                   '</div>',
-												                  '</tpl>'
-														),
+														displayField : 'productionJobNumberDescription',
 														queryMode : 'local',
 														name : 'clientProductionJobNumberId'
 													},{
@@ -1043,7 +1093,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								},
 								{
 									text : 'CPJN',
-									dataIndex : 'productionJobNumber',
+									dataIndex : 'productionJobNumberDescription',
 									align : 'center',
 									width : 125
 								},
@@ -1051,21 +1101,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									text : 'Scale',
 									dataIndex : 'scale',
 									align : 'right',
-									renderer : Ext.util.Format.numberRenderer('0.00'),
+									renderer : Ext.util.Format.numberRenderer('0.000'),
 									width : 100
 								},
 								{
 									text : 'Rate',
 									dataIndex : 'payRate',
 									align : 'right',
-									renderer : Ext.util.Format.numberRenderer('0.0000'),
+									renderer : Ext.util.Format.numberRenderer('0.000000'),
 									width : 100
 								},
 								{
 									text : 'Units',
 									dataIndex : 'payUnits',
 									align : 'right',
-									renderer : Ext.util.Format.numberRenderer('0.0000'),
+									renderer : Ext.util.Format.numberRenderer('0.00'),
 									width : 100
 								},
 								{

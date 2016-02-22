@@ -70,7 +70,7 @@ public class HourTimecardGrossDto implements Serializable {
 	private BigDecimal scale;
 	private BigDecimal payAmount;
 	private Integer clientProductionJobNumberId;
-	private String productionJobNumber;
+	private String productionJobNumberDescription;
 	private Integer isProduction;
 	private String voucherNumber;
 	private Integer day;
@@ -84,6 +84,19 @@ public class HourTimecardGrossDto implements Serializable {
 	private Integer timecardExpenseId;
 	private Integer projectLocationId;
 	private Integer unionLocalId;
+	private Integer productionJobNumber;
+	
+	private String expMask;
+	private String expMaskCorp;
+	private Integer isCommissionable;
+	private Integer isExpense;
+	private Integer isFeesable;
+	private Integer isMisc;
+	private Integer isSession; //isOtherPay
+	private Integer isSupplementalPay;
+	private String revMask;
+	private String revMaskCorp;
+	private Integer sortOrder;
 	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -589,12 +602,12 @@ public class HourTimecardGrossDto implements Serializable {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
-	public String getProductionJobNumber() {
-		return productionJobNumber;
+	public String getProductionJobNumberDescription() {
+		return productionJobNumberDescription;
 	}
 
-	public void setProductionJobNumber(String productionJobNumber) {
-		this.productionJobNumber = productionJobNumber;
+	public void setProductionJobNumberDescription(String productionJobNumberDescription) {
+		this.productionJobNumberDescription = productionJobNumberDescription;
 	}
 
 	public Integer getIsProduction() {
@@ -699,6 +712,102 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
+	}
+
+	public Integer getProductionJobNumber() {
+		return productionJobNumber;
+	}
+
+	public void setProductionJobNumber(Integer productionJobNumber) {
+		this.productionJobNumber = productionJobNumber;
+	}
+
+	public String getExpMask() {
+		return expMask;
+	}
+
+	public void setExpMask(String expMask) {
+		this.expMask = expMask;
+	}
+
+	public String getExpMaskCorp() {
+		return expMaskCorp;
+	}
+
+	public void setExpMaskCorp(String expMaskCorp) {
+		this.expMaskCorp = expMaskCorp;
+	}
+
+	public Integer getIsCommissionable() {
+		return isCommissionable;
+	}
+
+	public void setIsCommissionable(Integer isCommissionable) {
+		this.isCommissionable = isCommissionable;
+	}
+
+	public Integer getIsExpense() {
+		return isExpense;
+	}
+
+	public void setIsExpense(Integer isExpense) {
+		this.isExpense = isExpense;
+	}
+
+	public Integer getIsFeesable() {
+		return isFeesable;
+	}
+
+	public void setIsFeesable(Integer isFeesable) {
+		this.isFeesable = isFeesable;
+	}
+
+	public Integer getIsMisc() {
+		return isMisc;
+	}
+
+	public void setIsMisc(Integer isMisc) {
+		this.isMisc = isMisc;
+	}
+
+	public Integer getIsSession() {
+		return isSession;
+	}
+
+	public void setIsSession(Integer isSession) {
+		this.isSession = isSession;
+	}
+
+	public Integer getIsSupplementalPay() {
+		return isSupplementalPay;
+	}
+
+	public void setIsSupplementalPay(Integer isSupplementalPay) {
+		this.isSupplementalPay = isSupplementalPay;
+	}
+
+	public String getRevMask() {
+		return revMask;
+	}
+
+	public void setRevMask(String revMask) {
+		this.revMask = revMask;
+	}
+
+	public String getRevMaskCorp() {
+		return revMaskCorp;
+	}
+
+	public void setRevMaskCorp(String revMaskCorp) {
+		this.revMaskCorp = revMaskCorp;
+	}
+
+	public Integer getSortOrder() {
+		return sortOrder;
+	}
+
+	public void setSortOrder(Integer sortOrder) {
+		this.sortOrder = sortOrder;
 	}
 	
 }

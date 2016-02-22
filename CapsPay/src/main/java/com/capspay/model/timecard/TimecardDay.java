@@ -38,7 +38,7 @@ public class TimecardDay implements Serializable {
 	private Integer projectLocationId;
 
 	@Column(name = "Client_Prod_Job_Num_Id")
-	private Integer clientProdJobNumberId;
+	private Integer clientProductionJobNumberId;
 
 	@Column(name = "Occupation_Id")
 	private Integer occupationId;
@@ -461,12 +461,12 @@ public class TimecardDay implements Serializable {
 		this.projectLocationId = projectLocationId;
 	}
 
-	public Integer getClientProdJobNumberId() {
-		return clientProdJobNumberId;
+	public Integer getClientProductionJobNumberId() {
+		return clientProductionJobNumberId;
 	}
 
-	public void setClientProdJobNumberId(Integer clientProdJobNumberId) {
-		this.clientProdJobNumberId = clientProdJobNumberId;
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
+		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
 	public Integer getOccupationId() {

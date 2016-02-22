@@ -8,83 +8,44 @@ public class DeductionDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 	
 	private Long timecardDeductionId;
-	
 	private Long timecardHeaderId;
-	
 	private Long deductionTypeId;
-	
 	private Long eorEmployeeDeductionId;
-	
 	private Integer contractUnionDeductionId;
-	
 	private Integer batchDeductionId;
-	
 	private Integer vendorId;
-	
 	private String vendorNumber;
-	
 	private String vendorName;
-	
 	private String deductionDate;
-		
 	private String deductionType;
-			
 	private String description;
-	
 	private String calculatedOn;
-	
 	private String calculatedBy;
-	
 	private BigDecimal calculatedRate;
-	
 	private BigDecimal amountCalculatedOn;
-	
 	private BigDecimal amount;
-	
 	private String note;
-	
 	private Integer isOneTimeDeduction;
-	
 	private Integer isBillableDeduction;
-	
 	private Integer isNotTaken;
-	
 	private Integer isZeroNet;
-	
 	private Integer preTax;
-	
 	private Integer priority;
-	
 	private String bankAccount;
-	
 	private String bankRoute;
-		
 	private String tk1Value;
-	
 	private String tk2Value;
-	
 	private String tk3Value;
-	
 	private String tk4Value;
-	
 	private String tk5Value;
-	
 	private String tk6Value;
-	
 	private String tk7Value;
-	
 	private String tk8Value;
-	
 	private String tk9Value;
-	
 	private String tk10Value;
-	
 	private Integer clientProdJobNumberId;
-	
 	private String batchType;
-	
 	private Integer updateCount;
-	
 	private Integer deleted;
 
 	public Long getTimecardDeductionId() {

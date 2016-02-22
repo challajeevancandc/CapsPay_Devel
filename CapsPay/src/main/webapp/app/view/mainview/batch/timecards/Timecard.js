@@ -219,7 +219,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Pay Freq',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'payFreq'
+			dataIndex : 'payFrequency'
 		}, {
 			text : 'Work Period',
 			minWidth : 100,
