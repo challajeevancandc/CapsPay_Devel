@@ -307,7 +307,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															listConfig : {
 																minWidth : 300
 															},
-															valueField : 'occupationId',
+															valueField : 'contractUnionScheduleOccupationId',
 															displayField : 'description',
 															tpl: Ext.create('Ext.XTemplate',
 													                  '<tpl for=".">',
@@ -317,7 +317,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													                  '</tpl>'
 															),
 															queryMode : 'local',
-															name : 'occupationId',
+															name : 'contractUnionScheduleOccupationId',
 															listeners : {
 																select : 'onJobTitleSelect'
 															}
@@ -415,7 +415,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														{
 															xtype : 'customnumberfield',
 															fieldLabel :'Guar. Hours',
-															maxLength : 5,
+															maxLength : 7,
 															maxValue : 99,
 															width : 80,
 															decimalPrecision : 4 ,
@@ -896,6 +896,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										editor : {
 											xtype : 'combo',
 											selectOnFocus : true,
+											listConfig : {
+												minWidth : 300
+											},
 											bind : {
 												store : '{workStatusComboList}'
 											},

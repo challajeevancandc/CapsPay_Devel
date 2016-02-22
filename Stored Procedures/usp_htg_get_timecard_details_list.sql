@@ -65,7 +65,7 @@ AS
                              -- tch.updated_by AS updateUser,
                               COALESCE(un_cont.union_contract_id, 0) AS contractUnionId,
                               proj_emp.schedule_id AS scheduleId,
-                              occ.schedule_occupation_id AS scheduleOccupationId,
+                              occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
                               occ.distant_pay_rate AS distantPayRate,
                               occ.distant_hourly_pay_rate AS distantHourlyPayRate,
                               occ.distant_guarantee_days AS distantGuaranteeDays,
