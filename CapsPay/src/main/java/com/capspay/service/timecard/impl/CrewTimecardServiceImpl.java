@@ -544,7 +544,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					timecardDayToUpdate.setSagSmokePay(timecardDayDto.getSagSmokePay());
 					timecardDayToUpdate.setSagNudePay(timecardDayDto.getSagNudePay());
 					timecardDayToUpdate.setSagWetPay(timecardDayDto.getSagWetPay());
-					timecardDayToUpdate.setScheduleOccupationId(timecardDayDto.getScheduleOccupationId());
+					timecardDayToUpdate.setContractUnionScheduleOccupationId(timecardDayDto.getContractUnionScheduleOccupationId());
 					timecardDayToUpdate.setProdFee(timecardDayDto.getProdFee());
 					timecardDayToUpdate.setProdFeeCap(timecardDayDto.getProdFeeCap());
 					timecardDayToUpdate.setProdFeeUnits(timecardDayDto.getProdFeeUnits());
