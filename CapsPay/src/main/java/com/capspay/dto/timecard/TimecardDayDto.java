@@ -27,8 +27,12 @@ public class TimecardDayDto implements Serializable {
 	private Integer contractUnionScheduleOccupationId;
 
 	private String gridDate;
+	
+	private String startOfWeek;
 
 	private Integer gridDayOfWeek;
+	
+	private Integer gridWorkDay;
 
 	private Integer gridDayNumber;
 
@@ -45,6 +49,8 @@ public class TimecardDayDto implements Serializable {
 	private BigDecimal scaleOtRate;
 
 	private BigDecimal hourlyPayRate;
+	
+	private BigDecimal hourlyScaleRate;
 	
 	private BigDecimal hourlyOtRate;
 
@@ -169,6 +175,16 @@ public class TimecardDayDto implements Serializable {
 	private Integer isForeignUse;
 
 	private BigDecimal bump;
+	
+	private BigDecimal prodFee;
+	
+	private BigDecimal prodFeeCap;
+	
+	private BigDecimal distantProdFee;
+	
+	private BigDecimal distantProdFeeCap;
+	
+	private String prodFeeUnits;
 
 	private BigDecimal allowance;
 
@@ -290,7 +306,13 @@ public class TimecardDayDto implements Serializable {
 	
 	private String unionId;
 	
+	private String rateUnits;
+	
+	private BigDecimal scaleRate;
+	
 	private Integer unionLocalId;
+	
+	private Integer isCalcError;
 	// Only for HTG Calculation
 	
 	private BigDecimal mpAmount;
@@ -303,8 +325,6 @@ public class TimecardDayDto implements Serializable {
 	
 	private String holidayName;
 	
-	private BigDecimal hourlyOTRate;
-
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -385,12 +405,28 @@ public class TimecardDayDto implements Serializable {
 		this.gridDate = gridDate;
 	}
 
+	public String getStartOfWeek() {
+		return startOfWeek;
+	}
+
+	public void setStartOfWeek(String startOfWeek) {
+		this.startOfWeek = startOfWeek;
+	}
+
 	public Integer getGridDayOfWeek() {
 		return gridDayOfWeek;
 	}
 
 	public void setGridDayOfWeek(Integer gridDayOfWeek) {
 		this.gridDayOfWeek = gridDayOfWeek;
+	}
+
+	public Integer getGridWorkDay() {
+		return gridWorkDay;
+	}
+
+	public void setGridWorkDay(Integer gridWorkDay) {
+		this.gridWorkDay = gridWorkDay;
 	}
 
 	public Integer getGridDayNumber() {
@@ -1433,12 +1469,84 @@ public class TimecardDayDto implements Serializable {
 		this.unionId = unionId;
 	}
 
+	public BigDecimal getHourlyScaleRate() {
+		return hourlyScaleRate;
+	}
+
+	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
+		this.hourlyScaleRate = hourlyScaleRate;
+	}
+
+	public BigDecimal getProdFee() {
+		return prodFee;
+	}
+
+	public void setProdFee(BigDecimal prodFee) {
+		this.prodFee = prodFee;
+	}
+
+	public BigDecimal getProdFeeCap() {
+		return prodFeeCap;
+	}
+
+	public void setProdFeeCap(BigDecimal prodFeeCap) {
+		this.prodFeeCap = prodFeeCap;
+	}
+
+	public BigDecimal getDistantProdFee() {
+		return distantProdFee;
+	}
+
+	public void setDistantProdFee(BigDecimal distantProdFee) {
+		this.distantProdFee = distantProdFee;
+	}
+
+	public BigDecimal getDistantProdFeeCap() {
+		return distantProdFeeCap;
+	}
+
+	public void setDistantProdFeeCap(BigDecimal distantProdFeeCap) {
+		this.distantProdFeeCap = distantProdFeeCap;
+	}
+
+	public String getProdFeeUnits() {
+		return prodFeeUnits;
+	}
+
+	public void setProdFeeUnits(String prodFeeUnits) {
+		this.prodFeeUnits = prodFeeUnits;
+	}
+
+	public String getRateUnits() {
+		return rateUnits;
+	}
+
+	public void setRateUnits(String rateUnits) {
+		this.rateUnits = rateUnits;
+	}
+
+	public BigDecimal getScaleRate() {
+		return scaleRate;
+	}
+
+	public void setScaleRate(BigDecimal scaleRate) {
+		this.scaleRate = scaleRate;
+	}
+
 	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
 	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
+	}
+
+	public Integer getIsCalcError() {
+		return isCalcError;
+	}
+
+	public void setIsCalcError(Integer isCalcError) {
+		this.isCalcError = isCalcError;
 	}
 
 	public BigDecimal getMpAmount() {
@@ -1481,13 +1589,7 @@ public class TimecardDayDto implements Serializable {
 		this.holidayName = holidayName;
 	}
 
-	public BigDecimal getHourlyOTRate() {
-		return hourlyOTRate;
-	}
-
-	public void setHourlyOTRate(BigDecimal hourlyOTRate) {
-		this.hourlyOTRate = hourlyOTRate;
-	}
+	
 
 	
 }

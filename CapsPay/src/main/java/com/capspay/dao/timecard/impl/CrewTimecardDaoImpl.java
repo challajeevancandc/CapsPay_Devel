@@ -17,7 +17,6 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
-import com.capspay.dto.timecard.CrewTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 
@@ -49,7 +48,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public CrewTimecardDto getCrewTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) {
+	public CrewTimecardHeaderDto getCrewTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) {
 		logger.info("CrewTimecardDaoImpl -> getCrewTimecardFromBatch");
 		Map<String, Object> params  = new HashMap<String, Object>();
 		//Type is either first, prev, next, last
@@ -79,14 +78,14 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public CrewTimecardDto saveOrUpdateCrewTimecard( CrewTimecardDto crewTimecardDto) {
+	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard( CrewTimecardHeaderDto crewTimecardHeaderDto) {
 		logger.info("CrewTimecardDaoImpl -> saveOrUpdateCrewTimecard");
-		return entityManager.merge(crewTimecardDto);
+		return entityManager.merge(crewTimecardHeaderDto);
 	}
 
 	@Override
-	public CrewTimecardDto getCrewTimecardHeaderDetail(Long timecardHeaderId) {
-		logger.info("CrewTimecardDaoImpl -> getTimecardHeaderDetail");
+	public CrewTimecardHeaderDto getCrewTimecardHeaderDetail(Long timecardHeaderId) {
+		logger.info("CrewTimecardDaoImpl -> getCrewTimecardHeaderDetail");
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getCrewTimecardHeaderDetail", timecardHeaderId);
 	}
 

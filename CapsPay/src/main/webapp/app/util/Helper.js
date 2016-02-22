@@ -48,6 +48,7 @@ Ext.define('CapsPay.util.Helper', {
 		batchType : null,
 		trackingKeySetId : 0,
 		contractType : '',
+		timecardType : null,
 		//isVenueClient : false,
 		isAdminApp : true,
 		timecardSearchEorEmployee : ""

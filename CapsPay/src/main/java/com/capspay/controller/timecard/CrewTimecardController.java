@@ -25,11 +25,11 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
-	CrewTimecardDto getCrewTimecardHeaderDetail(@RequestParam Long timecardHeaderId) throws Exception {
+	CrewTimecardHeaderDto getCrewTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType) throws Exception {
 		logger.info("CrewTimecardController -> getCrewTimecardHeaderDetail");
-		CrewTimecardDto timecardHeaderDto = new CrewTimecardDto();
+		CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
 		try {
-			timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId);
+			timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, timecardType);
 			return timecardHeaderDto;
 		} catch (Exception e) {
 			throw e;
@@ -38,11 +38,11 @@ public class CrewTimecardController extends ErrorHandlingController  {
 
 	@RequestMapping(value = "/crewTimecardController/saveOrUpdateCrewTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	CrewTimecardDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardDto CrewTimecardDto) throws Exception {
+	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
 		try {
-			CrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(CrewTimecardDto);
-			return CrewTimecardDto;
+			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			throw e;
 		}
@@ -50,7 +50,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardFromBatch", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	CrewTimecardDto getCrewTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception {
+	CrewTimecardHeaderDto getCrewTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception {
 		logger.info("CrewTimecardController -> getCrewTimecardFromBatch");
 		try {
 			return this.crewTimecardService.getCrewTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
