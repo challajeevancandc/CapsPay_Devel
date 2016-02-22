@@ -11,9 +11,9 @@ AS
   BEGIN
       SELECT          Emp.eor_employee_id AS eorEmployeeId,
                       Emp.eor_id AS eorId,
-			       Emp_m.Eor_Employee_Master_Id AS eorEmployeeMasterId,
+                      Emp_m.eor_employee_master_id AS eorEmployeeMasterId,
                       Emp_m.ssn AS ssn,
-                      Emp_m.[status] AS employeeStatus,
+                      Emp.[status] AS employeeStatus,
                       Emp.term_date AS termDate,
                       Emp_m.last_name AS lastName,
                       Emp_m.first_name AS firstName,
@@ -46,9 +46,9 @@ AS
                       --Eor_cl_rehire.client_hire_date AS clientHireDate,
                       --Eor_cl_rehire.rehire_date AS rehireDate,
                       Emp_m.is_deleted AS deleted,
-					  Emp.is_deleted AS employeeDeleted,
+                      Emp.is_deleted AS employeeDeleted,
                       Emp_m.update_count AS updateCount,
-					  Emp.update_count AS employeeUpdateCount,
+                      Emp.update_count AS employeeUpdateCount,
                       Usr.updated_by AS updateUser,
                       Usr.[user_id] AS userId,
                       Emp_m.updated_on AS updateDatetime,
@@ -133,7 +133,7 @@ AS
                                                                     AND Mailing_addr_usr.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed Emp_w4_fed ON Emp_w4_fed.eor_employee_id = Emp.eor_employee_id
                                                                    AND Emp_w4_fed.is_deleted = 0
-      LEFT OUTER JOIN     (SELECT w4.eor_employee_id,
+      LEFT OUTER JOIN (SELECT w4.eor_employee_id,
                               MAX(w4.effective_date) AS max_Effective_Date
                        FROM   Capspay.Eo_Eor_Employee_W4_Fed w4
                        WHERE  W4.effective_date <= GETDATE()
