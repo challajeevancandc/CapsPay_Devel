@@ -791,12 +791,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							me.lookupReference('jobTitleCombo').hide();
 							me.lookupReference('unionLocalCombo').hide();
 						}
-						if(timecardHeaderRecord.get('unionId') > 0) {
+						/*if(timecardHeaderRecord.get('unionId') > 0) {
 							me.lookupReference('unionLocalCombo').setValue(timecardHeaderRecord.get('unionId'));
 						}
 						if(timecardHeaderRecord.get('occupationId') > 0) {
 							me.lookupReference('jobTitleCombo').setValue(timecardHeaderRecord.get('occupationId'));
-						}
+						}*/
 						me.lookupReference('negotiatedRateField').setValue(timecardHeaderRecord.get('negotiatedRate'));
 						me.lookupReference('hourlyRateField').setValue(timecardHeaderRecord.get('hourlyPayRate'));
 						
@@ -1678,7 +1678,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 														'locationId' : crewTimecardData.locationId, // batch location id,
 														'unionId' : crewTimecardData.unionId// get union id based upon
 													});
-													hireLocationStore.load();
+													hireLocationStore.load(function(records, operation, success) {
+														if(success) {
+															me.loadHeaderDetail(crewTimecardData);
+														}
+														
+													});
 												} else {
 													me.loadHeaderDetail(crewTimecardData);
 												}

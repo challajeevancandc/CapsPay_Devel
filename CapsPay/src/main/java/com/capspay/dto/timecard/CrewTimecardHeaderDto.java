@@ -26,7 +26,9 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private String unionLocal;
 	
-	private Integer occupationId;
+	private Integer occupationId; // NEED TO CHECK
+	
+	private Integer contractUnionScheduleOccupationId;
 
 	private String jobTitle;
 
@@ -477,6 +479,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setOccupationId(Integer occupationId) {
 		this.occupationId = occupationId;
+	}
+
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
 	public String getJobTitle() {

@@ -6,16 +6,17 @@ public class TimecardOccupationComboDto implements Serializable {
 	
 	private static final long serialVersionUID = 1L;
 	
-	private Integer occupationId;
+	private Integer contractUnionScheduleOccupationId;
 	private String occupationCode;
 	private String description;
 	private Integer isHideDriveTime;
 	
-	public Integer getOccupationId() {
-		return occupationId;
+	
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
-	public void setOccupationId(Integer occupationId) {
-		this.occupationId = occupationId;
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 	public String getOccupationCode() {
 		return occupationCode;
