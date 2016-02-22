@@ -2001,6 +2001,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									},{
 										xtype : 'button',
 										text : 'Walking',
+										reference : 'walkingButton',
 										tooltip : 'Click this button to indicate when a walking meal was provided to an employee for any given day.',
 										enableToggle : true,
 										listeners : {
@@ -2076,7 +2077,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										reference : 'truckLoadingButton',
 										enableToggle : true,
 										listeners : {
-											click : 'showHideVenueLoadingColumns'
+											toggle : 'showHideVenueLoadingColumns'
 										}
 									},{
 										xtype : 'button',
@@ -2085,7 +2086,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										tooltip : "Click this button to change an employee's job title within the same union and/or rate for the day.  To change an employee's job title AND union, open a separate   *Please note two different unions for the same employee cannot be paid on the same",
 										enableToggle : true,
 										listeners : {
-											click : 'showHideOccupationColumns'
+											toggle : 'showHideOccupationColumns'
 										}
 									},{
 										xtype : 'button',
@@ -2094,7 +2095,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										enableToggle : true,
 										tooltip : "Click this button to split hours between the employee's regular job and temporary position.",
 										listeners : {
-											click : 'showHideDaySplitColumns'
+											toggle : 'showHideDaySplitColumns'
 										}
 									},{
 										xtype : 'button',
@@ -2103,7 +2104,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										enableToggle : true,
 										tooltip : "Multiple locations can now be paid on one   Click this button to change the location on any given day for an employee.  If a location is not indicated on a day, the day's location will default from the timecard header.  *Please note the only locations that will be available for selection will be those that have been indicated as locations for the project by the production company administrator of CAPSPay.  If you require an additional location to be added please speak to the company administrator.",
 										listeners : {
-											click : 'showHideLocationColumns'
+											toggle : 'showHideLocationColumns'
 										}
 									}]
 							 }, {
@@ -2252,6 +2253,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										{
 											xtype : 'button',
 											text : 'Fringes',
+											reference : 'fringesButton',
 											handler : 'onFringesBtnClick'
 										},
 										{
