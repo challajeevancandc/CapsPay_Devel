@@ -129,7 +129,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'earningHours',
+				name : 'hoursTotal',
+				reference : 'earningHours',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
@@ -182,6 +183,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			}, {
 				xtype : 'displayfield',
 				name : 'earningWages',
+				reference : 'earningWage',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
@@ -206,27 +208,33 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'totalWages',
+				name : 'wagesTotal',
+				reference : 'wagesTotal',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'totalDeductions',
+				name : 'deductionsTotal',
+				reference : 'deductionsTotal',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'federalTax',
+				reference : 'federalTaxTotal',
+				name : 'federalTaxTotal',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'stateTax',
+				name : 'stateTaxTotal',
+				reference : 'stateTaxTotal',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'localTax',
+				name : 'localTaxTotal',
+				reference : 'localTaxTotal',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'netAmount',
+				reference : 'netAmountfield',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			} ]
 		} ]

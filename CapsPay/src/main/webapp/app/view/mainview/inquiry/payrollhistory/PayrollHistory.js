@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	reference : 'txtSSN',
 																	width : '100%',
 																	maxWidth : 100,
-																	name : '',
+																	name : 'ssn',
 																	plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ],
 																	listeners : {
 																		specialkey : 'onEnterKeyPressed'
@@ -135,7 +135,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	labelWidth : 80,
 																	fieldLabel : 'Check #',
 																	reference : 'checkNumber',
-																	name : 'checkNumber'
+																	name : 'checkNumber',
+																	listeners : {
+																		specialkey : 'onEnterClick'
+																	}
 																},
 																{
 																	xtype : 'button',
@@ -187,6 +190,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	name : 'checkDateFrom',
 																	bind : {
 																		disabled : '{chkAll.checked}'
+																	},
+																	listeners : {
+																		specialkey : 'onEnterClick'
 																	}
 																},
 																{
@@ -200,6 +206,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	name : 'checkDateTo',
 																	bind : {
 																		disabled : '{chkAll.checked}'
+																	},
+																	listeners : {
+																		specialkey : 'onEnterClick'
 																	}
 																} ]
 													} ]
@@ -241,7 +250,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																} ]
 													},
 													{
-														xtype : 'fieldcontainer',
+														xtype : 'radiogroup',
 														defaultType : 'radiofield',
 														width : '100%',
 														defaults : {
@@ -264,7 +273,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	bind : {
 																		store : '{taxYearList}'
 																	},
-																	name : 'yearId'
+																	name : 'yearId',
+																	listeners : {
+																		select : 'onDataSelect'
+																	}
 																},
 																{
 																	boxLabel : 'YTD',
@@ -304,7 +316,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	name : 'taxCalPeriod',
 																	inputValue : 4,
 																	id : 'fourthQtr'
-																} ]
+																} ],
+																listeners : {
+																	change : 'onDataSelect'
+																}
 													}]
 										} ]
 							}, {

@@ -100,7 +100,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'totalFederalAmount',
+				name : 'federalTaxTotal',
+				reference : 'federalTotal',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
