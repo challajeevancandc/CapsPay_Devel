@@ -325,6 +325,12 @@ public class TimecardDayDto implements Serializable {
 	
 	private String holidayName;
 	
+	private String otRuleName;
+	private String npRuleName;
+	private String mpRuleName;
+	private String codRuleName;
+	private String cdRuleName;
+	
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -1587,6 +1593,46 @@ public class TimecardDayDto implements Serializable {
 
 	public void setHolidayName(String holidayName) {
 		this.holidayName = holidayName;
+	}
+
+	public String getOtRuleName() {
+		return otRuleName;
+	}
+
+	public void setOtRuleName(String otRuleName) {
+		this.otRuleName = otRuleName;
+	}
+
+	public String getNpRuleName() {
+		return npRuleName;
+	}
+
+	public void setNpRuleName(String npRuleName) {
+		this.npRuleName = npRuleName;
+	}
+
+	public String getMpRuleName() {
+		return mpRuleName;
+	}
+
+	public void setMpRuleName(String mpRuleName) {
+		this.mpRuleName = mpRuleName;
+	}
+
+	public String getCodRuleName() {
+		return codRuleName;
+	}
+
+	public void setCodRuleName(String codRuleName) {
+		this.codRuleName = codRuleName;
+	}
+
+	public String getCdRuleName() {
+		return cdRuleName;
+	}
+
+	public void setCdRuleName(String cdRuleName) {
+		this.cdRuleName = cdRuleName;
 	}
 
 	
