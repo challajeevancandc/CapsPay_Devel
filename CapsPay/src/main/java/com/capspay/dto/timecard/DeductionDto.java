@@ -2,7 +2,7 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-
+// delete this DTO no where used
 public class DeductionDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;

@@ -7,6 +7,7 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.timecard-deduction-viewctrl',
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow'],
 	hourcardController : null,
 	timecardHeaderId : null,
@@ -69,8 +70,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionControll
 		if(me.lookupReference('zeroNetCheckBox').getValue()) {
 			me.lookupReference('calculatedOnCombo').setValue('F');
 			me.lookupReference('calculatedOnCombo').disable();
-			me.lookupReference('calculatedByCombo').setValue('F');
-			me.lookupReference('calculatedByCombo').disable();
+			me.lookupReference('calculateByCombo').setValue('F');
+			me.lookupReference('calculateByCombo').disable();
 			me.lookupReference('rateField').setValue('0.00');
 			me.lookupReference('rateField').disable();
 			me.lookupReference('amountField').setValue('0.00');
@@ -78,10 +79,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionControll
 			me.lookupReference('rateField').enable();
 			me.lookupReference('calculatedOnCombo').enable();
 			if(me.lookupReference('calculatedOnCombo').getValue() == 'F') {
-				me.lookupReference('calculatedByCombo').setValue('F');
-				me.lookupReference('calculatedByCombo').disable();
+				me.lookupReference('calculateByCombo').setValue('F');			
+				me.lookupReference('calculateByCombo').disable();
 			} else {
-				me.lookupReference('calculatedByCombo').enable();
+				me.lookupReference('calculateByCombo').enable();
 			}
 		}
 	},
@@ -89,17 +90,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionControll
 	onCalculateOnSelect : function(combo, record) {	
 		var me = this;
 		if(combo.getValue() == "F" || me.lookupReference('zeroNetCheckBox').getValue()) {
-			me.lookupReference('calculatedByCombo').setValue('F');
-			me.lookupReference('calculatedByCombo').disable();
+			me.lookupReference('calculateByCombo').setValue('F');
+			me.lookupReference('calculateByCombo').disable();
 		} else {
-			me.lookupReference('calculatedByCombo').enable();
+			me.lookupReference('calculateByCombo').enable();
 		}
 	},
 	
 	onDeductionSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
+		me.currentForm = me.lookupReference('timecardDeductionForm');
 		if(selectedRecord != undefined) {
-			me.lookupReference('timecardDeductionForm').loadRecord(selectedRecord);
 			if(((selectedRecord.get('contractUnionDeductionId') != null && selectedRecord.get('contractUnionDeductionId') > 0) ||
 					(selectedRecord.get('contractUnionDeductionId') != null && selectedRecord.get('contractUnionDeductionId') > 0)) && (selectedRecord.get('batchType').toLowerCase() != 'adjustment')
 			) {
@@ -107,11 +108,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionControll
 			} else {
 				me.lookupReference('calculatedOnCombo').enable();
 			}
-			
+			if (selectedRecord.get('isBillableDeduction') == 1) {
+				me.lookupReference('trackingKeysFieldSet').show();
+				Helper.setTrackingKeys(me);
+			} else {
+				me.lookupReference('trackingKeysFieldSet').hide();
+			}
 			if(selectedRecord.get('contractUnionDeductionId') != null && selectedRecord.get('contractUnionDeductionId') > 0 && selectedRecord.get('batchType').toLowerCase() != 'adjustment') {
 				me.lookupReference('saveButton').disable();
 				me.lookupReference('deleteButton').disable();
-			} else {
+			} else {	
 				if(me.hourcardController.isOpen(me.batchStatus)) {
 					me.lookupReference('saveButton').enable();
 					me.lookupReference('deleteButton').enable();
@@ -120,16 +126,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionControll
 					me.lookupReference('deleteButton').disable();
 				}
 			}
+			me.currentForm.loadRecord(selectedRecord);
 		} else {
 			me.lookupReference('deleteButton').disable();
 		}
 	},
+	
 			
 	onClearBtnClick : function(btn) {
 		var me = this;
 		if(me.hourcardController.isOpen(me.batchStatus)) {
 			me.lookupReference('saveButton').enable();
 			me.lookupReference('deleteButton').enable();
+			me.lookupReference('timecardDeductionForm').reset();
 		} else{
 			me.lookupReference('saveButton').disable();
 			me.lookupReference('deleteButton').disable();
@@ -137,11 +146,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionControll
 	},
 	onSaveBtnClick : function(btn) {
 		var me = this;
-		var form = me.lookupReference('timecardDeductionForm');
-		if(form.isValid()) {
-			me.lookupReference('deleteButton').disable();
-			me.getDeductionList(me.timecardHeaderId);
+		me.currentForm = me.lookupReference('timecardDeductionForm');
+		me.currentGrid = me.lookupReference('deductionWindowGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.timecardHeaderId = me.timecardHeaderId;
+		if (me.currentForm.isValid()) {
+			if (formFieldValues.timecardDeductionId != null && formFieldValues.timecardDeductionId != '') { // update the record
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
+			}	
 		}
+		me.getDeductionList(me.timecardHeaderId);
 	},
 	onDeleteBtnClick : function(btn) {
 		var me = this;
