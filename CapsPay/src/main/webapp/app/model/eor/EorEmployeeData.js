@@ -6,9 +6,12 @@
 
 Ext.define('CapsPay.model.eor.EorEmployeeData', {
 	extend : 'Ext.data.Model',
-	idProperty : 'eorEmployeeId',
+	idProperty : 'eorEmployeeMasterId',
 	fields : [ {
 		name : 'eorEmployeeId',
+		type : 'int'
+	}, {
+		name : 'eorEmployeeMasterId',
 		type : 'int'
 	}, {
 		name : 'eorId',
@@ -120,6 +123,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		type : 'int'
 	}, {
 		name : 'updateCount',
+		type : 'int'
+	}, {
+		name : 'employeeUpdateCount',
 		type : 'int'
 	}, {
 		name : 'updateUser',
@@ -254,52 +260,52 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 	}, 
 	//W4 Federal fields
 	{
-		name : 'eorEmployeeW4FedId',
+		name : 'eorEmployeeW4FederalId',
 		type : 'int'
 	}, {
-		name : 'filingStatus',
+		name : 'w4FederalFilingStatus',
 		type : 'string'
 	}, {
-		name : 'numAllowances',
+		name : 'w4FederalNumAllowances',
 		type : 'int'
 	}, {
-		name : 'additionalWh',
+		name : 'w4FederalAdditionalWh',
 		type : 'float'
 	}, {
-		name : 'isFwtExempt',
+		name : 'w4FederalIsFwtExempt',
 		type : 'int'
 	}, {
-		name : 'exemptExpiry',
+		name : 'w4FederalExemptExpiry',
 		type : 'string'
 	}, {
-		name : 'isSuiResState',
+		name : 'w4FederalIsSuiResState',
 		type : 'int'
 	}, {
-		name : 'isSpecifySuiState',
+		name : 'w4FederalIsSpecifySuiState',
 		type : 'int'
 	}, {
-		name : 'suiState',
+		name : 'w4FederalSuiState',
 		type : 'string'
 	}, {
-		name : 'effectiveDate',
+		name : 'w4FederalEffectiveDate',
 		type : 'string'
 	}, {
-		name : 'isIrsStatusLock',
+		name : 'w4FederalIsIrsStatusLock',
 		type : 'int'
 	}, {
-		name : 'w4FedDeleted',
+		name : 'w4FederalDeleted',
 		type : 'int'
 	}, {
-		name : 'w4FedUpdateCount',
+		name : 'w4FederalUpdateCount',
 		type : 'int'
 	}, {
-		name : 'w4FedUserId',
+		name : 'w4FederalUserId',
 		type : 'string'
 	}, {
-		name : 'w4FedUpdateDatetime',
+		name : 'w4FederalUpdateDatetime',
 		type : 'date',
 		convert : function(v, record) {
-			return Ext.util.Format.date(new Date(record.data.w4FedUpdateDatetime), Helper.getDefaultDateTimeFormat());
+			return Ext.util.Format.date(new Date(record.data.w4FederalUpdateDatetime), Helper.getDefaultDateTimeFormat());
 		}
 	}
 	]

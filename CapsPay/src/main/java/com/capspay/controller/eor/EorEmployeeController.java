@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDto;
@@ -112,9 +113,21 @@ public class EorEmployeeController extends ErrorHandlingController {
 	public @ResponseBody
 	EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		try {
-			logger.info("BillingSuiController -> saveOrUpdateEorEmployeeData");
-//			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-			return null;
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
+			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+			return eorEmployeeDataDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeClientByEorEmployeeId", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeClientDto> getEorEmployeeClientByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeClientByEorEmployeeId");
+		try {
+			List<EorEmployeeClientDto> eorEmployeeClientList = eorEmployeeService.getEorEmployeeClientByEorEmployeeId(eorEmployeeId);
+			return eorEmployeeClientList;
 		} catch (Exception e) {
 			throw e;
 		}

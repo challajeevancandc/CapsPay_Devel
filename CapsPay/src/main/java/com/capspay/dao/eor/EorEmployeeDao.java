@@ -2,10 +2,17 @@ package com.capspay.dao.eor;
 
 import java.util.List;
 
+import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.model.eor.EorEmployeeClientRehire;
+import com.capspay.model.eor.EorEmployeeData;
+import com.capspay.model.eor.EorEmployeeMailingAddress;
+import com.capspay.model.eor.EorEmployeeMaster;
+import com.capspay.model.eor.EorEmployeePermanentAddress;
+import com.capspay.model.eor.EorEmployeeW4Federal;
 
 public interface EorEmployeeDao {
 
@@ -22,4 +29,32 @@ public interface EorEmployeeDao {
 	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId);
 	
 	List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId);
+	
+	Integer selectCorpSSNExists(String ssn, Integer eorId, Integer eorEmployeeId);
+	
+	Integer selectNonCorpSSNExists(String ssn, Integer eorId, Integer eorEmployeeId);
+	
+	EorEmployeeMaster saveOrUpdateEorEmployeeMaster(EorEmployeeMaster eorEmployeeMaster);
+	
+	EorEmployeeData saveOrUpdateEorEmployeeData(EorEmployeeData eorEmployeeData);
+	
+	Integer getEorEmployeeClientRehireExisting(Integer clientId, Integer eorEmployeeId);
+	
+	EorEmployeeClientRehire saveOrUpdateEorEmployeeClientRehire(EorEmployeeClientRehire eorEmployeeClientRehire);
+	
+	void deleteEorEmployeeClientRehire(Integer eorEmployeeClientRehireId);
+	
+	String selectPossibleDuplicateSsn(String pAddressLine1, String pCity, String pState, String lastName, String firstName, Integer eorId, Integer eorEmployeeId);
+	
+	EorEmployeePermanentAddress saveOrUpdateEorEmployeePermanentAddress(EorEmployeePermanentAddress eorEmployeePermanentAddress);
+	
+	EorEmployeeMailingAddress saveOrUpdateEorEmployeeMailingAddress(EorEmployeeMailingAddress eorEmployeeMailingAddress);
+	
+	void updateEorEmployeeAddress(Integer eorEmployeeId, String addressType);
+	
+	EorEmployeeW4Federal saveOrUpdateEorEmployeeW4Federal(EorEmployeeW4Federal eorEmployeeW4Federal);
+	
+	void updateEorEmployeeW4Federal(Integer eorEmployeeId);
+	
+	List<EorEmployeeClientDto> getEorEmployeeClientByEorEmployeeId(Integer eorEmployeeId);
 }

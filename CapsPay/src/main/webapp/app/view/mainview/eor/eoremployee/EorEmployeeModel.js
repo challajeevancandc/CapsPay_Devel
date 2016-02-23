@@ -12,13 +12,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 	alias : 'viewmodel.eor-eoremployee-viewmodel',
 	stores : {
 		/* Employee Data store */
-		eorEmployeeDataList : {
-			model : 'CapsPay.model.eor.EorEmployeeData',
+		eorEmployeeDataNoteList : {
+			model : 'CapsPay.model.common.Notes',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'noteController/getNoteList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -475,13 +475,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		},
 
 		/* clients store declaration */
-		clientsList : {
-			model : 'CapsPay.model.ComboModel',
+		eorEmployeeClientListTab : {
+			fields : [{name:'ssn',type : 'string'},{name : 'clientName',type:'string'}],
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'eorEmployeeController/getClientsList',
+				url : 'eorEmployeeController/getEorEmployeeClientByEorEmployeeId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
