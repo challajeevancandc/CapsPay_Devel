@@ -396,6 +396,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 						eorEmployeeSearchWindow.destroy();
 						me.getEmployeeDetails();
 						me.getClientList(selectedRecord.get('eorEmployeeId'));
+						me.getPayTypeComboList();
+						me.getPerformanceTypeComboList();
+						me.getUnionLocalComboList();
 						me.getBatchList();
 					}
 				} else {

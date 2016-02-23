@@ -125,7 +125,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 		},
 		unionComboList : {
 			model : 'CapsPay.model.inquiry.Employee',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'employeeInquiryController/getUnionComboDetails',

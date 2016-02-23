@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.EorEmployeeSearchController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.timecard-eoremployeesearch-viewctrl',
-	hourcardController : null,
+	//hourcardController : null,
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
@@ -46,20 +46,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.EorEmployeeSearch
 			me.loadEorEmployeeList();
 		}
 	},
-	onEmployeeSelect : function(view, record, item, index, e, eOpts ) {
+	/*onEmployeeSelect : function(view, record, item, index, e, eOpts ) {
 		var me = this;
 		if (record != undefined) {
-			/*me.hourcardController.lookupReference('ssnField').setValue(selectedRecord.get('ssn'));
+			me.hourcardController.lookupReference('ssnField').setValue(selectedRecord.get('ssn'));
 			me.hourcardController.lookupReference('lastNameField').setValue(selectedRecord.get('lastName'));
 			me.hourcardController.lookupReference('firstNameField').setValue(selectedRecord.get('firstName'));
 			me.hourcardController.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
 			me.hourcardController.lookupReference('addressField').setValue(selectedRecord.get('address'));
-			me.hourcardController.lookupReference('corporationNameField').setValue(selectedRecord.get('corporation'));*/
+			me.hourcardController.lookupReference('corporationNameField').setValue(selectedRecord.get('corporation'));
 			me.hourcardController.lookupReference('employeePanel').loadRecord(record);
 			// close the window
 			me.getView().destroy();
 		}
-	},
+	},*/
 	loadEorEmployeeList : function() {
 		var me = this;
 		var eorId = sessionStorage.getItem("tc_eorId");
