@@ -43,6 +43,12 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
             	me.refreshClientList();	
             }
         },
+		onEnterClick : function(button, e, options) {
+			var me = this;
+	    	if(e.getKey() == e.ENTER) { 
+	    		me.fetchBatchInquiryList();
+	    	}
+	    },
         refreshClientList : function() {
         	var me = this;
         	var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -88,7 +94,23 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
         		
         	});
         },
-        
+    	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
+    		var me = this;
+            // To Open timecard Detail window
+    		//Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);		var me = this;
+    		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+    		var selectedRecord  = me.lookupReference('batchGrid').getSelectionModel().getSelection()[0].data;
+    		var batchNumber = selectedRecord.batchId;
+    		//var batchType = me.lookupReference('BatchTypeCmb').getValue();
+    		headerBatchCombo.setValue(batchNumber);
+    		localStorage.setItem('batchId', batchNumber);
+    		Helper.removeDependentTabItem('isBatchHeaderDependent');
+        	Helper.setBatchId(batchNumber);
+        	//Helper.setBatchType(batchType);
+    		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+    		headerController.openTimecardScreen();    
+            
+        },   
     onClientSelect : function(cmb, record, eOpts) {
 		var me = this;
     	var projectComboStore =  me.getStore('projectComboList');
@@ -100,7 +122,21 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
     		}
     	});
 	},
-    	
+	onOfficeSelect : function(combo, record, eOpts) {	
+		// write code here on office selection
+		var me = this;
+		me.fetchBatchInquiryList();;
+	},	
+	onStatusSelect : function(combo, record, eOpts) {	
+		// write code here on office selection
+		var me = this;
+		me.fetchBatchInquiryList();;
+	},
+	onProjectSelect : function(combo, record, eOpts) {	
+		// write code here on office selection
+		var me = this;
+		me.fetchBatchInquiryList();;
+	},
 	onInvoiceChange : function(field, newVal, oldVal, eOpts) {
 		var me = this;
 		me.enableDateField(field, 'fromInvoiceDate', 'toInvoiceDate');
@@ -130,17 +166,12 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 	},
 	onClearBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('fromInvoiceDate').reset();
-		me.lookupReference('toInvoiceDate').reset();
-		me.lookupReference('fromBatchCreatedDate').reset();
-		me.lookupReference('toBatchCreatedDate').reset();
-		me.lookupReference('fromDueDate').reset();
-		me.lookupReference('toDueDate').reset();
-		me.lookupReference('batchStatusCmb').reset();
+		me.lookupReference('batchsearchForm').reset();
 		me.lookupReference('clientCombo').reset();
 		me.lookupReference('projectCombo').reset();
-		me.lookupReference('invoiceNumber').reset();
-		me.lookupReference('batch').reset();
+		me.getStore('batchInquiryList').removeAll();
+		me.lookupReference('batchInquiryOfficeCombo').setValue(0);
+		
 	},
 	onSearchBtnClick : function(btn) {
 		var me = this;

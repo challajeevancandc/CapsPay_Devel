@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 	},
 	items : [ {
 		region : 'north',
+		modelName :'CapsPay.model.inquiry.Batch',
 		xtype : 'form',
 		// xtype : 'container',
 		reference : 'batchsearchForm',
@@ -43,6 +44,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				type : 'vbox',
 				align : 'stretch'
 			},
+			modelName :'CapsPay.model.inquiry.Batch',
 			xtype : 'container',
 			layout : 'column',
 			items : [ {
@@ -89,21 +91,30 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					bind : {
 						store : '{projectComboList}'
 					},
-					name : 'projectId'
+					name : 'projectId',
+					listeners : {
+						select : 'onProjectSelect'
+					}
 				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Invoice #',
 					reference : 'invoiceNumber',
 					width : '100%',
 					maxWidth : 220,
-					name : 'invoiceNumber'
+					name : 'invoiceNumber',
+					listeners : {
+						specialkey : 'onEnterClick'
+					}
 				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Batch #',
 					width : '100%',
 					reference : 'batch',
 					maxWidth : 220,
-					name : 'batchId'
+					name : 'batchId',
+					listeners : {
+						specialkey : 'onEnterClick'
+					}
 				} ]
 
 			}, {
@@ -129,7 +140,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					bind : {
 						store : '{OfficeComboList}'
 					},
-					name : 'officeId'
+					name : 'officeId',
+					listeners : {
+						select : 'onOfficeSelect'
+					}
 				}, {
 					xtype : 'combo',
 					fieldLabel : 'Job Status',
@@ -146,7 +160,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					bind : {
 						store : '{batchStatusComboList}'
 					},
-					name : 'batchStatus'
+					name : 'batchStatus',
+					listeners : {
+						select : 'onStatusSelect'
+					}
 				} ]
 
 			} ]
@@ -162,7 +179,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Invoice',
 				labelWidth : 100,
-				cls : 'fieldContainerCls',
+				cls : 'fieldContainerCls tbLblCls',
 				layout : 'hbox',
 				labelSeparator : '',
 				items : [ {
@@ -173,7 +190,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					checked : true,
 					name : 'allInvoice',
 					fieldLabel : 'All',
-					//cls : 'tbLblCls',
+					
+					cls : 'tbLblCls',
 					labelSeparator : '',
 					labelAlign : 'top',
 					reference : 'cbInvoice',
@@ -195,7 +213,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					format : Helper.getDefaultDateFormat(),
 					//value : new Date(),
 					reference : 'fromInvoiceDate',
-					name : 'invoiceDateFrom'
+					name : 'invoiceDateFrom',
+					listeners : {
+						specialkey : 'onEnterClick'
+					}
 				}, {
 					xtype : 'datefield',
 					bind : {
@@ -211,7 +232,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					//value : new Date(),
 					padding : '0 0 0 10',
 					reference : 'toInvoiceDate',
-					name : 'invoiceDateTo'
+					name : 'invoiceDateTo',
+					listeners : {
+						specialkey : 'onEnterClick'
+					}
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -233,7 +257,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					labelAlign : 'top',
 					reference : 'cbBatchCreated',
 					listeners : {
-						change : 'onBatchCreatedChange'
+						change : 'onBatchCreatedChange',
+
 					}
 				}, {
 					xtype : 'datefield',
@@ -250,7 +275,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					format : Helper.getDefaultDateFormat(),
 					//value : new Date(),
 					reference : 'fromBatchCreatedDate',
-					name : 'transDateFrom'
+					name : 'transDateFrom',
+					listeners : {
+						specialkey : 'onEnterClick'
+					}
 				}, {
 					xtype : 'datefield',
 					bind : {
@@ -266,7 +294,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					//value : new Date(),
 					padding : '0 0 0 10',
 					reference : 'toBatchCreatedDate',
-					name : 'transDateTo'
+					name : 'transDateTo',
+					listeners : {
+						specialkey : 'onEnterClick'
+					}
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -298,7 +329,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					//value : new Date(),
 					padding : '0 0 0 5',
 					reference : 'fromDueDate',
-					name : 'dueDateFrom'
+					name : 'dueDateFrom',
+					listeners : {
+						specialkey : 'onEnterClick'
+					}
 				}, {
 					xtype : 'datefield',
 					bind : {
@@ -310,7 +344,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					//value : new Date(),
 					padding : '0 0 0 10',
 					reference : 'toDueDate',
-					name : 'dueDateTo'
+					name : 'dueDateTo',
+					listeners : {
+							specialkey : 'onEnterClick'
+					}
 				} ]
 			} ]
 		} ],
@@ -345,6 +382,19 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			listeners : {
 				click : 'onCSVBtnClick'
 			}
+		},{
+				xtype : 'button',
+				text : 'Clear Filter',
+				cls : 'tbLblCls',
+				margin : '0 0 0 10',
+				iconCls : 'clearFilter-icon',
+				iconAlign : 'left',
+				scale : 'small',
+				disabled : true,
+				listeners : {
+					click : 'onClearFilterBtnClick'
+				}
+			
 		} ],
 
 		dockedItems : [ {
@@ -499,6 +549,9 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			store : '{batchInquiryList}'
 		},
 		flex : 1,
-		split : true
+		split : true,
+		listeners : {
+			itemdblclick : 'openTimeCardDetail'
+		}
 	} ]
 });
