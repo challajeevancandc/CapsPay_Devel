@@ -26,6 +26,53 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					}
 				});
 	},
+	
+	onRowDoubleClick : function() {
+
+		var me = this;
+        // To Open timecard Detail window
+		//Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);		var me = this;
+		var currentForm = me.lookupReference('empWorkedByStateForm').getValues();
+		var drillId = currentForm.drillId;
+	    if (drillId == '1'){
+			var ssn = currentForm.ssn;
+			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+	    	if (ssn) {
+				// get the tabitem and remove it from tabpanel after eor change
+				var employeeTab = Ext.ComponentQuery.query('inquiry-employee',tabPanel)[0];
+				if (employeeTab != undefined) {
+					tabPanel.remove(employeeTab);
+				}
+	    		//Write code here for Client Emp
+	        	Helper.showScreen("Employee","Employee", "table-icon",'inquiry-employee',me, ssn);
+				//var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+	        	var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employee')[0];
+				var employeeInquiryViewController = employeeInquiryView.getController();
+				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+				employeeInquiryViewController.loadEorEmployeeList();
+				
+	    	}
+		}
+	    else {
+			var ssn = currentForm.ssn;
+			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+	    	if (ssn) {
+				// get the tabitem and remove it from tabpanel after eor change
+				var employeeTab = Ext.ComponentQuery.query('eor-eoremployee',tabPanel)[0];
+				if (employeeTab != undefined) {
+					tabPanel.remove(employeeTab);
+				}
+	    		//Write code here for Client Emp
+	        	Helper.showScreen("EOR Employee","EOR Employee", "table-icon",'eor-eoremployee',me, ssn);
+				//var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+	        	var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
+				var employeeInquiryViewController = employeeInquiryView.getController();
+				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+				employeeInquiryViewController.loadEorEmployeeList();
+				
+	    	}
+		}
+	},
 	onWorkStartDateChange : function(field,newVal,oldVal,eOpts){
 		this.enableDateField(field,'fromWorkStartDate','toWorkStartDate');
 	},
@@ -41,8 +88,28 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
     		this.lookupReference(toRef).setValue('');
 		}
 	},
+	onEnterClick : function(button, e, options) {
+		var me = this;
+    	if(e.getKey() == e.ENTER) { 
+    		me.getEmployeeWorkedByStateList();
+    	}
+    },
+    onSelect : function() {
+    	var me = this;
+    	me.getEmployeeWorkedByStateList();
+    },
 	onClearBtnClick : function(btn){
-		this.lookupReference('empWorkedByStateForm').reset();
+		var me = this;
+		me.lookupReference('empWorkedByStateForm').reset();
+		me.getStore('employeeWorkedByStateList').removeAll();
+		me.lookupReference('dspTotalUnits').setValue(0.00);
+		me.lookupReference('dspGross').setValue(0.00);
+		me.lookupReference('dspTotalDays').setValue(0.00);
+		me.lookupReference('dspTaxable').setValue(0.00);
+		me.lookupReference('dspNonTaxable').setValue(0.00);
+		//code to reset the paging toolbar
+		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
+		pagingToolbar.updateInfo();
 	},
 	onSearchBtnClick : function(btn){
      var me = this;

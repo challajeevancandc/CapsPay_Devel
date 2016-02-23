@@ -106,15 +106,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			fields : [ 'drillId', 'drillIdDescription' ],
 			data : [ {
 				"drillId" : "1",
-				"drillIdDescription" : "BATCH"
+				"drillIdDescription" : "EMPLOYEE INQUIRY"
 			}, {
-				"drillId" : "4",
-				"drillIdDescription" : "EMPLOYEE CHECK INQUIRY"
-			}, {
-				"drillId" : "5",
-				"drillIdDescription" : "PAYROLL HISTORY INQUIRY"
-			}, {
-				"drillId" : "6",
+				"drillId" : "2",
 				"drillIdDescription" : "EOR-EMPLOYEE"
 			}
 			// ...
