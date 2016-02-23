@@ -1,5 +1,14 @@
 DROP PROCEDURE [CapsPay].[usp_htg_get_all_deduction_list_by_timecard]
 GO
+
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+
 CREATE PROCEDURE [CapsPay].[usp_htg_get_all_deduction_list_by_timecard] (@p_Timecard_Header_Id BIGINT)
 AS
   BEGIN
@@ -56,8 +65,8 @@ AS
                             ELSE
                               ded_type.calc_on
                           END AS calculatedOn,
-                          tc_ded.calc_by AS calculatedBy,
-                          tc_ded.calc_rate AS calculatedRate,
+                          tc_ded.calc_by AS calculateBy,
+                          tc_ded.calc_rate AS calculateRate,
                           tc_ded.amount_calculated_on AS amountCalculatedOn,
                           tc_ded.amount,
                           tc_ded.is_not_taken AS isNotTaken,
@@ -80,7 +89,8 @@ AS
                           tc_ded.created_on AS createDatetime,
                           tc_ded.updated_on AS updateDatetime,
                           tc_ded.updated_by AS updateUser,
-                          pb.batch_type AS batchType
+                          pb.batch_type AS batchType,
+					 sysUser.User_Id AS userId
           FROM            CapsPay.tc_timecard_deduction tc_ded
           INNER JOIN      CapsPay.tc_timecard_header tch ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                             AND tch.is_deleted = 0
@@ -101,6 +111,7 @@ AS
           LEFT OUTER JOIN CapsPay.pa_batch_deduction pb_ded ON pb_ded.batch_id = pb.batch_id
                                                                AND pb_ded.is_deleted = 0
                                                                AND tc_ded.is_one_time_deduction = 0
+		LEFT OUTER JOIN CapsPay.Sys_Security_User sysUser ON tc_ded.Updated_By = sysUser.Security_User_Id
           WHERE           tc_ded.timecard_header_id = @p_Timecard_Header_Id
                           AND tc_ded.is_deleted = 0
           ORDER           BY
@@ -114,4 +125,9 @@ AS
       END CATCH
   END
 
+
+
+
 GO
+
+

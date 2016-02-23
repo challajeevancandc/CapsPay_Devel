@@ -3,7 +3,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="deductionSqlMap">
- <select id="getTimecardDeductionList" parameterType = "java.lang.Long" resultType="com.capspay.dto.timecard.DeductionDto">
+ <select id="getTimecardDeductionList" parameterType = "java.lang.Long" resultType="com.capspay.dto.batch.TimecardDeductionDto">
  	EXEC CapsPay.usp_htg_get_all_deduction_list_by_timecard #{timecardHeaderId};
  </select>
   <select id="getTimecardDeductionTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.DeductionTypeComboDto">

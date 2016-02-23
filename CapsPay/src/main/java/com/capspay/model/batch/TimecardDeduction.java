@@ -23,10 +23,10 @@ public class TimecardDeduction implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Timecard_Deduction_Id")
-	private Integer timecardDeductionId;
+	private Long timecardDeductionId;
 	
 	@Column(name = "Timecard_Header_Id")
-	private Integer timecardHeaderId;
+	private Long timecardHeaderId;
 	
 	@Column(name = "Deduction_Type_Id")
 	private Integer deductionTypeId;
@@ -37,8 +37,8 @@ public class TimecardDeduction implements Serializable {
 	@Column(name = "Union_Contract_Deduction_Id")
 	private Integer contractUnionDeductionId;
 	
-	@Column(name = "Batch_Deduction_Id")
-	private Integer batchDeductionId;
+	/*@Column(name = "Batch_Deduction_Id")
+	private Integer batchDeductionId;*/
 	
 	@Column(name = "Eor_Employee_Garnishment_Id")
 	private Integer eorEmployeeGarnishmentId;
@@ -56,7 +56,7 @@ public class TimecardDeduction implements Serializable {
 	private BigDecimal amount;
 	
 	@Column(name = "Amount_Calculated_On", precision = 21, scale = 4)
-	private BigDecimal calculatedOn;
+	private BigDecimal amountCalculatedOn;
 	
 	@Column(name = "Is_Not_Taken")
 	private Integer isNotTaken;
@@ -130,19 +130,19 @@ public class TimecardDeduction implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
-	public Integer getTimecardDeductionId() {
+	public Long getTimecardDeductionId() {
 		return timecardDeductionId;
 	}
 
-	public void setTimecardDeductionId(Integer timecardDeductionId) {
+	public void setTimecardDeductionId(Long timecardDeductionId) {
 		this.timecardDeductionId = timecardDeductionId;
 	}
 
-	public Integer getTimecardHeaderId() {
+	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
 
-	public void setTimecardHeaderId(Integer timecardHeaderId) {
+	public void setTimecardHeaderId(Long timecardHeaderId) {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
@@ -170,13 +170,13 @@ public class TimecardDeduction implements Serializable {
 		this.contractUnionDeductionId = contractUnionDeductionId;
 	}
 
-	public Integer getBatchDeductionId() {
+	/*public Integer getBatchDeductionId() {
 		return batchDeductionId;
 	}
 
 	public void setBatchDeductionId(Integer batchDeductionId) {
 		this.batchDeductionId = batchDeductionId;
-	}
+	}*/
 
 	public Integer getEorEmployeeGarnishmentId() {
 		return eorEmployeeGarnishmentId;
@@ -218,12 +218,12 @@ public class TimecardDeduction implements Serializable {
 		this.amount = amount;
 	}
 
-	public BigDecimal getCalculatedOn() {
-		return calculatedOn;
+	public BigDecimal getAmountCalculatedOn() {
+		return amountCalculatedOn;
 	}
 
-	public void setCalculatedOn(BigDecimal calculatedOn) {
-		this.calculatedOn = calculatedOn;
+	public void setAmountCalculatedOn(BigDecimal amountCalculatedOn) {
+		this.amountCalculatedOn = amountCalculatedOn;
 	}
 
 	public Integer getIsNotTaken() {

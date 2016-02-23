@@ -70,14 +70,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.DeductionModel', 
 			}
 			]
 		},
-		calculatedByComboList : {
-			fields : [ 'calculatedBy', 'calculatedByDescription' ],
+		calculateByComboList : {
+			fields : [ 'calculateBy', 'calculateByDescription' ],
 			data : [ {
-				"calculatedBy" : "P",
-				"calculatedByDescription" : "Percentage"
+				"calculateBy" : "P",
+				"calculateByDescription" : "Percentage"
 			}, {
-				"calculatedBy" : "F",
-				"calculatedByDescription" : "Flat"
+				"calculateBy" : "F",
+				"calculateByDescription" : "Flat"
 			}
 			]
 		},

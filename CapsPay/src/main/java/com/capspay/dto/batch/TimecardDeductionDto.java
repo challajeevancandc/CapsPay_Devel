@@ -11,18 +11,18 @@ public class TimecardDeductionDto implements Serializable {
 
     private static final long serialVersionUID = 421523029137670403L;
 
-    private Integer timecardDeductionId;
-    private Integer timecardHeaderId;
+    private Long timecardDeductionId;
+    private Long timecardHeaderId;
     private Integer deductionTypeId;
     private Integer eorEmployeeDeductionId;
     private Integer contractUnionDeductionId;
-    private Integer batchDeductionId;
+//    private Integer batchDeductionId;
     private Integer eorEmployeeGarnishmentId;
     private Integer eorEmployeeMinorTrustFundId;
     private Integer clientProductionJobNumberId;
     private String deductionDate;
     private BigDecimal amount;
-    private BigDecimal calculatedOn;
+    private BigDecimal amountCalculatedOn;
     private Integer isNotTaken;
     private Integer isOneTimeDeduction;
     private Integer isZeroNetCheck;
@@ -40,8 +40,8 @@ public class TimecardDeductionDto implements Serializable {
     private String tk9Value;
     private String tk10Value;
     private String note;
-    private String bankAccount;
-    private String bankRoute;
+    /*private String bankAccount;
+    private String bankRoute;*/
     private Integer deleted;
     private Integer updateCount;
     private Date createDatetime;
@@ -49,20 +49,29 @@ public class TimecardDeductionDto implements Serializable {
     private Integer updateUser;
     private String userId;
     private Long batchId;
+    private String calculatedOn;
+    private String vendorNumber;
+    private String vendorName;
+    private String deductionType;
+    private Integer preTax;
+	private Integer priority;
+	private String description;
+	private String batchType;
+	private Integer isBillableDeduction;
 
-    public Integer getTimecardDeductionId() {
+    public Long getTimecardDeductionId() {
 	return timecardDeductionId;
     }
 
-    public void setTimecardDeductionId(Integer timecardDeductionId) {
+    public void setTimecardDeductionId(Long timecardDeductionId) {
 	this.timecardDeductionId = timecardDeductionId;
     }
 
-    public Integer getTimecardHeaderId() {
+    public Long getTimecardHeaderId() {
 	return timecardHeaderId;
     }
 
-    public void setTimecardHeaderId(Integer timecardHeaderId) {
+    public void setTimecardHeaderId(Long timecardHeaderId) {
 	this.timecardHeaderId = timecardHeaderId;
     }
 
@@ -90,13 +99,13 @@ public class TimecardDeductionDto implements Serializable {
 	this.contractUnionDeductionId = contractUnionDeductionId;
     }
 
-    public Integer getBatchDeductionId() {
+    /*public Integer getBatchDeductionId() {
 	return batchDeductionId;
     }
 
     public void setBatchDeductionId(Integer batchDeductionId) {
 	this.batchDeductionId = batchDeductionId;
-    }
+    }*/
 
     public Integer getEorEmployeeGarnishmentId() {
 	return eorEmployeeGarnishmentId;
@@ -138,15 +147,15 @@ public class TimecardDeductionDto implements Serializable {
 	this.amount = amount;
     }
 
-    public BigDecimal getCalculatedOn() {
-	return calculatedOn;
-    }
+    public BigDecimal getAmountCalculatedOn() {
+		return amountCalculatedOn;
+	}
 
-    public void setCalculatedOn(BigDecimal calculatedOn) {
-	this.calculatedOn = calculatedOn;
-    }
+	public void setAmountCalculatedOn(BigDecimal amountCalculatedOn) {
+		this.amountCalculatedOn = amountCalculatedOn;
+	}
 
-    public Integer getIsNotTaken() {
+	public Integer getIsNotTaken() {
 	return isNotTaken;
     }
 
@@ -282,7 +291,7 @@ public class TimecardDeductionDto implements Serializable {
 	this.note = note;
     }
 
-    public String getBankAccount() {
+    /*public String getBankAccount() {
 	return bankAccount;
     }
 
@@ -296,7 +305,7 @@ public class TimecardDeductionDto implements Serializable {
 
     public void setBankRoute(String bankRoute) {
 	this.bankRoute = bankRoute;
-    }
+    }*/
 
     public Integer getDeleted() {
 	return deleted;
@@ -353,5 +362,77 @@ public class TimecardDeductionDto implements Serializable {
     public void setBatchId(Long batchId) {
 	this.batchId = batchId;
     }
+
+	public String getCalculatedOn() {
+		return calculatedOn;
+	}
+
+	public void setCalculatedOn(String calculatedOn) {
+		this.calculatedOn = calculatedOn;
+	}
+
+	public String getVendorNumber() {
+		return vendorNumber;
+	}
+
+	public void setVendorNumber(String vendorNumber) {
+		this.vendorNumber = vendorNumber;
+	}
+
+	public String getVendorName() {
+		return vendorName;
+	}
+
+	public void setVendorName(String vendorName) {
+		this.vendorName = vendorName;
+	}
+
+	public String getDeductionType() {
+		return deductionType;
+	}
+
+	public void setDeductionType(String deductionType) {
+		this.deductionType = deductionType;
+	}
+
+	public Integer getPreTax() {
+		return preTax;
+	}
+
+	public void setPreTax(Integer preTax) {
+		this.preTax = preTax;
+	}
+
+	public Integer getPriority() {
+		return priority;
+	}
+
+	public void setPriority(Integer priority) {
+		this.priority = priority;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
+	}
+
+	public String getBatchType() {
+		return batchType;
+	}
+
+	public void setBatchType(String batchType) {
+		this.batchType = batchType;
+	}
+
+	public Integer getIsBillableDeduction() {
+		return isBillableDeduction;
+	}
+
+	public void setIsBillableDeduction(Integer isBillableDeduction) {
+		this.isBillableDeduction = isBillableDeduction;
+	}
 
 }

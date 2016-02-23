@@ -6,14 +6,15 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
-import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.service.timecard.DeductionService;
 
 @RestController
@@ -26,9 +27,9 @@ public class DeductionController extends ErrorHandlingController  {
 
 	@RequestMapping(value = "/deductionController/getTimecardDeductionList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<DeductionDto> getTimecardDeductionList( Long timecardHeaderId) throws Exception {
+	List<TimecardDeductionDto> getTimecardDeductionList( Long timecardHeaderId) throws Exception {
 		logger.info("DeductionController -> getTimecardDeductionList");
-		List<DeductionDto> deductionDtoList = new ArrayList<DeductionDto>();
+		List<TimecardDeductionDto> deductionDtoList = new ArrayList<TimecardDeductionDto>();
 		try {
 			deductionDtoList = deductionService.getTimecardDeductionList(timecardHeaderId);
 			return deductionDtoList;
@@ -48,6 +49,13 @@ public class DeductionController extends ErrorHandlingController  {
 		} catch (Exception e) {
 			throw e;
 		}
+	}
+	
+	@RequestMapping(value = "/deductionController/saveOrUpdateTimecardDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	TimecardDeductionDto saveOrUpdateTimecardDeduction(@RequestBody TimecardDeductionDto timecardDeductionDto) throws Exception {
+		logger.info("DeductionController -> saveOrUpdateTimecardDeduction");
+		return this.deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
 	}
 
 	

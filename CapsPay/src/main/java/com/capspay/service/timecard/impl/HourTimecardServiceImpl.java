@@ -229,6 +229,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setCalcError(0);
 				timecardHeaderDto.setRateUnit("H");
 				timecardHeaderDto.setPayFrequency("W");
+				timecardHeaderDto.setIsAllowPartialWorkWeek(0);
 				BeanUtils.copyProperties(timecardHeaderDto, timecardHeader);
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);

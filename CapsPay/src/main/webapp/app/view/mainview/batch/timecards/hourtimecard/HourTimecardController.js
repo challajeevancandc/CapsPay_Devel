@@ -399,7 +399,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 						
 						var isOverrideSickTimeHours = me.lookupReference('overrideSickTimeHours').getValue();
-						if(!isOverrideSickTimeHours){
+						if(!isOverrideSickTimeHours) {
 							me.lookupReference('sickTimeHoursField').setValue(me.calculateSickTimeHours());
 						}
 					},
@@ -1068,17 +1068,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var me = this;
 						var deductionView = null;
 						deductionView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction');
-						if(me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.timecardHeaderId != null && me.hourcardHeaderDetail.timecardHeaderId >= 0) {
+						if(me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.get('timecardHeaderId') != null && me.hourcardHeaderDetail.get('timecardHeaderId') >= 0) {
 							deductionView.getController().hourcardController = me;
-							deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.timecardHeaderId;
-							deductionView.getController().batchStatus = me.hourcardHeaderDetail.batchStatus;
+							deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
+							deductionView.getController().batchStatus = me.hourcardHeaderDetail.get('batchStatus');
 							var expDate = me.getLastWorkedDate();
 							if (expDate == null) {
 								expDate = me.hourcardHeaderDetail.workStartWeek;
 							}
 							deductionView.getController().defaultDeductionDate = expDate;
-							deductionView.getController().getDeductionList(me.hourcardHeaderDetail.timecardHeaderId);
-							if (me.isOpen(me.hourcardHeaderDetail.batchStatus)) {
+							deductionView.getController().getDeductionList(me.hourcardHeaderDetail.get('timecardHeaderId'));
+							if (me.isOpen(me.hourcardHeaderDetail.get('batchStatus'))) {
 								deductionView.getController().lookupReference('clearButton').enable();
 								deductionView.getController().lookupReference('saveButton').enable();
 							}
@@ -1294,18 +1294,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 										me.payTypeInformation = payTypeRecord[0];
 										me.lookupReference('payTypeIdTxtField').setValue(payTypeRecord[0].payTypeId);
 										me.lookupReference('payTypeTxtField').setValue(payTypeRecord[0].payType);
-										
-										/*me.lookupReference('revMask').setValue(payTypeRecord[0].revMask);
-										me.lookupReference('revMaskCorp').setValue(payTypeRecord[0].revMaskCorp);
-										me.lookupReference('expMask').setValue(payTypeRecord[0].expMask);
-										me.lookupReference('expMaskCorp').setValue(payTypeRecord[0].expMaskCorp);
-										me.lookupReference('isCommissionable').setValue(payTypeRecord[0].isCommissionable);
-										me.lookupReference('isFeesable').setValue(payTypeRecord[0].isFeesable);
-										me.lookupReference('isMisc').setValue(payTypeRecord[0].isMisc);
-										me.lookupReference('isSession').setValue(payTypeRecord[0].isSession);
-										me.lookupReference('isSupplementalPay').setValue(payTypeRecord[0].isSupplementalPay);
-										me.lookupReference('isCompable').setValue(payTypeRecord[0].isCompable);*/
-										
 										me.lookupReference('scaleField').setValue(payTypeRecord[0].scale);
 										var overrideAmountField = me.lookupReference('overrideAmountCheckBox');
 										var isOverrideAmount = overrideAmountField.getValue();

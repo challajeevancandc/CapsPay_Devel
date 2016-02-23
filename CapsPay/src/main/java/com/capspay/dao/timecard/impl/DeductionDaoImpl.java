@@ -15,8 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.DeductionDao;
+import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
-import com.capspay.dto.timecard.DeductionDto;
+import com.capspay.model.batch.TimecardDeduction;
 
 @Repository
 public class DeductionDaoImpl implements DeductionDao {
@@ -30,9 +31,9 @@ public class DeductionDaoImpl implements DeductionDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<DeductionDto> getTimecardDeductionList(Long timecardHeaderId) {
+	public List<TimecardDeductionDto> getTimecardDeductionList(Long timecardHeaderId) {
 		logger.info("DeductionDaoImpl -> getTimecardDeductionList");
-		List<DeductionDto> deductionList = new ArrayList<DeductionDto>();
+		List<TimecardDeductionDto> deductionList = new ArrayList<TimecardDeductionDto>();
 		deductionList = sessionTemplate.selectList("deductionSqlMap.getTimecardDeductionList", timecardHeaderId);
 		return deductionList;
 	}
@@ -48,6 +49,12 @@ public class DeductionDaoImpl implements DeductionDao {
 		return deductionTypeList;
 	}
 	
+	@Override
+	public TimecardDeduction saveOrUpdateTimecardDeduction(TimecardDeduction timecardDeduction) {
+		logger.info("DeductionDaoImpl -> saveOrUpdateTimecardDeduction");
+		return entityManager.merge(timecardDeduction);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -55,6 +62,5 @@ public class DeductionDaoImpl implements DeductionDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
 	
 }
