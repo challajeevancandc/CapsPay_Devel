@@ -46,8 +46,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 	},
 	onSearchBtnClick : function(btn){
      var me = this;
-     me.validateEmployee();
-     me.getEmployeeWorkedByStateList();
+     if(me.validateEmployee()){
+    	 me.getEmployeeWorkedByStateList();
+     }
+    
 	},
 	onCSVBtnClick : function(btn){
 		
@@ -183,15 +185,50 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 	
 	validateEmployee : function() {
 		var me = this;
-		var ssnValue = me.lookupReference('txtSSN').getValue();
-		var employeeValue = me.lookupReference('txtEmployee').getValue();
-		var lastName = me.lookupReference('txtEmployee1').getValue();
-		ssnValue = ssnValue.replace(/-/g, "").replace(/_/g, "");
-		if((ssnValue == null || ssnValue == "") && (employeeValue == null || employeeValue == "" ) && (lastName == null || lastName == "" )) {
-			Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
-			return ;
-		}
+		var employeeSearchCombo = me.lookupReference('empSearchCombo');
+		var searchType = employeeSearchCombo.getValue();
 		
+		if(searchType == "SSN") {
+			var ssn = me.lookupReference('txtSSN').getValue();
+			ssn = ssn.replace(/-/g, "").replace(/_/g, "");
+			if((ssn == null || ssn == "")) {
+				Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+			var regExp = /^\d{9}$/;
+			if(!regExp.test(ssn)) {
+				Helper.showMessage('Invalid Search', "Search must be a valid SSN with 9 digits.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+			
+		} else if(searchType == "SSN4LastName") {
+			var ssn = me.lookupReference('txtEmployee').getValue();
+			//var lastName = me.lookupReference('txtEmployee1').getValue();
+			if((ssn == null || ssn == "")) {
+				Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+			ssn = ssn.replace(/-/g, "");
+			var regExp = /^\d{4}$/;
+			if(!regExp.test(ssn)) {
+				Helper.showMessage('Invalid Search', "Search must be the last 4 digits of the SSN with or without a partial or whole Last name.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+		} else if(searchType == "EmployeeId" || searchType == "Phone" || searchType == "Corp" || searchType == "CorpFedId") {
+			var param1Value = me.lookupReference('txtEmployee').getValue();
+			if((param1Value == null || param1Value == "")) {
+				Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		} else if(searchType == "Names") {
+			var param1Value = me.lookupReference('txtEmployee').getValue();
+			//var param2Value = me.lookupReference('txtEmployee1').getValue();
+			if((param1Value.trim() == "")) {
+				Helper.showMessage('Error', "You must enter an SSN.", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		return true;
 	},
 	
 	getEorEmployeeList : function(params) {
@@ -216,6 +253,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 //					Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
 					if (searchType == "EmployeeId") {
 						Helper.showMessage('No Employee','No Employee with EmployeeId like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
+					} else if (searchType == "SSN") {
+						Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
 						Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} else if (searchType == "Names") {
