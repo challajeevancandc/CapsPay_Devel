@@ -34,25 +34,94 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('employeeSearchForm').reset();
+		me.getStore('employeeList').removeAll();
+		me.lookupReference('totalUnits').setValue(0.00);
+		me.lookupReference('totalPensionUnits').setValue(0.00);
+		me.lookupReference('totalAmount').setValue(0.00);
+		me.lookupReference('totalPaid').setValue(0.00);
+		//code to reset the paging toolbar
+		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
+		pagingToolbar.updateInfo();
 	},
 	
 	//Drill down functionality
 	onRowDoubleClick : function() {
 		var me = this;
+        // To Open timecard Detail window
+		//Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);		var me = this;
+		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		var currentForm = me.lookupReference('employeeSearchForm').getValues();
 		var selectedRecord  = me.lookupReference('employeeGrid').getSelectionModel().getSelection()[0].data;
-		if (currentForm.drillId == 1) {
-			Helper.showScreen("Timecards ","Timecards ", "timecards-icon",'batch-timecard', me, selectedRecord.batchId); 
-		} 
-		if (currentForm.drillId == 4) {
-			Helper.showScreen("Employee Check ","Employee Check ", "table-icon",'inquiry-employeecheck', me, selectedRecord.eorEmployeeId); 
+		var drillId = currentForm.drillId;
+		if (drillId == '1'){
+		var batchNumber = selectedRecord.batchId;
+		//var batchType = me.lookupReference('BatchTypeCmb').getValue();
+		headerBatchCombo.setValue(batchNumber);
+		localStorage.setItem('batchId', batchNumber);
+		Helper.removeDependentTabItem('isBatchHeaderDependent');
+    	Helper.setBatchId(batchNumber);
+    	//Helper.setBatchType(batchType);
+		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+		headerController.openTimecardScreen();   
+		} else if (drillId == '2'){
+			var ssn = currentForm.ssn;
+			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+	    	if (ssn) {
+				// get the tabitem and remove it from tabpanel after eor change
+				var employeeTab = Ext.ComponentQuery.query('inquiry-employeecheck',tabPanel)[0];
+				if (employeeTab != undefined) {
+					tabPanel.remove(employeeTab);
+				}
+	    		//Write code here for Client Emp
+				Helper.showScreen("Employee Check","Employee Check", "table-icon",'inquiry-employeecheck',me, ssn);
+				//var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+	        	var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employeecheck')[0];
+				var employeeInquiryViewController = employeeInquiryView.getController();
+				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+				employeeInquiryViewController.loadEorEmployeeList();
+				
+	    	}
 		}
-		if (currentForm.drillId == 5) {
-			Helper.showScreen("Payroll History ","Payroll History ", "table-icon",'inquiry-payrollhistory', me, selectedRecord.eorEmployeeId); 
+		else if (drillId == '3'){
+			var ssn = currentForm.ssn;
+			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+	    	if (ssn) {
+				// get the tabitem and remove it from tabpanel after eor change
+				var employeeTab = Ext.ComponentQuery.query('inquiry-payrollhistory',tabPanel)[0];
+				if (employeeTab != undefined) {
+					tabPanel.remove(employeeTab);
+				}
+	    		//Write code here for Client Emp
+	        	Helper.showScreen("Payroll History","Payroll History", "table-icon",'inquiry-payrollhistory',me, ssn);
+				//var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+	        	var employeeInquiryView = Ext.ComponentQuery.query('inquiry-payrollhistory')[0];
+				var employeeInquiryViewController = employeeInquiryView.getController();
+				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+				employeeInquiryViewController.loadEorEmployeeList();
+				
+	    	}
 		}
-		if (currentForm.drillId == 6) {
-			Helper.showScreen("EOR Employee ","EOR Employee ", "table-icon",'eor-eoremployee', me, selectedRecord.eorEmployeeId); 
+		
+		else {
+			var ssn = currentForm.ssn;
+			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+	    	if (ssn) {
+				// get the tabitem and remove it from tabpanel after eor change
+				var employeeTab = Ext.ComponentQuery.query('eor-eoremployee',tabPanel)[0];
+				if (employeeTab != undefined) {
+					tabPanel.remove(employeeTab);
+				}
+	    		//Write code here for Client Emp
+	        	Helper.showScreen("EOR Employee","EOR Employee", "table-icon",'eor-eoremployee',me, ssn);
+				//var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+	        	var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
+				var employeeInquiryViewController = employeeInquiryView.getController();
+				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+				employeeInquiryViewController.loadEorEmployeeList();
+				
+	    	}
 		}
+
 	},
 	
 	onSearchBtnClick : function(btn) {
@@ -67,8 +136,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			if (currentForm.clientId == null || currentForm.clientId == '') {
 				me.getClientList(eorEmployeeId);
 			}
-			me.getPayTypeComboList();
 			me.getPerformanceTypeComboList();
+			me.getPayTypeComboList();
 			me.getUnionLocalComboList();
 		}
 	},
@@ -113,7 +182,60 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			me.lookupReference('txtEmployee').reset();
 		}
 	},
-	
+	validateEmployee : function() {
+		var me = this;
+		var checkNum = me.lookupReference('checkNum').getValue();
+		var employeeSearchCombo = me.lookupReference('empSearchCombo');
+		var searchType = employeeSearchCombo.getValue();
+		
+		
+		if(searchType == "SSN" && checkNum == "") {
+			var ssn = me.lookupReference('txtSSN').getValue();
+			ssn = ssn.replace(/-/g, "").replace(/_/g, "");
+			if((ssn == null || ssn == "")) {
+				Helper.showMessage('Error', "You must enter either an SSN or a check number or a batch number.", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+			var regExp = /^\d{9}$/;
+			if(!regExp.test(ssn)) {
+				Helper.showMessage('Invalid Search', "Search must be a valid SSN with 9 digits.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+			
+		} else if(searchType == "SSN4LastName" && checkNum == "") {
+			var ssn = me.lookupReference('txtEmployee').getValue();
+			//var lastName = me.lookupReference('txtEmployee1').getValue();
+			if((ssn == null || ssn == "")) {
+				Helper.showMessage('Error', "You must enter either an SSN or a check number or a batch number.", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+			ssn = ssn.replace(/-/g, "");
+			var regExp = /^\d{4}$/;
+			if(!regExp.test(ssn)) {
+				Helper.showMessage('Invalid Search', "Search must be the last 4 digits of the SSN with or without a partial or whole Last name.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+		} else if((searchType == "EmployeeId" || searchType == "Phone" || searchType == "Corp" || searchType == "CorpFedId") && checkNum == "") {
+			var param1Value = me.lookupReference('txtEmployee').getValue();
+			if((param1Value == null || param1Value == "")) {
+				Helper.showMessage('Error', "You must enter either an SSN or a check number or a batch number.", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		} else if(searchType == "Names" && checkNum == "") {
+			var param1Value = me.lookupReference('txtEmployee').getValue();
+			//var param2Value = me.lookupReference('txtEmployee1').getValue();
+			if((param1Value.trim() == "")) {
+				Helper.showMessage('Error', "You must enter either an SSN or a check number or a batch number.", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		
+		/*if(me.eorEmployeeId == null && checkNum == "") {
+			Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
+			return false;
+		}*/
+		return true;
+	},
 	getEmployeeDetails : function() {
 		var me = this;
 		var employeeInquiryListStore = me.getStore('employeeList');
@@ -290,7 +412,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			me.loadEorEmployeeList();
 		}
 	},
-	
+		
 	loadEorEmployeeList : function() {
 		var me = this;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
@@ -396,8 +518,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 						eorEmployeeSearchWindow.destroy();
 						me.getEmployeeDetails();
 						me.getClientList(selectedRecord.get('eorEmployeeId'));
-						me.getPayTypeComboList();
 						me.getPerformanceTypeComboList();
+						me.getPayTypeComboList();
 						me.getUnionLocalComboList();
 						me.getBatchList();
 					}

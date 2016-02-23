@@ -190,10 +190,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				valueField : 'payTypeId',
-				displayField : 'payType',
+				displayField : 'description',
 				queryMode : 'local',
 				fieldLabel : 'Pay Type',
-				reference : 'payTypeCmb',
+				reference : 'payTypeCmbd',
 				width : '100%',
 				maxWidth : 300,
 				name : 'payTypeId',
@@ -309,6 +309,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					fieldLabel : 'Check #',
 					maxWidth : 250,
 					labelWidth : 120,
+					reference : 'checkNum',
 					name : 'checkNumber'
 				}, {
 					xtype : 'combo',
@@ -611,7 +612,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 			store : '{employeeList}'
 		},
 		listeners : {
-			itemdblclick : 'drillDownTo'
+			itemdblclick : 'onRowDoubleClick'
 		},
 		flex : 1,
 		split : true
