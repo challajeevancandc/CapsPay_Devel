@@ -56,8 +56,8 @@ AS
                  + isnull(holidayhours, 0)
                  + isnull(vacationhours, 0)
                  + isnull(personalhours, 0)
-                 + isnull(sickhours, 0)
-                 + isnull(regularwages, 0)
+                 + isnull(sickhours, 0) AS totalhours,
+                  isnull(regularwages, 0)
                  + isnull(overtimewages, 0)
                  + isnull(holidaywages, 0)
                  + isnull(vacationwages, 0)
@@ -65,7 +65,7 @@ AS
                  + isnull(sickwages, 0)
                  + isnull(othertaxablewages, 0)
                  + isnull(othernontaxablewages, 0)
-                 + isnull(tips, 0) + isnull(prepaid, 0) AS total
+                 + isnull(tips, 0) + isnull(prepaid, 0) AS totalwages
           FROM   (SELECT     SUM((CASE
                                     WHEN pay_type_code = 'REG' THEN
                                       tcg.g_hours
