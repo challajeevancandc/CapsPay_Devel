@@ -258,6 +258,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					reference : 'cbBatchCreated',
 					listeners : {
 						change : 'onBatchCreatedChange'
+
 					}
 				}, {
 					xtype : 'datefield',
