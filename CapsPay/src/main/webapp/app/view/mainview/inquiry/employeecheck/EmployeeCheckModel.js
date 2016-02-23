@@ -9,20 +9,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.inquiry-employeecheck-viewmodel',
 	requires : [ 'CapsPay.model.inquiry.EmployeeCheck' ],
-	stores : /*{
-		employeeCheckList : {
-			model : 'CapsPay.model.inquiry.EmployeeCheck',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : 'employeeCheckController/getEmployeeCheckList',
-				reader : {
-					type : 'json',
-					rootProperty : 'd'
-				}
-			}
-		},*/
-		
+	stores : 
 		{
 			employeeCheckList : {
 			model : 'CapsPay.model.inquiry.EmployeeCheck',
@@ -31,7 +18,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 			remoteSort : true,
 			pageSize : 100,//Helper.getDefaultPageSize(),
 			startIndex : 0,
-			remoteFilter : true,
+			remoteFilter : false,
 			sorters : [ {
 				property : 'checkNumber',
 				direction : 'asc'
@@ -91,13 +78,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 				"drillId" : "1",
 				"drillIdDescription" : "BATCH"
 			}, {
-				"drillId" : "4",
-				"drillIdDescription" : "EMPLOYEE CHECK INQUIRY"
+				"drillId" : "2",
+				"drillIdDescription" : "EMPLOYEE INQUIRY"
 			}, {
-				"drillId" : "5",
+				"drillId" : "3",
 				"drillIdDescription" : "PAYROLL HISTORY INQUIRY"
 			}, {
-				"drillId" : "6",
+				"drillId" : "4",
 				"drillIdDescription" : "EOR-EMPLOYEE"
 			}
 			// ...

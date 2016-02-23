@@ -134,7 +134,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						maxWidth : 200,
 						labelWidth : 80,
 						reference :'checkNum',
-		    			name : 'checkNumber'
+		    			name : 'checkNumber',
+						listeners : {
+							specialkey : 'onEnterClick'
+						}
 		    		},
 		    		{
 						xtype : 'radiogroup',
@@ -156,7 +159,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							name : 'checks',
 							margin : '0 0 0 10',
 							inputValue : 'voidedChecks'
-						} ]
+						} ],listeners : {
+							change : 'onDataSelect'
+						}
 					}/*,
 					{
 						xtype : 'radiogroup',
@@ -273,7 +278,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							labelAlign : 'top',
 							padding : '0 0 0 5',
 							reference : 'fromCheckDate',
-							name : 'checkDateFrom'
+							name : 'checkDateFrom',
+							listeners : {
+								specialkey : 'onEnterClick'
+							}
 						}, {
 							xtype : 'datefield',
 							bind:{
@@ -287,11 +295,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							labelAlign : 'top',
 							padding : '0 0 0 10',
 							reference : 'toCheckDate',
-							name : 'checkDateTo'
+							name : 'checkDateTo',
+							listeners : {
+								specialkey : 'onEnterClick'
+							}
 						} ]
 					},
 					{
-						xtype : 'fieldcontainer',
+						xtype : 'radiogroup',
 						defaultType : 'radiofield',
 						//width:'60%',
 						defaults : {
@@ -307,12 +318,16 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							maxWidth : 200,
 							valueField : 'yearId',
 							displayField : 'yearValue',
+							queryMode : 'local',
+							name : 'taxYear',
+							value : '2016',
 							bind : {
 								store : '{taxYearList}'
 							},
-							name : 'taxYear',
-							value : '2016'
-						} ,{
+							listeners : {
+								select : 'onDataSelect'
+							}
+						},{
 							boxLabel : 'YTD',
 							name : 'taxCalPeriod',
 							margin : '0 0 0 10',
@@ -345,7 +360,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							name : 'taxCalPeriod',
 							margin : '0 0 0 10',
 							inputValue : 4
-						} ]
+						} ],
+						listeners : {
+							change : 'onDataSelect'
+						}
 					},{
 						xtype : 'container',
 						items :[{xtype : 'button',
@@ -377,7 +395,20 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		   			listeners : {
 		   				click : 'onCSVBtnClick'
 		   			}
-		   		} ]
+		   		},{
+					xtype : 'button',
+					text : 'Clear Filter',
+					cls : 'tbLblCls',
+					margin : '0 0 0 10',
+					iconCls : 'clearFilter-icon',
+					iconAlign : 'left',
+					scale : 'small',
+					disabled : true,
+					listeners : {
+						click : 'onClearFilterBtnClick'
+					}
+				
+			} ]
 		   		}, 
 	          
 	       ///////kamal//////   
@@ -875,6 +906,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		} ],
 		bind : {
 			store : '{employeeCheckList}'
+		},
+		listeners : {
+			itemdblclick : 'openFormrDetails'
 		},
 		flex : 1,
 		split : true

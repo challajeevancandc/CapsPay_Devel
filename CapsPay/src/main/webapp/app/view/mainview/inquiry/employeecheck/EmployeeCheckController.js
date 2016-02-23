@@ -68,10 +68,106 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			this.lookupReference(fromRef).setValue('');
     		this.lookupReference(toRef).setValue('');
 		}
-	},
+	},    	
+	openFormrDetails : function(view, record, item, index, e, eOpts) {
+		var me = this;
+        // To Open timecard Detail window
+		//Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);		var me = this;
+		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+		var currentForm = me.lookupReference('empCheckForm').getValues();
+		var selectedRecord  = me.lookupReference('employeeCheckGrid').getSelectionModel().getSelection()[0].data;
+		var drillId = currentForm.drillId;
+		if (drillId == '1'){
+		var batchNumber = selectedRecord.batchId;
+		//var batchType = me.lookupReference('BatchTypeCmb').getValue();
+		headerBatchCombo.setValue(batchNumber);
+		localStorage.setItem('batchId', batchNumber);
+		Helper.removeDependentTabItem('isBatchHeaderDependent');
+    	Helper.setBatchId(batchNumber);
+    	//Helper.setBatchType(batchType);
+		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+		headerController.openTimecardScreen();   
+		} else if (drillId == '2'){
+			var ssn = currentForm.ssn;
+			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+	    	if (ssn) {
+				// get the tabitem and remove it from tabpanel after eor change
+				var employeeTab = Ext.ComponentQuery.query('inquiry-employee',tabPanel)[0];
+				if (employeeTab != undefined) {
+					tabPanel.remove(employeeTab);
+				}
+	    		//Write code here for Client Emp
+	        	Helper.showScreen("Employee","Employee", "table-icon",'inquiry-employee',me, ssn);
+				//var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+	        	var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employee')[0];
+				var employeeInquiryViewController = employeeInquiryView.getController();
+				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+				employeeInquiryViewController.loadEorEmployeeList();
+				
+	    	}
+		}
+		else if (drillId == '3'){
+			var ssn = currentForm.ssn;
+			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+	    	if (ssn) {
+				// get the tabitem and remove it from tabpanel after eor change
+				var employeeTab = Ext.ComponentQuery.query('inquiry-payrollhistory',tabPanel)[0];
+				if (employeeTab != undefined) {
+					tabPanel.remove(employeeTab);
+				}
+	    		//Write code here for Client Emp
+	        	Helper.showScreen("Payroll History","Payroll History", "table-icon",'inquiry-payrollhistory',me, ssn);
+				//var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+	        	var employeeInquiryView = Ext.ComponentQuery.query('inquiry-payrollhistory')[0];
+				var employeeInquiryViewController = employeeInquiryView.getController();
+				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+				employeeInquiryViewController.loadEorEmployeeList();
+				
+	    	}
+		}
+		
+		else {
+			var ssn = currentForm.ssn;
+			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+	    	if (ssn) {
+				// get the tabitem and remove it from tabpanel after eor change
+				var employeeTab = Ext.ComponentQuery.query('eor-eoremployee',tabPanel)[0];
+				if (employeeTab != undefined) {
+					tabPanel.remove(employeeTab);
+				}
+	    		//Write code here for Client Emp
+	        	Helper.showScreen("EOR Employee","EOR Employee", "table-icon",'eor-eoremployee',me, ssn);
+				//var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+	        	var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
+				var employeeInquiryViewController = employeeInquiryView.getController();
+				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+				employeeInquiryViewController.loadEorEmployeeList();
+				
+	    	}
+		}
+
+    }, 
 	onClearBtnClick : function(btn){
-		this.lookupReference('empCheckForm').reset();
+		var me = this;
+		me.lookupReference('empCheckForm').reset();
+		me.getStore('employeeCheckList').removeAll();
+		me.lookupReference('paidAmmount').setValue(0.00);
+		//code to reset the paging toolbar
+		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
+		pagingToolbar.updateInfo();
+		
 	},
+	onEnterClick : function(button, e, options) {
+		var me = this;
+    	if(e.getKey() == e.ENTER) { 
+    		me.getEmployeeCheckList();
+    	}
+    },
+    
+    onDataSelect : function() {
+    	var me = this;
+    	me.getEmployeeCheckList();
+    },
 	onSearchBtnClick : function(btn){
 		
 		var me = this;
