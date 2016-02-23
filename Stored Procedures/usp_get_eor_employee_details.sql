@@ -92,21 +92,21 @@ AS
                       Mailing_addr_usr.[user_id] AS mailingUserId,
                       Emp_mailing_addr.updated_on AS mailingUpdateDatetime,
                       --W4 Fed Fields
-                      Emp_w4_fed.eor_employee_w4_fed_id AS eorEmployeeW4FedId,
-                      Emp_w4_fed.filing_status AS filingStatus,
-                      Emp_w4_fed.num_allowances AS numAllowances,
-                      Emp_w4_fed.additional_wh AS additionalWh,
-                      Emp_w4_fed.is_fwt_exempt AS isFwtExempt,
-                      Emp_w4_fed.exempt_expiry AS exemptExpiry,
-                      Emp_w4_fed.is_sui_res_state AS isSuiResState,
-                      Emp_w4_fed.is_specify_sui_state AS isSpecifySuiState,
-                      Emp_w4_fed.sui_state AS suiState,
-                      Emp_w4_fed.effective_date AS effectiveDate,
-                      Emp_w4_fed.is_irs_status_lock AS isIrsStatusLock,
-                      Emp_w4_fed.is_deleted AS w4FedDeleted,
-                      Emp_w4_fed.update_count AS w4FedUpdateCount,
-                      Emp_w4_fed_usr.[user_id] AS w4FedUserId,
-                      Emp_w4_fed.updated_on AS w4FedUpdateDatetime
+                      Emp_w4_fed.eor_employee_w4_fed_id AS eorEmployeeW4FederalId,
+                      Emp_w4_fed.filing_status AS w4FederalFilingStatus,
+                      Emp_w4_fed.num_allowances AS w4FederalNumAllowances,
+                      Emp_w4_fed.additional_wh AS w4FederalAdditionalWh,
+                      Emp_w4_fed.is_fwt_exempt AS w4FederalIsFwtExempt,
+                      Emp_w4_fed.exempt_expiry AS w4FederalExemptExpiry,
+                      Emp_w4_fed.is_sui_res_state AS w4FederalIsSuiResState,
+                      Emp_w4_fed.is_specify_sui_state AS w4FederalIsSpecifySuiState,
+                      Emp_w4_fed.sui_state AS w4FederalSuiState,
+                      Emp_w4_fed.effective_date AS w4FederalEffectiveDate,
+                      Emp_w4_fed.is_irs_status_lock AS w4FederalIsIrsStatusLock,
+                      Emp_w4_fed.is_deleted AS w4FederalDeleted,
+                      Emp_w4_fed.update_count AS w4FederalUpdateCount,
+                      Emp_w4_fed_usr.[user_id] AS w4FederalUserId,
+                      Emp_w4_fed.updated_on AS w4FederalUpdateDatetime
       FROM            Capspay.Eo_Eor_Employee_Master Emp_m
       INNER JOIN      Capspay.Eo_Eor_Employee Emp ON Emp.eor_employee_master_id = Emp_m.eor_employee_master_id
                                                      AND Emp.is_deleted = 0
