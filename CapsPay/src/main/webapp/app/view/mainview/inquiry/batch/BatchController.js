@@ -167,10 +167,19 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('batchsearchForm').reset();
-		me.lookupReference('clientCombo').reset();
-		me.lookupReference('projectCombo').reset();
+		me.lookupReference('clientCombo').clearValue();
+		me.lookupReference('projectCombo').clearValue();
+		me.lookupReference('projectCombo').getStore().removeAll();
 		me.getStore('batchInquiryList').removeAll();
 		me.lookupReference('batchInquiryOfficeCombo').setValue(0);
+		me.lookupReference('dspTotalPayroll').setValue(0.00);
+		me.lookupReference('dspTotalInvoice').setValue(0.00);
+		me.lookupReference('dspTotalPaid').setValue(0.00);
+		//code to reset the paging toolbar
+		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
+		pagingToolbar.updateInfo();
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		me.getClientList(eorCmb.getValue(), "", 0 );
 		
 	},
 	onSearchBtnClick : function(btn) {
