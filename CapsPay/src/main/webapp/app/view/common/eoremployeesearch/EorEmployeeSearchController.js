@@ -57,6 +57,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 		var me = this;
 		if (selectedRecord != undefined) {
 			var eorEmployeeId = selectedRecord.get('eorEmployeeId');
+			me.parentViewController.eorEmployeeId = eorEmployeeId;
 			if (me.parentViewController.type == 'batch-hourtimecard-viewctrl') { //Hour Timecard
 				me.parentViewController.onEmployeeSelect(selectedRecord);
 			} else if (me.parentViewController.type == 'crewtimecard-viewctrl') { // Crew timecard
@@ -201,6 +202,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 						// close the window
 						eorEmployeeSearchWindow.destroy();
 					}*/
+					me.parentViewController.eorEmployeeId = eorEmployeeId;
 				} else {
 					var ssn = me.lookupReference('txtSSN').getValue();
 					ssn = ssn.replace(/-/g, "");
