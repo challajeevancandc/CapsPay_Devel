@@ -166,13 +166,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 				"drillId" : "1",
 				"drillIdDescription" : "BATCH"
 			}, {
-				"drillId" : "4",
+				"drillId" : "2",
 				"drillIdDescription" : "EMPLOYEE CHECK INQUIRY"
 			}, {
-				"drillId" : "5",
+				"drillId" : "3",
 				"drillIdDescription" : "PAYROLL HISTORY INQUIRY"
 			}, {
-				"drillId" : "6",
+				"drillId" : "4",
 				"drillIdDescription" : "EOR-EMPLOYEE"
 			}
 			// ...
