@@ -257,8 +257,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					labelAlign : 'top',
 					reference : 'cbBatchCreated',
 					listeners : {
-						change : 'onBatchCreatedChange',
-
+						change : 'onBatchCreatedChange'
 					}
 				}, {
 					xtype : 'datefield',
