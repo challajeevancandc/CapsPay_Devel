@@ -9,7 +9,7 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
-      SELECT          Emp.eor_employee_id AS eorEmployeeId,
+      SELECT    DISTINCT      Emp.eor_employee_id AS eorEmployeeId,
                       Emp.eor_id AS eorId,
                       Emp_m.eor_employee_master_id AS eorEmployeeMasterId,
                       Emp_m.ssn AS ssn,
@@ -74,8 +74,8 @@ AS
                       Emp_perm_addr.updated_on AS pUpdateDatetime,
                       --Mailing Fields
                       Emp_mailing_addr.eor_employee_address_id AS mailingEorEmployeeAddressId,
-                      Emp_perm_addr.addr_type AS mailingAddressType,
-                      Emp_perm_addr.effective_date AS mailingEffectiveDate,
+                      Emp_mailing_addr.addr_type AS mailingAddressType,
+                      Emp_mailing_addr.effective_date AS mailingEffectiveDate,
                       Emp_mailing_addr.addr_line_1 AS mailingAddressLine1,
                       Emp_mailing_addr.addr_line_2 AS mailingAddressLine1,
                       Emp_mailing_addr.city AS mailingCity,
@@ -83,12 +83,12 @@ AS
                       Emp_mailing_addr.country AS mailingCountry,
                       Emp_mailing_addr.zip AS mailingZip,
                       Emp_mailing_addr.addr_geocode AS mailingAddressGeocode,
-                      Emp_perm_addr.municipality_code AS mailingMunicipalityCode,
-                      Emp_perm_addr.school_district_code AS mailingSchoolDistrictCode,
-                      Emp_perm_addr.transit_district_code AS mailingTransitDistrictCode,
-                      Emp_perm_addr.is_mailing_active AS mailingIsMailingActive,
-                      Emp_perm_addr.is_deleted AS mailingDeleted,
-                      Emp_perm_addr.update_count AS mailingUpdateCount,
+                      Emp_mailing_addr.municipality_code AS mailingMunicipalityCode,
+                      Emp_mailing_addr.school_district_code AS mailingSchoolDistrictCode,
+                      Emp_mailing_addr.transit_district_code AS mailingTransitDistrictCode,
+                      Emp_mailing_addr.is_mailing_active AS mailingIsMailingActive,
+                      Emp_mailing_addr.is_deleted AS mailingDeleted,
+                      Emp_mailing_addr.update_count AS mailingUpdateCount,
                       Mailing_addr_usr.[user_id] AS mailingUserId,
                       Emp_mailing_addr.updated_on AS mailingUpdateDatetime,
                       --W4 Fed Fields
@@ -129,7 +129,8 @@ AS
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address Emp_mailing_addr ON Emp_mailing_addr.eor_employee_id = Emp.eor_employee_id
                                                                           AND Emp_mailing_addr.is_deleted = 0
                                                                           AND Emp_mailing_addr.is_latest = 1
-      LEFT OUTER JOIN Capspay.Sys_Security_User Mailing_addr_usr ON Mailing_addr_usr.security_user_id = Emp_perm_addr.updated_by
+																		  AND Emp_mailing_addr.Addr_Type='M'
+      LEFT OUTER JOIN Capspay.Sys_Security_User Mailing_addr_usr ON Mailing_addr_usr.security_user_id = Emp_mailing_addr.updated_by
                                                                     AND Mailing_addr_usr.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed Emp_w4_fed ON Emp_w4_fed.eor_employee_id = Emp.eor_employee_id
                                                                    AND Emp_w4_fed.is_deleted = 0
