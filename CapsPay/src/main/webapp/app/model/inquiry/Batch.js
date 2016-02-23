@@ -8,88 +8,117 @@ Ext.define('CapsPay.model.inquiry.Batch', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'batchId',
+				type : 'int'
+				
 			},
 			{
-				name : 'idClient'
+				name : 'clientId',
+				type : 'int'
 			},
 			{
-				name : 'idOffice'
+				name : 'officeId',
+				type : 'int'
 			},
 			{
-				name : 'idProject'
+				name : 'projectId',
+				type : 'int'
 			},
 			{
-				name : 'projectName'
+				name : 'projectName',
+				type : 'string'
 			},
 			{
-				name : 'idBatch'
+				name : 'batchId',
+				type : 'int'
 			},
 			{
-				name : 'batchStatus'
+				name : 'batchStatus',
+				type : 'string'
 			},
 			{
-				name : 'batchCreated'
+				name : 'batchCreated',
+				type : 'string'
 			},
 			{
-				name : 'invoiceDate'
+				name : 'invoiceDate',
+				type : 'string'
 			},
 			{
-				name : 'dueDate'
+				name : 'dueDate',
+				type : 'string'
 			},
 			{
-				name : 'amCustomerNum'
+				name : 'amCustomerNum',
+				type : 'string'
 			},
 			{
-				name : 'invoiceNum'
+				name : 'invoiceNum',
+				type : 'string'
 			},
 			{
-				name : 'prTotal'
+				name : 'prTotal',
+				type : 'int'
 			},
 			{
-				name : 'invoiceTotal'
+				name : 'invoiceTotal',
+				type : 'int'
 			},
 			{
-				name : 'amountPaid'
+				name : 'amountPaid',
+				type : 'int'
 			},
 			{
-				name : 'clientName'
+				name : 'clientName',
+				type : 'string'
 			},
 			{
-				name : 'jobProduct'
+				name : 'jobProduct',
+				type : 'string'
 			},
 			{
-				name : 'productionCompany'
+				name : 'productionCompany',
+				type : 'string'
+			},
+/*			{
+				name : 'signatory',
+				type : 'int'
+			},*/
+			{
+				name : 'company',
+				type : 'int'
 			},
 			{
-				name : 'signatory'
+				name : 'taxableWages',
+				type : 'int'
 			},
 			{
-				name : 'company'
+				name : 'nonTaxableWages',
+				type : 'int'
 			},
 			{
-				name : 'taxableWages'
+				name : 'corporateWages',
+				type : 'int'
 			},
 			{
-				name : 'nonTaxableWages'
+				name : 'firstWorkDate',
+				type : 'string'
 			},
 			{
-				name : 'corporateWages'
+				name : 'lastWorkDate',
+				type : 'string'
 			},
 			{
-				name : 'firstWorkDate'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'lastWorkDate'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
-			},
-			{
-				name : 'updateCount'
-			},
-			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

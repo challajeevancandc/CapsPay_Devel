@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 			remoteSort : true,
 			pageSize : 100,//Helper.getDefaultPageSize(),
 			startIndex : 0,
-			remoteFilter : true,
+			remoteFilter : false,
 			sorters : [ {
 				property : 'batchId',
 				direction : 'asc'
@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 				reader : {
 					type : 'json',
 					rootProperty : 'dataList',
-					totalProperty : 'dataTotals'
+					totalProperty : 'total'
 				}
 			}
 		},

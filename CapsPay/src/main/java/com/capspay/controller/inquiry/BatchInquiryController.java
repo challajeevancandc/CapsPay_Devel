@@ -27,12 +27,14 @@ public class BatchInquiryController extends ErrorHandlingController {
 	ResponseList<BatchInquiryDto> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom,
 			String invoiceDateTo, Integer allDue, String dueStringFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("BatchInquiryController -> getBatchInquiryList");
+		Integer total = 0;
 		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueStringFrom, dueDateTo,
 						allTrans, transactionDateFrom, transactionDateTo,  sortColumn, sortDirection, startIndex, pageSize);
 		BatchInquiryDto batchInquiryDto = new BatchInquiryDto();
 		batchInquiryDto = batchInquiryDtoList.get(batchInquiryDtoList.size() - 1);
 		batchInquiryDtoList.remove(batchInquiryDtoList.size() - 1);
-		ResponseList<BatchInquiryDto> response = new ResponseList<BatchInquiryDto>(batchInquiryDtoList, batchInquiryDto.getOffsetRecordsCount(), batchInquiryDto, true);
+		total = batchInquiryDto.getOffsetRecordsCount();
+		ResponseList<BatchInquiryDto> response = new ResponseList<BatchInquiryDto>(batchInquiryDtoList, total, batchInquiryDto, true);
 		return response;
 	}
 }
