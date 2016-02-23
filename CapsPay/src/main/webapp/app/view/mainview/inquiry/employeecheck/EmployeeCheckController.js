@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.inquiry-employeecheck-viewctrl',
 	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch'],
-
+    eorEmployeeId : null,
 	onCheckStubBtnClick : function(btn) {
 		var me = this;
 		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
@@ -73,8 +73,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		this.lookupReference('empCheckForm').reset();
 	},
 	onSearchBtnClick : function(btn){
+		
 		var me = this;
-		me.getEmployeeCheckList();
+	  if (me.validateEmployee()) {
+			me.getEmployeeCheckList();
+		 }
 	},
 	onCSVBtnClick : function(btn){
 		
@@ -85,6 +88,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 /*		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();*/
+		me.getStore('employeeCheckList').removeAll();
 		var employeeCheckListStore = me.getStore('employeeCheckList');
 		if (eorId > 0 ){
 			var checkStatus = 0;
@@ -224,7 +228,60 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			me.getEorEmployeeList(params);
 		}
 	},
-	
+	validateEmployee : function() {
+		var me = this;
+		var checkNum = me.lookupReference('checkNum').getValue();
+		var employeeSearchCombo = me.lookupReference('empSearchCombo');
+		var searchType = employeeSearchCombo.getValue();
+		
+		
+		if(searchType == "SSN" && checkNum == "") {
+			var ssn = me.lookupReference('txtSSN').getValue();
+			ssn = ssn.replace(/-/g, "").replace(/_/g, "");
+			if((ssn == null || ssn == "")) {
+				Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+			var regExp = /^\d{9}$/;
+			if(!regExp.test(ssn)) {
+				Helper.showMessage('Invalid Search', "Search must be a valid SSN with 9 digits.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+			
+		} else if(searchType == "SSN4LastName" && checkNum == "") {
+			var ssn = me.lookupReference('txtEmployee').getValue();
+			//var lastName = me.lookupReference('txtEmployee1').getValue();
+			if((ssn == null || ssn == "")) {
+				Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+			ssn = ssn.replace(/-/g, "");
+			var regExp = /^\d{4}$/;
+			if(!regExp.test(ssn)) {
+				Helper.showMessage('Invalid Search', "Search must be the last 4 digits of the SSN with or without a partial or whole Last name.", null, Ext.MessageBox.INFO);
+				return false;
+			}
+		} else if((searchType == "EmployeeId" || searchType == "Phone" || searchType == "Corp" || searchType == "CorpFedId") && checkNum == "") {
+			var param1Value = me.lookupReference('txtEmployee').getValue();
+			if((param1Value == null || param1Value == "")) {
+				Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		} else if(searchType == "Names" && checkNum == "") {
+			var param1Value = me.lookupReference('txtEmployee').getValue();
+			//var param2Value = me.lookupReference('txtEmployee1').getValue();
+			if((param1Value.trim() == "")) {
+				Helper.showMessage('Error', "You must provide an SSN or a check number..", null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		
+		/*if(me.eorEmployeeId == null && checkNum == "") {
+			Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
+			return false;
+		}*/
+		return true;
+	},
 	getEorEmployeeList : function(params) {
 		var me = this;
 		var eorEmployeeCheckSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
@@ -247,7 +304,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 //					Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
 					if (searchType == "EmployeeId") {
 						Helper.showMessage('No Employee','No Employee with EmployeeId like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
-					} else if (searchType == "SSN4LastName") {
+					}else if (searchType == "SSN") {
+						Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.',null,Ext.MessageBox.ERROR);
+					}  else if (searchType == "SSN4LastName") {
 						Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} else if (searchType == "Names") {
 						Helper.showMessage('No Employee','No Employee with this Last Name ' + me.lookupReference('txtEmployee').getValue() + ', First Name with ' + me.lookupReference('txtEmployee1').getValue() + '.',null,Ext.MessageBox.ERROR);

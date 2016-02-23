@@ -133,6 +133,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		    			width : '100%',
 						maxWidth : 200,
 						labelWidth : 80,
+						reference :'checkNum',
 		    			name : 'checkNumber'
 		    		},
 		    		{
