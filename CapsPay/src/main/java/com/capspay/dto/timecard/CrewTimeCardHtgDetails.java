@@ -61,6 +61,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal workStartTime;
 	private BigDecimal workEndTime;
 	private BigDecimal hourlyBumpRate;
+	
+	private int isCodChange;
 
 	public Integer getTimeRoundingMinutes() {
 		return timeRoundingMinutes;
@@ -316,6 +318,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setTotalWeeklyWorkedHours(BigDecimal totalWeeklyWorkedHours) {
 		this.totalWeeklyWorkedHours = totalWeeklyWorkedHours;
+	}
+
+	public int getIsCodChange() {
+		return isCodChange;
+	}
+
+	public void setIsCodChange(int isCodChange) {
+		this.isCodChange = isCodChange;
 	}
 
 }

@@ -32,6 +32,10 @@ public class HtgDayPunchData implements Serializable {
 	private int isWorkOnGoldTime;
 	
 	private int isLongMeal;
+	
+	private int isCodGridChange;
+	
+	private int otGridRowIndex;
 
 	public BigDecimal getPunchTime() {
 		return punchTime;
@@ -137,4 +141,19 @@ public class HtgDayPunchData implements Serializable {
 		this.isLongMeal = isLongMeal;
 	}
 
+	public int getIsCodGridChange() {
+		return isCodGridChange;
+	}
+
+	public void setIsCodGridChange(int isCodGridChange) {
+		this.isCodGridChange = isCodGridChange;
+	}
+
+	public int getOtGridRowIndex() {
+		return otGridRowIndex;
+	}
+
+	public void setOtGridRowIndex(int otGridRowIndex) {
+		this.otGridRowIndex = otGridRowIndex;
+	}
 }
