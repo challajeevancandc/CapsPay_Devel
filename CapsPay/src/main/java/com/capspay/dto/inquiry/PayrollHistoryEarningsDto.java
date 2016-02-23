@@ -36,6 +36,8 @@ public class PayrollHistoryEarningsDto implements Serializable {
 	private String payeeSSN;
 	private String payeeName;
 	private String payeeCorp;
+	private BigDecimal wagesTotal;
+	private BigDecimal hoursTotal;
 	
 	
 	
@@ -269,6 +271,22 @@ public class PayrollHistoryEarningsDto implements Serializable {
 
 	public void setPayeeCorp(String payeeCorp) {
 		this.payeeCorp = payeeCorp;
+	}
+
+	public BigDecimal getWagesTotal() {
+		return wagesTotal;
+	}
+
+	public void setWagesTotal(BigDecimal wagesTotal) {
+		this.wagesTotal = wagesTotal;
+	}
+
+	public BigDecimal getHoursTotal() {
+		return hoursTotal;
+	}
+
+	public void setHoursTotal(BigDecimal hoursTotal) {
+		this.hoursTotal = hoursTotal;
 	}
 
 }

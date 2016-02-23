@@ -58,9 +58,28 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		this.lookupReference('northEmpSearchForm').reset();
 	},
 	onCheckInquiryBtnClick : function(btn) {
+
+		var me = this;
 		//Write code here for CheckInquiry
 		//Open timecards screen if not opened on close
-		Helper.showScreen("Employee Check","Employee Check", "table-icon",'inquiry-employeecheck',this);
+		var currentForm = me.lookupReference('northEmpSearchForm').getValues();
+		var ssn = currentForm.ssn;
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+    	if (ssn) {
+			// get the tabitem and remove it from tabpanel after eor change
+			var employeeTab = Ext.ComponentQuery.query('inquiry-employeecheck',tabPanel)[0];
+			if (employeeTab != undefined) {
+				tabPanel.remove(employeeTab);
+			}
+    		//Write code here for Client Emp
+			Helper.showScreen("Employee Check","Employee Check", "table-icon",'inquiry-employeecheck',me, ssn);
+			//var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
+        	var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employeecheck')[0];
+			var employeeInquiryViewController = employeeInquiryView.getController();
+			employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+			employeeInquiryViewController.loadEorEmployeeList();
+			
+    	}
 	},
 	
 	getPayrollHistory : function() {
@@ -92,13 +111,28 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					me.getStore('taxDeductionList').loadData(result.payrollHistoryDeductions);
 					me.getStore('localTaxList').loadData(result.payrollHistoryLocal);
 					me.getStore('stateTaxList').loadData(result.payrollHistoryState);
-					
+					me.lookupReference('federalTaxTotal').setValue(result.federalTaxTotal);
+					me.lookupReference('federalTotal').setValue(result.federalTaxTotal);
+					me.lookupReference('localTaxTotal').setValue(result.localTaxTotal ? result.localTaxTotal : 0.00);
+					me.lookupReference('stateTaxTotal').setValue(result.stateTaxTotal ? result.stateTaxTotal : 0.00);
+					me.lookupReference('deductionsTotal').setValue(result.deductionsTotal ? result.deductionsTotal : 0.00);
+					me.lookupReference('wagesTotal').setValue(result.wagesTotal ? result.wagesTotal : 0.00);
+					me.lookupReference('earningHours').setValue(result.hoursTotal ? result.hoursTotal : 0.00);
+					var wageTotal =  me.lookupReference('wagesTotal').getValue();
+					var deductionsTotal =  me.lookupReference('deductionsTotal').getValue() ;
+					var federalTaxTotal =  me.lookupReference('federalTaxTotal').getValue() ;
+					var stateTaxTotal =  me.lookupReference('stateTaxTotal').getValue() ;
+					var localTaxTotal =  me.lookupReference('localTaxTotal').getValue() ;
+				    var netAmount = wageTotal -(deductionsTotal + federalTaxTotal + stateTaxTotal + localTaxTotal);
 					var earningRecord = Ext.create('Ext.data.Model',{});
 					Ext.apply(earningRecord.data, result.payrollHistoryEarnings);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-earnings')[0].loadRecord(earningRecord);
+					me.lookupReference('netAmountfield').setValue(netAmount);
+					me.lookupReference('earningWage').setValue(result.earningWages ? result.earningWages : 0.00);
 					var federalRecord = Ext.create('Ext.data.Model',{});
 					Ext.apply(federalRecord.data, result.payrollHistoryFedaral);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-federal')[0].loadRecord(federalRecord);
+					//me.lookupReference('federalTaxTotal').setValue(result.federalTaxTotal);
 					var employerContributionRecord = Ext.create('Ext.data.Model',{});
 					Ext.apply(employerContributionRecord.data, result.payrollHistoryEmployerContribution);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-federal')[0].loadRecord(employerContributionRecord);
@@ -133,6 +167,17 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		}
 	},
 	
+	onEnterClick : function(button, e, options) {
+		var me = this;
+    	if(e.getKey() == e.ENTER) { 
+    		me.getPayrollHistory();
+    	}
+    },
+    
+    onDataSelect : function() {
+    	var me = this;
+    	me.getPayrollHistory();
+    },
 	loadEorEmployeeList : function() {
 		var me = this;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();

@@ -1,6 +1,7 @@
 package com.capspay.dto.inquiry;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.List;
 
 public class PayrollHistoryDetailDto implements Serializable {
@@ -15,7 +16,16 @@ public class PayrollHistoryDetailDto implements Serializable {
 	private List<PayrollHistoryStateDto> payrollHistoryState;
 	private PayrollHistoryW4InformationDto payrollHistoryW4Information;
 	private PayrollHistoryEmployerContributionDto payrollHistoryEmployerContribution;
-
+	
+	private BigDecimal deductionsTotal;
+	private BigDecimal wagesTotal;
+	private BigDecimal earningWages;
+	private BigDecimal hoursTotal;
+	private BigDecimal federalTaxTotal;
+	private BigDecimal stateTaxTotal;
+	private BigDecimal localTaxTotal;
+	private BigDecimal netAmount;
+	
 	public List<PayrollHistoryDeductionsDto> getPayrollHistoryDeductions() {
 		return payrollHistoryDeductions;
 	}
@@ -80,4 +90,68 @@ public class PayrollHistoryDetailDto implements Serializable {
 		this.payrollHistoryEmployerContribution = payrollHistoryEmployerContribution;
 	}
 
+	public BigDecimal getDeductionsTotal() {
+		return deductionsTotal;
+	}
+
+	public void setDeductionsTotal(BigDecimal deductionsTotal) {
+		this.deductionsTotal = deductionsTotal;
+	}
+
+	public BigDecimal getWagesTotal() {
+		return wagesTotal;
+	}
+
+	public void setWagesTotal(BigDecimal wagesTotal) {
+		this.wagesTotal = wagesTotal;
+	}
+
+	public BigDecimal getFederalTaxTotal() {
+		return federalTaxTotal;
+	}
+
+	public void setFederalTaxTotal(BigDecimal federalTaxTotal) {
+		this.federalTaxTotal = federalTaxTotal;
+	}
+
+	public BigDecimal getStateTaxTotal() {
+		return stateTaxTotal;
+	}
+
+	public void setStateTaxTotal(BigDecimal stateTaxTotal) {
+		this.stateTaxTotal = stateTaxTotal;
+	}
+
+	public BigDecimal getLocalTaxTotal() {
+		return localTaxTotal;
+	}
+
+	public void setLocalTaxTotal(BigDecimal localTaxTotal) {
+		this.localTaxTotal = localTaxTotal;
+	}
+
+	public BigDecimal getNetAmount() {
+		return netAmount;
+	}
+
+	public void setNetAmount(BigDecimal netAmount) {
+		this.netAmount = netAmount;
+	}
+
+	public BigDecimal getHoursTotal() {
+		return hoursTotal;
+	}
+
+	public void setHoursTotal(BigDecimal hoursTotal) {
+		this.hoursTotal = hoursTotal;
+	}
+
+	public BigDecimal getEarningWages() {
+		return earningWages;
+	}
+
+	public void setEarningWages(BigDecimal earningWages) {
+		this.earningWages = earningWages;
+	}
+	
 }
