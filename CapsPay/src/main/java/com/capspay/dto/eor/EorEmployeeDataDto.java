@@ -9,6 +9,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private static final long serialVersionUID = 7566433583258245470L;
 
 	private Integer eorEmployeeId;
+	private Integer eorEmployeeMasterId;
 	private Integer eorId;
 	private String ssn;
 	private String employeeStatus;
@@ -46,7 +47,9 @@ public class EorEmployeeDataDto implements Serializable {
 	private String rehireDate;
 	private Integer isSsnVerified;
 	private Integer deleted;
+	private Integer employeeDeleted;
 	private Integer updateCount;
+	private Integer employeeUpdateCount;
 	private Integer updateUser;
 	private String userId;
 	private Date updateDatetime;
@@ -70,6 +73,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer pUpdateCount;
 	private String pUserId;
 	private Date pUpdateDatetime;
+	private Integer permanentAddressIsLatest;
 
 	/* Mailing Address fields */
 	private Integer mailingEorEmployeeAddressId;
@@ -90,23 +94,28 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer mailingUpdateCount;
 	private String mailingUserId;
 	private Date mailingUpdateDatetime;
+	private Integer mailingAddressIsLatest;
 
 	/* W4 Federal fields */
-	private Long eorEmployeeW4FedId;
-	private String filingStatus;
-	private Integer numAllowances;
-	private BigDecimal additionalWh;
-	private Integer isFwtExempt;
-	private String exemptExpiry;
-	private Integer isSuiResState;
-	private Integer isSpecifySuiState;
-	private String suiState;
-	private String effectiveDate;
-	private Integer isIrsStatusLock;
-	private Integer w4FedDeleted;
-	private Integer w4FedUpdateCount;
-	private String w4FedUserId;
-	private Date w4FedUpdateDatetime;
+	private Long eorEmployeeW4FederalId;
+	private String w4FederalFilingStatus;
+	private Integer w4FederalNumAllowances;
+	private BigDecimal w4FederalAdditionalWh;
+	private Integer w4FederalIsFwtExempt;
+	private String w4FederalExemptExpiry;
+	private Integer w4FederalIsSuiResState;
+	private Integer w4FederalIsSpecifySuiState;
+	private String w4FederalSuiState;
+	private String w4FederalEffectiveDate;
+	private Integer w4FederalIsIrsStatusLock;
+	private Integer w4FederalDeleted;
+	private Integer w4FederalUpdateCount;
+	private String w4FederalUserId;
+	private Date w4FederalUpdateDatetime;
+	private Integer w4FederalIsLatest;
+	
+	private String message;
+	private boolean isNewEorEmployee = false;
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -114,6 +123,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public Integer getEorEmployeeMasterId() {
+		return eorEmployeeMasterId;
+	}
+
+	public void setEorEmployeeMasterId(Integer eorEmployeeMasterId) {
+		this.eorEmployeeMasterId = eorEmployeeMasterId;
 	}
 
 	public Integer getEorId() {
@@ -404,12 +421,28 @@ public class EorEmployeeDataDto implements Serializable {
 		this.deleted = deleted;
 	}
 
+	public Integer getEmployeeDeleted() {
+		return employeeDeleted;
+	}
+
+	public void setEmployeeDeleted(Integer employeeDeleted) {
+		this.employeeDeleted = employeeDeleted;
+	}
+
 	public Integer getUpdateCount() {
 		return updateCount;
 	}
 
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
+	}
+
+	public Integer getEmployeeUpdateCount() {
+		return employeeUpdateCount;
+	}
+
+	public void setEmployeeUpdateCount(Integer employeeUpdateCount) {
+		this.employeeUpdateCount = employeeUpdateCount;
 	}
 
 	public Integer getUpdateUser() {
@@ -725,124 +758,166 @@ public class EorEmployeeDataDto implements Serializable {
 		this.mailingUpdateDatetime = mailingUpdateDatetime;
 	}
 
-	public Long getEorEmployeeW4FedId() {
-		return eorEmployeeW4FedId;
+	
+
+	public Long getEorEmployeeW4FederalId() {
+		return eorEmployeeW4FederalId;
 	}
 
-	public void setEorEmployeeW4FedId(Long eorEmployeeW4FedId) {
-		this.eorEmployeeW4FedId = eorEmployeeW4FedId;
+	public void setEorEmployeeW4FederalId(Long eorEmployeeW4FederalId) {
+		this.eorEmployeeW4FederalId = eorEmployeeW4FederalId;
 	}
 
-	public String getFilingStatus() {
-		return filingStatus;
+	public String getW4FederalFilingStatus() {
+		return w4FederalFilingStatus;
 	}
 
-	public void setFilingStatus(String filingStatus) {
-		this.filingStatus = filingStatus;
+	public void setW4FederalFilingStatus(String w4FederalFilingStatus) {
+		this.w4FederalFilingStatus = w4FederalFilingStatus;
 	}
 
-	public Integer getNumAllowances() {
-		return numAllowances;
+	public Integer getW4FederalNumAllowances() {
+		return w4FederalNumAllowances;
 	}
 
-	public void setNumAllowances(Integer numAllowances) {
-		this.numAllowances = numAllowances;
+	public void setW4FederalNumAllowances(Integer w4FederalNumAllowances) {
+		this.w4FederalNumAllowances = w4FederalNumAllowances;
 	}
 
-	public BigDecimal getAdditionalWh() {
-		return additionalWh;
+	public BigDecimal getW4FederalAdditionalWh() {
+		return w4FederalAdditionalWh;
 	}
 
-	public void setAdditionalWh(BigDecimal additionalWh) {
-		this.additionalWh = additionalWh;
+	public void setW4FederalAdditionalWh(BigDecimal w4FederalAdditionalWh) {
+		this.w4FederalAdditionalWh = w4FederalAdditionalWh;
 	}
 
-	public Integer getIsFwtExempt() {
-		return isFwtExempt;
+	public Integer getW4FederalIsFwtExempt() {
+		return w4FederalIsFwtExempt;
 	}
 
-	public void setIsFwtExempt(Integer isFwtExempt) {
-		this.isFwtExempt = isFwtExempt;
+	public void setW4FederalIsFwtExempt(Integer w4FederalIsFwtExempt) {
+		this.w4FederalIsFwtExempt = w4FederalIsFwtExempt;
 	}
 
-	public String getExemptExpiry() {
-		return exemptExpiry;
+	public String getW4FederalExemptExpiry() {
+		return w4FederalExemptExpiry;
 	}
 
-	public void setExemptExpiry(String exemptExpiry) {
-		this.exemptExpiry = exemptExpiry;
+	public void setW4FederalExemptExpiry(String w4FederalExemptExpiry) {
+		this.w4FederalExemptExpiry = w4FederalExemptExpiry;
 	}
 
-	public Integer getIsSuiResState() {
-		return isSuiResState;
+	public Integer getW4FederalIsSuiResState() {
+		return w4FederalIsSuiResState;
 	}
 
-	public void setIsSuiResState(Integer isSuiResState) {
-		this.isSuiResState = isSuiResState;
+	public void setW4FederalIsSuiResState(Integer w4FederalIsSuiResState) {
+		this.w4FederalIsSuiResState = w4FederalIsSuiResState;
 	}
 
-	public Integer getIsSpecifySuiState() {
-		return isSpecifySuiState;
+	public Integer getW4FederalIsSpecifySuiState() {
+		return w4FederalIsSpecifySuiState;
 	}
 
-	public void setIsSpecifySuiState(Integer isSpecifySuiState) {
-		this.isSpecifySuiState = isSpecifySuiState;
+	public void setW4FederalIsSpecifySuiState(Integer w4FederalIsSpecifySuiState) {
+		this.w4FederalIsSpecifySuiState = w4FederalIsSpecifySuiState;
 	}
 
-	public String getSuiState() {
-		return suiState;
+	public String getW4FederalSuiState() {
+		return w4FederalSuiState;
 	}
 
-	public void setSuiState(String suiState) {
-		this.suiState = suiState;
+	public void setW4FederalSuiState(String w4FederalSuiState) {
+		this.w4FederalSuiState = w4FederalSuiState;
 	}
 
-	public String getEffectiveDate() {
-		return effectiveDate;
+	public String getW4FederalEffectiveDate() {
+		return w4FederalEffectiveDate;
 	}
 
-	public void setEffectiveDate(String effectiveDate) {
-		this.effectiveDate = effectiveDate;
+	public void setW4FederalEffectiveDate(String w4FederalEffectiveDate) {
+		this.w4FederalEffectiveDate = w4FederalEffectiveDate;
 	}
 
-	public Integer getIsIrsStatusLock() {
-		return isIrsStatusLock;
+	public Integer getW4FederalIsIrsStatusLock() {
+		return w4FederalIsIrsStatusLock;
 	}
 
-	public void setIsIrsStatusLock(Integer isIrsStatusLock) {
-		this.isIrsStatusLock = isIrsStatusLock;
+	public void setW4FederalIsIrsStatusLock(Integer w4FederalIsIrsStatusLock) {
+		this.w4FederalIsIrsStatusLock = w4FederalIsIrsStatusLock;
 	}
 
-	public Integer getW4FedDeleted() {
-		return w4FedDeleted;
+	public Integer getW4FederalDeleted() {
+		return w4FederalDeleted;
 	}
 
-	public void setW4FedDeleted(Integer w4FedDeleted) {
-		this.w4FedDeleted = w4FedDeleted;
+	public void setW4FederalDeleted(Integer w4FederalDeleted) {
+		this.w4FederalDeleted = w4FederalDeleted;
 	}
 
-	public Integer getW4FedUpdateCount() {
-		return w4FedUpdateCount;
+	public Integer getW4FederalUpdateCount() {
+		return w4FederalUpdateCount;
 	}
 
-	public void setW4FedUpdateCount(Integer w4FedUpdateCount) {
-		this.w4FedUpdateCount = w4FedUpdateCount;
+	public void setW4FederalUpdateCount(Integer w4FederalUpdateCount) {
+		this.w4FederalUpdateCount = w4FederalUpdateCount;
 	}
 
-	public String getW4FedUserId() {
-		return w4FedUserId;
+	public String getW4FederalUserId() {
+		return w4FederalUserId;
 	}
 
-	public void setW4FedUserId(String w4FedUserId) {
-		this.w4FedUserId = w4FedUserId;
+	public void setW4FederalUserId(String w4FederalUserId) {
+		this.w4FederalUserId = w4FederalUserId;
 	}
 
-	public Date getW4FedUpdateDatetime() {
-		return w4FedUpdateDatetime;
+	public Date getW4FederalUpdateDatetime() {
+		return w4FederalUpdateDatetime;
 	}
 
-	public void setW4FedUpdateDatetime(Date w4FedUpdateDatetime) {
-		this.w4FedUpdateDatetime = w4FedUpdateDatetime;
+	public void setW4FederalUpdateDatetime(Date w4FederalUpdateDatetime) {
+		this.w4FederalUpdateDatetime = w4FederalUpdateDatetime;
+	}
+
+	public Integer getW4FederalIsLatest() {
+		return w4FederalIsLatest;
+	}
+
+	public void setW4FederalIsLatest(Integer w4FederalIsLatest) {
+		this.w4FederalIsLatest = w4FederalIsLatest;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
+
+	public boolean isNewEorEmployee() {
+		return isNewEorEmployee;
+	}
+
+	public void setNewEorEmployee(boolean isNewEorEmployee) {
+		this.isNewEorEmployee = isNewEorEmployee;
+	}
+
+	public Integer getPermanentAddressIsLatest() {
+		return permanentAddressIsLatest;
+	}
+
+	public void setPermanentAddressIsLatest(Integer permanentAddressIsLatest) {
+		this.permanentAddressIsLatest = permanentAddressIsLatest;
+	}
+
+	public Integer getMailingAddressIsLatest() {
+		return mailingAddressIsLatest;
+	}
+
+	public void setMailingAddressIsLatest(Integer mailingAddressIsLatest) {
+		this.mailingAddressIsLatest = mailingAddressIsLatest;
 	}
 
 }

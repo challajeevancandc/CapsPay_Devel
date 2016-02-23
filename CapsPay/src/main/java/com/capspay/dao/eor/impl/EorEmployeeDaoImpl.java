@@ -14,10 +14,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.model.eor.EorEmployeeClientRehire;
+import com.capspay.model.eor.EorEmployeeData;
+import com.capspay.model.eor.EorEmployeeMailingAddress;
+import com.capspay.model.eor.EorEmployeeMaster;
+import com.capspay.model.eor.EorEmployeePermanentAddress;
+import com.capspay.model.eor.EorEmployeeW4Federal;
 /**
  * 
  * @author svangara
@@ -66,8 +73,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	
 	@Override
 	public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) {
-		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDataDetails");
-		
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDataDetails");		
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("eorEmployeeId", eorEmployeeId);
@@ -83,6 +89,130 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("clientId", clientId);
 		params.put("eorEmployeeId", eorEmployeeId);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeClientRehireList", params);
+	}
+	
+	@Override
+	public Integer selectCorpSSNExists(String ssn, Integer eorId, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> selectCorpSSNExists");
+		int ssnExists;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+		params.put("eorEmployeeId", eorEmployeeId);
+		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.selectCorpSSNExists", params);
+		return ssnExists;
+	}
+	
+	@Override
+	public Integer selectNonCorpSSNExists(String ssn, Integer eorId, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> selectCorpSSNExists");
+		int ssnExists;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+		params.put("eorEmployeeId", eorEmployeeId);
+		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.selectNonCorpSSNExists", params);
+		return ssnExists;
+	}
+	
+	@Override
+	public EorEmployeeMaster saveOrUpdateEorEmployeeMaster(EorEmployeeMaster eorEmployeeMaster) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeMaster");
+		eorEmployeeMaster = entityManager.merge(eorEmployeeMaster);
+		return eorEmployeeMaster;
+	}
+	
+	@Override
+	public EorEmployeeData saveOrUpdateEorEmployeeData(EorEmployeeData eorEmployeeData) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeData");
+		eorEmployeeData = entityManager.merge(eorEmployeeData);
+		return eorEmployeeData;
+	}
+	
+	@Override
+	public Integer getEorEmployeeClientRehireExisting(Integer clientId, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> selectCorpSSNExists");
+		Integer eorEmployeeClientRehireId = 0;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		List<EorEmployeeClientRehireDto> list = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeClientRehireExisting", params);
+		if (list != null && list.size() == 1) {
+			eorEmployeeClientRehireId = list.get(0).getEorEmployeeClientRehireId();
+		}
+		return eorEmployeeClientRehireId;
+	}
+	
+	@Override
+	public EorEmployeeClientRehire saveOrUpdateEorEmployeeClientRehire(EorEmployeeClientRehire eorEmployeeClientRehire) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeClientRehire");
+		eorEmployeeClientRehire = entityManager.merge(eorEmployeeClientRehire);
+		return eorEmployeeClientRehire;
+	}
+	
+	@Override
+	public void deleteEorEmployeeClientRehire(Integer eorEmployeeClientRehireId) {
+		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeClientRehire");
+		sessionTemplate.delete("eorEmployeeSqlMap.deleteEorEmployeeClientRehire", eorEmployeeClientRehireId);
+	}
+	
+	@Override
+	public String selectPossibleDuplicateSsn(String pAddressLine1, String pCity, String pState, String lastName, String firstName, Integer eorId, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> selectPossibleDuplicateSsn");
+		String otherSsn = null;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("pAddressLine1", pAddressLine1);
+		params.put("pCity", pCity);
+		params.put("eorId", eorId);
+		params.put("pState", pState);
+		params.put("lastName", lastName);
+		params.put("firstName", firstName);
+		params.put("eorId", eorId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		otherSsn = sessionTemplate.selectOne("eorEmployeeSqlMap.selectPossibleDuplicateSsn", params);
+		return otherSsn;
+	}
+	
+	@Override
+	public EorEmployeePermanentAddress saveOrUpdateEorEmployeePermanentAddress(EorEmployeePermanentAddress eorEmployeePermanentAddress) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeePermanentAddress");
+		eorEmployeePermanentAddress = entityManager.merge(eorEmployeePermanentAddress);
+		return eorEmployeePermanentAddress;
+	}
+	
+	@Override
+	public EorEmployeeMailingAddress saveOrUpdateEorEmployeeMailingAddress(EorEmployeeMailingAddress eorEmployeeMailingAddress) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeMailingAddress");
+		eorEmployeeMailingAddress = entityManager.merge(eorEmployeeMailingAddress);
+		return eorEmployeeMailingAddress;
+	}
+	
+	@Override
+	public void updateEorEmployeeAddress(Integer eorEmployeeId, String addressType) {
+		logger.info("EorEmployeeDaoImpl -> updateEorEmployeePermanentAddress");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("addressType", addressType);
+		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeAddress", params);
+	}
+	
+	@Override
+	public EorEmployeeW4Federal saveOrUpdateEorEmployeeW4Federal(EorEmployeeW4Federal eorEmployeeW4Federal) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeW4Federal");
+		eorEmployeeW4Federal = entityManager.merge(eorEmployeeW4Federal);
+		return eorEmployeeW4Federal;
+	}
+	
+	@Override
+	public void updateEorEmployeeW4Federal(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> updateEorEmployeeW4Federal");
+		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeW4Federal", eorEmployeeId);
+	}
+	
+	@Override
+	public List<EorEmployeeClientDto> getEorEmployeeClientByEorEmployeeId(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeClientByEorEmployeeId");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeClientByEorEmployeeId", eorEmployeeId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

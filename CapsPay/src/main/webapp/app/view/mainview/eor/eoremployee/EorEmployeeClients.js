@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients', {
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters' ],
 	xtype : 'eoremployee-clients',
 	// added property to get the grid object and form dynamically
-	gridReference : 'clientsGrid',
+	gridReference : 'eorEmployeeClientGrid',
 	formReference : 'clientsForm',
 	// End
 	layout : {
@@ -19,30 +19,27 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients', {
 	},
 	items : [ {
 		region : 'center',
+		
 		xtype : 'grid',
-		reference : 'clientsGrid',
+		reference : 'eorEmployeeClientGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
 			text : 'Employee Num',
-			minWidth : 350,
+			minWidth : 200,
 			flex : 1,
-			dataIndex : 'employeeNum'
+			dataIndex : 'ssn'
 		}, {
 			text : 'Client Name',
-			minWidth : 350,
+			minWidth : 200,
 			flex : 1,
 			dataIndex : 'clientName'
 		} ],
 		bind : {
-			store : '{clientsList}'
+			store : '{eorEmployeeClientListTab}'
 		},
 		flex : 1
 	}
-
 	]
-/*
- * listeners:{ afterrender : 'onCategoryTypeViewRender' }
- */
 });

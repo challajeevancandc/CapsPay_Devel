@@ -79,22 +79,142 @@
     </select>
     
     <select id="getEorEmployeeClientRehireList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeClientRehireDto">
-    	 SELECT DISTINCT t2.Client_Id        AS clientId,
-		                 t2.Client_Name      AS clientName,
-		                 t2.Am_Customer_Num  AS amCustomerNum,
-		                 t3.Client_Hire_Date AS clientHireDate,
-		                 t3.Rehire_Date      AS rehireDate
-		 FROM   CapsPay.cl_client t2
-		        LEFT JOIN CapsPay.Eo_Eor_Employee_Client_Rehire t3
+    	 SELECT DISTINCT t2.client_id        AS clientId,
+		                 t2.client_name      AS clientName,
+		                 t2.am_customer_num  AS amCustomerNum,
+		                 t3.client_hire_date AS clientHireDate,
+		                 t3.rehire_date      AS rehireDate
+		 FROM   capspay.cl_client t2
+		        LEFT JOIN capspay.eo_eor_employee_client_rehire t3
 		               ON t2.client_id = t3.client_id
 		                  AND t3.eor_employee_id = #{eorEmployeeId}
-		                  AND t3.Is_Deleted = 0
-		 WHERE  t2.Is_Deleted = 0
-		        AND t2.Eor_Id = #{eorId}
-		        AND ( t2.Client_Id = #{clientId}
+		                  AND t3.is_deleted = 0
+		 WHERE  t2.is_deleted = 0
+		        AND t2.eor_id = #{eorId}
+		        AND ( t2.client_id = #{clientId}
 		               OR #{clientId} = 0 )
-		 ORDER  BY t2.Client_Name ASC;
+		 ORDER  BY t2.client_name ASC;
     </select>
     
+    <select id="selectCorpSSNExists" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT     COUNT(eor_employee_id) AS total
+		FROM       capspay.eo_eor_employee emp
+		JOIN       capspay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		                                                   AND emp_m.is_deleted = 0
+		INNER JOIN capspay.aa_employee_type emp_type ON emp.employee_type_id = Emp_type.employee_type_id
+		                                                AND emp_type.employee_type_id = 2
+		                                                AND emp_type.is_deleted = 0
+		WHERE      emp_m.ssn = #{ssn}
+		           AND emp.eor_id = #{eorId}
+		           <if test="eorEmployeeId != null">
+		           		AND emp.Eor_employee_id != #{eorEmployeeId}
+		           </if>
+		           AND emp.is_deleted = 0
+		           AND emp.[status] = 'A';
+    </select>
+    
+    <select id="selectNonCorpSSNExists" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT     COUNT(eor_employee_id) AS total
+		FROM       capspay.eo_eor_employee emp
+		JOIN       capspay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		                                                   AND emp_m.is_deleted = 0
+		INNER JOIN capspay.aa_employee_type emp_type ON emp.employee_type_id = emp_type.employee_type_id
+		                                                AND emp_type.employee_type_id != 2
+		                                                AND emp_type.is_deleted = 0
+		WHERE      emp_m.ssn = #{ssn}
+		           AND emp.eor_id = #{eorId}
+		           <if test="eorEmployeeId != null">
+		           		AND emp.Eor_Employee_Id != #{eorEmployeeId}
+		           </if>
+		           AND emp.is_deleted = 0;
+    </select>
+    
+    <select id="getEorEmployeeClientRehireExisting" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeClientRehireDto">
+    	SELECT t1.eor_employee_client_rehire_id AS eorEmployeeClientRehireId,
+		       t1.eor_employee_id AS eorEmployeeId,
+		       t1.client_id AS clientId,
+		       t1.client_hire_date AS clientHireDate,
+		       t1.rehire_date AS rehireDate,
+		       t1.is_deleted AS deleted,
+		       t1.updated_by AS updateUser,
+		       t1.updated_on AS updateDatetime
+		FROM   capspay.eo_eor_employee_client_rehire t1
+		WHERE  t1.is_deleted = 0
+		       AND t1.eor_employee_id = #{eorEmployeeId}
+		       AND t1.client_id = #{clientId}
+		ORDER  BY
+		  t1.client_hire_date ASC,
+		  t1.rehire_date ASC;
+    </select>
+    
+    <select id="deleteEorEmployeeClientRehire" parameterType="java.lang.Integer">
+    	UPDATE capspay.eo_eor_employee_client_rehire
+		SET    is_deleted = 1
+		WHERE  eor_employee_client_rehire_id = #{eorEmployeeClientRehireId}
+    </select>
+    
+    <select id="selectPossibleDuplicateSsn" parameterType="java.util.Map" resultType="java.lang.String">
+    	SELECT  	CASE
+	                  WHEN COALESCE(Ea.eor_employee_address_id, 0) = 0 THEN
+	                    NULL
+	                  ELSE
+	                    concat(LEFT(Emp_m.ssn, 3), '-', SUBSTRING(Emp_m.ssn, 4, 2), '-', SUBSTRING(Emp_m.ssn, 6, 9))
+	                END AS ssn
+		FROM    	Capspay.Eo_Eor_Employee eo
+		JOIN    	Capspay.Eo_Eor_Employee_Master emp_m ON Emp_m.eor_employee_master_id = Eo.eor_employee_master_id
+		                                                        AND Emp_m.is_deleted = 0
+		INNER JOIN  Capspay.Eo_Eor_Employee_Address eam ON Eam.eor_employee_id = Eo.eor_employee_id
+		                                                       AND Eam.addr_type = 'P'
+		                                                       AND Eam.is_deleted = 0
+		LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address ea ON Ea.eor_employee_id = Eo.eor_employee_id
+		                                                      AND Ea.addr_type = 'P'
+		                                                      AND Ea.is_deleted = 0
+		                                                      AND Ea.addr_line_1 = #{pAddressLine1}
+		                                                      AND Ea.city = #{pCity}
+		                                                      AND Ea.state = #{pState}
+		                                                      AND Ea.eor_employee_address_id >= Eam.eor_employee_address_id
+		WHERE       Emp_m.last_name = #{lastName}
+		            AND Emp_m.first_name = #{firstName}
+		            AND Eo.eor_id = #{eorId}
+		            AND Eo.eor_employee_id != #{eorEmployeeId}
+		            AND Eo.is_deleted = 0
+		ORDER BY	Eam.eor_employee_address_id DESC 
+		OFFSET 0 ROWS FETCH Next 1 Row Only;
+    </select>
+    
+    <update id="updateEorEmployeeAddress" parameterType="java.util.Map">
+		UPDATE capspay.eo_eor_employee_address
+		SET    is_latest = 0
+		WHERE  eor_employee_id = #{eorEmployeeId}
+		       AND addr_type = #{addressType};
+    </update>
+    
+    <update id="updateEorEmployeeW4Federal" parameterType="java.lang.Integer">
+		UPDATE Capspay.Eo_Eor_Employee_W4_Fed
+		SET    is_latest = 0
+		WHERE  eor_employee_id = #{eorEmployeeId}
+    </update>
+    
+    <select id="getEorEmployeeClientByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeClientDto">
+    	SELECT     t1.eor_employee_id AS eorEmployeeId,
+		           t1.employee_id AS employeeId,
+		           CASE
+		             WHEN t1.ssn = Emp_m.ssn THEN
+		               t1.am_employee_num
+		             ELSE
+		               t1.ssn
+		           END AS ssn,
+		           t1.client_id AS clientId,
+		           t2.client_name AS clientName
+		FROM       Capspay.Em_Employee t1
+		INNER JOIN Capspay.Cl_Client t2 ON t2.client_id = t1.client_id
+		INNER JOIN Capspay.Eo_Eor_Employee t3 ON t1.eor_employee_id = t3.eor_employee_id
+		INNER JOIN Capspay.Eo_Eor_Employee_Master Emp_m ON t3.eor_employee_master_id = Emp_m.eor_employee_master_id
+		WHERE      t1.is_deleted = 0
+		           AND t2.is_deleted = 0
+		           AND t1.eor_employee_id = #{eorEmployeeId}
+		ORDER      BY
+		  t2.client_name ASC;
+    </select>
 </mapper>
 

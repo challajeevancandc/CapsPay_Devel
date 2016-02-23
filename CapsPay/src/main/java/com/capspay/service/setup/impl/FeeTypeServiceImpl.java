@@ -20,6 +20,7 @@ import com.capspay.model.setup.FeeType;
 import com.capspay.model.setup.FeeWorkersCompensation;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.FeeTypeService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
 
@@ -98,7 +99,9 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 				feeType = getEntityById(FeeType.class, feeTypeDto.getFeeTypeId());
 				checkConcurrencyControl(feeType.getUpdateCount(), feeTypeDto.getUpdateCount());
 			}
-			
+			if (feeTypeDto.getNotBeforePayDate().equals(ApplicationConstants.EMPTY_STRING)) {
+				feeTypeDto.setNotBeforePayDate(null);
+			}
 			//Save/Update/Delete Fee type
 			BeanUtils.copyProperties(feeTypeDto, feeType);
 			if (feeType.getFeeTypeId() == null || feeType.getFeeTypeId() < 1) {
@@ -131,6 +134,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 						workersCompensation.setUpdateCount(0);
 						workersCompensation.setCreateDatetime(new Date());
 						workersCompensation.setUpdateDatetime(new Date());
+						workersCompensation.setUpdateUser(feeType.getUpdateUser());
 						workersCompensation = feeTypeDao.saveFeeWorkersCompensation(workersCompensation);
 						BeanUtils.copyProperties(workersCompensation, workersCompensationDto);
 						workersCompensationDtoList.add(workersCompensationDto);

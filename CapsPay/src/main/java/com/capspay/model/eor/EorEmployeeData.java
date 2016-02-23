@@ -28,6 +28,9 @@ public class EorEmployeeData implements Serializable {
 	@Column(name = "Eor_Id")
 	private Integer eorId;
 	
+	@Column(name = "Status")
+	private String employeeStatus;
+	
 	@Column(name = "Employee_Type_Id")
 	private Integer employeeTypeId;
 	
@@ -101,6 +104,14 @@ public class EorEmployeeData implements Serializable {
 
 	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
+	}
+
+	public String getEmployeeStatus() {
+		return employeeStatus;
+	}
+
+	public void setEmployeeStatus(String employeeStatus) {
+		this.employeeStatus = employeeStatus;
 	}
 
 	public Integer getEmployeeTypeId() {

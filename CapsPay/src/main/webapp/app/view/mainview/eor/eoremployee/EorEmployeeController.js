@@ -167,6 +167,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						// close the window
 						eorEmployeeSearchWindow.destroy();
 						me.loadEorEmployeeData(selectedRecord);
+						me.loadEorEmployeeClientTabList(selectedRecord);
+						me.loadEorEmployeeDataNoteTabList(selectedRecord);
 					}
 				} else {
 					if(params.searchType == "SSN4LastName") {
@@ -235,6 +237,64 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		});
 	},
 	
+	loadEorEmployeeClientTabList : function(selectedRecord) {
+		var me = this;
+		var eorEmployeeClientStore = me.getStore('eorEmployeeClientListTab');
+		eorEmployeeClientStore.getProxy().setExtraParams({
+			'eorEmployeeId' : selectedRecord.get('eorEmployeeId')
+		});
+		eorEmployeeClientStore.load();
+	},
+	
+	loadEorEmployeeDataNoteTabList : function(selectedRecord) {
+		var me = this;
+		var EorEmployeeDataNoteStore = me.getStore('eorEmployeeDataNoteList');
+		EorEmployeeDataNoteStore.getProxy().setExtraParams({
+			'parentKey' : selectedRecord.get('eorEmployeeId'),
+			'parentTable' : 'EOREM'
+		});
+		EorEmployeeDataNoteStore.load();
+	},
+	
+	onAddUpdateEorEmployeeDataNoteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeDataNoteForm');
+		me.currentGrid = me.lookupReference('eorEmployeeDataNoteGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
+		formFieldValues.parentTable = 'EOREM';
+		if (me.currentForm.isValid()) {
+			// update the record
+			if (formFieldValues.textId != null && formFieldValues.textId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+			}
+			me.lookupReference('deleteEorEmployeeDataNote').setDisabled(true);
+		}
+	},
+	onClearEorEmployeeDataNoteBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('eorEmployeeDataNoteForm').reset();
+	},
+	onDeleteEorEmployeeDataNoteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeDataNoteForm');
+		me.currentGrid = me.lookupReference('eorEmployeeDataNoteGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	},
+	onEorEmployeeDataNoteSelection : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			me.currentForm = me.lookupReference('eorEmployeeDataNoteForm');
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);
+			me.lookupReference('deleteEorEmployeeDataNote').setDisabled(false);
+		}
+	},
 	onClientRehireSelect : function() {
 		var me = this;
 		var clientRehire = me.lookupReference('clientRehireCombo').getSelectedRecord();
@@ -282,12 +342,216 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}		
 	},
 	
+	onSaveBtnClick : function() {
+		var me = this;
+		var permanentAddressIsLatest = false;
+		var mailingAddressIsLatest = false;
+		var w4FederalIsLatest = false;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		
+		var permanentAddressList = me.lookupReference('eorEmployeeDataPRForm').getForm().getFields().items;
+		for (var i = 0; i < permanentAddressList.length; i++) {
+			p = permanentAddressList[i];
+			if (p.xtype != "hiddenfield" && p.isDirty()) {
+				permanentAddressIsLatest = true;
+			}
+		}
+		var mailingAddressList = me.lookupReference('eorEmployeeDataMailingForm').getForm().getFields().items;
+		for (var i = 0; i < mailingAddressList.length; i++) {
+			m = mailingAddressList[i];
+			if (m.xtype != "hiddenfield" && m.isDirty()) {
+				mailingAddressIsLatest = true;
+			}
+		}
+		var w4FedList = me.lookupReference('eorEmployeeDataFederalForm').getForm().getFields().items;
+		for (var i = 0; i < w4FedList.length; i++) {
+			f = w4FedList[i];
+			if (f.xtype != "hiddenfield" && f.isDirty()) {
+				w4FederalIsLatest = true;
+			}
+		}
+
+		var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
+		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeeW4FedValid()) {
+		currentForm.eorId = eorId;
+		var ssn = currentForm.ssn.replace(/-/g, "");
+		currentForm.ssn = ssn;
+		var phone1 = currentForm.phone1.replace(/-/g, "");
+		phone1 = phone1.replace(/_/g, "");
+		currentForm.phone1 = phone1;
+		var phone2 = currentForm.phone2.replace(/-/g, "");
+		phone2 = phone2.replace(/_/g, "");
+		currentForm.phone2 = phone2;
+		currentForm.ssn = ssn;
+		currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
+		currentForm.deleted = 0;
+		currentForm.employeeDeleted = 0;
+		currentForm.isSsnVerified = 0;
+		currentForm.permanentAddressIsLatest = permanentAddressIsLatest ? 1 : 0;
+		currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
+		currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
+		currentForm.updateUser = Helper.getLoginUserId();
+		this.showProgressWindow('Updating, please wait...', 'Updating...');
+		Ext.Ajax.request({
+			url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			jsonData : currentForm,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					Ext.MessageBox.hide();
+					if (record.newEorEmployee) {
+						Ext.Msg.show({
+							title : 'Info',
+							msg : 'New Eor Employee is created',
+							icon : Ext.Msg.INFO,
+							buttons : Ext.Msg.OK
+						});
+					} else {
+						Ext.Msg.show({
+							title : 'Info',
+							msg : 'Eor Employee Updated Successfully',
+							icon : Ext.Msg.INFO,
+							buttons : Ext.Msg.OK
+						});
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	}
+	},
+	
+	isEorEmployeeDataValid : function(btn) {
+		var me = this;
+		var txtEmployeeSSN = me.lookupReference('txtEmployeeDataSSN');
+		var employeeCitizen = me.lookupReference('cmbEmployeeCitizen');
+		var eorEmployeeType = me.lookupReference('cmbEorDataEmployeeType');
+		var employeeStatus = me.lookupReference('cmbEmployeeStatus');
+		var termDate = me.lookupReference('dtTermDate');
+		var nraExpiryDate = me.lookupReference('dfNraExpiryDate');
+		var cbPayToAgent = me.lookupReference('cbPayToAgent');
+		var nfAgentNumber = me.lookupReference('nfAgentNumber');
+		
+		var ssn = txtEmployeeSSN.getValue().replace(/-/g, "");
+		var regExp = /^\d{9}$/;
+		if(!regExp.test(ssn)) {
+			Helper.showMessage('Employee Data Error', "You must have a valid SSN to proceed.", null, Ext.MessageBox.INFO);
+			txtEmployeeSSN.focus();
+			return false;
+		}
+		
+		if ((employeeCitizen.getValue() == 'N') && (eorEmployeeType.getRawValue() == 'Foreigner - Only allowed for work outside US')) {
+			//Check if ssn starts with 000 or 666 or 00 or 123-45-6789
+			if((txtEmployeeSSN.getValue().substring(0,3) == '000') || (txtEmployeeSSN.getValue().substring(0,3) == '666')) {
+				Helper.showMessage('Employee Data Error', "SSN should not contain 000/666 at 1-3 position", null, Ext.MessageBox.INFO);
+				txtEmployeeSSN.focus();
+				return false;
+			}
+			if(txtEmployeeSSN.getValue().substring(4,6) == '00') {
+				Helper.showMessage('Employee Data Error', "SSN should not contain 00 at 4-5 position", null, Ext.MessageBox.INFO);
+				txtEmployeeSSN.focus();
+				return false;
+			}
+			if(txtEmployeeSSN.getValue().substring(7,11) == '0000') {
+				Helper.showMessage('Employee Data Error', "SSN should not contain 0000 at 6-9 position", null, Ext.MessageBox.INFO);
+				txtEmployeeSSN.focus();
+				return false;
+			}
+			if(txtEmployeeSSN.getValue() == '123-45-6789') {
+				Helper.showMessage('Employee Data Error', "Invalid SSN 123-45-6789", null, Ext.MessageBox.INFO);
+				txtEmployeeSSN.focus();
+				return false;
+			}
+			if ((txtEmployeeSSN.getValue().substring(0,1) == '9') && (eorEmployeeType.getRawValue() == 'W2 Employee')) {
+				Helper.showMessage('Employee Data Error', "W2 Employee cannot be saved with SSN starts with 9.", null, Ext.MessageBox.INFO);
+				txtEmployeeSSN.focus();
+				return false;
+			}
+		}
+		
+		//Check if Employee Status is 'Terminated' , must have a valid Term Date
+		if((employeeStatus.getValue() == "T") && (termDate.getValue() == null)) {
+			Helper.showMessage('Employee Data Error', "You must have a valid Term Date if Employee Status is 'Terminated'.", null, Ext.MessageBox.INFO);
+			termDate.focus();
+			return false;
+		}
+		
+		if (eorEmployeeType.getRawValue().startsWith("NRA")) {
+			if (nraExpiryDate.getValue() == null) {
+				Helper.showMessage('Employee Data Error', "NRA Expiry Date should be specified for NRA Employees.", null, Ext.MessageBox.INFO);
+				nraExpiryDate.focus();
+				return false;
+			}
+		}
+		
+		//Check if Employee Types for a Citizen or Green Card are "W2" or "Corp".
+		if(((employeeCitizen.getValue() == 'C') || (employeeCitizen.getValue() == 'G'))
+				  &&(eorEmployeeType.getRawValue() != 'W2 Employee')
+				  &&(eorEmployeeType.getRawValue() != 'Corporation')) {
+			Helper.showMessage('Employee Data Error', "The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp'.", null, Ext.MessageBox.INFO);
+			eorEmployeeType.focus();
+			return false;
+		}
+		
+		//Check if Employee Types for a Non-Res Alien start with "NRA..."
+		if((employeeCitizen.getValue() == 'A')
+				  &&(!eorEmployeeType.getRawValue().startsWith("NRA"))) {
+			Helper.showMessage('Employee Data Error', "The only valid Employee Types for a Non-Res Alien start with 'NRA...'.", null, Ext.MessageBox.INFO);
+			eorEmployeeType.focus();
+			return false;
+		}
+		
+		if((employeeCitizen.getValue() == 'N')
+				  &&(eorEmployeeType.getRawValue() != 'Corporation')
+				  &&(!eorEmployeeType.getRawValue().startsWith("FOR"))) {
+			Helper.showMessage('Employee Data Error', "The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'.", null, Ext.MessageBox.INFO);
+			eorEmployeeType.focus();
+			return false;
+		}
+		
+		//Check if Pay to Agent is selected so there must be a valid Agent Number.
+		if(cbPayToAgent.getValue()) {
+			if(nfAgentNumber.getValue() == null) {
+				Helper.showMessage('Employee Data Error', "Pay to Agent is selected so there must be a valid Agent Number.", null, Ext.MessageBox.INFO);
+				nfAgentNumber.focus();
+				return false;
+			}
+		}
+		return true;
+	},
+	
+	isEorEmployeeW4FedValid : function(btn) {
+		var me = this;
+		if ((me.lookupReference('cbSpecifySuiState').getValue() == 1) && (me.lookupReference('cmbSuiState').getValue() == null)) {
+			Helper.showMessage('W4 Federal Data Error', "Sui State must be a valid state if Specify Sui State is checked.", null, Ext.MessageBox.INFO);
+			me.lookupReference('cbSpecifySuiState').focus();
+			return false;
+		}
+		if ((me.lookupReference('cbFwtExempt').getValue() == 1) && (me.lookupReference('dtExemptExpiry').getValue() == null)) {
+			Helper.showMessage('W4 Federal Data Error', "Exempt Expiry must be a valid date if Is FWT Exempt is checked.", null, Ext.MessageBox.INFO);
+			me.lookupReference('cmbSuiState').focus();
+			return false;
+		}
+		return true;
+	},
+	
 	onFilingComboSelect : function(cmb, record, eOpts) {
 		var me = this;
-//		var cmbFiling = cmb.getValue();
 		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
 		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
-		var cmbEorDataEmployeeType = me.lookupReference('cmbEorDataEmployeeType').getValue();
+		var cmbEorDataEmployeeType = me.lookupReference('cmbEorDataEmployeeType').getRawValue();
 		
 		var nowDate = new Date();
 		var past = new Date(birthDate);
@@ -304,148 +568,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    
 	    if(age <= 12 && dayCount < 4384) {
 	    	if(cmb.getRawValue() == 'Married') {
-	    		if((cmbEorDataEmployeeType != null) && (cmbEorDataEmployeeType != 'NRAXF') 
-	    				&& (cmbEorDataEmployeeType != 'NRAXB') && (cmbEorDataEmployeeType != 'NRASV')
-						  && (cmbEorDataEmployeeType != 'FOR'))
-	    		Ext.Msg.alert('W4 Federal Data Error', 'Age is less than 12 so status must be single.');
-	    		cmbFilingStatus.focus();
+	    		if((cmbEorDataEmployeeType != null) 
+	    				&& (cmbEorDataEmployeeType != 'NRA - FWT Exempt (8233 on file)') 
+	    				&& (cmbEorDataEmployeeType != 'NRA - FWT & SSEC/Medi Exempt (8233 & Totalization Agreement on file)') 
+	    				&& (cmbEorDataEmployeeType != 'NRA Student visa - FWT @ 14% SSEC/MEDI/FUTA/SUTA/SDI Exempt')
+	    				&& (cmbEorDataEmployeeType != 'Foreigner - Only allowed for work outside US')) {
+	    			Helper.showMessage('W4 Federal Data Error', "Age is less than 12 so status must be single.", null, Ext.MessageBox.INFO);
+	    			cmbFilingStatus.focus();
+	    		}
+	    		
 	    	}
 	    }
 	    else if(age <= 18 && dayCount < 6575) {
 	    	if(cmb.getRawValue() == 'Married') {
-	    		Ext.Msg.alert('Info', 'Maritial status is Married and employee age is less than 18, Please verify.');
+	    		Helper.showMessage('Info', "Maritial status is Married and employee age is less than 18, Please verify.", null, Ext.MessageBox.INFO);
 	    		cmbFilingStatus.focus();
 	    	}
 	    }
 	  
 	},
-	onSaveBtnClick : function() {
-		var me = this;
-		var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
-		Ext.Ajax.request({
-			url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
-			timeout: 120000, //120 seconds
-			method : 'POST',
-			jsonData : currentForm,
-			success : function(response) {
-				try {
-					
-				
-				} catch (ex) {
-					//Hide the progress bar upon success of operation
-					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-				}
-			},
-			failure : function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
-				}
-			}
-		});
-	},
-	
-	isEorEmployeeDataValid : function(btn) {
-		var me = this;
-		var txtEmployeeSSN = me.lookupReference('txtEmployeeDataSSN');
-		var cmbCitizen = me.lookupReference('cmbEmployeeCitizen');
-		var cmbEorDataEmployeeType = me.lookupReference('cmbEorDataEmployeeType');
-		var cmbEmployeeStatus = me.lookupReference('cmbEmployeeStatus');
-		var dtTermDate = me.lookupReference('dtTermDate');
-		var cbPayToAgent = me.lookupReference('cbPayToAgent');
-		var nfAgentNumber = me.lookupReference('nfAgentNumber');
-		
-		//W4 Federal State
-		var nfAdditionalWh = me.lookupReference('nfAdditionalWh');
-		var cbSuiResState = me.lookupReference('cbSuiResState');
-		var cbFwtExempt = me.lookupReference('cbFwtExempt');
-		var cbSpecifySuiState = me.lookupReference('cbSpecifySuiState');
-		var rfLookIRSStatus = me.lookupReference('rfLookIRSStatus');
-		var dtExemptExpiry = me.lookupReference('dtExemptExpiry');
-		var cmbSuiState = me.lookupReference('cmbSuiState');
-		
-		//Check if ssn starts with 000 or 666 or 00 or 123-45-6789
-		if((txtEmployeeSSN.getValue().substring(0,3) == '000') || (txtEmployeeSSN.getValue().substring(0,3) == '666')) {
-			Ext.Msg.alert('Employee Data Error',
-			'SSN should not contain 000/666 at 1-3 position');
-			txtEmployeeSSN.focus(false,10);
-		}
-		else if(txtEmployeeSSN.getValue().substring(4,6) == '00') {
-			Ext.Msg.alert('Employee Data Error',
-			'SSN should not contain 00 at 4-5 position');
-			txtEmployeeSSN.focus(false,10);
-		}
-		else if(txtEmployeeSSN.getValue().substring(7,11) == '0000') {
-			Ext.Msg.alert('Employee Data Error',
-			'SSN should not contain 0000 at 6-9 position');
-			txtEmployeeSSN.focus(false,10);
-		}
-		else if(txtEmployeeSSN.getValue() == '123-45-6789') {
-			Ext.Msg.alert('Employee Data Error',
-			'Invalid SSN 123-45-6789');
-			txtEmployeeSSN.focus(false,10);
-		}
-		
-		//Check if Employee Status is 'Terminated' , must have a valid Term Date
-		if((cmbEmployeeStatus.getValue() == "T") && (dtTermDate.getValue() == null)) {
-			Ext.Msg.alert('Employee Data Error',
-			'You must have a valid Term Date if Employee Status is "Terminated".');
-			dtTermDate.focus(false,10);
-		}
-		
-		//Check if Employee Types for a Citizen or Green Card are "W2" or "Corp".
-		if(((cmbCitizen.getValue() == 'C') || (cmbCitizen.getValue() == 'G'))
-				  &&(cmbEorDataEmployeeType.getValue() != 'W2')
-				  &&(cmbEorDataEmployeeType.getValue() != 'CORP')) {
-			Ext.Msg.alert('Employee Data Error',
-				'The only valid Employee Types for a Citizen or Green Card are "W2" or "Corp".');
-			cmbEorDataEmployeeType.focus(false,10);
-		}
-		//Check if Employee Types for a Non-Res Alien start with "NRA..."
-		if((cmbCitizen.getValue() == 'A')
-				  &&(!cmbEorDataEmployeeType.getRawValue().startsWith("NRA"))) {
-			Ext.Msg.alert('Employee Data Error',
-				'The only valid Employee Types for a Non-Res Alien start with "NRA...".');
-			cmbEorDataEmployeeType.focus(false,10);
-		}
-		
-		if((cmbCitizen.getValue() == 'N')
-				  &&(cmbEorDataEmployeeType.getValue() != 'CORP')
-				  &&(cmbEorDataEmployeeType.getValue() != 'FOR')) {
-			Ext.Msg.alert('Employee Data Error',
-				'The only valid Employee Types for a Non-Citizen is "Corp" or "Foreigner".');
-			cmbEorDataEmployeeType.focus(false,10);
-		}
-		
-		//Check if Pay to Agent is selected so there must be a valid Agent Number.
-		if(cbPayToAgent.getValue()) {
-			if(nfAgentNumber.getValue() == null) {
-				Ext.Msg.alert('Employee Data Error',
-				'Pay to Agent is selected so there must be a valid Agent Number.');
-				nfAgentNumber.focus(false,10);
-			}
-		}
-		
-		//CHeck whether Specify Sui State checked or not
-		if(cbSpecifySuiState.getValue() && cmbSuiState.getValue() == null) {
-			Ext.Msg.alert('W4 Federal Data Error',
-			'Sui State must be a valid state if Specify Sui State is checked.');
-			cbSpecifySuiState.focus();
-		}
-		
-		//Check 
-		if(cbFwtExempt.getValue() && dtExemptExpiry.getValue() == null) {
-			Ext.Msg.alert('W4 Federal Data Error',
-			'Exempt Expiry must be a valid date if Is FWT Exempt is checked.');
-			cmbSuiState.focus();
-		}
-		
-	},
-	
-	
-	
 	
 	// Reseting the form
 	onClearBtnClick : function(btn) {
@@ -458,11 +599,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			fn : function(btn) {
 				if (btn === 'yes') {
 					me.lookupReference('eorEmployeeDataForm').reset();
+					me.getStore('eorEmployeeDataNoteList').removeAll();
 					me.lookupReference('eorEmployeeI9Form').reset();
 					me.lookupReference('eorEmployeeStateW4Form').reset();
 					me.lookupReference('eorEmployeeGarnishmentsForm').reset();
 					me.lookupReference('eorEmployeeDeductionsForm').reset();
 					me.lookupReference('eorEmployeeDirectDepositForm').reset();
+					me.getStore('eorEmployeeClientListTab').removeAll();
 					
 					if(me.lookupReference('eorEmployeeCorporation') != undefined) {
 						me.lookupReference('eorEmployeeCorporationForm').reset();
@@ -498,8 +641,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 
 	// to display Trust Fund Tab based on birth date age less than 18
 	onBirthDateSelect : function(cmb, record, eOpts) {
-		
-		var birthDate = this.lookupReference('dtEmployeeBirthDate').getValue();
+		var me = this;
+		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
 		
 		var nowDate = new Date();
 		var past = new Date(birthDate);
@@ -516,28 +659,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    
 	    if(age <= 18 && dayCount < 6575) {
 	    	Ext.Msg.alert('Info', 'This person is a minor');
-	    	if (this.lookupReference('eorEmployeeTrustFund') == undefined){
-	    		if(this.lookupReference('eorEmployeeCorporation') == undefined) {
-	    		this.lookupReference('eorEmployeeTabPanel')
-				.insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund',
-					{
-						title : 'Trust Fund',
+	    	if (me.lookupReference('eorEmployeeTrustFund') == undefined){
+	    		if(me.lookupReference('eorEmployeeCorporation') == undefined) {
+		    		me.lookupReference('eorEmployeeTabPanel').insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
+		    			title : 'Trust Fund',
 						reference : 'eorEmployeeTrustFund'
 					}));
 	    		}
 	    		else {
-	    			this.lookupReference('eorEmployeeTabPanel')
-					.insert(4,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund',
-						{
-							title : 'Trust Fund',
-							reference : 'eorEmployeeTrustFund'
-						}));
+	    			me.lookupReference('eorEmployeeTabPanel').insert(4,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
+						title : 'Trust Fund',
+						reference : 'eorEmployeeTrustFund'
+					}));
 	    		}
 	    	}
 	    }
 	    else {
-	    	if (this.lookupReference('eorEmployeeTrustFund') != undefined) {
-				this.lookupReference('eorEmployeeTabPanel').remove(this.lookupReference('eorEmployeeTrustFund'),true);
+	    	if (me.lookupReference('eorEmployeeTrustFund') != undefined) {
+				me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeTrustFund'),true);
 			}
 	    }
 	},
@@ -566,11 +705,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		cbFwtExempt.enable();
 		dtExemptExpiry.enable();
 		if (employeeType === 'CORP') {		//When Corp is selected
-			me.lookupReference('eorEmployeeTabPanel').insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation',
-						{
-							title : 'Corp',
-							reference : 'eorEmployeeCorporation'
-						}));
+			me.lookupReference('eorEmployeeTabPanel').insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
+				title : 'Corp',
+				reference : 'eorEmployeeCorporation'
+			}));
 			var fieldSet = me.lookupReference('fieldSetCorpState');
 			for (var i = 0; i < 10; i++) {
 				fieldSet.add({
@@ -623,82 +761,82 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				me.lookupReference('dfNraExpiryDate').hide();
 				me.lookupReference('dfNraExpiryDate').setValue(null);
 			}
-			
-			
 		}
-
 	},
 	
 	onGarnishTypeComboSelect : function(cmb, record, eOpts) {
-
+		var me = this;
 		var garnishType = cmb.getValue();
 		if (garnishType == 'IRS_LEVY') {
-			this.lookupReference('rfIRSLevy').show();
-			this.lookupReference('rfChildSupport').hide();
-			this.lookupReference('rfBankruptcy').hide();
-			this.lookupReference('rfState').hide();
-			this.lookupReference('rfOther').hide();
-			this.lookupReference('rfCredit').hide();
-			this.lookupReference('rfSpousalSupport').hide();
+			me.lookupReference('rfIRSLevy').show();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').hide();
 		} else if (garnishType == 'CHILD_SUPPORT') {
-			this.lookupReference('rfIRSLevy').hide();
-			this.lookupReference('rfChildSupport').show();
-			this.lookupReference('rfBankruptcy').hide();
-			this.lookupReference('rfState').hide();
-			this.lookupReference('rfOther').hide();
-			this.lookupReference('rfCredit').hide();
-			this.lookupReference('rfSpousalSupport').hide();
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').show();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').hide();
 		} else if (garnishType == 'BANKRUPTCY') {
-			this.lookupReference('rfIRSLevy').hide();
-			this.lookupReference('rfChildSupport').hide();
-			this.lookupReference('rfBankruptcy').show();
-			this.lookupReference('rfState').hide();
-			this.lookupReference('rfOther').hide();
-			this.lookupReference('rfCredit').hide();
-			this.lookupReference('rfSpousalSupport').hide();
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').show();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').hide();
 		} else if (garnishType == 'STATE') {
-			this.lookupReference('rfIRSLevy').hide();
-			this.lookupReference('rfChildSupport').hide();
-			this.lookupReference('rfBankruptcy').hide();
-			this.lookupReference('rfState').show();
-			this.lookupReference('rfOther').hide();
-			this.lookupReference('rfCredit').hide();
-			this.lookupReference('rfSpousalSupport').hide();
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').show();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').hide();
 		} else if (garnishType == 'OTHER'
 				|| garnishType == 'OTHER_IRS'
 				|| garnishType == 'OTHER_STATE') {
-			this.lookupReference('rfIRSLevy').hide();
-			this.lookupReference('rfChildSupport').hide();
-			this.lookupReference('rfBankruptcy').hide();
-			this.lookupReference('rfState').hide();
-			this.lookupReference('rfOther').show();
-			this.lookupReference('rfCredit').hide();
-			this.lookupReference('rfSpousalSupport').hide();
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').show();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').hide();
 		} else if (garnishType == 'CREDIT') {
-			this.lookupReference('rfIRSLevy').hide();
-			this.lookupReference('rfChildSupport').hide();
-			this.lookupReference('rfBankruptcy').hide();
-			this.lookupReference('rfState').hide();
-			this.lookupReference('rfOther').hide();
-			this.lookupReference('rfCredit').show();
-			this.lookupReference('rfSpousalSupport').hide();
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').show();
+			me.lookupReference('rfSpousalSupport').hide();
 		} else if (garnishType == 'SPOUSAL_SUPPORT') {
-			this.lookupReference('rfIRSLevy').hide();
-			this.lookupReference('rfChildSupport').hide();
-			this.lookupReference('rfBankruptcy').hide();
-			this.lookupReference('rfState').hide();
-			this.lookupReference('rfOther').hide();
-			this.lookupReference('rfCredit').hide();
-			this.lookupReference('rfSpousalSupport').show();
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').show();
 		}
 	},
+	
 	onStateW4ComboSelect : function(cmb,record,eopts){
 		
 	},
-	renderEmployeeW4State: function(paramsList){
-		var fieldSet=this.lookupReference('fieldSetStateW4Param');
-		for(var i = 0; i< paramsList.length;i++){
-			if(paramsList[i].listValues != null && paramsList[i].listValues != ''){
+
+	renderEmployeeW4State : function(paramsList) {
+		var me = this;
+		var fieldSet=me.lookupReference('fieldSetStateW4Param');
+		for (var i = 0; i < paramsList.length; i++) {
+			if (paramsList[i].listValues != null && paramsList[i].listValues != '') {
 				fieldSet.add({
 					xtype : 'combo',
 					selectOnFocus : true,
@@ -713,12 +851,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					tooltipType :'qtip'
 				});
 			}
-			else if(paramsList[i].defaultValue == true ||  paramsList[i].defaultValue == false){
+			else if (paramsList[i].defaultValue == true ||  paramsList[i].defaultValue == false) {
 				fieldSet.add({
 					xtype : 'radiogroup',
 					fieldLabel:'',
 					items:[]
-					
 				});
 			}
 			else{
@@ -727,7 +864,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						xtype : 'textfield',
 						fieldLabel:'',
 						value :''
-						
 					},{
 						xtype :'button',
 						tooltip :'',
@@ -737,5 +873,4 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			}
 		}
 	}
-
 });

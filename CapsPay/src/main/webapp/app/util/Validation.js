@@ -90,6 +90,39 @@ Ext.define('CapsPay.util.Validation', {
 		});
 		
 		// End
+		
+		/*// Function to format a SSN
+		Ext.apply(Ext.util.Format, {
+		    ssn: function (value) {
+		        var ssn = value.replace(/\./g, '').replace(/-/g, '').replace(/[^0-9]/g, '');
+
+		       if (ssn != '' ) {          
+		            if (ssn.length== 3) {
+		             return ssn.substr(0, 3) + '-' ;
+		            } else if(ssn.length == 5) {
+		             return ssn.substr(0, 3) + '-' + ssn.substr(3, 2) + '-' ;
+		            } else if(ssn.length== 9) {
+		                  return ssn.substr(0, 3) + '-' + ssn.substr(3, 2) + '-'+ ssn.substr(5, 4) ;
+		            } else {
+		                  return value;
+		            }
+		        } else {
+		            return value;
+		        }  
+		    }
+		});
+
+		Ext.namespace('Ext.ux.plugin');
+
+		// Plugin to format a SSN on keypress change
+		Ext.ux.plugin.FormatSSN = Ext.extend(Ext.form.TextField, {
+		    init: function (c) {
+		       c.on('keypress', this.onKeyPress, this);
+		    },
+		    onKeyPress: function (c) {
+		        c.setValue(Ext.util.Format.ssn(c.getValue()));
+		    }
+		});*/
 	},
 	
 	isValidZipCode : function(countryField,stateField,zipField){

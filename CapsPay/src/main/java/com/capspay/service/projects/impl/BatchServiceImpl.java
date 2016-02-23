@@ -143,7 +143,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getFrenchHoursDay7().equals(ApplicationConstants.EMPTY_STRING)) {
 					batchDto.setFrenchHoursDay7(null);
 				}
-				
+				if (batchDto.getIsEtcBatch() == null) {
+					batchDto.setIsEtcBatch(0);
+				}
 				BeanUtils.copyProperties(batchDto, batch);
 				
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {

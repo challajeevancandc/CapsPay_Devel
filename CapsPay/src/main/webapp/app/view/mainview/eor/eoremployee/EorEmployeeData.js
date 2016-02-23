@@ -58,11 +58,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 									items : [
 									        {
 									        	xtype : 'hiddenfield',
+									        	name : 'eorEmployeeMasterId'
+									        },
+									        {
+									        	xtype : 'hiddenfield',
+									        	reference : 'eorEmployeeId',
 									        	name : 'eorEmployeeId'
 									        },
 									        {
 									        	xtype : 'hiddenfield',
 									        	name : 'updateCount'
+									        },
+									        {
+									        	xtype : 'hiddenfield',
+									        	name : 'employeeUpdateCount'
 									        },
 											{
 												xtype : 'textfield',
@@ -70,6 +79,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 												maxWidth : 210,
 												allowBlank : false,
 												plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ],
+												/*id: 'SSN',      
+												maskRe: /[+0-9]/, // this only allows digits
+												autoCreate: {tag: "input", type: "text", maxlength: 11}, // this doesn’t allow 12th character to be entered
+												plugins: new Ext.ux.plugin.FormatSSN(),
+												enableKeyEvents: true,
+									            validationEvent:true,*/
 												reference : 'txtEmployeeDataSSN',
 												name : 'ssn'
 											},
@@ -280,7 +295,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 												itemId : 'eorHireDate',
 												vtype : 'daterange',
 												startDateField : 'birthDate',
-												endDateField : 'rehireDate',
+//												endDateField : 'rehireDate',
 												reference : 'dtEorHireDate',
 												name : 'eorHireDate'
 											},
@@ -468,10 +483,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 												xtype : 'datefield',
 												fieldLabel : 'Rehire Date',
 												margin : '5 0 0 0',
+												format : Helper.getDefaultDateFormat(),
 												maxWidth : 230,
-												itemId : 'rehireDate',
-												vtype : 'daterange',
-												startDateField : 'eorHireDate',
+//												itemId : 'rehireDate',
+//												vtype : 'daterange',
+//												startDateField : 'eorHireDate',
 												reference : 'dtRehireDate',
 												name : 'rehireDate'
 											} ]
@@ -481,10 +497,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 
 				// Permanent Address
 				{
-					xtype : 'form',
-					border : false,
-					reference : 'eorEmployeeDataPR',
-					items : [ {
 						xtype : 'panel',
 						title : 'Permanent Address',
 						tools : [ {
@@ -494,6 +506,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 							}
 						} ],
 						items : [ {
+							xtype : 'form',
+							border : false,
+							reference : 'eorEmployeeDataPRForm',
+							items : [ {
 							xtype : 'container',
 							margin : '5 0 0 0',
 							layout : {
@@ -510,19 +526,23 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 										},
 										items : [
 										        {
-										        	xtype : 'hiddenfield',
+										        	xtype : 'textfield',
+										        	hidden : true,
+										        	fieldLabel : 'Permanent EorEmployeeAddress Id',
 										        	name : 'pEorEmployeeAddressId'
 										        },
 												{
 													xtype : 'customtextfield',
 													fieldLabel : 'Address 1',
 													maxWidth : 320,
+													allowBlank : false,
 													name : 'pAddressLine1'
 												},
 												{
 													xtype : 'customtextfield',
 													fieldLabel : 'City',
 													maxWidth : 320,
+													allowBlank : false,
 													name : 'pCity'
 												},
 												{
@@ -631,10 +651,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 
 				// Mailing Address
 				{
-					xtype : 'form',
-					border : false,
-					reference : 'eorEmployeeDataMailing',
-					items : [ {
 						xtype : 'panel',
 						title : 'Mailing Address',
 						useArrows : true,
@@ -646,7 +662,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 								// show help here
 							}
 						} ],
-						items : [ {
+						items : [{
+							xtype : 'form',
+							border : false,
+							reference : 'eorEmployeeDataMailingForm',
+							items : [ {
 							xtype : 'container',
 							margin : '5 0 0 0',
 							layout : {
@@ -663,7 +683,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 										},
 										items : [
 												{
-													xtype : 'hiddenfield',
+													xtype : 'textfield',
+													hidden : true,
+													fieldLabel : 'Mailing EorEmployeeAddress Id',
 													name : 'mailingEorEmployeeAddressId'
 												},
 												{
@@ -683,6 +705,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 													fieldLabel : 'Zip',
 													maxWidth : 320,
 													name : 'mailingZip'
+												},
+												{
+													xtype : 'displayfield',
+													cls : 'displayfieldCls'
 												},
 												{
 													xtype : 'displayfield',
@@ -791,14 +817,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 				},
 				// W4 Federal Data
 				{
-					xtype : 'form',
-					border : false,
-					reference : 'eorEmployeeDataFederal',
-					items : [ {
 						xtype : 'panel',
 						title : 'W4 Federal data',
 						reference : 'feldsetW4Federal',
 						items : [ {
+							xtype : 'form',
+							border : false,
+							reference : 'eorEmployeeDataFederalForm',
+							items : [ {
 							xtype : 'container',
 							margin : '5 0 0 0',
 							layout : {
@@ -815,8 +841,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 										},
 										items : [
 										        {
-										        	xtype : 'hiddenfield',
-										        	name : 'eorEmployeeW4FedId'
+										        	xtype : 'textfield',
+										        	hidden : true,
+										        	fieldLabel : 'EorEmployee W4Fed Id',
+										        	name : 'eorEmployeeW4FederalId'
 										        },
 												{
 													xtype : 'combo',
@@ -832,7 +860,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 													displayField : 'filingStatusDesc',
 													value : '1',
 													queryMode : 'local',
-													name : 'filingStatus',
+													name : 'w4FederalFilingStatus',
 													reference : 'cmbFilingStatus',
 													listeners : {
 														select : 'onFilingComboSelect'
@@ -843,7 +871,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 													fieldLabel : 'Additional Wh',
 													maxWidth : 210,
 													reference : 'nfAdditionalWh',
-													name : 'additionalWh'
+													name : 'w4FederalAdditionalWh'
 												},
 												{
 													xtype : 'checkbox',
@@ -851,7 +879,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 													inputValue : 1,
 													uncheckedValue : 0,
 													reference : 'cbSuiResState',
-													name : 'isSuiResState'
+													name : 'w4FederalIsSuiResState'
 												},
 												{
 													xtype : 'displayfield',
@@ -859,7 +887,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 													value : Ext.util.Format.date(new Date(), 'm/d/Y'),
 													// format : Helper.getDefaultDateFormat(),
 													maxWidth : 320,
-													name : 'effectiveDate'
+													name : 'w4FederalEffectiveDate'
 												} ]
 									},
 									{
@@ -872,16 +900,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 										},
 										items : [
 												{
-													xtype : 'numberfield',
+													xtype : 'customnumberfield',
 													fieldLabel : 'Num Allowances',
 													hideTrigger : true,
-													keyNavEnabled : false,
-													mouseWheelEnabled : false,
 													maxWidth : 210,
 													disabled : true,
-													value : '0',
+													decimalPrecision : 0,
 													reference : 'nfNumAllowances',
-													name : 'numAllowances'
+													name : 'w4FederalNumAllowances'
 												},
 												{
 													xtype : 'checkbox',
@@ -889,7 +915,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 													inputValue : 1,
 													uncheckedValue : 0,
 													reference : 'cbFwtExempt',
-													name : 'isFwtExempt'
+													name : 'w4FederalIsFwtExempt'
 												},
 												{
 													xtype : 'checkbox',
@@ -897,13 +923,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 													inputValue : 1,
 													uncheckedValue : 0,
 													reference : 'cbSpecifySuiState',
-													name : 'isSpecifySuiState'
+													name : 'w4FederalIsSpecifySuiState'
 												},
 												{
 													xtype : 'displayfield',
 													fieldLabel : 'Update UserId',
 													maxWidth : 320,
-													name : 'w4FedUserId'
+													name : 'w4FederalUserId'
 												} ]
 									},
 									{
@@ -921,14 +947,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 													inputValue : 1,
 													uncheckedValue : 0,
 													reference : 'rfLookIRSStatus',
-													name : 'isIrsStatusLock'
+													name : 'w4FederalIsIrsStatusLock'
 												},
 												{
 													xtype : 'datefield',
 													fieldLabel : 'Exempt Expiry',
 													maxWidth : 210,
 													reference : 'dtExemptExpiry',
-													name : 'exemptExpiry'
+													name : 'w4FederalExemptExpiry'
 												},
 												{
 													xtype : 'combo',
@@ -946,27 +972,23 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 														minWidth : 200
 													},
 													reference : 'cmbSuiState',
-													name : 'suiState'
+													name : 'w4FederalSuiState'
 												},
 												{
 													xtype : 'displayfield',
 													fieldLabel : 'Update Date',
 													maxWidth : 320,
-													name : 'w4FedUpdateDatetime'
+													name : 'w4FederalUpdateDatetime'
 												} ]
 									} ]
 						} ]
 					} ]
-				},
+				}]
+	},
 				{
 					xtype : 'tbspacer',
 					height : 1
-				},
-				{
-					xtype : 'form',
-					border : false,
-					reference : 'eorEmployeeDataNotes',
-					items : [ {
+				},{
 						xtype : 'panel',
 						title : 'Notes',
 						layout : {
@@ -976,6 +998,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 						items : [
 								{
 									xtype : 'grid',
+									reference : 'eorEmployeeDataNoteGrid',
+									modelName : 'CapsPay.model.common.Notes',
 									margin : '10 0 0 5',
 									width : '85%',
 									height : 100,
@@ -983,24 +1007,33 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 									autoScroll : true,
 									columns : [ {
 										text : 'Comment',
-										dataIndex : 'comment',
+										dataIndex : 'note',
 										flex : 1,
 										minWidth : 350
 									}, {
 										text : 'By',
-										dataIndex : 'by',
+										dataIndex : 'userId',
 										minWidth : 120
 									}, {
 										text : 'Date',
-										dataIndex : 'date',
+										dataIndex : 'updateDatetime',
 										minWidth : 120
 									} ],
 									bind : {
-										store : '{commentEmployeeDataList}'
+										store : '{eorEmployeeDataNoteList}'
 									},
 									flex : 1,
-									split : true
+									split : true,
+									listeners : {
+										itemclick : 'onEorEmployeeDataNoteSelection'
+									}
 								},
+								{
+									xtype : 'form',
+									border : false,
+									reference : 'eorEmployeeDataNoteForm',
+									url : 'noteController/saveOrUpdateNote',
+									items : [
 								{
 									xtype : 'fieldcontainer',
 									margin : '5 0 0 30',
@@ -1012,21 +1045,33 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 											{
 												xtype : 'button',
 												text : 'Add / Update',
-												handler : 'onAddUpdateBtnClick'// onSaveBtnClick
+												handler : 'onAddUpdateEorEmployeeDataNoteBtnClick'// onSaveBtnClick
 											},
 											{
 												xtype : 'button',
 												text : 'Clear',
 												margin : '0 0 0 10',
-												handler : 'onClearBtnClick'
+												handler : 'onClearEorEmployeeDataNoteBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Delete',
+												disabled : true,
+												reference : 'deleteEorEmployeeDataNote',
 												margin : '0 0 0 10',
-												handler : 'onDeleteBtnClick'
+												handler : 'onDeleteEorEmployeeDataNoteBtnClick'
 											} ]
-								},
+								},{
+										xtype : 'hiddenfield',
+										fieldLabel : 'Note Id',
+										name : 'textId',
+										width : '80%'
+									},{
+										xtype : 'hiddenfield',
+										fieldLabel : 'Update Count',
+										name : 'updateCount',
+										width : '80%'
+									},
 								{
 									xtype : 'customtextarea',
 									fieldLabel : 'Note',
@@ -1055,9 +1100,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 												fieldLabel : 'Update Date',
 												name : 'updateDatetime'
 											} ]
-								} ]
-					} ]
-				} ]
-	}
+								}]} ]
+					}
 	]
 });
