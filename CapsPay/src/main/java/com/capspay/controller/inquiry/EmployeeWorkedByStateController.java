@@ -25,10 +25,10 @@ public class EmployeeWorkedByStateController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/employeeWorkedByStateController/getEmployeeWorkedByStateList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<EmployeeWorkedByStateDto> getEmployeeWorkedByStateList(Integer eorEmployeeId, Integer officeId, String workState, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer allWorkDates, String workDateFrom, String workDateTo, String sortColumn, String sortOrder, Integer consolidateBy,
+	ResponseList<EmployeeWorkedByStateDto> getEmployeeWorkedByStateList(Integer eorEmployeeId, Integer officeId, String searchState, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer allWorkDates, String workDateFrom, String workDateTo, String sortColumn, String sortOrder, Integer consolidateBy,
 			Integer weekStartDay, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("EmployeeWorkedByStateController -> getEmployeeWorkedByStateList");
-		List<EmployeeWorkedByStateDto> employeeWorkedByStateDtoList = employeeWorkedByStateService.getEmployeeWorkedByStateList(eorEmployeeId, officeId, workState, allCheckDates, checkDateFrom, checkDateTo, allWorkDates, workDateFrom, workDateTo, sortColumn, sortOrder, consolidateBy, weekStartDay, startIndex, pageSize);
+		List<EmployeeWorkedByStateDto> employeeWorkedByStateDtoList = employeeWorkedByStateService.getEmployeeWorkedByStateList(eorEmployeeId, officeId, searchState, allCheckDates, checkDateFrom, checkDateTo, allWorkDates, workDateFrom, workDateTo, sortColumn, sortOrder, consolidateBy, weekStartDay, startIndex, pageSize);
 		EmployeeWorkedByStateDto employeeWorkedByStateDto = new EmployeeWorkedByStateDto();
 		employeeWorkedByStateDto = employeeWorkedByStateDtoList.get(employeeWorkedByStateDtoList.size() - 1);
 		employeeWorkedByStateDtoList.remove(employeeWorkedByStateDtoList.size() - 1);

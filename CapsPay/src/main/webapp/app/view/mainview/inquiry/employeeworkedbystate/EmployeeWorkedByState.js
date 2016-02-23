@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		    	            {
 		    		   columnWidth : 0.40,
 		    		   xtype : 'container',
+		    		   modelName :'CapsPay.model.inquiry.EmployeeWorkedByState',
 		    		   margin : '5 0 0 10',
 		    		   maxWidth : 400,
 		    		   layout : {
@@ -85,7 +86,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							//value:'___-__-____',
 							width : '100%',
 							maxWidth : 100,
-							name : '',
+							name : 'ssn',
 							plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
 							listeners : {
 								specialkey : 'onEnterKeyPressed'
@@ -145,7 +146,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						bind : {
 							store : '{OfficeComboList}'
 						},
-						name : 'officeId'
+						name : 'officeId',
+						listeners : {
+							select : 'onSelect'
+						}
 					},
 			        {
 						xtype : 'combo',
@@ -168,7 +172,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				                   '</div>',
 				                  '</tpl>'
 						),
-						name : 'state'
+						name : 'state',
+						listeners : {
+							select : 'onSelect'
+						}
 					},
 					{
 						xtype : 'radiogroup',
@@ -190,7 +197,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							name : 'showTotals',
 							inputValue : 'showWeeklyTotal',
 							margin : '0 0 0 10'
-						}]
+						}],
+						listeners : {
+							change : 'onSelect'
+						}
 					}]
 		    		  
 		    	   },
@@ -294,7 +304,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							format : Helper.getDefaultDateFormat(),
 							//value : new Date(),
 							reference : 'fromWorkStartDate',
-							name : 'fromWorkStartDate'
+							name : 'fromWorkStartDate',
+							listeners : {
+								specialkey : 'onEnterClick'
+							}
 						}, {
 							xtype : 'datefield',
 							bind:{
@@ -310,7 +323,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							//value : new Date(),
 							padding : '0 0 0 10',
 							reference : 'toWorkStartDate',
-							name : 'toWorkStartDate'
+							name : 'toWorkStartDate',
+							listeners : {
+								specialkey : 'onEnterClick'
+							}
 						} ]
 					},
 					{
@@ -374,7 +390,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							margin : '0 0 0 10',
 							name : 'endOfWeek',
 							inputValue : 'saturday'
-						}]
+						}],
+						listeners : {
+							change : 'onSelect'
+						}
 					}]
 		    		  
 		    	   }
@@ -396,6 +415,20 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		   			text : 'CSV',
 		   			listeners : {
 		   				click : 'onCSVBtnClick'
+		   			}
+		   		},
+		   			{
+						xtype : 'button',
+						text : 'Clear Filter',
+						cls : 'tbLblCls',
+						margin : '0 0 0 10',
+						iconCls : 'clearFilter-icon',
+						iconAlign : 'left',
+						scale : 'small',
+						disabled : true,
+						listeners : {
+							click : 'onClearFilterBtnClick'
+					
 		   			}
 		   		} ]
 		   		},  
@@ -525,11 +558,17 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		bind : {
 			store : '{employeeWorkedByStateList}'
 		},
+		listeners : {
+			itemdblclick : 'onRowDoubleClick'
+			
+		},
 		//flex : 1,
 		split : true
 	} ],
 	listeners : {
-		afterrender : 'onEmployeeWorkedByStateViewRender'
+		afterrender : 'onEmployeeWorkedByStateViewRender',
+		itemdblclick : 'onRowDoubleClick'
+		
 	}
 });
 
