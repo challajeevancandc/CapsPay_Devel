@@ -57,10 +57,8 @@ AS
                  + isnull(vacationhours, 0)
                  + isnull(personalhours, 0)
                  + isnull(sickhours, 0) AS totalhours,
-                  isnull(regularwages, 0)
+                 isnull(regularwages, 0)
                  + isnull(overtimewages, 0)
-                 + isnull(holidaywages, 0)
-                 + isnull(vacationwages, 0)
                  + isnull(personalwages, 0)
                  + isnull(sickwages, 0)
                  + isnull(othertaxablewages, 0)
@@ -182,4 +180,4 @@ AS
       END Catch
   END
 
-Go 
+Go
