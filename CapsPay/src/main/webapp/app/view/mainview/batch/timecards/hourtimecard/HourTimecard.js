@@ -66,13 +66,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											}
 										}, {
 											columnWidth : .25,
-											//width : 100,
 											xtype : 'textfield',
 											margin : '0 0 0 10',
 											reference : 'txtSSN',
 											width : '100%',
 											maxWidth : 100,
-											name : 'ssn',
+											name : '',
 											plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
 											listeners : {
 												specialkey : 'onEnterKeyPressed'
@@ -112,127 +111,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										name : 'eorEmployeeId'
 									}]
 						    		  
-						    	   }
-								        
-								        /*{
-									xtype : 'combogrid',
-									reference : 'eorEmployeeSearchList',
-									fieldLabel : 'Eor Employee Search',
-									emptyText : "Please enter SSN,Last Name,First Name",
-									labelWidth : 130,
-									width : 400,
-									valueField : 'lastName',
-									displayField : 'lastName',
-									pageSize : 25,
-									queryMode : 'remote',
-									triggerAction : 'all',
-									//store : Ext.create('Ext.data.Store'),
-									//eorEmpolyeeSearchList1
-								    listConfig: {
-								    	height: 200,
-										minWidth: 700,
-										columns : [ {
-											text : 'Last Name',
-											dataIndex : 'lastName',
-											minWidth : 150,
-											flex : 1
-										}, {
-											text : 'First Name',
-											dataIndex : 'firstName',
-											flex : 1,
-											minWidth : 150
-										}, {
-											text : 'SSN',
-											dataIndex : 'ssn',
-											flex : 1,
-											minWidth : 150
-										},  {
-											text : 'Employee Type',
-											dataIndex : 'employeeType',
-											flex : 1,
-											minWidth : 150
-										},  {
-											text : 'State',
-											dataIndex : 'state',
-											flex : 1,
-											minWidth : 150
-										},  {
-											text : 'Phone',
-											dataIndex : 'phone',
-											flex : 1,
-											minWidth : 150
-										} , {
-											text : 'Corporation',
-											dataIndex : 'corporation',
-											flex : 1,
-											minWidth : 150
-										}]
-								      ,
-										bind : {
-											store : '{eorEmpolyeeSearchList1}'
-										},
-										listeners : {
-											itemclick : 'onEmployeeSelect'
-										},
-										bbar: [{
-									        xtype: 'pagingtoolbar',
-									        bind : {
-									        	store: '{eorEmpolyeeSearchList1}' // same store GridPanel is using
-									        },
-									       // dock: 'bottom',
-									        displayInfo: true
-									    }]
-								       columns: [
-								           {
-								           header: 'Name',
-								           dataIndex: 'name'
-								           }
-								       ],bbar : Ext.create('Ext.PagingToolbar', {
-											store : Ext.create('Ext.data.Store'),
-											displayInfo : true,
-											displayMsg : 'Displaying {0} - {1} of {2}',
-											emptyMsg : "No data to display"
-										})
-								    },
-									reference : 'eorEmployeeSearchCombo'
-								}*/,{
+						    	   },{
 									xtype : 'label',
 									style : 'font-weight : bold;',
 									width : 400,
 									labelStyle : 'font-weight : bold;',
-//									text : 'Project: TEST  Batch: 199626',
 									reference : 'projectInfoLbl'
 								},'->',{
 									xtype : 'label',
 									style : 'font-weight : bold;',
 									labelStyle : 'font-weight : bold;',
-//									text : 'Last Computed By: kshahu  On: Tue Dec 15 16:24:51 GMT+530 2015',
 									reference : 'computedByInfoLbl'
 								}],
 								items : [
-								         /*{
-											xtype : 'fieldcontainer',
-											margin : '5 5 5 5',
-											layout : {
-												type : 'hbox'
-											},
-											items : [
-													{
-														xtype : 'label',
-														style : 'font-weight : bold;',
-														width : 400,
-														labelStyle : 'font-weight : bold;',
-														text : 'Project: TEST  Batch: 199626',
-														reference : 'projectInfoLbl'
-													},
-													{
-														xtype : 'label',
-														style : 'font-weight : bold;',
-														labelStyle : 'font-weight : bold;',
-														text : 'Last Computed By: kshahu  On: Tue Dec 15 16:24:51 GMT+530 2015',
-														reference : 'computedByInfoLbl'
-													} ]
-										},*/
 										{
 											xtype : 'fieldcontainer',
 											margin : '5 5 5 5',
@@ -247,16 +138,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											items : [
 													{
 														xtype : 'displayfield',
-														fieldLabel : 'EID',
+														fieldLabel : 'SSN',
 														width : 150,
-														value : '606019656',
 														name : 'ssn',
 														reference : 'ssnField'
 													},
 													{
 														xtype : 'displayfield',
 														fieldLabel : 'Last Name',
-														value : 'H',
 														width : 150,
 														name : 'lastName',
 														reference : 'lastNameField'
@@ -264,7 +153,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													{
 														xtype : 'displayfield',
 														fieldLabel : 'First Name',
-														value : 'AUDRA',
 														width : 150,
 														name : 'firstName',
 														reference : 'firstNameField'
@@ -272,7 +160,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													{
 														xtype : 'displayfield',
 														fieldLabel : 'Employee Type',
-														value : 'W2',
 														width : 150,
 														name : 'employeeType',
 														reference : 'employeeTypeField'
@@ -281,8 +168,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														xtype : 'displayfield',
 														fieldLabel : 'Address',
 														width : 300,
-														value : '7650 ISABEL DR COTATI CA 94931-4134',
-														//hidden : true,
 														name : 'fullAddress',
 														reference : 'addressField'
 													},
@@ -349,7 +234,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													labelSeparator : ''
 												},
 												items : [
-												  //hiddenfield is used to save or update
 												 {
 													xtype : 'hiddenfield',
 													value : 0,
@@ -968,17 +852,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														listConfig : {
 															minWidth : 300
 														},
-														valueField : 'workStatusId',
+														valueField : 'workStatus',
 														displayField : 'workStatus',
-														tpl: Ext.create('Ext.XTemplate',
+														/*tpl: Ext.create('Ext.XTemplate',
 												                  '<tpl for=".">',
 												                   '<div class="x-boundlist-item">',
 												                     '{workStatus} - {workStatusDescription}',
 												                   '</div>',
 												                  '</tpl>'
-														),
+														),*/
 														queryMode : 'local',
-														name : 'workStatusId'
+														name : 'workStatus'
 													},{
 														xtype : 'numberfield',
 														minValue : 0, //prevents negative numbers
@@ -1095,7 +979,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									text : 'CPJN',
 									dataIndex : 'productionJobNumberDescription',
 									align : 'center',
-									width : 125
+									width : 125,
+									renderer : function(value, metaData, record) {
+										var productionJobNumberDescription = record.get('productionJobNumberDescription');
+										return (productionJobNumberDescription == null || productionJobNumberDescription == ":") ? "" : productionJobNumberDescription;
+									}
 								},
 								{
 									text : 'Scale',

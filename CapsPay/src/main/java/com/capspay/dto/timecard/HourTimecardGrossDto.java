@@ -62,7 +62,7 @@ public class HourTimecardGrossDto implements Serializable {
 	private BigDecimal hourlyOTRate;
 	private Integer workZoneId;
 	private String workZone;
-	private Integer workStatusId;
+//	private Integer workStatusId;
 	private String workStatus;
 	private Integer isSickTimeAccrual;
 	private BigDecimal calculateRate;
@@ -538,13 +538,13 @@ public class HourTimecardGrossDto implements Serializable {
 		this.workZone = workZone;
 	}
 
-	public Integer getWorkStatusId() {
+	/*public Integer getWorkStatusId() {
 		return workStatusId;
 	}
 
 	public void setWorkStatusId(Integer workStatusId) {
 		this.workStatusId = workStatusId;
-	}
+	}*/
 
 	public String getWorkStatus() {
 		return workStatus;

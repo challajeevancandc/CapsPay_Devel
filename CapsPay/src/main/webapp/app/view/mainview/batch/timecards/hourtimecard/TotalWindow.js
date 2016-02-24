@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow', {
 	             'Ext.window.Window'],
 	modal : true,
 	autoShow : true,
-	width : 500,
+	width : 700,
 	height : 500,
 	closable : true,
 	title : 'Totals',

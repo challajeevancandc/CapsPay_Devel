@@ -104,7 +104,7 @@ public class HourTimecardDto implements Serializable {
 	private Integer workPeriodAnnual;
 	private Date updateDatetime;
 	private Integer workZoneId;
-	private Integer workStatusId;
+	private String workStatus;
 	private Integer deleted;
 	private Integer priorPeriodWorkDays;
 	private Integer isNoPension;
@@ -757,12 +757,12 @@ public class HourTimecardDto implements Serializable {
 		this.workZoneId = workZoneId;
 	}
 
-	public Integer getWorkStatusId() {
-		return workStatusId;
+	public String getWorkStatus() {
+		return workStatus;
 	}
 
-	public void setWorkStatusId(Integer workStatusId) {
-		this.workStatusId = workStatusId;
+	public void setWorkStatus(String workStatus) {
+		this.workStatus = workStatus;
 	}
 
 	public Integer getDeleted() {
