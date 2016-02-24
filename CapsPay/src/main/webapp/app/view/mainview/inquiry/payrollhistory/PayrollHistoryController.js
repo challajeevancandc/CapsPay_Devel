@@ -37,22 +37,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		}
 	},
 	
-	onW4InfoBtnClick : function(btn){
-		//Write code here for w4 info
-		var me = this;
-		var w4Window = Ext.create('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin');
-		var w4Record = Ext.create('Ext.data.Model',{});
-		Ext.apply(w4Record.data, me.employeePayrollHistoryResult.payrollHistoryW4Information);
-		w4Window.down('#w4InfoItemId').loadRecord(w4Record);
-	},
-	onEFTInfoBtnClick : function(btn){
-		//Write code here for EFT info
-		var me = this;
-		var eFTWindow =  Ext.create('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo');
-		var eftRecord = Ext.create('Ext.data.Model',{});
-		Ext.apply(eftRecord.data, me.employeePayrollHistoryResult.payrollHistoryEftInformation);
-		eFTWindow.down('#eftDetailItemId').loadRecord(eftRecord);
-	},
 	onClearBtnClick : function(btn){
 		//reset the north region form
 		this.lookupReference('northEmpSearchForm').reset();
@@ -159,7 +143,22 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 			}
 		});
 	},
-	
+	onW4InfoBtnClick : function(btn){
+		//Write code here for w4 info
+		var me = this;
+		var w4Window = Ext.create('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin');
+		var w4Record = Ext.create('Ext.data.Model',{});
+		Ext.apply(w4Record.data, me.employeePayrollHistoryResult.payrollHistoryW4Information);
+		w4Window.down('#w4InfoItemId').loadRecord(w4Record);
+	},
+	onEFTInfoBtnClick : function(btn){
+		//Write code here for EFT info
+		var me = this;
+		var eFTWindow =  Ext.create('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo');
+		var eftRecord = Ext.create('Ext.data.Model',{});
+		Ext.apply(eftRecord.data, me.employeePayrollHistoryResult.payrollHistoryEftInformation);
+		eFTWindow.down('#eftDetailItemId').loadRecord(eftRecord);
+	},
 	onEnterKeyPressed : function(field, e) {
 		var me = this;
 		if (e.getKey() == e.ENTER) {

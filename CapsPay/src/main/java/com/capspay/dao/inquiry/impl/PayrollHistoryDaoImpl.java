@@ -63,9 +63,9 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 	}
 
 	@Override
-	public PayrollHistoryEftInformationDto getPayrollHistoryEtfInformationDetails(Integer eorEmployeeId) {
+	public List<PayrollHistoryEftInformationDto> getPayrollHistoryEtfInformationDetails(Integer eorEmployeeId) {
 		logger.info("PayrollHistoryDaoImpl -> getPayrollHistoryEtfInformationDetails");
-		return sessionTempplate.selectOne("payrollHistorySqlMap.getPayrollHistoryEtfInformationDetails", eorEmployeeId);
+		return sessionTempplate.selectList("payrollHistorySqlMap.getPayrollHistoryEtfInformationDetails", eorEmployeeId);
 	}
 
 	@Override
