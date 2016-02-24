@@ -34,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -105,6 +106,19 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 		return reportParamDtoList;
+	}
+	
+	@Override
+	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue) throws Exception {
+		logger.info("SubmitReportServiceImpl -> populateReportParamCombo");
+		List<ParamsComboDto> paramsComboDtoList = new ArrayList<ParamsComboDto>();
+		try {
+			paramsComboDtoList = this.submitReportDao.populateReportParamCombo( sourceTable,  sourceDisplayValue,  sourceReportValue,  sourceSql,  filter,  searchValue);
+		} catch (BeansException e) {
+			e.printStackTrace();
+			throw e;
+		}
+		return paramsComboDtoList;
 	}
 
 	

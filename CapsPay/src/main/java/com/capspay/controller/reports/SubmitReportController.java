@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.service.reports.SubmitReportService;
 
@@ -43,6 +44,14 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> getSubmitReportComboList");
 		List<ReportComboDto> reportComboDtos = this.submitReportService.getSubmitReportComboList();
 		return reportComboDtos;
+	}
+	
+	@RequestMapping(value = "/submitReportController/populateReportParamCombo", method = RequestMethod.GET)
+	@ResponseBody
+	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue) throws Exception {
+		logger.info("SubmitReportController -> populateReportParamCombo");
+		List<ParamsComboDto> paramsComboDtos = this.submitReportService.populateReportParamCombo( sourceTable,  sourceDisplayValue,  sourceReportValue,  sourceSql,  filter,  searchValue);
+		return paramsComboDtos;
 	}
 	
 	/**

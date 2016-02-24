@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
 
@@ -65,6 +66,43 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		}
 		return reportParamsList;
 	}
+	
+	@Override
+	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue) {
+		List<ParamsComboDto> paramsComboDtos = new ArrayList<ParamsComboDto>();
+		if(sourceSql == null || sourceSql.trim().isEmpty()) {
+			String[] displayCols = sourceDisplayValue.split(",");
+			StringBuffer sourceDisplayValueParam = new StringBuffer(" coalesce(t1.").append(displayCols[0]).append(",'') ");
+			StringBuffer searchValueParam = new StringBuffer("AND ( t1.").append(displayCols[0]).append(" LIKE '%").append(searchValue).append("%' ");
+			StringBuffer orderBy = new StringBuffer(" t1.").append(displayCols[0]);
+
+			if(displayCols.length > 1 ){
+				sourceDisplayValueParam.insert(0,"CONCAT(");
+				for(int i = 1; i < displayCols.length; i++){
+					sourceDisplayValueParam.append(", ' - ', coalesce(t1.").append(displayCols[i]).append(",'') ");
+					searchValueParam.append(" OR t1.").append(displayCols[i]).append(" LIKE '%").append(searchValue).append("%' ");
+					orderBy.append(", t1.").append(displayCols[i]);
+				}
+				sourceDisplayValueParam.append(" ) ");
+			}
+			searchValueParam.append(" ) ");
+			Map<String,Object> params = new HashMap<String,Object>();
+			params.put("sourceReportValue" , sourceReportValue);
+			params.put("sourceDisplayValue", sourceDisplayValueParam);
+			params.put("searchValue", searchValueParam);
+			params.put("orderBy", sourceDisplayValueParam);
+			params.put("sourceTable" , "CapsPay."+ sourceTable);
+			paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlData", params);
+		} else {
+			ReportParamsDto params = new ReportParamsDto();
+			params.setSourceSql(sourceSql);
+			paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceSqlData", params);
+		}
+		
+		return paramsComboDtos;
+	}
+	
+	
 	
 	@Override
 	public ReportComboDto getReportById(int reportId) {
@@ -154,5 +192,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	
 
 }
