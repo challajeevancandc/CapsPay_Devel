@@ -176,8 +176,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 				    	// pass parent controller to pop up window
 						hourCardEmployeeSearchViewController.parentViewController = me;
 					},
+					
+					enableDisableFields : function(isDisabled) {
+						var me = this;
+					},
+					
 					initViewModel : function(viewModel) {
 						var me = this;
+						
+						
+						//initially disable all fields in timecardheader
 						//var consecutiveDayColumns = true;
 						
 						/***Time Card Grid default column setting Start***/

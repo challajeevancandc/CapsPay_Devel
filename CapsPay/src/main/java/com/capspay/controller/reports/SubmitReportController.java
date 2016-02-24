@@ -45,15 +45,6 @@ public class SubmitReportController extends ErrorHandlingController {
 		return reportComboDtos;
 	}
 	
-	@RequestMapping(value = "/submitReportController/getSubmitReportComboList1", method = RequestMethod.GET)
-	@ResponseBody
-	public List<ReportComboDto> getSubmitReportComboList1() throws Exception {
-		logger.info("SubmitReportController -> getSubmitReportComboList1");
-		List<ReportComboDto> reportComboDtos = this.submitReportService.getSubmitReportComboList1();
-		return reportComboDtos;
-	}
-	
-
 	/**
 	 * Get report params list based upon reportCode  (in submit reports page of reports)
 	 * section
@@ -69,14 +60,6 @@ public class SubmitReportController extends ErrorHandlingController {
 		return ReportParamsDtos;
 	}
 	
-	@RequestMapping(value = "/submitReportController/getSubmitReportParams1", method = RequestMethod.GET)
-	@ResponseBody
-	public List<ReportParamsDto> getSubmitReportParams1(String reportCode) throws Exception {
-		logger.info("submitReportController -> getSubmitReportParams1");
-		List<ReportParamsDto> ReportParamsDtos = this.submitReportService.getSubmitReportParams1(reportCode);
-		return ReportParamsDtos;
-	}
-
 	public void setSubmitReportService(SubmitReportService submitReportService) {
 		this.submitReportService = submitReportService;
 	}

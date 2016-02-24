@@ -55,4 +55,57 @@
     <select id="getClientDiskReport" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ReportComboDto">
 		EXEC usp_getclientdiskreport #{reportId}, #{invoiceNum}, #{eorId};
 	</select>
+	
+	<!-- Submit reports query-->
+	<select id="getSubmitReportComboList"  resultType="com.capspay.dto.combo.ReportComboDto">		
+		 SELECT t1.report_id AS reportId ,
+		        t1.report_code AS reportCode ,
+		        t1.report_name AS reportName ,
+		        t1.is_usercol AS isUserColumn ,
+		        t1.is_kodak_report AS isKodakReport ,
+		        t1.export_dir AS exportDirectory ,
+		        t1.is_exportpdf AS isExportPdf ,
+		        t1.is_crystal AS isCrystal ,
+		        t1.file_name AS fileName ,
+		        t1.report_formats AS reportFormats ,
+		        t1.sproc AS storeProcedureName ,
+		        t1.is_deleted AS deleted ,
+		        COALESCE(t1.update_count, 0) AS updateCount ,
+		        COALESCE(t1.updated_by, '') AS updateUser ,
+		        COALESCE(t1.updated_on, GETDATE()) AS updateDatetime ,
+		        t2.user_id AS updateUserId
+		 FROM   CapsPay.Rp_Report t1 WITH ( NOLOCK )
+		        LEFT JOIN CapsPay.Sys_Security_User t2 WITH ( NOLOCK ) ON t2.security_user_id = t1.updated_by
+		 WHERE  t1.is_deleted = 0
+		 ORDER BY t1.report_name;
+    </select>
+    
+    <select id="getSubmitReportParams" parameterType="java.lang.String" resultType="com.capspay.dto.reports.ReportParamsDto">		
+		SELECT  r.report_code AS reportCode ,
+		        r.report_name AS reportName ,
+		        rp.param_id AS parameterId ,
+		        rp.display_order AS displayOrder ,
+		        p.param_name AS parameterName ,
+		        p.param_type AS parameterType ,
+		        COALESCE(rp.param_prompt, p.param_prompt) AS parameterPrompt ,
+		        COALESCE(rp.source_sql, p.source_sql) AS sourceSql ,
+		        p.source_table AS sourceTable ,
+		        p.source_display_value AS sourceDisplayValue ,
+		        p.source_report_value AS sourceReportValue ,
+		        p.filter AS filter ,
+		        p.param_dependent AS parameterDependency ,
+		        p.is_fixed_dependent AS isFixedDependent ,
+		        COALESCE(rp.Is_Ignore_If_Empty, p.Is_Ignore_If_Empty) AS isIgnoreIfEmpty ,
+		        COALESCE(rp.default_sql, p.default_sql) AS defaultSql
+		FROM    Capspay.rp_report_param rp WITH ( NOLOCK )
+		        INNER JOIN Capspay.rp_param p WITH ( NOLOCK ) ON rp.param_id = p.Param_Id AND p.is_deleted = 0
+		        INNER JOIN Capspay.rp_report r WITH ( NOLOCK ) ON rp.report_id = r.Report_Id AND r.is_deleted = 0
+		WHERE   r.report_code = #{reportCode}
+		        AND rp.is_deleted = 0
+		ORDER BY r.report_code ,
+		        rp.display_order
+		        OFFSET 0 ROWS FETCH NEXT 800 ROWS ONLY;
+    </select>
+	<!-- End of submit report --> 
+	
 </mapper>

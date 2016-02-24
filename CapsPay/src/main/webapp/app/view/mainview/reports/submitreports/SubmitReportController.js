@@ -4,36 +4,26 @@
  * @author kshahu
  */
 
-Ext
-		.define(
-				'CapsPay.view.mainview.reports.submitreports.SubmitReportController',
-				{
+Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController', {
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.main-reports-submitreport-viewctrl',
 					requires : [ 'CapsPay.model.reports.ReportParams' ],
+					
 					onReportComboSelect : function(cmb, record, eOpts) {
 						// write code here after report combo select
-						this.lookupReference('fieldSetReportParameters')
-								.removeAll(true);
+						this.lookupReference('fieldSetReportParameters').removeAll(true);
 						// clearing all reference holder of child items of this
 						// container
-						this.lookupReference('fieldSetReportParameters')
-								.clearReferences();
-
+						this.lookupReference('fieldSetReportParameters').clearReferences();
 						// get report params based upon report code
 						this.getReportParams(record.get('reportCode'));
 					},
+					
 					getReportParams : function(reportCode) {
 						var me = this;
 						// get the params list based upon report code
-						var rptParamsStore = Helper
-								.getStoreObject(
-										'submitReportController/getSubmitReportParams1',
-										'CapsPay.model.reports.ReportParams', {
-											reportCode : reportCode
-										}, false);
-						rptParamsStore.load(function(records, operation,
-								success) {
+						var rptParamsStore = Helper.getStoreObject('submitReportController/getSubmitReportParams','CapsPay.model.reports.ReportParams', { reportCode : reportCode }, false);
+						rptParamsStore.load(function(records, operation, success) {
 							if (success) {
 								var paramsList = records;
 								me.buildReportParamsUI(paramsList);
@@ -41,20 +31,17 @@ Ext
 						});
 
 					},
+					
 					buildReportParamsUI : function(paramsList) {
-						var selectedReport = this.lookupReference(
-								'cmbReportList').getSelection();
-						var reportParamsFieldSet = this
-								.lookupReference('fieldSetReportParameters');
-
+						var selectedReport = this.lookupReference('cmbReportList').getSelection();
+						var reportParamsFieldSet = this.lookupReference('fieldSetReportParameters');
 						for (var i = 0; i < paramsList.length; i++) {
 							var parameterType = paramsList[i].get('parameterType');
 							var fields = null;
 							switch (parameterType) {
 							case 'LOOKUPRANGE':
 							case 'LOOKUPRANGEV':
-								fields = this
-										.createRangeCombo(paramsList[i], i);
+								fields = this.createRangeCombo(paramsList[i], i);
 								break;
 							/*
 							 * case 'LOOKUPRANGEV': fields =
@@ -83,8 +70,7 @@ Ext
 										paramsList[i], i);
 								break;
 							case 'SEARCHRANGE':
-								fields = this.createTextFieldRange(
-										paramsList[i], i);
+								fields = this.createTextFieldRange(paramsList[i], i);
 								break;
 							default:
 								console.log('REPORT PARAMETER NOT FOUND!');
@@ -151,23 +137,18 @@ Ext
 						this.buildDependencies();
 					},
 					createRangeCombo : function(record, i, defaultValues) {
-						var lookupRangeCmb = Ext
-								.create(
-										'Ext.container.Container',
-										{
+						var lookupRangeCmb = Ext.create('Ext.container.Container', {
 											layout : {
 												type : 'column',
 												pack : 'start'
 											},
-
 											items : [
 													{
 														columnWidth : 0.25,
 														maxWidth : 150,
 														xtype : 'displayfield',
 														labelSeparator : '',
-														fieldLabel : record
-																.get('parameterPrompt')
+														fieldLabel : record.get('parameterPrompt')
 													},
 													{
 														columnWidth : 0.10,
@@ -176,12 +157,9 @@ Ext
 														margin : '0 0 0 20',
 														inputValue : 1,
 														uncheckedValue : 0,
-														checked : defaultValues == null ? false
-																: true,
-														reference : 'cbRange'
-																+ i,
-														itemId : 'cbRange'
-																	+ i,
+														checked : defaultValues == null ? false: true,
+														reference : 'cbRange'+ i,
+														itemId : 'cbRange'+ i,
 														listeners : {
 															change : 'onLookupRangeComboCheckBoxClick'
 														}
@@ -202,11 +180,8 @@ Ext
 															displayField : 'value',
 															queryMode : 'local',
 															multiSelect : true,
-															store : this
-																	.populateStore(record),
-
-															reference : 'fromRange'
-																	+ i
+															store : this.populateStore(record),
+															reference : 'fromRange'+ i
 														/*
 														 * , store : { fields :
 														 * [{name : 'id'},{name :
@@ -257,24 +232,20 @@ Ext
 															valueField : 'id',
 															displayField : 'value',
 															queryMode : 'local',
-															store : this
-																	.populateStore(record),
-															reference : 'toRange'
-																	+ i
+															store : this.populateStore(record),
+															reference : 'toRange'+ i
 														} ]
 
 													} ]
 										});
-if(defaultValues == null){
-	Ext.ComponentQuery.query('#cbRange'+i)[0].setValue(false);
-}
+						if(defaultValues == null){
+							Ext.ComponentQuery.query('#cbRange'+i)[0].setValue(false);
+						}
 						return lookupRangeCmb;
 					},
-					onLookupRangeComboCheckBoxClick : function(field, newValue,
-							oldValue, eOpts) {
+					onLookupRangeComboCheckBoxClick : function(field, newValue, oldValue, eOpts) {
 						var currentChkBoxRef = field.getReference();
-						if (currentChkBoxRef != undefined
-								&& currentChkBoxRef != null) {
+						if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
 							var num = currentChkBoxRef.replace('cbRange', '');
 							var fromRange = 'fromRange' + num;
 							var toRange = 'toRange' + num;
@@ -337,8 +308,7 @@ if(defaultValues == null){
 					onLookupComboCheckBoxClick : function(field, newValue,
 							oldValue, eOpts) {
 						var currentChkBoxRef = field.getReference();
-						if (currentChkBoxRef != undefined
-								&& currentChkBoxRef != null) {
+						if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
 							var num = currentChkBoxRef.replace('cbLookup', '');
 							var cmbLookup = 'cmbLookup' + num;
 							if (field.getValue()) {
@@ -355,10 +325,7 @@ if(defaultValues == null){
 						defaultValues.fromDate = new Date();
 						var cbReference = 'cbdateRange' + i;
 						var dateRange = // Ext.create('Ext.form.FieldSet',{
-						Ext
-								.create(
-										'Ext.container.Container',
-										{
+						Ext.create('Ext.container.Container', {
 											layout : {
 												type : 'column',
 												pack : 'start'
@@ -369,8 +336,7 @@ if(defaultValues == null){
 														maxWidth : 150,
 														xtype : 'displayfield',
 														labelSeparator : '',
-														fieldLabel : record
-																.get('parameterPrompt')
+														fieldLabel : record.get('parameterPrompt')
 													},
 													{
 														columnWidth : 0.10,
@@ -379,8 +345,7 @@ if(defaultValues == null){
 														margin : '0 0 0 20',
 														inputValue : 1,
 														uncheckedValue : 0,
-														checked : defaultValues.toDate == null ? false
-																: true,
+														checked : defaultValues.toDate == null ? false : true,
 														reference : cbReference,
 														listeners : {
 															change : 'onDateRangeCheckBoxClick'
@@ -399,11 +364,8 @@ if(defaultValues == null){
 															margin : '0 0 0 20',
 															maxWidth : 100,
 															format : 'm/d/Y',
-															value : defaultValues.fromDate == null ? new Date()
-																	: new Date(
-																			defaultValues.fromDate),
-															reference : 'fromDate'
-																	+ i
+															value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
+															reference : 'fromDate'+ i
 														} ]
 													},
 													{
@@ -419,11 +381,8 @@ if(defaultValues == null){
 															margin : '0 0 0 20',
 															maxWidth : 100,
 															format : 'm/d/Y',
-															value : defaultValues.toDate == null ? new Date()
-																	: new Date(
-																			defaultValues.toDate),
-															reference : 'toDate'
-																	+ i
+															value : defaultValues.toDate == null ? new Date(): new Date(defaultValues.toDate),
+															reference : 'toDate'+ i
 														} ]
 
 													} ]
@@ -435,10 +394,8 @@ if(defaultValues == null){
 					onDateRangeCheckBoxClick : function(field, newValue,
 							oldValue, eOpts) {
 						var currentChkBoxRef = field.getReference();
-						if (currentChkBoxRef != undefined
-								&& currentChkBoxRef != null) {
-							var num = currentChkBoxRef.replace('cbdateRange',
-									'');
+						if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
+							var num = currentChkBoxRef.replace('cbdateRange','');
 							var fromDateRef = 'fromDate' + num;
 							var toDateRef = 'toDate' + num;
 							if (field.getValue()) {
@@ -464,54 +421,37 @@ if(defaultValues == null){
 						this.requestRadioGroupItems(record, 'rdGrp' + i);
 						return radioGrp;
 					},
-					requestRadioGroupItems : function(record,
-							radioGroupReference) {
+					requestRadioGroupItems : function(record, radioGroupReference) {
 						var me = this;
-						var store = Helper
-								.getStoreObject(
-										'submitReportController/populateReportParamCombo',
-										'CapsPay.model.reports.ReportParams',
+						var store = Helper.getStoreObject('submitReportController/populateReportParamCombo','CapsPay.model.reports.ReportParams',
 										{
-											sourceTable : record
-													.get('sourceTable'),
-											sourceDisplayValue : record
-													.get('sourceDisplayValue'),
-											sourceReportValue : record
-													.get('sourceReportValue'),
+											sourceTable : record.get('sourceTable'),
+											sourceDisplayValue : record.get('sourceDisplayValue'),
+											sourceReportValue : record.get('sourceReportValue'),
 											sourceSql : record.get('sourceSql'),
 											filter : record.get('filter'),
 											searchValue : ''
 										}, false);
 
-						store
-								.load(function(records, operation, success) {
+						store.load(function(records, operation, success) {
 									if (success) {
 										var radiogrpItems = [];
 										for (var i = 0; i < records.length; i++) {
-											radiogrpItems
-													.push({
+											radiogrpItems.push({
 														// xtype :'radio',
 														margin : '0 0 0 20',
-														name : record
-																.get('parameterName'),
-														boxLabel : records[i]
-																.get('sourceDisplayValue'),
-														inputValue : records[i]
-																.get('sourceReportValue') == 'true' ? 1
-																: 1,
+														name : record.get('parameterName'),
+														boxLabel : records[i].get('sourceDisplayValue'),
+														inputValue : records[i].get('sourceReportValue') == 'true' ? 1 : 1,
 														uncheckedValue : 0,
-														checked : records[i]
-																.get('sourceReportValue') == 'true' ? true
-																: false
+														checked : records[i].get('sourceReportValue') == 'true' ? true : false
 
 													});
 										}
 										if (radiogrpItems.length > 0) {
 											// Adding the radio buttons into
 											// radio group
-											this.lookupReference(
-													radioGroupReference).add(
-													radiogrpItems);
+											this.lookupReference(radioGroupReference).add(radiogrpItems);
 										}
 									} else {
 										radiogrpItems = [ {
@@ -529,8 +469,7 @@ if(defaultValues == null){
 											uncheckedValue : 0,
 											checked : false
 										} ];
-										me.lookupReference(radioGroupReference)
-												.add(radiogrpItems);
+										me.lookupReference(radioGroupReference).add(radiogrpItems);
 									}
 								});
 					},
@@ -538,10 +477,7 @@ if(defaultValues == null){
 					createGenericTextField : function(record, i, defaultValues) {
 						defaultValues = null;
 						// var cbGenericTextFieldRef = 'cbGenericTextField' + i;
-						var genericTextField = Ext
-								.create(
-										'Ext.container.Container',
-										{
+						var genericTextField = Ext.create('Ext.container.Container', {
 											layout : {
 												type : 'column',
 												pack : 'start'
@@ -552,8 +488,7 @@ if(defaultValues == null){
 														maxWidth : 150,
 														xtype : 'displayfield',
 														labelSeparator : '',
-														fieldLabel : record
-																.get('parameterType')
+														fieldLabel : record.get('parameterType')
 													},
 													{
 														columnWidth : 0.10,
@@ -562,10 +497,8 @@ if(defaultValues == null){
 														margin : '0 0 0 20',
 														inputValue : 1,
 														uncheckedValue : 0,
-														checked : defaultValues == null ? false
-																: true,
-														reference : 'cbGenericTextField'
-																+ i,
+														checked : defaultValues == null ? false	: true,
+														reference : 'cbGenericTextField' + i,
 														listeners : {
 															change : 'onGenericTextCheckBoxClick'
 														}
@@ -581,10 +514,8 @@ if(defaultValues == null){
 														items : [ {
 															xtype : 'textfield',
 															margin : '0 0 0 20',
-															value : defaultValues == null ? ''
-																	: defaultValues,
-															reference : 'txtGeneric'
-																	+ i // ,
+															value : defaultValues == null ? '' : defaultValues,
+															reference : 'txtGeneric' + i // ,
 														// disabled:
 														// '{!(cbGenericTextField'+i+').checked}'
 														} ]
@@ -597,10 +528,8 @@ if(defaultValues == null){
 					onGenericTextCheckBoxClick : function(field, newValue,
 							oldValue, eOpts) {
 						var currentChkBoxRef = field.getReference();
-						if (currentChkBoxRef != undefined
-								&& currentChkBoxRef != null) {
-							var num = currentChkBoxRef.replace(
-									'cbGenericTextField', '');
+						if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
+							var num = currentChkBoxRef.replace('cbGenericTextField', '');
 							var txtGeneric = 'txtGeneric' + num;
 							if (field.getValue()) {
 								this.lookupReference(txtGeneric).enable();
@@ -614,10 +543,7 @@ if(defaultValues == null){
 						defaultValues = {};
 						defaultValues.to = null;
 						defaultValues.from = null;
-						var genericTextFieldRange = Ext
-								.create(
-										'Ext.container.Container',
-										{
+						var genericTextFieldRange = Ext.create('Ext.container.Container', {
 											layout : {
 												type : 'column',
 												pack : 'start'
@@ -628,8 +554,7 @@ if(defaultValues == null){
 														maxWidth : 150,
 														xtype : 'displayfield',
 														labelSeparator : '',
-														fieldLabel : record
-																.get('parameterType')
+														fieldLabel : record.get('parameterPrompt')
 													},
 													{
 														columnWidth : 0.10,
@@ -638,10 +563,8 @@ if(defaultValues == null){
 														margin : '0 0 0 20',
 														inputValue : 1,
 														uncheckedValue : 0,
-														checked : defaultValues.to == null ? false
-																: true,
-														reference : 'cbTextFieldRange'
-																+ i,
+														checked : defaultValues.to == null ? false : true,
+														reference : 'cbTextFieldRange' + i,
 														listeners : {
 															change : 'onGenericTextFieldRangeCheckBoxClick'
 														}
@@ -657,10 +580,8 @@ if(defaultValues == null){
 														items : [ {
 															xtype : 'textfield',
 															margin : '0 0 0 20',
-															value : defaultValues.from == null ? ''
-																	: defaultValues.from,
-															reference : 'searchFrom'
-																	+ i
+															value : defaultValues.from == null ? ''	: defaultValues.from,
+															reference : 'searchFrom'+ i
 														} ]
 
 													},
@@ -675,10 +596,8 @@ if(defaultValues == null){
 														items : [ {
 															xtype : 'textfield',
 															margin : '0 0 0 20',
-															value : defaultValues.to == null ? ''
-																	: defaultValues.to,
-															reference : 'searchTo'
-																	+ i
+															value : defaultValues.to == null ? '' : defaultValues.to,
+															reference : 'searchTo' + i
 														} ]
 
 													} ]
@@ -689,10 +608,8 @@ if(defaultValues == null){
 					onGenericTextFieldRangeCheckBoxClick : function(field,
 							newValue, oldValue, eOpts) {
 						var currentChkBoxRef = field.getReference();
-						if (currentChkBoxRef != undefined
-								&& currentChkBoxRef != null) {
-							var num = currentChkBoxRef.replace(
-									'cbTextFieldRange', '');
+						if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
+							var num = currentChkBoxRef.replace('cbTextFieldRange', '');
 							var searchFrom = 'searchFrom' + num;
 							var searchTo = 'searchTo' + num;
 							if (field.getValue()) {
@@ -705,17 +622,11 @@ if(defaultValues == null){
 						}
 					},
 					populateStore : function(record) {
-						var store = Helper
-								.getStoreObject(
-										'submitReportController/populateReportParamCombo',
-										'CapsPay.model.reports.ReportParams',
+						var store = Helper.getStoreObject('submitReportController/populateReportParamCombo','CapsPay.model.reports.ReportParams',
 										{
-											sourceTable : record
-													.get('sourceTable'),
-											sourceDisplayValue : record
-													.get('sourceDisplayValue'),
-											sourceReportValue : record
-													.get('sourceReportValue'),
+											sourceTable : record.get('sourceTable'),
+											sourceDisplayValue : record.get('sourceDisplayValue'),
+											sourceReportValue : record.get('sourceReportValue'),
 											sourceSql : record.get('sourceSql'),
 											filter : record.get('filter'),
 											searchValue : ''

@@ -49,7 +49,7 @@ Ext.define('CapsPay.model.reports.ReportParams', {
 		name : 'isFixedDependent',
 		type : 'int'
 	}, {
-		name : 'ignoreIfEmpty',
+		name : 'isIgnoreIfEmpty',
 		type : 'int'
 	}, {
 		name : 'defaultSql',
