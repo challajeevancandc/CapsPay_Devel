@@ -1,0 +1,16 @@
+package com.capspay.service.timecard;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import com.capspay.dto.timecard.ExpenseDto;
+
+public interface ExpenseService {
+	
+	public ExpenseDto saveOrUpdateExpense(ExpenseDto expenseDto) throws Exception;
+
+	public List<ExpenseDto> getTimecardExpenseList(Long timecardHeaderId, Integer isOtherExpenseOnly) throws Exception;
+
+	public BigDecimal getContractExpenseScaleRate(Integer contractId,Integer expenseDefinitionId) throws Exception;
+	
+}

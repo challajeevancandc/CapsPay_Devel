@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.system.ExpenseDefinitionDao;
 import com.capspay.dto.system.ExpenseDefinitionDto;
 import com.capspay.dto.system.ExpenseScaleRateDto;
+import com.capspay.dto.timecard.TimecardExpenseComboDto;
 import com.capspay.model.system.ExpenseDefinition;
 import com.capspay.model.system.ExpenseScaleRate;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -113,6 +114,17 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 		logger.info("ExpenseDefinitionServiceImpl -> getExpenseDefinitionComboList");
 		try {
 			return expenseDefinitionDao.getExpenseDefinitionComboList();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<TimecardExpenseComboDto> getExpenseDefinitionComboListForTimecard(Integer isOtherExpenseOnly) throws Exception {
+		logger.info("ExpenseDefinitionServiceImpl -> getExpenseDefinitionComboListForTimecard");
+		try {
+			return expenseDefinitionDao.getExpenseDefinitionComboListForTimecard(isOtherExpenseOnly);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

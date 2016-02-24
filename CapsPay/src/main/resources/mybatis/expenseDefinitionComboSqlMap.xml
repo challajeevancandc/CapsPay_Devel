@@ -12,4 +12,35 @@
 		ORDER BY t1.expense_name,
 				 t1.expense_code; 
     </select>
+     <select id="getOtherExpenseDefinitionComboListForTimecard" resultType="com.capspay.dto.timecard.TimecardExpenseComboDto">
+		 SELECT t1.expense_definition_id AS expenseDefinitionId ,
+		        t1.expense_name AS expenseName ,
+		        t1.expense_code AS expenseCode ,
+		        t1.is_deleted AS deleted ,
+		        t1.update_count AS updateCount ,
+		        t1.updated_by AS updateUser ,
+		        t2.is_show_location AS isShowLocation
+		 FROM   CapsPay.As_Expense_Definition t1 WITH ( NOLOCK )
+		        INNER JOIN CapsPay.Pr_Pay_Type t2 WITH ( NOLOCK ) ON t2.pay_type = t1.am_pay_code
+		 WHERE  t1.Is_Deleted = 0
+		        AND t2.Is_Deleted = 0
+			   AND t1.expense_code NOT IN ( 'MIL', 'CAR', 'WARD', 'PROP' )
+		 ORDER BY t1.expense_name ,
+		        t1.expense_code;
+    </select>
+     <select id="getExpenseDefinitionComboListForTimecard" resultType="com.capspay.dto.timecard.TimecardExpenseComboDto">
+		SELECT t1.expense_definition_id AS expenseDefinitionId ,
+		        t1.expense_name AS expenseName ,
+		        t1.expense_code AS expenseCode ,
+		        t1.is_deleted AS deleted ,
+		        t1.update_count AS updateCount ,
+		        t1.updated_by AS updateUser ,
+		        t2.is_show_location AS isShowLocation
+		 FROM   CapsPay.As_Expense_Definition t1 WITH ( NOLOCK )
+		        INNER JOIN CapsPay.Pr_Pay_Type t2 WITH ( NOLOCK ) ON t2.pay_type = t1.am_pay_code
+		 WHERE  t1.Is_Deleted = 0
+		        AND t2.Is_Deleted = 0
+		 ORDER BY t1.expense_name ,
+		        t1.expense_code;
+    </select>
 </mapper>

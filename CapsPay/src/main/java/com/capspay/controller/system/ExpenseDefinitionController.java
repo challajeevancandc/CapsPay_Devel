@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.ExpenseDefinitionDto;
+import com.capspay.dto.timecard.TimecardExpenseComboDto;
 import com.capspay.service.system.ExpenseDefinitionService;
 
 /**
@@ -48,6 +49,13 @@ public class ExpenseDefinitionController extends ErrorHandlingController {
 	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() throws Exception {
 		logger.info("ExpenseDefinitionController -> getExpenseDefinitionComboList");
 		return expenseDefinitionService.getExpenseDefinitionComboList();
+	}
+	
+	@RequestMapping(value = "/expenseDefinitionController/getExpenseDefinitionComboListForTimecard", method = RequestMethod.GET)
+	@ResponseBody
+	public List<TimecardExpenseComboDto> getExpenseDefinitionComboListForTimecard(Integer isOtherExpenseOnly) throws Exception {
+		logger.info("ExpenseDefinitionController -> getExpenseDefinitionComboListForTimecard");
+		return expenseDefinitionService.getExpenseDefinitionComboListForTimecard(isOtherExpenseOnly);
 	}
 
 	public void setExpenseDefinitionService(ExpenseDefinitionService expenseDefinitionService) {

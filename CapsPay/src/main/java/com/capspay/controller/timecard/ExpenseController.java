@@ -1,0 +1,68 @@
+package com.capspay.controller.timecard;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.timecard.ExpenseDto;
+import com.capspay.service.timecard.ExpenseService;
+
+@RestController
+public class ExpenseController extends ErrorHandlingController  {
+	
+	private static final Logger logger = LoggerFactory.getLogger(ExpenseController.class);
+
+	@Autowired
+	ExpenseService expenseService;
+
+	@RequestMapping(value = "/expenseController/getTimecardExpenseList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ExpenseDto> getTimecardExpenseList( Long timecardHeaderId, Integer isOtherExpenseOnly) throws Exception {
+		logger.info("ExpenseController -> getTimecardExpenseList");
+		List<ExpenseDto> expenseDtoList = new ArrayList<ExpenseDto>();
+		try {
+			expenseDtoList = expenseService.getTimecardExpenseList(timecardHeaderId, isOtherExpenseOnly);
+			return expenseDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/expenseController/getContractExpenseScaleRate", method = RequestMethod.GET)
+	public @ResponseBody
+	BigDecimal getContractExpenseScaleRate( Integer contractId, Integer expenseDefinitionId) throws Exception {
+		logger.info("ExpenseController -> getContractExpenseScaleRate");
+		try {
+			return expenseService.getContractExpenseScaleRate(contractId, expenseDefinitionId);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/expenseController/saveOrUpdateExpense", method = RequestMethod.POST)
+	public @ResponseBody
+	ExpenseDto saveOrUpdateExpense(ExpenseDto expenseDto) throws Exception {
+		logger.info("ExpenseController -> saveOrUpdateExpense");
+		try {
+			expenseDto = expenseService.saveOrUpdateExpense(expenseDto);
+			return expenseDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	
+	public void setExpenseService(ExpenseService expenseService) {
+		this.expenseService = expenseService;
+	}
+}
+

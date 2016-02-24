@@ -145,8 +145,7 @@
 		<mapper resource="mybatis/crewTimecardSqlMap.xml"/>
 		<mapper resource="mybatis/projectAccruedSqlMap.xml"/>
 		<mapper resource="mybatis/reportGroupDetailProjectSqlMap.xml"/>
-		
-		
+		<mapper resource="mybatis/expenseSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

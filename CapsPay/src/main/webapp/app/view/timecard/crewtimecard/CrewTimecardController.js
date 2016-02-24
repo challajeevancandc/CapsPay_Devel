@@ -6,19 +6,20 @@
 Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.crewtimecard-viewctrl',
-					requires : ['Ext.data.Store', 'CapsPay.model.timecard.CrewTimecard'],          
+					requires : ['Ext.data.Store', 'CapsPay.model.timecard.CrewTimecard', 'CapsPay.view.timecard.expense.Expense'],          
 					currentClientData : null,
 					currentProjectData : null,
 					loginData : null,
-					hourcardHeaderDetail : null,
+					//hourcardHeaderDetail : null,
 					modifiedRecords : [],
-					isNew : false,
-					isEnableFringes : false,
-					payTypeInformation : null,
+					//isNew : false,
+					//isEnableFringes : false,
+					//payTypeInformation : null,
 					timecardHeaderId : null,
 					
 					crewTimecardData : null,
 					protectEntireGrid : false,
+					
 					onEmpSearchComboSelect : function(cmb, record, eOpts) {
 						var me = this;
 						var empSerch = cmb.getValue();
@@ -2150,7 +2151,46 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						
 					},
 					onReimbursementsBtnClick : function (btn) {
-						
+						var me = this;
+						var expenseView = null;
+						expenseView = Ext.create('CapsPay.view.timecard.expense.Expense');
+						var expenseViewController = expenseView.getController();
+						expenseViewController.crewTimecardController = me;
+						expenseViewController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
+						expenseViewController.batchStatus = me.crewTimecardData.batchStatus;
+						var expDate = me.getLastWorkedDate();
+						if (expDate == null) {
+							expDate = me.crewTimecardData.startOfWeek;
+						}
+						expenseViewController.defaultExpenseDate = expDate;
+						//set default expense date 
+						expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
+						if(me.crewTimecardData.timecardHeaderId > 0) {
+							expenseViewController.getExpenseList(me.crewTimecardData.timecardHeaderId);
+							if (me.isOpen(me.crewTimecardData.batchStatus)) {
+								expenseViewController.lookupReference('clearButton').enable();
+								expenseViewController.lookupReference('saveButton').enable();
+							}
+							else {
+								expenseViewController.lookupReference('clearButton').disable();
+								expenseViewController.lookupReference('saveButton').disable();
+							}
+						} else {
+							expenseViewController.lookupReference('clearButton').enable();
+							expenseViewController.lookupReference('saveButton').enable();
+						}
+					},
+					getLastWorkedDate : function() {
+						var me = this;
+						var gridDate = '';
+						var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
+						for(var i = 0 ; i < timecardDayList.getCount(); i++) {
+							var timecardDayRecord = timecardDayList.getAt(i);
+							if((timecardDayRecord.get('workStatus') != null && timecardDayRecord.get('workStatus').length > 0) ||( timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && parseFloat(timecardDayRecord.get('timeOut')) != 0)) {
+								gridDate = timecardDayRecord.get('gridDate');
+							}
+						}
+						return gridDate;
 					},
 					onRefreshBtnClick : function (btn) {
 						
