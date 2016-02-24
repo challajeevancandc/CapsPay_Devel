@@ -1116,11 +1116,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 								if(me.lookupReference('workStatusColumn').isHidden()) {
 									me.lookupReference('workStatusButton').setPressed(false);
 								}
-							} else {
+							} 
+							/*else {
 								if(!me.lookupReference('workStatusColumn').isHidden()) {
 									me.lookupReference('workStatusButton').setPressed(true);
 								}
-							}
+							}*/
 						}
 						//If any Prod details found in Grid, then un-hide columns (for Internal Users)
 						if(timecardHeaderRecord.get('isOnProductionFound') == 1  && Helper.isInternalUser()) {
@@ -1144,11 +1145,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 								if(me.lookupReference('workZoneColumn').isHidden()) {
 									me.lookupReference('workZoneButton').setPressed(false);
 								}
-							} else {
+							} 
+							/*else {
 								if(!me.lookupReference('workZoneColumn').isHidden()) {
 									me.lookupReference('workZoneButton').setPressed(true);
 								}
-							}
+							}*/
 						}
 						 //Never show NDB Details for Venues
 						if(Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
