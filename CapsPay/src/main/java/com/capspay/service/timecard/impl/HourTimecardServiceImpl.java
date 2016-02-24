@@ -117,7 +117,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HourTimecardServiceImpl -> saveOrUpdateHourTimecard");
 		
-		HourTimecardDto hourTimecardParamDto = new HourTimecardDto();
+//		HourTimecardDto hourTimecardParamDto = new HourTimecardDto();
 		TimecardHeader timecardHeader = new TimecardHeader();
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
 		TimecardDayDto timecardDayDto = new TimecardDayDto();
@@ -276,7 +276,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardDay.setUnionId(hourTimecardGrossDto.getUnionId());
 						timecardDay.setWorkStartDate(hourTimecardGrossDto.getWorkStartDate());
 						timecardDay.setWorkEndDate(hourTimecardGrossDto.getWorkEndDate());
-						
+						timecardDay.setGridDayNumber(hourTimecardGrossDto.getDay());
 						// Setting defaults - as these are required for CREW TC
 						timecardDay.setGuaranteeHours(decimalValue);
 						timecardDay.setIsWaiveMp1(0);
@@ -355,29 +355,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setIsPensionable(0);
 							timecardGrossDto.setIsFromCalculation(0);
 							
-							// sick time hours calculation
-							/*if (timecardGrossDto.getIsOverrideSickTimeHours() == 1) {
-								BigDecimal sickTimeHours = new BigDecimal(0);
-								if ((hourTimecardGross.getOccupationDescription().contains("EXEMPT") && !hourTimecardGross.getOccupationDescription().contains("NON EXEMPT")) || hourTimecardDto.getEorId() == 3) {
-									if (hourTimecardGross.getPayUnits() == new BigDecimal(1)) {
-										sickTimeHours = new BigDecimal(getSickTimeHours(hourTimecardGross.getWorkState(), hourTimecardGross.getWorkEndDate()) + 1);
-										sickTimeHours = sickTimeHours.multiply(new BigDecimal(8));
-									} else if (getSickTimeHours(hourTimecardGross.getWorkState(), hourTimecardGross.getWorkEndDate()) > 0) {
-										sickTimeHours = hourTimecardGross.getPayUnits().multiply(new BigDecimal(8));
-									} else {
-										sickTimeHours = hourTimecardGross.getPayUnits();
-									}
-								}
-								timecardGrossDto.setSickTimeHours(sickTimeHours);
-							}
-*/							
 							BeanUtils.copyProperties(timecardGrossDto, timecardGross);
 							this.hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 						}
 					}
 				}
+				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId());
+				BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
 			}
-			return hourTimecardParamDto;
+			return hourTimecardDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -410,19 +396,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 	}
-	
-	/*public Integer getSickTimeHours(String workStartDate, String workEndDate) {
-		Integer diffDays = 0;
-		try {
-			Date startDate = DateUtil.parseDate(workStartDate);
-			Date endDate = DateUtil.parseDate(workEndDate);
-			diffDays = (int) ((endDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000));
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return diffDays;
-	}*/
-	
 
 	public void setHourTimecardDao(HourTimecardDao hourTimecardDao) {
 		this.hourTimecardDao = hourTimecardDao;
