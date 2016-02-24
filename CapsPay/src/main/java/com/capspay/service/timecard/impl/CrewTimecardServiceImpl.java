@@ -1,6 +1,8 @@
 package com.capspay.service.timecard.impl;
 
 
+import static com.capspay.utils.ApplicationConstants.ZERO;
+
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -10,6 +12,8 @@ import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.lang.time.DateUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -100,9 +104,9 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 							timecardDayDto.setIsApplyGracePeriod1(batchDefault.getIsGraceMeal1());
 							timecardDayDto.setIsApplyGracePeriod2(batchDefault.getIsGraceMeal2());
 							timecardDayDto.setIsApplyWrapPeriod(batchDefault.getIsGraceWrap());
-							timecardDayDto.setTimeIn(new BigDecimal(0.00));
+							timecardDayDto.setTimeIn(ZERO);
 							timecardDayDto.setSickOrVacation("");
-							timecardDayDto.setSickOrVacationHours(new BigDecimal(0.00));
+							timecardDayDto.setSickOrVacationHours(ZERO);
 							
 							if("VENUE".equalsIgnoreCase(crewTimecardDto.getTimecardType())) {
 								timecardDayDto.setIsOnProd(0);
@@ -120,7 +124,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 								timecardDayDto.setTk8Value(batchDefault.getTk8Value());
 								timecardDayDto.setTk9Value(batchDefault.getTk9Value());
 								timecardDayDto.setTk10Value(batchDefault.getTk10Value());
-								if(batchDefault.getTimeOut() == null) batchDefault.setTimeOut(new BigDecimal(0.00));
+								if(batchDefault.getTimeOut() == null) batchDefault.setTimeOut(ZERO);
 								if(batchDefault.getTimeOut().doubleValue() > 0 ) {
 									timecardDayDto.setWorkStatusDesc("Work");
 								} else {
@@ -148,8 +152,8 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 						timecardDayDto.setWorkStatusDesc("");
 						timecardDayDto.setWorkZone("");
 						timecardDayDto.setIsNdb(0);
-						timecardDayDto.setNdbTimeIn(new BigDecimal(0.00));
-						timecardDayDto.setNdbTimeOut(new BigDecimal(0.00));
+						timecardDayDto.setNdbTimeIn(ZERO);
+						timecardDayDto.setNdbTimeOut(ZERO);
 						timecardDayDto.setIsApplyGracePeriod1(0);
 						timecardDayDto.setIsApplyGracePeriod2(0);
 						timecardDayDto.setIsApplyWrapPeriod(0);
@@ -251,14 +255,14 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					crewTimecardDto.setIsAllowPartialWorkWeek(crewTimecardHeaderDto.getIsAllowPartialWorkWeek());
 				} else {
 					crewTimecardDto.setProjectEmployeeId(0);
-					crewTimecardDto.setNegotiationRate(new BigDecimal(0.00)); 
-					crewTimecardDto.setHourlyPayRate(new BigDecimal(0.00));
+					crewTimecardDto.setNegotiationRate(ZERO); 
+					crewTimecardDto.setHourlyPayRate(ZERO);
 					crewTimecardDto.setRateUnit("");
 					crewTimecardDto.setIsPayPremiumOt(crewTimecardDto.getIsAllowPremiumOT());  //Use Batch Default 
 					crewTimecardDto.setIsPayPremiumOTBasedOn(0);
-					crewTimecardDto.setHourlyOTRate(new BigDecimal(0.00));
-					crewTimecardDto.setMinCallHours(new BigDecimal(0.00));
-					crewTimecardDto.setGuaranteeHours(new BigDecimal(0.00));
+					crewTimecardDto.setHourlyOTRate(ZERO);
+					crewTimecardDto.setMinCallHours(ZERO);
+					crewTimecardDto.setGuaranteeHours(ZERO);
 					crewTimecardDto.setGuaranteeDays(0);
 					crewTimecardDto.setIsAllowPartialWorkWeek(0);
 				}
@@ -270,14 +274,14 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				crewTimecardDto.setContractUnionId(0);
 				crewTimecardDto.setProjectEmployeeId(0);
 				crewTimecardDto.setOccupationId(0);
-				crewTimecardDto.setNegotiationRate(new BigDecimal(0.00)); 
-				crewTimecardDto.setHourlyPayRate(new BigDecimal(0.00));
+				crewTimecardDto.setNegotiationRate(ZERO); 
+				crewTimecardDto.setHourlyPayRate(ZERO);
 				crewTimecardDto.setRateUnit("");
 				crewTimecardDto.setIsPayPremiumOt(crewTimecardDto.getIsAllowPremiumOT());  //Use Batch Default 
 				crewTimecardDto.setIsPayPremiumOTBasedOn(0);
-				crewTimecardDto.setHourlyOTRate(new BigDecimal(0.00));
-				crewTimecardDto.setMinCallHours(new BigDecimal(0.00));
-				crewTimecardDto.setGuaranteeHours(new BigDecimal(0.00));
+				crewTimecardDto.setHourlyOTRate(ZERO);
+				crewTimecardDto.setMinCallHours(ZERO);
+				crewTimecardDto.setGuaranteeHours(ZERO);
 				crewTimecardDto.setGuaranteeDays(0);
 				crewTimecardDto.setIsAllowPartialWorkWeek(0);
 			}
@@ -419,10 +423,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			}
 			// for total gross
 			BigDecimal total;
-			total = timecardHeaderDto.getTotalGross() != null ? timecardHeaderDto.getTotalGross() : new BigDecimal(0.00);
-			total.add((timecardHeaderDto.getTotalExpenses() != null ? timecardHeaderDto.getTotalExpenses() : new BigDecimal(0.00)));
+			total = timecardHeaderDto.getTotalGross() != null ? timecardHeaderDto.getTotalGross() : ZERO;
+			total.add((timecardHeaderDto.getTotalExpenses() != null ? timecardHeaderDto.getTotalExpenses() : ZERO));
 			if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
-				total.add((timecardHeaderDto.getTotalOtherPay() != null ? timecardHeaderDto.getTotalOtherPay() : new BigDecimal(0.00)));
+				total.add((timecardHeaderDto.getTotalOtherPay() != null ? timecardHeaderDto.getTotalOtherPay() : ZERO));
 			}
 			timecardHeaderDto.setTotalEmployeeGross(total);
 			if(timecardHeaderDto.getIsPayAtScaleRate() == 1) {
@@ -451,17 +455,17 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			if(timecardHeaderDto.getGuaranteeHours() != null && timecardHeaderDto.getGuaranteeHours().compareTo(new BigDecimal("24.00")) <= 0) {
 				timecardHeaderDto.setGuaranteeDays(0);
 			} else {
-				timecardHeaderDto.setGuaranteeHours(new BigDecimal(0.00));
+				timecardHeaderDto.setGuaranteeHours(ZERO);
 				//timecardHeaderDto.setGuaranteeDays(timecardHeaderDto.getGuaranteeHours());
 			}
 			
-			if(timecardHeaderDto.getHourlyScaleRate().compareTo(new BigDecimal(0.00)) == 0 && timecardHeaderDto.getScaleRateUnit().equalsIgnoreCase("H")) {
+			if(timecardHeaderDto.getHourlyScaleRate().compareTo(ZERO) == 0 && timecardHeaderDto.getScaleRateUnit().equalsIgnoreCase("H")) {
 				timecardHeaderDto.setHourlyScaleRate(timecardHeaderDto.getScaleRate());
 			}
 			
 			if(timecardHeaderDto.getIsForceToZeroScale() == 1) {
-				timecardHeaderDto.setScaleRate(new BigDecimal(0.00));
-				timecardHeaderDto.setHourlyScaleRate(new BigDecimal(0.00));
+				timecardHeaderDto.setScaleRate(ZERO);
+				timecardHeaderDto.setHourlyScaleRate(ZERO);
 			}
 			
 			if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
@@ -483,10 +487,19 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	}
 	
 	public List<TimecardDayDto> getTimecardDayList(Long timecardHeaderId, CrewTimecardHeaderDto timecardHeaderDto) throws Exception {
-		List<TimecardDayDto> timecardDayList = new ArrayList<TimecardDayDto>();
+		List<TimecardDayDto> timecardDayList = new ArrayList<TimecardDayDto>(7);
 		List<TimecardDayDto> updatedTimecardDayList = timecardHeaderDto.getTimecardDayList();
 		timecardDayList = crewTimecardDao.getCrewTimecardDayList(timecardHeaderId);
-		for(TimecardDayDto timecardDayDto : timecardDayList) {
+		
+		for (TimecardDayDto timecardDayDto : timecardDayList) 
+		{
+			TimecardDayDto currentTimecardDay = updatedTimecardDayList.get(timecardDayDto.getGridIndex());
+			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+			BeanUtils.copyProperties(currentTimecardDay, timecardDayDto);
+			updatedTimecardDayList.set(timecardDayDto.getGridIndex(), currentTimecardDay);
+		}
+		
+		/*for(TimecardDayDto timecardDayDto : timecardDayList) {
 			Integer index = timecardDayDto.getGridIndex();
 			for(TimecardDayDto timecardDayToUpdate : updatedTimecardDayList) {
 				Integer indexToUpdate = timecardDayToUpdate.getGridIndex();
@@ -495,7 +508,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					timecardDayToUpdate.setIsCalcError(timecardDayDto.getIsCalcError());
 					timecardDayToUpdate.setGridIndex(timecardDayDto.getGridIndex());
 					timecardDayToUpdate.setGridDayNumber(timecardDayDto.getGridDayNumber());
-					timecardDayToUpdate.setGridWorkDay(timecardDayDto.getGridDayOfWeek());
+					timecardDayToUpdate.setGridWorkDay(timecardDayDto.getGridWorkDay());
 					timecardDayToUpdate.setGridDate(timecardDayDto.getGridDate());
 					timecardDayToUpdate.setGridDayOfWeek(timecardDayDto.getGridDayOfWeek());
 					timecardDayToUpdate.setLocationId(timecardDayDto.getLocationId());
@@ -653,17 +666,17 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 						timecardDayToUpdate.setScaleRate(timecardDayDto.getScaleRate());
 						timecardDayToUpdate.setHourlyScaleRate(timecardDayDto.getHourlyScaleRate());
 						timecardDayToUpdate.setRateUnits(timecardDayDto.getRateUnits());
-						if(timecardDayDto.getHourlyScaleRate().compareTo(new BigDecimal(0.00)) == 0 && timecardDayDto.getRateUnits().equals("H")) {
+						if(timecardDayDto.getHourlyScaleRate().compareTo(ZERO) == 0 && timecardDayDto.getRateUnits().equals("H")) {
 							timecardDayToUpdate.setHourlyScaleRate(timecardDayDto.getScaleRate());
 						}
 					} else {
-						timecardDayToUpdate.setScaleRate(new BigDecimal(0.00));
-						timecardDayToUpdate.setHourlyScaleRate(new BigDecimal(0.00));
+						timecardDayToUpdate.setScaleRate(ZERO);
+						timecardDayToUpdate.setHourlyScaleRate(ZERO);
 						timecardDayToUpdate.setRateUnits("");
 					}
 					if(timecardHeaderDto.getIsForceToZeroScale() != null && timecardHeaderDto.getIsForceToZeroScale() == 1) {
-						timecardDayToUpdate.setScaleRate(new BigDecimal(0.00));
-						timecardDayToUpdate.setHourlyScaleRate(new BigDecimal(0.00));
+						timecardDayToUpdate.setScaleRate(ZERO);
+						timecardDayToUpdate.setHourlyScaleRate(ZERO);
 					}
 					if(timecardHeaderDto.getIsPayAtScaleRate() != null && timecardHeaderDto.getIsPayAtScaleRate() == 1) {
 						timecardDayToUpdate.setPayRate(timecardDayDto.getScaleRate());
@@ -676,20 +689,20 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					if(timecardHeaderDto.getIsPayPremiumOt() != null && timecardHeaderDto.getIsPayPremiumOt() == 1) {
 						timecardDayToUpdate.setOtPremiumBasedOn(timecardDayDto.getOtPremiumBasedOn());
 					} else {
-						timecardDayToUpdate.setOtPremiumBasedOn(new BigDecimal(0.00));
+						timecardDayToUpdate.setOtPremiumBasedOn(ZERO);
 					}
 					
 					if(timecardDayDto.getCdRuleId() != null && timecardDayDto.getCdRuleId() > 0) {
 						timecardDayToUpdate.setPensionHours(timecardDayDto.getPensionHours());
 					} else {
-						timecardDayToUpdate.setPensionHours(new BigDecimal(0.00));
+						timecardDayToUpdate.setPensionHours(ZERO);
 					}
 					
 					break;
 				}
 			}
 			
-		}
+		}*/
 		
 		
 		return updatedTimecardDayList;
@@ -723,8 +736,8 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		if(crewTimecardDto.getIsScaleOT() == null) crewTimecardDto.setIsScaleOT(0);
 		if(crewTimecardDto.getIsPayPremiumOt() == null) crewTimecardDto.setIsPayPremiumOt(0);
 		if(crewTimecardDto.getIsIgnorePremiumOT() == null) crewTimecardDto.setIsIgnorePremiumOT(0);
-		if(crewTimecardDto.getHourlyOTRate() == null) crewTimecardDto.setHourlyOTRate(new BigDecimal(0.00));
-		if(crewTimecardDto.getDistantGuaranteeHours() == null) crewTimecardDto.setDistantGuaranteeHours(new BigDecimal(0.00));
+		if(crewTimecardDto.getHourlyOTRate() == null) crewTimecardDto.setHourlyOTRate(ZERO);
+		if(crewTimecardDto.getDistantGuaranteeHours() == null) crewTimecardDto.setDistantGuaranteeHours(ZERO);
 		if(crewTimecardDto.getIsVenueConstructTime() == null) crewTimecardDto.setIsVenueConstructTime(0);
 		if(crewTimecardDto.getIsVenueMaintCostcodeTime() == null) crewTimecardDto.setIsVenueMaintCostcodeTime(0);
 		
@@ -734,47 +747,47 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			
 			if(timecardDayDto.getIsContractUnionHoliday() == null) timecardDayDto.setIsContractUnionHoliday(0);
 			if(timecardDayDto.getIsHalfDay() == null) timecardDayDto.setIsHalfDay(0);
-			if(timecardDayDto.getTimeIn() == null) timecardDayDto.setTimeIn(new BigDecimal(0.00));
-			if(timecardDayDto.getTimeOut() == null) timecardDayDto.setTimeOut(new BigDecimal(0.00));
+			if(timecardDayDto.getTimeIn() == null) timecardDayDto.setTimeIn(ZERO);
+			if(timecardDayDto.getTimeOut() == null) timecardDayDto.setTimeOut(ZERO);
 			if(timecardDayDto.getTk1Value() == null) timecardDayDto.setTk1Value("");
 			if(timecardDayDto.getIsOnProd() == null) timecardDayDto.setIsOnProd(0);
-			if(timecardDayDto.getTravelToLeave() == null) timecardDayDto.setTravelToLeave(new BigDecimal(0.00));
-			if(timecardDayDto.getTravelToArrive() == null) timecardDayDto.setTravelToArrive(new BigDecimal(0.00));
-			if(timecardDayDto.getTravelFromLeave() == null) timecardDayDto.setTravelFromLeave(new BigDecimal(0.00));
-			if(timecardDayDto.getTravelFromArrive() == null) timecardDayDto.setTravelFromArrive(new BigDecimal(0.00));
-			if(timecardDayDto.getSagMakeUpWardToIn() == null) timecardDayDto.setSagMakeUpWardToIn(new BigDecimal(0.00));
-			if(timecardDayDto.getSagMakeUpWardToOut() == null) timecardDayDto.setSagMakeUpWardToOut(new BigDecimal(0.00));
-			if(timecardDayDto.getSagMakeUpWardFromIn() == null) timecardDayDto.setSagMakeUpWardFromIn(new BigDecimal(0.00));
-			if(timecardDayDto.getSagMakeUpWardFromOut() == null) timecardDayDto.setSagMakeUpWardFromOut(new BigDecimal(0.00));
+			if(timecardDayDto.getTravelToLeave() == null) timecardDayDto.setTravelToLeave(ZERO);
+			if(timecardDayDto.getTravelToArrive() == null) timecardDayDto.setTravelToArrive(ZERO);
+			if(timecardDayDto.getTravelFromLeave() == null) timecardDayDto.setTravelFromLeave(ZERO);
+			if(timecardDayDto.getTravelFromArrive() == null) timecardDayDto.setTravelFromArrive(ZERO);
+			if(timecardDayDto.getSagMakeUpWardToIn() == null) timecardDayDto.setSagMakeUpWardToIn(ZERO);
+			if(timecardDayDto.getSagMakeUpWardToOut() == null) timecardDayDto.setSagMakeUpWardToOut(ZERO);
+			if(timecardDayDto.getSagMakeUpWardFromIn() == null) timecardDayDto.setSagMakeUpWardFromIn(ZERO);
+			if(timecardDayDto.getSagMakeUpWardFromOut() == null) timecardDayDto.setSagMakeUpWardFromOut(ZERO);
 			if(timecardDayDto.getIsNdb() == null) timecardDayDto.setIsNdb(0);
-			if(timecardDayDto.getMeal2TimeIn() == null) timecardDayDto.setMeal2TimeIn(new BigDecimal(0.00));
-			if(timecardDayDto.getMeal2TimeOut() == null) timecardDayDto.setMeal2TimeOut(new BigDecimal(0.00));
-			if(timecardDayDto.getTravelHours() == null) timecardDayDto.setTravelHours(new BigDecimal(0.00));
-			if(timecardDayDto.getUnPaidTravelHoursFrom() == null) timecardDayDto.setUnPaidTravelHoursFrom(new BigDecimal(0.00));
-			if(timecardDayDto.getUnPaidTravelHoursTo() == null) timecardDayDto.setUnPaidTravelHoursTo(new BigDecimal(0.00));
-			if(timecardDayDto.getTimeSetDismissal() == null) timecardDayDto.setTimeSetDismissal(new BigDecimal(0.00));
+			if(timecardDayDto.getMeal2TimeIn() == null) timecardDayDto.setMeal2TimeIn(ZERO);
+			if(timecardDayDto.getMeal2TimeOut() == null) timecardDayDto.setMeal2TimeOut(ZERO);
+			if(timecardDayDto.getTravelHours() == null) timecardDayDto.setTravelHours(ZERO);
+			if(timecardDayDto.getUnPaidTravelHoursFrom() == null) timecardDayDto.setUnPaidTravelHoursFrom(ZERO);
+			if(timecardDayDto.getUnPaidTravelHoursTo() == null) timecardDayDto.setUnPaidTravelHoursTo(ZERO);
+			if(timecardDayDto.getTimeSetDismissal() == null) timecardDayDto.setTimeSetDismissal(ZERO);
 			if(timecardDayDto.getIsWaiveNp() == null) timecardDayDto.setIsWaiveNp(0);
-			if(timecardDayDto.getRvHoursOverride() == null) timecardDayDto.setRvHoursOverride(new BigDecimal(0.00));
-			if(timecardDayDto.getRvHours() == null) timecardDayDto.setRvHours(new BigDecimal(0.00));
+			if(timecardDayDto.getRvHoursOverride() == null) timecardDayDto.setRvHoursOverride(ZERO);
+			if(timecardDayDto.getRvHours() == null) timecardDayDto.setRvHours(ZERO);
 			if(timecardDayDto.getOccupationId() == null) timecardDayDto.setOccupationId(0);
 			if(timecardDayDto.getProjectLocationId() == null) timecardDayDto.setProjectLocationId(0);
 			if(timecardDayDto.getLocationId() == null) timecardDayDto.setLocationId(0);
-			if(timecardDayDto.getPayRate() == null) timecardDayDto.setPayRate(new BigDecimal(0.00));
+			if(timecardDayDto.getPayRate() == null) timecardDayDto.setPayRate(ZERO);
 			if(timecardDayDto.getWorkZone() == null) timecardDayDto.setWorkZone("");
-			if(timecardDayDto.getHourlyOtRate() == null) timecardDayDto.setHourlyOtRate(new BigDecimal(0.00));
-			if(timecardDayDto.getVenueHighMaintenance() == null) timecardDayDto.setVenueHighMaintenance(new BigDecimal(0.00));
-			if(timecardDayDto.getVenueConstructMaintenance() == null) timecardDayDto.setVenueConstructMaintenance(new BigDecimal(0.00));
-			if(timecardDayDto.getVenueRiggingMaintenance() == null) timecardDayDto.setVenueRiggingMaintenance(new BigDecimal(0.00));
-			if(timecardDayDto.getVenueBaseMaintenance100() == null) timecardDayDto.setVenueBaseMaintenance100(new BigDecimal(0.00));
-			if(timecardDayDto.getVenueBaseMaintenance150() == null) timecardDayDto.setVenueBaseMaintenance150(new BigDecimal(0.00));
-			if(timecardDayDto.getVenueBaseMaintenance200() == null) timecardDayDto.setVenueBaseMaintenance200(new BigDecimal(0.00));
-			if(timecardDayDto.getVenueLoading100() == null) timecardDayDto.setVenueLoading100(new BigDecimal(0.00));
-			if(timecardDayDto.getVenueLoading150() == null) timecardDayDto.setVenueLoading150(new BigDecimal(0.00));
-			if(timecardDayDto.getVenueLoading200() == null) timecardDayDto.setVenueLoading200(new BigDecimal(0.00));
+			if(timecardDayDto.getHourlyOtRate() == null) timecardDayDto.setHourlyOtRate(ZERO);
+			if(timecardDayDto.getVenueHighMaintenance() == null) timecardDayDto.setVenueHighMaintenance(ZERO);
+			if(timecardDayDto.getVenueConstructMaintenance() == null) timecardDayDto.setVenueConstructMaintenance(ZERO);
+			if(timecardDayDto.getVenueRiggingMaintenance() == null) timecardDayDto.setVenueRiggingMaintenance(ZERO);
+			if(timecardDayDto.getVenueBaseMaintenance100() == null) timecardDayDto.setVenueBaseMaintenance100(ZERO);
+			if(timecardDayDto.getVenueBaseMaintenance150() == null) timecardDayDto.setVenueBaseMaintenance150(ZERO);
+			if(timecardDayDto.getVenueBaseMaintenance200() == null) timecardDayDto.setVenueBaseMaintenance200(ZERO);
+			if(timecardDayDto.getVenueLoading100() == null) timecardDayDto.setVenueLoading100(ZERO);
+			if(timecardDayDto.getVenueLoading150() == null) timecardDayDto.setVenueLoading150(ZERO);
+			if(timecardDayDto.getVenueLoading200() == null) timecardDayDto.setVenueLoading200(ZERO);
 			if(timecardDayDto.getIsVenueMealPaid() == null) timecardDayDto.setIsVenueMealPaid(0);
-			if(timecardDayDto.getJob100() == null) timecardDayDto.setJob100(new BigDecimal(0.00));
-			if(timecardDayDto.getJob150() == null) timecardDayDto.setJob150(new BigDecimal(0.00));
-			if(timecardDayDto.getJob200() == null) timecardDayDto.setJob200(new BigDecimal(0.00));
+			if(timecardDayDto.getJob100() == null) timecardDayDto.setJob100(ZERO);
+			if(timecardDayDto.getJob150() == null) timecardDayDto.setJob150(ZERO);
+			if(timecardDayDto.getJob200() == null) timecardDayDto.setJob200(ZERO);
 			
 			
 			
@@ -979,9 +992,9 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					&& 	crewTimecardDto.getIsUnlockCommOccPayRates() != 1
 					&& (timecardDayDto.getOccupationId() == null || timecardDayDto.getOccupationId().equals(crewTimecardDto.getOccupationId()))
 						) {
-					timecardDayDto.setPayRate(new BigDecimal(0.00)); //negotiation rate
-					timecardDayDto.setScaleOtRate(new BigDecimal(0.00));
-					timecardDayDto.setGuaranteeHours(new BigDecimal(0.00));
+					timecardDayDto.setPayRate(ZERO); //negotiation rate
+					timecardDayDto.setScaleOtRate(ZERO);
+					timecardDayDto.setGuaranteeHours(ZERO);
 				} else {
 					if(timecardDayDto.getPayRate().doubleValue() > 0
 							&& timecardDayDto.getPayRate() != crewTimecardDto.getNegotiationRate()
@@ -1008,7 +1021,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 						if((crewTimecardDto.getIsIgnorePremiumOT() ==  0 && crewTimecardDto.getIsPayPremiumOt() == 1)
 								|| crewTimecardDto.getIsForcePremOtBased10() == 1
 								) {
-							timecardDayDto.setScaleOtRate(new BigDecimal(0.00));
+							timecardDayDto.setScaleOtRate(ZERO);
 						} else {
 							if(timecardDayDto.getHourlyOtRate().doubleValue() > 0
 									&& timecardDayDto.getHourlyOtRate() != crewTimecardDto.getHourlyOTRate()
@@ -1016,7 +1029,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 								crewTimecardDto.setIsOccFound(1);
 								timecardDayDto.setScaleOtRate(timecardDayDto.getHourlyOtRate());
 							} else {
-								timecardDayDto.setScaleOtRate(new BigDecimal(0.00));
+								timecardDayDto.setScaleOtRate(ZERO);
 							}
 						}
 					}
@@ -1029,18 +1042,18 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 								crewTimecardDto.setIsOccFound(1);
 								timecardDayDto.setGuaranteeHours(timecardDayDto.getGuaranteeHours());
 							} else {
-								timecardDayDto.setGuaranteeHours(new BigDecimal(0.00));
+								timecardDayDto.setGuaranteeHours(ZERO);
 							}
 						} else {
 							if(timecardDayDto.getGuaranteeHours() != crewTimecardDto.getGuaranteeHours()) {
 								crewTimecardDto.setIsOccFound(1);
 								timecardDayDto.setGuaranteeHours(timecardDayDto.getGuaranteeHours());
 							} else {
-								timecardDayDto.setGuaranteeHours(new BigDecimal(0.00));
+								timecardDayDto.setGuaranteeHours(ZERO);
 							}
 						}
 					} else {
-						timecardDayDto.setGuaranteeHours(new BigDecimal(0.00));
+						timecardDayDto.setGuaranteeHours(ZERO);
 					}
 				}
 				
@@ -1101,45 +1114,45 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				timecardDayDto.setWorkStatus("");
 				timecardDayDto.setWorkZone("");
 				timecardDayDto.setClientProductionJobNumberId(null);
-				timecardDayDto.setTravelToLeave(new BigDecimal(0.00));
-				timecardDayDto.setTravelToArrive(new BigDecimal(0.00));
-				timecardDayDto.setSagMakeUpWardToIn(new BigDecimal(0.00));
-				timecardDayDto.setSagMakeUpWardToOut(new BigDecimal(0.00));
-				timecardDayDto.setTimeIn(new BigDecimal(0.00));
-				timecardDayDto.setMeal1TimeOut(new BigDecimal(0.00));
-				timecardDayDto.setMeal1TimeIn(new BigDecimal(0.00));
-				timecardDayDto.setMeal2TimeIn(new BigDecimal(0.00));
-				timecardDayDto.setMeal2TimeOut(new BigDecimal(0.00));
+				timecardDayDto.setTravelToLeave(ZERO);
+				timecardDayDto.setTravelToArrive(ZERO);
+				timecardDayDto.setSagMakeUpWardToIn(ZERO);
+				timecardDayDto.setSagMakeUpWardToOut(ZERO);
+				timecardDayDto.setTimeIn(ZERO);
+				timecardDayDto.setMeal1TimeOut(ZERO);
+				timecardDayDto.setMeal1TimeIn(ZERO);
+				timecardDayDto.setMeal2TimeIn(ZERO);
+				timecardDayDto.setMeal2TimeOut(ZERO);
 				timecardDayDto.setIsWalkingMeal1(0);
 				timecardDayDto.setIsWalkingMeal2(0);
-				timecardDayDto.setTimeOut(new BigDecimal(0.00));
-				timecardDayDto.setSagMakeUpWardFromIn(new BigDecimal(0.00));
-				timecardDayDto.setSagMakeUpWardFromOut(new BigDecimal(0.00));
-				timecardDayDto.setSagMakeUpWardToIn(new BigDecimal(0.00));
-				timecardDayDto.setSagMakeUpWardToOut(new BigDecimal(0.00));
+				timecardDayDto.setTimeOut(ZERO);
+				timecardDayDto.setSagMakeUpWardFromIn(ZERO);
+				timecardDayDto.setSagMakeUpWardFromOut(ZERO);
+				timecardDayDto.setSagMakeUpWardToIn(ZERO);
+				timecardDayDto.setSagMakeUpWardToOut(ZERO);
 				timecardDayDto.setIsWet(0);
 				timecardDayDto.setIsSmoke(0);
 				timecardDayDto.setIsSnow(0);
 				timecardDayDto.setIsDust(0);
 				timecardDayDto.setIsWig(0);
-				timecardDayDto.setBump(new BigDecimal(0.00));
-				timecardDayDto.setAllowance(new BigDecimal(0.00));
-				timecardDayDto.setOtherAdjustment(new BigDecimal(0.00));
-				timecardDayDto.setTravelHours(new BigDecimal(0.00));
-				timecardDayDto.setUnPaidTravelHoursFrom(new BigDecimal(0.00));
-				timecardDayDto.setUnPaidTravelHoursTo(new BigDecimal(0.00));
-				timecardDayDto.setTimeSetDismissal(new BigDecimal(0.00));
+				timecardDayDto.setBump(ZERO);
+				timecardDayDto.setAllowance(ZERO);
+				timecardDayDto.setOtherAdjustment(ZERO);
+				timecardDayDto.setTravelHours(ZERO);
+				timecardDayDto.setUnPaidTravelHoursFrom(ZERO);
+				timecardDayDto.setUnPaidTravelHoursTo(ZERO);
+				timecardDayDto.setTimeSetDismissal(ZERO);
 				timecardDayDto.setIsWaiveMp1(0);
 				timecardDayDto.setIsWaiveMp2(0);
 				timecardDayDto.setIsWaiveNp(0);
 				timecardDayDto.setIsWaive150(0);
-				timecardDayDto.setRvHours(new BigDecimal(0.00));
-				timecardDayDto.setRvHoursOverride(new BigDecimal(0.00));
+				timecardDayDto.setRvHours(ZERO);
+				timecardDayDto.setRvHoursOverride(ZERO);
 				timecardDayDto.setLocationId(0);
 				timecardDayDto.setOccupationId(0);
-				timecardDayDto.setScaleOtRate(new BigDecimal(0.00));
-				timecardDayDto.setPayRate(new BigDecimal(0.00));
-				timecardDayDto.setGuaranteeHours(new BigDecimal(0.00));
+				timecardDayDto.setScaleOtRate(ZERO);
+				timecardDayDto.setPayRate(ZERO);
+				timecardDayDto.setGuaranteeHours(ZERO);
 				
 				 //Batch Defaults
 				//check for on prod button
@@ -1195,104 +1208,96 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	public CrewTimecardHeaderDto initDayInfo (CrewTimecardHeaderDto crewTimecardHeader) throws Exception {
 		List<TimecardDayDto> timecardDayDtoList = new ArrayList<TimecardDayDto>();
 		int noOfDays = 7;
-		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		Calendar cal = Calendar.getInstance();
-		Date date = formatter.parse(crewTimecardHeader.getStartOfWeek());
-		if(crewTimecardHeader.getTimecardSOW().equals("SUNPRIOR") && !crewTimecardHeader.getTimecardType().equals("HRC")) {
-			date = formatter.parse(crewTimecardHeader.getStartOfWeek());
-			cal.setTime(date);
-			int dow = cal.get(Calendar.DAY_OF_WEEK)-1;
-			if (dow != 0) {
-				date = new Date(date.getTime() - (dow*24*3600000));
-				crewTimecardHeader.setStartOfWeek(formatter.format(new Date(date.getTime())));
-			}
-		}
+		
+		SimpleDateFormat dateFormattor = new SimpleDateFormat("yyyy-MM-dd");
 		
 		for(int i = 0 ; i < noOfDays; i++) {
-			cal.setTime(date);
-			int day = cal.get(Calendar.DAY_OF_WEEK);
 			TimecardDayDto timecardDayDto = new TimecardDayDto();
+			
+			Date currentDate = DateUtils.addDays(dateFormattor.parse(crewTimecardHeader.getStartOfWeek()), i);
+			timecardDayDto.setGridDate(dateFormattor.format(currentDate));
+			timecardDayDto.setGridIndex(i);
+			timecardDayDto.setGridDayOfWeek(currentDate.getDay());
+			
 			timecardDayDto.setStartOfWeek(crewTimecardHeader.getStartOfWeek());
 			timecardDayDto.setGridIndex(i);
-			timecardDayDto.setGridDayOfWeek(day);
 			timecardDayDto.setGridDayNumber(0);
 			timecardDayDto.setGridWorkDay(0);
-			timecardDayDto.setGridDate(formatter.format(date));
 			timecardDayDto.setIsContractUnionHoliday(0);
-			timecardDayDto.setPayRate(new BigDecimal(0.00));
-			timecardDayDto.setScaleOtRate(new BigDecimal(0.00));
-			timecardDayDto.setHourlyPayRate(new BigDecimal(0.00));
-			timecardDayDto.setHourlyOtRate(new BigDecimal(0.00));
-			timecardDayDto.setHourlyScaleRate(new BigDecimal(0.00));
-			timecardDayDto.setOtPremiumBasedOn(new BigDecimal(0.00));
-			timecardDayDto.setGuaranteeHours(new BigDecimal(0.00));
-			timecardDayDto.setSagMakeUpWardFromIn(new BigDecimal(0.00));
-			timecardDayDto.setSagMakeUpWardFromOut(new BigDecimal(0.00));
-			timecardDayDto.setSagMakeUpWardToIn(new BigDecimal(0.00));
-			timecardDayDto.setSagMakeUpWardToOut(new BigDecimal(0.00));
-			timecardDayDto.setSagNudePay(new BigDecimal(0.00));
-			timecardDayDto.setSagSmokePay(new BigDecimal(0.00));
-			timecardDayDto.setSagStuntAdjustment(new BigDecimal(0.00));
-			timecardDayDto.setSagWardrobe(new BigDecimal(0.00));
-			timecardDayDto.setSagWetPay(new BigDecimal(0.00));
-			timecardDayDto.setTimeIn(new BigDecimal(0.00));
-			timecardDayDto.setTimeOut(new BigDecimal(0.00));
-			timecardDayDto.setTimeSetDismissal(new BigDecimal(0.00));
-			timecardDayDto.setNdbTimeIn(new BigDecimal(0.00));
-			timecardDayDto.setNdbTimeOut(new BigDecimal(0.00));
-			timecardDayDto.setMeal1TimeIn(new BigDecimal(0.00));
-			timecardDayDto.setMeal1TimeOut(new BigDecimal(0.00));
-			timecardDayDto.setMeal2TimeIn(new BigDecimal(0.00));
-			timecardDayDto.setMeal2TimeOut(new BigDecimal(0.00));
-			timecardDayDto.setTravelFromArrive(new BigDecimal(0.00));
-			timecardDayDto.setTravelFromLeave(new BigDecimal(0.00));
-			timecardDayDto.setTravelHours(new BigDecimal(0.00));
-			timecardDayDto.setTravelToArrive(new BigDecimal(0.00));
-			timecardDayDto.setTravelToLeave(new BigDecimal(0.00));
-			timecardDayDto.setUnPaidTravelHoursFrom(new BigDecimal(0.00));
-			timecardDayDto.setUnPaidTravelHoursTo(new BigDecimal(0.00));
-			timecardDayDto.setUnWorkedPaidHours(new BigDecimal(0.00));
-			timecardDayDto.setRvHours(new BigDecimal(0.00));
-			timecardDayDto.setRvHoursOverride(new BigDecimal(0.00));
-			timecardDayDto.setBump(new BigDecimal(0.00));
-			timecardDayDto.setProdFee(new BigDecimal(0.00));
-			timecardDayDto.setProdFeeCap(new BigDecimal(0.00));
+			timecardDayDto.setPayRate(ZERO);
+			timecardDayDto.setScaleOtRate(ZERO);
+			timecardDayDto.setHourlyPayRate(ZERO);
+			timecardDayDto.setHourlyOtRate(ZERO);
+			timecardDayDto.setHourlyScaleRate(ZERO);
+			timecardDayDto.setOtPremiumBasedOn(ZERO);
+			timecardDayDto.setGuaranteeHours(ZERO);
+			timecardDayDto.setSagMakeUpWardFromIn(ZERO);
+			timecardDayDto.setSagMakeUpWardFromOut(ZERO);
+			timecardDayDto.setSagMakeUpWardToIn(ZERO);
+			timecardDayDto.setSagMakeUpWardToOut(ZERO);
+			timecardDayDto.setSagNudePay(ZERO);
+			timecardDayDto.setSagSmokePay(ZERO);
+			timecardDayDto.setSagStuntAdjustment(ZERO);
+			timecardDayDto.setSagWardrobe(ZERO);
+			timecardDayDto.setSagWetPay(ZERO);
+			timecardDayDto.setTimeIn(ZERO);
+			timecardDayDto.setTimeOut(ZERO);
+			timecardDayDto.setTimeSetDismissal(ZERO);
+			timecardDayDto.setNdbTimeIn(ZERO);
+			timecardDayDto.setNdbTimeOut(ZERO);
+			timecardDayDto.setMeal1TimeIn(ZERO);
+			timecardDayDto.setMeal1TimeOut(ZERO);
+			timecardDayDto.setMeal2TimeIn(ZERO);
+			timecardDayDto.setMeal2TimeOut(ZERO);
+			timecardDayDto.setTravelFromArrive(ZERO);
+			timecardDayDto.setTravelFromLeave(ZERO);
+			timecardDayDto.setTravelHours(ZERO);
+			timecardDayDto.setTravelToArrive(ZERO);
+			timecardDayDto.setTravelToLeave(ZERO);
+			timecardDayDto.setUnPaidTravelHoursFrom(ZERO);
+			timecardDayDto.setUnPaidTravelHoursTo(ZERO);
+			timecardDayDto.setUnWorkedPaidHours(ZERO);
+			timecardDayDto.setRvHours(ZERO);
+			timecardDayDto.setRvHoursOverride(ZERO);
+			timecardDayDto.setBump(ZERO);
+			timecardDayDto.setProdFee(ZERO);
+			timecardDayDto.setProdFeeCap(ZERO);
 			timecardDayDto.setProdFeeUnits("");
-			timecardDayDto.setDistantProdFee(new BigDecimal(0.00));
-			timecardDayDto.setDistantProdFeeCap(new BigDecimal(0.00));
-			timecardDayDto.setAllowance(new BigDecimal(0.00));
-			timecardDayDto.setOtherAdjustment(new BigDecimal(0.00));
-			timecardDayDto.setPensionHours(new BigDecimal(0.00));
-			timecardDayDto.setActualUnPaidTravelHours(new BigDecimal(0.00));
-			timecardDayDto.setVenueHighHours(new BigDecimal(0.00));
-			timecardDayDto.setVenueHighMaintenance(new BigDecimal(0.00));
-			timecardDayDto.setVenueConstructHours(new BigDecimal(0.00));
-			timecardDayDto.setVenueConstructMaintenance(new BigDecimal(0.00));
-			timecardDayDto.setVenueRiggingHours(new BigDecimal(0.00));
-			timecardDayDto.setVenueRiggingMaintenance(new BigDecimal(0.00));
-			timecardDayDto.setVenueLoading100(new BigDecimal(0.00));
-			timecardDayDto.setVenueLoading150(new BigDecimal(0.00));
-			timecardDayDto.setVenueLoading200(new BigDecimal(0.00));
-			timecardDayDto.setJob100(new BigDecimal(0.00));
-			timecardDayDto.setJob150(new BigDecimal(0.00));
-			timecardDayDto.setJob200(new BigDecimal(0.00));
-			timecardDayDto.setPunchTimeIn(new BigDecimal(0.00));
-			timecardDayDto.setPunchTimeMeal1In(new BigDecimal(0.00));
-			timecardDayDto.setPunchTimeMeal1Out(new BigDecimal(0.00));
-			timecardDayDto.setPunchTimeOut(new BigDecimal(0.00));
-			timecardDayDto.setVenueBaseMaintenance100(new BigDecimal(0.00));
-			timecardDayDto.setVenueBaseMaintenance150(new BigDecimal(0.00));
-			timecardDayDto.setVenueBaseMaintenance200(new BigDecimal(0.00));
-			timecardDayDto.setWorked1xHours(new BigDecimal(0.00));
-			timecardDayDto.setWorkedAllHours(new BigDecimal(0.00));
-			timecardDayDto.setPaid1xHours(new BigDecimal(0.00));
-			timecardDayDto.setPaidAllHours(new BigDecimal(0.00));
-			timecardDayDto.setSickOrVacationHours(new BigDecimal(0.00));
-			timecardDayDto.setScaleRate(new BigDecimal(0.00));
-			timecardDayDto.setMpAmount(new BigDecimal(0.00));
-			timecardDayDto.setNpAmount(new BigDecimal(0.00));
-			timecardDayDto.setNp1xAmount(new BigDecimal(0.00));
-			timecardDayDto.setHourlyPayRate(new BigDecimal(0.00));
+			timecardDayDto.setDistantProdFee(ZERO);
+			timecardDayDto.setDistantProdFeeCap(ZERO);
+			timecardDayDto.setAllowance(ZERO);
+			timecardDayDto.setOtherAdjustment(ZERO);
+			timecardDayDto.setPensionHours(ZERO);
+			timecardDayDto.setActualUnPaidTravelHours(ZERO);
+			timecardDayDto.setVenueHighHours(ZERO);
+			timecardDayDto.setVenueHighMaintenance(ZERO);
+			timecardDayDto.setVenueConstructHours(ZERO);
+			timecardDayDto.setVenueConstructMaintenance(ZERO);
+			timecardDayDto.setVenueRiggingHours(ZERO);
+			timecardDayDto.setVenueRiggingMaintenance(ZERO);
+			timecardDayDto.setVenueLoading100(ZERO);
+			timecardDayDto.setVenueLoading150(ZERO);
+			timecardDayDto.setVenueLoading200(ZERO);
+			timecardDayDto.setJob100(ZERO);
+			timecardDayDto.setJob150(ZERO);
+			timecardDayDto.setJob200(ZERO);
+			timecardDayDto.setPunchTimeIn(ZERO);
+			timecardDayDto.setPunchTimeMeal1In(ZERO);
+			timecardDayDto.setPunchTimeMeal1Out(ZERO);
+			timecardDayDto.setPunchTimeOut(ZERO);
+			timecardDayDto.setVenueBaseMaintenance100(ZERO);
+			timecardDayDto.setVenueBaseMaintenance150(ZERO);
+			timecardDayDto.setVenueBaseMaintenance200(ZERO);
+			timecardDayDto.setWorked1xHours(ZERO);
+			timecardDayDto.setWorkedAllHours(ZERO);
+			timecardDayDto.setPaid1xHours(ZERO);
+			timecardDayDto.setPaidAllHours(ZERO);
+			timecardDayDto.setSickOrVacationHours(ZERO);
+			timecardDayDto.setScaleRate(ZERO);
+			timecardDayDto.setMpAmount(ZERO);
+			timecardDayDto.setNpAmount(ZERO);
+			timecardDayDto.setNp1xAmount(ZERO);
+			timecardDayDto.setHourlyPayRate(ZERO);
 			timecardDayDto.setIsWork(0);
 			timecardDayDto.setIsIdle(0);
 			timecardDayDto.setIsTravel(0);
@@ -1321,8 +1326,6 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			timecardDayDto.setIsVenueMealPaid(0);
 			timecardDayDto.setIsTruckLoadingBump(0);
 			timecardDayDtoList.add(i, timecardDayDto);
-			Date newDate = new Date(date.getTime() + (24*3600000));
-			date = new Date(newDate.getTime());
 		}
 		
 		 crewTimecardHeader.setTimecardDayList(timecardDayDtoList);
