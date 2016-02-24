@@ -16,7 +16,7 @@ Ext
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 					alias : 'controller.main-eor-invoice-viewctrl',
 					requires : [
-							'CapsPay.view.mainview.batch.timecards.NoteWin',
+							'CapsPay.view.common.note.NoteWindow',
 							'CapsPay.view.mainview.eor.errorwin.ErrorWin',
 							'CapsPay.model.eor.GtnMessage' ],
 
@@ -311,9 +311,28 @@ Ext
 						});
 					},
 					onNotesBtnClick : function(btn) {
-						// Open Notes window
-						Ext
-								.create('CapsPay.view.mainview.batch.timecards.NoteWin');
+						var me = this ;
+						var invoicingNoteWindow = Ext.create('CapsPay.view.common.note.NoteWindow');
+						var invoicingNoteController = invoicingNoteWindow.getController();
+						
+						var parentKey = this.lookupReference('invoiceGroupListGrid').getSelection()[0].get('invoiceGroupId');
+						var parentTable = 'INVG';
+						
+						invoicingNoteController.lookupReference('txtParentKey').setValue(parentKey);
+						invoicingNoteController.lookupReference('txtParentTable').setValue(parentTable);
+						
+						invoicingNoteController.lookupReference('isShowOnInvoiceColumn').hide();
+						invoicingNoteController.lookupReference('isShowOnInvoiceCb').hide();
+						
+						
+						var noteStore = invoicingNoteController.getStore('noteWindowList');
+						noteStore.getProxy().setExtraParams({
+							'parentKey' : parentKey,
+							'parentTable' : parentTable
+						});
+						noteStore.load();
+				    	// pass parent controller to pop up window
+						invoicingNoteController.parentViewController = me;
 					},
 					
 					/*onUnConsolidateBtnClick : function(btn) {
@@ -386,17 +405,30 @@ Ext
 						// Add search button click code
 						this.fetchInvoiceList();
 					},
-					onShowErrorWarningsBtnClick : function(btn) {
+				
+						
+						onShowErrorWarningsBtnClick : function(btn) {
+							var me = this;
+							var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+							var errorStore = Helper.getStoreObject('preInvoiceAuditController/getMessagesOrWarnings', 'CapsPay.model.eor.GtnMessage', {invoiceGroupId : selectedRecord.invoiceGroupId}, false);
+							errorStore.load(function(records,operation,success) {
+								if(success) {
+									var errorGrid = Ext.create('CapsPay.view.mainview.eor.errorwin.ErrorWin');
+									var data = Ext.decode(operation._response.responseText);
+									errorGrid.down('grid').getStore().loadData(data);
+								}
+							});
+						
 						// Add code here for showing the error and warnings
 						// Get the error store and pass that into error window
-						var errorStore = Helper.getStoreObject(
+						/*var errorStore = Helper.getStoreObject(
 								'invoiceController/getInvoiceErrors',
 								'CapsPay.model.eor.GtnMessage', null, true);
 						Ext.create(
 								'CapsPay.view.mainview.eor.errorwin.ErrorWin',
 								{
 									dynamicStore : errorStore
-								});
+								});*/
 					},
 					renderInvoiceGroupStatus : function(value, metaData,
 							record, rowIndex, colIndex, store, view) {
