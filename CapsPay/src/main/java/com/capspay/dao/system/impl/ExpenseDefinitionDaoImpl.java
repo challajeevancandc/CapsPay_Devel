@@ -1,5 +1,6 @@
 package com.capspay.dao.system.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.ExpenseDefinitionDao;
 import com.capspay.dto.system.ExpenseDefinitionDto;
+import com.capspay.dto.timecard.TimecardExpenseComboDto;
 import com.capspay.model.system.ExpenseDefinition;
 import com.capspay.model.system.ExpenseScaleRate;
 
@@ -45,6 +47,18 @@ public class ExpenseDefinitionDaoImpl implements ExpenseDefinitionDao {
 	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() {
 		logger.info("ExpenseDefinitionDaoImpl -> getExpenseDefinitionComboList");
 		return sessionTemplate.selectList("expenseDefinitionComboSqlMap.getexpenseDefinitionComboList");
+	}
+	
+	@Override
+	public List<TimecardExpenseComboDto> getExpenseDefinitionComboListForTimecard(Integer isOtherExpenseOnly) {
+		logger.info("ExpenseDefinitionDaoImpl -> getExpenseDefinitionComboListForTimecard");
+		List<TimecardExpenseComboDto> expenseDefinitionList = new ArrayList<TimecardExpenseComboDto>();
+		if(isOtherExpenseOnly == 1) {
+			expenseDefinitionList = sessionTemplate.selectList("expenseDefinitionComboSqlMap.getOtherExpenseDefinitionComboListForTimecard");
+		} else {
+			expenseDefinitionList = sessionTemplate.selectList("expenseDefinitionComboSqlMap.getExpenseDefinitionComboListForTimecard");
+		}
+		return expenseDefinitionList;
 	}
 
 	@Override

@@ -1,0 +1,88 @@
+/**
+ * Timecard - Expense model
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.model.timecard.Expense', {
+	extend : 'Ext.data.Model',
+	idProperty : 'timecardExpenseId',
+	fields : [ {
+		name : 'timecardExpenseId',
+		type : 'int'
+	}, {
+		name : 'timecardHeaderId'  ,
+		type : 'int'
+	}, {
+		name : 'expenseName' ,
+		type : 'string'
+	}, {
+		name : 'expenseDefinitionId',
+		type : 'int'
+	}, {
+		name : 'expenseTaxable',
+		type : 'float'
+	}, {
+		name : 'expenseQuantity',
+		type : 'float'
+	}, {
+		name : 'expenseRate',
+		type : 'float'
+	},{
+		name : 'expenseLocation',
+		type : 'string'
+	},{
+		name : 'locationId',
+		type : 'int'
+	},{
+		name : 'projectLocationId',
+		type : 'int'
+	}, {
+		name : 'updateCount',
+		type : 'int'
+	}, {
+		name : 'tk1Value',
+		type : 'string'
+	}, {
+		name : 'tk2Value',
+		type : 'string'
+	}, {
+		name : 'tk3Value',
+		type : 'string'
+	}, {
+		name : 'tk4Value',
+		type : 'string'
+	}, {
+		name : 'tk5Value',
+		type : 'string'
+	}, {
+		name : 'tk6Value',
+		type : 'string'
+	}, {
+		name : 'tk7Value',
+		type : 'string'
+	}, {
+		name : 'tk8Value',
+		type : 'string'
+	}, {
+		name : 'tk9Value',
+		type : 'string'
+	}, {
+		name : 'tk10Value',
+		type : 'string'
+	}, {
+		name : 'clientProdJobNumberId',
+		type : 'int'
+	}, {
+		name : 'deleted',
+		type : 'int'
+	}, {
+		name : 'updateUser',
+		type : 'string'
+	}, {
+		name : 'updateDatetime',
+		type : 'string'
+	}
+	]
+
+});
