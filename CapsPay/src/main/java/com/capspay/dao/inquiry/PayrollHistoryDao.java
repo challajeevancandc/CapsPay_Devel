@@ -17,7 +17,7 @@ public interface PayrollHistoryDao {
 	
 	public PayrollHistoryEarningsDto getPayrollHistoryEarningsDetails(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter);
 	
-	public PayrollHistoryEftInformationDto getPayrollHistoryEtfInformationDetails(Integer eorEmployeeId);
+	public List<PayrollHistoryEftInformationDto> getPayrollHistoryEtfInformationDetails(Integer eorEmployeeId);
 	
 	public PayrollHistoryFedaralDto getPayrollHistoryFedaralDetails(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter);
 	

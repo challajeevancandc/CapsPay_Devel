@@ -41,7 +41,7 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 			List<PayrollHistoryDeductionsDto> payrollHistoryDeductionsList = new ArrayList<PayrollHistoryDeductionsDto>();
 			PayrollHistoryDeductionsDto payrollHistoryDeductionsDto = new PayrollHistoryDeductionsDto();
 			PayrollHistoryEarningsDto payrollHistoryEarnings = new PayrollHistoryEarningsDto();
-			PayrollHistoryEftInformationDto payrollHistoryEftInformation = new PayrollHistoryEftInformationDto();
+			List<PayrollHistoryEftInformationDto> payrollHistoryEftInformation =new ArrayList<PayrollHistoryEftInformationDto>();
 			PayrollHistoryFedaralDto payrollHistoryFedaral = new PayrollHistoryFedaralDto();
 			List<PayrollHistoryLocalDto> payrollHistoryLocal = new ArrayList<PayrollHistoryLocalDto>();
 			List<PayrollHistoryStateDto> payrollHistoryState = new ArrayList<PayrollHistoryStateDto>();
@@ -66,7 +66,7 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 			
 			if (payrollHistoryDeductionsList.size() > 0) {
 			payrollHistoryDeductionsDto = payrollHistoryDeductionsList.get(0);
-			payrollHistoryDetail.setDeductionsTotal(payrollHistoryDeductionsDto.getTotal());
+			payrollHistoryDetail.setDeductionsTotal(payrollHistoryDeductionsDto.getAmount());
 			payrollHistoryDeductionsList.remove(0);
 			}
 			

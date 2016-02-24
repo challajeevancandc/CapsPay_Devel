@@ -10,7 +10,7 @@ public class PayrollHistoryDetailDto implements Serializable {
 
 	private List<PayrollHistoryDeductionsDto> payrollHistoryDeductions;
 	private PayrollHistoryEarningsDto payrollHistoryEarnings;
-	private PayrollHistoryEftInformationDto payrollHistoryEftInformation;
+	private List<PayrollHistoryEftInformationDto> payrollHistoryEftInformation;
 	private PayrollHistoryFedaralDto payrollHistoryFedaral;
 	private List<PayrollHistoryLocalDto> payrollHistoryLocal;
 	private List<PayrollHistoryStateDto> payrollHistoryState;
@@ -42,11 +42,12 @@ public class PayrollHistoryDetailDto implements Serializable {
 		this.payrollHistoryEarnings = payrollHistoryEarnings;
 	}
 
-	public PayrollHistoryEftInformationDto getPayrollHistoryEftInformation() {
+	public List<PayrollHistoryEftInformationDto> getPayrollHistoryEftInformation() {
 		return payrollHistoryEftInformation;
 	}
 
-	public void setPayrollHistoryEftInformation(PayrollHistoryEftInformationDto payrollHistoryEftInformation) {
+	public void setPayrollHistoryEftInformation(
+			List<PayrollHistoryEftInformationDto> payrollHistoryEftInformation) {
 		this.payrollHistoryEftInformation = payrollHistoryEftInformation;
 	}
 
