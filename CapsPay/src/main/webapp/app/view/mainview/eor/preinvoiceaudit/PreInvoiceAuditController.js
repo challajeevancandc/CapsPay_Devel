@@ -200,7 +200,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var me = this;
 						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 						if (selectedRecord.invoiceGroupId != null) {
-							if (selectedRecord.errors > 0) {
+							debugger;
+							if (selectedRecord.invoiceGroupStatus == 'Errored') {
+								
 								Helper.showMessage('', 'Invoice Group status is Errored, Finalize request rejected');
 							} else if (selectedRecord.warnings > 0) {
 								Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
@@ -312,6 +314,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 						var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 						var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+						me.getStore('preInvoiceGroupList').currentPage = 1;
 						var preInvoiceGroupListStore = me.getStore('preInvoiceGroupList');
 						if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
 							
