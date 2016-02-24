@@ -41,7 +41,7 @@ public class ReportParamsDto implements Serializable {
 
 	private Integer isFixedDependent;
 
-	private Integer ignoreIfEmpty;
+	private Integer isIgnoreIfEmpty;
 
 	private String defaultSql;
 
@@ -157,12 +157,12 @@ public class ReportParamsDto implements Serializable {
 		this.isFixedDependent = isFixedDependent;
 	}
 
-	public Integer getIgnoreIfEmpty() {
-		return ignoreIfEmpty;
+	public Integer getIsIgnoreIfEmpty() {
+		return isIgnoreIfEmpty;
 	}
 
-	public void setIgnoreIfEmpty(Integer ignoreIfEmpty) {
-		this.ignoreIfEmpty = ignoreIfEmpty;
+	public void setIsIgnoreIfEmpty(Integer isIgnoreIfEmpty) {
+		this.isIgnoreIfEmpty = isIgnoreIfEmpty;
 	}
 
 	public String getDefaultSql() {

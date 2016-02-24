@@ -32,13 +32,13 @@ public class ReportComboDto implements Serializable {
 	
 	private String fileName;
 	
-	private Integer isDatabaseConnection;
+	private Integer isDatabaseConnection; //
 	
 	private String reportFormats;
 	
-	private String storeProcedureName;
+	private String storeProcedureName; 
 	
-	private Integer isGenericDiskExport;
+	private Integer isGenericDiskExport; //
 	
 	private Integer updateCount;
 	
@@ -50,7 +50,7 @@ public class ReportComboDto implements Serializable {
 	
 	private Integer deleted;
 	
-	private boolean child;
+	private boolean child; //
 	
 	private boolean diskExport = false;
 
