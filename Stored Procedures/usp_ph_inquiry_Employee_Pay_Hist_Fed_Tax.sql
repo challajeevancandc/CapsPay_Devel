@@ -44,18 +44,18 @@ AS
                  + isnull(ficawhamount, 0)
                  + isnull(federaltaxableamount, 0)
                  + isnull(federalwhamount, 0) AS total
-          FROM   (SELECT     SUM(CASE
-                                   WHEN tt.tax_type LIKE '%-MEDI-%' THEN
-                                     eor_tax.amount_calculated_on
-                                   ELSE
-                                     0
-                                 END) AS mediTaxableAmount,
-                             SUM(CASE
-                                   WHEN tt.tax_type LIKE '%-MEDI%' THEN
-                                     eor_tax.amount
-                                   ELSE
-                                     0
-                                 END) AS mediWHAmount,
+          FROM   (SELECT     isnull(SUM(CASE
+                                          WHEN tt.tax_type LIKE '%-MEDI-%' THEN
+                                            eor_tax.amount_calculated_on
+                                          ELSE
+                                            0
+                                        END),0) AS mediTaxableAmount,
+                             isnull(SUM(CASE
+                                          WHEN tt.tax_type LIKE '%-MEDI%' THEN
+                                            eor_tax.amount
+                                          ELSE
+                                            0
+                                        END),0) AS mediWHAmount,
                              CASE
                                WHEN(SUM(CASE
                                           WHEN tt.tax_type LIKE '%-FICA-%' THEN
@@ -71,31 +71,31 @@ AS
                                             END)) < 117005 THEN
                                  117000.00
                                ELSE
-                                 SUM(CASE
-                                       WHEN tt.tax_type LIKE '%-FICA-%' THEN
-                                         eor_tax.amount_calculated_on
-                                       ELSE
-                                         0
-                                     END)
+                                 isnull(SUM(CASE
+                                              WHEN tt.tax_type LIKE '%-FICA-%' THEN
+                                                eor_tax.amount_calculated_on
+                                              ELSE
+                                                0
+                                            END), 0)
                              END AS ficaTaxableAmount,
-                             SUM(CASE
-                                   WHEN tt.tax_type LIKE '%-FICA-%' THEN
-                                     eor_tax.amount
-                                   ELSE
-                                     0
-                                 END) AS ficaWHAmount,
-                             SUM(CASE
-                                   WHEN tt.tax_type LIKE '%-FIT-%' THEN
-                                     eor_tax.amount_calculated_on
-                                   ELSE
-                                     0
-                                 END) AS federalTaxableAmount,
-                             SUM(CASE
-                                   WHEN tt.tax_type LIKE '%-FIT-%' THEN
-                                     eor_tax.amount
-                                   ELSE
-                                     0
-                                 END) AS federalWHAmount
+                             isnull(SUM(CASE
+                                          WHEN tt.tax_type LIKE '%-FICA-%' THEN
+                                            eor_tax.amount
+                                          ELSE
+                                            0
+                                        END), 0) AS ficaWHAmount,
+                             isnull(SUM(CASE
+                                          WHEN tt.tax_type LIKE '%-FIT-%' THEN
+                                            eor_tax.amount_calculated_on
+                                          ELSE
+                                            0
+                                        END), 0) AS federalTaxableAmount,
+                             isnull(SUM(CASE
+                                          WHEN tt.tax_type LIKE '%-FIT-%' THEN
+                                            eor_tax.amount
+                                          ELSE
+                                            0
+                                        END), 0) AS federalWHAmount
                   FROM       Capspay.Ps_Eor_Tax eor_tax
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                                AND tch.is_deleted = 0
