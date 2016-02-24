@@ -1,0 +1,1577 @@
+DROP PROCEDURE [CapsPay].[rp_batch_entry_audit]
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id_From        VARCHAR(50),
+                                                  @P_Client_Id_To          VARCHAR(50),
+                                                  @P_Project_Id_From       VARCHAR(50),
+                                                  @P_Project_Id_To         VARCHAR(50),
+                                                  @P_Cpjn_From             VARCHAR(50),
+                                                  @P_Cpjn_To               VARCHAR(50),
+                                                  @P_Invoice_Group_Id_From VARCHAR(50),
+                                                  @P_Invoice_Group_Id_To   VARCHAR(50),
+                                                  @P_Invoice_Num_From      VARCHAR(50),
+                                                  @P_Invoice_Num_To        VARCHAR(50),
+                                                  @P_Batch_Id_From         VARCHAR(50),
+                                                  @P_Batch_Id_To           VARCHAR(50),
+                                                  @P_Ssn_From              VARCHAR(50),
+                                                  @P_Ssn_To                VARCHAR(50),
+                                                  @P_Invoice_Date_From     VARCHAR(50),
+                                                  @P_Invoice_Date_To       VARCHAR(50),
+                                                  @P_Aggregate_By          VARCHAR(50),
+                                                  @P_Eor_Id                TINYINT,
+                                                  @P_User_Id               INT
+AS
+  BEGIN
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
+
+      --  -----------------------------------
+      --  variables
+      --  -----------------------------------
+      DECLARE @Swgv_Username VARCHAR(255);
+      DECLARE @Swgv_Eor_Name VARCHAR(255);
+      DECLARE @Swgv_Logo_Path VARCHAR(500);
+      DECLARE @Swgv_Cliprod_Count INT;
+
+      IF @P_Aggregate_By IS NULL
+        SET @P_Aggregate_By = 'Timecard';
+
+      SET @Swgv_Username = (SELECT concat(isnull(Usr.first_name, ''), ' ', isnull(Usr.last_name, ''))
+                            FROM   Capspay.Sys_Security_User usr
+                            WHERE  Usr.security_user_id = @P_User_Id);
+      SET @Swgv_Eor_Name = (SELECT corp_name
+                            FROM   Capspay.Aa_Eor
+                            WHERE  eor_id = @P_Eor_Id
+                                   AND is_deleted = 0);
+      SET @Swgv_Logo_Path = (SELECT isnull(RTRIM(LTRIM(logo_path)), '')
+                             FROM   Capspay.Aa_Eor
+                             WHERE  eor_id = @P_Eor_Id
+                                    AND is_deleted = 0);
+
+      IF OBJECT_ID('tempdb..#BEAKeys') IS NOT NULL
+        DROP TABLE #beakeys;
+
+      IF OBJECT_ID('tempdb..#BEAKeys1') IS NOT NULL
+        DROP TABLE #beakeys1;
+
+      IF OBJECT_ID('tempdb..#BEAKeys2') IS NOT NULL
+        DROP TABLE #beakeys2;
+
+      IF OBJECT_ID('tempdb..#BEAKeys3') IS NOT NULL
+        DROP TABLE #beakeys3;
+
+      IF OBJECT_ID('tempdb..#BEABatch') IS NOT NULL
+        DROP TABLE #beabatch;
+
+      IF OBJECT_ID('tempdb..#BEATx') IS NOT NULL
+        DROP TABLE #beatx;
+
+      IF OBJECT_ID('tempdb..#BEATxGarTrust') IS NOT NULL
+        DROP TABLE #beatxgartrust;
+
+      IF OBJECT_ID('tempdb..#BEAHol') IS NOT NULL
+        DROP TABLE #beahol;
+
+      IF OBJECT_ID('tempdb..#BEAAgg') IS NOT NULL
+        DROP TABLE #beaagg;
+
+      IF OBJECT_ID('tempdb..#beatx_aggregates') IS NOT NULL
+        DROP TABLE #beatx_aggregates
+
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results;
+
+      CREATE TABLE #beakeys
+        (
+           tracking_key_set_id    SMALLINT,
+           project_employee_id    INT,
+           eor_employee_id        INT,
+           batch_id               BIGINT,
+           pay_sheet_id           BIGINT,
+           timecard_header_id     BIGINT,
+           start_of_week          DATE,
+           client_prod_job_num_id INT,
+           pay_frequency          VARCHAR(10),
+           as_of_date             DATETIME,
+           is_suppress_pension    BIT,
+           is_corp                BIT,
+           invoice_group_id       BIGINT,
+           is_dd                  BIT,
+           is_paper_less          BIT,
+           is_features            BIT,
+           aggregate_by           VARCHAR(50)
+        );
+
+      CREATE INDEX Ix_beakeys_eor_employee_id
+        ON #beakeys( eor_employee_id );
+
+      CREATE INDEX Ix_beakeys_pay_sheet_id
+        ON #beakeys( pay_sheet_id );
+
+      CREATE INDEX Ix_beakeys_timecard_header_id
+        ON #beakeys( timecard_header_id );
+
+      CREATE TABLE #beaagg
+        (
+           aggregate_by        VARCHAR(50),
+           aggregate_by_header VARCHAR(20),
+           invoice_group_id    BIGINT,
+           client_name         VARCHAR(4000),
+           client_id           VARCHAR(4000),
+           am_customer_num     VARCHAR(4000),
+           client_type         VARCHAR(4000),
+           proj_name           VARCHAR(4000),
+           job_number          VARCHAR(4000),
+           description         VARCHAR(4000),
+           am_job_num          VARCHAR(4000),
+           batches             VARCHAR(4000),
+           batch_notes         VARCHAR(4000)
+        );
+
+      CREATE INDEX Ix_beaagg_invoice_group_id
+        ON #beaagg( invoice_group_id );
+
+      CREATE TABLE #beatx
+        (
+           project_employee_id   BIGINT DEFAULT NULL,
+           timecard_header_id    BIGINT DEFAULT NULL,
+           tx_type               INT DEFAULT '0' NOT NULL,
+           union_id              VARCHAR(20) DEFAULT '',
+           work_state            VARCHAR(20) DEFAULT NULL,
+           loc_code              VARCHAR(50),
+           loc_name              VARCHAR(45),
+           loc_state             VARCHAR(2),
+           contract_type         VARCHAR(20),
+           contract_name         VARCHAR(128),
+           wcomp_type_code       VARCHAR(15) DEFAULT NULL,
+           sort_order            VARCHAR(20) DEFAULT NULL,
+           occ_code              VARCHAR(20) DEFAULT NULL,
+           occ_description       VARCHAR(255) DEFAULT NULL,
+           prod_job_num          VARCHAR(15) DEFAULT '' NOT NULL,
+           prod_job_desc         VARCHAR(60) DEFAULT '' NOT NULL,
+           work_start_date       DATETIME DEFAULT NULL,
+           work_end_date         DATETIME DEFAULT NULL,
+           ac_ln1                VARCHAR(Max),
+           ac_ln2                VARCHAR(Max),
+           tk1_val               VARCHAR(20) DEFAULT NULL,
+           tk2_val               VARCHAR(15) DEFAULT NULL,
+           tk3_val               VARCHAR(15) DEFAULT NULL,
+           tk4_val               VARCHAR(15) DEFAULT NULL,
+           tk5_val               VARCHAR(15) DEFAULT NULL,
+           tk6_val               VARCHAR(15) DEFAULT NULL,
+           tk7_val               VARCHAR(15) DEFAULT NULL,
+           tk8_val               VARCHAR(15) DEFAULT NULL,
+           tk9_val               VARCHAR(15) DEFAULT NULL,
+           tk10_val              VARCHAR(15) DEFAULT NULL,
+           cost_code_hdr         VARCHAR(15) DEFAULT '' NOT NULL,
+           cost_code             VARCHAR(50) DEFAULT '' NOT NULL,
+           payment_type          VARCHAR(63) DEFAULT NULL,
+           pay_units             DECIMAL(31, 2) DEFAULT NULL,
+           calc_rate             DECIMAL(20, 6) DEFAULT '0.000000' NOT NULL,
+           pay_amount            DECIMAL(31, 2) DEFAULT NULL,
+           pension_hours         DECIMAL(31, 2) DEFAULT NULL,
+           rate_units            VARCHAR(3) DEFAULT NULL,
+           vac_hol_paid          DECIMAL(31, 2) DEFAULT NULL,
+           holiday_accrued       DECIMAL(35, 2) DEFAULT '0.00' NOT NULL,
+           is_billable_deduction INT DEFAULT '0' NOT NULL
+        );
+
+      CREATE INDEX Ix_beatx_timecard_header_id
+        ON #beatx( timecard_header_id );
+
+      CREATE TABLE #beatxgartrust
+        (
+           project_employee_id BIGINT DEFAULT NULL,
+           pay_sheet_id        BIGINT DEFAULT NULL,
+           timecard_header_id  BIGINT DEFAULT NULL,
+           work_start_date     DATE DEFAULT NULL,
+           work_end_date       DATE DEFAULT NULL,
+           tx_type             INT DEFAULT '0' NOT NULL,
+           sort_order          VARCHAR(20) DEFAULT NULL,
+           cost_code           VARCHAR(50) DEFAULT '' NOT NULL,
+           payment_type        VARCHAR(63) DEFAULT NULL,
+           pay_amount          DECIMAL(31, 2) DEFAULT NULL
+        );
+
+      CREATE INDEX Ix_beatxgartrust_timecard_header_id
+        ON #beatxgartrust( timecard_header_id );
+
+      --  -------------------------
+      --  Keys
+      --  -------------------------
+      INSERT INTO #beakeys
+      SELECT     DISTINCT
+                 isnull(Proj.tracking_key_set_id, Cl.tracking_key_set_id) AS Tracking_key_set_id,
+                 Tch.project_employee_id,
+                 Cl_emp.eor_employee_id,
+                 Pb.batch_id,
+                 Tch.pay_sheet_id,
+                 Tch.timecard_header_id,
+                 Tch.start_of_week,
+                 isnull(Cpjn.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
+                 CASE
+                   WHEN isnull(Ps.pay_frequency, emp.pay_frequency) IS NULL THEN
+                     'W'
+                   ELSE
+                     isnull(Ps.pay_frequency, emp.pay_frequency)
+                 END AS Pay_frequency,
+                 CASE
+                   WHEN Ig.pay_date IS NULL THEN
+                     GETDATE()
+                   ELSE
+                     CONVERT( VARCHAR, Ig.pay_date) + ' 23:59:59'
+                 END AS As_of_date,
+                 CASE
+                   WHEN Cl.is_force_no_fringe_calc = 1
+                         OR isnull(Tch.is_no_pension, 0) = 1 THEN
+                     1
+                   ELSE
+                     0
+                 END AS Is_suppress_pension,
+                 iif(emp.employee_type_id = 2, 1, 0) AS Is_corp,
+                 isnull(Ig.invoice_group_id, 0) AS Invoice_group_id,
+                 CASE
+                   WHEN emp.is_direct_deposit = 1 THEN
+                     1
+                   ELSE
+                     0
+                 END AS Is_dd,
+                 iif(Emp_payment.is_paperless_check_stub = 1
+                     AND emp.is_direct_deposit = 1, 1, 0) AS Is_paper_less,
+                 CASE
+                   WHEN UPPER(RTRIM(LTRIM(Tks.set_name))) = 'FEATURES' THEN
+                     1
+                   ELSE
+                     0
+                 END AS Is_features,
+                 CASE
+                   WHEN @P_Aggregate_By = 'Timecard' THEN
+                     CAST(Tch.timecard_header_id AS VARCHAR)
+                   WHEN @P_Aggregate_By = 'Batch' THEN
+                     CAST(Pb.batch_id AS VARCHAR)
+                   WHEN @P_Aggregate_By = 'Invoice' THEN
+                     CONVERT(VARCHAR, Inv.invoice_num)
+                   WHEN @P_Aggregate_By = 'CPJN' THEN
+                     CONVERT(VARCHAR, isnull(Cpjn.client_prod_job_num_id, 0))
+                   WHEN @P_Aggregate_By = 'Project' THEN
+                     Proj.proj_name
+                   ELSE
+                     CAST(Tch.timecard_header_id AS VARCHAR)
+                 END AS Aggregate_by
+      FROM       Capspay.Pa_Batch pb
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON Pb.batch_id = Tch.batch_id
+                                                   AND Tch.is_deleted = 0
+      INNER JOIN Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
+      INNER JOIN Capspay.Cl_Client cl ON Proj.client_id = Cl.client_id
+      INNER JOIN Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
+      INNER JOIN Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
+      LEFT JOIN  Capspay.Ps_Pay_Sheet ps ON Tch.pay_sheet_id = Ps.pay_sheet_id
+                                            AND Ps.is_deleted = 0
+      INNER JOIN Capspay.Eo_Eor_Employee emp ON COALESCE(Ps.eor_employee_id, Cl_emp.eor_employee_id) = emp.eor_employee_id
+                                                AND emp.is_deleted = 0
+      LEFT JOIN  Capspay.Pr_Invoice inv ON Pb.invoice_id = Inv.invoice_id
+                                           AND Inv.is_deleted = 0
+      LEFT JOIN  Capspay.Pr_Invoice_Group ig ON Inv.invoice_group_id = Ig.invoice_group_id
+                                                AND Ig.is_deleted = 0
+      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON Tch.client_prod_job_num_id = Cpjn.client_prod_job_num_id
+                                                        AND Cpjn.is_deleted = 0
+      LEFT JOIN  Capspay.Su_Tracking_Key_Set tks ON COALESCE(Proj.tracking_key_set_id, Cl.tracking_key_set_id) = Tks.tracking_key_set_id
+      LEFT JOIN  Capspay.Eo_Eor_Employee_Payment emp_payment ON Emp_payment.eor_employee_id = Cl_emp.eor_employee_id
+                                                                AND Emp_payment.is_deleted = 0
+      WHERE      (@P_Batch_Id_From IS NULL
+                   OR (Pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
+                 AND (@P_Invoice_Group_Id_From IS NULL
+                       OR (Ig.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
+                 AND (@P_Invoice_Num_From IS NULL
+                       OR (Inv.invoice_num BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To))
+                 AND (@P_Ssn_From IS NULL
+                       OR (Cl_emp.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
+                 AND (@P_Client_Id_From IS NULL
+                       OR (Cl.client_id BETWEEN @P_Client_Id_From AND @P_Client_Id_To))
+                 AND (@P_Project_Id_From IS NULL
+                       OR (Proj.project_id BETWEEN @P_Project_Id_From AND @P_Project_Id_To))
+                 AND (@P_Cpjn_From IS NULL
+                       OR (Cpjn.prod_job_num BETWEEN @P_Cpjn_From AND @P_Cpjn_To))
+                 AND ((@P_Invoice_Date_From IS NULL
+                        OR (Ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
+                       OR (@P_Invoice_Date_From IS NULL
+                            OR (Pb.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)))
+                 AND emp.eor_id = @P_Eor_Id
+                 AND Tch.is_deleted = 0
+                 AND Pb.is_deleted = 0
+
+      --	update is_DD if DD payment exists
+      UPDATE #beakeys
+      SET    is_dd = 1
+      FROM   #beakeys b_key
+             INNER JOIN Capspay.Ps_Payment pp ON B_key.pay_sheet_id = Pp.pay_sheet_id
+                                                 AND Pp.payment_type = 'D'
+                                                 AND Pp.is_deleted = 0;
+
+      --  create copies for the sub-queries later
+      SELECT *
+      INTO   #beakeys1
+      FROM   #beakeys;
+
+      SELECT *
+      INTO   #beakeys2
+      FROM   #beakeys;
+
+      SELECT *
+      INTO   #beakeys3
+      FROM   #beakeys;
+
+      SELECT DISTINCT
+             batch_id
+      INTO   #beabatch
+      FROM   #beakeys;
+
+      CREATE INDEX Ix_beabatch_batch_id
+        ON #beabatch( batch_id );
+
+      --  ---------------------------------
+      --  transactions: earnings
+      --  ---------------------------------
+      INSERT INTO #beatx
+      SELECT     #beakeys.project_employee_id,
+                 #beakeys.timecard_header_id,
+                 1 AS Tx_type,
+                 Un.union_id,
+                 Tcg.work_state,
+                 Loc.loc_code,
+                 Loc.loc_name,
+                 Loc.loc_state,
+                 Cont_Type.contract_type,
+                 Cont.[contract_name],
+                 Sched_occ.wcomp_type_code,
+                 COALESCE(Pt.sort_order, Tcg.pay_type) AS Sort_order,
+                 COALESCE(Sched_occ.occ_code, '') AS Occ_code,
+                 COALESCE(Sched_occ.[description], '') AS Occ_description,
+                 isnull(Cpjn.prod_job_num, '') AS Prod_job_num,
+                 isnull(Cpjn.[description], '') AS Prod_job_desc,
+                 Tcd.work_start_date AS Work_start_date,
+                 Tcd.work_end_date AS Work_end_date,
+                 REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                                      WHEN isnull(Tks.tk1_name, '') = '' THEN
+                                                                        ''
+                                                                      ELSE
+                                                                        concat(Tks.tk1_name, ' : <b>', LEFT(Tcg.tk1_val + REPLICATE('^', 20), 20), '</b>')
+                                                                    END, CASE
+                                                                           WHEN isnull(Tks.tk2_name, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat(Tks.tk2_name, ' : <b>', LEFT(Tcg.tk2_val + REPLICATE('^', 20), 20), '</b>')
+                                                                         END, CASE
+                                                                                WHEN isnull(Tks.tk3_name, '') = '' THEN
+                                                                                  ''
+                                                                                ELSE
+                                                                                  concat(Tks.tk3_name, ' : <b>', LEFT(Tcg.tk3_val + REPLICATE('^', 20), 20), '</b>')
+                                                                              END, CASE
+                                                                                     WHEN isnull(Tks.tk4_name, '') = '' THEN
+                                                                                       ''
+                                                                                     ELSE
+                                                                                       concat(Tks.tk4_name, ' : <b>', LEFT(Tcg.tk4_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                   END, CASE
+                                                                                          WHEN isnull(Tks.tk5_name, '') = '' THEN
+                                                                                            ''
+                                                                                          ELSE
+                                                                                            concat(Tks.tk5_name, ' : <b>', LEFT(Tcg.tk5_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                        END, '</SPAN>')), '^', '&nbsp;') AS Ac_ln1,
+                 REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                                      WHEN isnull(Tks.tk6_name, '') = '' THEN
+                                                                        ''
+                                                                      ELSE
+                                                                        concat(Tks.tk6_name, ' : <b>', LEFT(Tcg.tk6_val + REPLICATE('^', 20), 20), '</b>')
+                                                                    END, CASE
+                                                                           WHEN isnull(Tks.tk7_name, '') = '' THEN
+                                                                             ''
+                                                                           ELSE
+                                                                             concat(Tks.tk7_name, ' : <b>', LEFT(Tcg.tk7_val + REPLICATE('^', 20), 20), '</b>')
+                                                                         END, CASE
+                                                                                WHEN isnull(Tks.tk8_name, '') = '' THEN
+                                                                                  ''
+                                                                                ELSE
+                                                                                  concat(Tks.tk8_name, ' : <b>', LEFT(Tcg.tk8_val + REPLICATE('^', 20), 20), '</b>')
+                                                                              END, CASE
+                                                                                     WHEN isnull(Tks.tk9_name, '') = '' THEN
+                                                                                       ''
+                                                                                     ELSE
+                                                                                       concat(Tks.tk9_name, ' : <b>', LEFT(Tcg.tk9_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                   END, CASE
+                                                                                          WHEN isnull(Tks.tk10_name, '') = '' THEN
+                                                                                            ''
+                                                                                          ELSE
+                                                                                            concat(Tks.tk10_name, ' : <b>', LEFT(Tcg.tk10_val + REPLICATE('^', 20), 20), '</b>')
+                                                                                        END, '</SPAN>')), '^', '&nbsp;') AS Ac_ln2,
+                 Tcg.tk1_val,
+                 Tcg.tk2_val,
+                 Tcg.tk3_val,
+                 Tcg.tk4_val,
+                 Tcg.tk5_val,
+                 Tcg.tk6_val,
+                 Tcg.tk7_val,
+                 Tcg.tk8_val,
+                 Tcg.tk9_val,
+                 Tcg.tk10_val,
+                 isnull(Tks.tk1_name, '') AS Cost_code_hdr,
+                 isnull(Tcg.tk1_val, '') AS Cost_code,
+                 concat(COALESCE(Tcg.pay_type_code, Pt.pay_type), ' - ', Pt.[description]) AS Payment_type,
+                 SUM(isnull(Tcg.g_hours, 0)) AS Pay_units,
+                 Tcg.g_calc_pay_rate,
+                 SUM(isnull(Tcg.g_gross, 0)) AS Pay_amount,
+                 SUM(CASE
+                       WHEN is_suppress_pension = 1 THEN
+                         0
+                       ELSE
+                         isnull(Tcg.g_pension_hours, 0)
+                     END) AS Pension_hours,
+                 Tch.rate_units,
+                 SUM(CONVERT(INT, CASE
+                                    WHEN isnull(Pt.is_vacation, 0) = 1 THEN
+                                      isnull(Tcg.g_gross, 0)
+                                    ELSE
+                                      0
+                                  END)) AS Vac_hol_paid,
+                 isnull(Hol.holiday_accrued, 0) AS Holiday_accrued,
+                 0 AS Is_billable_deduction
+      FROM       #beakeys
+      INNER JOIN Capspay.Tc_Timecard_Header Tch ON Tch.timecard_header_id = #beakeys.timecard_header_id
+                                                   AND Tch.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
+                                                AND Tcd.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Gross Tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  AND Tcg.timecard_day_id = Tcd.timecard_day_id
+                                                  AND Tcg.is_deleted = 0
+      INNER JOIN Capspay.Pr_Pay_Type Pt ON Tcg.pay_type_id = Pt.pay_type_id
+                                           AND Pt.is_deleted = 0
+      LEFT JOIN  Capspay.Su_Location Loc ON isnull(Tcd.location_id, Tch.location_id) = Loc.location_id
+      LEFT JOIN  Capspay.Ax_Union_Local Un ON isnull(Tcd.union_local_id, Tch.union_local_id) = Un.union_local_id
+      LEFT JOIN  Capspay.Hg_Schedule_Occupation Sched_occ ON Tcg.schedule_occupation_id = Sched_occ.schedule_occupation_id
+      LEFT JOIN  Capspay.Hg_Contract Cont ON isnull(Tcd.contract_id, Tch.contract_id) = Cont.contract_id
+      LEFT JOIN  Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = cont.contract_type_id
+      LEFT JOIN  Capspay.Su_Tracking_Key_Set Tks ON #beakeys.tracking_key_set_id = Tks.tracking_key_set_id
+      LEFT JOIN  (SELECT     #beakeys.timecard_header_id,
+                             SUM(isnull(Tcf.fringe_amount, 0)) AS Holiday_accrued
+                  FROM       #beakeys
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
+                                                               AND Tch.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Fringe tcf ON Tch.timecard_header_id = Tcf.timecard_header_id
+                                                      AND 0 = Tcf.is_deleted
+                  INNER JOIN Capspay.Fr_Fringe_Line fl ON Tcf.fr_fringe_line_id = Fl.fr_fringe_line_id
+                  INNER JOIN Capspay.Fr_Fringe_Type ft ON Fl.fr_fringe_type_id = Ft.fr_fringe_type_id
+                  WHERE      Ft.is_holiday = 1
+                             AND Fl.is_pay_to_employee = 0
+                  GROUP      BY
+                   #beakeys.timecard_header_id) Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
+      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num Cpjn ON isnull(tcd.client_prod_job_num_id, Tch.client_prod_job_num_id) = Cpjn.client_prod_job_num_id
+                                                        AND Cpjn.is_deleted = 0
+      WHERE      (@P_Cpjn_From IS NULL
+                   OR Cpjn.prod_job_num BETWEEN @P_Cpjn_From AND @P_Cpjn_To)
+      GROUP      BY
+        #beakeys.project_employee_id,
+        #beakeys.timecard_header_id,
+        Un.union_id,
+        Tcg.work_state,
+        Loc.loc_code,
+        Loc.loc_name,
+        Loc.loc_state,
+        Cont_Type.contract_type,
+        Cont.[contract_name],
+        Sched_occ.wcomp_type_code,
+        COALESCE(Pt.sort_order, Tcg.pay_type),
+        COALESCE(Sched_occ.occ_code, ''),
+        COALESCE(Sched_occ.[description], ''),
+        isnull(Cpjn.prod_job_num, ''),
+        isnull(Cpjn.[description], ''),
+        Tcd.work_start_date,
+        Tcd.work_end_date,
+        REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                             WHEN isnull(Tks.tk1_name, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat(Tks.tk1_name, ' : <b>', LEFT(Tcg.tk1_val + REPLICATE('^', 20), 20), '</b>')
+                                                           END, CASE
+                                                                  WHEN isnull(Tks.tk2_name, '') = '' THEN
+                                                                    ''
+                                                                  ELSE
+                                                                    concat(Tks.tk2_name, ' : <b>', LEFT(Tcg.tk2_val + REPLICATE('^', 20), 20), '</b>')
+                                                                END, CASE
+                                                                       WHEN isnull(Tks.tk3_name, '') = '' THEN
+                                                                         ''
+                                                                       ELSE
+                                                                         concat(Tks.tk3_name, ' : <b>', LEFT(Tcg.tk3_val + REPLICATE('^', 20), 20), '</b>')
+                                                                     END, CASE
+                                                                            WHEN isnull(Tks.tk4_name, '') = '' THEN
+                                                                              ''
+                                                                            ELSE
+                                                                              concat(Tks.tk4_name, ' : <b>', LEFT(Tcg.tk4_val + REPLICATE('^', 20), 20), '</b>')
+                                                                          END, CASE
+                                                                                 WHEN isnull(Tks.tk5_name, '') = '' THEN
+                                                                                   ''
+                                                                                 ELSE
+                                                                                   concat(Tks.tk5_name, ' : <b>', LEFT(Tcg.tk5_val + REPLICATE('^', 20), 20), '</b>')
+                                                                               END, '</SPAN>')), '^', '&nbsp;'),
+        REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
+                                                             WHEN isnull(Tks.tk6_name, '') = '' THEN
+                                                               ''
+                                                             ELSE
+                                                               concat(Tks.tk6_name, ' : <b>', LEFT(Tcg.tk6_val + REPLICATE('^', 20), 20), '</b>')
+                                                           END, CASE
+                                                                  WHEN isnull(Tks.tk7_name, '') = '' THEN
+                                                                    ''
+                                                                  ELSE
+                                                                    concat(Tks.tk7_name, ' : <b>', LEFT(Tcg.tk7_val + REPLICATE('^', 20), 20), '</b>')
+                                                                END, CASE
+                                                                       WHEN isnull(Tks.tk8_name, '') = '' THEN
+                                                                         ''
+                                                                       ELSE
+                                                                         concat(Tks.tk8_name, ' : <b>', LEFT(Tcg.tk8_val + REPLICATE('^', 20), 20), '</b>')
+                                                                     END, CASE
+                                                                            WHEN isnull(Tks.tk9_name, '') = '' THEN
+                                                                              ''
+                                                                            ELSE
+                                                                              concat(Tks.tk9_name, ' : <b>', LEFT(Tcg.tk9_val + REPLICATE('^', 20), 20), '</b>')
+                                                                          END, CASE
+                                                                                 WHEN isnull(Tks.tk10_name, '') = '' THEN
+                                                                                   ''
+                                                                                 ELSE
+                                                                                   concat(Tks.tk10_name, ' : <b>', LEFT(Tcg.tk10_val + REPLICATE('^', 20), 20), '</b>')
+                                                                               END, '</SPAN>')), '^', '&nbsp;'),
+        Tcg.tk1_val,
+        Tcg.tk2_val,
+        Tcg.tk3_val,
+        Tcg.tk4_val,
+        Tcg.tk5_val,
+        Tcg.tk6_val,
+        Tcg.tk7_val,
+        Tcg.tk8_val,
+        Tcg.tk9_val,
+        Tcg.tk10_val,
+        isnull(Tks.tk1_name, ''),
+        isnull(Tcg.tk1_val, ''),
+        concat(COALESCE(Tcg.pay_type_code, Pt.pay_type), ' - ', Pt.[description]),
+        Tcg.g_calc_pay_rate,
+        Tch.rate_units,
+        isnull(Hol.holiday_accrued, 0)
+
+      --  ----------------------
+      --  transactions: deductions
+      --  ----------------------
+      --  Regular
+      INSERT INTO #beatx
+                  (project_employee_id,
+                   timecard_header_id,
+                   work_start_date,
+                   work_end_date,
+                   tx_type,
+                   is_billable_deduction,
+                   sort_order,
+                   cost_code,
+                   payment_type,
+                   pay_amount)
+      SELECT     #beakeys.project_employee_id,
+                 #beakeys.timecard_header_id,
+                 NULL,
+                 NULL,
+                 2 AS Tx_type,
+                 isnull(Ded_type.is_billable_deduction, 0),
+                 100000 AS Sort_order,--    ded_type.sort_order,
+                 concat(CASE
+                          WHEN ded.tk1_val = '' THEN
+                            ''
+                          ELSE
+                            isnull(ded.tk1_val, '')
+                        END, CASE
+                               WHEN isnull(ded.tk2_val, '') > '' THEN
+                                 concat(' | ', ded.tk2_val)
+                               ELSE
+                                 ''
+                             END, CASE
+                                    WHEN isnull(ded.tk3_val, '') > '' THEN
+                                      concat(' | ', ded.tk3_val)
+                                    ELSE
+                                      ''
+                                  END, CASE
+                                         WHEN isnull(ded.tk4_val, '') > '' THEN
+                                           concat(' | ', ded.tk4_val)
+                                         ELSE
+                                           ''
+                                       END, CASE
+                                              WHEN isnull(ded.tk5_val, '') > '' THEN
+                                                concat(' |', ded.tk5_val)
+                                              ELSE
+                                                ''
+                                            END, CASE
+                                                   WHEN isnull(ded.tk6_val, '') > '' THEN
+                                                     concat(' | ', ded.tk6_val)
+                                                   ELSE
+                                                     ''
+                                                 END, CASE
+                                                        WHEN isnull(ded.tk7_val, '') > '' THEN
+                                                          concat(' | ', ded.tk7_val)
+                                                        ELSE
+                                                          ''
+                                                      END, CASE
+                                                             WHEN isnull(ded.tk8_val, '') > '' THEN
+                                                               concat(' | ', ded.tk8_val)
+                                                             ELSE
+                                                               ''
+                                                           END, CASE
+                                                                  WHEN isnull(ded.tk9_val, '') > '' THEN
+                                                                    concat(' | ', ded.tk9_val)
+                                                                  ELSE
+                                                                    ''
+                                                                END, CASE
+                                                                       WHEN isnull(ded.tk10_val, '') > '' THEN
+                                                                         concat(' | ', ded.tk10_val)
+                                                                       ELSE
+                                                                         ''
+                                                                     END) AS Cost_code,
+                 Ded_type.deduction_type + ' - '
+                 + Ded_type.[description] AS Payment_type,
+                 SUM(isnull(ded.amount, 0)) AS Pay_amount
+      FROM       #beakeys
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
+                                                   AND Tch.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Deduction ded ON Tch.timecard_header_id = ded.timecard_header_id
+                                                      AND ded.is_deleted = 0
+                                                      AND ded.is_not_taken = 0
+      INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded.deduction_type_id = Ded_type.deduction_type_id
+      LEFT JOIN  Capspay.Eo_Eor_Employee_Deduction emp_ded ON ded.eor_employee_deduction_id = emp_ded.eor_employee_deduction_id
+      GROUP      BY
+        #beakeys.project_employee_id,
+        #beakeys.timecard_header_id,
+        isnull(Ded_type.is_billable_deduction, 0),
+        concat(CASE
+                 WHEN ded.tk1_val = '' THEN
+                   ''
+                 ELSE
+                   isnull(ded.tk1_val, '')
+               END, CASE
+                      WHEN isnull(ded.tk2_val, '') > '' THEN
+                        concat(' | ', ded.tk2_val)
+                      ELSE
+                        ''
+                    END, CASE
+                           WHEN isnull(ded.tk3_val, '') > '' THEN
+                             concat(' | ', ded.tk3_val)
+                           ELSE
+                             ''
+                         END, CASE
+                                WHEN isnull(ded.tk4_val, '') > '' THEN
+                                  concat(' | ', ded.tk4_val)
+                                ELSE
+                                  ''
+                              END, CASE
+                                     WHEN isnull(ded.tk5_val, '') > '' THEN
+                                       concat(' |', ded.tk5_val)
+                                     ELSE
+                                       ''
+                                   END, CASE
+                                          WHEN isnull(ded.tk6_val, '') > '' THEN
+                                            concat(' | ', ded.tk6_val)
+                                          ELSE
+                                            ''
+                                        END, CASE
+                                               WHEN isnull(ded.tk7_val, '') > '' THEN
+                                                 concat(' | ', ded.tk7_val)
+                                               ELSE
+                                                 ''
+                                             END, CASE
+                                                    WHEN isnull(ded.tk8_val, '') > '' THEN
+                                                      concat(' | ', ded.tk8_val)
+                                                    ELSE
+                                                      ''
+                                                  END, CASE
+                                                         WHEN isnull(ded.tk9_val, '') > '' THEN
+                                                           concat(' | ', ded.tk9_val)
+                                                         ELSE
+                                                           ''
+                                                       END, CASE
+                                                              WHEN isnull(ded.tk10_val, '') > '' THEN
+                                                                concat(' | ', ded.tk10_val)
+                                                              ELSE
+                                                                ''
+                                                            END),
+        Ded_type.deduction_type + ' - '
+        + Ded_type.[description]
+
+      --  Garnishments
+      INSERT INTO #beatxgartrust
+                  (project_employee_id,
+                   pay_sheet_id,
+                   timecard_header_id,
+                   work_start_date,
+                   work_end_date,
+                   tx_type,
+                   sort_order,
+                   cost_code,
+                   payment_type,
+                   pay_amount)
+      SELECT     #beakeys.project_employee_id,
+                 #beakeys.pay_sheet_id,
+                 #beakeys.timecard_header_id,
+                 NULL,
+                 NULL,
+                 2 AS Tx_type,
+                 300000 AS Sort_order,--    eor_garn.sort_order,
+                 '' AS Cost_code,
+                 concat(garn_type.garnishment_type, isnull(concat(' - ', CASE
+                                                                           WHEN COALESCE(Eo_garn.case_identifier, Eo_garn.order_identifier) = '' THEN
+                                                                             NULL
+                                                                           ELSE
+                                                                             COALESCE(Eo_garn.case_identifier, Eo_garn.order_identifier)
+                                                                         END), '')) AS Payment_type,
+                 SUM(isnull(Pd.amount, 0)) AS Pay_amount
+      FROM       #beakeys
+      INNER JOIN Capspay.Ps_Pay_Sheet ps ON #beakeys.pay_sheet_id = Ps.pay_sheet_id
+                                            AND Ps.is_deleted = 0
+      INNER JOIN Capspay.Ps_Deduction pd ON Ps.pay_sheet_id = Pd.pay_sheet_id
+                                            AND Pd.is_deleted = 0
+      INNER JOIN Capspay.Eo_Eor_Employee_Garnishment eo_garn ON Pd.eor_employee_garnishment_id = Eo_garn.eor_employee_garnishment_id
+      LEFT JOIN  Capspay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = eo_garn.garnishment_type_id
+                                                          AND garn_type.is_deleted = 0
+      GROUP      BY
+        #beakeys.project_employee_id,
+        #beakeys.pay_sheet_id,
+        #beakeys.timecard_header_id,
+        concat(garn_type.garnishment_type, isnull(concat(' - ', CASE
+                                                                  WHEN COALESCE(Eo_garn.case_identifier, Eo_garn.order_identifier) = '' THEN
+                                                                    NULL
+                                                                  ELSE
+                                                                    COALESCE(Eo_garn.case_identifier, Eo_garn.order_identifier)
+                                                                END), ''));
+
+      --  Trust Funds
+      INSERT INTO #beatxgartrust
+                  (project_employee_id,
+                   pay_sheet_id,
+                   timecard_header_id,
+                   work_start_date,
+                   work_end_date,
+                   tx_type,
+                   sort_order,
+                   cost_code,
+                   payment_type,
+                   pay_amount)
+      SELECT     #beakeys.project_employee_id,
+                 #beakeys.pay_sheet_id,
+                 #beakeys.timecard_header_id,
+                 NULL,
+                 NULL,
+                 2 AS Tx_type,
+                 400000 AS Sort_order,
+                 '' AS Cost_code,
+                 concat('Trust Fund', isnull(concat(' - ', CASE
+                                                             WHEN COALESCE(Vendor2.vendor_name, Vendor.vendor_name) = '' THEN
+                                                               NULL
+                                                             ELSE
+                                                               COALESCE(Vendor2.vendor_name, Vendor.vendor_name)
+                                                           END), '')) AS Payment_type,
+                 SUM(isnull(Pd.amount, 0)) AS Pay_amount
+      FROM       #beakeys
+      INNER JOIN Capspay.Ps_Pay_Sheet ps ON #beakeys.pay_sheet_id = Ps.pay_sheet_id
+                                            AND Ps.is_deleted = 0
+      INNER JOIN Capspay.Ps_Deduction pd ON Ps.pay_sheet_id = Pd.pay_sheet_id
+                                            AND Pd.is_deleted = 0
+      INNER JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_mtf ON Pd.eor_employee_minor_trust_fund_id = Emp_mtf.eor_employee_minor_trust_fund_id
+      LEFT JOIN  Capspay.Pr_Vendor vendor ON Emp_mtf.pr_vendor_id = Vendor.pr_vendor_id
+      LEFT JOIN  Capspay.Pr_Vendor vendor2 ON Emp_mtf.pr_vendor2_id = Vendor2.pr_vendor_id
+      GROUP      BY
+        #beakeys.project_employee_id,
+        #beakeys.pay_sheet_id,
+        #beakeys.timecard_header_id,
+        concat('Trust Fund', isnull(concat(' - ', CASE
+                                                    WHEN COALESCE(Vendor2.vendor_name, Vendor.vendor_name) = '' THEN
+                                                      NULL
+                                                    ELSE
+                                                      COALESCE(Vendor2.vendor_name, Vendor.vendor_name)
+                                                  END), ''));
+
+      INSERT INTO #beatx
+                  (project_employee_id,
+                   timecard_header_id,
+                   work_start_date,
+                   work_end_date,
+                   tx_type,
+                   sort_order,
+                   cost_code,
+                   payment_type,
+                   pay_amount)
+      SELECT project_employee_id,
+             MAX(timecard_header_id) AS Timecard_header_id,
+             NULL,
+             NULL,
+             2 AS Tx_type,
+             sort_order,
+             '' AS Cost_code,
+             payment_type,
+             pay_amount
+      FROM   #beatxgartrust
+      GROUP  BY
+        pay_sheet_id,
+        project_employee_id,
+        sort_order,
+        payment_type,
+        pay_amount;
+
+      --  Vac and Holiday accruals - redux
+      SELECT DISTINCT
+             #beatx.timecard_header_id,
+             vac_hol_paid AS Vac_hol_paid,
+             holiday_accrued AS Holiday_accrued
+      INTO   #beahol
+      FROM   #beatx
+
+      --GROUP  BY
+      --  #beatx.timecard_header_id;
+      CREATE INDEX Ix_beahol_timecard_header_id
+        ON #beahol(timecard_header_id);
+
+      --  set all rows to the same value
+      UPDATE #beatx
+      SET    vac_hol_paid = isnull(#beahol.vac_hol_paid, 0),
+             holiday_accrued = isnull(#beahol.holiday_accrued, 0)
+      FROM   #beatx
+             INNER JOIN #beahol ON #beatx.timecard_header_id = #beahol.timecard_header_id;
+
+      --  is this a cliProd-- type report?
+      SET @Swgv_Cliprod_Count = (SELECT COUNT(DISTINCT prod_job_num)
+                                 FROM   #beatx
+                                 WHERE  prod_job_num != '');
+
+      --
+      --	-------------------------------------
+      --	allowances for res state, work states
+      --	-------------------------------------
+      IF OBJECT_ID('tempdb..#tmp_ig_employee_states') IS NOT NULL
+        DROP TABLE #tmp_ig_employee_states;
+
+      CREATE TABLE #tmp_ig_employee_states
+        (
+           eor_employee_id BIGINT,
+           [state]         VARCHAR(5),
+           pay_sheet_id    BIGINT,
+           info_date       DATETIME
+        );
+
+      CREATE INDEX Ix1_zz_ig_employee_states
+        ON #tmp_ig_employee_states( eor_employee_id, state );
+
+      INSERT INTO #tmp_ig_employee_states
+                  (eor_employee_id,
+                   [state],
+                   pay_sheet_id,
+                   info_date)
+      --	res state
+      SELECT    DISTINCT
+                #beakeys.eor_employee_id,
+                Eor_emp_addr.[state],
+                #beakeys.pay_sheet_id,
+                #beakeys.as_of_date
+      FROM      #beakeys
+      LEFT JOIN(SELECT     Pcg.timecard_header_id,
+                           Eor_emp_addr_max.eor_employee_id,
+                           MAX(Eor_emp_addr_max.effective_date) AS Max_effective_date
+                FROM       #beakeys pcg
+                INNER JOIN Capspay.Eo_Eor_Employee_Address eor_emp_addr_max ON Pcg.eor_employee_id = Eor_emp_addr_max.eor_employee_id
+                WHERE      Eor_emp_addr_max.is_deleted = 0
+                           AND Eor_emp_addr_max.addr_type = 'P'
+                           AND CONVERT(DATE, Eor_emp_addr_max.effective_date) <= Pcg.as_of_date
+                GROUP      BY
+                 Pcg.timecard_header_id,
+                 Eor_emp_addr_max.eor_employee_id) eor_emp_addr_effective ON #beakeys.timecard_header_id = Eor_emp_addr_effective.timecard_header_id
+      LEFT JOIN Capspay.Eo_Eor_Employee_Address eor_emp_addr ON #beakeys.timecard_header_id = Eor_emp_addr_effective.timecard_header_id
+                                                                AND Eor_emp_addr_effective.eor_employee_id = Eor_emp_addr.eor_employee_id
+                                                                AND Eor_emp_addr_effective.max_effective_date = Eor_emp_addr.effective_date
+                                                                AND Eor_emp_addr.addr_type = 'P'
+                                                                AND Eor_emp_addr.is_deleted = 0
+      WHERE     #beakeys.is_corp = 0
+      UNION --	work state
+      SELECT     DISTINCT
+                 #beakeys.eor_employee_id,
+                 Tcg.work_state,
+                 #beakeys.pay_sheet_id,
+                 #beakeys.as_of_date
+      FROM       #beakeys
+      INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = #beakeys.timecard_header_id
+                                                AND tcd.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON #beakeys.timecard_header_id = tcg.timecard_header_id
+                                                  AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                  AND tcg.is_deleted = 0
+      WHERE      #beakeys.is_corp = 0
+
+      IF OBJECT_ID('tempdb..#tmp_ig_employee_state_w4') IS NOT NULL
+        DROP TABLE #tmp_ig_employee_state_w4;
+
+      CREATE TABLE #tmp_ig_employee_state_w4
+        (
+           eor_employee_id BIGINT,
+           [state]         VARCHAR(5),
+           info_date       DATETIME,
+           w4source        VARCHAR(15),
+           w4_parms        VARCHAR(Max)
+        );
+
+      EXECUTE Capspay.rp_get_allowances_for_states;
+
+      --	duplicate for non-res
+      IF OBJECT_ID('tempdb..#tmp_ig_employee_state_w42') IS NOT NULL
+        DROP TABLE #tmp_ig_employee_state_w42;
+
+      SELECT *
+      INTO   #tmp_ig_employee_state_w42
+      FROM   #tmp_ig_employee_state_w4;
+
+      --	
+      --	summarize into single row per pay_sheet
+      --
+      IF OBJECT_ID('tempdb..#state_withholding') IS NOT NULL
+        DROP TABLE #state_withholding;
+
+      SELECT    DISTINCT
+                #beakeys.pay_sheet_id AS Pay_sheet_id,
+                #beakeys.eor_employee_id,
+                concat('<SPAN STYLE="white-space: pre">', 'Res State:', REPLICATE('&nbsp;', 5), '<b>', Eor_emp_addr.[state], REPLICATE('&nbsp;', 18), '</b>', isnull(W4_res.w4_parms, ''), '</SPAN>') AS
+                Res_statetaxfiling,
+                CASE
+                  WHEN W4_non_res.[state] IS NULL THEN
+                    NULL
+                  ELSE
+                    '<SPAN STYLE="white-space: pre">'
+                --+
+                --STUFF(( SELECT DISTINCT concat('Oth State:', REPLICATE('&nbsp;', 5), '<b>', isnull(W4_non_res1.State, ''), REPLICATE('&nbsp;', 18), '</b>', isnull(W4_non_res1.W4_parms, ''), '<br>'
+                --)
+                --FROM
+                --#tmp_ig_employee_state_w42 w4_non_res1 WHERE W4_non_res1.Eor_employee_id = Eor_emp_addr.Eor_employee_id AND Eor_emp_addr.[State] != W4_non_res1.State AND W4_non_res1.Info_date
+                --=
+                --#beakeys.As_of_date FOR Xml Path( '' ), Type ).value( '.', 'NVARCHAR(MAX)' ), 1, 0, '')
+                --+ '</SPAN>'
+                END AS Other_statetaxfiling,
+                #beakeys.as_of_date
+      INTO      #state_withholding
+      FROM      #beakeys --  address
+      LEFT JOIN(SELECT     Pcg.timecard_header_id,
+                           Eor_emp_addr_max.eor_employee_id,
+                           MAX(Eor_emp_addr_max.effective_date) AS Max_effective_date
+                FROM       #beakeys3 pcg
+                INNER JOIN Capspay.Eo_Eor_Employee_Address eor_emp_addr_max ON Pcg.eor_employee_id = Eor_emp_addr_max.eor_employee_id
+                WHERE      Eor_emp_addr_max.is_deleted = 0
+                           AND Eor_emp_addr_max.addr_type = 'P'
+                           AND CONVERT(DATE, Eor_emp_addr_max.effective_date) <= Pcg.as_of_date
+                GROUP      BY
+                 Pcg.timecard_header_id,
+                 Eor_emp_addr_max.eor_employee_id) eor_emp_addr_effective ON #beakeys.timecard_header_id = Eor_emp_addr_effective.timecard_header_id
+      LEFT JOIN Capspay.Eo_Eor_Employee_Address eor_emp_addr ON #beakeys.timecard_header_id = Eor_emp_addr_effective.timecard_header_id
+                                                                AND Eor_emp_addr_effective.eor_employee_id = Eor_emp_addr.eor_employee_id
+                                                                AND Eor_emp_addr_effective.max_effective_date = Eor_emp_addr.effective_date
+                                                                AND Eor_emp_addr.addr_type = 'P'
+                                                                AND Eor_emp_addr.is_deleted = 0
+      LEFT JOIN #tmp_ig_employee_state_w4 w4_res ON Eor_emp_addr.eor_employee_id = W4_res.eor_employee_id
+                                                    AND Eor_emp_addr.[state] = W4_res.[state]
+                                                    AND W4_res.info_date = #beakeys.as_of_date
+      LEFT JOIN #tmp_ig_employee_state_w42 w4_non_res ON Eor_emp_addr.eor_employee_id = W4_non_res.eor_employee_id
+                                                         AND Eor_emp_addr.[state] != W4_non_res.[state]
+                                                         AND W4_non_res.info_date = #beakeys.as_of_date
+
+      --GROUP     BY
+      --  #beakeys.Eor_employee_id,
+      --  #beakeys.As_of_date;
+      --
+      --	aggregates
+      --	
+      INSERT INTO #beaagg
+      SELECT     DISTINCT
+                 CASE
+                   WHEN @P_Aggregate_By = 'Timecard' THEN
+                     CAST(Keys.timecard_header_id AS CHAR)
+                   WHEN @P_Aggregate_By = 'Batch' THEN
+                     CAST(Pb.batch_id AS CHAR)
+                   WHEN @P_Aggregate_By = 'Invoice' THEN
+                     CONVERT(VARCHAR, Inv.invoice_num)
+                   WHEN @P_Aggregate_By = 'CPJN' THEN
+                     CONVERT(VARCHAR, Keys.client_prod_job_num_id)
+                   WHEN @P_Aggregate_By = 'Project' THEN
+                     Proj.proj_name
+                   ELSE
+                     CAST(Keys.timecard_header_id AS CHAR)
+                 END AS Aggregate_by,
+                 @P_Aggregate_By AS Aggregate_by_header,
+                 Keys.invoice_group_id AS Invoice_group_id,
+                 CASE
+                   WHEN isnull(Claddr.production_company, '') != '' THEN
+                     Claddr.production_company
+                   ELSE
+                     Cl.client_name
+                 END AS Client_name,
+                 cl.client_id,
+                 STUFF((SELECT    DISTINCT
+                                  concat(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
+                        FROM      Capspay.Cl_Client cli1
+                        LEFT JOIN Capspay.Cl_Client inv_cli1 ON Ig.client_id = Inv_cli1.client_id
+                        WHERE     Proj.client_id = Cli1.client_id
+                        ORDER     BY
+                         concat(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
+                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_customer_num,
+                 STUFF((SELECT DISTINCT
+                               concat(',', proj_cont_type.contract_type)
+                        FROM   Capspay.Cl_Project proj1
+                        JOIN   Capspay.Hg_Contract_Type proj_cont_type ON proj_cont_type.contract_type_id = proj1.contract_type_id
+                                                                          AND proj_cont_type.is_deleted = 0
+                        WHERE  Pb.project_id = Proj1.project_id
+                        ORDER  BY
+                         concat(',', proj_cont_type.contract_type)
+                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Client_type,
+                 CASE
+                   WHEN @P_Aggregate_By = 'CPJN' THEN
+                     REPLACE((STUFF((SELECT     DISTINCT
+                                                concat(',', Proj1.proj_name)
+                                     FROM       #beakeys keys1
+                                     INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
+                                                                           AND Batch1.is_deleted = 0
+                                     INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                     WHERE      Keys1.client_prod_job_num_id = Keys.client_prod_job_num_id
+                                     ORDER      BY
+                                      concat(',', Proj1.proj_name)
+                                     FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
+                   ELSE
+                     REPLACE((STUFF((SELECT DISTINCT
+                                            concat(',', Proj1.proj_name)
+                                     FROM   Capspay.Cl_Project proj1
+                                     WHERE  Pb.project_id = Proj1.project_id
+                                     ORDER  BY
+                                      concat(',', Proj1.proj_name)
+                                     FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
+                 END AS Proj_name,
+                 STUFF((SELECT DISTINCT
+                               concat(',', Proj1.job_number)
+                        FROM   Capspay.Cl_Project proj1
+                        WHERE  Pb.project_id = Proj1.project_id
+                        ORDER  BY
+                         concat(',', Proj1.job_number)
+                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Job_number,
+                 REPLACE(STUFF((SELECT DISTINCT
+                                       concat(',', Proj1.[description])
+                                FROM   Capspay.Cl_Project proj1
+                                WHERE  Pb.project_id = Proj1.project_id
+                                ORDER  BY
+                                 concat(',', Proj1.[description])
+                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS Description,
+                 STUFF((SELECT DISTINCT
+                               concat(',', Proj1.am_job_num)
+                        FROM   Capspay.Cl_Project proj1
+                        WHERE  Pb.project_id = Proj1.project_id
+                        ORDER  BY
+                         concat(',', Proj1.am_job_num)
+                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_job_num,
+                 CASE
+                   WHEN @P_Aggregate_By = 'Timecard'
+                         OR @P_Aggregate_By = 'Batch'
+                         OR @P_Aggregate_By = 'Invoice' THEN
+                     STUFF((SELECT DISTINCT
+                                   concat(',', Batch1.batch_id)
+                            FROM   Capspay.Pa_Batch batch1
+                            WHERE  Keys.batch_id = Batch1.batch_id
+                                   AND Batch1.is_deleted = 0
+                            ORDER  BY
+                             concat(',', Batch1.batch_id)
+                            FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')
+                   ELSE
+                     ''
+                 END AS Batches,
+                 CASE
+                   WHEN @P_Aggregate_By = 'Timecard' THEN
+                     REPLACE(STUFF((SELECT     DISTINCT
+                                               concat(', ', Batchmsg.batch_notes)
+                                    -- 	batch notes
+                                    FROM       #beakeys keys1
+                                    INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
+                                                                          AND Batch1.is_deleted = 0
+                                    LEFT JOIN  Capspay.Pr_Invoice inv1 ON Batch1.invoice_id = Inv1.invoice_id
+                                                                          AND Inv1.is_deleted = 0
+                                    LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp1 ON Inv1.invoice_group_id = Inv_grp1.invoice_group_id
+                                                                                    AND Inv_grp1.is_deleted = 0
+                                    INNER JOIN Capspay.Ax_Office office1 ON COALESCE(Inv_grp1.invoice_office_id, Batch1.invoice_office_id) = Office1.office_id
+                                    INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                    INNER JOIN Capspay.Cl_Client cli1 ON Proj1.client_id = Cli1.client_id
+                                    LEFT JOIN  (SELECT     #beabatch.batch_id,
+                                                           REPLACE(STUFF((SELECT DISTINCT
+                                                                                 concat('; ', S.comment)
+                                                                          FROM   Capspay.Su_Text s
+                                                                          WHERE  B.batch_id = S.parent_key
+                                                                                 AND S.parent_table IN('VABN', 'BAT')
+                                                                                 AND S.is_show_on_invoice = 1
+                                                                                 AND S.is_deleted = 0
+                                                                          FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
+                                                FROM       #beabatch
+                                                INNER JOIN Capspay.Pa_Batch b ON #beabatch.batch_id = B.batch_id
+                                                                                 AND B.is_deleted = 0
+                                                INNER JOIN Capspay.Su_Text s ON B.batch_id = S.parent_key
+                                                                                AND S.parent_table IN('VABN', 'BAT')
+                                                                                AND S.is_show_on_invoice = 1
+                                                                                AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
+                                    WHERE      Keys.timecard_header_id = Keys1.timecard_header_id
+                                    ORDER      BY
+                                     concat(', ', Batchmsg.batch_notes)
+                                    FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
+                   WHEN @P_Aggregate_By = 'Batch' THEN
+                     REPLACE(STUFF((SELECT     DISTINCT
+                                               concat(', ', Batchmsg.batch_notes)
+                                    -- 	batch notes
+                                    FROM       #beakeys keys1
+                                    INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
+                                                                          AND Batch1.is_deleted = 0
+                                    LEFT JOIN  Capspay.Pr_Invoice inv1 ON Batch1.invoice_id = Inv1.invoice_id
+                                                                          AND Inv1.is_deleted = 0
+                                    LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp1 ON Inv1.invoice_group_id = Inv_grp1.invoice_group_id
+                                                                                    AND Inv_grp1.is_deleted = 0
+                                    INNER JOIN Capspay.Ax_Office office1 ON COALESCE(Inv_grp1.invoice_office_id, Batch1.invoice_office_id) = Office1.office_id
+                                    INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                    INNER JOIN Capspay.Cl_Client cli1 ON Proj1.client_id = Cli1.client_id
+                                    LEFT JOIN  (SELECT     #beabatch.batch_id,
+                                                           REPLACE(STUFF((SELECT DISTINCT
+                                                                                 concat('; ', S.comment)
+                                                                          FROM   Capspay.Su_Text s
+                                                                          WHERE  B.batch_id = S.parent_key
+                                                                                 AND S.parent_table IN('VABN', 'BAT')
+                                                                                 AND S.is_show_on_invoice = 1
+                                                                                 AND S.is_deleted = 0
+                                                                          FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
+                                                FROM       #beabatch
+                                                INNER JOIN Capspay.Pa_Batch b ON #beabatch.batch_id = B.batch_id
+                                                                                 AND B.is_deleted = 0
+                                                INNER JOIN Capspay.Su_Text s ON B.batch_id = S.parent_key
+                                                                                AND S.parent_table IN('VABN', 'BAT')
+                                                                                AND S.is_show_on_invoice = 1
+                                                                                AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
+                                    WHERE      Pb.batch_id = Batch1.batch_id
+                                    ORDER      BY
+                                     concat(', ', Batchmsg.batch_notes)
+                                    FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
+                   WHEN @P_Aggregate_By = 'Invoice' THEN
+                     REPLACE(STUFF((SELECT     DISTINCT
+                                               concat(', ', Batchmsg.batch_notes)
+                                    -- 	batch notes
+                                    FROM       #beakeys keys1
+                                    INNER JOIN Capspay.Pa_Batch batch1 ON Keys1.batch_id = Batch1.batch_id
+                                                                          AND Batch1.is_deleted = 0
+                                    LEFT JOIN  Capspay.Pr_Invoice inv1 ON Batch1.invoice_id = Inv1.invoice_id
+                                                                          AND Inv1.is_deleted = 0
+                                    LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp1 ON Inv1.invoice_group_id = Inv_grp1.invoice_group_id
+                                                                                    AND Inv_grp1.is_deleted = 0
+                                    INNER JOIN Capspay.Ax_Office office1 ON COALESCE(Inv_grp1.invoice_office_id, Batch1.invoice_office_id) = Office1.office_id
+                                    INNER JOIN Capspay.Cl_Project proj1 ON Batch1.project_id = Proj1.project_id
+                                    INNER JOIN Capspay.Cl_Client cli1 ON Proj1.client_id = Cli1.client_id
+                                    LEFT JOIN  (SELECT     #beabatch.batch_id,
+                                                           REPLACE(STUFF((SELECT DISTINCT
+                                                                                 concat('; ', S.comment)
+                                                                          FROM   Capspay.Su_Text s
+                                                                          WHERE  B.batch_id = S.parent_key
+                                                                                 AND S.parent_table IN('VABN', 'BAT')
+                                                                                 AND S.is_show_on_invoice = 1
+                                                                                 AND S.is_deleted = 0
+                                                                          FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&') AS Batch_notes
+                                                FROM       #beabatch
+                                                INNER JOIN Capspay.Pa_Batch b ON #beabatch.batch_id = B.batch_id
+                                                                                 AND B.is_deleted = 0
+                                                INNER JOIN Capspay.Su_Text s ON B.batch_id = S.parent_key
+                                                                                AND S.parent_table IN('VABN', 'BAT')
+                                                                                AND S.is_show_on_invoice = 1
+                                                                                AND S.is_deleted = 0) batchMsg ON Keys1.batch_id = Batchmsg.batch_id
+                                    WHERE      Inv.invoice_num = Inv1.invoice_num
+                                    ORDER      BY
+                                     concat(', ', Batchmsg.batch_notes)
+                                    FOR Xml Path( '' )), 1, 2, ''), '&amp;', '&')
+                   ELSE
+                     ''
+                 END AS Batch_notes
+      FROM       #beakeys keys
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Keys.timecard_header_id
+                                                   AND Tch.is_deleted = 0
+      INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = Pb.batch_id
+                                        AND Pb.is_deleted = 0
+      LEFT JOIN  Capspay.Pr_Invoice inv ON Pb.invoice_id = Inv.invoice_id
+                                           AND Inv.is_deleted = 0
+      LEFT JOIN  Capspay.Pr_Invoice_Group ig ON Inv.invoice_group_id = Ig.invoice_group_id
+                                                AND Ig.is_deleted = 0
+      LEFT JOIN  Capspay.Cl_Project inv_proj ON Ig.project_id = Inv_proj.project_id
+      LEFT JOIN  Capspay.Cl_Client inv_cli ON Ig.client_id = inv_cli.client_id
+      INNER JOIN Capspay.Ax_Office office ON COALESCE(Ig.invoice_office_id, Pb.invoice_office_id) = office.office_id
+      INNER JOIN Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
+      INNER JOIN Capspay.Cl_Client cl ON Proj.client_id = Cl.client_id
+      LEFT JOIN  Capspay.Cl_Client_Billing_Contact clAddr ON Cl.client_id = Claddr.client_id
+                                                             AND Claddr.addr_type = 'P'
+                                                             AND Claddr.is_deleted = 0
+      --GROUP      BY
+      --  CASE
+      --    WHEN @P_Aggregate_By = 'Timecard' THEN
+      --      CAST(Keys.Timecard_header_id AS CHAR)
+      --    WHEN @P_Aggregate_By = 'Batch' THEN
+      --      CAST(Pb.Batch_id AS CHAR)
+      --    WHEN @P_Aggregate_By = 'Invoice' THEN
+      --      CONVERT(VARCHAR, Inv.Invoice_num)
+      --    WHEN @P_Aggregate_By = 'CPJN' THEN
+      --      CONVERT(VARCHAR, Keys.Client_prod_job_num_id)
+      --    WHEN @P_Aggregate_By = 'Project' THEN
+      --      Proj.Proj_name
+      --    ELSE
+      --      CAST(Keys.Timecard_header_id AS CHAR)
+      --  END
+      ORDER      BY
+        aggregate_by;
+
+      --SELECT    #beakeys.timecard_header_id,
+      --  SUM(#beatx.pay_units) AS Pay_units,
+      --  SUM(#beatx.pay_amount) AS Pay_amount,
+      --  SUM(#beatx.pension_hours) AS Pension_hours,
+      --  SUM(#beatx.vac_hol_paid) AS Vac_hol_paid,
+      --  SUM(#beatx.holiday_accrued) AS Holiday_accrued
+      --INTO      #beatx_aggregates
+      --FROM      #beakeys
+      --LEFT JOIN #beatx ON #beatx.timecard_header_id = #beakeys.timecard_header_id
+      --GROUP BY #beakeys.timecard_header_id
+      --
+      --  Final resultset
+      --
+      -- CREATE TEMPORARY TABLE BEArs
+      SELECT     DISTINCT
+                 @Swgv_Eor_Name AS Eor_name,
+                 @Swgv_Logo_Path AS Logo_path,
+                 Ofc.process_center_name AS Process_center_name,
+                 isnull(Ofc.addr_line_1, '') AS Addr_line_1,
+                 isnull(Ofc.addr_line_2, '') AS Addr_line_2,
+                 isnull(Ofc.addr_city, '') AS Addr_city,
+                 isnull(Ofc.addr_state, '') AS Addr_state,
+                 isnull(Ofc.addr_zip, '') AS Addr_zip,
+                 isnull(Ofc.addr_country, '') AS Addr_country,
+                 isnull(Ofc.phone, '') AS Phone,
+                 #beaagg.client_name AS Client_name,
+                 #beaagg.am_customer_num AS Am_customer_num,
+                 #beaagg.client_type AS Client_type,
+                 #beaagg.proj_name AS Proj_name,
+                 #beaagg.job_number AS Job_number,
+                 #beaagg.[description] AS Description,
+                 #beaagg.am_job_num AS Am_job_num,
+                 CASE
+                   WHEN @P_Aggregate_By = 'Work Date' THEN
+                     CONVERT(VARCHAR, #beatx.work_start_date)
+                   ELSE
+                     #beaagg.aggregate_by
+                 END AS Aggregate_by,
+                 #beaagg.aggregate_by_header AS Aggregate_by_header,
+                 #beaagg.[batches] AS Batches,
+                 #beaagg.batch_notes AS Batch_notes,
+                 Ig.pay_date AS Pay_date,
+                 emp_keys.project_employee_id AS Project_employee_id,
+                 emp_keys.eor_employee_id AS Eor_employee_id,
+                 (isnull(emp_keys.eor_last_name + ', ', '')) + isnull(emp_keys.eor_first_name, '') + (isnull(' ' + emp_keys.eor_middle_initial, '')) AS Employee_name,
+                 CASE
+                   WHEN LEN(isnull(emp_keys.eor_ssn, '')) > 8 THEN
+                     STUFF((STUFF(emp_keys.eor_ssn, 4, 0, '-')), 7, 0, '-')
+                   ELSE
+                     emp_keys.eor_ssn
+                 END AS Ssn,
+                 eor_ssn_masked AS Ssn_masked,
+                 emp_keys.am_employee_num AS Employee_number,
+                 COALESCE(RTRIM(LTRIM(isnull(Eor_emp_addr_mail.addr_line_1, NULL))) + (CASE
+                                                                                         WHEN RTRIM(LTRIM(isnull(Eor_emp_addr_mail.addr_line_2, ''))) = '' THEN
+                                                                                           ', '
+                                                                                         ELSE
+                                                                                           ' ' + Eor_emp_addr_mail.addr_line_2 + ', '
+                                                                                       END) + isnull(Eor_emp_addr_mail.city, '') + ', ' + isnull(Eor_emp_addr_mail.[state], '') + ' ' + isnull(
+                          Eor_emp_addr_mail.zip, '')
+                          + ' ' + (CASE
+                                   WHEN(isnull(Eor_emp_addr_mail.country, 'US') = 'US') THEN
+                                     ''
+                                   ELSE
+                                     Eor_emp_addr_mail.country
+                                   END), RTRIM(LTRIM(isnull(Eor_emp_addr.addr_line_1, NULL))) + (CASE
+                                                                                                   WHEN RTRIM(LTRIM(isnull(Eor_emp_addr.addr_line_2, ''))) = '' THEN
+                                                                                                     ', '
+                                                                                                   ELSE
+                                                                                                     ' ' + Eor_emp_addr.addr_line_2 + ', '
+                                                                                                 END) + isnull(Eor_emp_addr.city, '') + ', ' + isnull(Eor_emp_addr.[state], '') + ' ' + isnull(
+                                         Eor_emp_addr.zip, '') +
+                                         ' ' + (CASE
+                                                                 WHEN(isnull(Eor_emp_addr.country, 'US') = 'US') THEN
+                                                                   ''
+                                                                 ELSE
+                                                                   Eor_emp_addr.country
+                                                END)) AS Emp_address,
+                 Agent.agent_name AS Agent_name,
+                 RTRIM(LTRIM(isnull(Agent.addr_line_1, NULL))) + (CASE
+                                                                    WHEN RTRIM(LTRIM(isnull(Agent.addr_line_2, ''))) = '' THEN
+                                                                      ', '
+                                                                    ELSE
+                                                                      ' ' + Agent.addr_line_2 + ', '
+                                                                  END) + isnull(Agent.city, '') + ', ' + isnull(Agent.[state], '') + ' ' + isnull(Agent.zip, '') + ' ' + (CASE
+                                                                                                                                                                            WHEN(
+                 isnull(Agent.country, 'US') = 'US') THEN
+                                                                                                                                                                              ''
+                                                                                                                                                                            ELSE
+                                                                                                                                                                              Agent.country
+                                                                                                                                                                          END) AS Agent_address,
+                 Loan_out.corp_name AS Corp_name,
+                 Loan_out.fed_id,
+                 COALESCE(RTRIM(LTRIM(isnull(Eor_emp_addr_mail.addr_line_1, NULL))) + (CASE
+                                                                                         WHEN RTRIM(LTRIM(isnull(Eor_emp_addr_mail.addr_line_2, ''))) = '' THEN
+                                                                                           ', '
+                                                                                         ELSE
+                                                                                           ' ' + Eor_emp_addr_mail.addr_line_2 + ', '
+                                                                                       END) + isnull(Eor_emp_addr_mail.city, '') + ', ' + isnull(Eor_emp_addr_mail.[state], '') + ' ' + isnull(
+                          Eor_emp_addr_mail.zip, '')
+                          + ' ' + (CASE
+                                   WHEN(isnull(Eor_emp_addr_mail.country, 'US') = 'US') THEN
+                                     ''
+                                   ELSE
+                                     Eor_emp_addr_mail.country
+                                   END), RTRIM(LTRIM(isnull(Loan_out.addr_line_1, NULL))) + (CASE
+                                                                                               WHEN RTRIM(LTRIM(isnull(Loan_out.addr_line_2, ''))) = '' THEN
+                                                                                                 ', '
+                                                                                               ELSE
+                                                                                                 ' ' + Loan_out.addr_line_2 + ', '
+                                                                                             END) + isnull(Loan_out.city, '') + ', ' + isnull(Loan_out.[state], '') + ' ' + isnull (Loan_out.zip, '') +
+                                         ' ' +
+                                         (CASE
+                                            WHEN(
+                                                                 isnull(Loan_out.country, 'US') = 'US') THEN
+                                            ''
+                                          ELSE
+                                         Loan_out.country
+                                          END)) AS
+                 Corp_address,
+                 Emp_type.description AS Employee_type,
+                 W4lu.description AS Filing_status,
+                 W4_fed.num_allowances AS Num_allowances,
+                 W4_fed.additional_wh AS Additional_wh,
+                 -- --3166 
+                 -- When a corporation is listed, the FWT Exempt should default to YES, instead of NO 
+                 -- w4_fed.is_fwt_exempt,
+                 CASE
+                   WHEN Emp_type.description = 'Corporation' THEN
+                     1
+                   ELSE
+                     W4_fed.is_fwt_exempt
+                 END AS Is_fwt_exempt,
+                 W4_fed.exempt_expiry AS Exempt_expiry,
+                 Eor_emp_addr.[state] AS Res_state,
+                 #beakeys.pay_frequency AS Pay_frequency,
+                 #state_Withholding.res_statetaxfiling AS Res_statetaxfiling,
+                 #state_Withholding.other_statetaxfiling AS Other_statetaxfiling,
+                 W4_fed.sui_state AS Sui_state,
+                 Ig.invoice_group_id AS Invoice_group_id,
+                 Inv.invoice_num AS Invoice_num,
+                 --  transactions
+                 #beatx.prod_job_num,
+                 #beatx.prod_job_desc AS Prod_job_desc,
+                 #beatx.work_start_date AS Work_start_date,
+                 #beatx.work_end_date AS Work_end_date,
+                 #beatx.tx_type,
+                 #beatx.union_id,
+                 #beatx.work_state,
+                 #beatx.loc_code,
+                 #beatx.loc_name AS Loc_name,
+                 #beatx.loc_state AS Loc_state,
+                 #beatx.contract_type,
+                 #beatx.contract_name,
+                 #beatx.wcomp_type_code,
+                 #beatx.sort_order,
+                 #beatx.occ_code,
+                 #beatx.occ_description AS Occ_description,
+                 #beatx.ac_ln1,
+                 #beatx.ac_ln2,
+                 #beatx.tk1_val AS Tk1_val,
+                 #beatx.tk2_val AS Tk2_val,
+                 #beatx.tk3_val AS Tk3_val,
+                 #beatx.tk4_val AS Tk4_val,
+                 #beatx.tk5_val AS Tk5_val,
+                 #beatx.tk6_val AS Tk6_val,
+                 #beatx.tk7_val AS Tk7_val,
+                 #beatx.tk8_val AS Tk8_val,
+                 #beatx.tk9_val AS Tk9_val,
+                 #beatx.tk10_val AS Tk10_val,
+                 CASE
+                   WHEN #beakeys.is_features = 1
+                        AND #beatx.tx_type = 1 THEN
+                     ''
+                   ELSE
+                     #beatx.cost_code_hdr
+                 END AS Cost_code_hdr,
+                 CASE
+                   WHEN #beakeys.is_features = 1
+                        AND #beatx.tx_type = 1 THEN
+                     ''
+                   ELSE
+                     #beatx.cost_code
+                 END AS Cost_code,
+                 #beatx.payment_type,
+                 #beatx.pay_units AS Pay_units,
+                 #beatx.calc_rate,
+                 #beatx.pay_amount AS Pay_amount,
+                 #beatx.pension_hours AS Pension_hours,
+                 #beatx.rate_units AS Rate_units,
+                 #beatx.vac_hol_paid AS Vac_hol_paid,
+                 #beatx.holiday_accrued AS Holiday_accrued,
+                 #beatx.is_billable_deduction AS Is_billable_deduction,
+                 CASE
+                   WHEN @Swgv_Cliprod_Count > 0 THEN
+                     1
+                   ELSE
+                     0
+                 END AS Is_cpjn_report,
+                 CASE
+                   WHEN LEN(tk2_val + tk3_val + tk4_val + tk5_val) > 0
+                         OR #beakeys.is_features = 1 THEN
+                     1
+                   ELSE
+                     0
+                 END AS Is_print_ln1,
+                 CASE
+                   WHEN LEN(tk6_val + tk7_val + tk8_val + tk9_val + tk10_val) > 0 THEN
+                     1
+                   ELSE
+                     0
+                 END AS Is_print_ln2,
+                 #beakeys.is_dd AS Is_dd,
+                 #beakeys.is_paper_less AS Is_paper_less,
+                 @Swgv_Username AS Username,
+                 CASE
+                   WHEN @P_Aggregate_By = 'Timecard' THEN
+                     #beaagg.batches
+                   WHEN @P_Aggregate_By = 'Batch' THEN
+                     #beaagg.batches
+                   WHEN @P_Aggregate_By = 'Invoice' THEN
+                     #beaagg.aggregate_by
+                   WHEN @P_Aggregate_By = 'CPJN' THEN
+                     isnull(#beatx.prod_job_num + ' : '
+                            + #beatx.prod_job_desc, '')
+                   WHEN @P_Aggregate_By = 'Project' THEN
+                     #beaagg.proj_name
+                   WHEN @P_Aggregate_By = 'Work Date' THEN
+                     CONVERT(VARCHAR, #beatx.work_start_date)
+                   ELSE
+                     #beaagg.batches
+                 END sort_by_aggregate,
+                 CASE
+                   WHEN @P_Aggregate_By = 'Timecard' THEN
+                     #beakeys.start_of_week
+                 END AS start_of_week
+      INTO       #tmp_results
+      FROM       #beakeys
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
+                                                   AND Tch.is_deleted = 0
+      INNER JOIN Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
+                                        AND Pb.is_deleted = 0
+      LEFT JOIN  Capspay.Pr_Invoice inv ON Pb.invoice_id = Inv.invoice_id
+                                           AND Inv.is_deleted = 0
+      LEFT JOIN  Capspay.Pr_Invoice_Group ig ON Inv.invoice_group_id = Ig.invoice_group_id
+                                                AND Ig.is_deleted = 0
+      INNER JOIN Capspay.Ax_Office ofc ON COALESCE(Ig.invoice_office_id, Pb.invoice_office_id) = Ofc.office_id
+      INNER JOIN #beaagg ON #beakeys.aggregate_by = #beaagg.aggregate_by
+      INNER JOIN Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
+      INNER JOIN Capspay.Eo_Eor_Employee emp ON emp_keys.eor_employee_id = Emp.eor_employee_id
+      INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp.employee_type_id = Emp_type.employee_type_id
+      LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON Emp.eor_loan_out_corp_id = Loan_out.eor_loan_out_corp_id
+                                                          AND Emp_type.employee_type_id = 2
+      LEFT JOIN  Capspay.Ax_Agent agent ON Emp.agent_id = Agent.agent_id --  W4 Fed
+      LEFT JOIN  (SELECT     Pcg.timecard_header_id,
+                             W4_fed_max.eor_employee_id,
+                             MAX(W4_fed_max.effective_date) AS Max_effective_date
+                  FROM       #beakeys1 pcg
+                  INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed_max ON Pcg.eor_employee_id = W4_fed_max.eor_employee_id
+                  WHERE      CONVERT(DATE, W4_fed_max.effective_date) <= Pcg.as_of_date
+                             AND W4_fed_max.is_deleted = 0
+                  GROUP      BY
+                   Pcg.timecard_header_id,
+                   W4_fed_max.eor_employee_id) w4_effective ON Tch.timecard_header_id = W4_effective.timecard_header_id
+      LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON Tch.timecard_header_id = W4_effective.timecard_header_id
+                                                          AND W4_effective.eor_employee_id = W4_fed.eor_employee_id
+                                                          AND W4_effective.max_effective_date = W4_fed.effective_date
+                                                          AND W4_fed.is_deleted = 0 --  address (perm)
+      LEFT JOIN  (SELECT     Pcg.timecard_header_id,
+                             Eor_emp_addr_max.eor_employee_id,
+                             MAX(Eor_emp_addr_max.effective_date) AS Max_effective_date
+                  FROM       #beakeys3 pcg
+                  INNER JOIN Capspay.Eo_Eor_Employee_Address eor_emp_addr_max ON Pcg.eor_employee_id = Eor_emp_addr_max.eor_employee_id
+                  WHERE      Eor_emp_addr_max.is_deleted = 0
+                             AND Eor_emp_addr_max.addr_type = 'P'
+                             AND CONVERT(DATE, Eor_emp_addr_max.effective_date) <= Pcg.as_of_date
+                  GROUP      BY
+                   Pcg.timecard_header_id,
+                   Eor_emp_addr_max.eor_employee_id) eor_emp_addr_effective ON Tch.timecard_header_id = Eor_emp_addr_effective.timecard_header_id
+      LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON Tch.timecard_header_id = Eor_emp_addr_effective.timecard_header_id
+                                                                 AND Eor_emp_addr_effective.eor_employee_id = Eor_emp_addr.eor_employee_id
+                                                                 AND Eor_emp_addr_effective.max_effective_date = Eor_emp_addr.effective_date
+                                                                 AND Eor_emp_addr.addr_type = 'P'
+                                                                 AND Eor_emp_addr.is_deleted = 0 --  address (mail)
+      LEFT JOIN  (SELECT     Pcg.timecard_header_id,
+                             Eor_emp_addr_max.eor_employee_id,
+                             MAX(Eor_emp_addr_max.effective_date) AS Max_effective_date
+                  FROM       #beakeys2 pcg
+                  INNER JOIN Capspay.Eo_Eor_Employee_Address eor_emp_addr_max ON Pcg.eor_employee_id = Eor_emp_addr_max.eor_employee_id
+                  WHERE      Eor_emp_addr_max.is_deleted = 0
+                             AND Eor_emp_addr_max.addr_type = 'M'
+                             AND CONVERT(DATE, Eor_emp_addr_max.effective_date) <= Pcg.as_of_date
+                  GROUP      BY
+                   Pcg.timecard_header_id,
+                   Eor_emp_addr_max.eor_employee_id) eor_emp_addr_effective_mail ON Tch.timecard_header_id = Eor_emp_addr_effective_mail.timecard_header_id
+      LEFT JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr_mail ON Tch.timecard_header_id = Eor_emp_addr_effective_mail.timecard_header_id
+                                                                      AND Eor_emp_addr_effective_mail.eor_employee_id = Eor_emp_addr_mail.eor_employee_id
+                                                                      AND Eor_emp_addr_effective_mail.max_effective_date = Eor_emp_addr_mail.effective_date
+                                                                      AND Eor_emp_addr_mail.addr_type = 'M'
+                                                                      AND Eor_emp_addr_mail.is_mailing_active = 1
+                                                                      AND Eor_emp_addr_mail.is_deleted = 0
+      LEFT JOIN  Capspay.Su_Lookup w4lu ON W4lu.lookup_name = 'FED_FILING_STATUS'
+                                           AND W4lu.value = W4_fed.filing_status
+      LEFT JOIN  #beatx ON #beakeys.timecard_header_id = #beatx.timecard_header_id
+      LEFT JOIN  #state_withholding ON Eor_emp_addr.eor_employee_id = #state_Withholding.eor_employee_id
+                                       AND #beakeys.as_of_date = #state_Withholding.as_of_date
+
+      SELECT *
+      FROM   #tmp_results
+      ORDER  BY
+        sort_by_aggregate,
+        employee_name,
+        ssn,
+        fed_id,
+        start_of_week,
+        aggregate_by,
+        tx_type,
+        work_start_date,
+        sort_order,
+        payment_type,
+        loc_code;
+
+      IF OBJECT_ID('tempdb..#BEAKeys') IS NOT NULL
+        DROP TABLE #beakeys;
+
+      IF OBJECT_ID('tempdb..#BEAKeys1') IS NOT NULL
+        DROP TABLE #beakeys1;
+
+      IF OBJECT_ID('tempdb..#BEAKeys2') IS NOT NULL
+        DROP TABLE #beakeys2;
+
+      IF OBJECT_ID('tempdb..#BEAKeys3') IS NOT NULL
+        DROP TABLE #beakeys3;
+
+      IF OBJECT_ID('tempdb..#BEABatch') IS NOT NULL
+        DROP TABLE #beabatch;
+
+      IF OBJECT_ID('tempdb..#BEATx') IS NOT NULL
+        DROP TABLE #beatx;
+
+      IF OBJECT_ID('tempdb..#BEATxGarTrust') IS NOT NULL
+        DROP TABLE #beatxgartrust;
+
+      IF OBJECT_ID('tempdb..#BEAHol') IS NOT NULL
+        DROP TABLE #beahol;
+
+      IF OBJECT_ID('tempdb..#BEAAgg') IS NOT NULL
+        DROP TABLE #beaagg;
+
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results;
+  END;
+
+Go 
