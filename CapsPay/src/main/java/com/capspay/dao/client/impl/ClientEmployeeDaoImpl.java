@@ -38,37 +38,19 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	
 	@Override
 	public List<ClientEmployeeDto> getClientEmployeeList(Integer clientId, String lastName, Integer page,  Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) {
-		
 		logger.info("ClientEmployeeDaoImpl -> getClientEmployeeList");
-		Map<String, Object> params = new HashMap<String, Object>();
-		
+
 		if ((sortColumn == null) || (sortColumn.length() < 1)) {
-			sortColumn = " lastName";
+			sortColumn = "lastName";
 		}
 		if ((sortOrder == null) || (sortOrder.length() < 1)) {
-			sortOrder = " ASC";
+			sortOrder = "ASC";
 		}
-		// Sorting by first name/SSN
-		String orderCols = ApplicationConstants.EMPTY_STRING;
 		
-		if ("firstName".equalsIgnoreCase(sortColumn)) {
-			orderCols = "firstName "+sortOrder+", lastName, ssn, clientEmployeeId";
-		} else {
-			if ("ssn".equalsIgnoreCase(sortColumn)) {
-				orderCols = "ssn "+sortOrder+", lastName, firstName, clientEmployeeId";
-			}
-			else {
-				orderCols = "lastName "+sortOrder+", firstName, ssn, clientEmployeeId";
-			}
-		}
-		if (lastName == null) {
-		    lastName = "%";
-		} else {
-		    lastName = lastName + "%";
-		}
+		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("startIndex", startIndex);
-		params.put("orderCols", orderCols);
+		params.put("orderCols", sortColumn+ApplicationConstants.EMPTY_SPACE+sortOrder);
 		params.put("filterParam", filterParam);
 		return sessionTemplate.selectList("clientEmployeeSqlMap.getClientEmployeeList", params);
 	}
