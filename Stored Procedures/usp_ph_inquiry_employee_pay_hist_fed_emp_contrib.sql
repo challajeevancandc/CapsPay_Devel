@@ -44,43 +44,43 @@ AS
                  + isnull(ficawhamount, 0)
                  + isnull(futataxableamount, 0)
                  + isnull(futawhamount, 0) AS Total
-          FROM   (SELECT          SUM(CASE
+          FROM   (SELECT          ISNULL(SUM(CASE
                                         WHEN tax_type.overhead_type = 'MED' THEN
                                           eor_tax.amount_calculated_on
                                         ELSE
                                           0.00
-                                      END) AS mediAmount,
-                                  SUM(CASE
+                                      END),0) AS mediAmount,
+                                  ISNULL(SUM(CASE
                                         WHEN tax_type.overhead_type = 'MED' THEN
                                           eor_tax.amount
                                         ELSE
                                           0.00
-                                      END) AS mediWHAmount,
-                                  SUM(CASE
+                                      END),0) AS mediWHAmount,
+                                  ISNULL(SUM(CASE
                                         WHEN tax_type.overhead_type = 'FICA' THEN
                                           eor_tax.amount_calculated_on
                                         ELSE
                                           0.00
-                                      END) AS ficaAmount,
-                                  SUM(CASE
+                                      END),0) AS ficaAmount,
+                                  ISNULL(SUM(CASE
                                         WHEN tax_type.overhead_type = 'FICA' THEN
                                           eor_tax.amount
                                         ELSE
                                           0.00
-                                      END) AS ficaWHAmount,
+                                      END),0) AS ficaWHAmount,
                                   --	  SUM(IF(tax_type.overhead_type = 'FUI',eor_tax.amount_calculated_on, 0)) as futaGrossEc, 
-                                  SUM(CASE
+                                  ISNULL(SUM(CASE
                                         WHEN tax_type.tax_type LIKE '%FUTA-000' THEN
                                           eor_tax.amount_calculated_on
                                         ELSE
                                           0.00
-                                      END) AS futaTaxableAmount,-- Only want FUTA not supplemental
-                                  SUM(CASE
+                                      END),0) AS futaTaxableAmount,-- Only want FUTA not supplemental
+                                  ISNULL(SUM(CASE
                                         WHEN tax_type.overhead_type = 'FUI' THEN
                                           eor_tax.amount
                                         ELSE
                                           0.00
-                                      END) AS futaWHAmount
+                                      END),0) AS futaWHAmount
                   FROM            Capspay.Ps_Eor_Tax eor_tax
                   LEFT OUTER JOIN Capspay.Pr_Tax_Type tax_type ON eor_tax.tax_type_id = tax_type.tax_type_id
                                                                   AND tax_type.is_fed = 1
