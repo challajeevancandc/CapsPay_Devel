@@ -29,8 +29,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			fieldLabel : 'Invoice Date',
 			allowBlank : false,
 			width : '100%',
+			maxWidth : 210,
 			maxLength : 10,
-			readOnly :true,
 			format : Helper.getDefaultDateFormat(),// 'm/d/Y',
 			value : new Date(),
 			name : 'invoiceDate'
