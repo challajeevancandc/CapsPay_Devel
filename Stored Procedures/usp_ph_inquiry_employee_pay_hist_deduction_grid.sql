@@ -8,7 +8,6 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid] @P_Eor_Employee_Id INT,
                                                                              @P_Pay_Sheet_Id    BIGINT,
                                                                              @P_Chk_Num         INT,
@@ -179,17 +178,17 @@ AS
             ded_type.short_description,
             ded_type.calc_by
 
-          SELECT eoremployeeid,
-                 deductioncode,
-                 shortdesc,
-                 dedtype,
-                 SUM(dedamount) AS dedAmount,
-                 SUM(dedtotal) AS dedTotal,
-                 SUM(minytdgross) AS minYtdGross,
-                 SUM(maxytdgross) AS maxYtdGross,
-                 SUM(dedlimit) AS dedLimit,
-                 SUM(maxcheckdeduct) AS maxCheckDeduct,
-                 vendorno
+          SELECT eoremployeeid AS eorEmployeeId,
+                 deductioncode AS deductionCode,
+                 shortdesc AS shortDescription,
+                 dedtype AS type,
+                 SUM(dedamount) AS amount,
+                 SUM(dedtotal) AS total,
+                 SUM(minytdgross) AS minimumYtdGross,
+                 SUM(maxytdgross) AS maximumYtdGross,
+                 SUM(dedlimit) AS deductionLimit,
+                 SUM(maxcheckdeduct) AS maximumCheckDeduction,
+                 vendorno AS vendorNumber
           FROM   #tmp_results
           GROUP  BY
             Grouping Sets((eoremployeeid, deductioncode, shortdesc, dedtype, vendorno), (Totals))
