@@ -106,6 +106,22 @@
 		        rp.display_order
 		        OFFSET 0 ROWS FETCH NEXT 800 ROWS ONLY;
     </select>
+    
+     <select id="getSqlData" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">		
+	  SELECT DISTINCT
+	            ${sourceReportValue} as sourceReportValue,
+          		${sourceDisplayValue} as sourceDisplayValue
+	  FROM      ${sourceTable} t1
+	  WHERE     t1.Is_Deleted = 0
+	            ${searchValue}
+	  ORDER BY ${orderBy}
+	            OFFSET 0 ROWS FETCH NEXT 2000 ROWS ONLY;
+    </select>
+    
+     <select id="getSourceSqlData" parameterType="com.capspay.dto.reports.ReportParamsDto" resultType="com.capspay.dto.reports.ParamsComboDto">	
+	 	${sourceSql};
+    </select>
+    
 	<!-- End of submit report --> 
 	
 </mapper>

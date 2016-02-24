@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					getReportParams : function(reportCode) {
 						var me = this;
 						// get the params list based upon report code
-						var rptParamsStore = Helper.getStoreObject('submitReportController/getSubmitReportParams','CapsPay.model.reports.ReportParams', { reportCode : reportCode }, false);
+						var rptParamsStore = Helper.getStoreObject('submitReportController/getSubmitReportParams','CapsPay.model.reports.ReportParams', { 'reportCode' : reportCode }, false);
 						rptParamsStore.load(function(records, operation, success) {
 							if (success) {
 								var paramsList = records;
@@ -137,6 +137,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						this.buildDependencies();
 					},
 					createRangeCombo : function(record, i, defaultValues) {
+						var me = this;
 						var lookupRangeCmb = Ext.create('Ext.container.Container', {
 											layout : {
 												type : 'column',
@@ -176,11 +177,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															xtype : 'combo',
 															selectOnFocus : true,
 															margin : '0 0 0 20',
-															valueField : 'id',
-															displayField : 'value',
+															valueField : 'sourceReportValue',
+															displayField : 'sourceDisplayValue',
 															queryMode : 'local',
 															multiSelect : true,
-															store : this.populateStore(record),
+															store : me.populateStore(record),
 															reference : 'fromRange'+ i
 														/*
 														 * , store : { fields :
@@ -229,10 +230,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															xtype : 'combo',
 															selectOnFocus : true,
 															margin : '0 0 0 20',
-															valueField : 'id',
-															displayField : 'value',
+															valueField : 'sourceReportValue',
+															displayField : 'sourceDisplayValue',
 															queryMode : 'local',
-															store : this.populateStore(record),
+															store : me.populateStore(record),
 															reference : 'toRange'+ i
 														} ]
 
@@ -259,6 +260,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						}
 					},
 					createCombo : function(record, i, defaultValues) {
+						var me = this;
 						var cmb = Ext.create('Ext.container.Container', {
 							layout : {
 								type : 'column',
@@ -294,10 +296,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 									xtype : 'combo',
 									selectOnFocus : true,
 									margin : '0 0 0 20',
-									valueField : 'reportValue',
-									displayField : 'displayValue',
+									valueField : 'sourceReportValue',
+									displayField : 'sourceDisplayValue',
 									queryMode : 'local',
-									store : this.populateStore(record),
+									store : me.populateStore(record),
 									reference : 'cmbLookup' + i
 								} ]
 							} ]
@@ -451,7 +453,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 										if (radiogrpItems.length > 0) {
 											// Adding the radio buttons into
 											// radio group
-											this.lookupReference(radioGroupReference).add(radiogrpItems);
+											me.lookupReference(radioGroupReference).add(radiogrpItems);
 										}
 									} else {
 										radiogrpItems = [ {

@@ -3,6 +3,7 @@ package com.capspay.dao.reports;
 import java.util.List;
 
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
 
@@ -10,6 +11,8 @@ public interface SubmitReportDao {
 	List<ReportComboDto> getSubmitReportComboList();
 	
 	List<ReportParamsDto> getSubmitReportParams(String reportCode) ;
+	
+	List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue);
 	
 	//List<Object[]> getSubmitReportParams1(String reportCode) ;
 	
