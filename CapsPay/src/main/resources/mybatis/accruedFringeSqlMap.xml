@@ -6,7 +6,7 @@
     
     <select id="getAccruedFringeList" parameterType ="java.util.Map" resultType="com.capspay.dto.client.AccruedFringeDto">
     
-	EXEC Capspay.usp_get_accrued_fringes_list #{eorId}, #{clientId}, #{showAllClients}, #{fringeTypeId}, #{showPendingBatches}, #{filter}, #{orderBy}, #{pageOffset}, #{pageLimit};
+	EXEC Capspay.usp_get_accrued_fringes_list #{eorId}, #{showAllClients}, #{clientId}, #{fringeTypeId}, #{showPendingBatches}, #{filter}, #{orderBy}, #{pageOffset}, #{pageLimit};
 	   
     </select>
 
