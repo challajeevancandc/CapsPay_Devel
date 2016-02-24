@@ -644,7 +644,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										width : 60,
 										renderer : function (value, metaData) {
 											var dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-											return dayNames[value];
+											return dayNames[value - 1];
 										}
 									},
 									{
