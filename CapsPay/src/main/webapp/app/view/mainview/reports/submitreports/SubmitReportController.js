@@ -141,8 +141,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 											},
 											items : [
 													{
-														columnWidth : 0.25,
-														maxWidth : 150,
+														columnWidth : 0.20,
+														maxWidth : 100,
 														xtype : 'displayfield',
 														labelSeparator : '',
 														fieldLabel : record.get('parameterPrompt')
@@ -151,7 +151,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														columnWidth : 0.10,
 														maxWidth : 15,
 														xtype : 'checkbox',
-														margin : '0 0 0 20',
+														margin : '0 0 0 10',
 														inputValue : 1,
 														uncheckedValue : 0,
 														//checked : defaultValues == null ? false: true,
@@ -163,8 +163,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														}
 													},
 													{
-														columnWidth : 0.30,
-														maxWidth : 300,
+														columnWidth : 0.35,
+														maxWidth : 350,
 														xtype : 'container',
 														layout : {
 															type : 'vbox',
@@ -173,7 +173,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														items : [ {
 															xtype : 'combo',
 															selectOnFocus : true,
-															margin : '0 0 0 20',
+															margin : '0 0 0 10',
 															valueField : 'sourceReportValue',
 															displayField : 'sourceDisplayValue',
 															queryMode : 'local',
@@ -181,44 +181,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															store : me.populateStore(record),
 															reference : 'fromRange'+ i
-														/*
-														 * , store : { fields :
-														 * [{name : 'id'},{name :
-														 * 'value'}], data : [{
-														 * id : '1',value :
-														 * 'kamal' }, { id :
-														 * '2',value : 'raj' }, {
-														 * id : '3',value : 'kk' }] },
-														 * listConfig : {
-														 * getInnerTpl :
-														 * function() { return '<div
-														 * class="x-combo-list-item"><img
-														 * src="' +
-														 * Ext.BLANK_IMAGE_URL + '"
-														 * class="chkCombo-default-icon
-														 * chkCombo" /> {value}
-														 * </div>'; } }
-														 */
 														} ]
 													},
-													/*
-													 * { columnWidth : 0.30,
-													 * maxWidth : 300, xtype :
-													 * 'container', layout : {
-													 * type : 'vbox' , align :
-													 * 'stretch' }, items :[{
-													 * xtype:'combo', margin :
-													 * '0 0 0 20', valueField
-													 * :'id',
-													 * displayField:'value',
-													 * queryMode:'local', store :
-													 * this.populateStore(record),
-													 * reference :'fromRange' +i }]
-													 *  },
-													 */
 													{
-														columnWidth : 0.30,
-														maxWidth : 300,
+														columnWidth : 0.35,
+														maxWidth : 350,
 														xtype : 'container',
 														layout : {
 															type : 'vbox',
@@ -266,8 +233,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								pack : 'start'
 							},
 							items : [ {
-								columnWidth : 0.25,
-								maxWidth : 150,
+								columnWidth : 0.20,
+								maxWidth : 100,
 								xtype : 'displayfield',
 								labelSeparator : '',
 								fieldLabel : record.get('parameterPrompt')
@@ -275,7 +242,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								columnWidth : 0.10,
 								maxWidth : 15,
 								xtype : 'checkbox',
-								margin : '0 0 0 20',
+								margin : '0 0 0 10',
 								inputValue : 1,
 								uncheckedValue : 0,
 								checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
@@ -284,8 +251,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 									change : 'onLookupComboCheckBoxClick'
 								}
 							}, {
-								columnWidth : 0.30,
-								maxWidth : 300,
+								columnWidth : 0.35,
+								maxWidth : 350,
 								xtype : 'container',
 								layout : {
 									type : 'vbox',
@@ -294,7 +261,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								items : [ {
 									xtype : 'combo',
 									selectOnFocus : true,
-									margin : '0 0 0 20',
+									margin : '0 0 0 10',
 									valueField : 'sourceReportValue',
 									displayField : 'sourceDisplayValue',
 									queryMode : 'local',
@@ -333,8 +300,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 											},
 											items : [
 													{
-														columnWidth : 0.25,
-														maxWidth : 150,
+														columnWidth : 0.20,
+														maxWidth : 100,
 														xtype : 'displayfield',
 														labelSeparator : '',
 														fieldLabel : record.get('parameterPrompt')
@@ -343,7 +310,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														columnWidth : 0.10,
 														maxWidth : 15,
 														xtype : 'checkbox',
-														margin : '0 0 0 20',
+														margin : '0 0 0 10',
 														inputValue : 1,
 														uncheckedValue : 0,
 														//checked : defaultValues.toDate == null ? false : true,
@@ -354,8 +321,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														}
 													},
 													{
-														columnWidth : 0.30,
-														maxWidth : 300,
+														columnWidth : 0.35,
+														maxWidth : 350,
 														xtype : 'container',
 														layout : {
 															type : 'vbox',
@@ -363,7 +330,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														},
 														items : [ {
 															xtype : 'datefield',
-															margin : '0 0 0 20',
+															margin : '0 0 0 10',
 															maxWidth : 100,
 															format : 'm/d/Y',
 															value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
@@ -372,8 +339,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														} ]
 													},
 													{
-														columnWidth : 0.30,
-														maxWidth : 300,
+														columnWidth : 0.35,
+														maxWidth : 350,
 														xtype : 'container',
 														layout : {
 															type : 'vbox',
@@ -395,8 +362,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						return dateRange;
 					},
 
-					onDateRangeCheckBoxClick : function(field, newValue,
-							oldValue, eOpts) {
+					onDateRangeCheckBoxClick : function(field, newValue, oldValue, eOpts) {
 						var currentChkBoxRef = field.getReference();
 						if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
 							var num = currentChkBoxRef.replace('cbdateRange','');
@@ -488,8 +454,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 											},
 											items : [
 													{
-														columnWidth : 0.25,
-														maxWidth : 150,
+														columnWidth : 0.20,
+														maxWidth : 100,
 														xtype : 'displayfield',
 														labelSeparator : '',
 														fieldLabel : record.get('parameterType')
@@ -498,7 +464,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														columnWidth : 0.10,
 														maxWidth : 15,
 														xtype : 'checkbox',
-														margin : '0 0 0 20',
+														margin : '0 0 0 10',
 														inputValue : 1,
 														uncheckedValue : 0,
 														//checked : defaultValues == null ? false	: true,
@@ -509,8 +475,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														}
 													},
 													{
-														columnWidth : 0.30,
-														maxWidth : 300,
+														columnWidth : 0.35,
+														maxWidth : 350,
 														xtype : 'container',
 														layout : {
 															type : 'vbox',
@@ -518,7 +484,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														},
 														items : [ {
 															xtype : 'textfield',
-															margin : '0 0 0 20',
+															margin : '0 0 0 10',
 															value : defaultValues == null ? '' : defaultValues,
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															reference : 'txtGeneric' + i // ,
@@ -555,8 +521,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 											},
 											items : [
 													{
-														columnWidth : 0.25,
-														maxWidth : 150,
+														columnWidth : 0.20,
+														maxWidth : 100,
 														xtype : 'displayfield',
 														labelSeparator : '',
 														fieldLabel : record.get('parameterPrompt')
@@ -566,7 +532,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														maxWidth : 15,
 														xtype : 'checkbox',
 														checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
-														margin : '0 0 0 20',
+														margin : '0 0 0 10',
 														inputValue : 1,
 														uncheckedValue : 0,
 														//checked : defaultValues.to == null ? false : true,
@@ -576,8 +542,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														}
 													},
 													{
-														columnWidth : 0.30,
-														maxWidth : 300,
+														columnWidth : 0.35,
+														maxWidth : 350,
 														xtype : 'container',
 														layout : {
 															type : 'vbox',
@@ -585,7 +551,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														},
 														items : [ {
 															xtype : 'textfield',
-															margin : '0 0 0 20',
+															margin : '0 0 0 10',
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															value : defaultValues.from == null ? ''	: defaultValues.from,
 															reference : 'searchFrom'+ i
@@ -593,8 +559,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 
 													},
 													{
-														columnWidth : 0.30,
-														maxWidth : 300,
+														columnWidth : 0.35,
+														maxWidth : 350,
 														xtype : 'container',
 														layout : {
 															type : 'vbox',
