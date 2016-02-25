@@ -61,6 +61,12 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		List<ReportParamsDto> reportParamsList = new ArrayList<ReportParamsDto>();
 		try {
 			reportParamsList = sessionTemplate.selectList("reportSqlMap.getSubmitReportParams", reportCode);
+			for(ReportParamsDto reportParamDto : reportParamsList) {
+				if(reportParamDto.getDefaultSql() != null && !reportParamDto.getDefaultSql().trim().isEmpty()) {
+					String defaultValue = sessionTemplate.selectOne("reportSqlMap.getParamDefaultSqlData", reportParamDto.getDefaultSql());
+					reportParamDto.setDefaultValue(defaultValue);
+				}
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
