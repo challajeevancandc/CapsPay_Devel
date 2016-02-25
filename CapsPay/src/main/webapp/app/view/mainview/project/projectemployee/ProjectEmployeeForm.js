@@ -86,7 +86,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										width : '25%',
 										maxWidth : 100,
 										reference : 'txtSSN',
-										name : 'ssn'
+										name : 'ssn',
+										maxLength : 9
+											
 									},
 									{
 										xtype : 'button',

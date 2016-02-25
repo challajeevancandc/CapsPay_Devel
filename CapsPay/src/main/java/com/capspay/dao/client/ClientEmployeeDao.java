@@ -11,7 +11,7 @@ public interface ClientEmployeeDao {
 
     public ClientEmployee saveOrUpdateClientEmployee(ClientEmployee clientEmployee);
 
-    public Integer getTotalClientEmployees(Integer clientId, String lastName);
+    public Integer getTotalClientEmployees(Integer clientId, String lastName, String filter);
 
     public List<ClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn);
     

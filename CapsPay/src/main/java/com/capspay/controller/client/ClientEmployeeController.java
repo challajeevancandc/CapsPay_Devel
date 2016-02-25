@@ -3,6 +3,9 @@ package com.capspay.controller.client;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,10 +31,21 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 	
 	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<ClientEmployeeDto>> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filter) throws Exception {
+	ResponseList<List<ClientEmployeeDto>> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, String filter) throws Exception {
 		logger.info("ClientEmployeeController -> getClientEmployeeList");
+		
+		if (filter != null && !filter.isEmpty()) {
+			JSONParser parser = new JSONParser();
+			JSONArray filterParam = (JSONArray) parser.parse(filter);
+			JSONObject object = (JSONObject) filterParam.get(0);
+			if (object.get("value") != null) {
+				filter = "AND t1.last_name LIKE '%" + object.get("value").toString() + "%'";
+			} else {
+				filter = null;
+			}
+		}
 		List<ClientEmployeeDto> clientEmployeeDtoList = this.clientEmployeeService.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filter);
-		totalNumberOfRecords = this.clientEmployeeService.getTotalClientEmployees(clientId, lastName);		
+		totalNumberOfRecords = this.clientEmployeeService.getTotalClientEmployees(clientId, lastName, filter);		
 		ResponseList<List<ClientEmployeeDto>> response = new ResponseList<List<ClientEmployeeDto>>(clientEmployeeDtoList, totalNumberOfRecords, true);
 		return response;
 	}
