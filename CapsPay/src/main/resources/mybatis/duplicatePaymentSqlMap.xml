@@ -6,7 +6,7 @@
 
     <select id = "getDuplicatePaymentList" parameterType = "java.util.Map" resultType = "com.capspay.dto.inquiry.DuplicatePaymentDto">
     	EXEC CapsPay.usp_duplicate_payments_inquiry_list  #{clientId}, #{projectId}, #{batchId}, #{isCheckPaymentType}, #{isShowAllBatches}, #{isCheckPerformanceType}, #{isCheckCostCode},
-    	 #{isCheckCpjn}, #{isShowAllProjects}, #{workStartFrom}, #{workStartTo}, #{filter}, #{orderColumn}, #{startIndex}, #{pageSize};
+    		 #{isCheckCpjn}, #{isShowAllProjects}, #{workStartDateFrom}, #{workStartDateTo}, #{filter}, #{orderColumn}, #{startIndex}, #{pageSize};
     </select>
     
 </mapper>

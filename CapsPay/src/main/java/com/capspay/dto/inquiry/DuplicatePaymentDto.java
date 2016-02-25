@@ -15,7 +15,7 @@ public class DuplicatePaymentDto implements Serializable {
 	private Long batchId;
 	private Date workStartDate;
 	private String performanceType;
-	private Integer paymentType;
+	private String paymentType;
 	private String costCode;
 	private Integer clientProjectJobNumber;
 	private BigDecimal payUnits;
@@ -83,11 +83,11 @@ public class DuplicatePaymentDto implements Serializable {
 		this.performanceType = performanceType;
 	}
 
-	public Integer getPaymentType() {
+	public String getPaymentType() {
 		return paymentType;
 	}
 
-	public void setPaymentType(Integer paymentType) {
+	public void setPaymentType(String paymentType) {
 		this.paymentType = paymentType;
 	}
 
