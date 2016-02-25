@@ -179,14 +179,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					
 					enableDisableFields : function(isDisabled) {
 						var me = this;
+						var crewTimecardForm = me.lookupReference('crewTimecardForm'); //Ext.ComponentQuery.query('crewtimecard')[0];
+						 if(crewTimecardForm != null) {
+							 crewTimecardForm.query('field, button').forEach(function(component) {
+									component.setDisabled(isDisabled);
+							});
+						 }
+						 var crewTimecardGrid =  me.lookupReference('crewTimecardGrid');
+						 if(crewTimecardGrid != null) {
+							 crewTimecardGrid.getView().setHeight(170);
+							 crewTimecardGrid.getView().refresh();
+						 }
+						
 					},
 					
 					initViewModel : function(viewModel) {
 						var me = this;
-						
-						
 						//initially disable all fields in timecardheader
-						//var consecutiveDayColumns = true;
+						me.enableDisableFields(true);
 						
 						/***Time Card Grid default column setting Start***/
 						if(Helper.getClientType() == "COMMERCIAL") {
@@ -653,6 +663,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					},
 					
 					loadExistingCrewTimecard : function(timecardHeaderId, timecardType) {
+					
 						var me = this;
 					    var storeObject = Helper.getStoreObject('crewTimecardController/getCrewTimecardHeaderDetail', 'CapsPay.model.timecard.CrewTimecard', {'timecardHeaderId' : timecardHeaderId, 'timecardType' : timecardType}, false);
                         storeObject.load(function(records, operation, success) {
@@ -696,6 +707,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					
 					loadCrewTimecard : function(crewTimecardData) {
 						var me = this;
+						//enable fields and button
+						me.enableDisableFields(false);
 						//load header detail
 						me.loadDependentCombo(crewTimecardData);
 						//load timecard day data
@@ -2158,6 +2171,106 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						
 					},
 					onComputeAndSaveClick : function (btn) {
+						//write code here to save the crew timecard 
+						var me = this;
+						var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+						//var batchInformation = null;
+						if(headerBatchCombo != undefined) {
+							var batchInformation = headerBatchCombo.getSelectedRecord();
+							var status = batchInformation.get('batchStatus');
+							var isOpen = false;
+							if((status != '') && status.length > 0 && (("open".startsWith(status.toLowerCase())) || (!Helper.isExternalUser() && (status.toLowerCase() == 'submitted') ||  status.toLowerCase() == 'inreview' )  )) {
+								isOpen = true;
+							}
+							if(!isOpen) {
+								Helper.showMessage("Error", Ext.Date.format(new Date(), 'm/d/y h:m:s') + " - The Batch is not in an 'Open' Status - No changes allowed.", null, Ext.MessageBox.ERROR);
+								return ;
+							}
+						}
+												
+						var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
+						var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
+						var crewTimecardData = timecardHeaderDetail.getValues();
+						crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
+						var timecardDayList = [];
+						var modifiedTimecardDayList = timecardDayGridStore.getModifiedRecords();
+						for(var i = 0 ; i < modifiedTimecardDayList.length; i++) {
+							var timecardDay = modifiedTimecardDayList[i].getData();
+							delete timecardDay['id'];
+							timecardDay.gridDate = Ext.util.Format.date(timecardDay.gridDate, 'Y-m-d');
+							timecardDay.isAdditionalSpot = (timecardDay.isAdditionalSpot ? 1 : 0); 
+							timecardDay.isApplyGracePeriod1 = (timecardDay.isApplyGracePeriod1 ? 1 : 0); 
+							timecardDay.isApplyGracePeriod2 = (timecardDay.isApplyGracePeriod2 ? 1 : 0); 
+							timecardDay.isApplyWrapPeriod = (timecardDay.isApplyWrapPeriod ? 1 : 0); 
+							timecardDay.isAutoApplyWrapGrace = (timecardDay.isAutoApplyWrapGrace ? 1 : 0); 
+							timecardDay.isDust = (timecardDay.isDust ? 1 : 0); 
+							timecardDay.isHalfDay = (timecardDay.isHalfDay ? 1 : 0); 
+							timecardDay.isHoliday = (timecardDay.isHoliday ? 1 : 0); 
+							timecardDay.isIdle = (timecardDay.isIdle ? 1 : 0); 
+							timecardDay.isMakeup = (timecardDay.isMakeup ? 1 : 0); 
+							timecardDay.isNdb = (timecardDay.isNdb ? 1 : 0); 
+							timecardDay.isOnProd = (timecardDay.isOnProd ? 1 : 0); 
+							timecardDay.isPhotoDouble = (timecardDay.isPhotoDouble ? 1 : 0); 
+							timecardDay.isSmoke = (timecardDay.isSmoke ? 1 : 0); 
+							timecardDay.isSnow = (timecardDay.isSnow ? 1 : 0); 
+							timecardDay.isTravel = (timecardDay.isTravel ? 1 : 0); 
+							timecardDay.isTravelToArrive = (timecardDay.isTravelToArrive ? 1 : 0); 
+							timecardDay.isTravelToLeave = (timecardDay.isTravelToLeave ? 1 : 0); 
+							timecardDay.isUnPaidTravelHoursTo = (timecardDay.isUnPaidTravelHoursTo ? 1 : 0); 
+							timecardDay.isVenueMealPaid = (timecardDay.isVenueMealPaid ? 1 : 0); 
+							timecardDay.isWaive150 = (timecardDay.isWaive150 ? 1 : 0); 
+							timecardDay.isWaiveMp1 = (timecardDay.isWaiveMp1 ? 1 : 0); 
+							timecardDay.isWaiveMp2 = (timecardDay.isWaiveMp2 ? 1 : 0); 
+							timecardDay.isWaiveNp = (timecardDay.isWaiveNp ? 1 : 0); 
+							timecardDay.isWet = (timecardDay.isWet ? 1 : 0); 
+							timecardDay.isWig = (timecardDay.isWig ? 1 : 0); 
+							timecardDay.isWork = (timecardDay.isWork ? 1 : 0); 
+							timecardDay.isWorkZone = (timecardDay.isWorkZone ? 1 : 0); 
+							timecardDayList.push(timecardDay);
+						}
+						crewTimecardData.timecardDayList = timecardDayList;
+						me.saveCrewTimecard( crewTimecardData ,'crewTimecardController/saveOrUpdateCrewTimecard');
+						
+					},
+					
+					saveCrewTimecard : function(crewTimecardData, url) {
+						var me = this;
+						// write code here to save hour card
+						//me.showProgressWindow('Updating, please wait...', 'Updating...');
+						Ext.Ajax.request({
+							url : url,
+							timeout: 120000, //120 seconds
+							method : 'POST',
+							jsonData : crewTimecardData,
+							success : function(response) {
+								try {
+									//reseting the modified records on save
+									/*me.modifiedRecords = [];
+									if (response != undefined) {
+										var hourcardDetail = Ext.decode(response.responseText);
+										if(hourcardDetail.hourTimecardGrossList != null) {
+											me.lookupReference('hourcardGrid').getStore().removeAll();
+											me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
+											me.lookupReference('viewDeductionButton').enable();
+											me.lookupReference('viewFringeButton').enable();
+											me.lookupReference('recalculateFringeButton').enable();
+										}
+									}
+									Ext.MessageBox.hide(); */
+								} catch (ex) {
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+								}
+							},
+							failure : function(response) {
+								if (response.responseText) {
+									Ext.Msg.alert('Error', response.responseText);
+								} else {
+									Ext.Msg.alert('Whoops', 'Something wrong happened!');
+								}
+							}
+						});
 						
 					},
 					onReimbursementsBtnClick : function (btn) {
@@ -2220,12 +2333,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					onOverrideBtnClick : function (btn) {
 						
 					},
-					onSplitPercentBtnClick : function (btn) {
+					/*onSplitPercentBtnClick : function (btn) {
 						
 					},
 					onSplitUnitsBtnClick : function (btn) {
 						
-					},
+					},*/
 					onFringesBtnClick : function (btn) {
 						
 					},

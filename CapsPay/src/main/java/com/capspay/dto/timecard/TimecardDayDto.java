@@ -79,6 +79,8 @@ public class TimecardDayDto implements Serializable {
 	private Integer isOnProd;
 
 	private Integer isIdle;
+	
+	private Integer isStuntAdjustment;
 
 	private Integer isHoliday;
 
@@ -609,6 +611,15 @@ public class TimecardDayDto implements Serializable {
 
 	public void setIsIdle(Integer isIdle) {
 		this.isIdle = isIdle;
+	}
+	
+
+	public Integer getIsStuntAdjustment() {
+		return isStuntAdjustment;
+	}
+
+	public void setIsStuntAdjustment(Integer isStuntAdjustment) {
+		this.isStuntAdjustment = isStuntAdjustment;
 	}
 
 	public Integer getIsHoliday() {
