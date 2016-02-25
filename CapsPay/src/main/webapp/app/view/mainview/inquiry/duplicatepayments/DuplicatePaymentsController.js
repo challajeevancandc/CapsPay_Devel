@@ -11,7 +11,24 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
     
     initViewModel : function(viewModel) {
 		var me = this;
-		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		me.resetCheckBoxes();
+		/*var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		if (projectId != undefined && projectId != null && projectId > 0) {
+			me.lookupReference('isShowAllProjectsCb').setValue(false);
+		} else {
+			me.lookupReference('isShowAllProjectsCb').setValue(true);
+		}
+		if (batchId != undefined && batchId != null && batchId > 0) {
+			me.lookupReference('isShowAllBatchesCb').setValue(false);
+		} else {
+			me.lookupReference('isShowAllBatchesCb').setValue(true);
+		}*/
+    },
+    
+    resetCheckBoxes : function () {
+    	var me = this;
+    	var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		if (projectId != undefined && projectId != null && projectId > 0) {
 			me.lookupReference('isShowAllProjectsCb').setValue(false);
@@ -24,6 +41,7 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 			me.lookupReference('isShowAllBatchesCb').setValue(true);
 		}
     },
+    
     onSearchBtnClick : function(btn) {
 		var me = this;
 		me.fetchDuplicatePaymentList();
@@ -36,7 +54,7 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var duplicatePaymentListStore = me.getStore('duplicatePaymentsList');
-		
+		duplicatePaymentListStore.currentPage = 1;
 		duplicatePaymentListStore.getProxy().setExtraParams({
 			'clientId' : clientId,
 			'projectId' : projectId,
@@ -66,5 +84,6 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePaymentsCon
 		me.getStore('duplicatePaymentsList').load();
 		me.lookupReference('duplicatePaymentsForm').reset();
 		me.lookupReference('duplicatePaymentsGrid').clearFilters(true);
+		me.resetCheckBoxes();
 	}	
 });
