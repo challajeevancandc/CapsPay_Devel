@@ -62,12 +62,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								};
 								break;
 							case 'LOOKUPRADIO':
-								fields = this
-										.createRadioGroup(paramsList[i], i);
+								fields = this.createRadioGroup(paramsList[i], i);
 								break;
 							case 'GENERICTEXT':
-								fields = this.createGenericTextField(
-										paramsList[i], i);
+								fields = this.createGenericTextField(paramsList[i], i);
 								break;
 							case 'SEARCHRANGE':
 								fields = this.createTextFieldRange(paramsList[i], i);
@@ -112,10 +110,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 							reportParamsFieldSet.add(fieldSetReportFormats);
 							// setting default value of report format
 							if (this.lookupReference('rdGrpReportFormat')
-									&& this
-											.lookupReference('rdGrpReportFormat').items)
-								this.lookupReference('rdGrpReportFormat').items
-										.get(0).setValue(true);
+									&& this.lookupReference('rdGrpReportFormat').items)
+								this.lookupReference('rdGrpReportFormat').items.get(0).setValue(true);
 						}
 						// Adding Submit Button in fieldset
 						var submitBtn = Ext.create('Ext.container.Container', {
@@ -158,7 +154,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														margin : '0 0 0 20',
 														inputValue : 1,
 														uncheckedValue : 0,
-														checked : defaultValues == null ? false: true,
+														//checked : defaultValues == null ? false: true,
+														checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
 														reference : 'cbRange'+ i,
 														itemId : 'cbRange'+ i,
 														listeners : {
@@ -181,6 +178,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															displayField : 'sourceDisplayValue',
 															queryMode : 'local',
 															multiSelect : true,
+															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															store : me.populateStore(record),
 															reference : 'fromRange'+ i
 														/*
@@ -233,6 +231,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															valueField : 'sourceReportValue',
 															displayField : 'sourceDisplayValue',
 															queryMode : 'local',
+															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															store : me.populateStore(record),
 															reference : 'toRange'+ i
 														} ]
@@ -279,7 +278,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								margin : '0 0 0 20',
 								inputValue : 1,
 								uncheckedValue : 0,
-								checked : defaultValues == null ? false : true,
+								checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
 								reference : 'cbLookup' + i,
 								listeners : {
 									change : 'onLookupComboCheckBoxClick'
@@ -299,6 +298,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 									valueField : 'sourceReportValue',
 									displayField : 'sourceDisplayValue',
 									queryMode : 'local',
+									disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 									store : me.populateStore(record),
 									reference : 'cmbLookup' + i
 								} ]
@@ -307,8 +307,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 
 						return cmb;
 					},
-					onLookupComboCheckBoxClick : function(field, newValue,
-							oldValue, eOpts) {
+					onLookupComboCheckBoxClick : function(field, newValue, oldValue, eOpts) {
 						var currentChkBoxRef = field.getReference();
 						if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
 							var num = currentChkBoxRef.replace('cbLookup', '');
@@ -347,7 +346,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														margin : '0 0 0 20',
 														inputValue : 1,
 														uncheckedValue : 0,
-														checked : defaultValues.toDate == null ? false : true,
+														//checked : defaultValues.toDate == null ? false : true,
+														checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
 														reference : cbReference,
 														listeners : {
 															change : 'onDateRangeCheckBoxClick'
@@ -367,6 +367,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															maxWidth : 100,
 															format : 'm/d/Y',
 															value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
+															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															reference : 'fromDate'+ i
 														} ]
 													},
@@ -384,6 +385,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															maxWidth : 100,
 															format : 'm/d/Y',
 															value : defaultValues.toDate == null ? new Date(): new Date(defaultValues.toDate),
+															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															reference : 'toDate'+ i
 														} ]
 
@@ -499,7 +501,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														margin : '0 0 0 20',
 														inputValue : 1,
 														uncheckedValue : 0,
-														checked : defaultValues == null ? false	: true,
+														//checked : defaultValues == null ? false	: true,
+														checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
 														reference : 'cbGenericTextField' + i,
 														listeners : {
 															change : 'onGenericTextCheckBoxClick'
@@ -517,6 +520,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															xtype : 'textfield',
 															margin : '0 0 0 20',
 															value : defaultValues == null ? '' : defaultValues,
+															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															reference : 'txtGeneric' + i // ,
 														// disabled:
 														// '{!(cbGenericTextField'+i+').checked}'
@@ -527,8 +531,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 
 						return genericTextField;
 					},
-					onGenericTextCheckBoxClick : function(field, newValue,
-							oldValue, eOpts) {
+					onGenericTextCheckBoxClick : function(field, newValue, oldValue, eOpts) {
 						var currentChkBoxRef = field.getReference();
 						if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
 							var num = currentChkBoxRef.replace('cbGenericTextField', '');
@@ -562,10 +565,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														columnWidth : 0.10,
 														maxWidth : 15,
 														xtype : 'checkbox',
+														checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
 														margin : '0 0 0 20',
 														inputValue : 1,
 														uncheckedValue : 0,
-														checked : defaultValues.to == null ? false : true,
+														//checked : defaultValues.to == null ? false : true,
 														reference : 'cbTextFieldRange' + i,
 														listeners : {
 															change : 'onGenericTextFieldRangeCheckBoxClick'
@@ -582,6 +586,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														items : [ {
 															xtype : 'textfield',
 															margin : '0 0 0 20',
+															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															value : defaultValues.from == null ? ''	: defaultValues.from,
 															reference : 'searchFrom'+ i
 														} ]
@@ -598,6 +603,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														items : [ {
 															xtype : 'textfield',
 															margin : '0 0 0 20',
+															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															value : defaultValues.to == null ? '' : defaultValues.to,
 															reference : 'searchTo' + i
 														} ]
@@ -607,8 +613,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 
 						return genericTextFieldRange;
 					},
-					onGenericTextFieldRangeCheckBoxClick : function(field,
-							newValue, oldValue, eOpts) {
+					onGenericTextFieldRangeCheckBoxClick : function(field, newValue, oldValue, eOpts) {
 						var currentChkBoxRef = field.getReference();
 						if (currentChkBoxRef != undefined && currentChkBoxRef != null) {
 							var num = currentChkBoxRef.replace('cbTextFieldRange', '');

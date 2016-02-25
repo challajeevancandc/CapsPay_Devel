@@ -122,6 +122,10 @@
 	 	${sourceSql};
     </select>
     
+     <select id="getParamDefaultSqlData" parameterType="java.lang.String" resultType="java.lang.String">
+      ${defaultSql};
+    </select>
+    
 	<!-- End of submit report --> 
 	
 </mapper>

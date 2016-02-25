@@ -44,6 +44,8 @@ public class ReportParamsDto implements Serializable {
 	private Integer isIgnoreIfEmpty;
 
 	private String defaultSql;
+	
+	private String defaultValue;
 
 	public String getReportName() {
 		return reportName;
@@ -171,6 +173,14 @@ public class ReportParamsDto implements Serializable {
 
 	public void setDefaultSql(String defaultSql) {
 		this.defaultSql = defaultSql;
+	}
+
+	public String getDefaultValue() {
+		return defaultValue;
+	}
+
+	public void setDefaultValue(String defaultValue) {
+		this.defaultValue = defaultValue;
 	}
 
 }

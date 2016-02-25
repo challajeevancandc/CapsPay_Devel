@@ -54,5 +54,8 @@ Ext.define('CapsPay.model.reports.ReportParams', {
 	}, {
 		name : 'defaultSql',
 		type : 'string'
+	}, {
+		name : 'defaultValue',
+		type : 'string'
 	} ]
 });
