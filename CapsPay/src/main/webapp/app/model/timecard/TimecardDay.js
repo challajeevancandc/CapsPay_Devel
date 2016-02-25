@@ -16,7 +16,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		name : 'contractId',
 		type : 'int'
 	}, {
-		name : 'grindIndex',
+		name : 'gridIndex',
 		type : 'int'
 	}, {
 		name : 'locationId',
@@ -57,14 +57,19 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 	}, {
 		name : 'gridDayNumber',
 		type : 'int'
-	}, {
+	},
+	/*{
 		name : 'workStatusId',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : value;
 		},
 		type : 'int'
-	}, {
+	},*/
+	{
 		name : 'workStatus',
+		type : 'string'
+	},{
+		name : 'workZone',
 		type : 'string'
 	}, {
 		name : 'payRate',

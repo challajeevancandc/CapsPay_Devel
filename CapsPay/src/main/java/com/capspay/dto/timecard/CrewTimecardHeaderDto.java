@@ -150,6 +150,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private Integer isForceToZeroScale;
 	
+	private Integer isForceNoFringeCalc;
+	
 	private Integer isUnlockCommOccPayRates;
 	
 	private Integer isUseCostcodeMapping;
@@ -895,6 +897,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsForceToZeroScale(Integer isForceToZeroScale) {
 		this.isForceToZeroScale = isForceToZeroScale;
+	}
+
+	public Integer getIsForceNoFringeCalc() {
+		return isForceNoFringeCalc;
+	}
+
+	public void setIsForceNoFringeCalc(Integer isForceNoFringeCalc) {
+		this.isForceNoFringeCalc = isForceNoFringeCalc;
 	}
 
 	public Integer getIsUnlockCommOccPayRates() {
