@@ -126,7 +126,7 @@ AS
         ON #beaagg( invoice_group_id );
 
       CREATE TABLE #beatx
-        (
+        (  table_id               INT IDENTITY,
            project_employee_id   BIGINT DEFAULT NULL,
            timecard_header_id    BIGINT DEFAULT NULL,
            tx_type               INT DEFAULT '0' NOT NULL,
@@ -373,7 +373,7 @@ AS
                                                  AND Pp.is_deleted = 0;
 
       SELECT #beakeys.timecard_header_id,
-             loc.loc_code
+             loc.loc_code AS expense_location
       INTO   #tch_expense_locations
       FROM   #beakeys
       JOIN   Capspay.Tc_Expense tce ON tce.timecard_header_id = #beakeys.timecard_header_id
@@ -472,8 +472,8 @@ AS
                       isnull(Tcg.tk1_val, '') AS Cost_code,
                       iif(@P_Report_Id IN (2, 3)
                           AND #beakeys.timecard_type = 'HRC', concat(pt.pay_type, ' - ', pt.[description]), concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description])) AS payment_type,
-                      iif(@P_Report_Id IN (2, 3)
-                          AND pt.is_show_hours = 1, 0, SUM(isnull(Tcg.g_hours, 0))) AS pay_units,
+                      SUM(iif(@P_Report_Id IN (2, 3)
+                          AND pt.is_show_hours = 1, 0, isnull(Tcg.g_hours, 0))) AS pay_units,
                       Tcg.g_calc_pay_rate,
                       SUM(isnull(Tcg.g_gross, 0)) AS Pay_amount,
                       SUM(CASE
@@ -488,8 +488,8 @@ AS
                       SUM(iif(Pt.is_vacation = 1, isnull(Tcg.g_gross, 0), 0)) AS Vac_hol_paid,
                       isnull(Hol.holiday_accrued, 0) AS Holiday_accrued,
                       0 AS Is_billable_deduction,
-                      iif(@P_Report_Id IN (2, 3)
-                          AND paytype.Is_show_hours = 1, SUM(isnull(pcgross.Pay_units, 0)), 0) AS hour_units,
+                      SUM(iif(@P_Report_Id IN (2, 3)
+                          AND pt.Is_show_hours = 1, isnull(tcg.g_hours, 0), 0)) AS hour_units,
                       #beakeys.timecard_type
       FROM            #beakeys
       INNER JOIN      Capspay.Tc_Timecard_Header Tch ON Tch.timecard_header_id = #beakeys.timecard_header_id
@@ -662,7 +662,7 @@ AS
                              *
                       FROM   #beatx) AS a) AS temp1;
 
-      EXEC rp_consecutive_day_grouping
+      EXEC CapsPay.rp_consecutive_day_grouping
 
       UPDATE #beatxtemp
       SET    consecutive_group_id = #working_Table.consecutive_group_calc_id
@@ -1215,7 +1215,7 @@ AS
                         WHERE     Proj.client_id = Cli1.client_id
                         ORDER     BY
                          concat(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
-                        FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_customer_num,
+                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_customer_num,
                  REPLACE(STUFF((SELECT DISTINCT
                                        concat(',', proj_cont_type.contract_type)
                                 FROM   Capspay.Cl_Project proj1
@@ -1224,7 +1224,7 @@ AS
                                 WHERE  Pb.project_id = Proj1.project_id
                                 ORDER  BY
                                  concat(',', proj_cont_type.contract_type)
-                                FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS client_type,
+                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS client_type,
                  CASE
                    WHEN @P_Aggregate_By = 'CPJN' THEN
                      REPLACE((STUFF((SELECT     DISTINCT
@@ -1236,7 +1236,7 @@ AS
                                      WHERE      Keys1.client_prod_job_num_id = Keys.client_prod_job_num_id
                                      ORDER      BY
                                       concat(',', Proj1.proj_name)
-                                     FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
+                                     FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
                    ELSE
                      REPLACE((STUFF((SELECT DISTINCT
                                             concat(',', Proj1.proj_name)
@@ -1244,7 +1244,7 @@ AS
                                      WHERE  Pb.project_id = Proj1.project_id
                                      ORDER  BY
                                       concat(',', Proj1.proj_name)
-                                     FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
+                                     FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
                  END AS Proj_name,
                  STUFF((SELECT DISTINCT
                                concat(',', Proj1.job_number)
@@ -1252,21 +1252,21 @@ AS
                         WHERE  Pb.project_id = Proj1.project_id
                         ORDER  BY
                          concat(',', Proj1.job_number)
-                        FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Job_number,
+                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Job_number,
                  REPLACE(STUFF((SELECT DISTINCT
                                        concat(',', Proj1.[description])
                                 FROM   Capspay.Cl_Project proj1
                                 WHERE  Pb.project_id = Proj1.project_id
                                 ORDER  BY
                                  concat(',', Proj1.[description])
-                                FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS Description,
+                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS Description,
                  STUFF((SELECT DISTINCT
                                concat(',', Proj1.am_job_num)
                         FROM   Capspay.Cl_Project proj1
                         WHERE  Pb.project_id = Proj1.project_id
                         ORDER  BY
                          concat(',', Proj1.am_job_num)
-                        FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_job_num,
+                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_job_num,
                  CASE
                    WHEN @P_Aggregate_By = 'Timecard'
                          OR @P_Aggregate_By = 'Batch'
@@ -1278,7 +1278,7 @@ AS
                                    AND Batch1.is_deleted = 0
                             ORDER  BY
                              concat(',', Batch1.batch_id)
-                            FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')
+                            FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')
                    ELSE
                      ''
                  END AS Batches,
