@@ -56,7 +56,7 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	}
 	
 	@Override
-	public Integer getTotalClientEmployees(Integer clientId, String lastName) {
+	public Integer getTotalClientEmployees(Integer clientId, String lastName, String filter) {
 		logger.info("ClientEmployeeDaoImpl -> getTotalClientEmployees");
 		if (lastName == null) {
 		    lastName = "%";
@@ -66,6 +66,7 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("lastName", lastName);
+		params.put("filterParam", filter);
 		return sessionTemplate.selectOne("clientEmployeeSqlMap.getTotalClientEmployees", params);
 	}
 

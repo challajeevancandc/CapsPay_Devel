@@ -3,9 +3,6 @@ package com.capspay.service.client.impl;
 import java.util.Date;
 import java.util.List;
 
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -32,7 +29,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 	public List<ClientEmployeeDto> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, String filterParam) throws Exception {
 		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
 		try {
-			if (filterParam != null && !filterParam.isEmpty()) {
+			/*if (filterParam != null && !filterParam.isEmpty()) {
 				JSONParser parser = new JSONParser();
 				JSONArray filter = (JSONArray) parser.parse(filterParam);
 				JSONObject object = (JSONObject) filter.get(0);
@@ -41,7 +38,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 				} else {
 					filterParam = null;
 				}
-			}
+			}*/
 			return this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -50,10 +47,10 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
-	public Integer getTotalClientEmployees(Integer clientId, String lastName) throws Exception {
+	public Integer getTotalClientEmployees(Integer clientId, String lastName, String filter) throws Exception {
 		logger.info("ClientEmployeeServiceImpl -> getTotalClientEmployees");
 		try {
-			return this.clientEmployeeDao.getTotalClientEmployees(clientId, lastName);
+			return this.clientEmployeeDao.getTotalClientEmployees(clientId, lastName, filter);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

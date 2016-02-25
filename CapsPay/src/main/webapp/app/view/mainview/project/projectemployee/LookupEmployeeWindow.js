@@ -92,6 +92,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 			minWidth : 150,
 			hidden : true
 		}, {
+			xtype : 'rownumberer',
+			width : 40
+		}, {
 			text : 'Last Name',
 			dataIndex : 'lastName',
 			flex : 1,

@@ -10,7 +10,7 @@ public interface ClientEmployeeService {
 	
 	public ClientEmployeeDto saveOrUpdateClientEmployee(ClientEmployeeDto clientEmployeeDto) throws Exception;
 	
-	public Integer getTotalClientEmployees(Integer clientId, String lastName) throws Exception;
+	public Integer getTotalClientEmployees(Integer clientId, String lastName, String filter) throws Exception;
 	
 	public List<ClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String ssn) throws Exception;
 
