@@ -1,55 +1,57 @@
 DROP PROCEDURE [CapsPay].[rp_consecutive_day_grouping]
-GO
+
+Go
+
 CREATE PROCEDURE [CapsPay].[rp_consecutive_day_grouping]
 AS
   BEGIN
-      DECLARE @Var_Sets_Count INT =(SELECT COUNT(DISTINCT idconsecutive_sets)
+      DECLARE @Var_Sets_Count INT =(SELECT COUNT(DISTINCT consecutive_sets_id)
         FROM   #working_table)
-      DECLARE @Var_Idconsecutive_Sets INT=1
-      DECLARE @Var_Iteration_Idconsecutive_Subset INT
-      DECLARE @Var_Idconsecutive_Subset INT=1
-      DECLARE @Maxid INT
-      DECLARE @Prevmaxid INT
+      DECLARE @Var_Consecutive_Sets_Id INT=1
+      DECLARE @Var_Iteration_consecutive_Subset_Id INT
+      DECLARE @Var_consecutive_Subset_Id INT=1
+      DECLARE @Max_Id INT
+      DECLARE @Prev_Max_Id INT
 
       IF @Var_Sets_Count = 1
         BEGIN
             SET @Var_Sets_Count = (SELECT DISTINCT
-                                          idconsecutive_sets
+                                          consecutive_sets_Id
                                    FROM   #working_table)
-            SET @Var_Idconsecutive_Sets = (SELECT DISTINCT
-                                                  idconsecutive_sets
-                                           FROM   #working_table)
+            SET @Var_Consecutive_Sets_Id = (SELECT DISTINCT
+                                                   consecutive_sets_Id
+                                            FROM   #working_table)
         END
 
-      WHILE @Var_Idconsecutive_Sets <= @Var_Sets_Count
+      WHILE @Var_Consecutive_Sets_Id <= @Var_Sets_Count
         BEGIN
-            SET @Var_Iteration_Idconsecutive_Subset = (SELECT COUNT(*)
+            SET @Var_Iteration_consecutive_Subset_Id = (SELECT COUNT(*)
                                                        FROM   #working_table
-                                                       WHERE  idconsecutive_sets = @Var_Idconsecutive_Sets)
-            SET @Var_Idconsecutive_Subset=1
+                                                       WHERE  consecutive_sets_Id = @Var_Consecutive_Sets_Id)
+            SET @Var_consecutive_Subset_Id=1
 
-            WHILE @Var_Iteration_Idconsecutive_Subset >= 0
+            WHILE @Var_Iteration_consecutive_Subset_Id >= 0
               BEGIN
-                  SET @Maxid = (SELECT MAX(idconsecutive_group_calc)
+                  SET @Max_Id = (SELECT MAX(consecutive_group_calc_Id)
                                 FROM   #working_table
-                                WHERE  idconsecutive_sets = @Var_Idconsecutive_Sets)
-                  SET @Prevmaxid =(SELECT MAX(idconsecutive_group_calc)
+                                WHERE  consecutive_sets_Id = @Var_Consecutive_Sets_Id)
+                  SET @Prev_Max_Id =(SELECT MAX(consecutive_group_calc_Id)
                                    FROM   #working_table
-                                   WHERE  idconsecutive_sets = @Var_Idconsecutive_Sets - 1)
-                  SET @Maxid = iif(@Maxid <= @Prevmaxid, @Prevmaxid + 1, @Maxid)
+                                   WHERE  consecutive_sets_Id = @Var_Consecutive_Sets_Id - 1)
+                  SET @Max_Id = iif(@Max_Id <= @Prev_Max_Id, @Prev_Max_Id + 1, @Max_Id)
 
                   UPDATE #working_table
-                  SET    idconsecutive_group_calc = iif(((prev_work_end_date IS NULL
+                  SET    consecutive_group_calc_Id = iif(((prev_work_end_date IS NULL
                                                            OR work_start_date = DATEADD(Day, 1, prev_work_end_date))
-                                                         AND isexempt = 1), @Maxid, @Maxid + 1)
-                  WHERE  idconsecutive_sets = @Var_Idconsecutive_Sets
-                         AND idconsecutive_subset = @Var_Idconsecutive_Subset
+                                                         AND is_exempt = 1), @Max_Id, @Max_Id + 1)
+                  WHERE  consecutive_sets_Id = @Var_Consecutive_Sets_Id
+                         AND consecutive_subset_id = @Var_consecutive_Subset_Id
 
-                  SET @Var_Iteration_Idconsecutive_Subset=@Var_Iteration_Idconsecutive_Subset - 1
-                  SET @Var_Idconsecutive_Subset=@Var_Idconsecutive_Subset + 1
+                  SET @Var_Iteration_consecutive_Subset_Id=@Var_Iteration_consecutive_Subset_Id - 1
+                  SET @Var_consecutive_Subset_Id=@Var_consecutive_Subset_Id + 1
               END
 
-            SET @Var_Idconsecutive_Sets=@Var_Idconsecutive_Sets + 1
+            SET @Var_Consecutive_Sets_Id=@Var_Consecutive_Sets_Id + 1
         END
   END
 
