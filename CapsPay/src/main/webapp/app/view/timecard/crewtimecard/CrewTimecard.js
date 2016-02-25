@@ -644,14 +644,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										width : 60,
 										renderer : function (value, metaData) {
 											var dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-											return dayNames[value - 1];
+											return dayNames[value];
 										}
 									},
 									{
 										text : 'Date',
 										dataIndex : 'gridDate',
 										hideable : false,
-										renderer : Ext.util.Format.dateRenderer( 'm/d/y' ),
+										renderer : function (value) {
+											return Ext.Date.format(new Date(value + ' '), 'm/d/y');
+										},
 										width : 100
 									},
 									{
