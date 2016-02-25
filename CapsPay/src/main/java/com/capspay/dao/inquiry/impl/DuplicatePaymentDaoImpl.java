@@ -25,6 +25,7 @@ public class DuplicatePaymentDaoImpl implements DuplicatePaymentDao {
 	@Override
 	public List<DuplicatePaymentDto> getDuplicatePaymentList(Integer clientId, Integer projectId, Long batchId, Integer isCheckPaymentType, Integer isShowAllBatches, Integer isCheckPerformanceType, Integer isCheckCostCode, Integer isCheckCpjn, Integer isShowAllProjects, String workStartDateFrom, String workStartDateTo, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) {
 		logger.info("DuplicatePaymentDaoImpl -> getDuplicatePaymentList");
+		
 		Map<String, Object> parameter = new HashMap<String, Object>();
 		parameter.put("clientId", clientId);
 		parameter.put("projectId", projectId);
@@ -35,8 +36,8 @@ public class DuplicatePaymentDaoImpl implements DuplicatePaymentDao {
 		parameter.put("isCheckCostCode", isCheckCostCode == null || isCheckCostCode == 0 ? null : isCheckCostCode);
 		parameter.put("isCheckCpjn", isCheckCpjn == null || isCheckCpjn == 0 ? null : isCheckCpjn);
 		parameter.put("isShowAllProjects", isShowAllProjects == null || isShowAllProjects == 0 ? null : isShowAllProjects);
-		parameter.put("workStartDateFrom", workStartDateFrom);
-		parameter.put("workStartDateTo", workStartDateTo);
+		parameter.put("workStartDateFrom", workStartDateFrom == null || workStartDateFrom == ApplicationConstants.EMPTY_STRING ? null : workStartDateFrom);
+		parameter.put("workStartDateTo", workStartDateTo == null || workStartDateTo == ApplicationConstants.EMPTY_STRING ? null : workStartDateTo);
 		parameter.put("startIndex", startIndex);
 		parameter.put("pageSize", pageSize);
 		parameter.put("orderColumn", sortColumn+ApplicationConstants.EMPTY_SPACE+sortOrder);
@@ -44,5 +45,4 @@ public class DuplicatePaymentDaoImpl implements DuplicatePaymentDao {
 		List<DuplicatePaymentDto>  list = sessionTemplate.selectList("duplicatePaymentSqlMap.getDuplicatePaymentList", parameter);
 		return list;
 	}
-
 }
