@@ -29,12 +29,12 @@ public class DuplicatePaymentDaoImpl implements DuplicatePaymentDao {
 		parameter.put("clientId", clientId);
 		parameter.put("projectId", projectId);
 		parameter.put("batchId", batchId);
-		parameter.put("isCheckPaymentType", isCheckPaymentType);
-		parameter.put("isShowAllBatches", isShowAllBatches);
-		parameter.put("isCheckPerformanceType", isCheckPerformanceType);
-		parameter.put("isCheckCostCode", isCheckCostCode);
-		parameter.put("isCheckCpjn", isCheckCpjn);
-		parameter.put("isShowAllProjects", isShowAllProjects);
+		parameter.put("isCheckPaymentType", isCheckPaymentType == null || isCheckPaymentType == 0 ? null : isCheckPaymentType);
+		parameter.put("isShowAllBatches", isShowAllBatches == null || isShowAllBatches == 0 ? null : isShowAllBatches);
+		parameter.put("isCheckPerformanceType", isCheckPerformanceType == null || isCheckPerformanceType == 0 ? null : isCheckPerformanceType);
+		parameter.put("isCheckCostCode", isCheckCostCode == null || isCheckCostCode == 0 ? null : isCheckCostCode);
+		parameter.put("isCheckCpjn", isCheckCpjn == null || isCheckCpjn == 0 ? null : isCheckCpjn);
+		parameter.put("isShowAllProjects", isShowAllProjects == null || isShowAllProjects == 0 ? null : isShowAllProjects);
 		parameter.put("workStartDateFrom", workStartDateFrom);
 		parameter.put("workStartDateTo", workStartDateTo);
 		parameter.put("startIndex", startIndex);

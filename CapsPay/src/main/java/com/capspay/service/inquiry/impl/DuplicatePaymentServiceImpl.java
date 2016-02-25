@@ -47,7 +47,6 @@ public class DuplicatePaymentServiceImpl implements DuplicatePaymentService {
 		}
 	}
 	private StringBuilder getFilterParams(String filterParam) {
-
 		StringBuilder filterParams = new StringBuilder();
 		if (filterParam != null && !filterParam.isEmpty()) {
 			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
