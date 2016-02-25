@@ -639,12 +639,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							        },
 							        items : [{
 										text : '',
-										dataIndex : 'gridDayOfWeek',
+										dataIndex : 'gridDate',
 										hideable : false,
 										width : 60,
 										renderer : function (value, metaData) {
-											var dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-											return dayNames[value];
+											return Ext.Date.format(new Date(value + ' '), 'D');
 										}
 									},
 									{
