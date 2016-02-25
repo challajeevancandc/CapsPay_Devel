@@ -1217,7 +1217,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			Date currentDate = DateUtils.addDays(dateFormattor.parse(crewTimecardHeader.getStartOfWeek()), i);
 			timecardDayDto.setGridDate(dateFormattor.format(currentDate));
 			timecardDayDto.setGridIndex(i);
-			timecardDayDto.setGridDayOfWeek(currentDate.getDay());
+			timecardDayDto.setGridDayOfWeek(i + 1);
 			
 			timecardDayDto.setStartOfWeek(crewTimecardHeader.getStartOfWeek());
 			timecardDayDto.setGridIndex(i);
