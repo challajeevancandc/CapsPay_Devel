@@ -531,7 +531,9 @@ img.logoImg {
 .projEmpCb .x-form-cb-default {
 	margin-top : 0px !important;
 }
-
+.empCheckRadio .x-form-cb-label-default {
+	margin-top: 5px !important;
+}
 /* .x-form-text-default {
     font: 12px/12px 'Open Sans', 'Helvetica Neue', helvetica, arial, verdana, sans-serif !important;
     color: black !important;

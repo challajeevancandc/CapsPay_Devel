@@ -153,8 +153,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		me.getStore('employeeCheckList').removeAll();
 		me.lookupReference('paidAmmount').setValue(0.00);
 		//code to reset the paging toolbar
-		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
+		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];   
+		me.getStore('employeeCheckList').totalCount = me.getStore('employeeCheckList').count(); //update the totalCount property of Store
+		pagingToolbar.onLoad();
 		pagingToolbar.updateInfo();
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		me.getClientList(eorCmb.getValue(), "", 0 );
 		
 	},
 	onEnterClick : function(button, e, options) {
@@ -171,6 +175,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	onSearchBtnClick : function(btn){
 		
 		var me = this;
+		me.getStore('employeeCheckList').currentPage = 1;
 	  if (me.validateEmployee()) {
 			me.getEmployeeCheckList();
 		 }
@@ -226,7 +231,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				if(success) {
 					var result = Ext.decode(operation._response.responseText);
 					me.lookupReference('paidAmmount').setValue(result.totalsData.paid);
-
+					if (currentForm.checkNumber != null) {
+						me.lookupReference('txtSSN').setValue(result.dataList[0].payeeSSN);
+						me.lookupReference('dspCurrentEmployee').setValue(result.dataList[0].payeeName);
+						me.lookupReference('dspCurrentCorporation').setValue(result.dataList[0].payeeCorp);
+						me.lookupReference('txtEorEmployeeId').setValue(result.dataList[0].eorEmployeeId);
+					}
 				}
 			});
 		} else {
