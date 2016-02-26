@@ -167,7 +167,7 @@ AS
                           ps.eor_employee_id AS eorEmployeeId,
 					 NULL AS offsetRecordsCount,
 					 '01-details' AS detail_type
-	     INTO #tmp_results
+	     INTO #tmp_pre_result
           FROM            Capspay.Ps_Pay_Sheet ps
           INNER JOIN      #tmp_pay_sheets zz ON ps.pay_sheet_id = zz.pay_sheet_id
           INNER JOIN      Capspay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
@@ -216,6 +216,23 @@ AS
             pp.check_number,
             ps.pay_date
 
+    SELECT TOP 0 *
+    INTO   #tmp_results
+    FROM   #tmp_pre_result
+
+    ALTER TABLE #tmp_results ADD id INT IDENTITY
+    
+    SET @P_Order_By = isnull(@P_Order_By, 'checkNumber, paidDate')
+    SET @Sql = 'Insert Into #tmp_results Select * From #tmp_pre_result ORDER BY '
+               + @P_Order_By + ' OFFSET '
+               + CONVERT(VARCHAR, @P_Pageoffset)
+               + ' ROWS FETCH NEXT '
+               + CONVERT(VARCHAR, @P_Pagelimit)
+               + ' ROWS ONLY'
+
+    EXEC sp_executesql
+      @Sql
+
 		  INSERT INTO #tmp_results
 		  SELECT 0 AS  Ps_Payment_Id,
 		            0 AS  checkNumber,
@@ -245,18 +262,10 @@ AS
 		            0  AS eorEmployeeId,
 					 COUNT(*) AS offsetRecordsCount,
 					 '02-Totals' AS detail_type
-	   FROM #tmp_results
+	   FROM #tmp_pre_result
 
-      SET @p_order_by = ISNULL(@p_order_by, 'checkNumber, paidDate')
-      SET @sql = 'Select * From #tmp_results ORDER BY detail_type,'
-                 + @p_order_by + ' OFFSET '
-                 + CONVERT(VARCHAR, @p_PageOffset)
-                 + ' ROWS FETCH NEXT '
-                 + CONVERT(VARCHAR, @p_PageLimit)
-                 + ' ROWS ONLY'
-
-      EXEC sp_executesql
-        @sql
+    SELECT *
+    FROM   #tmp_results ORDER BY id
 
       END TRY
 
