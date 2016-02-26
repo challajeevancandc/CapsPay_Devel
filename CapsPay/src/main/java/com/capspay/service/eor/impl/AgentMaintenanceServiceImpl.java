@@ -43,10 +43,11 @@ public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtili
 	}
 
 	@Override
-	public Integer getTotalAgentMaintenance() throws Exception {
+	public Integer getTotalAgentMaintenance(String filter) throws Exception {
 		logger.info("AgentMaintenanceServiceImpl -> getTotalAgentMaintenance");
 		try {
-			return agentMaintenanceDao.getTotalAgentMaintenance();
+			StringBuilder filterParams = getFilterParams(filter);
+			return agentMaintenanceDao.getTotalAgentMaintenance(filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

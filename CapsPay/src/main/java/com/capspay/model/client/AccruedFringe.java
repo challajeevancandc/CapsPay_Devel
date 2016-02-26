@@ -32,7 +32,7 @@ public class AccruedFringe implements Serializable {
 	private Integer timecardDayId;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Integer scheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 
 	@Column(name = "Multiplier_Code")
 	private String multiplierCode;
@@ -135,12 +135,12 @@ public class AccruedFringe implements Serializable {
 		this.timecardDayId = timecardDayId;
 	}
 
-	public Integer getScheduleOccupationId() {
-		return scheduleOccupationId;
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
 
-	public void setScheduleOccupationId(Integer scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
 	public String getMultiplierCode() {
