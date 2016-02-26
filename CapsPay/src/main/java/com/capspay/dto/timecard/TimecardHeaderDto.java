@@ -160,7 +160,7 @@ public class TimecardHeaderDto implements Serializable {
 	public void setTimecardTypeId(Integer timecardTypeId) {
 		this.timecardTypeId = timecardTypeId;
 	}
-
+	
 	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}

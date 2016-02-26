@@ -713,6 +713,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						me.loadDependentCombo(crewTimecardData);
 						//load timecard day data
 						me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
+						for(var i = 0 ; i < me.getStore('timecardDayList').getCount(); i++) {
+							var record = me.getStore('timecardDayList').getAt(i);
+							record.commit();
+						}
 					},
 					
 					loadHeaderDetail : function(crewTimecardData) {
@@ -2191,8 +2195,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
 						var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
 						var crewTimecardData = timecardHeaderDetail.getValues();
+						if(Helper.isInternalUser()) {
+							crewTimecardData.isDeductionCalculated = 1;
+						} else {
+							crewTimecardData.isDeductionCalculated = 0;
+						}
 						crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
 						var timecardDayList = [];
+						debugger;
 						var modifiedTimecardDayList = timecardDayGridStore.getModifiedRecords();
 						for(var i = 0 ; i < modifiedTimecardDayList.length; i++) {
 							var timecardDay = modifiedTimecardDayList[i].getData();
