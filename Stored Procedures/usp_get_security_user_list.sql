@@ -45,9 +45,10 @@ AS
                 t1.is_client_coordinator AS isClientCoordinator,
                 t1.is_deleted AS deleted,
                 t1.update_count AS updateCount,
-                T2.user_id AS updatedUserId,
+                t1.user_id AS updatedUserId,
                 t1.updated_on AS updateDatetime,
                 t1.is_enforce_password_expire AS isEnforcePasswordExpire,
+			 t1.updated_by AS updateUser,
                 NULL AS totalCount,
                 '01-details' AS detailType
         INTO    #tmp_pre_results
@@ -78,7 +79,7 @@ AS
 
 	   --Total Records Insert
         SET @Sql = 'INSERT INTO #tmp_results SELECT '''' AS securityUserId, 0 AS userId,'''' AS lastName,'''' AS firstName,'''' AS email,0 AS officeId,0 AS clientId,'''' AS clientName,0 AS isActive,0 AS projectId,'''' AS projectName,
-	   0 AS isSupervisorFlag,0 AS Supervisoruserkey,0 AS isClientCoordinator,0 AS deleted,0 AS updateCount,0 AS updatedUserId,NULL AS updateDatetime,0 AS isEnforcePasswordExpire,COUNT(*) AS totalCount,
+	   0 AS isSupervisorFlag,0 AS Supervisoruserkey,0 AS isClientCoordinator,0 AS deleted,0 AS updateCount,0 AS updatedUserId,NULL AS updateDatetime,0 AS isEnforcePasswordExpire, '''' AS updateUser, COUNT(*) AS totalCount,
 	   ''02-Totals'' AS Detail_type FROM   #tmp_pre_results WHERE 1 = 1'+ @P_Filter;
         EXECUTE sp_executesql @Sql;
 

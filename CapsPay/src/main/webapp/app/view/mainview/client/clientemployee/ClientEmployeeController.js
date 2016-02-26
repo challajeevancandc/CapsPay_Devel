@@ -11,6 +11,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
 		var clientEmployeeListStore = me.getStore('clientEmployeeList');
 		// load cost group combo based on eor selection header combo
 		if (clientCmb.getValue()) {
@@ -20,14 +21,19 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			});
 			clientEmployeeListStore.load();
 		}
+		eorEmployeeBn.disable();
 	},
 	
 	
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('clientEmployeeGrid').getStore().removeAll();
+		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
+		me.reloadGrid(me.lookupReference('clientEmployeeGrid'), me.lookupReference('clientEmployeeForm'));
+		eorEmployeeBn.disable();
+//		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
+		/*me.lookupReference('clientEmployeeGrid').getStore().removeAll();
 		me.lookupReference('clientEmployeeGrid').getStore().loadPage(1);
-		me.lookupReference('clientEmployeeForm').reset();
+		me.lookupReference('clientEmployeeForm').reset();*/
 	},
 	// Save Button
 	/*onSaveBtnClick : function(btn) {
@@ -49,6 +55,23 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
 	},*/
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
+		if (selectedRecord != undefined) {
+			eorEmployeeBn.enable();
+			me.lookupReference('clientEmployeeForm').loadRecord(selectedRecord);
+		} else {
+			eorEmployeeBn.disable();
+		}
+	},
+	onClearBtnClick : function(btn) {
+		var me = this;
+		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
+		eorEmployeeBn.disable();
+		me.lookupReference('clientEmployeeForm').reset();
+	},
+	
 	// EOR - Employee Button 
 	onEOREmpBtnClick : function(btn) {
 		var me = this;

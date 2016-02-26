@@ -38,7 +38,7 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 			JSONParser parser = new JSONParser();
 			JSONArray filterParam = (JSONArray) parser.parse(filter);
 			JSONObject object = (JSONObject) filterParam.get(0);
-			if (object.get("value") != null) {
+			if (object.get("value") != null && "lastName".equals(object.get("property").toString())) {
 				filter = "AND t1.last_name LIKE '%" + object.get("value").toString() + "%'";
 			} else {
 				filter = null;
