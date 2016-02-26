@@ -121,7 +121,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 					    style : 'visibility:hidden;',
 				    	  fieldDefaults :{
 				    		  labelSeparator : ''
-				    	  },
+				    	  }
 					},
 					{
 						xtype : 'hiddenfield',

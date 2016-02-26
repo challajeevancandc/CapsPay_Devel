@@ -138,13 +138,13 @@ AS
             tax_type.[state]
 
           SELECT 
-               SUM(sutaGross) AS sutaGross,
+               SUM(sutaGross) AS sutaTaxableGross,
                SUM(sutaWh) AS sutaWh,
-               SUM(stateGross) AS stateGross,
+               SUM(stateGross) AS stateTaxableGross,
                SUM(stateWh) AS stateWh,
                SUM(stateSDIGross) AS stateSDIGross,
                SUM(stateSDIWh) AS stateSDIWh,
-               SUM(stateOtherGross) AS stateOtherGross,
+               SUM(stateOtherGross) AS stateOtherTaxableGross,
                SUM(stateOtherWh) AS stateOtherWh,
                [state],
                taxType,

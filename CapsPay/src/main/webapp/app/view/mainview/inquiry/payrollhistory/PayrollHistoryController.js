@@ -38,8 +38,18 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 	},
 	
 	onClearBtnClick : function(btn){
+		var me = this;
 		//reset the north region form
-		this.lookupReference('northEmpSearchForm').reset();
+		me.lookupReference('northEmpSearchForm').reset();
+		me.lookupReference('earningsForm').reset();
+		me.lookupReference('federalForm').reset();
+//		me.lookupReference('clientEmployeeGrid').getStore().removeAll()
+		me.lookupReference('stateTaxGrid').getStore().removeAll();
+		me.lookupReference('localTaxGrid').getStore().removeAll();
+		me.lookupReference('deductionGrid').getStore().removeAll();
+		
+//		me.resetEarnings();
+		
 	},
 	onCheckInquiryBtnClick : function(btn) {
 
@@ -112,7 +122,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					Ext.apply(earningRecord.data, result.payrollHistoryEarnings);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-earnings')[0].loadRecord(earningRecord);
 					me.lookupReference('netAmountfield').setValue(netAmount);
-					me.lookupReference('earningWage').setValue(result.earningWages ? result.earningWages : 0.00);
+					me.lookupReference('earningWages').setValue(result.earningWages > 0 ? result.earningWages : 0.00);
 					var federalRecord = Ext.create('Ext.data.Model',{});
 					Ext.apply(federalRecord.data, result.payrollHistoryFedaral);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-federal')[0].loadRecord(federalRecord);
@@ -120,7 +130,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					var employerContributionRecord = Ext.create('Ext.data.Model',{});
 					Ext.apply(employerContributionRecord.data, result.payrollHistoryEmployerContribution);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-federal')[0].loadRecord(employerContributionRecord);
-					
+					if (result.payrollHistoryEarnings != null) {
+						me.lookupReference('dspCurrentEmployee').setValue(result.payrollHistoryEarnings.payeeName);
+					} else {
+						me.resetEarnings();
+					}
 					/*
 					if(isReloadGrid)
 						viewController.reloadGrid(currentGrid,	currentForm);
@@ -143,6 +157,26 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 			}
 		});
 	},
+	resetEarnings : function() {
+		var me = this;
+		me.lookupReference('regularHours').setValue('0.00');
+		me.lookupReference('regularWages').setValue('0.00');
+		me.lookupReference('overtimeHours').setValue('0.00');
+		me.lookupReference('overtimeWages').setValue('0.00');
+		me.lookupReference('holidayHours').setValue('0.00');
+		me.lookupReference('holidayWages').setValue('0.00');
+		me.lookupReference('vacationHours').setValue('0.00');
+		me.lookupReference('vacationWages').setValue('0.00');
+		me.lookupReference('personalHours').setValue('0.00');
+		me.lookupReference('personalWages').setValue('0.00');
+		me.lookupReference('sickHours').setValue('0.00');
+		me.lookupReference('sickWages').setValue('0.00');
+		me.lookupReference('earningHours').setValue('0.00');
+		me.lookupReference('earningWages').setValue('0.00');
+		me.lookupReference('otherTaxableWages').setValue('0.00');
+		me.lookupReference('otherNonTaxableWages').setValue('0.00');
+	}, 
+	
 	onW4InfoBtnClick : function(btn){
 		//Write code here for w4 info
 		var me = this;

@@ -225,17 +225,17 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	columnWidth : 0.8,
 																	xtype : 'container',
 																	defaults : {
-																		labelWidth : 150
+																		labelWidth : 110
 																	},
 																	items : [
 																			{
 																				xtype : 'displayfield',
-																				fieldLabel : 'Current Employee',
+																				fieldLabel : 'Current Employee:',
 																				reference : 'dspCurrentEmployee'
 																			},
 																			{
 																				xtype : 'displayfield',
-																				fieldLabel : 'Current Corporation',
+																				fieldLabel : 'Current Corporation:',
 																				reference : 'dspCurrentCorporation'
 																			} ]
 																},
@@ -333,10 +333,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 								},
 								items : [ {
 									xtype : 'inquiry-payrollhistory-earnings',
+									reference : 'earningsForm',
 									flex : 1,
 									maxWidth : 400
 								}, {
 									xtype : 'inquiry-payrollhistory-federal',
+									reference : 'federalForm',
 									flex : 1,
 									margin : '0 10 0 10',
 									maxWidth : 250
@@ -350,6 +352,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 									},
 									items : [ {
 										xtype : 'grid',
+										reference : 'stateTaxGrid',
 										region : 'center',
 										flex : 1,
 										height : 200,
@@ -388,12 +391,23 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 											flex : 1,
 											dataIndex : 'stateSDIWh',
 											renderer : Ext.util.Format.numberRenderer('0.00')
+										}, {
+											text : 'Other Taxable',
+											minWidth : 100,
+											dataIndex : 'stateOtherTaxableGross',
+											renderer : Ext.util.Format.numberRenderer('0.00')
+										}, {
+											text : 'Other W/H',
+											minWidth : 100,
+											dataIndex : 'stateOtherWh',
+											renderer : Ext.util.Format.numberRenderer('0.00')
 										} ],
 										bind : {
 											store : '{stateTaxList}'
 										}
 									}, {
 										xtype : 'grid',
+										reference : 'localTaxGrid',
 										region : 'south',
 										flex : 1,
 										height : 200,
@@ -424,12 +438,13 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 							}, {
 								region : 'south',
 								xtype : 'grid',
+								reference : 'deductionGrid',
 								split : true,
 								collapsible : true,
 								hideCollapseTool : true,
 								header : false,
 								flex : 1,
-								maxHeight : 100,
+								maxHeight : 250,
 								columns : [ {
 									xtype : 'rownumberer',
 									minWidth : 40
@@ -462,6 +477,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 									minWidth : 120,
 									renderer : Ext.util.Format.numberRenderer('0.00')
 								}, {
+									text : 'Max YTD Gross',
+									dataIndex : 'maximumYtdGross',
+									minWidth : 120,
+									renderer : Ext.util.Format.numberRenderer('0.00')
+								},{
 									text : 'Deduction Limit',
 									dataIndex : 'deductionLimit',
 									minWidth : 120

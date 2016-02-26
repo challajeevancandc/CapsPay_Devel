@@ -293,7 +293,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 	getClientList : function (eorEmployeeId) {
 		var me = this;
 		var employeeClientListStore = me.getStore('clientComboList');
-		var currentForm = me.lookupReference('employeeSearchForm').getValues();
+//		var currentForm = me.lookupReference('employeeSearchForm').getValues();
 		employeeClientListStore.getProxy().setExtraParams({
 			'eorEmployeeId' :  eorEmployeeId
 		});
@@ -488,7 +488,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				var selectedRecord = eorEmployeeSearchStore.getAt(0);
 				if (eorEmployeeSearchStore.getCount() == 0) {
 					eorEmployeeSearchWindow.destroy();
-//									Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+					//Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
 					if (searchType == "EmployeeId") {
 						Helper.showMessage('No Employee','No Employee with EmployeeId like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
