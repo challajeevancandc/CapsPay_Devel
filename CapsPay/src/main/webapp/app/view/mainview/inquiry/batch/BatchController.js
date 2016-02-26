@@ -99,6 +99,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
             // To Open timecard Detail window
     		//Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);		var me = this;
     		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+    		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
     		var selectedRecord  = me.lookupReference('batchGrid').getSelectionModel().getSelection()[0].data;
     		var batchNumber = selectedRecord.batchId;
     		//var batchType = me.lookupReference('BatchTypeCmb').getValue();
@@ -108,9 +109,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
         	Helper.setBatchId(batchNumber);
         	//Helper.setBatchType(batchType);
     		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-    		headerController.openTimecardScreen();    
-            
-        },   
+    		headerController.getBatchDetailByBatchNumber(batchNumber, eorId, 0);
+//    		headerController.openTimecardScreen();            
+        },
+        
     onClientSelect : function(cmb, record, eOpts) {
 		var me = this;
     	var projectComboStore =  me.getStore('projectComboList');
@@ -175,15 +177,21 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 		me.lookupReference('dspTotalPayroll').setValue(0.00);
 		me.lookupReference('dspTotalInvoice').setValue(0.00);
 		me.lookupReference('dspTotalPaid').setValue(0.00);
-		//code to reset the paging toolbar
+/*		//code to reset the paging toolbar
 		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
 		pagingToolbar.updateInfo();
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		me.getClientList(eorCmb.getValue(), "", 0 );*/
+		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];   
+		me.getStore('batchInquiryList').totalCount = me.getStore('batchInquiryList').count(); //update the totalCount property of Store
+		pagingToolbar.onLoad();
+		pagingToolbar.updateInfo();
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		me.getClientList(eorCmb.getValue(), "", 0 );
-		
 	},
 	onSearchBtnClick : function(btn) {
 		var me = this;
+		me.getStore('batchInquiryList').currentPage = 1;
 		me.fetchBatchInquiryList();
 	
 	},
@@ -191,6 +199,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 		var me = this;
 		var currentForm = me.lookupReference('batchsearchForm').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		me.getStore('batchInquiryList').currentPage = 1;
 		var batchInquiryListStore = me.getStore('batchInquiryList');
 		if (eorId > 0) {
 			
@@ -206,8 +215,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 								'allDue' : currentForm.allDue == 0 ? null : currentForm.allDue,
 								'invoiceDateFrom' : currentForm.invoiceDateFrom,
 								'invoiceDateTo' : currentForm.invoiceDateTo,								
-								'transDateFrom' : currentForm.transDateFrom,
-								'transDateTo' : currentForm.transDateTo,
+								'transactionDateFrom' : currentForm.transDateFrom,
+								'transactionDateTo' : currentForm.transDateTo,
 								'dueDateFrom' : currentForm.dueDateFrom,
 								'dueDateTo' : currentForm.dueDateTo
 							});

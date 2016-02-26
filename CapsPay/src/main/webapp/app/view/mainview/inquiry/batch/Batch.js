@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.mainview.inquiry.batch.BatchModel',
 			'CapsPay.view.mainview.inquiry.batch.BatchController',
-			'CapsPay.view.common.CustomForm' ],
+			'CapsPay.view.common.CustomGrid' ],
 	controller : 'inquiry-batch-viewctrl',
 	viewModel : {
 		type : 'inquiry-batch-viewmodel'
@@ -360,6 +360,30 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 	{
 		xtype : 'customgrid',
 		region : 'center',
+		viewConfig : {
+		
+			// based upon adjustment change the row color of grid row
+			getRowClass :function(record, rowIndex, rowParams, store) {
+		
+				if (record.get('batchStatus') == 'Processed' || record.get('batchStatus') == 'Sent to GL') {
+					return 'bw-grid-cp';
+				}
+				
+				if (record.get('isAdjustment') === 1) {
+					if (record.get('isCheckNumbersAssigned') === 1) {
+						return 'bw-grid-adjustment-cp';
+					} else {
+						return 'bw-grid-adjustment';
+					}
+				} else {
+					if (record.get('isCheckNumbersAssigned') === 1) {
+						return 'bw-grid-open';
+					} else {
+						return 'bw-grid-open';
+					}
+				}
+		}
+		},
 		reference : 'batchGrid',
 		enablePaging : {
 			storeName : '{batchInquiryList}'
@@ -480,11 +504,13 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		}, {
 			text : 'P/R Total',
 			dataIndex : 'prTotal',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 80
 		}, {
 			text : 'Invoice Total',
 			dataIndex : 'invoiceTotal',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 100
 		}, /*{
@@ -522,16 +548,19 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		},*/ {
 			text : 'Taxable Wages',
 			dataIndex : 'taxableWages',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 120
 		}, {
 			text : 'Non-Taxable Wages',
 			dataIndex : 'nonTaxableWages',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 150
 		}, {
 			text : 'Corporate Wages',
 			dataIndex : 'corporateWages',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 140
 		}, {

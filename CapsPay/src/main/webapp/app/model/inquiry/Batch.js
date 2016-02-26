@@ -29,10 +29,6 @@ Ext.define('CapsPay.model.inquiry.Batch', {
 				type : 'string'
 			},
 			{
-				name : 'batchId',
-				type : 'int'
-			},
-			{
 				name : 'batchStatus',
 				type : 'string'
 			},
@@ -58,11 +54,11 @@ Ext.define('CapsPay.model.inquiry.Batch', {
 			},
 			{
 				name : 'prTotal',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'invoiceTotal',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'amountPaid',
@@ -90,15 +86,15 @@ Ext.define('CapsPay.model.inquiry.Batch', {
 			},
 			{
 				name : 'taxableWages',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'nonTaxableWages',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'corporateWages',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'firstWorkDate',
