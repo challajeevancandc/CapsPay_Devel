@@ -7,80 +7,103 @@
 Ext.define('CapsPay.model.inquiry.EmployeeCheck', {
 	extend : 'Ext.data.Model',
 	fields : [
-			{
-				name : 'id'
+	      	{
+				name : 'batchId',
+				type : 'int'		
 			},
 			{
-				name : 'clientId'
+				name : 'clientId',
+				type : 'int'
 			},
 			{
-				name : 'projectId'
+				name : 'projectId',
+				type : 'int'
 			},
 			{
-				name : 'batchId'
+				name : 'checkNumber',
+				type : 'string'
+					
 			},
 			{
-				name : 'checkNum'
+				name : 'bankNumber',
+				type : 'string'		
 			},
 			{
-				name : 'bankNum'
+				name : 'checkDate',
+				type : 'string'
+					
 			},
 			{
-				name : 'checkDate'
+				name : 'startDate',
+				type : 'string'
 			},
 			{
-				name : 'startDate'
+				name : 'endDate',
+				type : 'string'
 			},
 			{
-				name : 'endDate'
+				name : 'checkAmount',
+				type : 'float'
 			},
 			{
-				name : 'checkAmount'
+				name : 'eftAmount',
+				type : 'float'
 			},
 			{
-				name : 'eftAmount'
+				name : 'paid',
+				type : 'float'
 			},
 			{
-				name : 'paid'
+				name : 'paidDate',
+				type : 'string'
 			},
 			{
-				name : 'paidDate'
+				name : 'voided',
+				type : 'string'
 			},
 			{
-				name : 'voided'
+				name : 'voidDate',
+				type : 'string'
 			},
 			{
-				name : 'voidDate'
+				name : 'taxState',
+				type : 'string'
 			},
 			{
-				name : 'taxState'
+				name : 'taxableAmount',
+				type : 'float'
 			},
 			{
-				name : 'taxableAmount'
+				name : 'nontaxAmount',
+				type : 'float'
 			},
 			{
-				name : 'nontaxAmount'
+				name : 'checkType',
+				type : 'string'
 			},
 			{
-				name : 'checkType'
+				name : 'invoiceNumber',
+				type : 'string'
 			},
 			{
-				name : 'invoiceNum'
+				name : 'paymentType',
+				type : 'string'
 			},
 			{
-				name : 'paymentType'
+				name : 'clearedDate',
+				type : 'string'
 			},
 			{
-				name : 'clearedDate'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
-			},
-			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

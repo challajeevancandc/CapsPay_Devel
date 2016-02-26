@@ -31,10 +31,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		    	   region : 'north',
 		    	   xtype : 'form',
 		    	   reference : 'empCheckForm',
+		    	   modelName :'CapsPay.model.inquiry.EmployeeCheck',
 		    	   layout : 'column',
-		    	  fieldDefaults :{
-		    		  labelSeparator : ''
-		    	  },
 		    	  bodyPadding : 5,
 		    	   items : [
 		    	            //////////////////////////////First column starts here //////////////////////////////////////////  
@@ -50,6 +48,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		    		   },
 		    		   items : [{
 		   				xtype : 'fieldcontainer',
+				    	  fieldDefaults :{
+				    		  labelSeparator : ''
+				    	  },
 						layout : {
 							type : 'column',
 							pack : 'start'
@@ -117,7 +118,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						xtype : 'displayfield',
 						fieldLabel : 'Blank',
 						margin : '-5 0 0 0',
-					    style : 'visibility:hidden;'
+					    style : 'visibility:hidden;',
+				    	  fieldDefaults :{
+				    		  labelSeparator : ''
+				    	  },
 					},
 					{
 						xtype : 'hiddenfield',
@@ -133,6 +137,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		    			width : '100%',
 						maxWidth : 200,
 						labelWidth : 80,
+						labelSeparator : '',
 						reference :'checkNum',
 		    			name : 'checkNumber',
 						listeners : {
@@ -231,6 +236,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		    		    				selectOnFocus : true,
 		    		    				fieldLabel : 'Drill Down to',
 		    		    				labelWidth : 80,
+		    		    				labelSeparator : '',
 		    		    				valueField : 'drillId',
 		    		    				displayField : 'drillIdDescription',
 		    		    				reference : 'drillIdCmb',
@@ -250,7 +256,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						//cls : 'tbLblCls',
 						cls : 'fieldContainerCls',
 						labelWidth : 120,
-						labelSeparator : '',
+						fieldDefaults :{
+				    		  labelSeparator : ''
+				    	  },
 						layout : 'hbox',
 						items : [ {
 							xtype : 'checkbox',
@@ -304,9 +312,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 					{
 						xtype : 'radiogroup',
 						defaultType : 'radiofield',
+						cls : 'empCheckRadio',
 						//width:'60%',
 						defaults : {
-							maxWidth:40
+							maxWidth:40,
+							labelSeparator : ''
 						},
 						layout : 'hbox',
 						items : [{
@@ -839,21 +849,24 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		}, {
 			text : 'Check Amount',
 			dataIndex : 'checkAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 110
 		}, {
 			text : 'EFT Amount',
 			dataIndex : 'eftAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 90
 		}, {
 			text : 'Paid',
 			dataIndex : 'paid',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 30
 		}, {
 			text : 'Cleared Date',
-			dataIndex : 'clearedDate',
+			dataIndex : 'postDate',
 			// flex : 1,
 			minWidth : 100
 		}, {
@@ -875,11 +888,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		}, {
 			text : 'Taxable Amount',
 			dataIndex : 'taxAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 120
 		}, {
 			text : 'Nontax Amount',
 			dataIndex : 'nontaxAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 120
 		}, {
