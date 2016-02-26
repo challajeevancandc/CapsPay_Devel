@@ -106,26 +106,32 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			}, {
 				xtype : 'displayfield',
 				name : 'regularHours',
+				reference : 'regularHours',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'overtimeHours',
+				reference : 'overtimeHours',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'holidayHours',
+				reference : 'holidayHours',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'vacationHours',
+				reference : 'vacationHours',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'personalHours',
+				reference : 'personalHours',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'sickHours',
+				reference : 'sickHours',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
@@ -159,31 +165,37 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			}, {
 				xtype : 'displayfield',
 				name : 'regularWages',
+				reference : 'regularWages',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'overtimeWages',
+				reference : 'overtimeWages',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'holidayWages',
+				reference : 'holidayWages',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'vacationWages',
+				reference : 'vacationWages',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'personalWages',
+				reference : 'personalWages',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'sickWages',
+				reference : 'sickWages',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'earningWages',
-				reference : 'earningWage',
+				reference : 'earningWages',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
@@ -193,10 +205,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			}, {
 				xtype : 'displayfield',
 				name : 'otherTaxableWages',
+				reference : 'otherTaxableWages',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'otherNonTaxableWages',
+				reference : 'otherNonTaxableWages',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',

@@ -12,15 +12,15 @@ Ext.define('CapsPay.model.inquiry.StateTax', {
 				type : 'string'
 			},
 			{
-				name : 'sutaTaxable',
+				name : 'sutaTaxableGross',
 				type : 'float'
 			},
 			{
-				name : 'sutaEr',
+				name : 'sutaWh',
 				type : 'float'
 			},
 			{
-				name : 'stateTaxable',
+				name : 'stateTaxableGross',
 				type : 'float'
 			},
 			{
@@ -28,19 +28,19 @@ Ext.define('CapsPay.model.inquiry.StateTax', {
 				type : 'float'
 			},
 			{
-				name : 'sdiTaxable',
+				name : 'stateSDIGross',
 				type : 'float'
 			},
 			{
-				name : 'sdiWh',
+				name : 'stateSDIWh',
 				type : 'float'
 			},
 			{
-				name : 'otherTaxable',
+				name : 'stateOtherTaxableGross',
 				type : 'float'
 			},
 			{
-				name : 'otherWh',
+				name : 'stateOtherWh',
 				type : 'float'
 			}]
 
