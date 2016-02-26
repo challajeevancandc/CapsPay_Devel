@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		remoteSort : true,
 		pageSize : 100,//Helper.getDefaultPageSize(),
 		startIndex : 0,
-		remoteFilter : true,
+		remoteFilter : false,
 		sorters : [ {
 			property : 'workStartDate',
 			direction : 'asc'
