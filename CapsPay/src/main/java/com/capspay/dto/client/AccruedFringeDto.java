@@ -12,7 +12,7 @@ public class AccruedFringeDto implements Serializable {
 	private Integer fringeLineId;
 	private Integer timecardHeaderId;
 	private Integer timecardDayId;
-	private Integer scheduleOccupationId;
+	private Integer contractUnionScheduleOccupationId;
 	private String multiplierCode;
 	private BigDecimal fringeRate;
 	private String calcBy;
@@ -81,12 +81,12 @@ public class AccruedFringeDto implements Serializable {
 		this.timecardDayId = timecardDayId;
 	}
 
-	public Integer getScheduleOccupationId() {
-		return scheduleOccupationId;
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
 
-	public void setScheduleOccupationId(Integer scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
 	public String getMultiplierCode() {

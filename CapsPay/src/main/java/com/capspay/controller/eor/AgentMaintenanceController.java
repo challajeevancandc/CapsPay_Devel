@@ -35,7 +35,7 @@ public class AgentMaintenanceController extends ErrorHandlingController {
 		logger.info("AgentMaintenanceController -> getAgentMaintenanceList");
 		try {
 			List<AgentMaintenanceDto> agentMaintenanceList = agentMaintenanceService.getAgentMaintenanceList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
-			Integer totalRecords = agentMaintenanceService.getTotalAgentMaintenance();
+			Integer totalRecords = agentMaintenanceService.getTotalAgentMaintenance(filter);
 
 			ResponseList<List<AgentMaintenanceDto>> response = new ResponseList<List<AgentMaintenanceDto>>(agentMaintenanceList, totalRecords, true);
 
