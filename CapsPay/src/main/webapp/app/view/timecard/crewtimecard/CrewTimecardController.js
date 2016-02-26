@@ -1177,6 +1177,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 								}
 							}*/
 						}
+						
 						 //Never show NDB Details for Venues
 						if(Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
 							if(!me.lookupReference('ndbColumn').isHidden()) {
@@ -1188,11 +1189,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 								if(me.lookupReference('ndbColumn').isHidden()) {
 									me.lookupReference('ndbButton').setPressed(false);
 								}
-							} else {
+							} 
+							/*else {
 								if(!me.lookupReference('ndbColumn').isHidden()) {
 									me.lookupReference('ndbButton').setPressed(true);
 								}
-							}
+							}*/
 						}
 						//If any Meal 2 details found in Grid, then un-hide columns
 						if(timecardHeaderRecord.get('isMeal2Found') == 1) {
@@ -2202,7 +2204,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						}
 						crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
 						var timecardDayList = [];
-						debugger;
 						var modifiedTimecardDayList = timecardDayGridStore.getModifiedRecords();
 						for(var i = 0 ; i < modifiedTimecardDayList.length; i++) {
 							var timecardDay = modifiedTimecardDayList[i].getData();
