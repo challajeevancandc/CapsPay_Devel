@@ -82,6 +82,10 @@ Ext.define('CapsPay.model.inquiry.EmployeeCheck', {
 				type : 'string'
 			},
 			{
+				name : 'payeeSSN',
+				type : 'string'
+			},
+			{
 				name : 'invoiceNumber',
 				type : 'string'
 			},

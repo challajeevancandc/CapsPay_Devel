@@ -157,9 +157,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		me.getStore('employeeCheckList').totalCount = me.getStore('employeeCheckList').count(); //update the totalCount property of Store
 		pagingToolbar.onLoad();
 		pagingToolbar.updateInfo();
-		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		me.getClientList(eorCmb.getValue(), "", 0 );
-		
 	},
 	onEnterClick : function(button, e, options) {
 		var me = this;
