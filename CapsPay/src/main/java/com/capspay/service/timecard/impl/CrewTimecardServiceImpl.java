@@ -838,6 +838,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		if(crewTimecardDto.getDistantGuaranteeHours() == null) crewTimecardDto.setDistantGuaranteeHours(ZERO);
 		if(crewTimecardDto.getIsVenueConstructTime() == null) crewTimecardDto.setIsVenueConstructTime(0);
 		if(crewTimecardDto.getIsVenueMaintCostcodeTime() == null) crewTimecardDto.setIsVenueMaintCostcodeTime(0);
+		if(crewTimecardDto.getIsDefaultOnProd() == null) crewTimecardDto.setIsDefaultOnProd(0);
 		
 		List<TimecardDayDto>  timecardDayDtoList  = crewTimecardDto.getTimecardDayList();
 		//Loop through for grid buttons enable and disable

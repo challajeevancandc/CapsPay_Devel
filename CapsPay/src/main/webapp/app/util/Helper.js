@@ -70,6 +70,24 @@ Ext.define('CapsPay.util.Helper', {
 		return isAccrualPayoutBatch;
 	},
 	
+	/**
+	 * Checks if the gross should be hidden
+	 *
+	 * @return true, if the user is a project user and gross should be hidden for a project user
+	 */
+	
+	isHideGross : function(currentClientData) {
+		 var currentClientData = Helper.getCurrentClientData();
+		var isHideGross = false;
+		if ((currentClientData != null)
+		&& (currentClientData.hideGrossFromProjectUser != null)
+		&& (currentClientData.hideGrossFromProjectUser == "1")
+		&& (Helper.isProjectUser())) {
+			isHideGross = true;
+		}
+		return isHideGross;
+	},
+	
 	/*
 	 * returns a string to indicate the user type
 	 * <ul>
