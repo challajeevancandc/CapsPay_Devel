@@ -4,7 +4,10 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
+Ext
+		.define(
+				'CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment',
+				{
 					extend : 'Ext.container.Container',
 					xtype : 'eor-voidadjustment',
 					title : 'Void / Adjustments',
@@ -12,7 +15,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 							'Ext.container.Container',
 							'CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel',
 							'CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
-							'CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin'],
+							'CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin' ],
 					controller : 'eor-voidadjustment-viewctrl',
 					viewModel : {
 						type : 'eor-voidadjustment-viewmodel'
@@ -66,17 +69,35 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
 																	maxWidth : 100,
-																	name : 'ssn',
-																	plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ]
+																	name : '',
+																	reference : 'txtSSN',
+																	plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ],
+																	listeners : {
+																		specialkey : 'onEnterKeyPressed'
+																	}
 																},
 																{
 																	xtype : 'button',
 																	iconCls : 'magnifier-icon',
 																	tooltip : 'Find EorEmployee',
 																	listeners : {
-																		click : 'onEorEmployeeBtnClick'
+																		click : 'loadEorEmployeeList'
 																	}
 																} ]
+													},
+													{
+														xtype : 'displayfield',
+														fieldLabel : 'Blank',
+														margin : '-5 0 0 0',
+														style : 'visibility:hidden;'
+													},
+													{
+														xtype : 'hiddenfield',
+														margin : '0 0 0 10',
+														reference : 'txtEorEmployeeId',
+														width : '100%',
+														maxWidth : 100,
+														name : 'eorEmployeeId'
 													},
 													{
 														columnWidth : .03,
@@ -90,7 +111,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 														forceSelection : true,
 														width : '100%',
 														maxWidth : 650,
-														 bind : {
+														bind : {
 															store : '{projectList}'
 														},
 														name : 'projectId'
@@ -123,7 +144,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 														forceSelection : true,
 														width : '100%',
 														maxWidth : 650,
-														 bind : {
+														bind : {
 															store : '{bankAccountList}'
 														},
 														name : 'bankAccountId'
@@ -240,118 +261,130 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 																{
 																	xtype : 'datefield',
 																	fieldLabel : '',
-																	format : Helper.getDefaultDateFormat(),
+																	format : Helper
+																			.getDefaultDateFormat(),
 																	margin : '0 0 0 10',
 																	width : 120
 																},
 																{
 																	xtype : 'datefield',
 																	fieldLabel : '',
-																	format : Helper.getDefaultDateFormat(),
+																	format : Helper
+																			.getDefaultDateFormat(),
 																	margin : '0 0 0 10',
 																	maxWidth : 120
 																} ]
 													} ]
 										} ]
-							}, {
+							},
+							{
 								xtype : 'customgrid',
 								region : 'center',
 								reference : 'voidAdjustmentGrid',
 								modelName : 'CapsPay.model.eor.VoidAdjustment',
-								enablePaging:{storeName : '{voidAdjustmentList}'},
-								tbar : [{
+								enablePaging : {
+									storeName : '{voidAdjustmentList}'
+								},
+								tbar : [ {
 									xtype : 'button',
 									text : 'Clear Search',
 									listeners : {
 										click : 'onClearSearchBtnClick'
 									}
-								},{
+								}, {
 									xtype : 'button',
 									text : 'Search',
 									listeners : {
 										click : 'onsSearchBtnClick'
 									}
-								},{
+								}, {
 									xtype : 'button',
 									iconCls : 'refresh-icon',
 									text : 'Refresh List',
 									listeners : {
 										click : 'onRefreshBtnClick'
 									}
-								}],
-								selType : 'checkboxmodel', // for checkbox selection model
-								columns : [ {
-									text : 'Bank Name',
-									minWidth : 100,
-									flex : 1,
-									dataIndex : 'bankName'
-								}, {
-									text : 'Check Numbers',
-									minWidth : 110,
-									dataIndex : 'checkNumbers',
-									renderer : function(value, record) {
-										record = record.record.data;
-										var val = record.checkNumbersMinimum + '';
-										if ((record.checkNumbersMaximum != 0) && (record.checkNumbersMaximum != record.checkNumbersMinimum)) {
-											val = val + ' - ' + record.checkNumbersMaximum; 
-										}
-										return val;
-									}
-								}, {
-									text : 'SSN',
-									minWidth : 50,
-									dataIndex : 'ssn'
-								}, {
-									text : 'Employee Name',
-									minWidth : 110,
-									flex : 1,
-									dataIndex : 'employeeName'
-								}, {
-									text : 'Pay Date',
-									minWidth : 90,
-									dataIndex : 'payDate'
-								}, {
-									text : 'Client',
-									minWidth : 100,
-									flex : 1,
-									dataIndex : 'clientName'
-								}, {
-									text : 'Project',
-									minWidth : 100,
-									flex : 1,
-									dataIndex : 'projectName'
-								}, {
-									text : 'Batch',
-									minWidth : 100,
-									dataIndex : 'batchId'
-								}, {
-									text : 'Batch Type',
-									minWidth : 100,
-									dataIndex : 'batchType'
-								}, {
-									text : 'Payment Type',
-									minWidth : 100,
-									dataIndex : 'paymentType'
-								}, {
-									text : 'Payment Status',
-									minWidth : 100,
-									dataIndex : 'paymentStatus'
-								}, {
-									text : 'Payment Amount',
-									minWidth : 100,
-									dataIndex : 'paymentAmount'
-								}, {
-									text : 'EOR Status',
-									minWidth : 100,
-									dataIndex : 'eorStatus'
-								}
-								],
+								} ],
+								selType : 'checkboxmodel', // for checkbox
+															// selection model
+								columns : [
+										{
+											text : 'Bank Name',
+											minWidth : 100,
+											flex : 1,
+											dataIndex : 'bankName'
+										},
+										{
+											text : 'Check Numbers',
+											minWidth : 110,
+											dataIndex : 'checkNumbers',
+											renderer : function(value, record) {
+												record = record.record.data;
+												var val = record.checkNumbersMinimum
+														+ '';
+												if ((record.checkNumbersMaximum != 0)
+														&& (record.checkNumbersMaximum != record.checkNumbersMinimum)) {
+													val = val
+															+ ' - '
+															+ record.checkNumbersMaximum;
+												}
+												return val;
+											}
+										}, {
+											text : 'SSN',
+											minWidth : 50,
+											dataIndex : 'ssn'
+										}, {
+											text : 'Employee Name',
+											minWidth : 110,
+											flex : 1,
+											dataIndex : 'employeeName'
+										}, {
+											text : 'Pay Date',
+											minWidth : 90,
+											dataIndex : 'payDate'
+										}, {
+											text : 'Client',
+											minWidth : 100,
+											flex : 1,
+											dataIndex : 'clientName'
+										}, {
+											text : 'Project',
+											minWidth : 100,
+											flex : 1,
+											dataIndex : 'projectName'
+										}, {
+											text : 'Batch',
+											minWidth : 100,
+											dataIndex : 'batchId'
+										}, {
+											text : 'Batch Type',
+											minWidth : 100,
+											dataIndex : 'batchType'
+										}, {
+											text : 'Payment Type',
+											minWidth : 100,
+											dataIndex : 'paymentType'
+										}, {
+											text : 'Payment Status',
+											minWidth : 100,
+											dataIndex : 'paymentStatus'
+										}, {
+											text : 'Payment Amount',
+											minWidth : 100,
+											dataIndex : 'paymentAmount'
+										}, {
+											text : 'EOR Status',
+											minWidth : 100,
+											dataIndex : 'eorStatus'
+										} ],
 								bind : {
 									store : '{voidAdjustmentList}'
 								},
 								flex : 1,
 								split : true
-							}, {
+							},
+							{
 								flex : 1,
 								split : true,
 								collapsible : true,
@@ -369,293 +402,304 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 									labelSeparator : ''
 								},
 								bodyPadding : 10,
-								items : [{
-									xtype : 'fieldcontainer',
-									layout : 'hbox',									
-									items : [
-											{
-												columnWidth : 0.3,
-												xtype : 'container',
-												maxWidth : 450,
-												items : [
-														{
-															columnWidth : .03,
-															xtype : 'combo',
-															selectOnFocus : true,
-															fieldLabel : 'Adjustment Batch',
-															labelWidth : 110,
-															valueField : 'batchId',
-															displayField : 'batchId',
-															queryMode : 'local',
-															forceSelection : true,
-															width : '100%',
-															maxWidth : 300,
-															reference : 'cmbAdjustmentBatch',
-															 bind : {
+								items : [
+										{
+											xtype : 'fieldcontainer',
+											layout : 'hbox',
+											items : [
+													{
+														columnWidth : 0.3,
+														xtype : 'container',
+														maxWidth : 450,
+														items : [
+																{
+																	columnWidth : .03,
+																	xtype : 'combo',
+																	selectOnFocus : true,
+																	fieldLabel : 'Adjustment Batch',
+																	labelWidth : 110,
+																	valueField : 'batchId',
+																	displayField : 'batchId',
+																	queryMode : 'local',
+																	forceSelection : true,
+																	width : '100%',
+																	maxWidth : 300,
+																	reference : 'cmbAdjustmentBatch',
+																	bind : {
 																		store : '{adjustmentBatchList}'
 																	},
-															name : 'adjustmentBatchId'
-														},
-														{
-															columnWidth : .03,
-															xtype : 'displayfield',
-															fieldLabel : 'Adjustment Batch',
-															labelWidth : 110,
-															width : '100%',
-															maxWidth : 300,
-															hidden : true,
-															value : 'Not used by Wage Move',
-															reference : 'dspAdjustmentBatch',
-															name : 'adjustmentBatch'
-														}]
-											},
-											{
-												columnWidth : 0.7,
-												margin : '0 0 0 10',
-												xtype : 'container',
-												items : [
-														{
-															columnWidth : .04,
-															xtype : 'combo',
-															selectOnFocus : true,
-															fieldLabel : 'Adjustment',
-															labelWidth : 114,
-															valueField : 'adjustmentId',
-															displayField : 'valueAdjustment',
-															queryMode : 'local',
-															forceSelection : true,
-															width : '100%',
-															maxWidth : 600,
-															reference : 'adjustmentCmb',
-															bind : {
-																store : '{adjustmentTypeComboList}'
-															},
-															listConfig : {
-																 minWidth : 600
-															},
-															name : 'adjustment',
-															listeners : {
-																select : 'onAdjustmentTypeComboSelect'
-															}
-														},
-														{
-															xtype : 'fieldcontainer',
-															layout : 'hbox',
-															fieldLabel : 'Type of Void',
-															labelWidth : 114,
-															defaults : {
-																xtype : 'radiofield',
-																labelSeparator : ''
-															},
-															items : [
-																	{
-																		boxLabel : 'Void Check',
-																		name : 'typeofVoid',
-																		inputValue : '1',
-																		reference : 'rdVoidCheck',
-																		checked : true
+																	name : 'adjustmentBatchId'
+																},
+																{
+																	columnWidth : .03,
+																	xtype : 'displayfield',
+																	fieldLabel : 'Adjustment Batch',
+																	labelWidth : 110,
+																	width : '100%',
+																	maxWidth : 300,
+																	hidden : true,
+																	value : 'Not used by Wage Move',
+																	reference : 'dspAdjustmentBatch',
+																	name : 'adjustmentBatch'
+																} ]
+													},
+													{
+														columnWidth : 0.7,
+														margin : '0 0 0 10',
+														xtype : 'container',
+														items : [
+																{
+																	columnWidth : .04,
+																	xtype : 'combo',
+																	selectOnFocus : true,
+																	fieldLabel : 'Adjustment',
+																	labelWidth : 114,
+																	valueField : 'adjustmentId',
+																	displayField : 'valueAdjustment',
+																	queryMode : 'local',
+																	forceSelection : true,
+																	width : '100%',
+																	maxWidth : 600,
+																	reference : 'adjustmentCmb',
+																	bind : {
+																		store : '{adjustmentTypeComboList}'
 																	},
-																	{
-																		boxLabel : 'Check cashed by correct employee',
-																		name : 'typeofVoid',
-																		inputValue : '2',
-																		margin : '0 0 0 12',
-																		reference : 'rdCheckCashedCorrect',
-																		listeners : {
-																			change : 'onCheckCashedCorrectChange'
-																		}
+																	listConfig : {
+																		minWidth : 600
 																	},
-																	{
-																		boxLabel : 'Check cashed by wrong employee',
-																		name : 'typeofVoid',
-																		inputValue : '3',
-																		margin : '0 0 0 12',
-																		hidden : true,
-																		reference : 'rdCheckCashedWrong'
-																	}]
-														},
-														{
-															xtype : 'fieldcontainer',
-															layout : 'hbox',
-															fieldLabel : '',
-															labelWidth : 114,
-															defaults : {
-																xtype : 'checkbox',
-																labelSeparator : ''
-															},
-															items : [
-															        {
-															        	xtype : 'checkbox',
-															        	fieldLabel : 'Net Returned?',
-															        	labelWidth : 114,
-															        	width : 130,
-															        	inputValue : 1,
-																		uncheckedValue : 0,
-																		name : 'netReturned',
-																		style : 'visibility:hidden;',
-																		reference : 'cbNetReturned'
-															        },
-															        {
-															        	xtype : 'displayfield',
-															        	fieldLabel : 'Blank',
-															        	labelWidth : 82,
-															        	width : 82,
-															        	reference : 'dspBlank',
-															        	labelStyle : 'visibility:hidden;'
-															        },
-																	{
-															        	xtype : 'checkbox',
-																		boxLabel : 'Reduce FWT To Avoid Recoup',
-																		name : 'reduceAvoidRecoup',
-																		reference : 'cbReduceFwtToAvoidRecoup',
-																		checked : true,
-																		inputValue : '1'
+																	name : 'adjustment',
+																	listeners : {
+																		select : 'onAdjustmentTypeComboSelect'
+																	}
+																},
+																{
+																	xtype : 'fieldcontainer',
+																	layout : 'hbox',
+																	fieldLabel : 'Type of Void',
+																	labelWidth : 114,
+																	defaults : {
+																		xtype : 'radiofield',
+																		labelSeparator : ''
 																	},
-																	{
+																	items : [
+																			{
+																				boxLabel : 'Void Check',
+																				name : 'typeofVoid',
+																				inputValue : '1',
+																				reference : 'rdVoidCheck',
+																				checked : true
+																			},
+																			{
+																				boxLabel : 'Check cashed by correct employee',
+																				name : 'typeofVoid',
+																				inputValue : '2',
+																				margin : '0 0 0 12',
+																				reference : 'rdCheckCashedCorrect',
+																				listeners : {
+																					change : 'onCheckCashedCorrectChange'
+																				}
+																			},
+																			{
+																				boxLabel : 'Check cashed by wrong employee',
+																				name : 'typeofVoid',
+																				inputValue : '3',
+																				margin : '0 0 0 12',
+																				hidden : true,
+																				reference : 'rdCheckCashedWrong'
+																			} ]
+																},
+																{
+																	xtype : 'fieldcontainer',
+																	layout : 'hbox',
+																	fieldLabel : '',
+																	labelWidth : 114,
+																	defaults : {
 																		xtype : 'checkbox',
-																		boxLabel : 'Reduce SWT To Avoid Recoup',
-																		name : 'reduceAvoidRecoup',
-																		reference : 'cbReduceSwtToAvoidRecoup',
-																		checked : true,
-																		inputValue : '2',
-																		margin : '0 0 0 8'
-																	} ]
-														},
-														{
-															xtype : 'checkboxgroup',
-															fieldLabel : 'Type of Adjustment',
-															labelWidth : 110,
-															// Arrange radio buttons into two columns, distributed
-															// vertically
-															columns : 3,
-															vertical : true,
-															items : [
-																	{
-																		boxLabel : 'Billing',
-																		width : 180,
-																		inputValue : '1',
-																		disabled : true,
-																		reference : 'cbBilling',
-																		checked : true
+																		labelSeparator : ''
 																	},
-																	{
-																		boxLabel : 'Use Original Fed/State W4s',
-																		width : 180,
-																		inputValue : '4',
-																		disabled : true,
-																		reference : 'cbOrigFedStateW4',
-																		checked : true
+																	items : [
+																			{
+																				xtype : 'checkbox',
+																				fieldLabel : 'Net Returned?',
+																				labelWidth : 114,
+																				width : 130,
+																				inputValue : 1,
+																				uncheckedValue : 0,
+																				name : 'netReturned',
+																				style : 'visibility:hidden;',
+																				reference : 'cbNetReturned'
+																			},
+																			{
+																				xtype : 'displayfield',
+																				fieldLabel : 'Blank',
+																				labelWidth : 82,
+																				width : 82,
+																				reference : 'dspBlank',
+																				labelStyle : 'visibility:hidden;'
+																			},
+																			{
+																				xtype : 'checkbox',
+																				boxLabel : 'Reduce FWT To Avoid Recoup',
+																				name : 'reduceAvoidRecoup',
+																				reference : 'cbReduceFwtToAvoidRecoup',
+																				checked : true,
+																				inputValue : '1'
+																			},
+																			{
+																				xtype : 'checkbox',
+																				boxLabel : 'Reduce SWT To Avoid Recoup',
+																				name : 'reduceAvoidRecoup',
+																				reference : 'cbReduceSwtToAvoidRecoup',
+																				checked : true,
+																				inputValue : '2',
+																				margin : '0 0 0 8'
+																			} ]
+																},
+																{
+																	xtype : 'checkboxgroup',
+																	fieldLabel : 'Type of Adjustment',
+																	labelWidth : 110,
+																	// Arrange
+																	// radio
+																	// buttons
+																	// into two
+																	// columns,
+																	// distributed
+																	// vertically
+																	columns : 3,
+																	vertical : true,
+																	items : [
+																			{
+																				boxLabel : 'Billing',
+																				width : 180,
+																				inputValue : '1',
+																				disabled : true,
+																				reference : 'cbBilling',
+																				checked : true
+																			},
+																			{
+																				boxLabel : 'Use Original Fed/State W4s',
+																				width : 180,
+																				inputValue : '4',
+																				disabled : true,
+																				reference : 'cbOrigFedStateW4',
+																				checked : true
+																			},
+																			{
+																				boxLabel : 'EOR',
+																				width : 200,
+																				inputValue : '2',
+																				disabled : true,
+																				reference : 'cbEOR',
+																				checked : true
+																			},
+																			{
+																				boxLabel : 'Refund Original Handling Fees',
+																				width : 200,
+																				disabled : true,
+																				reference : 'cbRefundOrigFees',
+																				inputValue : '5'
+																			},
+																			{
+																				boxLabel : 'Use Original Resident Address',
+																				width : 190,
+																				inputValue : '3',
+																				disabled : true,
+																				reference : 'cbOrigResidentAddress',
+																				checked : true
+																			},
+																			{
+																				boxLabel : 'Force MTF Refund',
+																				width : 190,
+																				inputValue : '3',
+																				disabled : true,
+																				reference : 'cbForceMTFRefund',
+																				checked : false
+																			} ]
+																},
+																{
+																	xtype : 'fieldcontainer',
+																	layout : 'hbox',
+																	fieldLabel : 'New SSN for wage move',
+																	reference : 'targetSSNAllowed',
+																	hidden : true,
+																	labelWidth : 120,
+																	defaults : {
+																		labelSeparator : ''
 																	},
-																	{
-																		boxLabel : 'EOR',
-																		width : 200,
-																		inputValue : '2',
-																		disabled : true,
-																		reference : 'cbEOR',
-																		checked : true
-																	},{
-																		boxLabel : 'Refund Original Handling Fees',
-																		width : 200,
-																		disabled : true,
-																		reference : 'cbRefundOrigFees',
-																		inputValue : '5'
-																	},{
-																		boxLabel : 'Use Original Resident Address',
-																		width : 190,
-																		inputValue : '3',
-																		disabled : true,
-																		reference : 'cbOrigResidentAddress',
-																		checked : true
-																	},{
-																		boxLabel : 'Force MTF Refund',
-																		width : 190,
-																		inputValue : '3',
-																		disabled : true,
-																		reference : 'cbForceMTFRefund',
-																		checked : false
-																	} ]
-														},
-														{
-															xtype : 'fieldcontainer',
-															layout : 'hbox',
-															fieldLabel : 'New SSN for wage move',
-															reference : 'targetSSNAllowed',
-															hidden : true,
-															labelWidth : 120,
-															defaults : {
-																labelSeparator : ''
-															},
-															items : [
-																	{
-																		xtype : 'textfield',
-																		fieldLabel : '',
-																		maxWidth : 100,
-																		name : 'newssn'
-																	},
-																	{
-																		xtype : 'button',
-																		iconCls : 'magnifier-icon',
-																		tooltip : 'Find EorEmployee',
-																		listeners : {
-																			click : 'onEorEmployeeBtnClick'
-																		}
-																	},{
-																		columnWidth : 0.8,
-																		xtype : 'container',
-																		defaults : {
-																			labelWidth : 150
-																		},
-																		items : [
-																				{
-																					xtype : 'displayfield',
-																					fieldLabel : 'Target Employee',
-																					reference : 'dspTargetEmployee'
+																	items : [
+																			{
+																				xtype : 'textfield',
+																				fieldLabel : '',
+																				maxWidth : 100,
+																				name : 'newssn'
+																			},
+																			{
+																				xtype : 'button',
+																				iconCls : 'magnifier-icon',
+																				tooltip : 'Find EorEmployee',
+																				listeners : {
+																					click : 'onEorEmployeeBtnClick'
+																				}
+																			},
+																			{
+																				columnWidth : 0.8,
+																				xtype : 'container',
+																				defaults : {
+																					labelWidth : 150
 																				},
-																				{
-																					xtype : 'displayfield',
-																					fieldLabel : 'Target Corporation',
-																					reference : 'dspTargetCorporation'
-																				} ]
-																	} ]
-														}]
-											}
-											]},
-											{
-												xtype : 'fieldcontainer',
-												layout : {
-													type : 'column',
-													align : 'stretch'
-												},
-												
-												items : [
-											{
-												columnWidth : 0.3,
-												xtype : 'container',
-												maxWidth : 420,
-												items : [
-														{
-															xtype : 'customtextarea',
-															fieldLabel : 'Batch Notes',
-															labelWidth : 130,
-															width : '100%',
-															maxLength : 255,
-															labelAlign : 'top',
-															name : 'batchNotes',
-															allowBlank : false
-														},{
-															xtype : 'button',
-															text : 'Perform Void/Adjustment',
-															listeners : {
-																click : 'onPerformVoidAdjustmentBtnClick'
-															}
-														}]
-											},{
-												columnWidth : 0.3,
-												margin : '0 0 0 10',
-												xtype : 'container',
-												maxWidth : 430,
-												items : [
-														{
+																				items : [
+																						{
+																							xtype : 'displayfield',
+																							fieldLabel : 'Target Employee',
+																							reference : 'dspTargetEmployee'
+																						},
+																						{
+																							xtype : 'displayfield',
+																							fieldLabel : 'Target Corporation',
+																							reference : 'dspTargetCorporation'
+																						} ]
+																			} ]
+																} ]
+													} ]
+										},
+										{
+											xtype : 'fieldcontainer',
+											layout : {
+												type : 'column',
+												align : 'stretch'
+											},
+
+											items : [
+													{
+														columnWidth : 0.3,
+														xtype : 'container',
+														maxWidth : 420,
+														items : [
+																{
+																	xtype : 'customtextarea',
+																	fieldLabel : 'Batch Notes',
+																	labelWidth : 130,
+																	width : '100%',
+																	maxLength : 255,
+																	labelAlign : 'top',
+																	name : 'batchNotes',
+																	allowBlank : false
+																},
+																{
+																	xtype : 'button',
+																	text : 'Perform Void/Adjustment',
+																	listeners : {
+																		click : 'onPerformVoidAdjustmentBtnClick'
+																	}
+																} ]
+													},
+													{
+														columnWidth : 0.3,
+														margin : '0 0 0 10',
+														xtype : 'container',
+														maxWidth : 430,
+														items : [ {
 															xtype : 'customtextarea',
 															fieldLabel : 'Customer Notes',
 															labelAlign : 'top',
@@ -663,11 +707,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 															width : '100%',
 															maxLength : 255,
 															name : 'customerNotes'
-														}]
-											}]
-										}
-									]
-							}
-					]
+														} ]
+													} ]
+										} ]
+							} ]
 
 				});
