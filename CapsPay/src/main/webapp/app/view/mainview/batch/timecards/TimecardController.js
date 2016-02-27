@@ -32,7 +32,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                                Helper.showProgressWin('Loading...','Please wait...');
                                hourcardController.loadHourcard(record.get('timecardHeaderId'), hourcardController);
                             }
-                            if(record.get('timecardType') == 'CREW') {
+                           
+                            if(record.get('timecardType') == 'CREW' || record.get('timecardType') == 'CREW2' || record.get('timecardType') == 'VENUE') {
                                //Close timecard window if exists
          					   me.closeTimecardScreenIfExists();
          					  //Open crewtimecard view
@@ -42,7 +43,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                                var crewTimecardController = crewTimecardView.getController();
                                //Load crewtimecard detail
                                Helper.showProgressWin('Loading...','Please wait...');
-                               crewTimecardController.loadExistingCrewTimecard(record.get('timecardHeaderId'), 'CREW');
+                               crewTimecardController.loadExistingTimecard(record.get('timecardHeaderId'), record.get('timecardType').toUpperCase());
+                            }
+                            
+                            if(record.get('timecardType') == '1S') {
+                            	//for sag and extra card
                             }
                         }
 	                },	
@@ -424,6 +429,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							Helper.showScreen("Timecard", "HourTimecard", '', 'batch-hourtimecard', me, '');
 						} else if(timecardType == 'C' || timecardType == 'CREW') {
 							Helper.showScreen("Timecard", "CrewTimecard", '', 'crewtimecard', me, '');
+						} else if(timecardType == "VENUE") {
+							Helper.showScreen("Timecard", "Venue", '', 'crewtimecard', me, '');
+						} else if(timecardType == "CREW2") {
+							Helper.showScreen("Timecard", "Venue", '', 'crewtimecard', me, '');
+						} else if(timecardType == "1S") {
+							//Helper.showScreen("Timecard", "Extra", '', 'crewtimecard', me, '');
 						}
 						
 						

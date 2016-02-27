@@ -118,7 +118,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										//region : 'north', 
 										xtype : 'form',
 										reference : 'timecardHeaderPanel',
-										height : 270,
+										height : 280,
 										margin : '1 2 1 2',
 										layout : 'vbox',
 										items : [
@@ -363,7 +363,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																		minWidth : 300
 																	},
 																	valueField : 'clientProductionJobNumberId',
-																	displayField : 'productionJobNumber',
+																	displayField : 'productionJobNumberDescription',
 																	tpl: Ext.create('Ext.XTemplate',
 															                  '<tpl for=".">',
 															                   '<div class="x-boundlist-item">',
@@ -471,7 +471,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	maxLength : 5,
 																	maxValue : 7,
 																	width : 80,
-																	//hidden :true,
+																	hidden :true,
 																	decimalPrecision : 0 ,
 																	name : 'guaranteeDays',
 																	reference : 'guaranteedDaysField'
@@ -525,43 +525,54 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																} ]
 												},
 												
-												/*{
+												{
 													xtype : 'fieldcontainer',
 													margin : '5 5 5 5',
 													layout : {
 														type : 'hbox'
 													},
 													defaults : {
-														labelAlign : 'top',
-														labelStyle : 'font-weight : bold;',
+														//labelAlign : 'top',
+														//labelStyle : 'font-weight : bold;',
 														labelSeparator : ""
 													},
+													reference : 'distantFieldSet',
 													items : [{
 																xtype : 'displayfield',
-																margin : '0 0 0 5',
+																//margin : '0 0 0 5',
 																fieldLabel : 'Distant'
 															},{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
-																fieldLabel : 'Neg. Rate'
+																reference : 'distantNegotiateRateField',
+																name  : 'distantPayRate'//,
+																//fieldLabel : 'Distant Neg. Rate'
 															},{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
-																fieldLabel : 'Guar. Hours'
+																reference : 'distantGuaranteeHoursField',
+																name  : 'distantGuaranteeHours'//,
+																//fieldLabel : 'Distant Guar. Hours'
 															},{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
-																fieldLabel : 'Hourly Rate'
+																reference : 'distantHourlyRateField',
+																name  : 'distantHourlyPayRate'//,
+																//fieldLabel : 'Distant Hourly Rate'
 															},{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
-																fieldLabel : 'Scale OT Rate'
+																reference : 'distantScaleOtRateField',
+																name  : 'distantHourlyOtRate'//,
+																//fieldLabel : 'Distant Scale OT Rate'
 															},{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
-																fieldLabel : 'Day Override'
+																reference : 'distantGuaranteeDaysField',
+																name  : 'distantGuaranteeDays'//,
+																//fieldLabel : 'Distant Guar. Days'
 															}]
-												}, */
+												},
 												
 												{
 													xtype : 'fieldcontainer',
@@ -570,7 +581,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													layout : {
 														type : 'hbox'
 													},
-													reference : 'trackingKeysSetField',
+													//reference : 'trackingKeysSetField',
 													defaults : {
 														xtype : 'textfield',
 														labelAlign : 'top',
@@ -874,14 +885,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														minWidth : 300
 													},
 													valueField : 'clientProductionJobNumberId',
-													displayField : 'productionJobNumber',
-													tpl: Ext.create('Ext.XTemplate',
+													displayField : 'productionJobNumberDescription',
+													/*tpl: Ext.create('Ext.XTemplate',
 											                  '<tpl for=".">',
 											                   '<div class="x-boundlist-item">',
 											                     '{productionJobNumber} - {description}',
 											                   '</div>',
 											                  '</tpl>'
-													),
+													),*/
 													queryMode : 'local'
 												},
 												minWidth : 125
@@ -2079,7 +2090,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},{
 												xtype : 'button',
 												text : 'Maintenance',
-												reference : 'maintenanceButton',
+												reference : 'venueMaintenanceButton',
 												enableToggle : true,
 												listeners : {
 													toggle : 'onMaintenanceBtnClick'
@@ -2087,7 +2098,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},{
 												xtype : 'button',
 												text : 'Truck Loading',
-												reference : 'truckLoadingButton',
+												reference : 'venueLoadingButton',
 												enableToggle : true,
 												listeners : {
 													toggle : 'showHideVenueLoadingColumns'
@@ -2140,18 +2151,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												{
 													xtype : 'button',
 													text : 'First',
+													reference : 'firstButton',
 													handler : 'onFirstBtnClick'
 												},{
 													xtype : 'button',
 													text : 'Prev',
+													reference : 'prevButton',
 													handler : 'onPrevBtnClick'
 												},{
 													xtype : 'button',
 													text : '< Flagged',
+													reference : 'backFlaggedButton',
 													handler : 'onFlaggedBtnClick'
 												},{
 													xtype : 'button',
 													text : '< No TC',
+													reference : 'backNoTimecardButton',
 													handler : 'onNoTimecardBtnClick'
 												},{
 													xtype : 'checkbox',
@@ -2165,28 +2180,33 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													labelWidth : 90,
 													width : 120,
 													labelSeparator : '',
+													reference : 'retainColumnCheckBox',
 													fieldLabel : 'Retain Columns'
 												},
 												{
 													xtype : 'button',
 													text : 'No TC >',
+													reference : 'forwardNoTimecardButton',
 													handler : 'onNoTimecardBtnClick'
 												},
 												{
 													xtype : 'button',
 													text : 'Flagged >',
+													reference : 'forwardFlaggedButton',
 													//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 													handler : 'onFlaggedBtnClick'
 												},
 												{
 													xtype : 'button',
 													text : 'Next',
+													reference : 'nextButton',
 													//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 													handler : 'onNextBtnClick'
 												},
 												{
 													xtype : 'button',
 													text : 'Last',
+													reference : 'lastButton',
 													handler : 'onLastBtnClick'
 												},
 												{
@@ -2222,6 +2242,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												},{
 													xtype : 'button',
 													text : 'Reimbursements',
+													reference : 'reimbersementButton',
 													handler : 'onReimbursementsBtnClick'
 												},{
 													xtype : 'button',
@@ -2236,15 +2257,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												},{
 													xtype : 'button',
 													text : 'Totals',
+													reference : 'totalsButton',
 													handler : 'onTotalsBtnClick'
 												},{
 													xtype : 'button',
 													text : 'Details',
+													reference : 'detailsButton',
 													handler : 'onDetailsBtnClick'
 												},
 												{
 													xtype : 'button',
 													text : 'Rules',
+													reference : 'rulesButton',
 													handler : 'onRulesBtnClick'
 												},
 												{
@@ -2278,10 +2302,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												{
 													xtype : 'button',
 													text : 'Deductions',
+													reference : 'deductionButton',
 													handler : 'onDeductionsBtnClick'
 												},{
 													xtype : 'button',
 													text : 'Allocations',
+													reference : 'allocationButton',
 													handler : 'onAllocationsBtnClick'
 												},
 												{
@@ -2293,6 +2319,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												{
 													xtype : 'button',
 													text : 'Help',
+													reference : 'venueHelpButton',
 													handler : 'onHelpBtnClick'
 												}]
 									        },{
@@ -2334,24 +2361,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									        	items: [{
 													xtype : 'button',
 													text : 'Duplicate Employee to following week',
+													reference : 'duplicateEmployeeToFollowingWeekButton',
 													handler : 'onDuplicateEmployeeToFollowingWeekBtnClick'
 												},{
 													xtype : 'button',
 													text : 'Input next timecard',
+													reference : 'inputNextTimecardButton',
 													handler : 'onInputNextTimecardBtnClick'
 												},{
 													xtype : 'button',
 													text : 'Duplicate Employee & Times to following week',
+													reference : 'duplicateEmployeeAndTimesToFollowingWeek',
 													handler : 'onDuplicateEmployeeAndTimesToFollowingWeekBtnClick'
 												},{
 													xtype : 'button',
 													text : 'Retain times for next timecard',
+													reference : 'retainTimesForNextTimecardButton',
 													handler : 'onRetainTimesForNextTimecardBtnClick'
 												},
 												{
 													//Non venue help button
 													xtype : 'button',
 													text : 'Help',
+													reference : 'nonVenueHelpButton',
 													handler : 'onHelpBtnClick'
 												}]
 									        }]
