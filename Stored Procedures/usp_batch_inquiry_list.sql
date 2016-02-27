@@ -74,7 +74,7 @@ AS
                           Pb.Batch_id AS Batch_id,
                           Tch.Timecard_header_id AS Timecard_header_id
           FROM            Capspay.Pa_batch pb
-          INNER JOIN      Capspay.Tc_timecard_header tch ON Tch.Batch_id = Pb.Batch_id
+          LEFT OUTER JOIN      Capspay.Tc_timecard_header tch ON Tch.Batch_id = Pb.Batch_id
                                                             AND Tch.Is_deleted = 0
           INNER JOIN      Capspay.Cl_project proj ON Proj.Project_id = Pb.Project_id
                                                      AND Proj.Is_deleted = 0
@@ -214,6 +214,17 @@ AS
           GROUP      BY
             Ttc.Batch_id
 
+	     --Fee Only Batches
+	   SELECT     pb_billing.Batch_Id,
+				SUM(pb_billing.amount) AS bill_amount
+	   INTO #tmp_batch_fee
+	   FROM       CapsPay.Pa_Batch_Billing pb_billing
+	   INNER JOIN #tmp_tc_list ttc ON ttc.Batch_id = pb_billing.Batch_Id
+	   WHERE      pb_billing.Is_Deleted = 0
+	   GROUP      BY
+		  pb_billing.Batch_Id 
+
+
           SELECT          DISTINCT
                           Proj.Proj_name AS Projectname,
                           Pb.Batch_id AS Batchid,
@@ -233,7 +244,7 @@ AS
                           + isnull(Be.Expense_amount, 0)
                           + isnull(Bo.Other_pay_amount, 0)
                           + isnull(Bb.Bill_amount, 0)
-                          + isnull(Bf.Fringe_amount, 0) AS Invoicetotal,
+                          + isnull(Bf.Fringe_amount, 0)+ISNULL(bfbill.bill_amount,0) AS Invoicetotal,
                           Cl.Client_name AS Clientname,
                           Cont_type.Contract_type AS Jobproduct,
                           isnull(Bg.Taxable_gross, 0)
@@ -269,6 +280,7 @@ AS
           LEFT OUTER JOIN #tmp_batch_bill bb ON Bb.Batch_id = Ttc.Batch_id
           LEFT OUTER JOIN #tmp_batch_fringe bf ON Bf.Batch_id = Ttc.Batch_id
           LEFT OUTER JOIN #tmp_batch_fl_date bfl ON Bfl.Batch_id = Ttc.Batch_id
+		LEFT OUTER JOIN #tmp_batch_fee bfbill ON bfbill.Batch_Id = pb.Batch_Id
           LEFT OUTER JOIN Capspay.Hg_contract_type cont_type ON Cont_type.Contract_type_id = Proj.Contract_type_id
           ORDER           BY
             Pb.Batch_id DESC Offset @P_Pageoffset Rows FETCH Next @P_Pagelimit Rows Only
