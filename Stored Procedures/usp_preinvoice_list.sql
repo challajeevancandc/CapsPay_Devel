@@ -190,7 +190,7 @@ AS
                 FROM       #tmp_ig_list tig
                 INNER JOIN capspay.pr_invoice_messages inv_msg ON tig.invoice_group_id = inv_msg.invoice_group_id
                                                                   AND inv_msg.is_deleted = 0
-                                                                  AND inv_msg.message_type = 'E'
+                                                                  AND inv_msg.severity = 'E'
                 GROUP      BY
                   tig.invoice_group_id
 
@@ -204,7 +204,7 @@ AS
                 FROM       #tmp_ig_list tig
                 INNER JOIN capspay.pr_invoice_messages inv_msg ON tig.invoice_group_id = inv_msg.invoice_group_id
                                                                   AND inv_msg.is_deleted = 0
-                                                                  AND inv_msg.message_type = 'W'
+                                                                  AND inv_msg.severity = 'W'
                 GROUP      BY
                   tig.invoice_group_id
 
