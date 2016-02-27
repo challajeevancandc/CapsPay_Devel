@@ -2201,7 +2201,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					 * Check and hide ot prem.
 					 */
 					checkAndHideOrShowOtPrem : function (record) {
-						debugger;
 						var me = this;
 						if( me.crewTimecardData != null && me.crewTimecardData.clientType == "COMMERCIAL"
 						&& 	me.crewTimecardData.isIgnorePremiumOT == 0
