@@ -36,6 +36,7 @@ AS
                               pb.work_start_date AS workStartDate,
 						--pb.Work_Start_Date AS startOfWeek ,
                               pb.batch_status AS batchStatus,
+						pb.batch_type AS batchType,
                               COALESCE(pb.due_date, CAST(CONVERT(VARCHAR, GETDATE(), 10) AS DATE)) AS dueDate,
                               cl_emp.last_name AS lastName,
                               cl_emp.first_name AS firstName,
