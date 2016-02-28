@@ -233,7 +233,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 					},
 					onNewTimecardBtnClick : function(btn) {
-						// write code for new timecard
+						//Write code for new timecard
 						var me = this;
 						//Close timecard window if exists
 						me.closeTimecardScreenIfExists();

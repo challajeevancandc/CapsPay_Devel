@@ -908,7 +908,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											{
 												text : 'Work Status',
-												dataIndex : 'workStatus',
+												dataIndex : 'workStatusDescription',
 												reference : 'workStatusColumn',
 												flex : 1,
 												align : 'center',
@@ -924,7 +924,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														store : '{workStatusComboList}'
 													},
 													valueField : 'workStatus',//'workStatusId',
-													displayField : 'workStatus',
+													displayField : 'workStatusDescription',
 													/*tpl: Ext.create('Ext.XTemplate',
 											                  '<tpl for=".">',
 											                   '<div class="x-boundlist-item">',
@@ -1083,6 +1083,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												align : 'right',
 												//hidden : true,
 												hideable : false,
+												reference : 'timeInColumn',
 												editor : {
 													xtype : 'customnumberfield',
 													selectOnFocus : true,
@@ -1167,6 +1168,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											{
 												text : 'Meal1 In',
 												dataIndex : 'meal1TimeIn',
+												reference : 'meal1TimeInColumn',
 												flex : 1,
 												align : 'right',
 												//hidden : true,
@@ -1929,7 +1931,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									        xtype: 'toolbar',
 									        enableOverflow : true,
 									        dock: 'top',
-									        items: [{
+									        reference : 'gridButtons',
+									        items: [
+									         
+									         /*{
 												xtype : 'button',
 												text : 'Halfday',
 												reference : 'halfdayButton',
@@ -1977,6 +1982,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},{
 												xtype : 'button',
 												text : "Add'l Work Locs",
+												reference : 'addWorkLocationButton',
 												tooltip : "Click this button to change the location on any given day for an employee.  If a location is not indicated on a day, the day's location will default from the timecard header.  *Please note the only locations that will be available for selection will be those that have been indicated as locations for the project by the production company administrator of CAPSPay.  If you require an additional location to be added please speak to the company administrator.",
 												enableToggle : true,
 												listeners : {
@@ -2017,6 +2023,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},{
 												xtype : 'button',
 												text : 'Grace',
+												reference : 'graceButton',
 												tooltip : "Click this button if you would like to indicate 'grace' was called for the first meal or at wrap for any given day.",
 												enableToggle : true,
 												listeners : {
@@ -2130,7 +2137,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												listeners : {
 													toggle : 'showHideLocationColumns'
 												}
-											}]
+											}
+											*/
+											
+											
+											
+											]
 									 }, {
 									        xtype: 'toolbar',
 									        enableOverflow : true,

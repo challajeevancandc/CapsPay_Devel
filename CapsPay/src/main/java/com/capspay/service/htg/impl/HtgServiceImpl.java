@@ -211,7 +211,7 @@ public class HtgServiceImpl // implements HtgService
 		// Calculate Meal penalties only if they satisfy set up @ schedule
 		if (mpRule != null && (crewTimeCardHtgDetails.getIsOnCallIndicator() == 0 || crewTimeCardHtgDetails.getIsOnCallPaySameAsNonExempt() == 1 || crewTimeCardHtgDetails.getIsOnCallPayMp() == 1)
 				&& crewTimeCardHtgDetails.getIsBatchWaiveMp() == 0 && TC_STATUS_WORK.equals(timecardDay.getWorkStatus()) 
-				&& !("VACATION".equalsIgnoreCase(timecardDay.getWorkStatusDesc())  || "SICK PAY".equalsIgnoreCase(timecardDay.getWorkStatusDesc()))) {
+				&& !("VACATION".equalsIgnoreCase(timecardDay.getWorkStatusDescription())  || "SICK PAY".equalsIgnoreCase(timecardDay.getWorkStatusDescription()))) {
 			applyMealPenaltyRule(mpRule, modifiedPunchList, timecardDay, crewTimeCardHtgDetails);
 		}
 		

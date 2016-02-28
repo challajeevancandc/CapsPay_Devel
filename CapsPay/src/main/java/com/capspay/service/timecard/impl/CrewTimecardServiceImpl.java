@@ -98,7 +98,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 						if(batchDefault.getShootDate().equals(timecardDayDto.getGridDate())) {
 							timecardDayDto.setIsOnProd(1);
 							timecardDayDto.setWorkStatus("Work");
-							timecardDayDto.setWorkStatusDesc("Shoot");
+							timecardDayDto.setWorkStatusDescription("Shoot");
 							timecardDayDto.setWorkZone(batchDefault.getWorkZone());
 							timecardDayDto.setIsNdb(batchDefault.getIsNdbFlag().equals("1") ? 1 : 0);
 							timecardDayDto.setNdbTimeIn(batchDefault.getCrewCallTime());
@@ -129,15 +129,15 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 								timecardDayDto.setTk10Value(batchDefault.getTk10Value());
 								if(batchDefault.getTimeOut() == null) batchDefault.setTimeOut(ZERO);
 								if(batchDefault.getTimeOut().doubleValue() > 0 ) {
-									timecardDayDto.setWorkStatusDesc("Work");
+									timecardDayDto.setWorkStatusDescription("Work");
 								} else {
 									if(timecardDayDto.getIsHoliday() == null) timecardDayDto.setIsHoliday(0); 
 									if(timecardDayDto.getIsHoliday().equals(1)) {
 										timecardDayDto.setWorkStatus("HOL");
-										timecardDayDto.setWorkStatusDesc("Holiday");
+										timecardDayDto.setWorkStatusDescription("Holiday");
 									} else {
 										timecardDayDto.setWorkStatus("");
-										timecardDayDto.setWorkStatusDesc("");
+										timecardDayDto.setWorkStatusDescription("");
 									}
 								}
 								
@@ -152,7 +152,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 						//No Default for this Day
 						timecardDayDto.setIsOnProd(0);
 						timecardDayDto.setWorkStatus("");
-						timecardDayDto.setWorkStatusDesc("");
+						timecardDayDto.setWorkStatusDescription("");
 						timecardDayDto.setWorkZone("");
 						timecardDayDto.setIsNdb(0);
 						timecardDayDto.setNdbTimeIn(ZERO);
