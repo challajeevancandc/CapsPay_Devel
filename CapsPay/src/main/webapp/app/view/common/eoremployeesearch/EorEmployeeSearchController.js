@@ -78,6 +78,9 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 			} else if (me.parentViewController.type == 'eor-eoremployee-viewctrl') { // Eor Employee
 				me.setDefaultValues(selectedRecord);
 				me.parentViewController.loadEorEmployeeData(selectedRecord);;
+			} else if (me.parentViewController.type == 'eor-voidadjustment-viewctrl') { // Eor Employee
+				me.setDefaultValues(selectedRecord);
+				me.parentViewController.getVoidAdjustmentList(selectedRecord);
 			} else {
 				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 				if (me.parentViewController.lookupReference('dspCurrentEmployee') != null) {
@@ -93,7 +96,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 			me.getView().destroy();
 		}
 	},
-	
+
 	setDefaultValues : function(selectedRecord) {
 		var me = this;
 		var eorEmployeeId = selectedRecord.get('eorEmployeeId');

@@ -51,7 +51,7 @@
     </select>
     
     <insert id="copyBatch"  parameterType="java.util.Map">
-    	exec capspay.usp_copy_batch #{batchId}, #{batchIdTo}, #{updateUser};
+    	EXEC capspay.usp_copy_batch #{batchId}, #{batchIdTo}, #{updateUser};
     </insert>
     
     <select id="checkRowInUse" parameterType="java.lang.Long" resultType="java.lang.String">

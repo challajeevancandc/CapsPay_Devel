@@ -39,12 +39,21 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		batchNoteController.parentViewController = me;
 	},
 	
-	onWorkBatchBtnClick : function(btn){
+	onWorkBatchBtnClick : function(btn, diffBatch, otherBatchType, projectId) {
 		//Write code here for Work Batch 
 		var me = this;
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		var batchNumber = me.lookupReference('batchNumber').getValue();
+		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var batchType = me.lookupReference('BatchTypeCmb').getValue();
+		var batchNumber = null;
+		if (diffBatch == null || diffBatch == undefined) {
+			batchNumber = me.lookupReference('batchNumber').getValue();
+		} else {
+			batchNumber = diffBatch;
+			batchType = otherBatchType;
+			headerProjectCombo.setValue(projectId);
+			Helper.setProjectId(projectId);
+		}
 		headerBatchCombo.setValue(batchNumber);
 		localStorage.setItem('batchId', batchNumber);
 		Helper.removeDependentTabItem('isBatchHeaderDependent');
@@ -60,30 +69,96 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		me.currentForm = me.lookupReference('batchesForm');
 		me.currentGrid = me.lookupReference('batchesGrid');
-		
 		var batchesForm1 = me.lookupReference('batchesForm1').getValues();
 		var batchesForm2 = me.lookupReference('batchesForm2').getValues();
 		var formValues = batchesForm2;
-		formValues.batchId = me.lookupReference('batchNumber').getValue();
-		formValues.updateCount = batchesForm1.updateCount;
-		formValues.batchStatus = me.lookupReference('batchStatus').getValue();
-		formValues.batchDescription = batchesForm1.batchDescription;
-		formValues.workStartDate = batchesForm1.workStartDate;
-		formValues.dueDate = batchesForm1.dueDate;
-		formValues.payDate = me.lookupReference('payDate').getValue();
-		formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
-		formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
-		formValues.projectId = headerProjectCombo.getValue();
-		if (isCopyDiffProject) {
+		
+		if (isCopyDiffProject == true) {
 			formValues.batchIdTo = diffBatch;
 		} else {
 			formValues.batchIdTo = headerBatchCombo.getValue();
 		}
-		formValues.isCopyCommand = true;
-		formValues.deleted = 0;
-		// code to copy record
-		me.showConfirmation('Are you sure you want to copy timecards from batch '+ formValues.batchId +' to batch' + formValues.batchIdTo + '?', 'Confirm',Helper.COPY_OPERATION,
-				me.currentGrid,me.currentForm, formValues);
+		if (formValues.batchIdTo != null && formValues.batchIdTo != undefined) {
+			formValues.batchId = me.lookupReference('batchNumber').getValue();
+			formValues.updateCount = batchesForm1.updateCount;
+			formValues.batchStatus = me.lookupReference('batchStatus').getValue();
+			formValues.batchDescription = batchesForm1.batchDescription;
+			formValues.workStartDate = batchesForm1.workStartDate;
+			formValues.dueDate = batchesForm1.dueDate;
+			formValues.payDate = me.lookupReference('payDate').getValue();
+			formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
+			formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
+			formValues.projectId = headerProjectCombo.getValue();
+			
+			formValues.isCopyCommand = true;
+			formValues.deleted = 0;
+			// code to copy record
+			me.showConfirmation('Are you sure you want to copy timecards from batch '+ formValues.batchId +' to batch ' + formValues.batchIdTo + '?', 'Confirm',Helper.COPY_OPERATION,
+					me.currentGrid, me.currentForm, formValues);
+		} else {
+			Helper.showMessage("Error", "You must select a target batch in order to copy.", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
+		}
+	},
+	
+	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm',
+			msg : confirmationMsg,
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//Showing the progress bar
+//					me.showProgressWindow('Updating, please wait...', 'Updating...');
+					//submiting the record
+					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues);
+				} else {
+					return;
+				}
+			}
+
+		});
+	},
+	
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		//Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			//timeout: 120000, //120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						//remove this line and add code to destroy CopyToDiffProjectWindow
+						//me.onWorkBatchBtnClick(null, record.batchIdTo, record.batchType, record.projectId);
+						Helper.showMessage("Info", "Timecards were copied Successfully.", Helper.COPY_OPERATION, Ext.MessageBox.INFO);
+//						me.getView().destroy();
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	
 	onCopyToDiffProjectsBtnClick : function(btn) {
