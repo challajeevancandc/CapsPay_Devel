@@ -65,7 +65,7 @@ AS
                               tcd.sag_smoke_pay AS sagSmokePay,
                               tcd.sag_wet_pay AS sagWetPay,
                               tcd.sag_nude_pay AS sagNudePay,
-                              occ.schedule_occupation_id AS scheduleOccupationId,
+                              occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
                               COALESCE(occ.prod_fee, 0.00) AS prodFee,
                               COALESCE(occ.distant_prod_fee, 0.00) AS distantProdFee,
                               COALESCE(occ.prod_fee_cap, 0.00) AS prodFeeCap,
@@ -82,6 +82,7 @@ AS
                               COALESCE(scale_rate.rate_units, 0.00) AS rateUnits,
                               COALESCE(scale_rate.hourly_scale_rate, 0.00) AS hourlyScaleRate,
                               tcd.g_work_zone AS workZone,
+						--tcd.g_work_zone_desc AS workZoneDescription,
                               --COALESCE(ot_rule.rule_name, '') AS otRuleName,
                               tcd.ot_rule_id AS otRuleId,
                               tcd.meal_penalty_id AS mPRuleId,
@@ -116,7 +117,7 @@ AS
                                   COALESCE(ws.work_status_desc, '*' + tcd.work_status)
                                 ELSE
                                   ''
-                              END AS workStatusDesc,
+                              END AS workStatusDescription,
                               COALESCE(is_day_ended_in_gold, 0) AS isDayEndedInGold,
                               COALESCE(unworked_paid_hrs, 0) AS unWorkedPaidHours,
                               COALESCE(worked_1x_hours, 0) AS worked1xHours,
