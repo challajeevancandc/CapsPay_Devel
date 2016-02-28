@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 	items : [ {
 		xtype : 'form',
 		border : false,
-		reference : 'eorEmployeeDeductionsForm',
+//		reference : 'eorEmployeeDeductionsForm',
 		bodyPadding : 5,
 		margin : '5 0 0 0',
 		defaults : {
@@ -36,7 +36,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 		},
 		items : [ {
 			xtype : 'grid',
-//			margin : '5 0 0 0',
+			reference : 'eorEmployeeDeductionGrid',
+			modelName : 'CapsPay.model.eor.EorEmployeeDeduction',
+			// margin : '5 0 0 0',
 			// width : '85%',
 			height : 150,
 			border : true,
@@ -45,12 +47,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				text : 'Priority',
 				dataIndex : 'priority',
 				// flex : 1,
-				minWidth : 90
+				minWidth : 70
 			}, {
 				text : 'Effective Date',
 				dataIndex : 'effectiveDate',
-//				flex : 1,
-				minWidth : 130
+				// flex : 1,
+				minWidth : 110
 			}, {
 				text : 'Deduction Type',
 				dataIndex : 'deductionType',
@@ -59,445 +61,619 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			}, {
 				text : 'Description',
 				dataIndex : 'description',
-				 flex : 1,
-				minWidth : 180
+				// flex : 1,
+				minWidth : 320
 			}, {
 				text : 'Client Name',
 				dataIndex : 'clientName',
 				// flex : 1,
-				minWidth : 120
+				minWidth : 220
 			}, {
 				text : 'Amt/Pct',
-				dataIndex : 'amtPct',
+				dataIndex : 'calculateRate',
 				// flex : 1,
 				minWidth : 90
-			},{
+			}, {
 				text : 'YTD Limit',
-				dataIndex : 'ytdLimit',
+				dataIndex : 'capYtdAmount',
 				// flex : 1,
 				minWidth : 90
-			},{
+			}, {
 				text : 'Monthly Limit',
-				dataIndex : 'monthlyLimit',
+				dataIndex : 'capMonthAmount',
 				// flex : 1,
 				minWidth : 100
-			},{
+			}, {
 				text : 'Active',
-				dataIndex : 'active',
+				dataIndex : 'isActive',
 				// flex : 1,
 				minWidth : 70
 			} ],
 			bind : {
-				store : '{deductionList}'
+				store : '{eorEmployeeDeductionListTab}'
+			},
+			listeners : {
+				itemclick : 'onEorEmployeeDeductionGridSelection'
 			},
 			flex : 1,
 			split : true
-		}, 
-		{
-			xtype : 'fieldcontainer',
-			margin : '5 0 0 0',
-			layout : {
-				type : 'hbox',
-				pack:'center'
-			},
+		}, {
+			xtype : 'form',
+			border : false,
+			reference : 'eorEmployeeDeductionForm',
+			url : 'eorEmployeeController/saveOrUpdateEorEmployeeDeduction',
 			items : [ {
-				xtype : 'button',
-				text : 'Add / Update',
-				handler : 'onAddUpdateBtnClick'//onSaveBtnClick
+				xtype : 'fieldcontainer',
+				margin : '5 0 0 0',
+				layout : {
+					type : 'hbox',
+					pack : 'center'
+				},
+				items : [ {
+					xtype : 'button',
+					text : 'Add / Update',
+					handler : 'onAddUpdateEorEmployeeDeductionBtnClick'// onSaveBtnClick
+				}, {
+					xtype : 'button',
+					text : 'Clear',
+					margin : '0 0 0 10',
+					handler : 'onClearEorEmployeeDeductionBtnClick'
+				}, {
+					xtype : 'button',
+					text : 'Delete',
+					disabled : true,
+					reference : 'deleteEorEmployeeDeduction',
+					margin : '0 0 0 10',
+					handler : 'onDeleteEorEmployeeDeductionBtnClick'
+				} ]
 			}, {
-				xtype : 'button',
-				text : 'Clear',
-				margin : '0 0 0 10',
-				handler : 'onClearBtnClick'
-			},{
-				xtype : 'button',
-				text : 'Delete',
-				margin : '0 0 0 10',
-				handler : 'onDeleteBtnClick'
-			} ]
-		},
-		{
-			xtype : 'fieldcontainer',
-			anchor : '100%',
-			layout : {
-				type : 'hbox',
-				pack:'start'
-			},
-			defaults : {
-				labelSeparator : ''
-			},
-			items : [{
+				xtype : 'fieldcontainer',
+				anchor : '100%',
+				layout : {
+					type : 'hbox',
+					pack : 'start'
+				},
+				defaults : {
+					labelSeparator : ''
+				},
+				items : [ {
+					xtype : 'customtextfield',
+					fieldLabel : 'EorEmployeeDeduction Id',
+					hidden : true,
+					name : 'eorEmployeeDeductionId',
+					anchor : '70%'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'UpdateCount',
+					hidden : true,
+					name : 'updateCount',
+					anchor : '70%'
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Deduction Type',
+					valueField : 'deductionTypeId',
+					displayField : 'deductionTypeDescription',
+					queryMode : 'local',
+					labelWidth : 150,
+					forceSelection : true,
+					anchor : '30%',
+					maxWidth : 300,
+					margin : '5 0 0 0',
+					allowBlank : false,
+					bind : {
+						store : '{deductionTypeComboList}'
+					},
+					listConfig : {
+						minWidth : 200
+					},
+					reference : 'deductionTypeCombo',
+					name : 'deductionTypeId',
+					listeners : {
+						change : 'onEorEmployeeDeductionTypeSelect'
+					}
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Description',
+					labelWidth : 100,
+					margin : '5 0 0 10',
+					anchor : '40%',
+					maxWidth : 300,
+					reference : 'deductionDescriptionDsp',
+					name : 'description'
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				anchor : '100%',
+				layout : {
+					type : 'hbox',
+					pack : 'start'
+				},
+				defaults : {
+					labelSeparator : ''
+				},
+				items : [ {
+					xtype : 'datefield',
+					fieldLabel : 'Effective Date',
+					labelWidth : 150,
+					anchor : '30%',
+					maxWidth : 300,
+					format : Helper.getDefaultDateFormat(),
+					value : new Date(),
+					// margin : '0 0 0 10',
+					name : 'effectiveDate'
+				}, {
+					xtype : 'numberfield',
+					fieldLabel : 'Priority',
+					labelWidth : 100,
+					hideTrigger : true,
+					margin : '0 0 0 10',
+					anchor : '25%',
+					maxWidth : 200,
+					minValue : 1,
+					value : 1,
+					name : 'priority'
+				}, {
+					xtype : 'label',
+					text : 'Billable Deduction',
+					reference : 'lblBillableDeduction',
+					margin : '3 0 0 10',
+					hidden : true
+				}, {
+					xtype : 'tbspacer',
+					width : 100
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : 'Restrict to Client',
+					inputValue : 1,
+					uncheckedValue : 0,
+					labelWidth : 120,
+					margin : '0 0 0 10',
+					anchor : '20%',
+					maxWidth : 150,
+					reference : 'rfRestrictToClient',
+					name : 'isRestrictToClient',
+					listeners : {
+						change : 'isRestrictToClientChecked'
+					}
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				anchor : '100%',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					labelAlign : 'top',
+					width : '7%',
+					labelSeparator : ''
+				},
+				items : [ {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Client List',
+					valueField : 'clientId',
+					displayField : 'clientName',
+					queryMode : 'local',
+					// labelWidth : 120,
+					labelAlign : 'top',
+					forceSelection : true,
+					hidden : true,
+					width : '30%',
+					maxWidth : 300,
+					// margin : '5 0 0 0',
+					bind : {
+						 store : '{clientTKComboList}'
+					},
+					reference : 'clientCombo',
+					name : 'clientId',
+					listeners : {
+						select : 'onClientSelect',
+						specialkey : 'onClientEnter'
+					}
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk 1',
+					hidden : true,
+					reference : 'tk1',
+					labelAlign : 'top',
+					margin : '0 0 0 10',
+					maxWidth : 100,
+					maxLength : 20,
+					name : 'tk1Value'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk 2',
+					hidden : true,
+					reference : 'tk2',
+					labelAlign : 'top',
+					maxWidth : 100,
+					maxLength : 15,
+					margin : '0 0 0 5',
+					name : 'tk2Value'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk 3',
+					hidden : true,
+					reference : 'tk3',
+					labelAlign : 'top',
+					maxWidth : 100,
+					maxLength : 15,
+					margin : '0 0 0 5',
+					name : 'tk3Value'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk 4',
+					hidden : true,
+					reference : 'tk4',
+					labelAlign : 'top',
+					maxWidth : 100,
+					maxLength : 15,
+					margin : '0 0 0 5',
+					name : 'tk4Value'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk 5',
+					hidden : true,
+					reference : 'tk5',
+					labelAlign : 'top',
+					maxWidth : 100,
+					maxLength : 15,
+					margin : '0 0 0 5',
+					name : 'tk5Value'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk 6',
+					hidden : true,
+					reference : 'tk6',
+					labelAlign : 'top',
+					maxWidth : 100,
+					maxLength : 15,
+					margin : '0 0 0 5',
+					name : 'tk6Value'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk 7',
+					hidden : true,
+					reference : 'tk7',
+					labelAlign : 'top',
+					maxWidth : 100,
+					maxLength : 15,
+					margin : '0 0 0 5',
+					name : 'tk7Value'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk 8',
+					hidden : true,
+					reference : 'tk8',
+					labelAlign : 'top',
+					maxWidth : 100,
+					maxLength : 15,
+					margin : '0 0 0 5',
+					name : 'tk8Value'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk 9',
+					hidden : true,
+					reference : 'tk9',
+					labelAlign : 'top',
+					maxWidth : 100,
+					maxLength : 15,
+					margin : '0 0 0 5',
+					name : 'tk9Value'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk 10',
+					hidden : true,
+					reference : 'tk10',
+					labelAlign : 'top',
+					maxWidth : 100,
+					maxLength : 15,
+					margin : '0 0 0 5',
+					name : 'tk10Value'
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				anchor : '100%',
+				layout : {
+					type : 'hbox',
+					pack : 'start'
+				},
+				items : [ {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 150,
+						labelSeparator : ''
+					},
+					items : [ {
+						xtype : 'checkbox',
+						fieldLabel : 'Active',
+						inputValue : 1,
+						uncheckedValue : 0,
+						anchor : '30%',
+						maxWidth : 300,
+						checked : true,
+						reference : 'rfDeductionActive',
+						// margin : '0 0 0 10',
+						name : 'isActive'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Calculate On',
+						valueField : 'calcOnValue',
+						displayField : 'calcOnDescription',
+						queryMode : 'local',
+						forceSelection : true,
+						allowBlank : false,
+						anchor : '30%',
+						maxWidth : 300,
+						// margin : '0 0 0 20',
+						bind : {
+							store : '{deductionCalcOnList}'
+						},
+						reference : 'calculateOnCmb',
+						name : 'calculateOn'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'When to deduct',
+						valueField : 'whentoDeduct',
+						displayField : 'whentoDeductDesc',
+						queryMode : 'local',
+						forceSelection : true,
+						anchor : '30%',
+						maxWidth : 300,
+						// margin : '0 0 0 20',
+						bind : {
+							store : '{deductionWhentoDeductList}'
+						},
+						reference : 'payCycleCmb',
+						name : 'payCycle'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Cap Lifetime Amount',
+						hideTrigger : true,
+						// margin : '0 0 0 10',
+						anchor : '25%',
+						maxWidth : 250,
+						allowBlank : false,
+						reference : 'nfCapLifetimeAmount',
+						name : 'capLifetimeAmount'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Cap Month Amount',
+						hideTrigger : true,
+						// margin : '0 0 0 10',
+						anchor : '25%',
+						maxWidth : 250,
+						allowBlank : false,
+						reference : 'nfCapMonthAmount',
+						name : 'capMonthAmount'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Employer Match Amount',
+						hideTrigger : true,
+						// margin : '0 0 0 10',
+						anchor : '25%',
+						maxWidth : 250,
+						name : 'employeeMatchAmount'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Bank Account',
+						hideTrigger : true,
+						// margin : '0 0 0 10',
+						anchor : '30%',
+						maxWidth : 300,
+						maxLength : 20,
+						reference : 'bankAccount',
+						name : 'bankAccount'
+					} ]
+				}, {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 150,
+						labelSeparator : ''
+					},
+					items : [ {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Inactive Reason',
+						valueField : 'inactive',
+						displayField : 'inactiveDescription',
+						queryMode : 'local',
+						forceSelection : true,
+						anchor : '30%',
+						maxWidth : 300,
+						margin : '0 0 0 10',
+						bind : {
+							store : '{deductionInactiveReasonList}',
+							disabled : '{rfDeductionActive.checked}'
+						},
+						reference : 'deductionInActiveReasonCmb',
+						name : 'inActiveReason'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Calculate By',
+						valueField : 'calcByValue',
+						displayField : 'calcByDescription',
+						queryMode : 'local',
+						forceSelection : true,
+						anchor : '30%',
+						maxWidth : 300,
+						margin : '5 0 0 10',
+						bind : {
+							store : '{deductionCalcByList}'
+						},
+						reference : 'calculateByCmb',
+						name : 'calculateBy'
+					}, {
+						xtype : 'customnumberfield',
+						decimalPrecision : 0,
+						fieldLabel : 'Net Check Minimum',
+						hideTrigger : true,
+						margin : '5 0 0 10',
+						anchor : '25%',
+						maxWidth : 250,
+						allowBlank : false,
+						reference : 'nfNetCheckMinimum',
+						name : 'netCheckMinimum'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Cap YTD Amount',
+						hideTrigger : true,
+						margin : '5 0 0 10',
+						allowBlank : false,
+						anchor : '25%',
+						maxWidth : 250,
+						reference : 'nfCapYtdAmount',
+						name : 'capYtdAmount'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Cap Check Amount',
+						hideTrigger : true,
+						margin : '5 0 0 10',
+						allowBlank : false,
+						anchor : '25%',
+						maxWidth : 250,
+						reference : 'nfCapCheckAmount',
+						name : 'capCheckAmount'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Employer Match Percent',
+						hideTrigger : true,
+						margin : '5 0 0 10',
+						anchor : '30%',
+						maxWidth : 300,
+						name : 'employeeMatchPercent'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Bank Route',
+						hideTrigger : true,
+						margin : '5 0 0 10',
+						anchor : '30%',
+						maxWidth : 300,
+						maxLength : 9,
+						minLength : 9,
+						reference : 'bankRoute',
+						name : 'bankRoute'
+					} ]
+				}, {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 170,
+						labelSeparator : ''
+					},
+					items : [ {
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						labelStyle : 'visibility:hidden',
+						margin : '0 0 0 10'
+					}, {
+						xtype : 'numberfield',
+						fieldLabel : 'Amount / Percentage',
+						hideTrigger : true,
+						margin : '0 0 0 10',
+						anchor : '25%',
+						maxWidth : 250,
+						reference : 'nfCalculateRate',
+						name : 'calculateRate'
+					}, {
+						xtype : 'checkbox',
+						fieldLabel : 'Zero Net Check',
+						inputValue : 1,
+						uncheckedValue : 0,
+						anchor : '30%',
+						maxWidth : 300,
+						reference : 'rfZeroNetCheck',
+						margin : '5 0 0 10',
+						name : 'isZeroNet'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Cap YTD Catch-up Amount',
+						hideTrigger : true,
+						margin : '5 0 0 10',
+						anchor : '25%',
+						maxWidth : 250,
+						name : 'capYtdCatchupAmount'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Cap Work Period Amount',
+						hideTrigger : true,
+						margin : '5 0 0 10',
+						allowBlank : false,
+						anchor : '25%',
+						maxWidth : 250,
+						reference : 'nfCapWorkPeriodAmount',
+						name : 'capWorkPeriodAmount'
+					} ]
+				} ]
+			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				fieldLabel : 'Deduction Type',
+				fieldLabel : 'Union',
 				valueField : 'id',
 				displayField : 'value',
 				queryMode : 'local',
 				labelWidth : 150,
 				forceSelection : true,
-				anchor : '30%',
-				maxWidth:300,
-				margin : '5 0 0 0',
-//				bind : {
-//					store : '{deductionTypeList}'
-//				},
-				name : 'deductionType'
-			},{
-				xtype : 'customtextfield',
-				fieldLabel : 'Description',
-				labelWidth : 100,
-				margin : '5 0 0 10',
 				anchor : '40%',
-				maxWidth:300,
-				name : 'description'
-			}]
-		},
-		{
-			xtype : 'fieldcontainer',
-			anchor : '100%',
-			layout : {
-				type : 'hbox',
-				pack:'start'
-			},
-			defaults : {
-				labelSeparator : ''
-			},
-			items : [{
-				xtype : 'datefield',
-				fieldLabel : 'Effective Date',
-				labelWidth : 150,
-				anchor : '30%',
-				maxWidth:300,
-				format : Helper.getDefaultDateFormat(),
-				value : new Date(),
-//				margin : '0 0 0 10',
-				name : 'effectiveDate'
-			},{
-				xtype : 'numberfield',
-				fieldLabel : 'Priority',
-				labelWidth : 100,
-				hideTrigger : true,
-				margin : '0 0 0 10',
-				anchor : '25%',
-				maxWidth:200,
-				name : 'priority'
-			},
-			{
-				xtype : 'tbspacer',
-				width : 80
-			},
-			{
-				xtype : 'checkbox',
-				fieldLabel : 'Restrict to Client',
-				inputValue : 1,
-				uncheckedValue : 0,
-				labelWidth : 120,
-				margin : '0 0 0 10',
-				anchor : '20%',
-				maxWidth:150,
-				reference : 'rfRestrictToClient',
-				name : 'restricttoClient'
-			}]
-		},
-		{
-			xtype : 'combo',
-			selectOnFocus : true,
-			fieldLabel : 'Client List',
-			valueField : 'id',
-			displayField : 'value',
-			queryMode : 'local',
-			labelWidth : 120,
-			labelAlign : 'top',
-			forceSelection : true,
-			anchor : '40%',
-			maxWidth:400,
-//			margin : '5 0 0 0',
-			bind : {
-//				store : '{clientList}'
-				hidden : '{!rfRestrictToClient.checked}'
-			},
-			name : 'client'
-		},
-		{
-			xtype : 'fieldcontainer',
-			anchor : '100%',
-			layout : {
-				type : 'hbox',
-				pack:'start'
-			},
-			items : [{
+				maxWidth : 400,
+				bind : {
+				// store : '{unionList}'
+				},
+				reference : 'unionLocalCombo',
+				name : 'unionLocalId'
+			}, /*{
 				xtype : 'fieldcontainer',
 				anchor : '100%',
 				layout : {
-					type : 'vbox',
-					pack:'start'
+					type : 'hbox',
+					pack : 'start'
 				},
 				defaults : {
-					labelWidth : 150,
 					labelSeparator : ''
 				},
-				items : [{
-					xtype : 'checkbox',
-					fieldLabel : 'Active',
-					inputValue : 1,
-					uncheckedValue : 0,
-					anchor : '30%',
-					maxWidth:300,
-					checked : true,
-					reference : 'rfDeductionActive',
-//					margin : '0 0 0 10',
-					name : 'isActive'
-				},{
-					xtype : 'combo',
-					selectOnFocus : true,
-					fieldLabel : 'Calculate On',
-					valueField : 'calcOnValue',
-					displayField : 'calcOnDescription',
-					queryMode : 'local',
-					forceSelection : true,
-					anchor : '30%',
-					maxWidth:300,
-//					margin : '0 0 0 20',
-					bind : {
-						store : '{deductionCalcOnList}'
-					},
-					name : 'calcOn'
-				},
-				{
-					xtype : 'combo',
-					selectOnFocus : true,
-					fieldLabel : 'When to deduct',
-					valueField : 'whentoDeduct',
-					displayField : 'whentoDeductDesc',
-					queryMode : 'local',
-					forceSelection : true,
-					anchor : '30%',
-					maxWidth:300,
-//					margin : '0 0 0 20',
-					bind : {
-						store : '{deductionWhentoDeductList}'
-					},
-					name : 'whentoDeduct'
-				},
-				{
-					xtype : 'numberfield',
-					fieldLabel : 'Cap Lifetime Amount',
-					hideTrigger : true,
-//					margin : '0 0 0 10',
-					anchor : '25%',
-					maxWidth:250,
-					name : 'capLifetimeAmount'
-				},
-				{
-					xtype : 'numberfield',
-					fieldLabel : 'Cap Month Amount',
-					hideTrigger : true,
-//					margin : '0 0 0 10',
-					anchor : '25%',
-					maxWidth:250,
-					name : 'capMonthAmount'
-				},
-				{
-					xtype : 'numberfield',
-					fieldLabel : 'Employer Match Amount',
-					hideTrigger : true,
-//					margin : '0 0 0 10',
-					anchor : '25%',
-					maxWidth:250,
-					name : 'employerMatchAmount'
-				},
-				{
-					xtype : 'numberfield',
-					fieldLabel : 'Bank Account',
-					hideTrigger : true,
-//					margin : '0 0 0 10',
-					anchor : '30%',
-					maxWidth:300,
-					name : 'bankAccount'
-				}]
-			},{
-				xtype : 'fieldcontainer',
-				anchor : '100%',
-				layout : {
-					type : 'vbox',
-					pack:'start'
-				},
-				defaults : {
-					labelWidth : 150,
-					labelSeparator : ''
-				},
-				items : [{
-					xtype : 'combo',
-					selectOnFocus : true,
-					fieldLabel : 'Inactive Reason',
-					valueField : 'inactive',
-					displayField : 'inactiveDescription',
-					queryMode : 'local',
-					forceSelection : true,
-					anchor : '30%',
-					maxWidth:300,
-					margin : '0 0 0 10',
-					bind : {
-						store : '{deductionInactiveReasonList}',
-						disabled : '{rfDeductionActive.checked}'
-					},
-					name : 'inactiveReason'
-				},{
-					xtype : 'combo',
-					selectOnFocus : true,
-					fieldLabel : 'Calculate By',
-					valueField : 'calcByValue',
-					displayField : 'calcByDescription',
-					queryMode : 'local',
-					forceSelection : true,
-					anchor : '30%',
-					maxWidth:300,
-					margin : '5 0 0 10',
-					bind : {
-						store : '{deductionCalcByList}'
-					},
-					name : 'calcBy'
-				},{
-					xtype : 'numberfield',
-					fieldLabel : 'Net Check Minimum',
-					hideTrigger : true,
-					margin : '5 0 0 10',
-					anchor : '25%',
-					maxWidth:250,
-					name : 'netCheckMinimum'
-				},
-				{
-					xtype : 'numberfield',
-					fieldLabel : 'Cap YTD Amount',
-					hideTrigger : true,
-					margin : '5 0 0 10',
-					anchor : '25%',
-					maxWidth:250,
-					name : 'capYTDAmount'
-				},
-				{
-					xtype : 'numberfield',
-					fieldLabel : 'Cap Check Amount',
-					hideTrigger : true,
-					margin : '5 0 0 10',
-					anchor : '25%',
-					maxWidth:250,
-					name : 'capCheckAmount'
-				},
-				{
-					xtype : 'numberfield',
-					fieldLabel : 'Employer Match Percent',
-					hideTrigger : true,
-					margin : '5 0 0 10',
-					anchor : '30%',
-					maxWidth:300,
-					name : 'employerMatchPercent'
-				},
-				{
-					xtype : 'numberfield',
-					fieldLabel : 'Bank Account',
-					hideTrigger : true,
-					margin : '5 0 0 10',
-					anchor : '30%',
-					maxWidth:300,
-					name : 'bankAccount'
-				}]
-			},{
-				xtype : 'fieldcontainer',
-				anchor : '100%',
-				layout : {
-					type : 'vbox',
-					pack:'start'
-				},
-				defaults : {
-					labelWidth : 170,
-					labelSeparator : ''
-				},
-				items : [{
-					xtype : 'displayfield',
-					fieldLabel : 'Blank',
-					labelStyle : 'visibility:hidden',
-					margin : '0 0 0 10'
-				},{
-					xtype : 'numberfield',
-					fieldLabel : 'Amount / Percentage',
-					hideTrigger : true,
-					margin : '0 0 0 10',
-					anchor : '25%',
-					maxWidth:250,
-					name : 'amtPct'
-				},{
-					xtype : 'checkbox',
-					fieldLabel : 'Zero Net Check',
-					inputValue : 1,
-					uncheckedValue : 0,
-					anchor : '30%',
-					maxWidth:300,
-					reference : 'rfZeroNetCheck',
-					margin : '5 0 0 10',
-					name : 'zeroNetCheck'
-				},{
-					xtype : 'numberfield',
-					fieldLabel : 'Cap YTD Catch-up Amount',
-					hideTrigger : true,
-					margin : '5 0 0 10',
-					anchor : '25%',
-					maxWidth:250,
-					name : 'capYTDCatchupAmount'
-				},{
-					xtype : 'numberfield',
-					fieldLabel : 'Cap Work Period Amount',
-					hideTrigger : true,
-					margin : '5 0 0 10',
-					anchor : '25%',
-					maxWidth:250,
-					name : 'capWorkPeriodAmount'
-				}]
-			}]
-		},
-		{
-			xtype : 'combo',
-			selectOnFocus : true,
-			fieldLabel : 'Union',
-			valueField : 'id',
-			displayField : 'value',
-			queryMode : 'local',
-			labelWidth : 150,
-			forceSelection : true,
-			anchor : '40%',
-			maxWidth:400,
-			bind : {
-//				store : '{unionList}'
-			},
-			name : 'union'
-		},
-		{
-			xtype : 'fieldcontainer',
-			anchor : '100%',
-			layout : {
-				type : 'hbox',
-				pack:'start'
-			},
-			defaults : {
-				labelSeparator : ''
-			},
-			items : [{
-					xtype : 'numberfield',
+				items : [ {
+					xtype : 'customtextfield',
+					fieldLabel : 'Vendor Id',
+					hidden : true,
+					name : 'vendorId',
+					anchor : '70%'
+				}, {
+					xtype : 'customtextfield',
 					fieldLabel : 'Vendor Number',
 					labelWidth : 150,
 					hideTrigger : true,
-//					margin : '0 0 0 10',
+					// margin : '0 0 0 10',
 					anchor : '25%',
-					maxWidth:250,
+					maxWidth : 250,
 					name : 'vendorNumber'
-				},{
+				}, {
 					xtype : 'button',
 					iconCls : 'magnifier-icon',
 					tooltip : 'Find Vendor',
 					listeners : {
 						click : 'onFindVendorBtnClick'
 					}
-				},{
+				}, {
 					xtype : 'tbspacer',
 					width : 30
 				}, {
@@ -505,31 +681,35 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					fieldLabel : 'Vendor Name',
 					labelWidth : 150,
 					anchor : '30%',
-					maxWidth:300,
+					maxWidth : 300,
 					margin : '0 0 0 10',
 					name : 'vendorName'
-				}]
-			},
-		{
-			xtype : 'container',
-			layout : 'hbox',
-			padding : '5 5 0 0',
-			// anchor : '80%',
-			items : [ {
-				xtype : 'displayfield',
-				fieldLabel : 'Updated Userid',
-				name : 'updateUser'
-			}, {
-				xtype : 'tbspacer',
-				width : 90
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Update Date',
-				name : 'updateDatetime'
+				} ]
+			},*/ {
+				xtype : 'container',
+				layout : 'hbox',
+				padding : '5 5 0 0',
+				// anchor : '80%',
+				items : [ {
+					xtype : 'displayfield',
+					fieldLabel : 'Updated Userid',
+					name : 'userId'
+				}, {
+					xtype : 'tbspacer',
+					width : 90
+				}, {
+					xtype : 'displayfield',
+					fieldLabel : 'Update Date',
+					name : 'updateDatetime'
+				} ]
 			} ]
 		},
+
+		// Deduction Notes
 		{
 			xtype : 'grid',
+			reference : 'eorEmployeeDeductionNoteGrid',
+			modelName : 'CapsPay.model.common.Notes',
 			margin : '10 0 0 0',
 			// width : '85%',
 			height : 100,
@@ -537,59 +717,76 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			autoScroll : true,
 			columns : [ {
 				text : 'Comment',
-				dataIndex : 'comment',
+				dataIndex : 'note',
 				flex : 1,
 				minWidth : 350
 			}, {
 				text : 'By',
-				dataIndex : 'by',
+				dataIndex : 'userId',
 				// flex : 1,
 				minWidth : 120
 			}, {
 				text : 'Date',
-				dataIndex : 'date',
+				dataIndex : 'updateDatetime',
 				// flex : 1,
 				minWidth : 120
 			} ],
 			bind : {
-				store : '{deductionCommentList}'
+				store : '{eorEmployeeDeductionNoteList}'
 			},
 			flex : 1,
-			split : true
-		},
-		{
+			split : true,
+			listeners : {
+				itemclick : 'onEorEmployeeDeductionNoteSelection'
+			}
+		}, {
+			xtype : 'form',
+			border : false,
+			reference : 'eorEmployeeDeductionNoteForm',
+			url : 'noteController/saveOrUpdateNote',
+			items : [{
 			xtype : 'fieldcontainer',
 			margin : '5 0 0 0',
 			layout : {
 				type : 'hbox',
-				pack:'center'
+				pack : 'center'
 			},
 			items : [ {
 				xtype : 'button',
 				text : 'Add / Update',
-				handler : 'onAddUpdateBtnClick'//onSaveBtnClick
+				handler : 'onAddUpdateEorEmployeeDeductionNoteBtnClick'// onSaveBtnClick
 			}, {
 				xtype : 'button',
 				text : 'Clear',
 				margin : '0 0 0 10',
-				handler : 'onClearBtnClick'
-			},{
+				handler : 'onClearEorEmployeeDeductionNoteBtnClick'
+			}, {
 				xtype : 'button',
 				text : 'Delete',
 				margin : '0 0 0 10',
-				handler : 'onDeleteBtnClick'
+				disabled : true,
+				reference : 'deleteEorEmployeeDeductionNote',
+				handler : 'onDeleteEorEmployeeDeductionNoteBtnClick'
 			} ]
-		},
-		{
+		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'Note Id',
+			name : 'textId',
+			width : '80%'
+		},{
+			xtype : 'hiddenfield',
+			fieldLabel : 'Update Count',
+			name : 'updateCount',
+			width : '80%'
+		},{
 			xtype : 'customtextarea',
 			fieldLabel : 'Note',
 			labelAlign : 'top',
-//			margin : '5 0 0 0',
-//			width : '100%',
+			// margin : '5 0 0 0',
+			width : '70%',
 			height : '20',
 			name : 'note'
-		},
-		{
+		}, {
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
@@ -597,7 +794,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			items : [ {
 				xtype : 'displayfield',
 				fieldLabel : 'Updated Userid',
-				name : 'updateUser'
+				name : 'userId'
 			}, {
 				xtype : 'tbspacer',
 				width : 90
@@ -606,8 +803,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				fieldLabel : 'Update Date',
 				name : 'updateDatetime'
 			} ]
-		}
-		]
+		}]} ]
 	}
 
 	]

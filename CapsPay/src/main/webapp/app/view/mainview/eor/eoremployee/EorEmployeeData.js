@@ -1089,7 +1089,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 											{
 												xtype : 'displayfield',
 												fieldLabel : 'Updated Userid',
-												name : 'updateUser'
+												name : 'userId'
 											},
 											{
 												xtype : 'tbspacer',

@@ -34,8 +34,6 @@ public class BatchDeductionDaoImpl implements BatchDeductionDao {
 	public List<DeductionTypeDto> getDeductionTypeComboList(String lookup, Integer isUnionDeduction, Integer isAllowForBatch, Integer isAllowForTc, Integer isRestrictToClient) {
 		logger.info("BatchDeductionDaoImpl -> getDeductionTypeComboList");
 		Map<String, Object> params = new HashMap<String, Object>();
-		isUnionDeduction = 0;
-		isAllowForBatch = 1;
 		if (isUnionDeduction != null) {
 			params.put("isUnionDeduction", isUnionDeduction);
 		}

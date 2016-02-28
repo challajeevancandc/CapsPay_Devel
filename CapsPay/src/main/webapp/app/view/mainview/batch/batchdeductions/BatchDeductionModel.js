@@ -18,6 +18,10 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'batchDeductionController/getDeductionTypeComboList',
+				extraParams : {
+					isUnionDeduction : 0,
+					isAllowForBatch : 1
+				},
 				reader : {
 					type : 'json',
 					rootProperty : ''

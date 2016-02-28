@@ -8,9 +8,41 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.common.EmployeeType',
 	            'CapsPay.model.eor.EorEmployeeData',
-	            'CapsPay.model.eor.EorEmployeeClientRehire'],
+	            'CapsPay.model.eor.EorEmployeeClientRehire',
+	            'CapsPay.model.eor.EorEmployeeDeduction',
+	            'CapsPay.model.setup.DeductionType',
+	            'CapsPay.model.client.ClientTKCombo',
+	            'CapsPay.model.eor.EorEmployeeDirectDeposit'],
 	alias : 'viewmodel.eor-eoremployee-viewmodel',
 	stores : {
+		// for Employee Search Combo
+		eorEmployeeSearchComboList : {
+			fields : [ 'searchType', 'searchBy' ],
+			data : [ {
+				"searchType" : "EmployeeId",
+				"searchBy" : "Employee#"
+			}, {
+				"searchType" : "SSN",
+				"searchBy" : "SSN#"
+			}, {
+				"searchType" : "SSN4LastName",
+				"searchBy" : "Last 4 of SSN# + Last Name"
+			}, {
+				"searchType" : "Names",
+				"searchBy" : "Last Name, First Name"
+			}, {
+				"searchType" : "Phone",
+				"searchBy" : "Phone"
+			}, {
+				"searchType" : "Corp",
+				"searchBy" : "Corporation name"
+			}, {
+				"searchType" : "CorpFedId",
+				"searchBy" : "Corporation Federal ID"
+			}
+			]
+		},
+		//Eor Employee Data Tab
 		/* Employee Data store */
 		eorEmployeeDataNoteList : {
 			model : 'CapsPay.model.common.Notes',
@@ -134,179 +166,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			// ...
 			]
 		},
-		// For Employee Corp State Status Combo List
-		employeeCorpStatusList : {
-			fields : [ 'idStatus', 'valueStatus' ],
-			data : [ {
-				"idStatus" : "1",
-				"valueStatus" : "Active"
-			}, {
-				"idStatus" : "2",
-				"valueStatus" : "Do not use"
-			}, {
-				"idStatus" : "0",
-				"valueStatus" : "Inactive"
-			}
-			// ...
-			]
-		},
-		// For Employee Corp State Status Combo List
-		employeeCorpStateStatusList : {
-			fields : [ 'idStatus', 'valueStatus' ],
-			data : [ {
-				"idStatus" : "ACT",
-				"valueStatus" : "Active"
-			}, {
-				"idStatus" : "SUS",
-				"valueStatus" : "Suspended"
-			}, {
-				"idStatus" : "DIS",
-				"valueStatus" : "Dissolved"
-			}, {
-				"idStatus" : "ETC",
-				"valueStatus" : "Inactive"
-			}
-			// ...
-			]
-		},
-		/* TrustFund store */
-		trustFundList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		commentTrustFundList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		/* Garnishments store */
-		garnishmentsList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		commentGarnishmentsList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		// For Garnishment Type Combo List
-		garnishmentTypeList : {
-			fields : [ 'garnishType', 'garnishTypeDesc' ],
-			data : [ {
-				"garnishType" : "IRS_LEVY",
-				"garnishTypeDesc" : "IRS Levy"
-			}, {
-				"garnishType" : "CHILD_SUPPORT",
-				"garnishTypeDesc" : "Child Support"
-			}, {
-				"garnishType" : "BANKRUPTCY",
-				"garnishTypeDesc" : "Bankruptcy"
-			}, {
-				"garnishType" : "STATE",
-				"garnishTypeDesc" : "State"
-			}, {
-				"garnishType" : "OTHER",
-				"garnishTypeDesc" : "Other"
-			}, {
-				"garnishType" : "CREDIT",
-				"garnishTypeDesc" : "Credit"
-			}, {
-				"garnishType" : "OTHER_IRS",
-				"garnishTypeDesc" : "OTHER_IRS"
-			}, {
-				"garnishType" : "OTHER_STATE",
-				"garnishTypeDesc" : "OTHER_STATE"
-			}, {
-				"garnishType" : "SPOUSAL_SUPPORT",
-				"garnishTypeDesc" : "Spousal Support"
-			}
-			// ...
-			]
-		},
-		// For Garnishment Inactive Reason Combo List
-		garnishmentInactiveReasonList : {
-			fields : [ 'inactive', 'inactiveDescription' ],
-			data : [ {
-				"inactive" : "TEMPORARY",
-				"inactiveDescription" : "Temporarily Suspended"
-			}, {
-				"inactive" : "COMPLETED",
-				"inactiveDescription" : "Completed"
-			}, {
-				"inactive" : "CANCELLED",
-				"inactiveDescription" : "Cancelled"
-			}, {
-				"inactive" : "BANKRUPTCY",
-				"inactiveDescription" : "Bankruptcy Order received"
-			}
-			// ...
-			]
-		},
-		// For Garnishment Pay Cycle Combo List
-		garnishmentPayCycleList : {
-			fields : [ 'payFrequencyId', 'payFrequencyValue' ],
-			data : [ {
-				"payFrequencyId" : "D",
-				"payFrequencyValue" : "Daily"
-			}, {
-				"payFrequencyId" : "W",
-				"payFrequencyValue" : "Weekly"
-			}, {
-				"payFrequencyId" : "BW",
-				"payFrequencyValue" : "Biweekly"
-			}, {
-				"payFrequencyId" : "SW",
-				"payFrequencyValue" : "Semi-Monthly"
-			}, {
-				"payFrequencyId" : "M",
-				"payFrequencyValue" : "Monthly"
-			}, {
-				"payFrequencyId" : "Q",
-				"payFrequencyValue" : "Quarterly"
-			}, {
-				"payFrequencyId" : "SA",
-				"payFrequencyValue" : "Semi-Annual"
-			}, {
-				"payFrequencyId" : "A",
-				"payFrequencyValue" : "Annual"
-			}
-			// ...
-			]
-		},
 		// For Filing Status Combo List
 		filingStatusList : {
 			fields : [ 'filingStatus', 'filingStatusDesc' ],
@@ -324,195 +183,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				"filingStatusDesc" : "Non-resident Alien"
 			}
 			// ...
-			]
-		},
-		// Deduction Store Declaration
-		deductionList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		deductionCommentList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		// For Inactive Reason Combo List
-		deductionInactiveReasonList : {
-			fields : [ 'inactive', 'inactiveDescription' ],
-			data : [ {
-				"inactive" : "AWAITING",
-				"inactiveDescription" : "Awaiting Approval"
-			}, {
-				"inactive" : "TEMPORARY",
-				"inactiveDescription" : "Temporarily Disabled"
-			}, {
-				"inactive" : "CANCELLED",
-				"inactiveDescription" : "Cancelled"
-			}, {
-				"inactive" : "FULLYRECOUPED",
-				"inactiveDescription" : "Fully Recouped"
-			}
-			// ...
-			]
-		},
-		// for When to deduct Combo list
-		deductionWhentoDeductList : {
-			fields : [ 'whentoDeduct', 'whentoDeductDesc' ],
-			data : [ {
-				"whentoDeduct" : "PC",
-				"whentoDeductDesc" : "Per Pay Check"
-			}, {
-				"whentoDeduct" : "AP",
-				"whentoDeductDesc" : "Per Work Period"
-			}
-			// ...
-			]
-		},
-		// for Calculate On Combo list
-		deductionCalcOnList : {
-			fields : [ 'calcOnValue', 'calcOnDescription' ],
-			data : [ {
-				"calcOnValue" : "G",
-				"calcOnDescription" : "Gross"
-			}, {
-				"calcOnValue" : "TG",
-				"calcOnDescription" : "Taxable Gross"
-			}, {
-				"calcOnValue" : "PG",
-				"calcOnDescription" : "Pensionable Gross"
-			}, {
-				"calcOnValue" : "SG",
-				"calcOnDescription" : "Scale Gross"
-			}, {
-				"calcOnValue" : "STG",
-				"calcOnDescription" : "Straight Time Gross"
-			}, {
-				"calcOnValue" : "STH",
-				"calcOnDescription" : "Straight Time Hours"
-			}, {
-				"calcOnValue" : "H",
-				"calcOnDescription" : "Hours"
-			}, {
-				"calcOnValue" : "D",
-				"calcOnDescription" : "Day"
-			}, {
-				"calcOnValue" : "F",
-				"calcOnDescription" : "Flat"
-			}
-			// ...
-			]
-		},
-		// for Calc By Combo list
-		deductionCalcByList : {
-			fields : [ 'calcByValue', 'calcByDescription' ],
-			data : [ {
-				"calcByValue" : "P",
-				"calcByDescription" : "Percentage"
-			}, {
-				"calcByValue" : "F",
-				"calcByDescription" : "Flat"
-			}
-			// ...
-			]
-		},
-
-		/* Direct Deposit store */
-		directDepositList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		commentDirectDepositList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		// for Account type Combo list
-		accountTypeList : {
-			fields : [ 'accType', 'accTypeDesc' ],
-			data : [ {
-				"accType" : "C",
-				"accTypeDesc" : "CHECKIND"
-			}, {
-				"accType" : "S",
-				"accTypeDesc" : "SAVINGS"
-			}
-			// ...
-			]
-		},
-
-		/* clients store declaration */
-		eorEmployeeClientListTab : {
-			fields : [{name:'ssn',type : 'string'},{name : 'clientName',type:'string'}],
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'eorEmployeeController/getEorEmployeeClientByEorEmployeeId',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		// for Employee Search Combo
-		eorEmployeeSearchComboList : {
-			fields : [ 'searchType', 'searchBy' ],
-			data : [ {
-				"searchType" : "EmployeeId",
-				"searchBy" : "Employee#"
-			}, {
-				"searchType" : "SSN",
-				"searchBy" : "SSN#"
-			}, {
-				"searchType" : "SSN4LastName",
-				"searchBy" : "Last 4 of SSN# + Last Name"
-			}, {
-				"searchType" : "Names",
-				"searchBy" : "Last Name, First Name"
-			}, {
-				"searchType" : "Phone",
-				"searchBy" : "Phone"
-			}, {
-				"searchType" : "Corp",
-				"searchBy" : "Corporation name"
-			}, {
-				"searchType" : "CorpFedId",
-				"searchBy" : "Corporation Federal ID"
-			}
 			]
 		},
 		
@@ -686,6 +356,383 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			          {"state" : "QC", "iso" : "CA", "name" : "QUEBEC"},
 			          {"state" : "YT", "iso" : "CA", "name" : "YUKON"}
 
+			// ...
+			]
+		},
+		// Eor Employee Data Tab ends
+		
+		//Client Tab Starts
+		/* clients store declaration */
+		eorEmployeeClientListTab : {
+			fields : [{name:'ssn',type : 'string'},{name : 'clientName',type:'string'}],
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeClientByEorEmployeeId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		//Client Tab Ends
+		
+		// Eor Deduction Tab Starts
+		// Deduction Store Declaration
+		eorEmployeeDeductionListTab : {
+			model : 'CapsPay.model.eor.EorEmployeeDeduction',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeDeductionByEorEmployeeId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		deductionTypeComboList : {
+			model : 'CapsPay.model.setup.DeductionType',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'batchDeductionController/getDeductionTypeComboList',
+				extraParams : {
+					isUnionDeduction : 0
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		clientTKComboList : {
+			model : 'CapsPay.model.client.ClientTKCombo',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'clientController/clientClientTkComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		eorEmployeeDeductionNoteList : {
+			model : 'CapsPay.model.common.Notes',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'noteController/getNoteList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		
+		// For Inactive Reason Combo List
+		deductionInactiveReasonList : {
+			fields : [ 'inactive', 'inactiveDescription' ],
+			data : [ {
+				"inactive" : "AWAITING",
+				"inactiveDescription" : "Awaiting Approval"
+			}, {
+				"inactive" : "TEMPORARY",
+				"inactiveDescription" : "Temporarily Disabled"
+			}, {
+				"inactive" : "CANCELLED",
+				"inactiveDescription" : "Cancelled"
+			}, {
+				"inactive" : "FULLYRECOUPED",
+				"inactiveDescription" : "Fully Recouped"
+			}
+			// ...
+			]
+		},
+		// for When to deduct Combo list
+		deductionWhentoDeductList : {
+			fields : [ 'whentoDeduct', 'whentoDeductDesc' ],
+			data : [ {
+				"whentoDeduct" : "PC",
+				"whentoDeductDesc" : "Per Pay Check"
+			}, {
+				"whentoDeduct" : "AP",
+				"whentoDeductDesc" : "Per Work Period"
+			}
+			// ...
+			]
+		},
+		// for Calculate On Combo list
+		deductionCalcOnList : {
+			fields : [ 'calcOnValue', 'calcOnDescription' ],
+			data : [ {
+				"calcOnValue" : "G",
+				"calcOnDescription" : "Gross"
+			}, {
+				"calcOnValue" : "TG",
+				"calcOnDescription" : "Taxable Gross"
+			}, {
+				"calcOnValue" : "PG",
+				"calcOnDescription" : "Pensionable Gross"
+			}, {
+				"calcOnValue" : "SG",
+				"calcOnDescription" : "Scale Gross"
+			}, {
+				"calcOnValue" : "STG",
+				"calcOnDescription" : "Straight Time Gross"
+			}, {
+				"calcOnValue" : "STH",
+				"calcOnDescription" : "Straight Time Hours"
+			}, {
+				"calcOnValue" : "H",
+				"calcOnDescription" : "Hours"
+			}, {
+				"calcOnValue" : "D",
+				"calcOnDescription" : "Day"
+			}, {
+				"calcOnValue" : "F",
+				"calcOnDescription" : "Flat"
+			}
+			// ...
+			]
+		},
+		
+		// for Calc By Combo list
+		deductionCalcByList : {
+			fields : [ 'calcByValue', 'calcByDescription' ],
+			data : [ {
+				"calcByValue" : "P",
+				"calcByDescription" : "Percentage"
+			}, {
+				"calcByValue" : "F",
+				"calcByDescription" : "Flat"
+			}
+			// ...
+			]
+		},
+		// Eor Deduction Tab ends
+		
+		//	Direct Deposit Starts
+		eorEmployeeDirectDepositListTab : { 
+			model : 'CapsPay.model.eor.EorEmployeeDirectDeposit',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeDirectDepositListByEorEmployeeId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		eorEmployeeDirectDepositNoteList : {
+			model : 'CapsPay.model.common.Notes',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'noteController/getNoteList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		//	Direct Deposit ends
+		// For Employee Corp State Status Combo List
+		employeeCorpStatusList : {
+			fields : [ 'idStatus', 'valueStatus' ],
+			data : [ {
+				"idStatus" : "1",
+				"valueStatus" : "Active"
+			}, {
+				"idStatus" : "2",
+				"valueStatus" : "Do not use"
+			}, {
+				"idStatus" : "0",
+				"valueStatus" : "Inactive"
+			}
+			// ...
+			]
+		},
+		// For Employee Corp State Status Combo List
+		employeeCorpStateStatusList : {
+			fields : [ 'idStatus', 'valueStatus' ],
+			data : [ {
+				"idStatus" : "ACT",
+				"valueStatus" : "Active"
+			}, {
+				"idStatus" : "SUS",
+				"valueStatus" : "Suspended"
+			}, {
+				"idStatus" : "DIS",
+				"valueStatus" : "Dissolved"
+			}, {
+				"idStatus" : "ETC",
+				"valueStatus" : "Inactive"
+			}
+			// ...
+			]
+		},
+		/* TrustFund store */
+		trustFundList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : '',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		commentTrustFundList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : '',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		/* Garnishments store */
+		garnishmentsList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : '',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		commentGarnishmentsList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : '',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// For Garnishment Type Combo List
+		garnishmentTypeList : {
+			fields : [ 'garnishType', 'garnishTypeDesc' ],
+			data : [ {
+				"garnishType" : "IRS_LEVY",
+				"garnishTypeDesc" : "IRS Levy"
+			}, {
+				"garnishType" : "CHILD_SUPPORT",
+				"garnishTypeDesc" : "Child Support"
+			}, {
+				"garnishType" : "BANKRUPTCY",
+				"garnishTypeDesc" : "Bankruptcy"
+			}, {
+				"garnishType" : "STATE",
+				"garnishTypeDesc" : "State"
+			}, {
+				"garnishType" : "OTHER",
+				"garnishTypeDesc" : "Other"
+			}, {
+				"garnishType" : "CREDIT",
+				"garnishTypeDesc" : "Credit"
+			}, {
+				"garnishType" : "OTHER_IRS",
+				"garnishTypeDesc" : "OTHER_IRS"
+			}, {
+				"garnishType" : "OTHER_STATE",
+				"garnishTypeDesc" : "OTHER_STATE"
+			}, {
+				"garnishType" : "SPOUSAL_SUPPORT",
+				"garnishTypeDesc" : "Spousal Support"
+			}
+			// ...
+			]
+		},
+		// For Garnishment Inactive Reason Combo List
+		garnishmentInactiveReasonList : {
+			fields : [ 'inactive', 'inactiveDescription' ],
+			data : [ {
+				"inactive" : "TEMPORARY",
+				"inactiveDescription" : "Temporarily Suspended"
+			}, {
+				"inactive" : "COMPLETED",
+				"inactiveDescription" : "Completed"
+			}, {
+				"inactive" : "CANCELLED",
+				"inactiveDescription" : "Cancelled"
+			}, {
+				"inactive" : "BANKRUPTCY",
+				"inactiveDescription" : "Bankruptcy Order received"
+			}
+			// ...
+			]
+		},
+		// For Garnishment Pay Cycle Combo List
+		garnishmentPayCycleList : {
+			fields : [ 'payFrequencyId', 'payFrequencyValue' ],
+			data : [ {
+				"payFrequencyId" : "D",
+				"payFrequencyValue" : "Daily"
+			}, {
+				"payFrequencyId" : "W",
+				"payFrequencyValue" : "Weekly"
+			}, {
+				"payFrequencyId" : "BW",
+				"payFrequencyValue" : "Biweekly"
+			}, {
+				"payFrequencyId" : "SW",
+				"payFrequencyValue" : "Semi-Monthly"
+			}, {
+				"payFrequencyId" : "M",
+				"payFrequencyValue" : "Monthly"
+			}, {
+				"payFrequencyId" : "Q",
+				"payFrequencyValue" : "Quarterly"
+			}, {
+				"payFrequencyId" : "SA",
+				"payFrequencyValue" : "Semi-Annual"
+			}, {
+				"payFrequencyId" : "A",
+				"payFrequencyValue" : "Annual"
+			}
+			// ...
+			]
+		},
+		
+		// for Account type Combo list
+		accountTypeList : {
+			fields : [ 'accType', 'accTypeDesc' ],
+			data : [ {
+				"accType" : "C",
+				"accTypeDesc" : "CHECKIND"
+			}, {
+				"accType" : "S",
+				"accTypeDesc" : "SAVINGS"
+			}
 			// ...
 			]
 		}

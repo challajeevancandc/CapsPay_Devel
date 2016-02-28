@@ -14,6 +14,7 @@ import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -197,6 +198,25 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		logger.info("ClientServiceImpl -> getClientParentList");
 		try {
 			return this.clientDao.getClientParentList(eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
+		logger.info("ClientServiceImpl -> getClientHeaderComboList");
+		try {
+			if (clientId == null) {
+				clientId = 0;
+			}
+			if (clientName == null) {
+				clientName = "%";
+			} else {
+				clientName = "%" + clientName.trim() + "%";
+			}
+			return clientDao.getClientTkComboList(eorId, clientId, clientName);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

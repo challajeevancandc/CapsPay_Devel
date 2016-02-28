@@ -137,5 +137,53 @@
 	        ORDER BY
 	        t1.client_name;                                        
 	</select>
+	
+	<select id="getClientTkComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientTKComboDto">
+		 SELECT   DISTINCT
+		          t2.client_id AS clientId,
+		          t2.client_name AS clientName,
+		          t2.am_customer_num AS amCustomerNum,
+		          t4.tk1_name AS tk1Name,
+		          t4.is_tk1_allow AS tk1Allow,
+		          t4.is_tk1_req AS tk1Req,
+		          t4.tk2_name AS tk2Name,
+		          t4.is_tk2_allow AS tk2Allow,
+		          t4.is_tk2_req AS tk2Req,
+		          t4.tk3_name AS tk3Name,
+		          t4.is_tk3_allow AS tk3Allow,
+		          t4.is_tk3_req AS tk3Req,
+		          t4.tk4_name AS tk4Name,
+		          t4.is_tk4_allow AS tk4Allow,
+		          t4.is_tk4_req AS tk4Req,
+		          t4.tk5_name AS tk5Name,
+		          t4.is_tk5_allow AS tk5Allow,
+		          t4.is_tk5_req AS tk5Req,
+		          t4.tk6_name AS tk6Name,
+		          t4.is_tk6_allow AS tk6Allow,
+		          t4.is_tk6_req AS tk6Req,
+		          t4.tk7_name AS tk7Name,
+		          t4.is_tk7_allow AS tk7Allow,
+		          t4.is_tk7_req AS tk7Req,
+		          t4.tk8_name AS tk8Name,
+		          t4.is_tk8_allow AS tk8Allow,
+		          t4.is_tk8_req AS tk8Req,
+		          t4.tk9_name AS tk9Name,
+		          t4.is_tk9_allow AS tk9Allow,
+		          t4.is_tk9_req AS tk9Req,
+		          t4.tk10_name AS tk10Name,
+		          t4.is_tk10_allow AS tk10Allow,
+		          t4.is_tk10_req AS tk10Req
+		FROM      Capspay.Cl_Client t2
+		LEFT JOIN Capspay.Su_Tracking_Key_Set t4 ON t2.tracking_key_set_id = t4.tracking_key_set_id
+		                                            AND t4.is_deleted = 0
+		WHERE     t2.is_deleted = 0
+		          AND t2.eor_id = #{eorId}
+		          AND (t2.client_name LIKE #{clientName}
+		                OR t2.am_customer_num LIKE #{clientName})
+		          AND (t2.client_id = #{clientId}
+		                OR #{clientId} = 0)
+		ORDER     BY
+		  t2.client_name ASC
+		  OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
+    </select>
 </mapper>
-

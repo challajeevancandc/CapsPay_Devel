@@ -17,6 +17,7 @@ import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 
 /**
@@ -93,6 +94,16 @@ public class ClientDaoImpl implements ClientDao {
 	public List<ClientComboDto> getClientParentList(final Integer eorId) {
 		logger.info("ClientDaoIpml -> getClientParentList");
 		return sessionTemplate.selectList("clientSqlMap.getClientParentComboList", eorId);
+	}
+	
+	@Override
+	public List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName) {
+		logger.info("ClientDaoIpml -> getClientTkComboList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("clientId", clientId);
+		params.put("clientName", clientName);
+		return sessionTemplate.selectList("clientSqlMap.getClientTkComboList", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

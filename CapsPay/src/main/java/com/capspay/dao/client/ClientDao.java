@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 
 public interface ClientDao {
@@ -22,4 +23,6 @@ public interface ClientDao {
 	List<ClientComboDto> getClientItemSelectorList(Integer eorId);
 	
 	List<ClientComboDto> getClientParentList(final Integer eorId);
+	
+	List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName);
 }
