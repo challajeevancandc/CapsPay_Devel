@@ -1,6 +1,12 @@
 DROP PROCEDURE [CapsPay].[usp_combo_batch_list_open_batches_diff_proj]
 GO
 
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[usp_combo_batch_list_open_batches_diff_proj] (@p_batch_id BIGINT)
 AS
   BEGIN
@@ -13,14 +19,17 @@ AS
 
           -- This proc is called by ZzPaBatchCombo to fetch a list of open batches in other projects
           -- which could be targets of a batch-copy
-          SELECT     TOP(200) pb.project_id AS idproject,
-                              pb.batch_id AS idbatch,
+          SELECT     TOP(200) pb.project_id AS projectId,
+                              pb.batch_id AS batchId,
                               pb.batch_type AS batchType,
-                              0 AS idEor,
-                              concat(pb.batch_id, ' - ', cl.am_customer_num, ' / ', proj.proj_name, ' - ', LEFT(pb.batch_description, 20) + '...') AS batchDescription,
-                              pb.is_deleted AS deleted,
-                              pb.update_count AS updateCount,
-                              pb.updated_by AS Updated_By
+                              --0 AS idEor,
+                              CONCAT(pb.batch_id, ' - ', cl.am_customer_num, ' / ', proj.proj_name, ' - ', LEFT(pb.batch_description, 20) + '...') AS batchDescription,
+						pb.Batch_Status AS batchStatus,
+						cl.Client_Id AS clientId,
+						cl.Client_Name AS clientName
+                              --pb.is_deleted AS deleted,
+                              --pb.update_count AS updateCount,
+                              --pb.updated_by AS Updated_By
           FROM       CapsPay.pa_batch pb
           INNER JOIN CapsPay.pa_batch pb_orig ON pb_orig.batch_id = @p_batch_id
                                                  AND pb.batch_status IN('Open', 'submitted')
@@ -43,4 +52,8 @@ AS
       END CATCH
   END
 
-GO 
+
+
+GO
+
+
