@@ -38,11 +38,11 @@ public class TimecardDayDto implements Serializable {
 
 	private String workStatus;
 
-	private String workStatusDesc;
+	private String workStatusDescription;
 	
 	private String workZone;
 
-	private String workZoneDesc;
+	private String workZoneDescription;
 	
 	private BigDecimal payRate;
 	
@@ -453,14 +453,6 @@ public class TimecardDayDto implements Serializable {
 		this.workStatus = workStatus;
 	}
 
-	public String getWorkStatusDesc() {
-		return workStatusDesc;
-	}
-
-	public void setWorkStatusDesc(String workStatusDesc) {
-		this.workStatusDesc = workStatusDesc;
-	}
-
 	public String getWorkZone() {
 		return workZone;
 	}
@@ -468,13 +460,21 @@ public class TimecardDayDto implements Serializable {
 	public void setWorkZone(String workZone) {
 		this.workZone = workZone;
 	}
-
-	public String getWorkZoneDesc() {
-		return workZoneDesc;
+	
+	public String getWorkStatusDescription() {
+		return workStatusDescription;
 	}
 
-	public void setWorkZoneDesc(String workZoneDesc) {
-		this.workZoneDesc = workZoneDesc;
+	public void setWorkStatusDescription(String workStatusDescription) {
+		this.workStatusDescription = workStatusDescription;
+	}
+
+	public String getWorkZoneDescription() {
+		return workZoneDescription;
+	}
+
+	public void setWorkZoneDescription(String workZoneDescription) {
+		this.workZoneDescription = workZoneDescription;
 	}
 
 	public BigDecimal getPayRate() {
