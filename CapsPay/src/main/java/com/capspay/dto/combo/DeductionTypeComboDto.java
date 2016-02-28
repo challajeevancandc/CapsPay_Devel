@@ -25,6 +25,9 @@ public class DeductionTypeComboDto implements Serializable {
 	private Integer isAllowForBatch;
 	private Integer isAllowForTc;
 	private Integer isDgaEmployeePension;
+	private Integer isRestrictToClient;
+	private Integer is401K;
+	private Integer isRecoup;
 	
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
@@ -170,5 +173,28 @@ public class DeductionTypeComboDto implements Serializable {
 		this.isDgaEmployeePension = isDgaEmployeePension;
 	}
 
+	public Integer getIsRestrictToClient() {
+		return isRestrictToClient;
+	}
+
+	public void setIsRestrictToClient(Integer isRestrictToClient) {
+		this.isRestrictToClient = isRestrictToClient;
+	}
+
+	public Integer getIs401K() {
+		return is401K;
+	}
+
+	public void setIs401K(Integer is401k) {
+		is401K = is401k;
+	}
+
+	public Integer getIsRecoup() {
+		return isRecoup;
+	}
+
+	public void setIsRecoup(Integer isRecoup) {
+		this.isRecoup = isRecoup;
+	}
 	
 }

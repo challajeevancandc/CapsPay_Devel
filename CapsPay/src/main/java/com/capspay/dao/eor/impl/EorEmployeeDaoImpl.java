@@ -17,10 +17,13 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.EorEmployeeDeductionDto;
+import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeData;
+import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
@@ -215,6 +218,25 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeClientByEorEmployeeId", eorEmployeeId);
 	}
 	
+	@Override
+	public List<EorEmployeeDeductionDto> getEorEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDeductionByEorEmployeeId");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDeductionByEorEmployeeId", eorEmployeeId);
+	}
+	
+	@Override
+	public EorEmployeeDeduction saveOrUpdateEorEmployeeDeduction(EorEmployeeDeduction eorEmployeeDeduction) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeDeduction");
+		eorEmployeeDeduction = entityManager.merge(eorEmployeeDeduction);
+		return eorEmployeeDeduction;
+	}
+	
+	@Override
+	public List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDirectDepositListByEorEmployeeId");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDirectDepositListByEorEmployeeId", eorEmployeeId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -222,5 +244,5 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+
 }

@@ -216,5 +216,96 @@
 		ORDER      BY
 		  t2.client_name ASC;
     </select>
+    
+    <select id="getEorEmployeeDeductionByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeDeductionDto">
+    	SELECT    cl.client_name AS clientName,
+		          t1.eor_employee_deduction_id AS eorEmployeeDeductionId,
+		          t1.eor_employee_id AS eorEmployeeId,
+		          t1.deduction_type_id AS deductionTypeId,
+		          t1.description AS description,
+		          t1.union_local_id AS unionLocalId,
+		          t1.is_billable_deduction AS isBillableDeduction,
+		          t1.client_id AS clientId,
+		          t1.tk1_val AS tk1Value,
+		          t1.tk2_val AS tk2Value,
+		          t1.tk3_val AS tk3Value,
+		          t1.tk4_val AS tk4Value,
+		          t1.tk5_val AS tk5Value,
+		          t1.tk6_val AS tk6Value,
+		          t1.tk7_val AS tk7Value,
+		          t1.tk8_val AS tk8Value,
+		          t1.tk9_val AS tk9Value,
+		          t1.tk10_val AS tk10Value,
+		          t1.calc_by AS calculateBy,
+		          t1.calc_on AS calculateOn,
+		          t1.calc_rate AS calculateRate,
+		          t1.pay_cycle AS payCycle,
+		          t1.cap_lifetime_amt AS capLifetimeAmount,
+		          t1.cap_ytd_amt AS capYtdAmount,
+		          t1.cap_work_period_amt AS capWorkPeriodAmount,
+		          t1.cap_month_amt AS capMonthAmount,
+		          t1.cap_check_amt AS capCheckAmount,
+		          t1.pr_vendor_id AS vendorId,
+		          t1.bank_route AS bankRoute,
+		          t1.net_check_min AS netCheckMinimum,
+		          t1.inactive_reason AS inActiveReason,
+		          t1.priority AS priority,
+		          CONVERT(DATE, t1.effective_date) AS effectiveDate,
+		          t1.cap_ytd_catchup_amt AS capYtdCatchupAmount,
+		          t1.is_zero_net AS isZeroNet,
+		          t1.emp_match_pct AS employeeMatchPercent,
+		          t1.emp_match_amt AS employeeMatchAmount,
+		          t1.is_active AS isActive,
+		          t1.is_deleted AS deleted,
+		          t1.update_count AS updateCount,
+		          t1.updated_on AS updateDatetime,
+		          t1.updated_by AS updateUser,
+		          COALESCE(t2.am_vendor_no, '') AS vendorNumber,
+		          COALESCE(t2.vendor_name, '') AS vendorName,
+		          COALESCE(t2.addr_line_1, '') AS address1,
+		          COALESCE(t2.city, '') AS city,
+		          COALESCE(t2.state, '') AS state,
+		          COALESCE(t2.zip, '') AS zip,
+		          COALESCE(t2.country, '') AS country,
+		          COALESCE(t4.deduction_type, '') AS deductionType,
+		          COALESCE(t1.description, t4.description, '') AS deductionDescription,
+		          t3.user_id AS userId,
+		          t5.contract_id AS contractId
+		FROM      Capspay.Eo_Eor_Employee_Deduction t1
+		LEFT JOIN Capspay.Pr_Vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id
+		LEFT JOIN Capspay.Sys_Security_User t3 ON t3.security_user_id = t1.updated_by
+		LEFT JOIN Capspay.Pr_Deduction_Type t4 ON t4.deduction_type_id = t1.deduction_type_id
+		LEFT JOIN Capspay.Hg_Union_Contract t5 ON t5.union_contract_id = t1.union_contract_id
+		LEFT JOIN Capspay.Cl_Client cl ON cl.client_id = t1.client_id
+		WHERE     t1.is_deleted = 0
+		          AND t1.eor_employee_id = #{eorEmployeeId}
+		ORDER     BY
+		  t1.priority,
+		  t1.effective_date ASC;
+    </select>
+    
+    <select id="getEorEmployeeDirectDepositListByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
+		SELECT  ePay.eor_employee_payment_id AS eorEmployeePaymentId,
+		        ePay.eor_employee_id AS eorEmployeeId,
+		        ePay.bank_name AS bankName,
+		        ePay.bank_route AS bankRoute,
+		        ePay.acct_type AS accountType,
+		        ePay.bank_acct AS bankAccount,
+		        ePay.limit_amount AS limitAmount,
+		        ePay.prenote_status AS preNoteStatus,
+		        ePay.prenote_status_date AS preNoteStatusDate,
+		        ePay.sequence AS sequence,
+		        ePay.update_count AS updateCount,
+		        ePay.updated_on AS updateDatetime,
+				ePay.created_on AS createDatetime,
+		        ePay.updated_by AS updateUser,
+		        sysUser.user_id AS userId,
+		        ePay.is_paperless_check_stub AS isPaperlessCheckStub
+		FROM    CapsPay.eo_eor_employee_payment ePay
+		        LEFT JOIN CapsPay.sys_security_user sysUser ON ePay.updated_by = sysUser.security_user_id
+		WHERE   ePay.is_deleted = 0
+		        AND ePay.eor_employee_id = #{eorEmployeeId}
+		ORDER BY ePay.sequence ASC;          
+    </select>
 </mapper>
 

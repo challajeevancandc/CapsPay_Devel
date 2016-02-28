@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.dto.combo.ClientTKComboDto;
 
 public interface ClientService {
 
@@ -21,4 +22,6 @@ public interface ClientService {
 	List<ClientComboDto> getClientItemSelectorList(Integer eorId) throws Exception;
 	
 	List<ClientComboDto> getClientParentList(final Integer eorId) throws Exception;
+	
+	List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName) throws Exception;
 }

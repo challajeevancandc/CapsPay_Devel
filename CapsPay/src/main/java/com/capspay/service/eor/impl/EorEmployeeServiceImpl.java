@@ -17,10 +17,13 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.EorEmployeeDeductionDto;
+import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeData;
+import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
@@ -117,17 +120,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 	
-	@Override
-	public List<EorEmployeeClientDto> getEorEmployeeClientByEorEmployeeId(Integer eorEmployeeId) throws Exception {
-		logger.info("EorEmployeeServiceImpl -> getEorEmployeeClientByEorEmployeeId");
-		try {
-			return eorEmployeeDao.getEorEmployeeClientByEorEmployeeId(eorEmployeeId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
 	@Override
 	public EorEmployeeDataDto saveOrUpdateEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeData");
@@ -429,9 +421,73 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<EorEmployeeClientDto> getEorEmployeeClientByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeClientByEorEmployeeId");
+		try {
+			return eorEmployeeDao.getEorEmployeeClientByEorEmployeeId(eorEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<EorEmployeeDeductionDto> getEorEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeDeductionByEorEmployeeId");
+		try {
+			return eorEmployeeDao.getEorEmployeeDeductionByEorEmployeeId(eorEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@Override
+	public EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeDeduction");
+		try {
+			EorEmployeeDeduction eorEmployeeDeduction = new EorEmployeeDeduction();
+			// check for Concurrency Control
+			if (eorEmployeeDeductionDto.getEorEmployeeDeductionId() != null && eorEmployeeDeductionDto.getEorEmployeeDeductionId() > 0) {
+				eorEmployeeDeduction = getEntityById(EorEmployeeDeduction.class, eorEmployeeDeductionDto.getEorEmployeeDeductionId());
+				checkConcurrencyControl(eorEmployeeDeduction.getUpdateCount(), eorEmployeeDeductionDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(eorEmployeeDeductionDto, eorEmployeeDeduction);
+			if (eorEmployeeDeduction.getEorEmployeeDeductionId() == null || eorEmployeeDeduction.getEorEmployeeDeductionId() <= 0) {
+				eorEmployeeDeduction.setEorEmployeeDeductionId(null);
+				eorEmployeeDeduction.setUpdateCount(0);
+				eorEmployeeDeduction.setDeleted(0);
+				eorEmployeeDeduction.setCreateDatetime(new Date());
+			} else {
+				eorEmployeeDeduction.setUpdateCount(eorEmployeeDeductionDto.getUpdateCount() + 1);
+			}
+			eorEmployeeDeduction.setUpdateDatetime(new Date());
+			eorEmployeeDeduction = this.eorEmployeeDao.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeduction);
+			BeanUtils.copyProperties(eorEmployeeDeduction, eorEmployeeDeductionDto);
+
+			return eorEmployeeDeductionDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeDirectDepositListByEorEmployeeId");
+		try {
+			return this.eorEmployeeDao.getEorEmployeeDirectDepositListByEorEmployeeId(eorEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
     public void setEorEmployeeDao(EorEmployeeDao eorEmployeeDao) {
 		this.eorEmployeeDao = eorEmployeeDao;
 	}
+
 
 }

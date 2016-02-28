@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 	items : [ {
 		xtype : 'form',
 		border : false,
-		reference : 'eorEmployeeDirectDepositForm',
+		// reference : 'eorEmployeeDirectDepositForm',
 		bodyPadding : 5,
 		margin : '5 0 0 0',
 		defaults : {
@@ -45,7 +45,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 			name : 'directDeposit'
 		}, {
 			xtype : 'grid',
-//			margin : '5 0 0 0',
+			reference : 'eorEmployeeDeductionGrid',
+			modelName : 'CapsPay.model.eor.EorEmployeeDirectDeposit',
+			// margin : '5 0 0 0',
 			// width : '85%',
 			height : 150,
 			border : true,
@@ -82,173 +84,174 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				minWidth : 120
 			} ],
 			bind : {
-				store : '{directDepositList}'
+				store : '{eorEmployeeDirectDepositListTab}'
 			},
 			flex : 1,
 			split : true
-		}, 
-		{
-			xtype : 'fieldcontainer',
-			margin : '5 0 0 0',
-			layout : {
-				type : 'hbox',
-				pack:'center'
-			},
+		}, {
+			xtype : 'form',
+			border : false,
+			reference : 'eorEmployeeDirectDepositForm',
+			// url : 'eorEmployeeController/saveOrUpdateEorEmployeeDeduction',
 			items : [ {
-				xtype : 'button',
-				text : 'Add / Update',
-				handler : 'onAddUpdateBtnClick'//onSaveBtnClick
-			}, {
-				xtype : 'button',
-				text : 'Clear',
-				margin : '0 0 0 10',
-				handler : 'onClearBtnClick'
-			},{
-				xtype : 'button',
-				text : 'Delete',
-				margin : '0 0 0 10',
-				handler : 'onDeleteBtnClick'
-			} ]
-		},
-		{
-			xtype : 'customtextfield',
-			fieldLabel : 'Order of Payment',
-//			margin : '5 0 0 0',
-			anchor : '40%',
-			maxWidth:300,
-			name : 'orderofPayment'
-		},
-		{
-			xtype : 'customtextfield',
-			fieldLabel : 'Bank Name',
-//			margin : '5 0 0 0',
-			anchor : '40%',
-			maxWidth:300,
-			name : 'bankName'
-		},
-		{
-			xtype : 'customtextfield',
-			fieldLabel : 'Bank Route',
-//			margin : '5 0 0 0',
-			anchor : '40%',
-			maxWidth:300,
-			name : 'bankRoute'
-		},
-		{
-			xtype : 'fieldcontainer',
-			anchor : '100%',
-			layout : {
-				type : 'hbox',
-				pack:'start'
-			},
-			items : [{
 				xtype : 'fieldcontainer',
-				anchor : '100%',
+				margin : '5 0 0 0',
 				layout : {
-					type : 'vbox',
-					pack:'start'
+					type : 'hbox',
+					pack : 'center'
 				},
-				defaults : {
-					labelWidth : 120,
-					labelSeparator : ''
-				},
-				items : [{
-					xtype : 'customtextfield',
-					fieldLabel : 'Bank Amount',
-//					margin : '5 0 0 0',
-					anchor : '40%',
-					maxWidth:300,
-					name : 'bankAmount'
-				},{
-					xtype : 'customtextfield',
-					fieldLabel : 'Limit Amount',
-//					margin : '5 0 0 0',
-					anchor : '40%',
-					maxWidth:300,
-					name : 'limitAmount'
-				}]
-			},{
-				xtype : 'fieldcontainer',
-				anchor : '100%',
-				layout : {
-					type : 'vbox',
-					pack:'start'
-				},
-				defaults : {
-					labelWidth : 100,
-					labelSeparator : ''
-				},
-				items : [{
-					xtype : 'combo',
-					selectOnFocus : true,
-					fieldLabel : 'Account Type',
-					valueField : 'accType',
-					displayField : 'accTypeDesc',
-					queryMode : 'local',
-					forceSelection : true,
-					anchor : '30%',
-					maxWidth:300,
+				items : [ {
+					xtype : 'button',
+					text : 'Add / Update',
+					handler : 'onAddUpdateBtnClick'// onSaveBtnClick
+				}, {
+					xtype : 'button',
+					text : 'Clear',
 					margin : '0 0 0 10',
-					bind : {
-						store : '{accountTypeList}'
+					handler : 'onClearBtnClick'
+				}, {
+					xtype : 'button',
+					text : 'Delete',
+					margin : '0 0 0 10',
+					handler : 'onDeleteBtnClick'
+				} ]
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'Order of Payment',
+				// margin : '5 0 0 0',
+				anchor : '40%',
+				maxWidth : 300,
+				name : 'orderofPayment'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'Bank Name',
+				// margin : '5 0 0 0',
+				anchor : '40%',
+				maxWidth : 300,
+				name : 'bankName'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'Bank Route',
+				// margin : '5 0 0 0',
+				anchor : '40%',
+				maxWidth : 300,
+				name : 'bankRoute'
+			}, {
+				xtype : 'fieldcontainer',
+				anchor : '100%',
+				layout : {
+					type : 'hbox',
+					pack : 'start'
+				},
+				items : [ {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
 					},
-					name : 'accountType'
-				},{
-					xtype : 'displayfield',
-					fieldLabel : 'Prenote Status',
-					anchor : '30%',
-					maxWidth:300,
-					margin : '5 0 0 10',
-					name : 'prenoteStatus'
-				}]
-			},{
-				xtype : 'fieldcontainer',
-				anchor : '100%',
-				layout : {
-					type : 'vbox',
-					pack:'start'
-				},
-				defaults : {
-					labelWidth : 150,
-					labelSeparator : ''
-				},
-				items : [{
-					xtype : 'checkbox',
-					fieldLabel : 'Is Paperless Check Stub',
-					inputValue : 1,
-					uncheckedValue : 0,
-					margin : '0 0 0 10',
-					name : 'isPaperlessCheckStub'
-				},{
-					xtype : 'displayfield',
-					fieldLabel : 'Prenote Status Date',
-					anchor : '30%',
-					maxWidth:300,
-					margin : '5 0 0 10',
-					name : 'prenoteStatusDate'
-				}]
-			}]
-		},
-		{
-			xtype : 'container',
-			layout : 'hbox',
-			padding : '5 5 0 0',
-			// anchor : '80%',
-			items : [ {
-				xtype : 'displayfield',
-				fieldLabel : 'Updated Userid',
-				name : 'updateUser'
+					defaults : {
+						labelWidth : 120,
+						labelSeparator : ''
+					},
+					items : [ {
+						xtype : 'customtextfield',
+						fieldLabel : 'Bank Amount',
+						// margin : '5 0 0 0',
+						anchor : '40%',
+						maxWidth : 300,
+						name : 'bankAmount'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Limit Amount',
+						// margin : '5 0 0 0',
+						anchor : '40%',
+						maxWidth : 300,
+						name : 'limitAmount'
+					} ]
+				}, {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 100,
+						labelSeparator : ''
+					},
+					items : [ {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Account Type',
+						valueField : 'accType',
+						displayField : 'accTypeDesc',
+						queryMode : 'local',
+						forceSelection : true,
+						anchor : '30%',
+						maxWidth : 300,
+						margin : '0 0 0 10',
+						bind : {
+							store : '{accountTypeList}'
+						},
+						name : 'accountType'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Prenote Status',
+						anchor : '30%',
+						maxWidth : 300,
+						margin : '5 0 0 10',
+						name : 'prenoteStatus'
+					} ]
+				}, {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 150,
+						labelSeparator : ''
+					},
+					items : [ {
+						xtype : 'checkbox',
+						fieldLabel : 'Is Paperless Check Stub',
+						inputValue : 1,
+						uncheckedValue : 0,
+						margin : '0 0 0 10',
+						name : 'isPaperlessCheckStub'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Prenote Status Date',
+						anchor : '30%',
+						maxWidth : 300,
+						margin : '5 0 0 10',
+						name : 'prenoteStatusDate'
+					} ]
+				} ]
 			}, {
-				xtype : 'tbspacer',
-				width : 90
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Update Date',
-				name : 'updateDatetime'
+				xtype : 'container',
+				layout : 'hbox',
+				padding : '5 5 0 0',
+				// anchor : '80%',
+				items : [ {
+					xtype : 'displayfield',
+					fieldLabel : 'Updated Userid',
+					name : 'updateUser'
+				}, {
+					xtype : 'tbspacer',
+					width : 90
+				}, {
+					xtype : 'displayfield',
+					fieldLabel : 'Update Date',
+					name : 'updateDatetime'
+				} ]
 			} ]
-		},
-		{
+		}, {
 			xtype : 'grid',
+			reference : 'eorEmployeeDeductionNoteGrid',
+			modelName : 'CapsPay.model.common.Notes',
 			margin : '10 0 0 0',
 			// width : '85%',
 			height : 100,
@@ -256,77 +259,94 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 			autoScroll : true,
 			columns : [ {
 				text : 'Comment',
-				dataIndex : 'comment',
+				dataIndex : 'note',
 				flex : 1,
 				minWidth : 350
 			}, {
 				text : 'By',
-				dataIndex : 'by',
+				dataIndex : 'userId',
 				// flex : 1,
 				minWidth : 120
 			}, {
 				text : 'Date',
-				dataIndex : 'date',
+				dataIndex : 'updateDatetime',
 				// flex : 1,
 				minWidth : 120
 			} ],
 			bind : {
-				store : '{commentDirectDepositList}'
+				store : '{eorEmployeeDirectDepositNoteList}'
 			},
 			flex : 1,
-			split : true
-		},
-		{
-			xtype : 'fieldcontainer',
-			margin : '5 0 0 0',
-			layout : {
-				type : 'hbox',
-				pack:'center'
-			},
+			split : true,
+			listeners : {
+				itemclick : 'onEorEmployeeDirectDepositNoteSelection'
+			}
+		}, {
+			xtype : 'form',
+			border : false,
+			reference : 'eorEmployeeDirectDepositNoteForm',
+			// url : 'noteController/saveOrUpdateNote',
 			items : [ {
-				xtype : 'button',
-				text : 'Add / Update',
-				handler : 'onAddUpdateBtnClick'//onSaveBtnClick
+				xtype : 'fieldcontainer',
+				margin : '5 0 0 0',
+				layout : {
+					type : 'hbox',
+					pack : 'center'
+				},
+				items : [ {
+					xtype : 'button',
+					text : 'Add / Update',
+					handler : 'onAddUpdateEorEmployeeDirectDepositNoteBtnClick'// onSaveBtnClick
+				}, {
+					xtype : 'button',
+					text : 'Clear',
+					margin : '0 0 0 10',
+					handler : 'onClearEorEmployeeDirectDepositNoteBtnClick'
+				}, {
+					xtype : 'button',
+					text : 'Delete',
+					margin : '0 0 0 10',
+					disabled : true,
+					reference : 'deleteEorEmployeeDirectDepositNote',
+					handler : 'onDeleteEorEmployeeDirectDepositNoteBtnClick'
+				} ]
 			}, {
-				xtype : 'button',
-				text : 'Clear',
-				margin : '0 0 0 10',
-				handler : 'onClearBtnClick'
-			},{
-				xtype : 'button',
-				text : 'Delete',
-				margin : '0 0 0 10',
-				handler : 'onDeleteBtnClick'
+				xtype : 'hiddenfield',
+				fieldLabel : 'Note Id',
+				name : 'textId',
+				width : '80%'
+			}, {
+				xtype : 'hiddenfield',
+				fieldLabel : 'Update Count',
+				name : 'updateCount',
+				width : '80%'
+			}, {
+				xtype : 'customtextarea',
+				fieldLabel : 'Note',
+				labelAlign : 'top',
+				// margin : '5 0 0 0',
+				// width : '100%',
+				height : '20',
+				name : 'note'
+			}, {
+				xtype : 'container',
+				layout : 'hbox',
+				padding : '5 5 0 0',
+				// anchor : '80%',
+				items : [ {
+					xtype : 'displayfield',
+					fieldLabel : 'Updated Userid',
+					name : 'userId'
+				}, {
+					xtype : 'tbspacer',
+					width : 90
+				}, {
+					xtype : 'displayfield',
+					fieldLabel : 'Update Date',
+					name : 'updateDatetime'
+				} ]
 			} ]
-		},
-		{
-			xtype : 'customtextarea',
-			fieldLabel : 'Note',
-			labelAlign : 'top',
-//			margin : '5 0 0 0',
-//			width : '100%',
-			height : '20',
-			name : 'note'
-		},
-		{
-			xtype : 'container',
-			layout : 'hbox',
-			padding : '5 5 0 0',
-			// anchor : '80%',
-			items : [ {
-				xtype : 'displayfield',
-				fieldLabel : 'Updated Userid',
-				name : 'updateUser'
-			}, {
-				xtype : 'tbspacer',
-				width : 90
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Update Date',
-				name : 'updateDatetime'
-			} ]
-		}
-		]
+		} ]
 	}
 
 	]

@@ -16,6 +16,8 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.EorEmployeeDeductionDto;
+import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.service.eor.EorEmployeeService;
@@ -128,6 +130,42 @@ public class EorEmployeeController extends ErrorHandlingController {
 		try {
 			List<EorEmployeeClientDto> eorEmployeeClientList = eorEmployeeService.getEorEmployeeClientByEorEmployeeId(eorEmployeeId);
 			return eorEmployeeClientList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeDeductionByEorEmployeeId", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeDeductionDto> getEorEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeDeductionByEorEmployeeId");
+		try {
+			List<EorEmployeeDeductionDto> eorEmployeeDeductionList = eorEmployeeService.getEorEmployeeDeductionByEorEmployeeId(eorEmployeeId);
+			return eorEmployeeDeductionList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDeduction");
+			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
+			return eorEmployeeDeductionDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeDirectDepositListByEorEmployeeId", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeDirectDepositListByEorEmployeeId");
+		try {
+			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositList = eorEmployeeService.getEorEmployeeDirectDepositListByEorEmployeeId(eorEmployeeId);
+			return eorEmployeeDirectDepositList;
 		} catch (Exception e) {
 			throw e;
 		}

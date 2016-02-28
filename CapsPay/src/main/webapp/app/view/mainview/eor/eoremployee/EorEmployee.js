@@ -211,14 +211,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			title : 'Garnishments'
 		}, {
 			xtype : 'eoremployee-deductions',
+			reference : 'deductionsTab',
 			title : 'Deductions'
 		}, {
 			xtype : 'eoremployee-directdeposit',
+			reference : 'directDepositTab',
 			title : 'Direct Deposit'
 		}, {
 			xtype : 'eoremployee-clients',
 			title : 'Clients'
-		} ]
+		} ],
+		listeners : {
+			tabchange : 'onTabChange'
+		}
 	}
 
 	],
