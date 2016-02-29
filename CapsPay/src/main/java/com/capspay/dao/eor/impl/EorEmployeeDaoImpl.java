@@ -24,6 +24,7 @@ import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
+import com.capspay.model.eor.EorEmployeeDirectDeposit;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
@@ -235,6 +236,23 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	public List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDirectDepositListByEorEmployeeId");
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDirectDepositListByEorEmployeeId", eorEmployeeId);
+	}
+	
+	@Override
+	public EorEmployeeDirectDeposit saveOrUpdateEorEmployeeDirectDeposit(EorEmployeeDirectDeposit eorEmployeeDirectDeposit) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeDirectDeposit");
+		eorEmployeeDirectDeposit = entityManager.merge(eorEmployeeDirectDeposit);
+		return eorEmployeeDirectDeposit;
+	}
+	
+	@Override
+	public void updateEorEmployeeDirectDepositFlag(Integer eorEmployeeId, Integer isDirectDeposit, Integer updateUser) {
+		logger.info("EorEmployeeDaoImpl -> updateEorEmployeeDirectDepositFlag");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("isDirectDeposit", isDirectDeposit);
+		params.put("updateUser", updateUser);
+		sessionTemplate.selectOne("eorEmployeeSqlMap.updateEorEmployeeDirectDepositFlag", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

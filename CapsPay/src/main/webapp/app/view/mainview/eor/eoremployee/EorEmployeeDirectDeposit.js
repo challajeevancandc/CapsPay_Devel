@@ -42,10 +42,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 			anchor : '40%',
 			maxWidth : 300,
 			margin : '5 0 0 0',
-			name : 'directDeposit'
+			checked : true,
+			reference : 'isDirectDepositCb',
+			name : 'isDirectDeposit'
 		}, {
 			xtype : 'grid',
-			reference : 'eorEmployeeDeductionGrid',
+			reference : 'eorEmployeeDirectDepositGrid',
 			modelName : 'CapsPay.model.eor.EorEmployeeDirectDeposit',
 			// margin : '5 0 0 0',
 			// width : '85%',
@@ -54,7 +56,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 			autoScroll : true,
 			columns : [ {
 				text : 'Order of Payment',
-				dataIndex : 'orderofPayment',
+				dataIndex : 'sequence',
 				// flex : 1,
 				minWidth : 130
 			}, {
@@ -86,13 +88,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 			bind : {
 				store : '{eorEmployeeDirectDepositListTab}'
 			},
+			listeners : {
+				itemclick : 'onEorEmployeeDirectDepositGridSelection'
+			},
 			flex : 1,
 			split : true
 		}, {
 			xtype : 'form',
 			border : false,
 			reference : 'eorEmployeeDirectDepositForm',
-			// url : 'eorEmployeeController/saveOrUpdateEorEmployeeDeduction',
+			url : 'eorEmployeeController/saveOrUpdateEorEmployeeDirectDeposit',
 			items : [ {
 				xtype : 'fieldcontainer',
 				margin : '5 0 0 0',
@@ -103,38 +108,59 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				items : [ {
 					xtype : 'button',
 					text : 'Add / Update',
-					handler : 'onAddUpdateBtnClick'// onSaveBtnClick
+					handler : 'onAddUpdateEorEmployeeDirectDepositBtnClick'// onSaveBtnClick
 				}, {
 					xtype : 'button',
 					text : 'Clear',
 					margin : '0 0 0 10',
-					handler : 'onClearBtnClick'
+					handler : 'onClearEorEmployeeDirectDepositBtnClick'
 				}, {
 					xtype : 'button',
 					text : 'Delete',
 					margin : '0 0 0 10',
-					handler : 'onDeleteBtnClick'
+					reference : 'deleteEorEmployeeDirectDeposit',
+					handler : 'onDeleteEorEmployeeDirectDepositBtnClick'
 				} ]
+			},{
+				xtype : 'customtextfield',
+				fieldLabel : 'eorEmployeePayment Id',
+				hidden : true,
+				reference : 'eorEmployeePaymentId',
+				name : 'eorEmployeePaymentId',
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'UpdateCount',
+				hidden : true,
+				name : 'updateCount',
+				anchor : '70%'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Order of Payment',
-				// margin : '5 0 0 0',
-				anchor : '40%',
-				maxWidth : 300,
-				name : 'orderofPayment'
+				labelWidth : 120,
+				maxWidth : 290,
+				minValue : 1,
+				maxValue : 10,
+				value : 1,
+				reference : 'sequence',
+				name : 'sequence'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Bank Name',
-				// margin : '5 0 0 0',
-				anchor : '40%',
-				maxWidth : 300,
+				labelWidth : 120,
+				maxWidth : 290,
+				maxLength : 45,
+				allowBlank : false,
+				reference : 'bankNameDD',
 				name : 'bankName'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Bank Route',
-				// margin : '5 0 0 0',
-				anchor : '40%',
-				maxWidth : 300,
+				labelWidth : 120,
+				maxWidth : 290,
+				maxLength : 9,
+				allowBlank : false,
+				reference : 'bankRouteDD',
 				name : 'bankRoute'
 			}, {
 				xtype : 'fieldcontainer',
@@ -156,17 +182,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					},
 					items : [ {
 						xtype : 'customtextfield',
-						fieldLabel : 'Bank Amount',
-						// margin : '5 0 0 0',
+						fieldLabel : 'Bank Account',
 						anchor : '40%',
 						maxWidth : 300,
-						name : 'bankAmount'
+						maxLength : 20,
+						allowBlank : false,
+						name : 'bankAccount'
 					}, {
-						xtype : 'customtextfield',
+						xtype : 'customnumberfield',
 						fieldLabel : 'Limit Amount',
-						// margin : '5 0 0 0',
 						anchor : '40%',
 						maxWidth : 300,
+						reference : 'limitAmount',
 						name : 'limitAmount'
 					} ]
 				}, {
@@ -201,7 +228,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 						anchor : '30%',
 						maxWidth : 300,
 						margin : '5 0 0 10',
-						name : 'prenoteStatus'
+						name : 'preNoteStatus'
 					} ]
 				}, {
 					xtype : 'fieldcontainer',
@@ -216,7 +243,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					},
 					items : [ {
 						xtype : 'checkbox',
-						fieldLabel : 'Is Paperless Check Stub',
+						fieldLabel : 'Paperless Check Stub',
 						inputValue : 1,
 						uncheckedValue : 0,
 						margin : '0 0 0 10',
@@ -227,7 +254,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 						anchor : '30%',
 						maxWidth : 300,
 						margin : '5 0 0 10',
-						name : 'prenoteStatusDate'
+						name : 'preNoteStatusDate'
 					} ]
 				} ]
 			}, {
@@ -238,7 +265,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				items : [ {
 					xtype : 'displayfield',
 					fieldLabel : 'Updated Userid',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'tbspacer',
 					width : 90
@@ -250,7 +277,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 			} ]
 		}, {
 			xtype : 'grid',
-			reference : 'eorEmployeeDeductionNoteGrid',
+			reference : 'eorEmployeeDirectDepositNoteGrid',
 			modelName : 'CapsPay.model.common.Notes',
 			margin : '10 0 0 0',
 			// width : '85%',
@@ -285,7 +312,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 			xtype : 'form',
 			border : false,
 			reference : 'eorEmployeeDirectDepositNoteForm',
-			// url : 'noteController/saveOrUpdateNote',
+			url : 'noteController/saveOrUpdateNote',
 			items : [ {
 				xtype : 'fieldcontainer',
 				margin : '5 0 0 0',
@@ -325,7 +352,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				fieldLabel : 'Note',
 				labelAlign : 'top',
 				// margin : '5 0 0 0',
-				// width : '100%',
+				width : '60%',
 				height : '20',
 				name : 'note'
 			}, {

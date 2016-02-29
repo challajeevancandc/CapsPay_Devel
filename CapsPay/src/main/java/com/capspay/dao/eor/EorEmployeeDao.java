@@ -12,6 +12,7 @@ import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
+import com.capspay.model.eor.EorEmployeeDirectDeposit;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
@@ -66,4 +67,8 @@ public interface EorEmployeeDao {
 	EorEmployeeDeduction saveOrUpdateEorEmployeeDeduction(EorEmployeeDeduction eorEmployeeDeduction);
 	
 	List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId);
+	
+	EorEmployeeDirectDeposit saveOrUpdateEorEmployeeDirectDeposit(EorEmployeeDirectDeposit eorEmployeeDirectDeposit);
+	
+	void updateEorEmployeeDirectDepositFlag(Integer eorEmployeeId, Integer isDirectDeposit, Integer updateUser);
 }

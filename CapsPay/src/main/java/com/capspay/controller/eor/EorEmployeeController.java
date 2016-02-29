@@ -171,6 +171,18 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	EorEmployeeDirectDepositDto saveOrUpdateEorEmployeeDirectDeposit(@RequestBody EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDirectDeposit");
+			eorEmployeeDirectDepositDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
+			return eorEmployeeDirectDepositDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	public void setEorEmployeeService(EorEmployeeService eorEmployeeService) {
 		this.eorEmployeeService = eorEmployeeService;
 	}

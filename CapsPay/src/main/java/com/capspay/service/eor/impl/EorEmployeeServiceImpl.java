@@ -24,6 +24,7 @@ import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
+import com.capspay.model.eor.EorEmployeeDirectDeposit;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
@@ -77,16 +78,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeSearchByParams");
 		try {
 			if ((sortColumn == null) || (sortColumn.length() < 1)) {
-				sortColumn = "Last_Name ";
+				sortColumn = "lastName ";
 			}
 			if ((sortDirection == null) || (sortDirection.length() < 1)) {
 				sortDirection = "ASC";
 			}
 			String sortParams = null;
 			if ("lastName".equalsIgnoreCase(sortColumn)) {
-				sortParams = "last_name " + sortDirection;
+				sortParams = "lastName " + sortDirection;
 			} else if ("firstName".equalsIgnoreCase(sortColumn)) {
-				sortParams = "first_name " + sortDirection;
+				sortParams = "firstName " + sortDirection;
 			} else if ("ssn".equalsIgnoreCase(sortColumn)) {
 				sortParams = "ssn " + sortDirection;
 			}
@@ -485,6 +486,43 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
+	@Override
+	public EorEmployeeDirectDepositDto saveOrUpdateEorEmployeeDirectDeposit(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeDirectDeposit");
+		try {
+			EorEmployeeDirectDeposit eorEmployeeDirectDeposit = new EorEmployeeDirectDeposit();
+			// check for Concurrency Control
+			if (eorEmployeeDirectDepositDto.getEorEmployeePaymentId() != null && eorEmployeeDirectDepositDto.getEorEmployeePaymentId() > 0) {
+				eorEmployeeDirectDeposit = getEntityById(EorEmployeeDirectDeposit.class, eorEmployeeDirectDepositDto.getEorEmployeePaymentId());
+				checkConcurrencyControl(eorEmployeeDirectDeposit.getUpdateCount(), eorEmployeeDirectDepositDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(eorEmployeeDirectDepositDto, eorEmployeeDirectDeposit);
+			if (eorEmployeeDirectDeposit.getEorEmployeePaymentId() == null || eorEmployeeDirectDeposit.getEorEmployeePaymentId() <= 0) {
+				eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
+				eorEmployeeDirectDeposit.setUpdateCount(0);
+				eorEmployeeDirectDeposit.setDeleted(0);
+				eorEmployeeDirectDeposit.setCreateDatetime(new Date());
+				eorEmployeeDirectDeposit.setUpdateDatetime(new Date());
+				eorEmployeeDirectDeposit = this.eorEmployeeDao.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDeposit);
+				if (eorEmployeeDirectDepositDto.getIsDirectDeposit() != null) {
+					this.eorEmployeeDao.updateEorEmployeeDirectDepositFlag(eorEmployeeDirectDeposit.getEorEmployeeId(), eorEmployeeDirectDepositDto.getIsDirectDeposit(), eorEmployeeDirectDepositDto.getUpdateUser());
+				}
+			} else {
+				eorEmployeeDirectDeposit.setUpdateCount(eorEmployeeDirectDepositDto.getUpdateCount() + 1);
+				eorEmployeeDirectDeposit.setUpdateDatetime(new Date());
+				eorEmployeeDirectDeposit = this.eorEmployeeDao.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDeposit);
+				if (eorEmployeeDirectDepositDto.getIsDirectDeposit() != null) {
+					this.eorEmployeeDao.updateEorEmployeeDirectDepositFlag(eorEmployeeDirectDeposit.getEorEmployeeId(), eorEmployeeDirectDepositDto.getIsDirectDeposit(), eorEmployeeDirectDepositDto.getUpdateUser());
+				}
+			}
+			BeanUtils.copyProperties(eorEmployeeDirectDeposit, eorEmployeeDirectDepositDto);
+			return eorEmployeeDirectDepositDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
     public void setEorEmployeeDao(EorEmployeeDao eorEmployeeDao) {
 		this.eorEmployeeDao = eorEmployeeDao;
 	}

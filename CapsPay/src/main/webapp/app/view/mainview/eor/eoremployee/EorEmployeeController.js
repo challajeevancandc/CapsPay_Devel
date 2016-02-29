@@ -1412,7 +1412,134 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			eorEmployeeDirectDepositStore.load();
 		}
 	},
+	onEorEmployeeDirectDepositGridSelection : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);			
+			me.lookupReference('deleteEorEmployeeDirectDeposit').setDisabled(false);
+		}
+	},
+	onAddUpdateEorEmployeeDirectDepositBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
+		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
+		formFieldValues.isDirectDeposit = me.lookupReference('isDirectDepositCb').getValue() ? 1 : 0;
+		if (me.currentForm.isValid() && me.isDDValid() && me.isDirectDepositValidContent(formFieldValues)) {
+			// update the record
+			if (formFieldValues.eorEmployeePaymentId != null && formFieldValues.eorEmployeePaymentId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+			}
+			me.lookupReference('deleteEorEmployeeDirectDeposit').setDisabled(true);
+		}
+	},
 	
+	onClearEorEmployeeDirectDepositBtnClick : function() {
+		var me = this;
+		me.lookupReference('eorEmployeeDirectDepositForm').reset();
+	},
+	
+	onDeleteEorEmployeeDirectDepositBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
+		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		selectedRecord.createDatetime = null;
+		var gridListStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
+		var recordCount = gridListStore.getCount();
+		if (me.lookupReference('isDirectDepositCb').getValue() && recordCount == 1) {
+			Helper.showMessage('Error', "If Direct Deposit is checked there must be at least one payment listed. Uncheck Direct Deposit then delete the payment row.", null, Ext.MessageBox.INFO);
+			return;
+		} else {
+			me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+		}
+	},
+	
+	isDDValid : function() {
+		var me = this;
+		var strBankRoute = me.lookupReference('bankRouteDD').getValue();
+		if (strBankRoute.startsWith("4") || strBankRoute.startsWith("5") || strBankRoute.startsWith("9")) {
+			Helper.showMessage('Payment Alert', "Invalid bank routing number. Please verify.", null, Ext.MessageBox.INFO);
+			me.lookupReference('bankRouteDD').focus();
+			return false;
+		}
+		var bankRouting2Digit = strBankRoute.substring(0,2);
+		
+		var bankRouteCheckSum = 3 * ((""+strBankRoute.charAt(0)) + (""+strBankRoute.charAt(3)) + (""+strBankRoute.charAt(6))) 
+		+ 7 * ((""+strBankRoute.charAt(1)) + (""+strBankRoute.charAt(4)) + (""+strBankRoute.charAt(7))) 
+		+ (((""+strBankRoute.charAt(2)) + (""+strBankRoute.charAt(5)) + (""+strBankRoute.charAt(8))));
+		
+		if(bankRouteCheckSum%10 != 0 || 
+				!((bankRouting2Digit >=0 && bankRouting2Digit <=  12 )
+						|| (bankRouting2Digit >= 21 && bankRouting2Digit <=  32)
+						|| (bankRouting2Digit >= 61 && bankRouting2Digit <=  72)
+						|| bankRouting2Digit == 80)) {
+			Helper.showMessage('Payment Alert', "Invalid bank routing number. Please verify.", null, Ext.MessageBox.INFO);
+			me.lookupReference('bankRouteDD').focus();
+			return false;
+		}
+		return true;
+	},
+	isDirectDepositValidContent : function(formFieldValues) {
+		var me = this;
+		if ((formFieldValues.eorEmployeePaymentId == '' || formFieldValues.eorEmployeeId == 0) && me.checkDuplicate(formFieldValues)) {
+			Helper.showMessage('Payment Alert', "An existing Payment with the same Bank Name, Bank Route and Bank Account exists and cannot be duplicated. Please use a different Bank Account.", null, Ext.MessageBox.INFO);
+			me.lookupReference('bankNameDD').focus();
+			return false;
+		}
+		return true;
+	},
+	
+	checkDuplicate : function(formFieldValues) {
+		var me = this;
+		var gridListStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
+		var recordCount = gridListStore.getCount();
+		for(var i = 0; i < recordCount; i++ ) {
+			var record = gridListStore.data.items[i];
+			if ((formFieldValues.bankName == record.get('bankName')) 
+					&& (formFieldValues.bankRoute == record.get('bankRoute'))
+					&& (formFieldValues.bankAccount == record.get('bankAccount'))) {
+//				Helper.showMessage('Error','Only one Main contact type can exist.',null,Ext.MessageBox.ERROR);
+				return true;
+			}
+		}
+		return false;
+	},
+	checkForGreatestLimit : function() {
+		var me = this;
+		var seq = 0;
+		var rows = new Ext.util.HashMap();
+		var gridListStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
+		var recordCount = gridListStore.getCount();
+		for(var i = 0; i < recordCount; i++ ) {
+			var record = gridListStore.data.items[i];
+			if (record.get('eorEmployeePaymentId') == me.lookupReference('eorEmployeePaymentId').getValue()) {
+				continue;
+			}
+			rows.add(record.get('sequence'), record.get('limitAmount'));
+			seq++;
+		}
+		var currentSeq = me.lookupReference('sequence').getValue();
+		if (me.lookupReference('limitAmount').getValue() == '0.00') {
+			me.lookupReference('sequence').setValue(10);
+		}
+		rows.add(me.lookupReference('sequence').getValue(), me.lookupReference('limitAmount').getValue());
+		seq++;
+		if (seq != rows.length) {
+			Helper.showMessage('Payment Alert', "All Payments must have unique sequence numbers and only one may be a value of 0.00.", null, Ext.MessageBox.INFO);
+			me.lookupReference('sequence').setValue(currentSeq);
+			return false;
+		}
+		return true;
+		
+	},
 	//To get note list in DirectDeposit tab
 	loadEorEmployeeDirectDepositNoteTabList : function() {
 		var me = this;
@@ -1422,5 +1549,44 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			'parentTable' : 'EORPY'
 		});
 		EorEmployeeDirectDepositNoteStore.load();
+	},
+	onAddUpdateEorEmployeeDirectDepositNoteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeDirectDepositNoteForm');
+		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositNoteGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
+		formFieldValues.parentTable = 'EORPY';
+		if (me.currentForm.isValid()) {
+			// update the record
+			if (formFieldValues.textId != null && formFieldValues.textId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+			}
+			me.lookupReference('deleteEorEmployeeDirectDepositNote').setDisabled(true);
+		}
+	},
+	onClearEorEmployeeDirectDepositNoteBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('eorEmployeeDirectDepositNoteForm').reset();
+	},
+	onDeleteEorEmployeeDirectDepositNoteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeDirectDepositNoteForm');
+		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositNoteGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	},
+	onEorEmployeeDirectDepositNoteSelection : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			me.currentForm = me.lookupReference('eorEmployeeDirectDepositNoteForm');
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);
+			me.lookupReference('deleteEorEmployeeDirectDepositNote').setDisabled(false);
+		}
 	}
 });

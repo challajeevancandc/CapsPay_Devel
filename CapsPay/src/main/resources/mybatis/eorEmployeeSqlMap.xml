@@ -307,5 +307,13 @@
 		        AND ePay.eor_employee_id = #{eorEmployeeId}
 		ORDER BY ePay.sequence ASC;          
     </select>
+    
+    <update id="updateEorEmployeeDirectDepositFlag" parameterType="java.util.Map">
+		UPDATE Capspay.Eo_Eor_Employee
+		SET    is_direct_deposit = #{isDirectDeposit},
+		       updated_on = GETDATE(),
+		       updated_by = #{updateUser}
+		WHERE  eor_employee_id = #{eorEmployeeId}
+    </update>
 </mapper>
 

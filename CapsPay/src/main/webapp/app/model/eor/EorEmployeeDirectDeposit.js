@@ -64,6 +64,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeDirectDeposit', {
 	}, {
 		name : 'isPaperlessCheckStub',
 		type : 'int'
+	}, {
+		name : 'isDirectDeposit',
+		type : 'int'
 	}
 	]
 });
