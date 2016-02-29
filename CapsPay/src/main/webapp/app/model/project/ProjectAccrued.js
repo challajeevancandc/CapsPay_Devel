@@ -8,46 +8,56 @@ Ext.define('CapsPay.model.project.ProjectAccrued', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'payTypeCode',
+				type : 'string'
 			},
 			{
-				name : 'payTypeCode'
+				name : 'firstName',
+				type : 'string'
 			},
 			{
-				name : 'firstName'
+				name : 'lastName',
+				type : 'string'
 			},
 			{
-				name : 'lastName'
+				name : 'ssn',
+				type : 'string'
 			},
 			{
-				name : 'ssn'
+				name : 'fringeType',
+				type : 'string'
 			},
 			{
-				name : 'fringeType'
+				name : 'batchnumber',
+				type : 'string'
 			},
 			{
-				name : 'batchnumber'
+				name : 'fromDate',
+				type : 'string'
 			},
 			{
-				name : 'fromDate'
+				name : 'toDate',
+				type : 'string'
 			},
 			{
-				name : 'toDate'
+				name : 'amount',
+				type : 'float'
 			},
 			{
-				name : 'amount'
+				name : 'paidHnw',
+				type : 'float'
 			},
 			{
-				name : 'paidHnw'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
-			},
-			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
