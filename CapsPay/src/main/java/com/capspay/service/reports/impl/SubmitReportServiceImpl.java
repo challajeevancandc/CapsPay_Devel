@@ -1,13 +1,17 @@
 package com.capspay.service.reports.impl;
 
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.Time;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -51,8 +55,31 @@ import com.capspay.model.reports.ReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.reports.AuditReportUtil;
+import com.capspay.utils.reports.ExcelColumnWidthMeasures;
+import com.capspay.utils.reports.ExcelHdrFtrOptionsEnum;
 import com.capspay.utils.reports.ReportEvent;
 import com.capspay.utils.reports.ReportUtil;
+import com.crystaldecisions.sdk.occa.report.application.DatabaseController;
+import com.crystaldecisions.sdk.occa.report.application.ISubreportClientDocument;
+import com.crystaldecisions.sdk.occa.report.application.OpenReportOptions;
+import com.crystaldecisions.sdk.occa.report.application.ParameterFieldController;
+import com.crystaldecisions.sdk.occa.report.application.ReportClientDocument;
+import com.crystaldecisions.sdk.occa.report.application.SubreportController;
+import com.crystaldecisions.sdk.occa.report.data.ConnectionInfoKind;
+import com.crystaldecisions.sdk.occa.report.data.IConnectionInfo;
+import com.crystaldecisions.sdk.occa.report.data.IParameterField;
+import com.crystaldecisions.sdk.occa.report.data.IProcedure;
+import com.crystaldecisions.sdk.occa.report.data.ITable;
+import com.crystaldecisions.sdk.occa.report.data.Tables;
+import com.crystaldecisions.sdk.occa.report.definition.AreaSectionKind;
+import com.crystaldecisions.sdk.occa.report.exportoptions.CharacterSeparatedValuesExportFormatOptions;
+import com.crystaldecisions.sdk.occa.report.exportoptions.ExcelExportFormatOptions;
+import com.crystaldecisions.sdk.occa.report.exportoptions.ExportOptions;
+import com.crystaldecisions.sdk.occa.report.exportoptions.ExportPageAreaPairKind;
+import com.crystaldecisions.sdk.occa.report.exportoptions.ICharacterSeparatedValuesExportFormatOptions.ExportSectionsOption;
+import com.crystaldecisions.sdk.occa.report.exportoptions.ReportExportFormat;
+import com.crystaldecisions.sdk.occa.report.lib.IStrings;
+import com.crystaldecisions.sdk.occa.report.lib.PropertyBag;
 
 @Service(value = "submitReportService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -553,7 +580,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	private Map<String, String> buildCrystalReport(
 			Map<String, String> params, ReportComboDto report,
-			File baseDir, boolean using_outpath) {/*
+			File baseDir, boolean using_outpath) {
 		Map<String,String> results = new HashMap<String,String>();
 		
 		String fileName = report.getFileName(); //file system name xxxx.yyy
@@ -632,9 +659,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			DatabaseController databaseController = reportClientDocument.getDatabaseController();
 			
 			Tables tables = databaseController.getDatabase().getTables();
-			*//**
+			/**
 			 * For debugging
-			 *//*
+			 */
 //				        tables = reportClientDocument.getDatabaseController().getDatabase().getTables();
 //				        System.out.println("\n\n************************** CRYSTAL DATASOURCE INFO");
 //				        for (int i=0; i < tables.size(); i++) {
@@ -764,11 +791,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				} else {
 					logger.debug("null, -- "+pName);
 				}
-				*//**
+				/**
 				 * NOTE:
 				 * see xi4_rasjava_apiRef_en/index.html. If setting the value for a subreport
 				 * then the first parameter is the name of the subreport.
-				 *//*
+				 */
 				try {
 					System.out.println(pName+" --- " + val);
 					parameterFieldController.setCurrentValue("",pName,val);
@@ -789,9 +816,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			reportEvents.add(buildPdf);
 			ReportExportFormat reportExportFormat = ReportExportFormat.PDF;//Default
 			
-			*//***
+			/***
 			 * | Excel Format - XLS
-			 *//*
+			 */
 			ExcelExportFormatOptions excelOptions = null;
 			if(rptFmt.equalsIgnoreCase("XLS")){
 				reportExportFormat = ReportExportFormat.MSExcel;
@@ -850,9 +877,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 			
-			*//***
+			/***
 			 * | CSV Format
-			 *//*
+			 */
 			CharacterSeparatedValuesExportFormatOptions csvOptions = null;
 			if(rptFmt.equalsIgnoreCase("CSV")){
 				reportExportFormat = ReportExportFormat.characterSeparatedValues;
@@ -881,9 +908,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			reportEvents.add(outputPdf);
 			String printFile = uniqFilename+"."+rptFmt.toLowerCase();
 			
-			*//**
+			/**
 			 * If we have an export dir create a base directory using the eorExport directory
-			 *//*
+			 */
 			fos = new FileOutputStream(new File(baseDir,printFile));
 			byte[] bytes = new byte[1024];
 			int bytesRead;
@@ -964,7 +991,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 
 		return results;
-	*/return null;}
+	}
 
 	/************
 	 * | UTILITY FUNCTIONS...
