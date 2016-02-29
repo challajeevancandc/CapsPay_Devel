@@ -2,7 +2,9 @@ package com.capspay.service.reports.impl;
 
 import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Time;
@@ -19,6 +21,19 @@ import java.util.Map;
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.sql.DataSource;
+
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRExporterParameter;
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
+import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
+import net.sf.jasperreports.engine.util.JRLoader;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
@@ -173,44 +188,44 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return reports;
 	}
 	
-	public Map<String,String> buildReport(LinkedHashMap<String, String> defaultParams) {
+	public Map<String,String> buildReport(LinkedHashMap<String, String> params) {
 		if( logger.isDebugEnabled() ){
-			logger.debug("*********\n\t Received request for report '"+defaultParams.get("reportName")+"'");
+			logger.debug("*********\n\t Received request for report '"+params.get("reportName")+"'");
 		}
 		
 		Map<String,String> rslts = new HashMap<String,String>();
 		
-		ReportComboDto mainReport = getReportById(Integer.parseInt(defaultParams.get("idReport")));
+		ReportComboDto mainReport = getReportById(Integer.parseInt(params.get("idReport")));
 		if(mainReport == null){
 			rslts.put("ERROR", "Report not found."); 
 			return rslts;
 		}
 		
 		//EorExport directory - 
-		String exportDir = defaultParams.get("eorExportDir");
+		String exportDir = params.get("eorExportDir");
 		if ((exportDir == null) || (exportDir.isEmpty())) {
 			exportDir = environment.getProperty("FILESERVER_OUTPATH"); //"/var/tmp";
 		}
 		File eorExportDir = new File(exportDir);
-		defaultParams.remove("eorExportDir");
+		params.remove("eorExportDir");
 
 		//Default fileExt is PDF
-		if(defaultParams.get("pRptFmt") == null){
-			defaultParams.put("pRptFmt","PDF");
+		if(params.get("pRptFmt") == null){
+			params.put("pRptFmt","PDF");
 		}
 		
 		//Create a list of reports to run
 		Deque<ReportComboDto> reports = new ArrayDeque<ReportComboDto>();
 		reports.add(mainReport);
 		//Add to this any child reports
-		reports.addAll(getChildReportsRecursively(mainReport.getReportId(), defaultParams));
+		reports.addAll(getChildReportsRecursively(mainReport.getReportId(), params));
 
 		
 		
 		for(ReportComboDto report : reports){
 			
 			//Make a copy of the params so they can be reused.
-			Map<String,String> paramsCopy = copyMap(defaultParams);
+			Map<String,String> paramsCopy = copyMap(params);
 			
 			//Determine report format
 			if(report.getReportFormats().indexOf(paramsCopy.get("pRptFmt")) == -1){
@@ -286,7 +301,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
 				//Make a copy of the params so they can be reused.
-				paramsCopy = copyMap(defaultParams);
+				paramsCopy = copyMap(params);
 				using_outpath = true;
 				
 				//Run makeDir to be sure it is there
@@ -318,15 +333,242 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			
 		}
-		rslts.put("reportSubmitType",defaultParams.get("reportSubmitType"));
+		rslts.put("reportSubmitType",params.get("reportSubmitType"));
 		return rslts;
 	}
 	
 	private Map<String, String> buildJasperReport(
-			Map<String, String> paramsCopy, ReportComboDto report,
+			Map<String, String> params, ReportComboDto report,
 			File baseDir, boolean using_outpath) {
-		// TODO Auto-generated method stub
-		return null;
+
+		Map<String,String> results = new HashMap<String,String>();
+
+		String fileName = report.getFileName(); //file system name xxxx.yyy
+		String rptName = report.getReportName().replaceAll("[^\\d|^\\w]","_"); 
+
+		String uniqFilename = ReportUtil.getUniqFilename(rptName);
+		params.put("uniqFilename",uniqFilename);
+		params.put("fileExt","jprint");
+
+		//Default fileExt is PDF
+		String pRptFmt = params.remove("pRptFmt");
+		if(pRptFmt == null){
+			pRptFmt = "PDF";
+		}
+		
+		params.put("reportName",rptName);//name of the report "Invoice / Tax Wage Statement"
+
+		//Insert initial row in the database
+		ReportAudit auditRow = AuditReportUtil.buildInitialAuditRow(params);
+		if (using_outpath && auditRow != null) {
+			auditRow = this.submitReportDao.insertReportAuditRow(auditRow);
+		}
+		//Update params with the newly created id
+		params.put("idReportAudit",auditRow.getReportAuditId()+"");
+		
+		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
+		ReportEvent buildStart = new ReportEvent("'"+rptName+"' Build Start");
+		reportEvents.add(buildStart);
+		
+		File sourceFile = new File(environment.getProperty("FILESERVER_RPTPATH"),fileName);
+		if(!sourceFile.exists()){
+			String msg = "Report "+rptName+" cannot be found on the server in '"+environment.getProperty("FILESERVER_RPTPATH")+"' "+
+				"Please be sure it has been compiled and placed on the server.";
+			results.put("ERROR",msg);
+			return results;
+		}
+		
+		Connection con = null;
+		InputStream is = null;
+		try{
+			ReportEvent fileRead = new ReportEvent("'"+rptName+"' file load and build to JasperReport - JRLoader.loadObject("+fileName+")");
+			reportEvents.add(fileRead);
+			is = new FileInputStream(environment.getProperty("FILESERVER_RPTPATH")+fileName);
+			JasperReport jasperReport = (JasperReport)JRLoader.loadObject(is);
+			fileRead.setEnd();
+
+			ReportEvent paramFill = new ReportEvent("'"+rptName+"' read and build params");
+			reportEvents.add(paramFill);
+			JRParameter[] inputParams = jasperReport.getParameters();
+			Map<String,Object> fillParams = new HashMap<String,Object>();
+			logger.debug("Jasper report: '"+rptName+"'");
+			for(JRParameter param : inputParams){
+				if(param.isSystemDefined()){
+					continue;
+				}
+				String value = params.get(param.getName());
+				if(value==null){
+					//fillParams.put(param.getName(),null);
+					logger.debug("null, -- "+param.getName());
+					continue;
+				}
+				else if(param.getValueClass().equals(String.class)){
+					fillParams.put(param.getName(),value);
+					logger.debug(value+", -- "+param.getName());
+				}
+				else{
+					fillParams.put(param.getName(),
+							ReportUtil.typeParameter(param.getValueClass(),param.getName(),value));
+				}
+			}
+			fillParams.put("SUBREPORT_DIR",environment.getProperty("FILESERVER_RPTPATH"));
+			fillParams.put(JRParameter.REPORT_VIRTUALIZER, new JRFileVirtualizer(100,environment.getProperty("FILESERVER_TMPPATH")));
+			
+			if(pRptFmt.equalsIgnoreCase("CSV")){
+				fillParams.put(JRParameter.IS_IGNORE_PAGINATION, Boolean.TRUE);
+			}
+			
+			paramFill.setEnd();
+
+			auditRow = AuditReportUtil.buildParamsToAuditRow(params);
+			
+			ReportEvent fillReport = new ReportEvent("'"+rptName+"' run SQL query and fill report to file.");
+			reportEvents.add(fillReport);
+			
+			Context context = new InitialContext();
+			
+			int dbConnectorNum = report.getIsDatabaseConnection();
+			Object contextConn = null;
+			if (dbConnectorNum > 0) {
+				try {
+					contextConn = context.lookup("java:comp/env/jdbc/capspayReport"+dbConnectorNum);
+				} catch(Exception e) {
+					dbConnectorNum = 0;
+				}
+			}
+			if ((dbConnectorNum == 0) || (contextConn == null)) {
+				contextConn = context.lookup("java:comp/env/jdbc/capspayReport");
+			}
+			
+			DataSource dataSource = (DataSource) contextConn; 
+			con = dataSource.getConnection();
+			con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
+			con.setReadOnly(true);
+
+			String printFile = uniqFilename+".jprint";
+			JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), environment.getProperty("FILESERVER_TMPPATH")+printFile, fillParams,con);
+			fillReport.setEnd();
+			
+			//Export to XLS
+			if(pRptFmt.equalsIgnoreCase("XLS")){
+				JasperPrint jPrintFile = (JasperPrint)JRLoader.loadObjectFromFile(environment.getProperty("FILESERVER_TMPPATH")+printFile);
+				JRXlsExporter exporter = new JRXlsExporter();
+				exporter.setParameter(JRXlsExporterParameter.IS_REMOVE_EMPTY_SPACE_BETWEEN_ROWS, Boolean.TRUE);
+				exporter.setParameter(JRExporterParameter.JASPER_PRINT, jPrintFile);
+				exporter.setParameter(JRExporterParameter.OUTPUT_FILE_NAME,environment.getProperty("FILESERVER_OUTPATH")+uniqFilename+".xls");
+				exporter.setParameter(JRXlsExporterParameter.SHEET_NAMES, new String[]{rptName});
+				exporter.setParameter(JRXlsExporterParameter.IGNORE_PAGE_MARGINS,Boolean.TRUE);
+				exporter.setParameter(JRXlsExporterParameter.OFFSET_X, 0);
+				exporter.setParameter(JRXlsExporterParameter.IS_IGNORE_CELL_BORDER, Boolean.FALSE);
+				exporter.setParameter(JRXlsExporterParameter.IS_DETECT_CELL_TYPE, true);
+				exporter.setParameter(JRXlsExporterParameter.IS_WHITE_PAGE_BACKGROUND, false);
+				exporter.setParameter(JRXlsExporterParameter.IS_COLLAPSE_ROW_SPAN, true);
+				exporter.setParameter(JRXlsExporterParameter.IS_REMOVE_EMPTY_SPACE_BETWEEN_COLUMNS, true);
+				exporter.setParameter(JRXlsExporterParameter.IS_REMOVE_EMPTY_SPACE_BETWEEN_ROWS, true);
+				 
+				//new params
+				exporter.setParameter(JRXlsExporterParameter.IS_ONE_PAGE_PER_SHEET,	Boolean.FALSE);
+				
+				//Debug				
+//				Map<String,String> props = exporter.getJasperReportsContext().getProperties();
+//				for(String propName : props.keySet()){
+//					System.out.println(propName.toString()+" - "+props.get(propName).toString());
+//				}				
+				
+				exporter.exportReport();
+
+				params.put("fileExt","xls");
+				if(auditRow != null){
+					auditRow.setUserViewable(true);
+					auditRow.setFileExt(params.get("fileExt"));
+				}
+			} else if(pRptFmt.equalsIgnoreCase("CSV")){
+				JasperPrint jPrintFile = (JasperPrint)JRLoader.loadObjectFromFile(environment.getProperty("FILESERVER_TMPPATH")+printFile);
+				JRCsvExporter exporter = new JRCsvExporter();
+				exporter.setParameter(JRExporterParameter.JASPER_PRINT, jPrintFile);
+				exporter.setParameter(JRExporterParameter.OUTPUT_FILE_NAME,environment.getProperty("FILESERVER_OUTPATH")+uniqFilename+".csv");
+				
+				exporter.setParameter(JRCsvExporterParameter.IGNORE_PAGE_MARGINS, Boolean.TRUE);
+				
+				
+				//Debug				
+//				Map<String,String> props = exporter.getJasperReportsContext().getProperties();
+//				for(String propName : props.keySet()){
+//					System.out.println(propName.toString()+" - "+props.get(propName).toString());
+//				}				
+				
+				exporter.exportReport();
+
+				params.put("fileExt","csv");
+				if(auditRow != null){
+					auditRow.setUserViewable(true);
+					auditRow.setFileExt(params.get("fileExt"));
+				}
+			} else{
+				//This is an intermediate file not visible to the user so override the default setting
+				if(auditRow != null){
+					auditRow.setUserViewable(false);
+				}
+			}
+
+			buildStart.setEnd();
+			if(auditRow != null){
+				auditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEnd().toDate());
+				auditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
+			
+				if (using_outpath && auditRow.getReportAuditId() != null) {
+					this.submitReportDao.updateReportAuditRow(auditRow);
+				}
+			
+				//TODO: will need to handle user viewerable options.
+				results.put("idReportAudit",auditRow.getReportAuditId()+"");
+			}
+			results.put("rptFmt",params.get("fileExt"));
+		}
+		catch(JRException e){
+			logger.error(e.getMessage());
+			logger.error(ExceptionUtils.getStackTrace(e));
+			buildStart.setEnd();
+			ReportEvent reportError = new ReportEvent("'"+rptName+"' BUILD ERROR",new DateTime(),new DateTime());
+			reportEvents.add(reportError);
+			if(auditRow != null && auditRow.getReportAuditId() != null){
+//				BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
+			}
+			logger.error(e.toString(),e);
+			results.put("ERROR",e.getMessage());
+		}
+		catch(Exception e){
+			logger.error(e.getMessage());
+			logger.error(ExceptionUtils.getStackTrace(e));
+			buildStart.setEnd();
+			ReportEvent reportError = new ReportEvent("'"+rptName+"' BUILD ERROR",new DateTime(),new DateTime());
+			reportEvents.add(reportError);
+			if(auditRow != null && auditRow.getReportAuditId() != null){
+//				BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
+			}
+			logger.error(e.getLocalizedMessage());
+			results.put("ERROR",e.getMessage());
+		}
+		finally{
+			try{
+				if(con != null && !con.isClosed() ){ con.close(); }
+			}catch(Exception e){
+				logger.error(e.getMessage());
+				logger.error(ExceptionUtils.getStackTrace(e));
+				e.printStackTrace();
+			}
+			IOUtils.closeQuietly(is);
+			if(logger.isDebugEnabled()){
+				logger.debug("******************* BWJasperReport.buildReport EVENTS");
+				for(ReportEvent event : reportEvents){
+					logger.debug(event.getEventDesc()+" elapsed time = "+event.elapsed());
+				}
+				logger.debug("******************* END BWJasperReport.buildReport EVENTS");
+			}
+		}
+		
+		return results;
+	
 	}
 
 	private Map<String, String> buildStoredProcedureReport(
@@ -387,13 +629,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				Object contextConn = null;
 				if (dbConnectorNum > 0) {
 					try {
-						contextConn = context.lookup("java:/comp/env/jdbc/report-submit"+dbConnectorNum);
+						contextConn = context.lookup("java:comp/env/jdbc/capspayReport"+dbConnectorNum);
 					} catch(Exception e) {
 						dbConnectorNum = 0;
 					}
 				}
 				if ((dbConnectorNum == 0) || (contextConn == null)) {
-					contextConn = context.lookup("java:/comp/env/jdbc/report-submit");
+					contextConn = context.lookup("java:comp/env/jdbc/capspayReport");
 				}
 				
 				DataSource dataSource = (DataSource) contextConn;
@@ -455,7 +697,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				IConnectionInfo tInfo = originalTable.getConnectionInfo();
 
 				PropertyBag nuBag = new PropertyBag();
-				nuBag.put("JNDI Datasource Name", "report-submit");
+				nuBag.put("JNDI Datasource Name", "capspayReport");
 				nuBag.put("JNDI Initial Context", "java:/comp/env/jdbc");
 				//nuBag.put("Connection String", schema);
 				nuBag.put("Trusted_Connection", "b(true)");

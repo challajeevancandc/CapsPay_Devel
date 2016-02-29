@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="reportAuditSqlMap">
+    <select id="getAuditRowIdByName" parameterType ="com.capspay.model.reports.ReportAudit" resultType="java.lang.Integer">		
+ 		SELECT
+ 			report_audit_id
+ 		FROM capspay.rp_report_audit 
+ 		WHERE file_name = #{fileName}
+ 		AND file_ext = #{fileExt}
+    </select>
+</mapper>

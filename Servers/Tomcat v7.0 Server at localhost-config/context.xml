@@ -34,5 +34,10 @@
               global="jdbc/capspayAdmin"
               auth="Container"
               type="javax.sql.DataSource" />
+              
+    <ResourceLink name="jdbc/capspayReport"
+              global="jdbc/capspayReport"
+              auth="Container"
+              type="javax.sql.DataSource" />
 
 </Context>

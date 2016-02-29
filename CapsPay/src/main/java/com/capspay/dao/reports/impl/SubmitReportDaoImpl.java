@@ -115,7 +115,12 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		logger.info("SubmitReportDaoImpl -> getReportById");
 		ReportComboDto report = new ReportComboDto();
 		try {
-			report = (ReportComboDto) sessionTemplate.selectList("reportSqlMap.getReportById").get(0);
+			List<Object> selectList = sessionTemplate.selectList("reportSqlMap.getReportById", reportId);
+			if(selectList.size() > 0){
+				report = (ReportComboDto) selectList.get(0);
+			}else{
+				report = null;
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -128,7 +133,12 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		logger.info("SubmitReportDaoImpl -> getChildReportById");
 		ReportComboDto report = new ReportComboDto();
 		try {
-			report = (ReportComboDto) sessionTemplate.selectList("reportSqlMap.getChildReportById").get(0);
+			List<Object> selectList = sessionTemplate.selectList("reportSqlMap.getChildReportById", reportId);
+			if(selectList.size() > 0){
+				report = (ReportComboDto) selectList.get(0);
+			}else{
+				report = null;
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -147,7 +157,13 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 			params.put("invoiceNum",invoiceNum);
 			params.put("eorId",eorId);
 
-			report = (ReportComboDto) sessionTemplate.selectList("reportSqlMap.getClientDiskReport", params).get(0);
+			List<Object> selectList = sessionTemplate.selectList("reportSqlMap.getClientDiskReport", params);
+			if(selectList.size() > 0){
+				report = (ReportComboDto) selectList.get(0);
+			}else{
+				report = null;
+			}
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -158,7 +174,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	@Override
 	public ReportAudit insertReportAuditRow(ReportAudit auditRow) {
 		try {
-			Integer auditRowId = (Integer) sessionTemplate.selectOne("ReportAuditSqlMap.getAuditRowIdByName", auditRow);
+			Integer auditRowId = (Integer) sessionTemplate.selectOne("reportAuditSqlMap.getAuditRowIdByName", auditRow);
 			if (auditRowId != null && auditRowId != 0) {
 				auditRow.setReportAuditId(auditRowId);
 				System.out.println(auditRow.getRemoveDatetime());
