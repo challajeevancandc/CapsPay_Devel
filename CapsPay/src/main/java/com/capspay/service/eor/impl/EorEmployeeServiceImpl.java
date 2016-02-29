@@ -78,16 +78,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeSearchByParams");
 		try {
 			if ((sortColumn == null) || (sortColumn.length() < 1)) {
-				sortColumn = "lastName ";
+				sortColumn = "last_name ";
 			}
 			if ((sortDirection == null) || (sortDirection.length() < 1)) {
 				sortDirection = "ASC";
 			}
 			String sortParams = null;
 			if ("lastName".equalsIgnoreCase(sortColumn)) {
-				sortParams = "lastName " + sortDirection;
+				sortParams = "last_name " + sortDirection;
 			} else if ("firstName".equalsIgnoreCase(sortColumn)) {
-				sortParams = "firstName " + sortDirection;
+				sortParams = "first_name " + sortDirection;
 			} else if ("ssn".equalsIgnoreCase(sortColumn)) {
 				sortParams = "ssn " + sortDirection;
 			}
