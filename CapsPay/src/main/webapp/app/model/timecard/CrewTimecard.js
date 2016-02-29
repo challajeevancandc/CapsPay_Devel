@@ -93,7 +93,13 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
 		name : 'isCfwtExempt',
 		type : 'int'
 	}, {
+		name : 'isCfwtExemptForBatch',
+		type : 'int'
+	}, {
 		name : 'isSickTimeAccrual',
+		type : 'int'
+	},{
+		name : 'isSickTimeAccrualForProject',
 		type : 'int'
 	}, {
 		name : 'hireLocationId',

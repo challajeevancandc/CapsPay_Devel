@@ -64,10 +64,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private Integer isCfwtExempt;
 	
+	private Integer isCfwtExemptForBatch;
+	
 	private Integer isOvertimeExempt;
 	
 	private Integer isSickTimeAccrual;
     
+	private Integer isSickTimeAccrualForProject;
+	
     private Integer hireLocationId;
     
     private BigDecimal dayOverride;
@@ -627,6 +631,22 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsCfwtExempt(Integer isCfwtExempt) {
 		this.isCfwtExempt = isCfwtExempt;
+	}
+	
+	public Integer getIsCfwtExemptForBatch() {
+		return isCfwtExemptForBatch;
+	}
+
+	public void setIsCfwtExemptForBatch(Integer isCfwtExemptForBatch) {
+		this.isCfwtExemptForBatch = isCfwtExemptForBatch;
+	}
+
+	public Integer getIsSickTimeAccrualForProject() {
+		return isSickTimeAccrualForProject;
+	}
+
+	public void setIsSickTimeAccrualForProject(Integer isSickTimeAccrualForProject) {
+		this.isSickTimeAccrualForProject = isSickTimeAccrualForProject;
 	}
 
 	public Integer getIsOvertimeExempt() {

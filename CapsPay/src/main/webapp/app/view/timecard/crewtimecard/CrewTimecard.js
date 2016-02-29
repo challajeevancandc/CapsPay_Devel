@@ -2186,6 +2186,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													width : 80,
 													labelSeparator : '',
 													reference : 'flaggedCheckBox',
+													disabled : true,
 													fieldLabel : 'Flagged'
 												},{
 													xtype : 'checkbox',
