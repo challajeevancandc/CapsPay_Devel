@@ -803,19 +803,19 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'eorEmployeeId',
+			text : 'EorEmployeeId',
 			dataIndex : 'eorEmployeeId',
 			minWidth : 80,
 			// flex : 1,
 			hidden : true
 		}, {
-			text : 'projectId',
+			text : 'ProjectId',
 			dataIndex : 'projectId',
 			minWidth : 60,
 			// flex : 1,
 			hidden : true
 		}, {
-			text : 'clientId',
+			text : 'ClientId',
 			dataIndex : 'clientId',
 			minWidth : 60,
 			// flex : 1,
