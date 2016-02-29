@@ -143,7 +143,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						//Helper.showMessage("Info", "Timecards were copied Successfully.", Helper.COPY_OPERATION, Ext.MessageBox.INFO);
 						var batchNumber = record.batchIdTo;
 						var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-						if (copyWindowController != undefined) {
+						
+						if (copyWindowController == null || copyWindowController == undefined || copyWindowController == false) {
+							Ext.MessageBox.hide();
+						} else {
 							copyWindowController.getView().destroy(); // close copyToDifferentProject Window
 							me.getView().destroy();// close Batches form
 							Ext.MessageBox.hide();
@@ -155,8 +158,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					    	Helper.setBatchType(record.batchType);
 					    	var field = headerBatchCombo;
 					    	headerController.loadClientAndProject(field);
-						} else {
-							Ext.MessageBox.hide();
 						}
 						
 					}

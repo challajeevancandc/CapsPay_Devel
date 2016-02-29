@@ -182,6 +182,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						} else {
 							batchDto.setUpdateCount(-2);
 							batchDto.setMessage("Cannot delete batch - it has timecards");
+							batchDto.setDeleted(0);
+							batch.setDeleted(0);
 							okToUpdate = false;
 							return batchDto;
 						}
