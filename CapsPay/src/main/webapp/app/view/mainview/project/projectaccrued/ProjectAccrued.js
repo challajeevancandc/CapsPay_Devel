@@ -26,7 +26,9 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 	},
 	items : [{
 		region : 'north',
-		xtype : 'container',
+		xtype : 'form',
+		reference : 'projectAccruedForm',
+		modelName :'CapsPay.model.project.ProjectAccrued',
 		margin : '5 5 5 5',
 		layout : 'hbox',
 		
@@ -36,6 +38,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			labelSeparator : '',
 			reference : 'startOfWeekFrom',
 			fieldLabel : 'From Date',
+			name : 'fromDate',
 			width : '20%',
 			labelWidth : 70,
 			maxWidth : 180
@@ -46,6 +49,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			labelSeparator : '',
 			reference : 'startOfWeekTo',
 			fieldLabel : 'To Date',
+			name : 'toDate',
 			labelWidth : 55,
 			width : '20%',
 			maxWidth : 160

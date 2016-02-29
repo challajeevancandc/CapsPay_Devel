@@ -47,7 +47,7 @@ public class ProjectAccruedDaoImpl implements ProjectAccruedDao {
 		parameterMap.put("projectId", projectId);
 		parameterMap.put("fromDate", fromDate == ApplicationConstants.EMPTY_STRING? null : fromDate);
 		parameterMap.put("toDate", toDate == ApplicationConstants.EMPTY_STRING? null : toDate);
-		parameterMap.put("fringeTypeId", fringeTypeId);
+		parameterMap.put("fringeTypeId", fringeTypeId == 0 ? 0 : fringeTypeId);
 		return sessionTemplate.selectOne("projectAccruedSqlMap.payOutBatch", parameterMap);	
 		}
 

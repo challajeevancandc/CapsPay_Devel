@@ -18,24 +18,42 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
     onPayoutBtnClick : function(btn) {
 		// write code for Copy TimeCards
 		var me = this;
-		Helper.showConfirmation(
-				'You must select a new payout batch in the header.',
-				'Error', me.getPayOut());
+		if(!Helper.getBatchType().toUpperCase() == "Accr-Payout".toUpperCase()){
+			Helper.showMessage('Error','You must select a new payout batch in the header.',null,Ext.MessageBox.ERROR);
+		}
+		else {
+        	var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+			//Helper.showConfirmation('Do you want to payout the selected accruals to batch' +batchCmb.getValue()+' ?', 'Confirm', me.getPayOut());
+			Ext.Msg.show({
+				title :'Confirm',
+				msg : 'Do you want to payout the selected accruals to batch ' +batchCmb.getValue()+' ?',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn :  function(btn) {
+					if (btn === 'yes') {
+						Helper.showMessage('', 'Payout done.');
+						me.getPayOut();
+					} /*else {
+						return;
+					}*/
+				}
+			});}
 	},
 	
 	getPayOut : function(){
 		var me = this;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		var selectedRecord  = me.lookupReference('projectAccruedGrid').getSelectionModel().getSelection()[0].data;
-		if (selectedRecord.projectId != null) {
+		var currentForm = me.lookupReference('projectAccForm').getValues();
+		//var selectedRecord  = me.lookupReference('projectAccForm').getSelectionModel().getSelection()[0].data;
+		if (projectCmb.getValue() != null) {
 			var paramsObject = {
 					projectId : projectCmb.getValue(),
-					updateUser : Helper.getLoginUserId(),
-					toDate : selectedRecord.toDate,
-					fromDate : selectedRecord.fromDate,
+					userId : Helper.getLoginUserId(),
+					toDate : currentForm.toDate,
+					fromDate : currentForm.fromDate,
 					batchId : batchCmb.getValue(),
-					fringeTypeId : selectedRecord.fringeTypeId
+					fringeTypeId : currentForm.fringeTypeId  == '' ? 0 : currentForm.fringeTypeId
 			};
 			Helper.sendAjaxRequest(me, 'projectAccruedController/payoutBatch', paramsObject, me.lookupReference('projectAccruedForm'), me.lookupReference('projectAccruedGrid'),true);
 		}
@@ -72,5 +90,17 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 		});
 		projectAccuredStore.load();
 
+},
+//On Grid Data selection populate detail form
+onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+	if (selectedRecord != undefined) {
+		/*//Getting the current form object
+		this.currentForm = this.lookupReference(this.getView().formReference);
+		// load record in form
+		this.currentForm.loadRecord(selectedRecord);
+		// calling this mixin function to enable the toolbar
+		// buttons like save/delete/duplicate
+		this.enableButtonsOnRecordSelection(this.currentForm);*/
+	}
 }
 });
