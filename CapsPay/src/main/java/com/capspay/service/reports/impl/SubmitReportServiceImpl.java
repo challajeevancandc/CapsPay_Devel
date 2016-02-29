@@ -580,7 +580,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	private Map<String, String> buildCrystalReport(
 			Map<String, String> params, ReportComboDto report,
-			File baseDir, boolean using_outpath) {
+			File baseDir, boolean using_outpath) {/*
 		Map<String,String> results = new HashMap<String,String>();
 		
 		String fileName = report.getFileName(); //file system name xxxx.yyy
@@ -659,9 +659,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			DatabaseController databaseController = reportClientDocument.getDatabaseController();
 			
 			Tables tables = databaseController.getDatabase().getTables();
-			/**
+			*//**
 			 * For debugging
-			 */
+			 *//*
 //				        tables = reportClientDocument.getDatabaseController().getDatabase().getTables();
 //				        System.out.println("\n\n************************** CRYSTAL DATASOURCE INFO");
 //				        for (int i=0; i < tables.size(); i++) {
@@ -791,11 +791,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				} else {
 					logger.debug("null, -- "+pName);
 				}
-				/**
+				*//**
 				 * NOTE:
 				 * see xi4_rasjava_apiRef_en/index.html. If setting the value for a subreport
 				 * then the first parameter is the name of the subreport.
-				 */
+				 *//*
 				try {
 					System.out.println(pName+" --- " + val);
 					parameterFieldController.setCurrentValue("",pName,val);
@@ -816,9 +816,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			reportEvents.add(buildPdf);
 			ReportExportFormat reportExportFormat = ReportExportFormat.PDF;//Default
 			
-			/***
+			*//***
 			 * | Excel Format - XLS
-			 */
+			 *//*
 			ExcelExportFormatOptions excelOptions = null;
 			if(rptFmt.equalsIgnoreCase("XLS")){
 				reportExportFormat = ReportExportFormat.MSExcel;
@@ -877,9 +877,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 			
-			/***
+			*//***
 			 * | CSV Format
-			 */
+			 *//*
 			CharacterSeparatedValuesExportFormatOptions csvOptions = null;
 			if(rptFmt.equalsIgnoreCase("CSV")){
 				reportExportFormat = ReportExportFormat.characterSeparatedValues;
@@ -908,9 +908,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			reportEvents.add(outputPdf);
 			String printFile = uniqFilename+"."+rptFmt.toLowerCase();
 			
-			/**
+			*//**
 			 * If we have an export dir create a base directory using the eorExport directory
-			 */
+			 *//*
 			fos = new FileOutputStream(new File(baseDir,printFile));
 			byte[] bytes = new byte[1024];
 			int bytesRead;
@@ -991,7 +991,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 
 		return results;
-	}
+	*/return null;}
 
 	/************
 	 * | UTILITY FUNCTIONS...
