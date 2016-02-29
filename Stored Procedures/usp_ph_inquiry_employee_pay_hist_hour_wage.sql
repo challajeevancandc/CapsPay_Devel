@@ -141,9 +141,7 @@ AS
                              ps.eor_employee_id AS eorEmployeeId,
                              @P_Pay_Sheet_Id paySheetId
                   FROM       Capspay.Tc_Timecard_Gross tcg
-                  INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tcg.timecard_header_id
-                                                            AND tcd.is_deleted = 0
-                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                                AND tch.is_deleted = 0
                   INNER JOIN Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
                                                                      AND proj_emp.is_deleted = 0
@@ -151,7 +149,7 @@ AS
                                                            AND cl_emp.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                         AND ps.is_deleted = 0
-                                                        AND cl_emp.eor_employee_id = @P_Eor_Employee_Id
+                                                        AND ps.eor_employee_id = @P_Eor_Employee_Id
                                                         AND (@P_Pay_Sheet_Id IS NULL
                                                               OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
