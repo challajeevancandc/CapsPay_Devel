@@ -299,7 +299,7 @@
 		</dependency>
 		
 		<!-- crystal report configuration  -->
-		<!--<dependency>
+		<dependency>
 			<groupId>com.crystal</groupId>
 			<artifactId>CrystalCommon2</artifactId>
 			<scope>provided</scope>
@@ -311,7 +311,7 @@
 			<artifactId>CrystalReportsRuntime</artifactId>
 			<scope>provided</scope>
 			<version>1.0</version>
-		</dependency> -->
+		</dependency>
 		
 		<dependency>
 			<groupId>commons-collections</groupId>
