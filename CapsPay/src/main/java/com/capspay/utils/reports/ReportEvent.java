@@ -74,6 +74,10 @@ public class ReportEvent {
 		Period interval = new Interval(start,end).toPeriod();
 		return hrMinsSecMillis.print(interval);
 	}
+	
+	public Long elapsedMilliSeconds(){
+		return end.getMillis() - start.getMillis();
+	}
 
 	public String isErrored() {
 		if(isErrored == null)

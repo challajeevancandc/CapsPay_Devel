@@ -179,7 +179,7 @@
                     <artifactId>jmxri</artifactId>
                 </exclusion>
             </exclusions>
-            <scope>provided</scope>
+            <scope>runtime</scope>
         </dependency>
  
         <!-- @Inject -->
@@ -284,6 +284,13 @@
 			<artifactId>itextpdf</artifactId>
 			<version>5.5.8</version>
 		</dependency>
+		
+		<dependency>
+			<groupId>org.apache.poi</groupId>
+			<artifactId>poi</artifactId>
+			<version>3.7</version>
+		</dependency>
+		
 		<!-- jasper configuration -->
 		<dependency>
 			<groupId>net.sf.jasperreports</groupId>
@@ -292,7 +299,7 @@
 		</dependency>
 		
 		<!-- crystal report configuration  -->
-		<dependency>
+		<!--<dependency>
 			<groupId>com.crystal</groupId>
 			<artifactId>CrystalCommon2</artifactId>
 			<scope>provided</scope>
@@ -304,7 +311,23 @@
 			<artifactId>CrystalReportsRuntime</artifactId>
 			<scope>provided</scope>
 			<version>1.0</version>
-		</dependency>								
+		</dependency> -->
+		
+		<dependency>
+			<groupId>commons-collections</groupId>
+			<artifactId>commons-collections</artifactId>
+		<version>3.1</version>
+		</dependency>
+		<dependency>
+			<groupId>commons-configuration</groupId>
+			<artifactId>commons-configuration</artifactId>
+			<version>1.2</version>
+		</dependency>
+		<dependency>
+			<groupId>com.ibm.icu</groupId>
+			<artifactId>icu4j</artifactId>
+			<version>3.8</version>
+		</dependency>				
 		
     </dependencies>
     

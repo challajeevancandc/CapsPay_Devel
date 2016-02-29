@@ -48,7 +48,7 @@
 			chRpt.is_deleted AS deleted
  		FROM capspay.rp_report chRpt
  		INNER JOIN capspay.rp_report rpt ON chRpt.report_code = rpt.child_report_code 
- 		WHERE is_deleted = 0 
+ 		WHERE chRpt.is_deleted = 0 
  		AND rpt.report_id = #{reportId}
     </select>
     

@@ -1,5 +1,6 @@
 package com.capspay.utils.reports;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -27,17 +28,19 @@ public class AuditReportUtil {
 		ReportAudit auditRow = new ReportAudit();
 		auditRow.setFileName(params.get("uniqFilename"));
 		auditRow.setFileExt(params.get("fileExt"));
-		auditRow.setReportId(Integer.parseInt(params.get("idReport")));
+		auditRow.setReportId(parseInt(params.get("idReport")));
 		auditRow.setReportNameId(params.get("reportName"));
-		auditRow.setReportGroupId(Integer.parseInt(params.get("idReportGroup")));
-		auditRow.setInvoiceGroupId(Long.parseLong(params.get("idInvoiceGroup")));
-		auditRow.setProjectId(Integer.parseInt(params.get("idProject")));
-		auditRow.setSecurityUserId(Integer.parseInt(params.get("pUserId")));
-		auditRow.setEorId(Integer.parseInt(params.get("peor")));
+		auditRow.setReportGroupId(parseInt(params.get("idReportGroup")));
+		auditRow.setInvoiceGroupId(parseLong(params.get("idInvoiceGroup")));
+		auditRow.setProjectId(parseInt(params.get("idProject")));
+		auditRow.setSecurityUserId(parseInt(params.get("pUserId")));
+		auditRow.setEorId(parseInt(params.get("peor")));
 		auditRow.setReportSubmitType(params.get("reportSubmitType"));
 		auditRow.setCrystal(params.get("isCrystal").equals("1"));
 		auditRow.setPdfOnly(params.get("pdfOnly").equals("1"));
 		auditRow.setUserViewable(params.get("userViewable").equals("1"));
+		auditRow.setCreatedOn(new Date());
+		auditRow.setViewedCount(0);
 
 		return auditRow;
 	}
@@ -63,27 +66,27 @@ public class AuditReportUtil {
 		keys.addAll(params.keySet());
 
 		ReportAudit auditRow = new ReportAudit();
-		auditRow.setReportAuditId(Integer.parseInt(params.get("idReportAudit")));
+		auditRow.setReportAuditId(parseInt(params.get("idReportAudit")));
 		keys.remove("idReportAudit");
 		auditRow.setFileName(params.get("uniqFilename"));
 		keys.remove("uniqFilename");
 		auditRow.setFileExt(params.get("fileExt"));
 		keys.remove("fileExt");
-		auditRow.setReportId(Integer.parseInt(params.get("idReport")));
+		auditRow.setReportId(parseInt(params.get("idReport")));
 		keys.remove("idReport");
 		auditRow.setReportNameId(params.get("reportName"));
 		keys.remove("reportName");
-		auditRow.setReportGroupId(Integer.parseInt(params.get("idReportGroup")));
+		auditRow.setReportGroupId(parseInt(params.get("idReportGroup")));
 		keys.remove("idReportGroup");
-		auditRow.setInvoiceGroupId(Long.parseLong(params.get("idInvoiceGroup")));
+		auditRow.setInvoiceGroupId(parseLong(params.get("idInvoiceGroup")));
 		keys.remove("idInvoiceGroup");
-		auditRow.setBatchId(Long.parseLong(params.get("idBatch")));
+		auditRow.setBatchId(parseLong(params.get("idBatch")));
 		keys.remove("idBatch");
-		auditRow.setProjectId(Integer.parseInt(params.get("idProject")));
+		auditRow.setProjectId(parseInt(params.get("idProject")));
 		keys.remove("idProject");
-		auditRow.setSecurityUserId(Integer.parseInt(params.get("pUserId")));
+		auditRow.setSecurityUserId(parseInt(params.get("pUserId")));
 		keys.remove("pUserId");
-		auditRow.setEorId(Integer.parseInt(params.get("peor")));
+		auditRow.setEorId(parseInt(params.get("peor")));
 		keys.remove("peor");
 		auditRow.setReportSubmitType(params.get("reportSubmitType"));
 		keys.remove("reportSubmitType");
@@ -98,6 +101,8 @@ public class AuditReportUtil {
 		
 		//All non-report params have been removed from keys
 		auditRow.setReportParams(buildParamsToSV(params,keys));
+		auditRow.setCreatedOn(new Date());
+		auditRow.setViewedCount(0);
 		
 		return auditRow;
 	}
@@ -109,5 +114,21 @@ public class AuditReportUtil {
 			sb.append("|").append(key).append("=").append(params.get(key));
 		}
 		return sb.toString().substring(1);
+	}
+	
+	static Integer parseInt(String value){
+		if(value == null){
+			return null;
+		}else{
+			return Integer.parseInt(value);
+		}
+	}
+	
+	static Long parseLong(String value){
+		if(value == null){
+			return null;
+		}else{
+			return Long.parseLong(value);
+		}
 	}
 }

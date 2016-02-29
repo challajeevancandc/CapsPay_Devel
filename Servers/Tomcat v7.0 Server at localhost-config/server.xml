@@ -50,6 +50,19 @@
       maxIdle="20"
       minIdle="5"
       maxWait="10000"/>
+      
+    <Resource name="jdbc/capspayReport"
+      global="jdbc/capspayReport"
+      auth="Container"
+      type="javax.sql.DataSource"
+      driverClassName="net.sourceforge.jtds.jdbc.Driver"
+      url="jdbc:jtds:sqlserver://EL-SQL-DEV-01;instance=CAPSPAY;DatabaseName=caps_pay_payroll_DEV"
+      username="jndi1"
+      password="c@ps2015"
+      maxActive="100"
+      maxIdle="20"
+      minIdle="5"
+      maxWait="10000"/>
   </GlobalNamingResources>
 
   <!-- A "Service" is a collection of one or more "Connectors" that share
