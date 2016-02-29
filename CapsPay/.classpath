@@ -21,6 +21,51 @@
 		<attributes>
 			<attribute name="owner.project.facets" value="java"/>
 		</attributes>
+		<classpathentry kind="lib" path="C:/CapsPay_New/CapsPay/src/main/resources/libraries/CrystalReportsRuntime.jar">
+		<attributes>
+			<attribute name="org.eclipse.jst.component.dependency" value="/WEB-INF/lib"/>
+		</attributes>
+	</classpathentry>
+		<classpathentry kind="lib" path="C:/CapsPay_New/CapsPay/src/main/resources/libraries/CrystalCommon2.jar">
+		<attributes>
+			<attribute name="org.eclipse.jst.component.dependency" value="/WEB-INF/lib"/>
+		</attributes>
+	</classpathentry>
+		<classpathentry kind="lib" path="C:/Symmetry/lib/ste.jar">
+		<attributes>
+			<attribute name="org.eclipse.jst.component.dependency" value="/WEB-INF/lib"/>
+		</attributes>
+	</classpathentry>
+		<classpathentry kind="lib" path="C:/Symmetry/lib/ste-ttl.jar">
+		<attributes>
+			<attribute name="org.eclipse.jst.component.dependency" value="/WEB-INF/lib"/>
+		</attributes>
+	</classpathentry>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/CapsPay_New/CapsPay/src/main/resources/libraries/logging.jar">
+		<attributes>
+			<attribute name="org.eclipse.jst.component.dependency" value="/WEB-INF/lib"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/CapsPay_New/CapsPay/src/main/resources/libraries/keycodeDecoder.jar">
+		<attributes>
+			<attribute name="org.eclipse.jst.component.dependency" value="/WEB-INF/lib"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/CapsPay_New/CapsPay/src/main/resources/libraries/JDBInterface.jar">
+		<attributes>
+			<attribute name="org.eclipse.jst.component.dependency" value="/WEB-INF/lib"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/CapsPay_New/CapsPay/src/main/resources/libraries/DatabaseConnectors.jar">
+		<attributes>
+			<attribute name="org.eclipse.jst.component.dependency" value="/WEB-INF/lib"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/CapsPay_New/CapsPay/src/main/resources/libraries/QueryBuilder.jar">
+		<attributes>
+			<attribute name="org.eclipse.jst.component.dependency" value="/WEB-INF/lib"/>
+		</attributes>
 	</classpathentry>
 	<classpathentry kind="output" path="target/classes"/>
 </classpath>
