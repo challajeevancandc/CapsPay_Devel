@@ -262,7 +262,7 @@ AS
                               COALESCE(Tch.is_new_commercial, 0) AS isNewCommercial,
                              -- COALESCE(Tch.timecard_header_id, -1) AS Idtimecardheader,
                               COALESCE(Tch.is_calc_error, 'N') AS isCalcError,
-                              COALESCE(Tch.prior_period_work_days, 0) AS priorPeriodWorkDays,
+                              COALESCE(Tch.prior_period_work_days, 0) AS dayOverride,
                               COALESCE(Tch.is_override_consec_days, 0) AS isOverrideConsecutiveDay,
                               COALESCE(Tch.is_payout_holiday, 0) AS isPayoutHoliday,
                               COALESCE(Tch.is_payout_vacation, 0) AS isPayoutVacation,
