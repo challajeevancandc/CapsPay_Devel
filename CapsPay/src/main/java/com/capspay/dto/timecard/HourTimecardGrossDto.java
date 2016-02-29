@@ -71,9 +71,9 @@ public class HourTimecardGrossDto implements Serializable {
 	private BigDecimal payAmount;
 	private Integer clientProductionJobNumberId;
 	private String productionJobNumberDescription;
-	private Integer isProduction;
+	private Integer isProduction; // isOnProd
 	private String voucherNumber;
-	private Integer day;
+	private Integer day; //dayNumber
 	private String expenseLocation;
 	private Integer isCwftExempt;
 	private Integer updateCount;

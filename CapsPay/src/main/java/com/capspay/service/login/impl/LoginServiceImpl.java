@@ -52,7 +52,7 @@ public class LoginServiceImpl implements LoginService {
 		if (userDto != null) {
 			
 			// validate user credentials
-			userDto = validateUser (userDto, password, false);
+			userDto = validateUser(userDto, password, false);
 			
 			if (userDto.isLoginSuccess() && !userDto.isSystemDown()) {
 				// Assign roles, securables and create user session
