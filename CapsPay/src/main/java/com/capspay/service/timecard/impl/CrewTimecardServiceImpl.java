@@ -577,6 +577,8 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			//Get timecard day list
 			//timecardHeaderDto.setTimecardDayList(crewTimecardDao.getCrewTimecardDayList(timecardHeaderId));
 			timecardHeaderDto.setTimecardDayList(getTimecardDayList(timecardHeaderId, timecardHeaderDto));
+			//Get grid buttons and columns information
+			timecardHeaderDto = getGridButtonsInformation(timecardHeaderDto);
 			return timecardHeaderDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -1039,14 +1041,14 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 				
 				//check for waive np button
-				if((timecardDayDto.getIsWaiveNp() != null || timecardDayDto.getIsWaiveNp() != 0 )) {
+				if((timecardDayDto.getIsWaiveNp() != null && timecardDayDto.getIsWaiveNp() != 0 )) {
 					crewTimecardDto.setIsWaiveNPFound(1);
 				} else {
 					crewTimecardDto.setIsWaiveNPFound(0);
 				}
 				
 				//check for waive 150 button
-				if((timecardDayDto.getIsWaive150() != null || timecardDayDto.getIsWaive150() == 1 )) {
+				if((timecardDayDto.getIsWaive150() != null && timecardDayDto.getIsWaive150() == 1 )) {
 					crewTimecardDto.setIsWaive150Found(1);
 				} else {
 					crewTimecardDto.setIsWaive150Found(0);
@@ -1065,8 +1067,8 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				
 				////check for work location button
 				if(timecardDayDto.getLocationId() > 0 && crewTimecardDto.getLocationId() > 0 
-						&& ((timecardDayDto.getLocationId() != crewTimecardDto.getLocationId())
-							|| (timecardDayDto.getProjectLocationId() != crewTimecardDto.getProjectLocationId())	
+						&& ((!timecardDayDto.getLocationId().equals(crewTimecardDto.getLocationId()))
+							|| (!timecardDayDto.getProjectLocationId().equals(crewTimecardDto.getProjectLocationId()))	
 								)
 						) {
 					crewTimecardDto.setIsLocationFound(1);
