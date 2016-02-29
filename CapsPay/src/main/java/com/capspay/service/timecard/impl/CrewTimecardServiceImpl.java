@@ -966,7 +966,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 				
 				//check for ndb button
-				if(timecardDayDto.getIsNdb() != null && timecardDayDto.getIsNdb() != 1) {
+				if(timecardDayDto.getIsNdb() != null && timecardDayDto.getIsNdb() == 1) {
 					crewTimecardDto.setIsNdbFound(1);
 				} else {
 					crewTimecardDto.setIsNdbFound(0);
@@ -1016,7 +1016,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 				
 				//check for set dismissal button
-				if((timecardDayDto.getTimeSetDismissal() != null || timecardDayDto.getTimeSetDismissal().doubleValue() != 0 )) {
+				if((timecardDayDto.getTimeSetDismissal() != null && timecardDayDto.getTimeSetDismissal().doubleValue() != 0 )) {
 					crewTimecardDto.setIsSetDismissalFound(1);
 				} else {
 					crewTimecardDto.setIsSetDismissalFound(0);
@@ -1098,8 +1098,8 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					timecardDayDto.setGuaranteeHours(ZERO);
 				} else {
 					if(timecardDayDto.getPayRate().doubleValue() > 0
-							&& timecardDayDto.getPayRate() != crewTimecardDto.getNegotiationRate()
-							&& (timecardDayDto.getPayRate() != crewTimecardDto.getDistantPayRate()
+							&& !timecardDayDto.getPayRate().equals(crewTimecardDto.getNegotiationRate())
+							&& (!timecardDayDto.getPayRate().equals(crewTimecardDto.getDistantPayRate())  
 							|| !timecardDayDto.getWorkZone().equals("DISTANT"))
 							) {
 						crewTimecardDto.setIsOccFound(1);
@@ -1270,7 +1270,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					timecardDayDto.setClientProductionJobNumberId(0);
 				}
 				
-				if(!crewTimecardDto.getClientType().equalsIgnoreCase("COMMERCIAL") && !crewTimecardDto.getClientType().equalsIgnoreCase("VENUE")) {
+				if(crewTimecardDto.getTimecardHeaderId() == null && !crewTimecardDto.getClientType().equalsIgnoreCase("COMMERCIAL") && !crewTimecardDto.getClientType().equalsIgnoreCase("VENUE")) {
 					if(timecardDayDto.getWorkZone().compareTo(" ") <= 0 && crewTimecardDto.getDefaultWorkZone().compareTo(" ") > 0) {
 						//Default Work Zone for new TCs
 						timecardDayDto.setWorkZone(crewTimecardDto.getDefaultWorkZone());
@@ -1292,7 +1292,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 				
 				//check for ndb button
-				if(timecardDayDto.getIsNdb() != null && timecardDayDto.getIsNdb() != 1) {
+				if(timecardDayDto.getIsNdb() != null && timecardDayDto.getIsNdb() == 1) {
 					crewTimecardDto.setIsNdbFound(1);
 				} else {
 					crewTimecardDto.setIsNdbFound(0);

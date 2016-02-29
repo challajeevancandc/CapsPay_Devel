@@ -1891,10 +1891,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 								//me.lookupReference('onProdButton').setPressed(false);
 							}
 						} else {
-							if(!me.lookupReference('onProductionColumn').isHidden()) {
+							/*if(!me.lookupReference('onProductionColumn').isHidden()) {
 								me.showHideOnProdColumns(null, true);
 								//me.lookupReference('onProdButton').setPressed(true);
-							}
+							}*/
 						}
 						
 						 //Never show Work Zone for Venues
@@ -1932,11 +1932,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 									//me.lookupReference('ndbButton').setPressed(false);
 								}
 							} 
-							/*else {
-								if(!me.lookupReference('ndbColumn').isHidden()) {
-									me.lookupReference('ndbButton').setPressed(true);
+							else {
+								if(Helper.getClientType()  != "COMMERCIAL" && !me.lookupReference('ndbColumn').isHidden()) {
+									//me.lookupReference('ndbButton').setPressed(true);
+									me.showHideNDBColumns(null, true);
 								}
-							}*/
+							}
 						}
 						//If any Meal 2 details found in Grid, then un-hide columns
 						if(timecardHeaderRecord.get('isMeal2Found') == 1) {
@@ -2217,6 +2218,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 								me.showHideLocationColumns(null, true);
 							}
 						}
+						
 						//If any Occupation overrides, then un-hide columns
 						if(timecardHeaderRecord.get('isOccFound') == 1) {
 							if(me.lookupReference('scaleRateColumn').isHidden() && me.lookupReference('jobTitleColumn').isHidden() && me.lookupReference('negotiateRateColumn').isHidden() && me.lookupReference('guaranteeHoursColumn').isHidden()) {
@@ -2831,6 +2833,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							me.lookupReference('clientProdJobNumberCombo').show();
 							me.lookupReference('cpjnColumn').setHidden(false);
 						} else {
+							if(me.lookupReference('cpjnButton'))
 							me.lookupReference('cpjnButton').hide();
 							me.lookupReference('clientProdJobNumberCombo').hide();
 							me.lookupReference('cpjnColumn').setHidden(true);
