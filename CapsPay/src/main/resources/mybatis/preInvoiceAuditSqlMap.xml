@@ -27,43 +27,12 @@
 	</update>
 	
 	<select id ="getMessagesOrWarnings" parameterType = "java.lang.Long" resultType = "com.capspay.dto.eor.TimeCardMessageDto">
-		SELECT     DISTINCT
-		        0 AS messageId,
-		        t1.batch_id AS batchId,
-		        t1.timecard_header_id AS timecardHeaderId,
-		        CONCAT('(', t1.severity, ') ', t1.compute_msg) AS computeMessage,
-		        t1.process_type AS processType,
-		        t1.severity AS severity,
-		        t1.is_deleted AS deleted,
-		        t1.updated_by AS updatedBy
-		FROM    capspay.tc_timecard_msgs t1
-		        INNER JOIN CapsPay.tc_timecard_header tch ON tch.timecard_header_id = t1.timecard_header_id
-		                                                     AND tch.is_deleted = 0
-		                                                     AND t1.is_deleted = 0
-		        INNER JOIN CapsPay.ps_pay_sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-		                                              AND ps.is_deleted = 0
-		WHERE   ps.invoice_group_id = #{invoiceGroupId}
-		        AND t1.process_type != 'HTG'
-		        AND t1.is_deleted = 0
-		UNION
-		SELECT     DISTINCT
-		        0 AS messageId,
-		        t1.batch_id AS batchId,
-		        t1.timecard_header_id AS timecardHeaderId,
-		        CONCAT('(', t1.severity, ') ', t1.compute_msg) AS computeMessage,
-		        t1.process_type AS processType,
-		        t1.severity AS severity,
-		        t1.is_deleted AS deleted,
-		        t1.updated_by AS updateUser
-		FROM    capspay.tc_timecard_msgs t1
-		        INNER JOIN CapsPay.pa_batch pb ON pb.batch_id = t1.batch_id
-		                                          AND pb.is_deleted = 0
-		        INNER JOIN CapsPay.pr_invoice inv ON inv.invoice_id = pb.invoice_id
-		                                             AND inv.is_deleted = 0
-		WHERE   inv.invoice_group_id = #{invoiceGroupId}
-		        AND t1.process_type != 'HTG'
-		        AND t1.is_deleted = 0
-		ORDER BY computeMessage;
+	
+	SELECT concat('(', inv_msgs.severity, ') ', inv_msgs.message) AS computeMessage
+	FROM   Capspay.Pr_Invoice_Messages inv_msgs
+	WHERE  inv_msgs.invoice_group_id = #{invoiceGroupId}
+           AND inv_msgs.message_type != 'HTG'
+           AND inv_msgs.is_deleted = 0
 	
 	</select>
 	<select id ="getInvoiceNotes" parameterType = "java.lang.Long" resultType = "com.capspay.dto.common.NoteDto">

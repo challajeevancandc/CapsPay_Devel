@@ -236,7 +236,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		    		    				selectOnFocus : true,
 		    		    				fieldLabel : 'Drill Down to',
 		    		    				labelWidth : 80,
-		    		    				labelSeparator : '',
 		    		    				valueField : 'drillId',
 		    		    				displayField : 'drillIdDescription',
 		    		    				reference : 'drillIdCmb',

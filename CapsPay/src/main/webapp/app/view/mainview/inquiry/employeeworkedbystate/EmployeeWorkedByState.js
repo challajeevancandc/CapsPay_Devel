@@ -32,9 +32,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		    	   xtype : 'form',
 		    	   reference : 'empWorkedByStateForm',
 		    	   layout : 'column',
-		    	  fieldDefaults :{
-		    		  labelSeparator : ''
-		    	  },
 		    	   items : [
 		    	            //////////////////////////////First column starts here //////////////////////////////////////////  
 		    	            {
@@ -138,6 +135,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						valueField : 'officeId',
 						displayField : 'processCenterName',
 						queryMode : 'local',
+						labelSeparator : '',
 						reference : 'employeeWorkedByStateOfficeCombo',
 						maxWidth : 250,
 						listConfig : {
@@ -155,6 +153,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'State',
+						labelSeparator : '',
 						bind : {
 							store : '{stateComboList}'
 						},
@@ -378,6 +377,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						xtype : 'radiogroup',
 						//anchor : '35%',
 						fieldLabel : 'End of Week',
+						labelSeparator : '',
 						labelWidth : 120,
 						layout : 'hbox',
 						items : [ {
