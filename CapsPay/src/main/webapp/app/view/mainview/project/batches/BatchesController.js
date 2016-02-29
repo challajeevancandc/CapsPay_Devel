@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					//Showing the progress bar
 					me.showProgressWindow('Updating, please wait...', 'Updating...');
 					//submiting the record
-					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, copyWindowController);
+					me.copyTimecards(operation, currentGrid, currentForm, formFieldValues, copyWindowController);
 				} else {
 					return;
 				}
@@ -121,7 +121,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		});
 	},
 	
-	submitFormDetails : function(operation, currentGrid, currentForm, formValues, copyWindowController, isGridListRefresh) {
+	copyTimecards : function(operation, currentGrid, currentForm, formValues, copyWindowController, isGridListRefresh) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
@@ -129,10 +129,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!currentForm.isValid()) {
 			return;
 		}
-//		Ext.Ajax.setTimeout(120000);
 		Ext.Ajax.request({
 			url : currentForm.url,
-			//timeout: 120000, //120 seconds
+			timeout: 120000, //120 seconds
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
@@ -147,7 +146,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 						if (copyWindowController != undefined) {
 							copyWindowController.getView().destroy(); // close copyToDifferentProject Window
 							me.getView().destroy();// close Batches form
-							
+							Ext.MessageBox.hide();
 							// Load target batch work batch 
 							headerBatchCombo.setValue(batchNumber);
 							localStorage.setItem('batchId', batchNumber);
@@ -156,7 +155,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					    	Helper.setBatchType(record.batchType);
 					    	var field = headerBatchCombo;
 					    	headerController.loadClientAndProject(field);
+						} else {
+							Ext.MessageBox.hide();
 						}
+						
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
