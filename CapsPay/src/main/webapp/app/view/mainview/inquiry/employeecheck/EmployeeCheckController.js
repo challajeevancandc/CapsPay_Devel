@@ -52,11 +52,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		
     },
     
-    // On Grid Data selection populate detail form
+ /*   // On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 		}
-	},
+	},*/
     onCheckDateChange : function(field,newVal,oldVal,eOpts){
 		this.enableDateField(field,'fromCheckDate','toCheckDate');
 	},

@@ -96,7 +96,16 @@ Ext.define('CapsPay.model.inquiry.EmployeeCheck', {
 			{
 				name : 'clearedDate',
 				type : 'string'
-			},
+			},{
+				name : 'payeeSSN',
+				type : 'string'
+			},{
+				name : 'payeeName',
+				type : 'string'
+			},{
+				name : 'payeeCorp',
+				type : 'string'
+			}/*,
 			{
 				name : 'deleted',
 				type : 'int'
@@ -115,6 +124,6 @@ Ext.define('CapsPay.model.inquiry.EmployeeCheck', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			}]
+			}*/]
 
 });
