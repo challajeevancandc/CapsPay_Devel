@@ -42,6 +42,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
             	Helper.setClientId(0);
             	me.refreshClientList();	
             }
+            me.lookupReference('projectCombo').clearValue();
+            
         },
 		onEnterClick : function(button, e, options) {
 			var me = this;
