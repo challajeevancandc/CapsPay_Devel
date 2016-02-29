@@ -75,6 +75,14 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isSupplementalPay;
 	private String revMask;
 	private String revMaskCorp;
+	
+	//Additional Fields
+	private Integer clientProductionJobNumberId;
+	private String voucherNumber;
+	private String workZone;
+	private String workStatus;
+	private Integer dayNumber; //day
+	private Integer isOnProd; //isProduction
 
 	
 	public Long getTimecardGrossId() {
@@ -595,6 +603,54 @@ public class TimecardGrossDto implements Serializable {
 
 	public void setRevMaskCorp(String revMaskCorp) {
 		this.revMaskCorp = revMaskCorp;
+	}
+
+	public Integer getClientProductionJobNumberId() {
+		return clientProductionJobNumberId;
+	}
+
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
+		this.clientProductionJobNumberId = clientProductionJobNumberId;
+	}
+
+	public String getVoucherNumber() {
+		return voucherNumber;
+	}
+
+	public void setVoucherNumber(String voucherNumber) {
+		this.voucherNumber = voucherNumber;
+	}
+
+	public String getWorkZone() {
+		return workZone;
+	}
+
+	public void setWorkZone(String workZone) {
+		this.workZone = workZone;
+	}
+
+	public String getWorkStatus() {
+		return workStatus;
+	}
+
+	public void setWorkStatus(String workStatus) {
+		this.workStatus = workStatus;
+	}
+
+	public Integer getDayNumber() {
+		return dayNumber;
+	}
+
+	public void setDayNumber(Integer dayNumber) {
+		this.dayNumber = dayNumber;
+	}
+
+	public Integer getIsOnProd() {
+		return isOnProd;
+	}
+
+	public void setIsOnProd(Integer isOnProd) {
+		this.isOnProd = isOnProd;
 	}
 
 }

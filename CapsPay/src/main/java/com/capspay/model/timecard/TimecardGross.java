@@ -214,6 +214,26 @@ public class TimecardGross implements Serializable {
 	
 	@Column(name = "rev_mask_corp")
 	private String revMaskCorp;
+	
+	// Additional Fields
+	@Column(name = "Client_Prod_Job_Num_Id")
+	private Integer clientProductionJobNumberId;
+	
+	@Column(name = "Voucher_Number")
+	private String voucherNumber;
+	
+	@Column(name = "Work_Zone")
+	private String workZone;
+	
+	@Column(name = "Work_Status")
+	private String workStatus;
+	
+	@Column(name = "Work_Day_Num")
+	private Integer dayNumber;
+	
+	@Column(name = "Is_On_Prod")
+	private Integer isOnProd;
+	
 
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -733,6 +753,54 @@ public class TimecardGross implements Serializable {
 
 	public void setRevMaskCorp(String revMaskCorp) {
 		this.revMaskCorp = revMaskCorp;
+	}
+
+	public Integer getClientProductionJobNumberId() {
+		return clientProductionJobNumberId;
+	}
+
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
+		this.clientProductionJobNumberId = clientProductionJobNumberId;
+	}
+
+	public String getVoucherNumber() {
+		return voucherNumber;
+	}
+
+	public void setVoucherNumber(String voucherNumber) {
+		this.voucherNumber = voucherNumber;
+	}
+
+	public String getWorkZone() {
+		return workZone;
+	}
+
+	public void setWorkZone(String workZone) {
+		this.workZone = workZone;
+	}
+
+	public String getWorkStatus() {
+		return workStatus;
+	}
+
+	public void setWorkStatus(String workStatus) {
+		this.workStatus = workStatus;
+	}
+
+	public Integer getDayNumber() {
+		return dayNumber;
+	}
+
+	public void setDayNumber(Integer dayNumber) {
+		this.dayNumber = dayNumber;
+	}
+
+	public Integer getIsOnProd() {
+		return isOnProd;
+	}
+
+	public void setIsOnProd(Integer isOnProd) {
+		this.isOnProd = isOnProd;
 	}
 	
 }

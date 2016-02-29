@@ -354,6 +354,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setMultiplier(decimalValue);
 							timecardGrossDto.setIsPensionable(0);
 							timecardGrossDto.setIsFromCalculation(0);
+							timecardGrossDto.setIsOnProd(hourTimecardGross.getIsProduction());
+							timecardGrossDto.setDayNumber(hourTimecardGross.getDay());
 							
 							BeanUtils.copyProperties(timecardGrossDto, timecardGross);
 							this.hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
