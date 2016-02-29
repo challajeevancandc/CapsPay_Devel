@@ -10,9 +10,9 @@
 	   
     </select>
     
-    <select id="payOutBatch" parameterType ="java.util.Map">
+    <select id="payOutBatch" parameterType ="java.util.Map" resultType ="java.lang.Integer">
     
-	EXEC Capspay.usp_accr_payout_batch #{batchId}, #{userId}, #{projectId}, #{projectId}, #{fromDate}, #{toDate}, #{fringeTypeId};
+	EXEC Capspay.usp_accr_payout_batch #{batchId}, #{userId}, #{projectId}, #{fromDate}, #{toDate}, #{fringeTypeId};
 	   
     </select>
 
