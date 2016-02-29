@@ -8,16 +8,20 @@ Ext.define('CapsPay.model.inquiry.EFTAccount', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'accountNumber'
+				name : 'accountNumber',
+				type : 'string'
 			},
 			{
-				name : 'routingNumber'
+				name : 'routingNumber',
+				type : 'string'
 			},
 			{
-				name : 'accountType'
+				name : 'accountType',
+				type : 'string'
 			},
 			{
-				name : 'eftAccount'
+				name : 'eftAmount',
+				type : 'float'
 			}
 			]
 

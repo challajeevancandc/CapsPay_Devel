@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
 			},
 			 {
 				text : 'EFT Account',
-				dataIndex : 'eftAccount',
+				dataIndex : 'eftAmount',
 				flex : 1,
 				minWidth : 150
 			}

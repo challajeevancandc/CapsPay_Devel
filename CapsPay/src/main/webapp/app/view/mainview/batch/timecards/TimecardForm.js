@@ -67,6 +67,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		}, {
 			xtype : 'tbseparator',
 			reference : 'tbComputeBatchBtnSep'
+		}, {
+			text : 'Compute ALL',
+			handler : 'onComputeAllBtnClick',
+			iconCls : 'compute-icon',
+			reference : 'tbComputeAllBtn'
+		}, {
+			xtype : 'tbseparator',
+			reference : 'tbComputeAllBtnSep'
 		},{
 			text : 'Reject Batch',
 			handler : 'onRejectBatchBtnClick',
@@ -193,7 +201,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		queryMode : 'local',
 		maxWidth : 150,
 		width : '20%',
-		name : 'occupationId',
+		name : 'contractUnionScheduleOccupationId',
 		reference : 'occupationCodeCmb',
 		bind : {
 			store : '{occupationCodeList}'
