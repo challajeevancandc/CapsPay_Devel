@@ -75,7 +75,20 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		});
 		
 	},
-	
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+				if (selectedRecord != undefined) {
+					var me = this;
+					//Getting the current form object
+					me.currentForm = me.lookupReference('projectLocationsForm');
+					me.getStore('stateComboList').filter('iso' , selectedRecord.get('country'));
+					// load record in form
+					me.currentForm.loadRecord(selectedRecord);
+					// calling this mixin function to enable the toolbar
+					// buttons like save/delete/duplicate
+					me.enableButtonsOnRecordSelection(me.currentForm);
+				}
+			}, 
+
     onCountrySelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var countryCombo = me.lookupReference('cmbCountry');

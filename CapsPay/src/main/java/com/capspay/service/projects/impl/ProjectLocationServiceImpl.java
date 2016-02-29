@@ -105,7 +105,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			if (projectLocationDto.getDeleted() != 1) {
 				duplicate = this.projectLocationDao.checkIsExistingZip(projectLocationDto.getProjectId(), projectLocationDto.getZip(), projectLocationDto.getProjectLocationId());
 			}
-			if (duplicate > 0 && projectLocation.getProjectLocationId() == null) {
+			if (duplicate > 0) {
 				projectLocationDto.setMessage("Zip code cannot be duplicated. Please select another zip code");
 				projectLocationDto.setUpdateCount(-1);
 			} else {
