@@ -188,7 +188,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();*/
 		me.getStore('employeeCheckList').removeAll();
 		var employeeCheckListStore = me.getStore('employeeCheckList');
-		if (eorId > 0 ){
+		var eorEmployeeId = currentForm.eorEmployeeId;
+		if (eorId > 0 && eorEmployeeId > 0) {
 			var checkStatus = 0;
 			var quarter = 0;
 			if (currentForm.checks == 'allChecks') {
