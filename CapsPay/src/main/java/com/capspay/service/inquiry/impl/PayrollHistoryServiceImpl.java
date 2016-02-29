@@ -25,23 +25,22 @@ import com.capspay.service.inquiry.PayrollHistoryService;
 @Transactional
 @Service(value = "payrollHistoryService")
 public class PayrollHistoryServiceImpl implements PayrollHistoryService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(PayrollHistoryServiceImpl.class);
-	
+
 	@Autowired
 	private PayrollHistoryDao payrollHistoryDao;
 
 	@Override
 	public PayrollHistoryDetailDto getPayrollHistoryDetails(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter) throws Exception {
 		logger.info("PayrollHistoryServiceImpl -> getPayrollHistoryDetails");
-		
 		try {
 			BigDecimal fedralTaxTotal;
 			BigDecimal earningWages;
 			List<PayrollHistoryDeductionsDto> payrollHistoryDeductionsList = new ArrayList<PayrollHistoryDeductionsDto>();
 			PayrollHistoryDeductionsDto payrollHistoryDeductionsDto = new PayrollHistoryDeductionsDto();
 			PayrollHistoryEarningsDto payrollHistoryEarnings = new PayrollHistoryEarningsDto();
-			List<PayrollHistoryEftInformationDto> payrollHistoryEftInformation =new ArrayList<PayrollHistoryEftInformationDto>();
+			List<PayrollHistoryEftInformationDto> payrollHistoryEftInformation = new ArrayList<PayrollHistoryEftInformationDto>();
 			PayrollHistoryFedaralDto payrollHistoryFedaral = new PayrollHistoryFedaralDto();
 			List<PayrollHistoryLocalDto> payrollHistoryLocal = new ArrayList<PayrollHistoryLocalDto>();
 			List<PayrollHistoryStateDto> payrollHistoryState = new ArrayList<PayrollHistoryStateDto>();
@@ -50,58 +49,57 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 			PayrollHistoryDetailDto payrollHistoryDetail = new PayrollHistoryDetailDto();
 			PayrollHistoryLocalDto payrollHistoryLocalDto = new PayrollHistoryLocalDto();
 			PayrollHistoryStateDto payrollHistoryStateDto = new PayrollHistoryStateDto();
-			
+
 			payrollHistoryEarnings = this.payrollHistoryDao.getPayrollHistoryEarningsDetails(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 			if (payrollHistoryEarnings != null) {
 				paySheetId = payrollHistoryEarnings.getPaySheetId();
 			}
-			payrollHistoryDeductionsList = this.payrollHistoryDao.getPayrollHistoryDeductionsList(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
+			payrollHistoryDeductionsList = this.payrollHistoryDao.getPayrollHistoryDeductionsList(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom,checkDateTo, taxYear, quarter);
 			payrollHistoryEftInformation = this.payrollHistoryDao.getPayrollHistoryEtfInformationDetails(eorEmployeeId);
 			payrollHistoryFedaral = this.payrollHistoryDao.getPayrollHistoryFedaralDetails(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 			payrollHistoryEmployerContribution = this.payrollHistoryDao.getPayrollHistoryFedaralemployeeContributionDetails(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 			payrollHistoryLocal = this.payrollHistoryDao.getPayrollHistoryLocalDetailList(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 			payrollHistoryState = this.payrollHistoryDao.getPayrollHistoryStateDetailList(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
-			
+
 			payrollHistoryW4InformationList = this.payrollHistoryDao.getPayrollHistoryW4InformationDetail(eorEmployeeId);
-			
+
 			if (payrollHistoryDeductionsList.size() > 0) {
-			payrollHistoryDeductionsDto = payrollHistoryDeductionsList.get(0);
-			payrollHistoryDetail.setDeductionsTotal(payrollHistoryDeductionsDto.getAmount());
-			payrollHistoryDeductionsList.remove(0);
+				payrollHistoryDeductionsDto = payrollHistoryDeductionsList.get(0);
+				payrollHistoryDetail.setDeductionsTotal(payrollHistoryDeductionsDto.getAmount());
+				payrollHistoryDeductionsList.remove(0);
 			}
-			
+
 			if (payrollHistoryLocal.size() > 0) {
-			payrollHistoryLocalDto = payrollHistoryLocal.get(0);
-			payrollHistoryDetail.setLocalTaxTotal(payrollHistoryLocalDto.getLocalGross());
+				payrollHistoryLocalDto = payrollHistoryLocal.get(0);
+				payrollHistoryDetail.setLocalTaxTotal(payrollHistoryLocalDto.getLocalGross());
+			}
+
+			if (payrollHistoryState.size() > 0) {
+				payrollHistoryStateDto = payrollHistoryState.get(0);
+				payrollHistoryDetail.setStateTaxTotal(payrollHistoryStateDto.getStateSDIWh());
+				payrollHistoryState.remove(0);
 			}
 			
-			if (payrollHistoryState.size() > 0) {
-			payrollHistoryStateDto = payrollHistoryState.get(0);
-			payrollHistoryDetail.setStateTaxTotal(payrollHistoryStateDto.getStateSDIWh());
-			payrollHistoryState.remove(0);
-			}
-			if (payrollHistoryEarnings != null){
-				payrollHistoryDetail.setWagesTotal(payrollHistoryEarnings.getWagesTotal());
-				payrollHistoryDetail.setHoursTotal(payrollHistoryEarnings.getHoursTotal());	
+			if (payrollHistoryEarnings != null) {
+				payrollHistoryDetail.setWagesTotal(payrollHistoryEarnings.getTotalWages());
+				payrollHistoryDetail.setHoursTotal(payrollHistoryEarnings.getHoursTotal());
 				earningWages = payrollHistoryEarnings.getRegularWages().add(payrollHistoryEarnings.getOvertimeWages()).add(payrollHistoryEarnings.getHolidayWages().add(payrollHistoryEarnings.getVacationWages()).add(payrollHistoryEarnings.getPersonalWages().add(payrollHistoryEarnings.getSickWages())));
 				payrollHistoryDetail.setEarningWages(earningWages);
 			}
 			payrollHistoryDetail.setPayrollHistoryDeductions(payrollHistoryDeductionsList);
 
 			if (payrollHistoryFedaral != null) {
-			fedralTaxTotal = payrollHistoryFedaral.getFederalWHAmount().add(payrollHistoryFedaral.getFicaWHAmount()).add(payrollHistoryFedaral.getMediWHAmount());	
-			payrollHistoryDetail.setFederalTaxTotal(fedralTaxTotal);
+				fedralTaxTotal = payrollHistoryFedaral.getFederalWHAmount().add(payrollHistoryFedaral.getFicaWHAmount()).add(payrollHistoryFedaral.getMediWHAmount());
+				payrollHistoryDetail.setFederalTaxTotal(fedralTaxTotal);
 			}
-			
 			payrollHistoryDetail.setPayrollHistoryEarnings(payrollHistoryEarnings);
 			payrollHistoryDetail.setPayrollHistoryEftInformation(payrollHistoryEftInformation);
 			payrollHistoryDetail.setPayrollHistoryFedaral(payrollHistoryFedaral);
 			payrollHistoryDetail.setPayrollHistoryLocal(payrollHistoryLocal);
-			
 			payrollHistoryDetail.setPayrollHistoryState(payrollHistoryState);
 			payrollHistoryDetail.setPayrollHistoryW4Information(payrollHistoryW4InformationList);
 			payrollHistoryDetail.setPayrollHistoryEmployerContribution(payrollHistoryEmployerContribution);
-			
+
 			return payrollHistoryDetail;
 		} catch (Exception e) {
 			e.printStackTrace();

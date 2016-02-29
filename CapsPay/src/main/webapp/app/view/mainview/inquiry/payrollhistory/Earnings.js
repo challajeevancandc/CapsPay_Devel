@@ -206,7 +206,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				xtype : 'displayfield',
 				name : 'otherTaxableWages',
 				reference : 'otherTaxableWages',
-				renderer : Ext.util.Format.numberRenderer('0.00')
+				renderer : Ext.util.Format.numberRenderer('00,000.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'otherNonTaxableWages',
