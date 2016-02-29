@@ -1,17 +1,13 @@
 package com.capspay.service.reports.impl;
 
-import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.Time;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Date;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -55,31 +51,8 @@ import com.capspay.model.reports.ReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.reports.AuditReportUtil;
-import com.capspay.utils.reports.ExcelColumnWidthMeasures;
-import com.capspay.utils.reports.ExcelHdrFtrOptionsEnum;
 import com.capspay.utils.reports.ReportEvent;
 import com.capspay.utils.reports.ReportUtil;
-import com.crystaldecisions.sdk.occa.report.application.DatabaseController;
-import com.crystaldecisions.sdk.occa.report.application.ISubreportClientDocument;
-import com.crystaldecisions.sdk.occa.report.application.OpenReportOptions;
-import com.crystaldecisions.sdk.occa.report.application.ParameterFieldController;
-import com.crystaldecisions.sdk.occa.report.application.ReportClientDocument;
-import com.crystaldecisions.sdk.occa.report.application.SubreportController;
-import com.crystaldecisions.sdk.occa.report.data.ConnectionInfoKind;
-import com.crystaldecisions.sdk.occa.report.data.IConnectionInfo;
-import com.crystaldecisions.sdk.occa.report.data.IParameterField;
-import com.crystaldecisions.sdk.occa.report.data.IProcedure;
-import com.crystaldecisions.sdk.occa.report.data.ITable;
-import com.crystaldecisions.sdk.occa.report.data.Tables;
-import com.crystaldecisions.sdk.occa.report.definition.AreaSectionKind;
-import com.crystaldecisions.sdk.occa.report.exportoptions.CharacterSeparatedValuesExportFormatOptions;
-import com.crystaldecisions.sdk.occa.report.exportoptions.ExcelExportFormatOptions;
-import com.crystaldecisions.sdk.occa.report.exportoptions.ExportOptions;
-import com.crystaldecisions.sdk.occa.report.exportoptions.ExportPageAreaPairKind;
-import com.crystaldecisions.sdk.occa.report.exportoptions.ICharacterSeparatedValuesExportFormatOptions.ExportSectionsOption;
-import com.crystaldecisions.sdk.occa.report.exportoptions.ReportExportFormat;
-import com.crystaldecisions.sdk.occa.report.lib.IStrings;
-import com.crystaldecisions.sdk.occa.report.lib.PropertyBag;
 
 @Service(value = "submitReportService")
 @PropertySource("file:///var/capspay/login.properties")
