@@ -189,7 +189,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		me.getStore('employeeCheckList').removeAll();
 		var employeeCheckListStore = me.getStore('employeeCheckList');
 		var eorEmployeeId = currentForm.eorEmployeeId;
-		if (eorId > 0 && eorEmployeeId > 0) {
+		var checkNumber = currentForm.checkNumber;
+		if (eorEmployeeId > 0 || checkNumber > 0) {
 			var checkStatus = 0;
 			var quarter = 0;
 			if (currentForm.checks == 'allChecks') {
@@ -212,7 +213,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				quarter = 4;
 			}
 			employeeCheckListStore.getProxy().setExtraParams({
-								'eorId' : eorId,
 				                'eorEmployeeId' : currentForm.eorEmployeeId,
 								'checkNumber' : currentForm.checkNumber,
 								'searchState' : currentForm.state ? currentForm.state : null,
