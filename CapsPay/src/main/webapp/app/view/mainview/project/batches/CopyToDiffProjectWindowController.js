@@ -21,10 +21,11 @@ Ext.define('CapsPay.view.mainview.project.batches.CopyToDiffProjectWindowControl
 		var targetBatchCombo =  me.lookupReference('targetBatch');
 		var diffBatch = targetBatchCombo.getValue();
 		var batchType = null;
+		var copyWindowController = me;
 		if(targetBatchCombo.getSelectedRecord()) {
 			batchType = targetBatchCombo.getSelectedRecord().get('batchType');
 		}
-		me.parentViewController.onCopyTimeCardsBtnClick(true, diffBatch, batchType);
+		me.parentViewController.onCopyTimeCardsBtnClick(true, diffBatch, batchType, copyWindowController);
 //		me.onCancelBtnClick();
 //		me.parentViewController.onWorkBatchBtnClick(null, diffBatch, batchType);
 	}
