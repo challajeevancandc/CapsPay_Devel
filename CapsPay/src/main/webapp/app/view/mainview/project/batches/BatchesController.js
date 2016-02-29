@@ -38,22 +38,23 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
     	// pass parent controller to pop up window
 		batchNoteController.parentViewController = me;
 	},
-	
-	onWorkBatchBtnClick : function(btn, diffBatch, otherBatchType, projectId) {
+	//null, record.batchIdTo, record.batchType, record.projectId
+	onWorkBatchBtnClick : function(btn) {
 		//Write code here for Work Batch 
 		var me = this;
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+//		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var batchType = me.lookupReference('BatchTypeCmb').getValue();
 		var batchNumber = null;
-		if (diffBatch == null || diffBatch == undefined) {
+		batchNumber = me.lookupReference('batchNumber').getValue();
+		/*if (diffBatch == null || diffBatch == undefined) {
 			batchNumber = me.lookupReference('batchNumber').getValue();
 		} else {
 			batchNumber = diffBatch;
 			batchType = otherBatchType;
 			headerProjectCombo.setValue(projectId);
 			Helper.setProjectId(projectId);
-		}
+		}*/
 		headerBatchCombo.setValue(batchNumber);
 		localStorage.setItem('batchId', batchNumber);
 		Helper.removeDependentTabItem('isBatchHeaderDependent');
@@ -63,7 +64,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		headerController.openTimecardScreen();
 	},
 	
-	onCopyTimeCardsBtnClick : function(isCopyDiffProject, diffBatch) {
+	onCopyTimeCardsBtnClick : function(isCopyDiffProject, diffBatch, batchType, copyWindowController) {
 		var me = this;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
@@ -94,14 +95,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			formValues.deleted = 0;
 			// code to copy record
 			me.showConfirmation('Are you sure you want to copy timecards from batch '+ formValues.batchId +' to batch ' + formValues.batchIdTo + '?', 'Confirm',Helper.COPY_OPERATION,
-					me.currentGrid, me.currentForm, formValues);
+					me.currentGrid, me.currentForm, formValues, copyWindowController);
 		} else {
 			Helper.showMessage("Error", "You must select a target batch in order to copy.", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
 		}
 	},
 	
-	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues) {
-		var me = this;
+	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, copyWindowController) {
+		var me = this; 
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm',
 			msg : confirmationMsg,
@@ -110,18 +111,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			fn : function(btn) {
 				if (btn === 'yes') {
 					//Showing the progress bar
-//					me.showProgressWindow('Updating, please wait...', 'Updating...');
+					me.showProgressWindow('Updating, please wait...', 'Updating...');
 					//submiting the record
-					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues);
+					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, copyWindowController);
 				} else {
 					return;
 				}
 			}
-
 		});
 	},
 	
-	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, copyWindowController, isGridListRefresh) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
@@ -129,7 +129,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!currentForm.isValid()) {
 			return;
 		}
-		Ext.Ajax.setTimeout(120000);
+//		Ext.Ajax.setTimeout(120000);
 		Ext.Ajax.request({
 			url : currentForm.url,
 			//timeout: 120000, //120 seconds
@@ -138,11 +138,25 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			success : function(response) {
 				try {
 					var record = Ext.decode(response.responseText);
+					var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 					if (record != undefined) {
-						//remove this line and add code to destroy CopyToDiffProjectWindow
 						//me.onWorkBatchBtnClick(null, record.batchIdTo, record.batchType, record.projectId);
-						Helper.showMessage("Info", "Timecards were copied Successfully.", Helper.COPY_OPERATION, Ext.MessageBox.INFO);
-//						me.getView().destroy();
+						//Helper.showMessage("Info", "Timecards were copied Successfully.", Helper.COPY_OPERATION, Ext.MessageBox.INFO);
+						var batchNumber = record.batchIdTo;
+						var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+						if (copyWindowController != undefined) {
+							copyWindowController.getView().destroy(); // close copyToDifferentProject Window
+							me.getView().destroy();// close Batches form
+							
+							// Load target batch work batch 
+							headerBatchCombo.setValue(batchNumber);
+							localStorage.setItem('batchId', batchNumber);
+							Helper.removeDependentTabItem('isBatchHeaderDependent');
+					    	Helper.setBatchId(batchNumber);
+					    	Helper.setBatchType(record.batchType);
+					    	var field = headerBatchCombo;
+					    	headerController.loadClientAndProject(field);
+						}
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation

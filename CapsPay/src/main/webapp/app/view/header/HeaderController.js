@@ -517,9 +517,38 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 	}
 				}
 			},
+			loadClientAndProject : function(field) {
+				var me = this;
+            	// store reset batch id
+				localStorage.setItem('batchId', '0');
+            	// add code here on enter button click 
+            	var batchCombo = me.lookupReference('headerBatchCombo');
+            	// search for batchid in existing store
+            	var batchStore = me.getStore('batchComboList');
+            	var recordIndex = batchStore.findExact('batchId',parseInt(batchCombo.getRawValue()));
+            	// check for valid batch number
+            	if(recordIndex < 0) {
+            		var regExp = /^\.?\d+$/;
+                	if (!regExp.test(batchCombo.getRawValue().trim())) {
+                		Helper.showMessage('Information','Please enter valid batch number', null, Ext.MessageBox.INFO);
+                		batchCombo.setValue('');
+                		return ;
+                	}
+            	}
+            	if (recordIndex >= 0) {
+            		if(!Helper.getIsAdminApp()) {
+                		me.openTimecardScreen();
+                	}
+            	} else {
+            		me.getBatchDetailByBatchNumber(field.getRawValue(), me.lookupReference('headerEorCombo').getValue(), 0);
+            	}
+            
+			},
+			
 			onBatchEnter : function(field, e) {
 				var me = this;
                 if (e.getKey() == e.ENTER) {
+                	me.loadClientAndProject(field);/*
                 	// store reset batch id
 					localStorage.setItem('batchId', '0');
                 	// add code here on enter button click 
@@ -546,14 +575,14 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 	} else {
                 		me.getBatchDetailByBatchNumber(field.getRawValue(),me.lookupReference('headerEorCombo').getValue(), 0);
                 	}
-                }
+                */}
             },
             
             openTimecardScreen : function() {
             	var me = this;
         		// get tabPanel object
         		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-        		var batchTab = Ext.ComponentQuery.query('project-batches',tabPanel)[0];
+//        		var batchTab = Ext.ComponentQuery.query('project-batches',tabPanel)[0];
         		//close the batch tab
 //        		if (batchTab)
 //        		tabPanel.remove(batchTab);
