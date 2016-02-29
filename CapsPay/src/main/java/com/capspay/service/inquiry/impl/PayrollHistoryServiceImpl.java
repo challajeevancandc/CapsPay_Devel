@@ -45,7 +45,7 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 			PayrollHistoryFedaralDto payrollHistoryFedaral = new PayrollHistoryFedaralDto();
 			List<PayrollHistoryLocalDto> payrollHistoryLocal = new ArrayList<PayrollHistoryLocalDto>();
 			List<PayrollHistoryStateDto> payrollHistoryState = new ArrayList<PayrollHistoryStateDto>();
-			PayrollHistoryW4InformationDto payrollHistoryW4Information = new PayrollHistoryW4InformationDto();
+			List<PayrollHistoryW4InformationDto> payrollHistoryW4InformationList = new ArrayList<PayrollHistoryW4InformationDto>();
 			PayrollHistoryEmployerContributionDto payrollHistoryEmployerContribution = new PayrollHistoryEmployerContributionDto();
 			PayrollHistoryDetailDto payrollHistoryDetail = new PayrollHistoryDetailDto();
 			PayrollHistoryLocalDto payrollHistoryLocalDto = new PayrollHistoryLocalDto();
@@ -62,7 +62,7 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 			payrollHistoryLocal = this.payrollHistoryDao.getPayrollHistoryLocalDetailList(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 			payrollHistoryState = this.payrollHistoryDao.getPayrollHistoryStateDetailList(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 			
-			payrollHistoryW4Information = this.payrollHistoryDao.getPayrollHistoryW4InformationDetail(eorEmployeeId);
+			payrollHistoryW4InformationList = this.payrollHistoryDao.getPayrollHistoryW4InformationDetail(eorEmployeeId);
 			
 			if (payrollHistoryDeductionsList.size() > 0) {
 			payrollHistoryDeductionsDto = payrollHistoryDeductionsList.get(0);
@@ -99,7 +99,7 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 			payrollHistoryDetail.setPayrollHistoryLocal(payrollHistoryLocal);
 			
 			payrollHistoryDetail.setPayrollHistoryState(payrollHistoryState);
-			payrollHistoryDetail.setPayrollHistoryW4Information(payrollHistoryW4Information);
+			payrollHistoryDetail.setPayrollHistoryW4Information(payrollHistoryW4InformationList);
 			payrollHistoryDetail.setPayrollHistoryEmployerContribution(payrollHistoryEmployerContribution);
 			
 			return payrollHistoryDetail;

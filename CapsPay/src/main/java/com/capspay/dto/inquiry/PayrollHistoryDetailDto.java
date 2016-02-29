@@ -14,7 +14,7 @@ public class PayrollHistoryDetailDto implements Serializable {
 	private PayrollHistoryFedaralDto payrollHistoryFedaral;
 	private List<PayrollHistoryLocalDto> payrollHistoryLocal;
 	private List<PayrollHistoryStateDto> payrollHistoryState;
-	private PayrollHistoryW4InformationDto payrollHistoryW4Information;
+	private List<PayrollHistoryW4InformationDto> payrollHistoryW4Information;
 	private PayrollHistoryEmployerContributionDto payrollHistoryEmployerContribution;
 	
 	private BigDecimal deductionsTotal;
@@ -75,11 +75,11 @@ public class PayrollHistoryDetailDto implements Serializable {
 		this.payrollHistoryState = payrollHistoryState;
 	}
 
-	public PayrollHistoryW4InformationDto getPayrollHistoryW4Information() {
+	public List<PayrollHistoryW4InformationDto> getPayrollHistoryW4Information() {
 		return payrollHistoryW4Information;
 	}
 
-	public void setPayrollHistoryW4Information(PayrollHistoryW4InformationDto payrollHistoryW4Information) {
+	public void setPayrollHistoryW4Information(List<PayrollHistoryW4InformationDto> payrollHistoryW4Information) {
 		this.payrollHistoryW4Information = payrollHistoryW4Information;
 	}
 
