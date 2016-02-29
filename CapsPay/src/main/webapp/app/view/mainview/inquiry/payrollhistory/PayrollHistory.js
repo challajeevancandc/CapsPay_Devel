@@ -289,8 +289,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																{
 																	xtype : 'displayfield',
 																	width : null,
-																	labelWidth : 25,
-																	fieldLabel : '  QTR :'
+																	labelWidth : 26,
+																	fieldLabel : '  QTR:'
 																},
 																{
 																	boxLabel : '1st',

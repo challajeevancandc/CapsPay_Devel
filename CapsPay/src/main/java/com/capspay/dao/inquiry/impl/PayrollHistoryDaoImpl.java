@@ -65,6 +65,7 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 	@Override
 	public List<PayrollHistoryEftInformationDto> getPayrollHistoryEtfInformationDetails(Integer eorEmployeeId) {
 		logger.info("PayrollHistoryDaoImpl -> getPayrollHistoryEtfInformationDetails");
+		
 		return sessionTempplate.selectList("payrollHistorySqlMap.getPayrollHistoryEtfInformationDetails", eorEmployeeId);
 	}
 
@@ -122,13 +123,15 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 	@Override
 	public List<PayrollHistoryW4InformationDto> getPayrollHistoryW4InformationDetail(Integer eorEmployeeId) {
 		logger.info("PayrollHistoryDaoImpl -> getPayrollHistoryW4InformationDetail");
+		
 		return sessionTempplate.selectList("payrollHistorySqlMap.getPayrollHistoryW4InformationDetail", eorEmployeeId);
 	}
 
 	@Override
 	public PayrollHistoryEmployerContributionDto getPayrollHistoryFedaralemployeeContributionDetails(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter) {
+		logger.info("PayrollHistoryDaoImpl -> getPayrollHistoryFedaralemployeeContributionDetails");
+
 		Map<String, Object> parameter = new HashMap<String, Object>();
-		
 		parameter.put("eorEmployeeId", eorEmployeeId);
 		parameter.put("paySheetId", paySheetId);
 		parameter.put("checkNumber", checkNumber);
