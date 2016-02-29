@@ -37,4 +37,6 @@ public interface EorEmployeeService {
 	EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception;
 	
 	List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId) throws Exception;
+	
+	EorEmployeeDirectDepositDto saveOrUpdateEorEmployeeDirectDeposit(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception;
 }
