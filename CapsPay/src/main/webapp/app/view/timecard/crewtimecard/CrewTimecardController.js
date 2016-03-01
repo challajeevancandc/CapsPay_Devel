@@ -6,7 +6,9 @@
 Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.crewtimecard-viewctrl',
-					requires : ['Ext.data.Store', 'CapsPay.model.timecard.CrewTimecard', 'CapsPay.view.timecard.expense.Expense'],          
+					requires : ['Ext.data.Store', 'CapsPay.model.timecard.CrewTimecard', 'CapsPay.view.timecard.expense.Expense',
+					            'CapsPay.view.timecard.RulesWindow'
+					            ],          
 					currentClientData : null,
 					currentProjectData : null,
 					loginData : null,
@@ -3162,10 +3164,60 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					onTotalsBtnClick : function (btn) {
 						
 					},
+					showTotals : function() {
+						
+					},
 					onDetailsBtnClick : function (btn) {
 						
 					},
 					onRulesBtnClick : function (btn) {
+						var me = this;
+						me.showRules();
+					},
+					showRules : function() {
+						var me = this;
+						var rulesWindow = Ext.create('CapsPay.view.timecard.RulesWindow'); 
+						if(me.crewTimecardData != null && me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId > 0) {
+							var rulesGrid = Ext.ComponentQuery.query('#rulesGrid', rulesWindow)[0];
+							var rulesStore = rulesGrid.getStore();
+							rulesStore.removeAll();
+							
+							if(me.crewTimecardData.contractName != null && !Ext.isEmpty(me.crewTimecardData.contractName)) {
+								rulesStore.add({'ruleName' : 'Contract - ' + me.crewTimecardData.contractName + ", Schedule - " + me.crewTimecardData.scheduleCode});
+							} else {
+								rulesStore.add({'ruleName' : 'Contract - None'});
+							}
+							
+							var timecardDayList = me.getStore('timecardDayList');
+							//var totalWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow');
+							if(timecardDayList.getCount() > 0) {
+								timecardDayList.each(function(record) {
+									if(record.get('cdRuleName') != null && !Ext.isEmpty(record.get('cdRuleName')) && record.get('cdRuleName').toUpperCase() != 'NONE') {
+										rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - CD Rule - ' + record.get('cdRuleName')});
+									}
+									if(record.get('otRuleName') != null && !Ext.isEmpty(record.get('otRuleName')) && record.get('otRuleName').toUpperCase() != 'NONE') {
+										var dayCode = record.get('gridDayNumber');
+										if(record.get('isHoliday')) {
+											dayCode = 'H';
+										}
+										rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + '(' + dayCode +') - OT Rule - ' + record.get('otRuleName')});
+									}
+									if(record.get('mpRuleName') != null && !Ext.isEmpty(record.get('mpRuleName')) && record.get('mpRuleName').toUpperCase() != 'NONE') {
+										rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - MP Rule - ' + record.get('mpRuleName')});
+									}
+									if(record.get('npRuleName') != null && !Ext.isEmpty(record.get('npRuleName')) && record.get('npRuleName').toUpperCase() != 'NONE') {
+										rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - NP Rule - ' + record.get('npRuleName')});
+									}
+									if(record.get('rvRuleName') != null && !Ext.isEmpty(record.get('rvRuleName')) && record.get('rvRuleName').toUpperCase() != 'NONE' && record.get('rvRuleName').toUpperCase() != 'N/A') {
+										rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - RV Rule - ' + record.get('rvRuleName')});
+									}
+									if(record.get('codRuleName') != null && !Ext.isEmpty(record.get('codRuleName')) && record.get('codRuleName').toUpperCase() != 'NONE' && record.get('codRuleName').toUpperCase() != 'N/A') {
+										rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - COD Rule - ' + record.get('codRuleName')});
+									}
+									
+								});
+							}
+						}
 						
 					},
 					onOverrideBtnClick : function (btn) {
