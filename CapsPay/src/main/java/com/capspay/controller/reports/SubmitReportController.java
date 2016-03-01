@@ -80,7 +80,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	public Map<String,String> submitReport(LinkedHashMap<String, String> params) throws Exception {
 		logger.info("SubmitReportController -> submitReport");
 		
-		LinkedHashMap<String, String> defaultParams = new LinkedHashMap<String, String>();
+		/*LinkedHashMap<String, String> defaultParams = new LinkedHashMap<String, String>();
 		defaultParams.put("pClient_from", null);
 		defaultParams.put("pClient_to", null);
 		defaultParams.put("pProject_from", null);
@@ -115,7 +115,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		defaultParams.put("pWCCode_to", "9610");
 		defaultParams.put("pCheckDate_from", "2016-02-01 00:00:00.000");
 		defaultParams.put("pCheckDate_to", "2016-02-25 23:59:59.999");
-		/*
+		
 		defaultParams.put("pPrintParams", "true");
 		defaultParams.put("pRptFmt", "PDF");
 		defaultParams.put("pUserId", "7003");
@@ -128,14 +128,14 @@ public class SubmitReportController extends ErrorHandlingController {
 		defaultParams.put("userViewable", "1");
 		defaultParams.put("eorExportDir", "/mnt/capswin/prod/caps/");*/
 
-		return this.submitReportService.buildReport(defaultParams);
+		return this.submitReportService.buildReport(params);
 	}
 	
 	@RequestMapping(value = "/submitReportController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displayReport(int auditReportId, int userId, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> displayReport");
-		File report = submitReportService.displayReport(9564445, 7003, response);
+		File report = submitReportService.displayReport(auditReportId, userId, response);
 		return new FileSystemResource(report);
 	}
 	
