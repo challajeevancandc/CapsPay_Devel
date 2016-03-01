@@ -3277,7 +3277,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 								if((dataIndex == "timeIn" && value == punchTimeIn && (punchTimeIn > 0 || punchTimeOut > 0)) || (dataIndex == "timeOut" && value == punchTimeOut) || (dataIndex == "meal1TimeOut" && value == punchTimeMeal1Out) || (dataIndex == "meal1TimeIn" && value == punchTimeMeal1In)) {
 									color = 1;
 								} else {
-									if((dataIndex == "timeIn" && value != timeIn ) || (dataIndex == "timeOut" && value != timeOut) || (dataIndex == "meal1TimeOut" && value != meal1TimeOut) || (dataIndex == "meal1TimeIn" && value != meal1TimeIn)) {
+									if((dataIndex == "timeIn") || (dataIndex == "timeOut") || (dataIndex == "meal1TimeOut") || (dataIndex == "meal1TimeIn")) {
 										color = 2;
 									} else {
 										if((dataIndex == "timeIn" && value != punchTimeIn && punchTimeIn > 0) || (dataIndex == "timeOut" && value != punchTimeOut && punchTimeOut > 0) || (dataIndex == "meal1TimeOut" && value != punchTimeMeal1In && punchTimeMeal1In > 0) || (dataIndex == "meal1TimeIn" && value != punchTimeMeal1In && punchTimeMeal1In > 0)) {
