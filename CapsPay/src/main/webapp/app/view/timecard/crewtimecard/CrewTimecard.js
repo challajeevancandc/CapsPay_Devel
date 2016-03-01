@@ -2472,7 +2472,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												text : 'Allocations Print',
 												handler : 'onAllocationPrintBtnClick'
 											}]*/
-									    }]
+									    }],
+									    listeners : {
+									    	'beforeedit' : 'beforeTimecardDayEdit',
+									    	'itemcontextmenu' : 'onContextMenuClick'
+									    }
 									} ]
 					}]
 					
