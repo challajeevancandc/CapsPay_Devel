@@ -94,14 +94,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			formValues.isCopyCommand = true;
 			formValues.deleted = 0;
 			// code to copy record
-			me.showConfirmation('Are you sure you want to copy timecards from batch '+ formValues.batchId +' to batch ' + formValues.batchIdTo + '?', 'Confirm',Helper.COPY_OPERATION,
+			me.showCopyConfirmation('Are you sure you want to copy timecards from batch '+ formValues.batchId +' to batch ' + formValues.batchIdTo + '?', 'Confirm',Helper.COPY_OPERATION,
 					me.currentGrid, me.currentForm, formValues, copyWindowController);
 		} else {
 			Helper.showMessage("Error", "You must select a target batch in order to copy.", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
 		}
 	},
 	
-	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, copyWindowController) {
+	showCopyConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, copyWindowController) {
 		var me = this; 
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm',
