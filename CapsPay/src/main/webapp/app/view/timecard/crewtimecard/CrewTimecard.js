@@ -869,7 +869,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											{
 												text : "Cl/Prod Job Number",
-												dataIndex : 'clientProductionJobNumberId',
+												dataIndex : 'productionJobNumberDescription',
 												reference : 'cpjnColumn',
 												flex : 1,
 												align : 'left',
@@ -1654,7 +1654,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												minWidth : 100
 											},
 											{   text : 'Work Location',
-												dataIndex : 'locationId',
+												dataIndex : 'locationCode',
 												reference : 'workLocationColumn',
 												flex : 1,
 												align : 'left',
@@ -1667,8 +1667,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													margin : '0 0 0 10',
 													//labelWidth : 90,
 													forceSelection : true,
-													allowBlank : false,
-													fieldLabel : 'Work Location',
+													//allowBlank : false,
+													//fieldLabel : 'Work Location',
 													name : 'locationId',
 													bind : {
 														store : '{workLocationComboList}'
@@ -1689,7 +1689,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												minWidth : 90
 											},
 											{   text : 'Job Title',
-												dataIndex : 'contractUnionScheduleOccupationId',
+												dataIndex : 'description',
 												reference : 'jobTitleColumn',
 												flex : 1,
 												align : 'left',
@@ -1706,13 +1706,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													},
 													valueField : 'contractUnionScheduleOccupationId',
 													displayField : 'description',
-													tpl: Ext.create('Ext.XTemplate',
+													/*tpl: Ext.create('Ext.XTemplate',
 											                  '<tpl for=".">',
 											                   '<div class="x-boundlist-item">',
 											                     '{occupationCode} - {description}',
 											                   '</div>',
 											                  '</tpl>'
-													),
+													),*/
 													queryMode : 'local'
 												},
 												minWidth : 100
