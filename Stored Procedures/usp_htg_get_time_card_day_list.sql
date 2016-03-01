@@ -21,11 +21,12 @@ AS
                               tcd.location_id AS locationId,
                               COALESCE(tcd.project_location_id, -1) AS projectLocationId,
                               COALESCE(loc.loc_code, '') + ' - '
-                              + COALESCE(proj_loc.zip, '') AS workLocation,
+                              + COALESCE(proj_loc.zip, '') AS locationCode, --workLocation
                               COALESCE(loc.loc_state, '') AS workState,
                               tcd.g_date AS gridDate,
                               tch.start_of_week AS startOfWeek,
                               tcd.g_day_of_week AS gridDayOfWeek,
+						tcd.g_day_of_week AS gridConsecutiveDay,
                               tcd.g_work_day_num AS gridDayNumber,
                               tcd.g_is_waive_mp1 AS isWaiveMp1,
                               tcd.g_is_waive_mp2 AS isWaiveMp2,
@@ -75,7 +76,7 @@ AS
                               COALESCE(occ.prod_fee_units, '') AS prodFeeUnits,
                               tcd.occupation_id AS occupationId,
                               --sched_occ.occ_code AS gOccCode,
-                              --sched_occ.[description] AS gJobTitle,
+                              sched_occ.[description] AS jobTitle,--gJobTitle,
                               COALESCE(tcd.pay_rate, occ.pay_rate) AS payRate,
                               COALESCE(tcd.g_guarantee_hours, occ.guarantee_hours) AS guaranteeHours,
                               COALESCE(tcd.ot_premium_based_on, occ.ot_premium_based_on) AS otPremiumBasedOn,
