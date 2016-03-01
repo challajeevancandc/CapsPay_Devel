@@ -28,12 +28,12 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 	private EmployeeInquiryDao employeeInquiryDao;
 
 	@Override
-	public List<EmployeeInquiryDto> getEmployeeInquiryList(String ssn, Integer clientId, Integer projectId, Integer unionId, Integer occupationId, String payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates 
+	public List<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId, Integer clientId, Integer projectId, Integer unionId, Integer occupationId, String payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates 
 			, String workStartDateFrom, String workStartDateTo, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer consolidatedBy, Integer paymentStatus, Integer startIndex 
 			, String sortColumn, String sortOrder, Integer pageSize) throws Exception {
 		logger.info("EmployeeInquiryServiceImpl -> getEmployeeInquiryList");
 		try {
-			return this.employeeInquiryDao.getEmployeeInquiryList(ssn, clientId, projectId, unionId, occupationId, payType, batchId, voucherNumber, checkNumber, isAllWorkDates, workStartDateFrom, workStartDateTo, isAllCheckDates, checkDateFrom, checkDateTo, consolidatedBy, paymentStatus, startIndex, sortColumn, sortOrder, pageSize);
+			return this.employeeInquiryDao.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionId, occupationId, payType, batchId, voucherNumber, checkNumber, isAllWorkDates, workStartDateFrom, workStartDateTo, isAllCheckDates, checkDateFrom, checkDateTo, consolidatedBy, paymentStatus, startIndex, sortColumn, sortOrder, pageSize);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -83,10 +83,10 @@ public class EmployeeInquiryServiceImpl implements EmployeeInquiryService {
 	}
 
 	@Override
-	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) throws Exception {
+	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer eorEmployeeId) throws Exception {
 		logger.info("EmployeeInquiryServiceImpl -> getPerformanceTypeComboDetails");
 		try {
-			return this.employeeInquiryDao.getPerformanceTypeComboDetails(projectEmployeeId, contractUnionScheduleOccupationId);
+			return this.employeeInquiryDao.getPerformanceTypeComboDetails(eorEmployeeId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

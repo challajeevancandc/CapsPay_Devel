@@ -30,7 +30,7 @@ public class EmployeeInquiryController {
 	
 	@RequestMapping(value = "/employeeInquiryController/getEmployeeInquiryList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<EmployeeInquiryDto> getEmployeeInquiryList(String ssn,
+	ResponseList<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId,
 			Integer clientId, Integer projectId, Integer unionId,
 			Integer occupationId, String payType, Long batchId,
 			String voucherNumber, String checkNumber, Integer isAllWorkDates,
@@ -41,7 +41,7 @@ public class EmployeeInquiryController {
 		logger.info("EmployeeInquiryController -> getEmployeeInquiryList");
 		EmployeeInquiryDto employeeInquiryDto = new EmployeeInquiryDto();
 		Integer totalRecords = 0;
-		List<EmployeeInquiryDto> employeeInquirydetailsList = this.employeeInquiryService.getEmployeeInquiryList(ssn, clientId, projectId, unionId,
+		List<EmployeeInquiryDto> employeeInquirydetailsList = this.employeeInquiryService.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionId,
 						occupationId, payType, batchId, voucherNumber,
 						checkNumber, isAllWorkDates, workStartDateFrom,
 						workStartDateTo, isAllCheckDates, checkDateFrom,
@@ -79,9 +79,9 @@ public class EmployeeInquiryController {
 	}
 	
 	@RequestMapping(value = "/employeeInquiryController/getPerformanceTypeComboDetails", method = RequestMethod.GET)
-	public @ResponseBody List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) throws Exception {
+	public @ResponseBody List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer eorEmployeeId) throws Exception {
 		logger.info("EmployeeInquiryController -> getPerformanceTypeComboDetails");
-		return this.employeeInquiryService.getPerformanceTypeComboDetails(projectEmployeeId, contractUnionScheduleOccupationId);
+		return this.employeeInquiryService.getPerformanceTypeComboDetails(eorEmployeeId);
 	}
 	
 	@RequestMapping(value = "/employeeInquiryController/getPayTypeComboDetails", method = RequestMethod.GET)
