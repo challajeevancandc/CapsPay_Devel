@@ -711,7 +711,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											{
 												text : 'Con',
-												dataIndex : 'con',
+												dataIndex : 'gridConsecutiveDay',
 												reference : 'consecutiveColumn',
 												align : 'right',
 												//hidden : true,
@@ -1691,7 +1691,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												minWidth : 90
 											},
 											{   text : 'Job Title',
-												dataIndex : 'description',
+												dataIndex : 'jobTitle',
 												reference : 'jobTitleColumn',
 												flex : 1,
 												align : 'left',
@@ -1707,7 +1707,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														minWidth : 300
 													},
 													valueField : 'contractUnionScheduleOccupationId',
-													displayField : 'description',
+													displayField : 'jobTitle',
 													/*tpl: Ext.create('Ext.XTemplate',
 											                  '<tpl for=".">',
 											                   '<div class="x-boundlist-item">',

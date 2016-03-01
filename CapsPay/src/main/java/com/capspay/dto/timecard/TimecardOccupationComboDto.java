@@ -9,6 +9,7 @@ public class TimecardOccupationComboDto implements Serializable {
 	private Integer contractUnionScheduleOccupationId;
 	private String occupationCode;
 	private String description;
+	private String jobTitle;
 	private Integer isHideDriveTime;
 	
 	
@@ -32,6 +33,13 @@ public class TimecardOccupationComboDto implements Serializable {
 	}
 	public Integer getIsHideDriveTime() {
 		return isHideDriveTime;
+	}
+	
+	public String getJobTitle() {
+		return jobTitle;
+	}
+	public void setJobTitle(String jobTitle) {
+		this.jobTitle = jobTitle;
 	}
 	public void setIsHideDriveTime(Integer isHideDriveTime) {
 		this.isHideDriveTime = isHideDriveTime;
