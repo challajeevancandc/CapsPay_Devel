@@ -17,6 +17,8 @@ public class TimecardDayDto implements Serializable {
 	private Integer gridIndex;
 
 	private Integer locationId;
+	
+	private String locationCode;
 
 	private Integer projectLocationId;
 
@@ -25,6 +27,8 @@ public class TimecardDayDto implements Serializable {
 	private Integer occupationId;
 
 	private Integer contractUnionScheduleOccupationId;
+	
+	private String jobTitle;
 
 	private String gridDate;
 
@@ -32,7 +36,7 @@ public class TimecardDayDto implements Serializable {
 
 	private Integer gridDayOfWeek;
 
-	private Integer gridWorkDay;
+	private Integer gridConsecutiveDay;
 
 	private Integer gridDayNumber;
 
@@ -328,9 +332,13 @@ public class TimecardDayDto implements Serializable {
 	private String holidayName;
 
 	private String otRuleName;
+	
 	private String npRuleName;
+	
 	private String mpRuleName;
+	
 	private String codRuleName;
+	
 	private String cdRuleName;
 
 	public Long getTimecardDayId() {
@@ -373,6 +381,14 @@ public class TimecardDayDto implements Serializable {
 		this.locationId = locationId;
 	}
 
+	public String getLocationCode() {
+		return locationCode;
+	}
+
+	public void setLocationCode(String locationCode) {
+		this.locationCode = locationCode;
+	}
+
 	public Integer getProjectLocationId() {
 		return projectLocationId;
 	}
@@ -385,8 +401,7 @@ public class TimecardDayDto implements Serializable {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(
-			Integer clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
@@ -405,6 +420,14 @@ public class TimecardDayDto implements Serializable {
 	public void setContractUnionScheduleOccupationId(
 			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+	public String getJobTitle() {
+		return jobTitle;
+	}
+
+	public void setJobTitle(String jobTitle) {
+		this.jobTitle = jobTitle;
 	}
 
 	public String getGridDate() {
@@ -431,12 +454,12 @@ public class TimecardDayDto implements Serializable {
 		this.gridDayOfWeek = gridDayOfWeek;
 	}
 
-	public Integer getGridWorkDay() {
-		return gridWorkDay;
+	public Integer getGridConsecutiveDay() {
+		return gridConsecutiveDay;
 	}
 
-	public void setGridWorkDay(Integer gridWorkDay) {
-		this.gridWorkDay = gridWorkDay;
+	public void setGridConsecutiveDay(Integer gridConsecutiveDay) {
+		this.gridConsecutiveDay = gridConsecutiveDay;
 	}
 
 	public Integer getGridDayNumber() {
@@ -455,20 +478,20 @@ public class TimecardDayDto implements Serializable {
 		this.workStatus = workStatus;
 	}
 
-	public String getWorkZone() {
-		return workZone;
-	}
-
-	public void setWorkZone(String workZone) {
-		this.workZone = workZone;
-	}
-	
 	public String getWorkStatusDescription() {
 		return workStatusDescription;
 	}
 
 	public void setWorkStatusDescription(String workStatusDescription) {
 		this.workStatusDescription = workStatusDescription;
+	}
+
+	public String getWorkZone() {
+		return workZone;
+	}
+
+	public void setWorkZone(String workZone) {
+		this.workZone = workZone;
 	}
 
 	public String getWorkZoneDescription() {
@@ -501,6 +524,14 @@ public class TimecardDayDto implements Serializable {
 
 	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
 		this.hourlyPayRate = hourlyPayRate;
+	}
+
+	public BigDecimal getHourlyScaleRate() {
+		return hourlyScaleRate;
+	}
+
+	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
+		this.hourlyScaleRate = hourlyScaleRate;
 	}
 
 	public BigDecimal getHourlyOtRate() {
@@ -614,7 +645,6 @@ public class TimecardDayDto implements Serializable {
 	public void setIsIdle(Integer isIdle) {
 		this.isIdle = isIdle;
 	}
-	
 
 	public Integer getIsStuntAdjustment() {
 		return isStuntAdjustment;
@@ -1008,6 +1038,46 @@ public class TimecardDayDto implements Serializable {
 		this.bump = bump;
 	}
 
+	public BigDecimal getProdFee() {
+		return prodFee;
+	}
+
+	public void setProdFee(BigDecimal prodFee) {
+		this.prodFee = prodFee;
+	}
+
+	public BigDecimal getProdFeeCap() {
+		return prodFeeCap;
+	}
+
+	public void setProdFeeCap(BigDecimal prodFeeCap) {
+		this.prodFeeCap = prodFeeCap;
+	}
+
+	public BigDecimal getDistantProdFee() {
+		return distantProdFee;
+	}
+
+	public void setDistantProdFee(BigDecimal distantProdFee) {
+		this.distantProdFee = distantProdFee;
+	}
+
+	public BigDecimal getDistantProdFeeCap() {
+		return distantProdFeeCap;
+	}
+
+	public void setDistantProdFeeCap(BigDecimal distantProdFeeCap) {
+		this.distantProdFeeCap = distantProdFeeCap;
+	}
+
+	public String getProdFeeUnits() {
+		return prodFeeUnits;
+	}
+
+	public void setProdFeeUnits(String prodFeeUnits) {
+		this.prodFeeUnits = prodFeeUnits;
+	}
+
 	public BigDecimal getAllowance() {
 		return allowance;
 	}
@@ -1108,8 +1178,7 @@ public class TimecardDayDto implements Serializable {
 		return venueConstructMaintenance;
 	}
 
-	public void setVenueConstructMaintenance(
-			BigDecimal venueConstructMaintenance) {
+	public void setVenueConstructMaintenance(BigDecimal venueConstructMaintenance) {
 		this.venueConstructMaintenance = venueConstructMaintenance;
 	}
 
@@ -1489,54 +1558,6 @@ public class TimecardDayDto implements Serializable {
 		this.unionId = unionId;
 	}
 
-	public BigDecimal getHourlyScaleRate() {
-		return hourlyScaleRate;
-	}
-
-	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
-		this.hourlyScaleRate = hourlyScaleRate;
-	}
-
-	public BigDecimal getProdFee() {
-		return prodFee;
-	}
-
-	public void setProdFee(BigDecimal prodFee) {
-		this.prodFee = prodFee;
-	}
-
-	public BigDecimal getProdFeeCap() {
-		return prodFeeCap;
-	}
-
-	public void setProdFeeCap(BigDecimal prodFeeCap) {
-		this.prodFeeCap = prodFeeCap;
-	}
-
-	public BigDecimal getDistantProdFee() {
-		return distantProdFee;
-	}
-
-	public void setDistantProdFee(BigDecimal distantProdFee) {
-		this.distantProdFee = distantProdFee;
-	}
-
-	public BigDecimal getDistantProdFeeCap() {
-		return distantProdFeeCap;
-	}
-
-	public void setDistantProdFeeCap(BigDecimal distantProdFeeCap) {
-		this.distantProdFeeCap = distantProdFeeCap;
-	}
-
-	public String getProdFeeUnits() {
-		return prodFeeUnits;
-	}
-
-	public void setProdFeeUnits(String prodFeeUnits) {
-		this.prodFeeUnits = prodFeeUnits;
-	}
-
 	public String getRateUnits() {
 		return rateUnits;
 	}
@@ -1649,4 +1670,5 @@ public class TimecardDayDto implements Serializable {
 		this.cdRuleName = cdRuleName;
 	}
 
+	
 }

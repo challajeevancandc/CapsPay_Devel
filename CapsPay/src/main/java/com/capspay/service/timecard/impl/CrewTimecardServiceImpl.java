@@ -1326,7 +1326,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			timecardDayDto.setStartOfWeek(crewTimecardHeader.getStartOfWeek());
 			timecardDayDto.setGridIndex(i);
 			timecardDayDto.setGridDayNumber(0);
-			timecardDayDto.setGridWorkDay(0);
+			timecardDayDto.setGridConsecutiveDay(0);
 			timecardDayDto.setIsContractUnionHoliday(0);
 			timecardDayDto.setPayRate(ZERO);
 			timecardDayDto.setScaleOtRate(ZERO);
