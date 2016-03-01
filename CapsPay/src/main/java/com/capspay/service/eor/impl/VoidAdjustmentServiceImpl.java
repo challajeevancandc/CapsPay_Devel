@@ -23,10 +23,10 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 	VoidAdjustmentDao voidAdjustmentDao;
 
 	@Override
-	public List<VoidAdjustmentDto> getVoidAdjustmentList(String ssn ,Integer eorEmployeeId ,Integer clientId ,Integer projectId ,Integer officeId ,Integer bankId ,Long invoiceGroupIdFrom ,Long invoiceGroupIdTo ,Long batchIdFrom ,Long batchIdTo ,Integer checkNumberFrom ,Integer checkNumberTo ,String payDateFrom ,String payDateTo ,Integer isReIssuechecks, Integer startIndex, Integer pageSize) throws Exception {
+	public List<VoidAdjustmentDto> getVoidAdjustmentList(Integer eorEmployeeId ,Integer clientId ,Integer projectId ,Integer officeId ,Integer bankId ,Long invoiceGroupIdFrom ,Long invoiceGroupIdTo ,Long batchIdFrom ,Long batchIdTo ,Integer checkNumberFrom ,Integer checkNumberTo ,String payDateFrom ,String payDateTo ,Integer isReIssuechecks, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("VoidAdjustmentServiceImpl -> getVoidAdjustmentList");
 		try {
-			return this.voidAdjustmentDao.getVoidAdjustmentList(ssn, eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks, startIndex, pageSize);
+			return this.voidAdjustmentDao.getVoidAdjustmentList(eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks, startIndex, pageSize);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -34,10 +34,10 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 	}
 	
 	@Override
-	public Integer getVoidAdjustmentListTotalCount(String ssn ,Integer eorEmployeeId ,Integer clientId ,Integer projectId ,Integer officeId ,Integer bankId ,Long invoiceGroupIdFrom ,Long invoiceGroupIdTo ,Long batchIdFrom ,Long batchIdTo ,Integer checkNumberFrom ,Integer checkNumberTo ,String payDateFrom ,String payDateTo ,Integer isReIssuechecks) throws Exception {
+	public Integer getVoidAdjustmentListTotalCount(Integer eorEmployeeId ,Integer clientId ,Integer projectId ,Integer officeId ,Integer bankId ,Long invoiceGroupIdFrom ,Long invoiceGroupIdTo ,Long batchIdFrom ,Long batchIdTo ,Integer checkNumberFrom ,Integer checkNumberTo ,String payDateFrom ,String payDateTo ,Integer isReIssuechecks) throws Exception {
 		logger.info("VoidAdjustmentServiceImpl -> getVoidAdjustmentListTotalCount");
 		try {
-			return this.voidAdjustmentDao.getVoidAdjustmentListTotalCount(ssn, eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks);
+			return this.voidAdjustmentDao.getVoidAdjustmentListTotalCount(eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

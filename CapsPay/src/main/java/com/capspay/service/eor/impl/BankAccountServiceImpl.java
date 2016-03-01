@@ -58,6 +58,22 @@ public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<BankAccountComboDto> getBankAccountComboList(Integer eorId, String bankNumber) throws Exception {
+		logger.info("BankAccountServiceImpl -> getBankAccountComboList");
+		try {
+			if (bankNumber == null) {
+				bankNumber = ApplicationConstants.EMPTY_STRING;
+			}
+			//Reading Bank Account List For Combo
+			List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorId, bankNumber);
+			return bankAccountList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
 	public void setBankAccountDao(BankAccountDao bankAccountDao) {
 		this.bankAccountDao = bankAccountDao;

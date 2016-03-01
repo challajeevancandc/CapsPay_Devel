@@ -1,3 +1,4 @@
+
 /**
  * Eor - Void / Adjustments ViewController.
  * 
@@ -52,15 +53,17 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 //						Ext.Msg.alert('Void/Adjustment Search Error', 'At least one search parameter must be submitted.');
 					},
 
-/*					onEorEmployeeBtnClick : function(btn) {
+					onTargetEorEmployeeBtnClick : function(btn) {
 						var me = this;
-						var empSearchComboStore = me.getStore('empSearchComboList');
+						
+						me.loadEorEmployeeList(true);
+						/*var empSearchComboStore = me.getStore('empSearchComboList');
 						// open Eor Employee search window
 						Ext.create('CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin',
 										{
 											staticStoreData : empSearchComboStore
-										});
-					},*/
+										});*/
+					},
 					
 					onCheckCashedCorrectChange : function(field, newVal, oldVal) {
 						var me = this;
@@ -127,7 +130,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 										});
 									}
 								} 
-								if (adjustmentType == null || !adjustmentType == 'WAGE_MOVE') {
+								if (adjustmentType != null && adjustmentType != 'WAGE_MOVE') {
 									if (selectedRecord.paymentStatus != null) {
 										if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect) {
 											Ext.Msg.alert("Error","Cannot use 'Check already cashed' with checks that are not cleared.");
@@ -250,7 +253,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						var targetSSNAllowed = me.lookupReference('targetSSNAllowed');
 						var cbReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup');
 						var cbReduceFwtToAvoidRecoup = me.lookupReference('cbReduceFwtToAvoidRecoup');
-						var cbNetRequired = me.lookupReference('cbNetRequired');
+						var isNetReturned = me.lookupReference('cbNetReturned');
 						var dspBlank = me.lookupReference('dspBlank');
 						var cmbAdjustmentBatch = me.lookupReference('cmbAdjustmentBatch');
 						var dspAdjustmentBatch = me.lookupReference('dspAdjustmentBatch');
@@ -407,7 +410,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 							rdCheckCashedCorrect.setValue(true);
 							rdCheckCashedWrong.setValue(false);
 							rdCheckCashedWrong.hide();
-							cbNetRequired.hide();
+							isNetReturned.hide();
 							dspBlank.show();
 							targetSSNAllowed.show();
 
@@ -424,38 +427,14 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 
 					},
 					
-					onEnterKeyPressed : function(field, e) {
+					onTargetEnterKeyPressed : function(field, e) {
 						var me = this;
 						if (e.getKey() == e.ENTER) {
-							me.loadEorEmployeeList();
+							me.loadEorEmployeeList(true);
 						}
 					},
-						
-					loadEorEmployeeList : function() {
-						var me = this;
-						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-//						var employeeSearchCombo = me.lookupReference('empSearchCombo');
-						var searchType = 'SSN';
-						var params = {'eorId' : eorId, 'searchType' : searchType, 'searchBy' : ''};
-//						if(employeeSearchCombo.getRawValue().trim().length < 0) {
-//							Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
-//							return false;
-//						}
-						if(searchType == "SSN") {
-							var ssn = me.lookupReference('txtSSN').getValue();
-							ssn = ssn.replace(/-/g, "");
-							/*var regExp = /^\d{9}$/;
-							if(!regExp.test(ssn)) {
-								Helper.showMessage('Invalid Search', "Search must be a valid SSN with 9 digits.", null, Ext.MessageBox.INFO);
-								return ;
-							}*/
-							params.searchBy = ssn;
-							me.getEorEmployeeList(params);
-							
-						} 
-					},
 					
-					getEorEmployeeList : function(params) {
+					/*getEorEmployeeList : function(params) {
 						var me = this;
 						var eorEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
 						var eorEmployeeSearchViewController = eorEmployeeSearchWindow.getController();
@@ -484,9 +463,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 									if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
 										eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 										eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
-										/*ssn = selectedRecord.get('ssn');
+										ssn = selectedRecord.get('ssn');
 										eorEmployeeId = selectedRecord.get('eorEmployeeId');
-										me.getVoidAdjustmentList(ssn, eorEmployeeId);*/
+										me.getVoidAdjustmentList(ssn, eorEmployeeId);
 									} else {
 										var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName');
 										me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
@@ -497,7 +476,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 										eorEmployeeId = selectedRecord.get('eorEmployeeId');
 										// close the window
 										eorEmployeeSearchWindow.destroy();
-										me.getVoidAdjustmentList(selectedRecord);
+										me.getVoidAdjustmentList();
 										
 									}
 								} else {
@@ -514,7 +493,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						});
 				    	// pass parent controller to pop up window
 						eorEmployeeSearchViewController.parentViewController = me;
-					},
+					},*/
 					
 					getVoidAdjustmentList : function(selectedRecord) {
 						var me = this;
@@ -522,34 +501,38 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 						var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
 						var voidAdjustmentListStore = me.getStore('voidAdjustmentList');
-						if (clientCmb) {
-							voidAdjustmentListStore.getProxy().setExtraParams({
-												'ssn' : selectedRecord.get('ssn'), // '569858015',
-												'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
-												'clientId' : clientCmb.getValue(),
-												'projectId' : currentForm.projectId,
-												'officeId' : currentForm.officeId,
-												'bankId' : currentForm.bankId, 
-												'invoiceGroupIdFrom' : currentForm.invoiceGroupIdFrom,
-												'invoiceGroupIdTo' : currentForm.invoiceGroupIdTo,
-												'batchIdFrom' : currentForm.batchIdFrom,
-												'batchIdTo' : currentForm.batchIdTo,
-												'checkNumberFrom' : currentForm.checkNumberFrom,
-												'checkNumberTo' : currentForm.checkNumberTo,
-												'payDateFrom' : currentForm.payDateFrom,
-												'payDateTo' : currentForm.payDateTo,
-												'isReIssuechecks' : adjustmentType == "REISSUE_CHECK" ? 1 : 0
-											});
-							voidAdjustmentListStore.load(function(records, operation,success) {
-								if (success) {
-									 me.lookupReference('southVoidAdjustmentForm').reset();
-									 if(voidAdjustmentListStore.getCount() < 1) {
-										 Ext.Msg.alert("Void/Adjustments","No qualifying records were found! Recheck your search criteria, changes can only be made on Payments in the current calendar year.");
-									 }
-									}
-								});
+						if (me.lookupReference('txtEorEmployeeId').getValue() > 0) {
+							if (clientCmb) {
+								voidAdjustmentListStore.getProxy().setExtraParams({
+													//'ssn' : me.lookupReference('txtSSN').getValue(), // '569858015',
+													'eorEmployeeId' : me.lookupReference('txtEorEmployeeId').getValue(),
+													'clientId' : clientCmb.getValue(),
+													'projectId' : currentForm.projectId,
+													'officeId' : currentForm.officeId,
+													'bankId' : currentForm.bankId, 
+													'invoiceGroupIdFrom' : currentForm.invoiceGroupIdFrom,
+													'invoiceGroupIdTo' : currentForm.invoiceGroupIdTo,
+													'batchIdFrom' : currentForm.batchIdFrom,
+													'batchIdTo' : currentForm.batchIdTo,
+													'checkNumberFrom' : currentForm.checkNumberFrom,
+													'checkNumberTo' : currentForm.checkNumberTo,
+													'payDateFrom' : currentForm.payDateFrom,
+													'payDateTo' : currentForm.payDateTo,
+													'isReIssuechecks' : adjustmentType == "REISSUE_CHECK" ? 1 : 0
+												});
+								voidAdjustmentListStore.load(function(records, operation,success) {
+									if (success) {
+										 me.lookupReference('southVoidAdjustmentForm').reset();
+										 if(voidAdjustmentListStore.getCount() < 1) {
+											 Ext.Msg.alert("Void/Adjustments", "No qualifying records were found! Recheck your search criteria, changes can only be made on Payments in the current calendar year.");
+										 }
+										}
+									});
+							} else {
+								voidAdjustmentListStore.removeAll();
+							}
 						} else {
-							voidAdjustmentListStore.removeAll();
+							Helper.showMessage('Error', "You must select an SSN", null, Ext.MessageBox.ERROR);
 						}
 					},
 					onEmpSearchComboSelect : function(cmb, record, eOpts) {
@@ -587,12 +570,18 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						}
 					},
 					
-					loadEorEmployeeList : function() {
+					loadEorEmployeeList : function(isTargetssn) {
 						var me = this;
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 						var employeeSearchCombo = me.lookupReference('empSearchCombo');
 						var searchType = employeeSearchCombo.getValue();
 						var params = {'eorId' : eorId, 'searchType' : searchType, 'searchBy' : ''};
+						if (isTargetssn) {
+							var ssn = me.lookupReference('txtTargetssn').getValue();
+							ssn = ssn.replace(/-/g, "");
+							params.searchBy = ssn;
+							me.getEorEmployeeList(params, isTargetssn);
+						} else { 
 						if(employeeSearchCombo.getRawValue().trim().length < 0) {
 							Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
 							return false;
@@ -606,7 +595,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 								return ;
 							}
 							params.searchBy = ssn;
-							me.getEorEmployeeList(params);
+							me.getEorEmployeeList(params, false);
 							
 						} else if(searchType == "SSN4LastName") {
 							var ssn = me.lookupReference('txtEmployee').getValue();
@@ -618,28 +607,29 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 								return ;
 							}
 							params.searchBy = ssn +''+ lastName;
-							me.getEorEmployeeList(params);//ssn n lastname
+							me.getEorEmployeeList(params, false);//ssn n lastname
 						} else if(searchType == "EmployeeId") {
 							var employeeId = me.lookupReference('txtEmployee').getValue();
 							params.searchBy = employeeId;
-							me.getEorEmployeeList(params);//emp id
+							me.getEorEmployeeList(params, false);//emp id
 						} else if(searchType == "Phone") {
 							var phone = me.lookupReference('txtEmployee').getValue();
 							params.searchBy = phone;
-							me.getEorEmployeeList(params);
+							me.getEorEmployeeList(params, false);
 						} else if(searchType == "Corp") {
 							var corporation = me.lookupReference('txtEmployee').getValue();
 							params.searchBy = corporation;
-							me.getEorEmployeeList(params);
+							me.getEorEmployeeList(params, false);
 						} else if(searchType == "CorpFedId") {
 							var corporationFedId = me.lookupReference('txtEmployee').getValue();
 							params.searchBy = corporationFedId;
-							me.getEorEmployeeList(params);
+							me.getEorEmployeeList(params, false);
 						} else {
 							var lastName = me.lookupReference('txtEmployee').getValue();
 							var firstName = me.lookupReference('txtEmployee1').getValue();
 							params.searchBy = lastName + '#' + firstName;
-							me.getEorEmployeeList(params);
+							me.getEorEmployeeList(params, false);
+						}
 						}
 					},
 					validateEmployee : function() {
@@ -653,7 +643,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 							var ssn = me.lookupReference('txtSSN').getValue();
 							ssn = ssn.replace(/-/g, "").replace(/_/g, "");
 							if((ssn == null || ssn == "")) {
-								Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
+								Helper.showMessage('Error', "You must provide an SSN", null, Ext.MessageBox.ERROR);
 								return false;
 							}
 							var regExp = /^\d{9}$/;
@@ -666,7 +656,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 							var ssn = me.lookupReference('txtEmployee').getValue();
 							//var lastName = me.lookupReference('txtEmployee1').getValue();
 							if((ssn == null || ssn == "")) {
-								Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
+								Helper.showMessage('Error', "You must provide an SSN", null, Ext.MessageBox.ERROR);
 								return false;
 							}
 							ssn = ssn.replace(/-/g, "");
@@ -685,7 +675,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 							var param1Value = me.lookupReference('txtEmployee').getValue();
 							//var param2Value = me.lookupReference('txtEmployee1').getValue();
 							if((param1Value.trim() == "")) {
-								Helper.showMessage('Error', "You must provide an SSN or a check number..", null, Ext.MessageBox.ERROR);
+								Helper.showMessage('Error', "You must provide an SSN..", null, Ext.MessageBox.ERROR);
 								return false;
 							}
 						}
@@ -696,7 +686,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						}*/
 						return true;
 					},
-					getEorEmployeeList : function(params) {
+					getEorEmployeeList : function(params, isTargetssn) {
 						var me = this;
 						var eorEmployeeCheckSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
 						var eorEmployeeCheckSearchViewController = eorEmployeeCheckSearchWindow.getController();
@@ -707,6 +697,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						if (params.searchType == "SSN") {
 							eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(params.searchBy);
 						} 
+//						ssn = ssn.replace(/-/g, "");
+						var regExp = /^\d{9}$/;
+						if(regExp.test(params.searchBy)) {
+							
 						var eorEmployeeCheckSearchStore = eorEmployeeCheckSearchViewController.getStore('eorEmpolyeeSearchList');
 						eorEmployeeCheckSearchStore.getProxy().setExtraParams(params);
 						eorEmployeeCheckSearchStore.load(function(records,operation,success) {
@@ -714,22 +708,24 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 								var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
 								Ext.MessageBox.hide();
 								if (eorEmployeeCheckSearchStore.getCount() == 0) {
-									eorEmployeeCheckSearchWindow.destroy();
-//									Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
-									if (searchType == "EmployeeId") {
-										Helper.showMessage('No Employee','No Employee with EmployeeId like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
-									}else if (searchType == "SSN") {
-										Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.',null,Ext.MessageBox.ERROR);
-									}  else if (searchType == "SSN4LastName") {
-										Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.',null,Ext.MessageBox.ERROR);
-									} else if (searchType == "Names") {
-										Helper.showMessage('No Employee','No Employee with this Last Name ' + me.lookupReference('txtEmployee').getValue() + ', First Name with ' + me.lookupReference('txtEmployee1').getValue() + '.',null,Ext.MessageBox.ERROR);
-									} else if (searchType == "Phone") {
-										Helper.showMessage('No Employee','No Employee with phone1 like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
-									} else if (searchType == "Corp") {
-										Helper.showMessage('No Employee','No Employee with Corp Name like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
-									} else if (searchType == "CorpFedId") {
-										Helper.showMessage('No Employee','No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
+									if (!isTargetssn) {
+										eorEmployeeCheckSearchWindow.destroy();
+	//									Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+										if (searchType == "EmployeeId") {
+											Helper.showMessage('No Employee','No Employee with EmployeeId like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
+										}else if (searchType == "SSN") {
+											Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.',null,Ext.MessageBox.ERROR);
+										}  else if (searchType == "SSN4LastName") {
+											Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.',null,Ext.MessageBox.ERROR);
+										} else if (searchType == "Names") {
+											Helper.showMessage('No Employee','No Employee with this Last Name ' + me.lookupReference('txtEmployee').getValue() + ', First Name with ' + me.lookupReference('txtEmployee1').getValue() + '.',null,Ext.MessageBox.ERROR);
+										} else if (searchType == "Phone") {
+											Helper.showMessage('No Employee','No Employee with phone1 like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
+										} else if (searchType == "Corp") {
+											Helper.showMessage('No Employee','No Employee with Corp Name like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
+										} else if (searchType == "CorpFedId") {
+											Helper.showMessage('No Employee','No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
+										}
 									}
 								} else if(eorEmployeeCheckSearchStore.getCount() == 1) {
 									var ssn = me.lookupReference('txtSSN').getValue();
@@ -738,14 +734,24 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 										eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 										eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
 									} else {
-										var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName');
-										me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-										me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
-										me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
-										me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
-										// close the window
-										eorEmployeeCheckSearchWindow.destroy();
-										me.getEmployeeCheckList();
+										if (isTargetssn) {
+											var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName');
+											me.lookupReference('targetssn').setValue(selectedRecord.get('ssn'));
+											me.lookupReference('txtTargetEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+											me.lookupReference('dspTargetEmployee').setValue(currentEmployee);
+											me.lookupReference('dspTargetCorporation').setValue(selectedRecord.get('corporationName'));
+											// close the window
+											eorEmployeeCheckSearchWindow.destroy();
+										} else {
+											var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName');
+											me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+											me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+											me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
+											me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
+											// close the window
+											eorEmployeeCheckSearchWindow.destroy();
+											me.getVoidAdjustmentList();
+										}
 									}
 								} else {
 									var ssn = me.lookupReference('txtSSN').getValue();
@@ -768,6 +774,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 							}
 							
 						});
+						}
 						me.lookupReference('empSearchCombo').setValue('SSN');
 				    	// pass parent controller to pop up window
 						eorEmployeeCheckSearchViewController.parentViewController = me;

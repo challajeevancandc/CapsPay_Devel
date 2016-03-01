@@ -30,17 +30,13 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<VoidAdjustmentDto> getVoidAdjustmentList(String ssn, Integer eorEmployeeId, Integer clientId, Integer projectId, Integer officeId, Integer bankId, Long invoiceGroupIdFrom, Long invoiceGroupIdTo, Long batchIdFrom, Long batchIdTo, Integer checkNumberFrom, Integer checkNumberTo, String payDateFrom, String payDateTo, Integer isReIssuechecks, Integer startIndex, Integer pageSize) {
+	public List<VoidAdjustmentDto> getVoidAdjustmentList(Integer eorEmployeeId, Integer clientId, Integer projectId, Integer officeId, Integer bankId, Long invoiceGroupIdFrom, Long invoiceGroupIdTo, Long batchIdFrom, Long batchIdTo, Integer checkNumberFrom, Integer checkNumberTo, String payDateFrom, String payDateTo, Integer isReIssuechecks, Integer startIndex, Integer pageSize) {
 		logger.info("VoidAdjustmentDaoImpl -> getVoidAdjustmentList");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
-		if (ssn == null || ssn.length() <= 0) {
-			params.put("ssn", null);
-		} else {
-			params.put("ssn", ssn);
-		}
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("clientId", clientId);
+		params.put("bankId", bankId);
 		params.put("projectId", projectId);
 		params.put("officeId", officeId);
 		params.put("invoiceGroupIdFrom", invoiceGroupIdFrom);
@@ -49,8 +45,8 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("batchIdTo", batchIdTo);
 		params.put("checkNumberFrom", checkNumberFrom);
 		params.put("checkNumberTo", checkNumberTo);
-		params.put("payDateFrom", payDateFrom);
-		params.put("payDateTo", payDateTo);
+		params.put("payDateFrom", payDateFrom == null || payDateFrom == ApplicationConstants.EMPTY_STRING ? null : payDateFrom);
+		params.put("payDateTo", payDateTo == null || payDateTo == ApplicationConstants.EMPTY_STRING ? null : payDateTo);
 		params.put("isReIssuechecks", isReIssuechecks);
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);
@@ -58,15 +54,10 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 	
 	@Override
-	public Integer getVoidAdjustmentListTotalCount(String ssn, Integer eorEmployeeId, Integer clientId, Integer projectId, Integer officeId, Integer bankId, Long invoiceGroupIdFrom, Long invoiceGroupIdTo, Long batchIdFrom, Long batchIdTo, Integer checkNumberFrom, Integer checkNumberTo, String payDateFrom, String payDateTo, Integer isReIssuechecks) {
+	public Integer getVoidAdjustmentListTotalCount(Integer eorEmployeeId, Integer clientId, Integer projectId, Integer officeId, Integer bankId, Long invoiceGroupIdFrom, Long invoiceGroupIdTo, Long batchIdFrom, Long batchIdTo, Integer checkNumberFrom, Integer checkNumberTo, String payDateFrom, String payDateTo, Integer isReIssuechecks) {
 		logger.info("VoidAdjustmentDaoImpl -> getVoidAdjustmentListTotalCount");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
-		if (ssn == null || ssn.length() <= 0) {
-			params.put("ssn", null);
-		} else {
-			params.put("ssn", ssn);
-		}
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
@@ -77,8 +68,8 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("batchIdTo", batchIdTo);
 		params.put("checkNumberFrom", checkNumberFrom);
 		params.put("checkNumberTo", checkNumberTo);
-		params.put("payDateFrom", payDateFrom);
-		params.put("payDateTo", payDateTo);
+		params.put("payDateFrom", payDateFrom == null || payDateFrom == ApplicationConstants.EMPTY_STRING ? null : payDateFrom);
+		params.put("payDateTo", payDateTo == null || payDateTo == ApplicationConstants.EMPTY_STRING ? null : payDateTo);
 		params.put("isReIssuechecks", isReIssuechecks);
 		params.put("startIndex", null);
 		params.put("pageSize", null);
@@ -112,18 +103,10 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		return sessionTemplate.selectList("voidAdjustmentSqlMap.getAdjustmentBatchList", projectId);
 	}
 
-	public void setEntityManager(EntityManager entityManager) {
-		this.entityManager = entityManager;
-	}
-
-
-	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
-		this.sessionTemplate = sessionTemplate;
-	}
-
 	@Override
 	public String performVoidAdjustment(Integer paySheetId, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
 		logger.info("VoidAdjustmentDaoImpl -> performVoidAdjustment");
+		
 		Map<String, Object> params = new HashMap<String, Object>();
 		String message = ApplicationConstants.EMPTY_STRING;
 		params.put("paySheetId", paySheetId);
@@ -148,6 +131,12 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		return message;
 	}
 
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
 
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
 	
 }

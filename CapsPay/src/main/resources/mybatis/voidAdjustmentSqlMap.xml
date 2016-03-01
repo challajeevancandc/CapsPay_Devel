@@ -6,13 +6,13 @@
     
 	<select id="getVoidAdjustmentList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.VoidAdjustmentDto">
 	
-		EXEC CAPSPAY.usp_get_void_adjustment_list  #{ssn}, #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, #{startIndex}, #{pageSize}, #{isReIssuechecks};
+		EXEC CAPSPAY.usp_get_void_adjustment_list  #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, #{startIndex}, #{pageSize}, #{isReIssuechecks};
 		
 	</select>
 	
 	<select id="getVoidAdjustmentListTotalCount" parameterType="java.util.Map" resultType="java.lang.Integer">
 	
-		EXEC CAPSPAY.usp_get_void_adjustment_list  #{ssn}, #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, #{startIndex}, #{pageSize}, #{isReIssuechecks};
+		EXEC CAPSPAY.usp_get_void_adjustment_list  #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, #{startIndex}, #{pageSize}, #{isReIssuechecks};
 		
 	</select>
 	
@@ -42,7 +42,7 @@
 		        pb.office_id AS officeId,
 		        pb.invoice_office_id AS invoiceOfficeId,
 		        pb.batch_type AS batchType,
-		        pb.batch_description AS batchDescription
+		        CONCAT(pb.batch_id, ' - ', pb.batch_description)  AS batchDescription
 		FROM    CapsPay.pa_batch pb
 		WHERE   pb.is_deleted = 0
 		        AND ( pb.batch_type = 'Adjustment'

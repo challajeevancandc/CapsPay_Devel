@@ -77,4 +77,24 @@
 			   t1.bank_account; 
 			      	
     </select>
+    
+     <select id="getBankAccountComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.BankAccountComboDto">
+    
+		SELECT  t1.bank_id AS bankAccountId,
+		        t1.bank_no AS bankNumber,
+		        CONCAT(t1.bank_no, ' - ', t1.bank_name, ' - ', t1.bank_account) AS bankName,
+		        t1.city AS city,
+		        t1.bank_account AS bankAccountNumber
+		FROM    capspay.aa_bank t1
+		WHERE   is_deleted = 0
+		        AND eor_id = #{eorId}
+		        AND is_use_pr = 1
+		        AND t1.disbursement_type IN ( 'B', 'C' )
+		        AND bank_no LIKE CONCAT(#{bankNumber}, '%')
+		ORDER BY t1.bank_no,
+		        t1.bank_name,
+		        t1.city,
+		        t1.bank_account; 
+			      	
+    </select>
 </mapper>

@@ -62,4 +62,16 @@ public class BankAccountController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/bankAccountController/getBankAccountComboList", method = RequestMethod.GET)
+	public @ResponseBody List<BankAccountComboDto> getBankAccountComboList(Integer eorId, String bankNumber) throws Exception {
+		logger.info("BankAccountController -> getBankAccountComboList");
+		List<BankAccountComboDto> bankAccountList = null;
+		try {
+			bankAccountList = this.bankAccountService.getBankAccountComboList(eorId, bankNumber);
+			return bankAccountList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 }

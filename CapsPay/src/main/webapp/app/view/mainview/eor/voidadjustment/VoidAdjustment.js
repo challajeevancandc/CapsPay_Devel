@@ -459,7 +459,7 @@ Ext
 																	fieldLabel : 'Adjustment Batch',
 																	labelWidth : 110,
 																	valueField : 'batchId',
-																	displayField : 'batchId',
+																	displayField : 'batchDescription',
 																	queryMode : 'local',
 																	forceSelection : true,
 																	width : '100%',
@@ -672,14 +672,26 @@ Ext
 																				xtype : 'textfield',
 																				fieldLabel : '',
 																				maxWidth : 100,
-																				name : 'newssn'
+																				name : 'targetssn',
+																				reference : 'txtTargetssn',
+																				listeners : {
+																					specialkey : 'onTargetEnterKeyPressed'
+																				}
+																			},
+																			{
+																				xtype : 'hiddenfield',
+																				margin : '0 0 0 10',
+																				reference : 'txtTargetEorEmployeeId',
+																				width : '100%',
+																				maxWidth : 100,
+																				name : 'targetEorEmployeeId'
 																			},
 																			{
 																				xtype : 'button',
 																				iconCls : 'magnifier-icon',
 																				tooltip : 'Find EorEmployee',
 																				listeners : {
-																					click : 'onEorEmployeeBtnClick'
+																					click : 'onTargetEorEmployeeBtnClick'
 																				}
 																			},
 																			{
