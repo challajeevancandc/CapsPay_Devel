@@ -148,6 +148,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						xtype : 'radiogroup',
 						width : '100%',
 						fieldLabel : '',
+						margin : '25 0 0 10',
 						layout : 'hbox',
 						items : [ {
 							boxLabel : 'All Checks',
@@ -321,9 +322,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						items : [{
 							xtype : 'combo',
 							selectOnFocus : true,
-							labelWidth : 120,
+							labelWidth : 115,
 							fieldLabel : 'Tax Year',
-							width : '35%',
+							/*width : '35%',*/
 							maxWidth : 200,
 							valueField : 'yearId',
 							displayField : 'yearValue',
@@ -339,7 +340,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						},{
 							boxLabel : 'YTD',
 							name : 'taxCalPeriod',
-							margin : '0 0 0 10',
+							margin : '0 0 0 5',
 							checked : true,
 							inputValue : 5,
 							maxWidth:50
@@ -348,7 +349,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							width : null,
 							labelWidth : 25,
 							margin : '0 0 0 10',
-							fieldLabel : 'QTR'
+							fieldLabel : 'QTR:'
 						}, {
 							boxLabel : '1st',
 							name : 'taxCalPeriod',
