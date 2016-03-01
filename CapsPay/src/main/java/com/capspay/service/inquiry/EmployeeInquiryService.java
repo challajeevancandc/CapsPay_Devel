@@ -12,7 +12,7 @@ import com.capspay.dto.inquiry.ProjectInquiryDto;
 
 public interface EmployeeInquiryService {
 
-	public List<EmployeeInquiryDto> getEmployeeInquiryList(String ssn, Integer clientId, Integer projectId, Integer unionId, Integer occupationId, String payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates 
+	public List<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId, Integer clientId, Integer projectId, Integer unionId, Integer occupationId, String payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates 
 			, String workStartDateFrom, String workStartDateTo, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer consolidatedBy, Integer paymentStatus, Integer startIndex 
 			, String sortColumn, String sortOrder, Integer pageSize) throws Exception;
 	
@@ -24,7 +24,7 @@ public interface EmployeeInquiryService {
 	
 	public List<UnionComboDto> getUnionComboDetails(String contractType, Integer eorEmployeeId) throws Exception;
 	
-	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) throws Exception;
+	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer eorEmployeeId) throws Exception;
 	
 	public List<PayTypeComboDto> getPayTypeComboDetails(String description, Integer eorEmployeeId) throws Exception;
 }

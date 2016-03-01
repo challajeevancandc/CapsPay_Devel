@@ -5,7 +5,7 @@
 <mapper namespace="employeeInquirySqlMap">
 	<select id="getEmployeeInquiryDetails" parameterType="java.util.Map" resultType="com.capspay.dto.inquiry.EmployeeInquiryDto">
 	
-		EXEC Capspay.usp_employee_inquiry_list #{ssn}, #{clientId}, #{projectId}, #{unionId}, #{occupationId}, #{payType}, #{batchId}, #{voucherNumber}, #{checkNumber}, #{isAllWorkDates}, #{workStartDateFrom}, #{workStartDateTo}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{consolidatedBy}, #{paymentStatus}, #{orderBy}, #{startIndex}, #{pageSize};
+		EXEC Capspay.usp_employee_inquiry_list #{eorEmployeeId}, #{clientId}, #{projectId}, #{unionId}, #{occupationId}, #{payType}, #{batchId}, #{voucherNumber}, #{checkNumber}, #{isAllWorkDates}, #{workStartDateFrom}, #{workStartDateTo}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{consolidatedBy}, #{paymentStatus}, #{orderBy}, #{startIndex}, #{pageSize};
 		
 	</select>
 	
@@ -133,7 +133,7 @@
 		                                                       tch.occupation_id) = occ.occupation_id
 		                                                AND occ.is_deleted = 0
 		        INNER JOIN Capspay.vw_employee_keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
-		WHERE   emp_keys.eor_employee_id = #{projectEmployeeId}
+		WHERE   emp_keys.eor_employee_id = #{eorEmployeeId}
 		        AND tch.is_deleted = 0
 		ORDER BY occupationCode; 	
 		

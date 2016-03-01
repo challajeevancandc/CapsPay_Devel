@@ -29,14 +29,14 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 	private SqlSessionTemplate sessionManager;
 
 	@Override
-	public List<EmployeeInquiryDto> getEmployeeInquiryList(String ssn, Integer clientId, Integer projectId, Integer unionId, Integer occupationId, String payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates, 
+	public List<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId, Integer clientId, Integer projectId, Integer unionId, Integer occupationId, String payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates, 
 			String workStartDateFrom, String workStartDateTo, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer consolidatedBy, Integer paymentStatus, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize) {
 		
 		logger.info("EmployeeInquiryDaoImpl -> getEmployeeInquiryList");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		
-		params.put("ssn", ssn);
+		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
 		params.put("unionId", unionId);
@@ -102,14 +102,15 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 	}
 
 	@Override
-	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId) {
+	public List<OccupationcodeComboDto> getPerformanceTypeComboDetails(Integer eorEmployeeId) {
 		logger.info("EmployeeInquiryDaoImpl -> getPerformanceTypeComboDetails");
 		List<OccupationcodeComboDto> occupationCodeList = new ArrayList<OccupationcodeComboDto>();
-		if (contractUnionScheduleOccupationId == -1) {
+		/*if (contractUnionScheduleOccupationId == -1) {
 			occupationCodeList = sessionManager.selectList("timecardSqlMap.getOccupationCodeList", projectEmployeeId);
 		} else {
 			occupationCodeList = sessionManager.selectList("employeeInquirySqlMap.performanceComboListBasedOnScheduleOccupation", projectEmployeeId);
-		}
+		}*/
+		occupationCodeList = sessionManager.selectList("employeeInquirySqlMap.performanceComboListBasedOnScheduleOccupation", eorEmployeeId);
 		return occupationCodeList;
 	}
 

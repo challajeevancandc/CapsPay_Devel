@@ -176,13 +176,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Perf Type',
-				valueField : 'contractUnionScheduleOccupationId',
+				valueField : 'occupationId',
 				displayField : 'occupationCode',
 				queryMode : 'local',
 				reference : 'perfCmb',
 				width : '100%',
 				maxWidth : 300,
-				name : 'contractUnionScheduleOccupationId',
+				name : 'occupationId',
 				bind : {
 					store : '{performanceTypeCmb}'
 				}
@@ -300,7 +300,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				fieldLabel : 'Voucher #',
 				maxWidth : 250,
 				labelWidth : 120,
-				name : 'voucherNumber'
+				name : 'voucherNumber',
+				listeners : {
+					specialkey : 'onEnterKeyPressedVoucher'
+				}
 			}, {
 				xtype : 'fieldcontainer',
 				layout : 'hbox',
@@ -310,7 +313,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					maxWidth : 250,
 					labelWidth : 120,
 					reference : 'checkNum',
-					name : 'checkNumber'
+					name : 'checkNumber',
+					listeners : {
+						specialkey : 'onEnterKeyPressedCheck'
+					}
 				}, {
 					xtype : 'combo',
 					fieldLabel : 'Consolidated By',

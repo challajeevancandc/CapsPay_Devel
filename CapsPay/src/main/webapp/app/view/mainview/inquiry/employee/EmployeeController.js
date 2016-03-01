@@ -53,17 +53,19 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		var currentForm = me.lookupReference('employeeSearchForm').getValues();
 		var selectedRecord  = me.lookupReference('employeeGrid').getSelectionModel().getSelection()[0].data;
 		var drillId = currentForm.drillId;
-		if (drillId == '1'){
 		var batchNumber = selectedRecord.batchId;
-		//var batchType = me.lookupReference('BatchTypeCmb').getValue();
-		headerBatchCombo.setValue(batchNumber);
-		localStorage.setItem('batchId', batchNumber);
-		Helper.removeDependentTabItem('isBatchHeaderDependent');
-    	Helper.setBatchId(batchNumber);
-    	//Helper.setBatchType(batchType);
 		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-		headerController.openTimecardScreen();   
-		} else if (drillId == '2'){
+		//var batchType = me.lookupReference('BatchTypeCmb').getValue();
+		if (drillId == '1') {
+			// Load target batch work batch 
+			headerBatchCombo.setValue(batchNumber);
+			localStorage.setItem('batchId', batchNumber);
+			Helper.removeDependentTabItem('isBatchHeaderDependent');
+	    	Helper.setBatchId(batchNumber);
+	    	//Helper.setBatchType(batchType);
+	    	var field = headerBatchCombo;
+	    	headerController.loadClientAndProject(field);
+		} else if (drillId == '2') {
 			var ssn = currentForm.ssn;
 			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 	    	if (ssn) {
@@ -129,7 +131,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		var currentForm = me.lookupReference('employeeSearchForm').getValues();
 		currentForm.ssn = currentForm.ssn;
 		var eorEmployeeId = currentForm.eorEmployeeId;
-		if ((currentForm.ssn == null || currentForm.batchId == undefined) && (currentForm.batchId == null || currentForm.ssn == undefined) && (currentForm.checkNumber == null || currentForm.checkNumber == undefined)) {
+		var batchId = currentForm.batchId;
+		var checkNumber = currentForm.checkNumber;
+		if ((eorEmployeeId == null || eorEmployeeId == undefined) && (batchId == null || batchId == undefined) && (checkNumber == null || checkNumber == undefined)) {
 			Helper.showMessage("Error", "You must enter either an SSN or a check number or a batch number.", Ext.MessageBox.ERROR);
 		} else {
 			me.getEmployeeDetails();
@@ -143,7 +147,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 	},
 	
 	onCSVBtnClick : function(btn) {
-
+		
 	},
 	
 	onSelectConsolidateBy : function(combo, record) {		
@@ -153,6 +157,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		} else {
 			me.lookupReference('bothPaymentRadioBtn').setValue(true);
 		}
+		me.getEmployeeDetails();
 	},
 
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
@@ -236,6 +241,27 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		}*/
 		return true;
 	},
+	
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		
+	},
+	
+	onEnterKeyPressedVoucher : function(field, e) {
+		var me = this;
+		if (e.getKey() == e.ENTER) {
+			me.getEmployeeDetails();
+		}
+	},
+	
+	onEnterKeyPressedCheck : function(field, e) {
+		var me = this;
+		if (e.getKey() == e.ENTER) {
+			if (field.value.length > 0) {
+				me.getEmployeeDetails();
+			}
+		}
+	},
+	
 	getEmployeeDetails : function() {
 		var me = this;
 		var employeeInquiryListStore = me.getStore('employeeList');
@@ -258,36 +284,40 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		} else {
 			consolidatedBy = 2;
 		}
-		employeeInquiryListStore.getProxy().setExtraParams({
-			'ssn' : currentForm.ssn/*'131641761'*/, // currentForm.ssn,
-			'clientId' : currentForm.clientId,
-			'projectId' : currentForm.projectId,
-			'unionId' : currentForm.unionId,
-			'occupationId' : currentForm.contractUnionScheduleOccupationId,
-			'payType' : currentForm.payTypeId,
-			'batchId' : currentForm.batchId,
-			'voucherNumber' : currentForm.voucherNumber,
-			'checkNumber' : currentForm.checkNumber,
-			'isAllWorkDates' : currentForm.isAllWorkDates,
-			'workStartDateFrom' : currentForm.workStartDateFrom,
-			'workStartDateTo' : currentForm.workStartDateTo,
-			'isAllCheckDates' : currentForm.isAllCheckDates,
-			'checkDateFrom' : currentForm.checkDateFrom,
-			'checkDateTo' : currentForm.checkDateTo,
-			'consolidatedBy' : consolidatedBy,
-			'paymentStatus' : paymentStatus
-		});
-		employeeInquiryListStore.load(function(records, operation, success) {
-			if(success) {
-				var result = Ext.decode(operation._response.responseText);
-				me.lookupReference('totalUnits').setValue(result.totalsData.payUnits);
-				me.lookupReference('totalPensionUnits').setValue(result.totalsData.pensionHours);
-				me.lookupReference('totalAmount').setValue(result.totalsData.payAmount);
-				me.lookupReference('totalPaid').setValue(result.totalsData.payAmount);
-				me.lookupReference('dspCurrentEmployee').setValue(result.employeeName);
-				me.lookupReference('dspCurrentCorporation').setValue('');
-			}
-		});
+		if (me.lookupReference('txtEorEmployeeId').getValue() > 0) {
+			employeeInquiryListStore.getProxy().setExtraParams({
+				'eorEmployeeId' : me.lookupReference('txtEorEmployeeId').getValue(), // currentForm.ssn,
+				'clientId' : currentForm.clientId,
+				'projectId' : currentForm.projectId,
+				'unionId' : currentForm.unionId,
+				'occupationId' : currentForm.contractUnionScheduleOccupationId,
+				'payType' : currentForm.payTypeId,
+				'batchId' : currentForm.batchId,
+				'voucherNumber' : currentForm.voucherNumber,
+				'checkNumber' : currentForm.checkNumber,
+				'isAllWorkDates' : currentForm.isAllWorkDates,
+				'workStartDateFrom' : currentForm.workStartDateFrom,
+				'workStartDateTo' : currentForm.workStartDateTo,
+				'isAllCheckDates' : currentForm.isAllCheckDates,
+				'checkDateFrom' : currentForm.checkDateFrom,
+				'checkDateTo' : currentForm.checkDateTo,
+				'consolidatedBy' : consolidatedBy,
+				'paymentStatus' : paymentStatus
+			});
+			employeeInquiryListStore.load(function(records, operation, success) {
+				if(success) {
+					var result = Ext.decode(operation._response.responseText);
+					me.lookupReference('totalUnits').setValue(result.totalsData.payUnits);
+					me.lookupReference('totalPensionUnits').setValue(result.totalsData.pensionHours);
+					me.lookupReference('totalAmount').setValue(result.totalsData.payAmount);
+					me.lookupReference('totalPaid').setValue(result.totalsData.payAmount);
+					me.lookupReference('dspCurrentEmployee').setValue(result.employeeName);
+					me.lookupReference('dspCurrentCorporation').setValue('');
+				}
+			});
+		} else {
+			Helper.showMessage('Error', "You must select an SSN", null, Ext.MessageBox.ERROR);
+		}
 	},
 	
 	getClientList : function (eorEmployeeId) {
@@ -366,10 +396,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 	
 	getPerformanceTypeComboList : function() {
 		var me = this;
+		var currentForm = me.lookupReference('employeeSearchForm').getValues();
 		var performanceTypeComboStore = me.getStore('performanceTypeCmb');
 		performanceTypeComboStore.getProxy().setExtraParams({
-			'projectEmployeeId' :  1304564,
-			'contractUnionScheduleOccupationId' : 0
+			'eorEmployeeId' :  currentForm.eorEmployeeId
 		});
 		performanceTypeComboStore.load();
 	},
