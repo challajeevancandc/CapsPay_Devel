@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					timecardHeaderId : null,
 					
 					crewTimecardData : null,
-					protectEntireGrid : false,
+					isEditable : false,
 					
 					onEmpSearchComboSelect : function(cmb, record, eOpts) {
 						var me = this;
@@ -1381,9 +1381,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						}
 						
 						if(Helper.isAccrualPayoutBatch(timecardHeaderRecord.get('batchType')) || !me.isOpen()) {
-							me.protectEntireGrid = true;
+							me.isEditable = false;
 						} else {
-							me.protectEntireGrid = false;
+							me.isEditable = true;
 						}
 						
 						if(me.isOpen()) {
@@ -3205,6 +3205,31 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						
 					},
 					onRetainTimesForNextTimecardBtnClick : function (btn) {
+						
+					}
+					
+					//timecard day grid code
+					,
+					beforeTimecardDayEdit : function(editor, context, eOpts ) {
+						var me = this;
+						var isEditable = true;
+						if(!me.isEditable) {
+							// dont allow user to edit if batch is not open state
+							return false;
+						} else {
+							if(Helper.getCommercialClient() && me.crewTimecardData.isUnlockCommOccPayRates == 0) {
+								var dataIndex = context.column.dataIndex;
+								if(dataIndex == 'payRate' || dataIndex == 'scaleOTRate' || dataIndex == 'guaranteeHours') {
+									var jobTitle = context.get('contractUnionScheduleOccupationId');
+									var index = me.lookupReference('jobTitleCombo').getStore().findExact('contractUnionScheduleOccupationId', jobTitle);
+									//if((jobTitle != null || me.crewTimecardData.contractUnionScheduleOccupationId == jobTitle) && (index < 0 || me.crewTimecardData.isOvertimeExempt != 0 || me.crewTimecardData.negotiationRate == 0) && )
+								}
+							}
+						}
+						
+						return true;
+					},
+					onContextMenuClick : function(gridView, record, item, index, e, eOpts  ) {
 						
 					}
 					
