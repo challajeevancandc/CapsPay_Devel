@@ -22,6 +22,8 @@ public class HtgCodRule implements Serializable {
 	private int isChangeOut;
 	private BigDecimal outTimeOfDay;
 	
+	private HtgOtRule otRuleGridRule;
+	
 	private int codCurrent;
 
 	public int getChangeOfDayRuleId() {
@@ -126,6 +128,14 @@ public class HtgCodRule implements Serializable {
 
 	public void setProcessOption2(String processOption2) {
 		this.processOption2 = processOption2;
+	}
+
+	public HtgOtRule getOtRuleGridRule() {
+		return otRuleGridRule;
+	}
+
+	public void setOtRuleGridRule(HtgOtRule otRuleGridRule) {
+		this.otRuleGridRule = otRuleGridRule;
 	}
 
 }

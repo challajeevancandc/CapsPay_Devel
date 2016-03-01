@@ -27,11 +27,11 @@ public class TimecardDayDto implements Serializable {
 	private Integer contractUnionScheduleOccupationId;
 
 	private String gridDate;
-	
+
 	private String startOfWeek;
 
 	private Integer gridDayOfWeek;
-	
+
 	private Integer gridWorkDay;
 
 	private Integer gridDayNumber;
@@ -39,19 +39,19 @@ public class TimecardDayDto implements Serializable {
 	private String workStatus;
 
 	private String workStatusDescription;
-	
+
 	private String workZone;
 
 	private String workZoneDescription;
-	
+
 	private BigDecimal payRate;
-	
+
 	private BigDecimal scaleOtRate;
 
 	private BigDecimal hourlyPayRate;
-	
+
 	private BigDecimal hourlyScaleRate;
-	
+
 	private BigDecimal hourlyOtRate;
 
 	private BigDecimal otPremiumBasedOn;
@@ -61,9 +61,9 @@ public class TimecardDayDto implements Serializable {
 	private Integer isWaiveMp1;
 
 	private Integer isWaiveMp2;
-	
+
 	private Integer isWaiveNp;
-	
+
 	private Integer isWaive150;
 
 	private Integer isApplyGracePeriod1;
@@ -71,7 +71,7 @@ public class TimecardDayDto implements Serializable {
 	private Integer isApplyGracePeriod2;
 
 	private Integer isApplyWrapPeriod;
-	
+
 	private Integer isAutoApplyWrapGrace;
 
 	private Integer isWork;
@@ -131,7 +131,7 @@ public class TimecardDayDto implements Serializable {
 	private BigDecimal travelHours;
 
 	private BigDecimal unPaidTravelHoursFrom;
-	
+
 	private BigDecimal unPaidTravelHoursTo;
 
 	private BigDecimal travelFromLeave;
@@ -153,7 +153,7 @@ public class TimecardDayDto implements Serializable {
 	private BigDecimal sagNudePay;
 
 	private BigDecimal rvHours;
-	
+
 	private BigDecimal rvHoursOverride;
 
 	private Integer isWet;
@@ -177,15 +177,15 @@ public class TimecardDayDto implements Serializable {
 	private Integer isForeignUse;
 
 	private BigDecimal bump;
-	
+
 	private BigDecimal prodFee;
-	
+
 	private BigDecimal prodFeeCap;
-	
+
 	private BigDecimal distantProdFee;
-	
+
 	private BigDecimal distantProdFeeCap;
-	
+
 	private String prodFeeUnits;
 
 	private BigDecimal allowance;
@@ -275,7 +275,7 @@ public class TimecardDayDto implements Serializable {
 	private Integer mPRuleId;
 
 	private Integer cdRuleId;
-	
+
 	private Integer codRuleId;
 
 	private Integer rvRuleId;
@@ -301,38 +301,38 @@ public class TimecardDayDto implements Serializable {
 	private String tk9Value;
 
 	private String tk10Value;
-	
+
 	private String workStartDate;
-	
+
 	private String workEndDate;
-	
+
 	private String unionId;
-	
+
 	private String rateUnits;
-	
+
 	private BigDecimal scaleRate;
-	
+
 	private Integer unionLocalId;
-	
+
 	private Integer isCalcError;
 	// Only for HTG Calculation
-	
+
 	private BigDecimal mpAmount;
-	
+
 	private BigDecimal npAmount;
-	
+
 	private BigDecimal np1xAmount;
-	
+
 	private Integer isContractUnionHoliday;
-	
+
 	private String holidayName;
-	
+
 	private String otRuleName;
 	private String npRuleName;
 	private String mpRuleName;
 	private String codRuleName;
 	private String cdRuleName;
-	
+
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -385,7 +385,8 @@ public class TimecardDayDto implements Serializable {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(
+			Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
@@ -401,7 +402,8 @@ public class TimecardDayDto implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -1106,7 +1108,8 @@ public class TimecardDayDto implements Serializable {
 		return venueConstructMaintenance;
 	}
 
-	public void setVenueConstructMaintenance(BigDecimal venueConstructMaintenance) {
+	public void setVenueConstructMaintenance(
+			BigDecimal venueConstructMaintenance) {
 		this.venueConstructMaintenance = venueConstructMaintenance;
 	}
 
@@ -1646,7 +1649,4 @@ public class TimecardDayDto implements Serializable {
 		this.cdRuleName = cdRuleName;
 	}
 
-	
-
-	
 }

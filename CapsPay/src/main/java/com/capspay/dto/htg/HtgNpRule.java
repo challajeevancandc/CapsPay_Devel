@@ -7,17 +7,17 @@ public class HtgNpRule implements Serializable {
 
 	private static final long serialVersionUID = 5554917207053900881L;
 
-	private Integer nightPremiumId;
+	private int nightPremiumId;
 
 	private String description;
 	
 	List<HtgNpRuleDetail> npRuleDetailList;
 
-	public Integer getNightPremiumId() {
+	public int getNightPremiumId() {
 		return nightPremiumId;
 	}
 
-	public void setNightPremiumId(Integer nightPremiumId) {
+	public void setNightPremiumId(int nightPremiumId) {
 		this.nightPremiumId = nightPremiumId;
 	}
 

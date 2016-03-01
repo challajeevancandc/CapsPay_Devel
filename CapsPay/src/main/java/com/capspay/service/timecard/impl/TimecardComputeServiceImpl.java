@@ -6,11 +6,17 @@ import static com.capspay.utils.HtgConstants.PAY_TYPE_REG;
 import static com.capspay.utils.HtgConstants.PAY_TYPE_REG_CODE;
 import static com.capspay.utils.HtgConstants.RATE_UNIT_DAY;
 import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
+import static com.capspay.utils.HtgConstants.TC_STATUS_HOA;
+import static com.capspay.utils.HtgConstants.TC_STATUS_WORK;
+import static com.capspay.utils.HtgConstants.HOURS_24;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.capspay.dto.htg.HtgOtRule;
+import com.capspay.dto.htg.HtgRvRule;
+import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
@@ -114,6 +120,47 @@ public class TimecardComputeServiceImpl {
 		
 		// Load MP rule
 		
-	
+		// CAll HTG Service
+		
+		
+		// Check RV for all Days
+		
+		// Check for rest violation rule
+		
+		
 	}
+	
+	private void checkForRestViolations(CrewTimeCardHtgDetails crewTimeCardHtgDetails, TimecardDayDto tcd, HtgRvRule rvRule, HtgOtRule otRule, BigDecimal prevTimeout) {
+		
+		// Check RV rule only when user enter the time and work status - should be work/hoa
+		if (tcd.getTimeOut().compareTo(ZERO) != 0 && (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()))) {
+			BigDecimal prevTimeOut = crewTimeCardHtgDetails.getPreviousDayTimeOut();
+			BigDecimal inTime = tcd.getTimeIn();
+			BigDecimal temp = HOURS_24.subtract(prevTimeout);   // 24 - prev time out + today's in time =>  rest time
+			
+
+			if ((rvRule.getIsPortalToPortal() == 1 || rvRule.getIsIncludeTravelAm() == 1)) {
+				if (tcd.getTravelToLeave().compareTo(ZERO) > 0) {
+					inTime = tcd.getTravelToLeave();
+				} else if (tcd.getSagMakeUpWardToIn().compareTo(ZERO) > 0) {
+					inTime = tcd.getSagMakeUpWardToIn();
+				}
+			}
+			
+			//Make any AM/PM adjustments. This is used on some of the DGA contracts
+			if (rvRule.getPmAdjustmentHours().compareTo(ZERO) > 0) {
+				temp = temp.add(rvRule.getPmAdjustmentHours()); 
+				prevTimeOut = temp;
+			}
+			
+			if (rvRule.getAmAdjustmentHours().compareTo(ZERO) > 0) {
+				inTime = inTime.subtract(rvRule.getAmAdjustmentHours()); 
+			}
+			
+			//prevTimeOut = prevTimeOut.add(rvRule.get)
+	
+		}
+	}
+	
+	
 }
