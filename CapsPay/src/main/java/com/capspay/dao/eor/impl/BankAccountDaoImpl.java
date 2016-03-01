@@ -55,6 +55,17 @@ public class BankAccountDaoImpl implements BankAccountDao {
 		bankAccountList = sessionTemplate.selectList("bankAccountMap.getBankAccountComboListAP", parameterMap);
 		return bankAccountList;
 	}
+	
+	@Override
+	public List<BankAccountComboDto> getBankAccountComboList(Integer eorId, String bankNumber) {
+		logger.info("BankAccountDaoImpl -> getBankAccountComboList");
+		List<BankAccountComboDto> bankAccountList = new ArrayList<BankAccountComboDto>();
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("eorId", eorId);
+		parameterMap.put("bankNumber", bankNumber);
+		bankAccountList = sessionTemplate.selectList("bankAccountMap.getBankAccountComboList", parameterMap);
+		return bankAccountList;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -63,5 +74,5 @@ public class BankAccountDaoImpl implements BankAccountDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+
 }

@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel',
 							autoDestroy : true,
 							proxy : {
 								type : 'ajax',
-								url : 'bankAccountController/getBankAccountComboListAP',
+								url : 'bankAccountController/getBankAccountComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''

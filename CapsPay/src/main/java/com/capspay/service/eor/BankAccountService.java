@@ -10,4 +10,6 @@ public interface BankAccountService {
 	List<BankAccountDto> getBankAccountList(Integer eorId) throws Exception;
 
 	List<BankAccountComboDto> getBankAccountComboListAP(Integer eorId, String bankNumber) throws Exception;
+	
+	List<BankAccountComboDto> getBankAccountComboList(Integer eorId, String bankNumber) throws Exception;
 }

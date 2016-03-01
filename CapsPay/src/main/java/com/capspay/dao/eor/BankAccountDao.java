@@ -10,4 +10,6 @@ public interface BankAccountDao {
 	List<BankAccountDto> getBankAccountList(Integer eorId);
 	
 	List<BankAccountComboDto> getBankAccountComboListAP(Integer eorId, String bankNumber);
+	
+	List<BankAccountComboDto> getBankAccountComboList(Integer eorId, String bankNumber);
 }
