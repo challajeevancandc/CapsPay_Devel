@@ -31,8 +31,10 @@ public class BatchInquiryController extends ErrorHandlingController {
 		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueDateFrom, dueDateTo,
 						allTrans, transactionDateFrom, transactionDateTo,  sortColumn, sortDirection, startIndex, pageSize);
 		BatchInquiryDto batchInquiryDto = new BatchInquiryDto();
+		if (batchInquiryDtoList.size() > 0){
 		batchInquiryDto = batchInquiryDtoList.get(batchInquiryDtoList.size() - 1);
 		batchInquiryDtoList.remove(batchInquiryDtoList.size() - 1);
+		}
 		total = batchInquiryDto.getOffsetRecordsCount();
 		ResponseList<BatchInquiryDto> response = new ResponseList<BatchInquiryDto>(batchInquiryDtoList, total, batchInquiryDto, true);
 		return response;
