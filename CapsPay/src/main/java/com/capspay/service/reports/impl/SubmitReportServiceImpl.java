@@ -20,11 +20,13 @@ import java.util.Map;
 
 import javax.naming.Context;
 import javax.naming.InitialContext;
+import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JRExporterParameter;
 import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
@@ -991,6 +993,115 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 
 		return results;
+	}
+	
+	@Override
+	public File displayReport(int auditReportId, int userId, HttpServletResponse response) {
+		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
+		File resultFile = null;
+		String inputFilename = null;
+		try{
+			ReportAudit auditRow = submitReportDao.getAuditRowById(auditReportId);
+
+	 		boolean isCrystal = auditRow.isCrystal();
+	 		
+	 		inputFilename = auditRow.getFileName()+"."+auditRow.getFileExt();
+
+			//Streams the export directly to the client.
+			ReportEvent start = new ReportEvent("'"+inputFilename+"' Client Stream start isCrystal = "+isCrystal);
+			reportEvents.add(start);
+			
+			//Export all .jprint files to PDF if they don't already exist
+			if( auditRow.getFileExt().equals("jprint") ){
+				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
+				if( jprintFile.exists() && jprintFile.canRead()  && jprintFile.length()!=0){
+					/**
+					 * This will create a new report in the format of PDF so it is logged
+					 * as a new report and not an update to the intermediate .jprint
+					 */
+					auditRow.setFileExt("pdf");
+					auditRow.setReportSubmitType("User Submitted");
+					auditRow.setUserViewable(true);
+					auditRow.setViewerId(userId); //who viewed the report
+					submitReportDao.insertReportAuditRow(auditRow);
+					
+					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),auditRow.getFileName()+".pdf");
+					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(),resultFile.getAbsolutePath());
+					response.setContentType("application/pdf");
+					response.setHeader("Content-Disposition","inline; filename=\""+auditRow.getFileName()+".pdf\"");
+					start.setEnd();
+					/**
+					 * Update the database
+					 */
+					auditRow.setReportCompleteDatetime(start.getEnd().toDate());
+					auditRow.setViewedDatetime(start.getEnd().toDate());
+					auditRow.setBuildElapTime(new Time(start.elapsedMilliSeconds()));
+					auditRow.setViewerId(userId); //who viewed the report
+					auditRow.setViewedCount(1); // This is a new report so it can only have been viewed once, now.
+					
+					submitReportDao.updateReportAuditRow(auditRow);
+				}
+				else{
+					//Jprint file not found
+					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+				}
+			}
+			else{
+				String contentDisposition = "attachment";
+				resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), inputFilename);
+				if(resultFile.exists() && resultFile.canRead() && resultFile.length()!=0){
+
+					//Set the ContentType
+					String fileExt = auditRow.getFileExt();
+					if(fileExt.equalsIgnoreCase("PDF")){
+						response.setContentType("application/pdf");
+						contentDisposition = "inline";
+					}
+					else if(fileExt.equalsIgnoreCase("CSV") || fileExt.equalsIgnoreCase("XLS")){
+						response.setContentType("application/xls");
+					}
+					else if(fileExt.equalsIgnoreCase("TXT")){
+						contentDisposition = "attachment";
+						response.setContentType("text/plain");
+					}
+					response.setHeader("Content-Disposition",contentDisposition+"; filename=\""+auditRow.getFileName()+"."+fileExt+"\"");
+					
+					start.setEnd();
+					auditRow.setViewedCount(auditRow.getViewedCount()+1);
+					auditRow.setViewedDatetime(start.getEnd().toDate());
+					auditRow.setViewerId(userId); // who viewed the report
+					submitReportDao.updateReportAuditRow(auditRow);
+				}
+				else{
+					//File not found
+					response.setContentType("application/text");
+					response.setHeader("Content-Disposition","inline; filename=\"error.pdf\"");
+					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+				}
+			}
+		}
+		catch (Exception e){
+			logger.debug(e.toString(),e);
+			ReportEvent reportError = new ReportEvent("'"+inputFilename+"' CLIENT OUTPUT ERROR",new DateTime(),new DateTime());
+			reportEvents.add(reportError);
+			try{
+				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+			}
+			catch(Exception ex){
+				logger.error(ex.toString(),ex);
+				ex.printStackTrace();
+			}
+		}
+		finally{
+			if(logger.isDebugEnabled()){
+				logger.debug("******************* ReportControllerService EVENTS");
+				for(ReportEvent event : reportEvents){
+					logger.debug(event.getEventDesc()+" elapsed time = "+event.elapsed());
+				}
+				logger.debug("******************* END ReportControllerService EVENTS");
+			}
+		}
+		return resultFile;
 	}
 
 	/************
