@@ -364,7 +364,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 										}, {
 											text : 'Suta Taxable',
 											minWidth : 100,
-											dataIndex : 'sutaTaxableGross'
+											dataIndex : 'sutaTaxableGross',
+											renderer : Ext.util.Format.numberRenderer('0.00')
 										}, {
 											text : 'Suta ER',
 											minWidth : 100,
