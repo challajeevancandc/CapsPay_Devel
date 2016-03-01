@@ -1084,6 +1084,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												//hidden : true,
 												hideable : false,
 												reference : 'timeInColumn',
+												renderer : 'renderPunchTimes',
 												editor : {
 													xtype : 'customnumberfield',
 													selectOnFocus : true,
@@ -1156,7 +1157,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												reference : 'meal1TimeOutColumn',
 												flex : 1,
 												align : 'right',
-												//hidden : true,
+												renderer : 'renderPunchTimes',
 												hideable : false,
 												editor : {
 													xtype : 'customnumberfield',
@@ -1171,7 +1172,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												reference : 'meal1TimeInColumn',
 												flex : 1,
 												align : 'right',
-												//hidden : true,
+												renderer : 'renderPunchTimes',
 												hideable : false,
 												editor : {
 													xtype : 'customnumberfield',
@@ -1279,6 +1280,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												flex : 1,
 												align : 'right',
 												reference : 'timeOutColumn',
+												renderer : 'renderPunchTimes',
 												editor : {
 													xtype : 'customnumberfield',
 													selectOnFocus : true,

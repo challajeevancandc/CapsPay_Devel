@@ -3258,13 +3258,58 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					},
 					onRetainTimesForNextTimecardBtnClick : function (btn) {
 						
-					}
+					},
+					
+					renderPunchTimes : function(value, metaData, record, recordIndex, colIndex) {
+						if(Helper.getClientType() == 'VENUE' || (Helper.getCurrentClientData().isAllowEmployeePunch != null ? Helper.getCurrentClientData().isAllowEmployeePunch : 0) == 1) {
+							var color = 0;
+							var dataIndex = metaData.column.dataIndex;
+							if(value != null) {
+								var punchTimeIn = (record.get('punchTimeIn') != null && record.get('punchTimeIn') != '') ? record.get('punchTimeIn') : 0 ;
+								var punchTimeOut = (record.get('punchTimeOut') != null && record.get('punchTimeOut') != '') ? record.get('punchTimeOut') : 0 ;
+								var timeIn = (record.get('timeIn') != null  && record.get('timeIn') != '') ? record.get('timeIn') : 0 ;
+								var timeOut = (record.get('timeOut') != null && record.get('timeOut') != '') ? record.get('timeOut') : 0 ;
+								var meal1TimeIn = (record.get('meal1TimeIn') != null && record.get('meal1TimeIn') != '') ? record.get('meal1TimeIn') : 0 ;
+								var meal1TimeOut = (record.get('meal1TimeOut') != null && record.get('meal1TimeOut') != '') ? record.get('meal1TimeOut') : 0 ;
+								var punchTimeMeal1In = (record.get('punchTimeMeal1In') != null && record.get('punchTimeMeal1In') != '') ? record.get('punchTimeMeal1In') : 0 ;
+								var punchTimeMeal1Out = (record.get('punchTimeMeal1Out') != null && record.get('punchTimeMeal1Out') != '' )? record.get('punchTimeMeal1Out') : 0 ;
+								
+								if((dataIndex == "timeIn" && value == punchTimeIn && (punchTimeIn > 0 || punchTimeOut > 0)) || (dataIndex == "timeOut" && value == punchTimeOut) || (dataIndex == "meal1TimeOut" && value == punchTimeMeal1Out) || (dataIndex == "meal1TimeIn" && value == punchTimeMeal1In)) {
+									color = 1;
+								} else {
+									if((dataIndex == "timeIn" && value != timeIn ) || (dataIndex == "timeOut" && value != timeOut) || (dataIndex == "meal1TimeOut" && value != meal1TimeOut) || (dataIndex == "meal1TimeIn" && value != meal1TimeIn)) {
+										color = 2;
+									} else {
+										if((dataIndex == "timeIn" && value != punchTimeIn && punchTimeIn > 0) || (dataIndex == "timeOut" && value != punchTimeOut && punchTimeOut > 0) || (dataIndex == "meal1TimeOut" && value != punchTimeMeal1In && punchTimeMeal1In > 0) || (dataIndex == "meal1TimeIn" && value != punchTimeMeal1In && punchTimeMeal1In > 0)) {
+											color = 2;
+										}
+									}
+								}
+								
+								if (color == 1) {
+									return "<b style=\"font-weight: bold; color: blue;\">"+ value + "</b>";
+								} else {
+									if (color == 2) {
+										return "<b style=\"font-weight: bold; color: red;\">" + value + "</b>";
+
+									} else {
+										return value;
+
+									}
+
+								}
+							} else {
+								return "";
+							}
+						} else {
+							return value;
+						}
+						
+					},
 					
 					//timecard day grid code
-					,
 					beforeTimecardDayEdit : function(editor, context, eOpts ) {
 						var me = this;
-						var isEditable = true;
 						if(!me.isEditable) {
 							// dont allow user to edit if batch is not open state
 							return false;
