@@ -105,7 +105,7 @@ AS
                                   Cl_type.client_type
                               END AS clientType,
                              -- COALESCE(Cl.is_auto_timecard_refresh, 0) AS isAutoTimecardRefresh,
-                             -- COALESCE(sched.schedule_code, '') AS scheduleCode,
+                              COALESCE(sched.schedule_code, '') AS scheduleCode,
                              -- COALESCE(sched.is_waive_2_of_150, '0') AS isWaive2of150,
                              -- COALESCE(sched.is_weekly_ot, '0') AS isWeeklyOt,
                               --COALESCE(sched.ot_hourly_cap, '0.00') AS otHourlyCap,
@@ -208,7 +208,7 @@ AS
                               COALESCE(Tch.client_prod_job_num_id, COALESCE(pb.client_prod_job_num_id, '')) AS clientProductionJobNumberId,
                               COALESCE(Tch.start_of_week, pb.work_start_date) AS startOfWeek,
                               COALESCE(Tch.contract_id, proj_emp.contract_id) AS contractId,
-                             -- COALESCE(tch_cont.[contract_name], cont.[contract_name]) AS Contractname,
+                              COALESCE(tch_cont.[contract_name], cont.[contract_name]) AS contractName,
                               --sched_occ.occ_code AS Occcode,
                              -- sched_occ.[description] AS Jobtitle,
                               COALESCE(Tch.location_id, COALESCE(pb_loc.location_id, -1)) AS locationId,
