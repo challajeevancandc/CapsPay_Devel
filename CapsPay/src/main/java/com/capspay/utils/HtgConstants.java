@@ -13,6 +13,8 @@ public class HtgConstants {
 	public static final BigDecimal MULTIPLIER_100X = new BigDecimal("100");
 
 	public static final BigDecimal MINUTES_IN_HOUR = new BigDecimal("60");
+	
+	public static final BigDecimal HOURS_24 = new BigDecimal("24");
 
 	public static final String TC_STATUS_WORK = "Work";
 	public static final String TC_STATUS_PREP = "PREP";
@@ -31,4 +33,13 @@ public class HtgConstants {
 	public static final String PUNCH_TYPE_WORK = "WORK";
 	public static final String PUNCH_TYPE_MEAL = "MEAL";
 	public static final String PUNCH_TYPE_WORK_MEAL = "WORKMEAL";
+	
+	// COD BANDS
+	public static final String COD_PAY_ADDL_DAY = "PayAddlDay";
+	public static final String COD_NO_PAY_BUT_GUAR = "NoPayButGuar";
+	public static final String COD_DAY6 = "DAY6";
+	public static final String COD_DAY7 = "DAY7";
+	public static final String COD_PAY_MIN = "PayMin";
+	public static final String COD_DOUBLE_MULTS = "DoubleMults";
 }
+

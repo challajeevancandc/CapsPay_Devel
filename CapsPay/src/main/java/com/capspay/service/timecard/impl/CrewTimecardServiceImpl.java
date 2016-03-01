@@ -888,7 +888,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			if(timecardDayDto.getIsVenueMealPaid() == null) timecardDayDto.setIsVenueMealPaid(0);
 			if(timecardDayDto.getJob100() == null) timecardDayDto.setJob100(ZERO);
 			if(timecardDayDto.getJob150() == null) timecardDayDto.setJob150(ZERO);
-			if(timecardDayDto.getJob200() == null) timecardDayDto.setJob200(ZERO);
+			
+			if (timecardDayDto.getJob200() == null) {
+				timecardDayDto.setJob200(ZERO);
+			}
 			
 			
 			
