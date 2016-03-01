@@ -192,9 +192,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							inputValue : 'showDailyTotal',
 							checked : true
 						}, {
-							boxLabel : 'Show Weekly Total',
+							boxLabel : 'Show Weekly Totals',
 							name : 'showTotals',
 							inputValue : 'showWeeklyTotal',
+							reference : 'showWeekly',
 							margin : '0 0 0 10'
 						}],
 						listeners : {
@@ -303,7 +304,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							format : Helper.getDefaultDateFormat(),
 							//value : new Date(),
 							reference : 'fromWorkStartDate',
-							name : 'fromWorkStartDate',
+							name : 'workDateFrom',
 							listeners : {
 								specialkey : 'onEnterClick'
 							}
@@ -322,7 +323,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							//value : new Date(),
 							padding : '0 0 0 10',
 							reference : 'toWorkStartDate',
-							name : 'toWorkStartDate',
+							name : 'workDateTo',
 							listeners : {
 								specialkey : 'onEnterClick'
 							}
@@ -392,7 +393,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							inputValue : 'saturday'
 						}],
 						listeners : {
-							change : 'onSelect'
+							change : 'onSelectWeek'
 						}
 					}]
 		    		  
@@ -537,6 +538,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		}, {
 			text : 'Gross Dollars',
 			dataIndex : 'grossAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 100
 		}, {
@@ -547,11 +549,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		}, {
 			text : 'Taxable Gross',
 			dataIndex : 'taxableGross',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			// flex : 1,
 			minWidth : 120
 		}, {
 			text : 'Non-Taxable Gross',
 			dataIndex : 'nonTaxableGross',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 		    flex : 1,
 			minWidth : 140
 		}],

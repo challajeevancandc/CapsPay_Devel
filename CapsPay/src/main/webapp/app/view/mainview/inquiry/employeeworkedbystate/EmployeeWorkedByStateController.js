@@ -28,11 +28,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 	},
 	
 	onRowDoubleClick : function() {
-
 		var me = this;
         // To Open timecard Detail window
 		//Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);		var me = this;
 		var currentForm = me.lookupReference('empWorkedByStateForm').getValues();
+		var selectedRecord  = me.lookupReference('employeeWorkedByStateGrid').getSelectionModel().getSelection()[0].data;
+		var workStartDate = selectedRecord.workStartDate;
+		var workEndDate = selectedRecord.workEndDate;
+		var eorEmployeeId = selectedRecord.eorEmployeeId;
 		var drillId = currentForm.drillId;
 	    if (drillId == '1'){
 			var ssn = currentForm.ssn;
@@ -44,11 +47,14 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					tabPanel.remove(employeeTab);
 				}
 	    		//Write code here for Client Emp
-	        	Helper.showScreen("Employee","Employee", "table-icon",'inquiry-employee',me, ssn);
+	        	Helper.showScreen("Employee","Employee", "table-icon",'inquiry-employee',me);
 				//var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
 	        	var employeeInquiryView = Ext.ComponentQuery.query('inquiry-employee')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+				employeeInquiryViewController.lookupReference('cbWorkStartDate').setValue(0);
+				employeeInquiryViewController.lookupReference('workStartDateFrom').setValue(workStartDate);
+				employeeInquiryViewController.lookupReference('workStartDateTo').setValue(workEndDate);
 				employeeInquiryViewController.loadEorEmployeeList();
 				
 	    	}
@@ -63,7 +69,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					tabPanel.remove(employeeTab);
 				}
 	    		//Write code here for Client Emp
-	        	Helper.showScreen("EOR Employee","EOR Employee", "table-icon",'eor-eoremployee',me, ssn);
+	        	Helper.showScreen("EOR Employee","EOR Employee", "table-icon",'eor-eoremployee',me);
 				//var employeeInquiry = Ext.create('CapsPay.view.mainview.inquiry.employee.Employee');
 	        	var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
@@ -98,6 +104,18 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
     	var me = this;
     	me.getEmployeeWorkedByStateList();
     },
+/*    onSelectWeek : function() {
+    	var me = this;
+    	me.getEmployeeWorkedByStateList();
+    	
+    },*/
+    onSelectWeek : function(field, newValue, oldValue, eOpts) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('showWeekly').setValue(true);
+		} 
+		me.getEmployeeWorkedByStateList();
+	},
 	onClearBtnClick : function(btn){
 		var me = this;
 		me.lookupReference('empWorkedByStateForm').reset();
@@ -138,8 +156,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 								'searchState' : currentForm.state ? currentForm.state : null,
 								'allCheckDates' : currentForm.isCheckDate ? 1 : 0,
 								'allWorkDates' : currentForm.isWorkStartDate ? 1 : 0,
-								'workStartDateFrom' : currentForm.workStartDateFrom ? currentForm.workStartDateFrom : null,
-								'workEndDateTo' : currentForm.workEndDateTo ? currentForm.workEndDateTo : null,								
+								'workDateFrom' : currentForm.workDateFrom ? currentForm.workDateFrom : null,
+								'workDateTo' : currentForm.workDateTo ? currentForm.workDateTo : null,								
 								'checkDateFrom' : currentForm.checkDateFrom ? currentForm.checkDateFrom : null,
 								'checkDateTo' : currentForm.checkDateTo ? currentForm.checkDateTo : null,
 								'consolidateBy' : currentForm.showTotals == 'showDailyTotal' ? 1 : 2,

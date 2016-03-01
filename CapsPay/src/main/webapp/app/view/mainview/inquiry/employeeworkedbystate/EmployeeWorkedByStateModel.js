@@ -42,11 +42,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		}
 	},
 		OfficeComboList : {
-			model : 'CapsPay.model.inquiry.Batch',
+			model : 'CapsPay.model.inquiry.EmployeeWorkedByState',
 			autoLoad : false,
 			proxy : {
 				extraParams:{
-					isVirtualOffice : 0
+					isVirtualOffice : 1
 				},
 				type : 'ajax',
 				url : 'officeController/getOfficeComboList',
