@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						xtype : 'radiogroup',
 						width : '100%',
 						fieldLabel : '',
-						margin : '25 0 0 10',
+						margin : '25 0 0 -3',
 						layout : 'hbox',
 						items : [ {
 							boxLabel : 'All Checks',
@@ -255,7 +255,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						fieldLabel : 'Check Date',
 						//cls : 'tbLblCls',
 						cls : 'fieldContainerCls',
-						labelWidth : 120,
+						labelWidth : 115,
 						fieldDefaults :{
 				    		  labelSeparator : ''
 				    	  },
@@ -270,7 +270,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							name : 'isCheckDate',
 							labelAlign : 'top',
 							reference : 'cbCheckDate',
-							listeners : {
+							listeners : {	
 								change : 'onCheckDateChange'
 							}
 						}, {
