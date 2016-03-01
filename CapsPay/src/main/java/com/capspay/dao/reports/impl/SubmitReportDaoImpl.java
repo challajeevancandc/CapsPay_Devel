@@ -215,6 +215,22 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		this.entityManager = entityManager;
 	}
 
+	@Override
+	public ReportAudit getAuditRowById(int auditReportId) {
+		ReportAudit auditRow = null;
+		try {
+			List<Object> selectList = sessionTemplate.selectList("reportAuditSqlMap.getAuditRowById", auditReportId);
+			if(selectList.size()>0){
+				auditRow = (ReportAudit) selectList.get(0);
+			}
+		}
+		catch (Exception ex) {
+			logger.error(ex.getLocalizedMessage());
+			ex.printStackTrace();
+		}
+		return auditRow;
+	}
+
 	
 
 }
