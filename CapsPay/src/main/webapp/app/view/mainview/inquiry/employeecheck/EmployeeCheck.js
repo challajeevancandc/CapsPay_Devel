@@ -255,7 +255,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						fieldLabel : 'Check Date',
 						//cls : 'tbLblCls',
 						cls : 'fieldContainerCls',
-						labelWidth : 115,
+						labelWidth : 120,
 						fieldDefaults :{
 				    		  labelSeparator : ''
 				    	  },
