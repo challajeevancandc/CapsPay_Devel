@@ -941,7 +941,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 				
 				//check for client production job number
-				if(timecardDayDto.getClientProductionJobNumberId() != null && timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId() ) {
+				if(timecardDayDto.getClientProductionJobNumberId() != null && !timecardDayDto.getClientProductionJobNumberId().equals(crewTimecardDto.getClientProductionJobNumberId())  ) {
 					timecardDayDto.setClientProductionJobNumberId(crewTimecardDto.getClientProductionJobNumberId());
 				} else {
 					timecardDayDto.setClientProductionJobNumberId(0);
@@ -995,7 +995,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 				
 				//check for grace button
-				if(crewTimecardDto.getIsAllowWalkingMeals() != null && (timecardDayDto.getIsWalkingMeal1() != null || timecardDayDto.getIsWalkingMeal2() != null )) {
+				if(crewTimecardDto.getIsAllowWalkingMeals() != null && ((timecardDayDto.getIsWalkingMeal1() != null && timecardDayDto.getIsWalkingMeal1().equals(1)) || (timecardDayDto.getIsWalkingMeal2() != null && timecardDayDto.getIsWalkingMeal2().equals(1)))) {
 					crewTimecardDto.setIsWalkingFound(1);
 				} else {
 					crewTimecardDto.setIsWalkingFound(0);
@@ -1086,7 +1086,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 						) {
 					crewTimecardDto.setIsOccFound(1);
 				} else {
-					if(crewTimecardDto.getIsVenueJobTitleDaySplit() == 1) {
+					if(crewTimecardDto.getIsVenueJobTitleDaySplit() != null && crewTimecardDto.getIsVenueJobTitleDaySplit().equals(1)) {
 						crewTimecardDto.setIsOccFound(1);
 					}
 				}
@@ -1128,7 +1128,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 							timecardDayDto.setScaleOtRate(ZERO);
 						} else {
 							if(timecardDayDto.getHourlyOtRate().doubleValue() > 0
-									&& timecardDayDto.getHourlyOtRate() != crewTimecardDto.getHourlyOTRate()
+									&& !timecardDayDto.getHourlyOtRate().equals(crewTimecardDto.getHourlyOTRate())
 									) {
 								crewTimecardDto.setIsOccFound(1);
 								timecardDayDto.setScaleOtRate(timecardDayDto.getHourlyOtRate());
@@ -1140,8 +1140,8 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					
 					if(timecardDayDto.getGuaranteeHours().doubleValue() > 0) {
 						if(timecardDayDto.getWorkZone().equalsIgnoreCase("DISTANT") && crewTimecardDto.getDistantGuaranteeHours().doubleValue() > 0) {
-							if(timecardDayDto.getGuaranteeHours() != crewTimecardDto.getDistantGuaranteeHours()
-									&& timecardDayDto.getGuaranteeHours() != crewTimecardDto.getGuaranteeHours()
+							if(!timecardDayDto.getGuaranteeHours().equals(crewTimecardDto.getDistantGuaranteeHours()) 
+									&& !timecardDayDto.getGuaranteeHours().equals(crewTimecardDto.getGuaranteeHours())  
 									) {
 								crewTimecardDto.setIsOccFound(1);
 								timecardDayDto.setGuaranteeHours(timecardDayDto.getGuaranteeHours());
@@ -1149,7 +1149,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 								timecardDayDto.setGuaranteeHours(ZERO);
 							}
 						} else {
-							if(timecardDayDto.getGuaranteeHours() != crewTimecardDto.getGuaranteeHours()) {
+							if(!timecardDayDto.getGuaranteeHours().equals(crewTimecardDto.getGuaranteeHours()) ) {
 								crewTimecardDto.setIsOccFound(1);
 								timecardDayDto.setGuaranteeHours(timecardDayDto.getGuaranteeHours());
 							} else {
@@ -1267,7 +1267,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 				
 				//check for client production job number
-				if(timecardDayDto.getClientProductionJobNumberId() != null && timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId() ) {
+				if(timecardDayDto.getClientProductionJobNumberId() != null && !timecardDayDto.getClientProductionJobNumberId().equals(crewTimecardDto.getClientProductionJobNumberId())  ) {
 					timecardDayDto.setClientProductionJobNumberId(crewTimecardDto.getClientProductionJobNumberId());
 				} else {
 					timecardDayDto.setClientProductionJobNumberId(0);
