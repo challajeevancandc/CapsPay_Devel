@@ -221,7 +221,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 		items : [{
 			xtype : 'panel',
 			margin : '10 0 10 0',
-			style : 'text-align : right;',
+			style : 'text-align : center;',
 			html : "<b>You can enter Quantity and Rate, Quantity and Amount, or all three</b>"
 		}, {
 			xtype : 'fieldcontainer',

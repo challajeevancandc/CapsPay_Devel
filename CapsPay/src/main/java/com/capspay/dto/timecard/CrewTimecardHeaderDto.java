@@ -218,6 +218,12 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private Integer contractId;
     
+    private String contractName;
+    
+    private Integer scheduleId;
+    
+    private String scheduleCode;
+    
     private String unionId;
     
     private Integer contractUnionId;
@@ -1159,6 +1165,30 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
+	}
+
+	public String getContractName() {
+		return contractName;
+	}
+
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
+	}
+
+	public Integer getScheduleId() {
+		return scheduleId;
+	}
+
+	public void setScheduleId(Integer scheduleId) {
+		this.scheduleId = scheduleId;
+	}
+
+	public String getScheduleCode() {
+		return scheduleCode;
+	}
+
+	public void setScheduleCode(String scheduleCode) {
+		this.scheduleCode = scheduleCode;
 	}
 
 	public String getUnionId() {
