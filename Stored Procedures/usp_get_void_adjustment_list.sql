@@ -1,196 +1,199 @@
 DROP PROCEDURE [CapsPay].[usp_get_void_adjustment_list]
 
-GO
+Go
 
-SET ANSI_NULLS ON
+SET Ansi_nulls ON
 
-GO
+Go
 
-SET QUOTED_IDENTIFIER ON
+SET Quoted_identifier ON
 
-GO
+Go
 
-CREATE PROCEDURE [CapsPay].[usp_get_void_adjustment_list] (@p_SSN                   VARCHAR(10),
-                                                           @p_eor_employee_id       INT,
-                                                           @p_client_id             INT,
-                                                           @p_project_id            INT,
-                                                           @p_office_id             INT,
-                                                           @p_bank_id               VARCHAR(10),
-                                                           @p_invoice_group_id_from INT,
-                                                           @p_invoice_group_id_to   INT,
-                                                           @p_batch_id_from         INT,
-                                                           @p_batch_id_to           INT,
-                                                           @p_chk_num_from          INT,
-                                                           @p_chk_num_To            INT,
-                                                           @p_pay_date_from         VARCHAR(12),
-                                                           @p_pay_date_to           VARCHAR(12),
-                                                           @p_PageOffset            INT,
-                                                           @p_PageLimit             INT,
-                                                           @p_reissue_Chk           INT)
+CREATE PROCEDURE [CapsPay].[usp_get_void_adjustment_list] (@P_Eor_Employee_Id       INT,
+                                                           @P_Client_Id             INT,
+                                                           @P_Project_Id            INT,
+                                                           @P_Office_Id             INT,
+                                                           @P_Bank_Id               VARCHAR(10),
+                                                           @P_Invoice_Group_Id_From INT,
+                                                           @P_Invoice_Group_Id_To   INT,
+                                                           @P_Batch_Id_From         INT,
+                                                           @P_Batch_Id_To           INT,
+                                                           @P_Chk_Num_From          INT,
+                                                           @P_Chk_Num_To            INT,
+                                                           @P_Pay_Date_From         VARCHAR(12),
+                                                           @P_Pay_Date_To           VARCHAR(12),
+                                                           @P_Pageoffset            INT,
+                                                           @P_Pagelimit             INT,
+                                                           @P_Reissue_Chk           INT)
 AS
-    SET NOCOUNT ON;
-    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    SET Nocount ON;
+    SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
       IF OBJECT_ID('tempdb..#tmp_pay_sheets') IS NOT NULL
         DROP TABLE #tmp_pay_sheets
+
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results
 
       CREATE TABLE #tmp_pay_sheets
         (
            pay_sheet_id INT
         )
 
-      CREATE INDEX IX_tmp_pay_sheets_pay_sheet_id
+      CREATE INDEX Ix_tmp_pay_sheets_pay_sheet_id
         ON #tmp_pay_sheets (pay_sheet_id)
 
-      BEGIN TRY
+      BEGIN Try
           INSERT INTO #tmp_pay_sheets
           SELECT     DISTINCT
-                     ps.pay_sheet_id
-          FROM       CapsPay.ps_pay_sheet ps
-          INNER JOIN capspay.eo_eor_employee emp ON emp.eor_employee_id = ps.eor_employee_id
-                                                    AND emp.is_deleted = 0
-          INNER JOIN capspay.ps_payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
-                                              AND pp.is_deleted = 0
-          INNER JOIN capspay.pr_invoice_group ig ON ig.invoice_group_id = ps.invoice_group_id
-                                                    AND ig.is_deleted = 0
-          INNER JOIN capspay.pr_invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                               AND inv.is_deleted = 0
-          INNER JOIN capspay.pa_batch pb ON pb.invoice_id = inv.invoice_id
-                                            AND pb.is_deleted = 0
-          INNER JOIN capspay.cl_project proj ON proj.project_id = pb.project_id
-                                                AND proj.is_deleted = 0
-          INNER JOIN CapsPay.cl_client cl ON cl.client_id = proj.client_id
-                                             AND cl.is_deleted = 0
-          INNER JOIN CapsPay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                             AND emp_m.is_deleted = 0
-          WHERE      (@p_SSN IS NULL
-                       OR emp_m.ssn = @p_SSN)
-                     AND (@p_eor_employee_id IS NULL
-                           OR emp.eor_employee_id = @p_eor_employee_id)
-                     AND (@p_client_id IS NULL
-                           OR cl.client_id = @p_client_id)
-                     AND (@p_project_id IS NULL
-                           OR proj.project_id = @p_project_id)
-                     AND (@p_office_id IS NULL
-                           OR ig.office_id = @p_office_id)
-                     AND (@p_bank_id IS NULL
-                           OR ig.bank_id = @p_bank_id)
-                     AND (@p_invoice_group_id_from IS NULL
-                           OR ps.invoice_group_id BETWEEN @p_invoice_group_id_from AND @p_invoice_group_id_to)
-                     AND (@p_batch_id_from IS NULL
-                           OR pb.batch_id BETWEEN @p_batch_id_from AND @p_batch_id_to)
-                     AND (@p_chk_num_from IS NULL
-                           OR pp.check_number BETWEEN @p_chk_num_from AND @p_chk_num_To)
-                     AND (@p_pay_date_from IS NULL
-                           OR ig.pay_date BETWEEN @p_pay_date_from AND ig.pay_date)
+                     Ps.pay_sheet_id
+          FROM       Capspay.Ps_Pay_Sheet ps
+          INNER JOIN Capspay.Vw_Employee_Keys emp_keys ON Emp_keys.eor_employee_id = Ps.eor_employee_id
+          INNER JOIN Capspay.Ps_Payment pp ON Pp.pay_sheet_id = Ps.pay_sheet_id
+                                              AND Pp.is_deleted = 0
+          INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Ps.invoice_group_id
+                                                    AND Ig.is_deleted = 0
+          INNER JOIN Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Ig.invoice_group_id
+                                               AND Inv.is_deleted = 0
+          INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+                                            AND Pb.is_deleted = 0
+          INNER JOIN Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
+                                                AND Proj.is_deleted = 0
+          INNER JOIN Capspay.Cl_Client cl ON Cl.client_id = Proj.client_id
+                                             AND Cl.is_deleted = 0
+          WHERE      (@P_Eor_Employee_Id IS NULL
+                       OR Emp_keys.eor_employee_id = @P_Eor_Employee_Id)
+                     AND (@P_Client_Id IS NULL
+                           OR Cl.client_id = @P_Client_Id)
+                     AND (@P_Project_Id IS NULL
+                           OR Proj.project_id = @P_Project_Id)
+                     AND (@P_Office_Id IS NULL
+                           OR Ig.office_id = @P_Office_Id)
+                     AND (@P_Bank_Id IS NULL
+                           OR Ig.bank_id = @P_Bank_Id)
+                     AND (@P_Invoice_Group_Id_From IS NULL
+                           OR Ps.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To)
+                     AND (@P_Batch_Id_From IS NULL
+                           OR Pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To)
+                     AND (@P_Chk_Num_From IS NULL
+                           OR Pp.check_number BETWEEN @P_Chk_Num_From AND @P_Chk_Num_To)
+                     AND (@P_Pay_Date_From IS NULL
+                           OR Ig.pay_date BETWEEN @P_Pay_Date_From AND Ig.pay_date)
 
-          SELECT     bat.project_id AS projectId,
-                     ps.pay_sheet_id AS paysheetId,
-                     bank.bank_no AS bankNumber,
-                     bank.bank_name AS bankName,
-                     pmt.min_check_number AS checkNumbersMinimum,
-                     pmt.max_check_number AS checkNumbersMaximum,
-                     CASE
-                       WHEN (pmt.payment_type = 'D'
-                              OR ps.net_amount = 0) THEN
-                         'C'
-                       ELSE
-                         RTRIM(LTRIM(pmt.payment_status))
-                     END AS paymentStatus,
-                     pmt.payment_type AS paymentType,
-                     emp_m.ssn AS ssn,
-                     emp_m.last_name AS lastName,
-                     emp_m.first_name AS firstName,
-                     ig.pay_date AS payDate,
-                     bat.client_name AS clientName,
-                     bat.proj_name AS projectName,
-                     bat.min_idbatch AS batchId,
-                     bat.max_idbatch AS maxBatchId,
-                     bat.batch_type AS batchType,
-                     ps.net_amount AS paymentAmount,
-                     'PensionAdjustments' AS eorStatus,
-                     row_number()
-                       OVER(
-                         ORDER BY bank.bank_name, pmt.max_check_number) r_num
-          INTO       #tmp_results
-          FROM       CapsPay.ps_pay_sheet ps
-          INNER JOIN #tmp_pay_sheets zz ON ps.pay_sheet_id = zz.pay_sheet_id
-          INNER JOIN CapsPay.pr_invoice_group ig ON ig.invoice_group_id = ps.invoice_group_id
-                                                    AND ig.is_deleted = 0
-          INNER JOIN CapsPay.eo_eor_employee emp ON emp.eor_employee_id = ps.eor_employee_id
-          INNER JOIN CapsPay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                             AND emp_m.is_deleted = 0
-          INNER JOIN CapsPay.aa_bank bank ON bank.bank_id = ig.bank_id
-          INNER JOIN(SELECT     pp.pay_sheet_id,
-                                MIN(check_number) AS min_check_number,
-                                MAX(check_number) AS max_check_number,
-                                payment_status AS payment_status,
-                                payment_type AS payment_type
-                     FROM       CapsPay.ps_payment pp
-                     INNER JOIN #tmp_pay_sheets zz ON zz.pay_sheet_id = pp.pay_sheet_id
-                     WHERE      pp.is_deleted = 0
-                                AND pp.payment_status != 'V'
-                     GROUP      BY
-                      pp.pay_sheet_id,
-                      payment_status,
-                      payment_type) pmt ON pmt.pay_sheet_id = ps.pay_sheet_id
-                                           AND ps.is_deleted = 0
-          INNER JOIN(SELECT          tch.pay_sheet_id,
-                                     MIN(tch.batch_id) AS min_idbatch,
-                                     MAX(tch.batch_id) AS max_idbatch,
-                                     pb.batch_type batch_type,
-                                     cl.client_name AS Client_Name,
-                                     proj.project_id AS project_id,
-                                     proj.proj_name AS proj_name
-                     FROM            CapsPay.tc_timecard_header tch
-                     INNER JOIN      #tmp_pay_sheets zz ON zz.pay_sheet_id = tch.pay_sheet_id
-                     INNER JOIN      CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
-                                                                                   AND tcha.is_negative_adjustment = 0
-                                                                                   AND tcha.is_deleted = 0
-                     INNER JOIN      CapsPay.pa_batch pb ON pb.batch_id = tch.batch_id
-                                                            AND pb.is_deleted = 0
-                                                            AND pb.batch_status != 'open'
-                     INNER JOIN      CapsPay.cl_project proj ON proj.project_id = pb.project_id
-                     INNER JOIN      CapsPay.cl_client cl ON cl.client_id = proj.client_id
-                     LEFT OUTER JOIN CapsPay.tc_timecard_header tch_adj ON tch_adj.Timecard_Header_Adjusted_From_Id = tch.timecard_header_id
-                                                                           AND tch_adj.is_deleted = 0
-                     INNER JOIN      CapsPay.tc_timecard_header_adjustment tcha_adj ON tcha_adj.timecard_header_adjustment_id = tch_adj.timecard_header_id
-                                                                                       AND tcha_adj.is_deleted = 0
-                                                                                       AND tcha_adj.void_type = 'Void'
-                     WHERE           (tch_adj.timecard_header_id IS NULL
-                                       OR 1 = @p_reissue_Chk)
-                     GROUP           BY
-                      tch.pay_sheet_id,
-                      pb.batch_type,
-                      cl.client_name,
-                      proj.project_id,
-                      proj.proj_name) bat ON bat.pay_sheet_id = ps.pay_sheet_id
-          INNER JOIN CapsPay.aa_eor_status eor_status ON eor_status.eor_id = ig.eor_id
-                                                         AND eor_status.eor_year = YEAR(ig.pay_date)
-          WHERE      ps.is_deleted = 0
-                     AND ps.net_amount >= 0
+          SELECT *,
+                 row_number()
+                   OVER(
+                     ORDER BY bankname, checknumbersmaximum) R_num
+          INTO   #tmp_results
+          FROM   (SELECT     DISTINCT
+                             Bat.project_id AS Projectid,
+                             Ps.pay_sheet_id AS Paysheetid,
+                             Bank.bank_no AS Banknumber,
+                             Bank.bank_name AS Bankname,
+                             Pmt.min_check_number AS Checknumbersminimum,
+                             Pmt.max_check_number AS Checknumbersmaximum,
+                             CASE
+                               WHEN (Pmt.payment_type = 'D'
+                                      OR Ps.net_amount = 0) THEN
+                                 'C'
+                               ELSE
+                                 RTRIM(LTRIM(Pmt.payment_status))
+                             END AS Paymentstatus,
+                             Pmt.payment_type AS Paymenttype,
+                             Emp_keys.eor_ssn AS Ssn,
+                             Emp_keys.eor_last_name AS Lastname,
+                             Emp_keys.eor_first_name AS Firstname,
+                             Ig.pay_date AS Paydate,
+                             Bat.client_name AS Clientname,
+                             Bat.proj_name AS Projectname,
+                             Bat.min_idbatch AS Batchid,
+                             Bat.max_idbatch AS Maxbatchid,
+                             Bat.batch_type AS Batchtype,
+                             Ps.net_amount AS Paymentamount,
+                             'PensionAdjustments' AS Eorstatus
+                  FROM       Capspay.Ps_Pay_Sheet Ps
+                  INNER JOIN #tmp_pay_sheets Zz ON Ps.pay_sheet_id = Zz.pay_sheet_id
+                  INNER JOIN Capspay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Ps.invoice_group_id
+                                                            AND Ig.is_deleted = 0
+                  INNER JOIN Capspay.Vw_Employee_Keys Emp_keys ON Emp_keys.eor_employee_id = Ps.eor_employee_id
+                  INNER JOIN Capspay.Aa_Bank Bank ON Bank.bank_id = Ig.bank_id
+                  INNER JOIN (SELECT     Pp.pay_sheet_id,
+                                         MIN(check_number) AS Min_check_number,
+                                         MAX(check_number) AS Max_check_number,
+                                         payment_status AS Payment_status,
+                                         payment_type AS Payment_type
+                              FROM       Capspay.Ps_Payment pp
+                              INNER JOIN #tmp_pay_sheets zz ON Zz.pay_sheet_id = Pp.pay_sheet_id
+                              WHERE      Pp.is_deleted = 0
+                                         AND Pp.payment_status != 'V'
+                              GROUP      BY
+                               Pp.pay_sheet_id,
+                               payment_status,
+                               payment_type) Pmt ON Pmt.pay_sheet_id = Ps.pay_sheet_id
+                                                    AND Ps.is_deleted = 0
+                  INNER JOIN(SELECT          Tch.pay_sheet_id,
+                                             MIN(Tch.batch_id) AS Min_idbatch,
+                                             MAX(Tch.batch_id) AS Max_idbatch,
+                                             Pb.batch_type Batch_type,
+                                             Cl.client_name AS Client_name,
+                                             Proj.project_id AS Project_id,
+                                             Proj.proj_name AS Proj_name
+                             FROM            Capspay.Tc_Timecard_Header tch
+                             INNER JOIN      #tmp_pay_sheets zz ON Zz.pay_sheet_id = Tch.pay_sheet_id
+                             INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+                                                                                           AND Tcha.is_negative_adjustment = 0
+                                                                                           AND Tcha.is_deleted = 0
+                             INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id
+                                                                    AND Pb.is_deleted = 0
+                                                                    AND Pb.batch_status != 'open'
+                             INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
+                                                                        AND Proj.is_deleted = 0
+                             INNER JOIN      Capspay.Cl_Client cl ON Cl.client_id = Proj.client_id
+                                                                     AND Cl.is_deleted = 0
+                             LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj ON Tch_adj.timecard_header_id = Tch.timecard_header_adjusted_from_id
+                                                                                   AND Tch_adj.is_deleted = 0
+                             INNER JOIN      Capspay.Tc_Timecard_Header tch_adj_void ON Tch_adj_void.timecard_header_id = Tch_adj.timecard_header_adjusted_from_id
+                                                                                        AND Tch_adj_void.is_deleted = 0
+                             INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha_adj_void ON Tcha_adj_void.timecard_header_adjustment_id = Tch_adj_void.timecard_header_id
+                                                                                                    AND Tcha_adj_void.void_type = 'Void'
+                             WHERE           --1 = @P_Reissue_Chk  AND 
+                              Tch.is_deleted = 0
+                             GROUP           BY
+                              Tch.pay_sheet_id,
+                              Pb.batch_type,
+                              Cl.client_name,
+                              Proj.project_id,
+                              Proj.proj_name) Bat ON Bat.pay_sheet_id = Ps.pay_sheet_id
+                  INNER JOIN Capspay.Aa_Eor_Status Eor_status ON Eor_status.eor_id = Ig.eor_id
+                                                                 AND Eor_status.eor_year = YEAR(Ig.pay_date)
+                  WHERE      Ps.is_deleted = 0
+                             AND Ps.net_amount >= 0) AS A
 
-          IF(@p_PageOffset IS NULL
-             AND @p_PageLimit IS NULL)
+          IF(@P_Pageoffset IS NULL
+             AND @P_Pagelimit IS NULL)
             BEGIN
-                SELECT COUNT(*) AS total_rows
+                SELECT COUNT(*) AS Total_rows
                 FROM   #tmp_results
             END
           ELSE
             BEGIN
-                SELECT TOP(@p_PageLimit) *
+                SELECT TOP(@P_Pagelimit) *
                 FROM   #tmp_results
-                WHERE  r_num > @p_pageOffset
+                WHERE  r_num > @P_Pageoffset
             END
-      END TRY
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
 
       IF OBJECT_ID('tempdb..#tmp_pay_sheets') IS NOT NULL
         DROP TABLE #tmp_pay_sheets
+
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results
   END
 
-GO
+Go 
