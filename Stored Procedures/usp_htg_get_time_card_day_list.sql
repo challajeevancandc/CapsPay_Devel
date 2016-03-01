@@ -189,7 +189,7 @@ AS
                                                             AND ot_rule.is_deleted = 0
               LEFT OUTER JOIN Capspay.Hg_Meal_Penalty mp_rule ON tcd.meal_penalty_id = mp_rule.meal_penalty_id
                                                                  AND mp_rule.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Hg_Consec_Day_Rule cd_rule ON tcd.meal_penalty_id = cd_rule.hg_consec_day_rule_id
+              LEFT OUTER JOIN Capspay.Hg_Consec_Day_Rule cd_rule ON tcd.Hg_Consec_Day_Rule_Id = cd_rule.hg_consec_day_rule_id
                                                                     AND cd_rule.is_deleted = 0
               LEFT OUTER JOIN Capspay.Hg_Change_Of_Day_Rule cod_rule ON cod_rule.hg_change_of_day_rule_id = tcd.hg_change_of_day_rule_id
                                                                         AND cod_rule.is_deleted = 0
