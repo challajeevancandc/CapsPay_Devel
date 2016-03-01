@@ -88,34 +88,36 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel',
 							// ...
 							]
 						},
+						
 						// for Employee Search Combo
-						empSearchComboList : {
-							fields : [ 'empSearch', 'empSearchParam' ],
+						eorEmployeeSearchComboList : {
+							fields : [ 'searchType', 'searchBy' ],
 							data : [ {
-								"empSearch" : "idEmployee",
-								"empSearchParam" : "Employee#"
+								"searchType" : "EmployeeId",
+								"searchBy" : "Employee#"
 							}, {
-								"empSearch" : "SSN",
-								"empSearchParam" : "SSN#"
+								"searchType" : "SSN",
+								"searchBy" : "SSN#"
 							}, {
-								"empSearch" : "SSN4LastName",
-								"empSearchParam" : "Last 4 of SSN# + Last Name"
+								"searchType" : "SSN4LastName",
+								"searchBy" : "Last 4 of SSN# + Last Name"
 							}, {
-								"empSearch" : "Names",
-								"empSearchParam" : "Last Name, First Name"
+								"searchType" : "Names",
+								"searchBy" : "Last Name, First Name"
 							}, {
-								"empSearch" : "Phone",
-								"empSearchParam" : "Phone"
+								"searchType" : "Phone",
+								"searchBy" : "Phone"
 							}, {
-								"empSearch" : "Corp",
-								"empSearchParam" : "Corporation name"
+								"searchType" : "Corp",
+								"searchBy" : "Corporation name"
 							}, {
-								"empSearch" : "CorpFedId",
-								"empSearchParam" : "Corporation Federal ID"
+								"searchType" : "CorpFedId",
+								"searchBy" : "Corporation Federal ID"
 							}
-							// ...
 							]
 						},
+
+						
 						adjustmentBatchList : {
 							model : 'CapsPay.model.eor.VoidAdjustment',
 							autoLoad : false,

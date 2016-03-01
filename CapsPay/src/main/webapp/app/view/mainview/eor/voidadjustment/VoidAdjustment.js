@@ -63,33 +63,73 @@ Ext
 															labelSeparator : ''
 														// labelAlign : 'top'
 														},
-														items : [
-																{
-																	xtype : 'textfield',
-																	fieldLabel : '',
-																	margin : '0 0 0 10',
-																	maxWidth : 100,
-																	name : '',
-																	reference : 'txtSSN',
-																	plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ],
-																	listeners : {
-																		specialkey : 'onEnterKeyPressed'
-																	}
-																},
-																{
-																	xtype : 'button',
-																	iconCls : 'magnifier-icon',
-																	tooltip : 'Find EorEmployee',
-																	listeners : {
-																		click : 'loadEorEmployeeList'
-																	}
-																} ]
+														items : [ {
+															columnWidth : .40,
+															xtype : 'combo',
+															selectOnFocus : true,
+															valueField : 'searchType',
+															displayField : 'searchBy',
+															reference : 'empSearchCombo',
+															value : 'SSN',
+															queryMode : 'local',
+															forceSelection : true,
+															bind : {
+																store : '{eorEmployeeSearchComboList}'
+															},
+															listConfig : {
+																minWidth : 300
+															},
+															name : '',
+															listeners : {
+																change : 'onEmpSearchComboSelect'
+															}
+														}, {
+															columnWidth : .25,
+															//width : 100,
+															xtype : 'textfield',
+															margin : '0 0 0 10',
+															reference : 'txtSSN',
+															width : '100%',
+															maxWidth : 100,
+															name : 'ssn',
+															plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
+															listeners : {
+																specialkey : 'onEnterKeyPressed'
+															}
+														},{
+															columnWidth : .25,
+															xtype : 'customtextfield',
+															margin : '0 0 0 10',
+															reference : 'txtEmployee',
+															hidden : true,
+															width : '100%',
+															maxWidth : 100,
+															name : '',
+															listeners : {
+																specialkey : 'onEnterKeyPressed'
+															}
+														},{
+															columnWidth : .25,
+															xtype : 'customtextfield',
+															margin : '0 0 0 10',
+															reference : 'txtEmployee1',
+															hidden : true,
+															width : '100%',
+															maxWidth : 100,
+															name : '',
+															listeners : {
+																specialkey : 'onEnterKeyPressed'
+															}
+														} ]
 													},
 													{
 														xtype : 'displayfield',
 														fieldLabel : 'Blank',
 														margin : '-5 0 0 0',
-														style : 'visibility:hidden;'
+													    style : 'visibility:hidden;',
+												    	  fieldDefaults :{
+												    		  labelSeparator : ''
+												    	  }
 													},
 													{
 														xtype : 'hiddenfield',
