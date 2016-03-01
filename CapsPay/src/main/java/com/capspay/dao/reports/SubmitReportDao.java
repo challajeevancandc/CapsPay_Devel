@@ -25,4 +25,6 @@ public interface SubmitReportDao {
 	ReportAudit insertReportAuditRow(ReportAudit auditRow);
 	
 	ReportAudit updateReportAuditRow(ReportAudit auditRow);
+
+	ReportAudit getAuditRowById(int auditReportId);
 }
