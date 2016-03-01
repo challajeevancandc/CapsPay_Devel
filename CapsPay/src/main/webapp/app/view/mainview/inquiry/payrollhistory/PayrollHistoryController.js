@@ -110,7 +110,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					me.lookupReference('localTaxTotal').setValue(result.localTaxTotal ? result.localTaxTotal : 0.00);
 					me.lookupReference('stateTaxTotal').setValue(result.stateTaxTotal ? result.stateTaxTotal : 0.00);
 					me.lookupReference('deductionsTotal').setValue(result.deductionsTotal ? result.deductionsTotal : 0.00);
-					me.lookupReference('wagesTotal').setValue(result.payrollHistoryEarnings.totalWages ? result.payrollHistoryEarnings.totalWages : 0.00);
+					if (result.payrollHistoryEarnings != null) {
+						me.lookupReference('wagesTotal').setValue(result.payrollHistoryEarnings.totalWages ? result.payrollHistoryEarnings.totalWages : 0.00);
+					} else {
+						me.lookupReference('wagesTotal').setValue('');
+					}
+					
 					me.lookupReference('earningHours').setValue(result.hoursTotal ? result.hoursTotal : 0.00);
 					var wageTotal =  me.lookupReference('wagesTotal').getValue();
 					var deductionsTotal =  me.lookupReference('deductionsTotal').getValue() ;
@@ -121,7 +126,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					var earningRecord = Ext.create('Ext.data.Model',{});
 					Ext.apply(earningRecord.data, result.payrollHistoryEarnings);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-earnings')[0].loadRecord(earningRecord);
-					me.lookupReference('wagesTotal').setValue(result.payrollHistoryEarnings.totalWages ? result.payrollHistoryEarnings.totalWages : 0.00);
+					if (result.payrollHistoryEarnings != null) {
+						me.lookupReference('wagesTotal').setValue(result.payrollHistoryEarnings.totalWages ? result.payrollHistoryEarnings.totalWages : 0.00);
+					} else {
+						me.lookupReference('wagesTotal').setValue('');
+					}
 					me.lookupReference('netAmountfield').setValue(netAmount);
 					me.lookupReference('earningWages').setValue(result.earningWages > 0 ? result.earningWages : 0.00);
 					var federalRecord = Ext.create('Ext.data.Model',{});
