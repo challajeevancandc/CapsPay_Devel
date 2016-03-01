@@ -153,7 +153,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					displayField : 'batchStatusDescription',
 					reference : 'batchStatusCmb',
 					queryMode : 'local',
-					forceSelection : true,
 					listConfig : {
 						minWidth : 200
 					},
@@ -358,7 +357,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 	
 
 	{
-		xtype : 'customgrid',
+		xtype : 'grid',
 		region : 'center',
 		viewConfig : {
 		
@@ -385,9 +384,17 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		}
 		},
 		reference : 'batchGrid',
-		enablePaging : {
+		/*enablePaging : {
 			storeName : '{batchInquiryList}'
-		},
+		},*/
+		 bbar: Ext.create('Ext.PagingToolbar', {
+			 bind:{
+					store:'{batchInquiryList}'
+				},
+	            displayInfo : true,
+				displayMsg : 'Displaying records {0} - {1} of {2}',
+				emptyMsg : "No records to display"
+	    }),
 		tbar : [ {
 			xtype : 'button',
 			text : 'Search',
@@ -406,19 +413,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			listeners : {
 				click : 'onCSVBtnClick'
 			}
-		},{
-				xtype : 'button',
-				text : 'Clear Filter',
-				cls : 'tbLblCls',
-				margin : '0 0 0 10',
-				iconCls : 'clearFilter-icon',
-				iconAlign : 'left',
-				scale : 'small',
-				disabled : true,
-				listeners : {
-					click : 'onClearFilterBtnClick'
-				}
-			
 		} ],
 
 		dockedItems : [ {
