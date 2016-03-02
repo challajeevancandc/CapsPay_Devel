@@ -45,15 +45,14 @@
 	INNER JOIN capspay.su_location loc ON proj_loc.location_id = loc.location_id
 	LEFT JOIN  capspay.sys_security_user usr ON usr.security_user_id = proj_loc.updated_by
 	LEFT JOIN  (SELECT     MAX(pb.batch_id) AS batch_id,
-	                       loc.location_id
+	                        proj_loc.Project_Location_Id
 	            FROM       CapsPay.pa_batch pb
-	            INNER JOIN capspay.cl_project_location proj_loc ON proj_loc.Project_Location_Id = pb.Project_Location_Id
-	            INNER JOIN capspay.su_location loc ON proj_loc.location_id = loc.location_id
+	            INNER JOIN capspay.cl_project_location proj_loc ON proj_loc.Project_Location_Id = pb.Project_Location_Id	           
 	            WHERE      proj_loc.is_deleted = 0
 	                       AND pb.is_deleted = 0
 	                       AND proj_loc.project_id = #{projectId}
 	            GROUP      BY
-	             loc.location_id) AS max_batch_in_use ON max_batch_in_use.location_id = loc.location_id
+	             proj_loc.Project_Location_Id) AS max_batch_in_use ON max_batch_in_use.Project_Location_Id = proj_loc.Project_Location_Id
 	WHERE      proj_loc.is_deleted = 0
 	           AND proj_loc.project_id = #{projectId}
 	           AND ( #{isExternalUser} = 0
