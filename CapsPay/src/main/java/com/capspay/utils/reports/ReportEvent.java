@@ -16,40 +16,45 @@ public class ReportEvent {
 	private DateTime endTime;
 	private DateTime erroredTime;
 	private String nonErrorMessage = "";
-	
-	public ReportEvent() { }
-	
-	public ReportEvent(String description, DateTime startTime){
+
+	public ReportEvent() {
+	}
+
+	public ReportEvent(String description, DateTime startTime) {
 		this.eventDescription = description;
 		this.startTime = startTime;
 	}
-	
-	public ReportEvent(String description, DateTime startTime, DateTime endTime){
+
+	public ReportEvent(String description, DateTime startTime, DateTime endTime) {
 		this.eventDescription = description;
 		this.startTime = startTime;
 		this.endTime = endTime;
 	}
-	
-	public ReportEvent(String description){
+
+	public ReportEvent(String description) {
 		this.eventDescription = description;
 		this.startTime = new DateTime();
 	}
-	
+
 	public String getEventDescription() {
 		return eventDescription;
 	}
+
 	public void setEventDescription(String eventDesc) {
 		this.eventDescription = eventDesc;
 	}
+
 	public DateTime getStartTime() {
 		return startTime;
 	}
+
 	public void setStartTime(DateTime startTime) {
 		this.startTime = startTime;
 	}
 
 	public DateTime getEndTime() {
-		if(endTime==null) setEndTime();
+		if (endTime == null)
+			setEndTime();
 		return endTime;
 	}
 
@@ -60,27 +65,28 @@ public class ReportEvent {
 	public void setEndTime() {
 		this.endTime = new DateTime();
 	}
-	
+
 	private static final PeriodFormatter hrMinsSecMillis = new PeriodFormatterBuilder()
-		.printZeroAlways()
-		.minimumPrintedDigits(2)
-		.appendHours()
-		.appendLiteral(":")
-		.appendMinutes()
-		.appendLiteral(":")
-		.appendSecondsWithMillis()
-		.toFormatter();
-	public String elapsed(){
-		Period interval = new Interval(startTime,endTime).toPeriod();
+																.printZeroAlways()
+																.minimumPrintedDigits(2)
+																.appendHours()
+																.appendLiteral(":")
+																.appendMinutes()
+																.appendLiteral(":")
+																.appendSecondsWithMillis()
+																.toFormatter();
+
+	public String elapsed() {
+		Period interval = new Interval(startTime, endTime).toPeriod();
 		return hrMinsSecMillis.print(interval);
 	}
-	
-	public Long elapsedMilliSeconds(){
+
+	public Long elapsedMilliSeconds() {
 		return endTime.getMillis() - startTime.getMillis();
 	}
 
 	public String isErrored() {
-		if(erroredTime == null)
+		if (erroredTime == null)
 			return nonErrorMessage;
 		else
 			return erroredTime.toString(DateTimeFormat.fullDateTime());

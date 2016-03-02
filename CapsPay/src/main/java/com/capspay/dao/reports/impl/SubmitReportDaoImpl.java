@@ -27,7 +27,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
@@ -36,7 +36,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	 * 
 	 * @author kshahu
 	 */
-	
+
 	@Override
 	public List<ReportComboDto> getSubmitReportComboList() {
 		logger.info("SubmitReportDaoImpl -> getSubmitReportComboList");
@@ -48,7 +48,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		}
 		return reportComboList;
 	}
-	
+
 	/**
 	 * Get report params list based upon reportCode
 	 * 
@@ -61,8 +61,8 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		List<ReportParamsDto> reportParamsList = new ArrayList<ReportParamsDto>();
 		try {
 			reportParamsList = sessionTemplate.selectList("reportSqlMap.getSubmitReportParams", reportCode);
-			for(ReportParamsDto reportParamDto : reportParamsList) {
-				if(reportParamDto.getDefaultSql() != null && !reportParamDto.getDefaultSql().trim().isEmpty()) {
+			for (ReportParamsDto reportParamDto : reportParamsList) {
+				if (reportParamDto.getDefaultSql() != null && !reportParamDto.getDefaultSql().trim().isEmpty()) {
 					String defaultValue = sessionTemplate.selectOne("reportSqlMap.getParamDefaultSqlData", reportParamDto.getDefaultSql());
 					reportParamDto.setDefaultValue(defaultValue);
 				}
@@ -72,19 +72,19 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		}
 		return reportParamsList;
 	}
-	
+
 	@Override
 	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue) {
 		List<ParamsComboDto> paramsComboDtos = new ArrayList<ParamsComboDto>();
-		if(sourceSql == null || sourceSql.trim().isEmpty()) {
+		if (sourceSql == null || sourceSql.trim().isEmpty()) {
 			String[] displayCols = sourceDisplayValue.split(",");
 			StringBuffer sourceDisplayValueParam = new StringBuffer(" coalesce(t1.").append(displayCols[0]).append(",'') ");
 			StringBuffer searchValueParam = new StringBuffer("AND ( t1.").append(displayCols[0]).append(" LIKE '%").append(searchValue).append("%' ");
 			StringBuffer orderBy = new StringBuffer(" t1.").append(displayCols[0]);
 
-			if(displayCols.length > 1 ){
-				sourceDisplayValueParam.insert(0,"CONCAT(");
-				for(int i = 1; i < displayCols.length; i++){
+			if (displayCols.length > 1) {
+				sourceDisplayValueParam.insert(0, "CONCAT(");
+				for (int i = 1; i < displayCols.length; i++) {
 					sourceDisplayValueParam.append(", ' - ', coalesce(t1.").append(displayCols[i]).append(",'') ");
 					searchValueParam.append(" OR t1.").append(displayCols[i]).append(" LIKE '%").append(searchValue).append("%' ");
 					orderBy.append(", t1.").append(displayCols[i]);
@@ -92,85 +92,82 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 				sourceDisplayValueParam.append(" ) ");
 			}
 			searchValueParam.append(" ) ");
-			Map<String,Object> params = new HashMap<String,Object>();
-			params.put("sourceReportValue" , sourceReportValue);
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("sourceReportValue", sourceReportValue);
 			params.put("sourceDisplayValue", sourceDisplayValueParam);
 			params.put("searchValue", searchValueParam);
 			params.put("orderBy", sourceDisplayValueParam);
-			params.put("sourceTable" , "CapsPay."+ sourceTable);
+			params.put("sourceTable", "CapsPay." + sourceTable);
 			paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlData", params);
 		} else {
 			ReportParamsDto params = new ReportParamsDto();
 			params.setSourceSql(sourceSql);
 			paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceSqlData", params);
 		}
-		
+
 		return paramsComboDtos;
 	}
-	
-	
-	
+
 	@Override
 	public ReportComboDto getReportById(int reportId) {
 		logger.info("SubmitReportDaoImpl -> getReportById");
 		ReportComboDto report = new ReportComboDto();
 		try {
 			List<Object> selectList = sessionTemplate.selectList("reportSqlMap.getReportById", reportId);
-			if(selectList.size() > 0){
+			if (selectList.size() > 0) {
 				report = (ReportComboDto) selectList.get(0);
-			}else{
+			} else {
 				report = null;
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return report;
-		
+
 	}
-	
+
 	@Override
 	public ReportComboDto getChildReportById(int reportId) {
 		logger.info("SubmitReportDaoImpl -> getChildReportById");
 		ReportComboDto report = new ReportComboDto();
 		try {
 			List<Object> selectList = sessionTemplate.selectList("reportSqlMap.getChildReportById", reportId);
-			if(selectList.size() > 0){
+			if (selectList.size() > 0) {
 				report = (ReportComboDto) selectList.get(0);
-			}else{
+			} else {
 				report = null;
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return report;
-		
+
 	}
-	
+
 	@Override
-	public ReportComboDto getClientDiskReport(int reportId, String invoiceNumber,
-			String eorId) {
+	public ReportComboDto getClientDiskReport(int reportId, String invoiceNumber, String eorId) {
 		logger.info("SubmitReportDaoImpl -> getClientDiskReport");
 		ReportComboDto report = new ReportComboDto();
 		try {
-			Map<String,String> parameters = new HashMap<String,String>();
-			parameters.put("reportId",""+reportId);
-			parameters.put("invoiceNum",invoiceNumber);
-			parameters.put("eorId",eorId);
+			Map<String, String> parameters = new HashMap<String, String>();
+			parameters.put("reportId", "" + reportId);
+			parameters.put("invoiceNum", invoiceNumber);
+			parameters.put("eorId", eorId);
 
 			List<Object> selectList = sessionTemplate.selectList("reportSqlMap.getClientDiskReport", parameters);
-			if(selectList.size() > 0){
+			if (selectList.size() > 0) {
 				report = (ReportComboDto) selectList.get(0);
-			}else{
+			} else {
 				report = null;
 			}
-			
+
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return report;
-		
+
 	}
-	
+
 	@Override
 	public ReportAudit insertReportAuditRow(ReportAudit auditRow) {
 		try {
@@ -180,37 +177,43 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 				System.out.println(auditRow.getRemoveDatetime());
 				// row.setRemoveDatetime(null);
 			}
-			
+
 			auditRow = entityManager.merge(auditRow);
-			
-			/*System.out.println(row.getFileExt() + "-- " + row.getFileName());
-			Integer idAuditRow = (Integer)sqlMapper.insert("ReportAuditSqlMap.insertReportAuditRow", row);*/
-		}
-		catch (Exception ex) {
+
+			/*
+			 * System.out.println(row.getFileExt() + "-- " + row.getFileName());
+			 * Integer idAuditRow =
+			 * (Integer)sqlMapper.insert("ReportAuditSqlMap.insertReportAuditRow"
+			 * , row);
+			 */
+		} catch (Exception ex) {
 			logger.error(ex.getLocalizedMessage());
 			ex.printStackTrace();
 		}
 
 		return auditRow;
 	}
-	
+
 	@Override
 	public ReportAudit updateReportAuditRow(ReportAudit auditRow) {
 		try {
-			
+
 			auditRow = entityManager.merge(auditRow);
-			
-			/*System.out.println(row.getFileExt() + "-- " + row.getFileName());
-			Integer idAuditRow = (Integer)sqlMapper.insert("ReportAuditSqlMap.insertReportAuditRow", row);*/
-		}
-		catch (Exception ex) {
+
+			/*
+			 * System.out.println(row.getFileExt() + "-- " + row.getFileName());
+			 * Integer idAuditRow =
+			 * (Integer)sqlMapper.insert("ReportAuditSqlMap.insertReportAuditRow"
+			 * , row);
+			 */
+		} catch (Exception ex) {
 			logger.error(ex.getLocalizedMessage());
 			ex.printStackTrace();
 		}
 
 		return auditRow;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -220,17 +223,14 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		ReportAudit auditRow = null;
 		try {
 			List<Object> selectList = sessionTemplate.selectList("reportAuditSqlMap.getAuditRowById", auditReportId);
-			if(selectList.size()>0){
+			if (selectList.size() > 0) {
 				auditRow = (ReportAudit) selectList.get(0);
 			}
-		}
-		catch (Exception ex) {
+		} catch (Exception ex) {
 			logger.error(ex.getLocalizedMessage());
 			ex.printStackTrace();
 		}
 		return auditRow;
 	}
-
-	
 
 }

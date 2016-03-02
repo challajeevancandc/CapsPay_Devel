@@ -33,16 +33,16 @@ import com.capspay.service.reports.SubmitReportService;
 public class SubmitReportController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(SubmitReportController.class);
-	
+
 	@Autowired
 	private SubmitReportService submitReportService;
 
 	/**
-	 * Get report list for submit report combo in submit reports page of reports(main app)
-	 * section
+	 * Get report list for submit report combo in submit reports page of
+	 * reports(main app) section
 	 * 
 	 * @return
-	 * @throws Exception 
+	 * @throws Exception
 	 */
 	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET)
 	@ResponseBody
@@ -51,21 +51,21 @@ public class SubmitReportController extends ErrorHandlingController {
 		List<ReportComboDto> reportComboDtos = this.submitReportService.getSubmitReportComboList();
 		return reportComboDtos;
 	}
-	
+
 	@RequestMapping(value = "/submitReportController/populateReportParamCombo", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue) throws Exception {
 		logger.info("SubmitReportController -> populateReportParamCombo");
-		List<ParamsComboDto> paramsComboDtos = this.submitReportService.populateReportParamCombo( sourceTable,  sourceDisplayValue,  sourceReportValue,  sourceSql,  filter,  searchValue);
+		List<ParamsComboDto> paramsComboDtos = this.submitReportService.populateReportParamCombo(sourceTable, sourceDisplayValue, sourceReportValue, sourceSql, filter, searchValue);
 		return paramsComboDtos;
 	}
-	
+
 	/**
-	 * Get report params list based upon reportCode  (in submit reports page of reports)
-	 * section
+	 * Get report params list based upon reportCode (in submit reports page of
+	 * reports) section
 	 * 
 	 * @return
-	 * @throws Exception 
+	 * @throws Exception
 	 */
 	@RequestMapping(value = "/submitReportController/getSubmitReportParams", method = RequestMethod.GET)
 	@ResponseBody
@@ -74,63 +74,60 @@ public class SubmitReportController extends ErrorHandlingController {
 		List<ReportParamsDto> ReportParamsDtos = this.submitReportService.getSubmitReportParams(reportCode);
 		return ReportParamsDtos;
 	}
-	
+
 	@RequestMapping(value = "/submitReportController/submitReport", method = RequestMethod.GET)
 	@ResponseBody
-	public Map<String,String> submitReport(LinkedHashMap<String, String> params) throws Exception {
+	public Map<String, String> submitReport(LinkedHashMap<String, String> params) throws Exception {
 		logger.info("SubmitReportController -> submitReport");
-		
-		/*LinkedHashMap<String, String> defaultParams = new LinkedHashMap<String, String>();
-		defaultParams.put("pClient_from", null);
-		defaultParams.put("pClient_to", null);
-		defaultParams.put("pProject_from", null);
-		defaultParams.put("pProject_to", null);
-		defaultParams.put("pCPJob_from", null);
-		defaultParams.put("pCPJob_to", null);
-		defaultParams.put("pInvoiceGroup_from", null);
-		defaultParams.put("pInvoiceGroup_to", null);
-		defaultParams.put("pInvoice_from", null);
-		defaultParams.put("pInvoice_to", null);
-		defaultParams.put("pBatch_from", "343090");
-		defaultParams.put("pBatch_to", "343090");
-		defaultParams.put("pInvoiceDate_from", null);
-		defaultParams.put("pInvoiceDate_to", null);
-		defaultParams.put("pSSN_from", null);
-		defaultParams.put("pSSN_to", null);
-		defaultParams.put("pAggregateBy", "Paycard");
-		defaultParams.put("pRadioButton", "Contract Type");
-		defaultParams.put("pPrintParams", "true");
-		defaultParams.put("pRptFmt", "XLS");
-		defaultParams.put("pUserId", "7003");
-		defaultParams.put("peor", "1");
-		defaultParams.put("idReport", "391");
-		defaultParams.put("userName", "jgosala");
-		defaultParams.put("isCrystal", "0");
-		defaultParams.put("pdfOnly", "0");
-		defaultParams.put("reportSubmitType", "USER_SUBMITTED");
-		defaultParams.put("userViewable", "1");
-		defaultParams.put("eorExportDir", "/mnt/capswin/prod/caps/");
-		defaultParams.put("pWorkState", null);
-		defaultParams.put("pWCCode_from", "9610");
-		defaultParams.put("pWCCode_to", "9610");
-		defaultParams.put("pCheckDate_from", "2016-02-01 00:00:00.000");
-		defaultParams.put("pCheckDate_to", "2016-02-25 23:59:59.999");
-		
-		defaultParams.put("pPrintParams", "true");
-		defaultParams.put("pRptFmt", "PDF");
-		defaultParams.put("pUserId", "7003");
-		defaultParams.put("peor", "1");
-		defaultParams.put("idReport", "465");
-		defaultParams.put("userName", "jgosala");
-		defaultParams.put("isCrystal", "1");
-		defaultParams.put("pdfOnly", "0");
-		defaultParams.put("reportSubmitType", "USER_SUBMITTED");
-		defaultParams.put("userViewable", "1");
-		defaultParams.put("eorExportDir", "/mnt/capswin/prod/caps/");*/
+
+		/*
+		 * LinkedHashMap<String, String> defaultParams = new
+		 * LinkedHashMap<String, String>(); defaultParams.put("pClient_from",
+		 * null); defaultParams.put("pClient_to", null);
+		 * defaultParams.put("pProject_from", null);
+		 * defaultParams.put("pProject_to", null);
+		 * defaultParams.put("pCPJob_from", null);
+		 * defaultParams.put("pCPJob_to", null);
+		 * defaultParams.put("pInvoiceGroup_from", null);
+		 * defaultParams.put("pInvoiceGroup_to", null);
+		 * defaultParams.put("pInvoice_from", null);
+		 * defaultParams.put("pInvoice_to", null);
+		 * defaultParams.put("pBatch_from", "343090");
+		 * defaultParams.put("pBatch_to", "343090");
+		 * defaultParams.put("pInvoiceDate_from", null);
+		 * defaultParams.put("pInvoiceDate_to", null);
+		 * defaultParams.put("pSSN_from", null); defaultParams.put("pSSN_to",
+		 * null); defaultParams.put("pAggregateBy", "Paycard");
+		 * defaultParams.put("pRadioButton", "Contract Type");
+		 * defaultParams.put("pPrintParams", "true");
+		 * defaultParams.put("pRptFmt", "XLS"); defaultParams.put("pUserId",
+		 * "7003"); defaultParams.put("peor", "1");
+		 * defaultParams.put("idReport", "391"); defaultParams.put("userName",
+		 * "jgosala"); defaultParams.put("isCrystal", "0");
+		 * defaultParams.put("pdfOnly", "0");
+		 * defaultParams.put("reportSubmitType", "USER_SUBMITTED");
+		 * defaultParams.put("userViewable", "1");
+		 * defaultParams.put("eorExportDir", "/mnt/capswin/prod/caps/");
+		 * defaultParams.put("pWorkState", null);
+		 * defaultParams.put("pWCCode_from", "9610");
+		 * defaultParams.put("pWCCode_to", "9610");
+		 * defaultParams.put("pCheckDate_from", "2016-02-01 00:00:00.000");
+		 * defaultParams.put("pCheckDate_to", "2016-02-25 23:59:59.999");
+		 * 
+		 * defaultParams.put("pPrintParams", "true");
+		 * defaultParams.put("pRptFmt", "PDF"); defaultParams.put("pUserId",
+		 * "7003"); defaultParams.put("peor", "1");
+		 * defaultParams.put("idReport", "465"); defaultParams.put("userName",
+		 * "jgosala"); defaultParams.put("isCrystal", "1");
+		 * defaultParams.put("pdfOnly", "0");
+		 * defaultParams.put("reportSubmitType", "USER_SUBMITTED");
+		 * defaultParams.put("userViewable", "1");
+		 * defaultParams.put("eorExportDir", "/mnt/capswin/prod/caps/");
+		 */
 
 		return this.submitReportService.buildReport(params);
 	}
-	
+
 	@RequestMapping(value = "/submitReportController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displayReport(int auditReportId, int userId, HttpServletResponse response) throws Exception {
@@ -138,10 +135,9 @@ public class SubmitReportController extends ErrorHandlingController {
 		File report = submitReportService.displayReport(auditReportId, userId, response);
 		return new FileSystemResource(report);
 	}
-	
+
 	public void setSubmitReportService(SubmitReportService submitReportService) {
 		this.submitReportService = submitReportService;
 	}
-	
-	
+
 }

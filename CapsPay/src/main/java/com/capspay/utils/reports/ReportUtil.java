@@ -34,14 +34,14 @@ import com.itextpdf.text.pdf.PdfReader;
 
 @PropertySource("file:///var/capspay/login.properties")
 public class ReportUtil {
-	
+
 	public static final Logger logger = LoggerFactory.getLogger(ReportUtil.class);
-	
+
 	@Autowired
 	private static Environment environment;
-	
+
 	private static SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
-	
+
 	public static Object typeParameter(Class<?> type, String name, String value) {
 		if (value == null) {
 			return null;
@@ -49,7 +49,7 @@ public class ReportUtil {
 		if (type.equals(String.class)) {
 			return value;
 		}
-		value=value.trim();
+		value = value.trim();
 		if (type.equals(Boolean.class)) {
 			return Boolean.valueOf(value);
 		}
@@ -74,106 +74,99 @@ public class ReportUtil {
 		if (type.equals(BigDecimal.class) || type.equals(Number.class)) {
 			return new BigDecimal(value);
 		}
-		//Date, Timestamp are expected to come in the format yyyy-mm-dd hh:mm:ss.000
+		// Date, Timestamp are expected to come in the format yyyy-mm-dd
+		// hh:mm:ss.000
 		if (type.equals(Date.class)) {
 			Date date = null;
-			try{
+			try {
 				date = simpleDateFormat.parse(value);
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
-			catch(Exception e){ e.printStackTrace(); }
 			return date;
 		}
 		if (type.equals(Timestamp.class)) {
 			Date date = null;
-			try{
+			try {
 				date = simpleDateFormat.parse(value);
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
-			catch(Exception e){ e.printStackTrace(); }
 			Timestamp ts = new Timestamp(date.getTime());
 			return ts;
 		}
-		throw new InvalidParameterException("Parameter '"+name+"' can not be converted to a "+type.getName());
+		throw new InvalidParameterException("Parameter '" + name + "' can not be converted to a " + type.getName());
 	}
-	
-	
+
 	public static DateTimeFormatter uniqueTime = DateTimeFormat.forPattern("yyyy-MM-dd_HH-mm-ss");
-	public static String getUniqueFilename(String name){
-		name = FilenameUtils.getBaseName(name)+"_"+uniqueTime.print(new DateTime());
+
+	public static String getUniqueFilename(String name) {
+		name = FilenameUtils.getBaseName(name) + "_" + uniqueTime.print(new DateTime());
 		return name;
 	}
-	
-	
-	/*public static String getCollatedName(String name,GTNData data){
-		StringBuffer colName = new StringBuffer(name.replaceAll("[^\\d|^\\w]","_"));
-		
-		if(data.isRunBillingForBatch() || data.isRunBillingByInvGrp()){
-			colName.append("_").append(BWReportCollatedNameType.BATCH.name())
-				.append("_").append(data.getIdBatch());
-		}
-		else if(data.isConsolidate()){
-			colName.append("_").append(BWReportCollatedNameType.EDIT.name())
-				.append("_").append(data.getIdInvoiceGroup());
-		}
-		else{
-			colName.append("_").append(BWReportCollatedNameType.INVOICE.name())
-				.append("_").append(data.getIdInvoiceGroup());
-		}
-		return colName.toString();
-	}
-*/
-	
-	public static Map<String,String> cloneParams(Map<String,String> parameters){
-		Map<String,String> clone = new LinkedHashMap<String,String>();
-		for(String key : parameters.keySet())
-			clone.put(key,parameters.get(key));
+
+	/*
+	 * public static String getCollatedName(String name,GTNData data){
+	 * StringBuffer colName = new
+	 * StringBuffer(name.replaceAll("[^\\d|^\\w]","_"));
+	 * 
+	 * if(data.isRunBillingForBatch() || data.isRunBillingByInvGrp()){
+	 * colName.append("_").append(BWReportCollatedNameType.BATCH.name())
+	 * .append("_").append(data.getIdBatch()); } else if(data.isConsolidate()){
+	 * colName.append("_").append(BWReportCollatedNameType.EDIT.name())
+	 * .append("_").append(data.getIdInvoiceGroup()); } else{
+	 * colName.append("_").append(BWReportCollatedNameType.INVOICE.name())
+	 * .append("_").append(data.getIdInvoiceGroup()); } return
+	 * colName.toString(); }
+	 */
+
+	public static Map<String, String> cloneParams(Map<String, String> parameters) {
+		Map<String, String> clone = new LinkedHashMap<String, String>();
+		for (String key : parameters.keySet())
+			clone.put(key, parameters.get(key));
 		return clone;
 	}
-	
-	public static String collateReportsAsOne(List<ReportAudit> reports){
+
+	public static String collateReportsAsOne(List<ReportAudit> reports) {
 		StringBuffer invoiceGroups = new StringBuffer();
-		for(ReportAudit report : reports){
+		for (ReportAudit report : reports) {
 			invoiceGroups.append(report.getInvoiceGroupId()).append("_");
 		}
-		File collatedFile = new File(environment.getProperty("FILESERVER_OUTPATH"),"CollatedFile_"+invoiceGroups.toString()+".pdf");
+		File collatedFile = new File(environment.getProperty("FILESERVER_OUTPATH"), "CollatedFile_" + invoiceGroups.toString() + ".pdf");
 		FileOutputStream fileOutputStream = null;
 		FileInputStream fileInputStream = null;
-		try{
+		try {
 			fileOutputStream = new FileOutputStream(collatedFile);
 			BufferedOutputStream bufferedOutputStream = new BufferedOutputStream(fileOutputStream);
 			Document collatedPDF = new Document();
-			PdfCopy pdfCopy = new PdfCopy(collatedPDF,bufferedOutputStream);
+			PdfCopy pdfCopy = new PdfCopy(collatedPDF, bufferedOutputStream);
 			collatedPDF.open();
-			for(ReportAudit report : reports){
-				String reportFileName = report.getFileName()+"."+report.getFileExt();
-				fileInputStream = new FileInputStream(environment.getProperty("FILESERVER_TMPPATH")+reportFileName);
+			for (ReportAudit report : reports) {
+				String reportFileName = report.getFileName() + "." + report.getFileExt();
+				fileInputStream = new FileInputStream(environment.getProperty("FILESERVER_TMPPATH") + reportFileName);
 				PdfReader pdfReader = new PdfReader(new BufferedInputStream(fileInputStream));
 				int numberOfPages = pdfReader.getNumberOfPages();
-				for(int page = 0; page < numberOfPages; ) {
+				for (int page = 0; page < numberOfPages;) {
 					pdfCopy.addPage(pdfCopy.getImportedPage(pdfReader, ++page));
 				}
 			}
 			collatedPDF.close();
-		}
-		catch(IOException ioe){
-			logger.error(ioe.toString(),ioe);
+		} catch (IOException ioe) {
+			logger.error(ioe.toString(), ioe);
 			return null;
-		} 
-		catch (DocumentException e) {
-			logger.error(e.toString(),e);
+		} catch (DocumentException e) {
+			logger.error(e.toString(), e);
 			return null;
-		}
-		catch (Exception e) {
-			logger.error(e.toString(),e);
+		} catch (Exception e) {
+			logger.error(e.toString(), e);
 			return null;
-		}
-		finally{
+		} finally {
 			IOUtils.closeQuietly(fileOutputStream);
 			IOUtils.closeQuietly(fileInputStream);
 		}
-		if(collatedFile.lastModified()==0)
+		if (collatedFile.lastModified() == 0)
 			return null;
 		return collatedFile.getName();
 	}
-	
 
 }
