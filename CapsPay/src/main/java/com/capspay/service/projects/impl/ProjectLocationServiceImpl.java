@@ -80,6 +80,10 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				avd = addressVerificationService.geoCodeAddress(avd);
 	           // getting data from SymmetryAddressVerificationService
 				if (avd.isGeoCoded()) {
+					
+					if (!projectLocationDto.getState().equalsIgnoreCase(avd.getNormalizedState())) {
+						throw new Exception("Address Validation error: the Location is for the state of " + projectLocationDto.getState() + " , but the address or zip is in " + avd.getNormalizedState());
+					}
 					projectLocationDto.setAddress1(avd.getNormalizedAddress1());
 					projectLocationDto.setCity(avd.getNormalizedCity());
 					projectLocationDto.setState(avd.getNormalizedState());
