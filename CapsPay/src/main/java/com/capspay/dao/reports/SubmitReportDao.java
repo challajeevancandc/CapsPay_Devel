@@ -20,7 +20,7 @@ public interface SubmitReportDao {
 	
 	ReportComboDto getChildReportById(int reportId);
 	
-	ReportComboDto getClientDiskReport(int reportId, String invoiceNum,String eorId);
+	ReportComboDto getClientDiskReport(int reportId, String invoiceNumber,String eorId);
 	
 	ReportAudit insertReportAuditRow(ReportAudit auditRow);
 	

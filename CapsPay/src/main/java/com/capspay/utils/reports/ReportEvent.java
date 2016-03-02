@@ -11,54 +11,54 @@ import org.joda.time.format.PeriodFormatterBuilder;
 
 public class ReportEvent {
 
-	private String eventDesc;
-	private DateTime start;
-	private DateTime end;
-	private DateTime isErrored;
-	private String noErrMsg = "";
+	private String eventDescription;
+	private DateTime startTime;
+	private DateTime endTime;
+	private DateTime erroredTime;
+	private String nonErrorMessage = "";
 	
 	public ReportEvent() { }
 	
-	public ReportEvent(String desc, DateTime time){
-		this.eventDesc = desc;
-		this.start = time;
+	public ReportEvent(String description, DateTime startTime){
+		this.eventDescription = description;
+		this.startTime = startTime;
 	}
 	
-	public ReportEvent(String desc, DateTime start, DateTime end){
-		this.eventDesc = desc;
-		this.start = start;
-		this.end = end;
+	public ReportEvent(String description, DateTime startTime, DateTime endTime){
+		this.eventDescription = description;
+		this.startTime = startTime;
+		this.endTime = endTime;
 	}
 	
-	public ReportEvent(String desc){
-		this.eventDesc = desc;
-		this.start = new DateTime();
+	public ReportEvent(String description){
+		this.eventDescription = description;
+		this.startTime = new DateTime();
 	}
 	
-	public String getEventDesc() {
-		return eventDesc;
+	public String getEventDescription() {
+		return eventDescription;
 	}
-	public void setEventDesc(String eventDesc) {
-		this.eventDesc = eventDesc;
+	public void setEventDescription(String eventDesc) {
+		this.eventDescription = eventDesc;
 	}
-	public DateTime getStart() {
-		return start;
+	public DateTime getStartTime() {
+		return startTime;
 	}
-	public void setStart(DateTime time) {
-		this.start = time;
-	}
-
-	public DateTime getEnd() {
-		if(end==null) setEnd();
-		return end;
+	public void setStartTime(DateTime startTime) {
+		this.startTime = startTime;
 	}
 
-	public void setEnd(DateTime end) {
-		this.end = end;
+	public DateTime getEndTime() {
+		if(endTime==null) setEndTime();
+		return endTime;
 	}
 
-	public void setEnd() {
-		this.end = new DateTime();
+	public void setEndTime(DateTime endTime) {
+		this.endTime = endTime;
+	}
+
+	public void setEndTime() {
+		this.endTime = new DateTime();
 	}
 	
 	private static final PeriodFormatter hrMinsSecMillis = new PeriodFormatterBuilder()
@@ -71,22 +71,22 @@ public class ReportEvent {
 		.appendSecondsWithMillis()
 		.toFormatter();
 	public String elapsed(){
-		Period interval = new Interval(start,end).toPeriod();
+		Period interval = new Interval(startTime,endTime).toPeriod();
 		return hrMinsSecMillis.print(interval);
 	}
 	
 	public Long elapsedMilliSeconds(){
-		return end.getMillis() - start.getMillis();
+		return endTime.getMillis() - startTime.getMillis();
 	}
 
 	public String isErrored() {
-		if(isErrored == null)
-			return noErrMsg;
+		if(erroredTime == null)
+			return nonErrorMessage;
 		else
-			return isErrored.toString(DateTimeFormat.fullDateTime());
+			return erroredTime.toString(DateTimeFormat.fullDateTime());
 	}
 
-	public void setErrored(Date date) {
-		this.isErrored = new DateTime(date);
+	public void setErroredTime(Date date) {
+		this.erroredTime = new DateTime(date);
 	}
 }

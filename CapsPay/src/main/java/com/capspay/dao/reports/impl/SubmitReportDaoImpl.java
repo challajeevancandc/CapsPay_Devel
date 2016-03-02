@@ -147,17 +147,17 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	}
 	
 	@Override
-	public ReportComboDto getClientDiskReport(int reportId, String invoiceNum,
+	public ReportComboDto getClientDiskReport(int reportId, String invoiceNumber,
 			String eorId) {
 		logger.info("SubmitReportDaoImpl -> getClientDiskReport");
 		ReportComboDto report = new ReportComboDto();
 		try {
-			Map<String,String> params = new HashMap<String,String>();
-			params.put("reportId",""+reportId);
-			params.put("invoiceNum",invoiceNum);
-			params.put("eorId",eorId);
+			Map<String,String> parameters = new HashMap<String,String>();
+			parameters.put("reportId",""+reportId);
+			parameters.put("invoiceNum",invoiceNumber);
+			parameters.put("eorId",eorId);
 
-			List<Object> selectList = sessionTemplate.selectList("reportSqlMap.getClientDiskReport", params);
+			List<Object> selectList = sessionTemplate.selectList("reportSqlMap.getClientDiskReport", parameters);
 			if(selectList.size() > 0){
 				report = (ReportComboDto) selectList.get(0);
 			}else{
