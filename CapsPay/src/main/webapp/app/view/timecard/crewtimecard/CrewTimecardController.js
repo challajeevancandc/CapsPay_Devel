@@ -7,7 +7,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.crewtimecard-viewctrl',
 					requires : ['Ext.data.Store', 'CapsPay.model.timecard.CrewTimecard', 'CapsPay.view.timecard.expense.Expense',
-					            'CapsPay.view.timecard.RulesWindow' , 'CapsPay.view.timecard.detail.TimecardDetail' ,'CapsPay.model.timecard.Detail', 'CapsPay.view.timecard.deduction.Deduction'
+					            'CapsPay.view.timecard.RulesWindow' , 'CapsPay.view.timecard.detail.TimecardDetail' ,
+					            'CapsPay.model.timecard.Detail', 'CapsPay.view.timecard.deduction.Deduction',
+					            'CapsPay.view.timecard.fringe.Fringe'
 					            ],          
 					currentClientData : null,
 					currentProjectData : null,
@@ -3242,7 +3244,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						
 					},*/
 					onFringesBtnClick : function (btn) {
-						
+						var me = this;
+						if(me.crewTimecardData != null && me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId >= 0) {
+							var fringeView = Ext.create('CapsPay.view.timecard.fringe.Fringe');
+							fringeView.getController().timecardHeaderId = me.crewTimecardData.timecardHeaderId;
+							fringeView.getController().getFringeList(1);
+						}
 					},
 					onRecalcFringesBtnClick : function (btn) {
 						

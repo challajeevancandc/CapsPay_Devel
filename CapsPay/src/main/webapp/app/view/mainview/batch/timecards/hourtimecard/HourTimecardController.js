@@ -8,7 +8,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					alias : 'controller.batch-hourtimecard-viewctrl',
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 					requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch',
-					            'CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe',
+					            //'CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe',
+					            'CapsPay.view.timecard.fringe.Fringe',
 					            //'CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction',
 					            'CapsPay.view.timecard.deduction.Deduction',
 					            'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow',
@@ -1017,7 +1018,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onViewFringesBtnClick : function() {
 						var me = this;
 						if(me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.timecardHeaderId != null && me.hourcardHeaderDetail.timecardHeaderId >= 0) {
-							var fringeView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe');
+							var fringeView = Ext.create('CapsPay.view.timecard.fringe.Fringe');
 							fringeView.getController().timecardHeaderId = me.hourcardHeaderDetail.timecardHeaderId;
 							fringeView.getController().getFringeList(1);
 						}
