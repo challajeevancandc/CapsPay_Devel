@@ -1,5 +1,8 @@
 package com.capspay.controller.timecard;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.timecard.CrewTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.service.timecard.CrewTimecardService;
 
 @RestController
@@ -91,6 +95,19 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		try {
 			crewTimecardHeaderDto = this.crewTimecardService.getCrewTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
 			return crewTimecardHeaderDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/crewTimecardController/getTimecardDetails", method = RequestMethod.GET)
+	public @ResponseBody
+	List<TimecardDetailDto> getTimecardDetails(Long timecardHeaderId, Integer isClientUser) throws Exception {
+		logger.info("CrewTimecardController -> getTimecardDetails");
+		List<TimecardDetailDto> timecardDetailDtos = new ArrayList<TimecardDetailDto>();
+		try {
+			timecardDetailDtos = this.crewTimecardService.getTimecardDetails(timecardHeaderId, isClientUser);
+			return timecardDetailDtos;
 		} catch (Exception e) {
 			throw e;
 		}

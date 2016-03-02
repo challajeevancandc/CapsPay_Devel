@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.crewtimecard-viewctrl',
 					requires : ['Ext.data.Store', 'CapsPay.model.timecard.CrewTimecard', 'CapsPay.view.timecard.expense.Expense',
-					            'CapsPay.view.timecard.RulesWindow'
+					            'CapsPay.view.timecard.RulesWindow' , 'CapsPay.view.timecard.TimecardDetailsWindow' ,'CapsPay.model.timecard.Detail'
 					            ],          
 					currentClientData : null,
 					currentProjectData : null,
@@ -3168,6 +3168,31 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						
 					},
 					onDetailsBtnClick : function (btn) {
+						var me = this;
+						me.showDetails();
+					},
+					showDetails : function() {
+						var me = this;
+						var detailsWindow = Ext.create('CapsPay.view.timecard.TimecardDetailsWindow'); 
+						if(me.crewTimecardData != null && me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId > 0) {
+							var detailsGrid = Ext.ComponentQuery.query('#detailsGrid', detailsWindow)[0];
+							var detailsStore = detailsGrid.getStore();
+							detailsStore.removeAll();
+							var extraParams = {
+									'timecardHeaderId' : me.crewTimecardData.timecardHeaderId,
+									'isClientUser' : Helper.isClientUser() == 1 ? 1 : 0
+							};
+							var storeObject = Helper.getStoreObject("crewTimecardController/getTimecardDetails", 'CapsPay.model.timecard.Detail', extraParams, false);
+							storeObject.load(function(records, operation, success) {
+								if(success) {
+									if(operation._response.responseText != "") {
+										var timecardDetailsData = Ext.decode(operation._response.responseText);
+										//load timecard details
+										detailsStore.loadData(timecardDetailsData);
+									}
+								}
+							});
+						}
 						
 					},
 					onRulesBtnClick : function (btn) {
