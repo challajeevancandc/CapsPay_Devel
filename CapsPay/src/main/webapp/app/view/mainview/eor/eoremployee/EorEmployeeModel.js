@@ -424,12 +424,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		},
 		
 		unionList : {
-			model : '',
+			model : 'CapsPay.model.setup.Union',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'unionController/getUnionComboListForDeductions',
 				reader : {
 					type : 'json',
 					rootProperty : ''

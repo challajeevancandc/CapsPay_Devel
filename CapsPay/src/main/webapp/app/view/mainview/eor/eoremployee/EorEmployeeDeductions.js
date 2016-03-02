@@ -629,18 +629,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Union',
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'unionLocalId',
+				displayField : 'unionId',
 				queryMode : 'local',
 				labelWidth : 150,
 				forceSelection : true,
 				anchor : '40%',
 				maxWidth : 400,
 				bind : {
-				// store : '{unionList}'
+				 store : '{unionList}'
 				},
 				reference : 'unionLocalCombo',
-				name : 'unionLocalId'
+				name : 'unionLocalId',
+				listeners : {
+					select : 'onUnionSelect',
+					specialkey : 'onUnionEnter'
+				}
 			}, /*{
 				xtype : 'fieldcontainer',
 				anchor : '100%',

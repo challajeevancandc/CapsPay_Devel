@@ -13,6 +13,8 @@ public interface UnionDao {
 	Union saveOrUpdateUnion(Union union);
 
 	List<UnionComboDto> getUnionComboList(String filterParam);
+	
+	List<UnionComboDto> getUnionComboListForDeductions(String unionId);
 
 	List<UnionComboDto> getUnionComboListByContractType(String contractType);
 
