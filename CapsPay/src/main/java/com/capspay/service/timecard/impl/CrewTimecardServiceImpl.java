@@ -325,7 +325,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		for(HolidayDateDto holidayDateDto : holidayList) {
 			for(TimecardDayDto timecardDayDto : timecardDayDtoList) {
 				
-				if(holidayDateDto.getHolidayDate().equals(formatter.format(timecardDayDto.getGridDate()))) {
+				if(holidayDateDto.getHolidayDate().equals(timecardDayDto.getGridDate())) {
 					timecardDayDto.setIsContractUnionHoliday(1);
 			 		timecardDayDto.setHolidayName(holidayDateDto.getHolidayName());
 					if(crewTimecardHeader.getTimecardHeaderId() == null || crewTimecardHeader.getTimecardHeaderId() < 1) {
