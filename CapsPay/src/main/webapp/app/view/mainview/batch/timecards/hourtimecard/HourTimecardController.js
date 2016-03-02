@@ -9,7 +9,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 					requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch',
 					            'CapsPay.view.mainview.batch.timecards.hourtimecard.Fringe',
-					            'CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction',
+					            //'CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction',
+					            'CapsPay.view.timecard.deduction.Deduction',
 					            'CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow',
 					            'CapsPay.model.timecard.PayType',
 					            'CapsPay.model.timecard.HourTimecard',
@@ -1065,9 +1066,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onViewDeductionsBtnClick : function() {
 						var me = this;
 						var deductionView = null;
-						deductionView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction');
+						deductionView = Ext.create('CapsPay.view.timecard.deduction.Deduction');
 						if(me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.get('timecardHeaderId') != null && me.hourcardHeaderDetail.get('timecardHeaderId') >= 0) {
-							deductionView.getController().hourcardController = me;
+							deductionView.getController().timecardController = me;
 							deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
 							deductionView.getController().batchStatus = me.hourcardHeaderDetail.get('batchStatus');
 							var expDate = me.getLastWorkedDate();
