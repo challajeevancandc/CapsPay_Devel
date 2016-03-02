@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.crewtimecard-viewctrl',
 					requires : ['Ext.data.Store', 'CapsPay.model.timecard.CrewTimecard', 'CapsPay.view.timecard.expense.Expense',
-					            'CapsPay.view.timecard.RulesWindow' , 'CapsPay.view.timecard.detail.TimecardDetail' ,'CapsPay.model.timecard.Detail'
+					            'CapsPay.view.timecard.RulesWindow' , 'CapsPay.view.timecard.detail.TimecardDetail' ,'CapsPay.model.timecard.Detail', 'CapsPay.view.timecard.deduction.Deduction'
 					            ],          
 					currentClientData : null,
 					currentProjectData : null,
@@ -3248,7 +3248,33 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						
 					},
 					onDeductionsBtnClick : function (btn) {
-						
+						var me = this;
+						var deductionView = null;
+						deductionView = Ext.create('CapsPay.view.timecard.deduction.Deduction');
+						var deductionController = deductionView.getController();
+						if(me.crewTimecardData != null && me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId > 0) {
+							deductionController.timecardController = me;
+							deductionController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
+							deductionController.batchStatus = me.crewTimecardData.batchStatus;
+							var expDate = me.getLastWorkedDate();
+							if (expDate == null) {
+								expDate = me.crewTimecardData.startOfWeek;
+							}
+							deductionController.defaultDeductionDate = expDate;
+							deductionController.getDeductionList(me.crewTimecardData.timecardHeaderId);
+							if (me.isOpen(me.crewTimecardData.batchStatus)) {
+								deductionController.lookupReference('clearButton').enable();
+								deductionController.lookupReference('saveButton').enable();
+							}
+							else {
+								deductionController.lookupReference('clearButton').disable();
+								deductionController.lookupReference('saveButton').disable();
+							}
+						}
+						else {
+							deductionController.lookupReference('clearButton').enable();
+							deductionController.lookupReference('saveButton').enable();
+						}
 					},
 					onAllocationsBtnClick : function (btn) {
 						

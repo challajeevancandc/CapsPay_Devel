@@ -1,7 +1,7 @@
 /**
- * Lookup Employee window view
+ * Timecard deduction window view
  * 
- * @author svangara
+ * @author kshahu
  */
 
 Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.Deduction',
