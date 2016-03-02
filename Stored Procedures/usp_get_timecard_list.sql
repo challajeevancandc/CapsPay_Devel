@@ -83,9 +83,9 @@ AS
                 txt.parent_key)
       --------------------------------------------------------------------------------------
       SELECT          DISTINCT
-                      cl_emp.last_name AS lastName,
-                      cl_emp.first_name AS firstName,
-                      cl_emp.ssn AS ssn,
+                      emp_keys.cl_last_name AS lastName,
+                      emp_keys.cl_first_name AS firstName,
+                      emp_keys.cl_ssn AS ssn,
                       isnull(tch.start_of_week, pb.work_start_date) AS startOfWeek,
                       isnull(Tc_occ_code.occ_code, '***') AS occupationCode,
                       isnull(Tc_occ_desc.occ_desc, '***') AS jobTitle,
@@ -93,8 +93,8 @@ AS
                       + isnull(tch.total_expenses, 0)
                       + isnull(tch.total_otherpay, 0) AS totalGross,
                       isnull(tch.estimated_gross, 0) AS estimatedGross,
-                      isnull(tc_tp.timecard_type, '') AS timecardType,
-                      isnull(prev_tc_tp.timecard_type, '') AS previousTimecardType,
+                      isnull(tc_to_ig.timecard_type, '') AS timecardType,
+                      isnull(tc_to_ig.prev_timecard_type, '') AS previousTimecardType,
                       tch.batch_id AS batchId,
                       tch.project_employee_id AS projectEmployeeId,
                       tch.occupation_id AS occupationId,
@@ -134,35 +134,29 @@ AS
                       tc_u.unions AS unions,
                       NULL AS offsetRecordCount,
 				      pb.Batch_Type AS batchType,
+				  ig.Is_Checks_Printed AS isChecksPrinted,
                       '01-details' AS detail_type
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
-      INNER JOIN      Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
-                                                              AND proj_emp.is_deleted = 0
-      INNER JOIN      Capspay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
-                                                    AND cl_emp.is_deleted = 0
+	 INNER JOIN CapsPay.vw_employee_keys emp_keys ON emp_keys.project_employee_id = tch.Project_Employee_Id
       INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                              AND pb.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.timecard_header_adjusted_from_id
                                                                  AND tch_adj_from.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tch_adj ON tch_adj.timecard_header_adjustment_id = tch.timecard_header_id
                                                                        AND tch_adj.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
+      LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_keys.eor_employee_id
                                                      AND emp.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = emp_master.eor_employee_master_id
-                                                                   AND emp_master.is_deleted = 0
-                                                                   AND emp_master.[status] = 'A'
-      LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_tp ON tc_tp.timecard_type_id = tch.timecard_type_id
-                                                        AND tc_tp.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Tc_Timecard_Type prev_tc_tp ON prev_tc_tp.timecard_type_id = tch.prev_timecard_type_id
-                                                             AND tc_tp.is_deleted = 0
+										   AND emp.[status] = 'A'
+      LEFT OUTER JOIN CapsPay.Vw_Tc_to_Ig_mapping tc_to_ig ON tc_to_ig.timecard_header_id = tch.Timecard_Header_Id
+	 LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = tc_to_ig.invoice_group_id AND ig.Is_Deleted=0
       LEFT OUTER JOIN Tc_notes tc_n ON tc_n.timecard_header_id = tch.timecard_header_id
       LEFT OUTER JOIN Tc_unions tc_u ON tc_u.timecard_header_id = tch.timecard_header_id
       LEFT OUTER JOIN Tc_occ_code ON Tc_occ_code.timecard_header_id = tch.timecard_header_id
       LEFT OUTER JOIN Tc_occ_desc ON Tc_occ_desc.timecard_header_id = tch.timecard_header_id
       WHERE           tch.batch_id = @P_Batch_Id
                       AND (@P_Last_Name IS NULL
-                            OR cl_emp.last_name LIKE '%' + @P_Last_Name + '%')
+                            OR emp_keys.cl_last_name LIKE '%' + @P_Last_Name + '%')
                       AND tch.is_deleted = 0
                       AND (@P_Show_Notes IS NULL
                             OR (@P_Show_Notes = 1
@@ -223,6 +217,7 @@ AS
              '' AS unions,
              COUNT(*) AS offsetRecordCount,
 		     '' AS batchType,
+			0 AS isChecksPrinted,
              '02-Totals' AS detail_type
       FROM   #tc_list
 
