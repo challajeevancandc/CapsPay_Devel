@@ -95,6 +95,19 @@ public class UnionController extends ErrorHandlingController {
 
 	}
 	
+	@RequestMapping(value = "/unionController/getUnionComboListForDeductions", method = RequestMethod.GET)
+	public @ResponseBody
+	 List<UnionComboDto> getUnionComboListForDeductions(String unionId) throws Exception {
+		logger.info("UnionController -> getUnionComboListByContractType");
+		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
+		try {
+			unionComboDtoList = this.unionService.getUnionComboListForDeductions(unionId);
+			return unionComboDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+
+	}
 	@RequestMapping(value = "/unionController/getUnionLocalComboListForTimecard", method = RequestMethod.GET)
 	public @ResponseBody
 	List<UnionComboDto> getUnionLocalComboListForTimecard(final Integer clientId, final Integer projectId, final Integer locationId, final String contractType, final Integer isHRCSchedules) throws Exception {

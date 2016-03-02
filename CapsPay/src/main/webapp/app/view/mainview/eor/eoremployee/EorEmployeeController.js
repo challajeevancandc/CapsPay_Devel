@@ -974,6 +974,40 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		});
 	},
 	
+	onUnionEnter : function(field, e) {
+		var me = this;
+		if (e.getKey() == e.ENTER) {
+			var unionCombo = me.lookupReference('unionLocalCombo');
+			this.getUnionList(unionCombo.getRawValue(), null);
+		}
+	},
+	
+	getUnionList : function(unionId, selectedRecord) {
+		var me = this;
+		var unionStore = me.getStore('unionList');
+		unionStore.getProxy().setExtraParams({
+			'unionId' : unionId
+		});
+		unionStore.load(function(records, operation, success) {
+			if (success) {
+				if (records.length == 1) {
+    				//if only one record is there then select the client automatically
+    				var selectedRecord = unionStore.getAt(0);
+					var unionCombo = me.lookupReference('unionLocalCombo');
+					unionCombo.select(selectedRecord);
+					unionCombo.fireEvent('select',unionCombo,selectedRecord);
+    			} else if (records.length == 0) {
+    				Helper.showMessage('Information', 'The union you entered does not exist.', null, Ext.MessageBox.INFO);
+    				//if client is not there then load default client list
+    				me.getUnionList('',  0);
+    			}
+			}
+
+		});
+	},
+	onUnionSelect : function() {
+		
+	},
 	onEorEmployeeDeductionGridSelection : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {

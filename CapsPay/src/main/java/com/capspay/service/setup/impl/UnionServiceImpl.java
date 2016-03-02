@@ -106,6 +106,17 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 	
 	@Override
+	public List<UnionComboDto> getUnionComboListForDeductions(String unionId) throws Exception {
+		logger.info("UnionServiceImpl -> getUnionComboListForDeductions");
+		try {
+			List<UnionComboDto> unionComboList = unionDao.getUnionComboListForDeductions(unionId);
+			return unionComboList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	@Override
 	public List<UnionComboDto> getUnionLocalComboListForTimecard( Integer clientId, Integer projectId, Integer locationId, String contractType, Integer isHRCSchedules) throws Exception {
 		logger.info("UnionServiceImpl -> getUnionLocalComboListForTimecard");
 		try {

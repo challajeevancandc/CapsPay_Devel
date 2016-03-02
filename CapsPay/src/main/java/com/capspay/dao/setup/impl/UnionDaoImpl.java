@@ -81,7 +81,16 @@ public class UnionDaoImpl implements UnionDao {
 		unionLocalComboList = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListForTimecard", parameterMap);
 		return unionLocalComboList;
 	}
-
+	@Override
+	public List<UnionComboDto> getUnionComboListForDeductions(String unionId){
+		logger.info("UnionDaoImpl -> getUnionComboListForDeductions");
+		List<UnionComboDto> unionLocalComboList = new ArrayList<UnionComboDto>();
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("unionId", unionId);
+//		parameterMap.put("unionLocalId", unionLocalId);
+		unionLocalComboList = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListForDeductions", parameterMap);
+		return unionLocalComboList;
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
