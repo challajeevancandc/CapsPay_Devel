@@ -432,7 +432,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		} ]
 	}, 
 	{
-		xtype : 'customgrid',
+		xtype : 'grid',
 		region : 'center',
 		reference : 'employeeGrid',
 		enablePaging : {
