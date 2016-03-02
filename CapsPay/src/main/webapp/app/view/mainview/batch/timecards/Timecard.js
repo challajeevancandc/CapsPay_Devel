@@ -29,6 +29,27 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		viewConfig : {
+            getRowClass :function(record, rowIndex, rowParams, store) {
+                  if (record.get('batchType') == 'Adjustment') {
+                         if (record.get('isChecksPrinted') === 1) {
+                                return 'bw-grid-adjustment-cp';
+                         } else {
+                                return 'bw-grid-adjustment';
+                         }
+                  } else {
+                         if (record.get('isChecksPrinted') === 1) {
+                                return 'bw-grid-cp';
+                         } else {
+                                if ((record.get('occupationCode') != null) && (record.get('occupationCode') == '***')) {
+                                       return 'bw-grid-adjustment-cp';
+                                } else {
+                                       return 'bw-grid-open';
+                                }
+                         }
+                  }
+            }
+		},
 		titleText : ' ',
 		reference : 'timecardGrid',
 		selModel : {
