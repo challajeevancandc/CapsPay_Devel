@@ -19,6 +19,7 @@ import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardDayDto;
+import com.capspay.dto.timecard.TimecardDetailDto;
 
 @Repository
 public class CrewTimecardDaoImpl implements CrewTimecardDao {
@@ -114,6 +115,15 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingByBatchId(Long batchId) {
 		logger.info("CrewTimecardDaoImpl -> getCrewTimecardDefaultsSettingByBatchId");
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getCrewTimecardDefaultsSettingByBatchId", batchId);
+	}
+	
+	@Override
+	public List<TimecardDetailDto> getTimecardDetails(Long timecardHeaderId, Integer isClientUser) {
+		logger.info("CrewTimecardDaoImpl -> getTimecardDetails");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("isClientUser", isClientUser);
+		return sessionTemplate.selectList("crewTimecardSqlMap.getTimecardDetails", params);
 	}
 	
 	@Override

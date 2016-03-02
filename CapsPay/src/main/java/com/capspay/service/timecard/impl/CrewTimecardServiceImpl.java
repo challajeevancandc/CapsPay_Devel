@@ -25,6 +25,7 @@ import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardDayDto;
+import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.projects.BatchService;
@@ -366,6 +367,19 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
 			crewTimecardDto = this.crewTimecardDao.getCrewTimecardDefaultsSettingByBatchId(batchId);
 			return crewTimecardDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<TimecardDetailDto> getTimecardDetails(Long timecardHeaderId, Integer isClientUser) throws Exception {
+		logger.info("CrewTimecardServiceImpl -> getTimecardDetails");
+		try {
+			List<TimecardDetailDto> timecardDetailDtos = new ArrayList<TimecardDetailDto>();
+			timecardDetailDtos = this.crewTimecardDao.getTimecardDetails(timecardHeaderId, isClientUser);
+			return timecardDetailDtos;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
