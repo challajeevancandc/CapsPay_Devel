@@ -133,6 +133,7 @@ AS
                       iif(@P_Is_Client_User = 1, NULL, tch_adj.void_type) AS voidType,
                       tc_u.unions AS unions,
                       NULL AS offsetRecordCount,
+				      pb.Batch_Type AS batchType,
                       '01-details' AS detail_type
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
@@ -221,6 +222,7 @@ AS
              ''AS voidType,
              '' AS unions,
              COUNT(*) AS offsetRecordCount,
+		     '' AS batchType,
              '02-Totals' AS detail_type
       FROM   #tc_list
 
