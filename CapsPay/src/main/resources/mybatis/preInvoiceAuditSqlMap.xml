@@ -21,7 +21,7 @@
 		UPDATE  CapsPay.pr_invoice_group
 		SET     pay_date = #{payDate},
 		        updated_on = GETDATE(),
-		        updated_by = #{updatedUser}
+		        updated_by = #{updateUser}
 		WHERE   invoice_group_id = #{invoiceGroupId};
 	
 	</update>

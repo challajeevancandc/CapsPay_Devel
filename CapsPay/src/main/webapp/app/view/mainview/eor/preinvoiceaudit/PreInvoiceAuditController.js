@@ -320,7 +320,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							preInvoiceGroupListStore.getProxy().setExtraParams({
 												'eorId' : eorId,
 												'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
-												'invoiceNumber' : currentForm.invoiceNumber,
+												'invoiceNumber' : currentForm.invoiceNumber > 0 ? currentForm.invoiceNumber : null,
 												'batchId' : currentForm.batchId > 0 ? currentForm.batchId : null,
 												'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId,
 												'clientId' : currentForm.isFromAllClients ? null : clienHeaderId,
