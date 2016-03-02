@@ -9,7 +9,7 @@ public class ExpenseDto implements Serializable {
 	
 	private Long timecardExpenseId;
 	private Long timecardHeaderId;
-	private Long expenseName;
+	private String expenseName;
 	private Long expenseDefinitionId;
 	private BigDecimal expenseTaxable;
 	private BigDecimal expenseQuantity;
@@ -44,10 +44,10 @@ public class ExpenseDto implements Serializable {
 	public void setTimecardHeaderId(Long timecardHeaderId) {
 		this.timecardHeaderId = timecardHeaderId;
 	}
-	public Long getExpenseName() {
+	public String getExpenseName() {
 		return expenseName;
 	}
-	public void setExpenseName(Long expenseName) {
+	public void setExpenseName(String expenseName) {
 		this.expenseName = expenseName;
 	}
 	public Long getExpenseDefinitionId() {
