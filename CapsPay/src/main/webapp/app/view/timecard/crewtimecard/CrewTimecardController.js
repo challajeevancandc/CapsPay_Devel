@@ -1276,7 +1276,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 								me.lookupReference('tk7Name').hide();
 							}
 							if (trackingKeyRecord.tk8Allow == 1 ) {
-								me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk8Name);
+								me.lookupReference('tk8Name').setFieldLabel(trackingKeyRecord.tk8Name);
 								me.lookupReference('tk8Name').show();
 							} else {
 								me.lookupReference('tk8Name').hide();
@@ -3447,7 +3447,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							// dont allow user to edit if batch is not open state
 							return false;
 						} else {
-							if(Helper.getCommercialClient() && me.crewTimecardData.isUnlockCommOccPayRates == 0) {
+							if(Helper.getClientType() == "COMMERCIAL" && me.crewTimecardData != null && me.crewTimecardData.isUnlockCommOccPayRates == 0) {
 								var dataIndex = context.column.dataIndex;
 								if(dataIndex == 'payRate' || dataIndex == 'scaleOTRate' || dataIndex == 'guaranteeHours') {
 									var jobTitle = context.get('contractUnionScheduleOccupationId');

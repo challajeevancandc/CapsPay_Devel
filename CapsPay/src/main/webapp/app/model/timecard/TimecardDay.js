@@ -83,7 +83,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 	}, {
 		name : 'payRate',
 		convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.000000");
 		},
 		type : 'float'
 	}, {
@@ -257,6 +257,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'isWalkingMeal1',
+		convert : function(value) {
+			return (value == null || value == 0) ? false : true;
+		},
 		type : 'int'
 	}, {
 		name : 'meal2TimeOut',
@@ -272,6 +275,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'isWalkingMeal2',
+		convert : function(value) {
+			return (value == null || value == 0) ? false : true;
+		},
 		type : 'int'
 	}, {
 		name : 'timeSetDismissal',
@@ -679,7 +685,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'string'
 	}, {
 		name : 'unionId',
-		type : 'int'
+		type : 'string'
 	}, {
 		name : 'unionLocalId',
 		type : 'int'
