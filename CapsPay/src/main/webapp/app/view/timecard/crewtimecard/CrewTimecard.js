@@ -412,7 +412,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	displayField : 'description',
 																	queryMode : 'local',
 																	name : 'rateUnit',
-																	reference : 'rateUnitCombo'
+																	reference : 'rateUnitCombo',
+																	listeners : {
+																		select : 'onRateUnitSelect'
+																	}
 																},
 																{
 																	xtype : 'customnumberfield',
@@ -454,7 +457,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	reference : 'scaleOTRateField'
 																},{
 																	
-																	xtype : 'numberfield',
+																	xtype : 'customnumberfield',
 																	minValue : 0, //prevents negative numbers
 																    // Remove spinner buttons, and arrow key and mouse wheel listeners
 																    hideTrigger : true,
@@ -466,6 +469,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	width : 80,
 																	hidden :true,
 																	decimalPrecision : 0 ,
+																	allowDecimals : false,
+																	value : 0,
 																	name : 'guaranteeDays',
 																	reference : 'guaranteedDaysField'
 																},{

@@ -3584,6 +3584,33 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						   Helper.showProgressWin('Loading...','Please wait...');
 						   me.loadExistingTimecard(currentTimecard.get('timecardHeaderId'), currentTimecard.get('timecardType'));
 					   }
+					},
+					
+					onRateUnitSelect : function(combo, record) {
+						var me = this;
+						if(Helper.getClientType() == 'COMMERCIAL') {
+							if(record.get('rateUnit') == 'D' || record.get('rateUnit') == 'H') {
+								me.checkAndHideOrShowOtPrem(record);
+							} else {
+								me.hideOtPrem();
+							}
+							if(record.get('rateUnit') == 'W') {
+								me.lookupReference('guaranteedDaysField').show();
+								me.lookupReference('guaranteedDaysField').setValue(0);
+							} else {
+								me.lookupReference('guaranteedDaysField').hide();
+							}
+						} else {
+							me.hideOtPrem();
+						}
+						
+						if((sessionStorage.getItem("tc_timecardType") == 'CREW2' || sessionStorage.getItem("tc_timecardType") == 'C2') && record.get('rateUnit') == 'W') {
+							me.lookupReference('allowPartialWorkWeekCheckBox').show();
+							me.lookupReference('allowPartialWorkWeekCheckBox').setValue((me.crewTimecardData.isAllowPartialWorkWeek == null ? 0 : 1));
+						} else {
+							me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+							me.lookupReference('allowPartialWorkWeekCheckBox').setValue(0);
+						}
 					}
 					
 				});
