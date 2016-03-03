@@ -98,7 +98,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					boolean defaultsApplied = false;
 					for(BatchDefaultDto batchDefault : batchDefaults) {
 						if(batchDefault.getShootDate().equals(timecardDayDto.getGridDate())) {
-							timecardDayDto.setIsOnProd(1);
+							timecardDayDto.setIsProduction(1);
 							timecardDayDto.setWorkStatus("Work");
 							timecardDayDto.setWorkStatusDescription("Shoot");
 							timecardDayDto.setWorkZone(batchDefault.getWorkZone());
@@ -114,7 +114,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 							timecardDayDto.setSickOrVacationHours(ZERO);
 							
 							if("VENUE".equalsIgnoreCase(crewTimecardDto.getTimecardType())) {
-								timecardDayDto.setIsOnProd(0);
+								timecardDayDto.setIsProduction(0);
 								timecardDayDto.setTimeIn(batchDefault.getTimeIn());
 								timecardDayDto.setMeal1TimeIn(batchDefault.getTimeM1In());
 								timecardDayDto.setMeal1TimeOut(batchDefault.getTimeM1Out());
@@ -152,7 +152,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					
 					if (!defaultsApplied) {
 						//No Default for this Day
-						timecardDayDto.setIsOnProd(0);
+						timecardDayDto.setIsProduction(0);
 						timecardDayDto.setWorkStatus("");
 						timecardDayDto.setWorkStatusDescription("");
 						timecardDayDto.setWorkZone("");
@@ -649,7 +649,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					timecardDayToUpdate.setIsHalfDay(timecardDayDto.getIsHalfDay());
 					timecardDayToUpdate.setIsTravel(timecardDayDto.getIsTravel());
 					timecardDayToUpdate.setIsWork(timecardDayDto.getIsWork());
-					timecardDayToUpdate.setIsOnProd(timecardDayDto.getIsOnProd());
+					timecardDayToUpdate.setIsProduction(timecardDayDto.getIsProduction());
 					timecardDayToUpdate.setTravelFromArrive(timecardDayDto.getTravelFromArrive());
 					timecardDayToUpdate.setTravelFromLeave(timecardDayDto.getTravelFromLeave());
 					timecardDayToUpdate.setTravelHours(timecardDayDto.getTravelHours());
@@ -879,7 +879,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			if(timecardDayDto.getTimeIn() == null) timecardDayDto.setTimeIn(ZERO);
 			if(timecardDayDto.getTimeOut() == null) timecardDayDto.setTimeOut(ZERO);
 			if(timecardDayDto.getTk1Value() == null) timecardDayDto.setTk1Value("");
-			if(timecardDayDto.getIsOnProd() == null) timecardDayDto.setIsOnProd(0);
+			if(timecardDayDto.getIsProduction() == null) timecardDayDto.setIsProduction(0);
 			if(timecardDayDto.getTravelToLeave() == null) timecardDayDto.setTravelToLeave(ZERO);
 			if(timecardDayDto.getTravelToArrive() == null) timecardDayDto.setTravelToArrive(ZERO);
 			if(timecardDayDto.getTravelFromLeave() == null) timecardDayDto.setTravelFromLeave(ZERO);
@@ -955,7 +955,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				|| ( timecardDayDto.getTimeIn().doubleValue() > 0 || timecardDayDto.getTimeOut().doubleValue() > 0 || timecardDayDto.getTk1Value().compareTo(" ") > 0)	
 			) {
 				//check for on prod button
-				if(timecardDayDto.getIsOnProd() == 1 && !crewTimecardDto.getClientType().equalsIgnoreCase("COMMERCIAL") && !(crewTimecardDto.getClientType().equalsIgnoreCase("VENUE") || crewTimecardDto.getTimecardType().equalsIgnoreCase("VENUE")) ) {
+				if(timecardDayDto.getIsProduction() == 1 && !crewTimecardDto.getClientType().equalsIgnoreCase("COMMERCIAL") && !(crewTimecardDto.getClientType().equalsIgnoreCase("VENUE") || crewTimecardDto.getTimecardType().equalsIgnoreCase("VENUE")) ) {
 					crewTimecardDto.setIsOnProductionFound(1);
 				} else {
 					crewTimecardDto.setIsOnProductionFound(0);
@@ -1288,7 +1288,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				
 				 //Batch Defaults
 				//check for on prod button
-				if(timecardDayDto.getIsOnProd() == 1) {
+				if(timecardDayDto.getIsProduction() == 1) {
 					crewTimecardDto.setIsOnProductionFound(1);
 				} else {
 					crewTimecardDto.setIsOnProductionFound(0);
@@ -1308,7 +1308,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 						crewTimecardDto.setIsWorkZoneFound(1);
 					}
 					//Default On Prod for new TCs
-					timecardDayDto.setIsOnProd((crewTimecardDto.getIsDefaultOnProd().equals(1) ? 1 : 0));
+					timecardDayDto.setIsProduction((crewTimecardDto.getIsDefaultOnProd().equals(1) ? 1 : 0));
 					crewTimecardDto.setIsOnProductionFound((crewTimecardDto.getIsDefaultOnProd().equals(1) ? 1 : 0));
 				}
 				
@@ -1433,7 +1433,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			timecardDayDto.setIsWork(0);
 			timecardDayDto.setIsIdle(0);
 			timecardDayDto.setIsTravel(0);
-			timecardDayDto.setIsOnProd(0);
+			timecardDayDto.setIsProduction(0);
 			timecardDayDto.setIsNdb(0);
 			timecardDayDto.setIsWalkingMeal1(0);
 			timecardDayDto.setIsWalkingMeal2(0);

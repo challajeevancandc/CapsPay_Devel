@@ -82,7 +82,7 @@ public class TimecardGrossDto implements Serializable {
 	private String workZone;
 	private String workStatus;
 	private Integer dayNumber; //day
-	private Integer isOnProd; //isProduction
+	private Integer isProduction; //isProduction
 
 	
 	public Long getTimecardGrossId() {
@@ -645,12 +645,12 @@ public class TimecardGrossDto implements Serializable {
 		this.dayNumber = dayNumber;
 	}
 
-	public Integer getIsOnProd() {
-		return isOnProd;
+	public Integer getIsProduction() {
+		return isProduction;
 	}
 
-	public void setIsOnProd(Integer isOnProd) {
-		this.isOnProd = isOnProd;
+	public void setIsProduction(Integer isProduction) {
+		this.isProduction = isProduction;
 	}
 
 }

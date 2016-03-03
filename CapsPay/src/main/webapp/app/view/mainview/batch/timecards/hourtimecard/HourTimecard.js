@@ -937,6 +937,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								{
 									text : 'Work End Date',
 									dataIndex : 'workEndDate',
+									reference : 'workEndDate',
 									width : 125,
 									renderer : function(value, cellMetadata, record) {
 														/*if(value==null) return null;
@@ -1190,6 +1191,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									xtype : 'label',
 									reference : 'totalGrossField',
 									text : 'Total Gross: 0.00'
+								},
+								{
+									xtype : 'hiddenfield',
+									reference : 'totalGrossAmount'
 								}
 								],
 								listeners : {
