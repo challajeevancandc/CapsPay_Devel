@@ -14,6 +14,7 @@ AS
                       Emp_m.eor_employee_master_id AS eorEmployeeMasterId,
                       Emp_m.ssn AS ssn,
                       Emp.[status] AS employeeStatus,
+				  emp.Eor_Loan_Out_Corp_Id AS eorEmployeeCorporationId,
                       Emp.term_date AS termDate,
                       Emp_m.last_name AS lastName,
                       Emp_m.first_name AS firstName,
