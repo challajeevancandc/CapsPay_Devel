@@ -219,34 +219,6 @@
 		  t2.client_name ASC;
     </select>
     
-        <select id="getW4StateComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.StateW4ComboDto">
-		SELECT DISTINCT
-		       t1.state AS abbreviation,
-		       '' AS state,
-		       t1.effective_date AS effectiveDate
-		       <!-- ,
-		       t1.effective_date AS date -->
-		FROM   CapsPay.eo_eor_employee_w4_state t1
-		WHERE  t1.is_deleted = 0
-		       AND t1.eor_employee_id = #{eorEmployeeId}
-		ORDER  BY
-		  t1.state ASC,
-		  t1.effective_date DESC; 
-    </select>
-     <select id="getW4StateList" parameterType="java.lang.String" resultType="com.capspay.dto.combo.StateW4ComboDto">
-
-		SELECT DISTINCT
-		       t1.stateabbrev AS abbreviation,
-		       '' AS state,
-		       '' AS effectiveDate
-		FROM   SymmetryTaxes.dbo.state_parms t1
-		WHERE <![CDATA[ t1.taxactivationdate <= GETDATE()
-		       AND t1.taxterminationdate >= GETDATE()]]>
-		       AND t1.stateabbrev NOT IN(${value}, 'FED')
-		       AND t1.internaluseonly = 0
-		ORDER  BY
-		  t1.stateabbrev; 
-  	</select>
     <select id="getEorEmployeeDeductionByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeDeductionDto">
     	SELECT    cl.client_name AS clientName,
 		          t1.eor_employee_deduction_id AS eorEmployeeDeductionId,
@@ -346,7 +318,110 @@
 		WHERE  eor_employee_id = #{eorEmployeeId}
     </update>
     
-        <select id="getEorEmployeeMinorTrustFundListByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeMinorTrustFundDto">
+    <select id="getGarnishmentTypeCombo" resultType="com.capspay.dto.eor.GarnishmentTypeDto">
+    	SELECT garnishment_type_id AS garnishmentTypeId,
+		       garnishment_type AS garnishmentType
+		FROM   Capspay.Pr_Garnishment_Type;
+    </select>
+    
+    <select id="getEorEmployeeGarnishmentListByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeGarnishmentDto">
+    	SELECT    t1.eor_employee_garnishment_id AS eorEmployeeGarnishmentId,
+		          t1.eor_employee_id AS eorEmployeeId,
+		          t1.pr_vendor_id AS vendorId,
+		          t1.priority AS priority,
+		          t1.effective_date AS effectiveDate,
+		          t1.expiry_date AS expiryDate,
+		          t1.garnishment_type_id AS garnishmentTypeId,
+		          gt.garnishment_type AS garnishmentType,
+		          t1.identifier AS identifier,
+		          t1.account_number AS accountNumber,
+		          t1.pay_period_amt AS payPeriodAmount,
+		          t1.doc_id AS docId,
+		          t1.inactive_reason AS inactiveReason,
+		          t1.amt_due AS amountDue,
+		          t1.final_amt AS finalAmount,
+		          t1.pay_period_exempt_amt AS payPeriodExemptAmount,
+		          t1.pay_cycle AS payCycle,
+		          t1.addl_standard_deduction AS addlStandardDeduction,
+		          t1.filing_status AS filingStatus,
+		          FORMAT(t1.received_668d, 'yyyy-MM-dd') AS received668D,
+		          t1.state AS state,
+		          t1.order_identifier AS orderIdentifier,
+		          t1.case_identifier AS caseIdentifier,
+		          t1.ccpa_max AS ccpaMax,
+		          t1.exempt_pct AS exemptPercent,
+		          t1.initial_amt AS initialAmount,
+		          t1.multiple_orders AS multipleOrders,
+		          t1.lump_sum_pmt AS lumpSumPmt,
+		          t1.exclude_s125 AS excludeS125,
+		          t1.is_exclude_401k AS isExclude401K,
+		          t1.max_period_pct AS maxPeriodPercent,
+		          t1.max_order_pct AS maxOrderPercent,
+		          COALESCE(t1.min_wage_multiplier, 0) AS minimumWageMultiplier,
+		          t1.credit_amt AS creditAmount,
+		          t1.credit_garnishment_type AS creditGarnishmentType,
+		          t1.is_active AS isActive,
+		          t1.is_deleted AS deleted,
+		          t1.update_count AS updateCount,
+		          t1.updated_on AS updateDatetime,
+		          t1.updated_by AS updateUser,
+		          COALESCE(t2.am_vendor_no, '') AS vendorNumber,
+		          COALESCE(t2.vendor_name, '') AS vendorName,
+		          COALESCE(t2.addr_line_1, '') AS vendorAddress,
+		          COALESCE(t2.city, '') AS city,
+		          COALESCE(t2.state, '') AS vendorState,
+		          COALESCE(t2.zip, '') AS zip,
+		          COALESCE(t2.country, '') AS country,
+		          t3.user_id AS userId,
+		          COALESCE((SELECT     SUM(eegc.amount)
+		                    FROM       Capspay.Eo_Eor_Employee_Garnishment_Credit eegc
+		                    INNER JOIN Capspay.Pr_Invoice_Group igp ON eegc.invoice_group_id = igp.invoice_group_id
+		                                                               AND igp.is_finalized = 1
+		                                                               AND igp.is_deleted = 0
+		                    WHERE      eegc.eor_employee_garnishment_id = t1.eor_employee_garnishment_id
+		                               AND eegc.is_deleted = 0), 0) AS outstandingCredit
+		FROM      Capspay.Eo_Eor_Employee_Garnishment t1
+		LEFT JOIN Capspay.Pr_Garnishment_Type gt ON gt.garnishment_type_id = t1.garnishment_type_id
+		LEFT JOIN Capspay.Pr_Vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id
+		LEFT JOIN Capspay.Sys_Security_User t3 ON t3.security_user_id = t1.updated_by
+		WHERE     t1.is_deleted = 0
+		          AND t1.eor_employee_id = #{eorEmployeeId}
+		ORDER     BY
+		  t1.priority ASC,
+		  t1.created_on DESC;
+    </select>
+    
+    <select id="getW4StateComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.StateW4ComboDto">
+		SELECT DISTINCT
+		       t1.state AS abbreviation,
+		       '' AS state,
+		       t1.effective_date AS effectiveDate
+		       <!-- ,
+		       t1.effective_date AS date -->
+		FROM   CapsPay.eo_eor_employee_w4_state t1
+		WHERE  t1.is_deleted = 0
+		       AND t1.eor_employee_id = #{eorEmployeeId}
+		ORDER  BY
+		  t1.state ASC,
+		  t1.effective_date DESC; 
+    </select>
+    
+    <select id="getW4StateList" parameterType="java.lang.String" resultType="com.capspay.dto.combo.StateW4ComboDto">
+
+		SELECT DISTINCT
+		       t1.stateabbrev AS abbreviation,
+		       '' AS state,
+		       '' AS effectiveDate
+		FROM   SymmetryTaxes.dbo.state_parms t1
+		WHERE <![CDATA[ t1.taxactivationdate <= GETDATE()
+		       AND t1.taxterminationdate >= GETDATE()]]>
+		       AND t1.stateabbrev NOT IN(${value}, 'FED')
+		       AND t1.internaluseonly = 0
+		ORDER  BY
+		  t1.stateabbrev; 
+  	</select>
+        
+    <select id="getEorEmployeeMinorTrustFundListByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeMinorTrustFundDto">
 		SELECT    t1.eor_employee_minor_trust_fund_id AS eorEmployeeMinorTrustFundId,
 		          t1.eor_employee_id AS eorEmployeeId,
 		          t1.pr_vendor_id AS vendorId,
@@ -391,5 +466,6 @@
 		WHERE     t1.is_deleted = 0
 		          AND t1.eor_employee_id = 1           
     </select>
+    
 </mapper>
 

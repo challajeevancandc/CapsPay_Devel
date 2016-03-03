@@ -12,7 +12,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 	            'CapsPay.model.eor.EorEmployeeDeduction',
 	            'CapsPay.model.setup.DeductionType',
 	            'CapsPay.model.client.ClientTKCombo',
-	            'CapsPay.model.eor.EorEmployeeDirectDeposit'],
+	            'CapsPay.model.eor.EorEmployeeDirectDeposit',
+	            'CapsPay.model.eor.GarnishmentType',
+	            'CapsPay.model.eor.EorEmployeeGarnishment'],
 	alias : 'viewmodel.eor-eoremployee-viewmodel',
 	stores : {
 		// for Employee Search Combo
@@ -625,33 +627,49 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				}
 			}
 		},
-		/* Garnishments store */
-		garnishmentsList : {
-			model : 'CapsPay.model.ComboModel',
+		
+		
+		/* Garnishments tab Starts */
+		eorEmployeeGarnishmentListTab : {
+			model : 'CapsPay.model.eor.EorEmployeeGarnishment',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'eorEmployeeController/getEorEmployeeGarnishmentListByEorEmployeeId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		commentGarnishmentsList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : false,
+		garnishmentTypeComboList : {
+			model : 'CapsPay.model.eor.GarnishmentType',
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'eorEmployeeController/getGarnishmentTypeCombo',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
+		eorEmployeeGarnishmentNoteList : {
+			model : 'CapsPay.model.common.Notes',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'noteController/getNoteList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		// For Garnishment Type Combo List
 		garnishmentTypeList : {
 			fields : [ 'garnishType', 'garnishTypeDesc' ],
@@ -749,7 +767,23 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}
 			// ...
 			]
+		},
+		
+		
+		stateW4ComboList : {
+			fields : [{name:'abbreviation',type : 'string'}],
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getW4StateComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
+
 	/* declaration end */
 	}
 });

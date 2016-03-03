@@ -102,7 +102,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 					}
 				} ]
 	        } , {
-		xtype : 'customgrid',
+		xtype : 'grid',
 		modelName : 'CapsPay.model.eor.EorEmployee',
 		reference : 'eorEmployeeSearchGrid',
 		flex : 1,

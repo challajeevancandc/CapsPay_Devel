@@ -34,7 +34,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		} else if (newTab.getReference() == "directDepositTab") {
 			me.loadEorEmployeeDirectDepositTabList();
 			me.loadEorEmployeeDirectDepositNoteTabList();
-		}		
+		} else if (newTab.getReference() == "garnishmentsTab") {
+			me.loadEorEmployeeGarnishmentTabList();
+			me.loadEorEmployeeGarnishmentNoteTabList();
+		} else if (newTab.getReference() == "stateW4Tab") {
+			me.loadEorEmployeeStateW4List();
+		}	
 	},
 	
     onEorEmployeeDataRender : function(field) {
@@ -634,7 +639,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					me.lookupReference('eorEmployeeI9Form').reset();
 					me.lookupReference('eorEmployeeStateW4Form').reset();
 					me.lookupReference('eorEmployeeGarnishmentsForm').reset();
-					me.lookupReference('eorEmployeeDeductionsForm').reset();
+					me.lookupReference('eorEmployeeDeductionForm').reset();
 					me.lookupReference('eorEmployeeDirectDepositForm').reset();
 					me.getStore('eorEmployeeClientListTab').removeAll();
 					
@@ -792,70 +797,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				me.lookupReference('dfNraExpiryDate').hide();
 				me.lookupReference('dfNraExpiryDate').setValue(null);
 			}
-		}
-	},
-	
-	onGarnishTypeComboSelect : function(cmb, record, eOpts) {
-		var me = this;
-		var garnishType = cmb.getValue();
-		if (garnishType == 'IRS_LEVY') {
-			me.lookupReference('rfIRSLevy').show();
-			me.lookupReference('rfChildSupport').hide();
-			me.lookupReference('rfBankruptcy').hide();
-			me.lookupReference('rfState').hide();
-			me.lookupReference('rfOther').hide();
-			me.lookupReference('rfCredit').hide();
-			me.lookupReference('rfSpousalSupport').hide();
-		} else if (garnishType == 'CHILD_SUPPORT') {
-			me.lookupReference('rfIRSLevy').hide();
-			me.lookupReference('rfChildSupport').show();
-			me.lookupReference('rfBankruptcy').hide();
-			me.lookupReference('rfState').hide();
-			me.lookupReference('rfOther').hide();
-			me.lookupReference('rfCredit').hide();
-			me.lookupReference('rfSpousalSupport').hide();
-		} else if (garnishType == 'BANKRUPTCY') {
-			me.lookupReference('rfIRSLevy').hide();
-			me.lookupReference('rfChildSupport').hide();
-			me.lookupReference('rfBankruptcy').show();
-			me.lookupReference('rfState').hide();
-			me.lookupReference('rfOther').hide();
-			me.lookupReference('rfCredit').hide();
-			me.lookupReference('rfSpousalSupport').hide();
-		} else if (garnishType == 'STATE') {
-			me.lookupReference('rfIRSLevy').hide();
-			me.lookupReference('rfChildSupport').hide();
-			me.lookupReference('rfBankruptcy').hide();
-			me.lookupReference('rfState').show();
-			me.lookupReference('rfOther').hide();
-			me.lookupReference('rfCredit').hide();
-			me.lookupReference('rfSpousalSupport').hide();
-		} else if (garnishType == 'OTHER'
-				|| garnishType == 'OTHER_IRS'
-				|| garnishType == 'OTHER_STATE') {
-			me.lookupReference('rfIRSLevy').hide();
-			me.lookupReference('rfChildSupport').hide();
-			me.lookupReference('rfBankruptcy').hide();
-			me.lookupReference('rfState').hide();
-			me.lookupReference('rfOther').show();
-			me.lookupReference('rfCredit').hide();
-			me.lookupReference('rfSpousalSupport').hide();
-		} else if (garnishType == 'CREDIT') {
-			me.lookupReference('rfIRSLevy').hide();
-			me.lookupReference('rfChildSupport').hide();
-			me.lookupReference('rfBankruptcy').hide();
-			me.lookupReference('rfState').hide();
-			me.lookupReference('rfOther').hide();
-			me.lookupReference('rfCredit').show();
-			me.lookupReference('rfSpousalSupport').hide();
-		} else if (garnishType == 'SPOUSAL_SUPPORT') {
-			me.lookupReference('rfIRSLevy').hide();
-			me.lookupReference('rfChildSupport').hide();
-			me.lookupReference('rfBankruptcy').hide();
-			me.lookupReference('rfState').hide();
-			me.lookupReference('rfOther').hide();
-			me.lookupReference('rfCredit').hide();
-			me.lookupReference('rfSpousalSupport').show();
 		}
 	},
 	
@@ -1622,5 +1563,359 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			me.currentForm.loadRecord(selectedRecord);
 			me.lookupReference('deleteEorEmployeeDirectDepositNote').setDisabled(false);
 		}
+	},
+	/*Direct Deposit Ends*/
+	
+	
+	/*Garnishment Starts*/
+	onGarnishTypeComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var garnishType = cmb.getRawValue();
+		if (garnishType == 'IRS_LEVY') {
+			me.lookupReference('rfIRSLevy').show();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').hide();
+		} else if (garnishType == 'CHILD_SUPPORT') {
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').show();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').hide();
+		} else if (garnishType == 'BANKRUPTCY') {
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').show();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').hide();
+		} else if (garnishType == 'STATE') {
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').show();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').hide();
+		} else if (garnishType == 'OTHER'
+				|| garnishType == 'OTHER_IRS'
+				|| garnishType == 'OTHER_STATE') {
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').show();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').hide();
+		} else if (garnishType == 'CREDIT') {
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').show();
+			me.lookupReference('rfSpousalSupport').hide();
+		} else if (garnishType == 'SPOUSAL_SUPPORT') {
+			me.lookupReference('rfIRSLevy').hide();
+			me.lookupReference('rfChildSupport').hide();
+			me.lookupReference('rfBankruptcy').hide();
+			me.lookupReference('rfState').hide();
+			me.lookupReference('rfOther').hide();
+			me.lookupReference('rfCredit').hide();
+			me.lookupReference('rfSpousalSupport').show();
+		}
+	},
+	
+	loadEorEmployeeGarnishmentTabList : function() {
+		var me = this;
+		var eorEmployeeGarnishmentStore = me.getStore('eorEmployeeGarnishmentListTab');
+		if (me.lookupReference('eorEmployeeId').getValue()) {
+			eorEmployeeGarnishmentStore.getProxy().setExtraParams({
+				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
+			});
+			eorEmployeeGarnishmentStore.load();
+		}
+	}, 
+	
+	onEorEmployeeGarnishmentGridSelection : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			if (selectedRecord.get('garnishmentTypeId') == '4') {//IRS_LEVY
+				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsIRSLevyForm');
+			} else if (selectedRecord.get('garnishmentTypeId') == '2') {//CHILD_SUPPORT
+				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsChildSupportForm');
+			} else if (selectedRecord.get('garnishmentTypeId') == '1') {//BANKRUPTCY
+				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsBankruptcyForm');
+			} else if (selectedRecord.get('garnishmentTypeId') == '8') {//STATE
+				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsStateForm');
+			} else if (selectedRecord.get('garnishmentTypeId') == '5'
+									|| selectedRecord.get('garnishmentTypeId') == '6'
+									|| selectedRecord.get('garnishmentTypeId') == '7') {//OTHER
+				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsOtherForm');
+			} else if (selectedRecord.get('garnishmentTypeId') == '3') {//CREDIT
+				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsCreditForm');
+			} else if (selectedRecord.get('garnishmentTypeId') == '9') {//SPOUSAL_SUPPORT
+				me.currentForm = me.lookupReference('eorEmployeeGarnishmentsSpousalSupportForm');
+			}
+			// load record in form
+			
+			me.lookupReference('garnishmentTypeCombo').select(selectedRecord.get('garnishmentTypeId'));
+			me.lookupReference('garnishmentTypeCombo').fireEvent('select',me.lookupReference('garnishmentTypeCombo'),selectedRecord.get('garnishmentTypeId'));
+			me.currentForm.loadRecord(selectedRecord);
+			me.lookupReference('deleteEorEmployeeGarnishment').setDisabled(false);
+		}
+	},
+	loadGarnishmentTypeForm : function() {
+		var me = this;
+		var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
+		if (garnishment == '4') {
+			me.currentForm = me.lookupReference('eorEmployeeGarnishmentsIRSLevyForm');
+		} else if (garnishment == '2') {
+			me.currentForm = me.lookupReference('eorEmployeeGarnishmentsChildSupportForm');
+		} else if (garnishment == '1') {
+			me.currentForm = me.lookupReference('eorEmployeeGarnishmentsBankruptcyForm');
+		}else if (garnishment == '8') {
+			me.currentForm = me.lookupReference('eorEmployeeGarnishmentsStateForm');
+		} else if (garnishment == '5' || garnishment == '6'
+				|| garnishment == '7') {
+			me.currentForm = me.lookupReference('eorEmployeeGarnishmentsOtherForm');
+		}else if (garnishment == '3') {
+			me.currentForm = me.lookupReference('eorEmployeeGarnishmentsCreditForm');
+		}else if (garnishment == '9') {
+			me.currentForm = me.lookupReference('eorEmployeeGarnishmentsSpousalSupportForm');
+		}
+		return me.currentForm;
+	},
+	
+	validateGarnishmentTypeForm : function() {
+		var me = this;
+		var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
+		if (garnishment == '4') {
+			me.validate = me.isIRSLEVYValid();
+		} else if (garnishment == '2') {
+			me.validate = me.isChildSupportValid();
+		} else if (garnishment == '1') {
+			me.validate = me.isBankruptcyValid();
+		}else if (garnishment == '8') {
+			me.validate = me.isStateValid();
+		} else if (garnishment == '5' || garnishment == '6'
+				|| garnishment == '7') {
+			me.validate = me.isOtherValid();
+		}else if (garnishment == '3') {
+			me.validate = true;
+		}else if (garnishment == '9') {
+			me.validate = me.isSpousalSupportValid();
+		}
+		return me.validate;
+	},
+	onAddUpdateEorEmployeeGarnishmentBtnClick : function(btn) {
+		var me = this;
+		var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
+		me.currentForm = me.loadGarnishmentTypeForm();
+		me.currentGrid = me.lookupReference('eorEmployeeGarnishmentGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
+		formFieldValues.garnishmentTypeId = garnishment;
+		formFieldValues.garnishmentType = me.lookupReference('garnishmentTypeCombo').getRawValue();;
+		if (me.currentForm.isValid() & me.validateGarnishmentTypeForm()) {
+			// update the record
+			if (formFieldValues.eorEmployeeGarnishmentId != null && formFieldValues.eorEmployeeGarnishmentId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+			}
+			me.lookupReference('deleteEorEmployeeGarnishment').setDisabled(true);
+		}
+	},
+	
+	onClearEorEmployeeGarnishmentBtnClick : function() {
+		var me = this;
+		me.lookupReference('garnishmentTypeCombo').reset();
+		me.lookupReference('eorEmployeeGarnishmentsIRSLevyForm').reset();
+		me.lookupReference('eorEmployeeGarnishmentsChildSupportForm').reset();
+		me.lookupReference('eorEmployeeGarnishmentsBankruptcyForm').reset();
+		me.lookupReference('eorEmployeeGarnishmentsStateForm').reset();
+		me.lookupReference('eorEmployeeGarnishmentsOtherForm').reset();
+		me.lookupReference('eorEmployeeGarnishmentsCreditForm').reset();
+		me.lookupReference('eorEmployeeGarnishmentsSpousalSupportForm').reset();
+	},
+	
+	onDeleteEorEmployeeGarnishmentBtnClick : function(btn) {
+		var me = this;
+//		var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
+		me.currentForm = me.loadGarnishmentTypeForm();
+		me.currentGrid = me.lookupReference('eorEmployeeGarnishmentGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		selectedRecord.createDatetime = null;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	},
+	
+	//To get note list in Garnishment tab
+	loadEorEmployeeGarnishmentNoteTabList : function() {
+		var me = this;
+		var EorEmployeeGarnishmentNoteStore = me.getStore('eorEmployeeGarnishmentNoteList');
+		EorEmployeeGarnishmentNoteStore.getProxy().setExtraParams({
+			'parentKey' : me.lookupReference('eorEmployeeId').getValue(),
+			'parentTable' : 'EORGR'
+		});
+		EorEmployeeGarnishmentNoteStore.load();
+	},
+	onAddUpdateEorEmployeeGarnishmentNoteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeGarnishmentNoteForm');
+		me.currentGrid = me.lookupReference('eorEmployeeGarnishmentNoteGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
+		formFieldValues.parentTable = 'EORGR';
+		if (me.currentForm.isValid()) {
+			// update the record
+			if (formFieldValues.textId != null && formFieldValues.textId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+			}
+			me.lookupReference('deleteEorEmployeeGarnishmentNote').setDisabled(true);
+		}
+	},
+	onClearEorEmployeeGarnishmentNoteBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('eorEmployeeGarnishmentNoteForm').reset();
+	},
+	onDeleteEorEmployeeGarnishmentNoteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeGarnishmentNoteForm');
+		me.currentGrid = me.lookupReference('eorEmployeeGarnishmentNoteGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	},
+	onEorEmployeeGarnishmentNoteSelection : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			me.currentForm = me.lookupReference('eorEmployeeGarnishmentNoteForm');
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);
+			me.lookupReference('deleteEorEmployeeGarnishmentNote').setDisabled(false);
+		}
+	},
+	
+	isIRSLEVYValid : function() {
+		var me = this;
+		if (!me.lookupReference('rfIRSActive').getValue()) {
+			if (!me.lookupReference('irsInActiveReason').getValue() == '') {
+				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
+				me.lookupReference('irsInActiveReason').focus();
+				return false;
+			}
+		}
+		if (me.lookupReference('irsReceived668D').getValue() == '') {
+			if (me.lookupReference('irsFinalAmount').getValue() == '0.00') {
+				Helper.showMessage('Garnishment Error', "If Received 668D is dated Final Amount must have a non-zero value.", null, Ext.MessageBox.INFO);
+				me.lookupReference('irsFinalAmount').focus();
+				return false;
+			}
+		}
+		return true;
+	},
+	
+	isChildSupportValid : function() {
+		var me = this;
+		if (!me.lookupReference('rfChildSupportActive').getValue()) {
+			if (!me.lookupReference('childSupportInActiveReason').getValue() == '') {
+				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
+				me.lookupReference('childSupportInActiveReason').focus();
+				return false;
+			}
+		}
+		if (me.lookupReference('childSupportCaseIdentifier').getValue() == '' && me.lookupReference('childSupportOrderIdentifier').getValue() == '') {
+			Helper.showMessage('Garnishment Error', "Either Order Identifier OR Case Identifier must have a value.", null, Ext.MessageBox.INFO);
+			me.lookupReference('childSupportCaseIdentifier').focus();
+			return false;
+		}
+		return true;
+	},
+	
+	isSpousalSupportValid : function() {
+		var me = this;
+		if (!me.lookupReference('rfSpousalSupportActive').getValue()) {
+			if (!me.lookupReference('spousalSupportInActiveReason').getValue() == '') {
+				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
+				me.lookupReference('spousalSupportInActiveReason').focus();
+				return false;
+			}
+		}
+		if (me.lookupReference('spousalSupportCaseIdentifier').getValue() == '' && me.lookupReference('spousalSupportOrderIdentifier').getValue() == '') {
+			Helper.showMessage('Garnishment Error', "Either Order Identifier OR Case Identifier must have a value.", null, Ext.MessageBox.INFO);
+			me.lookupReference('spousalSupportCaseIdentifier').focus();
+			return false;
+		}
+		return true;
+	},
+	
+	isBankruptcyValid : function() {
+		var me = this;
+		if (!me.lookupReference('rfBankruptcyActive').getValue()) {
+			if (!me.lookupReference('bankruptcyInActiveReason').getValue() == '') {
+				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
+				me.lookupReference('bankruptcyInActiveReason').focus();
+				return false;
+			}
+		}
+		if (me.lookupReference('bankruptcyVendorId').getValue() == '' || me.lookupReference('bankruptcyVendorId').getValue() == '0') {
+			Helper.showMessage('Garnishment Error', "Vendor is required.", null, Ext.MessageBox.INFO);
+			me.lookupReference('bankruptcyVendorNumber').focus();
+			return false;
+		}
+		return true;
+	},
+	
+	isOtherValid : function() {
+		var me = this;
+		if (!me.lookupReference('rfOtherActive').getValue()) {
+			if (!me.lookupReference('otherInActiveReason').getValue() == '') {
+				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
+				me.lookupReference('otherInActiveReason').focus();
+				return false;
+			}
+		}
+		return true;
+	},
+	
+	isStateValid : function() {
+		var me = this;
+		if (!me.lookupReference('rfStateActive').getValue()) {
+			if (!me.lookupReference('stateInActiveReason').getValue() == '') {
+				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
+				me.lookupReference('stateInActiveReason').focus();
+				return false;
+			}
+		}
+		return true;
+	},
+	/*Garnishment ends*/
+	
+	
+	/*State W4 Starts*/
+	loadEorEmployeeStateW4List : function() {
+		var me = this;
+		var stateW4ComboStore = me.getStore('stateW4ComboList');
+		if (me.lookupReference('eorEmployeeId').getValue()) {
+			stateW4ComboStore.getProxy().setExtraParams({
+				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
+			});
+			stateW4ComboStore.load();
+		}
 	}
+	
+	/*State W4 ends*/
+
 });

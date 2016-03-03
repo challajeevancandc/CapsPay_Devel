@@ -125,7 +125,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 												reference : 'dtEmployeeBirthDate',
 												name : 'birthDate',
 												listeners : {
-													select : 'onBirthDateSelect'
+													change : 'onBirthDateSelect'
 												}
 											},
 											{

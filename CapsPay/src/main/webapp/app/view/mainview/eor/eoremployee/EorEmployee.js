@@ -205,9 +205,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			title : 'I9'
 		}, {
 			xtype : 'eoremployee-statew4',
+			reference : 'stateW4Tab',
 			title : 'State W4'
 		}, {
 			xtype : 'eoremployee-garnishments',
+			reference : 'garnishmentsTab',
 			title : 'Garnishments'
 		}, {
 			xtype : 'eoremployee-deductions',

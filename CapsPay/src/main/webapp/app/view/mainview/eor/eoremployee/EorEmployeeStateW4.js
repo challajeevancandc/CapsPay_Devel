@@ -43,19 +43,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 				selectOnFocus : true,
 				fieldLabel : 'State',
 				labelWidth : 80,
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'abbreviation',
+				displayField : 'abbreviation',
 				queryMode : 'local',
 				forceSelection : true,
 				width : '40%',
 				maxWidth : 400,
 				margin : '0 0 0 10',
-				// bind : {
-				// store : '{}'
-				// },
-				// listConfig : {
-				// minWidth : 200
-				// },
+				bind : {
+					store : '{stateW4ComboList}'
+				},
+				listConfig : {
+					minWidth : 200
+				},
 				name : 'state',
 				listeners:{
 					select : 'onStateW4ComboSelect'

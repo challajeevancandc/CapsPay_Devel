@@ -1,4 +1,4 @@
-.collapse-icon {
+..collapse-icon {
 	background-image: url('../../resources/images/collapseall.gif');
 }
 
@@ -533,6 +533,9 @@ img.logoImg {
 }
 .empCheckRadio .x-form-cb-label-default {
 	margin-top: 5px !important;
+}
+.garnishmentTab {
+	background: #FFFFFF !important;
 }
 /* .x-form-text-default {
     font: 12px/12px 'Open Sans', 'Helvetica Neue', helvetica, arial, verdana, sans-serif !important;
