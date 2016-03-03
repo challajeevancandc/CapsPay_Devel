@@ -1779,7 +1779,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												editor : {
 													xtype : 'customnumberfield',
 													selectOnFocus : true,
-													decimalPrecision : 4,
+													decimalPrecision : 6,
 													maxValue :  1000000
 												},
 												minWidth : 100
