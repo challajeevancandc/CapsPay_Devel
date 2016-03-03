@@ -364,13 +364,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	},
 																	valueField : 'clientProductionJobNumberId',
 																	displayField : 'productionJobNumberDescription',
-																	tpl: Ext.create('Ext.XTemplate',
-															                  '<tpl for=".">',
-															                   '<div class="x-boundlist-item">',
-															                     '{productionJobNumber} - {description}',
-															                   '</div>',
-															                  '</tpl>'
-																	),
 																	queryMode : 'local',
 																	name : 'clientProductionJobNumberId'
 																} ]
@@ -489,7 +482,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	width : 100,
 																	selectOnFocus : true,
 																	valueField : 'hireLocationId',
-																	displayField : 'hireLocationCode',
+																	displayField : 'hireLocationName',
 																	queryMode : 'local',
 																	//labelWidth : 90,
 																	forceSelection : true,
@@ -497,13 +490,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	fieldLabel : 'Hire Location',
 																	reference : 'hireLocationCombo',
 																	name : 'hireLocationId',
-																	tpl: Ext.create('Ext.XTemplate',
-															                  '<tpl for=".">',
-															                   '<div class="x-boundlist-item">',
-															                     '{hireLocationCode} - {hireLocationName}',
-															                   '</div>',
-															                  '</tpl>'
-																	),
+																	listConfig : {
+																		minWidth : 300
+																	},
+																	
 																	bind : {
 																		store : '{hireLocationComboList}'
 																	}
@@ -2176,12 +2166,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													xtype : 'button',
 													text : '< Flagged',
 													reference : 'backFlaggedButton',
-													handler : 'onFlaggedBtnClick'
+													handler : 'onPrevFlaggedBtnClick'
 												},{
 													xtype : 'button',
 													text : '< No TC',
 													reference : 'backNoTimecardButton',
-													handler : 'onNoTimecardBtnClick'
+													handler : 'onPrevNoTimecardBtnClick'
 												},{
 													xtype : 'checkbox',
 													labelWidth : 50,
@@ -2202,14 +2192,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													xtype : 'button',
 													text : 'No TC >',
 													reference : 'forwardNoTimecardButton',
-													handler : 'onNoTimecardBtnClick'
+													handler : 'onNextNoTimecardBtnClick'
 												},
 												{
 													xtype : 'button',
 													text : 'Flagged >',
 													reference : 'forwardFlaggedButton',
 													//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
-													handler : 'onFlaggedBtnClick'
+													handler : 'onNextFlaggedBtnClick'
 												},
 												{
 													xtype : 'button',

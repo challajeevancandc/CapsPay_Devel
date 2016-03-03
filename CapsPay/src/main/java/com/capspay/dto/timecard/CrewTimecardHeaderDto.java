@@ -28,6 +28,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private Integer occupationId; // NEED TO CHECK
 	
+	private String occupationCode; 
+	
 	private Integer contractUnionScheduleOccupationId;
 
 	private String jobTitle;
@@ -73,6 +75,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private Integer isSickTimeAccrualForProject;
 	
     private Integer hireLocationId;
+    
+    private String hireLocationName;
     
     private BigDecimal dayOverride;
     
@@ -1933,6 +1937,22 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setTextUpdateCount(Integer textUpdateCount) {
 		this.textUpdateCount = textUpdateCount;
+	}
+	
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
+	}
+
+	public String getHireLocationName() {
+		return hireLocationName;
+	}
+
+	public void setHireLocationName(String hireLocationName) {
+		this.hireLocationName = hireLocationName;
 	}
 
 	public List<TimecardDayDto> getTimecardDayList() {
