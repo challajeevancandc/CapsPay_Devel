@@ -464,7 +464,7 @@
 		LEFT JOIN CapsPay.pr_vendor pv2 ON pv2.pr_vendor_id = t1.pr_vendor2_id
 		LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
 		WHERE     t1.is_deleted = 0
-		          AND t1.eor_employee_id = 1           
+		          AND t1.eor_employee_id = #{eorEmployeeId}           
     </select>
     
 </mapper>
