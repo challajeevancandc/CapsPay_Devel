@@ -9,15 +9,22 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
     alias: 'controller.system-wcmapping-viewctrl',
     
     onContractTypeSelect:function(cmb,rec,eOpts) {
+    	debugger;
     	var me = this;
 		me.lookupReference('wcMappingForm').reset();
 		me.getStore('systemWcTypeList').removeAll();
+		me.getStore('systemWcMappingList').removeAll();
     	var store = me.getStore('systemWcTypeList');    	
     	//reload records based upon id selection
     	store.getProxy().setExtraParams({
 			'contractType' : cmb.getValue()
 		});
     	store.load();
+    	var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		if (saveBtn) {
+			// enabling save button
+			saveBtn.setDisabled(true);
+		}
     },
     
     onWorkCompTypeSelect:function(cmb,rec,eOpts) {
