@@ -148,6 +148,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 													keyNavEnabled : false,
 													mouseWheelEnabled : false,
 													reference : 'batch',
+													vtype : 'number',
 													name : 'batchId',
 													listeners : {
 														specialkey : 'onEnterClick'
@@ -185,6 +186,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 													hideTrigger : true,
 													keyNavEnabled : false,
 													mouseWheelEnabled : false,
+													vtype : 'number',
 													name : 'invoiceNumber',
 													listeners : {
 														specialkey : 'onEnterClick'
@@ -222,6 +224,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 													hideTrigger : true,
 													keyNavEnabled : false,
 													mouseWheelEnabled : false,
+													vtype : 'number',
 													name : 'invoiceGroupId',
 													listeners : {
 														specialkey : 'onEnterClick'

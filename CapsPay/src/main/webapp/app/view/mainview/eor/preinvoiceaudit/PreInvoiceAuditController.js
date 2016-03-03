@@ -314,6 +314,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 						me.getStore('preInvoiceGroupList').currentPage = 1;
 						var preInvoiceGroupListStore = me.getStore('preInvoiceGroupList');
+						if (me.lookupReference('panelPreInvoiceSearch').isValid()) {
 						if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
 							
 							//preInvoiceGroupListStore.getProxy().jsonData = true;
@@ -334,6 +335,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							preInvoiceGroupListStore.load();
 						} else {
 							preInvoiceGroupListStore.removeAll();
+						}
 						}
 					}
 				});
