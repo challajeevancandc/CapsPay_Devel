@@ -3474,8 +3474,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					   var storeDataOfCurrentPage = Ext.create('Ext.data.Store');
 					   Ext.apply(storeDataOfCurrentPage.data, timecardListStore.data);
 					   //storeDataOfCurrentPage.filter('timecardType', 'HRC');
-					   storeDataOfCurrentPage.filterBy(function(record){
-						   return record.get('timecardType') != 'HRC';
+					   storeDataOfCurrentPage.filterBy(function(record) {
+						   if(type == 'prevFlagged' || type == 'nextFlagged') {
+							   return record.get('timecardType') != 'HRC' && record.get('isFlagged') == 1;
+						   } else if(type == 'prevNoTc' || type == 'nextNoTc') {
+							   return record.get('timecardType') != 'HRC' && (record.get('timecardHeaderId') == -1 || record.get('timecardHeaderId') == 0 || record.get('timecardHeaderId') == null);
+						   } else {
+							   return record.get('timecardType') != 'HRC';
+						   }
+						   
 					   });
 					   if(selectedTimecard != undefined) {
 						   var isTimecardInCurrentPage = false;
@@ -3502,25 +3509,73 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 							   currentTimecard = storeDataOfCurrentPage.last();
 							   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
 						   }
-						  /* else if(type == 'prevFlagged') {
-							   if(storeDataOfCurrentPage.getAt(recordIndex - 1) != undefined) {
-								   currentTimecard = storeDataOfCurrentPage.getAt(recordIndex - 1);
-								   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
-								   isTimecardInCurrentPage = true;
+						   else if(type == 'prevFlagged') {
+							   var flaggedRecord = storeDataOfCurrentPage.findRecord('timecardHeaderId', (currentTimecard != null ? currentTimecard.get('timecardHeaderId') : null));
+							   if(flaggedRecord != null) {
+								   if(storeDataOfCurrentPage.getAt(recordIndex - 1) != undefined) {
+									   currentTimecard = storeDataOfCurrentPage.getAt(recordIndex - 1);
+									   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+									   isTimecardInCurrentPage = true;
+								   }
+							   } else {
+								   if(storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex - 1))) != undefined) {
+									   currentTimecard = storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex - 1)));
+									   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+									   isTimecardInCurrentPage = true;
+								   }
 							   }
-						   } else if(type == 'prev') {
-							   if(storeDataOfCurrentPage.getAt(recordIndex - 1) != undefined) {
-								   currentTimecard = storeDataOfCurrentPage.getAt(recordIndex - 1);
-								   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
-								   isTimecardInCurrentPage = true;
+						   } else if(type == 'nextFlagged') {
+							   var flaggedRecord = storeDataOfCurrentPage.findRecord('timecardHeaderId', (currentTimecard != null ? currentTimecard.get('timecardHeaderId') : null));
+							   if(flaggedRecord != null) {
+								   if(storeDataOfCurrentPage.getAt(recordIndex + 1) != undefined) {
+									   currentTimecard = storeDataOfCurrentPage.getAt(recordIndex + 1);
+									   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+									   isTimecardInCurrentPage = true;
+								   }
+							   } else {
+								   if(storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex + 1))) != undefined) {
+									   currentTimecard = storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex + 1)));
+									   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+									   isTimecardInCurrentPage = true;
+								   }
 							   }
-						   }*/
+						   } else if(type == 'prevNoTc') {
+							   var prevNoTcRecord = storeDataOfCurrentPage.findRecord('timecardHeaderId', (currentTimecard != null ? currentTimecard.get('timecardHeaderId') : null));
+							   if(prevNoTcRecord != null) {
+								   if(storeDataOfCurrentPage.getAt(recordIndex - 1) != undefined) {
+									   currentTimecard = storeDataOfCurrentPage.getAt(recordIndex - 1);
+									   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+									   isTimecardInCurrentPage = true;
+								   }
+							   } else {
+								   if(storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex - 1))) != undefined) {
+									   currentTimecard = storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex - 1)));
+									   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+									   isTimecardInCurrentPage = true;
+								   }
+							   }
+						   } else if(type == 'nextNoTc') {
+							   var nextNoTcRecord = storeDataOfCurrentPage.findRecord('timecardHeaderId', (currentTimecard != null ? currentTimecard.get('timecardHeaderId') : null));
+							   if(nextNoTcRecord != null) {
+								   if(storeDataOfCurrentPage.getAt(recordIndex + 1) != undefined) {
+									   currentTimecard = storeDataOfCurrentPage.getAt(recordIndex + 1);
+									   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+									   isTimecardInCurrentPage = true;
+								   }
+							   } else {
+								   if(storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex + 1))) != undefined) {
+									   currentTimecard = storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex + 1)));
+									   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+									   isTimecardInCurrentPage = true;
+								   }
+							   }
+						   }
 						   if(!isTimecardInCurrentPage) {
-							   Helper.showMessage('Information', 'There is no hourcard in current timecard page, goto next page by clicking next button in timecards screen.', null, Ext.MessageBox.INFO);
+							   Helper.showMessage('Error', 'No more Time Cards for your request, goto next page by clicking next button in timecards screen if available.', null, Ext.MessageBox.ERROR);
 							   return ; 
 						   }
 					   } else {
-						   Helper.showMessage('Information', 'Please select any timecard from timecard screen.', null, Ext.MessageBox.INFO);
+						   Helper.showMessage('Error', 'Please select any timecard from timecard screen.', null, Ext.MessageBox.ERROR);
 						   me.timecardHeaderId = null;
 						   return ;
 					   }
