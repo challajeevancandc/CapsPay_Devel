@@ -1460,8 +1460,8 @@ AS
                  #beaagg.[batches] AS batches,
                  #beaagg.batch_notes AS batch_notes,
                  Ig.pay_date AS pay_date,
-                 emp_keys.project_employee_id AS Project_employee_id,
-                 emp_keys.eor_employee_id AS Eor_employee_id,
+                 emp_keys.project_employee_id AS idproject_employee,
+                 emp_keys.eor_employee_id AS ideor_employee,
                  (isnull(emp_keys.eor_last_name + ', ', '')) + isnull(emp_keys.eor_first_name, '') + (isnull(' ' + emp_keys.eor_middle_initial, '')) AS employee_name,
                  CASE
                    WHEN LEN(isnull(emp_keys.eor_ssn, '')) > 8 THEN
@@ -1553,7 +1553,7 @@ AS
                  #state_Withholding.res_statetaxfiling AS res_stateTaxFiling,
                  #state_Withholding.other_statetaxfiling AS other_stateTaxFiling,
                  W4_fed.sui_state AS sui_state,
-                 Ig.invoice_group_id AS Invoice_group_id,
+                 Ig.invoice_group_id AS idInvoice_group,
                  Inv.invoice_num AS invoice_num,
                  --  transactions
                  #beatx.prod_job_num,
@@ -1604,6 +1604,7 @@ AS
                  #beatx.pay_amount AS pay_amount,
                  #beatx.pension_hours AS pension_hours,
                  #beatx.rate_units AS rate_units,
+			  #beatx.is_hide_rate,
                  #beatx.vac_hol_paid AS vac_hol_paid,
                  #beatx.holiday_accrued AS holiday_accrued,
                  #beatx.is_billable_deduction AS is_billable_deduction,
