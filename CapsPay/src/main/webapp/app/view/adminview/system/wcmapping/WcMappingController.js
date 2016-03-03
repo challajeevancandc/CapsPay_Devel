@@ -9,7 +9,6 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
     alias: 'controller.system-wcmapping-viewctrl',
     
     onContractTypeSelect:function(cmb,rec,eOpts) {
-    	debugger;
     	var me = this;
 		me.lookupReference('wcMappingForm').reset();
 		me.getStore('systemWcTypeList').removeAll();
