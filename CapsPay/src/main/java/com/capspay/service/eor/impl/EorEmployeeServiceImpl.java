@@ -14,12 +14,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeData;
@@ -27,6 +29,7 @@ import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
+import com.capspay.model.eor.EorEmployeeMinorTrustFund;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
 import com.capspay.model.eor.EorEmployeeW4Federal;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -121,6 +124,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 	
+	@Override
+	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getW4StateList");
+		try {
+			return eorEmployeeDao.getW4StateComboList(eorEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 	@Override
 	public EorEmployeeDataDto saveOrUpdateEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeData");
@@ -523,6 +536,47 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 	
+	@Override
+	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeMinorTrustFundListByEorEmployeeId");
+		try {
+			return this.eorEmployeeDao.getEorEmployeeMinorTrustFundListByEorEmployeeId(eorEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@Override
+	public EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeMinorTrustFund");
+		try {
+			EorEmployeeMinorTrustFund eorEmployeeMinorTrustFund = new EorEmployeeMinorTrustFund();
+			// check for Concurrency Control
+			if (eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() != null && eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() > 0) {
+				eorEmployeeMinorTrustFund = getEntityById(EorEmployeeMinorTrustFund.class, eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId());
+				checkConcurrencyControl(eorEmployeeMinorTrustFund.getUpdateCount(), eorEmployeeMinorTrustFundDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(eorEmployeeMinorTrustFundDto, eorEmployeeMinorTrustFund);
+			if (eorEmployeeMinorTrustFund.getEorEmployeeMinorTrustFundId() == null || eorEmployeeMinorTrustFund.getEorEmployeeMinorTrustFundId() <= 0) {
+				eorEmployeeMinorTrustFund.setEorEmployeeMinorTrustFundId(null);
+				eorEmployeeMinorTrustFund.setUpdateCount(0);
+				eorEmployeeMinorTrustFund.setDeleted(0);
+				eorEmployeeMinorTrustFund.setCreateDatetime(new Date());
+				eorEmployeeMinorTrustFund.setUpdateDatetime(new Date());
+				eorEmployeeMinorTrustFund = this.eorEmployeeDao.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFund);
+			} else {
+				eorEmployeeMinorTrustFund.setUpdateCount(eorEmployeeMinorTrustFundDto.getUpdateCount() + 1);
+				eorEmployeeMinorTrustFund.setUpdateDatetime(new Date());
+				eorEmployeeMinorTrustFund = this.eorEmployeeDao.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFund);
+			}
+			BeanUtils.copyProperties(eorEmployeeMinorTrustFund, eorEmployeeMinorTrustFundDto);
+			return eorEmployeeMinorTrustFundDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
     public void setEorEmployeeDao(EorEmployeeDao eorEmployeeDao) {
 		this.eorEmployeeDao = eorEmployeeDao;
 	}
