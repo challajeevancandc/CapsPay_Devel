@@ -80,7 +80,7 @@ public class TimecardDayDto implements Serializable {
 
 	private Integer isWork;
 
-	private Integer isOnProd;
+	private Integer isProduction;
 
 	private Integer isIdle;
 	
@@ -630,12 +630,12 @@ public class TimecardDayDto implements Serializable {
 		this.isWork = isWork;
 	}
 
-	public Integer getIsOnProd() {
-		return isOnProd;
+	public Integer getIsProduction() {
+		return isProduction;
 	}
 
-	public void setIsOnProd(Integer isOnProd) {
-		this.isOnProd = isOnProd;
+	public void setIsProduction(Integer isProduction) {
+		this.isProduction = isProduction;
 	}
 
 	public Integer getIsIdle() {

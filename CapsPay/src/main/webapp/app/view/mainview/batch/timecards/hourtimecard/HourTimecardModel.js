@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			]
 		},
 		
-		eorEmpolyeeSearchList1 : {
+		/*eorEmpolyeeSearchList1 : {
 			model : 'CapsPay.model.eor.EorEmployee',
 			autoLoad : true,
 			autoDestroy : true,
@@ -99,7 +99,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 					rootProperty : ''
 				}
 			}
-		},
+		},*/
 		workLocationComboList : {
 			model : 'CapsPay.model.system.Location',
 			autoLoad : false,

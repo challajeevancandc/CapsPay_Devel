@@ -43,25 +43,23 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		//Write code here for Work Batch 
 		var me = this;
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-//		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 		var batchType = me.lookupReference('BatchTypeCmb').getValue();
 		var batchNumber = null;
 		batchNumber = me.lookupReference('batchNumber').getValue();
-		/*if (diffBatch == null || diffBatch == undefined) {
-			batchNumber = me.lookupReference('batchNumber').getValue();
-		} else {
-			batchNumber = diffBatch;
-			batchType = otherBatchType;
-			headerProjectCombo.setValue(projectId);
-			Helper.setProjectId(projectId);
-		}*/
 		headerBatchCombo.setValue(batchNumber);
+		localStorage.setItem('batchId', batchNumber);
+		Helper.removeDependentTabItem('isBatchHeaderDependent');
+		Helper.setBatchId(batchNumber);
+		Helper.setBatchType(batchType);
+		var field = headerBatchCombo;
+		headerController.loadClientAndProject(field);
+		/*headerBatchCombo.setValue(batchNumber);
 		localStorage.setItem('batchId', batchNumber);
 		Helper.removeDependentTabItem('isBatchHeaderDependent');
     	Helper.setBatchId(batchNumber);
     	Helper.setBatchType(batchType);
-		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-		headerController.openTimecardScreen();
+		headerController.openTimecardScreen();*/
 	},
 	
 	onCopyTimeCardsBtnClick : function(isCopyDiffProject, diffBatch, batchType, copyWindowController) {

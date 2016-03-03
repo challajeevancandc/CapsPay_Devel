@@ -69,6 +69,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (hourTimecardDtoObj.getContractName() != null) {
 					hourTimecardDto.setUnionId(hourTimecardDtoObj.getUnionId());
 					hourTimecardDto.setContractUnionId(hourTimecardDtoObj.getContractUnionId());
+					hourTimecardDto.setUnionLocalId(hourTimecardDtoObj.getUnionLocalId());
 					hourTimecardDto.setContractId(hourTimecardDtoObj.getContractId());
 					hourTimecardDto.setContractName(hourTimecardDtoObj.getContractName());
 					hourTimecardDto.setContractUnionScheduleId(hourTimecardDtoObj.getContractUnionScheduleId());
@@ -192,7 +193,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setStartOfWeek(hourTimecardDto.getWorkStartWeek());
 				timecardHeaderDto.setTimecardTypeId(5); // 5-HRC
 				timecardHeaderDto.setVoucherNumber(hourTimecardGrossDto.getVoucherNumber() == null || hourTimecardGrossDto.getVoucherNumber() == ApplicationConstants.EMPTY_STRING  ? null : hourTimecardGrossDto.getVoucherNumber());
-				timecardHeaderDto.setTotalGross(hourTimecardGrossDto.getPayAmount());
 				timecardHeaderDto.setClientProductionJobNumberId(hourTimecardGrossDto.getClientProductionJobNumberId());
 				timecardHeaderDto.setResidentGeoCode(hourTimecardGrossDto.getGeoCode());
 				timecardHeaderDto.setOccupationId(hourTimecardDto.getHourTimecardGrossList().get(0).getContractUnionScheduleOccupationId());
@@ -285,7 +285,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardDay.setIsApplyGracePeriod2(0);
 						timecardDay.setIsApplyWrapPeriod(0);
 						timecardDay.setIsWork(0);
-						timecardDay.setIsOnProd(0); // check
+						timecardDay.setIsProduction(hourTimecardGross.getIsProduction()); // check
 						timecardDay.setIsIdle(0);
 						timecardDay.setIsTravel(0);
 						timecardDay.setTravelFromLeave(decimalValue);
@@ -312,7 +312,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardDay.setSagWetPay(decimalValue);
 						timecardDay.setSagNudePay(decimalValue);
 						timecardDay.setTravelToArrive(decimalValue);
-						
+						timecardDay.setDeleted(hourTimecardGross.getDeleted());
 						timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
 						
 						// Save/update Time card Gross details
@@ -354,7 +354,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setMultiplier(decimalValue);
 							timecardGrossDto.setIsPensionable(0);
 							timecardGrossDto.setIsFromCalculation(0);
-							timecardGrossDto.setIsOnProd(hourTimecardGross.getIsProduction());
+							timecardGrossDto.setIsProduction(hourTimecardGross.getIsProduction());
 							timecardGrossDto.setDayNumber(hourTimecardGross.getDay());
 							
 							BeanUtils.copyProperties(timecardGrossDto, timecardGross);

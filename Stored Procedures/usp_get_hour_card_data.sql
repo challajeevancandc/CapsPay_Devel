@@ -62,7 +62,7 @@ AS
                       pt.is_commissionable AS isCommissionable,
                       pt.is_feesable AS isFeesable,
                       tcd.g_work_zone AS workZone,
-                      tcd.g_is_on_prod AS isProduction,
+                      tcg.is_on_prod AS isProduction,
                       tcg.work_div AS homeDivision,
                       tcg.work_dept AS workDepartment,
                       tcg.update_count AS updateCount,

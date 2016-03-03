@@ -232,7 +232,7 @@ public class TimecardGross implements Serializable {
 	private Integer dayNumber;
 	
 	@Column(name = "Is_On_Prod")
-	private Integer isOnProd;
+	private Integer isProduction;
 	
 
 	public Long getTimecardGrossId() {
@@ -795,12 +795,11 @@ public class TimecardGross implements Serializable {
 		this.dayNumber = dayNumber;
 	}
 
-	public Integer getIsOnProd() {
-		return isOnProd;
+	public Integer getIsProduction() {
+		return isProduction;
 	}
 
-	public void setIsOnProd(Integer isOnProd) {
-		this.isOnProd = isOnProd;
+	public void setIsProduction(Integer isProduction) {
+		this.isProduction = isProduction;
 	}
-	
 }
