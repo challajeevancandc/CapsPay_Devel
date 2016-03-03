@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.timecard.CrewTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.service.timecard.CrewTimecardService;
 
@@ -108,6 +109,19 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		try {
 			timecardDetailDtos = this.crewTimecardService.getTimecardDetails(timecardHeaderId, isClientUser);
 			return timecardDetailDtos;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/crewTimecardController/getTimecardGrossList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<GrossDto> getTimecardGrossList(Long timecardHeaderId) throws Exception {
+		logger.info("CrewTimecardController -> getTimecardGrossList");
+		List<GrossDto> timecardGrossDtos = new ArrayList<GrossDto>();
+		try {
+			timecardGrossDtos = this.crewTimecardService.getTimecardGrossList(timecardHeaderId);
+			return timecardGrossDtos;
 		} catch (Exception e) {
 			throw e;
 		}
