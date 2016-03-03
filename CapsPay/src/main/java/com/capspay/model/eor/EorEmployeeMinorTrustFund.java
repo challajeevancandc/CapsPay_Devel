@@ -12,7 +12,7 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "eo_eor_employee_minor_trust_fund")
+@Table(name = "Eo_Eor_Employee_Minor_Trust_Fund")
 public class EorEmployeeMinorTrustFund implements Serializable {
 
 	private static final long serialVersionUID = -602372931018366355L;
@@ -90,7 +90,7 @@ public class EorEmployeeMinorTrustFund implements Serializable {
 	public void setVendorId(Integer vendorId) {
 		this.vendorId = vendorId;
 	}
-
+	
 	public Integer getVendor2Id() {
 		return vendor2Id;
 	}

@@ -28,20 +28,22 @@ public class EorEmployeeMinorTrustFundDto implements Serializable {
 	
 	//for read operation
 	
-	private String amVendorNumber;
+	private String vendorNumber;
 	private String vendorName;
 	private String vendorAddress;
 	private String vendorCity;
 	private String vendorState;
 	private String vendorZip;
 	private String vendorCountry;
+	private String vendor2Number;
 	private String vendor2Name;
 	private String vendor2Address;
 	private String vendor2City;
 	private String vendor2State;
 	private String vendor2Zip;
 	private String vendor2Country;
-	private String outstandingCredit;
+	private String outStandingCredit;
+	private String userId;
 	
 	public Integer getEorEmployeeMinorTrustFundId() {
 		return eorEmployeeMinorTrustFundId;
@@ -139,11 +141,11 @@ public class EorEmployeeMinorTrustFundDto implements Serializable {
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
-	public String getAmVendorNumber() {
-		return amVendorNumber;
+	public String getVendorNumber() {
+		return vendorNumber;
 	}
-	public void setAmVendorNumber(String amVendorNumber) {
-		this.amVendorNumber = amVendorNumber;
+	public void setVendorNumber(String vendorNumber) {
+		this.vendorNumber = vendorNumber;
 	}
 	public String getVendorName() {
 		return vendorName;
@@ -181,6 +183,12 @@ public class EorEmployeeMinorTrustFundDto implements Serializable {
 	public void setVendorCountry(String vendorCountry) {
 		this.vendorCountry = vendorCountry;
 	}
+	public String getVendor2Number() {
+		return vendor2Number;
+	}
+	public void setVendor2Number(String vendor2Number) {
+		this.vendor2Number = vendor2Number;
+	}
 	public String getVendor2Name() {
 		return vendor2Name;
 	}
@@ -217,11 +225,17 @@ public class EorEmployeeMinorTrustFundDto implements Serializable {
 	public void setVendor2Country(String vendor2Country) {
 		this.vendor2Country = vendor2Country;
 	}
-	public String getOutstandingCredit() {
-		return outstandingCredit;
+	public String getOutStandingCredit() {
+		return outStandingCredit;
 	}
-	public void setOutstandingCredit(String outstandingCredit) {
-		this.outstandingCredit = outstandingCredit;
+	public void setOutStandingCredit(String outStandingCredit) {
+		this.outStandingCredit = outStandingCredit;
 	}
-	
+	public String getUserId() {
+		return userId;
+	}
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
 }

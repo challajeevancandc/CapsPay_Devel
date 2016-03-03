@@ -437,14 +437,14 @@
 		          t1.update_count AS updateCount,
 		          t1.updated_on AS updateDatetime,
 		          t1.updated_by AS updateUser,
-		          COALESCE(t2.am_vendor_no, '') AS amVendorNo,
+		          COALESCE(t2.am_vendor_no, '') AS vendorNumber,
 		          COALESCE(t2.vendor_name, '') AS vendorName,
 		          COALESCE(t2.addr_line_1, '') AS vendorAddress,
 		          COALESCE(t2.city, '') AS vendorCity,
 		          COALESCE(t2.state, '') AS vendorState,
 		          COALESCE(t2.zip, '') AS vendorZip,
 		          COALESCE(t2.country, '') AS vendorCountry,
-		          COALESCE(pv2.am_vendor_no, '') AS amVendor2No,
+		          COALESCE(pv2.am_vendor_no, '') AS vendorNumber2,
 		          COALESCE(pv2.vendor_name, '') AS vendor2Name,
 		          COALESCE(pv2.addr_line_1, '') AS vendor2Address,
 		          COALESCE(pv2.city, '') AS vendor2City,
@@ -458,7 +458,7 @@
 		                                                               AND igp.is_finalized = 1
 		                                                               AND igp.is_deleted = 0
 		                    WHERE      eemtfc.eor_employee_minor_trust_fund_id = t1.eor_employee_minor_trust_fund_id
-		                               AND eemtfc.is_deleted = 0), 0) AS outstandingCredit
+		                               AND eemtfc.is_deleted = 0), 0) AS outStandingCredit
 		FROM      CapsPay.eo_eor_employee_minor_trust_fund t1
 		LEFT JOIN CapsPay.pr_vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id
 		LEFT JOIN CapsPay.pr_vendor pv2 ON pv2.pr_vendor_id = t1.pr_vendor2_id
