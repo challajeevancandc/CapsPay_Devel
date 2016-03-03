@@ -36,6 +36,14 @@ Ext.define('CapsPay.util.Validation', {
 			}(),
 			'passwordText' : 'New Password must contain atleast 1 Lowercase/Uppercase letter, 1 number and 1 special character',
 			
+			'number' : function() {
+				var re = /^[0-9]*$/;
+				return function(v) {
+					return re.test(v);
+				};
+			}(),
+			'numberAllowedText' : 'Allow only number',
+			
 			matchPassword: function(val, field) {
 	            if (field.initialPassField) {
 	                var pwd = field.up('form').down('#' + field.initialPassField);
