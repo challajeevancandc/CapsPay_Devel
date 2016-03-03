@@ -195,6 +195,8 @@
 		WHERE  eor_employee_id = #{eorEmployeeId}
     </update>
     
+    
+    
     <select id="getEorEmployeeClientByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeClientDto">
     	SELECT     t1.eor_employee_id AS eorEmployeeId,
 		           t1.employee_id AS employeeId,
@@ -217,6 +219,34 @@
 		  t2.client_name ASC;
     </select>
     
+        <select id="getW4StateComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.StateW4ComboDto">
+		SELECT DISTINCT
+		       t1.state AS abbreviation,
+		       '' AS state,
+		       t1.effective_date AS effectiveDate
+		       <!-- ,
+		       t1.effective_date AS date -->
+		FROM   CapsPay.eo_eor_employee_w4_state t1
+		WHERE  t1.is_deleted = 0
+		       AND t1.eor_employee_id = #{eorEmployeeId}
+		ORDER  BY
+		  t1.state ASC,
+		  t1.effective_date DESC; 
+    </select>
+     <select id="getW4StateList" parameterType="java.lang.String" resultType="com.capspay.dto.combo.StateW4ComboDto">
+
+		SELECT DISTINCT
+		       t1.stateabbrev AS abbreviation,
+		       '' AS state,
+		       '' AS effectiveDate
+		FROM   SymmetryTaxes.dbo.state_parms t1
+		WHERE <![CDATA[ t1.taxactivationdate <= GETDATE()
+		       AND t1.taxterminationdate >= GETDATE()]]>
+		       AND t1.stateabbrev NOT IN(${value}, 'FED')
+		       AND t1.internaluseonly = 0
+		ORDER  BY
+		  t1.stateabbrev; 
+  	</select>
     <select id="getEorEmployeeDeductionByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeDeductionDto">
     	SELECT    cl.client_name AS clientName,
 		          t1.eor_employee_deduction_id AS eorEmployeeDeductionId,
@@ -315,5 +345,51 @@
 		       updated_by = #{updateUser}
 		WHERE  eor_employee_id = #{eorEmployeeId}
     </update>
+    
+        <select id="getEorEmployeeMinorTrustFundListByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeMinorTrustFundDto">
+		SELECT    t1.eor_employee_minor_trust_fund_id AS eorEmployeeMinorTrustFundId,
+		          t1.eor_employee_id AS eorEmployeeId,
+		          t1.pr_vendor_id AS vendorId,
+		          t1.pr_vendor2_id AS vendor2Id,
+		          t1.state AS state,
+		          t1.effective_date AS effectiveDate,
+		          t1.expiry_date AS expiryDate,
+		          t1.account_number AS accountNumber,
+		          t1.withhold_percent AS withholdPercent,
+		          t1.minimum_contract AS minimumContract,
+		          t1.is_active AS isActive,
+		          t1.is_deleted AS deleted,
+		          t1.update_count AS updateCount,
+		          t1.updated_on AS updateDatetime,
+		          t1.updated_by AS updateUser,
+		          COALESCE(t2.am_vendor_no, '') AS amVendorNo,
+		          COALESCE(t2.vendor_name, '') AS vendorName,
+		          COALESCE(t2.addr_line_1, '') AS vendorAddress,
+		          COALESCE(t2.city, '') AS vendorCity,
+		          COALESCE(t2.state, '') AS vendorState,
+		          COALESCE(t2.zip, '') AS vendorZip,
+		          COALESCE(t2.country, '') AS vendorCountry,
+		          COALESCE(pv2.am_vendor_no, '') AS amVendor2No,
+		          COALESCE(pv2.vendor_name, '') AS vendor2Name,
+		          COALESCE(pv2.addr_line_1, '') AS vendor2Address,
+		          COALESCE(pv2.city, '') AS vendor2City,
+		          COALESCE(pv2.state, '') AS vendor2State,
+		          COALESCE(pv2.zip, '') AS vendor2Zip,
+		          COALESCE(pv2.country, '') AS vendor2Country,
+		          t3.user_id AS userId,
+		          COALESCE((SELECT     SUM(eemtfc.amount)
+		                    FROM       CapsPay.eo_eor_employee_minor_trust_fund_credit eemtfc
+		                    INNER JOIN CapsPay.pr_invoice_group igp ON eemtfc.invoice_group_id = igp.invoice_group_id
+		                                                               AND igp.is_finalized = 1
+		                                                               AND igp.is_deleted = 0
+		                    WHERE      eemtfc.eor_employee_minor_trust_fund_id = t1.eor_employee_minor_trust_fund_id
+		                               AND eemtfc.is_deleted = 0), 0) AS outstandingCredit
+		FROM      CapsPay.eo_eor_employee_minor_trust_fund t1
+		LEFT JOIN CapsPay.pr_vendor t2 ON t2.pr_vendor_id = t1.pr_vendor_id
+		LEFT JOIN CapsPay.pr_vendor pv2 ON pv2.pr_vendor_id = t1.pr_vendor2_id
+		LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		WHERE     t1.is_deleted = 0
+		          AND t1.eor_employee_id = 1           
+    </select>
 </mapper>
 

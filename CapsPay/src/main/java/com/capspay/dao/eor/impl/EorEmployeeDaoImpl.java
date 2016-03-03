@@ -1,5 +1,6 @@
 package com.capspay.dao.eor.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,12 +15,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeData;
@@ -27,6 +30,7 @@ import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
+import com.capspay.model.eor.EorEmployeeMinorTrustFund;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
 import com.capspay.model.eor.EorEmployeeW4Federal;
 /**
@@ -84,6 +88,45 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDataDetails", params);
 	}
 	
+	@Override
+	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getW4StateList");
+		List<StateW4ComboDto> rowList = new ArrayList<StateW4ComboDto>();
+		List<String> added = new ArrayList<String>();
+		List<StateW4ComboDto> rsltList = sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateComboList", eorEmployeeId);
+		for(StateW4ComboDto row : rsltList){
+			if(added.contains(row.getAbbreviation())){
+				continue;
+			}
+			rowList.add(row);
+			added.add(row.getAbbreviation());
+		}
+		if(rowList.size()>0){
+			//Add in a separator
+			StateW4ComboDto row = new StateW4ComboDto();
+			row.setAbbreviation("---");
+			row.setEffectiveDate("---");
+			row.setState("    ---");
+			rowList.add(row);
+		}
+	//Remove any states already owned by the employee.
+	String except = "";
+	
+	
+	for(String state : added){
+		except += ",'"+state+"'";
+	}
+	if(except.isEmpty()){
+		except = "''";
+	}
+	else{
+		except = except.substring(1);
+	}
+	List<StateW4ComboDto> resultList = sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateList", except);
+	rowList.addAll(resultList);
+	return rowList;
+	}
+
 	@Override
 	public List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeClientRehireList");
@@ -254,7 +297,19 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("updateUser", updateUser);
 		sessionTemplate.selectOne("eorEmployeeSqlMap.updateEorEmployeeDirectDepositFlag", params);
 	}
+
+	@Override
+	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeMinorTrustFundListByEorEmployeeId");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDirectDepositListByEorEmployeeId", eorEmployeeId);
+	}
 	
+	@Override
+	public EorEmployeeMinorTrustFund saveOrUpdateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFund eorEmployeeMinorTrustFund) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeMinorTrustFund");
+		eorEmployeeMinorTrustFund = entityManager.merge(eorEmployeeMinorTrustFund);
+		return eorEmployeeMinorTrustFund;
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

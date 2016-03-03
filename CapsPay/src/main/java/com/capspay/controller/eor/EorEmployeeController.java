@@ -13,12 +13,14 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.utils.ResponseList;
@@ -106,6 +108,17 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/eorEmployeeController/getW4StateComboList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getW4StateList");
+		try {
+			List<StateW4ComboDto> stateW4ComboDto = eorEmployeeService.getW4StateComboList(eorEmployeeId);
+			return stateW4ComboDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 	/**
 	 * For adding/Updating/Deleting(means just update deleted column)
 	 * eo_eor_employee(Eor employee) table data
@@ -183,6 +196,29 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeMinorTrustFundListByEorEmployeeId", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeMinorTrustFundListByEorEmployeeId");
+		try {
+			List<EorEmployeeMinorTrustFundDto> eorEmployeeMinorTrustFundList = eorEmployeeService.getEorEmployeeMinorTrustFundListByEorEmployeeId(eorEmployeeId);
+			return eorEmployeeMinorTrustFundList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeMinorTrustFund", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(@RequestBody EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeMinorTrustFund");
+			eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
+			return eorEmployeeMinorTrustFundDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 	public void setEorEmployeeService(EorEmployeeService eorEmployeeService) {
 		this.eorEmployeeService = eorEmployeeService;
 	}
