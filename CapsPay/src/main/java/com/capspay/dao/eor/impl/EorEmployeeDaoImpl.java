@@ -22,12 +22,15 @@ import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
+import com.capspay.model.eor.EorEmployeeGarnishment;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeeMinorTrustFund;
@@ -88,45 +91,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDataDetails", params);
 	}
 	
-	@Override
-	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) {
-		logger.info("EorEmployeeDaoImpl -> getW4StateList");
-		List<StateW4ComboDto> rowList = new ArrayList<StateW4ComboDto>();
-		List<String> added = new ArrayList<String>();
-		List<StateW4ComboDto> rsltList = sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateComboList", eorEmployeeId);
-		for(StateW4ComboDto row : rsltList){
-			if(added.contains(row.getAbbreviation())){
-				continue;
-			}
-			rowList.add(row);
-			added.add(row.getAbbreviation());
-		}
-		if(rowList.size()>0){
-			//Add in a separator
-			StateW4ComboDto row = new StateW4ComboDto();
-			row.setAbbreviation("---");
-			row.setEffectiveDate("---");
-			row.setState("    ---");
-			rowList.add(row);
-		}
-	//Remove any states already owned by the employee.
-	String except = "";
-	
-	
-	for(String state : added){
-		except += ",'"+state+"'";
-	}
-	if(except.isEmpty()){
-		except = "''";
-	}
-	else{
-		except = except.substring(1);
-	}
-	List<StateW4ComboDto> resultList = sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateList", except);
-	rowList.addAll(resultList);
-	return rowList;
-	}
-
 	@Override
 	public List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeClientRehireList");
@@ -305,11 +269,68 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
+	public List<GarnishmentTypeDto> getGarnishmentTypeCombo() {
+		logger.info("EorEmployeeDaoImpl -> getGarnishmentTypeCombo");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getGarnishmentTypeCombo");
+	}
+	
+	@Override
+	public List<EorEmployeeGarnishmentDto> getEorEmployeeGarnishmentListByEorEmployeeId(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeGarnishmentListByEorEmployeeId");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeGarnishmentListByEorEmployeeId", eorEmployeeId);
+	}
+	
+	@Override
+	public EorEmployeeGarnishment saveOrUpdateEorEmployeeGarnishment(EorEmployeeGarnishment eorEmployeeGarnishment) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeGarnishment");
+		eorEmployeeGarnishment = entityManager.merge(eorEmployeeGarnishment);
+		return eorEmployeeGarnishment;
+	}
+	
+	@Override
+	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getW4StateList");
+		List<StateW4ComboDto> rowList = new ArrayList<StateW4ComboDto>();
+		List<String> added = new ArrayList<String>();
+		List<StateW4ComboDto> rsltList = sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateComboList", eorEmployeeId);
+		for (StateW4ComboDto row : rsltList) {
+			if (added.contains(row.getAbbreviation())) {
+				continue;
+			}
+			rowList.add(row);
+			added.add(row.getAbbreviation());
+		}
+		if (rowList.size() > 0) {
+			// Add in a separator
+			StateW4ComboDto row = new StateW4ComboDto();
+			row.setAbbreviation("---");
+			row.setEffectiveDate("---");
+			row.setState("    ---");
+			rowList.add(row);
+		}
+		// Remove any states already owned by the employee.
+		String except = "";
+
+		for (String state : added) {
+			except += ",'" + state + "'";
+		}
+		if (except.isEmpty()) {
+			except = "''";
+		} else {
+			except = except.substring(1);
+		}
+		List<StateW4ComboDto> resultList = sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateList", except);
+		rowList.addAll(resultList);
+		return rowList;
+	}
+	
+	@Override
 	public EorEmployeeMinorTrustFund saveOrUpdateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFund eorEmployeeMinorTrustFund) {
 		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeMinorTrustFund");
 		eorEmployeeMinorTrustFund = entityManager.merge(eorEmployeeMinorTrustFund);
 		return eorEmployeeMinorTrustFund;
 	}
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

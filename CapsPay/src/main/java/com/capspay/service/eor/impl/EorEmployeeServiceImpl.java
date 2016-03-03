@@ -21,12 +21,15 @@ import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
+import com.capspay.model.eor.EorEmployeeGarnishment;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeeMinorTrustFund;
@@ -124,16 +127,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 	
-	@Override
-	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
-		logger.info("EorEmployeeServiceImpl -> getW4StateList");
-		try {
-			return eorEmployeeDao.getW4StateComboList(eorEmployeeId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
 	@Override
 	public EorEmployeeDataDto saveOrUpdateEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeData");
@@ -537,6 +530,81 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
+	public List<GarnishmentTypeDto> getGarnishmentTypeCombo() throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getGarnishmentTypeCombo");
+		try {
+			return this.eorEmployeeDao.getGarnishmentTypeCombo();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<EorEmployeeGarnishmentDto> getEorEmployeeGarnishmentListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeGarnishmentListByEorEmployeeId");
+		try {
+			return this.eorEmployeeDao.getEorEmployeeGarnishmentListByEorEmployeeId(eorEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public EorEmployeeGarnishmentDto saveOrUpdateEorEmployeeGarnishment(EorEmployeeGarnishmentDto eorEmployeeGarnishmentDto) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeDirectDeposit");
+		try {
+			EorEmployeeGarnishment eorEmployeeGarnishment = new EorEmployeeGarnishment();
+			// check for Concurrency Control
+			if (eorEmployeeGarnishmentDto.getEorEmployeeGarnishmentId() != null && eorEmployeeGarnishmentDto.getEorEmployeeGarnishmentId() > 0) {
+				eorEmployeeGarnishment = getEntityById(EorEmployeeGarnishment.class, eorEmployeeGarnishmentDto.getEorEmployeeGarnishmentId());
+				checkConcurrencyControl(eorEmployeeGarnishment.getUpdateCount(), eorEmployeeGarnishmentDto.getUpdateCount());
+			}
+			if (eorEmployeeGarnishmentDto.getEffectiveDate() == ApplicationConstants.EMPTY_STRING) {
+				eorEmployeeGarnishmentDto.setEffectiveDate(null);
+			}
+			if (eorEmployeeGarnishmentDto.getExpiryDate() == ApplicationConstants.EMPTY_STRING) {
+				eorEmployeeGarnishmentDto.setExpiryDate(null);
+			}
+			if (eorEmployeeGarnishmentDto.getReceived668D() == ApplicationConstants.EMPTY_STRING) {
+				eorEmployeeGarnishment.setReceived668D(null);
+			}
+			if (eorEmployeeGarnishmentDto.getVendorId() == null || eorEmployeeGarnishmentDto.getVendorId() == 0) {
+				eorEmployeeGarnishmentDto.setVendorId(null);
+			}
+			BeanUtils.copyProperties(eorEmployeeGarnishmentDto, eorEmployeeGarnishment);
+			if (eorEmployeeGarnishment.getEorEmployeeGarnishmentId() == null || eorEmployeeGarnishment.getEorEmployeeGarnishmentId() <= 0) {
+				eorEmployeeGarnishment.setEorEmployeeGarnishmentId(null);
+				eorEmployeeGarnishment.setUpdateCount(0);
+				eorEmployeeGarnishment.setDeleted(0);
+				eorEmployeeGarnishment.setCreateDatetime(new Date());
+			} else {
+				eorEmployeeGarnishment.setUpdateCount(eorEmployeeGarnishmentDto.getUpdateCount() + 1);
+			}
+			
+			eorEmployeeGarnishment.setUpdateDatetime(new Date());
+			eorEmployeeGarnishment = this.eorEmployeeDao.saveOrUpdateEorEmployeeGarnishment(eorEmployeeGarnishment);
+			BeanUtils.copyProperties(eorEmployeeGarnishment, eorEmployeeGarnishmentDto);
+			return eorEmployeeGarnishmentDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getW4StateList");
+		try {
+			return eorEmployeeDao.getW4StateComboList(eorEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
 	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeMinorTrustFundListByEorEmployeeId");
 		try {
@@ -577,7 +645,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
-    public void setEorEmployeeDao(EorEmployeeDao eorEmployeeDao) {
+
+	public void setEorEmployeeDao(EorEmployeeDao eorEmployeeDao) {
 		this.eorEmployeeDao = eorEmployeeDao;
 	}
 

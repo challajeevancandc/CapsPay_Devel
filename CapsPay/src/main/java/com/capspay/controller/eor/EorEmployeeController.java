@@ -20,8 +20,10 @@ import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.utils.ResponseList;
 
@@ -108,17 +110,6 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/eorEmployeeController/getW4StateComboList", method = RequestMethod.GET)
-	@ResponseBody
-	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
-		logger.info("EorEmployeeController -> getW4StateList");
-		try {
-			List<StateW4ComboDto> stateW4ComboDto = eorEmployeeService.getW4StateComboList(eorEmployeeId);
-			return stateW4ComboDto;
-		} catch (Exception e) {
-			throw e;
-		}
-	}
 	/**
 	 * For adding/Updating/Deleting(means just update deleted column)
 	 * eo_eor_employee(Eor employee) table data
@@ -196,6 +187,54 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/eorEmployeeController/getGarnishmentTypeCombo", method = RequestMethod.GET)
+	@ResponseBody
+	public List<GarnishmentTypeDto> getGarnishmentTypeCombo() throws Exception {
+		logger.info("EorEmployeeController -> getGarnishmentTypeCombo");
+		try {
+			List<GarnishmentTypeDto> garnishmentTypeDto = eorEmployeeService.getGarnishmentTypeCombo();
+			return garnishmentTypeDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeGarnishmentListByEorEmployeeId", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeGarnishmentDto> getEorEmployeeGarnishmentListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeGarnishmentListByEorEmployeeId");
+		try {
+			List<EorEmployeeGarnishmentDto> eorEmployeeGarnishmentList = eorEmployeeService.getEorEmployeeGarnishmentListByEorEmployeeId(eorEmployeeId);
+			return eorEmployeeGarnishmentList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeGarnishment", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	EorEmployeeGarnishmentDto saveOrUpdateEorEmployeeGarnishment(@RequestBody EorEmployeeGarnishmentDto eorEmployeeGarnishmentDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeGarnishment");
+			eorEmployeeGarnishmentDto = this.eorEmployeeService.saveOrUpdateEorEmployeeGarnishment(eorEmployeeGarnishmentDto);
+			return eorEmployeeGarnishmentDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "/eorEmployeeController/getW4StateComboList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getW4StateList");
+		try {
+			List<StateW4ComboDto> stateW4ComboDto = eorEmployeeService.getW4StateComboList(eorEmployeeId);
+			return stateW4ComboDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeMinorTrustFundListByEorEmployeeId", method = RequestMethod.GET)
 	@ResponseBody
 	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
@@ -219,6 +258,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+
 	public void setEorEmployeeService(EorEmployeeService eorEmployeeService) {
 		this.eorEmployeeService = eorEmployeeService;
 	}

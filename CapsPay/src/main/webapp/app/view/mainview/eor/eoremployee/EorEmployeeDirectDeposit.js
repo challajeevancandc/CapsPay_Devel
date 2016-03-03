@@ -215,8 +215,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 						displayField : 'accTypeDesc',
 						queryMode : 'local',
 						forceSelection : true,
-						anchor : '30%',
-						maxWidth : 300,
+//						anchor : '25%',
+						maxWidth : 220,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{accountTypeList}'
@@ -225,8 +225,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Prenote Status',
-						anchor : '30%',
-						maxWidth : 300,
+//						anchor : '25%',
+						maxWidth : 220,
 						margin : '5 0 0 10',
 						name : 'preNoteStatus'
 					} ]
