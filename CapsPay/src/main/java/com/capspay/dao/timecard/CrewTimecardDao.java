@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 
@@ -31,5 +32,7 @@ public interface CrewTimecardDao {
 	public List<BatchDefaultDto> getBatchDefaultListForVenueClient(Long batchId, Integer occupationId);
 
 	public List<TimecardDetailDto> getTimecardDetails(Long timecardHeaderId, Integer isClientUser);
+
+	public List<GrossDto> getTimecardGrossList(Long timecardHeaderId);
 	
 }

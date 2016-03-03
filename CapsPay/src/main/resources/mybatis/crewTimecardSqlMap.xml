@@ -712,6 +712,51 @@
 
      </select>
      
-
+	<select id="getTimecardGrossList"  parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.GrossDto">
+     
+		SELECT  t1.timecard_gross_id AS timecardGrossId ,
+		        t1.timecard_header_id AS timecardHeaderId ,
+		        t1.timecard_day_id AS timecardDayId ,
+		        t1.g_is_force AS isForce ,
+		        t1.G_Mp1Units AS mp1Units ,
+		        t1.G_Mp2Units AS mp2Units ,
+		        t1.is_actual_work AS isActualWork ,
+		        t1.is_billable AS isBillable ,
+		        t1.is_compable AS isCompable ,
+		        t1.G_Calc_Pay_Rate AS calcPayRate ,
+		        t1.G_Gross AS gross ,
+		        t1.G_Hours AS hours ,
+		        t1.G_Mult AS multiplier ,
+		        t1.is_holidayable AS isHoliday ,
+		        t1.Pay_Type_Code AS payTypeCode ,
+		        t1.is_pensionable AS isPensionable ,
+		        t1.is_taxable AS isTaxable ,
+		        t1.is_vacationable AS isVacation ,
+		        t1.G_Pension_Hours AS pensionHours ,
+		        COALESCE(t1.schedule_occupation_id, '0') AS contractUnionScheduleOccupationId ,
+		        COALESCE(t1.Tk1_Val, '') AS tk1Value ,
+		        COALESCE(t1.Tk2_Val, '') AS tk2Value ,
+		        COALESCE(t1.Tk3_Val, '') AS tk3Value ,
+		        COALESCE(t1.Tk4_Val, '') AS tk4Value ,
+		        COALESCE(t1.Tk5_Val, '') AS tk5Value ,
+		        COALESCE(t1.Tk6_Val, '') AS tk6Value ,
+		        COALESCE(t1.Tk7_Val, '') AS tk7Value ,
+		        COALESCE(t1.Tk8_Val, '') AS tk8Value ,
+		        COALESCE(t1.Tk9_Val, '') AS tk9Value ,
+		        COALESCE(t1.Tk10_Val, '') AS tk10Value ,
+		        t1.is_deleted AS deleted ,
+		        t1.Update_Count AS updateCount ,
+		        t1.updated_by AS updateUser
+		          --,ISNULL(t1.is_split, 0) as isSplit
+		FROM    CapsPay.Tc_Timecard_Gross t1
+		        INNER JOIN CapsPay.Tc_Timecard_Day t2 ON t1.timecard_day_id = t2.Timecard_Day_Id AND t2.Is_Deleted = 0
+		WHERE   t1.timecard_header_id = #{timecardHeaderId}
+		        AND t1.is_deleted = 0
+		ORDER BY t2.g_grid_index ,
+		        t1.g_mult ,
+		        t1.is_actual_work DESC ,
+		        t1.g_calc_pay_rate;
+    
+    </select>
     
     </mapper>

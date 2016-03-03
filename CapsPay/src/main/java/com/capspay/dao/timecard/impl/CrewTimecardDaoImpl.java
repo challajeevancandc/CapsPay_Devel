@@ -18,6 +18,7 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 
@@ -124,6 +125,12 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("isClientUser", isClientUser);
 		return sessionTemplate.selectList("crewTimecardSqlMap.getTimecardDetails", params);
+	}
+	
+	@Override
+	public List<GrossDto> getTimecardGrossList(Long timecardHeaderId) {
+		logger.info("CrewTimecardDaoImpl -> getTimecardGrossList");
+		return sessionTemplate.selectList("crewTimecardSqlMap.getTimecardGrossList", timecardHeaderId);
 	}
 	
 	@Override
