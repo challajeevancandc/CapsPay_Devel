@@ -185,7 +185,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						allowBlank : false,
 						name : 'state',
 						listeners : {
-							select : 'onMinorTrustFundComboSelect',
+							select : 'onMinorTrustFundComboSelect'
 						}
 					}, {
 						xtype : 'displayfield',

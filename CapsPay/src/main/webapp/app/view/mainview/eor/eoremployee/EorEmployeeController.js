@@ -2143,7 +2143,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				}
 			}
 		});
-	},
+	}
  	
 	/*Trust Fund ends*/
 });

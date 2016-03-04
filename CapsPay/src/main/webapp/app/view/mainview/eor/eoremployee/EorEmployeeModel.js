@@ -814,7 +814,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 					rootProperty : ''
 				}
 			}
-		},
+		}
 		/* TrustFund store  ends*/
 
 	/* declaration end */
