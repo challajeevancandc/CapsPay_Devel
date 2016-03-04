@@ -18,6 +18,7 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
+import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
@@ -27,6 +28,7 @@ import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
+import com.capspay.model.eor.EorEmployeeCorporation;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
@@ -330,7 +332,24 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		eorEmployeeMinorTrustFund = entityManager.merge(eorEmployeeMinorTrustFund);
 		return eorEmployeeMinorTrustFund;
 	}
-
+	
+	@Override
+	public List<EorEmployeeCorporationDto> getEorEmployeeCorpById(Integer eorEmployeeCorporationId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeCorpById");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeCorpById", eorEmployeeCorporationId);
+	}
+	@Override
+	public List<EorEmployeeCorporationDto> getEorEmployeeCorporationListByFedId(Integer fedId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeCorporationListByFedId");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeCorporationListByFedId", fedId);
+	}
+	
+	@Override
+	public EorEmployeeCorporation saveOrUpdateEorEmployeeCorporation(EorEmployeeCorporation eorEmployeeCorporation) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeCorporation");
+		eorEmployeeCorporation = entityManager.merge(eorEmployeeCorporation);
+		return eorEmployeeCorporation;
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

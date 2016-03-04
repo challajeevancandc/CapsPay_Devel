@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
+import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
@@ -55,4 +56,13 @@ public interface EorEmployeeService {
 	List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) throws Exception;
 	
 	EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto) throws Exception;
+	
+	List<EorEmployeeCorporationDto> getEorEmployeeCorpById(Integer eorEmployeeCorporationId) throws Exception;
+	
+	List<EorEmployeeCorporationDto> getEorEmployeeCorporationListByFedId(Integer fedId) throws Exception;
+	
+	EorEmployeeCorporationDto saveOrUpdateEorEmployeeCorporation(EorEmployeeCorporationDto eorEmployeeCorporationDto) throws Exception;
+	
+	
+	
 }
