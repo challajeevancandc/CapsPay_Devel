@@ -25,6 +25,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		},
 		type : 'int'
 	}, {
+		name : 'locationCode',
+		type : 'string'
+	}, {
 		name : 'projectLocationId',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : value;
@@ -48,6 +51,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 			return (value == null || value == 0) ? "" : value;
 		},
 		type : 'int'
+	}, {
+		name : 'jobTitle',
+		type : 'string'
 	}, {
 		name : 'gridDate',
 		type : 'string'
@@ -77,8 +83,14 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 	{
 		name : 'workStatus',
 		type : 'string'
-	},{
+	}, {
+		name : 'workStatusDescription',
+		type : 'string'
+	}, {
 		name : 'workZone',
+		type : 'string'
+	}, {
+		name : 'workZoneDescription',
 		type : 'string'
 	}, {
 		name : 'payRate',
@@ -87,7 +99,25 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		},
 		type : 'float'
 	}, {
+		name : 'scaleOtRate',
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+		},
+		type : 'float'
+	}, {
 		name : 'hourlyPayRate',
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+		},
+		type : 'float'
+	}, {
+		name : 'hourlyScaleRate',
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+		},
+		type : 'float'
+	},{
+		name : 'hourlyOtRate',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		},
@@ -112,6 +142,18 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'int'
 	}, {
 		name : 'isWaiveMp2',
+		convert : function(value) {
+			return (value == null || value == 0) ? false : true;
+		},
+		type : 'int'
+	},{
+		name : 'isWaiveNp',
+		convert : function(value) {
+			return (value == null || value == 0) ? false : true;
+		},
+		type : 'int'
+	}, {
+		name : 'isWaive150',
 		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
 		},
