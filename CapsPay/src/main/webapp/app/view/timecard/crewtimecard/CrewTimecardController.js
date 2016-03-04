@@ -1315,7 +1315,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					    var storeObject = Helper.getStoreObject('crewTimecardController/getCrewTimecardHeaderDetail', 'CapsPay.model.timecard.CrewTimecard', {'timecardHeaderId' : timecardHeaderId, 'timecardType' : timecardType}, false);
                         storeObject.load(function(records, operation, success) {
                                 if(success) {
-                               	 Ext.MessageBox.hide();
+                               	
                                     var crewTimecardDetail = Ext.decode(operation._response.responseText);
                                     if(crewTimecardDetail != undefined) {
                                     	me.crewTimecardData = crewTimecardDetail;
@@ -1367,6 +1367,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					},
 					
 					loadHeaderDetail : function(crewTimecardData) {
+						Ext.MessageBox.hide();
 						var me = this;
 						var  timecardHeaderRecord = Ext.create('Ext.data.Model');
 						Ext.apply(timecardHeaderRecord.data, crewTimecardData);
