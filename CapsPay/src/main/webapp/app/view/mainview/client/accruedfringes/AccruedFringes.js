@@ -165,6 +165,7 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 		}, {
 			text : 'Amount',
 			dataIndex : 'fringeAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			flex : 1,
 			minWidth : 100
 		} ],
