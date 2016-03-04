@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Cost Group Id',
 		hidden : true,
+		reference : 'txtCostGroupId',
 		name : 'costGroupId',
 		anchor : '70%'
 	}, {

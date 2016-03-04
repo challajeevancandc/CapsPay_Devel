@@ -3,13 +3,13 @@ package com.capspay.service.setup.impl;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.CostGroupDao;
 import com.capspay.dto.combo.CostGroupComboDto;
@@ -80,7 +80,6 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 	@Override
 	public CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto) throws Exception {
 		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
-		Integer oldCostGroupId = costGroupDto.getCostGroupId();
 		try {
 			CostGroup costGroup = new CostGroup();
 			//Concurrency control
@@ -91,14 +90,10 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			BeanUtils.copyProperties(costGroupDto, costGroup);
 			
 			//Save/Update/Delete CostGroup
-			if (costGroupDto.isCopyCostGroup() || costGroup.getCostGroupId() == null || costGroup.getCostGroupId() <= 0) {
+			if (costGroupDto.getIsCopyCostGroup() == 0 || costGroup.getCostGroupId() == null || costGroup.getCostGroupId() <= 0) {
 				costGroup.setCostGroupId(null);
 				costGroup.setUpdateCount(0);
-				// If copy 
-				if (costGroupDto.isCopyCostGroup()) {
-					costGroup.setDescription(costGroupDto.getDescription()	+ ApplicationConstants.COPY);
-					costGroup.setCostGroup(costGroupDto.getCostGroup()+ ApplicationConstants.COPY);
-				}
+				
 			} else {
 				costGroup.setUpdateCount(costGroupDto.getUpdateCount() + 1);
 			}
@@ -106,8 +101,8 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			costGroup = this.costGroupDao.saveOrUpdateCostGroup(costGroup);
 			
 			//Copy COst Group 
-			if (costGroupDto.isCopyCostGroup()) {
-				this.costGroupDao.copyCostGroup(costGroup.getCostGroupId(), oldCostGroupId, costGroup.getUpdateUser());
+			if (costGroupDto.getIsCopyCostGroup() == 1) {
+				this.costGroupDao.copyCostGroup(costGroupDto.getOldCostGroupId(), costGroup.getCostGroupId(), costGroupDto.getUpdateUser());
 			}
 
 			BeanUtils.copyProperties(costGroup, costGroupDto);
