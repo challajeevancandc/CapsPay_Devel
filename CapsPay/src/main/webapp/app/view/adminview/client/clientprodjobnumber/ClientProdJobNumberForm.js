@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 		maxWidth:500,
 		maxLength:'60',
 		allowBlank:false,
-		name:'description'
+		name:'productionJobNumberDescription'
 	},
 	{
 		xtype : 'container',

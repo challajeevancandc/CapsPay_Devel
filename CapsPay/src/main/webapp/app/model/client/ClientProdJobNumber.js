@@ -21,7 +21,7 @@ Ext.define('CapsPay.model.client.ClientProdJobNumber', {
 				type : 'string'
 			},
 			{
-				name : 'description',
+				name : 'productionJobNumberDescription',
 				type : 'string'
 			},
 			{
