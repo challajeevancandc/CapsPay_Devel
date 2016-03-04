@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 
@@ -22,4 +23,6 @@ public interface SubmitReportService {
 	Map<String, String> buildReport(LinkedHashMap<String, String> params);
 
 	File displayReport(int auditReportId, int userId, HttpServletResponse response);
+
+	PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit);
 }

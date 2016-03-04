@@ -170,6 +170,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 
 	@Override
 	public ReportAudit insertReportAuditRow(ReportAudit auditRow) {
+		logger.info("SubmitReportDaoImpl -> insertReportAuditRow");
 		try {
 			Integer auditRowId = (Integer) sessionTemplate.selectOne("reportAuditSqlMap.getAuditRowIdByName", auditRow);
 			if (auditRowId != null && auditRowId != 0) {
@@ -196,6 +197,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 
 	@Override
 	public ReportAudit updateReportAuditRow(ReportAudit auditRow) {
+		logger.info("SubmitReportDaoImpl -> updateReportAuditRow");
 		try {
 
 			auditRow = entityManager.merge(auditRow);
@@ -220,6 +222,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 
 	@Override
 	public ReportAudit getAuditRowById(int auditReportId) {
+		logger.info("SubmitReportDaoImpl -> getAuditRowById");
 		ReportAudit auditRow = null;
 		try {
 			List<Object> selectList = sessionTemplate.selectList("reportAuditSqlMap.getAuditRowById", auditReportId);
@@ -231,6 +234,18 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 			ex.printStackTrace();
 		}
 		return auditRow;
+	}
+
+	@Override
+	public void removeAuditRowById(Map<String, String> deleteParams) {
+		logger.info("SubmitReportDaoImpl -> getAuditRowById");
+		try {
+			sessionTemplate.update("reportAuditSqlMap.deleteRowById", deleteParams);
+		} catch (Exception ex) {
+			logger.info(ex.getLocalizedMessage());
+			ex.printStackTrace();
+		}
+
 	}
 
 }

@@ -53,6 +53,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	
 	private String errorMessage;
 	
+	private String exportDirectory;
+	
 	public Integer getOfficeId() {
 		return officeId;
 	}
@@ -363,6 +365,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setStatus(String status) {
 		this.status = status;
+	}
+
+	public String getExportDirectory() {
+		return exportDirectory;
+	}
+
+	public void setExportDirectory(String exportDirectory) {
+		this.exportDirectory = exportDirectory;
 	}
 
 }
