@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
+import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
@@ -14,6 +15,7 @@ import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
+import com.capspay.model.eor.EorEmployeeCorporation;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
@@ -89,4 +91,10 @@ public interface EorEmployeeDao {
 	List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId);
 	
 	EorEmployeeMinorTrustFund saveOrUpdateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFund eorEmployeeMinorTrustFund);
+	
+	List<EorEmployeeCorporationDto> getEorEmployeeCorpById(Integer eorEmployeeCorporationId);
+	
+	List<EorEmployeeCorporationDto> getEorEmployeeCorporationListByFedId(Integer eorEmployeeId);
+	
+	EorEmployeeCorporation saveOrUpdateEorEmployeeCorporation(EorEmployeeCorporation eorEmployeeCorporation);
 }

@@ -466,6 +466,53 @@
 		WHERE     t1.is_deleted = 0
 		          AND t1.eor_employee_id = #{eorEmployeeId}           
     </select>
+    <select id="getEorEmployeeCorporationListByFedId" parameterType="java.lang.String" resultType="com.capspay.dto.eor.EorEmployeeCorporationDto">
+
+	SELECT    t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
+	          t1.eor_id AS eorId,
+	          t1.corp_name AS corpName,
+	          t1.fed_id AS fedId,
+	          t1.is_active AS isAcive,
+	          t1.addr_line_1 AS address1,
+	          t1.addr_line_2 AS address2,
+	          t1.city AS city,
+	          t1.state AS state,
+	          t1.country AS country,
+	          t1.zip AS zip,
+	          t1.is_deleted AS deleted,
+	          t1.update_count AS updateCount,
+	          t1.updated_on AS updateDatetime,
+	          t1.updated_by AS updateUser,
+	          t3.user_id AS userId
+	FROM      CapsPay.eo_eor_loan_out_corp t1
+	LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+	WHERE     t1.is_deleted = 0
+	          AND t1.fed_id = #{fedId} 
+  	</select>
+  	
+  	<select id="getEorEmployeeCorpById" parameterType="java.lang.String" resultType="com.capspay.dto.combo.StateW4ComboDto">
+	SELECT    t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
+	          t1.eor_id AS eorId,
+	          t1.corp_name AS corpName,
+	          t1.fed_id AS fedId,
+	          t1.is_active AS isActive,
+	          t1.addr_line_1 AS address1,
+	          t1.addr_line_2 AS address2,
+	          t1.city AS city,
+	          t1.state AS state,
+	          t1.country AS country,
+	          t1.zip AS zip,
+	          t1.is_deleted AS deleted,
+	          t1.update_count AS updateCount,
+	          t1.updated_on AS updateDatetime,
+	          t1.updated_by AS updateUser,
+	          t3.user_id AS userId
+	FROM      CapsPay.eo_eor_loan_out_corp t1
+	LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+	WHERE     t1.is_deleted = 0
+	          AND t1.eor_loan_out_corp_id = #{eorEmployeeCorporationId}
+
+  	</select>
     
 </mapper>
 

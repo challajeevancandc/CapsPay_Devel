@@ -16,6 +16,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
+import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
@@ -254,6 +255,42 @@ public class EorEmployeeController extends ErrorHandlingController {
 			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeMinorTrustFund");
 			eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 			return eorEmployeeMinorTrustFundDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorpById", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeCorporationDto> getEorEmployeeCorpById(Integer eorEmployeeCorporationId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeCorpById");
+		try {
+			List<EorEmployeeCorporationDto> eorEmployeeCorporationList = eorEmployeeService.getEorEmployeeCorpById(eorEmployeeCorporationId);
+			return eorEmployeeCorporationList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorporationListByFedId", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeCorporationDto> getEorEmployeeCorporationListByFedId(Integer fedId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeCorporationListByFedId");
+		try {
+			List<EorEmployeeCorporationDto> eorEmployeeCorporationList = eorEmployeeService.getEorEmployeeCorpById(fedId);
+			return eorEmployeeCorporationList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeCorporation", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	EorEmployeeCorporationDto saveOrUpdateEorEmployeeCorporation(@RequestBody EorEmployeeCorporationDto eorEmployeeCorporationDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeCorporation");
+			eorEmployeeCorporationDto = this.eorEmployeeService.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporationDto);
+			return eorEmployeeCorporationDto;
 		} catch (Exception e) {
 			throw e;
 		}
