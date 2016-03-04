@@ -966,8 +966,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 									text : 'CPJN',
 									reference : 'cpjnButton',
 									enableToggle : true,
-									listeners : {
-										toggle : 'showHideClientProdJobNumColumns'
+									toggle : function(btn, pressed) {
+										me.showHideClientProdJobNumColumns(btn, pressed, true);
 									}
 								});
 							}
@@ -1070,7 +1070,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 										reference : 'cpjnButton',
 										enableToggle : true,
 										listeners : {
-											toggle : 'showHideClientProdJobNumColumns'
+											toggle : function(btn, pressed) {
+												me.showHideClientProdJobNumColumns(btn, pressed, true);
+											}
 										}
 									});
 								}
@@ -2245,7 +2247,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						}
 						
 						// hide client production job number button/column
-						me.showHideClientProdJobNumColumns(me.lookupReference('cpjnButton'), false);
+						me.showHideClientProdJobNumColumns(me.lookupReference('cpjnButton'), false, false);
 						//me.lookupReference('cpjnButton').toggle(false);//.setPressed(false);
 					     //Enf of Day Grid buttons
 						
@@ -2899,23 +2901,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						me.lookupReference('sagMakeUpWardToOutColumn').setHidden(pressed);
 					},
 					
-					showHideClientProdJobNumColumns : function(btn, pressed) {
+					showHideClientProdJobNumColumns : function(btn, pressed, isToggleBtnClick) {
 						var me = this;
 						// Always hidden for External Users
 						if(!Helper.isInternalUser()) {
 							return ;
 						}
-						// no cpjns in the client
-						if(me.crewTimecardData.isCpjnAvailable == 1) {
-							me.lookupReference('cpjnButton').show();
-							me.lookupReference('clientProdJobNumberCombo').show();
-							me.lookupReference('cpjnColumn').setHidden(false);
+						
+						if(!isToggleBtnClick) {
+							// no cpjns in the client
+							if(me.crewTimecardData.isCpjnAvailable == 1) {
+								me.lookupReference('cpjnButton').show();
+								me.lookupReference('clientProdJobNumberCombo').show();
+								me.lookupReference('cpjnColumn').setHidden(false);
+							} else {
+								if(me.lookupReference('cpjnButton'))
+								me.lookupReference('cpjnButton').hide();
+								me.lookupReference('clientProdJobNumberCombo').hide();
+								me.lookupReference('cpjnColumn').setHidden(true);
+							}
 						} else {
-							if(me.lookupReference('cpjnButton'))
-							me.lookupReference('cpjnButton').hide();
-							me.lookupReference('clientProdJobNumberCombo').hide();
-							me.lookupReference('cpjnColumn').setHidden(true);
+							me.lookupReference('cpjnColumn').setHidden(!pressed);
 						}
+						
 						//me.lookupReference('cpjnColumn').setHidden(pressed);
 					},
 					
@@ -2942,22 +2950,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 					
 					showHideVenueMaintCols : function(btn, pressed) {
 						var me = this;
-						me.lookupReference('venueBaseMaintenance100Column').setHidden(pressed);
-						me.lookupReference('venueBaseMaintenance150Column').setHidden(pressed);
-						me.lookupReference('venueBaseMaintenance200Column').setHidden(pressed);
+						me.lookupReference('venueBaseMaintenance100Column').setHidden(!pressed);
+						me.lookupReference('venueBaseMaintenance150Column').setHidden(!pressed);
+						me.lookupReference('venueBaseMaintenance200Column').setHidden(!pressed);
 					},
 					showHideVenueLoadingColumns : function(btn, pressed) {
 						var me = this;
-						me.lookupReference('venueLoading100Column').setHidden(pressed);
-						me.lookupReference('venueLoading150Column').setHidden(pressed);
-						me.lookupReference('venueLoading200Column').setHidden(pressed);
+						me.lookupReference('venueLoading100Column').setHidden(!pressed);
+						me.lookupReference('venueLoading150Column').setHidden(!pressed);
+						me.lookupReference('venueLoading200Column').setHidden(!pressed);
 					},
 					
 					showHideDaySplitColumns : function(btn, pressed) {
 						var me = this;
-						me.lookupReference('job100Column').setHidden(pressed);
-						me.lookupReference('job150Column').setHidden(pressed);
-						me.lookupReference('job200Column').setHidden(pressed);
+						me.lookupReference('job100Column').setHidden(!pressed);
+						me.lookupReference('job150Column').setHidden(!pressed);
+						me.lookupReference('job200Column').setHidden(!pressed);
 					},
 					
 					setTrackingKeysColumn : function() {
@@ -3460,6 +3468,64 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						return true;
 					},
 					onContextMenuClick : function(gridView, record, item, index, e, eOpts  ) {
+						var me = this;
+						 e.stopEvent();
+						Ext.create('Ext.menu.Menu', {
+				            width: 150,
+				            height: 150,
+				            margin: '0 0 10 0',
+				            items: [{
+						        text: 'Delete Entries',
+						        handler : function(item, event, eOpts)  {
+						        	me.deleteEntries(index);
+						        }
+						    },{
+						        text: 'Copy',
+						        handler : function(item, event, eOpts)  {
+						        	me.copyEntries(index);
+						        }
+						    },{
+						        text: 'Paste',
+						        handler : function(item, event, eOpts)  {
+						        	me.pasteEntries(index);
+						        }
+						    },{
+						        text: 'Resize',
+						        handler : function(item, event, eOpts)  {
+						        	me.resizeRow(index);
+						        }
+						    }]
+				        }).showAt(e.getXY());
+					},
+					deleteEntries : function(rowIndex) {
+						var me = this;
+						var store = me.lookupReference('crewTimecardGrid').getStore();
+						var record = store.getAt(rowIndex);
+						var gridDate = record.get('gridDate');
+						var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
+						Ext.apply(record.data, timecardDay.data);
+						record.set('gridDate', gridDate);
+						record.set('gridDayNumber', 0);
+						record.commit();
+					},
+					copyEntries : function(rowIndex) {
+						var me = this;
+						var store = me.lookupReference('crewTimecardGrid').getStore();
+						copyRow = store.getAt(rowIndex);
+					},
+					pasteEntries : function(rowIndex) {
+						 var me = this;
+						 var store = me.lookupReference('crewTimecardGrid').getStore();
+						 var record = store.getAt(rowIndex);
+						 var gridDate = record.get('gridDate');
+						 var dayId = record.get('id');
+						 var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
+						 Ext.apply(timecardDay.data, copyRow.data);
+						 Ext.apply(record.data, timecardDay.data);
+						 record.set('gridDate', gridDate);
+						 //record.set('id', dayId);
+					},
+					resizeRow : function(rowIndex) {
 						
 					},
 					getTimecardFromBatch : function(type) {

@@ -636,6 +636,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										//region : 'center', // center region is required, no width/height specified
 										xtype : 'grid',
 										scrollable : true,
+										rowLines : true ,
+										columnLines : true ,
 										bind : {
 											store : '{timecardDayList}'
 										},
