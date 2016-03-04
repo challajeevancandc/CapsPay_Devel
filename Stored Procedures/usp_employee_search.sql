@@ -96,7 +96,7 @@ AS
         )
 
       SET @Sql=
-'Insert Into #tmp_pre_results SELECT Distinct Emp.Eor_Employee_Id,Emp_m.Last_Name,Emp_m.First_name,Emp_m.Ssn,Concat(Emp_type.Employee_type,IIF(Emp_m.[status]=''A'','''',CONCAT(''('',Emp_m.[status],'')''))),Eor_address.[state],isnull(Emp_m.Phone1, Emp_m.Phone2) As Phone,eor_locorp.Corp_Name,CONCAT(COALESCE(eor_address.addr_line_1, ''''), '' '',COALESCE(eor_address.addr_line_2, ''''), '' '',COALESCE(eor_address.city, ''''), '' '',COALESCE(eor_address.[state], ''''), '' '',COALESCE(eor_address.zip, '''')) AS fullAddress,null as totalcount, ''01-details'' as detail_type FROM Capspay.Eo_eor_employee_master emp_m INNER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_master_id = Emp_m.Eor_employee_master_id AND Emp.Is_deleted = 0 INNER JOIN Capspay.Aa_employee_type emp_type ON Emp_type.Employee_type_id = Emp.Employee_type_id AND Emp_type.Is_deleted = 0 LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp ON eor_locorp. Eor_Loan_Out_Corp_Id= emp.Eor_Loan_Out_Corp_Id AND eor_locorp.Is_Deleted=0 LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address eor_address ON eor_address.eor_employee_id = Emp.eor_employee_id AND eor_address.is_latest = 1 AND eor_address.addr_type = ''P'' AND Eor_address.effective_date < GETDATE() AND Eor_address.is_deleted = 0'
+'Insert Into #tmp_pre_results SELECT Distinct Emp.Eor_Employee_Id,Emp_m.Last_Name,Emp_m.First_name,Emp_m.Ssn,Concat(Emp_type.Employee_type,IIF(Emp.[status]=''A'','''',CONCAT(''('',Emp.[status],'')''))),Eor_address.[state],isnull(Emp_m.Phone1, Emp_m.Phone2) As Phone,eor_locorp.Corp_Name,CONCAT(COALESCE(eor_address.addr_line_1, ''''), '' '',COALESCE(eor_address.addr_line_2, ''''), '' '',COALESCE(eor_address.city, ''''), '' '',COALESCE(eor_address.[state], ''''), '' '',COALESCE(eor_address.zip, '''')) AS fullAddress,null as totalcount, ''01-details'' as detail_type FROM Capspay.Eo_eor_employee_master emp_m INNER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_master_id = Emp_m.Eor_employee_master_id AND Emp.Is_deleted = 0 INNER JOIN Capspay.Aa_employee_type emp_type ON Emp_type.Employee_type_id = Emp.Employee_type_id AND Emp_type.Is_deleted = 0 LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp ON eor_locorp. Eor_Loan_Out_Corp_Id= emp.Eor_Loan_Out_Corp_Id AND eor_locorp.Is_Deleted=0 LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address eor_address ON eor_address.eor_employee_id = Emp.eor_employee_id AND eor_address.is_latest = 1 AND eor_address.addr_type = ''P'' AND Eor_address.effective_date < GETDATE() AND Eor_address.is_deleted = 0'
     SET @Totsql=@Sql + @Sql_Where + ' AND emp.Eor_Id='
                 + CONVERT(VARCHAR, @P_Eor_Id)
 
@@ -138,12 +138,15 @@ AS
             @Totsql;
       END
 
-    SET @Totsql =concat('Insert Into #tmp_results Select * From #tmp_pre_results ', @Sql_Order_By);
+
+    SET @Totsql =CONCAT('Insert Into #tmp_results Select * From #tmp_pre_results ', ' ' );
 
     PRINT @Totsql
 
     EXEC sp_executesql
       @Totsql;
+
+
 
     INSERT INTO #tmp_results
     SELECT 0 AS Eor_Employee_Id,
@@ -165,4 +168,7 @@ AS
       id;
 END
 
-Go 
+
+GO
+
+
