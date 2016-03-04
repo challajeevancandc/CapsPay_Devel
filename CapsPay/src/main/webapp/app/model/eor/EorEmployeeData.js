@@ -47,6 +47,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		name : 'employeeType',
 		type : 'string'
 	}, {
+		name : 'eorEmployeeCorporationId',
+		type : 'int'
+	}, {
 		name : 'isAllowFedW4Override',
 		type : 'int'
 	}, {

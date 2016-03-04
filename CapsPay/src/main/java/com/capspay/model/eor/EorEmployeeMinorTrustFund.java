@@ -34,7 +34,7 @@ public class EorEmployeeMinorTrustFund implements Serializable {
 	@Column(name = "State")
 	private String state;
 	
-	@Column(name = "Effective_Date")
+	@Column(name = "Effective_Date", updatable = false)
 	private String effectiveDate;
 	
 	@Column(name = "Expiry_Date")
@@ -50,7 +50,7 @@ public class EorEmployeeMinorTrustFund implements Serializable {
 	private BigDecimal minimumContract;
 	
 	@Column(name = "Is_Active")
-	private Integer isAcive;
+	private Integer isActive;
 	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -147,12 +147,12 @@ public class EorEmployeeMinorTrustFund implements Serializable {
 		this.minimumContract = minimumContract;
 	}
 
-	public Integer getIsAcive() {
-		return isAcive;
+	public Integer getIsActive() {
+		return isActive;
 	}
 
-	public void setIsAcive(Integer isAcive) {
-		this.isAcive = isAcive;
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
 	}
 
 	public Integer getDeleted() {

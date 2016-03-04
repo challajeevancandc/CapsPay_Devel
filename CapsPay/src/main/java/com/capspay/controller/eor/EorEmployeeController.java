@@ -17,6 +17,7 @@ import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
+import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
@@ -25,6 +26,7 @@ import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
+import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.utils.ResponseList;
 
@@ -260,25 +262,37 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorpById", method = RequestMethod.GET)
+	@RequestMapping(value = "/eorEmployeeController/getMinorTrustComboList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<EorEmployeeCorporationDto> getEorEmployeeCorpById(Integer eorEmployeeCorporationId) throws Exception {
+	public List<MinorTrustFundComboDto> getMinorTrustComboList() throws Exception {
+		logger.info("EorEmployeeController -> getMinorTrustComboList");
+		try {
+			List<MinorTrustFundComboDto> minorTrustFundComboList = eorEmployeeService.getMinorTrustComboList();
+			return minorTrustFundComboList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorporationById", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeCorporationDto> getEorEmployeeCorporationById(Integer eorEmployeeCorporationId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeCorpById");
 		try {
-			List<EorEmployeeCorporationDto> eorEmployeeCorporationList = eorEmployeeService.getEorEmployeeCorpById(eorEmployeeCorporationId);
+			List<EorEmployeeCorporationDto> eorEmployeeCorporationList = eorEmployeeService.getEorEmployeeCorporationById(eorEmployeeCorporationId);
 			return eorEmployeeCorporationList;
 		} catch (Exception e) {
 			throw e;
 		}
 	}
 	
-	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorporationListByFedId", method = RequestMethod.GET)
+	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorporationStateListById", method = RequestMethod.GET)
 	@ResponseBody
-	public List<EorEmployeeCorporationDto> getEorEmployeeCorporationListByFedId(Integer fedId) throws Exception {
-		logger.info("EorEmployeeController -> getEorEmployeeCorporationListByFedId");
+	public List<EorEmployeeCorporationStateDto> getEorEmployeeCorporationStateListById(Integer eorEmployeeCorporationId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeCorporationStateListById");
 		try {
-			List<EorEmployeeCorporationDto> eorEmployeeCorporationList = eorEmployeeService.getEorEmployeeCorpById(fedId);
-			return eorEmployeeCorporationList;
+			List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateList = eorEmployeeService.getEorEmployeeCorporationStateListById(eorEmployeeCorporationId);
+			return eorEmployeeCorporationStateList;
 		} catch (Exception e) {
 			throw e;
 		}
@@ -295,7 +309,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-
+	
 	public void setEorEmployeeService(EorEmployeeService eorEmployeeService) {
 		this.eorEmployeeService = eorEmployeeService;
 	}

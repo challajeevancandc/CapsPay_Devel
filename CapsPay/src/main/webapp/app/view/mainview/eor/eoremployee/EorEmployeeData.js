@@ -421,7 +421,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 															reference : 'cmbEorDataEmployeeType',
 															name : 'employeeTypeId',
 															listeners : {
-																select : 'onEmployeeTypeComboSelect'
+																change : 'onEmployeeTypeComboSelect'
 															}
 														},
 														{

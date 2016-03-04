@@ -38,7 +38,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			me.loadEorEmployeeGarnishmentTabList();
 			me.loadEorEmployeeGarnishmentNoteTabList();
 		} else if (newTab.getReference() == "stateW4Tab") {
-			me.loadEorEmployeeStateW4List();
+			me.loadEorEmployeeStateW4TabList();
+		} else if (newTab.getReference() == "eorEmployeeTrustFund") {
+			me.loadEorEmployeeTrustFundTabList();
+			me.loadEorEmployeeMinorTrustFundNoteTabList();
 		}	
 	},
 	
@@ -243,7 +246,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					var eorEmployeeDataRecord = Ext.create('CapsPay.model.eor.EorEmployeeData',{});
 					Ext.apply(eorEmployeeDataRecord.data, result[0]);
 					me.lookupReference('eorEmployeeDataForm').loadRecord(eorEmployeeDataRecord);
-				
+										
+					if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
+						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
+					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -730,7 +736,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	// to display Corp tab when employee type is CORP
 	onEmployeeTypeComboSelect : function(cmb, record, eOpts) {
 		var me = this;
-		var employeeType = record.get('employeeType');
+		var employeeType = cmb.getSelectedRecord().get('employeeType');
 		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
 		var nfNumAllowances = me.lookupReference('nfNumAllowances');
 		var cbFwtExempt = me.lookupReference('cbFwtExempt');
@@ -745,7 +751,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				title : 'Corp',
 				reference : 'eorEmployeeCorporation'
 			}));
-			var fieldSet = me.lookupReference('fieldSetCorpState');
+			var fieldSet = me.lookupReference('eorEmployeeCorporationStateForm');
 			for (var i = 0; i < 10; i++) {
 				fieldSet.add({
 					xtype : 'eor-eoremployee-corpstate'
@@ -1905,7 +1911,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	
 	
 	/*State W4 Starts*/
-	loadEorEmployeeStateW4List : function() {
+	loadEorEmployeeStateW4TabList : function() {
 		var me = this;
 		var stateW4ComboStore = me.getStore('stateW4ComboList');
 		if (me.lookupReference('eorEmployeeId').getValue()) {
@@ -1914,8 +1920,230 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			});
 			stateW4ComboStore.load();
 		}
-	}
+	},
 	
 	/*State W4 ends*/
+	
+	/*Trust Fund Starts*/
+	loadEorEmployeeTrustFundTabList : function() {
+		var me = this;
+		var eorEmployeeTrustFundStore = me.getStore('eorEmployeeTrustFundListTab');
+		if (me.lookupReference('eorEmployeeId').getValue()) {
+			eorEmployeeTrustFundStore.getProxy().setExtraParams({
+				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
+			});
+			eorEmployeeTrustFundStore.load();
+		}
+	},
+	
+	onEorEmployeeMinorTrustFundGridSelection : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			me.currentForm = me.lookupReference('eorEmployeeMinorTrustFundForm');
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);			
+			me.lookupReference('deleteEorEmployeeMinorTrustFund').setDisabled(false);
+		}
+	},
+	
+	onAddUpdateEorEmployeeMinorTrustFundBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeMinorTrustFundForm');
+		me.currentGrid = me.lookupReference('eorEmployeeMinorTrustFundGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
+		formFieldValues.expiryDate = me.lookupReference('expiryDateMinorTrustFund').getValue();
+		formFieldValues.minimumContract = me.lookupReference('minimumContractMTF').getValue();
+		if (me.currentForm.isValid() && me.isMinorTrustFundValidate()) {
+			// update the record
+			if (formFieldValues.eorEmployeeMinorTrustFundId != null && formFieldValues.eorEmployeeMinorTrustFundId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				if (me.checkDuplicateMTF(formFieldValues)) {
+					me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+				}
+			}
+			me.lookupReference('deleteEorEmployeeMinorTrustFund').setDisabled(true);
+		}
+	},
+	
+	onClearEorEmployeeMinorTrustFundBtnClick : function() {
+		var me = this;
+		me.lookupReference('eorEmployeeMinorTrustFundForm').reset();
+	},
+	
+	onDeleteEorEmployeeMinorTrustFundBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeMinorTrustFundForm');
+		me.currentGrid = me.lookupReference('eorEmployeeMinorTrustFundGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		selectedRecord.createDatetime = null;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	},
+	
+	onMinorTrustFundComboSelect : function() {
+		var me = this;
+		var minorTrust = me.lookupReference('stateMinorTrustFund').getSelectedRecord();
+		var expDate = me.calculateMinorExpiryDate(minorTrust.get('cutOffAge'), me.lookupReference('dtEmployeeBirthDate').getRawValue());
+		me.lookupReference('expiryDateMinorTrustFund').setValue(expDate);
+		me.lookupReference('minimumContractMTF').setValue(minorTrust.get('minimumContractAmount'));
+		me.lookupReference('withholdPercentMTF').setValue(minorTrust.get('percentage'));
+	},
+	
+	calculateMinorExpiryDate : function(cutOffAge, dob) {
+		var dobArray = [];
+		dobArray = dob.split("-");
+		var bYr = parseInt(dobArray[0]);
+		var expDate = cutOffAge+bYr+'-'+dobArray[1]+'-'+dobArray[2];
+		return expDate;
+ 	},
+ 	
+ 	isMinorTrustFundValidate : function() {
+ 		var me = this;
+ 		if (me.lookupReference('withholdPercentMTF').getValue() < me.lookupReference('stateMinorTrustFund').getSelectedRecord().get('percentage')) {
+ 			Helper.showMessage('Minor Trust Fund Error', "The Withhold % cannot be less than the State minumum of "+me.lookupReference('stateMinorTrustFund').getSelectedRecord().get('percentage')+" %", null, Ext.MessageBox.INFO);
+			me.lookupReference('withholdPercentMTF').focus();
+			return false;
+ 		}
+ 		if (me.lookupReference('vendorIdMTF').getValue() == '' && me.lookupReference('vendor2IdMTF').getValue() != '') {
+ 			Helper.showMessage('Minor Trust Fund Error', "Vendor2 cannot be submitted if Vendor is blank.", null, Ext.MessageBox.INFO);
+			me.lookupReference('vendorNumberMTF').focus();
+			return false;
+ 		}
+ 		return true;
+ 	},
+ 	
+ 	checkDuplicateMTF : function(formFieldValues) {
+		var me = this;
+		var gridListStore = me.lookupReference('eorEmployeeMinorTrustFundGrid').getStore();
+		var recordCount = gridListStore.getCount();
+		for(var i = 0; i < recordCount; i++ ) {
+			var record = gridListStore.data.items[i];
+			if ((formFieldValues.state == record.get('state'))) {
+				Helper.showMessage('Minor Trust Fund Error', formFieldValues.state+" already exists.  Please click on the state in the list and make your changes.", null, Ext.MessageBox.INFO);
+				me.lookupReference('stateMinorTrustFund').focus();
+				return false;
+			}
+		}
+		return true;
+	},
+	
+	//To get note list in Garnishment tab
+	loadEorEmployeeMinorTrustFundNoteTabList : function() {
+		var me = this;
+		var eorEmployeeMinorTrustFundNoteStore = me.getStore('eorEmployeeMinorTrustFundNoteList');
+		eorEmployeeMinorTrustFundNoteStore.getProxy().setExtraParams({
+			'parentKey' : me.lookupReference('eorEmployeeId').getValue(),
+			'parentTable' : 'EORTF'
+		});
+		eorEmployeeMinorTrustFundNoteStore.load();
+	},
+	onAddUpdateEorEmployeeMinorTrustFundNoteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeMinorTrustFundNoteForm');
+		me.currentGrid = me.lookupReference('eorEmployeeMinorTrustFundNoteGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
+		formFieldValues.parentTable = 'EORTF';
+		if (me.currentForm.isValid()) {
+			// update the record
+			if (formFieldValues.textId != null && formFieldValues.textId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+			}
+			me.lookupReference('deleteEorEmployeeMinorTrustFundNote').setDisabled(true);
+		}
+	},
+	onClearEorEmployeeMinorTrustFundNoteBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('eorEmployeeMinorTrustFundNoteForm').reset();
+	},
+	onDeleteEorEmployeeMinorTrustFundNoteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeMinorTrustFundNoteForm');
+		me.currentGrid = me.lookupReference('eorEmployeeMinorTrustFundNoteGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	},
+	onEorEmployeeMinorTrustFundNoteSelection : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			me.currentForm = me.lookupReference('eorEmployeeMinorTrustFundNoteForm');
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);
+			me.lookupReference('deleteEorEmployeeMinorTrustFundNote').setDisabled(false);
+		}
+	},
+	
+	loadEorEmployeeCorporation : function(eorEmployeeCorporationId) {
+		var me = this;
+		var paramsObject = {
+			eorEmployeeCorporationId : eorEmployeeCorporationId
+		};
+		me.eorEmployeeCorpAjaxRequest('eorEmployeeController/getEorEmployeeCorporationById', paramsObject);
+	},
+	
+	eorEmployeeCorpAjaxRequest : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 120000, //120 seconds
+			method : 'GET',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var result = Ext.decode(response.responseText);
+					var eorEmployeeCorpRecord = Ext.create('CapsPay.model.eor.EorEmployeeCorporation',{});
+					Ext.apply(eorEmployeeCorpRecord.data, result[0]);
+					me.lookupReference('eorEmployeeCorporationForm').loadRecord(eorEmployeeCorpRecord);
+					
+					var corpStateListStore = me.getStore('eorEmployeeCorpStateList');
+					corpStateListStore.getProxy().setExtraParams({
+						eorEmployeeCorporationId : eorEmployeeCorpRecord.get('eorEmployeeCorporationId')
+					});
+					
+					corpStateListStore.load(function(records,operation,success){
+						if(success){
+							Ext.MessageBox.hide();
+							if(records.length > 0){						
+								if (corpStateListStore) {
+					            	var json = [];
+					    			var selectedWComp = "";
+						            for(var i =0 ; i < corpStateListStore.getCount() ; i++) {
+						            	me.lookupReference('eorEmployeeCorporationStateForm').loadRecord(corpStateListStore.getAt(i));
+//						                if (corpStateListStore.getAt(i).data.workersCompensationType) {
+//						                    if (selectedWComp.length > 0) selectedWComp += '","';
+//						                    selectedWComp += corpStateListStore.getAt(i).data.workersCompensationType;
+//						                    json[i] = corpStateListStore.getAt(i).data.workersCompensationType; 
+//						                }
+						            }
+//									var itemSelectorField = me.lookupReference('workersCompensationType');
+//									itemSelectorField.setValue(json);
+								}
+							}
+						}
+					});
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+ 	
+	/*Trust Fund ends*/
 });

@@ -29,13 +29,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState',{
 		margin : '0 0 0 15',
 		width : '35%',
 		maxWidth : 200,
-		name : 'corporateName'
+		name : 'stateRegistrationId'
 	},
 	{
 		xtype : 'combo',
 		selectOnFocus : true,
-		valueField : 'idStatus',
-		displayField : 'valueStatus',
+		valueField : 'statusId',
+		displayField : 'corpStateStatus',
 		emptyText : 'Pick from List', 
 		queryMode : 'local',
 		forceSelection : true,
@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState',{
 		bind : {
 			store : '{employeeCorpStateStatusList}'
 		},
-		name : 'corpStateStatus'
+		name : 'status'
 	},{
 		xtype : 'button',
 		iconCls : 'delete-icon',

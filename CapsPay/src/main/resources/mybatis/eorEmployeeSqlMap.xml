@@ -444,7 +444,7 @@
 		          COALESCE(t2.state, '') AS vendorState,
 		          COALESCE(t2.zip, '') AS vendorZip,
 		          COALESCE(t2.country, '') AS vendorCountry,
-		          COALESCE(pv2.am_vendor_no, '') AS vendorNumber2,
+		          COALESCE(pv2.am_vendor_no, '') AS vendor2Number,
 		          COALESCE(pv2.vendor_name, '') AS vendor2Name,
 		          COALESCE(pv2.addr_line_1, '') AS vendor2Address,
 		          COALESCE(pv2.city, '') AS vendor2City,
@@ -466,53 +466,57 @@
 		WHERE     t1.is_deleted = 0
 		          AND t1.eor_employee_id = #{eorEmployeeId}           
     </select>
-    <select id="getEorEmployeeCorporationListByFedId" parameterType="java.lang.String" resultType="com.capspay.dto.eor.EorEmployeeCorporationDto">
-
-	SELECT    t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
-	          t1.eor_id AS eorId,
-	          t1.corp_name AS corpName,
-	          t1.fed_id AS fedId,
-	          t1.is_active AS isAcive,
-	          t1.addr_line_1 AS address1,
-	          t1.addr_line_2 AS address2,
-	          t1.city AS city,
-	          t1.state AS state,
-	          t1.country AS country,
-	          t1.zip AS zip,
-	          t1.is_deleted AS deleted,
-	          t1.update_count AS updateCount,
-	          t1.updated_on AS updateDatetime,
-	          t1.updated_by AS updateUser,
-	          t3.user_id AS userId
-	FROM      CapsPay.eo_eor_loan_out_corp t1
-	LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
-	WHERE     t1.is_deleted = 0
-	          AND t1.fed_id = #{fedId} 
+    
+    <select id="getMinorTrustComboList" resultType="com.capspay.dto.eor.MinorTrustFundComboDto">
+    	SELECT t1.minor_trust_id AS minorTrustFundId,
+		       t1.state AS state,
+		       t1.percentage AS percentage,
+		       t1.minimum_contract_amount AS minimumContractAmount,
+		       t1.cutoff_age AS cutOffAge
+		FROM   capspay.su_minor_trust t1
+		ORDER  BY
+		  state;
+    </select>
+    
+    <select id="getEorEmployeeCorporationById" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeCorporationDto">
+    	SELECT    eor_ln_corp.eor_loan_out_corp_id AS eorEmployeeCorporationId,
+		          eor_ln_corp.eor_id AS eorId,
+		          eor_ln_corp.corp_name AS corpName,
+		          eor_ln_corp.fed_id AS fedId,
+		          eor_ln_corp.is_active AS isActive,
+		          eor_ln_corp.addr_line_1 AS address1,
+		          eor_ln_corp.addr_line_2 AS address2,
+		          eor_ln_corp.city AS city,
+		          eor_ln_corp.[state] AS state,
+		          eor_ln_corp.country AS country,
+		          eor_ln_corp.zip AS zip,
+		          eor_ln_corp.is_deleted AS deleted,
+		          eor_ln_corp.update_count AS updateCount,
+		          eor_ln_corp.updated_on AS updateDatetime,
+		          eor_ln_corp.updated_by AS updateUser,
+		          usr.user_id AS userId
+		FROM      capspay.eo_eor_loan_out_corp eor_ln_corp
+		LEFT JOIN capspay.sys_security_user usr ON usr.security_user_id = eor_ln_corp.updated_by
+		WHERE     eor_ln_corp.is_deleted = 0
+		          AND eor_ln_corp.eor_loan_out_corp_id = #{eorEmployeeCorporationId}
+    </select>
+  	
+    <select id="getEorEmployeeCorporationStateListById" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeCorporationStateDto">
+		SELECT    eor_ln_corp_state.eor_loan_out_corp_state_id AS eorEmployeeCorporationStateId,
+		          eor_ln_corp_state.eor_loan_out_corp_id AS eorEmployeeCorporationId,
+		          eor_ln_corp_state.[state] AS state,
+		          eor_ln_corp_state.state_registration_id AS stateRegistrationId,
+		          eor_ln_corp_state.[status] AS status,
+		          eor_ln_corp_state.is_deleted AS deleted,
+		          eor_ln_corp_state.update_count AS updateCount,
+		          eor_ln_corp_state.updated_on AS updateDatetime,
+		          eor_ln_corp_state.updated_by AS updateUser,
+		          usr.user_id AS userId
+		FROM      capspay.eo_eor_loan_out_corp_state eor_ln_corp_state
+		LEFT JOIN capspay.sys_security_user usr ON usr.security_user_id = eor_ln_corp_state.updated_by
+		WHERE     eor_ln_corp_state.is_deleted = 0
+		          AND eor_ln_corp_state.eor_loan_out_corp_id = #{eorEmployeeCorporationId};
   	</select>
   	
-  	<select id="getEorEmployeeCorpById" parameterType="java.lang.String" resultType="com.capspay.dto.combo.StateW4ComboDto">
-	SELECT    t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
-	          t1.eor_id AS eorId,
-	          t1.corp_name AS corpName,
-	          t1.fed_id AS fedId,
-	          t1.is_active AS isActive,
-	          t1.addr_line_1 AS address1,
-	          t1.addr_line_2 AS address2,
-	          t1.city AS city,
-	          t1.state AS state,
-	          t1.country AS country,
-	          t1.zip AS zip,
-	          t1.is_deleted AS deleted,
-	          t1.update_count AS updateCount,
-	          t1.updated_on AS updateDatetime,
-	          t1.updated_by AS updateUser,
-	          t3.user_id AS userId
-	FROM      CapsPay.eo_eor_loan_out_corp t1
-	LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
-	WHERE     t1.is_deleted = 0
-	          AND t1.eor_loan_out_corp_id = #{eorEmployeeCorporationId}
-
-  	</select>
-    
 </mapper>
 
