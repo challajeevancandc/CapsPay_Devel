@@ -23,7 +23,7 @@ AS
 
           BEGIN TRANSACTION
 
-          SELECT          @V_Tch_Id_Old = tch.timecard_header_id
+          SELECT          @V_Tch_Id_Old = MAX(tch.timecard_header_id)
           FROM            Capspay.Tc_Fringe tcf
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
                                                          AND tcd.is_deleted = 0
