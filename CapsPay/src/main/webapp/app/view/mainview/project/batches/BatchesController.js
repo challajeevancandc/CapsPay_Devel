@@ -86,7 +86,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			formValues.dueDate = batchesForm1.dueDate;
 			formValues.payDate = me.lookupReference('payDate').getValue();
 			formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
-			formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
+			if (me.lookupReference('locationCmb').getSelectedRecord() != undefined) {
+				formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
+			}
 			formValues.projectId = headerProjectCombo.getValue();
 			
 			formValues.isCopyCommand = true;
@@ -826,7 +828,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.dueDate = batchesForm1.dueDate;
 		formValues.payDate = me.lookupReference('payDate').getValue();
 		formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
-		formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
+		if (me.lookupReference('locationCmb').getSelectedRecord() != undefined) {
+			formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
+		} 
 		formValues.projectId = headerProjectCombo.getValue();
 		formValues.batchIdTo = headerBatchCombo.getValue();
 		

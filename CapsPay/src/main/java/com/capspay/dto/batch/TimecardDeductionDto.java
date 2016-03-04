@@ -16,7 +16,7 @@ public class TimecardDeductionDto implements Serializable {
     private Integer deductionTypeId;
     private Integer eorEmployeeDeductionId;
     private Integer contractUnionDeductionId;
-//    private Integer batchDeductionId;
+    private Integer batchDeductionId;
     private Integer eorEmployeeGarnishmentId;
     private Integer eorEmployeeMinorTrustFundId;
     private Integer clientProductionJobNumberId;
@@ -99,13 +99,13 @@ public class TimecardDeductionDto implements Serializable {
 	this.contractUnionDeductionId = contractUnionDeductionId;
     }
 
-    /*public Integer getBatchDeductionId() {
+    public Integer getBatchDeductionId() {
 	return batchDeductionId;
     }
 
     public void setBatchDeductionId(Integer batchDeductionId) {
 	this.batchDeductionId = batchDeductionId;
-    }*/
+    }
 
     public Integer getEorEmployeeGarnishmentId() {
 	return eorEmployeeGarnishmentId;
