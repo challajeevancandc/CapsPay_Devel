@@ -21,7 +21,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private String citizenStatus;
 	private Integer employeeTypeId;
 	private String employeeType;
-//	private Integer eorLoanOutCorpId;
+	private Integer eorEmployeeCorporationId;
 	private Integer isAllowFedW4Override;
 	private String nraExpiryDate;
 	private String birthDate;
@@ -219,6 +219,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setEmployeeType(String employeeType) {
 		this.employeeType = employeeType;
+	}
+
+	public Integer getEorEmployeeCorporationId() {
+		return eorEmployeeCorporationId;
+	}
+
+	public void setEorEmployeeCorporationId(Integer eorEmployeeCorporationId) {
+		this.eorEmployeeCorporationId = eorEmployeeCorporationId;
 	}
 
 	public Integer getIsAllowFedW4Override() {

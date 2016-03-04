@@ -6,6 +6,7 @@ import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
+import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
@@ -14,6 +15,7 @@ import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
+import com.capspay.dto.eor.MinorTrustFundComboDto;
 
 public interface EorEmployeeService {
 
@@ -57,12 +59,11 @@ public interface EorEmployeeService {
 	
 	EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto) throws Exception;
 	
-	List<EorEmployeeCorporationDto> getEorEmployeeCorpById(Integer eorEmployeeCorporationId) throws Exception;
+	List<MinorTrustFundComboDto> getMinorTrustComboList() throws Exception;
 	
-	List<EorEmployeeCorporationDto> getEorEmployeeCorporationListByFedId(Integer fedId) throws Exception;
+	List<EorEmployeeCorporationDto> getEorEmployeeCorporationById(Integer eorEmployeeCorporationId) throws Exception;
+	
+	List<EorEmployeeCorporationStateDto> getEorEmployeeCorporationStateListById(Integer eorEmployeeCorporationId) throws Exception;
 	
 	EorEmployeeCorporationDto saveOrUpdateEorEmployeeCorporation(EorEmployeeCorporationDto eorEmployeeCorporationDto) throws Exception;
-	
-	
-	
 }

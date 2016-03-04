@@ -19,6 +19,7 @@ import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
+import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
@@ -27,6 +28,7 @@ import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
+import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
 import com.capspay.model.eor.EorEmployeeData;
@@ -265,12 +267,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) {
-		logger.info("EorEmployeeDaoImpl -> getEorEmployeeMinorTrustFundListByEorEmployeeId");
-		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDirectDepositListByEorEmployeeId", eorEmployeeId);
-	}
-	
-	@Override
 	public List<GarnishmentTypeDto> getGarnishmentTypeCombo() {
 		logger.info("EorEmployeeDaoImpl -> getGarnishmentTypeCombo");
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getGarnishmentTypeCombo");
@@ -325,6 +321,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		rowList.addAll(resultList);
 		return rowList;
 	}
+
+	@Override
+	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeMinorTrustFundListByEorEmployeeId");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMinorTrustFundListByEorEmployeeId", eorEmployeeId);
+	}
 	
 	@Override
 	public EorEmployeeMinorTrustFund saveOrUpdateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFund eorEmployeeMinorTrustFund) {
@@ -334,14 +336,21 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-	public List<EorEmployeeCorporationDto> getEorEmployeeCorpById(Integer eorEmployeeCorporationId) {
-		logger.info("EorEmployeeDaoImpl -> getEorEmployeeCorpById");
-		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeCorpById", eorEmployeeCorporationId);
+	public List<MinorTrustFundComboDto> getMinorTrustComboList() {
+		logger.info("EorEmployeeDaoImpl -> getMinorTrustComboList");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getMinorTrustComboList");
 	}
+	
 	@Override
-	public List<EorEmployeeCorporationDto> getEorEmployeeCorporationListByFedId(Integer fedId) {
-		logger.info("EorEmployeeDaoImpl -> getEorEmployeeCorporationListByFedId");
-		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeCorporationListByFedId", fedId);
+	public List<EorEmployeeCorporationDto> getEorEmployeeCorporationById(Integer eorEmployeeCorporationId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeCorporationById");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeCorporationById", eorEmployeeCorporationId);
+	}
+	
+	@Override
+	public List<EorEmployeeCorporationStateDto> getEorEmployeeCorporationStateListById(Integer eorEmployeeCorporationId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeCorporationStateListById");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeCorporationStateListById", eorEmployeeCorporationId);
 	}
 	
 	@Override
@@ -350,6 +359,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		eorEmployeeCorporation = entityManager.merge(eorEmployeeCorporation);
 		return eorEmployeeCorporation;
 	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

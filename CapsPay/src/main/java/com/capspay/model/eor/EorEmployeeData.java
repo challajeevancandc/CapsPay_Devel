@@ -35,7 +35,7 @@ public class EorEmployeeData implements Serializable {
 	private Integer employeeTypeId;
 	
 	@Column(name = "Eor_Loan_Out_Corp_Id")
-	private Integer eorLoanOutOfCorp;
+	private Integer eorEmployeeCorporationId;
 	
 	@Column(name = "Pay_Frequency")
 	private String payFrequency;
@@ -122,12 +122,12 @@ public class EorEmployeeData implements Serializable {
 		this.employeeTypeId = employeeTypeId;
 	}
 
-	public Integer getEorLoanOutOfCorp() {
-		return eorLoanOutOfCorp;
+	public Integer getEorEmployeeCorporationId() {
+		return eorEmployeeCorporationId;
 	}
 
-	public void setEorLoanOutOfCorp(Integer eorLoanOutOfCorp) {
-		this.eorLoanOutOfCorp = eorLoanOutOfCorp;
+	public void setEorEmployeeCorporationId(Integer eorEmployeeCorporationId) {
+		this.eorEmployeeCorporationId = eorEmployeeCorporationId;
 	}
 
 	public String getPayFrequency() {

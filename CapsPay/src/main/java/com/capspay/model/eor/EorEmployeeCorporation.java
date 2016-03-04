@@ -29,7 +29,7 @@ public class EorEmployeeCorporation implements Serializable {
 	private String corpName;
 	
 	@Column(name = "Fed_Id")
-	private Integer fedId;
+	private String fedId;
 	
 	@Column(name = "Addr_Line_1")
 	private String address1;
@@ -88,11 +88,11 @@ public class EorEmployeeCorporation implements Serializable {
 		this.corpName = corpName;
 	}
 
-	public Integer getFedId() {
+	public String getFedId() {
 		return fedId;
 	}
 
-	public void setFedId(Integer fedId) {
+	public void setFedId(String fedId) {
 		this.fedId = fedId;
 	}
 

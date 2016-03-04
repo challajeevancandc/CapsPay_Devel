@@ -37,24 +37,36 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 		},
 		items : [ {
 			xtype : 'customtextfield',
+			fieldLabel : 'eorEmployeeCorporation Id',
+			hidden : true,
+			name : 'eorEmployeeCorporationId',
+			anchor : '70%'
+		}, {
+			xtype : 'customtextfield',
+			fieldLabel : 'UpdateCount',
+			hidden : true,
+			name : 'updateCount',
+			anchor : '70%'
+		}, {
+			xtype : 'customtextfield',
 			fieldLabel : 'Federal TIN/EIN',
 			margin : '5 0 0 5',
 			anchor : '25%',
 			maxWidth : 250,
-			name : 'fin'
+			name : 'fedId'
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Corporate Name',
 			margin : '5 0 0 5',
 			anchor : '30%',
 			maxWidth : 300,
-			name : 'corporateName'
+			name : 'corpName'
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Active',
-			valueField : 'idStatus',
-			displayField : 'valueStatus',
+			valueField : 'statusId',
+			displayField : 'corpStatus',
 			value : '1',
 			queryMode : 'local',
 			forceSelection : true,
@@ -62,12 +74,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			maxWidth : 230,
 			margin : '5 0 0 5',
 			bind : {
-			 store : '{employeeCorpStatusList}'
+				store : '{employeeCorpStatusList}'
 			},
 			// listConfig : {
 			// minWidth : 200
 			// },
-			name : 'active'
+			name : 'isActive'
 		}, {
 			xtype : 'fieldcontainer',
 			layout : {
@@ -148,7 +160,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 					displayField : 'name',
 					value : Helper.getDefaultCountry(),
 					queryMode : 'local',
-					//forceSelection : true,
+					// forceSelection : true,
 					anchor : '30%',
 					maxWidth : 300,
 					margin : '0 0 0 10',
@@ -158,7 +170,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 					listConfig : {
 						minWidth : 200
 					},
-					name : 'iso'
+					name : 'country'
 				} ]
 			} ]
 		}, {
@@ -187,7 +199,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				margin : '5 0 0 5',
 				width : '30%',
 				maxWidth : 300,
-				name : 'updateUser'
+				name : 'userId'
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Update Date',
@@ -196,22 +208,30 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				maxWidth : 300,
 				name : 'updateDatetime'
 			} ]
-		},
-		{
-			xtype : 'fieldset',
-			title : 'Corporation State IDs',
-			reference : 'fieldSetCorpState',
-//			hidden : true,
-			margin : '0 0 0 60',
-			collapsible : false,
-			maxWidth : 600,
-			width : '100%',
-			layout:{
-				type :'vbox',
-				pack :'start',
-				align :'stretch'
-			}
-		}]
+		} ]
+	}, {
+		xtype : 'fieldset',
+		title : 'Corporation State IDs',
+		reference : 'fieldSetCorpState',
+		// hidden : true,
+		margin : '0 0 0 60',
+		collapsible : false,
+		maxWidth : 600,
+		width : '100%',
+		
+		items : [ {
+			xtype : 'form',
+			border : false,
+			reference : 'eorEmployeeCorporationStateForm',
+			bodyPadding : 5,
+			margin : '5 0 0 0',
+			layout : {
+				type : 'vbox',
+				pack : 'start',
+				align : 'stretch'
+			},
+			items : []
+		} ]
 	}
 
 	]

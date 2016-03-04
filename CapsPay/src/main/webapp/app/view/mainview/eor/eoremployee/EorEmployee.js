@@ -83,8 +83,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 					reference : 'txtSSN',
 					width : '100%',
 					maxWidth : 100,
-					name : 'ssn',
-					plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ],
+					name : '',
+					plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
 					listeners : {
 						specialkey : 'onEnterKeyPressed'
 					}

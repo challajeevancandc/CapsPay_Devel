@@ -14,7 +14,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 	            'CapsPay.model.client.ClientTKCombo',
 	            'CapsPay.model.eor.EorEmployeeDirectDeposit',
 	            'CapsPay.model.eor.GarnishmentType',
-	            'CapsPay.model.eor.EorEmployeeGarnishment'],
+	            'CapsPay.model.eor.EorEmployeeGarnishment',
+	            'CapsPay.model.eor.EorEmployeeMinorTrustFund',
+	            'CapsPay.model.eor.MinorTrustFund',
+	            'CapsPay.model.eor.EorEmployeeCorporation',
+	            'CapsPay.model.eor.EorEmployeeCorporationState'],
 	alias : 'viewmodel.eor-eoremployee-viewmodel',
 	stores : {
 		// for Employee Search Combo
@@ -565,70 +569,55 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}
 		},
 		//	Direct Deposit ends
+		
 		// For Employee Corp State Status Combo List
 		employeeCorpStatusList : {
-			fields : [ 'idStatus', 'valueStatus' ],
+			fields : [ 'statusId', 'corpStatus' ],
 			data : [ {
-				"idStatus" : "1",
-				"valueStatus" : "Active"
+				"statusId" : "1",
+				"corpStatus" : "Active"
 			}, {
-				"idStatus" : "2",
-				"valueStatus" : "Do not use"
+				"statusId" : "2",
+				"corpStatus" : "Do not use"
 			}, {
-				"idStatus" : "0",
-				"valueStatus" : "Inactive"
+				"statusId" : "0",
+				"corpStatus" : "Inactive"
 			}
 			// ...
 			]
 		},
 		// For Employee Corp State Status Combo List
 		employeeCorpStateStatusList : {
-			fields : [ 'idStatus', 'valueStatus' ],
+			fields : [ 'statusId', 'corpStateStatus' ],
 			data : [ {
-				"idStatus" : "ACT",
-				"valueStatus" : "Active"
+				"statusId" : "ACT",
+				"corpStateStatus" : "Active"
 			}, {
-				"idStatus" : "SUS",
-				"valueStatus" : "Suspended"
+				"statusId" : "SUS",
+				"corpStateStatus" : "Suspended"
 			}, {
-				"idStatus" : "DIS",
-				"valueStatus" : "Dissolved"
+				"statusId" : "DIS",
+				"corpStateStatus" : "Dissolved"
 			}, {
-				"idStatus" : "ETC",
-				"valueStatus" : "Inactive"
+				"statusId" : "ETC",
+				"corpStateStatus" : "Inactive"
 			}
 			// ...
 			]
 		},
-		/* TrustFund store */
-		trustFundList : {
-			model : 'CapsPay.model.ComboModel',
+		eorEmployeeCorpStateList : {
+			model : 'CapsPay.model.eor.EorEmployeeCorporationState',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'eorEmployeeController/getEorEmployeeCorporationStateListById',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		commentTrustFundList : {
-			model : 'CapsPay.model.ComboModel',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		
-		
 		/* Garnishments tab Starts */
 		eorEmployeeGarnishmentListTab : {
 			model : 'CapsPay.model.eor.EorEmployeeGarnishment',
@@ -782,7 +771,51 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 					rootProperty : ''
 				}
 			}
-		}
+		},
+		
+		/* TrustFund store  Starts*/
+		eorEmployeeTrustFundListTab : {
+			model : 'CapsPay.model.eor.EorEmployeeMinorTrustFund',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeMinorTrustFundListByEorEmployeeId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		minorTrustFundComboList : {
+			model : 'CapsPay.model.eor.MinorTrustFund',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getMinorTrustComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		eorEmployeeMinorTrustFundNoteList : {
+			model : 'CapsPay.model.common.Notes',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'noteController/getNoteList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		/* TrustFund store  ends*/
 
 	/* declaration end */
 	}
