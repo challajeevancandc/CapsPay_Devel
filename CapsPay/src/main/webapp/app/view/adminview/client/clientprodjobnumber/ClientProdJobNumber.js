@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 							text : 'Description',
 							minWidth : 300,
 							flex : 1,
-							dataIndex : 'description'
+							dataIndex : 'productionJobNumberDescription'
 						}, {
 							text : 'Deleted',
 							minWidth : 100,

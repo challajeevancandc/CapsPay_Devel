@@ -42,7 +42,7 @@ public class ClientProdJobNumber implements Serializable {
 	private String productionJobNumber;
 
 	@Column(name = "Description")
-	private String description;
+	private String productionJobNumberDescription;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -83,12 +83,12 @@ public class ClientProdJobNumber implements Serializable {
 		this.productionJobNumber = productionJobNumber;
 	}
 
-	public String getDescription() {
-		return description;
+	public String getProductionJobNumberDescription() {
+		return productionJobNumberDescription;
 	}
 
-	public void setDescription(String description) {
-		this.description = description;
+	public void setProductionJobNumberDescription(String productionJobNumberDescription) {
+		this.productionJobNumberDescription = productionJobNumberDescription;
 	}
 
 	public Integer getDeleted() {
