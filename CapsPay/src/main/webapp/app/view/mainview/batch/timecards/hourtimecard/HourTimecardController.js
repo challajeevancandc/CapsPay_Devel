@@ -163,7 +163,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 										me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 //										me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 										// close the window
-										hourCardEmployeeSearchWindow.destroy();
+										try {
+											hourCardEmployeeSearchWindow.hide();
+										} catch(e) {
+											// do nothing
+										}
 									}
 								} else {
 									if(params.searchType == "SSN4LastName") {
