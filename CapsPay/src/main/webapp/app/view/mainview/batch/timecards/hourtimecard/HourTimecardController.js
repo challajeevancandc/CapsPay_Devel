@@ -164,6 +164,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 //										me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 										// close the window
 										try {
+											me.onEmployeeSelect(selectedRecord)
 											hourCardEmployeeSearchWindow.hide();
 										} catch(e) {
 											// do nothing
