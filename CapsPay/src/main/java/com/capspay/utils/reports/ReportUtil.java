@@ -105,20 +105,16 @@ public class ReportUtil {
 		return name;
 	}
 
-	/*
-	 * public static String getCollatedName(String name,GTNData data){
-	 * StringBuffer colName = new
-	 * StringBuffer(name.replaceAll("[^\\d|^\\w]","_"));
-	 * 
-	 * if(data.isRunBillingForBatch() || data.isRunBillingByInvGrp()){
-	 * colName.append("_").append(BWReportCollatedNameType.BATCH.name())
-	 * .append("_").append(data.getIdBatch()); } else if(data.isConsolidate()){
-	 * colName.append("_").append(BWReportCollatedNameType.EDIT.name())
-	 * .append("_").append(data.getIdInvoiceGroup()); } else{
-	 * colName.append("_").append(BWReportCollatedNameType.INVOICE.name())
-	 * .append("_").append(data.getIdInvoiceGroup()); } return
-	 * colName.toString(); }
-	 */
+	public static String getCollatedName(String name, Long invoiceGroupId, boolean isConsolidate) {
+		StringBuffer colName = new StringBuffer(name.replaceAll("[^\\d|^\\w]", "_"));
+
+		if (isConsolidate) {
+			colName.append("_").append("EDIT").append("_").append(invoiceGroupId);
+		} else {
+			colName.append("_").append("INVOICE").append("_").append(invoiceGroupId);
+		}
+		return colName.toString();
+	}
 
 	public static Map<String, String> cloneParams(Map<String, String> parameters) {
 		Map<String, String> clone = new LinkedHashMap<String, String>();

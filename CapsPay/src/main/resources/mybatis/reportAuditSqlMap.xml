@@ -38,7 +38,12 @@
         FROM    capspay.rp_report_audit
         WHERE   report_audit_id = #{idReport}
                 AND remove_datetime IS NULL;
-
-
     </select>
+    
+    <update id="deleteRowById" parameterType="java.util.Map">
+    	UPDATE CapsPay.Rp_Report_Audit
+		SET    remove_datetime = GETDATE(),
+       		   viewer_id = #{userId}
+		WHERE  report_audit_id = #{reportAuditId} 
+    </update>
 </mapper>

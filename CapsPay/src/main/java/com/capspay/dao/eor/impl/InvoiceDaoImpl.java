@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.utils.ApplicationConstants;
 
@@ -141,5 +142,35 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+
+	@Override
+	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId) {
+		logger.info("InvoiceDaoImpl -> getInvoiceGroupById");
+		InvoiceGroupDto invoiceGroup = null;
+		List<InvoiceGroupDto> resultList;
+		try {
+			resultList = sessionTemplate.selectList("invoiceSqlMap.getInvoiceGroupById", invoiceGroupId);
+			if (resultList.size() > 0) {
+				invoiceGroup = resultList.get(0);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+		}
+		return invoiceGroup;
+	}
+
+	@Override
+	public Long getReportGroupByProjectId(Long projectId) {
+		logger.info("InvoiceDaoImpl -> getInvoiceGroupById");
+		Long reportGroupId = null;
+		try {
+			reportGroupId = sessionTemplate.selectOne("invoiceSqlMap.getReportGroupByProjectId", projectId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+		}
+		return reportGroupId;
 	}
 }

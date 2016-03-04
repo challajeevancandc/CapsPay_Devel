@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.service.reports.SubmitReportService;
@@ -134,6 +135,22 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> displayReport");
 		File report = submitReportService.displayReport(auditReportId, userId, response);
 		return new FileSystemResource(report);
+	}
+	
+	@RequestMapping(value = "/submitReportController/generateReports", method = RequestMethod.GET)
+	@ResponseBody
+	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit) throws Exception {
+		logger.info("SubmitReportController -> generateReports");
+		/*PreInvoiceAuditDto preInvoiceAuditTemp = new PreInvoiceAuditDto();
+		preInvoiceAuditTemp.setInvoiceGroupId(200690L);
+		preInvoiceAuditTemp.setProjectId("24620");
+		preInvoiceAuditTemp.setUserId("7003");
+		preInvoiceAuditTemp.setExportDirectory("C:/var/capspay/");
+		preInvoiceAuditTemp.setIsCheckReissue(0);
+		preInvoiceAuditTemp.setIsCheckReIssue(0);*/
+		
+		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit);
+		return preInvoiceAudit;
 	}
 
 	public void setSubmitReportService(SubmitReportService submitReportService) {

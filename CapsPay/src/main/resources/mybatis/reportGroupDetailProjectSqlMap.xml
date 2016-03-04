@@ -47,4 +47,76 @@
 	        t3.report_name;   
 	 </select>
 	 
+	 <select id="getReportGroupAutomationDetailList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">
+	    SELECT     report.report_id AS reportId,
+	               report.report_name AS reportName,
+	               report.is_crystal AS isCrystal,
+	               report.file_name AS fileName,
+	               report.is_check AS isCheck,
+	               report.child_report_code AS childReportCode,
+	               report.is_generic_disk_export AS isGenericDiskExport,
+	               CASE
+	                 WHEN reportGroup.is_break_on_cpjn = 1 THEN
+	                   report.is_run_by_cpjn
+	                 ELSE
+	                   0
+	               END AS isRunByCPJN,
+	               CASE
+	                 WHEN reportGroup.is_break_on_cpjn = 0 THEN
+	                   report.is_run_by_invoice
+	                 ELSE
+	                   0
+	               END AS isRunByInvoice,
+	               groupDetail.report_group_id AS reportGroupId,
+	               #{projectId} AS projectId,
+	               CASE
+	                 WHEN COALESCE(reportGroup.is_edit_copies, 0) > 0 THEN
+	                   COALESCE(reportGroup.is_edit_copies, 0)
+	                 ELSE
+	                   1
+	               END AS groupEditCopies,
+	               CASE
+	                 WHEN COALESCE(reportGroup.invoice_copies, 0) > 0 THEN
+	                   COALESCE(reportGroup.invoice_copies, 0)
+	                 ELSE
+	                   1
+	               END AS groupInvoiceCopies,
+	               COALESCE(groupDetailProject.is_edit_copies, groupDetail.is_edit_copies) AS editCopies,
+	               COALESCE(groupDetailProject.invoice_copies, groupDetail.invoice_copies) AS invoiceCopies,
+	               COALESCE(groupDetailProject.is_batch_copies, groupDetail.is_batch_copies) AS batchCopies,
+	               COALESCE(groupDetailProject.report_order, groupDetail.report_order) AS reportOrder,
+	               (SELECT project.proj_name
+	                FROM   Capspay.Cl_Project project
+	                WHERE  project.project_id = #{projectId}
+	                       AND project.is_deleted = 0) AS projectName
+	    FROM       Capspay.Rp_Report_Group_Detail groupDetail
+	    INNER JOIN Capspay.Rp_Report_Group reportGroup ON groupDetail.report_group_id = reportGroup.report_group_id
+	    INNER JOIN Capspay.Rp_Report report ON report.report_id = groupDetail.report_id
+	    LEFT JOIN  Capspay.Rp_Report_Group_Detail_Project groupDetailProject ON report.report_id = groupDetailProject.report_id
+	                                                                            AND groupDetailProject.project_id = #{projectId}
+	                                                                            AND groupDetailProject.is_deleted = 0
+	    WHERE      groupDetail.report_group_id = #{reportGroupId}
+	               AND report.is_deleted = 0
+	               AND groupDetail.is_deleted = 0
+	    ORDER      BY
+	      reportOrder; 
+	 </select>
+	 
+	 <select id="fetchCPJNRowsForInvoiceGroup" parameterType="java.lang.Long" resultType="java.lang.String">
+        SELECT     DISTINCT
+                   cpjn.prod_job_num AS prodJobNum
+        FROM       Capspay.Ps_Pay_Sheet ps
+        INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                     AND tch.is_deleted = 0
+        INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                  AND tcd.is_deleted = 0
+        INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                    AND tcg.is_deleted = 0
+                                                    AND COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) IS NOT NULL
+        INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) = cpjn.client_prod_job_num_id
+        WHERE      Ps.invoice_group_id = #{invoiceGroupId}
+        ORDER      BY
+          cpjn.prod_job_num; 
+	 </select>
+	 
  	</mapper>

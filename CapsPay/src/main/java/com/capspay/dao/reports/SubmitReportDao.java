@@ -1,6 +1,7 @@
 package com.capspay.dao.reports;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.reports.ParamsComboDto;
@@ -27,4 +28,6 @@ public interface SubmitReportDao {
 	ReportAudit updateReportAuditRow(ReportAudit auditRow);
 
 	ReportAudit getAuditRowById(int auditReportId);
+
+	void removeAuditRowById(Map<String, String> deleteParams);
 }
