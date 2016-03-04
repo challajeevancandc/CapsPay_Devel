@@ -48,8 +48,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupController', {
 		formValues.costGroup = copyCostGroupName;
 		formValues.description = copyCostGroupDescription;
 		formValues.eorId = eorCmb.getValue();
-		// setting id field null to insert new record in table
+		formValues.oldCostGroupId = this.lookupReference('txtCostGroupId').getValue();
+		// setting id field null to insert newformValues.eorId = eorCmb.getValue(); record in table
 		formValues.costGroupId = null;
+		formValues.isCopyCostGroup = 1;
 		// code to copy record
 		this.showConfirmation('Do you want to copy Cost code group to  "'+ copyCostGroupName + '"?', 'Confirm?',Helper.COPY_OPERATION,
 				this.lookupReference('costGroupGrid'),costGroupForm, formValues);
