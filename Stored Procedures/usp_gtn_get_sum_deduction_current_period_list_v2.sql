@@ -1,8 +1,8 @@
-DROP PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_current_period_list_v2]
+DROP PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_current_period_list]
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_current_period_list_v2] @P_Invoice_Group_Id            BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_current_period_list] @P_Invoice_Group_Id            BIGINT,
                                                                               @P_Eor_Employee_Id             INT,
                                                                               @P_Eor_Employee_Deduction_Id   INT,
                                                                               @P_Union_Contract_Deduction_Id INT,
