@@ -47,13 +47,7 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		return expenseList;
 	}
 
-	/*@Override
-	public Expense saveOrUpdateExpense(Expense expense) {
-		logger.info("ExpenseDaoImpl -> saveOrUpdateExpense");
-		expense = entityManager.merge(expense);
-		return expense;
-	}*/
-	
+		
 	@Override
 	public ExpenseDto updateTimecardHeaderExpenseTotals(ExpenseDto expenseDto) {
 		//Get Latest Total
@@ -82,35 +76,7 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		return expenseDto;
 	}
 
-	/*@Override
-	public ExpenseDto getExpenseTotals(ExpenseDto expenseDto) {
-		BigDecimal toalExpenses = sessionTemplate.selectOne("expenseSqlMap.getTotalExpenses", expenseDto.getTimecardHeaderId());
-		if(toalExpenses == null) {
-			expenseDto.setTotalExpenses(ApplicationConstants.ZERO);
-		} else {
-			expenseDto.setTotalExpenses(toalExpenses);
-		}
-		
-		BigDecimal totalGross = sessionTemplate.selectOne("expenseSqlMap.getTotalExpenses", expenseDto.getTimecardHeaderId());
-		
-		if(totalGross == null) {
-			expenseDto.setTotalGross(ApplicationConstants.ZERO);
-		} else {
-			expenseDto.setTotalGross(totalGross);
-		}
-		
-		BigDecimal gross = expenseDto.getTotalGross().add(expenseDto.getTotalExpenses()).setScale(2, RoundingMode.HALF_UP);
-		expenseDto.setTotalGross(gross);
-		return expenseDto;
-	}*/
-
-	/*@Override
-	public void updateExpensesOnTimeCardHeaderByTimecardHeaderId(
-			Long timecardHeaderId, Integer updateCount, BigDecimal totalExpenses) {
-		// TODO Auto-generated method stub
-		
-	}*/
-
+	
 	@Override
 	public ExpenseDto saveOrUpdateExpense(ExpenseDto expenseDto) {
 		ExpenseAsignmentDto expenseAsignmentDto = new ExpenseAsignmentDto();
