@@ -3,7 +3,7 @@
  * @author kshahu
  * */
 
-Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
+Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.crewtimecard-viewctrl',
 					requires : ['Ext.data.Store', 'CapsPay.model.timecard.CrewTimecard', 'CapsPay.view.timecard.expense.Expense',
@@ -3255,7 +3255,23 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController',{
 						return gridDate;
 					},
 					onRefreshBtnClick : function (btn) {
-						
+						Ext.Msg.show({
+							title : 'Confirm',
+							msg : 'Are you sure you want to refresh the header data? You will lose any header overrides e.g. negotiated rate.  You will not lose any data in the timesheet grid (other than Occ. related).',
+							buttons : Ext.Msg.YESNO,
+							icon : Ext.Msg.QUESTION,
+							fn : function(btn) {
+								if (btn === 'yes') {
+									//Showing the progress bar
+									//me.showProgressWindow('Updating, please wait...', 'Updating...');
+									//submiting the record
+									//me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+								} else {
+									return;
+								}
+							}
+
+						});
 					},
 					onSaveOnlyBtnClick : function (btn) {
 						
