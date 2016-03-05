@@ -674,8 +674,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							// Set header details
 							timecardDetailStore.load(function(records, operation,success) {
 								if (success) {
-									//hide the progress window
-									Ext.MessageBox.hide();
+									/*//hide the progress window
+									Ext.MessageBox.hide();*/
 									var timecardDetail = Ext.decode(operation._response.responseText);
 									me.lookupReference('dspTimecards').setValue(timecardDetail.timecardCount);
 									me.lookupReference('dspTotalGross').setValue(Ext.util.Format.number(timecardDetail.batchTotalGross , '0,000.00')+"     "+"X");
@@ -887,5 +887,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						} else {
 							computeBatchBtn.setDisabled(true); me.lookupReference('tbComputeBatchBtnSep').hide();
 						}
+						
+						//hide the progress window
+						Ext.MessageBox.hide();
 					}
 				});
