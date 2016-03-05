@@ -1690,7 +1690,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 																		if(selectedRecord) {
 																			me.lookupReference('hourcardForm').loadRecord(selectedRecord);
 																		} else {
-																			if(contractId > 0) {
+																			/*if(contractId > 0) {
 																				contractCombo.setValue(contractId);
 																				if (contractCombo.getValue() == null || contractCombo.getValue() == undefined) {
 																					contractCombo.reset();
@@ -1705,7 +1705,56 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 																						}
 																					}
 																				}
-																			}
+																			}*/
+																			if(contractId > 0) {
+																				var contractRecord = me.getStore('contractComboList').findRecord('contractId', contractId);
+																				if(contractRecord != null) {
+																					me.lookupReference('contractCombo').setValue(contractId);
+																					if(unionLocalId > 0) {
+																						var unionRecord = me.getStore('unionLocalComboList').findRecord('unionLocalId', unionLocalId);
+																						if(unionRecord != null) {
+																							me.lookupReference('unionLocalCombo').setValue(contractId);
+																						}
+																					}
+																					if(contractUnionScheduleId > 0) {
+																						var scheduleRecord = me.getStore('scheduleComboList').findRecord('contractUnionScheduleId', contractUnionScheduleId);
+																						if(scheduleRecord != null) {
+																							me.lookupReference('scheduleCombo').setValue(contractUnionScheduleId);
+																						}
+																					}
+																					if(contractUnionScheduleOccupationId > 0) {
+																						var occRecord = me.getStore('jobTitleComboList').findRecord('contractUnionScheduleOccupationId', contractUnionScheduleOccupationId);
+																						if(occRecord != null) {
+																							me.lookupReference('jobTitleCombo').setValue(contractUnionScheduleOccupationId);
+																						}
+																					}
+																				} else {
+																					
+																				}
+																			} 
+																			
+																			/*else {
+																				if(unionLocalId > 0) {
+																					var unionRecord = me.getStore('unionLocalComboList').findRecord('unionLocalId', unionLocalId);
+																					if(unionRecord != null) {
+																						me.lookupReference('unionLocalCombo').setValue(contractId);
+																					}
+																				}
+																				if(contractUnionScheduleId > 0) {
+																					var scheduleRecord = me.getStore('scheduleComboList').findRecord('contractUnionScheduleId', contractUnionScheduleId);
+																					if(scheduleRecord != null) {
+																						me.lookupReference('scheduleCombo').setValue(contractUnionScheduleId);
+																					}
+																				}
+																				if(contractUnionScheduleOccupationId > 0) {
+																					var occRecord = me.getStore('jobTitleComboList').findRecord('contractUnionScheduleOccupationId', contractUnionScheduleOccupationId);
+																					if(occRecord != null) {
+																						me.lookupReference('jobTitleCombo').setValue(contractUnionScheduleOccupationId);
+																					}
+																				}
+																			}*/
+																			
+																			
 																			if(locationId > 0) {
 																				me.lookupReference('workLocationCombo').setValue(locationId);
 																			}
