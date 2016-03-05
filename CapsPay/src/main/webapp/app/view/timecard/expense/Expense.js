@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 	             'CapsPay.view.timecard.expense.ExpenseModel',
 	             'CapsPay.view.common.CustomForm'
 	             ],
+	
     viewModel : {
     	 type : 'timecard-expense-viewmodel'
      },
@@ -32,6 +33,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 		xtype : 'grid',
 		// this model name property is used to add column level filter based
 		// upon model data type
+		modelName  : 'CapsPay.model.timecard.Expense',
 		reference : 'timecardExpenseGrid',
 		flex : 1,
 		autoScroll : true,
@@ -179,9 +181,8 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 		flex : 1
 	}, {
 		xtype : 'form',
-		//id : 'expenseCSS',
 		region : 'south',
-		url : '',
+		url : 'expenseController/saveOrUpdateExpense',
 		flex : 2,
 		maxHeight : 500,
 		scrollable : true,
@@ -231,7 +232,18 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				labelSeparator : '',
 				margin : '0 0 0 0'
 			},
-			items : [{
+			items : [
+			//hidden field used for save/update operation
+			{
+				xtype : 'hiddenfield',
+				name : 'timecardExpenseId'
+			},
+			{
+				xtype : 'hiddenfield',
+				name : 'updateCount'
+			},
+			//end
+			{
 				xtype : 'combo',
 				selectOnFocus : true,
 				allowBlank : false,

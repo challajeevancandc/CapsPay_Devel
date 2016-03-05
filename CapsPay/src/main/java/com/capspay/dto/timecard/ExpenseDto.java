@@ -9,11 +9,14 @@ public class ExpenseDto implements Serializable {
 	
 	private Long timecardExpenseId;
 	private Long timecardHeaderId;
+	private Long batchId;
 	private String expenseName;
+	private String expenseCode;
 	private Long expenseDefinitionId;
 	private BigDecimal expenseTaxable;
 	private BigDecimal expenseQuantity;
 	private BigDecimal expenseRate;
+	private String expenseDate;
 	private String expenseLocation;
 	private Integer locationId;
 	private Integer projectLocationId;
@@ -27,11 +30,116 @@ public class ExpenseDto implements Serializable {
 	private String tk8Value;
 	private String tk9Value;
 	private String tk10Value;
+	private Integer tk1Allow;
+	private Integer tk2Allow;
+	private Integer tk3Allow;
+	private Integer tk4Allow;
+	private Integer tk5Allow;
+	private Integer tk6Allow;
+	private Integer tk7Allow;
+	private Integer tk8Allow;
+	private Integer tk9Allow;
+	private Integer tk10Allow;
 	private Integer clientProdJobNumberId;
 	private Integer updateUser;
 	private String updateDatetime;
 	private Integer updateCount;
 	private Integer deleted;
+	private Integer isSplit;
+	
+	private BigDecimal totalExpenses;
+	private BigDecimal totalGross;
+	
+	private String message;
+	
+	
+	
+	
+	
+	public String getMessage() {
+		return message;
+	}
+	public void setMessage(String message) {
+		this.message = message;
+	}
+	public Integer getTk1Allow() {
+		return tk1Allow;
+	}
+	public void setTk1Allow(Integer tk1Allow) {
+		this.tk1Allow = tk1Allow;
+	}
+	public Integer getTk2Allow() {
+		return tk2Allow;
+	}
+	public void setTk2Allow(Integer tk2Allow) {
+		this.tk2Allow = tk2Allow;
+	}
+	public Integer getTk3Allow() {
+		return tk3Allow;
+	}
+	public void setTk3Allow(Integer tk3Allow) {
+		this.tk3Allow = tk3Allow;
+	}
+	public Integer getTk4Allow() {
+		return tk4Allow;
+	}
+	public void setTk4Allow(Integer tk4Allow) {
+		this.tk4Allow = tk4Allow;
+	}
+	public Integer getTk5Allow() {
+		return tk5Allow;
+	}
+	public void setTk5Allow(Integer tk5Allow) {
+		this.tk5Allow = tk5Allow;
+	}
+	public Integer getTk6Allow() {
+		return tk6Allow;
+	}
+	public void setTk6Allow(Integer tk6Allow) {
+		this.tk6Allow = tk6Allow;
+	}
+	public Integer getTk7Allow() {
+		return tk7Allow;
+	}
+	public void setTk7Allow(Integer tk7Allow) {
+		this.tk7Allow = tk7Allow;
+	}
+	public Integer getTk8Allow() {
+		return tk8Allow;
+	}
+	public void setTk8Allow(Integer tk8Allow) {
+		this.tk8Allow = tk8Allow;
+	}
+	public Integer getTk9Allow() {
+		return tk9Allow;
+	}
+	public void setTk9Allow(Integer tk9Allow) {
+		this.tk9Allow = tk9Allow;
+	}
+	public Integer getTk10Allow() {
+		return tk10Allow;
+	}
+	public void setTk10Allow(Integer tk10Allow) {
+		this.tk10Allow = tk10Allow;
+	}
+	public String getExpenseCode() {
+		return expenseCode;
+	}
+	public void setExpenseCode(String expenseCode) {
+		this.expenseCode = expenseCode;
+	}
+	public BigDecimal getTotalGross() {
+		return totalGross;
+	}
+	public void setTotalGross(BigDecimal totalGross) {
+		this.totalGross = totalGross;
+	}
+	public BigDecimal getTotalExpenses() {
+		return totalExpenses;
+	}
+	public void setTotalExpenses(BigDecimal totalExpenses) {
+		this.totalExpenses = totalExpenses;
+	}
 	public Long getTimecardExpenseId() {
 		return timecardExpenseId;
 	}
@@ -43,6 +151,13 @@ public class ExpenseDto implements Serializable {
 	}
 	public void setTimecardHeaderId(Long timecardHeaderId) {
 		this.timecardHeaderId = timecardHeaderId;
+	}
+	
+	public Long getBatchId() {
+		return batchId;
+	}
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
 	}
 	public String getExpenseName() {
 		return expenseName;
@@ -73,6 +188,12 @@ public class ExpenseDto implements Serializable {
 	}
 	public void setExpenseRate(BigDecimal expenseRate) {
 		this.expenseRate = expenseRate;
+	}
+	public String getExpenseDate() {
+		return expenseDate;
+	}
+	public void setExpenseDate(String expenseDate) {
+		this.expenseDate = expenseDate;
 	}
 	public String getExpenseLocation() {
 		return expenseLocation;
@@ -182,7 +303,11 @@ public class ExpenseDto implements Serializable {
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
-	
-	
+	public Integer getIsSplit() {
+		return isSplit;
+	}
+	public void setIsSplit(Integer isSplit) {
+		this.isSplit = isSplit;
+	}
 
 }

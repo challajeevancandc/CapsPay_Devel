@@ -27,6 +27,7 @@
 	        COALESCE(t1.Tk10_Val, '') AS tk10Value ,
 	        t1.Is_Deleted AS deleted ,
 	        t1.Update_Count AS updateCount ,
+	        t1.updated_On AS updateDatetime,
 	        t1.Updated_By AS updateUser ,
 	        t1.Expense_Location AS expenseLocation ,
 	        t1.Project_Location_Id AS projectLocationId
@@ -64,6 +65,7 @@
 	        t1.Is_Deleted AS deleted ,
 	        t1.Update_Count AS updateCount ,
 	        t1.Updated_By AS updateUser ,
+	        t1.updated_On AS updateDatetime,
 	        t1.Expense_Location AS expenseLocation ,
 	        t1.Project_Location_Id AS projectLocationId
 	FROM    CapsPay.Tc_Expense t1
@@ -80,4 +82,260 @@
 	WHERE   Contract_Id = #{contractId}
 	        AND Expense_Definition_Id = #{expenseDefinitionId}
 	</select>
+	
+	<select id="getTotalExpenses" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
+	SELECT SUM(tce.Expense_Amount) as totalExpenses
+	FROM CapsPay.Tc_Expense tce
+	WHERE tce.Timecard_Header_Id = #{timecardHeaderId}
+	AND tce.Is_Deleted = 0 
+	</select>
+	
+	<select id="getTotalFringeableExpenses" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
+	 SELECT    SUM(ISNULL(tce.Expense_Amount, 0)) AS totalExpenses
+     FROM      CapsPay.Tc_Expense tce
+               INNER JOIN CapsPay.As_Expense_Definition ed ON tce.Expense_Definition_Id = ed.Expense_Definition_Id
+               AND ed.Is_Deleted = 0
+               AND ed.Is_Fringeable = 1
+     WHERE     tce.Timecard_Header_Id = #{timecardHeaderId}
+               AND tce.Is_Deleted = 0;
+	</select>
+	
+	<select id="getTotalGross" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
+	 SELECT    COALESCE(t1.Total_Gross, 0) AS totalGross
+     FROM      CapsPay.Tc_Timecard_Header t1 WITH ( NOLOCK )
+     WHERE     t1.Timecard_Header_Id = #{timecardHeaderId}
+               AND t1.Is_Deleted = 0;
+	</select>
+	
+	<!-- <select id="getTotalGross" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
+	 SELECT    COALESCE(t1.Total_Gross, 0) AS totalGross
+     FROM      CapsPay.Tc_Timecard_Header t1 WITH ( NOLOCK )
+     WHERE     t1.Timecard_Header_Id = #{timecardHeaderId}
+               AND t1.Is_Deleted = 0;
+	</select> -->
+	
+	<update id="updateTotalExpensesInTimeCardHeaderByTimecardHeaderId" parameterType="java.util.Map" >
+		UPDATE CapsPay.tc_timecard_header
+		SET
+		TOTAL_EXPENSES = #{totalExpenses}
+		WHERE
+		Timecard_Header_Id = #{timecardHeaderId}
+	</update>
+	
+	<update id="deleteAllTimecardExpenseForTimecard" parameterType="java.util.Map">
+		UPDATE  CapsPay.tc_expense
+		SET
+		Is_Deleted = 1
+		,updated_on = GETDATE()
+		,UPDATE_by = #{updateUser}
+		FROM CapsPay.tc_expense t1
+		INNER JOIN CapsPay.as_expense_definition t2 on t1.Expense_Definition_Id =
+		t2.Expense_Definition_Id
+		WHERE
+		t1.Timecard_Header_Id = #{timecardHeaderId}
+		AND t2.EXPENSE_CODE in ('CAR', 'MIL', 'PROP', 'WARD')
+		AND t1.Is_Deleted = 0
+	</update>
+	
+	<select id="checkForDuplicateTimecardExpense" parameterType="java.util.Map" resultType="java.lang.Long" >
+		SELECT
+		max(t1.timecard_expense_id) as timecardExpenseId
+		FROM
+		CapsPay.tc_expense t1 WITH (NOLOCK)
+		WHERE
+		t1.Is_Deleted = 0
+		AND t1.Timecard_Header_Id = #{timecardHeaderId}
+		AND t1.Expense_Definition_Id = #{expenseDefinitionId}
+		AND t1.timecard_expense_id != #{timecardExpenseId}
+		;
+	</select>
+	<select id="getLocationId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT t1.location_id
+		FROM CapsPay.su_location t1
+		INNER JOIN CapsPay.cl_project_location t2
+		ON t1.location_id = t2.location_id
+		WHERE t2.Project_Location_id = #{projectLocationId};
+	</select>
+	<update id="deleteTimecardExpenseById" parameterType="java.lang.Long">
+		UPDATE CapsPay.tc_expense 
+		SET te.deleted = 1
+		WHERE
+		timecard_expense_id = #{timecardExpenseId}
+	</update>
+	
+	
+	
+	
+	<!-- expense assignment query -->
+	
+	<select id="getExpenseAssignmentParamsFromTimecard" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.ExpenseAsignmentDto" >
+	SELECT  t1.Contract_Id AS contractId ,
+        pr.Client_Id AS clientId ,
+        pc.Batch_Id AS batchId ,
+        contractType.Contract_Type AS contractType ,
+        COALESCE(pe.Union_Contract_Id, '') AS contractUnionId ,
+        COALESCE(pe.Schedule_Id, '') AS scheduleId ,
+        COALESCE(occ.Schedule_Occupation_Id, '') AS scheduleoccupationId ,
+        COALESCE(t1.Hire_Location_Id, '') AS hireLocationId
+	FROM    CapsPay.Tc_Timecard_Header t1
+	        INNER JOIN CapsPay.Tc_Timecard_Header pc ON pc.Timecard_Header_Id = t1.Timecard_Header_Id
+	                                                    AND pc.Is_Deleted = 0
+	        INNER JOIN CapsPay.Pa_Batch ba ON ba.Batch_Id = pc.Batch_Id
+	                                          AND ba.Is_Deleted = 0
+	        INNER JOIN CapsPay.Cl_Project pr ON pr.Project_Id = ba.Project_Id
+	        INNER JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = t1.Occupation_Id
+	                                                AND occ.Is_Deleted = 0
+	        INNER JOIN CapsPay.Em_Project_Employee pe ON pe.Project_Employee_Id = pc.Project_Employee_Id
+	        INNER JOIN CapsPay.Hg_Contract_Type contractType ON pr.Contract_Type_Id = contractType.Contract_Type_Id
+	WHERE   t1.Is_Deleted = 0
+	        AND t1.Timecard_Header_Id = #{timecardHeaderId};
+	</select>
+	
+	
+	<select id="getBatchExpenseDefAndAssignmentList" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.ExpenseAsignmentDto" >
+	SELECT 	
+	aex.expense_definition_id AS expenseDefinitionId,
+	aex.am_pay_code AS amPayCode, 
+	coalesce(scale.scale_rate, aex.scale_rate) AS scaleRate,
+	0 AS expenseAssignmentId,
+	0 AS clientId,
+	COALESCE(aexa.tk1_val,'') AS tk1Val,
+	COALESCE(aexa.tk2_val,'') AS tk2Val,
+	COALESCE(aexa.tk3_val,'') AS tk3Val,
+	COALESCE(aexa.tk4_val,'') AS tk4Val,
+	COALESCE(aexa.tk5_val,'') AS tk5Val,
+	COALESCE(aexa.tk6_val,'') AS tk6Val,
+	COALESCE(aexa.tk7_val,'') AS tk7Val,
+	COALESCE(aexa.tk8_val,'') AS tk8Val,
+	COALESCE(aexa.tk9_val,'') AS tk9Val,
+	COALESCE(aexa.tk10_val,'') AS tk10Val
+
+	FROM 
+        CapsPay.as_expense_definition aex
+	LEFT OUTER JOIN CapsPay.as_expense_scale_rate scale
+          ON scale.Expense_Definition_Id = aex.Expense_Definition_Id
+          AND scale.Is_Deleted = 0
+          AND scale.Contract_Id = #{contractId}
+	INNER JOIN CapsPay.pa_batch_expense_costcode_mapping aexa
+          ON aexa.Expense_Definition_Id = aex.Expense_Definition_Id
+          AND aexa.Is_Deleted = 0
+          AND aexa.Contract_Id = #{contractId}
+          AND aexa.batch_id = #{batchId}
+          AND (aexa.union_contract_id = #{contractUnionId}
+                OR aexa.union_contract_id IS NULL)
+          AND (aexa.schedule_id = #{scheduleId}
+                OR aexa.schedule_id IS NULL)
+          AND (aexa.schedule_occupation_id = #{scheduleOccupationId}
+                OR aexa.schedule_occupation_id IS NULL)
+          AND (aexa.contract_type = #{contractType}
+                OR aexa.contract_type = '') 
+          AND (aexa.budget = #{budget}
+                OR aexa.budget = '') 
+          AND (aexa.hire_location_id = #{hireLocationId}
+                OR aexa.hire_location_id IS NULL)
+          AND (aexa.work_zone = #{workZone}
+                OR aexa.work_zone = '') 
+          AND (aexa.prod = #{prod}
+                OR aexa.prod = '') 
+          AND aexa.effective_date = 
+		 
+		<![CDATA[
+			(SELECT MAX(aexa2.effective_date)
+			FROM CapsPay.pa_batch_expense_costcode_mapping aexa2
+			WHERE aexa.Expense_Definition_id = aexa2.Expense_Definition_id
+			AND aexa.batch_id = aexa2.batch_id
+			AND aexa2.is_Deleted = 0
+			AND aexa2.effective_date <= GETDATE()
+			) 
+
+	   ]]>
+
+			     
+	WHERE          
+	  aex.Expense_Code = #{expenseCode} 
+	  AND aex.is_Deleted = 0
+    ORDER BY COALESCE(aexa.Schedule_Occupation_Id, -1) DESC
+        ,COALESCE(aexa.schedule_id, -1) DESC
+        ,COALESCE(aexa.Union_Contract_id, -1) DESC
+        ,aexa.contract_type DESC  
+        ,aexa.budget DESC  
+        ,COALESCE(aexa.hire_location_id, -1) DESC
+        ,aexa.work_zone DESC  
+        ,aexa.prod DESC  
+        ,aex.expense_code
+    OFFSET 0 ROWS 
+	FETCH NEXT 1 ROWS ONLY
+	;
+	</select>
+	<select id="getExpenseDefAndAssignmentList" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.ExpenseAsignmentDto" >
+	SELECT 	
+	aex.expense_Definition_id AS expenseDefinitionId,
+	aex.am_pay_code AS amPayCode, 
+	coalesce(scale.scale_rate, aex.scale_rate) AS scaleRate,
+	COALESCE(aexa.expense_assignment_id,0) AS expenseAssignmentId,
+	COALESCE(aexa.client_id,0) AS clientId,
+	COALESCE(aexa.tk1_val,'') AS tk1Value,
+	COALESCE(aexa.tk2_val,'') AS tk2Value,
+	COALESCE(aexa.tk3_val,'') AS tk3Value,
+	COALESCE(aexa.tk4_val,'') AS tk4Value,
+	COALESCE(aexa.tk5_val,'') AS tk5Value,
+	COALESCE(aexa.tk6_val,'') AS tk6Value,
+	COALESCE(aexa.tk7_val,'') AS tk7Value,
+	COALESCE(aexa.tk8_val,'') AS tk8Value,
+	COALESCE(aexa.tk9_val,'') AS tk9Value,
+	COALESCE(aexa.tk10_val,'') AS tk10Value
+
+	FROM 
+        CapsPay.as_expense_definition aex
+	LEFT OUTER JOIN CapsPay.as_expense_scale_rate scale
+          ON scale.Expense_Definition_Id = aex.Expense_Definition_Id
+          AND scale.Is_Deleted = 0
+          AND scale.Contract_Id = #{contractId}
+	LEFT OUTER JOIN CapsPay.as_expense_assignment aexa
+          ON aexa.Expense_Definition_Id = aex.Expense_Definition_Id
+          AND aexa.Is_Deleted = 0
+          AND aexa.Contract_Id = #{contractId}
+          AND aexa.client_id = #{clientId} 
+          AND (aexa.union_contract_id = #{contractUnionId} 
+                OR aexa.union_contract_id IS NULL)
+          AND (aexa.schedule_id = #{scheduleId}
+                OR aexa.schedule_id IS NULL)
+          AND (aexa.schedule_Occupation_id = #{scheduleOccupationId}
+                OR aexa.schedule_Occupation_id IS NULL)
+          AND (aexa.contract_type = #{contractType}
+                OR aexa.contract_type = '') 
+          AND (aexa.budget = #{budget}
+                OR aexa.budget = '') 
+          AND (aexa.hire_location_id = #{hireLocationId}
+                OR aexa.hire_location_id IS NULL)
+          AND (aexa.work_zone = #{workZone}
+                OR aexa.work_zone = '') 
+          AND (aexa.prod = #{prod}
+                OR aexa.prod = '') 
+          AND aexa.effective_date =  
+		  <![CDATA[
+			(SELECT MAX(aexa2.effective_date)
+			FROM Capspay.as_expense_assignment aexa2
+			WHERE aexa.expense_assignment_id = aexa2.expense_assignment_id
+			AND aexa2.is_Deleted = 0
+			AND aexa2.effective_date <= GETDATE()
+			) 
+			]]>     
+	WHERE          
+	  aex.Expense_Code = #{expenseCode} 
+	  AND aex.is_Deleted = 0
+    ORDER BY COALESCE(aexa.schedule_Occupation_id, -1) DESC
+        ,COALESCE(aexa.schedule_id, -1) DESC
+        ,COALESCE(aexa.union_contract_id, -1) DESC
+        ,aexa.contract_type DESC  
+        ,aexa.budget DESC  
+        ,COALESCE(aexa.hire_location_id, -1) DESC
+        ,aexa.work_zone DESC  
+        ,aexa.prod DESC  
+        ,aex.expense_code
+    OFFSET 0 ROWS 
+	FETCH NEXT 1 ROWS ONLY       
+	;
+	</select>
+	
 </mapper>

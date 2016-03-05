@@ -12,11 +12,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.timecard.ExpenseDto;
+import com.capspay.model.timecard.Expense;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.ExpenseService;
 
 @Service(value = "expenseService")
 @Transactional
-public class ExpenseServiceImpl implements ExpenseService {
+public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implements ExpenseService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ExpenseServiceImpl.class);
 
@@ -48,17 +50,41 @@ public class ExpenseServiceImpl implements ExpenseService {
 		
 	}
 
+	
 	@Override
 	public ExpenseDto saveOrUpdateExpense(ExpenseDto expenseDto) throws Exception {
 		logger.info("ExpenseServiceImpl -> saveOrUpdateExpense");
-		expenseDto = expenseDao.saveOrUpdateExpense(expenseDto);
-		return null;
+		try {
+			Expense expense = new Expense();
+			//Concurrency Control
+			if (expenseDto.getTimecardExpenseId()  != null && expenseDto.getTimecardExpenseId() > 0) {
+				expense = getEntityById(Expense.class, expenseDto.getTimecardExpenseId());
+				checkConcurrencyControl(expense.getUpdateCount(), expenseDto.getUpdateCount());
+			}
+			//Save/Update/Delete
+			expenseDto = this.expenseDao.saveOrUpdateExpense(expenseDto);
+			/*//Save/Update/Delete
+			BeanUtils.copyProperties(expenseDto, expense);
+			if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
+				expense.setTimecardExpenseId(null);
+				expense.setUpdateCount(0);
+			} else {
+				expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
+			}
+			expense.setUpdateDatetime(new Date());
+			expense = this.expenseDao.saveOrUpdateExpense(expense);
+			BeanUtils.copyProperties(expense, expenseDto);*/
+			return expenseDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 	
 	public void setExpenseDao(ExpenseDao expenseDao) {
 		this.expenseDao = expenseDao;
 	}
 
-	
+		
 
 }
