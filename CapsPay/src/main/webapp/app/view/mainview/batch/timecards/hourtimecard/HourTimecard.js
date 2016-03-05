@@ -811,17 +811,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														listConfig : {
 															minWidth : 300
 														},
-														valueField : 'workZoneId',
-														displayField : 'workZone',
-														tpl: Ext.create('Ext.XTemplate',
+														valueField : 'workZone',
+														displayField : 'workZoneDescription',
+														/*tpl: Ext.create('Ext.XTemplate',
 												                  '<tpl for=".">',
 												                   '<div class="x-boundlist-item">',
 												                     '{workZone} - {workZoneDescription}',
 												                   '</div>',
 												                  '</tpl>'
-														),
+														),*/
 														queryMode : 'local',
-														name : 'workZoneId'
+														name : 'workZone'
 													},{
 														xtype : 'checkbox',
 														fieldLabel : 'On Production',
@@ -853,7 +853,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 															minWidth : 300
 														},
 														valueField : 'workStatus',
-														displayField : 'workStatus',
+														displayField : 'workStatusDescription',
 														/*tpl: Ext.create('Ext.XTemplate',
 												                  '<tpl for=".">',
 												                   '<div class="x-boundlist-item">',
