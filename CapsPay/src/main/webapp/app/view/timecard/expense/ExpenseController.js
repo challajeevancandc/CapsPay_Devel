@@ -7,6 +7,7 @@
 Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.timecard-expense-viewctrl',
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	//requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow'],
 	crewTimecardController : null,
 	timecardHeaderId : null,
@@ -45,6 +46,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var me = this;
 		if(selectedRecord != undefined) {
 			me.lookupReference('timecardExpenseForm').loadRecord(selectedRecord);
+			me.lookupReference('deleteButton').enable();
 		}
 	},
 	
@@ -152,32 +154,49 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 	},
 	onSaveBtnClick : function(btn) {
-		var me = this;
+		/*var me = this;
 		var form = me.lookupReference('timecardExpenseForm');
 		if(form.isValid()) {
 			me.lookupReference('deleteButton').disable();
 			me.getDeductionList(me.timecardHeaderId);
+		}*/
+		
+		var me = this;
+		me.currentForm = me.lookupReference('timecardExpenseForm');
+		me.currentGrid = me.lookupReference('timecardExpenseGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.timecardHeaderId = me.timecardHeaderId;
+		if(me.lookupReference('locationCombo').getSelectedRecord()) {
+			formFieldValues.projectLocationId = me.lookupReference('locationCombo').getSelectedRecord().get('projectLocationId');	
 		}
+		var trackingKeyData = Helper.getCurrentTrackingKeyData();
+		if(trackingKeyData.tk1Allow == 1) {
+			formFieldValues.tk1Allow = 1;
+		} else {
+			formFieldValues.tk1Allow = 0;
+		}
+		
+		if(me.lookupReference('expenseCombo').getSelectedRecord()) {
+			formFieldValues.expenseCode = me.lookupReference('expenseCombo').getSelectedRecord().get('expenseCode');
+		}
+		me.lookupReference('locationCombo').getSelectedRecord();
+		if (me.currentForm.isValid()) {
+			me.lookupReference('deleteButton').disable();
+			if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != '') { // update the record
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
+			}	
+		}
+		me.getExpenseList(me.timecardHeaderId);
 	},
 	onDeleteBtnClick : function(btn) {
 		var me = this;
-		var formValues = me.lookupReference('timecardExpenseForm').getValues();
-		if(formValues.isOneTimeDeduction == 1) {
-			Ext.Msg.show({
-				title : 'Confirm',
-				msg : 'Are you sure you want to delete this row?',
-				buttons : Ext.Msg.YESNO,
-				icon : Ext.Msg.QUESTION,
-				fn : function(btn) {
-					if(btn == 'yes') {
-						me.lookupReference('deleteButton').disable();
-					}
-				}
-
-			});
-		} else{
-			Helper.showMessage('Information', "You can only delete One-Time Deductions on this screen, use the 'Not Taken' Checkbox to disable a regular Deduction for this Timecard", null, Ext.MessageBox.INFO);
-		}
+		this.currentForm = me.lookupReference('timecardExpenseForm');
+		this.currentGrid = me.lookupReference('timecardExpenseGrid');
+		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
 	},
 	
 	onRefreshListBtnClick : function(btn) {

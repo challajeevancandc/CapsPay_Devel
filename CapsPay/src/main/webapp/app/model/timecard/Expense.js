@@ -17,6 +17,9 @@ Ext.define('CapsPay.model.timecard.Expense', {
 		name : 'expenseName' ,
 		type : 'string'
 	}, {
+		name : 'expenseDate' ,
+		type : 'string'
+	}, {
 		name : 'expenseDefinitionId',
 		type : 'int'
 	}, {
