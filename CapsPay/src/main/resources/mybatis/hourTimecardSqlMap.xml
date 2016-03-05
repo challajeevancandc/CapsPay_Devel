@@ -127,6 +127,7 @@
 		        AND cl_emp.ssn = #{ssn}
 		        AND cl_emp.eor_employee_id = #{eorEmployeeId}
 		        AND cl.eor_id = #{eorId}
+		        AND cl.client_id = #{clientId}
 		ORDER BY sorter DESC,
 		        pb.work_start_date DESC,
 		        updateDatetime DESC,
