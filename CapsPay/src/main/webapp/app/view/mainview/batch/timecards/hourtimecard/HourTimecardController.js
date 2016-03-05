@@ -357,8 +357,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onScheduleSelect : function(combo, record) {
 						var me= this;
+						var contractType = null;
+						var union = null;
 						me.clearComboStore(false, false, true, false, false);
-						me.loadComboStore(null, null, record.get('contractUnionScheduleId'), null, null);
+						if(me.lookupReference('contractCombo').getSelectedRecord()) {
+							contractType = me.lookupReference('contractCombo').getSelectedRecord().get('contractType');
+						}
+						if(me.lookupReference('unionLocalCombo').getSelectedRecord()) {
+							union = me.lookupReference('unionLocalCombo').getSelectedRecord().get('unionId');
+						}
+						me.loadComboStore(null, null, record.get('contractUnionScheduleId'), contractType, union);
 					},
 					onJobTitleSelect : function(combo, record) {
 						var me= this;
@@ -441,23 +449,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					clearComboStore : function(isUnion, isSchedule, isOccupation, isWorkStatus, isWorkZone) {
 						var me = this;
 						if(isUnion) {
-							me.lookupReference('unionLocalCombo').clearValue();
+							me.lookupReference('unionLocalCombo').setValue('');
+							if(me.lookupReference('unionLocalCombo').getStore())
 							me.lookupReference('unionLocalCombo').getStore().removeAll();
 						}
 						if(isSchedule) {
-							me.lookupReference('scheduleCombo').clearValue();
+							me.lookupReference('scheduleCombo').setValue('');
+							if(me.lookupReference('scheduleCombo').getStore())
 							me.lookupReference('scheduleCombo').getStore().removeAll();						
 						}
 						if(isOccupation) {
-							me.lookupReference('jobTitleCombo').clearValue();
+							me.lookupReference('jobTitleCombo').setValue('');
+							if(me.lookupReference('jobTitleCombo').getStore())
 							me.lookupReference('jobTitleCombo').getStore().removeAll();	
 						}
 						if(isWorkStatus) {
-							me.lookupReference('workStatusCombo').clearValue();
+							me.lookupReference('workStatusCombo').setValue('');
+							if(me.lookupReference('workStatusCombo').getStore())
 							me.lookupReference('workStatusCombo').getStore().removeAll();	
 						}
 						if(isWorkZone) {
-							me.lookupReference('workZoneCombo').clearValue();
+							me.lookupReference('workZoneCombo').setValue('');
+							if(me.lookupReference('workZoneCombo').getStore())
 							me.lookupReference('workZoneCombo').getStore().removeAll();	
 						}
 					},
