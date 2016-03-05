@@ -12,9 +12,5 @@ public interface ExpenseService {
 	public List<ExpenseDto> getTimecardExpenseList(Long timecardHeaderId, Integer isOtherExpenseOnly) throws Exception;
 
 	public BigDecimal getContractExpenseScaleRate(Integer contractId,Integer expenseDefinitionId) throws Exception;
-
-	//public ExpenseDto updateExpenseTimecardOnly(ExpenseDto expenseDto) throws Exception;
-
-	//public ExpenseDto updateTimecardHeaderExpenseTotals(ExpenseDto expenseDto) throws Exception;
 	
 }

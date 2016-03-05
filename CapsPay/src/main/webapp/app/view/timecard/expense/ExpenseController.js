@@ -145,6 +145,21 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			
 	onClearBtnClick : function(btn) {
 		var me = this;
+		me.resetToDefaults();
+	},
+	
+	resetToDefaults : function() {
+		var me = this;
+		//set default value of location combo
+		if(me.crewTimecardController.lookupReference('workLocationCombo')) {
+			var locationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
+			if(locationId != null) {
+				me.lookupReference('locationCombo').setValue(locationId);
+			}
+		}
+		//set default expense date 
+		me.lookupReference('expenseDateField').setValue(me.defaultExpenseDate);
+		
 		if(me.crewTimecardController.isOpen(me.batchStatus)) {
 			me.lookupReference('saveButton').enable();
 			me.lookupReference('deleteButton').enable();
@@ -153,18 +168,14 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			me.lookupReference('deleteButton').disable();
 		}
 	},
+	
 	onSaveBtnClick : function(btn) {
-		/*var me = this;
-		var form = me.lookupReference('timecardExpenseForm');
-		if(form.isValid()) {
-			me.lookupReference('deleteButton').disable();
-			me.getDeductionList(me.timecardHeaderId);
-		}*/
-		
 		var me = this;
 		me.currentForm = me.lookupReference('timecardExpenseForm');
 		me.currentGrid = me.lookupReference('timecardExpenseGrid');
 		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.deleted = 0;
+		formFieldValues.expenseName = me.lookupReference('expenseCombo').getRawValue();
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
 		if(me.lookupReference('locationCombo').getSelectedRecord()) {
 			formFieldValues.projectLocationId = me.lookupReference('locationCombo').getSelectedRecord().get('projectLocationId');	
@@ -179,30 +190,50 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if(me.lookupReference('expenseCombo').getSelectedRecord()) {
 			formFieldValues.expenseCode = me.lookupReference('expenseCombo').getSelectedRecord().get('expenseCode');
 		}
-		me.lookupReference('locationCombo').getSelectedRecord();
+		
 		if (me.currentForm.isValid()) {
 			me.lookupReference('deleteButton').disable();
 			if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+				me.showProgressWindow('Updating, please wait...', 'Updating...');
+				me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
+				me.showProgressWindow('Saving, please wait...', 'Saving...');
+				me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
 			}	
 		}
-		me.getExpenseList(me.timecardHeaderId);
+		//me.getExpenseList(me.timecardHeaderId);
 	},
 	onDeleteBtnClick : function(btn) {
 		var me = this;
-		this.currentForm = me.lookupReference('timecardExpenseForm');
-		this.currentGrid = me.lookupReference('timecardExpenseGrid');
-		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		me.currentForm = me.lookupReference('timecardExpenseForm');
+		me.currentGrid = me.lookupReference('timecardExpenseGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.deleted = 1;
 		selectedRecord.updateDatetime = null;
-		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+		Ext.Msg.show({
+			title : 'Confirm',
+			msg : 'Are you sure you want to delete this row?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//Showing the progress bar
+					me.showProgressWindow('Updating, please wait...', 'Updating...');
+					//submiting the record
+					me.submitFormDetails(Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, selectedRecord);
+				} else {
+					return;
+				}
+			}
+
+		});
 	},
 	
 	onRefreshListBtnClick : function(btn) {
 		var me= this;
-		me.lookupReference('deleteButton').disable();
 		me.lookupReference('timecardExpenseForm').reset();
+		me.resetToDefaults();
+		me.lookupReference('deleteButton').disable();
 		me.getExpenseList(me.timecardHeaderId);
 	},
 	
@@ -222,5 +253,58 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			expenseListStore.load();
 		}
 		
+	},
+	/*function is called to save/delete/update/duplicate the form */
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		//Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						if(record.message != null && record.message != "") {
+							Helper.showMessage('Error', record.message, null, Ext.MessageBox.ERROR);
+						} else {
+							if(currentGrid.modelName != undefined ) {
+								var modelObj = Ext.create(currentGrid.modelName);
+								// copy all record data to model object
+								Ext.apply(modelObj.data,record);
+								var uniqueFieldNameToSearch = modelObj.getIdProperty();
+								var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+								me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+								me.resetToDefaults();
+								me.lookupReference('deleteButton').disable();
+							}
+							else{
+								//Hide the progress bar upon success of operation
+								Ext.MessageBox.hide();
+							}
+						}
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	}
 });
