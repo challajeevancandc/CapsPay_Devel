@@ -1542,17 +1542,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}*/
 						
 						if(timecardHeaderRecord.get('distantPayRate') != null && timecardHeaderRecord.get('distantPayRate') != 0) {
-							me.lookupReference('distantNegotiateRateField').setValue(timecardHeaderRecord.get('distantPayRate'));
+							me.lookupReference('distantNegotiateRateField').setValue(Ext.util.Format.number(timecardHeaderRecord.get('distantPayRate'), '0.0000'));
 						} else {
 							me.lookupReference('distantNegotiateRateField').setValue("");
 						}
 						if(timecardHeaderRecord.get('distantGuaranteeHours') != null && timecardHeaderRecord.get('distantGuaranteeHours') != 0) {
-							me.lookupReference('distantGuaranteeHoursField').setValue(timecardHeaderRecord.get('distantGuaranteeHours'));
+							me.lookupReference('distantGuaranteeHoursField').setValue(Ext.util.Format.number(timecardHeaderRecord.get('distantGuaranteeHours'), '0.00'));
 						} else {
 							me.lookupReference('distantGuaranteeHoursField').setValue("");
 						}
 						if(timecardHeaderRecord.get('distantHourlyPayRate') != null && timecardHeaderRecord.get('distantHourlyPayRate') != 0) {
-							me.lookupReference('distantHourlyRateField').setValue(timecardHeaderRecord.get('distantHourlyPayRate'));
+							me.lookupReference('distantHourlyRateField').setValue(Ext.util.Format.number(timecardHeaderRecord.get('distantHourlyPayRate'), '0.00') );
 						} else {
 							me.lookupReference('distantHourlyRateField').setValue("");
 						}
@@ -1562,7 +1562,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.lookupReference('distantGuaranteeDaysField').setValue("");
 						}
 						if(timecardHeaderRecord.get('distantHourlyOtRate') != null && timecardHeaderRecord.get('distantHourlyOtRate') != 0) {
-							me.lookupReference('distantScaleOtRateField').setValue(timecardHeaderRecord.get('distantHourlyOtRate'));
+							me.lookupReference('distantScaleOtRateField').setValue(Ext.util.Format.number(timecardHeaderRecord.get('distantHourlyOtRate'), '0.00'));
 						} else {
 							me.lookupReference('distantScaleOtRateField').setValue("");
 						}

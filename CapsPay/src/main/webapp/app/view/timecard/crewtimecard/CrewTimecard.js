@@ -539,7 +539,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																fieldLabel : 'Distant'
 															},{
 																xtype : 'displayfield',
-																margin : '0 0 0 5',
+																margin : '0 0 0 10',
 																reference : 'distantNegotiateRateField',
 																width : 100,
 																name  : 'distantPayRate'//,
@@ -547,34 +547,35 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															},
 															{
 																xtype : 'displayfield',
-																margin : '0 0 0 5',
+																margin : '0 0 0 10',
+																submitValue : false,
 																width : 70
 															},
 															
 															{
 																xtype : 'displayfield',
-																margin : '0 0 0 5',
+																margin : '0 0 0 10',
 																reference : 'distantGuaranteeHoursField',
 																width : 80,
 																name  : 'distantGuaranteeHours'//,
 																//fieldLabel : 'Distant Guar. Hours'
 															},{
 																xtype : 'displayfield',
-																margin : '0 0 0 5',
+																margin : '0 0 0 10',
 																reference : 'distantHourlyRateField',
 																width : 80,
 																name  : 'distantHourlyPayRate'//,
 																//fieldLabel : 'Distant Hourly Rate'
 															},{
 																xtype : 'displayfield',
-																margin : '0 0 0 5',
+																margin : '0 0 0 10',
 																reference : 'distantScaleOtRateField',
 																width  : 100,
 																name  : 'distantHourlyOtRate'//,
 																//fieldLabel : 'Distant Scale OT Rate'
 															},{
 																xtype : 'displayfield',
-																margin : '0 0 0 5',
+																margin : '0 0 0 10',
 																reference : 'distantGuaranteeDaysField',
 																width  : 80,
 																name  : 'distantGuaranteeDays'//,
