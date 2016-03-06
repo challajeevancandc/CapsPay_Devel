@@ -17,7 +17,8 @@
     		   t1.is_deleted AS deleted,
     		   t1.update_count as updateCount,
     		   t1.is_etc_batch AS isEtcBatch,
-    		   t1.updated_by as updateUser
+    		   t1.updated_by as updateUser,
+    		   t1.location_id AS locationId
       	FROM   capspay.pa_batch t1
       	INNER JOIN capspay.cl_project pr ON t1.project_id = pr.project_id
       	INNER JOIN capspay.cl_client cl ON pr.client_id = cl.client_id
@@ -37,7 +38,8 @@
      		   CONCAT(batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10)) as batchDescription,
      		   t1.is_deleted AS deleted,
      		   t1.update_count as updateCount,
-     		   t1.updated_by as updateUser
+     		   t1.updated_by as updateUser,
+     		   t1.location_id AS locationId
       	FROM   capspay.pa_batch t1
       	WHERE  is_deleted = 0
                AND project_id = #{projectId}
@@ -58,7 +60,8 @@
 		        t1.Is_Etc_Batch AS isEtcBatch,
 		        t1.is_deleted AS is_deleted,
 		        t1.update_count AS updateCount,
-		        t1.updated_by AS updateUser
+		        t1.updated_by AS updateUser,
+		        t1.location_id AS locationId
 		 FROM   capspay.pa_batch t1
 		        INNER JOIN capspay.cl_project t2 ON t1.project_id = t2.project_id
 		        INNER JOIN capspay.cl_client t3 ON t3.client_id = t2.client_id
