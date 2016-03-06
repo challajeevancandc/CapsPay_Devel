@@ -2332,6 +2332,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												{
 													xtype : 'button',
 													text : 'Sick/Vacation',
+													enableToggle : true,
 													reference : 'sickVacationButton',
 													handler : 'onSickVacationBtnClick'
 												},
