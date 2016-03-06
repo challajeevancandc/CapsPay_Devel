@@ -29,7 +29,7 @@ public class Expense implements Serializable {
 	@Column(name = "Expense_Definition_Id")
 	private Long expenseDefinitionId;
 	
-	@Column(name = "Drop_idclient_prod_job_num")
+	@Column(name = "client_prod_job_num_id")
 	private Integer clientProdJobNumberId;
 			
 	@Column(name = "Tk1_Val")

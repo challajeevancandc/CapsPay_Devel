@@ -43,6 +43,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                                var crewTimecardController = crewTimecardView.getController();
                                //Load crewtimecard detail
                                Helper.showProgressWin('Loading...','Please wait...');
+                               crewTimecardController.timecardType = record.get('timecardType').toUpperCase();
                                crewTimecardController.loadExistingTimecard(record.get('timecardHeaderId'), record.get('timecardType').toUpperCase());
                             }
                             
