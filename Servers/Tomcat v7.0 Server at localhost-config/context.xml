@@ -30,14 +30,8 @@
     <Valve className="org.apache.catalina.valves.CometConnectionManagerValve" />
     -->
     
-    <ResourceLink name="jdbc/capspayAdmin"
-              global="jdbc/capspayAdmin"
-              auth="Container"
-              type="javax.sql.DataSource" />
+    <ResourceLink auth="Container" global="jdbc/capspayAdmin" name="jdbc/capspayAdmin" type="javax.sql.DataSource"/>
               
-    <ResourceLink name="jdbc/capspayReport"
-              global="jdbc/capspayReport"
-              auth="Container"
-              type="javax.sql.DataSource" />
+    <ResourceLink auth="Container" global="jdbc/capspayReport" name="jdbc/capspayReport" type="javax.sql.DataSource"/>
 
 </Context>
