@@ -20,6 +20,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					//isEnableFringes : false,
 					//payTypeInformation : null,
 					timecardHeaderId : null,
+					timecardType : null,
 					
 					crewTimecardData : null,
 					isEditable : false,
@@ -3255,6 +3256,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						return gridDate;
 					},
 					onRefreshBtnClick : function (btn) {
+						var me = this;
 						Ext.Msg.show({
 							title : 'Confirm',
 							msg : 'Are you sure you want to refresh the header data? You will lose any header overrides e.g. negotiated rate.  You will not lose any data in the timesheet grid (other than Occ. related).',
@@ -3263,9 +3265,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							fn : function(btn) {
 								if (btn === 'yes') {
 									//Showing the progress bar
-									//me.showProgressWindow('Updating, please wait...', 'Updating...');
-									//submiting the record
-									//me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+									 Helper.showProgressWin('Loading...','Please wait...');
+									 me.loadExistingTimecard(me.timecardHeaderId, me.timecardType);
 								} else {
 									return;
 								}
@@ -3377,7 +3378,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							deductionController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 							deductionController.batchStatus = me.crewTimecardData.batchStatus;
 							var expDate = me.getLastWorkedDate();
-							if (expDate == null) {
+							if (expDate == null || expDate == '') {
 								expDate = me.crewTimecardData.startOfWeek;
 							}
 							deductionController.defaultDeductionDate = expDate;

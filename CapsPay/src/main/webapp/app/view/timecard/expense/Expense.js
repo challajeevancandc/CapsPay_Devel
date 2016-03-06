@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 	gridReference : 'timecardExpenseGrid',
 	formReference : 'timecardExpenseForm',
 	layout : 'border',
-	//modal : true,
+	modal : true,
 	autoShow : true,
 	closable : true,
 	width : 950,
