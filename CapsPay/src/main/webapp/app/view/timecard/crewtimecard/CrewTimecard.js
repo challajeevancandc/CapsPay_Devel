@@ -534,36 +534,49 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													reference : 'distantFieldSet',
 													items : [{
 																xtype : 'displayfield',
+																width : 40,
 																//margin : '0 0 0 5',
 																fieldLabel : 'Distant'
 															},{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
 																reference : 'distantNegotiateRateField',
+																width : 100,
 																name  : 'distantPayRate'//,
 																//fieldLabel : 'Distant Neg. Rate'
-															},{
+															},
+															{
+																xtype : 'displayfield',
+																margin : '0 0 0 5',
+																width : 70
+															},
+															
+															{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
 																reference : 'distantGuaranteeHoursField',
+																width : 80,
 																name  : 'distantGuaranteeHours'//,
 																//fieldLabel : 'Distant Guar. Hours'
 															},{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
 																reference : 'distantHourlyRateField',
+																width : 80,
 																name  : 'distantHourlyPayRate'//,
 																//fieldLabel : 'Distant Hourly Rate'
 															},{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
 																reference : 'distantScaleOtRateField',
+																width  : 100,
 																name  : 'distantHourlyOtRate'//,
 																//fieldLabel : 'Distant Scale OT Rate'
 															},{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
 																reference : 'distantGuaranteeDaysField',
+																width  : 80,
 																name  : 'distantGuaranteeDays'//,
 																//fieldLabel : 'Distant Guar. Days'
 															}]
@@ -1705,13 +1718,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													},
 													valueField : 'contractUnionScheduleOccupationId',
 													displayField : 'jobTitle',
-													/*tpl: Ext.create('Ext.XTemplate',
-											                  '<tpl for=".">',
-											                   '<div class="x-boundlist-item">',
-											                     '{occupationCode} - {description}',
-											                   '</div>',
-											                  '</tpl>'
-													),*/
 													queryMode : 'local'
 												},
 												minWidth : 100

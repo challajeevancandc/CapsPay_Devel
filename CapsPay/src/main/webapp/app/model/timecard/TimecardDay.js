@@ -219,11 +219,23 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		},
 		type : 'int'
 	}, {
+		name : 'travelToLeave',
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+		},
+		type : 'float'
+	}, {
 		name : 'isTravelToArrive',
 		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
 		},
 		type : 'int'
+	}, {
+		name : 'travelToArrive',
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+		},
+		type : 'float'
 	}, {
 		name : 'isUnPaidTravelHoursTo',
 		convert : function(value) {
