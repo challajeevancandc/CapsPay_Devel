@@ -210,6 +210,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setUnionLocalId(hourTimecardDto.getHourTimecardGrossList().get(0).getUnionLocalId());
 				timecardHeaderDto.setProjectLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getProjectLocationId());
 				timecardHeaderDto.setContractId(contractId);
+				timecardHeaderDto.setLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getLocationId());
+				
 				// Setting defaults - as these are required for CREW TC
 				timecardHeaderDto.setGuaranteeDays(0);
 				timecardHeaderDto.setGuaranteeHours(decimalValue);
