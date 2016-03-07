@@ -113,7 +113,8 @@ public class EorEmployeeDataDto implements Serializable {
 	private String w4FederalUserId;
 	private Date w4FederalUpdateDatetime;
 	private Integer w4FederalIsLatest;
-	
+
+	private EorEmployeeCorporationDto eorEmployeeCorporationDto;
 	private String message;
 	private boolean isNewEorEmployee = false;
 
@@ -894,6 +895,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setW4FederalIsLatest(Integer w4FederalIsLatest) {
 		this.w4FederalIsLatest = w4FederalIsLatest;
+	}
+
+	public EorEmployeeCorporationDto getEorEmployeeCorporationDto() {
+		return eorEmployeeCorporationDto;
+	}
+
+	public void setEorEmployeeCorporationDto(EorEmployeeCorporationDto eorEmployeeCorporationDto) {
+		this.eorEmployeeCorporationDto = eorEmployeeCorporationDto;
 	}
 
 	public String getMessage() {

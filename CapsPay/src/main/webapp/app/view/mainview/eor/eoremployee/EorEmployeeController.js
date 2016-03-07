@@ -414,6 +414,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 
 		var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
+		var eorEmployeeCorp = this.lookupReference('eorEmployeeCorporationForm').getValues();
+		eorEmployeeCorp.eorId = eorId;
+		eorEmployeeCorp.deleted = 0;
+		var eorEmployeeCorporationStateDtoList = [];
+		
+		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
+			for (var i = 0; i < 10; i++) {
+				var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm'+i).getValues();
+				eorEmployeeCorporationStateForm.deleted = 0;
+				if (eorEmployeeCorporationStateForm.state != '' && eorEmployeeCorporationStateForm.state != null) {
+					eorEmployeeCorporationStateDtoList.push(eorEmployeeCorporationStateForm);
+				}				
+			}
+			eorEmployeeCorp.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
+			currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;
+		}
 		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeeW4FedValid()) {
 		currentForm.eorId = eorId;
 		var ssn = currentForm.ssn.replace(/-/g, "");
@@ -451,12 +467,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 							buttons : Ext.Msg.OK
 						});
 					} else {
-						Ext.Msg.show({
-							title : 'Info',
-							msg : 'Eor Employee Updated Successfully',
-							icon : Ext.Msg.INFO,
-							buttons : Ext.Msg.OK
-						});
+						if (record.message != null) {
+							Ext.Msg.show({
+								title : 'Info',
+								msg : record.message,
+								icon : Ext.Msg.INFO,
+								buttons : Ext.Msg.OK
+							});
+						} else {
+							Ext.Msg.show({
+								title : 'Info',
+								msg : 'Eor Employee Updated Successfully',
+								icon : Ext.Msg.INFO,
+								buttons : Ext.Msg.OK
+							});
+						}
+						
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
@@ -733,10 +759,94 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 	},
 	
+	loadCorpUi : function(i) {
+		//Ext.create('Ext.form.Panel', {
+		var genericCorpState = Ext.create('Ext.form.Panel', {
+			border : false,
+			reference : 'eorEmployeeCorporationStateForm'+i,
+			layout : {
+				type : 'hbox',
+				pack:'start',
+				align : 'stretch'
+			},
+			margin : '4 0 4 0',
+			items : [{
+				xtype : 'customtextfield',
+				fieldLabel : 'eorEmployeeCorporationState Id',
+				hidden : true,
+				reference : 'eorEmployeeCorporationStateId'+i,
+				name : 'eorEmployeeCorporationStateId',
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'UpdateCount',
+				hidden : true,
+				reference : 'corpStateUpdateCount'+i,
+				name : 'updateCount',
+				anchor : '70%'
+			},{
+				xtype : 'combo',
+				selectOnFocus : true,
+				valueField : 'state',
+				displayField : 'name',
+				queryMode : 'local',
+				forceSelection : true,
+//				width : '20%',
+				maxWidth : 150,
+				margin : '0 0 0 10',
+				bind : {
+					store : '{stateList}'
+				},
+				listConfig : {
+					minWidth : 200
+				},
+				reference : 'corpStateCombo'+i,
+				name : 'state'
+			},
+			{
+				xtype : 'customtextfield',
+				margin : '0 0 0 15',
+//				width : '35%',
+				maxWidth : 200,
+				reference : 'corpStateRegistrationTxt'+i,
+				name : 'stateRegistrationId'
+			},
+			{
+				xtype : 'combo',
+				selectOnFocus : true,
+				valueField : 'statusId',
+				displayField : 'corpStateStatus',
+				emptyText : 'Pick from List', 
+				queryMode : 'local',
+				forceSelection : true,
+//				width : '30%',
+				maxWidth : 150,
+				margin : '0 0 0 5',
+				bind : {
+					store : '{employeeCorpStateStatusList}'
+				},
+				reference : 'corpStatusCombo'+i,
+				name : 'status'
+			},{
+				xtype : 'button',
+				iconCls : 'delete-icon',
+				tooltip : 'Clear State',
+				margin : '0 0 0 3',
+				listeners : {
+					click : 'onClearBtnClick'
+				}
+			}]
+		});
+		return genericCorpState;
+	},
 	// to display Corp tab when employee type is CORP
 	onEmployeeTypeComboSelect : function(cmb, record, eOpts) {
 		var me = this;
-		var employeeType = cmb.getSelectedRecord().get('employeeType');
+		var employeeType = '';
+		if (cmb.getSelectedRecord()) {
+			employeeType = cmb.getSelectedRecord().get('employeeType');	
+		}
+		
 		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
 		var nfNumAllowances = me.lookupReference('nfNumAllowances');
 		var cbFwtExempt = me.lookupReference('cbFwtExempt');
@@ -751,12 +861,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				title : 'Corp',
 				reference : 'eorEmployeeCorporation'
 			}));
-			var fieldSet = me.lookupReference('eorEmployeeCorporationStateForm');
+			var fieldSet = me.lookupReference('fieldSetCorpState');
 			for (var i = 0; i < 10; i++) {
-				fieldSet.add({
-					xtype : 'eor-eoremployee-corpstate'
-				});
+//				fieldSet.add({
+//					xtype : 'eor-eoremployee-corpstate'
+//				});
+				var fields = me.loadCorpUi(i);
+				fieldSet.add(fields);
 			}
+			
 			me.lookupReference('feldsetW4Federal').disable();
 		} 
 		else {
@@ -764,7 +877,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeCorporation'),true);
 			}
 			me.lookupReference('feldsetW4Federal').enable();
-			if (record.get('allowFedW4Override')) {
+			if (cmb.getSelectedRecord()) {
+			if (cmb.getSelectedRecord().get('allowFedW4Override')) {
 				if (me.lookupReference('rfLookIRSStatus').getValue() != 1) {
 					if(!cmb.getRawValue().startsWith("NRA")) {
 						cmbFilingStatus.enable();
@@ -773,13 +887,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						cmbFilingStatus.disable();
 					}
 					nfNumAllowances.enable();
-					if (record.get('employeeType') == 'W2') {
+					if (cmb.getSelectedRecord().get('employeeType') == 'W2') {
 						cbFwtExempt.enable();
 					} else {
 						cbFwtExempt.disable();
 					}
 					dtExemptExpiry.enable();
 				}
+			}
 			} else {
 				if (me.lookupReference('rfLookIRSStatus').getValue() != 1) {
 					if(!cmb.getRawValue().startsWith("NRA")) {
@@ -2112,18 +2227,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 							Ext.MessageBox.hide();
 							if(records.length > 0){						
 								if (corpStateListStore) {
-					            	var json = [];
-					    			var selectedWComp = "";
 						            for(var i =0 ; i < corpStateListStore.getCount() ; i++) {
-						            	me.lookupReference('eorEmployeeCorporationStateForm').loadRecord(corpStateListStore.getAt(i));
-//						                if (corpStateListStore.getAt(i).data.workersCompensationType) {
-//						                    if (selectedWComp.length > 0) selectedWComp += '","';
-//						                    selectedWComp += corpStateListStore.getAt(i).data.workersCompensationType;
-//						                    json[i] = corpStateListStore.getAt(i).data.workersCompensationType; 
-//						                }
+						            	me.lookupReference('eorEmployeeCorporationStateId'+i).setValue(corpStateListStore.getAt(i).data.eorEmployeeCorporationStateId);
+						            	me.lookupReference('corpStateUpdateCount'+i).setValue(corpStateListStore.getAt(i).data.updateCount);
+						            	me.lookupReference('corpStateCombo'+i).setValue(corpStateListStore.getAt(i).data.state);
+						            	me.lookupReference('corpStateRegistrationTxt'+i).setValue(corpStateListStore.getAt(i).data.stateRegistrationId);
+						            	me.lookupReference('corpStatusCombo'+i).setValue(corpStateListStore.getAt(i).data.status);
 						            }
-//									var itemSelectorField = me.lookupReference('workersCompensationType');
-//									itemSelectorField.setValue(json);
 								}
 							}
 						}

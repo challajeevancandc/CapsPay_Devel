@@ -18,6 +18,7 @@ import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
+import com.capspay.model.eor.EorEmployeeCorporationState;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
@@ -101,4 +102,12 @@ public interface EorEmployeeDao {
 	List<EorEmployeeCorporationStateDto> getEorEmployeeCorporationStateListById(Integer eorEmployeeCorporationId);
 	
 	EorEmployeeCorporation saveOrUpdateEorEmployeeCorporation(EorEmployeeCorporation eorEmployeeCorporation);
+	
+	EorEmployeeCorporationState saveOrUpdateEorEmployeeCorporationState(EorEmployeeCorporationState eorEmployeeCorporationState);
+	
+	Integer selectCorporationFed(String fedId, Integer eorId, Integer eorEmployeeId);
+	
+	List<EorEmployeeCorporationDto> getEorEmployeeCorpByTIN(String fedId);
+	
+	Integer updateEorEmployeeCorpByPrimaryKey(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId);
 }

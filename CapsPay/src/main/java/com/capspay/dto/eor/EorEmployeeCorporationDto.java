@@ -2,6 +2,7 @@ package com.capspay.dto.eor;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 public class EorEmployeeCorporationDto implements Serializable {
 
@@ -23,6 +24,8 @@ public class EorEmployeeCorporationDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
+	
+	private List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList;
 
 	public Integer getEorEmployeeCorporationId() {
 		return eorEmployeeCorporationId;
@@ -150,6 +153,14 @@ public class EorEmployeeCorporationDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public List<EorEmployeeCorporationStateDto> getEorEmployeeCorporationStateDtoList() {
+		return eorEmployeeCorporationStateDtoList;
+	}
+
+	public void setEorEmployeeCorporationStateDtoList(List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList) {
+		this.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
 	}
 
 }
