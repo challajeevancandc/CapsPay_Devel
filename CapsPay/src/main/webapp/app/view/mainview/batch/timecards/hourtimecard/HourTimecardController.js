@@ -273,7 +273,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 
 					onFirstBtnClick : function() {
 						var me = this;
-						me.getHourTimecardFromBatch("first");
+						if(me.modifiedRecords.length > 0) {
+							Ext.Msg.show({
+								title : 'WARN',
+								msg : "You have unsaved changes. Do you wish to continue? 'No' to return and save changes or click 'Yes' to proceed.",
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn : function(btn) {
+									if(btn == 'yes') {
+										me.getHourTimecardFromBatch("first");
+									}
+								}
+
+							});
+						} else {
+							me.getHourTimecardFromBatch("first");
+						}
 					},
 					
 					getHourTimecardFromBatch : function(type) {
@@ -325,15 +340,63 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onPrevBtnClick : function() {
 						var me = this;
-						me.getHourTimecardFromBatch("prev");
+						if(me.modifiedRecords.length > 0) {
+							Ext.Msg.show({
+								title : 'WARN',
+								msg : "You have unsaved changes. Do you wish to continue? 'No' to return and save changes or click 'Yes' to proceed.",
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn : function(btn) {
+									if(btn == 'yes') {
+										me.getHourTimecardFromBatch("prev");
+									}
+								}
+
+							});
+						} else {
+							me.getHourTimecardFromBatch("prev");
+						}
+						
 					},
 					onNextBtnClick : function() {
 						var me = this;
-						me.getHourTimecardFromBatch("next");
+						if(me.modifiedRecords.length > 0) {
+							Ext.Msg.show({
+								title : 'WARN',
+								msg : "You have unsaved changes. Do you wish to continue? 'No' to return and save changes or click 'Yes' to proceed.",
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn : function(btn) {
+									if(btn == 'yes') {
+										me.getHourTimecardFromBatch("next");
+									}
+								}
+
+							});
+						} else {
+							me.getHourTimecardFromBatch("next");
+						}
+						
 					},
 					onLastBtnClick : function() {
 						var me = this;
-						me.getHourTimecardFromBatch("last");
+						if(me.modifiedRecords.length > 0) {
+							Ext.Msg.show({
+								title : 'WARN',
+								msg : "You have unsaved changes. Do you wish to continue? 'No' to return and save changes or click 'Yes' to proceed.",
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn : function(btn) {
+									if(btn == 'yes') {
+										me.getHourTimecardFromBatch("last");
+									}
+								}
+
+							});
+						} else {
+							me.getHourTimecardFromBatch("last");
+						}
+						
 					},
 					onHourCardRetainBtnClick : function() {
 						// write code  here to retain the hour timecard
