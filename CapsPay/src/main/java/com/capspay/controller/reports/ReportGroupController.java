@@ -70,6 +70,7 @@ public class ReportGroupController extends ErrorHandlingController {
 		logger.info("reportGroupController -> getReportGroupComboWithDetailList");
 		return this.reportGroupService.getReportGroupComboWithDetailList();
 	}
+	
 	public void setReportGroupService(ReportGroupService reportGroupService) {
 		this.reportGroupService = reportGroupService;
 	}

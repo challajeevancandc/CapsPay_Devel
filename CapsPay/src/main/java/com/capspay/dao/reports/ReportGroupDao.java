@@ -12,4 +12,6 @@ public interface ReportGroupDao {
 	ReportGroup saveOrUpdateReportGroup(ReportGroup reportGroup);
 	
 	List<ReportGroupComboDto> getReportGroupComboWithDetailList();
+	
+	Integer copyReportGroup(Integer oldReportGroupId, Integer newReportGroupId, Integer updateUser);
 }

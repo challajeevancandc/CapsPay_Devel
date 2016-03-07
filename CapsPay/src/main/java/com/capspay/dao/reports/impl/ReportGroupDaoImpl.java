@@ -1,7 +1,9 @@
 package com.capspay.dao.reports.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -63,7 +65,15 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 		}
 		return reportGroupComboList;
 	}
-	
+
+	public Integer copyReportGroup(Integer oldReportGroupId, Integer newReportGroupId, Integer updateUser) {
+		logger.info("ReportGroupDaoImpl -> copyReportGroup");
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("oldReportGroupId", oldReportGroupId);
+		parameters.put("newReportGroupId", newReportGroupId);
+		parameters.put("updateUser", updateUser);
+		return sessionTemplate.selectOne("reportGroupCombosqlMap.copyReportGroup", parameters);
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
