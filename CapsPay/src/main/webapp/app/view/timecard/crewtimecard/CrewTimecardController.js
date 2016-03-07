@@ -1226,6 +1226,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					
 					onEmployeeSelect : function(view, selectedRecord, item, index, event) {
 						var me = this;
+						me.lookupReference('employeeDetailPanel').show();
 						//this.lookupReference('eorEmployeeSearchList').setValue(selectedRecord.get('firstName'));
 						/*var me = this;
 						me.lookupReference('employeePanel').loadRecord(selectedRecord);*/
@@ -1312,6 +1313,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					
 					loadExistingTimecard : function(timecardHeaderId, timecardType, request) {
 						var me = this;
+						//hide the emplyee search panel if it is existing timecard
+						me.lookupReference('employeeDetailPanel').hide();
 						me.timecardHeaderId = timecardHeaderId;
 					    var storeObject = Helper.getStoreObject('crewTimecardController/getCrewTimecardHeaderDetail', 'CapsPay.model.timecard.CrewTimecard', {'timecardHeaderId' : timecardHeaderId, 'timecardType' : timecardType}, false);
                         storeObject.load(function(records, operation, success) {
@@ -1508,7 +1511,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						if(timecardHeaderRecord.get('ssn').length >= 9 || timecardHeaderRecord.get('timecardHeaderId') > 0) {
 							//set project info
 							var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-							me.lookupReference('projectInfoLbl').setText("Project: "+ headerProjectCombo.getRawValue() + "  Batch: "+ timecardHeaderRecord.get('batchId'));
+							me.lookupReference('projectInfoLbl').setValue("Project: "+ headerProjectCombo.getRawValue() + "  Batch: "+ timecardHeaderRecord.get('batchId'));
+							if(timecardHeaderRecord.get('userId') == null) {
+								me.lookupReference('computedByInfoLbl').setValue("");
+							} else {
+								me.lookupReference('computedByInfoLbl').setValue("Last Computed By: "+ timecardHeaderRecord.get('userId') + " On  : "+ timecardHeaderRecord.get('updateDatetime'));
+							}
+							
 							if(timecardHeaderRecord.get('isCalcError') == 1) {
 								Helper.showMessage('Error', 'Error in Timecard', null, Ext.MessageBox.ERROR);
 							}
@@ -3444,10 +3453,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										}
 										rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + '(' + dayCode +') - OT Rule - ' + record.get('otRuleName')});
 									}
-									if(record.get('mpRuleName') != null && !Ext.isEmpty(record.get('mpRuleName')) && record.get('mpRuleName').toUpperCase() != 'NONE') {
+									if(record.get('mpRuleName') != null && !Ext.isEmpty(record.get('mpRuleName')) ) {
 										rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - MP Rule - ' + record.get('mpRuleName')});
 									}
-									if(record.get('npRuleName') != null && !Ext.isEmpty(record.get('npRuleName')) && record.get('npRuleName').toUpperCase() != 'NONE') {
+									if(record.get('npRuleName') != null && !Ext.isEmpty(record.get('npRuleName')) ) {
 										rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - NP Rule - ' + record.get('npRuleName')});
 									}
 									if(record.get('rvRuleName') != null && !Ext.isEmpty(record.get('rvRuleName')) && record.get('rvRuleName').toUpperCase() != 'NONE' && record.get('rvRuleName').toUpperCase() != 'N/A') {
