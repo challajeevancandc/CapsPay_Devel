@@ -1388,6 +1388,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.lookupReference('payTypeDescription').setValue('');*/
 					},
 					
+					enableDisableFields : function(isDisabled) {
+						var me = this;
+						var hourTimecardForm = me.lookupReference('hourTimecardForm'); 
+						 if(hourTimecardForm != null) {
+							 hourTimecardForm.query('field, button').forEach(function(component) {
+									component.setDisabled(isDisabled);
+							});
+						 }
+					},
+					
 					setProjectInfo : function(hourcardHeader) {
 						var me = this;
 						var projectHeaderCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -1404,6 +1414,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onEmployeeSelect : function(selectedRecord) {
 						//this.lookupReference('eorEmployeeSearchList').setValue(selectedRecord.get('firstName'));
 						var me = this;
+						//initially enable all fields in timecardheader
+						me.enableDisableFields(false);
 						Helper.showProgressWin('Loading...','Please wait...');
 						me.lookupReference('employeePanel').loadRecord(selectedRecord);
 						me.getEmployeeDetails(selectedRecord);
@@ -1533,8 +1545,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					
 					
 					loadHourcardDetail : function(hourcardHeader) {
-					
 						var me = this;
+						//initially enable all fields in timecardheader
+						me.enableDisableFields(false);
 						if(me.hourcardHeaderDetail == null) {
 							return ;
 						}
@@ -1627,6 +1640,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					
 					initViewModel : function(viewModel) {
 						var me = this;
+						//initially disable all fields in timecardheader
+						me.enableDisableFields(true);
 						var clientId = Helper.getCurrentProjectData().clientId;
 						var projectId = Helper.getCurrentProjectData().projectId;
 						var batchId = Helper.getBatchId();
