@@ -109,10 +109,29 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 											minWidth : 100,
 											flex : 1,
 											dataIndex : 'calculatedOn',
-											renderer : function(value,
-													metaData, record) {
+											renderer : function(value, metaData, record) {
 												var calculatedOn = record.get('calculatedOn');
-												return (calculatedOn == null || Ext.isEmpty(calculatedOn)) ? "" : calculatedOn;
+												var calculateDescription = "";
+												if(calculatedOn == "F") {
+													calculateDescription = "Flat";
+												} else if(calculatedOn == "D") {
+													calculateDescription = "Day";
+												}  else if(calculatedOn == "H") {
+													calculateDescription = "Hours";
+												} else if(calculatedOn == "STH") {
+													calculateDescription = "Straight Time Hours";
+												} else if(calculatedOn == "STG") {
+													calculateDescription = "Straight Time Gross";
+												} else if(calculatedOn == "SG") {
+													calculateDescription = "Scale Gross";
+												} else if(calculatedOn == "PG") {
+													calculateDescription = "Pensionable Gross";
+												} else if(calculatedOn == "TG") {
+													calculateDescription = "Taxable Gross";
+												} else if(calculatedOn == "G") {
+													calculateDescription = "Gross";
+												}
+												return calculateDescription;
 											}
 										},
 										{
@@ -668,6 +687,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 																	maxWidth : 250,
 																	name : 'vendorNumber',
 																	listeners : {
+																		'change' : 'onVendorNumberChange',
 																		'specialkey' : 'onVendorEnter'
 																	}
 																},

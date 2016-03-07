@@ -52,7 +52,14 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		me.lookupReference('deductionTypeCombo').enable();
 		Helper.setTrackingKeys(me);
 	},
-	
+	onVendorNumberChange : function(field, newValue, oldValue) {
+		var me = this;
+		if (newValue.length <= 0) {
+			me.lookupReference('txtVendorName').setValue('');
+			me.lookupReference('txtVendorId').setValue('');
+			me.lookupReference('txtVendorNumber').setValue('');
+		}
+	},
 	onDeductionTypeSelect : function(combo, record) {
 		var me = this;
 		me.lookupReference('dspDescription').setValue(record.get('description'));
