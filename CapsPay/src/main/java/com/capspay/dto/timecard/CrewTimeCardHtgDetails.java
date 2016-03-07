@@ -61,6 +61,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal workStartTime;
 	private BigDecimal workEndTime;
 	private BigDecimal hourlyBumpRate;
+	private BigDecimal previousDayMultiplier;
 	
 	private int isCodChange;
 
@@ -326,6 +327,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setIsCodChange(int isCodChange) {
 		this.isCodChange = isCodChange;
+	}
+
+	public BigDecimal getPreviousDayMultiplier() {
+		return previousDayMultiplier;
+	}
+
+	public void setPreviousDayMultiplier(BigDecimal previousDayMultiplier) {
+		this.previousDayMultiplier = previousDayMultiplier;
 	}
 
 }
