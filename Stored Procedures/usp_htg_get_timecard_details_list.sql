@@ -282,7 +282,7 @@ AS
                               COALESCE(occ.prod_fee_units, '') AS prodFeeUnits,
                               COALESCE(Tch.is_deleted, 0) AS deleted,
                               COALESCE(Tch.update_count, 0) AS updateCount,
-                              COALESCE(Tch.updated_on, 0) AS updateTime,
+                              COALESCE(Tch.updated_on, 0) AS updateDatetime,
                               COALESCE(Tch.updated_by, 0) AS updateUser,
                               COALESCE(Tch.created_by, 0) AS createdBy,
                               COALESCE(tch_txt.comment, '') AS notes,
@@ -297,7 +297,8 @@ AS
                               tch.is_cfwt_exempt AS isCfwtExempt,
                               pb.is_cfwt_exempt AS isCfwtExemptForBatch,
                               tch.is_sick_time_accrual AS isSickTimeAccrual,
-                              proj.is_sick_time_accrual AS isSickTimeAccrualForProject
+                              proj.is_sick_time_accrual AS isSickTimeAccrualForProject,
+						sysUsr.[User_Id] AS userId
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                      AND pb.is_deleted = 0
@@ -366,6 +367,8 @@ AS
 		    
 		    LEFT JOIN CapsPay.eo_eor_employee_address emp_addr WITH ( NOLOCK ) ON emp_addr.eor_employee_id = emp.eor_employee_id
 		                                                              AND emp_addr.addr_type = 'P' AND emp_addr.Is_Latest=1 AND emp_addr.Is_Deleted=0
+		    LEFT JOIN CapsPay.Sys_Security_User sysUsr ON sysUsr.Security_User_Id = tch.Updated_By 
+
               WHERE           tch.is_deleted = 0
                               AND (tch.timecard_header_id = @P_Tch_Id)
                               AND (scale_rate.scale_rate_id = (SELECT          TOP(1) iscale_Rate.scale_rate_id
