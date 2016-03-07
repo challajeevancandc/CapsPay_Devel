@@ -96,8 +96,12 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 						select : 'onProjectSelect'
 					}
 				}, {
-					xtype : 'customtextfield',
+					xtype : 'numberfield',
 					fieldLabel : 'Invoice #',
+					hideTrigger : true,
+					keyNavEnabled : false,
+					mouseWheelEnabled : false,
+					vtype : 'number',
 					reference : 'invoiceNumber',
 					width : '100%',
 					maxWidth : 220,
@@ -106,10 +110,14 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 						specialkey : 'onEnterClick'
 					}
 				}, {
-					xtype : 'customtextfield',
+					xtype : 'numberfield',
 					fieldLabel : 'Batch #',
 					width : '100%',
+					hideTrigger : true,
+					keyNavEnabled : false,
+					mouseWheelEnabled : false,
 					reference : 'batch',
+					vtype : 'number',
 					maxWidth : 220,
 					name : 'batchId',
 					listeners : {

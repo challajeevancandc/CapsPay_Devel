@@ -210,7 +210,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 								'clientId' : currentForm.clientId ? currentForm.clientId : null,
 								'projectId' : currentForm.projectId ? currentForm.projectId : null,
 								'batchStatus' : currentForm.batchStatus ? currentForm.batchStatus : null,
-								'invoiceNumber' : currentForm.invoiceNumber,
+								'invoiceNumber' : currentForm.invoiceNumber > 0 ? currentForm.invoiceNumber : null,
 								'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId,
 								'allInvoice' : currentForm.allInvoice == 0 ? null : currentForm.allInvoice,
 								'allTrans' : currentForm.allTrans == 0 ? null : currentForm.allTrans,
