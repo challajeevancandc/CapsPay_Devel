@@ -2897,16 +2897,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					},
 					showHideMeal2Columns : function(btn, pressed) {
 						var me = this;
-						me.lookupReference('meal2TimeOutColumn').setHidden(pressed);
-						me.lookupReference('meal2TimeInColumn').setHidden(pressed);
-						me.lookupReference('meal2GraceColumn').setHidden(pressed);
+						me.lookupReference('meal2TimeOutColumn').setHidden(!pressed);
+						me.lookupReference('meal2TimeInColumn').setHidden(!pressed);
+						/*me.lookupReference('meal2GraceColumn').setHidden(pressed);
 						if(me.crewTimecardData.clientType != "COMMERCIAL" ) {
 							if(me.crewTimecardData.isAllowWalkingMeals == 1) {
 								me.lookupReference('meal2WalkingColumn').show();
 							} else {
 								me.lookupReference('meal2WalkingColumn').hide();
 							}
-						}
+						}*/
 					},
 					showHideTravelColumns : function(btn, pressed) {
 						var me = this;
@@ -2986,11 +2986,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var me = this;
 						me.lookupReference('meal1GraceColumn').setHidden(!pressed);
 						me.lookupReference('wrapGraceColumn').setHidden(!pressed);
-						me.showHideMeal2GraceColumns(btn, !pressed);
+						//me.showHideMeal2GraceColumns(btn, !pressed);
 					},
 					showHideMeal2GraceColumns : function(btn, pressed) {
 						var me = this;
-						me.lookupReference('meal2GraceColumn').setHidden(pressed);
+						me.lookupReference('meal2GraceColumn').setHidden(!pressed);
 					},
 					showHideMeal1WalkingColumn : function(btn, pressed) {
 						var me = this;
