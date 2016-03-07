@@ -553,12 +553,12 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			if(timecardHeaderDto.getTotalExpenses() == null) {
 				timecardHeaderDto.setTotalExpenses(ZERO);
 			}
-			total.add(timecardHeaderDto.getTotalExpenses());
+			total = total.add(timecardHeaderDto.getTotalExpenses());
 			if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
 				if(timecardHeaderDto.getTotalOtherPay() == null) {
 					timecardHeaderDto.setTotalOtherPay(ZERO);
 				}
-				total.add(timecardHeaderDto.getTotalOtherPay());
+				total = total.add(timecardHeaderDto.getTotalOtherPay());
 			}
 			timecardHeaderDto.setTotalEmployeeGross(total);
 			if(timecardHeaderDto.getIsPayAtScaleRate() == 1) {
