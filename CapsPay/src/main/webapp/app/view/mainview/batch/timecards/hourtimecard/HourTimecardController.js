@@ -347,17 +347,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onContractNameSelect : function(combo, record) {
 						var me= this;
-						me.clearComboStore(true, true, true, true, true);
+						//me.clearComboStore(true, true, true, true, true);
 						me.loadComboStore(record.get('contractId'), null, null, record.get('contractType'), "");
 					},
 					onUnionLocalSelect : function(combo, record) {
 						var me= this;
-						me.clearComboStore(false, true, true, true, true);
+						//me.clearComboStore(false, true, true, true, true);
 						me.loadComboStore(null, record.get('contractUnionId'), null, me.lookupReference('contractCombo').getSelectedRecord().get('contractType'), record.get('unionId'));
 					},
 					onScheduleSelect : function(combo, record) {
 						var me= this;
-						me.clearComboStore(false, false, true, false, false);
+						//me.clearComboStore(false, false, true, false, false);
 						me.loadComboStore(null, null, record.get('contractUnionScheduleId'), null, null);
 					},
 					onJobTitleSelect : function(combo, record) {
@@ -441,24 +441,38 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					clearComboStore : function(isUnion, isSchedule, isOccupation, isWorkStatus, isWorkZone) {
 						var me = this;
 						if(isUnion) {
-							me.lookupReference('unionLocalCombo').clearValue();
-							me.lookupReference('unionLocalCombo').getStore().removeAll();
+							if(me.lookupReference('unionLocalCombo').getStore()) {
+								me.lookupReference('unionLocalCombo').reset();
+								me.lookupReference('unionLocalCombo').getStore().removeAll();
+							}
+							
 						}
 						if(isSchedule) {
-							me.lookupReference('scheduleCombo').clearValue();
-							me.lookupReference('scheduleCombo').getStore().removeAll();						
+							if(me.lookupReference('scheduleCombo').getStore()) {
+								me.lookupReference('scheduleCombo').reset();
+								me.lookupReference('scheduleCombo').getStore().removeAll();
+							}						
 						}
 						if(isOccupation) {
-							me.lookupReference('jobTitleCombo').clearValue();
-							me.lookupReference('jobTitleCombo').getStore().removeAll();	
+							if(me.lookupReference('jobTitleCombo').getStore()) {
+								me.lookupReference('jobTitleCombo').reset();
+								me.lookupReference('jobTitleCombo').getStore().removeAll();
+							}
+								
 						}
 						if(isWorkStatus) {
-							me.lookupReference('workStatusCombo').clearValue();
-							me.lookupReference('workStatusCombo').getStore().removeAll();	
+							if(me.lookupReference('workStatusCombo').getStore()) {
+								me.lookupReference('workStatusCombo').reset();
+								me.lookupReference('workStatusCombo').getStore().removeAll();
+							}
+								
 						}
 						if(isWorkZone) {
-							me.lookupReference('workZoneCombo').clearValue();
-							me.lookupReference('workZoneCombo').getStore().removeAll();	
+							if(me.lookupReference('workZoneCombo').getStore()) {
+								me.lookupReference('workZoneCombo').reset();
+								me.lookupReference('workZoneCombo').getStore().removeAll();	
+							}
+							
 						}
 					},
 					
@@ -907,7 +921,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onClearBtnClick : function() {
 						var me = this;
-						me.modifiedRecords = [];
+						var isModifiedRecordsExists = false;
+						for(var i = 0; i < me.getStore('hourTimecardList').getCount(); i++) {
+							var record = me.getStore('hourTimecardList').getAt(i);
+							if(record.get('timecardGrossId') == null || record.get('timecardGrossId') == 0) {
+								isModifiedRecordsExists = true;
+							}
+						}
+						if(!isModifiedRecordsExists) {
+							me.modifiedRecords = [];
+						}
 						me.setDefaultValues();
 						me.lookupReference('hourcardForm').reset();
 						//me.lookupReference('workLocationCombo').seValue(hourcardHeader.locationId);
@@ -1381,6 +1404,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onEmployeeSelect : function(selectedRecord) {
 						//this.lookupReference('eorEmployeeSearchList').setValue(selectedRecord.get('firstName'));
 						var me = this;
+						Helper.showProgressWin('Loading...','Please wait...');
 						me.lookupReference('employeePanel').loadRecord(selectedRecord);
 						me.getEmployeeDetails(selectedRecord);
 					},
@@ -1577,6 +1601,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					
 					onHourTimecardSelect : function(view, selectedRecord, item, index, event) {
 						if(selectedRecord != undefined) {
+						    Helper.showProgressWin('Loading...','Please wait...');
 							var me = this;
 							var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
 							var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecardGross');
@@ -1653,9 +1678,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					loadDependentComboStore : function(unionLocalId, contractId, contractUnionId, contractUnionScheduleId, contractUnionScheduleOccupationId, locationId, clientProductionJobNumberId, workZoneId, workStatus,  contractType, selectedRecord) {
 						var me = this;
 						var unionStore = me.getStore('unionLocalComboList');
-						var contractStore = me.getStore('contractComboList');
-						var selectedContract = contractStore.getAt(0);
-						var contractCombo = me.lookupReference('contractCombo');
+						//var contractStore = me.getStore('contractComboList');
+						//var selectedContract = contractStore.getAt(0);
+						//var contractCombo = me.lookupReference('contractCombo');
 						if (contractId >= 0) {
 							unionStore.getProxy().setExtraParams({'contractId' : contractId});
 							unionStore.load(function(records,operation,success) {
@@ -1688,6 +1713,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 																	if(success) {
 																		// load form data
 																		if(selectedRecord) {
+																			Ext.MessageBox.hide();
 																			me.lookupReference('hourcardForm').loadRecord(selectedRecord);
 																		} else {
 																			/*if(contractId > 0) {
@@ -1753,16 +1779,32 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 																						}
 																					}
 																				} else {
+																					if(me.getStore('contractComboList').getCount() == 1) {
+																						var contractCombo = me.lookupReference('contractCombo');
+																						var selectedContract = me.getStore('contractComboList').getAt(0);
+																						contractCombo.select(selectedContract);
+																						contractCombo.fireEvent('select', contractCombo, selectedContract);
+																					} else {
+																						me.lookupReference('contractCombo').reset();
+																						me.lookupReference('unionLocalCombo').reset();
+																						me.lookupReference('scheduleCombo').reset();
+																						me.lookupReference('jobTitleCombo').reset();
+																					}
+																					
+																				}
+																			} else {
+																				if(me.getStore('contractComboList').getCount() == 1) {
+																					var contractCombo = me.lookupReference('contractCombo');
+																					var selectedContract = me.getStore('contractComboList').getAt(0);
+																					contractCombo.select(selectedContract);
+																					contractCombo.fireEvent('select', contractCombo, selectedContract);
+																				} else {
 																					me.lookupReference('contractCombo').reset();
 																					me.lookupReference('unionLocalCombo').reset();
 																					me.lookupReference('scheduleCombo').reset();
 																					me.lookupReference('jobTitleCombo').reset();
 																				}
-																			} else {
-																				me.lookupReference('contractCombo').reset();
-																				me.lookupReference('unionLocalCombo').reset();
-																				me.lookupReference('scheduleCombo').reset();
-																				me.lookupReference('jobTitleCombo').reset();
+																				
 																			}
 																			
 																			/*else {
@@ -1808,25 +1850,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 													}
 												});
 											
+											} else {
+												Ext.MessageBox.hide();
 											}
 										}
 									});
+								} else {
+									Ext.MessageBox.hide();
 								} 
 							}  
 						});
+					  } else {
+						  Ext.MessageBox.hide();
 					  }
 					},
 					
 					loadComboStore : function(contractId, contractUnionId, contractUnionScheduleId, contractType, unionId) {
 						var me = this;
+						//me.clearComboStore(true, true, true, true, true);
 						if(contractId != null) {
+							me.clearComboStore(true, true, true, true, true);
 							var unionStore = me.getStore('unionLocalComboList');
 							unionStore.getProxy().setExtraParams({
 								'contractId' : contractId
 							});
 							unionStore.load(function(records,operation,success){
 								if(success){
-									if(unionStore.getCount() == 1){
+									if(unionStore.getCount() == 1) {
+										me.clearComboStore(false, true, true, true, true);
 										var selectedRecord = unionStore.getAt(0);
 										var unionCombo = me.lookupReference('unionLocalCombo');
 										unionCombo.select(selectedRecord);
@@ -1844,6 +1895,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							scheduleStore.load(function(records,operation,success){
 								if(success) {
 									if(scheduleStore.getCount() == 1) {
+										me.clearComboStore(false, false, true, false, false);
 										var selectedRecord = scheduleStore.getAt(0);
 										var scheduleCombo = me.lookupReference('scheduleCombo');
 										scheduleCombo.select(selectedRecord);
@@ -1854,13 +1906,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 						
 						if(contractUnionScheduleId != null) {
+							me.clearComboStore(false, false, true, false, false);
 							var occupationStore = me.getStore('jobTitleComboList');
 							occupationStore.getProxy().setExtraParams({
 								'contractUnionScheduleId' : contractUnionScheduleId
 							});
 							occupationStore.load(function(records,operation,success){
 								if(success){
-									if(occupationStore.getCount() == 1){
+									if(occupationStore.getCount() == 1) {
 										var selectedRecord = occupationStore.getAt(0);
 										var jobTitleCombo = me.lookupReference('jobTitleCombo');
 										jobTitleCombo.select(selectedRecord);
