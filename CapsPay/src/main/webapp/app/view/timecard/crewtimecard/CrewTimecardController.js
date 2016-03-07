@@ -3489,7 +3489,38 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 					},
 					onRecalcFringesBtnClick : function (btn) {
-						
+						var me = this;
+						me.recalculateFringes();
+					},
+					recalculateFringes : function() {
+						// write code here to recalculate fringes
+						var me = this;
+						var calculateAccruals = true;
+						if(me.crewTimecardData.batchType != null && me.crewTimecardData.batchType.toUpperCase() == 'ACCR-PAYOUT') {
+							calculateAccruals = false;
+						}
+						var params = {
+							'batchId' :  me.crewTimecardData.batchId ,
+							'timecardHeaderId' : me.crewTimecardData.timecardHeaderId ,
+							'userId' : Helper.getLoginUserId(),
+							'calculateAccruals' : calculateAccruals
+						};
+						var storeObject = Helper.getStoreObject('crewTimecardController/recalculateFringes' , 'CapsPay.model.timecard.CrewTimecard', params, false);
+						storeObject.load(function(records, operation, success) {
+							if(success) {
+								var crewTimecardDetail = Ext.decode(operation._response.responseText);
+								if( crewTimecardDetail.message != '' || crewTimecardDetail.message == null) {
+									Helper.showMessage('Error', crewTimecardDetail.message , null, Ext.MessageBox.ERROR);
+								} else {
+									// load crewtimecard list
+									
+								}
+								// code to show fringe errors window
+								if(crewTimecardDetail.status == 'FRINGE ERROR') {
+									// WRITE CODE HER TO SHOW THE FRINGE ERROR WINDOW
+								}
+							}
+						});
 					},
 					onDeductionsBtnClick : function (btn) {
 						var me = this;
