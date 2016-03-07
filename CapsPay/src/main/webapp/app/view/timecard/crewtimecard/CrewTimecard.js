@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					tbar : [
 							{
 								xtype : 'fieldcontainer',
+								reference : 'employeeDetailPanel',
 								layout : {
 									type : 'column',
 									pack : 'start'
@@ -91,17 +92,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 								} ]
 							}
 							,{
-						xtype : 'label',
+						xtype : 'displayfield',
 						style : 'font-weight : bold;',
 						width : 200,
-						labelStyle : 'font-weight : bold;',
-						text : 'Project: TEST  Batch: 199626',
+						style : 'font-weight : bold;',
+						//text : 'Project: TEST  Batch: 199626',
 						reference : 'projectInfoLbl'
 					},'->',{
-						xtype : 'label',
+						xtype : 'displayfield',
 						style : 'font-weight : bold;',
-						labelStyle : 'font-weight : bold;',
-						text : 'Last Computed By: kshahu  On: Tue Dec 15 16:24:51 GMT+530 2015',
+						//text : 'Last Computed By: kshahu  On: Tue Dec 15 16:24:51 GMT+530 2015',
 						reference : 'computedByInfoLbl'
 					}],
 					

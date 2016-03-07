@@ -416,6 +416,10 @@ public class CrewTimecardHeaderDto implements Serializable {
     private Integer isPrevWkConsecDays;
     
     private Integer textUpdateCount;
+    
+    private String userId;
+    
+    private String updateDatetime;
 	
 	private List<TimecardDayDto> timecardDayList;
 
@@ -1953,6 +1957,23 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setHireLocationName(String hireLocationName) {
 		this.hireLocationName = hireLocationName;
+	}
+	
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public String getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(String updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
 	public List<TimecardDayDto> getTimecardDayList() {
