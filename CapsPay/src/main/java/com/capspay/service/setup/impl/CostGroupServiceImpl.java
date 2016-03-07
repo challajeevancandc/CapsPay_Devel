@@ -90,7 +90,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			BeanUtils.copyProperties(costGroupDto, costGroup);
 			
 			//Save/Update/Delete CostGroup
-			if (costGroupDto.getIsCopyCostGroup() == 0 || costGroup.getCostGroupId() == null || costGroup.getCostGroupId() <= 0) {
+			if (costGroup.getCostGroupId() == null || costGroup.getCostGroupId() <= 0) {
 				costGroup.setCostGroupId(null);
 				costGroup.setUpdateCount(0);
 				
