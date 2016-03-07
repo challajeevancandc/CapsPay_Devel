@@ -578,12 +578,12 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				timecardHeaderDto.setIsPayPremiumOTBasedOn(0);
 			}
 			
-			if(timecardHeaderDto.getGuaranteeHours() != null && timecardHeaderDto.getGuaranteeHours().compareTo(new BigDecimal("24.00")) <= 0) {
+			/*if(timecardHeaderDto.getGuaranteeHours() != null && timecardHeaderDto.getGuaranteeHours().compareTo(new BigDecimal("24.00")) <= 0) {
 				timecardHeaderDto.setGuaranteeDays(0);
 			} else {
 				timecardHeaderDto.setGuaranteeHours(ZERO);
 				//timecardHeaderDto.setGuaranteeDays(timecardHeaderDto.getGuaranteeHours());
-			}
+			}*/
 			
 			if(timecardHeaderDto.getHourlyScaleRate().compareTo(ZERO) == 0 && timecardHeaderDto.getScaleRateUnit().equalsIgnoreCase("H")) {
 				timecardHeaderDto.setHourlyScaleRate(timecardHeaderDto.getScaleRate());
