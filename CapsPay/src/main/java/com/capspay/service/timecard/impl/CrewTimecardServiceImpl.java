@@ -550,9 +550,15 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			// for total gross
 			BigDecimal total;
 			total = timecardHeaderDto.getTotalGross() != null ? timecardHeaderDto.getTotalGross() : ZERO;
-			total.add((timecardHeaderDto.getTotalExpenses() != null ? timecardHeaderDto.getTotalExpenses() : ZERO));
+			if(timecardHeaderDto.getTotalExpenses() == null) {
+				timecardHeaderDto.setTotalExpenses(ZERO);
+			}
+			total.add(timecardHeaderDto.getTotalExpenses());
 			if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
-				total.add((timecardHeaderDto.getTotalOtherPay() != null ? timecardHeaderDto.getTotalOtherPay() : ZERO));
+				if(timecardHeaderDto.getTotalOtherPay() == null) {
+					timecardHeaderDto.setTotalOtherPay(ZERO);
+				}
+				total.add(timecardHeaderDto.getTotalOtherPay());
 			}
 			timecardHeaderDto.setTotalEmployeeGross(total);
 			if(timecardHeaderDto.getIsPayAtScaleRate() == 1) {
