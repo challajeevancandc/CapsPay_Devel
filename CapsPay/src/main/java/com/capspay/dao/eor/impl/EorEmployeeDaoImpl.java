@@ -31,6 +31,7 @@ import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
+import com.capspay.model.eor.EorEmployeeCorporationState;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
@@ -358,6 +359,42 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeCorporation");
 		eorEmployeeCorporation = entityManager.merge(eorEmployeeCorporation);
 		return eorEmployeeCorporation;
+	}
+	
+	@Override
+	public EorEmployeeCorporationState saveOrUpdateEorEmployeeCorporationState(EorEmployeeCorporationState eorEmployeeCorporationState) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeCorporationState");
+		eorEmployeeCorporationState = entityManager.merge(eorEmployeeCorporationState);
+		return eorEmployeeCorporationState;
+	}
+	
+	@Override
+	public Integer selectCorporationFed(String fedId, Integer eorId, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> selectCorporationFed");
+		int existingFedId;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("fedId", fedId);
+		params.put("eorId", eorId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		existingFedId = sessionTemplate.selectOne("eorEmployeeSqlMap.selectCorporationFed", params);
+		return existingFedId;
+	}
+	
+	@Override
+	public List<EorEmployeeCorporationDto> getEorEmployeeCorpByTIN(String fedId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeCorpByTIN");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeCorpByTIN", fedId);
+	}
+	
+	@Override
+	public Integer updateEorEmployeeCorpByPrimaryKey(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> updateEorEmployeeCorpByPrimaryKey");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeCorporationId", eorEmployeeCorporationId);
+		params.put("updateUser", updateUser);
+		params.put("eorEmployeeId", eorEmployeeId);
+		int update = sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeCorpByPrimaryKey", params);
+		return update;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

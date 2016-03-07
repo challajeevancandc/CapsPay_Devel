@@ -218,9 +218,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 		collapsible : false,
 		maxWidth : 600,
 		width : '100%',
-		
+		cls : 'garnishmentTab',
 		items : [ {
-			xtype : 'form',
+			/*xtype : 'form',
 			border : false,
 			reference : 'eorEmployeeCorporationStateForm',
 			bodyPadding : 5,
@@ -230,7 +230,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				pack : 'start',
 				align : 'stretch'
 			},
-			items : []
+			items : []*/
 		} ]
 	}
 

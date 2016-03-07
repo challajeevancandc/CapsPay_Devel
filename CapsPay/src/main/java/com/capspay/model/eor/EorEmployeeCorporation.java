@@ -20,7 +20,7 @@ public class EorEmployeeCorporation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Eor_Loan_Out_Corp_Id")
-	private Integer eorLoanOutCorpId;
+	private Integer eorEmployeeCorporationId;
 	
 	@Column(name = "Eor_Id")
 	private Integer eorId;
@@ -50,7 +50,7 @@ public class EorEmployeeCorporation implements Serializable {
 	private String country;
 	
 	@Column(name = "Is_Active")
-	private Integer isAcive;
+	private Integer isActive;
 	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -64,12 +64,12 @@ public class EorEmployeeCorporation implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
-	public Integer getEorLoanOutCorpId() {
-		return eorLoanOutCorpId;
+	public Integer getEorEmployeeCorporationId() {
+		return eorEmployeeCorporationId;
 	}
 
-	public void setEorLoanOutCorpId(Integer eorLoanOutCorpId) {
-		this.eorLoanOutCorpId = eorLoanOutCorpId;
+	public void setEorEmployeeCorporationId(Integer eorEmployeeCorporationId) {
+		this.eorEmployeeCorporationId = eorEmployeeCorporationId;
 	}
 
 	public Integer getEorId() {
@@ -144,12 +144,12 @@ public class EorEmployeeCorporation implements Serializable {
 		this.country = country;
 	}
 
-	public Integer getIsAcive() {
-		return isAcive;
+	public Integer getIsActive() {
+		return isActive;
 	}
 
-	public void setIsAcive(Integer isAcive) {
-		this.isAcive = isAcive;
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
 	}
 
 	public Integer getDeleted() {

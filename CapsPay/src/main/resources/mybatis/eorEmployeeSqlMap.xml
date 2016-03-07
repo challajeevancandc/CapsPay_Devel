@@ -396,8 +396,6 @@
 		       t1.state AS abbreviation,
 		       '' AS state,
 		       t1.effective_date AS effectiveDate
-		       <!-- ,
-		       t1.effective_date AS date -->
 		FROM   CapsPay.eo_eor_employee_w4_state t1
 		WHERE  t1.is_deleted = 0
 		       AND t1.eor_employee_id = #{eorEmployeeId}
@@ -518,5 +516,48 @@
 		          AND eor_ln_corp_state.eor_loan_out_corp_id = #{eorEmployeeCorporationId};
   	</select>
   	
+  	<select id="selectCorporationFed" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT     COUNT(t1.eor_loan_out_corp_id) AS fedId
+		FROM       Capspay.Eo_Eor_Loan_Out_Corp t1
+		INNER JOIN Capspay.Eo_Eor_Employee t2 ON t1.eor_loan_out_corp_id = t2.eor_loan_out_corp_id
+		WHERE      t1.fed_id = #{fedId}
+		           AND t2.eor_employee_id != #{eorEmployeeId}
+		           AND t1.eor_id = #{eorId}
+		           AND t2.status = 'A'
+		           AND t1.is_deleted = 0
+		           AND t2.is_deleted = 0
+  	</select>
+  	
+  	<select id="getEorEmployeeCorpByTIN" parameterType="java.lang.String" resultType="com.capspay.dto.eor.EorEmployeeCorporationDto">
+		SELECT    t1.eor_loan_out_corp_id AS eorEmployeeCorporationId,
+		          t1.eor_id AS eorId,
+		          t1.corp_name AS corpName,
+		          t1.fed_id AS fedId,
+		          t1.is_active AS isActive,
+		          t1.addr_line_1 AS address1,
+		          t1.addr_line_2 AS address2,
+		          t1.city AS city,
+		          t1.state AS state,
+		          t1.country AS country,
+		          t1.zip AS zip,
+		          t1.is_deleted AS deleted,
+		          t1.update_count AS updateCount,
+		          t1.updated_on AS updateDatetime,
+		          t1.updated_by AS updateUser,
+		          t3.user_id AS userId
+		FROM      capspay.eo_eor_loan_out_corp t1
+		LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		WHERE     t1.is_deleted = 0
+		          AND t1.fed_id = #{fedId};
+  	</select>
+  	
+  	<update id="updateEorEmployeeCorpByPrimaryKey" parameterType="java.util.Map">
+		UPDATE Capspay.Eo_Eor_Employee
+		SET    eor_loan_out_corp_id = #{eorEmployeeCorporationId},
+		       update_count = 1,
+		       updated_on = GETDATE(),
+		       updated_by = #{updateUser}
+		WHERE  eor_employee_id = #{eorEmployeeId}
+    </update>
 </mapper>
 

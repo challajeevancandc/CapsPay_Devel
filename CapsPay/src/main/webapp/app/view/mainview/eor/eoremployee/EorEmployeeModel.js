@@ -760,7 +760,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		
 		
 		stateW4ComboList : {
-			fields : [{name:'abbreviation',type : 'string'}],
+			fields : [{name:'abbreviation',type : 'string'},{name : 'effectiveDate', type : 'string'}],
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
