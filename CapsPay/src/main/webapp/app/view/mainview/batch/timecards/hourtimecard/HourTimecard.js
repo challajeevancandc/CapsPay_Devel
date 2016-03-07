@@ -914,7 +914,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 									store : '{hourTimecardList}'
 								},
 								reference : 'hourcardGrid',
-								columns : [{
+								columns : [
+									{
 									text : 'Work Start Date',
 									dataIndex : 'workStartDate',
 									width : 125,
