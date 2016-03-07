@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -76,6 +75,10 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			reportGroup.setUpdateDatetime(new Date());
 			reportGroup = this.reportGroupDao.saveOrUpdateReportGroup(reportGroup);
+			//Copy COst Group 
+			if (reportGroupDto.getIsCopyReportGroup() == 1) {
+				this.reportGroupDao.copyReportGroup(reportGroupDto.getOldReportGroupId(), reportGroup.getReportGroupId(), reportGroupDto.getUpdateUser());
+			}
 			BeanUtils.copyProperties(reportGroup, reportGroupDto);
 			return reportGroupDto;
 		} catch (Exception e) {

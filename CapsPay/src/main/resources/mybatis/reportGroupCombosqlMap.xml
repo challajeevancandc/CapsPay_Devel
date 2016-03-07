@@ -13,5 +13,9 @@
 		   WHERE    t1.is_deleted = 0
 		   ORDER BY t1.report_group_code;
     </select>
+    	 
+	 <select id="copyReportGroup" resultType="com.capspay.dto.reports.ReportGroupDto">
+     	   EXEC capspay.usp_copy_report_group  #{oldReportGroupId}, #{newReportGroupId}, #{updateUser};
+	 </select>
 </mapper>
 

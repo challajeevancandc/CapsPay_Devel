@@ -25,6 +25,9 @@ public class ReportGroupDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private Boolean success = false;
+	private Integer reportGroupNewId;
+	private Integer isCopyReportGroup = 0;
+    private Integer oldReportGroupId;
 
 	public Integer getReportGroupId() {
 		return reportGroupId;
@@ -114,4 +117,28 @@ public class ReportGroupDto implements Serializable {
 		this.success = success;
 	}
 
+	public Integer getReportGroupNewId() {
+		return reportGroupNewId;
+	}
+
+	public void setReportGroupNewId(Integer reportGroupNewId) {
+		this.reportGroupNewId = reportGroupNewId;
+	}
+
+	public Integer getIsCopyReportGroup() {
+		return isCopyReportGroup;
+	}
+
+	public void setIsCopyReportGroup(Integer isCopyReportGroup) {
+		this.isCopyReportGroup = isCopyReportGroup;
+	}
+
+	public Integer getOldReportGroupId() {
+		return oldReportGroupId;
+	}
+
+	public void setOldReportGroupId(Integer oldReportGroupId) {
+		this.oldReportGroupId = oldReportGroupId;
+	}
+	
 }
