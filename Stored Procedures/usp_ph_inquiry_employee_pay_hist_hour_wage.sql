@@ -30,7 +30,7 @@ AS
       BEGIN Try
           IF @P_Chk_Num IS NOT NULL
             BEGIN
-                SET @P_Pay_Sheet_Id = (SELECT          COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id) AS idpay_sheet
+                SET @P_Pay_Sheet_Id = (SELECT        DISTINCT  COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id) AS idpay_sheet
                                        FROM            Capspay.Ps_Pay_Sheet ps
                                        INNER JOIN      Capspay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
                                                                                 AND ps.is_deleted = 0
