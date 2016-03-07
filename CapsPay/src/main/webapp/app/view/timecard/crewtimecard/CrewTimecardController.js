@@ -1428,6 +1428,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						Ext.apply(timecardHeaderRecord.data, crewTimecardData);
 						//load header detail
 						me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
+						//set job title if not found in  job title combo
+						var jobTitleStore = me.getStore('jobTitleComboList');
+						var jobTitleExists = jobTitleStore.findRecord('contractUnionScheduleOccupationId', crewTimecardData.contractUnionScheduleOccupationId);
+						if(jobTitleExists == null) {
+							var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
+							if(jobTitleExists == null) {
+								me.lookupReference('jobTitleCombo').setRawValue(crewTimecardData.jobTitle);
+							}
+						}
+						
 						if(request == 'Refresh') {
 							me.lookupReference('dayOverrideField').setValue(0);
 						}
