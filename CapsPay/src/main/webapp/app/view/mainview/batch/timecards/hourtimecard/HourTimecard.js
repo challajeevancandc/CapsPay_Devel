@@ -430,13 +430,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 															},
 															valueField : 'contractUnionScheduleOccupationId',
 															displayField : 'description',
-															tpl: Ext.create('Ext.XTemplate',
+															/*tpl: Ext.create('Ext.XTemplate',
 													                  '<tpl for=".">',
 													                   '<div class="x-boundlist-item">',
 													                     '{occupationCode} - {description}',
 													                   '</div>',
 													                  '</tpl>'
-															),
+															),*/
 															queryMode : 'local',
 															name : 'contractUnionScheduleOccupationId',
 															listeners : {

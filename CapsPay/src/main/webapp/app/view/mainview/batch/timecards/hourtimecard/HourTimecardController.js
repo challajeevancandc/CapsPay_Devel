@@ -324,7 +324,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							   me.timecardHeaderId = hourcardListStore.last().get('timecardHeaderId');
 						   }
 						   if(!isHourcardInCurrentPage) {
-							   Helper.showMessage('Information', 'There is no hourcard in current timecard page, goto next page by clicking next button in timecards screen.', null, Ext.MessageBox.INFO);
+							   Helper.showMessage('Information', 'No more rows in the batch.', null, Ext.MessageBox.INFO);
 							   return ; 
 						   }
 					   } else {
@@ -692,7 +692,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							 if(me.lookupReference('workZoneCombo').getSelectedRecord() != null) {
 								 hourcardGross.set('workZone' , me.lookupReference('workZoneCombo').getSelectedRecord().get('workZone'));
 							 }
-							 if(me.lookupReference('workStatusCombo').getSelectedRecord() != null) {
+							 if(!Ext.isEmpty(me.lookupReference('workStatusCombo').getRawValue()) && me.lookupReference('workStatusCombo').getRawValue() != "") {
 								 hourcardGross.set('workStatus' , me.lookupReference('workStatusCombo').getSelectedRecord().get('workStatus'));
 							 }
 							 
@@ -791,12 +791,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							var hourTimecardListStore = me.getStore('hourTimecardList');
 							hourTimecardListStore.each(function(record) {
 								if(isUpdateClick) {
-									if((record.get('workStartDate') == hourcardGross.get('workStartDate')) && (record.get('payType') == hourcardGross.get('payType')) && (record.get('timecardGrossId') != hourcardGross.get('timecardGrossId'))) {
+									if((record.get('workStartDate') == Ext.util.Format.date(new Date(hourcardGross.get('workStartDate')), Helper.getDefaultDateFormat())) 
+											&& (record.get('payType') == hourcardGross.get('payType')) && (record.get('timecardGrossId') != hourcardGross.get('timecardGrossId'))) {
 										duplicate = true;
 										
 									}
 								} else {
-									if((record.get('workStartDate') == hourcardGross.get('workStartDate')) && (record.get('payType') == hourcardGross.get('payType'))) {
+									if((record.get('workStartDate') == Ext.util.Format.date(new Date(hourcardGross.get('workStartDate')), Helper.getDefaultDateFormat()))
+											&& (record.get('payType') == hourcardGross.get('payType'))) {
 										duplicate = true;
 										
 									}
@@ -817,12 +819,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 											 me.validateDate(isOldDate, isFutureDate, hourcardGross, isUpdateClick);
 									     }
 									}
-
 								});
 							} else {
 								me.validateDate(isOldDate, isFutureDate, hourcardGross, isUpdateClick);
 							}
-							
 						} else {
 							me.validateDate(isOldDate, isFutureDate, hourcardGross, isUpdateClick);
 						}
@@ -1025,6 +1025,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						
 						if(me.hourcardHeaderDetail != null) {
 							me.hourcardHeaderDetail.set('firstName', me.lookupReference('firstNameField').getValue());
+							me.hourcardHeaderDetail.set('lastName', me.lookupReference('lastNameField').getValue());
 							if(Ext.isEmpty(me.hourcardHeaderDetail.get('firstName'))) {
 								Helper.showMessage('Error', "First Name cannot be blank." , null, Ext.MessageBox.ERROR);
 								return ;
@@ -1286,7 +1287,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					
 					onCloseBtnClick : function() {
 						var me = this;
-						me.getView().destroy();
+						if(me.modifiedRecords.length > 0) {
+							Ext.Msg.show({
+								title : 'WARN',
+								msg : "You have unsaved changes. Do you wish to continue? 'No' to return and save changes or click 'Yes' to proceed.",
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn : function(btn) {
+									if(btn == 'yes') {
+										me.getView().destroy();
+									}
+								}
+							});
+						} else {
+							me.getView().destroy();
+						}
+						
 					},
 					/*onFringeCloseBtnClick : function() {
 						alert('onFringeCloseBtnClick');
@@ -1469,7 +1485,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if (hourcardHeader.updateUser == undefined || hourcardHeader.updateUser == null) {
 							me.lookupReference('computedByInfoLbl').setText("");
 						} else {
-							projectInfo = "Last Computed"+(Helper.getLoginData().userId == null ? "" : " By: "+hourcardHeader.userId)+"  On: "+Ext.util.Format.date(new Date(hourcardHeader.updateDatetime), Helper.getDefaultDateTimeFormat());
+							projectInfo = "Last Computed"+(Helper.getLoginData().userId == null ? "" : " By: "+hourcardHeader.userId)+"  On: "+new Date(hourcardHeader.updateDatetime); //Ext.util.Format.date(new Date(hourcardHeader.updateDatetime), Helper.getDefaultDateTimeFormat());
 							me.lookupReference('computedByInfoLbl').setText(projectInfo);
 						}
 					},
@@ -1697,6 +1713,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							if (batchStatus == 'Open') {
 								me.lookupReference('updateButton').enable();
 								me.lookupReference('deleteButton').enable();
+								me.lookupReference('viewDeductionButton').enable();
+								me.lookupReference('viewFringeButton').enable();
+								me.lookupReference('recalculateFringeButton').enable();
 							}
 						}
 					},
@@ -1817,7 +1836,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 																					if(unionLocalId > 0) {
 																						var unionRecord = me.getStore('unionLocalComboList').findRecord('unionLocalId', unionLocalId);
 																						if(unionRecord != null) {
-																							me.lookupReference('unionLocalCombo').setValue(contractId);
+																							me.lookupReference('unionLocalCombo').setValue(unionRecord);
 																						} else {
 																							if(me.getStore('unionLocalComboList')) {
 																								me.getStore('unionLocalComboList').removeAll();
