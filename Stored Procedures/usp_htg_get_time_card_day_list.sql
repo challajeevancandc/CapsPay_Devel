@@ -86,19 +86,25 @@ AS
                               COALESCE(scale_rate.hourly_scale_rate, 0.00) AS hourlyScaleRate,
                               tcd.g_work_zone AS workZone,
 						--tcd.g_work_zone_desc AS workZoneDescription,
-                              COALESCE(ot_rule.rule_name, '') AS otRuleName,
+                              --COALESCE(ot_rule.rule_name, '') AS otRuleName,
+						COALESCE(tcd.Ot_Rule_Name, '') AS otRuleName,
                               tcd.ot_rule_id AS otRuleId,
                               tcd.meal_penalty_id AS mPRuleId,
-                              COALESCE(mp_rule.mp_name, '') AS mpRuleName,
-                              COALESCE(cd_rule.rule_name, '') AS cdRuleName,
+                              --COALESCE(mp_rule.mp_name, '') AS mpRuleName,
+						COALESCE(tcd.MP_Rule_Name, '') AS mpRuleName,
+                              --COALESCE(cd_rule.rule_name, '') AS cdRuleName,
+						 COALESCE(tcd.CD_Rule_Name, '') AS cdRuleName,
                               tcd.hg_consec_day_rule_id AS cdRuleId,
-                              COALESCE(cod_rule.rule_name, '') AS codRuleName,
+                              --COALESCE(cod_rule.rule_name, '') AS codRuleName,
+						COALESCE(tcd.COD_Rule_Name, '') AS codRuleName,
                               tcd.hg_change_of_day_rule_id AS codRuleId,
-                              COALESCE(rv_rule.rule_name, '') AS rvRuleName,
+                             -- COALESCE(rv_rule.rule_name, '') AS rvRuleName,
+						COALESCE(tcd.RV_Rule_Name, '') AS rvRuleName,
                               tcd.hg_rest_violation_rule_id AS rvRuleId,
                               tcd.rv_hours AS rvHours,
                               tcd.rv_hours_override AS rvHoursOverride,
-                              COALESCE(np_rule.np_name, '') AS npRuleName,
+                              --COALESCE(np_rule.np_name, '') AS npRuleName,
+						COALESCE(tcd.Np_Rule_Name, '') AS npRuleName,
                               tcd.night_premium_id AS npRuleId,
                               COALESCE(g_is_wet, 0) AS isWet,
                               COALESCE(g_is_smoke, 0) AS isSmoke,
@@ -186,18 +192,18 @@ AS
               LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_id = proj.project_id
                                                                       AND proj_loc.project_location_id = tcd.project_location_id
                                                                       AND proj_loc.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Hg_Ot_Rule ot_rule ON tcd.ot_rule_id = ot_rule.ot_rule_id
-                                                            AND ot_rule.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Hg_Meal_Penalty mp_rule ON tcd.meal_penalty_id = mp_rule.meal_penalty_id
-                                                                 AND mp_rule.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Hg_Consec_Day_Rule cd_rule ON tcd.Hg_Consec_Day_Rule_Id = cd_rule.hg_consec_day_rule_id
-                                                                    AND cd_rule.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Hg_Change_Of_Day_Rule cod_rule ON cod_rule.hg_change_of_day_rule_id = tcd.hg_change_of_day_rule_id
-                                                                        AND cod_rule.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Hg_Rest_Violation_Rule rv_rule ON rv_rule.hg_rest_violation_rule_id = tcd.hg_rest_violation_rule_id
-                                                                        AND rv_rule.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Hg_Night_Premium np_rule ON np_rule.night_premium_id = tcd.night_premium_id
-                                                                  AND np_rule.is_deleted = 0
+              --LEFT OUTER JOIN Capspay.Hg_Ot_Rule ot_rule ON tcd.ot_rule_id = ot_rule.ot_rule_id
+              --                                              AND ot_rule.is_deleted = 0
+              --LEFT OUTER JOIN Capspay.Hg_Meal_Penalty mp_rule ON tcd.meal_penalty_id = mp_rule.meal_penalty_id
+              --                                                   AND mp_rule.is_deleted = 0
+              --LEFT OUTER JOIN Capspay.Hg_Consec_Day_Rule cd_rule ON tcd.Hg_Consec_Day_Rule_Id = cd_rule.hg_consec_day_rule_id
+              --                                                      AND cd_rule.is_deleted = 0
+              --LEFT OUTER JOIN Capspay.Hg_Change_Of_Day_Rule cod_rule ON cod_rule.hg_change_of_day_rule_id = tcd.hg_change_of_day_rule_id
+              --                                                          AND cod_rule.is_deleted = 0
+              --LEFT OUTER JOIN Capspay.Hg_Rest_Violation_Rule rv_rule ON rv_rule.hg_rest_violation_rule_id = tcd.hg_rest_violation_rule_id
+              --                                                          AND rv_rule.is_deleted = 0
+              --LEFT OUTER JOIN Capspay.Hg_Night_Premium np_rule ON np_rule.night_premium_id = tcd.night_premium_id
+              --                                                    AND np_rule.is_deleted = 0
               LEFT OUTER JOIN Capspay.Su_Work_Status ws ON tcd.work_status = ws.work_status_desc
                                                            AND proj.contract_type_id = ws.contract_type_id
                                                            AND ws.is_deleted = 0
