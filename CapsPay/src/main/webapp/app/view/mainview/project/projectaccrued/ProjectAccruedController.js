@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 		var me = this;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		var currentForm = me.lookupReference('projectAccForm').getValues();
+		var currentForm = me.lookupReference('projectAccruedForm').getValues();
 		//var selectedRecord  = me.lookupReference('projectAccForm').getSelectionModel().getSelection()[0].data;
 		if (projectCmb.getValue() != null) {
 			var paramsObject = {
