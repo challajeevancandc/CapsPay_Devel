@@ -14,8 +14,6 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       BEGIN Try
-          DECLARE @V_Tch_Id_New BIGINT
-          DECLARE @V_Tch_Id_Old BIGINT
 
           IF @P_Batch_Id_New IS NULL
               OR @P_Project_Id IS NULL
@@ -1999,6 +1997,12 @@ AS
                  rev_mask
           --rev_mask_corp
           FROM   #tmp_batch_pcg_inserts
+
+
+		--Clear the temp id for further reuse
+		UPDATE CapsPay.Tc_Timecard_Header
+		SET Temp_Id=NULL
+		WHERE Batch_Id=@P_Batch_Id_New
 
           IF OBJECT_ID('tempdb..#tmp_batch_pcg_inserts') IS NOT NULL
             DROP TABLE #tmp_batch_pcg_inserts
