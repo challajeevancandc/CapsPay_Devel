@@ -108,6 +108,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		}
 		else if (drillId == '3'){
 			var ssn = currentForm.ssn;
+			var checkNumber = selectedRecord.checkNumber;
 			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 	    	if (ssn) {
 				// get the tabitem and remove it from tabpanel after eor change
@@ -121,6 +122,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	        	var employeeInquiryView = Ext.ComponentQuery.query('inquiry-payrollhistory')[0];
 				var employeeInquiryViewController = employeeInquiryView.getController();
 				employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+				employeeInquiryViewController.lookupReference('checkNum').setValue(checkNumber);
 				employeeInquiryViewController.loadEorEmployeeList();
 				
 	    	}
