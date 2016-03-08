@@ -134,7 +134,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	width : '50%',
 																	labelWidth : 80,
 																	fieldLabel : 'Check #',
-																	reference : 'checkNumber',
+																	reference : 'checkNum',
 																	name : 'checkNumber',
 																	listeners : {
 																		specialkey : 'onEnterClick'
