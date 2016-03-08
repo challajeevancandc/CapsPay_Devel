@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 		items : [ {
 			xtype : 'customtextfield',
 			fieldLabel : 'Agent Number',
-			maxLength : 20,
+			maxLength : 10,
 			maxWidth : 250,
 			allowBlank : false,
 			name : 'agentNumber'
