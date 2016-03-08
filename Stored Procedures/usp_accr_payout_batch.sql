@@ -23,7 +23,11 @@ AS
 
           BEGIN TRANSACTION
 
-          SELECT          @V_Tch_Id_Old = MAX(tch.timecard_header_id)
+          SELECT          @P_Batch_Id_New AS Batch_Id,
+                          tch.project_employee_id,
+                          tch.occupation_id,
+                          MAX(tch.timecard_header_id) AS timecard_header_id
+          INTO            #tmp_payout_tc_details
           FROM            Capspay.Tc_Fringe tcf
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
                                                          AND tcd.is_deleted = 0
@@ -90,13 +94,14 @@ AS
                           AND frt.fr_fringe_type_id = isnull(@P_Fringe_Type_Id, frt.fr_fringe_type_id)
                           AND proj_emp.project_id = isnull(@P_Project_Id, proj_emp.project_id)
           GROUP           BY
-            tch.timecard_header_id
+            tch.project_employee_id,
+            tch.occupation_id
           HAVING
             SUM(tcf.fringe_amount) > MAX(COALESCE(hnw.paid_hnw, 0))
+          ORDER           BY
+            tch.project_employee_id,
+            tch.occupation_id
 
-          --ORDER           BY
-          --  tch.project_employee_id,
-          --  tch.occupation_id
           INSERT INTO Capspay.Tc_Timecard_Header
                       (location_id,
                        project_location_id,
@@ -167,7 +172,7 @@ AS
                      pb.work_start_date AS Start_Of_Week,
                      contract_id,
                      is_no_pension,
-                     occupation_id,
+                     payout_tch.occupation_id AS occupation_id,
                      pay_rate,
                      rate_units,
                      hourly_pay_rate,
@@ -195,12 +200,12 @@ AS
                      NULL AS Pay_Sheet_Id,
                      is_deductions_calced,
                      is_fringes_calced,
-                     NULL Temp_Id,
+                     tch.timecard_header_id Temp_Id,
                      0 AS Update_Count,
                      GETDATE() AS Updated_On,
                      @P_User_Id AS Updated_By,
                      @P_Batch_Id_New AS Batch_Id,
-                     project_employee_id,
+                     payout_tch.project_employee_id AS project_employee_id,
                      timecard_header_adjusted_from_id,
                      resident_geocode,
                      work_period_d,
@@ -225,11 +230,7 @@ AS
           FROM       Capspay.Tc_Timecard_Header tch
           INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                             AND pb.is_deleted = 0
-          WHERE      tch.timecard_header_id = @V_Tch_Id_Old
-
-          SELECT @V_Tch_Id_New = timecard_header_id
-          FROM   Capspay.Tc_Timecard_Header
-          WHERE  batch_id = @P_Batch_Id_New
+          INNER JOIN #tmp_payout_tc_details payout_tch ON payout_tch.timecard_header_id = tch.timecard_header_id
 
           INSERT INTO Capspay.Tc_Timecard_Header_Tk
                       (tk1_val,
@@ -257,13 +258,14 @@ AS
                  tk8_val,
                  tk9_val,
                  tk10_val,
-                 @V_Tch_Id_New AS Timecard_Header_Id,
-                 is_deleted,
+                 tch.timecard_header_id AS Timecard_Header_Id,
+                 0,
                  0 AS Update_Count,
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By
           FROM   Capspay.Tc_Timecard_Header_Tk tch_tk
-          WHERE  tch_tk.timecard_header_id = @V_Tch_Id_Old
+          JOIN   Capspay.Tc_Timecard_Header tch ON tch.temp_id = tch_tk.timecard_header_id
+          WHERE  tch.batch_id = @P_Batch_Id_New
 
           INSERT INTO Capspay.Tc_Timecard_Day
                       (timecard_header_id,
@@ -393,7 +395,7 @@ AS
                        hg_change_of_day_rule_id,
                        hg_rest_violation_rule_id,
                        night_premium_id)
-          SELECT          @V_Tch_Id_New,
+          SELECT          tch.timecard_header_id,
                           1 AS g_grid_index,
                           tch_tk.tk1_val,
                           tch_tk.tk2_val,
@@ -524,7 +526,7 @@ AS
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
           INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
           INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON occ.schedule_occupation_id = sched_occ.schedule_occupation_id
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.Temp_Id
                                                          AND tcd.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                   AND tch_tk.is_deleted = 0
@@ -745,12 +747,13 @@ AS
             tchn_tk.tk3_val,
             tchn_tk.tk4_val,
             tchn_tk.tk5_val,
-            tcdn.schedule_occupation_id -- ,@p_User_Id
-          /*ORDER BY tch.IDPAY_CARD, tch.STARTOFWEEK*/
-          UPDATE Capspay.Tc_Timecard_Header
-          SET    total_gross = t1.g_gross
-          FROM   Capspay.Tc_Timecard_Gross tch,
-                 (SELECT     tcg.timecard_header_id,
+            tcdn.schedule_occupation_id; 
+
+          --Update tc records with gross amount
+
+		WITH tc_gross(timecard_header_id,gross_amount)
+		AS
+		(SELECT     tcg.timecard_header_id,
                              SUM(tcg.g_gross) AS g_gross
                   FROM       Capspay.Tc_Timecard_Header tch
                   INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -760,8 +763,12 @@ AS
                   WHERE      tch.batch_id = @P_Batch_Id_New
                              AND tch.is_deleted = 0
                   GROUP      BY
-                   tcg.timecard_header_id) t1
-          WHERE  tch.timecard_header_id = t1.timecard_header_id
+                   tcg.timecard_header_id)
+          
+		UPDATE Capspay.Tc_Timecard_Header
+          SET    total_gross = gross_amount
+          FROM   Capspay.Tc_Timecard_Header tch
+		JOIN tc_gross ON tc_gross.timecard_header_id = tch.timecard_header_id
 
           --
           -- Now remap the tracking keys according to the client fringe mapping rules
@@ -1925,8 +1932,8 @@ AS
                        is_other_pay,
                        is_supplemental_pay,
                        rev_mask
-                       --rev_mask_corp
-				   )
+          --rev_mask_corp
+          )
           SELECT timecard_header_id,
                  timecard_day_id,
                  tk1_val,
@@ -1952,8 +1959,8 @@ AS
                  is_fringeable,
                  is_compable,
                  --is_billable,
-                 Is_Holiday,
-                 Is_Vacation,
+                 is_holiday,
+                 is_vacation,
                  is_taxable,
                  pension_hours,
                  --is_from_calc,
@@ -1990,7 +1997,7 @@ AS
                  is_other_pay,
                  is_supplemental_pay,
                  rev_mask
-                 --rev_mask_corp
+          --rev_mask_corp
           FROM   #tmp_batch_pcg_inserts
 
           IF OBJECT_ID('tempdb..#tmp_batch_pcg_inserts') IS NOT NULL
