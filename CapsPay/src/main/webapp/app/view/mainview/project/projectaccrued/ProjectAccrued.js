@@ -64,7 +64,6 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			valueField : 'fringeTypeId',
 			displayField : 'fringeTypes',
 			queryMode : 'local',
-			forceSelection : true,
 			width : '30%',
 			maxWidth : 250,
 			labelSeparator : '',
@@ -184,6 +183,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 		}, {
 			text : 'Amount',
 			dataIndex : 'amount',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 100
 		}, {
 			text : 'HNW',
