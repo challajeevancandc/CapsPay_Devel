@@ -14,6 +14,8 @@ public interface ContractDao {
 	Contract saveOrUpdateContract(Contract contract);
 
 	List<ContractComboDto> getContractComboList();
+	
+	List<ContractComboDto> getContractListByContractType(String contractType);
 
 	void copyContract(Integer fromContractId, Integer toContractId, Integer updateUser);
 

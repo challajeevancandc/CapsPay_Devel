@@ -135,7 +135,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 			name : 'updateCount'
 		},{
 			xtype : 'label',
-			html : 'You can enter Quantity and Rate, Quantity and Amount, or all three.'
+			html : '<b>You can enter Quantity and Rate, Quantity and Amount, or all three.'
 		}, {
 			xtype : 'fieldcontainer',
 			anchor : '100%',

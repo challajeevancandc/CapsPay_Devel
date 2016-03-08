@@ -74,7 +74,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     	var me = this;
     	me.enableOrDisableButtons(true, true);
     	var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
+		var contractType = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getSelectedRecord().get('contractType');
 		var contractComboStore = me.getStore('contractComboListForClient');
 		
     	var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -90,8 +90,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		
 		if (clientCmb.getValue()) {
 			contractComboStore.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue(),
-				'projectId' : projectCmb.getValue(),
 				'contractType' : contractType
 			});
 			contractComboStore.load();

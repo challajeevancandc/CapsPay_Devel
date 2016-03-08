@@ -58,6 +58,15 @@ public class ContractDaoImpl implements ContractDao {
 		logger.info("ContractDaoImpl -> getContractComboList");
 		return sessiontemplate.selectList("contractSqlMap.getContractComboList");
 	}
+	
+	@Override
+	public List<ContractComboDto> getContractListByContractType(String contractType) {
+		logger.info("ContractDaoImpl -> getContractListByContractType");
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("contractType", contractType);
+		return sessiontemplate.selectList("contractSqlMap.getContractComboList", parameterMap);
+	}
+
 
 	@Override
 	public void copyContract(Integer fromContractId, Integer toContractId, Integer updateUser) {
