@@ -11,10 +11,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					
 					onReportComboSelect : function(cmb, record, eOpts) {
 						// write code here after report combo select
-						this.lookupReference('fieldSetReportParameters').removeAll(true);
+						this.lookupReference('submitReportForm').removeAll(true);
 						// clearing all reference holder of child items of this
 						// container
-						this.lookupReference('fieldSetReportParameters').clearReferences();
+						this.lookupReference('submitReportForm').clearReferences();
 						// get report params based upon report code
 						this.getReportParams(record.get('reportCode'));
 					},
@@ -34,24 +34,24 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					
 					buildReportParamsUI : function(paramsList) {
 						var selectedReport = this.lookupReference('cmbReportList').getSelection();
-						var reportParamsFieldSet = this.lookupReference('fieldSetReportParameters');
+						var reportParamsFieldSet = this.lookupReference('submitReportForm');
 						for (var i = 0; i < paramsList.length; i++) {
 							var parameterType = paramsList[i].get('parameterType');
 							var fields = null;
 							switch (parameterType) {
 							case 'LOOKUPRANGE':
 							case 'LOOKUPRANGEV':
-								fields = this.createRangeCombo(paramsList[i], i);
+								fields = this.createRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
 								break;
 							/*
 							 * case 'LOOKUPRANGEV': fields =
 							 * this.createRangeCombo(paramsList[i],i); break;
 							 */
 							case 'LOOKUPCOMBO':
-								fields = this.createCombo(paramsList[i], i);
+								fields = this.createCombo(paramsList[i], i,'', paramsList[i].get('parameterName'));
 								break;
 							case 'DATERANGE':
-								fields = this.createDateRange(paramsList[i], i);
+								fields = this.createDateRange(paramsList[i], i ,'', paramsList[i].get('parameterName'));
 								break;
 							case 'SEPARATOR':
 								fields = {
@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								fields = this.createGenericTextField(paramsList[i], i);
 								break;
 							case 'SEARCHRANGE':
-								fields = this.createTextFieldRange(paramsList[i], i);
+								fields = this.createTextFieldRange(paramsList[i], i , '' ,paramsList[i].get('parameterName'));
 								break;
 							default:
 								console.log('REPORT PARAMETER NOT FOUND!');
@@ -132,7 +132,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						// build dependency
 						this.buildDependencies();
 					},
-					createRangeCombo : function(record, i, defaultValues) {
+					createRangeCombo : function(record, i, defaultValues, name) {
 						var me = this;
 						var lookupRangeCmb = Ext.create('Ext.container.Container', {
 											layout : {
@@ -176,6 +176,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															margin : '0 0 0 10',
 															valueField : 'sourceReportValue',
 															displayField : 'sourceDisplayValue',
+															name : name + 'From',
 															queryMode : 'local',
 															multiSelect : true,
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -196,6 +197,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															selectOnFocus : true,
 															margin : '0 0 0 20',
 															valueField : 'sourceReportValue',
+															name: name + 'To',
 															displayField : 'sourceDisplayValue',
 															queryMode : 'local',
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -225,7 +227,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 							}
 						}
 					},
-					createCombo : function(record, i, defaultValues) {
+					createCombo : function(record, i, defaultValues,name) {
 						var me = this;
 						var cmb = Ext.create('Ext.container.Container', {
 							layout : {
@@ -261,6 +263,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								items : [ {
 									xtype : 'combo',
 									selectOnFocus : true,
+									name: name,
 									margin : '0 0 0 10',
 									valueField : 'sourceReportValue',
 									displayField : 'sourceDisplayValue',
@@ -286,7 +289,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 							}
 						}
 					},
-					createDateRange : function(record, i, defaultValues) {
+					createDateRange : function(record, i, defaultValues, name) {
 						var me = this;
 						defaultValues = {};
 						defaultValues.toDate = new Date();
@@ -332,6 +335,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															xtype : 'datefield',
 															margin : '0 0 0 10',
 															maxWidth : 100,
+															name : name + 'From',
 															format : 'm/d/Y',
 															value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -351,6 +355,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															margin : '0 0 0 20',
 															maxWidth : 100,
 															format : 'm/d/Y',
+															name : name + 'To',
 															value : defaultValues.toDate == null ? new Date(): new Date(defaultValues.toDate),
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															reference : 'toDate'+ i
@@ -510,7 +515,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						}
 					},
 
-					createTextFieldRange : function(record, i, defaultValues) {
+					createTextFieldRange : function(record, i, defaultValues, name) {
 						defaultValues = {};
 						defaultValues.to = null;
 						defaultValues.from = null;
@@ -552,6 +557,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														items : [ {
 															xtype : 'textfield',
 															margin : '0 0 0 10',
+															name : name + 'From',
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															value : defaultValues.from == null ? ''	: defaultValues.from,
 															reference : 'searchFrom'+ i
@@ -569,6 +575,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														items : [ {
 															xtype : 'textfield',
 															margin : '0 0 0 20',
+															name : name + 'To',
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															value : defaultValues.to == null ? '' : defaultValues.to,
 															reference : 'searchTo' + i
@@ -610,7 +617,39 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 
 					},
 					onSubmitBtnClick : function() {
+						var me = this;
+						var currentForm = me.lookupReference('submitReportForm').getValues();
+						delete currentFrom.undefined;
+						var params= Ext.encode(currentForm);
+						//Helper.sendAjaxRequest(me, 'submitReportController/displayReport', me.prepareRequestObject(), me.lookupReference('formSubmitReport'), null, false, '', false);
 						// write code after submit button click
+						me.sendAjaxRequest('submitReportController/submitReport', params);
 						alert('submit report button click');
-					}
+					},
+					sendAjaxRequest : function(serviceUrl, paramsObject) {
+						var me = this;
+						Ext.Ajax.request({
+							url : serviceUrl,
+							timeout: 120000, //120 seconds
+							method : 'GET',
+							params : paramsObject,
+							success : function(response) {
+								try {
+									var result = Ext.decode(response.responseText);
+								} catch (ex) {
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+								}
+							},
+							failure : function(response) {
+								if (response.responseText) {
+									Ext.Msg.alert('Error', response.responseText);
+								} else {
+									Ext.Msg.alert('Whoops', 'Something wrong happened!');
+								}
+							}
+						});
+					},
 				});
