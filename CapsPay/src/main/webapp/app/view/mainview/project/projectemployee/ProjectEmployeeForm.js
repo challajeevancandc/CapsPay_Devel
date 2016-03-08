@@ -131,7 +131,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 											minWidth : 350
 										},
 										name : 'contractId',
-										reference : 'contractNameCmb',
 										listeners : {
 											select : 'onContractSelect'
 										}

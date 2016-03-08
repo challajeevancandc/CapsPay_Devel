@@ -33,6 +33,44 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
 				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
 			}
 		}
+	},
+	
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		var currentForm = me.lookupReference('expenseWindowForm');
+		var currentGrid = me.lookupReference('expenseWindowGrid');
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
+		//disbale refresh button
+		if(refreshBtn != undefined) {
+			refreshBtn.disable();
+		}
+		//resetting the form on refresh button click
+		currentForm.reset();
+		//Disabling the buttons like delete and duplicate when list reload
+		this.disableButtonsOnListReload(currentForm);
+		// clearing the store of grid
+		currentGrid.getStore().removeAll();
+		// To remove the all filters from grid columns
+		if(currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
+			currentGrid.clearFilters(true);
+			//enable refresh button
+			if(refreshBtn != undefined) {
+				refreshBtn.enable();
+			}
+			//Hide the progress bar upon success of operation
+			//Ext.MessageBox.hide();
+		} else {
+//			currentGrid.clearFilters(true);
+			//reload the store of grid
+			currentGrid.getStore().load(function() {
+				//Hide the progress bar upon success of operation
+				//Ext.MessageBox.hide();
+				//enable refresh button
+				if(refreshBtn != undefined) {
+					refreshBtn.enable();
+				}
+			});
+		}
 	}
 
 });

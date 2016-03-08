@@ -449,7 +449,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 							
 								]
 							},
-
+							{
+								xtype : 'tbspacer',
+								height : 10
+							},
 							{
 								xtype : 'container',
 								layout : 'hbox',

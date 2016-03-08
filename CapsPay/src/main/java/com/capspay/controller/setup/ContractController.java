@@ -71,6 +71,13 @@ public class ContractController extends ErrorHandlingController {
 		return this.contractService.getContractComboList();
 	}
 
+	
+	@RequestMapping(value = "/contractController/getContractListByContractType", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ContractComboDto> getContractListByContractType(String contractType) throws Exception {
+		logger.info("ContractController -> getContractListByContractType");
+		return this.contractService.getContractListByContractType(contractType);
+	}
 	@RequestMapping(value = "/contractController/getContractComboListForClient", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId) throws Exception {
