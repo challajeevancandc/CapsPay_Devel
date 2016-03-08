@@ -55,6 +55,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport',
 					anchor : '100%',
 					autoHeight : true,
 					autoDestroy : true ,
-					reference : 'fieldSetReportParameters'
+					reference : 'fieldSetReportParameters',
+					items : [ {
+						xtype : 'form',
+						border : false,
+						reference : 'submitReportForm'
+					} ] 
+
 				} ]
 	});
