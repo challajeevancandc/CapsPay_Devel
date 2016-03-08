@@ -70,7 +70,7 @@ AS
                             OR frt.fr_fringe_type_id = @P_Fringe_Type_Id)
                       AND frl.is_pay_to_employee = 0
                       AND frl.is_bill_to_client = 0
-                      AND tcf.fringe_amount != 0
+                      AND tcf.fringe_amount > 0
       GROUP           BY
         cl.client_id,
         proj.project_id,
@@ -122,4 +122,4 @@ AS
         DROP TABLE #tmp_results;
   END
 
-Go 
+Go
