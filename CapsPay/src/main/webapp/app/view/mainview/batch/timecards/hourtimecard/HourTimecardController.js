@@ -2026,7 +2026,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							});
 						}
 						
-						if(contractType != null && unionId != null) {
+						if(contractType != null && unionId != null && unionId != '') {
 							var workZoneStore = me.getStore('workZoneComboList');
 							workZoneStore.getProxy().setExtraParams({
 								'contractType' : contractType,
@@ -2035,7 +2035,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							workZoneStore.load();
 						}
 						
-						if(contractType != null && unionId != null) {
+						if(contractType != null && unionId != null && unionId != '') {
 							var workStatusStore = me.getStore('workStatusComboList');
 							workStatusStore.getProxy().setExtraParams({
 								'contractType' : contractType,
