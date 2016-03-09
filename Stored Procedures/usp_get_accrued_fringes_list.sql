@@ -13,7 +13,7 @@ CREATE PROCEDURE Capspay.[usp_get_accrued_fringes_list] (@P_Eor_Id              
                                                          @P_Pagelimit            INT)
 AS
     SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted
+    SET TRANSACTION Isolation Level READ UNCOMMITTED;
 
   BEGIN
       DECLARE @Sql NVARCHAR(4000);
@@ -86,7 +86,7 @@ AS
       ALTER TABLE #tmp_results
         ADD id INT IDENTITY;
 
-      SET @Sql = 'Insert INTO #tmp_results SELECT * FROM   #tmp_pre_results'
+      SET @Sql = 'Insert INTO #tmp_results SELECT * FROM   #tmp_pre_results WHERE 1 = 1'
                  + @P_Filter + ' ORDER BY '
                  + isnull(@P_Order_By, 'fringeType')
                  + ' Offset ' + CONVERT(VARCHAR, @P_Offset)
