@@ -131,7 +131,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		ProjectEmployee projectEmployee = new ProjectEmployee();
 		ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
 		HourTimecardGrossDto hourTimecardGrossDto = new HourTimecardGrossDto();
-		Long timecardDayId = 0L;
 		BigDecimal decimalValue = new BigDecimal(0);
 		Integer contractId = hourTimecardDto.getContractId();
 		
@@ -250,19 +249,21 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 				if (timecardHeader != null) {
 					for (int i = 0; i < hourTimecardDto.getHourTimecardGrossList().size(); i++) {
-						
+						TimecardDayDto existingRecord = new TimecardDayDto();
 						//Check Existing time card day record with same start date/ contractId/ occupationId/ projectLocationId/ unionId/ schedule/ Occupation
-						timecardDayId = hourTimecardDao.getTimecardDayId(timecardHeader.getTimecardHeaderId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getContractId(),
+						existingRecord = hourTimecardDao.getExistingTimecardDetails(timecardHeader.getTimecardHeaderId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getContractId(),
 										hourTimecardGrossDto.getContractUnionScheduleOccupationId(), hourTimecardGrossDto.getProjectLocationId(), hourTimecardGrossDto.getUnionLocalId(), 
 										hourTimecardGrossDto.getContractUnionScheduleId());
 						HourTimecardGrossDto hourTimecardGross = new HourTimecardGrossDto();
 						hourTimecardGross = hourTimecardDto.getHourTimecardGrossList().get(i);
 						
-						// Save/update Time Card day details
+						if (existingRecord != null) {
+							BeanUtils.copyProperties(existingRecord, timecardDayDto);
+						}/* else {
+							BeanUtils.copyProperties(hourTimecardDto, timecardDayDto);
+						}*/
 						BeanUtils.copyProperties(hourTimecardDto, timecardDayDto);
-						if (timecardDayId != null) {
-							timecardDayDto.setTimecardDayId(timecardDayId);
-						}
+						// Save/update Time Card day details
 						if (timecardDayDto.getTimecardDayId() == null || timecardDayDto.getTimecardDayId() < 1) {
 							timecardDayDto.setTimecardDayId(null);
 							timecardDayDto.setUpdateCount(0);
@@ -270,8 +271,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDayDto.setUpdateCount(timecardDayDto.getUpdateCount() + 1);
 						}
 						
-						if (timecardDayDto.getTimecardDayId() == null || timecardDayDto.getTimecardDayId() == 0) {
-							
+//						if (timecardDayDto.getTimecardDayId() == null || timecardDayDto.getTimecardDayId() == 0) {
 							TimecardDay timecardDay = new TimecardDay();
 							
 							BeanUtils.copyProperties(timecardDayDto, timecardDay);
@@ -336,10 +336,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setSagNudePay(decimalValue);
 							timecardDay.setTravelToArrive(decimalValue);
 							
-							timecardDay.setDeleted(hourTimecardGross.getDeleted());
+							//timecardDay.setDeleted(hourTimecardGross.getDeleted());
 							timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
 							timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
-						}
+//						}
 						
 						// Save/update Time card Gross details
 						if (timecardGrossDto != null) {
