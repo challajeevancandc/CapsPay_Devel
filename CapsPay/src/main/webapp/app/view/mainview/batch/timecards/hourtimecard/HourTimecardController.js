@@ -747,13 +747,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								 }
 								 
 							 }
+							 Ext.apply(hourcardGross.data, form.getValues());
 							/* if(form.getValues().timecardGrossId != '' && form.getValues().timecardGrossId != 0) {
 								 Ext.apply(hourcardGross.data, form.getValues());
 							 } else {
 								 hourcardGross.set('timecardGrossId' , new Date().getTime());
 								 Ext.apply(hourcardGross.data, form.getValues());
 							 }*/
-							Ext.apply(hourcardGross.data, form.getValues());
+//							Ext.apply(hourcardGross.data, form.getValues());
 							hourcardGross.commit();
 							me.validateWorkStartAndEndDate(hourcardGross, isUpdateClick);
 						}
@@ -788,19 +789,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						
 						if(me.getStore('hourTimecardList').getCount() > 0) {
 							var duplicate = false;
+							
 							var hourTimecardListStore = me.getStore('hourTimecardList');
 							hourTimecardListStore.each(function(record) {
 								if(isUpdateClick) {
-									if((record.get('workStartDate') == Ext.util.Format.date(new Date(hourcardGross.get('workStartDate')), Helper.getDefaultDateFormat())) 
+									if(Ext.util.Format.date(new Date(record.get('workStartDate')), Helper.getDefaultDateFormat()) == Ext.util.Format.date(new Date(hourcardGross.get('workStartDate')), Helper.getDefaultDateFormat()) 
 											&& (record.get('payType') == hourcardGross.get('payType')) && (record.get('timecardGrossId') != hourcardGross.get('timecardGrossId'))) {
 										duplicate = true;
-										
 									}
 								} else {
-									if((record.get('workStartDate') == Ext.util.Format.date(new Date(hourcardGross.get('workStartDate')), Helper.getDefaultDateFormat()))
+									if(Ext.util.Format.date(new Date(record.get('workStartDate')), Helper.getDefaultDateFormat()) == Ext.util.Format.date(new Date(hourcardGross.get('workStartDate')), Helper.getDefaultDateFormat())
 											&& (record.get('payType') == hourcardGross.get('payType'))) {
 										duplicate = true;
-										
 									}
 								}
 							});
@@ -984,28 +984,32 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onClearBtnClick : function() {
 						var me = this;
-						var isModifiedRecordsExists = false;
-						for(var i = 0; i < me.getStore('hourTimecardList').getCount(); i++) {
+						var batchDefaultLocation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('locationId');
+						//var isModifiedRecordsExists = false;
+						/*for(var i = 0; i < me.getStore('hourTimecardList').getCount(); i++) {
 							var record = me.getStore('hourTimecardList').getAt(i);
 							if(record.get('timecardGrossId') == null || record.get('timecardGrossId') == 0) {
 								isModifiedRecordsExists = true;
 							}
-						}
-						if(!isModifiedRecordsExists) {
+						}*/
+						if (me.modifiedRecords == undefined || me.modifiedRecords == null && me.modifiedRecords.length <= 0) {
 							me.modifiedRecords = [];
 						}
+						/*if(!isModifiedRecordsExists) {
+							me.modifiedRecords = [];
+						}*/
 						me.setDefaultValues();
 						me.lookupReference('hourcardForm').reset();
-						//me.lookupReference('workLocationCombo').seValue(hourcardHeader.locationId);
+						me.lookupReference('workLocationCombo').setValue(batchDefaultLocation);
 					},
 					setDefaultValues : function() {
 						// write code here to populate the default values
 						var me = this;
 						//me.lookupReference('hourcardForm').reset();
 						//me.lookupReference('workStartDateField').focus();
+						
 						me.lookupReference('updateButton').disable();
 						me.lookupReference('deleteButton').disable();
-
 						if(me.hourcardHeaderDetail != null) {
 							var hourcardHeader = me.hourcardHeaderDetail;
 							if(hourcardHeader.contractType == null) {
@@ -1262,8 +1266,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								me.lookupReference('viewFringeButton').enable();
 								me.lookupReference('recalculateFringeButton').enable();
 							} else {
-								me.lookupReference('updateButton').disable();
-								me.lookupReference('deleteButton').disable();
+//								me.lookupReference('updateButton').disable();
+//								me.lookupReference('deleteButton').disable();
 								me.lookupReference('saveAsNewButton').enable();
 								me.lookupReference('viewDeductionButton').disable();
 								me.lookupReference('viewFringeButton').disable();
@@ -1289,7 +1293,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var me = this;
 						if(me.modifiedRecords.length > 0) {
 							Ext.Msg.show({
-								title : 'WARN',
+								title : 'Warning',
 								msg : "You have unsaved changes. Do you wish to continue? 'No' to return and save changes or click 'Yes' to proceed.",
 								buttons : Ext.Msg.YESNO,
 								icon : Ext.Msg.QUESTION,
@@ -1688,6 +1692,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						
 						//
 						me.enableDisableButtons(null);
+						me.lookupReference('updateButton').disable();
+						me.lookupReference('deleteButton').disable();
 						
 					},
 					

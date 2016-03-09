@@ -20,7 +20,7 @@ AS
                       tch.voucher_number AS voucherNumber,
                       loc.location_id AS locationId,
                       tcd.project_location_id AS projectLocationId,
-                      tcd.client_prod_job_num_id AS clientProductionJobNumberId,
+                      tcg.client_prod_job_num_id AS clientProductionJobNumberId,
                       tcd.occupation_id AS occupationId,
                       tcg.schedule_occupation_id AS contractUnionScheduleOccupationId,
                       tcd.work_status AS workStatus,

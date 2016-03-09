@@ -460,19 +460,77 @@
 			EXEC CapsPay.usp_get_hour_card_data #{timecardHeaderId}
      </select>
      
-     <select id="getTimecardDayId" parameterType="java.util.Map" resultType="java.lang.Long">
+     <select id="getExistingTimecardDetails" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardDayDto">
      
-			SELECT  MAX(t1.timecard_day_id) AS timecardDayId
-			FROM    CapsPay.tc_timecard_day t1
-			WHERE   t1.is_deleted = 0
-			        AND t1.timecard_header_id = #{timecardHeaderId}
-			        AND ( t1.Work_Start_Date = #{workStartDate}
-			              OR t1.contract_id = #{contractId}
-			              OR t1.occupation_id = #{occupationId}
-			              OR t1.project_location_id = #{projectLocationId}
-			              OR t1.union_local_id = #{unionLocalId}
-			              OR t1.schedule_occupation_id = #{contractUnionScheduleOccupationId}
-			            )
+			SELECT  TOP 1 
+					tcd.timecard_day_id AS timecardDayId,
+			        tcd.timecard_header_id AS timecardHeaderId,
+			        tcd.tk1_val AS tk1Value,
+			        tcd.tk2_val AS tk2Value,
+			        tcd.tk3_val AS tk3Value,
+			        tcd.tk4_val AS tk4Value,
+			        tcd.tk5_val AS tk5Value,
+			        tcd.tk6_val AS tk6Value,
+			        tcd.tk7_val AS tk7Value,
+			        tcd.tk8_val AS tk8Value,
+			        tcd.tk9_val AS tk9Value,
+			        tcd.tk10_val AS tk10Value,
+			        tcd.location_id AS locationId,
+			        tcd.project_location_id AS projectLocationId,
+			        tcd.client_prod_job_num_id AS clientProductionJobNumberId,
+			        tcd.occupation_id AS occupationId,
+			        tcd.schedule_occupation_id AS contractUnionScheduleOccupationId,
+			        tcd.g_date AS gridDate,
+			        tcd.g_day_of_week AS gridDayOfWeek,
+			        tcd.g_work_day_num AS day,
+			        tcd.work_status AS workStatus,
+			        tcd.pay_rate AS payRate,
+			        tcd.hourly_pay_rate AS hourlyPayRate,
+			        tcd.ot_premium_based_on AS otPremiumBasedOn,
+			        tcd.hourly_ot_rate AS hourlyOtRate,
+			        tcd.g_guarantee_hours AS guaranteeHours,
+			        tcd.g_is_waive_mp1 AS isWaiveMp1,
+			        tcd.g_is_waive_mp2 AS isWaiveMp2,
+			        tcd.g_is_apply_grace_period_1 AS isApplyGracePeriod1,
+			        tcd.g_is_apply_grace_period_2 AS isApplyGracePeriod2,
+			        tcd.g_is_apply_wrap_period AS isApplyWrapPeriod,
+			        tcd.g_is_work AS isWork,
+			        tcd.g_is_on_prod AS isProduction,
+			        tcd.g_is_idle AS isIdle,
+			        tcd.g_is_holiday AS isHoliday,
+			        tcd.g_is_travel AS isTravel,
+			        tcd.g_work_zone AS workZone,
+			        tcd.travel_to_leave AS isTravelToLeave,
+			        tcd.travel_to_arrive AS isTravelToArrive,
+			        tcd.g_unpaid_travel_hours_to AS isUnPaidTravelHoursTo,
+			        tcd.sag_makeup_ward_to_in AS sagMakeUpWardToIn,
+			        tcd.sag_makeup_ward_to_out AS sagMakeUpWardToOut,
+			        tcd.is_deleted AS deleted,
+			        tcd.update_count AS updateCount,
+			        tcd.updated_on AS updateDatetime,
+			        tcd.updated_by AS updateUser,
+			        tcd.sick_or_vacation AS sickOrVacation,
+			        tcd.sick_or_vacation_hrs AS sickOrVacationHours,
+			        tcd.contract_id AS contractId,
+			        tcd.union_local_id AS unionLocalId,
+			        tcd.union_id AS unionId,
+			        tcd.ot_rule_id AS otRuleId,
+			        tcd.meal_penalty_id AS mPRuleId,
+			        tcd.hg_consec_day_rule_id AS cdRuleId,
+			        tcd.hg_rest_violation_rule_id AS rvRuleId,
+			        tcd.night_premium_id AS npRuleId,
+			        tcd.work_start_date AS workStartDate,
+			        tcd.work_end_date AS workEndDate
+			FROM    CapsPay.tc_timecard_day tcd
+			WHERE   tcd.timecard_header_id = #{timecardHeaderId}
+			        AND tcd.is_deleted = 0
+			        AND ( tcd.Work_Start_Date = #{workStartDate}
+			              OR tcd.contract_id = #{contractId}
+			              OR tcd.occupation_id = #{occupationId}
+			              OR tcd.project_location_id = #{projectLocationId}
+			              OR tcd.union_local_id = #{unionLocalId}
+			              OR tcd.schedule_occupation_id = #{contractUnionScheduleOccupationId}
+			            );
      </select>
     
     </mapper>

@@ -20,6 +20,7 @@ import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
+import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.projects.ProjectEmployee;
@@ -133,7 +134,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 	
 	@Override
-	public Long getTimecardDayId(Long timecardHeaderId, String workStartDate, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId) {
+	public TimecardDayDto getExistingTimecardDetails(Long timecardHeaderId, String workStartDate, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId) {
 		logger.info("HourTimecardDaoImpl -> getTimecardDayId");
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
@@ -143,8 +144,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("projectLocationId", projectLocationId);
 		params.put("unionLocalId", unionLocalId);
 		params.put("contractUnionScheduleId", contractUnionScheduleId);
-		Long timecardDayId = sessionTemplate.selectOne("hourTimecardSqlMap.getTimecardDayId", params);
-		return timecardDayId;
+		return sessionTemplate.selectOne("hourTimecardSqlMap.getExistingTimecardDetails", params);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
