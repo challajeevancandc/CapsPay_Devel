@@ -73,7 +73,7 @@ AS
            employeetype    VARCHAR(15),
            [state]         VARCHAR(2),
            phone           VARCHAR(20),
-           corporationname VARCHAR(100),
+           corporationName VARCHAR(100),
            fulladdress     VARCHAR(200),
            totalcount      INT,
            detail_type     VARCHAR(15)
@@ -88,7 +88,7 @@ AS
            employeetype    VARCHAR(15),
            [state]         VARCHAR(2),
            phone           VARCHAR(20),
-           corporationname VARCHAR(100),
+           corporationName VARCHAR(100),
            fulladdress     VARCHAR(200),
            totalcount      INT,
            detail_type     VARCHAR(15),
