@@ -680,7 +680,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									/*//hide the progress window
 									Ext.MessageBox.hide();*/
 									var timecardDetail = Ext.decode(operation._response.responseText);
-									me.lookupReference('dspTimecards').setValue(timecardDetail.timecardCount);
+									if (me.lookupReference('dspTimecards') != undefined) {
+										me.lookupReference('dspTimecards').setValue(timecardDetail.timecardCount);
+									}
 									me.lookupReference('dspTotalGross').setValue(Ext.util.Format.number(timecardDetail.batchTotalGross , '0,000.00')+"     "+"X");
 									me.lookupReference('dspTotalEstimated').setValue(Ext.util.Format.number(timecardDetail.batchTotalEstimatedGross , '0,000.00'));
 									me.lookupReference('dspFlagged').setValue(timecardDetail.batchFlaggedCount);

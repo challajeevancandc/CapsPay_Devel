@@ -851,7 +851,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 															},{
 																xtype : 'combo',
 																fieldLabel : 'Work Status',
-																selectOnFocus : true,
+																//selectOnFocus : true,
 																reference : 'workStatusCombo',
 																bind : {
 																	store : '{workStatusComboList}'
