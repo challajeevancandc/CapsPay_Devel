@@ -138,7 +138,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'projectId',
+			text : 'ProjectId',
 			dataIndex : 'projectId',
 			minWidth : 100,
 			// flex : 1,
@@ -188,6 +188,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 		}, {
 			text : 'HNW',
 			dataIndex : 'paidHnw',
+			renderer:  Ext.util.Format.numberRenderer('0.000000'),
 			minWidth : 100
 		} ],
 		bind : {
