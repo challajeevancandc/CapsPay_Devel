@@ -14,6 +14,7 @@ import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
@@ -89,8 +90,6 @@ public interface EorEmployeeDao {
 	
 	EorEmployeeGarnishment saveOrUpdateEorEmployeeGarnishment(EorEmployeeGarnishment eorEmployeeGarnishment);
 	
-	List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId);
-	
 	List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId);
 	
 	EorEmployeeMinorTrustFund saveOrUpdateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFund eorEmployeeMinorTrustFund);
@@ -109,5 +108,9 @@ public interface EorEmployeeDao {
 	
 	List<EorEmployeeCorporationDto> getEorEmployeeCorpByTIN(String fedId);
 	
-	Integer updateEorEmployeeCorpByPrimaryKey(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId);
+	void updateEorEmployeeCorpByPrimaryKey(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId);
+	
+	List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId);
+	
+	List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId);
 }

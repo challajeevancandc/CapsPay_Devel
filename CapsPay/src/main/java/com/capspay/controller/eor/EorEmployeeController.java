@@ -25,6 +25,7 @@ import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.service.eor.EorEmployeeService;
@@ -226,18 +227,6 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 
-	@RequestMapping(value = "/eorEmployeeController/getW4StateComboList", method = RequestMethod.GET)
-	@ResponseBody
-	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
-		logger.info("EorEmployeeController -> getW4StateList");
-		try {
-			List<StateW4ComboDto> stateW4ComboDto = eorEmployeeService.getW4StateComboList(eorEmployeeId);
-			return stateW4ComboDto;
-		} catch (Exception e) {
-			throw e;
-		}
-	}
-	
 	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeMinorTrustFundListByEorEmployeeId", method = RequestMethod.GET)
 	@ResponseBody
 	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
@@ -298,13 +287,25 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeCorporation", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	EorEmployeeCorporationDto saveOrUpdateEorEmployeeCorporation(@RequestBody EorEmployeeCorporationDto eorEmployeeCorporationDto) throws Exception {
+	@RequestMapping(value = "/eorEmployeeController/getW4StateComboList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getW4StateList");
 		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeCorporation");
-			eorEmployeeCorporationDto = this.eorEmployeeService.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporationDto);
-			return eorEmployeeCorporationDto;
+			List<StateW4ComboDto> stateW4ComboDto = eorEmployeeService.getW4StateComboList(eorEmployeeId);
+			return stateW4ComboDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/eorEmployeeController/getW4StateParamsList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getW4StateList");
+		try {
+			List<EorEmployeeW4StateParamDto> stateW4ParamList = eorEmployeeService.getW4StateParamsList(state, effectiveDate, eorEmployeeId);
+			return stateW4ParamList;
 		} catch (Exception e) {
 			throw e;
 		}

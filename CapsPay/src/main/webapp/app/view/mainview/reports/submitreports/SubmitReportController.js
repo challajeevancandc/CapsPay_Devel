@@ -651,5 +651,5 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								}
 							}
 						});
-					},
+					}
 				});

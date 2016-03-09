@@ -16,7 +16,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	requires : [
 			'CapsPay.view.mainview.eor.eoremployee.VendorSearchWin',
 			'CapsPay.view.mainview.eor.eoremployee.AgentSearchWin',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState' ],
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState',
+			'CapsPay.model.eor.StateParams'],
     eorEmployeeDataDetail : null,
     isBillableDeduction : false,
 
@@ -921,51 +922,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 	},
 	
-	onStateW4ComboSelect : function(cmb,record,eopts){
-		
-	},
-
-	renderEmployeeW4State : function(paramsList) {
-		var me = this;
-		var fieldSet=me.lookupReference('fieldSetStateW4Param');
-		for (var i = 0; i < paramsList.length; i++) {
-			if (paramsList[i].listValues != null && paramsList[i].listValues != '') {
-				fieldSet.add({
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField:'id',
-					displayField:'value',
-					queryMode:'local',
-					store :'',
-					fieldLabel : ''
-				},{
-					xtype :'button',
-					tooltip :'',
-					tooltipType :'qtip'
-				});
-			}
-			else if (paramsList[i].defaultValue == true ||  paramsList[i].defaultValue == false) {
-				fieldSet.add({
-					xtype : 'radiogroup',
-					fieldLabel:'',
-					items:[]
-				});
-			}
-			else{
-				if(paramsList[i].description == 'Regular allowances'){
-					fieldSet.add({
-						xtype : 'textfield',
-						fieldLabel:'',
-						value :''
-					},{
-						xtype :'button',
-						tooltip :'',
-						tooltipType :'qtip'
-					});
-				}
-			}
-		}
-	},
 	
 	/*Deduction Tab Starts*/
 	onClientEnter : function(field, e) {
@@ -2253,7 +2209,426 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				}
 			}
 		});
-	}
+	},
  	
 	/*Trust Fund ends*/
+	
+	
+	/*State W4 Starts*/
+	onStateW4ComboSelect : function(cmb,record,eopts) {
+		var me = this;
+		// write code here after report combo select
+		me.lookupReference('fieldSetStateW4Param').removeAll(true);
+		// clearing all reference holder of child items of this
+		// container
+		me.lookupReference('fieldSetStateW4Param').clearReferences();
+		// get report params based upon report code
+		if (cmb.getSelectedRecord()) {
+			if (me.lookupReference('eorEmployeeId').getValue()) {
+				me.getStateParams(cmb.getSelectedRecord().get('abbreviation'),cmb.getSelectedRecord().get('effectiveDate'),me.lookupReference('eorEmployeeId').getValue());
+			}
+		}
+	},
+
+	getStateParams : function(state, effectiveDate, eorEmployeeId) {
+		var me = this;
+		// get the params list based upon report code
+		var stateParamsStore = Helper.getStoreObject('eorEmployeeController/getW4StateParamsList','CapsPay.model.eor.StateParams', { 
+			'state' : state,
+			'effectiveDate' : effectiveDate,
+			'eorEmployeeId' : eorEmployeeId
+			}, false);
+		stateParamsStore.load(function(records, operation, success) {
+			if (success) {
+				var paramsList = records;
+				me.buildStateParamsUI(paramsList);
+			}
+		});
+
+	},
+	
+	buildStateParamsUI : function(paramsList) {
+		var selectedReport = this.lookupReference('stateW4Cmb').getSelection();
+		var stateParamsFieldSet = this.lookupReference('fieldSetStateW4Param');
+		for (var i = 0; i < paramsList.length; i++) {
+			var parameterType = paramsList[i].get('internalParamName');
+			var fields = null;
+			switch (parameterType) {
+			case 'FILINGSTATUS':
+				fields = this.createCombo(paramsList[i], i);
+				break;
+			case 'PERCENTSTATE':
+				fields = this.createCombo(paramsList[i], i);
+				break;
+			case 'SUPPLEMENTAL':
+				fields = this.createCombo(paramsList[i], i);
+				break;
+			case 'WITHHOLDINGCODE':
+				fields = this.createCombo(paramsList[i], i);
+				break;
+			case 'RATETABLE':
+				fields = this.createCombo(paramsList[i], i);
+				break;
+			case 'PERSONALEXEMPTIONS':
+				fields = this.createCombo(paramsList[i], i);
+				break;
+			case 'ADDITIONALVETERAN':
+				fields = this.createCombo(paramsList[i], i);
+				break;
+			case 'ALLOWANCEBASEDONSPECIALDEDUCTION':
+				fields = this.createCombo(paramsList[i], i);
+				break;
+			case 'PREDOMINANT_CITY':
+				fields = this.createCombo(paramsList[i], i);
+				break;
+				
+			case 'BASICALLOWANCES':
+				fields = this.createNumberField(paramsList[i], i);
+				break;	
+			case 'ADDITIONALALLOWANCES':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
+			case 'TOTALALLOWANCES':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
+			case 'REGULARALLOWANCES':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
+			case 'DEPENDENTS':
+				fields = this.createNumberField(paramsList[i], i);
+				break;	
+			case 'DEPENDENTALLOWANCES':
+				fields = this.createNumberField(paramsList[i], i);
+				break;	
+			case 'TOTALDEPENDENTS':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
+			case 'WORKING_IN_NON_RECIPROCAL':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
+			case 'TOTALEXEMPTIONAMT':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
+			case 'TOTALALLOWANCESNYC':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
+			case 'NUMBERDEPENDENTS':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
+			case 'ALLOWANCEBASEDONDEDUCTIONSOPTIONAL':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
+			case 'AGEANDBLINDNESSEXEMPTIONS':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
+			case 'DEPENDENTEXEMPTIONS':
+				fields = this.createNumberField(paramsList[i], i);
+				break;	
+				
+			case 'ADDITIONALWITHHOLDING':
+				fields = this.createCustomNumberField(paramsList[i], i);
+				break;
+			case 'REDUCEDWITHHOLDING':
+				fields = this.createCustomNumberField(paramsList[i], i);
+				break;
+			case 'ADDITIONALWH-NYC':
+				fields = this.createCustomNumberField(paramsList[i], i);
+				break;
+			case 'ADDITIONALWH-YONKERS':
+				fields = this.createCustomNumberField(paramsList[i], i);
+				break;
+			case 'ADDITIONALWHPERCENTAGE':
+				fields = this.createCustomNumberField(paramsList[i], i);
+				break;
+			case 'COUNTYPERCENT':
+				fields = this.createCustomNumberField(paramsList[i], i);
+				break;
+			case 'NONRESPERCENTAGE':
+				fields = this.createCustomNumberField(paramsList[i], i);
+				break;
+				
+			case 'EXEMPT':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'LOWINCOMETAXRATES':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'TEXARKANARESIDENT':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'POLITICALSUBDIVISION':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'NONRESCERTIFICATE':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'PERSONALBLINDNESS':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'SPOUSEBLINDNESS':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'HEADOFHOUSEHOLD':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'FULLTIMESTUDENT':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'RESIDENT':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'MINIMUMRATE':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'OPTIONALMARRIED':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			case 'TWOEARNERPERCENT':
+				fields = this.createRadioField(paramsList[i], i);
+				break;
+			
+			default:
+				console.log('REPORT PARAMETER NOT FOUND!');
+				break;
+
+			}
+			if (fields != null)
+				stateParamsFieldSet.add(fields);
+		}
+		stateParamsFieldSet.add(this.createUpdateUser());
+		// perform sizing of child items
+		this.getView().updateLayout();
+		// this.lookupReference('formSubmitReport').doLayout();
+		// build dependency
+//		this.buildDependencies();
+	},
+	createUpdateUser : function() {
+//		var me = this;
+		var updateUser = Ext.create('Ext.container.Container', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			margin : '5 0 0 0',
+			items : [ {
+				xtype : 'displayfield',
+				fieldLabel : 'Updated Userid',
+				minWidth : 200,
+				name : 'userId'
+			}, {
+				xtype : 'tbspacer',
+				width : 120
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Update Date',
+				name : 'updateDatetime'
+			}  ]
+		});
+		return updateUser;
+	},
+	createCombo : function(record, i, defaultValues) {
+		var me = this;
+		var cmb = Ext.create('Ext.container.Container', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			items : [{
+				xtype : 'combo',
+				fieldLabel : record.get('description'),
+				labelWidth : 160,
+				labelSeparator : '',
+				selectOnFocus : true,
+				minWidth : 500,
+				margin : '5 0 0 0',
+				valueField : 'sourceStateValue',
+				displayField : 'sourceStateValue',
+				value : record.get('defaultValue'),
+				queryMode : 'local',
+				store : me.populateStore(record),
+				reference : 'cmb'+ record.get('internalParamName') + i
+			}, {
+				xtype : 'image',
+				width : 17,
+				margin : '5 0 0 2',
+				src : '../CapsPay/resources/images/Info.png',//Helper.getTooltip(),
+				listeners : {
+				       render: function(p) {
+				            var theElem = p.getEl();
+				            var theTip = Ext.create('Ext.tip.Tip', {
+				                html: record.get('helpText'),
+				                margin: '10 0 0 20',
+				                shadow: false
+				            });
+				           
+				            p.getEl().on('mouseover', function(){
+				                theTip.showAt(theElem.getX(), theElem.getY());
+				            });
+				           
+				            p.getEl().on('mouseleave', function(){
+				                theTip.hide();
+				            });
+				        }
+				}
+			}]
+		});
+		return cmb;
+	},
+	
+	createNumberField : function(record, i, defaultValues) {
+		defaultValues = null;
+		// var cbGenericTextFieldRef = 'cbGenericTextField' + i;
+		var genericNumberField = Ext.create('Ext.container.Container', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			items : [{
+						xtype : 'numberfield',
+						labelSeparator : '',
+						labelWidth : 160,
+						minWidth : 500,
+						margin : '5 0 0 0',
+						hideTrigger: true,
+					    keyNavEnabled: false,
+					    mouseWheelEnabled: false,
+						fieldLabel : record.get('description'),
+						value : record.get('defaultValue'),
+						reference : 'nf'+ record.get('internalParamName') + i 
+					},{
+						xtype : 'image',
+						width : 17,
+						margin : '5 0 0 2',
+						src : '../CapsPay/resources/images/Info.png',//Helper.getTooltip(),
+						listeners : {
+						       render: function(p) {
+						            var theElem = p.getEl();
+						            var theTip = Ext.create('Ext.tip.Tip', {
+						                html: record.get('helpText'),
+						                margin: '10 0 0 20',
+						                shadow: false
+						            });
+						           
+						            p.getEl().on('mouseover', function(){
+						                theTip.showAt(theElem.getX(), theElem.getY());
+						            });
+						           
+						            p.getEl().on('mouseleave', function(){
+						                theTip.hide();
+						            });
+						        }
+						}
+					}]
+		});
+		return genericNumberField;
+	},
+	
+	createCustomNumberField : function(record, i, defaultValues) {
+		defaultValues = null;
+		var genericNumberField = Ext.create('Ext.container.Container', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			items : [{
+						xtype : 'customnumberfield',
+						labelSeparator : '',
+						fieldLabel : record.get('description'),
+						labelWidth : 160,
+						minWidth : 500,
+						margin : '5 0 0 0',
+						value : record.get('defaultValue'),
+						reference : 'nf'+ record.get('internalParamName') + i
+					},{
+						xtype : 'image',
+						width : 17,
+						margin : '5 0 0 2',
+						src : '../CapsPay/resources/images/Info.png',//Helper.getTooltip(),
+						listeners : {
+						       render: function(p) {
+						            var theElem = p.getEl();
+						            var theTip = Ext.create('Ext.tip.Tip', {
+						                html: record.get('helpText'),
+						                margin: '10 0 0 20',
+						                shadow: false
+						            });
+						           
+						            p.getEl().on('mouseover', function(){
+						                theTip.showAt(theElem.getX(), theElem.getY());
+						            });
+						           
+						            p.getEl().on('mouseleave', function(){
+						                theTip.hide();
+						            });
+						        }
+						}
+					}]
+		});
+		return genericNumberField;
+	},
+	
+	createRadioField : function(record, i, defaultValues) {
+//		var me = this;
+		var cmb = Ext.create('Ext.container.Container', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			items : [{
+				xtype : 'radiogroup',
+				fieldLabel : record.get('description'),
+				labelWidth : 160,
+				labelSeparator : '',
+				minWidth : 500,
+				margin : '5 0 0 0',
+				columns : 2,
+				reference : 'rd'+ record.get('internalParamName') + i,
+				items : [{ 
+						boxLabel: 'Yes', 
+						name: record.get('internalParamName'),
+						inputValue: true 
+					},
+					{ 
+						boxLabel: 'No', 
+						margin : '0 0 0 40',
+						name: record.get('internalParamName'), 
+						inputValue: false
+					}]
+			}]
+		});
+		return cmb;
+	},
+	
+	populateStore : function(record) {
+		var parameterType = record.get('internalParamName');
+		if (parameterType == 'FILINGSTATUS') {
+			var listValues = record.get('listValues');
+			if(listValues){
+				var data=listValues.split(',');
+				var sourceStateValue = [];
+				for (var i = 0; i < data.length; i++) {
+					var d = data[i].replace(' ', '');
+					var n = d.lastIndexOf('=');
+					sourceStateValue.push(d.substring(0,n));
+				}
+				return sourceStateValue;
+			}
+		}
+		
+		if (parameterType == 'PERCENTSTATE') {
+			var listValues = record.get('listValues');
+			if(listValues){
+				var data=listValues.split(',');
+				var sourceStateValue = [];
+				for (var i = 0; i < data.length; i++) {
+					var d = data[i].replace(' ', '');
+					var n = d.lastIndexOf('=');
+					sourceStateValue.push(d.substring(0,n));
+				}
+				return sourceStateValue;
+			}
+		}
+		
+	}
+	
 });

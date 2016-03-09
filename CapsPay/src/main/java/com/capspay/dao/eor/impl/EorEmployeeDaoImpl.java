@@ -27,6 +27,7 @@ import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
@@ -285,43 +286,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		eorEmployeeGarnishment = entityManager.merge(eorEmployeeGarnishment);
 		return eorEmployeeGarnishment;
 	}
-	
-	@Override
-	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) {
-		logger.info("EorEmployeeDaoImpl -> getW4StateList");
-		List<StateW4ComboDto> rowList = new ArrayList<StateW4ComboDto>();
-		List<String> added = new ArrayList<String>();
-		List<StateW4ComboDto> rsltList = sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateComboList", eorEmployeeId);
-		for (StateW4ComboDto row : rsltList) {
-			if (added.contains(row.getAbbreviation())) {
-				continue;
-			}
-			rowList.add(row);
-			added.add(row.getAbbreviation());
-		}
-		if (rowList.size() > 0) {
-			// Add in a separator
-			StateW4ComboDto row = new StateW4ComboDto();
-			row.setAbbreviation("---");
-			row.setEffectiveDate("---");
-			row.setState("    ---");
-			rowList.add(row);
-		}
-		// Remove any states already owned by the employee.
-		String except = "";
-
-		for (String state : added) {
-			except += ",'" + state + "'";
-		}
-		if (except.isEmpty()) {
-			except = "''";
-		} else {
-			except = except.substring(1);
-		}
-		List<StateW4ComboDto> resultList = sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateList", except);
-		rowList.addAll(resultList);
-		return rowList;
-	}
 
 	@Override
 	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) {
@@ -387,14 +351,60 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-	public Integer updateEorEmployeeCorpByPrimaryKey(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId) {
+	public void updateEorEmployeeCorpByPrimaryKey(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> updateEorEmployeeCorpByPrimaryKey");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorEmployeeCorporationId", eorEmployeeCorporationId);
 		params.put("updateUser", updateUser);
 		params.put("eorEmployeeId", eorEmployeeId);
-		int update = sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeCorpByPrimaryKey", params);
-		return update;
+		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeCorpByPrimaryKey", params);
+	}
+	
+	@Override
+	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getW4StateList");
+		List<StateW4ComboDto> rowList = new ArrayList<StateW4ComboDto>();
+		List<String> added = new ArrayList<String>();
+		List<StateW4ComboDto> rsltList = sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateComboList", eorEmployeeId);
+		for (StateW4ComboDto row : rsltList) {
+			if (added.contains(row.getAbbreviation())) {
+				continue;
+			}
+			rowList.add(row);
+			added.add(row.getAbbreviation());
+		}
+		if (rowList.size() > 0) {
+			// Add in a separator
+			StateW4ComboDto row = new StateW4ComboDto();
+			row.setAbbreviation("---");
+			row.setEffectiveDate("---");
+			row.setState("    ---");
+			rowList.add(row);
+		}
+		// Remove any states already owned by the employee.
+		String except = "";
+
+		for (String state : added) {
+			except += ",'" + state + "'";
+		}
+		if (except.isEmpty()) {
+			except = "''";
+		} else {
+			except = except.substring(1);
+		}
+		List<StateW4ComboDto> resultList = sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateList", except);
+		rowList.addAll(resultList);
+		return rowList;
+	}
+	
+	@Override
+	public List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getW4StateParamsList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("state", state);
+		params.put("effectiveDate", effectiveDate);
+		params.put("eorEmployeeId", eorEmployeeId);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateParamsList", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
