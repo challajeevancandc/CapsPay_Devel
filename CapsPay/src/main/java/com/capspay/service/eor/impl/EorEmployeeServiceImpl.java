@@ -26,6 +26,7 @@ import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.model.eor.EorEmployeeClientRehire;
@@ -468,7 +469,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (eorEmployeeDataDto.getEorEmployeeCorporationId() == null || eorEmployeeDataDto.getEorEmployeeCorporationId() != eorEmployeeCorporation.getEorEmployeeCorporationId()) {
 						eorEmployeeData.setEorEmployeeCorporationId(eorEmployeeCorporation.getEorEmployeeCorporationId());
 //						eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
-						int update = this.eorEmployeeDao.updateEorEmployeeCorpByPrimaryKey(eorEmployeeDataDto.getEorEmployeeCorporationId(), eorEmployeeDataDto.getUpdateUser(), eorEmployeeDataDto.getEorEmployeeId());
+						this.eorEmployeeDao.updateEorEmployeeCorpByPrimaryKey(eorEmployeeDataDto.getEorEmployeeCorporationId(), eorEmployeeDataDto.getUpdateUser(), eorEmployeeDataDto.getEorEmployeeId());
 					}
 					BeanUtils.copyProperties(eorEmployeeCorporation, eorEmployeeDataDto.getEorEmployeeCorporationDto());
 				}
@@ -668,17 +669,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
-		logger.info("EorEmployeeServiceImpl -> getW4StateList");
-		try {
-			return eorEmployeeDao.getW4StateComboList(eorEmployeeId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	@Override
 	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeMinorTrustFundListByEorEmployeeId");
 		try {
@@ -764,32 +754,22 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public EorEmployeeCorporationDto saveOrUpdateEorEmployeeCorporation(EorEmployeeCorporationDto eorEmployeeCorporationDto) throws Exception {
-		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeCorporation");
+	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getW4StateList");
 		try {
-			/*EorEmployeeCorporation eorEmployeeCorporation = new EorEmployeeCorporation();
-			// check for Concurrency Control
-			if (eorEmployeeCorporationDto.getEorEmployeeCorporationId() != null && eorEmployeeCorporationDto.getEorEmployeeCorporationId() > 0) {
-				eorEmployeeCorporation = getEntityById(EorEmployeeCorporation.class, eorEmployeeCorporationDto.getEorEmployeeCorporationId());
-				checkConcurrencyControl(eorEmployeeCorporation.getUpdateCount(), eorEmployeeCorporationDto.getUpdateCount());
-			}
-			BeanUtils.copyProperties(eorEmployeeCorporationDto, eorEmployeeCorporation);
-			if (eorEmployeeCorporation.getEorLoanOutCorpId() == null || eorEmployeeCorporation.getEorLoanOutCorpId() <= 0) {
-				eorEmployeeCorporation.setEorLoanOutCorpId(null);
-				eorEmployeeCorporation.setUpdateCount(0);
-				eorEmployeeCorporation.setDeleted(0);
-				eorEmployeeCorporation.setUpdateDatetime(new Date());
-				eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
-			} else {
-				eorEmployeeCorporation.setUpdateCount(eorEmployeeCorporationDto.getUpdateCount() + 1);
-				eorEmployeeCorporation.setUpdateDatetime(new Date());
-				eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);	
-			}
-			BeanUtils.copyProperties(eorEmployeeCorporation, eorEmployeeCorporationDto);
-			return eorEmployeeCorporationDto;*/
-			return null;
+			return eorEmployeeDao.getW4StateComboList(eorEmployeeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		 catch (Exception e) {
+	}
+	
+	@Override
+	public List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getW4StateParamsList");
+		try {
+			return eorEmployeeDao.getW4StateParamsList(state, effectiveDate, eorEmployeeId);
+		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}

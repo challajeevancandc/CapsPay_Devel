@@ -559,5 +559,37 @@
 		       updated_by = #{updateUser}
 		WHERE  eor_employee_id = #{eorEmployeeId}
     </update>
+    
+    <select id="getW4StateParamsList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeW4StateParamDto">
+		<![CDATA[SELECT    t0.internalparmname AS internalParamName,
+		          t0.description AS description,
+		          t0.regex AS regex,
+		          t0.regextype AS regexType,
+		          t0.listvalues AS listValues,
+		          t0.defaultvalue AS defaultValue,
+		          t0.helptext AS helpText,
+		          COALESCE(t1.Eor_Employee_W4_State_Id, '') AS eorEmployeeW4StateId,
+		          COALESCE(t1.effective_date, '') AS effectiveDate,
+		          COALESCE(t1.Created_On, '') AS createDatetime,
+		          COALESCE(t1.[State], '') AS state,
+		          COALESCE(t1.value, '') AS paramValue,
+		          COALESCE(t1.Eor_Employee_Id, '') AS eorEmployeeId,
+		          COALESCE(t1.Is_Deleted, '') AS deleted,
+		          COALESCE(t1.update_count, '') AS updateCount,
+		          COALESCE(t1.Updated_On, '') AS updateDatetime,
+		          COALESCE(t3.[user_id], '') AS userId
+		FROM      symmetrytaxes.dbo.state_parms AS t0
+		LEFT JOIN capspay.eo_eor_employee_w4_state t1 ON t0.stateabbrev = t1.[State]
+		                                         AND t0.internalparmname = t1.Internal_Param_Name
+		                                         AND t1.Eor_Employee_Id = #{eorEmployeeId}
+		                                         AND t1.Is_Deleted = 0
+		                                         AND t1.Effective_Date = #{effectiveDate}
+		LEFT JOIN capspay.sys_security_user t3 ON t3.Security_User_Id = t1.Updated_By
+		WHERE     t0.taxactivationdate <= GETDATE()
+		          AND t0.taxterminationdate >= GETDATE()
+		          AND t0.stateabbrev = #{state}
+		ORDER     BY
+		  t0.sortorder;]]>
+  	</select>
 </mapper>
 

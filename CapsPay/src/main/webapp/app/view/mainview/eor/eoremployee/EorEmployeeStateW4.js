@@ -56,6 +56,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 				listConfig : {
 					minWidth : 200
 				},
+				reference : 'stateW4Cmb',
 				name : 'state',
 				listeners:{
 					select : 'onStateW4ComboSelect'
@@ -74,6 +75,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 		},
 		{
 			xtype : 'fieldset',
+			maxWidth : 700,
+			title : 'State W4 Parameters',
+			anchor : '100%',
+			autoHeight : true,
+			autoDestroy : true ,
+			reference : 'fieldSetStateW4Param'
+		}
+		/*{
+			xtype : 'fieldset',
 			title : 'State W4 Parameters',
 			reference : 'fieldSetStateW4Param',
 //			hidden : true,
@@ -86,7 +96,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 				pack :'start',
 				align :'stretch'
 			}
-		}]
+		}*/]
 	}
 
 	]
