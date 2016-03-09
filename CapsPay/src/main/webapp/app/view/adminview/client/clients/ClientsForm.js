@@ -850,6 +850,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										fieldLabel : "Sick Time Accrual",
 										reference : 'sickTimeAccrualField',
 										name : 'isSickTimeAccrual',
+										checked : true,
 										inputValue : 1,
 										uncheckedValue : 0,
 										labelWidth : 160,
@@ -885,7 +886,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 					width : 50
 				}, {
 					xtype : 'displayfield',
-					fieldLabel : 'CreatedOn',
+					fieldLabel : 'Created On',
 					name : 'createDate',
 					reference : 'createDateFld'
 				} ]

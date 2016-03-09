@@ -79,12 +79,12 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			align : 'center',
 			dataIndex : 'ignorePremiumOt'
-		}, {
+		}, /*{
 			text : 'Calc Fringes',
 			minWidth : 100,
 			align : 'center',
 			dataIndex : 'calcFringes'
-		}, {
+		},*/ {
 			text : 'Calc Taxes',
 			minWidth : 100,
 			hidden : true,
