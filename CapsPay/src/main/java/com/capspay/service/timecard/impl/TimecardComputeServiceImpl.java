@@ -88,7 +88,7 @@ public class TimecardComputeServiceImpl {
 			timecardGross.setTk10Value(timecardDay.getTk10Value());
 			timecardGross.setPayTypeCode(PAY_TYPE_REG_CODE);
 			timecardGross.setPayType(PAY_TYPE_REG);
-			timecardGross.setMultiplier(MULTIPLIER_100X);
+			timecardGross.setMultiplier(100);
 			timecardGross.setCalcPayRate(hourlyRate);
 			timecardGross.setHours(workedHours);
 			timecardGross.setIsFromCalculation(1);
