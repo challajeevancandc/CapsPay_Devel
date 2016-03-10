@@ -1,7 +1,6 @@
 package com.capspay.service.reports;
 
 import java.io.File;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,7 +19,7 @@ public interface SubmitReportService {
 
 	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue) throws Exception;
 
-	Map<String, String> buildReport(LinkedHashMap<String, String> params);
+	Map<String, String> buildReport(Map<String, String> parameters);
 
 	File displayReport(int auditReportId, int userId, HttpServletResponse response);
 

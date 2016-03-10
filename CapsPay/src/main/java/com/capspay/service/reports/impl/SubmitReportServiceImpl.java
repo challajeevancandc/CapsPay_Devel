@@ -150,7 +150,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 	}
 
-	public Collection<ReportComboDto> getChildReportsRecursively(int reportId, LinkedHashMap<String, String> parameters) {
+	public Collection<ReportComboDto> getChildReportsRecursively(int reportId, Map<String, String> parameters) {
 		Deque<ReportComboDto> reports = new ArrayDeque<ReportComboDto>();
 		try {
 			while (true) {
@@ -187,7 +187,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return reports;
 	}
 
-	public Map<String, String> buildReport(LinkedHashMap<String, String> parameters) {
+	public Map<String, String> buildReport(Map<String, String> parameters) {
+		
 		if (logger.isDebugEnabled()) {
 			logger.debug("*********\n\t Received request for report '" + parameters.get("reportName") + "'");
 		}

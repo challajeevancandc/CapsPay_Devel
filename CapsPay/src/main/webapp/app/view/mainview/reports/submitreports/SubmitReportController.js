@@ -617,25 +617,120 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 
 					},
 					onSubmitBtnClick : function() {
+						debugger;
 						var me = this;
+						var reportcmb = this.lookupReference('cmbReportList').getSelection();
 						var currentForm = me.lookupReference('submitReportForm').getValues();
-						delete currentFrom.undefined;
-						var params= Ext.encode(currentForm);
+						delete currentForm.undefined;
+						currentForm.reportId = reportcmb.get('reportId');
+						currentForm.isCrystal = reportcmb.get('isCrystal');
+						currentForm.pdfOnly = reportcmb.get('isExportPdf');
+						currentForm.userViewable = 1;
+						currentForm.userId = Helper.getLoginUserId();
+						currentForm.userName = Helper.getLoginData().lastName;
+						currentForm.reportSubmitType = 'UserSubmitted';
+						currentForm.exportDirectory = '/var/export_dir';
+					
+						var params= {
+								params:Ext.encode(currentForm)
+						};
+						
+						/*JSONObject obj = JSONObject.fromObject(strRepresentation);
+						Iterator i = obj.entrySet().iterator();
+						while (i.hasNext()) {
+						   Map.Entry e = (Map.Entry)i.next();
+						   System.out.println("Key: " + e.getKey());
+						   System.out.println("Value: " + e.getValue());
+						}*/
+						/*Type type = new TypeToken<Map<String, String>>(){}.getType();
+						Map<String, String> myMap =gson.fromJson(params, type);*/
 						//Helper.sendAjaxRequest(me, 'submitReportController/displayReport', me.prepareRequestObject(), me.lookupReference('formSubmitReport'), null, false, '', false);
 						// write code after submit button click
-						me.sendAjaxRequest('submitReportController/submitReport', params);
+							me.sendAjaxRequest('submitReportController/submitReport', params);
 						alert('submit report button click');
 					},
 					sendAjaxRequest : function(serviceUrl, paramsObject) {
+						debugger;
 						var me = this;
 						Ext.Ajax.request({
 							url : serviceUrl,
 							timeout: 120000, //120 seconds
-							method : 'GET',
+							method : 'POST',
+							headers:{
+								"Accept":"application/json"
+							},
+							//jsonData:paramsObject,
 							params : paramsObject,
 							success : function(response) {
 								try {
 									var result = Ext.decode(response.responseText);
+									if (result.reportAuditId) {
+										var param = {
+												auditReportId : result.reportAuditId,
+												userId : Helper.getLoginUserId()
+										}
+										me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
+									}
+								} catch (ex) {
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+								}
+							},
+							failure : function(response) {
+								if (response.responseText) {
+									Ext.Msg.alert('Error', response.responseText);
+								} else {
+									Ext.Msg.alert('Whoops', 'Something wrong happened!');
+								}
+							}
+						});
+					},
+					
+					sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
+						debugger;
+						var me = this;
+						Ext.Ajax.request({
+							url : serviceUrl,
+							timeout: 120000, //120 seconds
+//							method : 'POST',
+							/*headers:{
+								"Accept":"application/json"
+							},*/
+							//jsonData:paramsObject,
+							method : 'GET',
+							params : paramsObject,
+							success : function(response) {
+								try {
+//									var result = Ext.decode(response.responseText);
+									 
+
+							                //url
+							                var popUp = Ext.create('Ext.window.Window', {
+							                    //header:false,
+							                    height: 800,
+							                    modal:true, 
+							                    width: 1024,
+							                    layout:'anchor',
+							                    anchor:"100% 100%",
+							                    title:'Proposal Output',
+							                    maximizable: true,
+							                    minimizable: true
+							                });
+							                popUp.add({html: '<iframe height="730", width="1000" src="'+ response.responseText +'"></iframe>'});
+							                popUp.add({
+							                    xtype: 'button',
+							                    width: '80',
+							                    cls: 'close-button',
+							                    handler: function(){
+							                        var win = Ext.WindowManager.getActive();
+							                        if (win) {
+							                        win.close();
+							                        }
+							                    }
+							                });
+							                popUp.show();
 								} catch (ex) {
 									//Hide the progress bar upon success of operation
 									Ext.MessageBox.hide();
