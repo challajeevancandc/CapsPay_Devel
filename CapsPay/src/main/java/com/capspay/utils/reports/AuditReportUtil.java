@@ -28,9 +28,9 @@ public class AuditReportUtil {
 		ReportAudit auditRow = new ReportAudit();
 		auditRow.setFileName(parameters.get("uniqFilename"));
 		auditRow.setFileExt(parameters.get("fileExt"));
-		auditRow.setReportId(parseInt(parameters.get("idReport")));
+		auditRow.setReportId(parseInt(parameters.get("reportId")));
 		auditRow.setReportNameId(parameters.get("reportName"));
-		auditRow.setReportGroupId(parseInt(parameters.get("idReportGroup")));
+		auditRow.setReportGroupId(parseInt(parameters.get("reportGroupId")));
 		auditRow.setInvoiceGroupId(parseLong(parameters.get("idInvoiceGroup")));
 		auditRow.setProjectId(parseInt(parameters.get("idProject")));
 		auditRow.setSecurityUserId(parseInt(parameters.get("pUserId")));
@@ -66,18 +66,18 @@ public class AuditReportUtil {
 		keys.addAll(parameters.keySet());
 
 		ReportAudit auditRow = new ReportAudit();
-		auditRow.setReportAuditId(parseInt(parameters.get("idReportAudit")));
-		keys.remove("idReportAudit");
+		auditRow.setReportAuditId(parseInt(parameters.get("reportAuditId")));
+		keys.remove("reportAuditId");
 		auditRow.setFileName(parameters.get("uniqFilename"));
 		keys.remove("uniqFilename");
 		auditRow.setFileExt(parameters.get("fileExt"));
 		keys.remove("fileExt");
-		auditRow.setReportId(parseInt(parameters.get("idReport")));
-		keys.remove("idReport");
+		auditRow.setReportId(parseInt(parameters.get("reportId")));
+		keys.remove("reportId");
 		auditRow.setReportNameId(parameters.get("reportName"));
 		keys.remove("reportName");
-		auditRow.setReportGroupId(parseInt(parameters.get("idReportGroup")));
-		keys.remove("idReportGroup");
+		auditRow.setReportGroupId(parseInt(parameters.get("reportGroupId")));
+		keys.remove("reportGroupId");
 		auditRow.setInvoiceGroupId(parseLong(parameters.get("idInvoiceGroup")));
 		keys.remove("idInvoiceGroup");
 		auditRow.setBatchId(parseLong(parameters.get("idBatch")));

@@ -36,7 +36,7 @@
                 batch_id AS batchId,
                 is_error AS isError
         FROM    capspay.rp_report_audit
-        WHERE   report_audit_id = #{idReport}
+        WHERE   report_audit_id = #{reportId}
                 AND remove_datetime IS NULL;
     </select>
     

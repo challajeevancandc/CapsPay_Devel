@@ -194,7 +194,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		Map<String, String> results = new HashMap<String, String>();
 
-		ReportComboDto mainReport = getReportById(Integer.parseInt(parameters.get("idReport")));
+		ReportComboDto mainReport = getReportById(Integer.parseInt(parameters.get("reportId")));
 		if (mainReport == null) {
 			results.put("ERROR", "Report not found.");
 			return results;
@@ -350,7 +350,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			auditRow = this.submitReportDao.insertReportAuditRow(auditRow);
 		}
 		// Update params with the newly created id
-		parameters.put("idReportAudit", auditRow.getReportAuditId() + "");
+		parameters.put("reportAuditId", auditRow.getReportAuditId() + "");
 
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		ReportEvent buildStartEvent = new ReportEvent("'" + reportName + "' Build Start");
@@ -505,7 +505,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 
 				// TODO: will need to handle user viewerable options.
-				results.put("idReportAudit", auditRow.getReportAuditId() + "");
+				results.put("reportAuditId", auditRow.getReportAuditId() + "");
 			}
 			results.put("rptFmt", parameters.get("fileExt"));
 		} catch (JRException e) {
@@ -582,7 +582,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		 * auditRow != null) {
 		 * this.submitReportDao.insertReportAuditRow(auditRow); } //Update
 		 * params with the newly created id
-		 * params.put("idReportAudit",auditRow.getReportAuditId()+"");
+		 * params.put("reportAuditId",auditRow.getReportAuditId()+"");
 		 * 
 		 * 
 		 * Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
@@ -905,7 +905,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		 * this.submitReportDao.updateReportAuditRow(auditRow); } auditRow =
 		 * AuditReportUtil.buildParamsToAuditRow(params); } } //TODO: will need
 		 * to handle user viewerable options.
-		 * results.put("idReportAudit",auditRow.getReportAuditId()+"");
+		 * results.put("reportAuditId",auditRow.getReportAuditId()+"");
 		 * results.put("rptFmt",rptFmt); } catch(Exception e){
 		 * buildStart.setEnd(); ReportEvent reportError = new
 		 * ReportEvent("'"+rptName+"' BUILD ERROR",new DateTime(),new
@@ -1070,7 +1070,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						logger.error(errorMessage);
 					} else {
 						parameters = new HashMap<String, String>();
-						parameters.put("idReportGroup", reportGroupId + "");
+						parameters.put("reportGroupId", reportGroupId + "");
 						parameters.put("idProject", projectId + "");
 						parameters.put("idInvoiceGroup", invoiceGroupId + "");
 						parameters.put("pInvoiceGroup_to", invoiceGroupId + "");
@@ -1400,7 +1400,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 
 		parameters.put("reportName", reportName);
-		parameters.put("idReport", report.getReportId() + "");
+		parameters.put("reportId", report.getReportId() + "");
 		parameters.put("idCrystal", "0");
 		parameters.put("fileExt", "jprint");
 		ReportAudit auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
@@ -1409,7 +1409,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		boolean userViewable = auditRow.isUserViewable();
 		auditRow.setUserViewable(false);
 		auditRow = submitReportDao.insertReportAuditRow(auditRow);
-		parameters.put("idReportAudit", auditRow.getReportAuditId() + "");
+		parameters.put("reportAuditId", auditRow.getReportAuditId() + "");
 
 		File sourceFile = new File(environment.getProperty("FILESERVER_RPTPATH"), fileName);
 		if (!sourceFile.exists()) {
