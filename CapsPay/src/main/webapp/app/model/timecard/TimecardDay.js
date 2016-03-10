@@ -136,87 +136,87 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'isWaiveMp1',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isWaiveMp2',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	},{
 		name : 'isWaiveNp',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isWaive150',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isApplyGracePeriod1',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isApplyGracePeriod2',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isApplyWrapPeriod',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isWork',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isOnProd',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isIdle',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isHoliday',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isTravel',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isWorkZone',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isTravelToLeave',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'travelToLeave',
@@ -226,9 +226,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'isTravelToArrive',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'travelToArrive',
@@ -238,9 +238,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'isUnPaidTravelHoursTo',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'sagMakeUpWardToIn',
@@ -274,16 +274,15 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'isNdb',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		}
-	,
+		},*/
 		type : 'int'
 	}, {
 		name : 'isHalfDay',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'ndbTimeIn',
@@ -311,9 +310,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'isWalkingMeal1',
-		convert : function(value) {
+		/*convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'meal2TimeOut',
@@ -329,9 +328,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'isWalkingMeal2',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'timeSetDismissal',
@@ -413,51 +412,51 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'isWet',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isSmoke',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isDust',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isSnow',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isWig',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isMakeup',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isAdditionalSpot',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isPhotoDouble',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	}, {
 		name : 'isIntegration',
@@ -616,9 +615,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		type : 'float'
 	}, {
 		name : 'isVenueMealPaid',
-		convert : function(value) {
+/*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
-		},
+		},*/
 		type : 'int'
 	},{
 		name : 'venueBaseMaintenance100',
