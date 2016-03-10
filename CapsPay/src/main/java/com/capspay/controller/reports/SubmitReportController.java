@@ -103,7 +103,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		 * defaultParams.put("pPrintParams", "true");
 		 * defaultParams.put("pRptFmt", "XLS"); defaultParams.put("pUserId",
 		 * "7003"); defaultParams.put("peor", "1");
-		 * defaultParams.put("idReport", "391"); defaultParams.put("userName",
+		 * defaultParams.put("reportId", "391"); defaultParams.put("userName",
 		 * "jgosala"); defaultParams.put("isCrystal", "0");
 		 * defaultParams.put("pdfOnly", "0");
 		 * defaultParams.put("reportSubmitType", "USER_SUBMITTED");
@@ -118,7 +118,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		 * defaultParams.put("pPrintParams", "true");
 		 * defaultParams.put("pRptFmt", "PDF"); defaultParams.put("pUserId",
 		 * "7003"); defaultParams.put("peor", "1");
-		 * defaultParams.put("idReport", "465"); defaultParams.put("userName",
+		 * defaultParams.put("reportId", "465"); defaultParams.put("userName",
 		 * "jgosala"); defaultParams.put("isCrystal", "1");
 		 * defaultParams.put("pdfOnly", "0");
 		 * defaultParams.put("reportSubmitType", "USER_SUBMITTED");
