@@ -291,8 +291,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setUpdateDatetime(timecardHeader.getUpdateDatetime());
 							timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
 							timecardDay.setUnionId(hourTimecardGrossDto.getUnionId());
-							timecardDay.setWorkStartDate(hourTimecardGrossDto.getWorkStartDate());
-							timecardDay.setWorkEndDate(hourTimecardGrossDto.getWorkEndDate());
+//							timecardDay.setWorkStartDate(hourTimecardGrossDto.getWorkStartDate());
+//							timecardDay.setWorkEndDate(hourTimecardGrossDto.getWorkEndDate());
 							
 							// Additional Fields
 							timecardDay.setIsProduction(hourTimecardGross.getIsProduction());
@@ -377,8 +377,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setMp1Units(0);
 							timecardGrossDto.setMp2Units(0);
 							timecardGrossDto.setIsForce(0);
-							timecardGrossDto.setMultiplier(decimalValue);
-							timecardGrossDto.setIsPensionable(0);
+							timecardGrossDto.setMultiplier(hourTimecardGross.getMultiplier());
+							timecardGrossDto.setIsFringeable(hourTimecardGross.getIsFringeable());
 							timecardGrossDto.setIsFromCalculation(0);
 							timecardGrossDto.setIsProduction(hourTimecardGross.getIsProduction());
 							timecardGrossDto.setDayNumber(hourTimecardGross.getDay());

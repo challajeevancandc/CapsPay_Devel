@@ -29,8 +29,8 @@ AS
                       tcg.g_calc_pay_rate AS payRate,
                       tcd.hourly_pay_rate AS hourlyPayRate,
                       tcd.hourly_ot_rate AS hourlyOTRate,
-                      tcd.work_start_date AS workStartDate,
-                      tcd.work_end_date AS workEndDate,
+                      tcg.work_start_date AS workStartDate,
+                      tcg.work_end_date AS workEndDate,
                       tch.rate_units AS rateUnits,
                       tcd.g_work_day_num AS [day],
                       tcg.work_state AS workState,
@@ -80,7 +80,10 @@ AS
                       tcg.is_hide_rate AS isHideRateOnAudit,
                       tcg.sick_time_hours AS sickTimeHours,
                       tcg.is_override_sick_time_hours AS isOverrideSickTimeHours,
-					  CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) AS productionJobNumberDescription
+				  CASE WHEN cpjn.prod_job_num IS NOT NULL THEN 
+				  CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) 
+				  ELSE NULL END AS productionJobNumberDescription,
+				  tch.is_sick_time_accrual AS isSickTimeAccrual
       FROM            CapsPay.tc_timecard_header tch
       JOIN            CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0

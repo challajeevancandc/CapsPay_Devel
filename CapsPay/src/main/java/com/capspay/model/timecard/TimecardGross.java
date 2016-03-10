@@ -47,7 +47,7 @@ public class TimecardGross implements Serializable {
 	private BigDecimal calcPayRate;
 
 	@Column(name = "G_Mult")
-	private BigDecimal multiplier;
+	private Integer multiplier;
 
 	@Column(name = "G_Hours")
 	private BigDecimal hours;
@@ -59,7 +59,7 @@ public class TimecardGross implements Serializable {
 	private Integer isActualWork;
 
 	@Column(name = "Is_Pensionable")
-	private Integer isPensionable;
+	private Integer isFringeable;
 
 	@Column(name = "Is_Compable")
 	private Integer isCompable;
@@ -234,6 +234,12 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Is_On_Prod")
 	private Integer isProduction;
 	
+	@Column(name = "Work_Start_Date")
+	private String workStartDate;
+	
+	@Column(name = "Work_End_Date")
+	private String workEndDate;
+	
 
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -307,11 +313,11 @@ public class TimecardGross implements Serializable {
 		this.calcPayRate = calcPayRate;
 	}
 
-	public BigDecimal getMultiplier() {
+	public Integer getMultiplier() {
 		return multiplier;
 	}
 
-	public void setMultiplier(BigDecimal multiplier) {
+	public void setMultiplier(Integer multiplier) {
 		this.multiplier = multiplier;
 	}
 
@@ -339,12 +345,12 @@ public class TimecardGross implements Serializable {
 		this.isActualWork = isActualWork;
 	}
 
-	public Integer getIsPensionable() {
-		return isPensionable;
+	public Integer getIsFringeable() {
+		return isFringeable;
 	}
 
-	public void setIsPensionable(Integer isPensionable) {
-		this.isPensionable = isPensionable;
+	public void setIsFringeable(Integer isFringeable) {
+		this.isFringeable = isFringeable;
 	}
 
 	public Integer getIsCompable() {
@@ -802,4 +808,21 @@ public class TimecardGross implements Serializable {
 	public void setIsProduction(Integer isProduction) {
 		this.isProduction = isProduction;
 	}
+
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+
+	public String getWorkEndDate() {
+		return workEndDate;
+	}
+
+	public void setWorkEndDate(String workEndDate) {
+		this.workEndDate = workEndDate;
+	}
+	
 }

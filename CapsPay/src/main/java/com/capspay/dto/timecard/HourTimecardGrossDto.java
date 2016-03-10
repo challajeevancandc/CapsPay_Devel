@@ -37,7 +37,7 @@ public class HourTimecardGrossDto implements Serializable {
 	private Integer isTaxable;
 	private Integer isCompable;
 	private Integer isBillable;
-	private Integer isPensionable;
+	private Integer isFringeable;
 	private Integer isActualWork;
 	private BigDecimal pensionHours;
 	private BigDecimal sickTimeHours;
@@ -338,12 +338,12 @@ public class HourTimecardGrossDto implements Serializable {
 		this.isBillable = isBillable;
 	}
 
-	public Integer getIsPensionable() {
-		return isPensionable;
+	public Integer getIsFringeable() {
+		return isFringeable;
 	}
 
-	public void setIsPensionable(Integer isPensionable) {
-		this.isPensionable = isPensionable;
+	public void setIsFringeable(Integer isFringeable) {
+		this.isFringeable = isFringeable;
 	}
 
 	public Integer getIsActualWork() {
