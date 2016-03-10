@@ -491,6 +491,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			timecardHeaderDto.setHireLocationId(crewTimecardDto.getHireLocationId());
 			timecardHeaderDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
 			timecardHeaderDto.setIsFlagged(crewTimecardDto.getIsFlagged() == null ? 0 : 1);
+			
 			if(crewTimecardDto.getClientType().equalsIgnoreCase("COMMERCIAL") || crewTimecardDto.getTimecardHeaderId() == null) {
 				timecardHeaderDto.setIsNewCommercial(1);
 			} else  {
@@ -1468,6 +1469,13 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		
 		 crewTimecardHeader.setTimecardDayList(timecardDayDtoList);
 		 return crewTimecardHeader;
+	}
+	
+	private void computeTimecard(CrewTimecardHeaderDto crewTimecardDto) {
+		int firstDayOfTimecard = 1;
+		int dayNumber = 1;
+		int consecutiveDayNumber = 1;
+		boolean prevWeekExist = false;
 	}
 	
 	public void setCrewTimecardDao(CrewTimecardDao crewTimecardDao) {
