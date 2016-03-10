@@ -7,6 +7,8 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletResponse;
 
+import org.json.simple.JSONArray;
+import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +24,8 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.service.reports.SubmitReportService;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Reports - Submit Reports Controller
@@ -76,11 +80,13 @@ public class SubmitReportController extends ErrorHandlingController {
 		return ReportParamsDtos;
 	}
 
-	@RequestMapping(value = "/submitReportController/submitReport", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/submitReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, String> submitReport(LinkedHashMap<String, String> params) throws Exception {
+	public Map<String, String> submitReport(String params) throws Exception {
+	
 		logger.info("SubmitReportController -> submitReport");
-
+		Map<String, String> parameterMap = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
+		
 		/*
 		 * LinkedHashMap<String, String> defaultParams = new
 		 * LinkedHashMap<String, String>(); defaultParams.put("pClient_from",
@@ -126,7 +132,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		 * defaultParams.put("eorExportDir", "/mnt/capswin/prod/caps/");
 		 */
 
-		return this.submitReportService.buildReport(params);
+		return this.submitReportService.buildReport(parameterMap);
 	}
 
 	@RequestMapping(value = "/submitReportController/displayReport", method = RequestMethod.GET)
