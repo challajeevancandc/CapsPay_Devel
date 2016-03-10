@@ -53,60 +53,72 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		Integer duplicate = 0;
 		try {
 			ProjectLocation projectLocation = new ProjectLocation();
-			// Concurrency Control
-			if (projectLocationDto.getProjectLocationId() != null && projectLocationDto.getProjectLocationId() > 0) {
-				projectLocation = getEntityById(ProjectLocation.class, projectLocationDto.getProjectLocationId());
-				checkConcurrencyControl(projectLocation.getUpdateCount(), projectLocationDto.getUpdateCount());
-			}
-
-			if (projectLocationDto.getCountry().equalsIgnoreCase("US") && projectLocationDto.getDeleted() == 0) {
-				AddressVerificationData avd = new AddressVerificationData();
-				avd.setOriginalAddress1(projectLocationDto.getAddress1());
-				avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
-				avd.setOriginalCity(projectLocationDto.getCity());
-				avd.setOriginalState(projectLocationDto.getState());
-				avd.setOriginalZip(projectLocationDto.getZip());
-	
-				avd.setOriginalAddress(projectLocationDto.getAddress1()
-						+ ApplicationConstants.STR_COMMA_SPACE
-						+ ApplicationConstants.EMPTY_STRING
-						+ ApplicationConstants.STR_COMMA_SPACE
-						+ projectLocationDto.getCity()
-						+ ApplicationConstants.STR_COMMA_SPACE
-						+ projectLocationDto.getState()
-						+ ApplicationConstants.STR_COMMA_SPACE
-						+ projectLocationDto.getZip());
-	
-				avd = addressVerificationService.geoCodeAddress(avd);
-	           // getting data from SymmetryAddressVerificationService
-				if (avd.isGeoCoded()) {
-					
-					if (!projectLocationDto.getState().equalsIgnoreCase(avd.getNormalizedState())) {
-						throw new Exception("Address Validation error: the Location is for the state of " + projectLocationDto.getState() + " , but the address or zip is in " + avd.getNormalizedState());
-					}
-					projectLocationDto.setAddress1(avd.getNormalizedAddress1());
-					projectLocationDto.setCity(avd.getNormalizedCity());
-					projectLocationDto.setState(avd.getNormalizedState());
-					projectLocationDto.setZip(avd.getNormalizedZip());
-					projectLocationDto.setGeocode(avd.getLocationCode());
-					projectLocationDto.setMunicipalityCode(avd.getMunicipalityCode());
-					projectLocationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
-					projectLocationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
-				} else {
-					throw new Exception("Not able to geocode address. Please verify");
-				}
-			}
-			BeanUtils.copyProperties(projectLocationDto, projectLocation);
-			// save/update/delete project location 
-			if (projectLocation.getProjectLocationId() == null || projectLocation.getProjectLocationId() <= 0) {
-				projectLocation.setProjectLocationId(null);
-				projectLocation.setUpdateCount(0);
-			} else {
-				projectLocation.setUpdateCount(projectLocationDto.getUpdateCount() + 1);
-			}
-			projectLocation.setUpdateDatetime(new Date());
-			//Checking Duplicates
 			if (projectLocationDto.getDeleted() != 1) {
+				duplicate = this.projectLocationDao.checkIsExistingZip(projectLocationDto.getProjectId(), projectLocationDto.getZip(), projectLocationDto.getProjectLocationId());
+			}
+			if (duplicate > 0) {
+				projectLocationDto.setMessage("Zip code cannot be duplicated. Please select another zip code");
+				projectLocationDto.setUpdateCount(-1);
+			} else {
+				// Concurrency Control
+				if (projectLocationDto.getProjectLocationId() != null && projectLocationDto.getProjectLocationId() > 0) {
+					projectLocation = getEntityById(ProjectLocation.class, projectLocationDto.getProjectLocationId());
+					checkConcurrencyControl(projectLocation.getUpdateCount(), projectLocationDto.getUpdateCount());
+				}
+
+				if (projectLocationDto.getCountry().equalsIgnoreCase("US") && projectLocationDto.getDeleted() == 0) {
+					AddressVerificationData avd = new AddressVerificationData();
+					avd.setOriginalAddress1(projectLocationDto.getAddress1());
+					avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+					avd.setOriginalCity(projectLocationDto.getCity());
+					avd.setOriginalState(projectLocationDto.getState());
+					avd.setOriginalZip(projectLocationDto.getZip());
+		
+					avd.setOriginalAddress(projectLocationDto.getAddress1()
+							+ ApplicationConstants.STR_COMMA_SPACE
+							+ ApplicationConstants.EMPTY_STRING
+							+ ApplicationConstants.STR_COMMA_SPACE
+							+ projectLocationDto.getCity()
+							+ ApplicationConstants.STR_COMMA_SPACE
+							+ projectLocationDto.getState()
+							+ ApplicationConstants.STR_COMMA_SPACE
+							+ projectLocationDto.getZip());
+		
+					avd = addressVerificationService.geoCodeAddress(avd);
+		           // getting data from SymmetryAddressVerificationService
+					if (avd.isGeoCoded()) {
+						
+						if (!projectLocationDto.getState().equalsIgnoreCase(avd.getNormalizedState())) {
+							throw new Exception("Address Validation error: the Location is for the state of " + projectLocationDto.getState() + " , but the address or zip is in " + avd.getNormalizedState());
+						}
+						projectLocationDto.setAddress1(avd.getNormalizedAddress1());
+						projectLocationDto.setCity(avd.getNormalizedCity());
+						projectLocationDto.setState(avd.getNormalizedState());
+						projectLocationDto.setZip(avd.getNormalizedZip());
+						projectLocationDto.setGeocode(avd.getLocationCode());
+						projectLocationDto.setMunicipalityCode(avd.getMunicipalityCode());
+						projectLocationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
+						projectLocationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
+					} else {
+						throw new Exception("Not able to geocode address. Please verify");
+					}
+				}
+				BeanUtils.copyProperties(projectLocationDto, projectLocation);
+				
+				// save/update/delete project location 
+				if (projectLocation.getProjectLocationId() == null || projectLocation.getProjectLocationId() <= 0) {
+					projectLocation.setProjectLocationId(null);
+					projectLocation.setUpdateCount(0);
+				} else {
+					projectLocation.setUpdateCount(projectLocationDto.getUpdateCount() + 1);
+				}
+				projectLocation.setUpdateDatetime(new Date());
+				projectLocation = this.projectLocationDao.saveOrUpdateProjectLocation(projectLocation);
+				BeanUtils.copyProperties(projectLocation, projectLocationDto);
+			}
+			
+			//Checking Duplicates
+			/*if (projectLocationDto.getDeleted() != 1) {
 				duplicate = this.projectLocationDao.checkIsExistingZip(projectLocationDto.getProjectId(), projectLocationDto.getZip(), projectLocationDto.getProjectLocationId());
 			}
 			if (duplicate > 0) {
@@ -115,7 +127,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			} else {
 				projectLocation = this.projectLocationDao.saveOrUpdateProjectLocation(projectLocation);
 				BeanUtils.copyProperties(projectLocation, projectLocationDto);
-			}
+			}*/
 			
 			return projectLocationDto;
 		} catch (Exception e) {
