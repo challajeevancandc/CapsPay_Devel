@@ -17,11 +17,11 @@ public class TimecardGrossDto implements Serializable {
 	private Integer mp2Units;
 	private Integer isForce;
 	private BigDecimal calcPayRate;
-	private BigDecimal multiplier;
+	private Integer multiplier;
 	private BigDecimal hours;
 	private BigDecimal gross;
 	private Integer isActualWork;
-	private Integer isPensionable;
+	private Integer isFringeable;
 	private Integer isCompable;
 	private Integer isBillable;
 	private Integer isHoliday;
@@ -75,6 +75,8 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isSupplementalPay;
 	private String revMask;
 	private String revMaskCorp;
+	private String workStartDate;
+	private String workEndDate;
 	
 	//Additional Fields
 	private Integer clientProductionJobNumberId;
@@ -83,7 +85,7 @@ public class TimecardGrossDto implements Serializable {
 	private String workStatus;
 	private Integer dayNumber; //day
 	private Integer isProduction; //isProduction
-
+	
 	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -157,11 +159,11 @@ public class TimecardGrossDto implements Serializable {
 		this.calcPayRate = calcPayRate;
 	}
 
-	public BigDecimal getMultiplier() {
+	public Integer getMultiplier() {
 		return multiplier;
 	}
 
-	public void setMultiplier(BigDecimal multiplier) {
+	public void setMultiplier(Integer multiplier) {
 		this.multiplier = multiplier;
 	}
 
@@ -189,12 +191,12 @@ public class TimecardGrossDto implements Serializable {
 		this.isActualWork = isActualWork;
 	}
 
-	public Integer getIsPensionable() {
-		return isPensionable;
+	public Integer getIsFringeable() {
+		return isFringeable;
 	}
 
-	public void setIsPensionable(Integer isPensionable) {
-		this.isPensionable = isPensionable;
+	public void setIsFringeable(Integer isFringeable) {
+		this.isFringeable = isFringeable;
 	}
 
 	public Integer getIsCompable() {
@@ -603,6 +605,22 @@ public class TimecardGrossDto implements Serializable {
 
 	public void setRevMaskCorp(String revMaskCorp) {
 		this.revMaskCorp = revMaskCorp;
+	}
+
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+
+	public String getWorkEndDate() {
+		return workEndDate;
+	}
+
+	public void setWorkEndDate(String workEndDate) {
+		this.workEndDate = workEndDate;
 	}
 
 	public Integer getClientProductionJobNumberId() {

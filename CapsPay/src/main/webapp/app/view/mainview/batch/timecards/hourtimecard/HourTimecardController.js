@@ -317,11 +317,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								   isHourcardInCurrentPage = true;
 							   }
 						   } else if(type == 'first') {
-							   isHourcardInCurrentPage = true;
-							   me.timecardHeaderId = hourcardListStore.first().get('timecardHeaderId');
+							   if(hourcardListStore.getAt(recordIndex - 1) != null && hourcardListStore.getAt(recordIndex - 1) != undefined) {
+								   isHourcardInCurrentPage = true;
+								   me.timecardHeaderId = hourcardListStore.first().get('timecardHeaderId');
+							   }
 						   } else if(type == 'last') {
-							   isHourcardInCurrentPage = true;
-							   me.timecardHeaderId = hourcardListStore.last().get('timecardHeaderId');
+							   if(hourcardListStore.getAt(recordIndex + 1) != null && hourcardListStore.getAt(recordIndex + 1) != undefined) {
+								   isHourcardInCurrentPage = true;
+								   me.timecardHeaderId = hourcardListStore.last().get('timecardHeaderId');
+							   }
 						   }
 						   if(!isHourcardInCurrentPage) {
 							   Helper.showMessage('Information', 'No more rows in the batch.', null, Ext.MessageBox.INFO);
@@ -719,7 +723,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								 hourcardGross.set('isMisc', me.payTypeInformation.isMisc);
 								 hourcardGross.set('isTaxable', me.payTypeInformation.isTaxable);
 								 hourcardGross.set('isCompable', me.payTypeInformation.isCompable);
-//								 hourcardGross.set('isFringeable', me.payTypeInformation.isFringeable);
+								 hourcardGross.set('isFringeable', me.payTypeInformation.isFringeable);
 								 hourcardGross.set('isCommissionable', me.payTypeInformation.isCommissionable);
 								 hourcardGross.set('isFeesable', me.payTypeInformation.isFeesable);
 								 hourcardGross.set('isSupplementalPay', me.payTypeInformation.isSupplementalPay);
@@ -739,13 +743,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 										hourcardGross.set('actualWorkHours',me.lookupReference('payUnitsField').getValue());
 									}
 								 if(me.payTypeInformation.isFringeable == 1) {
-									 if(Ext.isEmpty(me.lookupReference('pensionHoursField').getValue())) {
+									 me.lookupReference('pensionHoursField').enable();
+									 hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
+									 /*if(Ext.isEmpty(me.lookupReference('pensionHoursField').getValue())) {
 										 hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
-									 }
+									 }*/
 								 } else {
 									 hourcardGross.set('pensionHours', "0.00");
 								 }
-								 
+								 if (me.lookupReference('sickTimeAccrualCheckBox') != undefined) {
+									 if (me.lookupReference('sickTimeAccrualCheckBox').getValue()) {
+										 hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue());
+									 } else {
+									 	hourcardGross.set('sickTimeHours', "0.00");
+									 }
+								}
 							 }
 							 Ext.apply(hourcardGross.data, form.getValues());
 							/* if(form.getValues().timecardGrossId != '' && form.getValues().timecardGrossId != 0) {
@@ -905,6 +917,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('workEndDateField').focus();
 							return false;
 						}
+						if ((me.payTypeInformation == null || me.payTypeInformation == undefined) && me.lookupReference('payTypeIdTxtField').getValue() <= 0) {
+							Helper.showMessage("Error", "Pay Type must be a valid pay type!", null , Ext.MessageBox.ERROR);
+							me.lookupReference('payTypeTxtField').focus();
+							return false;
+						}
 						if(trackingKeyRecord.tk1Req != null && trackingKeyRecord.tk1Req == 1 && Ext.isEmpty(me.lookupReference('tk1Name').getValue())) {
 							return me.checkRequiredTrackingKey(trackingKeyRecord.tk1Name, me.lookupReference('tk1Name'));
 						}
@@ -985,13 +1002,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onClearBtnClick : function() {
 						var me = this;
 						var batchDefaultLocation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('locationId');
-						//var isModifiedRecordsExists = false;
-						/*for(var i = 0; i < me.getStore('hourTimecardList').getCount(); i++) {
-							var record = me.getStore('hourTimecardList').getAt(i);
-							if(record.get('timecardGrossId') == null || record.get('timecardGrossId') == 0) {
-								isModifiedRecordsExists = true;
-							}
-						}*/
 						if (me.modifiedRecords == undefined || me.modifiedRecords == null && me.modifiedRecords.length <= 0) {
 							me.modifiedRecords = [];
 						}
@@ -1709,6 +1719,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							hourcardGrossRecord.commit();
 							if(hourcardGrossRecord.get('contractType') == null) {
 								hourcardGrossRecord.set('contractType', Helper.getCurrentProjectData().contractType);
+							}
+							if (hourcardGrossRecord.get('isFringeable') != null && hourcardGrossRecord.get('isFringeable') == 1) {
+								me.lookupReference('pensionHoursField').enable();
+							} else {
+								me.lookupReference('pensionHoursField').disable();
 							}
 							// enable disable hourcard buttons
 //							me.enableDisableButtons(selectedRecord.get('timecardGrossId'));
