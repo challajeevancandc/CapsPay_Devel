@@ -147,7 +147,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		var currentForm = me.lookupReference('empWorkedByStateForm').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var employeeWorkedByStateListStore = me.getStore('employeeWorkedByStateList');
-		
+		var eorEmployeeId = currentForm.eorEmployeeId;
+		if(eorEmployeeId == null || eorEmployeeId == ''){
+			Helper.showMessage("Error", "You must enter an SSN.", Ext.MessageBox.ERROR);
+		}
+		else{
 		if (eorId > 0 ){
 			employeeWorkedByStateListStore.getProxy().setExtraParams({
 				               
@@ -158,8 +162,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 								'allWorkDates' : currentForm.isWorkStartDate ? 1 : 0,
 								'workDateFrom' : currentForm.workDateFrom ? currentForm.workDateFrom : null,
 								'workDateTo' : currentForm.workDateTo ? currentForm.workDateTo : null,								
-								'checkDateFrom' : currentForm.checkDateFrom ? currentForm.checkDateFrom : null,
-								'checkDateTo' : currentForm.checkDateTo ? currentForm.checkDateTo : null,
+								'checkDateFrom' : currentForm.fromCheckDate ? currentForm.fromCheckDate : null,
+								'checkDateTo' : currentForm.toCheckDate ? currentForm.toCheckDate : null,
 								'consolidateBy' : currentForm.showTotals == 'showDailyTotal' ? 1 : 2,
 								'weekStartDay' : currentForm.endOfWeek == 'sunday' ? 2 : 1
 	
@@ -177,6 +181,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			});
 		} else {
 			employeeWorkedByStateListStore.removeAll();
+		}
 		}
 	},
 	

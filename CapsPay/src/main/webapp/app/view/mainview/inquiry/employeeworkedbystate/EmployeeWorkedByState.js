@@ -137,9 +137,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						queryMode : 'local',
 						labelSeparator : '',
 						reference : 'employeeWorkedByStateOfficeCombo',
-						maxWidth : 250,
+						maxWidth : 260,
 						listConfig : {
-							minWidth : 200
+							minWidth : 180
 						},
 						bind : {
 							store : '{OfficeComboList}'
@@ -154,11 +154,12 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						selectOnFocus : true,
 						fieldLabel : 'State',
 						labelSeparator : '',
+						maxWidth : 364,
 						bind : {
 							store : '{stateComboList}'
 						},
 						listConfig : {
-							minWidth : 300
+							minWidth : 200
 						},
 						valueField : 'state',
 						displayField : 'state',
@@ -196,7 +197,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							name : 'showTotals',
 							inputValue : 'showWeeklyTotal',
 							reference : 'showWeekly',
-							margin : '0 0 0 10'
+							margin : '0 4 0 10'
 						}],
 						listeners : {
 							change : 'onSelect'
