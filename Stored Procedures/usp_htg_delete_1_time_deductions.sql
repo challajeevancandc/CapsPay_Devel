@@ -18,14 +18,14 @@ AS
               INTO            #tmp_timecard_deduction
               FROM            Capspay.Pa_Batch pb
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-              INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+              LEFT OUTER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                                                                             AND tch.batch_id = @P_Batch_Id
                                                                             AND tch.is_deleted = 0
-                                                                            AND tcha.is_negative_adjustment = 0
+                                                                            AND ISNULL(tcha.is_negative_adjustment,0) = 0
               INNER JOIN      Capspay.Tc_Timecard_Deduction tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                    AND (tcd.timecard_header_id = @P_Tch_Id
-                                                                         OR 0 = @P_Tch_Id)
+                                                                         OR @P_Tch_Id IS NULL)
                                                                    AND tcd.is_deleted = 0
               LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON tcd.eor_employee_deduction_id = eor_ded.eor_employee_deduction_id
               LEFT OUTER JOIN Capspay.Hg_Union_Contract_Deduction un_ded ON tcd.union_contract_deduction_id = un_ded.union_contract_deduction_id
