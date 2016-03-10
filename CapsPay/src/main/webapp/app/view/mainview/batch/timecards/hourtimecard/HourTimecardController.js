@@ -742,15 +742,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 									else{
 										hourcardGross.set('actualWorkHours',me.lookupReference('payUnitsField').getValue());
 									}
-								 if(me.payTypeInformation.isFringeable == 1) {
-									 me.lookupReference('pensionHoursField').enable();
-									 hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
-									 /*if(Ext.isEmpty(me.lookupReference('pensionHoursField').getValue())) {
-										 hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
-									 }*/
-								 } else {
-									 hourcardGross.set('pensionHours', "0.00");
-								 }
 								 if (me.lookupReference('sickTimeAccrualCheckBox') != undefined) {
 									 if (me.lookupReference('sickTimeAccrualCheckBox').getValue()) {
 										 hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue());
@@ -760,6 +751,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								}
 							 }
 							 Ext.apply(hourcardGross.data, form.getValues());
+							 if(me.payTypeInformation.isFringeable == 1) {
+								 me.lookupReference('pensionHoursField').enable();
+								 hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
+								 /*if(Ext.isEmpty(me.lookupReference('pensionHoursField').getValue())) {
+									 hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
+								 }*/
+							 } else {
+								 hourcardGross.set('pensionHours', "0.00");
+							 }
 							/* if(form.getValues().timecardGrossId != '' && form.getValues().timecardGrossId != 0) {
 								 Ext.apply(hourcardGross.data, form.getValues());
 							 } else {
@@ -1724,6 +1724,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								me.lookupReference('pensionHoursField').enable();
 							} else {
 								me.lookupReference('pensionHoursField').disable();
+							}
+							if (hourcardGrossRecord.get('isOverrideSickTimeHours') != null && hourcardGrossRecord.get('isOverrideSickTimeHours') == 1) {
+								me.lookupReference('sickTimeHoursField').enable();
+							} else {
+								me.lookupReference('sickTimeHoursField').disable();
 							}
 							// enable disable hourcard buttons
 //							me.enableDisableButtons(selectedRecord.get('timecardGrossId'));
