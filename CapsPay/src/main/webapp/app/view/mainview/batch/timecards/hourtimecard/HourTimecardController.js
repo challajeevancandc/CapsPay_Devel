@@ -751,7 +751,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								}
 							 }
 							 Ext.apply(hourcardGross.data, form.getValues());
-							 if(me.payTypeInformation.isFringeable == 1) {
+							 if(me.payTypeInformation != null && me.payTypeInformation.isFringeable == 1) {
 								 me.lookupReference('pensionHoursField').enable();
 								 hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
 								 /*if(Ext.isEmpty(me.lookupReference('pensionHoursField').getValue())) {
