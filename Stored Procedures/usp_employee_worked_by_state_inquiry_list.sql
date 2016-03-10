@@ -52,9 +52,9 @@ BEGIN
          workdays           INT,
          workstate          VARCHAR(2),
          payunits           DECIMAL(9, 2),
-         grossamount        DECIMAL(20, 6),
-         taxablegross       DECIMAL(20, 6),
-         nontaxablegross    DECIMAL(20, 6),
+         grossamount        DECIMAL(20, 2),
+         taxablegross       DECIMAL(20, 2),
+         nontaxablegross    DECIMAL(20, 2),
          offsetrecordscount INT,
          detail_type        VARCHAR(15),
          id                 INT IDENTITY
@@ -81,9 +81,9 @@ BEGIN
            SUM(workdays) AS workDays,
            workstate,
            SUM(payunits) AS payUnits,
-           SUM(grossamount) AS grossAmount,
-           SUM(taxablegross) AS taxableGross,
-           SUM(nontaxablegross) AS nonTaxableGross
+           ROUND(SUM(grossamount),2) AS grossAmount,
+           ROUND(SUM(taxablegross),2) AS taxableGross,
+           ROUND(SUM(nontaxablegross),2) AS nonTaxableGross
     FROM   (SELECT          COALESCE(emp_keys.eor_ssn, 0) AS ssn,
                             CASE
                               WHEN DATEPART(Dw, tcd.work_start_date) >= @P_Week_Start_Day THEN
