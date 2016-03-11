@@ -112,9 +112,9 @@ AS
                                   OR (Ps.pay_date BETWEEN @P_Ck_From_Date AND @P_Ck_End_Date)))
                        AND (@P_All_Work_Dates = 1
                              OR ((@P_Work_Start_Date IS NULL
-                                   OR isnull(Tcd.work_start_date, tcd.g_date) >= @P_Work_Start_Date)
+                                   OR isnull(Tcg.work_start_date, tcd.g_date) >= @P_Work_Start_Date)
                                  AND (@P_Work_End_Date IS NULL
-                                       OR isnull(Tcd.work_end_date, tcd.g_date) <= @P_Work_End_Date)))
+                                       OR isnull(Tcg.work_end_date, tcd.g_date) <= @P_Work_End_Date)))
                        AND (@P_Payment_Status = 1
                              OR (@P_Payment_Status = 3
                                  AND (Ps.check_number IS NULL
@@ -157,8 +157,8 @@ AS
                               concat(Emp_keys.eor_last_name, ' ', Emp_keys.eor_first_name) AS Emp_name,
                               Proj.proj_name,
                               Pb.batch_id,
-                              isnull(Tcd.work_start_date, tcd.g_date) AS Work_start_date,
-                              isnull(Tcd.work_end_date, tcd.g_date) AS Work_end_date,
+                              isnull(Tcg.work_start_date, tcd.g_date) AS Work_start_date,
+                              isnull(Tcg.work_end_date, tcd.g_date) AS Work_end_date,
                               concat(Loc.loc_code, '-', Loc.zip) AS Location,
                               Cl.client_name,
                               Sched_occ.occ_code,
