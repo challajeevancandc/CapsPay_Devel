@@ -685,49 +685,81 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 							}
 						});
 					},
-					
+					PostToTarget : function (data, target, url) {
+					    /// <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
+					    /// <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
+					    /// <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
+					    //Reuse the Form also
+					    try {
+					        var pForm = $('#formPost');
+					        pForm.remove();
+					        pForm = $('<Form />').attr('id', 'formPost');
+					        $('body').append(pForm);
+
+					        pForm.attr('action', url).attr('method', 'GET').attr('target', target);
+					        if (data.batches) pForm.batches = JSON.stringify(data.batches);
+					        for (var key in data) {
+					            var hdnVar = $('<input />').attr('name', key).attr('value', data[key]).attr('type', 'hidden');
+					            pForm.append(hdnVar);
+
+					        }
+
+					        setTimeout(function () { pForm[0].submit(); }, 100);
+					    } catch (err) {
+					        console.log(err);
+					    }
+					},
 					sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
 						var me = this;
-						Ext.Ajax.request({
-							url : serviceUrl,
+						window.open(serviceUrl+"?auditReportId="+paramsObject.auditReportId+"&userId="+paramsObject.userId,"_blank");
+						return;
+						var win = Ext.create('Ext.window.Window', {
+			                title: 'Reports',
+			                items: [{
+			                    xtype: 'panel',
+			                    layout: 'fit',
+			                    id: 'reportPanel',
+			                    height: '100%',
+			                    width: '100%',
+			                    html: '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'			                   
+			                }]
+			            });
+			            win.show();
+			            me.PostToTarget(paramsObject, "pdfiframe", serviceUrl); 
+						return;
+/*						Ext.Ajax.request({
+							url : '/var/tmp',
 							timeout: 120000, //120 seconds
 //							method : 'POST',
-							/*headers:{
+							headers:{
 								"Accept":"application/json"
-							},*/
+							},
 							//jsonData:paramsObject,
 							method : 'GET',
 							params : paramsObject,
 							success : function(response) {
 								try {
 //									var result = Ext.decode(response.responseText);
-									 
+									var win = Ext.create('Ext.window.Window', {
+						                title: 'Reports',
+						                         animCollapse: false,
+						                items: [{
+						                    xtype: 'panel',
+						                    layout: 'fit',
+						                    id: 'reportPanel',
+						                    height: '100%',
+						                    width: '100%',
+						                    html: '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0" onload="return afterDocRendered(this);"/></iframe>',
+						                    listeners: {
+						                        afterrender: function (pnl) {
+						                            pnl.setLoading(pnl.up('window').myMask, true);
+						                        }
+						                    }
+						                }]
+						            });
+						            win.show();
+//						            PostToTarget(params, "pdfiframe", global_url + 'Report/RunReport'); 
 
-							                //url
-							                var popUp = Ext.create('Ext.window.Window', {
-							                    //header:false,
-							                    height: 800,
-							                    modal:true, 
-							                    width: 1024,
-							                    layout:'anchor',
-							                    anchor:"100% 100%",
-							                    title:'Proposal Output',
-							                    maximizable: true,
-							                    minimizable: true
-							                });
-							                popUp.add({html: '<iframe height="730", width="1000" src="'+ response.responseText +'"></iframe>'});
-							                popUp.add({
-							                    xtype: 'button',
-							                    width: '80',
-							                    cls: 'close-button',
-							                    handler: function(){
-							                        var win = Ext.WindowManager.getActive();
-							                        if (win) {
-							                        win.close();
-							                        }
-							                    }
-							                });
-							                popUp.show();
 								} catch (ex) {
 									//Hide the progress bar upon success of operation
 									Ext.MessageBox.hide();
@@ -742,6 +774,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 									Ext.Msg.alert('Whoops', 'Something wrong happened!');
 								}
 							}
-						});
+						});*/
 					}
 				});
