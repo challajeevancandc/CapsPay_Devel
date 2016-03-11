@@ -38,7 +38,7 @@ AS
                               proj.project_id,
                               proj.client_id,
                               tcg.pay_type_id,
-                              tcd.work_start_date,
+                              tcg.work_start_date,
                               sched_occ.occ_code,
                               tcg.tk1_val,
                               tcd.client_prod_job_num_id
@@ -66,7 +66,7 @@ AS
                               AND pb.batch_type != 'Adjustment'
                               AND proj.client_id = @p_client_id
                               AND (@p_work_start_date_from IS NULL
-                                    OR (tcd.work_start_date BETWEEN @p_work_start_date_from AND @p_work_start_date_to))
+                                    OR (tcg.work_start_date BETWEEN @p_work_start_date_from AND @p_work_start_date_to))
                               AND (@p_show_all_projects = 1
                                     OR (proj.project_id = @p_project_id))
                               AND (@p_show_all_batches = 1
@@ -77,7 +77,7 @@ AS
                            emp_m.ssn AS ssn,
                            proj.proj_name AS projectName,
                            pb.batch_id AS batchId,
-                           tcd.work_start_date AS workStartDate,
+                           tcg.work_start_date AS workStartDate,
 					  CONCAT(sched_occ.occ_code, '-', sched_occ.[description]) AS performanceType,
                            tcg.pay_type AS paymentType,
                            tcg.tk1_val AS costCode,
@@ -88,6 +88,7 @@ AS
                            tcg.Timecard_Header_Id AS timecardHeaderId,
                            IIF(tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0)  AS isAdjustment,
                            pb.batch_status AS batchStatus,
+					  tcg.Timecard_Gross_Id,
                            NULL AS totalCount,																
                            '01-details' AS detailType															
           INTO             #tmp_pre_results																	
@@ -116,7 +117,7 @@ AS
           LEFT JOIN        CapsPay.sys_security_user usr ON usr.security_user_id = tcg.updated_by
           WHERE            tch.is_deleted = 0
                            AND pb.batch_type != 'Adjustment'
-                           AND tcd.work_start_date = dpk.work_start_date
+                           AND tcg.work_start_date = dpk.work_start_date
                            AND emp.eor_employee_id = dpk.eor_employee_id
                            AND (@p_show_all_projects = 1
                                  OR (proj.project_id = dpk.project_id))
@@ -128,7 +129,7 @@ AS
                            AND (@p_is_check_cpjn = 0
                                  OR (COALESCE(tcd.client_prod_job_num_id, '') = COALESCE(dpk.client_prod_job_num_id, '')))
                            AND (@p_work_start_date_from IS NULL
-                                 OR tcd.work_start_date BETWEEN @p_work_start_date_from AND @p_work_start_date_to)
+                                 OR tcg.work_start_date BETWEEN @p_work_start_date_from AND @p_work_start_date_to)
                            AND (@p_is_check_performance_type = 0
                                  OR sched_occ.occ_code = dpk.occ_code)
 
@@ -150,7 +151,7 @@ AS
 	   --Total Records Insert
         SET @Sql = 'INSERT INTO #tmp_results SELECT '''' AS lastName, '''' AS firstName, '''' AS ssn, NULL AS projectName, 
 	   NULL AS batchId, NULL AS workStartDate, '''' AS performanceType, NULL AS paymentType, NULL AS costCode, NULL AS clientProjectJobNumber, NULL AS payUnits, NULL AS payRate, 
-	   NULL AS payAmount, NULL AS timecardHeaderId, 0AS isAdjustment, NULL AS batchStatus, COUNT(*) AS totalCount, ''02-Totals'' AS detailType FROM #tmp_pre_results WHERE 1 = 1'+ @P_Filter;
+	   NULL AS payAmount, NULL AS timecardHeaderId, 0AS isAdjustment, NULL AS batchStatus, null, COUNT(*) AS totalCount, ''02-Totals'' AS detailType FROM #tmp_pre_results WHERE 1 = 1'+ @P_Filter;
         EXECUTE sp_executesql @Sql;
 
 
