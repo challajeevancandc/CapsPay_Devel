@@ -29,8 +29,8 @@ AS
                                                          AND ig.is_deleted = 0
           INNER JOIN      CapsPay.tc_timecard_header tch ON tch.batch_id = pb.batch_id
                                                             AND tch.is_deleted = 0
-          INNER JOIN      CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.Timecard_Header_Id
-                                                                        AND tcha.is_negative_adjustment = 0
+          LEFT OUTER JOIN      CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.Timecard_Header_Id
+                                                                        AND ISNULL(tcha.is_negative_adjustment,0) = 0
           INNER JOIN      CapsPay.tc_timecard_deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                                   AND tc_ded.is_deleted = 0
           LEFT OUTER JOIN CapsPay.eo_eor_employee_deduction eor_ded ON eor_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
@@ -72,8 +72,8 @@ AS
                                                AND pb.is_deleted = 0
           INNER JOIN CapsPay.tc_timecard_header tch ON tch.batch_id = pb.batch_id
                                                        AND tch.is_deleted = 0
-          INNER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
-                                                                   AND tcha.is_negative_adjustment = 0
+          LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                                                                   AND ISNULL(tcha.is_negative_adjustment,0) = 0
           INNER JOIN CapsPay.tc_timecard_deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                              AND tc_ded.is_deleted = 0
 
