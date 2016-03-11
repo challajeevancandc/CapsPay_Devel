@@ -2335,9 +2335,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			case 'RATETABLE':
 				fields = this.createCombo(paramsList[i], i);
 				break;
-			case 'PERSONALEXEMPTIONS':
-				fields = this.createCombo(paramsList[i], i);
-				break;
 			case 'ADDITIONALVETERAN':
 				fields = this.createCombo(paramsList[i], i);
 				break;
@@ -2390,6 +2387,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			case 'DEPENDENTEXEMPTIONS':
 				fields = this.createNumberField(paramsList[i], i);
 				break;	
+			case 'PERSONALEXEMPTIONS':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
 				
 			case 'ADDITIONALWITHHOLDING':
 				fields = this.createCustomNumberField(paramsList[i], i);
@@ -2791,6 +2791,76 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 		
 		if (parameterType == 'SUPPLEMENTAL') {
+			var listValues = record.get('listValues');
+			if(listValues){
+				var data=listValues.split(',');
+				var sourceStateValue = [];
+				for (var i = 0; i < data.length; i++) {
+					var d = data[i].replace(' ', '');
+					var n = d.lastIndexOf('=');
+					sourceStateValue.push(d.substring(0,n));
+				}
+				return sourceStateValue;
+			}
+		}
+		
+		if (parameterType == 'WITHHOLDINGCODE') {
+			var listValues = record.get('listValues');
+			if(listValues){
+				var data=listValues.split(',');
+				var sourceStateValue = [];
+				for (var i = 0; i < data.length; i++) {
+					var d = data[i].replace(' ', '');
+					var n = d.lastIndexOf('=');
+					sourceStateValue.push(d.substring(0,n));
+				}
+				return sourceStateValue;
+			}
+		}
+		
+		if (parameterType == 'RATETABLE') {
+			var listValues = record.get('listValues');
+			if(listValues){
+				var data=listValues.split(',');
+				var sourceStateValue = [];
+				for (var i = 0; i < data.length; i++) {
+					var d = data[i].replace(' ', '');
+					var n = d.lastIndexOf('=');
+					sourceStateValue.push(d.substring(0,n));
+				}
+				return sourceStateValue;
+			}
+		}
+		
+		if (parameterType == 'ADDITIONALVETERAN') {
+			var listValues = record.get('listValues');
+			if(listValues){
+				var data=listValues.split(',');
+				var sourceStateValue = [];
+				for (var i = 0; i < data.length; i++) {
+					var d = data[i].replace(' ', '');
+					var n = d.lastIndexOf('=');
+					sourceStateValue.push(d.substring(0,n));
+				}
+				return sourceStateValue;
+			}
+		}
+		
+		if (parameterType == 'ALLOWANCEBASEDONSPECIALDEDUCTION') {
+			var listValues = record.get('listValues');
+			if(listValues){
+				var data=listValues.split(',');
+				var sourceStateValue = [];
+				for (var i = 0; i < data.length; i++) {
+					var d = data[i].replace(' ', '');
+					var n = d.lastIndexOf('=');
+					sourceStateValue.push(d.substring(0,n));
+				}
+				return sourceStateValue;
+			}
+		}
+		
+		if (parameterType == 'PREDOMINANT_CITY') {
 			var listValues = record.get('listValues');
 			if(listValues){
 				var data=listValues.split(',');
