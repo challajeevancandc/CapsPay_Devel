@@ -400,11 +400,11 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Tk10_Val")
 	private String tk10Value;
 	
-	@Column(name = "Work_Start_Date")
+	/*@Column(name = "Work_Start_Date")
 	private String workStartDate;
 	
 	@Column(name = "Work_End_Date")
-	private String workEndDate;
+	private String workEndDate;*/
 	
 	@Column(name = "Union_Id")
 	private String unionId;
@@ -1431,7 +1431,7 @@ public class TimecardDay implements Serializable {
 		this.tk10Value = tk10Value;
 	}
 
-	public String getWorkStartDate() {
+	/*public String getWorkStartDate() {
 		return workStartDate;
 	}
 
@@ -1445,7 +1445,7 @@ public class TimecardDay implements Serializable {
 
 	public void setWorkEndDate(String workEndDate) {
 		this.workEndDate = workEndDate;
-	}
+	}*/
 
 	public String getUnionId() {
 		return unionId;
