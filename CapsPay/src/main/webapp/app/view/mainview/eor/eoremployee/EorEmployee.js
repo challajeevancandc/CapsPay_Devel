@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 					listeners : {
 						specialkey : 'onEnterKeyPressed'
 					}
-				}, {
+				},{
 					xtype : 'button',
 					margin : '0 0 0 5',
 					text : 'Submit',
@@ -140,10 +140,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 					maxWidth : 300,
 					xtype : 'fieldcontainer',
 					layout : 'vbox',
-					defaults : {
-						xtype : 'combo'
-					},
+					
 					items : [ {
+						xtype : 'hiddenfield',
+						margin : '0 0 0 10',
+						reference : 'txtEorEmployeeId',
+						width : '100%',
+						maxWidth : 100,
+						name : 'eorEmployeeId'
+					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Current Employee',
 						labelWidth : 120,
@@ -181,8 +186,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				}
 			}, {
 				text : 'Reload Employee',
-				handler : 'onRefreshBtnClick',
-				reference : 'refreshBtn'
+				handler : 'onReloadEmployeeBtnClick',
+				disabled : true,
+				reference : 'onReloadEmployeeBtn'
 			}, {
 				text : 'Clear',
 				reference : 'tbClearBtn',
@@ -191,7 +197,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				}
 			}, {
 				text : 'Delete',
-				handler : 'onDeleteBtnClick',
+				handler : 'onEorEmployeeDeleteBtnClick',
 				iconCls : 'delete-icon',
 				reference : 'tbDeleteBtn'
 			} ]

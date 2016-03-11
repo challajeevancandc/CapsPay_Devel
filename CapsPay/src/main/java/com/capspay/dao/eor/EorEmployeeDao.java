@@ -29,6 +29,7 @@ import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeeMinorTrustFund;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
 import com.capspay.model.eor.EorEmployeeW4Federal;
+import com.capspay.model.eor.EorEmployeeW4State;
 
 public interface EorEmployeeDao {
 
@@ -113,4 +114,6 @@ public interface EorEmployeeDao {
 	List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId);
 	
 	List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId);
+	
+	EorEmployeeW4State saveOrUpdateEorEmployeeW4State(EorEmployeeW4State w4State);
 }

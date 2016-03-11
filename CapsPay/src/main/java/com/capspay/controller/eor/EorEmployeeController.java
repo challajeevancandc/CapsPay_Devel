@@ -311,6 +311,18 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeW4State", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeW4State");
+			eorEmployeeW4StateList = this.eorEmployeeService.saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
+			return eorEmployeeW4StateList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	public void setEorEmployeeService(EorEmployeeService eorEmployeeService) {
 		this.eorEmployeeService = eorEmployeeService;
 	}

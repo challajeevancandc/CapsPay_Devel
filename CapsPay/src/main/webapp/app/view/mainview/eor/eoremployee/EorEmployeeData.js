@@ -70,6 +70,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 									        {
 									        	xtype : 'textfield',
 									        	hidden : true,
+									        	reference : 'txtUpdateCount',
 									        	name : 'updateCount'
 									        },
 									        {

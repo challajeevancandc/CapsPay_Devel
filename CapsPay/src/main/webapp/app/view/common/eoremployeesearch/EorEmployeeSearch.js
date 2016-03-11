@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 		title : 'Search Results',
 		columns : [ {
 			xtype : 'rownumberer',
-			minWidth : 30
+			minWidth : 40
 		},{
 			text : 'Last Name',
 			dataIndex : 'lastName',
@@ -143,7 +143,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			minWidth : 150
 		} , {
 			text : 'Corporation',
-			dataIndex : 'corporation',
+			dataIndex : 'corporationName',
 			flex : 1,
 			minWidth : 150
 		}] ,
