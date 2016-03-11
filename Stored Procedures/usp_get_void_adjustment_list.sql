@@ -143,7 +143,7 @@ AS
                              FROM            Capspay.Tc_Timecard_Header tch
                              INNER JOIN      #tmp_pay_sheets zz ON Zz.pay_sheet_id = Tch.pay_sheet_id
                              INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
-                                                                                           AND Tcha.is_negative_adjustment = 0
+                                                                                           AND ISNULL(tcha.is_negative_adjustment,0) = 0
                                                                                            AND Tcha.is_deleted = 0
                              INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id
                                                                     AND Pb.is_deleted = 0
