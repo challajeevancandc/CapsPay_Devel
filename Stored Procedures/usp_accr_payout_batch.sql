@@ -385,8 +385,8 @@ AS
                        contract_id,
                        union_local_id,
                        union_id,
-                       work_start_date,
-                       work_end_date,
+                       --work_start_date,
+                       --work_end_date,
                        ot_rule_id,
                        meal_penalty_id,
                        hg_consec_day_rule_id,
@@ -512,8 +512,8 @@ AS
                           tcd.contract_id,
                           tcd.union_local_id,
                           tcd.union_id,
-                          tcd.work_start_date,
-                          tcd.work_end_date,
+                          --tcg.work_start_date,
+                          --tcg.work_end_date,
                           tcd.ot_rule_id,
                           tcd.meal_penalty_id,
                           tcd.hg_consec_day_rule_id,
@@ -1374,7 +1374,7 @@ AS
                                                                           AND tch_tk.is_deleted = 0
                   WHERE           tch.batch_id = @P_Batch_Id_New
                                   AND tch.is_deleted = 0
-                                  AND tcha.is_negative_adjustment = 0
+                                  AND ISNULL(tcha.is_negative_adjustment,0) = 0
                   GROUP           BY
                     pb.batch_id,
                     tch.timecard_header_id,
@@ -1786,7 +1786,7 @@ AS
                                                                AND un.is_deleted = 0
                   WHERE           pb.batch_id = @P_Batch_Id_New
                                   AND e.is_deleted = 0
-                                  AND tcha.is_negative_adjustment = 0
+                                  AND ISNULL(tcha.is_negative_adjustment,0) = 0
                   ---- AND (@idtimecard = 0 OR pc.idTimecard_header = @idtimecard)
                   GROUP           BY
                     pb.batch_id,
