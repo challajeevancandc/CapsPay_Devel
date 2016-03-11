@@ -231,7 +231,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				if(success) {
 					var result = Ext.decode(operation._response.responseText);
 					me.lookupReference('paidAmmount').setValue(result.totalsData.paid);
-					if (currentForm.checkNumber != null) {
+					if (currentForm.checkNumber != '') {
 						me.lookupReference('txtSSN').setValue(result.dataList[0].payeeSSN);
 						me.lookupReference('dspCurrentEmployee').setValue(result.dataList[0].payeeName);
 						me.lookupReference('dspCurrentCorporation').setValue(result.dataList[0].payeeCorp);
