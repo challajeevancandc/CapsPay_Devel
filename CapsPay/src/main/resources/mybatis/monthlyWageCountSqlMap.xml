@@ -24,8 +24,8 @@
 		                                                 AND t5.is_finalized = 1
 		                                                 AND t5.eor_id = #{eorId}
 		                                                 AND t5.is_deleted = 0
-		WHERE   <![CDATA[ ( ( COALESCE(t6.work_start_date, '') >= #{workStartDate} 
-							  AND ( COALESCE(t6.work_end_date, '') <= #{workEndDate} ) 
+		WHERE   <![CDATA[ ( ( COALESCE(t1.work_start_date, '') >= #{workStartDate} 
+							  AND ( COALESCE(t1.work_end_date, '') <= #{workEndDate} ) 
 							 )  
 							 OR #{isAllWorkDates} = 1 
 						   )
