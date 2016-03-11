@@ -1001,6 +1001,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},
 					onClearBtnClick : function() {
 						var me = this;
+						var sickTimeAccrualCheckBoxValue; 
 						var batchDefaultLocation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('locationId');
 						if (me.modifiedRecords == undefined || me.modifiedRecords == null && me.modifiedRecords.length <= 0) {
 							me.modifiedRecords = [];
@@ -1008,9 +1009,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						/*if(!isModifiedRecordsExists) {
 							me.modifiedRecords = [];
 						}*/
+						if(me.lookupReference('sickTimeAccrualCheckBox') != undefined && me.lookupReference('sickTimeAccrualCheckBox') != null) {
+							sickTimeAccrualCheckBoxValue = me.lookupReference('sickTimeAccrualCheckBox').getValue();
+						} else {
+							sickTimeAccrualCheckBoxValue = 0;
+						}
+								
 						me.setDefaultValues();
 						me.lookupReference('hourcardForm').reset();
-						me.lookupReference('workLocationCombo').setValue(batchDefaultLocation);
+						//me.lookupReference('workLocationCombo').setValue(batchDefaultLocation);
+						me.lookupReference('sickTimeAccrualCheckBox').setValue(sickTimeAccrualCheckBoxValue);
 					},
 					setDefaultValues : function() {
 						// write code here to populate the default values
@@ -1025,8 +1033,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							if(hourcardHeader.contractType == null) {
 								hourcardHeader.contractType = Helper.getCurrentProjectData().contractType;
 							}
-							
-							me.loadDependentComboStore(hourcardHeader.unionLocalId, hourcardHeader.contractId, hourcardHeader.contractUnionId, hourcardHeader.contractUnionScheduleId, hourcardHeader.contractUnionScheduleOccupationId, hourcardHeader.locationId, hourcardHeader.clientProductionJobNumberId, hourcardHeader.workZoneId, hourcardHeader.workStatus, hourcardHeader.contractType, null);
+							me.loadDependentComboStore(hourcardHeader.getData().unionLocalId, hourcardHeader.getData().contractId, hourcardHeader.getData().contractUnionId, hourcardHeader.getData().contractUnionScheduleId, hourcardHeader.getData().contractUnionScheduleOccupationId, hourcardHeader.getData().locationId, hourcardHeader.getData().clientProductionJobNumberId, hourcardHeader.getData().workZoneId, hourcardHeader.getData().workStatus, hourcardHeader.getData().contractType, null);
 						}
 						
 					},
@@ -1762,7 +1769,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var contractUnionScheduleId = 3513;
 						var unionId = '600';
 						var locationId = Helper.getCurrentProjectData().locationId;*/
-						
+						me.lookupReference('sickTimeHoursField').hide();
 						me.lookupReference('payAmountField').disable();
 						me.lookupReference('updateButton').disable();
 						me.lookupReference('deleteButton').disable();

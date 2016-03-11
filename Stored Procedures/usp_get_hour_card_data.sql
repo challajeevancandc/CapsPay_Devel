@@ -101,7 +101,7 @@ AS
                                                   AND cont.is_deleted = 0
       LEFT OUTER JOIN CapsPay.pa_batch pb ON pb.batch_id = tch.batch_id
                                              AND pb.is_deleted = 0
-      LEFT OUTER JOIN CapsPay.cl_client_prod_job_num cpjn ON cpjn.client_prod_job_num_id = tcd.client_prod_job_num_id
+      LEFT OUTER JOIN CapsPay.cl_client_prod_job_num cpjn ON cpjn.client_prod_job_num_id = tcg.client_prod_job_num_id
                                                              AND cpjn.is_deleted = 0
       LEFT OUTER JOIN CapsPay.hg_contract_type cont_type ON cont_type.contract_type_id = cont.contract_type_id
                                                             AND cont_type.is_deleted = 0

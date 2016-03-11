@@ -484,10 +484,10 @@
 			        tcd.g_day_of_week AS gridDayOfWeek,
 			        tcd.g_work_day_num AS day,
 			        tcd.work_status AS workStatus,
-			        tcd.pay_rate AS payRate,
-			        tcd.hourly_pay_rate AS hourlyPayRate,
+			        ISNULL(tcg.pay_rate, tcd.pay_rate) AS payRate,
+			        ISNULL(tcg.hourly_pay_rate, tcd.hourly_pay_rate) AS hourlyPayRate,
 			        tcd.ot_premium_based_on AS otPremiumBasedOn,
-			        tcd.hourly_ot_rate AS hourlyOtRate,
+			        ISNULL(tcg.hourly_ot_rate, tcd.hourly_ot_rate) AS hourlyOtRate,
 			        tcd.g_guarantee_hours AS guaranteeHours,
 			        tcd.g_is_waive_mp1 AS isWaiveMp1,
 			        tcd.g_is_waive_mp2 AS isWaiveMp2,
@@ -519,12 +519,13 @@
 			        tcd.hg_consec_day_rule_id AS cdRuleId,
 			        tcd.hg_rest_violation_rule_id AS rvRuleId,
 			        tcd.night_premium_id AS npRuleId,
-			        tcd.work_start_date AS workStartDate,
-			        tcd.work_end_date AS workEndDate
+			        tcg.work_start_date AS workStartDate,
+			        tcg.work_end_date AS workEndDate
 			FROM    CapsPay.tc_timecard_day tcd
+			INNER JOIN CapsPay.tc_timecard_gross tcg on tcd.timecard_day_id=tcg.timecard_day_id and tcg.is_deleted=0
 			WHERE   tcd.timecard_header_id = #{timecardHeaderId}
 			        AND tcd.is_deleted = 0
-			        AND ( tcd.Work_Start_Date = #{workStartDate}
+			        AND ( tcg.Work_Start_Date = #{workStartDate}
 			              OR tcd.contract_id = #{contractId}
 			              OR tcd.occupation_id = #{occupationId}
 			              OR tcd.project_location_id = #{projectLocationId}
