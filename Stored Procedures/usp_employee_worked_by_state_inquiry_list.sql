@@ -78,7 +78,7 @@ BEGIN
            endofweek,
            workstartdate,
            workenddate,
-           SUM(workdays) AS workDays,
+           COUNT(DISTINCT workstartdate) AS workDays,
            workstate,
            SUM(payunits) AS payUnits,
            ROUND(SUM(grossamount),2) AS grossAmount,
@@ -86,20 +86,20 @@ BEGIN
            ROUND(SUM(nontaxablegross),2) AS nonTaxableGross
     FROM   (SELECT          COALESCE(emp_keys.eor_ssn, 0) AS ssn,
                             CASE
-                              WHEN DATEPART(Dw, tcd.work_start_date) >= @P_Week_Start_Day THEN
-                                DATEADD(Day, -DATEPART(Dw, tcd.work_start_date) + @P_Week_Start_Day, tcd.work_start_date)
+                              WHEN DATEPART(Dw, tcg.work_start_date) >= @P_Week_Start_Day THEN
+                                DATEADD(Day, -DATEPART(Dw, tcg.work_start_date) + @P_Week_Start_Day, tcg.work_start_date)
                               ELSE
-                                DATEADD(Day, -6, tcd.work_start_date)
+                                DATEADD(Day, -6, tcg.work_start_date)
                             END AS startOfWeek,
                             CASE
-                              WHEN DATEPART(Dw, tcd.work_start_date) >= @P_Week_Start_Day THEN
-                                DATEADD(Day, 6, DATEADD(Day, -DATEPART(Dw, tcd.work_start_date) + @P_Week_Start_Day, tcd.work_start_date))
+                              WHEN DATEPART(Dw, tcg.work_start_date) >= @P_Week_Start_Day THEN
+                                DATEADD(Day, 6, DATEADD(Day, -DATEPART(Dw, tcg.work_start_date) + @P_Week_Start_Day, tcg.work_start_date))
                               ELSE
-                                DATEADD(Day, 6, DATEADD(Day, -6, tcd.work_start_date))
+                                DATEADD(Day, 6, DATEADD(Day, -6, tcg.work_start_date))
                             END AS endOfWeek,
-                            tcd.work_start_date AS workStartDate,
-                            tcd.work_end_date AS workEndDate,
-                            1 + (DATEDIFF(Day, tcd.work_end_date, tcd.work_start_date)) AS workDays,
+                            tcg.work_start_date AS workStartDate,
+                            tcg.work_end_date AS workEndDate,
+                            1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)) AS workDays,
                             loc.loc_state AS workState,
                             SUM(CASE
                                   WHEN tcg.is_expense = 0 THEN
@@ -142,17 +142,17 @@ BEGIN
                             AND (@P_Office_Id IS NULL
                                   OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
                             AND (@P_All_Work_Dates = 1
-                                  OR (COALESCE(tcd.work_start_date, '') >= @P_Work_Date_From
-                                      AND (COALESCE(tcd.work_end_date, '') <= @P_Work_Date_To)))
+                                  OR (COALESCE(tcg.work_start_date, '') >= @P_Work_Date_From
+                                      AND (COALESCE(Tcg.work_end_date, '') <= @P_Work_Date_To)))
                             AND (@P_All_Chk_Dates = 1
                                   OR (COALESCE(ig.pay_date, '') BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
                             AND ps.check_number IS NOT NULL
                             AND ig.is_sent_to_accounting = 1
             GROUP           BY
               COALESCE(emp_keys.eor_ssn, 0),
-              tcd.work_start_date,
-              tcd.work_end_date,
-              1 + (DATEDIFF(Day, tcd.work_end_date, tcd.work_start_date)),
+              tcg.work_start_date,
+              Tcg.work_end_date,
+              1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)),
               loc.loc_state
             UNION ALL
             --Expenses
