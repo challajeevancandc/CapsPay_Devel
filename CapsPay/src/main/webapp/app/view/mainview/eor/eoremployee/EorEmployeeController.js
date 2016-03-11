@@ -23,27 +23,36 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 
     onTabChange : function(tab,newTab,currentTab) {
 		var me = this;
-		if (newTab.getReference() == "deductionsTab") {
-			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-			var clientStore = me.getStore('clientTKComboList');
-			clientStore.getProxy().setExtraParams({
-				'eorId' : eorId
-			});
-			clientStore.load();
-			me.loadEorEmployeeDeductionTabList();
-			me.loadEorEmployeeDeductionNoteTabList();
-		} else if (newTab.getReference() == "directDepositTab") {
-			me.loadEorEmployeeDirectDepositTabList();
-			me.loadEorEmployeeDirectDepositNoteTabList();
-		} else if (newTab.getReference() == "garnishmentsTab") {
-			me.loadEorEmployeeGarnishmentTabList();
-			me.loadEorEmployeeGarnishmentNoteTabList();
-		} else if (newTab.getReference() == "stateW4Tab") {
-			me.loadEorEmployeeStateW4TabList();
-		} else if (newTab.getReference() == "eorEmployeeTrustFund") {
-			me.loadEorEmployeeTrustFundTabList();
-			me.loadEorEmployeeMinorTrustFundNoteTabList();
-		}	
+		if (me.lookupReference('eorEmployeeId').getValue() == '' && newTab.getReference() != 'eorEmployeeData') {
+			me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
+			me.getStore('stateComboList').filter('iso' , 'US');
+			me.getStore('stateComboMailingList').filter('iso' , 'US');
+			Helper.showMessage('Employee Data Error', "You must have a valid SSN to proceed.", null, Ext.MessageBox.INFO);
+			me.lookupReference('txtSSN').focus();
+			return false;
+		} else {
+			if (newTab.getReference() == "deductionsTab") {
+				var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+				var clientStore = me.getStore('clientTKComboList');
+				clientStore.getProxy().setExtraParams({
+					'eorId' : eorId
+				});
+				clientStore.load();
+				me.loadEorEmployeeDeductionTabList();
+				me.loadEorEmployeeDeductionNoteTabList();
+			} else if (newTab.getReference() == "directDepositTab") {
+				me.loadEorEmployeeDirectDepositTabList();
+				me.loadEorEmployeeDirectDepositNoteTabList();
+			} else if (newTab.getReference() == "garnishmentsTab") {
+				me.loadEorEmployeeGarnishmentTabList();
+				me.loadEorEmployeeGarnishmentNoteTabList();
+			} else if (newTab.getReference() == "stateW4Tab") {
+				me.loadEorEmployeeStateW4TabList();
+			} else if (newTab.getReference() == "eorEmployeeTrustFund") {
+				me.loadEorEmployeeTrustFundTabList();
+				me.loadEorEmployeeMinorTrustFundNoteTabList();
+			}
+		}
 	},
 	
     onEorEmployeeDataRender : function(field) {
@@ -188,7 +197,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					} else {
 						var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName');
 						me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-//						me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+						me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
 						// close the window
@@ -217,25 +226,68 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		eorEmployeeSearchViewController.parentViewController = me;
 	},
 	
+	onReloadEmployeeBtnClick : function() {
+		var me = this;
+		me.loadEorEmployeeData();
+	},
+	
+	onEorEmployeeDeleteBtnClick : function() {
+		var me = this;
+		var paramsObject = {
+				eorEmployeeId : me.lookupReference('eorEmployeeId').getValue(),
+				updateCount : me.lookupReference('txtUpdateCount').getValue(),
+				updateUser : Helper.getLoginUserId()
+		};
+//		me.sendAjaxRequestEmployeeDelete('eorEmployeeController/getEorEmployeeDataDetails', paramsObject);
+	},
+	sendAjaxRequestEmployeeDelete : function(serviceUrl, paramsObject) {
+		var me = this;
+		Helper.showProgressWin('Loading...','Please wait...');
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 120000, //120 seconds
+			method : 'GET',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var result = Ext.decode(response.responseText);
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
 	loadEorEmployeeData : function(selectedRecord) {
 		var me = this;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var eorEmployeeClientRehireStore = me.getStore('eorEmployeeClientRehireComboList');
 		eorEmployeeClientRehireStore.getProxy().setExtraParams({
 			'eorId' : eorId,
-			'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
+			'eorEmployeeId' : me.lookupReference('txtEorEmployeeId').getValue(),
 			'clientId' : 0
 		});
 		eorEmployeeClientRehireStore.load();
 		var paramsObject = {
 				eorId : eorId,
-				eorEmployeeId : selectedRecord.get('eorEmployeeId')
+				eorEmployeeId : me.lookupReference('txtEorEmployeeId').getValue()
 		};
 		me.sendAjaxRequest('eorEmployeeController/getEorEmployeeDataDetails', paramsObject);
 	},
 	
 	sendAjaxRequest : function(serviceUrl, paramsObject) {
 		var me = this;
+		Helper.showProgressWin('Loading...','Please wait...');
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout: 120000, //120 seconds
@@ -247,10 +299,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					var eorEmployeeDataRecord = Ext.create('CapsPay.model.eor.EorEmployeeData',{});
 					Ext.apply(eorEmployeeDataRecord.data, result[0]);
 					me.lookupReference('eorEmployeeDataForm').loadRecord(eorEmployeeDataRecord);
-										
+					Ext.MessageBox.hide();					
 					if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
 						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
 					}
+					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -283,7 +336,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var me = this;
 		var eorEmployeeClientStore = me.getStore('eorEmployeeClientListTab');
 		eorEmployeeClientStore.getProxy().setExtraParams({
-			'eorEmployeeId' : selectedRecord.get('eorEmployeeId')
+			'eorEmployeeId' : me.lookupReference('txtEorEmployeeId').getValue()
 		});
 		eorEmployeeClientStore.load();
 	},
@@ -292,7 +345,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var me = this;
 		var EorEmployeeDataNoteStore = me.getStore('eorEmployeeDataNoteList');
 		EorEmployeeDataNoteStore.getProxy().setExtraParams({
-			'parentKey' : selectedRecord.get('eorEmployeeId'),
+			'parentKey' : me.lookupReference('txtEorEmployeeId').getValue(),
 			'parentTable' : 'EOREM'
 		});
 		EorEmployeeDataNoteStore.load();
@@ -415,9 +468,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 
 		var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
-		var eorEmployeeCorp = this.lookupReference('eorEmployeeCorporationForm').getValues();
-		eorEmployeeCorp.eorId = eorId;
-		eorEmployeeCorp.deleted = 0;
+		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
+			var eorEmployeeCorp = this.lookupReference('eorEmployeeCorporationForm').getValues();
+			eorEmployeeCorp.eorId = eorId;
+			eorEmployeeCorp.deleted = 0;
+		}
 		var eorEmployeeCorporationStateDtoList = [];
 		
 		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
@@ -668,6 +723,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			fn : function(btn) {
 				if (btn === 'yes') {
 					me.lookupReference('eorEmployeeDataForm').reset();
+					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 					me.getStore('eorEmployeeDataNoteList').removeAll();
 					me.lookupReference('eorEmployeeI9Form').reset();
 					me.lookupReference('eorEmployeeStateW4Form').reset();
@@ -690,6 +746,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					me.lookupReference('txtSSN').focus();
 					me.getStore('stateComboList').filter('iso' , 'US');
 					me.getStore('stateComboMailingList').filter('iso' , 'US');
+					
 				} else {
 					return;
 				}
@@ -2224,7 +2281,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		me.lookupReference('fieldSetStateW4Param').clearReferences();
 		// get report params based upon report code
 		if (cmb.getSelectedRecord()) {
-			if (me.lookupReference('eorEmployeeId').getValue()) {
+			if (cmb.getRawValue() != '---') {
 				me.getStateParams(cmb.getSelectedRecord().get('abbreviation'),cmb.getSelectedRecord().get('effectiveDate'),me.lookupReference('eorEmployeeId').getValue());
 			}
 		}
@@ -2250,6 +2307,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	buildStateParamsUI : function(paramsList) {
 		var selectedReport = this.lookupReference('stateW4Cmb').getSelection();
 		var stateParamsFieldSet = this.lookupReference('fieldSetStateW4Param');
+		var hiddenfield = Ext.create('Ext.container.Container', {
+			items : [{
+				xtype : 'hiddenfield',
+				fieldLabel : 'Count',
+				reference : 'hfCount',
+				value : paramsList.length
+			}]
+		});
+		stateParamsFieldSet.add(hiddenfield);
 		for (var i = 0; i < paramsList.length; i++) {
 			var parameterType = paramsList[i].get('internalParamName');
 			var fields = null;
@@ -2395,14 +2461,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if (fields != null)
 				stateParamsFieldSet.add(fields);
 		}
-		stateParamsFieldSet.add(this.createUpdateUser());
+		stateParamsFieldSet.add(this.createUpdateUser(paramsList[0], 0));
 		// perform sizing of child items
 		this.getView().updateLayout();
 		// this.lookupReference('formSubmitReport').doLayout();
 		// build dependency
 //		this.buildDependencies();
 	},
-	createUpdateUser : function() {
+	createUpdateUser : function(record, i, defaultValues) {
 //		var me = this;
 		var updateUser = Ext.create('Ext.container.Container', {
 			layout : {
@@ -2414,6 +2480,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				xtype : 'displayfield',
 				fieldLabel : 'Updated Userid',
 				minWidth : 200,
+				value : record.get('userId'),
 				name : 'userId'
 			}, {
 				xtype : 'tbspacer',
@@ -2421,6 +2488,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Update Date',
+				value : record.get('updateDatetime'),
 				name : 'updateDatetime'
 			}  ]
 		});
@@ -2428,12 +2496,30 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	},
 	createCombo : function(record, i, defaultValues) {
 		var me = this;
-		var cmb = Ext.create('Ext.container.Container', {
+		var cmb = Ext.create('Ext.form.Panel', {
 			layout : {
 				type : 'column',
 				pack : 'start'
 			},
+			border : false,
+			reference : 'eorEmployeeW4StateForm'+i,
 			items : [{
+				xtype : 'customtextfield',
+				fieldLabel : 'eorEmployeeW4State Id',
+				hidden : true,
+//				reference : 'eorEmployeeW4StateId'+i,
+				value : record.get('eorEmployeeW4StateId'),
+				name : 'eorEmployeeW4StateId',
+				anchor : '70%'
+			},{
+				xtype : 'customtextfield',
+				fieldLabel : 'internalParamName',
+				hidden : true,
+//				reference : 'internalParamName'+i,
+				name : 'internalParamName',
+				value : record.get('internalParamName'),
+				anchor : '70%'
+			},{
 				xtype : 'combo',
 				fieldLabel : record.get('description'),
 				labelWidth : 160,
@@ -2446,7 +2532,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				value : record.get('defaultValue'),
 				queryMode : 'local',
 				store : me.populateStore(record),
-				reference : 'cmb'+ record.get('internalParamName') + i
+				name : 'paramValue',
+				itemId : 'combo'+ i
+//				reference : 'combo' + i
 			}, {
 				xtype : 'image',
 				width : 17,
@@ -2472,18 +2560,39 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				}
 			}]
 		});
+		if(record.get('paramValue') != '') {
+			Ext.ComponentQuery.query('#combo'+i)[0].setValue(record.get('paramValue'));
+		}
 		return cmb;
 	},
 	
 	createNumberField : function(record, i, defaultValues) {
 		defaultValues = null;
 		// var cbGenericTextFieldRef = 'cbGenericTextField' + i;
-		var genericNumberField = Ext.create('Ext.container.Container', {
-			layout : {
-				type : 'column',
-				pack : 'start'
-			},
-			items : [{
+		var genericNumberField = Ext.create('Ext.form.Panel', {
+				layout : {
+					type : 'column',
+					pack : 'start'
+				},
+				border : false,
+				reference : 'eorEmployeeW4StateForm'+i,
+				items : [{
+					xtype : 'customtextfield',
+					fieldLabel : 'eorEmployeeW4State Id',
+					hidden : true,
+					reference : 'eorEmployeeW4StateId'+i,
+					value : record.get('eorEmployeeW4StateId'),
+					name : 'eorEmployeeW4StateId',
+					anchor : '70%'
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'internalParamName',
+					hidden : true,
+//					reference : 'internalParamName'+i,
+					name : 'internalParamName',
+					value : record.get('internalParamName'),
+					anchor : '70%'
+				},{
 						xtype : 'numberfield',
 						labelSeparator : '',
 						labelWidth : 160,
@@ -2494,7 +2603,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					    mouseWheelEnabled: false,
 						fieldLabel : record.get('description'),
 						value : record.get('defaultValue'),
-						reference : 'nf'+ record.get('internalParamName') + i 
+						name : 'paramValue',
+						itemId : 'nf'+ i
+//						reference : 'nf' + i 
 					},{
 						xtype : 'image',
 						width : 17,
@@ -2520,17 +2631,38 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						}
 					}]
 		});
+		if(record.get('paramValue') != '') {
+			Ext.ComponentQuery.query('#nf'+i)[0].setValue(record.get('paramValue'));
+		}
 		return genericNumberField;
 	},
 	
 	createCustomNumberField : function(record, i, defaultValues) {
 		defaultValues = null;
-		var genericNumberField = Ext.create('Ext.container.Container', {
+		var genericNumberField = Ext.create('Ext.form.Panel', {
 			layout : {
 				type : 'column',
 				pack : 'start'
 			},
+			border : false,
+			reference : 'eorEmployeeW4StateForm'+i,
 			items : [{
+				xtype : 'customtextfield',
+				fieldLabel : 'eorEmployeeW4State Id',
+				hidden : true,
+				reference : 'eorEmployeeW4StateId'+i,
+				value : record.get('eorEmployeeW4StateId'),
+				name : 'eorEmployeeW4StateId',
+				anchor : '70%'
+			},{
+				xtype : 'customtextfield',
+				fieldLabel : 'internalParamName',
+				hidden : true,
+//				reference : 'internalParamName'+i,
+				name : 'internalParamName',
+				value : record.get('internalParamName'),
+				anchor : '70%'
+			},{
 						xtype : 'customnumberfield',
 						labelSeparator : '',
 						fieldLabel : record.get('description'),
@@ -2538,7 +2670,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						minWidth : 500,
 						margin : '5 0 0 0',
 						value : record.get('defaultValue'),
-						reference : 'nf'+ record.get('internalParamName') + i
+						name : 'paramValue',
+						itemId : 'customnf'+ i
+//						reference : 'customnf' + i
 					},{
 						xtype : 'image',
 						width : 17,
@@ -2564,17 +2698,38 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						}
 					}]
 		});
+		if(record.get('paramValue') != '') {
+			Ext.ComponentQuery.query('#customnf'+i)[0].setValue(record.get('paramValue'));
+		}
 		return genericNumberField;
 	},
 	
 	createRadioField : function(record, i, defaultValues) {
 //		var me = this;
-		var cmb = Ext.create('Ext.container.Container', {
+		var cmb =  Ext.create('Ext.form.Panel', {
 			layout : {
 				type : 'column',
 				pack : 'start'
 			},
+			border : false,
+			reference : 'eorEmployeeW4StateForm'+i,
 			items : [{
+				xtype : 'customtextfield',
+				fieldLabel : 'eorEmployeeW4State Id',
+				hidden : true,
+				reference : 'eorEmployeeW4StateId'+i,
+				value : record.get('eorEmployeeW4StateId'),
+				name : 'eorEmployeeW4StateId',
+				anchor : '70%'
+			},{
+				xtype : 'customtextfield',
+				fieldLabel : 'internalParamName',
+				hidden : true,
+//				reference : 'internalParamName'+i,
+				name : 'internalParamName',
+				value : record.get('internalParamName'),
+				anchor : '70%'
+			},{
 				xtype : 'radiogroup',
 				fieldLabel : record.get('description'),
 				labelWidth : 160,
@@ -2585,17 +2740,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				reference : 'rd'+ record.get('internalParamName') + i,
 				items : [{ 
 						boxLabel: 'Yes', 
-						name: record.get('internalParamName'),
+						name: 'paramValue',
+						itemId : 'rdgrp'+ i,
 						inputValue: true 
 					},
 					{ 
 						boxLabel: 'No', 
 						margin : '0 0 0 40',
-						name: record.get('internalParamName'), 
+						name: 'paramValue',
+						checked : true,
 						inputValue: false
 					}]
 			}]
 		});
+//		if(record.get('paramValue') != '') {
+//			Ext.ComponentQuery.query('#rdgrp'+i)[0].setValue(record.get('paramValue'));
+//		}
 		return cmb;
 	},
 	
@@ -2606,6 +2766,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if(listValues){
 				var data=listValues.split(',');
 				var sourceStateValue = [];
+				var sourceStateDisplay = [];
 				for (var i = 0; i < data.length; i++) {
 					var d = data[i].replace(' ', '');
 					var n = d.lastIndexOf('=');
@@ -2629,6 +2790,141 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			}
 		}
 		
+		if (parameterType == 'SUPPLEMENTAL') {
+			var listValues = record.get('listValues');
+			if(listValues){
+				var data=listValues.split(',');
+				var sourceStateValue = [];
+				for (var i = 0; i < data.length; i++) {
+					var d = data[i].replace(' ', '');
+					var n = d.lastIndexOf('=');
+					sourceStateValue.push(d.substring(0,n));
+				}
+				return sourceStateValue;
+			}
+		}
+		
+	},
+	
+	onEorEmployeeW4StateAdd : function() {
+		var me = this;
+		me.onEorEmployeeW4StateAddUpdateBtnClick(0);
+	},
+	
+	onEorEmployeeW4StateDelete : function() {
+		var me = this;
+		Ext.Msg.show({
+			title : 'Confirm Delete',
+			msg : 'Please confirm you wish to delete this record.',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//submiting the record
+					if (me.lookupReference('stateW4Cmb').getValue()) {
+						me.onEorEmployeeW4StateAddUpdateBtnClick(1);
+					}
+				} else {
+					return;
+				}
+			}
+
+		});
+		
+	},
+	
+	onEorEmployeeW4StateAddUpdateBtnClick : function(deleted) {
+		var me = this;
+
+		var formCount = me.lookupReference('hfCount').getValue();
+		var state = me.lookupReference('stateW4Cmb').getValue();
+		var eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
+		var eorEmployeeW4StateList = [];
+		
+			for (var i = 0; i < formCount; i++) {
+				var eorEmployeeW4StateForm = me.lookupReference('eorEmployeeW4StateForm'+i).getValues();
+				eorEmployeeW4StateForm.state = state;
+				eorEmployeeW4StateForm.eorEmployeeId = eorEmployeeId;
+				eorEmployeeW4StateForm.deleted = deleted;
+				eorEmployeeW4StateForm.updateUser = Helper.getLoginUserId();
+				eorEmployeeW4StateList.push(eorEmployeeW4StateForm);
+			}
+//		if (me.lookupReference('eorEmployeeW4StateForm').isValid()) {
+//		currentForm.updateUser = Helper.getLoginUserId();
+		
+		this.showProgressWindow('Updating, please wait...', 'Updating...');
+		if (deleted == 0) {
+			Ext.Ajax.request({
+				url : 'eorEmployeeController/saveOrUpdateEorEmployeeW4State',
+				timeout: 120000, //120 seconds
+				method : 'POST',
+				jsonData : eorEmployeeW4StateList,
+				success : function(response) {
+					try {
+						var record = Ext.decode(response.responseText);
+						Ext.MessageBox.hide();
+						me.getStore('stateW4ComboList').removeAll();
+						me.lookupReference('fieldSetStateW4Param').removeAll(true);
+						// clearing all reference holder of child items of this
+						// container
+						me.lookupReference('fieldSetStateW4Param').clearReferences();
+						me.loadEorEmployeeStateW4TabList();
+						me.lookupReference('stateW4Cmb').setValue(record[0].state);
+					} catch (ex) {
+						//Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} else {
+						Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					}
+				}
+			});
+		}
+		if (deleted == 1 && eorEmployeeW4StateList[0].eorEmployeeW4StateId != '') {
+			Ext.Ajax.request({
+				url : 'eorEmployeeController/saveOrUpdateEorEmployeeW4State',
+				timeout: 120000, //120 seconds
+				method : 'POST',
+				jsonData : eorEmployeeW4StateList,
+				success : function(response) {
+					try {
+						var record = Ext.decode(response.responseText);
+						Ext.MessageBox.hide();
+						me.getStore('stateW4ComboList').removeAll();
+						me.lookupReference('fieldSetStateW4Param').removeAll(true);
+						// clearing all reference holder of child items of this
+						// container
+						me.lookupReference('fieldSetStateW4Param').clearReferences();
+						me.loadEorEmployeeStateW4TabList();
+						me.lookupReference('stateW4Cmb').reset();
+					} catch (ex) {
+						//Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} else {
+						Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					}
+				}
+			});
+		} else {
+			Ext.MessageBox.hide();
+			me.lookupReference('fieldSetStateW4Param').removeAll(true);
+			// clearing all reference holder of child items of this
+			// container
+			me.lookupReference('fieldSetStateW4Param').clearReferences();
+			me.lookupReference('stateW4Cmb').reset();
+		}
+//	}
 	}
 	
 });

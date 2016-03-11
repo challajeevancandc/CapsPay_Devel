@@ -617,7 +617,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 
 					},
 					onSubmitBtnClick : function() {
-						debugger;
 						var me = this;
 						var reportcmb = this.lookupReference('cmbReportList').getSelection();
 						var currentForm = me.lookupReference('submitReportForm').getValues();
@@ -650,7 +649,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						alert('submit report button click');
 					},
 					sendAjaxRequest : function(serviceUrl, paramsObject) {
-						debugger;
 						var me = this;
 						Ext.Ajax.request({
 							url : serviceUrl,
@@ -689,7 +687,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					},
 					
 					sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
-						debugger;
 						var me = this;
 						Ext.Ajax.request({
 							url : serviceUrl,

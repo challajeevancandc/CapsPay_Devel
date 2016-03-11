@@ -42,6 +42,7 @@ import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeeMinorTrustFund;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
 import com.capspay.model.eor.EorEmployeeW4Federal;
+import com.capspay.model.eor.EorEmployeeW4State;
 /**
  * 
  * @author svangara
@@ -405,6 +406,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("effectiveDate", effectiveDate);
 		params.put("eorEmployeeId", eorEmployeeId);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getW4StateParamsList", params);
+	}
+	
+	@Override
+	public EorEmployeeW4State saveOrUpdateEorEmployeeW4State(EorEmployeeW4State w4State) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeW4State");
+		w4State = entityManager.merge(w4State);
+		return w4State;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

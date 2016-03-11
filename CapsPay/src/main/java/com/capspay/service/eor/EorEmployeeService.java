@@ -67,4 +67,6 @@ public interface EorEmployeeService {
 	List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception;
 	
 	List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId) throws Exception;
+	
+	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception;
 }

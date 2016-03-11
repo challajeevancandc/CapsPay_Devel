@@ -59,18 +59,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 				reference : 'stateW4Cmb',
 				name : 'state',
 				listeners:{
-					select : 'onStateW4ComboSelect'
+					change : 'onStateW4ComboSelect'
 				}
 			}, {
 				xtype : 'button',
 				text : 'Add / Update',
 				margin : '0 0 0 10',
-				handler : 'onAddUpdateBtnClick'// onSaveBtnClick
+				handler : 'onEorEmployeeW4StateAdd'// onSaveBtnClick
 			}, {
 				xtype : 'button',
 				text : 'Delete / Clear',
 				margin : '0 0 0 10',
-				handler : 'onClearBtnClick'
+				handler : 'onEorEmployeeW4StateDelete'
 			} ]
 		},
 		{
@@ -81,22 +81,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 			autoHeight : true,
 			autoDestroy : true ,
 			reference : 'fieldSetStateW4Param'
-		}
-		/*{
-			xtype : 'fieldset',
-			title : 'State W4 Parameters',
-			reference : 'fieldSetStateW4Param',
-//			hidden : true,
-			margin : '0 0 0 90',
-			collapsible : false,
-			maxWidth : 600,
-			width : '100%',
-			layout:{
-				type :'vbox',
-				pack :'start',
-				align :'stretch'
-			}
-		}*/]
+		}]
 	}
 
 	]

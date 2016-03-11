@@ -14,7 +14,7 @@ public class EorEmployeeW4StateParamDto implements Serializable {
 	private String listValues;
 	private String defaultValue;
 	private String helpText;
-	private Integer eorEmployeeW4StateId;
+	private Long eorEmployeeW4StateId;
 	private String effectiveDate;
 	private String state;
 	private String paramValue;
@@ -23,6 +23,7 @@ public class EorEmployeeW4StateParamDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Date createDatetime;
+	private Integer updateUser;
 	private String userId;
 
 	public String getInternalParamName() {
@@ -81,11 +82,11 @@ public class EorEmployeeW4StateParamDto implements Serializable {
 		this.helpText = helpText;
 	}
 
-	public Integer getEorEmployeeW4StateId() {
+	public Long getEorEmployeeW4StateId() {
 		return eorEmployeeW4StateId;
 	}
 
-	public void setEorEmployeeW4StateId(Integer eorEmployeeW4StateId) {
+	public void setEorEmployeeW4StateId(Long eorEmployeeW4StateId) {
 		this.eorEmployeeW4StateId = eorEmployeeW4StateId;
 	}
 
@@ -151,6 +152,14 @@ public class EorEmployeeW4StateParamDto implements Serializable {
 
 	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
+	}
+
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
 	}
 
 	public String getUserId() {

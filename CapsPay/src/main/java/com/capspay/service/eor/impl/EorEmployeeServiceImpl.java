@@ -2,6 +2,7 @@ package com.capspay.service.eor.impl;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -41,6 +42,7 @@ import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeeMinorTrustFund;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
 import com.capspay.model.eor.EorEmployeeW4Federal;
+import com.capspay.model.eor.EorEmployeeW4State;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
@@ -775,6 +777,43 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
+	@Override
+	public List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeW4State");
+		List<EorEmployeeW4StateParamDto> w4StateParamDtoList = new ArrayList<EorEmployeeW4StateParamDto>();
+		try {
+			DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+			Date today = Calendar.getInstance().getTime();        
+			String effectiveDate = df.format(today);
+			if (eorEmployeeW4StateList != null && !eorEmployeeW4StateList.isEmpty()) {
+				for (EorEmployeeW4StateParamDto w4StateParamDto : eorEmployeeW4StateList) {
+					EorEmployeeW4State w4State = new EorEmployeeW4State();
+					BeanUtils.copyProperties(w4StateParamDto, w4State);
+					if (w4State.getDeleted() == 1) {
+						w4State.setUpdateCount(1);
+						w4State.setUpdateDatetime(new Date());
+					} else {
+//						if (w4State.getEorEmployeeW4StateId() == null || w4State.getEorEmployeeW4StateId() < 1) {
+							w4State.setEorEmployeeW4StateId(null);
+//						}
+						w4State.setUpdateCount(0);
+						w4State.setEffectiveDate(effectiveDate);
+						w4State.setCreateDatetime(new Date());
+						w4State.setUpdateDatetime(new Date());
+						
+					}
+					w4State = this.eorEmployeeDao.saveOrUpdateEorEmployeeW4State(w4State);
+					BeanUtils.copyProperties(w4State, w4StateParamDto);
+					w4StateParamDtoList.add(w4StateParamDto);
+				}
+			}
+			return w4StateParamDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setEorEmployeeDao(EorEmployeeDao eorEmployeeDao) {
 		this.eorEmployeeDao = eorEmployeeDao;
 	}

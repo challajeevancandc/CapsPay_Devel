@@ -78,6 +78,9 @@ Ext.define('CapsPay.model.eor.StateParams', {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},{
+				name : 'updateUser',
+				type : 'int'
+			},{
 				name : 'userId',
 				type : 'string'
 			} ]
