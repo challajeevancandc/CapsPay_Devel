@@ -476,7 +476,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								items : [ {
 									// columnWidth:.10,
 									xtype : 'displayfield',
-									fieldLabel : 'Value',
+									fieldLabel : 'Value'+ "<span class='required-cls'>*</span>",
 									labelWidth : 90
 								}, {
 									columnWidth : .08,
