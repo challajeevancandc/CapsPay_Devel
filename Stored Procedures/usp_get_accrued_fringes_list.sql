@@ -62,8 +62,7 @@ AS
                                                                      AND tcf.tc_fringe_id = paid_out.tc_fringe_payout_id
       WHERE           cl.eor_id = @P_Eor_Id
                       AND paid_out.tc_fringe_payout_id IS NULL
-                      AND (@P_Show_Pending_Batches = 1
-                            OR pb.batch_status != 'Open')
+                      AND pb.batch_status != 'Open'
                       AND (@P_Show_All_Clients = 1
                             OR cl.client_id = @P_Client_Id)
                       AND (@P_Fringe_Type_Id IS NULL
@@ -78,6 +77,53 @@ AS
         frl.pay_type_code,
         cl.client_name,
         proj.proj_name
+
+INSERT INTO            #tmp_pre_results
+SELECT     cl.client_id AS clientId,
+           cl.client_name AS clientName,
+           proj.project_id AS projectId,
+           proj.proj_name AS projectName,
+           frt.fringe_type AS fringeType,
+           frl.pay_type_code AS payTypeCode,
+           '' AS batchId,
+           SUM(tcf.fringe_amount) AS fringeAmount,
+           NULL AS totalCount,
+           '01-details' AS detailType
+FROM       Capspay.Pa_Batch pb
+INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                             AND tch.is_deleted = 0
+INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                            AND tcg.is_deleted = 0
+INNER JOIN Capspay.Tc_Fringe tcf ON tcf.tc_fringe_id = tcg.tc_fringe_payout_id
+                                    AND tcf.is_deleted = 0
+INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
+                                         AND frl.is_deleted = 0
+INNER JOIN Capspay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
+                                         AND frt.is_deleted = 0
+INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
+                                      AND proj.is_deleted = 0
+INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
+                                   AND cl.is_deleted = 0
+WHERE      cl.eor_id = @P_Eor_Id
+           AND pb.batch_type = 'Accr-Payout'
+           AND pb.batch_status = 'Open'
+           AND tcg.tc_fringe_payout_id IS NOT NULL
+           AND (@P_Show_All_Clients = 1
+                 OR cl.client_id = @P_Client_Id)
+           AND (@P_Fringe_Type_Id IS NULL
+                 OR frt.fr_fringe_type_id = @P_Fringe_Type_Id)
+           AND frl.is_pay_to_employee = 0
+           AND frl.is_bill_to_client = 0
+           AND tcf.fringe_amount <> 0
+		 AND @P_Show_Pending_Batches = 1
+GROUP      BY
+  cl.client_id,
+  cl.client_name,
+  proj.project_id,
+  proj.proj_name,
+  frt.fringe_type,
+  frl.pay_type_code,
+  tch.batch_id
 
       SELECT TOP 0 *
       INTO   #tmp_results
