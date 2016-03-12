@@ -378,7 +378,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		for (var i = 0; i < len; i++) {
 			var filter = columns[i].filter;
 			//if (columns[i].xtype != 'rownumberer' && filter.inputItem != undefined) {
-			if (columns[i].xtype != 'rownumberer' && columns[i].xtype != 'gridcolumn') {
+			if (columns[i].xtype != 'rownumberer' && columns[i].xtype == 'gridcolumn') {
 
 				if (filter.type == 'int' || filter.type == 'number' || filter.type == 'float') {
 					//filter.setValue(null);
