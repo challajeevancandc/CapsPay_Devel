@@ -131,6 +131,19 @@ public class EorEmployeeController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/eorEmployeeController/deleteEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	EorEmployeeDataDto deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser) throws Exception {
+		try {
+			EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
+			eorEmployeeDataDto = this.eorEmployeeService.deleteEorEmployeeData(eorEmployeeId, updateCount, updateUser);
+			return eorEmployeeDataDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	@RequestMapping(value = "/eorEmployeeController/getEorEmployeeClientByEorEmployeeId", method = RequestMethod.GET)
 	@ResponseBody
 	public List<EorEmployeeClientDto> getEorEmployeeClientByEorEmployeeId(Integer eorEmployeeId) throws Exception {

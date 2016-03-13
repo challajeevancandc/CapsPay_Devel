@@ -197,7 +197,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				}
 			}, {
 				text : 'Delete',
-				handler : 'onEorEmployeeDeleteBtnClick',
+//				handler : 'onEorEmployeeDeleteBtnClick',
 				iconCls : 'delete-icon',
 				reference : 'tbDeleteBtn'
 			} ]
