@@ -116,4 +116,8 @@ public interface EorEmployeeDao {
 	List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId);
 	
 	EorEmployeeW4State saveOrUpdateEorEmployeeW4State(EorEmployeeW4State w4State);
+	
+	Boolean hasTimeCardForEorEmployeeId(Integer eorEmployeeId);
+	
+	Boolean deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser);
 }

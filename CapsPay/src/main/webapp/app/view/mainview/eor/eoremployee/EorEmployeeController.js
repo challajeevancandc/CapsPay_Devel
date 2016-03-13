@@ -468,14 +468,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 
 		var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
+				
 		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
 			var eorEmployeeCorp = this.lookupReference('eorEmployeeCorporationForm').getValues();
 			eorEmployeeCorp.eorId = eorId;
 			eorEmployeeCorp.deleted = 0;
-		}
-		var eorEmployeeCorporationStateDtoList = [];
-		
-		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
+			
+			var eorEmployeeCorporationStateDtoList = [];
+			
 			for (var i = 0; i < 10; i++) {
 				var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm'+i).getValues();
 				eorEmployeeCorporationStateForm.deleted = 0;
@@ -486,6 +486,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			eorEmployeeCorp.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
 			currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;
 		}
+		
 		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeeW4FedValid()) {
 		currentForm.eorId = eorId;
 		var ssn = currentForm.ssn.replace(/-/g, "");

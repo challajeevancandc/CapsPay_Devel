@@ -336,7 +336,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	@Override
 	public Integer selectCorporationFed(String fedId, Integer eorId, Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> selectCorporationFed");
-		int existingFedId;
+		int existingFedId = 0;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("fedId", fedId);
 		params.put("eorId", eorId);
@@ -413,6 +413,26 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeW4State");
 		w4State = entityManager.merge(w4State);
 		return w4State;
+	}
+	
+	@Override
+	public Boolean hasTimeCardForEorEmployeeId(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> hasTimeCardForEorEmployeeId");
+		Boolean hasTimeCard = null;
+		hasTimeCard = (Integer) sessionTemplate.selectOne("eorEmployeeSqlMap.hasTimeCardForEorEmployeeId", eorEmployeeId) == 0 ? false : true;
+		return hasTimeCard;
+	}
+	
+	@Override
+	public Boolean deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser) {
+		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeData");
+		Boolean deleted = null;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("updateCount", updateCount);
+		params.put("updateUser", updateUser);		
+		deleted = (Integer) sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeeData", params) == 0 ? false : true;
+		return deleted;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
