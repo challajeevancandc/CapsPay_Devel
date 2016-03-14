@@ -21,8 +21,14 @@ AS
       IF OBJECT_ID('tempdb..#tmp_pay_sheets') IS NOT NULL
         DROP TABLE #tmp_pay_sheets
 
+      IF OBJECT_ID('tempdb..#tmp_pay_sheets2') IS NOT NULL
+        DROP TABLE #tmp_pay_sheets2
+
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results
+
+      IF OBJECT_ID('tempdb..#tmp_pre_result') IS NOT NULL
+        DROP TABLE #tmp_pre_result
 
       BEGIN Try
           DECLARE @Sql NVARCHAR(4000)
@@ -61,12 +67,36 @@ AS
           CREATE INDEX Ix_#tmp_pay_sheets_pay_sheet_id
             ON #tmp_pay_sheets (pay_sheet_id);
 
+        SELECT DISTINCT
+               pay_sheet_id,
+               check_number,
+               STUFF((SELECT DISTINCT
+                             concat(',',batch_type)
+                      FROM   #tmp_pay_sheets i
+                      WHERE  O.pay_sheet_id = I.pay_sheet_id
+                      FOR Xml Path('')), 1, 1, '') AS Batch_type,
+               STUFF((SELECT DISTINCT
+                             concat(',',batch_id)
+                      FROM   #tmp_pay_sheets i
+                      WHERE  O.pay_sheet_id = I.pay_sheet_id
+                      FOR Xml Path('')), 1, 1, '') AS Batch_id,
+               STUFF((SELECT DISTINCT
+                             concat(',',invoice_id)
+                      FROM   #tmp_pay_sheets i
+                      WHERE  O.pay_sheet_id = I.pay_sheet_id
+                      FOR Xml Path('')), 1, 1, '') AS Invoice_id
+        INTO   #tmp_pay_sheets2
+        FROM   #tmp_pay_sheets o;
+
+        CREATE INDEX Ix_#tmp_pay_sheets2_pay_sheet_id
+          ON #tmp_pay_sheets2 (pay_sheet_id);
+
           WITH Pay_sheet_gross_tax_non_tax(pay_sheet_id, taxamount, nontaxamount, startdate, enddate)
                AS (SELECT          ps.pay_sheet_id,
                                    SUM(iif(tcg.is_taxable = 1, isnull(tcg.g_gross, 0), 0)) AS taxAmount,
                                    SUM(iif(tcg.is_taxable = 0, isnull(tcg.g_gross, 0), 0)) AS nontaxAmount,
-                                   MIN(tcd.work_start_date) AS startDate,
-                                   MAX(tcd.work_end_date) AS endDate
+                                   MIN(tcg.work_start_date) AS startDate,
+                                   MAX(tcg.work_end_date) AS endDate
                    FROM            Capspay.Tc_Timecard_Header tch
                    INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                   AND tcd.is_deleted = 0
@@ -190,7 +220,7 @@ AS
                                                                                                                                                    pp.payment_type != 'D', 'Check', ''))
                                                                                )) AS checkType,
                           ' ' AS paymentType,
-                          iif(pp.payment_status = '', NULL, CONVERT(DATE, pp.cleared_datetime)) AS postDate,
+                          ISNULL(pp.cleared_datetime, IIF(pt.payment_type='D',ps.pay_date,pp.cleared_datetime)) AS postDate,
                           zz.batch_id AS batchId,
                           ig.project_id AS projectId,
                           ig.client_id AS clientId,
@@ -204,7 +234,7 @@ AS
                           '01-details' AS detail_type
           INTO            #tmp_pre_result
           FROM            Capspay.Ps_Pay_Sheet ps
-          INNER JOIN      #tmp_pay_sheets zz ON ps.pay_sheet_id = zz.pay_sheet_id
+          INNER JOIN      #tmp_pay_sheets2 zz ON ps.pay_sheet_id = zz.pay_sheet_id
           INNER JOIN      Capspay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
                                                    AND pp.is_deleted = 0
                                                    AND pp.check_number = zz.check_number
@@ -290,7 +320,7 @@ AS
                  '' AS checkType,
                  ' ' AS paymentType,
                  NULL AS postDate,
-                 0 AS batchId,
+                 '' AS batchId,
                  0 AS projectId,
                  0 AS clientId,
                  0 AS invoiceNumber,
