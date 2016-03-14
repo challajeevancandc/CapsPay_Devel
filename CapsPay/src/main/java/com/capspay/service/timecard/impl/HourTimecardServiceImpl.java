@@ -303,8 +303,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							
 							// Setting defaults - as these are required for CREW TC
 							timecardDay.setGuaranteeHours(decimalValue);
-							timecardDay.setIsWaiveMp1(0);
-							timecardDay.setIsWaiveMp2(0);
 							timecardDay.setIsApplyGracePeriod1(0);
 							timecardDay.setIsApplyGracePeriod2(0);
 							timecardDay.setIsApplyWrapPeriod(0);
