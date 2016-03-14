@@ -6,7 +6,7 @@ CREATE PROCEDURE CapsPay.usp_get_hour_card_data (@p_Timecard_header_Id BIGINT)
 AS
   BEGIN
       SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
-
+--Gross
       SELECT          DISTINCT
                       tch.batch_id AS batchId,
                       pb.batch_type AS batchType,
@@ -102,6 +102,104 @@ AS
       LEFT OUTER JOIN CapsPay.pa_batch pb ON pb.batch_id = tch.batch_id
                                              AND pb.is_deleted = 0
       LEFT OUTER JOIN CapsPay.cl_client_prod_job_num cpjn ON cpjn.client_prod_job_num_id = tcg.client_prod_job_num_id
+                                                             AND cpjn.is_deleted = 0
+      LEFT OUTER JOIN CapsPay.hg_contract_type cont_type ON cont_type.contract_type_id = cont.contract_type_id
+                                                            AND cont_type.is_deleted = 0
+      LEFT OUTER JOIN CapsPay.hg_schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                   AND sched.is_deleted = 0
+      WHERE           tch.timecard_header_id = @p_Timecard_header_Id
+                      AND tch.is_deleted = 0
+UNION ALL
+--Expenses
+      SELECT          DISTINCT
+                      tch.batch_id AS batchId,
+                      pb.batch_type AS batchType,
+                      tch.timecard_header_id AS timecardHeaderId,
+                      tcd.timecard_day_id AS timecardDayId,
+                      null AS timecardGrossId,
+                      tce.timecard_expense_id AS timecardExpenseId,
+                      cont.contract_id AS contractId,
+                      tcd.union_id AS unionId,
+                      tcd.union_local_id AS unionLocalId,
+                      tch.voucher_number AS voucherNumber,
+                      loc.location_id AS locationId,
+                      tcd.project_location_id AS projectLocationId,
+                      tcd.client_prod_job_num_id AS clientProductionJobNumberId,
+                      tcd.occupation_id AS occupationId,
+                      tcd.schedule_occupation_id AS contractUnionScheduleOccupationId,
+                      tcd.work_status AS workStatus,
+                      sched_occ.occ_code AS occupationCode,
+                      sched_occ.[description] AS occupationDescription,
+                      tce.Expense_Rate AS payRate,
+                      null AS hourlyPayRate,
+                      null AS hourlyOTRate,
+                      tce.expense_date AS workStartDate,
+                      tce.expense_date AS workEndDate,
+                      tch.rate_units AS rateUnits,
+                      null AS [day],
+                      loc.loc_state AS workState,
+                      tce.tk1_val AS tk1Value,
+                      tce.tk2_val AS tk2Value,
+                      tce.tk3_val AS tk3Value,
+                      tce.tk4_val AS tk4Value,
+                      tce.tk5_val AS tk5Value,
+                      tce.tk6_val AS tk6Value,
+                      tce.tk7_val AS tk7Value,
+                      tce.tk8_val AS tk8Value,
+                      tce.tk9_val AS tk9Value,
+                      tce.tk10_val AS tk10Value,
+                      null AS multiplier,
+                      tce.Expense_Quantity AS payUnits,
+                      tce.Expense_Amount AS payAmount,
+                      null AS actualWorkHours,
+                      null AS pensionHours,
+                      pt.Expense_Definition_Id AS payTypeId,
+                      null AS isMultiple,
+                      null AS isUsage,
+                      pt.Scale_Rate AS scale,
+                      null AS isVacation,
+                      null AS isHoliday,
+                      null AS isMisc,
+                      pt.is_taxable AS isTaxable,
+                      null AS isCompable,
+                      pt.Is_Fringeable AS isFringeable,
+                      null AS isCommissionable,
+                      null AS isFeesable,
+                      null AS workZone,
+                      null AS isProduction,
+                      null AS homeDivision,
+                      null AS workDepartment,
+                      tce.update_count AS updateCount,
+                      tce.updated_on AS updateDatetime,
+                      tce.updated_by AS updateUser,
+                      0 AS isSupplementalPay,
+                      null AS residentGeoCode,
+                      0 AS isPayAmountOverride,
+                      pt.Am_Pay_Code AS payType,
+                      pt.Expense_Description AS payTypeDescription,
+                      sched_occ.schedule_id AS contractUnionScheduleId,
+                      sched.union_contract_id AS contractUnionId,
+                      cont_type.contract_type AS contractType,
+                      cpjn.[description] AS productionJobDescription,
+                      0 AS isHideRateOnAudit,
+                      0 AS sickTimeHours,
+                      0 AS isOverrideSickTimeHours,
+					  CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) AS productionJobNumberDescription
+      FROM            CapsPay.tc_timecard_header tch
+      JOIN            CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                     AND tcd.is_deleted = 0
+      INNER JOIN      CapsPay.tc_expense tce ON tce.Timecard_Header_Id = tcd.Timecard_Header_Id
+                                                       AND tce.is_deleted = 0
+      LEFT OUTER JOIN CapsPay.su_location loc ON loc.location_id = ISNULL(tce.location_id,tch.Location_Id)
+                                                 AND loc.is_deleted = 0
+      LEFT OUTER JOIN CapsPay.hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = tcd.schedule_occupation_id
+      LEFT OUTER JOIN CapsPay.As_Expense_Definition pt ON pt.Expense_Definition_Id = tce.Expense_Definition_Id
+                                                AND pt.is_deleted = 0
+      LEFT OUTER JOIN CapsPay.hg_contract cont ON cont.contract_id = tch.contract_id
+                                                  AND cont.is_deleted = 0
+      LEFT OUTER JOIN CapsPay.pa_batch pb ON pb.batch_id = tch.batch_id
+                                             AND pb.is_deleted = 0
+      LEFT OUTER JOIN CapsPay.cl_client_prod_job_num cpjn ON cpjn.client_prod_job_num_id = tch.client_prod_job_num_id
                                                              AND cpjn.is_deleted = 0
       LEFT OUTER JOIN CapsPay.hg_contract_type cont_type ON cont_type.contract_type_id = cont.contract_type_id
                                                             AND cont_type.is_deleted = 0
