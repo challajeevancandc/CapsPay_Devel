@@ -238,7 +238,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				updateCount : me.lookupReference('txtUpdateCount').getValue(),
 				updateUser : Helper.getLoginUserId()
 		};
-//		me.sendAjaxRequestEmployeeDelete('eorEmployeeController/getEorEmployeeDataDetails', paramsObject);
+		me.sendAjaxRequestEmployeeDelete('eorEmployeeController/deleteEorEmployeeData', paramsObject);
 	},
 	sendAjaxRequestEmployeeDelete : function(serviceUrl, paramsObject) {
 		var me = this;
@@ -246,11 +246,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout: 120000, //120 seconds
-			method : 'GET',
+			method : 'POST',
 			params : paramsObject,
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
+					Ext.MessageBox.hide();
+					if (result.hasExistingTimeCards) {
+						Ext.Msg.show({
+							title : 'ALERT',
+							msg : 'This Eor Employee has existing timecards and cannot be deleted!',
+							icon : Ext.Msg.INFO,
+							buttons : Ext.Msg.OK
+						});
+					} else if (result.deleted) {
+						Ext.Msg.show({
+							title : 'ALERT',
+							msg : 'Eor Employee successfully deleted',
+							icon : Ext.Msg.INFO,
+							buttons : Ext.Msg.OK
+						});
+						me.clearEorEmployeeAfterDelete();
+					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -266,6 +283,35 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				}
 			}
 		});
+	},
+	
+	clearEorEmployeeAfterDelete : function() {
+		var me = this;
+		me.lookupReference('eorEmployeeHeaderForm').reset();
+		me.lookupReference('eorEmployeeDataForm').reset();
+		me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
+		me.getStore('eorEmployeeDataNoteList').removeAll();
+		me.lookupReference('eorEmployeeI9Form').reset();
+		me.lookupReference('eorEmployeeStateW4Form').reset();
+		me.lookupReference('eorEmployeeGarnishmentsForm').reset();
+		me.lookupReference('eorEmployeeDeductionForm').reset();
+		me.lookupReference('eorEmployeeDirectDepositForm').reset();
+		me.getStore('eorEmployeeClientListTab').removeAll();
+		
+		if(me.lookupReference('eorEmployeeCorporation') != undefined) {
+			me.lookupReference('eorEmployeeCorporationForm').reset();
+			me.lookupReference('eorEmployeeTabPanel')
+			.remove(me.lookupReference('eorEmployeeCorporation'),true);
+		}
+		if (me.lookupReference('eorEmployeeTrustFund') != undefined){
+			me.lookupReference('eorEmployeeTrustFundForm').reset();
+			me.lookupReference('eorEmployeeTabPanel')
+			.remove(me.lookupReference('eorEmployeeTrustFund'),true);
+		}
+		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
+		me.lookupReference('txtSSN').focus();
+		me.getStore('stateComboList').filter('iso' , 'US');
+		me.getStore('stateComboMailingList').filter('iso' , 'US');
 	},
 	
 	loadEorEmployeeData : function(selectedRecord) {
@@ -2306,7 +2352,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	},
 	
 	buildStateParamsUI : function(paramsList) {
-		var selectedReport = this.lookupReference('stateW4Cmb').getSelection();
+//		var selectedReport = this.lookupReference('stateW4Cmb').getSelection();
 		var stateParamsFieldSet = this.lookupReference('fieldSetStateW4Param');
 		var hiddenfield = Ext.create('Ext.container.Container', {
 			items : [{
@@ -2767,7 +2813,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if(listValues){
 				var data=listValues.split(',');
 				var sourceStateValue = [];
-				var sourceStateDisplay = [];
+//				var sourceStateDisplay = [];
 				for (var i = 0; i < data.length; i++) {
 					var d = data[i].replace(' ', '');
 					var n = d.lastIndexOf('=');
@@ -2964,7 +3010,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				jsonData : eorEmployeeW4StateList,
 				success : function(response) {
 					try {
-						var record = Ext.decode(response.responseText);
+//						var record = Ext.decode(response.responseText);
 						Ext.MessageBox.hide();
 						me.getStore('stateW4ComboList').removeAll();
 						me.lookupReference('fieldSetStateW4Param').removeAll(true);

@@ -22,6 +22,7 @@ import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
+import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
@@ -510,19 +511,21 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public EorEmployeeDataDto deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser) throws Exception {
+	public EorEmployeeDeleteResultDto deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeData");
-		EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
+		EorEmployeeDeleteResultDto eorEmployeeResultDto = new EorEmployeeDeleteResultDto();
 		if (this.eorEmployeeDao.hasTimeCardForEorEmployeeId(eorEmployeeId)) {
-			
+			eorEmployeeResultDto.setHasExistingTimeCards(true);
+			return eorEmployeeResultDto;
 		}
 		try {
 			boolean deleted = this.eorEmployeeDao.deleteEorEmployeeData(eorEmployeeId, updateCount, updateUser);
 			if (deleted) {
-				
+				this.eorEmployeeDao.setClientEmployee(eorEmployeeId);
 			}
-			
-			return eorEmployeeDataDto;
+			this.eorEmployeeDao.deleteEorEmployee(eorEmployeeId, updateUser);
+			eorEmployeeResultDto.setDeleted(deleted);
+			return eorEmployeeResultDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

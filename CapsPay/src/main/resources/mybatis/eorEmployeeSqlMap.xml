@@ -613,7 +613,7 @@
 		                      OR pstch.timecard_header_id IS NOT NULL)
   	</select>
   	
-  	<select id="checkEorEmployeeData" parameterType="java.util.Map" resultType="java.lang.Integer">
+  	<select id="checkEorEmployeeData" parameterType="java.lang.Integer" resultType="java.lang.Integer">
   		SELECT COUNT(*)
 		FROM CapsPay.Eo_Eor_Employee emp
 		WHERE Eor_Employee_Master_Id IN (
@@ -626,7 +626,40 @@
   	</select>
   	
   	<update id="deleteEorEmployeeData" parameterType="java.util.Map">
-  		
+  		UPDATE Capspay.Eo_Eor_Employee
+		SET    is_deleted = 1,
+		       update_count = update_count + 1,
+		       updated_on = GETDATE(),
+		       updated_by = #{updateUser}
+		WHERE  eor_employee_id = #{eorEmployeeId}
+		       AND update_count = #{updateCount}
+  	</update>
+  	
+  	<update id="setClientEmployee" parameterType="java.lang.Integer">
+  		UPDATE Capspay.Em_Employee
+		SET    eor_employee_id = NULL
+		WHERE  eor_employee_id = #{eorEmployeeId}
+  	</update>
+  	
+  	<update id="deleteEorEmployee" parameterType="java.util.Map">
+  		UPDATE Capspay.Eo_Eor_Employee_Master
+		SET    is_deleted = 1,
+		       update_count = emp_m.update_count + 1,
+		       updated_on = GETDATE(),
+		       updated_by = #{updateUser}
+		FROM   Capspay.Eo_Eor_Employee_Master emp_m
+		       JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_master_id = emp_m.eor_employee_master_id
+		                                           AND emp.is_deleted = 0
+		WHERE  emp.eor_employee_id = #{eorEmployeeId}
+		       AND 0 = (SELECT COUNT(*)
+		                FROM   Capspay.Eo_Eor_Employee emp
+		                WHERE  eor_employee_master_id IN (SELECT DISTINCT
+		                                                         emp_m.eor_employee_master_id
+		                                                  FROM   Capspay.Eo_Eor_Employee emp
+		                                                  JOIN   Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		                                                                                                 AND emp_m.is_deleted = 0
+		                                                  WHERE  emp.eor_employee_id = #{eorEmployeeId})
+		                       AND emp.is_deleted = 0)
   	</update>
 </mapper>
 

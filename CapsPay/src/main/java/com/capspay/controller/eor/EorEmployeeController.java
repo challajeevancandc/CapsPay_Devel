@@ -20,6 +20,7 @@ import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
+import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
@@ -133,12 +134,12 @@ public class EorEmployeeController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/eorEmployeeController/deleteEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	EorEmployeeDataDto deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser) throws Exception {
+	EorEmployeeDeleteResultDto deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser) throws Exception {
 		try {
-			EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
+			EorEmployeeDeleteResultDto eorEmployeeDeleteResultDto = new EorEmployeeDeleteResultDto();
 			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
-			eorEmployeeDataDto = this.eorEmployeeService.deleteEorEmployeeData(eorEmployeeId, updateCount, updateUser);
-			return eorEmployeeDataDto;
+			eorEmployeeDeleteResultDto = this.eorEmployeeService.deleteEorEmployeeData(eorEmployeeId, updateCount, updateUser);
+			return eorEmployeeDeleteResultDto;
 		} catch (Exception e) {
 			throw e;
 		}
