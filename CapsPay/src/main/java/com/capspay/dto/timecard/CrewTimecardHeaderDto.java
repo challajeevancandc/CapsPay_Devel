@@ -232,6 +232,8 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private Integer contractUnionId;
     
+    private Integer clientId;
+    
     private Integer projectId;
     
     private Integer projectEmployeeId;
@@ -1213,6 +1215,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
+	}
+	
+	public Integer getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
 	}
 
 	public Integer getProjectId() {

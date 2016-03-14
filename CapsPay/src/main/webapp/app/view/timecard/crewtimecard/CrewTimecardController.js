@@ -14,14 +14,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					currentClientData : null,
 					currentProjectData : null,
 					loginData : null,
-					//hourcardHeaderDetail : null,
 					modifiedRecords : [],
-					//isNew : false,
-					//isEnableFringes : false,
-					//payTypeInformation : null,
 					timecardHeaderId : null,
 					timecardType : null,
-					
+					prevTimecardType : null,
+					contractId : null,
 					crewTimecardData : null,
 					isEditable : false,
 					
@@ -1427,6 +1424,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					loadHeaderDetail : function(crewTimecardData, request) {
 						Ext.MessageBox.hide();
 						var me = this;
+						//setting timecard type
+						me.timecardType = crewTimecardData.timecardType;
+						me.prevTimecardType = crewTimecardData.prevTimecardType;
+						// end of timecard type
 						var  timecardHeaderRecord = Ext.create('Ext.data.Model');
 						Ext.apply(timecardHeaderRecord.data, crewTimecardData);
 						//load header detail
@@ -3247,7 +3248,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 												
 						var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
-						var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
+						var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore(); 
 						var crewTimecardData = timecardHeaderDetail.getValues();
 						if(Helper.isInternalUser()) {
 							crewTimecardData.isDeductionCalculated = 1;
@@ -3255,6 +3256,34 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							crewTimecardData.isDeductionCalculated = 0;
 						}
 						crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
+						//Client info
+						crewTimecardData.clientId = Helper.getClientId();
+						// Project Info
+						crewTimecardData.projectId = Helper.getProjectId();
+						//Batch information
+						if(headerBatchCombo.getRawValue().trim() != '') {
+							var batchRecord = headerBatchCombo.getSelectedRecord();
+							crewTimecardData.batchId = batchRecord.get('batchId');
+							crewTimecardData.batchStatus = batchRecord.get('batchStatus');
+						}
+						
+						//projectLocation Info
+						if(me.lookupReference('workLocationCombo').getRawValue().trim() != "") {
+							var locationRecord = me.lookupReference('workLocationCombo').getSelectedRecord();
+							crewTimecardData.projectLocationId = locationRecord.get('projectLocationId');
+						}
+						
+						//Union Local info
+						if(me.lookupReference('unionLocalCombo').getRawValue().trim() != "") {
+							var unionRecord = me.lookupReference('unionLocalCombo').getSelectedRecord();
+							crewTimecardData.unionLocalId = unionRecord.get('unionLocalId');
+						}
+						
+						//timecard type
+						crewTimecardData.timecardType = me.timecardType;
+						crewTimecardData.prevTimecardType = me.prevTimecardType;
+						
+						 
 						var timecardDayList = [];
 						var modifiedTimecardDayList = timecardDayGridStore.getModifiedRecords();
 						for(var i = 0 ; i < modifiedTimecardDayList.length; i++) {
@@ -3272,7 +3301,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							timecardDay.isIdle = (timecardDay.isIdle ? 1 : 0); 
 							timecardDay.isMakeup = (timecardDay.isMakeup ? 1 : 0); 
 							timecardDay.isNdb = (timecardDay.isNdb ? 1 : 0); 
-							timecardDay.isOnProd = (timecardDay.isOnProd ? 1 : 0); 
+							timecardDay.isProduction = (timecardDay.isProduction ? 1 : 0); 
 							timecardDay.isPhotoDouble = (timecardDay.isPhotoDouble ? 1 : 0); 
 							timecardDay.isSmoke = (timecardDay.isSmoke ? 1 : 0); 
 							timecardDay.isSnow = (timecardDay.isSnow ? 1 : 0); 
