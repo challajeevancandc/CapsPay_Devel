@@ -113,7 +113,7 @@ public class BatchFee implements Serializable {
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 	
-	@Column(name = "Created_On")
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 	
 	@Column(name = "Updated_On")

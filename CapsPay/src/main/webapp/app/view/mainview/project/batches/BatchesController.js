@@ -38,6 +38,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
     	// pass parent controller to pop up window
 		batchNoteController.parentViewController = me;
 	},
+	
+	openTimeCardDetail : function() {
+		var me = this;
+		me.onWorkBatchBtnClick();
+	},
+	
 	//null, record.batchIdTo, record.batchType, record.projectId
 	onWorkBatchBtnClick : function(btn) {
 		//Write code here for Work Batch 
@@ -78,27 +84,32 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			formValues.batchIdTo = headerBatchCombo.getValue();
 		}
 		if (formValues.batchIdTo != null && formValues.batchIdTo != undefined) {
-			formValues.batchId = me.lookupReference('batchNumber').getValue();
-			formValues.updateCount = batchesForm1.updateCount;
-			formValues.batchStatus = me.lookupReference('batchStatus').getValue();
-			formValues.batchDescription = batchesForm1.batchDescription;
-			formValues.workStartDate = batchesForm1.workStartDate;
-			formValues.dueDate = batchesForm1.dueDate;
-			formValues.payDate = me.lookupReference('payDate').getValue();
-			formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
-			if (me.lookupReference('locationCmb').getSelectedRecord() != undefined) {
-				formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
-			}
-			formValues.projectId = headerProjectCombo.getValue();
-			
-			formValues.isCopyCommand = true;
-			formValues.deleted = 0;
-			// code to copy record
-			me.showCopyConfirmation('Are you sure you want to copy timecards from batch '+ formValues.batchId +' to batch ' + formValues.batchIdTo + '?', 'Confirm',Helper.COPY_OPERATION,
-					me.currentGrid, me.currentForm, formValues, copyWindowController);
-		} else {
-			Helper.showMessage("Error", "You must select a target batch in order to copy.", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
-		}
+            if (batchStatus == 'Open') {
+                  formValues.batchId = me.lookupReference('batchNumber').getValue();
+                  formValues.updateCount = batchesForm1.updateCount;
+                  formValues.batchStatus = me.lookupReference('batchStatus').getValue();
+                  formValues.batchDescription = batchesForm1.batchDescription;
+                  formValues.workStartDate = batchesForm1.workStartDate;
+                  formValues.dueDate = batchesForm1.dueDate;
+                  formValues.payDate = me.lookupReference('payDate').getValue();
+                  formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
+                  if (me.lookupReference('locationCmb').getSelectedRecord() != undefined) {
+                         formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
+                  }
+                  formValues.projectId = headerProjectCombo.getValue();
+                  
+                  formValues.isCopyCommand = true;
+                  formValues.deleted = 0;
+                  // code to copy record
+                  me.showCopyConfirmation('Are you sure you want to copy timecards from batch '+ formValues.batchId +' to batch ' + formValues.batchIdTo + '?', 'Confirm',Helper.COPY_OPERATION,
+                                me.currentGrid, me.currentForm, formValues, copyWindowController);
+            } else {
+                  Helper.showMessage("Error", "You cannot copy timecards into a batch that is not Open", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
+            }
+	     } else {
+	            Helper.showMessage("Error", "You must select a target batch in order to copy.", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
+	     }
+
 	},
 	
 	showCopyConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, copyWindowController) {
@@ -748,6 +759,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.currentForm = me.lookupReference('batchesForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
+			
+//			if ((selectedRecord.get('batchStatus') != null) && Helper.isOpen(selectedRecord.get('batchStatus'))) {
+				if (selectedRecord.get('notes') > 0) {
+					me.lookupReference('txtNoteMessage').setText('** Notes have been entered');
+				} else {
+					me.lookupReference('txtNoteMessage').setText('');
+				}
+//			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			Ext.MessageBox.hide();
@@ -820,6 +839,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var batchesForm1 = me.lookupReference('batchesForm1').getValues();
 		var batchesForm2 = me.lookupReference('batchesForm2').getValues();
 		var formValues = batchesForm2;
+		if (me.lookupReference('isUseFrenchHoursCb').getValue() == 0) {
+			formValues.frenchHoursDay1 = '';
+			formValues.frenchHoursDay2 = '';
+			formValues.frenchHoursDay3 = '';
+			formValues.frenchHoursDay4 = '';
+			formValues.frenchHoursDay5 = '';
+			formValues.frenchHoursDay6 = '';
+			formValues.frenchHoursDay7 = '';
+		}
 		formValues.batchId = me.lookupReference('batchNumber').getValue();
 		formValues.updateCount = batchesForm1.updateCount;
 		formValues.batchStatus = me.lookupReference('batchStatus').getValue();
