@@ -9,7 +9,7 @@ Ext.define('CapsPay.model.inquiry.EmployeeCheck', {
 	fields : [
 	      	{
 				name : 'batchId',
-				type : 'int'		
+				type : 'string'		
 			},
 			{
 				name : 'clientId',
