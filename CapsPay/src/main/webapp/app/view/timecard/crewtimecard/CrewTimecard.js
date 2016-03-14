@@ -687,6 +687,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												width : 100
 											},
 											{
+												xtype : 'checkcolumn',
 												text : 'Holiday',
 												dataIndex : 'isHoliday',
 												reference : 'holidayColumn',
@@ -694,12 +695,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												align : 'center',
 												//hidden : true,
 												hideable : false,
-												renderer : function(value, metaData) {
-													/*return "<img src=\"js/ext/resources/images/default/menu/"
+												/*renderer : function(value, metaData) {
+													return "<img src=\"js/ext/resources/images/default/menu/"
 															+ (value ? "checked.gif" : "unchecked.gif")
-															+ "\" align=\"middle\"/>";*/
+															+ "\" align=\"middle\"/>";
 													return value;
-												},
+												},*/
 												minWidth : 70
 											},
 											{
@@ -2348,7 +2349,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									        	enableOverflow : true,
 									        	items: [ {
 											        xtype : 'textarea',
-											        width : 300,
+											        width : 600,
 											        labelAlign : 'top',
 											        labelClsExtra : 'timecardCls',
 											        reference : 'notesField',
