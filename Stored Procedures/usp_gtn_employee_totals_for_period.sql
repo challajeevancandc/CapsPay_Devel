@@ -21,7 +21,7 @@ AS
               OR @P_Eor_Employee_Id IS NULL
             RETURN;
 
-          SELECT          Tcg.timecard_header_id AS Idtimecardheader,
+          SELECT          Tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -41,9 +41,9 @@ AS
                               work_period_a
                             ELSE
                               work_period_w
-                          END AS Workperiod,
-                          'Taxable Gross' AS Wagetype,
-                          SUM(Tcg.g_gross) AS Periodamount
+                          END AS workPeriod,
+                          'Taxable Gross' AS wageType,
+                          SUM(Tcg.g_gross) AS payAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                      AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -123,7 +123,7 @@ AS
             END,
             Tcg.timecard_header_id
           UNION ALL
-          SELECT          Tcg.timecard_header_id AS Idtimecardheader,
+          SELECT          Tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -143,9 +143,9 @@ AS
                               work_period_a
                             ELSE
                               work_period_w
-                          END AS Workperiod,
-                          'Gross' AS Wagetype,
-                          SUM(tcg.g_gross) AS Periodamount
+                          END AS workPeriod,
+                          'Gross' AS wageType,
+                          SUM(tcg.g_gross) AS payAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                      AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -223,7 +223,7 @@ AS
             END,
             Tcg.timecard_header_id
           UNION ALL
-          SELECT          Tcg.timecard_header_id AS Idtimecardheader,
+          SELECT          Tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -243,9 +243,9 @@ AS
                               work_period_a
                             ELSE
                               work_period_w
-                          END AS Workperiod,
-                          'Gross 1X' AS Wagetype,
-                          SUM(tcg.g_gross) AS Periodamount
+                          END AS workPeriod,
+                          'Gross 1X' AS wageType,
+                          SUM(tcg.g_gross) AS payAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                      AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -326,7 +326,7 @@ AS
             END,
             Tcg.timecard_header_id
           UNION ALL
-          SELECT          Tcg.timecard_header_id AS Idtimecardheader,
+          SELECT          Tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -346,9 +346,9 @@ AS
                               work_period_a
                             ELSE
                               work_period_w
-                          END AS Workperiod,
-                          'Hours' AS Wagetype,
-                          SUM(actual_work_hours) AS Periodamount
+                          END AS workPeriod,
+                          'Hours' AS wageType,
+                          SUM(actual_work_hours) AS payAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                      AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -426,7 +426,7 @@ AS
             END,
             Tcg.timecard_header_id
           UNION ALL
-          SELECT          Tcg.timecard_header_id AS Idtimecardheader,
+          SELECT          Tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -446,9 +446,9 @@ AS
                               work_period_a
                             ELSE
                               work_period_w
-                          END AS Workperiod,
-                          'Hours 1X' AS Wagetype,
-                          SUM(actual_work_hours) AS Periodamount
+                          END AS workPeriod,
+                          'Hours 1X' AS wageType,
+                          SUM(actual_work_hours) AS payAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                      AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -529,7 +529,7 @@ AS
             END,
             Tcg.timecard_header_id
           UNION ALL
-          SELECT          Tcg.timecard_header_id AS Idtimecardheader,
+          SELECT          Tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -549,14 +549,14 @@ AS
                               work_period_a
                             ELSE
                               work_period_w
-                          END AS Workperiod,
-                          'Pensionable Gross' AS Wagetype,
+                          END AS workPeriod,
+                          'Pensionable Gross' AS wageType,
                           SUM(CASE
                                 WHEN Tcg.is_pensionable = 1 THEN
                                   Tcg.g_gross
                                 ELSE
                                   0
-                              END) AS Periodamount
+                              END) AS payAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                      AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -635,7 +635,7 @@ AS
             END,
             Tcg.timecard_header_id
           UNION ALL
-          SELECT          Tcg.timecard_header_id AS Idtimecardheader,
+          SELECT          Tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -655,15 +655,15 @@ AS
                               work_period_a
                             ELSE
                               work_period_w
-                          END AS Workperiod,
-                          'Scale Gross' AS Wagetype,
-                          --  SUM(tcg.hourly_scale_rate * tcg.pay_units * tcg.scale) AS periodAmount
+                          END AS workPeriod,
+                          'Scale Gross' AS wageType,
+                          --  SUM(tcg.hourly_scale_rate * tcg.pay_units * tcg.scale) AS payAmount
                           CASE
                             WHEN COALESCE(SUM(Tcg.hourly_scale_rate), 0.00) > 0 THEN
                               SUM(CONVERT(DECIMAL(18, 2), ROUND(COALESCE(Tcg.hourly_scale_rate, 0.00) * Tcg.g_hours * Tcg.scale, 2)))
                             ELSE
                               SUM(CONVERT(DECIMAL(18, 2), ROUND(COALESCE(Tcg.benefit_hourly_scale_rate, 0.00) * Tcg.g_hours * Tcg.scale, 2)))
-                          END AS Periodamount
+                          END AS payAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                      AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -745,7 +745,7 @@ AS
             END,
             Tcg.timecard_header_id
           UNION ALL
-          SELECT          Tcg.timecard_header_id AS Idtimecardheader,
+          SELECT          Tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -765,9 +765,9 @@ AS
                               work_period_a
                             ELSE
                               work_period_w
-                          END AS Workperiod,
-                          'Vac' AS Wagetype,
-                          SUM(tcg.g_gross) AS Periodamount
+                          END AS workPeriod,
+                          'Vac' AS wageType,
+                          SUM(tcg.g_gross) AS payAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                      AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -847,7 +847,7 @@ AS
             END,
             Tcg.timecard_header_id
           UNION ALL
-          SELECT          Tcg.timecard_header_id AS Idtimecardheader,
+          SELECT          Tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -867,9 +867,9 @@ AS
                               work_period_a
                             ELSE
                               work_period_w
-                          END AS Workperiod,
-                          'Hol' AS Wagetype,
-                          SUM(tcg.g_gross) AS Periodamount
+                          END AS workPeriod,
+                          'Hol' AS wageType,
+                          SUM(tcg.g_gross) AS payAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                      AND Ps.eor_employee_id = @P_Eor_Employee_Id
@@ -949,7 +949,7 @@ AS
             END,
             Tcg.timecard_header_id
           UNION ALL
-          SELECT          Tcg.timecard_header_id AS Idtimecardheader,
+          SELECT          Tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -969,9 +969,9 @@ AS
                               work_period_a
                             ELSE
                               work_period_w
-                          END AS Workperiod,
-                          'Days' AS Wagetype,
-                          COUNT(DISTINCT Tcg.timecard_day_id) AS Periodamount
+                          END AS workPeriod,
+                          'Days' AS wageType,
+                          COUNT(DISTINCT Tcg.timecard_day_id) AS payAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                      AND Ps.eor_employee_id = @P_Eor_Employee_Id
