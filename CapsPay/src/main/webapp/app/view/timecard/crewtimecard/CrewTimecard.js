@@ -134,6 +134,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														labelSeparator : ""
 													},
 													items : [
+													         //hidden field for employee
+													         {
+													        	 xtype : 'hiddenfield',
+													        	 name : 'projectEmployeeId'
+													         },
+													         {
+													        	 xtype : 'hiddenfield',
+													        	 name : 'employeeId'
+													         },
+													         {
+													        	 xtype : 'hiddenfield',
+													        	 name : 'contractId'
+													         },
+													         // end of employee
 															{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
@@ -181,7 +195,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																labelClsExtra : 'timecardCls',
 																reference : 'addressField'
 															},
-															,
 															{
 																xtype : 'displayfield',
 																fieldLabel : 'Corporation Name',
@@ -189,7 +202,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																labelClsExtra : 'timecardCls',
 																// hidden : true,
 																reference : 'corporationNameField'
-															} ]
+															}
+															]
 												}, {
 													xtype : 'fieldcontainer',
 													//margin : '5 5 5 5',
@@ -951,7 +965,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											{
 												xtype : 'checkcolumn',
 												text : 'On Production',
-												dataIndex : 'isOnProd',
+												dataIndex : 'isProduction',
 												reference : 'onProductionColumn',
 												flex : 1,
 												align : 'center',

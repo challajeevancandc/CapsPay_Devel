@@ -183,7 +183,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		},*/
 		type : 'int'
 	}, {
-		name : 'isOnProd',
+		name : 'isProduction',
 /*		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
 		},*/
