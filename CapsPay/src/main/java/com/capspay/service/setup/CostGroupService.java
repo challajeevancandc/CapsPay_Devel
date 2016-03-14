@@ -9,7 +9,7 @@ public interface CostGroupService {
 
 	List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
 
-	Integer getTotalCostGroup(Integer eorId) throws Exception;
+	Integer getTotalCostGroup(Integer eorId, String filter) throws Exception;
 
 	CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto) throws Exception;
 

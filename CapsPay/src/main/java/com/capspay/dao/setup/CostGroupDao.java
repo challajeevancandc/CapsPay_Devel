@@ -8,9 +8,9 @@ import com.capspay.model.setup.CostGroup;
 
 public interface CostGroupDao {
 
-	List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize,  String sortParams, String filter);
+	List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize,  String sortParams, String filterParams);
 
-	Integer getTotalCostGroup(Integer eorId);
+	Integer getTotalCostGroup(Integer eorId, String filterParams);
 
 	CostGroup saveOrUpdateCostGroup(CostGroup costGroup);
 

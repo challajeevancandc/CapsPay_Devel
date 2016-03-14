@@ -18,6 +18,8 @@ import com.capspay.model.setup.CostGroup;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.CostGroupService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.Filter;
+import com.capspay.utils.JsonUtil;
 
 /**
  * 
@@ -58,25 +60,49 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 					sortParams.append("t1.cost_group");
 				}
 			}
-//			StringBuilder filterParams = getFilterParams(filterParam);
-			return costGroupDao.getCostGroupList(eorId, page, startIndex, pageSize, sortParams.toString(), filter);
+			StringBuilder filterParams = getFilterParams(filter);
+			return costGroupDao.getCostGroupList(eorId, page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-
+	
 	@Override
-	public Integer getTotalCostGroup(Integer eorId) throws Exception {
+	public Integer getTotalCostGroup(Integer eorId, String filter) throws Exception {
 		logger.info("CostGroupServiceImpl -> getTotalCostGroup");
 		try {
-			return costGroupDao.getTotalCostGroup(eorId);
+			StringBuilder filterParams = getFilterParams(filter);
+			return costGroupDao.getTotalCostGroup(eorId, filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
 
+	private StringBuilder getFilterParams(String filterParam) {
+		StringBuilder filterParams = new StringBuilder();
+		
+		if (filterParam != null && !filterParam.isEmpty()) {
+			
+			List<Filter> filterList  = JsonUtil.getJsonFilterObject(filterParam);
+			
+			for (Filter filter : filterList) {
+				if ("costGroup".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.cost_group LIKE '%" + filter.getValue() + "%'");	
+				} else if ("description".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.description LIKE '%" + filter.getValue() + "%'");	
+				} else if ("accountType".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.acct_type LIKE '%" + filter.getValue() + "%'");	
+				}
+			}
+		} else {
+			filterParams.append(" AND 1 = 1 ");	
+		}
+		
+		return filterParams;
+	}
+	
 	@Override
 	public CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto) throws Exception {
 		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");

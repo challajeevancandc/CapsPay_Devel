@@ -37,18 +37,22 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize,  String sortParams, String filter) {
+	public List<CostGroupDto> getCostGroupList(Integer eorId, Integer page, Integer startIndex, Integer pageSize,  String sortParams, String filterParams) {
 		logger.info("CostGroupDaoImpl -> getCostGroupList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("startIndex", startIndex);
 		params.put("sortParams", sortParams);
+		params.put("filterParams", filterParams);
 		return sessionTemplate.selectList("costGroupSqlMap.getCostGroupList", params);
 	}
 
-	public Integer getTotalCostGroup(Integer eorId) {
+	public Integer getTotalCostGroup(Integer eorId, String filterParams) {
 		logger.info("CostGroupDaoImpl -> getTotalCostGroup");
-		return sessionTemplate.selectOne("costGroupSqlMap.getTotalCostGroup", eorId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("filterParams", filterParams);
+		return sessionTemplate.selectOne("costGroupSqlMap.getTotalCostGroup", params);
 	}
 
 	@Override
