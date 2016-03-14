@@ -9,336 +9,173 @@ public class TimecardDayDto implements Serializable {
 	private static final long serialVersionUID = -4256072107266949569L;
 
 	private Long timecardDayId;
-
 	private Long timecardHeaderId;
-
 	private Integer contractId;
-
 	private Integer gridIndex;
-
 	private Integer locationId;
-	
 	private String locationCode;
-
 	private Integer projectLocationId;
-
 	private Integer clientProductionJobNumberId;
-
 	private Integer occupationId;
-
 	private Integer contractUnionScheduleOccupationId;
-	
 	private String jobTitle;
-
 	private String gridDate;
-
 	private String startOfWeek;
-
 	private Integer gridDayOfWeek;
-
 	private Integer gridConsecutiveDay;
-
 	private Integer gridDayNumber;
-
 	private String workStatus;
-
 	private String workStatusDescription;
-
 	private String workZone;
-
 	private String workZoneDescription;
-
 	private BigDecimal payRate;
-
 	private BigDecimal scaleOtRate;
-
 	private BigDecimal hourlyPayRate;
-
 	private BigDecimal hourlyScaleRate;
-
 	private BigDecimal hourlyOtRate;
-
 	private BigDecimal otPremiumBasedOn;
-
 	private BigDecimal guaranteeHours;
-
 	private Integer isWaiveMp1;
-
 	private Integer isWaiveMp2;
-
 	private Integer isWaiveNp;
-
 	private Integer isWaive150;
-
 	private Integer isApplyGracePeriod1;
-
 	private Integer isApplyGracePeriod2;
-
 	private Integer isApplyWrapPeriod;
-
 	private Integer isAutoApplyWrapGrace;
-
 	private Integer isWork;
-
 	private Integer isProduction;
-
 	private Integer isIdle;
-	
 	private Integer isStuntAdjustment;
-
 	private Integer isHoliday;
-
 	private Integer isTravel;
-
 	private Integer isWorkZone;
-
 	private Integer isTravelToLeave;
-
 	private Integer isTravelToArrive;
-
 	private Integer isUnPaidTravelHoursTo;
-
 	private BigDecimal sagMakeUpWardToIn;
-
 	private BigDecimal sagMakeUpWardToOut;
-
 	private BigDecimal sagMakeUpWardFromIn;
-
 	private BigDecimal sagMakeUpWardFromOut;
-
 	private BigDecimal timeIn;
-
 	private Integer isNdb;
-
 	private Integer isHalfDay;
-
 	private BigDecimal ndbTimeIn;
-
 	private BigDecimal ndbTimeOut;
-
 	private BigDecimal meal1TimeOut;
-
 	private BigDecimal meal1TimeIn;
-
 	private Integer isWalkingMeal1;
-
 	private BigDecimal meal2TimeOut;
-
 	private BigDecimal meal2TimeIn;
-
 	private Integer isWalkingMeal2;
-
 	private BigDecimal timeSetDismissal;
-
 	private BigDecimal timeOut;
-
 	private BigDecimal travelHours;
-
 	private BigDecimal unPaidTravelHoursFrom;
-
 	private BigDecimal unPaidTravelHoursTo;
-
 	private BigDecimal travelFromLeave;
-
 	private BigDecimal travelFromArrive;
-
 	private BigDecimal travelToLeave;
-
 	private BigDecimal travelToArrive;
-
 	private BigDecimal sagWardrobe;
-
 	private BigDecimal sagStuntAdjustment;
-
 	private BigDecimal sagSmokePay;
-
 	private BigDecimal sagWetPay;
-
 	private BigDecimal sagNudePay;
-
 	private BigDecimal rvHours;
-
 	private BigDecimal rvHoursOverride;
-
 	private Integer isWet;
-
 	private Integer isSmoke;
-
 	private Integer isDust;
-
 	private Integer isSnow;
-
 	private Integer isWig;
-
 	private Integer isMakeup;
-
 	private Integer isAdditionalSpot;
-
 	private Integer isPhotoDouble;
-
 	private Integer isIntegration;
-
 	private Integer isForeignUse;
-
 	private BigDecimal bump;
-
 	private BigDecimal prodFee;
-
 	private BigDecimal prodFeeCap;
-
 	private BigDecimal distantProdFee;
-
 	private BigDecimal distantProdFeeCap;
-
 	private String prodFeeUnits;
-
 	private BigDecimal allowance;
-
 	private BigDecimal otherAdjustment;
-
 	private Integer stuntAdjustment;
-
 	private Integer isDayEndedInGold;
-
 	private BigDecimal pensionHours;
-
 	private BigDecimal actualUnPaidTravelHours;
-
 	private Integer isCalcProdFee;
-
 	private BigDecimal unWorkedPaidHours;
-
 	private Integer isWorkTotalIncludeTravel;
-
 	private BigDecimal venueHighHours;
-
 	private BigDecimal venueHighMaintenance;
-
 	private BigDecimal venueConstructHours;
-
 	private BigDecimal venueConstructMaintenance;
-
 	private BigDecimal venueRiggingHours;
-
 	private BigDecimal venueRiggingMaintenance;
-
 	private BigDecimal venueLoading100;
-
 	private BigDecimal venueLoading150;
-
 	private BigDecimal venueLoading200;
-
 	private Integer isTruckLoadingBump;
-
 	private BigDecimal job100;
-
 	private BigDecimal job150;
-
 	private BigDecimal job200;
-
 	private BigDecimal punchTimeIn;
-
 	private BigDecimal punchTimeMeal1Out;
-
 	private BigDecimal punchTimeMeal1In;
-
 	private BigDecimal punchTimeOut;
-
 	private Integer isVenueMealPaid;
-
 	private BigDecimal venueBaseMaintenance100;
-
 	private BigDecimal venueBaseMaintenance150;
-
 	private BigDecimal venueBaseMaintenance200;
-
 	private BigDecimal worked1xHours;
-
 	private BigDecimal workedAllHours;
-
 	private BigDecimal paid1xHours;
-
 	private BigDecimal paidAllHours;
-
 	private Integer isHourcardDay;
-
 	private Integer deleted;
-
 	private Integer updateCount;
-
 	private Date updatedOn;
-
 	private Integer updatedBy;
-
 	private String sickOrVacation;
-
 	private BigDecimal sickOrVacationHours;
-
 	private Integer otRuleId;
-
 	private Integer mPRuleId;
-
 	private Integer cdRuleId;
-
 	private Integer codRuleId;
-
 	private Integer rvRuleId;
-
 	private Integer npRuleId;
-
 	private String tk1Value;
-
 	private String tk2Value;
-
 	private String tk3Value;
-
 	private String tk4Value;
-
 	private String tk5Value;
-
 	private String tk6Value;
-
 	private String tk7Value;
-
 	private String tk8Value;
-
 	private String tk9Value;
-
 	private String tk10Value;
-
 	private String workStartDate;
-
 	private String workEndDate;
-
 	private String unionId;
-
 	private String rateUnits;
-
 	private BigDecimal scaleRate;
-
 	private Integer unionLocalId;
-
 	private Integer isCalcError;
+
 	// Only for HTG Calculation
 
 	private BigDecimal mpAmount;
-
 	private BigDecimal npAmount;
-
 	private BigDecimal np1xAmount;
-
 	private Integer isContractUnionHoliday;
-
 	private String holidayName;
-
 	private String otRuleName;
-	
 	private String npRuleName;
-	
 	private String mpRuleName;
-	
 	private String codRuleName;
-	
 	private String cdRuleName;
 
 	public Long getTimecardDayId() {
