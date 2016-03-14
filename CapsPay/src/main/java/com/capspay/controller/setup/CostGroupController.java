@@ -39,7 +39,7 @@ public class CostGroupController extends ErrorHandlingController {
 		logger.info("CostGroupController -> getCostGroupList");
 		try {
 			List<CostGroupDto> costGroupDtos = costGroupService.getCostGroupList(eorId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
-			Integer totalRecords = costGroupService.getTotalCostGroup(eorId);
+			Integer totalRecords = costGroupService.getTotalCostGroup(eorId, filter);
 			ResponseList<List<CostGroupDto>> response = new ResponseList<List<CostGroupDto>>(costGroupDtos, totalRecords, true);
 			return response;
 

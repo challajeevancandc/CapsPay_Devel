@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupModel', {
 			remoteSort : true,
 			pageSize : 100,
 			startIndex : 0,
-			remoteFilter : false,
+			remoteFilter : true,
 			sorters : [ {
 				property : 'description',
 				direction : 'asc'
