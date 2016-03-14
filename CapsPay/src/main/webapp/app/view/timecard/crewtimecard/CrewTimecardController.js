@@ -3266,7 +3266,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							timecardDay.isApplyGracePeriod2 = (timecardDay.isApplyGracePeriod2 ? 1 : 0); 
 							timecardDay.isApplyWrapPeriod = (timecardDay.isApplyWrapPeriod ? 1 : 0); 
 							timecardDay.isAutoApplyWrapGrace = (timecardDay.isAutoApplyWrapGrace ? 1 : 0); 
-							timecardDay.isDust = (timecardDay.isDust ? 1 : 0); 
+							//timecardDay.isDust = (timecardDay.isDust ? 1 : 0); 
 							timecardDay.isHalfDay = (timecardDay.isHalfDay ? 1 : 0); 
 							timecardDay.isHoliday = (timecardDay.isHoliday ? 1 : 0); 
 							timecardDay.isIdle = (timecardDay.isIdle ? 1 : 0); 
@@ -3281,12 +3281,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							timecardDay.isTravelToLeave = (timecardDay.isTravelToLeave ? 1 : 0); 
 							timecardDay.isUnPaidTravelHoursTo = (timecardDay.isUnPaidTravelHoursTo ? 1 : 0); 
 							timecardDay.isVenueMealPaid = (timecardDay.isVenueMealPaid ? 1 : 0); 
-							timecardDay.isWaive150 = (timecardDay.isWaive150 ? 1 : 0); 
+							/*timecardDay.isWaive150 = (timecardDay.isWaive150 ? 1 : 0); 
 							timecardDay.isWaiveMp1 = (timecardDay.isWaiveMp1 ? 1 : 0); 
 							timecardDay.isWaiveMp2 = (timecardDay.isWaiveMp2 ? 1 : 0); 
-							timecardDay.isWaiveNp = (timecardDay.isWaiveNp ? 1 : 0); 
-							timecardDay.isWet = (timecardDay.isWet ? 1 : 0); 
-							timecardDay.isWig = (timecardDay.isWig ? 1 : 0); 
+							timecardDay.isWaiveNp = (timecardDay.isWaiveNp ? 1 : 0); */
+							//timecardDay.isWet = (timecardDay.isWet ? 1 : 0); 
+							//timecardDay.isWig = (timecardDay.isWig ? 1 : 0); 
 							timecardDay.isWork = (timecardDay.isWork ? 1 : 0); 
 							timecardDay.isWorkZone = (timecardDay.isWorkZone ? 1 : 0); 
 							timecardDayList.push(timecardDay);
