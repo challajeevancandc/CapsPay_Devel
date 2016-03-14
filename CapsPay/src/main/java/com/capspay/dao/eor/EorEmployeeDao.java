@@ -119,5 +119,11 @@ public interface EorEmployeeDao {
 	
 	Boolean hasTimeCardForEorEmployeeId(Integer eorEmployeeId);
 	
+	Integer checkEorEmployeeData(Integer eorEmployeeId);
+	
 	Boolean deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser);
+	
+	void setClientEmployee(Integer eorEmployeeId);
+	
+	void deleteEorEmployee(Integer eorEmployeeId, Integer updateUser);
 }

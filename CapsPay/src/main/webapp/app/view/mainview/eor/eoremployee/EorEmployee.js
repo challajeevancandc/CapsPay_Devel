@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 	items : [ {
 		region : 'north',
 		xtype : 'form',
+		reference : 'eorEmployeeHeaderForm',
 		layout : 'column',
 		fieldDefaults : {
 			labelSeparator : ''
@@ -197,7 +198,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				}
 			}, {
 				text : 'Delete',
-//				handler : 'onEorEmployeeDeleteBtnClick',
+				handler : 'onEorEmployeeDeleteBtnClick',
 				iconCls : 'delete-icon',
 				reference : 'tbDeleteBtn'
 			} ]

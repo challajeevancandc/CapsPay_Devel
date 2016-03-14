@@ -424,6 +424,14 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
+	public Integer checkEorEmployeeData(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> checkEorEmployeeData");
+		Integer count;
+		count = (Integer) sessionTemplate.selectOne("eorEmployeeSqlMap.checkEorEmployeeData", eorEmployeeId);
+		return count;
+	}
+	
+	@Override
 	public Boolean deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser) {
 		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeData");
 		Boolean deleted = null;
@@ -433,6 +441,21 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("updateUser", updateUser);		
 		deleted = (Integer) sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeeData", params) == 0 ? false : true;
 		return deleted;
+	}
+	
+	@Override
+	public void setClientEmployee(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> setClientEmployee");
+		sessionTemplate.update("eorEmployeeSqlMap.setClientEmployee", eorEmployeeId);
+	}
+	
+	@Override
+	public void deleteEorEmployee(Integer eorEmployeeId, Integer updateUser) {
+		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeData");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployee", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

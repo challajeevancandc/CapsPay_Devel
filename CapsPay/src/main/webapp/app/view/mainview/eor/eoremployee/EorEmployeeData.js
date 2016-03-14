@@ -59,6 +59,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 									        {
 									        	xtype : 'textfield',
 									        	hidden : true,
+									        	reference : 'eorEmployeeMasterId',
 									        	name : 'eorEmployeeMasterId'
 									        },
 									        {
