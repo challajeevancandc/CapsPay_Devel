@@ -1957,7 +1957,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								me.lookupReference('trackingKeysButton').enable();
 							}
 							
-							 //If any Holidays found in Grid, then un-hide columns
+							/* //If any Holidays found in Grid, then un-hide columns
 							if(timecardHeaderRecord.get('isHolidayFound') == 1) {
 								if(me.lookupReference('holidayColumn').isHidden()) {
 									me.lookupReference('holidayColumn').setHidden(false);
@@ -1966,7 +1966,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								if(!me.lookupReference('holidayColumn').isHidden()) {
 									me.lookupReference('holidayColumn').setHidden(true);
 								}
-							}
+							}*/
 							
 							 //Never show Work Status for Venues
 							if(Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
