@@ -139,7 +139,7 @@ AS
       END
 
 
-    SET @Totsql =CONCAT('Insert Into #tmp_results Select * From #tmp_pre_results ', ' ' );
+    SET @Totsql =CONCAT('Insert Into #tmp_results Select * From #tmp_pre_results ', ' ' )+@Sql_Order_By;
 
     PRINT @Totsql
 
