@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -135,7 +136,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return this.submitReportService.buildReport(parameterMap);
 	}
 
-	@RequestMapping(value = "/submitReportController/displayReport", method = RequestMethod.GET)
+	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displayReport(int auditReportId, int userId, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> displayReport");

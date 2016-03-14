@@ -176,7 +176,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															margin : '0 0 0 10',
 															valueField : 'sourceReportValue',
 															displayField : 'sourceDisplayValue',
-															name : name + 'From',
+															name : name + '_from',
 															queryMode : 'local',
 															multiSelect : true,
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -197,7 +197,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															selectOnFocus : true,
 															margin : '0 0 0 20',
 															valueField : 'sourceReportValue',
-															name: name + 'To',
+															name: name + '_to',
 															displayField : 'sourceDisplayValue',
 															queryMode : 'local',
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -335,7 +335,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															xtype : 'datefield',
 															margin : '0 0 0 10',
 															maxWidth : 100,
-															name : name + 'From',
+															name : name + '_from',
 															format : 'm/d/Y',
 															value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -355,7 +355,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															margin : '0 0 0 20',
 															maxWidth : 100,
 															format : 'm/d/Y',
-															name : name + 'To',
+															name : name + '_to',
 															value : defaultValues.toDate == null ? new Date(): new Date(defaultValues.toDate),
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															reference : 'toDate'+ i
@@ -557,7 +557,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														items : [ {
 															xtype : 'textfield',
 															margin : '0 0 0 10',
-															name : name + 'From',
+															name : name + '_from',
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															value : defaultValues.from == null ? ''	: defaultValues.from,
 															reference : 'searchFrom'+ i
@@ -575,7 +575,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														items : [ {
 															xtype : 'textfield',
 															margin : '0 0 0 20',
-															name : name + 'To',
+															name : name + '_to',
 															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															value : defaultValues.to == null ? '' : defaultValues.to,
 															reference : 'searchTo' + i
@@ -618,6 +618,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					},
 					onSubmitBtnClick : function() {
 						var me = this;
+						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 						var reportcmb = this.lookupReference('cmbReportList').getSelection();
 						var currentForm = me.lookupReference('submitReportForm').getValues();
 						delete currentForm.undefined;
@@ -625,8 +626,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						currentForm.isCrystal = reportcmb.get('isCrystal');
 						currentForm.pdfOnly = reportcmb.get('isExportPdf');
 						currentForm.userViewable = 1;
-						currentForm.userId = Helper.getLoginUserId();
+						currentForm.pUserId = Helper.getLoginUserId();
 						currentForm.userName = Helper.getLoginData().lastName;
+						currentForm.peor = eorId;
 						currentForm.reportSubmitType = 'UserSubmitted';
 						currentForm.exportDirectory = '/var/export_dir';
 					
