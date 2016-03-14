@@ -606,12 +606,14 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			}
 			//initialize day info
 			timecardHeaderDto = initDayInfo(timecardHeaderDto);
-			//update holidays
-			timecardHeaderDto = updateHolidays(timecardHeaderDto);
+			/*//update holidays
+			timecardHeaderDto = updateHolidays(timecardHeaderDto);*/
 			
 			//Get timecard day list
 			//timecardHeaderDto.setTimecardDayList(crewTimecardDao.getCrewTimecardDayList(timecardHeaderId));
 			timecardHeaderDto.setTimecardDayList(getTimecardDayList(timecardHeaderId, timecardHeaderDto));
+			//update holidays
+			timecardHeaderDto = updateHolidays(timecardHeaderDto);
 			//Get grid buttons and columns information
 			timecardHeaderDto = getGridButtonsInformation(timecardHeaderDto);
 			return timecardHeaderDto;
