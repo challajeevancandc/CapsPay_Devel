@@ -20,7 +20,7 @@ AS
               OR @P_Eor_Employee_Id IS NULL
             RETURN;
 
-          SELECT          tcg.timecard_header_id AS idTimecardHeader,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -42,7 +42,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Taxable Gross' AS wageType,
-                          SUM(tcg.G_Gross) AS periodAmount
+                          SUM(tcg.G_Gross) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
                                                          AND tcd.is_deleted = 0
@@ -121,7 +121,7 @@ AS
             END,
             tcg.timecard_header_id
           UNION ALL
-          SELECT          tcg.timecard_header_id AS idTimecardHeader,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -143,7 +143,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Gross' AS wageType,
-                          SUM(tcg.G_Gross) AS periodAmount
+                          SUM(tcg.G_Gross) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
                                                          AND tcd.is_deleted = 0
@@ -221,7 +221,7 @@ AS
             END,
             tcg.timecard_header_id
           UNION ALL
-          SELECT          tcg.timecard_header_id AS idTimecardHeader,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -243,7 +243,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Gross 1X' AS wageType,
-                          SUM(tcg.G_Gross) AS periodAmount
+                          SUM(tcg.G_Gross) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
                                                          AND tcd.is_deleted = 0
@@ -322,7 +322,7 @@ AS
             END,
             tcg.timecard_header_id
           UNION ALL
-          SELECT          tcg.timecard_header_id AS idTimecardHeader,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -344,7 +344,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Hours' AS wageType,
-                          SUM(tcg.Actual_Work_Hours) AS periodAmount
+                          SUM(tcg.Actual_Work_Hours) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
                                                          AND tcd.is_deleted = 0
@@ -422,7 +422,7 @@ AS
             END,
             tcg.timecard_header_id
           UNION ALL
-          SELECT          tcg.timecard_header_id AS idTimecardHeader,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -444,7 +444,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Hours 1X' AS wageType,
-                          SUM(tcg.Actual_Work_Hours) AS periodAmount
+                          SUM(tcg.Actual_Work_Hours) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
                                                          AND tcd.is_deleted = 0
@@ -523,7 +523,7 @@ AS
             END,
             tcg.timecard_header_id
           UNION ALL
-          SELECT          tcg.timecard_header_id AS idTimecardHeader,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -546,16 +546,16 @@ AS
                           END AS workPeriod,
                           'Pensionable Gross' AS wageType,
                           --Ticket --2224 - PS 12/13/2013 
-                          ----  SUM(round(tcg.pension_hours * tcg.hourly_pay_rate * tcg.scale, 2)) AS periodAmount
+                          ----  SUM(round(tcg.pension_hours * tcg.hourly_pay_rate * tcg.scale, 2)) AS payAmount
                           ----  SUM(CASE WHEN substring(tcg.pay_type_code, 1, 3) != 'FR-' THEN round(tcg.pension_hours * tcg.hourly_pay_rate * tcg.scale, 2) 
                           ----       ELSE tcg.pay_amount * tcg.is_fringeable
-                          ----       END) AS periodAmount
+                          ----       END) AS payAmount
                           SUM(CASE
                                 WHEN tcg.Is_Pensionable = 1 THEN
                                   tcg.G_Gross
                                 ELSE
                                   0
-                              END) AS periodAmount
+                              END) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
                                                          AND tcd.is_deleted = 0
@@ -633,7 +633,7 @@ AS
             END,
             tcg.timecard_header_id
           UNION ALL
-          SELECT          tcg.timecard_header_id AS idTimecardHeader,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -655,13 +655,13 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Scale Gross' AS wageType,
-                          --  SUM(tcg.hourly_scale_rate * tcg.pay_units * tcg.scale) AS periodAmount
+                          --  SUM(tcg.hourly_scale_rate * tcg.pay_units * tcg.scale) AS payAmount
                           CASE
                             WHEN COALESCE(MAX(tcg.hourly_scale_rate), 0.00) > 0 THEN
                               SUM(CONVERT(INT, ROUND(COALESCE(tcg.hourly_scale_rate, 0.00) * tcg.G_Hours * tcg.scale, 2)))
                             ELSE
                               SUM(CONVERT(INT, ROUND(COALESCE(tcg.benefit_hourly_scale_rate, 0.00) * tcg.G_Hours * tcg.scale, 2)))
-                          END AS periodAmount
+                          END AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
                                                          AND tcd.is_deleted = 0
@@ -739,7 +739,7 @@ AS
             END,
             tcg.timecard_header_id
           UNION ALL
-          SELECT          tcg.timecard_header_id AS idTimecardHeader,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -761,7 +761,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Vac' AS wageType,
-                          SUM(tcg.G_Gross) AS periodAmount
+                          SUM(tcg.G_Gross) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
                                                          AND tcd.is_deleted = 0
@@ -840,7 +840,7 @@ AS
             END,
             tcg.timecard_header_id
           UNION ALL
-          SELECT          tcg.timecard_header_id AS idTimecardHeader,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -862,7 +862,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Hol' AS wageType,
-                          SUM(tcg.G_Gross) AS periodAmount
+                          SUM(tcg.G_Gross) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
                                                          AND tcd.is_deleted = 0
@@ -941,7 +941,7 @@ AS
             END,
             tcg.timecard_header_id
           UNION ALL
-          SELECT          tcg.timecard_header_id AS idTimecardHeader,
+          SELECT          tcg.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -963,7 +963,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Days' AS wageType,
-                          COUNT(DISTINCT tcg.Timecard_Gross_Id) AS periodAmount
+                          COUNT(DISTINCT tcg.Timecard_Gross_Id) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
                                                          AND tcd.is_deleted = 0
