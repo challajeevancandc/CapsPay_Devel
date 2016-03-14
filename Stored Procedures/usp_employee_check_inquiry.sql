@@ -41,7 +41,7 @@ AS
                      pp.check_number,
                      pb.batch_type AS batch_type,
                      pb.batch_id AS batch_id,
-                     pb.invoice_id AS invoice_id
+                     inv.Invoice_Num AS invoice_id
           INTO       #tmp_pay_sheets
           FROM       Capspay.Ps_Pay_Sheet ps
           INNER JOIN Capspay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
@@ -54,6 +54,7 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                             AND pb.is_deleted = 0
+	     LEFT OUTER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id AND inv.Is_Deleted=0
           WHERE      (@P_Show_All_Ck_Dates = 1
                        OR @P_Ck_Date_From IS NULL
                        OR (ps.pay_date BETWEEN @P_Ck_Date_From AND @P_Ck_Date_To))
@@ -220,11 +221,11 @@ AS
                                                                                                                                                    pp.payment_type != 'D', 'Check', ''))
                                                                                )) AS checkType,
                           ' ' AS paymentType,
-                          ISNULL(pp.cleared_datetime, IIF(pt.payment_type='D',ps.pay_date,pp.cleared_datetime)) AS postDate,
+                          FORMAT(ISNULL(pp.cleared_datetime, IIF(pp.payment_type='D',ps.pay_date,pp.cleared_datetime)), 'yyyy-MM-dd') AS postDate,
                           zz.batch_id AS batchId,
                           ig.project_id AS projectId,
                           ig.client_id AS clientId,
-                          inv.invoice_num AS invoiceNumber,
+                          zz.Invoice_id AS invoiceNumber,
                           COALESCE(ps.ssn, '') AS payeeSSN,
                           COALESCE(ps.last_name, '') + ', '
                           + COALESCE(ps.first_name, '') AS payeeName,
@@ -241,9 +242,9 @@ AS
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                          AND ig.is_deleted = 0
                                                          AND ig.is_checks_printed = 1
-          INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                    AND inv.is_deleted = 0
-                                                    AND inv.invoice_id = zz.invoice_id
+          --INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+          --                                          AND inv.is_deleted = 0
+          --                                          AND inv.invoice_id = zz.invoice_id
           INNER JOIN      Capspay.Aa_Bank bank ON bank.bank_id = COALESCE(ig.bank_id, pp.bank_id)
                                                   AND bank.is_deleted = 0
           INNER JOIN      Pay_sheet_min_max_payment_type ps_mpt ON ps_mpt.pay_sheet_id = pp.pay_sheet_id
@@ -269,11 +270,11 @@ AS
                                                                                                                                      iif(pp.payment_type != 'D', 'Check', ''
                                                                                                                                      ))
                                                                  )),
-            iif(pp.payment_status = '', NULL, CONVERT(DATE, pp.cleared_datetime)),
+            ISNULL(pp.cleared_datetime, IIF(pp.payment_type='D',ps.pay_date,pp.cleared_datetime)),
             zz.batch_id,
             ig.project_id,
             ig.client_id,
-            inv.invoice_num,
+            zz.Invoice_id,
             COALESCE(ps.ssn, ''),
             COALESCE(ps.last_name, '') + ', '
             + COALESCE(ps.first_name, ''),
