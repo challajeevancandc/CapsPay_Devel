@@ -414,7 +414,8 @@
 		        pb.is_cfwt_exempt isCfwtExemptForBatch,
 		        tch.is_sick_time_accrual AS isSickTimeAccrual,
 		        proj.is_sick_time_accrual AS isSickTimeAccrualForProject,
-			   	sys.user_id AS userId
+			   	sys.user_id AS userId,
+			   	emp.eor_employee_id AS eorEmployeeId
 		FROM    CapsPay.tc_timecard_header tch WITH ( NOLOCK )
 		        INNER JOIN CapsPay.em_project_employee proj_emp WITH ( NOLOCK ) ON proj_emp.project_employee_id = tch.project_employee_id
 		        INNER JOIN CapsPay.em_employee cl_emp WITH ( NOLOCK ) ON proj_emp.employee_id = cl_emp.employee_id
@@ -489,8 +490,8 @@
 			        tcd.ot_premium_based_on AS otPremiumBasedOn,
 			        ISNULL(tcg.hourly_ot_rate, tcd.hourly_ot_rate) AS hourlyOtRate,
 			        tcd.g_guarantee_hours AS guaranteeHours,
-			        tcd.g_is_waive_mp1 AS isWaiveMp1,
-			        tcd.g_is_waive_mp2 AS isWaiveMp2,
+<!-- 			        tcd.g_is_waive_mp1 AS isWaiveMp1, -->
+<!-- 			        tcd.g_is_waive_mp2 AS isWaiveMp2, -->
 			        tcd.g_is_apply_grace_period_1 AS isApplyGracePeriod1,
 			        tcd.g_is_apply_grace_period_2 AS isApplyGracePeriod2,
 			        tcd.g_is_apply_wrap_period AS isApplyWrapPeriod,

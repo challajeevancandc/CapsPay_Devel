@@ -893,7 +893,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						//set totals
 						me.setTotals(hourcardGrossStore);
 						me.modifiedRecords.push(hourcardGross);
-						me.setDefaultValues();
+						me.setDefaultValues(isUpdateClick);
 					},
 					
 					setTotals : function(hourcardGrossListStore) {
@@ -964,7 +964,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var me = this;
 						//me.isNew = false;
 						me.saveHourcardGross(true);
-						//me.setDefaultValues();
+						//me.setDefaultValues(true);
 					},
 					onDeleteBtnClick : function() {
 						var me = this;
@@ -988,7 +988,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							} else {
 								hourcardGrossStore.removeAt(recordIndex);
 							}
-							me.setDefaultValues();
+							me.setDefaultValues(false);
 							me.setTotals(hourcardGrossStore);
 						} else {
 							me.lookupReference('saveAsNewButton').enable();
@@ -1002,10 +1002,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onClearBtnClick : function() {
 						var me = this;
 						var sickTimeAccrualCheckBoxValue; 
-						var batchDefaultLocation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('locationId');
+//						var batchDefaultLocation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('locationId');
 						if (me.modifiedRecords == undefined || me.modifiedRecords == null && me.modifiedRecords.length <= 0) {
 							me.modifiedRecords = [];
 						}
+						var eorEmployeeId = me.lookupReference('txtEorEmployeeId').getValue();
 						/*if(!isModifiedRecordsExists) {
 							me.modifiedRecords = [];
 						}*/
@@ -1015,12 +1016,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							sickTimeAccrualCheckBoxValue = 0;
 						}
 								
-						me.setDefaultValues();
+						me.setDefaultValues(false);
 						me.lookupReference('hourcardForm').reset();
 						//me.lookupReference('workLocationCombo').setValue(batchDefaultLocation);
 						me.lookupReference('sickTimeAccrualCheckBox').setValue(sickTimeAccrualCheckBoxValue);
 					},
-					setDefaultValues : function() {
+					setDefaultValues : function(isUpdateClick) {
 						// write code here to populate the default values
 						var me = this;
 						//me.lookupReference('hourcardForm').reset();
@@ -1033,7 +1034,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							if(hourcardHeader.contractType == null) {
 								hourcardHeader.contractType = Helper.getCurrentProjectData().contractType;
 							}
-							me.loadDependentComboStore(hourcardHeader.getData().unionLocalId, hourcardHeader.getData().contractId, hourcardHeader.getData().contractUnionId, hourcardHeader.getData().contractUnionScheduleId, hourcardHeader.getData().contractUnionScheduleOccupationId, hourcardHeader.getData().locationId, hourcardHeader.getData().clientProductionJobNumberId, hourcardHeader.getData().workZoneId, hourcardHeader.getData().workStatus, hourcardHeader.getData().contractType, null);
+							if (!isUpdateClick) {
+								me.loadDependentComboStore(hourcardHeader.getData().unionLocalId, hourcardHeader.getData().contractId, hourcardHeader.getData().contractUnionId, hourcardHeader.getData().contractUnionScheduleId, hourcardHeader.getData().contractUnionScheduleOccupationId, hourcardHeader.getData().locationId, hourcardHeader.getData().clientProductionJobNumberId, hourcardHeader.getData().workZoneId, hourcardHeader.getData().workStatus, hourcardHeader.getData().contractType, null);
+							}
 						}
 						
 					},
@@ -1082,8 +1085,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						for(var i = 0 ; i < count; i++) {
 							var hourcardGross = me.modifiedRecords[i].getData();//me.lookupReference('hourcardGrid').getStore().getAt(i).getData();
 							delete hourcardGross['id'];
-							hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate, 'Y-m-d');
-							hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate, 'Y-m-d');
+							hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate + ' ', 'Y-m-d');
+							hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate + ' ', 'Y-m-d');
 							me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);
 							hourcardGrossList.push(hourcardGross);
 						}
@@ -1721,8 +1724,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
 							var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 							Ext.apply(hourcardGrossRecord.data, selectedRecord.getData());
-							hourcardGrossRecord.set('workStartDate',Ext.util.Format.date(hourcardGrossRecord.get('workStartDate'), 'm/d/Y'));
-							hourcardGrossRecord.set('workEndDate',Ext.util.Format.date(hourcardGrossRecord.get('workEndDate'), 'm/d/Y'));
+							hourcardGrossRecord.set('workStartDate',Ext.util.Format.date(hourcardGrossRecord.get('workStartDate') + ' ', 'm/d/Y'));
+							hourcardGrossRecord.set('workEndDate',Ext.util.Format.date(hourcardGrossRecord.get('workEndDate') + ' ', 'm/d/Y'));
 							hourcardGrossRecord.commit();
 							if(hourcardGrossRecord.get('contractType') == null) {
 								hourcardGrossRecord.set('contractType', Helper.getCurrentProjectData().contractType);

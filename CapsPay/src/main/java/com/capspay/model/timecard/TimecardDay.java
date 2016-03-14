@@ -73,11 +73,11 @@ public class TimecardDay implements Serializable {
 	@Column(name = "G_Guarantee_Hours")
 	private BigDecimal guaranteeHours;
 
-	@Column(name = "G_Is_Waive_Mp1")
+	/*@Column(name = "G_Is_Waive_Mp1")
 	private Integer isWaiveMp1;
 
 	@Column(name = "G_Is_Waive_Mp2")
-	private Integer isWaiveMp2;
+	private Integer isWaiveMp2;*/
 
 	@Column(name = "G_Is_Apply_Grace_Period_1")
 	private Integer isApplyGracePeriod1;
@@ -289,14 +289,14 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Is_Truck_Loading_Bump")
 	private Integer isTruckLoadingBump;
 
-	@Column(name = "Job_100")
+	/*@Column(name = "Job_100")
 	private BigDecimal job100;
 
 	@Column(name = "Job_150")
 	private BigDecimal job150;
 
 	@Column(name = "Job_200")
-	private BigDecimal job200;
+	private BigDecimal job200;*/
 
 	@Column(name = "G_Punch_Time_In")
 	private BigDecimal punchTimeIn;
@@ -558,7 +558,7 @@ public class TimecardDay implements Serializable {
 		this.guaranteeHours = guaranteeHours;
 	}
 
-	public Integer getIsWaiveMp1() {
+	/*public Integer getIsWaiveMp1() {
 		return isWaiveMp1;
 	}
 
@@ -572,7 +572,7 @@ public class TimecardDay implements Serializable {
 
 	public void setIsWaiveMp2(Integer isWaiveMp2) {
 		this.isWaiveMp2 = isWaiveMp2;
-	}
+	}*/
 
 	public Integer getIsApplyGracePeriod1() {
 		return isApplyGracePeriod1;
@@ -1135,7 +1135,7 @@ public class TimecardDay implements Serializable {
 		this.isTruckLoadingBump = isTruckLoadingBump;
 	}
 
-	public BigDecimal getJob100() {
+	/*public BigDecimal getJob100() {
 		return job100;
 	}
 
@@ -1157,7 +1157,7 @@ public class TimecardDay implements Serializable {
 
 	public void setJob200(BigDecimal job200) {
 		this.job200 = job200;
-	}
+	}*/
 
 	public BigDecimal getPunchTimeIn() {
 		return punchTimeIn;
