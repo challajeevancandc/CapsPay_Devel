@@ -257,6 +257,24 @@ Ext.define('CapsPay.util.Helper', {
 		return isOpen;
 	},
 	
+	showStatus : function(status) {
+		var rs = status;
+		if ((status != null) && (status != '')) {
+			if ("Completed" == status) {
+				rs = "Input Complete";
+			}
+			if ("Submitted" == status) {
+				rs = "Submitted to CAPS";
+			}
+			if ("Approved" == status) {
+				rs = "Review Complete";
+			}
+			if ("Sent" == status) {
+				rs = "Imported";
+			}
+		}
+		return rs;
+	},
 	/**
 	 * returns true if the app is running on a client-only server,
 	 * i.e. and external server

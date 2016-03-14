@@ -135,6 +135,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								cls : 'displayfieldCls',
 								reference : 'batchStatus',
 								name : 'batchStatus'
+							}, {
+								xtype : 'label',
+								text : '',
+								reference : 'txtNoteMessage',
+								labelWidth : 90,
+								margin : '0 0 0 10',
+								width : '35%',
+								maxWidth : 200
 							} ]
 						},
 						{

@@ -119,7 +119,10 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		}, {
 			text : 'Batch Status',
 			dataIndex : 'batchStatus',
-			minWidth : 100
+			minWidth : 100,
+			renderer: function(value){
+				return Helper.showStatus(value);
+			}
 		}, {
 			text : 'Work Start Date',
 			dataIndex : 'workStartDate',
@@ -334,7 +337,10 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			store : '{batchesList}'
 		},
 		flex : 1,
-		split : true
+		split : true,
+		listeners : {
+			itemdblclick : 'openTimeCardDetail'
+		}
 	}, {
 		xtype : 'project-batchesform',
 		url : 'batchController/saveOrUpdateBatch',

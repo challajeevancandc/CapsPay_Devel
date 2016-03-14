@@ -93,6 +93,9 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 		} ],
 		bind : {
 			store : '{noteWindowList}'
+		},
+		listeners : {
+			itemclick : 'onNoteGridSelection'
 		}
 	}, {
 		xtype : 'form',

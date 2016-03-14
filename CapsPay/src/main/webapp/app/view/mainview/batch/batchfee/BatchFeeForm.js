@@ -70,16 +70,11 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					margin : '0 0 0 10',
 					labelWidth : 50,
 					maxWidth : 150,
-					decimalPrecision : 6,
+					decimalPrecision : 4,
 					name : 'rate',
 					maxValue : 9999999,
 					maxLength : 16
-				}, {
-					xtype : 'customtextfield',
-					hidden : true,
-					margin : '0 0 0 10',
-					name : 'createDatetime'
-				}  ]
+				} ]
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Flat Fee for Batch',
