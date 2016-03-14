@@ -240,6 +240,14 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Work_End_Date")
 	private String workEndDate;
 	
+	@Column(name = "Pay_Rate")
+	private BigDecimal payRate;
+	
+	@Column(name = "Hourly_Pay_Rate")
+	private BigDecimal hourlyPayRate;
+	
+	@Column(name = "Hourly_Ot_Rate")
+	private BigDecimal hourlyOtRate;
 
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -823,6 +831,30 @@ public class TimecardGross implements Serializable {
 
 	public void setWorkEndDate(String workEndDate) {
 		this.workEndDate = workEndDate;
+	}
+
+	public BigDecimal getPayRate() {
+		return payRate;
+	}
+
+	public void setPayRate(BigDecimal payRate) {
+		this.payRate = payRate;
+	}
+
+	public BigDecimal getHourlyPayRate() {
+		return hourlyPayRate;
+	}
+
+	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
+		this.hourlyPayRate = hourlyPayRate;
+	}
+
+	public BigDecimal getHourlyOtRate() {
+		return hourlyOtRate;
+	}
+
+	public void setHourlyOtRate(BigDecimal hourlyOtRate) {
+		this.hourlyOtRate = hourlyOtRate;
 	}
 	
 }

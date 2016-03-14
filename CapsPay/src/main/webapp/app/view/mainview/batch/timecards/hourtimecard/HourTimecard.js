@@ -939,7 +939,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 																	val = value.toString();
 																return val;*/
 												if(value != null)
-												return Ext.util.Format.date(value, 'D m/d/Y');
+												return Ext.util.Format.date(value + ' ', 'D m/d/Y');
 											}
 										},
 										{
@@ -960,7 +960,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 																	val = value.toString();
 																return val;*/
 												if(value != null)
-													return Ext.util.Format.date(value, 'D m/d/Y');
+													return Ext.util.Format.date(value + ' ', 'D m/d/Y');
 											}
 										},
 										{
