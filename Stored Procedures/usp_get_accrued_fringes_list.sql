@@ -30,7 +30,7 @@ AS
                       proj.proj_name AS projectName,
                       frt.fringe_type AS fringeType,
                       frl.pay_type_code AS payTypeCode,
-                      '' AS batchId,
+                      null AS batchId,
                       SUM(tcf.fringe_amount) AS fringeAmount,
                       NULL AS totalCount,
                       '01-details' AS detailType
@@ -85,7 +85,7 @@ SELECT     cl.client_id AS clientId,
            proj.proj_name AS projectName,
            frt.fringe_type AS fringeType,
            frl.pay_type_code AS payTypeCode,
-           '' AS batchId,
+           tch.batch_id AS batchId,
            SUM(tcf.fringe_amount) AS fringeAmount,
            NULL AS totalCount,
            '01-details' AS detailType
