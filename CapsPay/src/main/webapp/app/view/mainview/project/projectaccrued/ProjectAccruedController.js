@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
     onPayoutBtnClick : function(btn) {
 		// write code for Copy TimeCards
 		var me = this;
-		if(!Helper.getBatchType().toUpperCase() == "Accr-Payout".toUpperCase()){
+		if(Helper.getBatchType().toUpperCase() != 'ACCR-PAYOUT'){;
 			Helper.showMessage('Error','You must select a new payout batch in the header.',null,Ext.MessageBox.ERROR);
 		}
 		else {
