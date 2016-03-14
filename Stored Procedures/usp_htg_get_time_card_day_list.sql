@@ -6,7 +6,7 @@ CREATE PROCEDURE [CapsPay].[usp_htg_get_time_card_day_list] @P_Tch_Id VARCHAR(25
 AS
   BEGIN
       SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
+      SET TRANSACTION Isolation Level READ Uncommitted; 
 
       BEGIN Try
           IF @P_Tch_Id = 0
