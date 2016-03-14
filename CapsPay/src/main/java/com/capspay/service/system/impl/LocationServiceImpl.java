@@ -81,7 +81,9 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 
 			if (avd.isGeoCoded()) {
 				locationDto.setAddress1(avd.getNormalizedAddress1());
-				locationDto.setCity(avd.getNormalizedCity());
+				if (locationDto.getCity().equals(ApplicationConstants.EMPTY_STRING)) {
+					locationDto.setCity(avd.getNormalizedCity());
+				}
 				locationDto.setState(avd.getNormalizedState());
 				locationDto.setZip(avd.getNormalizedZip());
 				locationDto.setGeocode(avd.getLocationCode());
