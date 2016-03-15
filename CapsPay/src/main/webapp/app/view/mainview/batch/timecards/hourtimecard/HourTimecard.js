@@ -652,6 +652,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														width : 205,
 														fieldLabel : 'Pay Amount',
 														name : 'payAmount',
+														disabled : true,
 														margin : '0 0 0 10',
 														reference : 'payAmountField',
 														listeners : {

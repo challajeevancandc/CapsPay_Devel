@@ -242,6 +242,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setRateUnit("H");
 				timecardHeaderDto.setPayFrequency("W");
 				timecardHeaderDto.setIsAllowPartialWorkWeek(0);
+				timecardHeaderDto.setIsNewCommercial(0);
+				timecardHeaderDto.setIsSickTimeAccrual(hourTimecardDto.getHourTimecardGrossList().get(0).getIsSickTimeAccrual());
+				timecardHeaderDto.setIsCfwtExempt(hourTimecardDto.getHourTimecardGrossList().get(0).getIsCwftExempt());
+				timecardHeaderDto.setIsFlagged(0);
 				BeanUtils.copyProperties(timecardHeaderDto, timecardHeader);
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
@@ -291,8 +295,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setUpdateDatetime(timecardHeader.getUpdateDatetime());
 							timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
 							timecardDay.setUnionId(hourTimecardGrossDto.getUnionId());
-//							timecardDay.setWorkStartDate(hourTimecardGrossDto.getWorkStartDate());
-//							timecardDay.setWorkEndDate(hourTimecardGrossDto.getWorkEndDate());
 							
 							// Additional Fields
 							timecardDay.setIsProduction(hourTimecardGross.getIsProduction());
@@ -300,6 +302,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setIsProduction(hourTimecardGross.getIsProduction());
 							timecardDay.setClientProductionJobNumberId(hourTimecardGross.getClientProductionJobNumberId());
 							timecardDay.setGridDayNumber(hourTimecardGrossDto.getDay());
+							timecardDay.setGridDayOfWeek(1);
 							
 							// Setting defaults - as these are required for CREW TC
 							timecardDay.setGuaranteeHours(decimalValue);
@@ -309,7 +312,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setIsWork(0);
 							timecardDay.setIsIdle(0);
 							timecardDay.setIsTravel(0);
-							timecardDay.setTravelFromLeave(decimalValue);
+							timecardDay.setTravelToLeave(decimalValue);
 							timecardDay.setSagMakeUpWardFromIn(decimalValue);
 							timecardDay.setSagMakeUpWardFromOut(decimalValue);
 							timecardDay.setTimeIn(decimalValue);
@@ -333,6 +336,22 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setSagWetPay(decimalValue);
 							timecardDay.setSagNudePay(decimalValue);
 							timecardDay.setTravelToArrive(decimalValue);
+							timecardDay.setUnPaidTravelHoursTo(decimalValue);
+							timecardDay.setUnPaidTravelHoursFrom(decimalValue);
+							timecardDay.setTimeSetDismissal(decimalValue);
+							timecardDay.setIsWet(0);
+							timecardDay.setIsSmoke(0);
+							timecardDay.setIsDust(0);
+							timecardDay.setIsSnow(0);
+							timecardDay.setIsWig(0);
+							timecardDay.setIsAdditionalSpot(0);
+							timecardDay.setIsPhotoDouble(0);
+							timecardDay.setIsIntegration(0);
+							timecardDay.setIsForeignUse(0);
+							timecardDay.setBump(decimalValue);
+							timecardDay.setAllowance(decimalValue);
+							
+							timecardDay.setIsHalfDay(0);
 							
 							//timecardDay.setDeleted(hourTimecardGross.getDeleted());
 							timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
