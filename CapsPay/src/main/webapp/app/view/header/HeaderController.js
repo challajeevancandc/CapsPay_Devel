@@ -407,6 +407,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
             				Helper.showMessage('Information', 'The client you entered does not exist.', null, Ext.MessageBox.INFO);
             				//if client is not there then load default client list
             				me.getClientList(eorId, '',  0);
+            			} else {
+            				if(me.lookupReference('headerClientCombo'))
+            				me.lookupReference('headerClientCombo').expand();
             			}
             		}
             		
@@ -738,7 +741,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							var projectComboStore =  me.getStore('projectComboList');
 							if (localStorage.getItem('projectId') != '0') {
 								//load specific project
-								projectComboStore.getProxy().setExtraParams({'clientId' : headerClientCombo.getValue(), 'projectId' : localStorage.getItem('projectId')});
+								projectComboStore.getProxy().setExtraParams({'clientId' : headerClientCombo.getValue()});
+								//projectComboStore.getProxy().setExtraParams({'clientId' : headerClientCombo.getValue(), 'projectId' : localStorage.getItem('projectId')});
 				            	projectComboStore.load(function(records,operation,success) {
 				            		if (success) {
 				            			if (projectComboStore.getCount() > 0) {
