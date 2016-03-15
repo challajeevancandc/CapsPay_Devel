@@ -51,6 +51,9 @@ public class BatchExpenseCostCodeServiceImpl extends ConcurrencyControllServiceU
 				batchExpenseCostCode = getEntityById(BatchExpenseCostCode.class, batchExpenseCostCodeDto.getBatchExpenseCostCodeId());
 				checkConcurrencyControl(batchExpenseCostCodeDto.getUpdateCount(), batchExpenseCostCode.getUpdateCount());
 			}
+			if (batchExpenseCostCodeDto.getHireLocationId() == null || batchExpenseCostCodeDto.getHireLocationId() == 0 ) {
+				batchExpenseCostCodeDto.setHireLocationId(null);
+			}
 			BeanUtils.copyProperties(batchExpenseCostCodeDto, batchExpenseCostCode);
 			if (batchExpenseCostCode.getBatchExpenseCostCodeId() == null || batchExpenseCostCode.getBatchExpenseCostCodeId() <= 0) {
 				batchExpenseCostCode.setBatchExpenseCostCodeId(null);
@@ -62,6 +65,7 @@ public class BatchExpenseCostCodeServiceImpl extends ConcurrencyControllServiceU
 			/*if (batchExpenseCostCode.getContractType() == null) {
 				batchExpenseCostCode.setContractType(ApplicationConstants.EMPTY_STRING);
 			}*/
+			
 			if (batchExpenseCostCode.getContractUnionScheduleId() == null || batchExpenseCostCode.getContractUnionScheduleId().toString() == ApplicationConstants.EMPTY_STRING || batchExpenseCostCode.getContractUnionScheduleId() <= 0) {
 				batchExpenseCostCode.setContractUnionScheduleId(null);
 			}
