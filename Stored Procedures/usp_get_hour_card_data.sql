@@ -184,7 +184,11 @@ UNION ALL
                       0 AS isHideRateOnAudit,
                       0 AS sickTimeHours,
                       0 AS isOverrideSickTimeHours,
-					  CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) AS productionJobNumberDescription
+				  CASE WHEN cpjn.prod_job_num IS NOT NULL THEN 
+				  CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) 
+				  ELSE NULL END AS productionJobNumberDescription,
+				  --CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) AS productionJobNumberDescription,
+				  tch.is_sick_time_accrual AS isSickTimeAccrual
       FROM            CapsPay.tc_timecard_header tch
       JOIN            CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
