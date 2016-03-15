@@ -63,7 +63,7 @@ public class EorDaoImpl implements EorDao {
 	@Override
 	public List<EorStatusDto> getEorStatusList(Integer eorId) {
 		logger.info("EorDaoImpl -> getEorStatusList");
-		return sessionTemplate.selectList("eorSqlMap.getEorComboList");
+		return sessionTemplate.selectList("eorSqlMap.getEorStatusList", eorId);
 	}
 
 	@Override
