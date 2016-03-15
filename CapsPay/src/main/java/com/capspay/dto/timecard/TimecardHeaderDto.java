@@ -86,6 +86,10 @@ public class TimecardHeaderDto implements Serializable {
 	private String message;
 	private Integer contractUnionScheduleOccupationId;
 	private String userId;
+	private String eorEmployeeId;
+	private String dueDate;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
 
 	List<HourTimecardGrossDto> hourTimecardGrossList;
 
@@ -679,6 +683,38 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(String eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public String getDueDate() {
+		return dueDate;
+	}
+
+	public void setDueDate(String dueDate) {
+		this.dueDate = dueDate;
+	}
+
+	public Integer getContractUnionId() {
+		return contractUnionId;
+	}
+
+	public void setContractUnionId(Integer contractUnionId) {
+		this.contractUnionId = contractUnionId;
+	}
+
+	public Integer getContractUnionScheduleId() {
+		return contractUnionScheduleId;
+	}
+
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
 	public List<HourTimecardGrossDto> getHourTimecardGrossList() {

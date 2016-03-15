@@ -96,11 +96,10 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 		type : 'int'
 	}, {
 		name : 'payTypeCode',
-		persist : false,
+		/*persist : false,
 		convert : function(v, record) {
 			return record.get('payType') == "" || Ext.isEmpty('payType') ? "" : record.get('payType') + " - " + record.get('payTypeDescription');
-		},
-		
+		},*/
 		type : 'string'
 	}, {
 		name : 'payType',

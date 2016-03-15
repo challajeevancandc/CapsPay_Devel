@@ -73,6 +73,7 @@ AS
                       tcg.is_override_pay_amount AS isPayAmountOverride,
                       tcg.pay_type AS payType,
                       pt.[description] AS payTypeDescription,
+				  tcg.pay_type_code AS payTypeCode,
                       sched_occ.schedule_id AS contractUnionScheduleId,
                       sched.union_contract_id AS contractUnionId,
                       cont_type.contract_type AS contractType,
@@ -80,7 +81,8 @@ AS
                       tcg.is_hide_rate AS isHideRateOnAudit,
                       tcg.sick_time_hours AS sickTimeHours,
                       tcg.is_override_sick_time_hours AS isOverrideSickTimeHours,
-					  CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) AS productionJobNumberDescription
+				  CASE WHEN prod_job_num IS NULL THEN NULL 
+				  ELSE CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) END AS productionJobNumberDescription
       FROM            CapsPay.tc_timecard_header tch
       JOIN            CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
