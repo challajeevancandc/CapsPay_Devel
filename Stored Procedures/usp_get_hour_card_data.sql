@@ -13,7 +13,7 @@ AS
                       tch.timecard_header_id AS timecardHeaderId,
                       tcd.timecard_day_id AS timecardDayId,
                       tcg.timecard_gross_id AS timecardGrossId,
-                      tce.timecard_expense_id AS timecardExpenseId,
+                      null AS timecardExpenseId,
                       cont.contract_id AS contractId,
                       tcd.union_id AS unionId,
                       tcd.union_local_id AS unionLocalId,
@@ -62,7 +62,7 @@ AS
                       pt.is_commissionable AS isCommissionable,
                       pt.is_feesable AS isFeesable,
                       tcd.g_work_zone AS workZone,
-                      tcg.is_on_prod AS isProduction,
+                      tcd.g_is_on_prod AS isProduction,
                       tcg.work_div AS homeDivision,
                       tcg.work_dept AS workDepartment,
                       tcg.update_count AS updateCount,
@@ -80,10 +80,7 @@ AS
                       tcg.is_hide_rate AS isHideRateOnAudit,
                       tcg.sick_time_hours AS sickTimeHours,
                       tcg.is_override_sick_time_hours AS isOverrideSickTimeHours,
-				  CASE WHEN cpjn.prod_job_num IS NOT NULL THEN 
-				  CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) 
-				  ELSE NULL END AS productionJobNumberDescription,
-				  tch.is_sick_time_accrual AS isSickTimeAccrual
+					  CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) AS productionJobNumberDescription
       FROM            CapsPay.tc_timecard_header tch
       JOIN            CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
@@ -95,8 +92,8 @@ AS
       LEFT OUTER JOIN CapsPay.hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
       LEFT OUTER JOIN CapsPay.pr_pay_type pt ON pt.pay_type_id = tcg.pay_type_id
                                                 AND pt.is_deleted = 0
-      LEFT OUTER JOIN CapsPay.tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
-                                                AND tce.is_deleted = 0
+      --LEFT OUTER JOIN CapsPay.tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
+      --                                          AND tce.is_deleted = 0
       LEFT OUTER JOIN CapsPay.hg_contract cont ON cont.contract_id = tcd.contract_id
                                                   AND cont.is_deleted = 0
       LEFT OUTER JOIN CapsPay.pa_batch pb ON pb.batch_id = tch.batch_id
@@ -115,7 +112,7 @@ UNION ALL
                       tch.batch_id AS batchId,
                       pb.batch_type AS batchType,
                       tch.timecard_header_id AS timecardHeaderId,
-                      tcd.timecard_day_id AS timecardDayId,
+                      null AS timecardDayId,
                       null AS timecardGrossId,
                       tce.timecard_expense_id AS timecardExpenseId,
                       cont.contract_id AS contractId,
@@ -123,11 +120,11 @@ UNION ALL
                       tcd.union_local_id AS unionLocalId,
                       tch.voucher_number AS voucherNumber,
                       loc.location_id AS locationId,
-                      tcd.project_location_id AS projectLocationId,
-                      tcd.client_prod_job_num_id AS clientProductionJobNumberId,
+                      ISNULL(tce.project_location_id,tch.project_location_id) AS projectLocationId,
+                      ISNULL(tce.client_prod_job_num_id,tch.client_prod_job_num_id) AS clientProductionJobNumberId,
                       tcd.occupation_id AS occupationId,
                       tcd.schedule_occupation_id AS contractUnionScheduleOccupationId,
-                      tcd.work_status AS workStatus,
+                      null AS workStatus,
                       sched_occ.occ_code AS occupationCode,
                       sched_occ.[description] AS occupationDescription,
                       tce.Expense_Rate AS payRate,
@@ -186,9 +183,9 @@ UNION ALL
                       0 AS isOverrideSickTimeHours,
 				  CASE WHEN cpjn.prod_job_num IS NOT NULL THEN 
 				  CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) 
-				  ELSE NULL END AS productionJobNumberDescription,
+				  ELSE NULL END AS productionJobNumberDescription
 				  --CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) AS productionJobNumberDescription,
-				  tch.is_sick_time_accrual AS isSickTimeAccrual
+				  --tch.is_sick_time_accrual AS isSickTimeAccrual
       FROM            CapsPay.tc_timecard_header tch
       JOIN            CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
