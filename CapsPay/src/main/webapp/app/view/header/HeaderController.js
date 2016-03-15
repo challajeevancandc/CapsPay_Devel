@@ -54,8 +54,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 				var me = this;
 				// store client value in local storage
 				me.lookupReference('headerBatchType').reset();
-				localStorage.setItem('clientId', cmb.getValue());
-				localStorage.setItem('clientName', cmb.getRawValue());
+				localStorage.setItem('clientId', me.lookupReference('headerClientCombo').getValue());
+				localStorage.setItem('clientName', me.lookupReference('headerClientCombo').getRawValue());
 				//clear the header store combo
 				me.clearStoreData(false, true, true);
 				//remove the dependent pages based upon client selection from tabpanel
@@ -419,11 +419,11 @@ Ext.define('CapsPay.view.header.HeaderController', {
             	me.lookupReference('headerBatchType').reset();
             	me.clearStoreData(false, false, true);
             	// store projectId
-            	localStorage.setItem('projectId', cmb.getValue());
+            	localStorage.setItem('projectId', me.lookupReference('headerProjectCombo').getValue());
             	Helper.removeDependentTabItem('isProjectHeaderDependent');
             	var batchType = me.lookupReference('headerBatchType');
             	if (!Helper.getIsAdminApp()) {
-            		if (cmb.getRawValue() == 'Open Batches') {
+            		if (me.lookupReference('headerProjectCombo').getRawValue() == 'Open Batches') {
             			me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),'Open', 'Crew');
     				} else { //  all batches
     					me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue());

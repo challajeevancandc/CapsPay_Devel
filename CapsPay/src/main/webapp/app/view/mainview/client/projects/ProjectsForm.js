@@ -972,7 +972,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			maxWidth : 300,
 			margin : '0 0 0 10',
 			valueField : 'clientProductionJobNumberId',
-			displayField : 'description',
+			displayField : 'productionJobNumberDescription',
 			queryMode : 'local',
 			bind : {
 				store : '{clientProdJobNumberComboList}'
