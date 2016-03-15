@@ -8,7 +8,7 @@
 		CapsPay.usp_htg_get_timecard_details_list #{timecardHeaderId}
     </select>
     
-    <select id="getCrewTimecardDayList" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TimecardDayDto">
+    <select id="getCrewTimecardDayList" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.CrewTimecardDayDto">
 		CapsPay.usp_htg_get_time_card_day_list #{timecardHeaderId}
     </select>
     

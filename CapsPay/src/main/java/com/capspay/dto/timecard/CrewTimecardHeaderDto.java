@@ -423,7 +423,7 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private String updateDatetime;
 	
-	private List<TimecardDayDto> timecardDayList;
+	private List<CrewTimecardDayDto> timecardDayList;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1986,11 +1986,11 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public List<TimecardDayDto> getTimecardDayList() {
+	public List<CrewTimecardDayDto> getTimecardDayList() {
 		return timecardDayList;
 	}
 
-	public void setTimecardDayList(List<TimecardDayDto> timecardDayList) {
+	public void setTimecardDayList(List<CrewTimecardDayDto> timecardDayList) {
 		this.timecardDayList = timecardDayList;
 	}
 	

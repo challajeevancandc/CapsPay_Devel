@@ -53,17 +53,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		}
 	}
 	
-	@RequestMapping(value = "/crewTimecardController/getCrewTimecardFromBatch", method = RequestMethod.GET, headers = "Accept=application/json")
-	public @ResponseBody
-	CrewTimecardHeaderDto getCrewTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) throws Exception {
-		logger.info("CrewTimecardController -> getCrewTimecardFromBatch");
-		try {
-			return this.crewTimecardService.getCrewTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
-		} catch (Exception e) {
-			throw e;
-		}
-	}
-	
+		
 	@RequestMapping(value = "/crewTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardDto recalculateFringes(Integer batchId, Integer timecardHeaderId, String userId , boolean calculateAccruals) throws Exception {

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDayDto;
@@ -49,35 +50,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		return crewTimecardList;
 	}
 
-	@Override
-	public CrewTimecardHeaderDto getCrewTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) {
-		logger.info("CrewTimecardDaoImpl -> getCrewTimecardFromBatch");
-		Map<String, Object> params  = new HashMap<String, Object>();
-		//Type is either first, prev, next, last
-		String sign = ">"; //Default for next
-		String orderBy = "ASC"; //Default for next
-		
-		if("prev".equals(type)) {
-			sign = "<";
-			orderBy = "DESC";
-		}
-		else if("first".equals(type)) {
-			sign = "<";
-		}
-		else if("last".equals(type)) {
-			sign = ">";
-			orderBy = "DESC";
-		}
-		params.put("batchId",batchId);
-		params.put("timecardHeaderId",timecardHeaderId);
-		params.put("lastName",lastName);
-		params.put("firstName",firstName);
-		params.put("ssn",ssn);
-		params.put("startOfWeek",startOfWeek);
-		params.put("sign",sign);
-		params.put("orderBy",orderBy);
-		return sessionTemplate.selectOne("crewTimecardSqlMap.getCrewTimecardFromBatch", params);
-	}
+	
 
 	@Override
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard( CrewTimecardHeaderDto crewTimecardHeaderDto) {
@@ -92,7 +65,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public List<TimecardDayDto> getCrewTimecardDayList(Long timecardHeaderId) {
+	public List<CrewTimecardDayDto> getCrewTimecardDayList(Long timecardHeaderId) {
 		logger.info("CrewTimecardDaoImpl -> getCrewTimecardDayList");
 		return sessionTemplate.selectList("crewTimecardSqlMap.getCrewTimecardDayList", timecardHeaderId);
 	}

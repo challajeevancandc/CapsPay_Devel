@@ -25,7 +25,7 @@ import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
-import com.capspay.dto.timecard.TimecardDayDto;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.timecard.TimecardHeader;
@@ -49,7 +49,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDefaultsSettingBySsn");
 		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
-		List<TimecardDayDto>  timecardDayDtoList = new ArrayList<TimecardDayDto>();
+		List<CrewTimecardDayDto>  timecardDayDtoList = new ArrayList<CrewTimecardDayDto>();
 		List<CrewTimecardHeaderDto> employeeTimecardList = new ArrayList<CrewTimecardHeaderDto>();
 		List<BatchDefaultDto> batchDefaults = new ArrayList<BatchDefaultDto>();
 		List<HolidayDateDto> holidayList = new ArrayList<HolidayDateDto>();
@@ -76,7 +76,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				cal.setTime(tempDate);
 				int day = cal.get(Calendar.DAY_OF_WEEK);
 				//String dow = getDOW(day);
-				TimecardDayDto timecardDayDto = new TimecardDayDto();
+				CrewTimecardDayDto timecardDayDto = new CrewTimecardDayDto();
 				timecardDayDto.setGridDayOfWeek(day);
 				timecardDayDto.setGridDate(sdf.format(tempDate));
 				timecardDayDtoList.add(i, timecardDayDto);
@@ -93,7 +93,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			} 
 			
 			//POPULATE DEFAULTS
-			for(TimecardDayDto timecardDayDto : timecardDayDtoList) {
+			for(CrewTimecardDayDto timecardDayDto : timecardDayDtoList) {
 				if(timecardDayDto.getTimecardDayId() == null || timecardDayDto.getTimecardDayId() < 1) {
 					boolean defaultsApplied = false;
 					for(BatchDefaultDto batchDefault : batchDefaults) {
@@ -168,23 +168,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			
 			
 			crewTimecardDto.setTimecardDayList(timecardDayDtoList);
-			
-			
-			/*tempDate = sdf.parse(crewTimecardDto.getStartOfWeek());
-			tempDate = new Date(tempDate.getTime() + (4*3600000));
-			Date newDate = new Date(tempDate.getTime() + (7*24*3600000));
-			tempDate = new Date(newDate.getTime());
-			String endOfWeek = sdf.format(tempDate);
-			//update holiday flags
-			if(crewTimecardDto.getBatchStatus().equalsIgnoreCase("Open")) {
-				if("COMMERCIAL".equalsIgnoreCase(crewTimecardDto.getClientType()) || ("1DSAG".equalsIgnoreCase(crewTimecardDto.getTimecardType())) ) {
-					 holidayList = crewTimecardDao.getWorkWeeksHolidayListForContractUnion(crewTimecardDto.getContractId(), crewTimecardDto.getUnionId(), crewTimecardDto.getStartOfWeek(), endOfWeek);
-				} else {
-					 holidayList = crewTimecardDao.getWorkWeeksHolidayList(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getStartOfWeek(), endOfWeek);
-				}
-			}*/
-			
-			
+						
 			tempDate = sdf.parse(crewTimecardDto.getStartOfWeek());
 			//tempDate = crewTimecardDto.getStartOfWeek(); //.get  dtime.parse(startDt.getRawValue());
 			tempDate = new Date(tempDate.getTime() + (4*3600000));
@@ -198,7 +182,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 			}
 			//Clear current Holiday Inds and set DOW in Grid
-			for(TimecardDayDto timecardDayDto : timecardDayDtoList) {
+			for(CrewTimecardDayDto timecardDayDto : timecardDayDtoList) {
 				timecardDayDto.setIsContractUnionHoliday(0);
 				if(timecardDayDto.getTimecardDayId() == null || timecardDayDto.getTimecardDayId() < 1) {
 					timecardDayDto.setIsHoliday(0);
@@ -210,20 +194,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				Date newDate2 = new Date(tempDate.getTime() + (24*3600000));
 				tempDate = new Date(newDate2.getTime());
 			}
-			/*//Update Holiday Ind in Grid
-			for(HolidayDateDto holidayDateDto : holidayList) {
-				for(TimecardDayDto timecardDayDto : timecardDayDtoList) {
-					
-					if(holidayDateDto.getHolidayDate().equals(sdf.format(timecardDayDto.getGridDate()))) {
-						timecardDayDto.setIsContractUnionHoliday(1);
-				 		timecardDayDto.setHolidayName(holidayDateDto.getHolidayName());
-						if(crewTimecardDto.getTimecardHeaderId() == null || crewTimecardDto.getTimecardHeaderId() < 1) {
-							//Only set for unsaved days or changed date/union 
-							timecardDayDto.setIsHoliday(1);
-						}
-					}
-				}
-			}*/
+			
 			//update holiday
 			crewTimecardDto = updateHolidays(crewTimecardDto);
 			
@@ -304,7 +275,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	//Load Holiday Flags for
 	public CrewTimecardHeaderDto updateHolidays(CrewTimecardHeaderDto crewTimecardHeader) throws ParseException {
 		List<HolidayDateDto> holidayList = new ArrayList<HolidayDateDto>();
-		List<TimecardDayDto> timecardDayDtoList = crewTimecardHeader.getTimecardDayList();
+		List<CrewTimecardDayDto> timecardDayDtoList = crewTimecardHeader.getTimecardDayList();
 		//Load Holiday Flags for day
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		Calendar cal = Calendar.getInstance();
@@ -324,7 +295,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		
 		//Update Holiday Ind in Grid
 		for(HolidayDateDto holidayDateDto : holidayList) {
-			for(TimecardDayDto timecardDayDto : timecardDayDtoList) {
+			for(CrewTimecardDayDto timecardDayDto : timecardDayDtoList) {
 				
 				if(holidayDateDto.getHolidayDate().equals(timecardDayDto.getGridDate())) {
 					timecardDayDto.setIsContractUnionHoliday(1);
@@ -340,27 +311,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		return crewTimecardHeader;
 	}
 
-	@Override
-	public CrewTimecardHeaderDto getCrewTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek, String type) throws Exception {
-		logger.info("CrewTimecardServiceImpl -> getCrewTimecardFromBatch");
-		try {
-			CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
-			//CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
-			crewTimecardHeaderDto = this.crewTimecardDao.getCrewTimecardFromBatch(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
-
-			if(crewTimecardHeaderDto != null) {
-				//crewTimecardHeaderDto = getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId());
-				//timecardHeaderDto.setMessage(ApplicationConstants.EMPTY_STRING);
-			} else {
-				//timecardHeaderDto.setMessage("No more rows in the batch.");
-			}
-			return crewTimecardHeaderDto;
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
+		
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingByBatchId(Long batchId) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDefaultsSettingByBatchId");
@@ -509,7 +460,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	}
 
 	@Override
-	public List<TimecardDayDto> getCrewTimecardDayList(Long timecardHeaderId) throws Exception {
+	public List<CrewTimecardDayDto> getCrewTimecardDayList(Long timecardHeaderId) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDayList");
 		try {
 			return this.crewTimecardDao.getCrewTimecardDayList(timecardHeaderId);
@@ -623,22 +574,22 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		}
 	}
 	
-	public List<TimecardDayDto> getTimecardDayList(Long timecardHeaderId, CrewTimecardHeaderDto timecardHeaderDto) throws Exception {
-		List<TimecardDayDto> timecardDayList = new ArrayList<TimecardDayDto>(7);
-		List<TimecardDayDto> updatedTimecardDayList = timecardHeaderDto.getTimecardDayList();
+	public List<CrewTimecardDayDto> getTimecardDayList(Long timecardHeaderId, CrewTimecardHeaderDto timecardHeaderDto) throws Exception {
+		List<CrewTimecardDayDto> timecardDayList = new ArrayList<CrewTimecardDayDto>(7);
+		List<CrewTimecardDayDto> updatedTimecardDayList = timecardHeaderDto.getTimecardDayList();
 		timecardDayList = crewTimecardDao.getCrewTimecardDayList(timecardHeaderId);
 		
-		for (TimecardDayDto timecardDayDto : timecardDayList) 
+		for (CrewTimecardDayDto timecardDayDto : timecardDayList) 
 		{
-			TimecardDayDto currentTimecardDay = updatedTimecardDayList.get(timecardDayDto.getGridIndex());
+			CrewTimecardDayDto currentTimecardDay = updatedTimecardDayList.get(timecardDayDto.getGridIndex());
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(currentTimecardDay, timecardDayDto);
 			updatedTimecardDayList.set(timecardDayDto.getGridIndex(), currentTimecardDay);
 		}
 		
-		/*for(TimecardDayDto timecardDayDto : timecardDayList) {
+		/*for(CrewTimecardDayDto timecardDayDto : timecardDayList) {
 			Integer index = timecardDayDto.getGridIndex();
-			for(TimecardDayDto timecardDayToUpdate : updatedTimecardDayList) {
+			for(CrewTimecardDayDto timecardDayToUpdate : updatedTimecardDayList) {
 				Integer indexToUpdate = timecardDayToUpdate.getGridIndex();
 				if(index == indexToUpdate) {
 					timecardDayToUpdate.setTimecardDayId(timecardDayDto.getTimecardDayId());
@@ -879,9 +830,9 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		if(crewTimecardDto.getIsVenueMaintCostcodeTime() == null) crewTimecardDto.setIsVenueMaintCostcodeTime(0);
 		if(crewTimecardDto.getIsDefaultOnProd() == null) crewTimecardDto.setIsDefaultOnProd(0);
 		
-		List<TimecardDayDto>  timecardDayDtoList  = crewTimecardDto.getTimecardDayList();
+		List<CrewTimecardDayDto>  timecardDayDtoList  = crewTimecardDto.getTimecardDayList();
 		//Loop through for grid buttons enable and disable
-		for(TimecardDayDto timecardDayDto : timecardDayDtoList) {
+		for(CrewTimecardDayDto timecardDayDto : timecardDayDtoList) {
 			
 			if(timecardDayDto.getIsContractUnionHoliday() == null) timecardDayDto.setIsContractUnionHoliday(0);
 			if(timecardDayDto.getIsHalfDay() == null) timecardDayDto.setIsHalfDay(0);
@@ -1347,13 +1298,13 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	
 	//default setting of day info
 	public CrewTimecardHeaderDto initDayInfo (CrewTimecardHeaderDto crewTimecardHeader) throws Exception {
-		List<TimecardDayDto> timecardDayDtoList = new ArrayList<TimecardDayDto>();
+		List<CrewTimecardDayDto> timecardDayDtoList = new ArrayList<CrewTimecardDayDto>();
 		int noOfDays = 7;
 		
 		SimpleDateFormat dateFormattor = new SimpleDateFormat("yyyy-MM-dd");
 		
 		for(int i = 0 ; i < noOfDays; i++) {
-			TimecardDayDto timecardDayDto = new TimecardDayDto();
+			CrewTimecardDayDto timecardDayDto = new CrewTimecardDayDto();
 			
 			Date currentDate = DateUtils.addDays(dateFormattor.parse(crewTimecardHeader.getStartOfWeek()), i);
 			timecardDayDto.setGridDate(dateFormattor.format(currentDate));
