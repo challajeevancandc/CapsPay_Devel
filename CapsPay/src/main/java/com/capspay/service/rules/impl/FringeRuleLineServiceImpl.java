@@ -18,6 +18,7 @@ import com.capspay.model.rules.FringeRuleLine;
 import com.capspay.model.rules.FringeRuleLineDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.FringeRuleLineService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 
 @Service (value = "fringeRuleLineService")
@@ -65,46 +66,50 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 				fringeRuleLine = (FringeRuleLine) getEntityById(FringeRuleLine.class, fringeRuleLineDto.getFringeLineId());
 				checkConcurrencyControl(fringeRuleLine.getUpdateCount(), fringeRuleLineDto.getUpdateCount());
 			}
+			if (fringeRuleLineDto.getIncludeExpense() == null) {
+				fringeRuleLineDto.setIncludeExpense(0);
+			}
+			if (fringeRuleLineDto.getIncludeIdleDay() == null) {
+				fringeRuleLineDto.setIncludeIdleDay(0);
+			}
+			if (fringeRuleLineDto.getIncludeLd() == null) {
+				fringeRuleLineDto.setIncludeLd(0);
+			}
+			if (fringeRuleLineDto.getIncludeMp() == null) {
+				fringeRuleLineDto.setIncludeMp(0);
+			}
+			if (fringeRuleLineDto.getIncludePf() == null) {
+				fringeRuleLineDto.setIncludePf(0);
+			}
+			if (fringeRuleLineDto.getIncludeRv() == null) {
+				fringeRuleLineDto.setIncludeRv(0);
+			}
+			if (fringeRuleLineDto.getIncludeTravelday() == null) {
+				fringeRuleLineDto.setIncludeTravelday(0);
+			}
+			if (fringeRuleLineDto.getSentToAm() == null) {
+				fringeRuleLineDto.setSentToAm(0);
+			}
+			if (fringeRuleLineDto.getDeleted() == null) {
+				fringeRuleLineDto.setDeleted(0);
+			}
 			BeanUtils.copyProperties(fringeRuleLineDto, fringeRuleLine);
-			if (fringeRuleLineDto.getFringeLineId() == null || fringeRuleLineDto.getFringeLineId() <= 0) {
+			if (fringeRuleLine.getFringeLineId() == null || fringeRuleLine.getFringeLineId() <= 0) {
 				fringeRuleLine.setFringeLineId(null);
 				fringeRuleLine.setUpdateCount(0);
 			} else {
 				fringeRuleLine.setUpdateCount(fringeRuleLineDto.getUpdateCount() + 1);
 			}
 			fringeRuleLine.setUpdateDatetime(new Date());
-			if (fringeRuleLineDto.getIncludeExpense() == null) {
-				fringeRuleLine.setIncludeExpense(0);
-			}
-			if (fringeRuleLineDto.getIncludeIdleDay() == null) {
-				fringeRuleLine.setIncludeIdleDay(0);
-			}
-			if (fringeRuleLineDto.getIncludeLd() == null) {
-				fringeRuleLine.setIncludeLd(0);
-			}
-			if (fringeRuleLineDto.getIncludeMp() == null) {
-				fringeRuleLine.setIncludeMp(0);
-			}
-			if (fringeRuleLineDto.getIncludePf() == null) {
-				fringeRuleLine.setIncludePf(0);
-			}
-			if (fringeRuleLineDto.getIncludeRv() == null) {
-				fringeRuleLine.setIncludeRv(0);
-			}
-			if (fringeRuleLineDto.getIncludeTravelday() == null) {
-				fringeRuleLine.setIncludeTravelday(0);
-			}
-			if (fringeRuleLineDto.getSentToAm() == null) {
-				fringeRuleLine.setSentToAm(0);
-			}
-			if (fringeRuleLineDto.getDeleted() == null) {
-				fringeRuleLine.setDeleted(0);
-			}
-			fringeRuleLine = fringeRuleLineDao.saveOrUpdateFringeRuleLine(fringeRuleLine);
 			
+			fringeRuleLine = fringeRuleLineDao.saveOrUpdateFringeRuleLine(fringeRuleLine);
+			BeanUtils.copyProperties(fringeRuleLine, fringeRuleLineDto);
 			if (fringeRuleLineDto.getFringeRuleLineDetailDto() != null && !fringeRuleLineDto.getFringeRuleLineDetailDto().isEmpty()) {
 				for (FringeRuleLineDetailDto fringeRuleLineDetailDto : fringeRuleLineDto.getFringeRuleLineDetailDto()) {
 					FringeRuleLineDetail fringeRuleLineDetail = new FringeRuleLineDetail();
+					if (fringeRuleLineDetailDto.getExpiryDate().equals(ApplicationConstants.EMPTY_STRING)) {
+						fringeRuleLineDetailDto.setExpiryDate(null);
+					}
 					BeanUtils.copyProperties(fringeRuleLineDetailDto, fringeRuleLineDetail);
 					if (fringeRuleLineDetail.getFringeLineDetailId() == null || fringeRuleLineDetail.getFringeLineDetailId() <= 0) {
 						fringeRuleLineDetail.setFringeLineDetailId(null);
@@ -113,13 +118,14 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 						fringeRuleLineDetail.setUpdateCount(fringeRuleLineDetail.getUpdateCount() + 1);
 					}
 					fringeRuleLineDetail.setUpdateDatetime(new Date());
-					fringeRuleLineDetail.setUpdateUser(fringeRuleLine.getUpdateUser());
-					fringeRuleLineDetail.setDeleted(fringeRuleLine.getDeleted());
-					fringeRuleLineDetail.setFringeLineId(fringeRuleLine.getFringeLineId());
+					fringeRuleLineDetail.setUpdateUser(fringeRuleLineDto.getUpdateUser());
+					fringeRuleLineDetail.setDeleted(fringeRuleLineDto.getDeleted());
+					fringeRuleLineDetail.setFringeLineId(fringeRuleLineDto.getFringeLineId());
 					fringeRuleLineDetail = this.fringeRuleLineDao.saveOrUpdateFringeRuleLineDetail(fringeRuleLineDetail);
+					BeanUtils.copyProperties(fringeRuleLineDetail, fringeRuleLineDetailDto);
 				}
 			}
-			BeanUtils.copyProperties(fringeRuleLine, fringeRuleLineDto);
+			
 			return fringeRuleLineDto;
 		} catch (Exception e) {
 			e.printStackTrace();

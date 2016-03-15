@@ -231,8 +231,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		me.formFieldValues = me.prepareRequestObject();
 		me.formFieldValues.fringeLineId = null;
 		var fringeRuleLineDetailDto = me.formFieldValues.fringeRuleLineDetailDto;
-		fringeRuleLineDetailDto.fringeLineId = null;
-		fringeRuleLineDetailDto.fringeLineDetailId = null;
+		for (var i = 0; i < fringeRuleLineDetailDto.length; i++) {
+			me.formFieldValues.fringeRuleLineDetailDto[i].fringeLineDetailId = null;
+		}
+//		fringeRuleLineDetailDto.fringeLineId = null;
+//		fringeRuleLineDetailDto.fringeLineDetailId = null;
 		// code to copy record
 		me.showConfirmation('Confirm that you want to duplicate this row?', 'Confirm',Helper.COPY_OPERATION,
 				me.lookupReference('fringeRuleLinesGrid'),me.lookupReference('fringeRuleLinesForm').getForm(), me.formFieldValues);
