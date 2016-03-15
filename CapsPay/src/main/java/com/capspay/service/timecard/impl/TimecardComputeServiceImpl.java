@@ -18,6 +18,7 @@ import java.util.List;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgRvRule;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
@@ -51,7 +52,7 @@ public class TimecardComputeServiceImpl {
 		
 		List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
 		
-		for (TimecardDayDto timecardDay : timecard.getTimecardDayList()) {
+		for (CrewTimecardDayDto timecardDay : timecard.getTimecardDayList()) {
 			
 			BigDecimal hourlyRate = ZERO;
 			BigDecimal workedHours = ZERO;

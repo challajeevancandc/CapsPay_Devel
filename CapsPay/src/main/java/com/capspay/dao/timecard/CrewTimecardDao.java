@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDayDto;
@@ -13,13 +14,11 @@ public interface CrewTimecardDao {
 	
 	public List<CrewTimecardHeaderDto> getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) ;
 	
-	public CrewTimecardHeaderDto getCrewTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type) ;
-	
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto);
 	
 	public CrewTimecardHeaderDto getCrewTimecardHeaderDetail(Long timecardHeaderId);
 	
-	public List<TimecardDayDto> getCrewTimecardDayList(Long timecardHeaderId);
+	public List<CrewTimecardDayDto> getCrewTimecardDayList(Long timecardHeaderId);
 	
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingByBatchId(Long batchId);
 	
