@@ -210,8 +210,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		parameters.remove("eorExportDir");
 
 		// Default fileExt is PDF
-		if (parameters.get("pRptFmt") == null) {
-			parameters.put("pRptFmt", "PDF");
+		if (parameters.get("rptFmt") == null) {
+			parameters.put("rptFmt", "PDF");
 		}
 
 		// Create a list of reports to run
@@ -226,9 +226,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			Map<String, String> parametersCopy = copyMap(parameters);
 
 			// Determine report format
-			if (report.getReportFormats().indexOf(parametersCopy.get("pRptFmt")) == -1) {
+			if (report.getReportFormats().indexOf(parametersCopy.get("rptFmt")) == -1) {
 				String[] formats = report.getReportFormats().split(",");
-				parametersCopy.put("pRptFmt", formats[0]);
+				parametersCopy.put("rptFmt", formats[0]);
 			}
 
 			/***
@@ -337,7 +337,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		parameters.put("fileExt", "jprint");
 
 		// Default fileExt is PDF
-		String reportFormatParameter = parameters.remove("pRptFmt");
+		String reportFormatParameter = parameters.remove("rptFmt");
 		if (reportFormatParameter == null) {
 			reportFormatParameter = "PDF";
 		}
@@ -573,7 +573,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		 * params.put("reportName",rptName);//name of the report
 		 * "Invoice / Tax Wage Statement"
 		 * 
-		 * String rptFmt = params.remove("pRptFmt");
+		 * String rptFmt = params.remove("rptFmt");
 		 * results.put("fileExt",rptFmt.toLowerCase());
 		 * params.put("fileExt",rptFmt.toLowerCase());
 		 * 
