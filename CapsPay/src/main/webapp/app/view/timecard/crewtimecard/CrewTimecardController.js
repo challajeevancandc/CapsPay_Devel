@@ -3884,6 +3884,997 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.lookupReference('allowPartialWorkWeekCheckBox').hide();
 							me.lookupReference('allowPartialWorkWeekCheckBox').setValue(0);
 						}
+					},
+					
+					validateFields : function() {
+						var me = this;
+						var isValid = true;
+						if(me.lookupReference('ssnField').getRawValue().length != 9) {
+							Helper.showMessage('Error', 'SSN must be 9 numeric characters', null, Ext.MessageBox.ERROR);
+							return false;
+						}
+						if(me.lookupReference('startofWeekField').getRawValue().length != 9) {
+							Helper.showMessage('Error', 'You must enter a Start Date for the week', null, Ext.MessageBox.ERROR);
+							return false;
+						}
+						if(me.lookupReference('workLocationCombo').getRawValue().length < 2) {
+							Helper.showMessage('Error', 'You must enter a Work Location', null, Ext.MessageBox.ERROR);
+							return false;
+						}
+						
+						if(Helper.getClientType() == 'COMMERCIAL') {
+							if(me.lookupReference('unionLocalCombo').getRawValue().length < 1) {
+								Helper.showMessage('Error', 'You must enter a Local Union', null, Ext.MessageBox.ERROR);
+								return false;
+							}
+							if(me.lookupReference('unionLocalCombo').getRawValue().toUpperCase() != 'NONE') {
+								if(me.lookupReference('jobTitleCombo').getRawValue() != "") {
+									var occupationCode = me.lookupReference('jobTitleCombo').getSelectedRecord().get('occupationCode');
+									if(occupationCode.length < 2) {
+										Helper.showMessage('Error', 'You must select a Job Title', null, Ext.MessageBox.ERROR);
+										return false;
+									}
+								} else {
+									Helper.showMessage('Error', 'You must select a Job Title', null, Ext.MessageBox.ERROR);
+									return false;
+								}
+								
+							}
+						}
+						
+						if(Helper.getClientType() == 'COMMERCIAL') {
+							if(me.lookupReference('negotiatedRateField').getRawValue().length < 2) {
+								Helper.showMessage('Error', 'You must enter a Negotiated Rate', null, Ext.MessageBox.ERROR);
+								return false;
+							}
+							if(me.lookupReference('rateUnitCombo').getRawValue().length < 1) {
+								Helper.showMessage('Error', 'You must enter a Rate Unit', null, Ext.MessageBox.ERROR);
+								return false;
+							}
+							if(me.lookupReference('payPremiumOTCheckBox').getValue() && parseFloat(me.lookupReference('scaleOTRateField').getValue()) > 0) {
+								Helper.showMessage('Error', 'You cannot specify both Premium Pay and Scale OT Rate, either uncheck the Premium OT option or clear the Scale OT Rate', null, Ext.MessageBox.ERROR);
+								return false;
+							}
+							if(me.lookupReference('rateUnitCombo').getRawValue() != "" && me.lookupReference('rateUnitCombo').getValue() == "D") {
+								if(me.lookupReference('guaranteedHoursField').getRawValue().trim() != "" && (parseFloat(me.lookupReference('guaranteedHoursField').getValue()) == 0 || parseFloat(me.lookupReference('guaranteedHoursField').getValue()) > 24)) {
+									Helper.showMessage('Error', 'Guaranteed Hours of 24 or less must be specified for a Day Rate Unit', null, Ext.MessageBox.ERROR);
+									return false;
+								}
+								
+							} else {
+								if(me.lookupReference('rateUnitCombo').getRawValue() != "" && me.lookupReference('rateUnitCombo').getValue() == "W") {
+									if(me.lookupReference('guaranteedHoursField').getRawValue().trim() != "" && (parseFloat(me.lookupReference('guaranteedHoursField').getValue()) < 24)) {
+										Helper.showMessage('Error', 'Guaranteed Hours less than 24 are invalid for a Week Rate Unit', null, Ext.MessageBox.ERROR);
+										return false;
+									}
+								}
+							}
+							
+							if(me.lookupReference('payPremiumOTCheckBox').getValue() && Helper.isClientUser()) {
+								if(me.lookupReference('guaranteedHoursField').getRawValue().trim() != "" && (parseFloat(me.lookupReference('guaranteedHoursField').getValue()) != 10) && (parseFloat(me.lookupReference('guaranteedHoursField').getValue()) != 12)) {
+									Helper.showMessage('Error', "You can only specify 'Pay Premium OT' when Guaranteed Hours are 10 or 12. Either uncheck 'Pay Premium OT' or change the 'Guar. Hours'", null, Ext.MessageBox.ERROR);
+									return false;
+								}
+							}
+							
+						}
+						
+						if(Helper.getClientType() == 'COMMERCIAL') {
+							if(me.lookupReference('rateUnitCombo').getRawValue() != "" && me.lookupReference('rateUnitCombo').getValue() == "W") {
+								if(me.lookupReference('guaranteedDaysField').getRawValue().trim() != "" && parseInt(me.lookupReference('guaranteedDaysField').getRawValue()) == 0) {
+									Helper.showMessage('Error', "Guaranteed Days must be entered for a Week Rate Unit", null, Ext.MessageBox.ERROR);
+									return false;
+								} else {
+									if(me.lookupReference('guaranteedDaysField').getRawValue().trim() != "" && parseInt(me.lookupReference('guaranteedDaysField').getRawValue()) > 7) {
+										Helper.showMessage('Error', "Guaranteed Days cannot be more than 7 for a Week Rate Unit", null, Ext.MessageBox.ERROR);
+										return false;
+									}
+								}
+							}
+						}
+						
+						
+						if(Helper.getClientType() != 'COMMERCIAL') {
+							var trackingKeydData = Helper.getCurrentTrackingKeyData();
+							if(trackingKeydData != undefined) {
+								if(trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && !me.lookupReference('tk1Name').isHidden() && Ext.isEmpty(me.lookupReference('tk1Name').getValue())) {
+									Helper.showMessage("Error", trackingKeydData.tk1Name + " is required", me.getView(), Ext.MessageBox.ERROR);
+									me.lookupReference('tk1Name').focus();
+									return false;
+								}
+								if(trackingKeydData.tk2Allow == 1 && trackingKeydData.tk2Req == 1 && !me.lookupReference('tk2Name').isHidden() && Ext.isEmpty(me.lookupReference('tk2Name').getValue())) {
+									Helper.showMessage("Error", trackingKeydData.tk2Name + " is required", me.getView(), Ext.MessageBox.ERROR);
+									me.lookupReference('tk2Name').focus();
+									return false;
+								}
+								if(trackingKeydData.tk3Allow == 1 && trackingKeydData.tk3Req == 1 && !me.lookupReference('tk3Name').isHidden() && Ext.isEmpty(me.lookupReference('tk3Name').getValue())) {
+									Helper.showMessage("Error", trackingKeydData.tk3Name + " is required", me.getView(), Ext.MessageBox.ERROR);
+									me.lookupReference('tk3Name').focus();
+									return false;
+								}
+								if(trackingKeydData.tk4Allow == 1 && trackingKeydData.tk4Req == 1 && !me.lookupReference('tk4Name').isHidden() && Ext.isEmpty(me.lookupReference('tk4Name').getValue())) {
+									Helper.showMessage("Error", trackingKeydData.tk4Name + " is required", me.getView(), Ext.MessageBox.ERROR);
+									me.lookupReference('tk4Name').focus();
+									return false;
+								}
+								if(trackingKeydData.tk5Allow == 1 && trackingKeydData.tk5Req == 1 && !me.lookupReference('tk5Name').isHidden() && Ext.isEmpty(me.lookupReference('tk5Name').getValue())) {
+									Helper.showMessage("Error", trackingKeydData.tk5Name + " is required", me.getView(), Ext.MessageBox.ERROR);
+									me.lookupReference('tk5Name').focus();
+									return false;
+								}
+								if(trackingKeydData.tk6Allow == 1 && trackingKeydData.tk6Req == 1 && !me.lookupReference('tk6Name').isHidden() && Ext.isEmpty(me.lookupReference('tk6Name').getValue())) {
+									Helper.showMessage("Error", trackingKeydData.tk6Name + " is required", me.getView(), Ext.MessageBox.ERROR);
+									me.lookupReference('tk6Name').focus();
+									return false;
+								}
+								if(trackingKeydData.tk7Allow == 1 && trackingKeydData.tk7Req == 1 && !me.lookupReference('tk7Name').isHidden() && Ext.isEmpty(me.lookupReference('tk7Name').getValue())) {
+									Helper.showMessage("Error", trackingKeydData.tk7Name + " is required", me.getView(), Ext.MessageBox.ERROR);
+									me.lookupReference('tk7Name').focus();
+									return false;
+								}
+								if(trackingKeydData.tk8Allow == 1 && trackingKeydData.tk8Req == 1 && !me.lookupReference('tk8Name').isHidden() && Ext.isEmpty(me.lookupReference('tk8Name').getValue())) {
+									Helper.showMessage("Error", trackingKeydData.tk8Name + " is required", me.getView(), Ext.MessageBox.ERROR);
+									me.lookupReference('tk8Name').focus();
+									return false;
+								}
+								if(trackingKeydData.tk9Allow == 1 && trackingKeydData.tk9Req == 1 && !me.lookupReference('tk9Name').isHidden() && Ext.isEmpty(me.lookupReference('tk9Name').getValue())) {
+									Helper.showMessage("Error", trackingKeydData.tk9Name + " is required", me.getView(), Ext.MessageBox.ERROR);
+									me.lookupReference('tk9Name').focus();
+									return false;
+								}
+								if(trackingKeydData.tk10Allow == 1 && trackingKeydData.tk10Req == 1 && !me.lookupReference('tk10Name').isHidden() && Ext.isEmpty(me.lookupReference('tk10Name').getValue())) {
+									Helper.showMessage("Error", trackingKeydData.tk10Name + " is required", me.getView(), Ext.MessageBox.ERROR);
+									me.lookupReference('tk10Name').focus();
+									return false;
+								}
+							}
+						}
+						
+						var timecardDayList = me.getStore('timecardDayList');
+						
+						var numOfEnteredRows = 0 ;
+						for(var i = 0; i < timecardDayList.getCount(); i++) {
+							var isTimecardDayValid = true;
+							var record = timecardDayList.getAt(i);
+							if(record.get('workStatus') == null || record.get('workStatus') == "" || (Helper.getClientType() == "VENUE" && record.get('workStatus').toUpperCase() == "HOLIDAY" && record.get('timeOut') != undefined && parseFloat(record.get('timeOut')) != 0)) {
+								
+							} else {
+								if(record.get('workStatus') == null || record.get('workStatus') == "" ) {
+									Helper.showMessage("Error", "Invalid Work Status on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									isTimecardDayValid = false;
+									return false;
+								}
+							}
+							
+							if(Helper.getClientType() != "COMMERCIAL") {
+								if(record.get('workStatus') == null || record.get('workStatus') == "" ) {
+									if(me.lookupReference('rateUnitCombo').getRawValue() != "Week" ) {
+										if(record.get('workZone') != null && record.get('workZone').toUpperCase() == "DISTANT" ) {
+											if(parseFloat(me.lookupReference('negotiateRateField').getValue()) == 0 && parseFloat(me.lookupReference('distantNegotiateRateField').getValue()) == 0 ) {
+												Helper.showMessage("Error", "Distant Rate required, update Project Employee and refresh  "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												isTimecardDayValid = false;
+												return false;
+											}
+											if(me.lookupReference('rateUnitCombo').getRawValue() == "Day" && parseFloat(me.lookupReference('guaranteeHoursField').getValue()) == 0 && parseFloat(me.lookupReference('distantGuaranteeHoursField').getValue()) == 0 ) {
+												Helper.showMessage("Error", "Distant Hours required, update Project Employee and refresh   "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												isTimecardDayValid = false;
+												return false;
+											}
+										} else {
+											if(parseFloat(me.lookupReference('negotiateRateField').getValue()) == 0) {
+												Helper.showMessage("Error", "Studio Rate required, update Project Employee and refresh   "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												isTimecardDayValid = false;
+												return false;
+											}
+											if(me.lookupReference('rateUnitCombo').getRawValue() == "Day" && parseFloat(me.lookupReference('guaranteeHoursField').getValue()) == 0) {
+												Helper.showMessage("Error", "Studio Hours required, update Project Employee and refresh  "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												isTimecardDayValid = false;
+												return false;
+											}
+										}
+									} else {
+										if(record.get('workZone') != null && record.get('workZone').toUpperCase() == "DISTANT" ) {
+											if(parseFloat(me.lookupReference('guaranteeDaysField').getValue()) == 0 && parseFloat(me.lookupReference('distantGuaranteeDaysField').getValue()) == 0) {
+												Helper.showMessage("Error", "Distant Days required, update Project Employee and refresh "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												isTimecardDayValid = false;
+												return false;
+											}
+										} else {
+											if(parseFloat(me.lookupReference('guaranteeDaysField').getValue()) == 0) {
+												Helper.showMessage("Error", "Studio Days required, update Project Employee and refresh "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												isTimecardDayValid = false;
+												return false;
+											}
+										}
+									}
+								}
+							}
+							
+							
+							if(me.timecardType != null && (me.timecardType == '7S' || me.timecardType == '7DSAG' || me.timecardType == 'C2' || me.timecardType == 'CREW2')) {
+								if((record.get('travelToLeave') == 0 && record.get('travelToArrive') > 0) 
+										|| (parseFloat(record.get('travelToLeave')) > parseFloat(record.get('travelToArrive')) && parseFloat(record.get('travelToArrive')) != 0 )
+										|| (parseFloat(record.get('travelToLeave')) > 0 && parseFloat(record.get('travelToLeave')) == parseFloat(record.get('travelToArrive')) )
+										|| (parseFloat(record.get('travelToLeave')) > 0 && parseFloat(record.get('travelToLeave')) >= parseFloat(record.get('timeIn')) )
+										|| (parseFloat(record.get('travelToArrive')) > 0 && parseFloat(record.get('travelToArrive')) > parseFloat(record.get('timeIn')) )
+										
+								) {
+									Helper.showMessage("Error", "Invalid Travel To Leave/Arrive times on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									isTimecardDayValid = false;
+									return false;
+								}
+							}
+							
+							if(me.timecardType != null && (me.timecardType == '7S' || me.timecardType == '7DSAG' )) {
+								if((record.get('sagMakeUpWardToIn') == 0 && record.get('sagMakeUpWardToOut') > 0) 
+										|| (parseFloat(record.get('sagMakeUpWardToIn')) > parseFloat(record.get('sagMakeUpWardToOut')) && parseFloat(record.get('sagMakeUpWardToOut')) != 0 )
+										|| (parseFloat(record.get('sagMakeUpWardToIn')) > 0 && parseFloat(record.get('sagMakeUpWardToIn')) == parseFloat(record.get('sagMakeUpWardToOut')) )
+										|| (parseFloat(record.get('sagMakeUpWardToIn')) > 0 && parseFloat(record.get('sagMakeUpWardToIn')) <= parseFloat(record.get('travelToLeave')) )
+										|| (parseFloat(record.get('sagMakeUpWardToIn')) > 0 && parseFloat(record.get('sagMakeUpWardToIn')) <= parseFloat(record.get('travelToArrive')) )
+										|| (parseFloat(record.get('sagMakeUpWardToOut')) > 0 && parseFloat(record.get('sagMakeUpWardToOut')) <= parseFloat(record.get('travelToLeave')) )
+										|| (parseFloat(record.get('sagMakeUpWardToOut')) > 0 && parseFloat(record.get('sagMakeUpWardToOut')) <= parseFloat(record.get('travelToArrive')) )
+										|| (parseFloat(record.get('sagMakeUpWardToIn')) > 0 && parseFloat(record.get('sagMakeUpWardToIn')) >= parseFloat(record.get('timeIn')) )
+										|| (parseFloat(record.get('sagMakeUpWardToOut')) > 0 && parseFloat(record.get('sagMakeUpWardToOut')) > parseFloat(record.get('timeIn')) )
+										
+								) {
+									Helper.showMessage("Error", "Invalid Makeup/Wardbrobe In/Out times on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									isTimecardDayValid = false;
+									return false;
+								}
+							}
+							
+							if(me.lookupReference('unionLocalCombo').getRawValue() == "NON") {
+								if(record.get('sickOrVacationHours') > 0 && record.get('sickOrVacation').trim().length <= 0) {
+									Helper.showMessage("Error", "Please fix the type Vacation "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									isTimecardDayValid = false;
+									return false;
+								} else {
+									if(record.get('sickOrVacation').trim().length > 0 && record.get('sickOrVacationHours') <= 0) {
+										Helper.showMessage("Error", "Please select valid sick/vacation hours "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										isTimecardDayValid = false;
+										return false;
+									} else if((parseFloat(record.get('sickOrVacationHours')) + (parseFloat(record.get('timeOut')) - parseFloat(record.get('timeIn'))) - ((parseFloat(record.get('meal2TimeIn')) - parseFloat(record.get('meal2TimeOut'))) + (parseFloat(record.get('meal1TimeIn')) - parseFloat(record.get('meal1TimeOut'))))) > 8 ) {
+										Helper.showMessage("Error", "Sum Of hours cannot be greater than 8 if it has sicktime/vacation "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										isTimecardDayValid = false;
+										return false;
+									}
+								}
+							}
+							
+							//if(me.timecardType != null && (me.timecardType == '7S' || me.timecardType == '7DSAG' || me.timecardType == 'C2' || me.timecardType == 'CREW2')) {
+								if((record.get('timeIn') > 0 && record.get('timeOut') == 0) 
+										|| (record.get('timeIn').length > 0 && record.get('timeOut').length == 0 )
+										|| (record.get('timeIn').length == 0 && record.get('timeOut').length > 0 )
+										|| (parseFloat(record.get('timeIn')) > parseFloat(record.get('timeOut')) )
+										|| (parseFloat(record.get('timeIn')) > 0 && parseFloat(record.get('timeIn')) == parseFloat(record.get('timeOut')) )
+										
+								) {
+									Helper.showMessage("Error", "Invalid In/Out times on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									isTimecardDayValid = false;
+									return false;
+								}
+							//}
+								
+								if(parseFloat(record.get('timeSetDismissal')) > parseFloat(record.get('timeOut'))) {
+									Helper.showMessage("Error", "Invalid Set Dismissal on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									isTimecardDayValid = false;
+									return false;
+								}
+								
+								var trackingKeydData = Helper.getCurrentTrackingKeyData();
+								if(isTimecardDayValid) {
+									if(Helper.getClientType() == "COMMERCIAL") {
+										if(parseFloat(record.get('timeOut')) == 0
+											&& 	record.get('workStatus') != "HOL"
+											&& 	record.get('workStatus') != "HOLNOPAY"
+											&& 	record.get('workStatus') != "HOLPAY"
+											&& 	trackingKeydData.tk1Allow == 1
+											&& 	trackingKeydData.tk1Req == 1
+											&& 	record.get('tk1Value') == ""
+											&& 	record.get('tk1Value') == null
+										) {
+											if(record.get('workStatus').toUpperCase() == "WORK" && record.get('workStatus').toUpperCase() != "SHOOT") {
+												// must have AICP code if status is work ignore 'shoot' because of batch defaults
+												Helper.showMessage("Error", "Enter "+ trackingKeydData.tk1Name
+												+ " value or remove work status on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												isTimecardDayValid = false;
+												return false;
+											} else {
+												// Clear Time Punches on Lines without AICP or Out times
+												record.set("workStatus", "");
+												record.set("workZone", "");
+												record.set("travelToLeave", "");
+												record.set("travelToArrive", "");
+												record.set("sagMakeUpWardToIn", "");
+												record.set("sagMakeUpWardToOut", "");
+												record.set("sagMakeUpWardFromIn", "");
+												record.set("sagMakeUpWardFromOut", "");
+												record.set("travelFromLeave", "");
+												record.set("travelFromArrive", "");
+												record.set("meal1TimeOut", "");
+												record.set("meal1TimeIn", "");
+												record.set("meal2TimeOut", "");
+												record.set("meal2TimeIn", "");
+												record.set("ndbTimeOut", "");
+												record.set("ndbTimeIn", "");
+												record.set("tk1Value", "");
+												record.set("tk2Value", "");
+												record.set("tk3Value", "");
+												record.set("tk4Value", "");
+												record.set("tk5Value", "");
+												record.set("tk6Value", "");
+												record.set("tk7Value", "");
+												record.set("tk8Value", "");
+												record.set("tk9Value", "");
+												record.set("tk10Value", "");
+												record.set("clientProductionJobNumberId", "");
+												record.set("productionJobNumberDescription", "");
+												record.set("meal1Grace", 0);
+												record.set("meal2Grace", 0);
+												record.set("isApplyWrapPeriod", 0);
+												record.set("isNdb", 0);
+												record.set("isWalkingMeal1", 0);
+												record.set("isWalkingMeal2", 0);
+												record.set("unPaidTravelHoursTo", "");
+												record.set("unPaidTravelHoursFrom", "");
+												record.set("timeSetDismissal", "");
+												record.commit();
+											}
+										}
+									} else {
+										if((parseFloat(record.get('timeIn')) == 0 && parseFloat(record.get('timeOut')) == 0)
+											&& (record.get('workStatus') == null || record.get('workStatus') == "")	
+											&& (parseFloat(record.get('travelToLeave')) > 0
+											|| 	parseFloat(record.get('travelToArrive')) > 0
+											|| 	parseFloat(record.get('sagMakeUpWardToIn')) > 0
+											|| 	parseFloat(record.get('sagMakeUpWardToOut')) > 0
+											|| 	parseFloat(record.get('sagMakeUpWardFromIn')) > 0
+											|| 	parseFloat(record.get('sagMakeUpWardFromOut')) > 0
+											|| 	parseFloat(record.get('travelFromArrive')) > 0
+											|| 	parseFloat(record.get('travelFromLeave')) > 0
+											|| 	parseFloat(record.get('meal1TimeIn')) > 0
+											|| 	parseFloat(record.get('meal1TimeOut')) > 0
+											|| 	parseFloat(record.get('meal2TimeIn')) > 0
+											|| 	parseFloat(record.get('meal2TimeOut')) > 0
+											|| 	parseFloat(record.get('ndbTimeIn')) > 0
+											|| 	parseFloat(record.get('ndbTimeOut')) > 0
+											)
+										) {
+											// Clear Tme Punches on Lines without In or Out times
+											record.set("travelToLeave", "");
+											record.set("travelToArrive", "");
+											record.set("sagMakeUpWardToIn", "");
+											record.set("sagMakeUpWardToOut", "");
+											record.set("sagMakeUpWardFromIn", "");
+											record.set("sagMakeUpWardFromOut", "");
+											record.set("travelFromLeave", "");
+											record.set("travelFromArrive", "");
+											record.set("meal1TimeOut", "");
+											record.set("meal1TimeIn", "");
+											record.set("meal2TimeOut", "");
+											record.set("meal2TimeIn", "");
+											record.set("ndbTimeOut", "");
+											record.set("ndbTimeIn", "");
+											record.set("meal1Grace", 0);
+											record.set("meal2Grace", 0);
+											record.set("isApplyWrapPeriod", 0);
+											record.set("isNdb", 0);
+											record.set("isWalkingMeal1", 0);
+											record.set("isWalkingMeal2", 0);
+											record.set("unPaidTravelHoursTo", "");
+											record.set("unPaidTravelHoursFrom", "");
+											record.set("timeSetDismissal", "");
+											record.commit();
+										}
+									}
+								}
+								
+								//starts from here
+							
+							if((parseFloat(record.get('ndbTimeOut')) > 0 && parseFloat(record.get('ndbTimeIn')) == 0)
+							|| 	(parseFloat(record.get('ndbTimeOut')) > parseFloat(record.get('ndbTimeIn')))
+							|| 	((parseFloat(record.get('ndbTimeOut')) < parseFloat(record.get('timeIn'))) && parseFloat(record.get('ndbTimeOut')) != 0 && parseFloat(record.get('sagMakeUpWardToIn')) == 0  )
+							|| 	((parseFloat(record.get('ndbTimeOut')) < parseFloat(record.get('sagMakeUpWardToIn'))) && parseFloat(record.get('ndbTimeOut')) != 0 && parseFloat(record.get('sagMakeUpWardToIn')) != 0  )
+							) {
+								if(parseFloat(record.get('ndbTimeOut')) < parseFloat(record.get('timeIn'))) {
+									// Employee starting work after NDB - Ignore
+								} else {
+									// NDB Mismatched In and Out Times
+									Helper.showMessage("Error", "Invalid NDB Out("+ record.get('ndbTimeOut')+ ")/In("+ record.get('ndbTimeIn')+ ") times on day " + record.get('dayOfWeek')+" " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									isTimecardDayValid = false;
+									return false;
+								}
+							}
+							
+							if((parseFloat(record.get('meal1TimeOut')) > 0 && parseFloat(record.get('meal1TimeIn')) == 0)
+									||(parseFloat(record.get('meal1TimeOut')) == 0 && parseFloat(record.get('meal1TimeIn')) > 0)
+									||(parseFloat(record.get('meal1TimeOut')) > parseFloat(record.get('meal1TimeIn')))
+									
+									) {
+								// Meal 1 Mismatched In and Out Times
+								Helper.showMessage("Error", "Invalid Meal 1 Out/In times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								isTimecardDayValid = false;
+								return false;
+							} else {
+								if(parseFloat(record.get('meal1TimeOut')) < parseFloat(record.get('timeIn')) && parseFloat(record.get('meal1TimeOut')) != 0) {
+									if((me.timecardType == null || (me.timecardType !=  '7DSAG' && me.timecardType !=  '7S' && me.timecardType !=  'CREW2' && me.timecardType !=  'C2'))
+									|| (record.get('sagMakeUpWardFromIn').length > 0 && parseFloat(record.get('sagMakeUpWardFromIn')) < parseFloat(record.get('meal1TimeOut')))	
+									|| (record.get('travelFromLeave').length > 0 && parseFloat(record.get('travelFromLeave')) > parseFloat(record.get('meal1TimeOut')))
+									) {
+										// Meal 1 Mismatched In and Out Times
+										Helper.showMessage("Error", "Invalid Meal 1 Out/In times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										isTimecardDayValid = false;
+										return false;
+									}
+								}
+							}
+							
+							if((parseFloat(record.get('meal2TimeOut')) > 0 && parseFloat(record.get('meal2TimeIn')) == 0)
+									||(parseFloat(record.get('meal2TimeOut')) == 0 && parseFloat(record.get('meal2TimeIn')) > 0)
+									||(parseFloat(record.get('meal2TimeOut')) > parseFloat(record.get('meal2TimeIn')))
+									||(parseFloat(record.get('meal2TimeOut')) > parseFloat(record.get('timeOut')))
+									||(parseFloat(record.get('meal2TimeOut')) < parseFloat(record.get('timeIn')) && parseFloat(record.get('meal2TimeOut')) != 0)
+									
+									) {
+								// Meal 2 Mismatched In and Out Times
+								Helper.showMessage("Error", "Invalid Meal 2 Out/In times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								isTimecardDayValid = false;
+								return false;
+							}
+							
+							if((parseFloat(record.get('meal2TimeOut')) > 0 && parseFloat(record.get('timeOut')) == 0)
+									||(parseFloat(record.get('meal1TimeOut')) > parseFloat(record.get('timeOut')))
+									||(parseFloat(record.get('meal2TimeIn')) > parseFloat(record.get('timeOut')))
+									||(parseFloat(record.get('meal1TimeIn')) > parseFloat(record.get('timeOut')))
+									
+									) {
+								// Meal 2 Mismatched In and Out Times
+								Helper.showMessage("Error", "Invalid Out time on day" + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								isTimecardDayValid = false;
+								return false;
+							}
+							
+							if((parseFloat(record.get('ndbTimeIn')) > parseFloat(record.get('meal1TimeOut')) && parseFloat(record.get('meal1TimeOut')) > 0)
+									||(parseFloat(record.get('meal1TimeOut')) > parseFloat(record.get('meal2TimeOut')) && parseFloat(record.get('meal2TimeOut')) > 0)
+									) {
+								// Meals out of order
+								Helper.showMessage("Error", "Meals are out of order on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								isTimecardDayValid = false;
+								return false;
+							}
+							
+							if(me.timecardType != null && (me.timecardType == "7DSAG" || me.timecardType == "7S" || me.timecardType == "CREW2" || me.timecardType == "C2")) {
+								if((record.get('sagMakeUpWardFromIn').length > 0 && record.get('sagMakeUpWardFromOut').length == 0)
+								|| (parseFloat(record.get('sagMakeUpWardFromIn')) > parseFloat(record.get('sagMakeUpWardFromOut')))	
+								|| (parseFloat(record.get('sagMakeUpWardFromIn')) > 0 && parseFloat(record.get('sagMakeUpWardFromIn')) == parseFloat(record.get('sagMakeUpWardFromOut')))
+								|| (parseFloat(record.get('sagMakeUpWardFromIn')) > 0 && parseFloat(record.get('sagMakeUpWardFromIn')) <= parseFloat(record.get('timeOut')))
+								|| (parseFloat(record.get('sagMakeUpWardFromOut')) > 0 && parseFloat(record.get('sagMakeUpWardFromOut')) <= parseFloat(record.get('timeOut')))
+								) {
+									// Mismatched In and Out Times
+									Helper.showMessage("Error", "Invalid Makeup/Wardbrobe From In/Out times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									isTimecardDayValid = false;
+									return false;
+								}
+								
+								if((record.get('travelFromLeave').length  > 0 && record.get('travelFromArrive').length  == 0)
+								|| (parseFloat(record.get('travelFromLeave')) > parseFloat(record.get('travelFromArrive')) && parseFloat(record.get('travelFromArrive')) != 0)	
+								|| (parseFloat(record.get('travelFromLeave')) > 0 && parseFloat(record.get('travelFromArrive')) == parseFloat(record.get('travelFromArrive')))
+								|| (parseFloat(record.get('travelFromLeave')) > 0 && parseFloat(record.get('travelFromArrive')) < parseFloat(record.get('timeOut')))
+								|| (parseFloat(record.get('travelFromArrive')) > 0 && parseFloat(record.get('travelFromArrive')) <= parseFloat(record.get('timeOut')))
+								|| (parseFloat(record.get('travelFromLeave')) > 0 && parseFloat(record.get('travelFromLeave')) < parseFloat(record.get('sagMakeUpWardFromOut')))
+								|| (parseFloat(record.get('travelFromArrive')) > 0 && parseFloat(record.get('travelFromArrive')) <= parseFloat(record.get('sagMakeUpWardFromOut')))
+								) {
+									// Mismatched In and Out Times
+									Helper.showMessage("Error", "Invalid Travel From Leave/Arrive times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									isTimecardDayValid = false;
+									return false;
+								}
+								
+								if((parseFloat(record.get('travelToLeave')) > 0 || parseFloat(record.get('travelToArrive')) > 0 || parseFloat(record.get('travelFromLeave')) > 0 || parseFloat(record.get('travelFromArrive')) > 0)
+									&& 	parseFloat(record.get('timeSetDismissal')) > 0
+								) {
+									// Travel Time and Set Dismissal cannot be mixed
+									Helper.showMessage("Error", "You cannot enter a 'Set Dismissal' time on the same work day as 'Paid Travel Hours' on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									isTimecardDayValid = false;
+									return false;
+								}
+							}
+							
+							if(Helper.getClientType() == "COMMERCIAL") {
+								if(record.get('isWalkingMeal2') == 1 || record.get('isWalkingMeal2') == true ) {
+									if(parseFloat(record.get('meal1TimeIn')) == 0) {
+										Helper.showMessage("Error", "Meal 1 must be entered for Walking Meals on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										isTimecardDayValid = false;
+										return false;
+									}
+									if(parseFloat(record.get('meal2TimeIn')) > 0) {
+										Helper.showMessage("Error", "Meal 2 must not be entered for Walking Meals on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										isTimecardDayValid = false;
+										return false;
+									}
+								}
+							}
+							
+							if(Helper.getClientType() == "VENUE") {
+								
+							}
+							
+							if(record.get('workStatus').toUpperCase() == 'WORK'
+								&& parseFloat(record.get('timeIn')) == 0
+								&& parseFloat(record.get('timeOut')) == 0
+							) {
+								var gridJobTitle = record.get('jobTitle').trim().toUpperCase();
+								var headerJobTitle = me.lookupReference('jobTitleCombo').getRawValue().toUpperCase();
+								var isExempt = (gridJobTitle != null && !Ext.isEmpty(gridJobTitle)) ? (gridJobTitle.indexOf('EXEMPT') != -1) : (headerJobTitle.indexOf('EXEMPT') != -1);
+								if((record.get('workStatus').toUpperCase() == 'VACATION' || record.get('workStatus').toUpperCase() == 'SICK PAY') && !isExempt) {
+									record.set("timeIn", 08.00);
+									record.set("timeOut", 16.00);
+								} else {
+									if(parseFloat(me.lookupReference('guaranteeHoursField').getValue()) > 0) {
+										
+									} else {
+										isTimecardDayValid = false;
+										if(Helper.getClientType() == "COMMERCIAL") {
+											Helper.showMessage("Error", "You must specify Guaranteed Daily Hours for Work Days without punch times  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+											return false;
+										} else {
+											Helper.showMessage("Error", "You must enter in/out times for  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+											return false;
+										}
+									}
+								}
+							
+							}
+							
+							if(record.get('isHalfDay')) {
+								if(parseFloat(record.get('timeIn')) != 0
+									|| parseFloat(record.get('timeOut')) != 0	
+									|| parseFloat(record.get('travelToLeave')) != 0
+									|| parseFloat(record.get('travelToArrive')) != 0
+									|| parseFloat(record.get('travelFromLeave')) != 0
+									|| parseFloat(record.get('travelFromArrive')) != 0
+									|| parseFloat(record.get('sagMakeUpWardToIn')) != 0
+									|| parseFloat(record.get('sagMakeUpWardToOut')) != 0
+									|| parseFloat(record.get('sagMakeUpWardFromIn')) != 0
+									|| parseFloat(record.get('sagMakeUpWardFromOut')) != 0
+									
+									|| parseFloat(record.get('meal1TimeIn')) != 0
+									|| parseFloat(record.get('meal1TimeOut')) != 0
+									|| parseFloat(record.get('meal2TimeIn')) != 0
+									|| parseFloat(record.get('meal2TimeOut')) != 0
+									|| parseFloat(record.get('ndbTimeIn')) != 0
+									|| parseFloat(record.get('ndbTimeOut')) != 0
+									
+									|| parseFloat(record.get('unPaidTravelHoursTo')) != 0
+									|| parseFloat(record.get('unPaidTravelHoursFrom')) != 0
+									|| parseFloat(record.get('timeSetDismissal')) != 0
+								) {
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "You must not enter times when a Half Day is specified  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								}
+								
+								if(Helper.getClientType() == "COMMERCIAL") {
+									if(record.get('workStatus').toUpperCase() != "IDLE" && record.get('workStatus').toUpperCase() != "TRVD" && record.get('workStatus').toUpperCase() != "CANC" ) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", "Half day permitted on travel, Idle and Cancelled days only - " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+									if(parseFloat(me.lookupReference('guaranteeHoursField').getValue()) == 0 || parseFloat(me.lookupReference('guaranteeHoursField').getValue()) > 24) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", "Guaranteed Hours of 24 or less must be specified for a Half Day Work " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+								} else {
+									if(record.get('workStatus').toUpperCase() != "WORK" && record.get('workStatus').toUpperCase() != "TRVD" && record.get('workStatus').toUpperCase() != "CANC" ) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", "You can only have a Work or Travel or Cancel Status when a Half Day is specified " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+									if(record.get('workStatus').toUpperCase() != "WORK" && (parseFloat(me.lookupReference('guaranteeHoursField').getValue()) == 0 || parseFloat(me.lookupReference('guaranteeHoursField').getValue()) > 24)) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", "Guaranteed Hours of 24 or less must be specified for a Half Day Work " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+								}
+							}
+							
+							if(Helper.getClientType() == "COMMERCIAL") {
+								var trackingKeydData = Helper.getCurrentTrackingKeyData();
+								// Only need to validate for Commercials as other
+								// Industries use/show time card defaults
+								if((record.get('workStatus') != "" && record.get('workStatus') != "HOL" && record.get('workStatus') != "HOLNOPAY" && record.get('workStatus') != "HOLPAY") || parseFloat(record.get('timeOut')) != 0) {
+									if(trackingKeydData.tk1Name.startWith('AICP')) {
+										if(trackingKeydData.tk1Allow == 1 
+										&& trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').length >= 0 || parseInt(record.get('tk1Value')) <= 0)) {
+											isTimecardDayValid = false;
+											Helper.showMessage("Error", "Numeric "+ trackingKeydData.tk1Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+											return false;
+										}
+									} else {
+										if(trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').length >= 0 )) {
+											isTimecardDayValid = false;
+											Helper.showMessage("Error", trackingKeydData.tk1Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+											return false;
+										}
+									}
+									
+									if(trackingKeydData.tk2Allow == 1 && trackingKeydData.tk2Req == 1 && (record.get('tk2Value') == null || record.get('tk2Value').length >= 0 )) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", trackingKeydData.tk2Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+									
+									if(trackingKeydData.tk3Allow == 1 && trackingKeydData.tk3Req == 1 && (record.get('tk3Value') == null || record.get('tk3Value').length >= 0 )) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", trackingKeydData.tk3Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+									
+									if(trackingKeydData.tk4Allow == 1 && trackingKeydData.tk4Req == 1 && (record.get('tk4Value') == null || record.get('tk4Value').length >= 0 )) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", trackingKeydData.tk4Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+									
+									if(trackingKeydData.tk5Allow == 1 && trackingKeydData.tk5Req == 1 && (record.get('tk5Value') == null || record.get('tk5Value').length >= 0 )) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", trackingKeydData.tk5Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+									
+									if(trackingKeydData.tk6Allow == 1 && trackingKeydData.tk6Req == 1 && (record.get('tk6Value') == null || record.get('tk6Value').length >= 0 )) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", trackingKeydData.tk6Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+									
+									if(trackingKeydData.tk7Allow == 1 && trackingKeydData.tk7Req == 1 && (record.get('tk7Value') == null || record.get('tk7Value').length >= 0 )) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", trackingKeydData.tk7Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+									
+									if(trackingKeydData.tk8Allow == 1 && trackingKeydData.tk8Req == 1 && (record.get('tk8Value') == null || record.get('tk8Value').length >= 0 )) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", trackingKeydData.tk8Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+									
+									if(trackingKeydData.tk9Allow == 1 && trackingKeydData.tk9Req == 1 && (record.get('tk9Value') == null || record.get('tk9Value').length >= 0 )) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", trackingKeydData.tk9Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+									
+									if(trackingKeydData.tk10Allow == 1 && trackingKeydData.tk10Req == 1 && (record.get('tk10Value') == null || record.get('tk10Value').length >= 0 )) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", trackingKeydData.tk10Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+								}
+							}
+							
+							if(record.get('workStatus').toUpperCase() == "TRVD") {
+								if(Helper.getClientType() == "COMMERCIAL") {
+									if ( parseFloat(record.get('timeOut')) != 0	
+										|| parseFloat(record.get('travelToLeave')) != 0
+										|| parseFloat(record.get('travelToArrive')) != 0
+										|| parseFloat(record.get('travelFromLeave')) != 0
+										|| parseFloat(record.get('travelFromArrive')) != 0
+										|| parseFloat(record.get('sagMakeUpWardToIn')) != 0
+										|| parseFloat(record.get('sagMakeUpWardToOut')) != 0
+										|| parseFloat(record.get('sagMakeUpWardFromIn')) != 0
+										|| parseFloat(record.get('sagMakeUpWardFromOut')) != 0
+										|| parseFloat(record.get('meal1TimeIn')) != 0
+										|| parseFloat(record.get('meal1TimeOut')) != 0
+										|| parseFloat(record.get('meal2TimeIn')) != 0
+										|| parseFloat(record.get('meal2TimeOut')) != 0
+										|| parseFloat(record.get('ndbTimeIn')) != 0
+										|| parseFloat(record.get('ndbTimeOut')) != 0
+									) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", "You must not enter any times on Travel days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+								} else if(parseFloat(record.get('travelToLeave')) != 0
+										|| parseFloat(record.get('travelToArrive')) != 0
+										|| parseFloat(record.get('travelFromLeave')) != 0
+										|| parseFloat(record.get('travelFromArrive')) != 0
+										|| parseFloat(record.get('sagMakeUpWardToIn')) != 0
+										|| parseFloat(record.get('sagMakeUpWardToOut')) != 0
+										|| parseFloat(record.get('sagMakeUpWardFromIn')) != 0
+										|| parseFloat(record.get('sagMakeUpWardFromOut')) != 0
+										|| parseFloat(record.get('meal1TimeIn')) != 0
+										|| parseFloat(record.get('meal1TimeOut')) != 0
+										|| parseFloat(record.get('meal2TimeIn')) != 0
+										|| parseFloat(record.get('meal2TimeOut')) != 0
+										|| parseFloat(record.get('ndbTimeIn')) != 0
+										|| parseFloat(record.get('ndbTimeOut')) != 0) {
+									
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "You must not enter any times on Travel days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								}
+							}
+							
+							if(record.get('workStatus').toUpperCase() == "CANC") {
+								if ( parseFloat(record.get('timeOut')) != 0	
+										|| parseFloat(record.get('travelToLeave')) != 0
+										|| parseFloat(record.get('travelToArrive')) != 0
+										|| parseFloat(record.get('travelFromLeave')) != 0
+										|| parseFloat(record.get('travelFromArrive')) != 0
+										|| parseFloat(record.get('sagMakeUpWardToIn')) != 0
+										|| parseFloat(record.get('sagMakeUpWardToOut')) != 0
+										|| parseFloat(record.get('sagMakeUpWardFromIn')) != 0
+										|| parseFloat(record.get('sagMakeUpWardFromOut')) != 0
+										|| parseFloat(record.get('meal1TimeIn')) != 0
+										|| parseFloat(record.get('meal1TimeOut')) != 0
+										|| parseFloat(record.get('meal2TimeIn')) != 0
+										|| parseFloat(record.get('meal2TimeOut')) != 0
+										|| parseFloat(record.get('ndbTimeIn')) != 0
+										|| parseFloat(record.get('ndbTimeOut')) != 0
+									) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", "You must not enter any times on Cancel days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+							}
+							
+							if(record.get('workStatus').toUpperCase() == "IDLE") {
+								if ( parseFloat(record.get('travelToLeave')) != 0
+										|| parseFloat(record.get('travelToArrive')) != 0
+										|| parseFloat(record.get('travelFromLeave')) != 0
+										|| parseFloat(record.get('travelFromArrive')) != 0
+										|| parseFloat(record.get('sagMakeUpWardToIn')) != 0
+										|| parseFloat(record.get('sagMakeUpWardToOut')) != 0
+										|| parseFloat(record.get('sagMakeUpWardFromIn')) != 0
+										|| parseFloat(record.get('sagMakeUpWardFromOut')) != 0
+										|| parseFloat(record.get('meal1TimeIn')) != 0
+										|| parseFloat(record.get('meal1TimeOut')) != 0
+										|| parseFloat(record.get('meal2TimeIn')) != 0
+										|| parseFloat(record.get('meal2TimeOut')) != 0
+										|| parseFloat(record.get('ndbTimeIn')) != 0
+										|| parseFloat(record.get('ndbTimeOut')) != 0
+									) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", "You must not enter Meals, etc. on Idle days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+							}
+							
+							if(parseFloat(record.get('travelHours')) != 0) {
+								if(record.get('workStatus').toUpperCase() != "WORK"
+								&& (parseFloat(record.get('timeIn')) == 0
+									&& parseFloat(record.get('timeOut')) == 0
+									&& parseFloat(record.get('timeIn')) == 0
+									&& parseFloat(record.get('travelToLeave')) == 0
+									&& parseFloat(record.get('travelToArrive')) == 0
+									&& parseFloat(record.get('travelFromLeave')) == 0
+									&& parseFloat(record.get('travelFromArrive')) == 0
+									&& parseFloat(record.get('sagMakeUpWardToIn')) == 0
+									&& parseFloat(record.get('sagMakeUpWardToOut')) == 0
+									&& parseFloat(record.get('sagMakeUpWardFromIn')) == 0
+									&& parseFloat(record.get('sagMakeUpWardFromOut')) == 0
+									&& parseFloat(record.get('meal1TimeIn')) == 0
+									&& parseFloat(record.get('meal1TimeOut')) == 0
+									&& parseFloat(record.get('meal2TimeIn')) == 0
+									&& parseFloat(record.get('meal2TimeOut')) == 0
+									&& parseFloat(record.get('ndbTimeIn')) == 0
+									&& parseFloat(record.get('ndbTimeOut')) == 0
+								)	
+								) {
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "You can only enter Travel on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								}
+							}
+							
+							if(parseFloat(record.get('unPaidTravelHoursTo')) != 0) {
+								if(record.get('workStatus').toUpperCase() != "WORK"
+								&& (parseFloat(record.get('timeIn')) == 0
+									&& parseFloat(record.get('timeOut')) == 0
+									&& parseFloat(record.get('timeIn')) == 0
+									&& parseFloat(record.get('travelToLeave')) == 0
+									&& parseFloat(record.get('travelToArrive')) == 0
+									&& parseFloat(record.get('travelFromLeave')) == 0
+									&& parseFloat(record.get('travelFromArrive')) == 0
+									&& parseFloat(record.get('sagMakeUpWardToIn')) == 0
+									&& parseFloat(record.get('sagMakeUpWardToOut')) == 0
+									&& parseFloat(record.get('sagMakeUpWardFromIn')) == 0
+									&& parseFloat(record.get('sagMakeUpWardFromOut')) == 0
+									&& parseFloat(record.get('meal1TimeIn')) == 0
+									&& parseFloat(record.get('meal1TimeOut')) == 0
+									&& parseFloat(record.get('meal2TimeIn')) == 0
+									&& parseFloat(record.get('meal2TimeOut')) == 0
+									&& parseFloat(record.get('ndbTimeIn')) == 0
+									&& parseFloat(record.get('ndbTimeOut')) == 0
+								)	
+								) {
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "You can only enter Hotel to Set Time on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								}
+							}
+							
+							if(parseFloat(record.get('unPaidTravelHoursTo')) != 0) {
+								if(record.get('workStatus').toUpperCase() != "WORK"
+								&& (parseFloat(record.get('timeIn')) == 0
+									&& parseFloat(record.get('timeOut')) == 0
+									&& parseFloat(record.get('timeIn')) == 0
+									&& parseFloat(record.get('travelToLeave')) == 0
+									&& parseFloat(record.get('travelToArrive')) == 0
+									&& parseFloat(record.get('travelFromLeave')) == 0
+									&& parseFloat(record.get('travelFromArrive')) == 0
+									&& parseFloat(record.get('sagMakeUpWardToIn')) == 0
+									&& parseFloat(record.get('sagMakeUpWardToOut')) == 0
+									&& parseFloat(record.get('sagMakeUpWardFromIn')) == 0
+									&& parseFloat(record.get('sagMakeUpWardFromOut')) == 0
+									&& parseFloat(record.get('meal1TimeIn')) == 0
+									&& parseFloat(record.get('meal1TimeOut')) == 0
+									&& parseFloat(record.get('meal2TimeIn')) == 0
+									&& parseFloat(record.get('meal2TimeOut')) == 0
+									&& parseFloat(record.get('ndbTimeIn')) == 0
+									&& parseFloat(record.get('ndbTimeOut')) == 0
+								)	
+								) {
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "You can only enter Hotel to Set Time on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								}
+							}
+							
+							if(parseFloat(record.get('unPaidTravelHoursFrom')) != 0) {
+								if(record.get('workStatus').toUpperCase() != "WORK"
+								&& (parseFloat(record.get('timeIn')) == 0
+									&& parseFloat(record.get('timeOut')) == 0
+									&& parseFloat(record.get('timeIn')) == 0
+									&& parseFloat(record.get('travelToLeave')) == 0
+									&& parseFloat(record.get('travelToArrive')) == 0
+									&& parseFloat(record.get('travelFromLeave')) == 0
+									&& parseFloat(record.get('travelFromArrive')) == 0
+									&& parseFloat(record.get('sagMakeUpWardToIn')) == 0
+									&& parseFloat(record.get('sagMakeUpWardToOut')) == 0
+									&& parseFloat(record.get('sagMakeUpWardFromIn')) == 0
+									&& parseFloat(record.get('sagMakeUpWardFromOut')) == 0
+									&& parseFloat(record.get('meal1TimeIn')) == 0
+									&& parseFloat(record.get('meal1TimeOut')) == 0
+									&& parseFloat(record.get('meal2TimeIn')) == 0
+									&& parseFloat(record.get('meal2TimeOut')) == 0
+									&& parseFloat(record.get('ndbTimeIn')) == 0
+									&& parseFloat(record.get('ndbTimeOut')) == 0
+								)	
+								) {
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "You can only enter Set to Hotel Time on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								}
+							}
+							
+							if(parseFloat(record.get('timeSetDismissal')) != 0) {
+								if(record.get('workStatus').toUpperCase() != "WORK"
+								&& (parseFloat(record.get('timeIn')) == 0
+									&& parseFloat(record.get('timeOut')) == 0
+									&& parseFloat(record.get('timeIn')) == 0
+									&& parseFloat(record.get('travelToLeave')) == 0
+									&& parseFloat(record.get('travelToArrive')) == 0
+									&& parseFloat(record.get('travelFromLeave')) == 0
+									&& parseFloat(record.get('travelFromArrive')) == 0
+									&& parseFloat(record.get('sagMakeUpWardToIn')) == 0
+									&& parseFloat(record.get('sagMakeUpWardToOut')) == 0
+									&& parseFloat(record.get('sagMakeUpWardFromIn')) == 0
+									&& parseFloat(record.get('sagMakeUpWardFromOut')) == 0
+									&& parseFloat(record.get('meal1TimeIn')) == 0
+									&& parseFloat(record.get('meal1TimeOut')) == 0
+									&& parseFloat(record.get('meal2TimeIn')) == 0
+									&& parseFloat(record.get('meal2TimeOut')) == 0
+									&& parseFloat(record.get('ndbTimeIn')) == 0
+									&& parseFloat(record.get('ndbTimeOut')) == 0
+								)	
+								) {
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "You can only enter Set Dismissal on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								}
+							}
+							
+							if((parseFloat(record.get('unPaidTravelHoursTo')) != 0 || parseFloat(record.get('unPaidTravelHoursFrom')) != 0) && (record.get('workZone').toUpperCase() == "" || record.get('workZone').toUpperCase() != "DISTANT")) { 
+								if(parseFloat(record.get('unPaidTravelHoursTo')) != 0) {
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "Work Zone must equal 'Distant' to use 'Unpaid Travel' field(s) " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								} else {
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "Work Zone must equal 'Distant' to use 'Unpaid Travel' field(s)  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								}
+							}
+							
+							if((parseFloat(record.get('unPaidTravelHoursTo')) != 0 || parseFloat(record.get('unPaidTravelHoursFrom')) != 0) && (parseFloat(record.get('travelHours')) != 0)) { 
+								isTimecardDayValid = false;
+								Helper.showMessage("Error", "You cannot enter 'Drive Time' on the same work date as 'Unpaid Travel'. Please remove one " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								return false;
+							}
+							
+							if(parseFloat(record.get('unPaidTravelHoursFrom')) != 0 && (parseFloat(record.get('timeSetDismissal')) != 0)) { 
+								isTimecardDayValid = false;
+								Helper.showMessage("Error", "You cannot enter a 'Set Dismissal' time on the same work date as 'Unpaid Travel' at the end of the day. Please remove one  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								return false;
+							}
+							
+							if((parseFloat(record.get('travelToLeave')) != 0 || parseFloat(record.get('travelToArrive')) != 0 || parseFloat(record.get('travelFromArrive')) != 0 || parseFloat(record.get('travelFromLeave')) != 0) && parseFloat(record.get('timeSetDismissal')) != 0) { 
+								isTimecardDayValid = false;
+								Helper.showMessage("Error", "You cannot enter a 'Set Dismissal' time on the same work date as 'Paid Travel Hours' " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								return false;
+							}
+							
+							if(record.get('workStatus').toUpperCase() == "HOL" || record.get('workStatus').toUpperCase() == "HOLNOPAY" || record.get('workStatus').toUpperCase() == "HOLPAY") {
+								if(record.get('isHoliday') == 0 || record.get('isHoliday') == false) {
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "You can only use Work Status " + record.get('workStatus').toUpperCase() + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								}
+								
+								if (parseFloat(record.get('travelToLeave')) != 0
+										|| parseFloat(record.get('travelToArrive')) != 0
+										|| parseFloat(record.get('travelFromLeave')) != 0
+										|| parseFloat(record.get('travelFromArrive')) != 0
+										|| parseFloat(record.get('sagMakeUpWardToIn')) != 0
+										|| parseFloat(record.get('sagMakeUpWardToOut')) != 0
+										|| parseFloat(record.get('sagMakeUpWardFromIn')) != 0
+										|| parseFloat(record.get('sagMakeUpWardFromOut')) != 0
+										|| parseFloat(record.get('meal1TimeIn')) != 0
+										|| parseFloat(record.get('meal1TimeOut')) != 0
+										|| parseFloat(record.get('meal2TimeIn')) != 0
+										|| parseFloat(record.get('meal2TimeOut')) != 0
+										|| parseFloat(record.get('ndbTimeIn')) != 0
+										|| parseFloat(record.get('ndbTimeOut')) != 0
+									) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", "You must not enter Meals, etc. on HOLPAY days  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+								
+							}
+							
+							if(Helper.getClientType() == 'COMMERCIAL') {
+								if(me.lookupReference('payPremiumOTCheckBox').getValue() == 1 && parseFloat(record.get('scaleOtRate')) > 0) {
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "You cannot specify both Premium Pay and Scale OT Rate, either uncheck the Premium OT option or clear the Scale OT Rate " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								}
+							}
+							
+							if(Helper.getClientType() == 'VENUE') {
+								var jobTitle = me.lookupReference('jobTitleCombo').getRawValue();
+								if(jobTitle == record.get('jobTitle') && (parseFloat(record.get('job100')) > 0 || parseFloat(record.get('job150')) > 0 || parseFloat(record.get('job200')) > 0  )) {
+									isTimecardDayValid = false;
+									Helper.showMessage("Error", "You can only specify Job hours when a different Job Title is selected " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									return false;
+								}
+								if(parseFloat(record.get('job100')) > 0 || parseFloat(record.get('job150')) > 0 || parseFloat(record.get('job200')) > 0 ) {
+									if(parseFloat(record.get('venueBaseMaintenance100')) > 0 || parseFloat(record.get('venueBaseMaintenance150')) > 0 || parseFloat(record.get('venueBaseMaintenance200')) > 0
+											|| parseFloat(record.get('venueLoading100')) > 0 || parseFloat(record.get('venueLoading150')) > 0 || parseFloat(record.get('venueLoading200')) > 0
+											
+									) {
+										isTimecardDayValid = false;
+										Helper.showMessage("Error", "You cannot mix Split Days with Base Maintenance or Truck Loading " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										return false;
+									}
+								}
+								
+							}
+							
+							numOfEnteredRows++;
+							
+						}
+						
+						if(numOfEnteredRows == 0) {
+							Helper.showMessage("Error", "You must enter data for the week before pressing 'Compute'", null, Ext.MessageBox.ERROR);
+							return false;
+							
+						}
+						
 					}
 					
 				});

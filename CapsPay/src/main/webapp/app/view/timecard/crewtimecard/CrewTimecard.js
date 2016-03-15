@@ -763,6 +763,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												hideable : false,
 												editor : {
 													xtype : 'textfield',
+													maxLength : 15,
 													selectOnFocus : true
 												},
 												minWidth : 60
@@ -777,6 +778,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												hideable : false,
 												editor : {
 													xtype : 'textfield',
+													maxLength : 15,
 													selectOnFocus : true
 												},
 												minWidth : 60
@@ -791,6 +793,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												hideable : false,
 												editor : {
 													xtype : 'textfield',
+													maxLength : 15,
 													selectOnFocus : true
 												},
 												minWidth : 60
@@ -805,6 +808,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												hideable : false,
 												editor : {
 													xtype : 'textfield',
+													maxLength : 15,
 													selectOnFocus : true
 												},
 												minWidth : 60
@@ -819,6 +823,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												hideable : false,
 												editor : {
 													xtype : 'textfield',
+													maxLength : 15,
 													selectOnFocus : true
 												},
 												minWidth : 60
@@ -833,6 +838,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												hideable : false,
 												editor : {
 													xtype : 'textfield',
+													maxLength : 15,
 													selectOnFocus : true
 												},
 												minWidth : 60
@@ -847,6 +853,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												hideable : false,
 												editor : {
 													xtype : 'textfield',
+													maxLength : 15,
 													selectOnFocus : true
 												},
 												minWidth : 60
@@ -861,6 +868,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												hideable : false,
 												editor : {
 													xtype : 'textfield',
+													maxLength : 15,
 													selectOnFocus : true
 												},
 												minWidth : 60
@@ -875,6 +883,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												hideable : false,
 												editor : {
 													xtype : 'textfield',
+													maxLength : 15,
 													selectOnFocus : true
 												},
 												minWidth : 60
@@ -889,6 +898,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												hideable : false,
 												editor : {
 													xtype : 'textfield',
+													maxLength : 15,
 													selectOnFocus : true
 												},
 												minWidth : 60
@@ -1937,7 +1947,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												flex : 1,
 												align : 'right',
 												editor : {
-													xtype : 'numberfield',
+													xtype : 'customnumberfield',
 													selectOnFocus : true,
 													minValue : 0,
 													maxValue :  8
