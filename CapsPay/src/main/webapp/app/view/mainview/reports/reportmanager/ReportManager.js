@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			bind : {
 				store : '{reportTypesComboList}'
 			},
-			name : 'reportSubmitType',
+			name : 'reportTypes',
 			listeners : {
 				specialkey : 'onFieldValueEnter'
 			}
@@ -159,6 +159,11 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			dataIndex : 'reportManagerId',
 			minWidth : 100,
 			hidden : true
+		},{
+			text : 'ReportAuditId',
+			dataIndex : 'reportAuditId',
+			hidden : true,
+			minWidth : 100
 		}, {
 			text : 'Report Name',
 			dataIndex : 'reportNameId',
@@ -201,6 +206,9 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 		}],
 		bind : {
 			store : '{reportManagerList}'
+		},
+		listeners : {
+			itemdblclick : 'reportDetails'
 		},
 		flex : 1,
 		split : true
