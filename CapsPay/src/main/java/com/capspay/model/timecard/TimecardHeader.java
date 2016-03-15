@@ -58,7 +58,7 @@ public class TimecardHeader implements Serializable {
     @Column(name = "Start_Of_Week")
 	private String startOfWeek;
     
-    @Column(name = "Created_By")
+    @Column(name = "Created_By", updatable = false)
 	private Integer createdBy;
 
     @Column(name = "Is_No_Pension")

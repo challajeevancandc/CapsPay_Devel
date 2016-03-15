@@ -416,7 +416,8 @@
 		        proj.is_sick_time_accrual AS isSickTimeAccrualForBatch,
 			   	sys.user_id AS userId,
 			   	emp.eor_employee_id AS eorEmployeeId,
-			   	pb.due_date AS dueDate
+			   	pb.due_date AS dueDate,
+			   	tch.union_local_id AS unionLocalId
 		FROM    CapsPay.tc_timecard_header tch WITH ( NOLOCK )
 		        INNER JOIN CapsPay.em_project_employee proj_emp WITH ( NOLOCK ) ON proj_emp.project_employee_id = tch.project_employee_id
 		        INNER JOIN CapsPay.em_employee cl_emp WITH ( NOLOCK ) ON proj_emp.employee_id = cl_emp.employee_id

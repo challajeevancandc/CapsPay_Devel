@@ -715,7 +715,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								 if(me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
 									 hourcardGross.set('payTypeCode', "FR-");
 								 } else {
-									 hourcardGross.set('payTypeCode', "");//me.lookupReference('payTypeDescription').getValue());
+									 hourcardGross.set('payTypeCode', me.lookupReference('payTypeDescription').getValue());//me.lookupReference('payTypeDescription').getValue());
 								 }
 								 
 								 hourcardGross.set('revMask', me.payTypeInformation.revMask);
@@ -756,6 +756,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								  }
 								 */
 							 }
+							 if (me.lookupReference('payTypeDescription').getValue() && isUpdateClick) {
+								 	hourcardGross.set('payTypeCode', me.lookupReference('payTypeDescription').getValue());
+								 }
 							 Ext.apply(hourcardGross.data, form.getValues());
 							 if(me.payTypeInformation != null && me.payTypeInformation.isFringeable == 1) {
 								 me.lookupReference('pensionHoursField').enable();
@@ -1040,7 +1043,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								me.loadDependentComboStore(hourcardHeader.getData().unionLocalId, hourcardHeader.getData().contractId, hourcardHeader.getData().contractUnionId, hourcardHeader.getData().contractUnionScheduleId, hourcardHeader.getData().contractUnionScheduleOccupationId, hourcardHeader.getData().locationId, hourcardHeader.getData().clientProductionJobNumberId, hourcardHeader.getData().workZoneId, hourcardHeader.getData().workStatus, hourcardHeader.getData().contractType, null);
 							}
 						}
-						
+						Ext.MessageBox.hide();
 					},
 					onSaveHourCardBtnClick : function() {
 						var me = this ;
