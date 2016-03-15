@@ -4409,8 +4409,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								var headerJobTitle = me.lookupReference('jobTitleCombo').getRawValue().toUpperCase();
 								var isExempt = (gridJobTitle != null && !Ext.isEmpty(gridJobTitle)) ? (gridJobTitle.indexOf('EXEMPT') != -1) : (headerJobTitle.indexOf('EXEMPT') != -1);
 								if((record.get('workStatus').toUpperCase() == 'VACATION' || record.get('workStatus').toUpperCase() == 'SICK PAY') && !isExempt) {
-									record.set("timeIn", 08.00);
-									record.set("timeOut", 16.00);
+									record.set("timeIn", '08.00');
+									record.set("timeOut", '16.00');
 								} else {
 									if(parseFloat(me.lookupReference('guaranteeHoursField').getValue()) > 0) {
 										
