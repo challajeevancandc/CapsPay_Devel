@@ -190,14 +190,15 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							// Mail Code need to be added
 						}
 					}
+					BeanUtils.copyProperties(project, projectDto);
 				}
 
 			} else {
 				// update/delete row
 				boolean okToUpdate = true;
 				String inUse = ApplicationConstants.EMPTY_STRING;
-				if (project.getDeleted() == 1) {
-					inUse = projectDao.checkProjectInUse(project.getProjectId());
+				if (projectDto.getDeleted() == 1) {
+					inUse = projectDao.checkProjectInUse(projectDto.getProjectId());
 					if ((inUse == null) || (inUse.length() == 0)) {
 						okToUpdate = true;
 					} else {
@@ -222,6 +223,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						project.setUpdateCount(projectDto.getUpdateCount() + 1);
 						project.setUpdateDatetime(new Date());
 						project = this.projectDao.saveOrUpdateProject(project);
+						BeanUtils.copyProperties(project, projectDto);
 					}
 				}
 
@@ -356,7 +358,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 			}
 
-			BeanUtils.copyProperties(project, projectDto);
+//			BeanUtils.copyProperties(project, projectDto);
 			return projectDto;
 		} catch (Exception e) {
 			e.printStackTrace();

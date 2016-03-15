@@ -693,6 +693,9 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		bind : {
 			store : '{projectsList}'
 		},
+		listeners : {
+			itemdblclick : 'onProjectGridSelect'
+		},
 		flex : 1
 //		split : true
 	}, {

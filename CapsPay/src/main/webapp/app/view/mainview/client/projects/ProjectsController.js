@@ -200,13 +200,21 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 									var uniqueFieldNameToSearch = modelObj.getIdProperty();
 									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
 									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+									
 									//call here to update the current client detail information
+									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+									var projectHeaderCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 									if(isNew) {
-										var projectHeaderCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 										if (projectHeaderCombo.getSelectedRecord() != undefined) {
 											if (projectHeaderCombo.getValue() == record.projectId) {
-												var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 												headerController.getTrackingKeyDetail(0, record.projectId, record.trackingKeySetId);
+											}
+										}
+									} else {
+										if (projectHeaderCombo.getSelectedRecord() != undefined) {
+											if (projectHeaderCombo.getValue() == record.projectId) {
+												headerController.clearStoreData(false, true, true);
+												headerController.getAllProjectComboList(record.clientId, 0);
 											}
 										}
 									}
@@ -215,6 +223,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 									// reload grid data if isGridListRefresh = true
 									me.reloadGrid(currentGrid,	currentForm);
 									//me.lookupReference(me.getView().gridReference).reload();
+									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+									var projectHeaderCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+									headerController.clearStoreData(false, true, true);
+									headerController.getAllProjectComboList(record.clientId, 0);
+//									projectId = selectedRecord.projectId;
+									projectHeaderCombo.setValue(record.projectId);
+									localStorage.setItem('projectId', record.projectId);
+									
+									
 								}
 							}
 							else{
@@ -521,6 +538,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     	
     	if (Helper.getCurrentClientData().isSickTimeAccrual == '1') {
     		me.lookupReference('isSickTimeAccrualCb').setValue(true);
+    		if (Permission.getIsMasterAdmin()) {
+        		me.lookupReference('isSickTimeAccrualCb').show();
+        	} else {
+        		me.lookupReference('isSickTimeAccrualCb').hide();
+        	}
+    	} else {
+    		me.lookupReference('isSickTimeAccrualCb').hide();
     	}
     	
     	if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
@@ -533,11 +557,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     		me.hideTrackingKeys();
     	}
     	
-    	if (Permission.getIsMasterAdmin()) {
-    		me.lookupReference('isSickTimeAccrualCb').show();
-    	} else {
-    		me.lookupReference('isSickTimeAccrualCb').hide();
-    	}
+    	
     	
     	if (Helper.getCurrentClientData() != null) {
 	    	if ((!Helper.isClientUser()) 
@@ -629,5 +649,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	    	}
     	}
     	me.setDefaultValue();
+    },
+    
+    onProjectGridSelect : function() {
+    	var me = this;
+		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		var selectedRecord  = me.lookupReference('projectsGrid').getSelectionModel().getSelection()[0].data;
+		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+		projectId = selectedRecord.projectId;
+		headerProjectCombo.setValue(projectId);
+		localStorage.setItem('projectId', projectId);
+		headerController.onProjectSelect();
     }
 });
