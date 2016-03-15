@@ -172,23 +172,21 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 	},
 	onDeleteBtnClick : function(btn) {
 		var me = this;
-		var formValues = me.lookupReference('timecardDeductionForm').getValues();
-		if(formValues.isOneTimeDeduction == 1) {
-			Ext.Msg.show({
-				title : 'Confirm',
-				msg : 'Are you sure you want to delete this row?',
-				buttons : Ext.Msg.YESNO,
-				icon : Ext.Msg.QUESTION,
-				fn : function(btn) {
-					if(btn == 'yes') {
-						me.lookupReference('deleteButton').disable();
-					}
+		me.currentForm = me.lookupReference('timecardDeductionForm');
+		me.currentGrid = me.lookupReference('deductionWindowGrid');
+		var formFieldValues = me.currentForm.getValues();
+		if (me.lookupReference('deductionWindowGrid').getSelectionModel().getSelection()[0] != undefined) {
+			var selectedRecord  = me.lookupReference('deductionWindowGrid').getSelectionModel().getSelection()[0].data;
+			if(selectedRecord.isOneTimeDeduction == 1) {
+				formFieldValues.timecardHeaderId = me.timecardHeaderId;
+				if (me.currentForm.isValid()) {
+					me.deleteFormDetails(me.currentGrid, me.currentForm, formFieldValues);
 				}
-
-			});
-		} else{
-			Helper.showMessage('Information', "You can only delete One-Time Deductions on this screen, use the 'Not Taken' Checkbox to disable a regular Deduction for this Timecard", null, Ext.MessageBox.INFO);
-		}
+				me.lookupReference('deleteButton').disable();
+			} else {
+				Helper.showMessage('Information', "You can only delete One-Time Deductions on this screen, use the 'Not Taken' Checkbox to disable a regular Deduction for this Timecard", null, Ext.MessageBox.INFO);
+			}
+		} 
 	},
 	onRefreshListBtnClick : function(btn) {
 		var me= this;
