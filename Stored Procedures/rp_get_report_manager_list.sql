@@ -5,7 +5,7 @@ Go
 CREATE PROCEDURE [CapsPay].[rp_get_report_manager_list] (@P_Report_Inteval SMALLINT,-- 0-Today, 5-Last 5 Days, 30-Last month, 90-Last 3 months, 365-Last year,1-All time,
                                                          @P_Based_On       VARCHAR(15),
                                                          @P_Based_On_Id    BIGINT,
-                                                         @P_Report_Types   VARCHAR(10),
+                                                         @P_Report_Types   VARCHAR(45),
                                                          @P_Program_Types  BIT,-- 1-Crystal, 0-Jasper, NULL-All,
                                                          @P_User_Id        INT)
 AS
