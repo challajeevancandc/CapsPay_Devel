@@ -41,5 +41,5 @@ Ext.define('CapsPay.view.common.note.NoteWindowController', {
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 		}
-	},
+	}
 });
