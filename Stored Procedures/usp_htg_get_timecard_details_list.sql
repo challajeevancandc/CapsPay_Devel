@@ -151,7 +151,9 @@ AS
                                 ELSE
                                   COALESCE(tch_tc_type.timecard_type, sched_tc_type.timecard_type, '')
                               END AS timecardType,
+						Tch.timecard_type_id AS timecardTypeId,
                               COALESCE(tch_prev_tc_type.timecard_type, '') AS prevTimecardType,
+						Tch.prev_timecard_type_id AS prevTimecardTypeId,
                               CASE
                                 WHEN COALESCE(sched_tc_type.timecard_type, tch_tc_type.timecard_type, '') = '1DSAG' THEN
                                   COALESCE(pb_loc.loc_name, '')
