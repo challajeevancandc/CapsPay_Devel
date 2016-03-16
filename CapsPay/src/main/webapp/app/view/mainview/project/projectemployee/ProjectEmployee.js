@@ -160,7 +160,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			text : 'Occ Code',
 			minWidth : 200,
 			// flex : 1,
-			dataIndex : 'scheduleCode'
+			dataIndex : 'occupationCode'
 		},{
 			text : 'Schedule Occupation Id',
 			minWidth : 50,

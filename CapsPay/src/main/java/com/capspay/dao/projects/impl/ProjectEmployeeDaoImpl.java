@@ -140,6 +140,9 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 	@Override
 	public Integer CheckIsExistingOccupation(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, Integer occupationId) {
 		logger.info("ProjectEmployeeDaoImpl -> CheckIsExistingOccupation");
+		if (occupationId == 0) {
+			occupationId = null;
+		}
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectEmployeeId", projectEmployeeId);
 		params.put("contractUnionScheduleOccupationId", contractUnionScheduleOccupationId);

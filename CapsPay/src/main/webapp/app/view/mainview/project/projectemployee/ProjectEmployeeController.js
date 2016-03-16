@@ -983,15 +983,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.projectEmployeeId = selectedRecord.get('projectEmployeeId');
 			
 			me.currentForm = me.lookupReference('projectEmployeeForm');
-			if (selectedRecord.get('occupationInUse') == 1) {
-				me.lookupReference('contractNameCmb').setDisabled(true);
-				me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
-				me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
-			} else {
-				me.lookupReference('contractNameCmb').setDisabled(false);
-				me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
-				me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
-			}
+			
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
@@ -1004,7 +996,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.lookupReference('txtFirstName').setReadOnly(true);
 			me.lookupReference('txtSSN').setReadOnly(true);
 			me.lookupReference('btnReimbursement').show();
-			
+			if (selectedRecord.get('occupationInUse') == 1) {
+				me.lookupReference('contractNameCmb').setDisabled(true);
+				me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
+				me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
+			} else {
+				me.lookupReference('contractNameCmb').setDisabled(false);
+				me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
+				me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+			}
 			var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
 			
 			if (clientEmpBtn != undefined) {
@@ -1035,6 +1035,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			        		var occupationModel = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation');
 			        		Ext.apply(occupationModel.data, me.modifiedRecords[i].data);
 			        		me.lookupReference('projectemployeeoccupationform').loadRecord(occupationModel);
+			        		/*if (occupationModel.get('occupationId') > 0) {
+			        			me.lookupReference('txtOccupationId').setValue(occupationModel.get('occupationId'));
+			        		}*/
 						}
 						me.occIndexMax = occMax;
 						occ0.enable();
@@ -1142,6 +1145,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.lookupReference('txtLastName').setReadOnly(false);
 		me.lookupReference('txtFirstName').setReadOnly(false);
 		me.lookupReference('txtSSN').setReadOnly(false);
+		me.lookupReference('contractNameCmb').setDisabled(false);
+		me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
+		me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
 		me.clearComboStore(true, true, true);
 		me.enableOrDisableButtons(true, true);
 		me.initViewModel();
@@ -1159,6 +1165,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.lookupReference('txtLastName').setReadOnly(false);
 		me.lookupReference('txtFirstName').setReadOnly(false);
 		me.lookupReference('txtSSN').setReadOnly(false);
+		me.lookupReference('contractNameCmb').setDisabled(false);
+		me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
+		me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
 		me.clearComboStore(true, true, true);
 		me.enableOrDisableButtons(true, true);
 		me.initViewModel();
@@ -1198,7 +1207,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		
 		var projectEmployeeForm = me.lookupReference('projectemployeesform').getValues();
 		var formValues = projectEmployeeForm;
+		formValues.contractId = me.lookupReference('contractNameCmb').getValue();
+		//Union
+		formValues.contractUnionId = me.lookupReference('contractUnoinLocalCmb').getValue();
 		formValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+		//schedule
+		formValues.contractUnionScheduleId = me.lookupReference('contractUnoinScheduleCmb').getValue();
 		formValues.scheduleCode = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
 		formValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
 		formValues.projectId = headerProjectCombo.getValue();
