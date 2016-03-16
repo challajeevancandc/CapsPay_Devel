@@ -2,7 +2,7 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-// delete this DTO no where used
+
 public class DeductionDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -17,13 +17,14 @@ public class DeductionDto implements Serializable {
 	private String vendorNumber;
 	private String vendorName;
 	private String deductionDate;
-	private String deductionType;
+	private com.symmetry.ste.BenefitType deductionType;
 	private String description;
 	private String calculatedOn;
 	private String calculatedBy;
 	private BigDecimal calculatedRate;
 	private BigDecimal amountCalculatedOn;
 	private BigDecimal amount;
+	private BigDecimal calculatedDeductionAmount;
 	private String note;
 	private Integer isOneTimeDeduction;
 	private Integer isBillableDeduction;
@@ -47,6 +48,12 @@ public class DeductionDto implements Serializable {
 	private String batchType;
 	private Integer updateCount;
 	private Integer deleted;
+	private Integer isActive;
+	private Integer isExcludeVacation;
+	private Integer isExcludeHoliday;
+	private Integer isDateRangeUsed;
+	
+	
 
 	public Long getTimecardDeductionId() {
 		return timecardDeductionId;
@@ -128,11 +135,11 @@ public class DeductionDto implements Serializable {
 		this.deductionDate = deductionDate;
 	}
 
-	public String getDeductionType() {
+	public com.symmetry.ste.BenefitType getDeductionType() {
 		return deductionType;
 	}
 
-	public void setDeductionType(String deductionType) {
+	public void setDeductionType(com.symmetry.ste.BenefitType deductionType) {
 		this.deductionType = deductionType;
 	}
 
@@ -182,6 +189,14 @@ public class DeductionDto implements Serializable {
 
 	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
+	}
+
+	public BigDecimal getCalculatedDeductionAmount() {
+		return calculatedDeductionAmount;
+	}
+
+	public void setCalculatedDeductionAmount(BigDecimal calculatedDeductionAmount) {
+		this.calculatedDeductionAmount = calculatedDeductionAmount;
 	}
 
 	public String getNote() {
@@ -367,7 +382,37 @@ public class DeductionDto implements Serializable {
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
-	
-	
+
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
+	}
+
+	public Integer getIsExcludeVacation() {
+		return isExcludeVacation;
+	}
+
+	public void setIsExcludeVacation(Integer isExcludeVacation) {
+		this.isExcludeVacation = isExcludeVacation;
+	}
+
+	public Integer getIsExcludeHoliday() {
+		return isExcludeHoliday;
+	}
+
+	public void setIsExcludeHoliday(Integer isExcludeHoliday) {
+		this.isExcludeHoliday = isExcludeHoliday;
+	}
+
+	public Integer getIsDateRangeUsed() {
+		return isDateRangeUsed;
+	}
+
+	public void setIsDateRangeUsed(Integer isDateRangeUsed) {
+		this.isDateRangeUsed = isDateRangeUsed;
+	}
 
 }
