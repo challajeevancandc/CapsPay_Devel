@@ -120,7 +120,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 			fields : ['sickOrVacation', 'description'],
 			data : [{'sickOrVacation' : '', 'description' : ''},
 			        {'sickOrVacation' : 'S', 'description' : 'Sick'},
-			        {'sickOrVacation' : 'V', 'description' : 'Day'}
+			        {'sickOrVacation' : 'V', 'description' : 'Vacation'}
 			        ]
 		},
 		
