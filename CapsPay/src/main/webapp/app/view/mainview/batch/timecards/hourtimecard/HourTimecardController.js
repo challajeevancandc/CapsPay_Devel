@@ -1316,6 +1316,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					
 					onCloseBtnClick : function() {
 						var me = this;
+						me.closeHourcardWindow();
+						
+					},
+					
+					checkBeforeCloseHourcard : function(panel, eOpts) {
+						var me = this;
+						me.closeHourcardWindow();
+					},
+					
+					closeHourcardWindow : function() {
+						var me = this;
 						if(me.modifiedRecords.length > 0) {
 							Ext.Msg.show({
 								title : 'Warning',
@@ -1331,7 +1342,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						} else {
 							me.getView().destroy();
 						}
-						
 					},
 					/*onFringeCloseBtnClick : function() {
 						alert('onFringeCloseBtnClick');
