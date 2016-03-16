@@ -904,12 +904,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											{
 												text : "Cl/Prod Job Number",
-												dataIndex : 'productionJobNumberDescription',
+												dataIndex : 'clientProductionJobNumberId',
 												reference : 'cpjnColumn',
 												flex : 1,
 												align : 'left',
 												//hidden : true,
 												hideable : false,
+												renderer : 'clientProdJobNumberRenderer',
 												editor : {
 													xtype : 'combo',
 													selectOnFocus : true,
@@ -943,11 +944,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											{
 												text : 'Work Status',
-												dataIndex : 'workStatusDescription',
+												dataIndex : 'workStatus',
 												reference : 'workStatusColumn',
 												flex : 1,
 												align : 'center',
-												//hidden : true,
+												renderer : 'workStatusRenderer',
 												hideable : false,
 												editor : {
 													xtype : 'combo',
@@ -958,15 +959,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													bind : {
 														store : '{workStatusComboList}'
 													},
-													valueField : 'workStatus',//'workStatusId',
+													valueField : 'workStatus',
 													displayField : 'workStatusDescription',
-													/*tpl: Ext.create('Ext.XTemplate',
-											                  '<tpl for=".">',
-											                   '<div class="x-boundlist-item">',
-											                     '{workStatus} - {workStatusDescription}',
-											                   '</div>',
-											                  '</tpl>'
-													),*/
 													queryMode : 'local'
 												},
 												minWidth : 100
@@ -1004,15 +998,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													},
 													valueField : 'workZone',
 													displayField : 'workZone',
-													/*tpl: Ext.create('Ext.XTemplate',
-											                  '<tpl for=".">',
-											                   '<div class="x-boundlist-item">',
-											                     '{workZone} - {workZoneDescription}',
-											                   '</div>',
-											                  '</tpl>'
-													),*/
-													queryMode : 'local',
-													name : 'workZone'
+													queryMode : 'local'
 												},
 												minWidth : 100
 											},
@@ -1691,21 +1677,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												minWidth : 100
 											},
 											{   text : 'Work Location',
-												dataIndex : 'locationCode',
+												dataIndex : 'locationId',
 												reference : 'workLocationColumn',
 												flex : 1,
 												align : 'left',
+												renderer : 'workLocationRenderer',
 												editor : {
 													xtype : 'combo',
 													selectOnFocus : true,
 													valueField : 'locationId',
 													displayField : 'locationCode',
 													queryMode : 'local',
-													margin : '0 0 0 10',
-													//labelWidth : 90,
-													//forceSelection : true,
-													//allowBlank : false,
-													//fieldLabel : 'Work Location',
 													name : 'locationId',
 													bind : {
 														store : '{workLocationComboList}'
@@ -1726,15 +1708,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												minWidth : 90
 											},
 											{   text : 'Job Title',
-												dataIndex : 'jobTitle',
+												dataIndex : 'contractUnionScheduleOccupationId',
 												reference : 'jobTitleColumn',
 												flex : 1,
 												align : 'left',
+												renderer : 'jobTitleRenderer',
 												editor : {
 													xtype : 'combo',
 													selectOnFocus : true,
-													//allowBlank : false,
-													//forceSelection : true,
 													bind : {
 														store : '{jobTitleComboList}'
 													},
@@ -1916,6 +1897,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												reference : 'sickOrVacationColumn',
 												flex : 1,
 												align : 'center',
+												renderer : 'comboValueRenderer',
 												editor : {
 													xtype : 'combo',
 													selectOnFocus : true,
@@ -1927,15 +1909,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													},
 													valueField : 'sickOrVacation',
 													displayField : 'description',
-													tpl: Ext.create('Ext.XTemplate',
-											                  '<tpl for=".">',
-											                   '<div class="x-boundlist-item">',
-											                     '{sickOrVacation} - {description}',
-											                   '</div>',
-											                  '</tpl>'
-													),
-													queryMode : 'local',
-													name : 'sickOrVacation'
+													queryMode : 'local'
 												},
 												minWidth : 125
 											},
