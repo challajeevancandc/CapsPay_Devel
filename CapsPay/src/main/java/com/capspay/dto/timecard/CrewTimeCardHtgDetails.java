@@ -8,26 +8,31 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private static final long serialVersionUID = -7238174137410862629L;
 
 	// Contract
-	private Integer timeRoundingMinutes;
-	private Integer isGoldTimeSupported;
+	private int timeRoundingMinutes;
+	private int isGoldTimeSupported;
+	private int isConsecutiveDayFromPreviousWeek;
+	private int isSundayDay7;
+	private BigDecimal travelMaxHours;
+	private BigDecimal travelMinHours;
 
 	// Schedule
-	private Integer isExemptIndicator;
-	private Integer isWeeklyOt; // Used for SAG
+	private int isExemptIndicator;
+	private int isWeeklyOt; // Used for SAG
+	private int isOneIdleDayBreakWeek;
 
 	// For On call contracts
-	private Integer isOnCallIndicator;
-	private Integer isOnCallPaySameAsNonExempt;
-	private Integer isPayGoldOTOnly;
-	private Integer isOnCallPayMp;
-	private Integer isOnCallPayNp;
-	private Integer isOnCallPayRv;
-	private Integer isOnCallPayLd;
+	private int isOnCallIndicator;
+	private int isOnCallPaySameAsNonExempt;
+	private int isPayGoldOTOnly;
+	private int isOnCallPayMp;
+	private int isOnCallPayNp;
+	private int isOnCallPayRv;
+	private int isOnCallPayLd;
 	private String sumToTotal;
-	private Integer isScaleOtIndicator;
-	private Integer isOnCallPayGoldOtOnly;
+	private int isScaleOtIndicator;
+	private int isOnCallPayGoldOtOnly;
 
-	private Integer isPayAtScaleRate;
+	private int isPayAtScaleRate;
 
 	// Minimum Call Setup
 	private BigDecimal minimumCallHours;
@@ -42,7 +47,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal previousWeekHours;
 
 	// Batch Level settings
-	private Integer isBatchWaiveMp;
+	private int isBatchWaiveMp;
 
 	// From Current Time card
 	private BigDecimal guaranteeHours;
@@ -61,87 +66,107 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal workStartTime;
 	private BigDecimal workEndTime;
 	private BigDecimal hourlyBumpRate;
-	private BigDecimal previousDayMultiplier;
-	
 	private int isCodChange;
 
-	public Integer getTimeRoundingMinutes() {
+	private BigDecimal previousDayMultiplier;
+	private BigDecimal previousGross;
+
+	private int prevDistantDays;
+	private int isFirstWeek;
+	private int isPreviousDayIdle;
+
+	private int idleDays = 0;
+	private int consecutiveIdleDays = 0;
+	
+	private int firstDayToCount = -1;
+	
+	private String weekType = "LOCAL";
+	
+	private int resetWorkWeekForIdleDays = 0;
+	
+	// Project related data
+	
+	private String projectCategory;
+	private String projectSpecialRule;
+	private String budget;
+
+	public int getTimeRoundingMinutes() {
 		return timeRoundingMinutes;
 	}
 
-	public void setTimeRoundingMinutes(Integer timeRoundingMinutes) {
+	public void setTimeRoundingMinutes(int timeRoundingMinutes) {
 		this.timeRoundingMinutes = timeRoundingMinutes;
 	}
 
-	public Integer getIsExemptIndicator() {
+	public int getIsExemptIndicator() {
 		return isExemptIndicator;
 	}
 
-	public void setIsExemptIndicator(Integer isExemptIndicator) {
+	public void setIsExemptIndicator(int isExemptIndicator) {
 		this.isExemptIndicator = isExemptIndicator;
 	}
 
-	public Integer getIsWeeklyOt() {
+	public int getIsWeeklyOt() {
 		return isWeeklyOt;
 	}
 
-	public void setIsWeeklyOt(Integer isWeeklyOt) {
+	public void setIsWeeklyOt(int isWeeklyOt) {
 		this.isWeeklyOt = isWeeklyOt;
 	}
 
-	public Integer getIsOnCallIndicator() {
+	public int getIsOnCallIndicator() {
 		return isOnCallIndicator;
 	}
 
-	public void setIsOnCallIndicator(Integer isOnCallIndicator) {
+	public void setIsOnCallIndicator(int isOnCallIndicator) {
 		this.isOnCallIndicator = isOnCallIndicator;
 	}
 
-	public Integer getIsOnCallPaySameAsNonExempt() {
+	public int getIsOnCallPaySameAsNonExempt() {
 		return isOnCallPaySameAsNonExempt;
 	}
 
-	public void setIsOnCallPaySameAsNonExempt(Integer isOnCallPaySameAsNonExempt) {
+	public void setIsOnCallPaySameAsNonExempt(int isOnCallPaySameAsNonExempt) {
 		this.isOnCallPaySameAsNonExempt = isOnCallPaySameAsNonExempt;
 	}
 
-	public Integer getIsPayGoldOTOnly() {
+	public int getIsPayGoldOTOnly() {
 		return isPayGoldOTOnly;
 	}
 
-	public void setIsPayGoldOTOnly(Integer isPayGoldOTOnly) {
+	public void setIsPayGoldOTOnly(int isPayGoldOTOnly) {
 		this.isPayGoldOTOnly = isPayGoldOTOnly;
 	}
 
-	public Integer getIsOnCallPayMp() {
+	public int getIsOnCallPayMp() {
 		return isOnCallPayMp;
 	}
 
-	public void setIsOnCallPayMp(Integer isOnCallPayMp) {
+	public void setIsOnCallPayMp(int isOnCallPayMp) {
 		this.isOnCallPayMp = isOnCallPayMp;
 	}
 
-	public Integer getIsOnCallPayNp() {
+	public int getIsOnCallPayNp() {
 		return isOnCallPayNp;
 	}
 
-	public void setIsOnCallPayNp(Integer isOnCallPayNp) {
+	public void setIsOnCallPayNp(int isOnCallPayNp) {
 		this.isOnCallPayNp = isOnCallPayNp;
 	}
 
-	public Integer getIsOnCallPayRv() {
+	public int getIsOnCallPayRv() {
 		return isOnCallPayRv;
 	}
 
-	public void setIsOnCallPayRv(Integer isOnCallPayRv) {
+	public void setIsOnCallPayRv(int isOnCallPayRv) {
 		this.isOnCallPayRv = isOnCallPayRv;
 	}
 
-	public Integer getIsOnCallPayLd() {
+	public int getIsOnCallPayLd() {
 		return isOnCallPayLd;
 	}
 
-	public void setIsOnCallPayLd(Integer isOnCallPayLd) {
+	public void setIsOnCallPayLd(int isOnCallPayLd) {
 		this.isOnCallPayLd = isOnCallPayLd;
 	}
 
@@ -153,27 +178,27 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.sumToTotal = sumToTotal;
 	}
 
-	public Integer getIsScaleOtIndicator() {
+	public int getIsScaleOtIndicator() {
 		return isScaleOtIndicator;
 	}
 
-	public void setIsScaleOtIndicator(Integer isScaleOtIndicator) {
+	public void setIsScaleOtIndicator(int isScaleOtIndicator) {
 		this.isScaleOtIndicator = isScaleOtIndicator;
 	}
 
-	public Integer getIsOnCallPayGoldOtOnly() {
+	public int getIsOnCallPayGoldOtOnly() {
 		return isOnCallPayGoldOtOnly;
 	}
 
-	public void setIsOnCallPayGoldOtOnly(Integer isOnCallPayGoldOtOnly) {
+	public void setIsOnCallPayGoldOtOnly(int isOnCallPayGoldOtOnly) {
 		this.isOnCallPayGoldOtOnly = isOnCallPayGoldOtOnly;
 	}
 
-	public Integer getIsPayAtScaleRate() {
+	public int getIsPayAtScaleRate() {
 		return isPayAtScaleRate;
 	}
 
-	public void setIsPayAtScaleRate(Integer isPayAtScaleRate) {
+	public void setIsPayAtScaleRate(int isPayAtScaleRate) {
 		this.isPayAtScaleRate = isPayAtScaleRate;
 	}
 
@@ -209,11 +234,11 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.previousWeekHours = previousWeekHours;
 	}
 
-	public Integer getIsBatchWaiveMp() {
+	public int getIsBatchWaiveMp() {
 		return isBatchWaiveMp;
 	}
 
-	public void setIsBatchWaiveMp(Integer isBatchWaiveMp) {
+	public void setIsBatchWaiveMp(int isBatchWaiveMp) {
 		this.isBatchWaiveMp = isBatchWaiveMp;
 	}
 
@@ -305,11 +330,11 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.hourlyBumpRate = hourlyBumpRate;
 	}
 
-	public Integer getIsGoldTimeSupported() {
+	public int getIsGoldTimeSupported() {
 		return isGoldTimeSupported;
 	}
 
-	public void setIsGoldTimeSupported(Integer isGoldTimeSupported) {
+	public void setIsGoldTimeSupported(int isGoldTimeSupported) {
 		this.isGoldTimeSupported = isGoldTimeSupported;
 	}
 
@@ -337,4 +362,139 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.previousDayMultiplier = previousDayMultiplier;
 	}
 
+	public int getIsConsecutiveDayFromPreviousWeek() {
+		return isConsecutiveDayFromPreviousWeek;
+	}
+
+	public void setIsConsecutiveDayFromPreviousWeek(int isConsecutiveDayFromPreviousWeek) {
+		this.isConsecutiveDayFromPreviousWeek = isConsecutiveDayFromPreviousWeek;
+	}
+
+	public int getIsSundayDay7() {
+		return isSundayDay7;
+	}
+
+	public void setIsSundayDay7(int isSundayDay7) {
+		this.isSundayDay7 = isSundayDay7;
+	}
+
+	public BigDecimal getTravelMaxHours() {
+		return travelMaxHours;
+	}
+
+	public void setTravelMaxHours(BigDecimal travelMaxHours) {
+		this.travelMaxHours = travelMaxHours;
+	}
+
+	public BigDecimal getTravelMinHours() {
+		return travelMinHours;
+	}
+
+	public void setTravelMinHours(BigDecimal travelMinHours) {
+		this.travelMinHours = travelMinHours;
+	}
+
+	public BigDecimal getPreviousGross() {
+		return previousGross;
+	}
+
+	public void setPreviousGross(BigDecimal previousGross) {
+		this.previousGross = previousGross;
+	}
+
+	public int getIsFirstWeek() {
+		return isFirstWeek;
+	}
+
+	public void setIsFirstWeek(int isFirstWeek) {
+		this.isFirstWeek = isFirstWeek;
+	}
+
+	public int getIsPreviousDayIdle() {
+		return isPreviousDayIdle;
+	}
+
+	public void setIsPreviousDayIdle(int isPreviousDayIdle) {
+		this.isPreviousDayIdle = isPreviousDayIdle;
+	}
+
+	public int getIsOneIdleDayBreakWeek() {
+		return isOneIdleDayBreakWeek;
+	}
+
+	public void setIsOneIdleDayBreakWeek(int isOneIdleDayBreakWeek) {
+		this.isOneIdleDayBreakWeek = isOneIdleDayBreakWeek;
+	}
+
+	public int getPrevDistantDays() {
+		return prevDistantDays;
+	}
+
+	public void setPrevDistantDays(int prevDistantDays) {
+		this.prevDistantDays = prevDistantDays;
+	}
+
+	public int getConsecutiveIdleDays() {
+		return consecutiveIdleDays;
+	}
+
+	public void setConsecutiveIdleDays(int consecutiveIdleDays) {
+		this.consecutiveIdleDays = consecutiveIdleDays;
+	}
+
+	public String getWeekType() {
+		return weekType;
+	}
+
+	public void setWeekType(String weekType) {
+		this.weekType = weekType;
+	}
+
+	public int getIdleDays() {
+		return idleDays;
+	}
+
+	public void setIdleDays(int idleDays) {
+		this.idleDays = idleDays;
+	}
+
+	public int getFirstDayToCount() {
+		return firstDayToCount;
+	}
+
+	public void setFirstDayToCount(int firstDayToCount) {
+		this.firstDayToCount = firstDayToCount;
+	}
+
+	public int getResetWorkWeekForIdleDays() {
+		return resetWorkWeekForIdleDays;
+	}
+
+	public void setResetWorkWeekForIdleDays(int resetWorkWeekForIdleDays) {
+		this.resetWorkWeekForIdleDays = resetWorkWeekForIdleDays;
+	}
+
+	public String getProjectCategory() {
+		return projectCategory;
+	}
+
+	public void setProjectCategory(String projectCategory) {
+		this.projectCategory = projectCategory;
+	}
+
+	public String getProjectSpecialRule() {
+		return projectSpecialRule;
+	}
+
+	public void setProjectSpecialRule(String projectSpecialRule) {
+		this.projectSpecialRule = projectSpecialRule;
+	}
+
+	public String getBudget() {
+		return budget;
+	}
+
+	public void setBudget(String budget) {
+		this.budget = budget;
+	}
 }
