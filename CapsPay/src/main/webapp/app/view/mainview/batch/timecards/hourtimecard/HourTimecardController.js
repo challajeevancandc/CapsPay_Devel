@@ -1342,7 +1342,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					
 					checkBeforeCloseHourcard : function(panel, eOpts) {
 						var me = this;
-						me.closeHourcardWindow();
+						if(me.modifiedRecords.length > 0) {
+							
+							me.closeHourcardWindow();
+							return false;
+						} else {
+							return true;
+						}
+						//me.closeHourcardWindow();
 					},
 					
 					closeHourcardWindow : function() {
@@ -1356,6 +1363,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								fn : function(btn) {
 									if(btn == 'yes') {
 										me.getView().destroy();
+										return true;
 									}
 								}
 							});

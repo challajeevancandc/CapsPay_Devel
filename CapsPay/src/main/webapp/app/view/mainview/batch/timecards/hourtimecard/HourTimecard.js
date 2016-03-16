@@ -1213,7 +1213,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					}],
 					
 					listeners : {
-						'close' : 'checkBeforeCloseHourcard'
+						'beforeclose' : 'checkBeforeCloseHourcard'
 					}
 					
 
