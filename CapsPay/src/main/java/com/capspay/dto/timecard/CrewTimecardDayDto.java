@@ -35,10 +35,10 @@ public class CrewTimecardDayDto implements Serializable {
 	private BigDecimal hourlyOtRate;
 	private BigDecimal otPremiumBasedOn;
 	private BigDecimal guaranteeHours;
-	private Integer isWaiveMp1;
+	/*private Integer isWaiveMp1;
 	private Integer isWaiveMp2;
 	private Integer isWaiveNp;
-	private Integer isWaive150;
+	private Integer isWaive150;*/
 	private Integer isApplyGracePeriod1;
 	private Integer isApplyGracePeriod2;
 	private Integer isApplyWrapPeriod;
@@ -46,13 +46,13 @@ public class CrewTimecardDayDto implements Serializable {
 	private Integer isWork;
 	private Integer isProduction;
 	private Integer isIdle;
-	private Integer isStuntAdjustment;
+	//private Integer isStuntAdjustment;
 	private Integer isHoliday;
 	private Integer isTravel;
-	private Integer isWorkZone;
+	/*private Integer isWorkZone;
 	private Integer isTravelToLeave;
 	private Integer isTravelToArrive;
-	private Integer isUnPaidTravelHoursTo;
+	private Integer isUnPaidTravelHoursTo;*/
 	private BigDecimal sagMakeUpWardToIn;
 	private BigDecimal sagMakeUpWardToOut;
 	private BigDecimal sagMakeUpWardFromIn;
@@ -340,30 +340,6 @@ public class CrewTimecardDayDto implements Serializable {
 	public void setGuaranteeHours(BigDecimal guaranteeHours) {
 		this.guaranteeHours = guaranteeHours;
 	}
-	public Integer getIsWaiveMp1() {
-		return isWaiveMp1;
-	}
-	public void setIsWaiveMp1(Integer isWaiveMp1) {
-		this.isWaiveMp1 = isWaiveMp1;
-	}
-	public Integer getIsWaiveMp2() {
-		return isWaiveMp2;
-	}
-	public void setIsWaiveMp2(Integer isWaiveMp2) {
-		this.isWaiveMp2 = isWaiveMp2;
-	}
-	public Integer getIsWaiveNp() {
-		return isWaiveNp;
-	}
-	public void setIsWaiveNp(Integer isWaiveNp) {
-		this.isWaiveNp = isWaiveNp;
-	}
-	public Integer getIsWaive150() {
-		return isWaive150;
-	}
-	public void setIsWaive150(Integer isWaive150) {
-		this.isWaive150 = isWaive150;
-	}
 	public Integer getIsApplyGracePeriod1() {
 		return isApplyGracePeriod1;
 	}
@@ -406,12 +382,7 @@ public class CrewTimecardDayDto implements Serializable {
 	public void setIsIdle(Integer isIdle) {
 		this.isIdle = isIdle;
 	}
-	public Integer getIsStuntAdjustment() {
-		return isStuntAdjustment;
-	}
-	public void setIsStuntAdjustment(Integer isStuntAdjustment) {
-		this.isStuntAdjustment = isStuntAdjustment;
-	}
+	
 	public Integer getIsHoliday() {
 		return isHoliday;
 	}
@@ -424,30 +395,7 @@ public class CrewTimecardDayDto implements Serializable {
 	public void setIsTravel(Integer isTravel) {
 		this.isTravel = isTravel;
 	}
-	public Integer getIsWorkZone() {
-		return isWorkZone;
-	}
-	public void setIsWorkZone(Integer isWorkZone) {
-		this.isWorkZone = isWorkZone;
-	}
-	public Integer getIsTravelToLeave() {
-		return isTravelToLeave;
-	}
-	public void setIsTravelToLeave(Integer isTravelToLeave) {
-		this.isTravelToLeave = isTravelToLeave;
-	}
-	public Integer getIsTravelToArrive() {
-		return isTravelToArrive;
-	}
-	public void setIsTravelToArrive(Integer isTravelToArrive) {
-		this.isTravelToArrive = isTravelToArrive;
-	}
-	public Integer getIsUnPaidTravelHoursTo() {
-		return isUnPaidTravelHoursTo;
-	}
-	public void setIsUnPaidTravelHoursTo(Integer isUnPaidTravelHoursTo) {
-		this.isUnPaidTravelHoursTo = isUnPaidTravelHoursTo;
-	}
+	
 	public BigDecimal getSagMakeUpWardToIn() {
 		return sagMakeUpWardToIn;
 	}

@@ -46,14 +46,13 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	private BatchService batchService;
 	
 	@Override
-	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
+	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDefaultsSettingBySsn");
 		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
 		List<CrewTimecardDayDto>  timecardDayDtoList = new ArrayList<CrewTimecardDayDto>();
 		List<CrewTimecardHeaderDto> employeeTimecardList = new ArrayList<CrewTimecardHeaderDto>();
 		List<BatchDefaultDto> batchDefaults = new ArrayList<BatchDefaultDto>();
-		List<HolidayDateDto> holidayList = new ArrayList<HolidayDateDto>();
-		crewTimecardDto.setTimecardType("CREW");		
+		crewTimecardDto.setTimecardType(timecardType);	
 		try {
 			Integer noOfDays = 7;
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -77,6 +76,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				int day = cal.get(Calendar.DAY_OF_WEEK);
 				//String dow = getDOW(day);
 				CrewTimecardDayDto timecardDayDto = new CrewTimecardDayDto();
+				timecardDayDto.setGridIndex(i);
 				timecardDayDto.setGridDayOfWeek(day);
 				timecardDayDto.setGridDate(sdf.format(tempDate));
 				timecardDayDtoList.add(i, timecardDayDto);
@@ -278,7 +278,6 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		List<CrewTimecardDayDto> timecardDayDtoList = crewTimecardHeader.getTimecardDayList();
 		//Load Holiday Flags for day
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		Calendar cal = Calendar.getInstance();
 		Date tempDate = formatter.parse(crewTimecardHeader.getStartOfWeek());
 		tempDate = new Date(tempDate.getTime() + (4*3600000));
 		Date newDate = new Date(tempDate.getTime() + (7*24*3600000));
@@ -296,7 +295,6 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		//Update Holiday Ind in Grid
 		for(HolidayDateDto holidayDateDto : holidayList) {
 			for(CrewTimecardDayDto timecardDayDto : timecardDayDtoList) {
-				
 				if(holidayDateDto.getHolidayDate().equals(timecardDayDto.getGridDate())) {
 					timecardDayDto.setIsContractUnionHoliday(1);
 			 		timecardDayDto.setHolidayName(holidayDateDto.getHolidayName());
@@ -586,230 +584,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			BeanUtils.copyProperties(currentTimecardDay, timecardDayDto);
 			updatedTimecardDayList.set(timecardDayDto.getGridIndex(), currentTimecardDay);
 		}
-		
-		/*for(CrewTimecardDayDto timecardDayDto : timecardDayList) {
-			Integer index = timecardDayDto.getGridIndex();
-			for(CrewTimecardDayDto timecardDayToUpdate : updatedTimecardDayList) {
-				Integer indexToUpdate = timecardDayToUpdate.getGridIndex();
-				if(index == indexToUpdate) {
-					timecardDayToUpdate.setTimecardDayId(timecardDayDto.getTimecardDayId());
-					timecardDayToUpdate.setIsCalcError(timecardDayDto.getIsCalcError());
-					timecardDayToUpdate.setGridIndex(timecardDayDto.getGridIndex());
-					timecardDayToUpdate.setGridDayNumber(timecardDayDto.getGridDayNumber());
-					timecardDayToUpdate.setGridWorkDay(timecardDayDto.getGridWorkDay());
-					timecardDayToUpdate.setGridDate(timecardDayDto.getGridDate());
-					timecardDayToUpdate.setGridDayOfWeek(timecardDayDto.getGridDayOfWeek());
-					timecardDayToUpdate.setLocationId(timecardDayDto.getLocationId());
-					timecardDayToUpdate.setProjectLocationId(timecardDayDto.getProjectLocationId());
-					timecardDayToUpdate.setStartOfWeek(timecardDayDto.getStartOfWeek());
-					timecardDayToUpdate.setIsWaiveMp1(timecardDayDto.getIsWaiveMp1());
-					timecardDayToUpdate.setIsWaiveMp2(timecardDayDto.getIsWaiveMp2());
-					timecardDayToUpdate.setIsIdle(timecardDayDto.getIsIdle());
-					timecardDayToUpdate.setIsHoliday(timecardDayDto.getIsHoliday());
-					timecardDayToUpdate.setIsHalfDay(timecardDayDto.getIsHalfDay());
-					timecardDayToUpdate.setIsTravel(timecardDayDto.getIsTravel());
-					timecardDayToUpdate.setIsWork(timecardDayDto.getIsWork());
-					timecardDayToUpdate.setIsProduction(timecardDayDto.getIsProduction());
-					timecardDayToUpdate.setTravelFromArrive(timecardDayDto.getTravelFromArrive());
-					timecardDayToUpdate.setTravelFromLeave(timecardDayDto.getTravelFromLeave());
-					timecardDayToUpdate.setTravelHours(timecardDayDto.getTravelHours());
-					timecardDayToUpdate.setTravelToArrive(timecardDayDto.getTravelToArrive());
-					timecardDayToUpdate.setTravelToLeave(timecardDayDto.getTravelToLeave());
-					timecardDayToUpdate.setSagMakeUpWardToIn(timecardDayDto.getSagMakeUpWardToIn());
-					timecardDayToUpdate.setSagMakeUpWardToOut(timecardDayDto.getSagMakeUpWardToOut());
-					timecardDayToUpdate.setTimeIn(timecardDayDto.getTimeIn());
-					timecardDayToUpdate.setIsNdb(timecardDayDto.getIsNdb());
-					timecardDayToUpdate.setNdbTimeIn(timecardDayDto.getNdbTimeIn());
-					timecardDayToUpdate.setNdbTimeOut(timecardDayDto.getNdbTimeOut());
-					timecardDayToUpdate.setMeal1TimeIn(timecardDayDto.getMeal1TimeIn());
-					timecardDayToUpdate.setMeal1TimeOut(timecardDayDto.getMeal1TimeOut());
-					timecardDayToUpdate.setIsWalkingMeal1(timecardDayDto.getIsWalkingMeal1());
-					timecardDayToUpdate.setMeal2TimeIn(timecardDayDto.getMeal2TimeIn());
-					timecardDayToUpdate.setMeal2TimeOut(timecardDayDto.getMeal2TimeOut());
-					timecardDayToUpdate.setIsWalkingMeal2(timecardDayDto.getIsWalkingMeal2());
-					timecardDayToUpdate.setTimeOut(timecardDayDto.getTimeOut());
-					timecardDayToUpdate.setPunchTimeIn(timecardDayDto.getPunchTimeIn());
-					timecardDayToUpdate.setPunchTimeMeal1In(timecardDayDto.getPunchTimeMeal1In());
-					timecardDayToUpdate.setPunchTimeMeal1Out(timecardDayDto.getPunchTimeMeal1Out());
-					timecardDayToUpdate.setPunchTimeOut(timecardDayDto.getPunchTimeOut());
-					timecardDayToUpdate.setTravelHours(timecardDayDto.getTravelHours());
-					timecardDayToUpdate.setUnPaidTravelHoursFrom(timecardDayDto.getUnPaidTravelHoursFrom());
-					timecardDayToUpdate.setUnPaidTravelHoursTo(timecardDayDto.getUnPaidTravelHoursTo());
-					timecardDayToUpdate.setTimeSetDismissal(timecardDayDto.getTimeSetDismissal());
-					timecardDayToUpdate.setSagMakeUpWardFromIn(timecardDayDto.getSagMakeUpWardFromIn());
-					timecardDayToUpdate.setSagMakeUpWardFromOut(timecardDayDto.getSagMakeUpWardFromOut());
-					timecardDayToUpdate.setTravelFromLeave(timecardDayDto.getTravelFromLeave());
-					timecardDayToUpdate.setTravelFromArrive(timecardDayDto.getTravelFromArrive());
-					timecardDayToUpdate.setSagWardrobe(timecardDayDto.getSagWardrobe());
-					timecardDayToUpdate.setSagStuntAdjustment(timecardDayDto.getSagStuntAdjustment());
-					timecardDayToUpdate.setSagSmokePay(timecardDayDto.getSagSmokePay());
-					timecardDayToUpdate.setSagNudePay(timecardDayDto.getSagNudePay());
-					timecardDayToUpdate.setSagWetPay(timecardDayDto.getSagWetPay());
-					timecardDayToUpdate.setContractUnionScheduleOccupationId(timecardDayDto.getContractUnionScheduleOccupationId());
-					timecardDayToUpdate.setProdFee(timecardDayDto.getProdFee());
-					timecardDayToUpdate.setProdFeeCap(timecardDayDto.getProdFeeCap());
-					timecardDayToUpdate.setProdFeeUnits(timecardDayDto.getProdFeeUnits());
-					timecardDayToUpdate.setDistantProdFee(timecardDayDto.getDistantProdFee());
-					timecardDayToUpdate.setDistantProdFeeCap(timecardDayDto.getDistantProdFeeCap());
-					timecardDayToUpdate.setOccupationId(timecardDayDto.getOccupationId());
-					timecardDayToUpdate.setPayRate(timecardDayDto.getPayRate());
-					timecardDayToUpdate.setGuaranteeHours(timecardDayDto.getGuaranteeHours());
-					timecardDayToUpdate.setOtPremiumBasedOn(timecardDayDto.getOtPremiumBasedOn());
-					timecardDayToUpdate.setHourlyOtRate(timecardDayDto.getHourlyOtRate());
-					timecardDayToUpdate.setScaleRate(timecardDayDto.getScaleRate());
-					timecardDayToUpdate.setRateUnits(timecardDayDto.getRateUnits());
-					timecardDayToUpdate.setHourlyScaleRate(timecardDayDto.getHourlyScaleRate());
-					timecardDayToUpdate.setWorkZone(timecardDayDto.getWorkZone());
-					timecardDayToUpdate.setOtRuleId(timecardDayDto.getOtRuleId());
-					timecardDayToUpdate.setmPRuleId(timecardDayDto.getmPRuleId());
-					timecardDayToUpdate.setCdRuleId(timecardDayDto.getCdRuleId());
-					timecardDayToUpdate.setCodRuleId(timecardDayDto.getCodRuleId());
-					timecardDayToUpdate.setRvRuleId(timecardDayDto.getRvRuleId());
-					timecardDayToUpdate.setNpRuleId(timecardDayDto.getNpRuleId());
-					timecardDayToUpdate.setRvHours(timecardDayDto.getRvHours());
-					timecardDayToUpdate.setRvHoursOverride(timecardDayDto.getRvHoursOverride());
-					timecardDayToUpdate.setIsWet(timecardDayDto.getIsWet());
-					timecardDayToUpdate.setIsSnow(timecardDayDto.getIsSnow());
-					timecardDayToUpdate.setIsSmoke(timecardDayDto.getIsSmoke());
-					timecardDayToUpdate.setIsDust(timecardDayDto.getIsDust());
-					timecardDayToUpdate.setIsWig(timecardDayDto.getIsWig());
-					timecardDayToUpdate.setIsMakeup(timecardDayDto.getIsMakeup());
-					timecardDayToUpdate.setBump(timecardDayDto.getBump());
-					timecardDayToUpdate.setAllowance(timecardDayDto.getAllowance());
-					timecardDayToUpdate.setOtherAdjustment(timecardDayDto.getOtherAdjustment());
-					timecardDayToUpdate.setStuntAdjustment(timecardDayDto.getStuntAdjustment());
-					timecardDayToUpdate.setIsPhotoDouble(timecardDayDto.getIsPhotoDouble());
-					timecardDayToUpdate.setIsAdditionalSpot(timecardDayDto.getIsAdditionalSpot());
-					timecardDayToUpdate.setIsIntegration(timecardDayDto.getIsIntegration());
-					timecardDayToUpdate.setIsForeignUse(timecardDayDto.getIsForeignUse());
-					timecardDayToUpdate.setWorkStatus(timecardDayDto.getWorkStatus());
-					timecardDayToUpdate.setWorkStatusDesc(timecardDayDto.getWorkStatusDesc());
-					timecardDayToUpdate.setIsDayEndedInGold(timecardDayDto.getIsDayEndedInGold());
-					timecardDayToUpdate.setUnWorkedPaidHours(timecardDayDto.getUnWorkedPaidHours());
-					timecardDayToUpdate.setWorked1xHours(timecardDayDto.getWorked1xHours());
-					timecardDayToUpdate.setWorkedAllHours(timecardDayDto.getWorkedAllHours());
-					timecardDayToUpdate.setPaid1xHours(timecardDayDto.getPaid1xHours());
-					timecardDayToUpdate.setPaidAllHours(timecardDayDto.getPaidAllHours());
-					timecardDayToUpdate.setIsApplyGracePeriod1(timecardDayDto.getIsApplyGracePeriod1());
-					timecardDayToUpdate.setIsApplyGracePeriod2(timecardDayDto.getIsApplyGracePeriod2());
-					timecardDayToUpdate.setIsApplyWrapPeriod(timecardDayDto.getIsApplyWrapPeriod());
-					timecardDayToUpdate.setIsWorkTotalIncludeTravel(timecardDayDto.getIsWorkTotalIncludeTravel());
-					timecardDayToUpdate.setPensionHours(timecardDayDto.getPensionHours());
-					timecardDayToUpdate.setActualUnPaidTravelHours(timecardDayDto.getActualUnPaidTravelHours());
-					timecardDayToUpdate.setVenueBaseMaintenance100(timecardDayDto.getVenueBaseMaintenance100());
-					timecardDayToUpdate.setVenueBaseMaintenance150(timecardDayDto.getVenueBaseMaintenance150());
-					timecardDayToUpdate.setVenueBaseMaintenance200(timecardDayDto.getVenueBaseMaintenance200());
-					timecardDayToUpdate.setVenueConstructHours(timecardDayDto.getVenueConstructHours());
-					timecardDayToUpdate.setVenueConstructMaintenance(timecardDayDto.getVenueConstructMaintenance());
-					timecardDayToUpdate.setVenueHighHours(timecardDayDto.getVenueHighHours());
-					timecardDayToUpdate.setVenueHighMaintenance(timecardDayDto.getVenueHighMaintenance());
-					timecardDayToUpdate.setVenueLoading100(timecardDayDto.getVenueLoading100());
-					timecardDayToUpdate.setVenueLoading150(timecardDayDto.getVenueLoading150());
-					timecardDayToUpdate.setVenueLoading200(timecardDayDto.getVenueLoading200());
-					timecardDayToUpdate.setVenueRiggingHours(timecardDayDto.getVenueRiggingHours());
-					timecardDayToUpdate.setVenueRiggingMaintenance(timecardDayDto.getVenueRiggingMaintenance());
-					timecardDayToUpdate.setIsVenueMealPaid(timecardDayDto.getIsVenueMealPaid());
-					timecardDayToUpdate.setJob100(timecardDayDto.getJob100());
-					timecardDayToUpdate.setJob150(timecardDayDto.getJob150());
-					timecardDayToUpdate.setJob200(timecardDayDto.getJob200());
-					timecardDayToUpdate.setIsTruckLoadingBump(timecardDayDto.getIsTruckLoadingBump());
-					timecardDayToUpdate.setTk1Value(timecardDayDto.getTk1Value());
-					timecardDayToUpdate.setTk2Value(timecardDayDto.getTk2Value());
-					timecardDayToUpdate.setTk3Value(timecardDayDto.getTk3Value());
-					timecardDayToUpdate.setTk4Value(timecardDayDto.getTk4Value());
-					timecardDayToUpdate.setTk5Value(timecardDayDto.getTk5Value());
-					timecardDayToUpdate.setTk6Value(timecardDayDto.getTk6Value());
-					timecardDayToUpdate.setTk7Value(timecardDayDto.getTk7Value());
-					timecardDayToUpdate.setTk8Value(timecardDayDto.getTk8Value());
-					timecardDayToUpdate.setTk9Value(timecardDayDto.getTk9Value());
-					timecardDayToUpdate.setTk10Value(timecardDayDto.getTk10Value());
-					timecardDayToUpdate.setClientProductionJobNumberId(timecardDayDto.getClientProductionJobNumberId());
-					timecardDayToUpdate.setSickOrVacation(timecardDayDto.getSickOrVacation());
-					timecardDayToUpdate.setSickOrVacationHours(timecardDayDto.getSickOrVacationHours());
-					
-					//BeanUtils.copyProperties(timecardDayToUpdate, timecardDayDto);
-					
-					if(timecardHeaderDto.getIsHalfDayAllowed() == 1) {
-						timecardDayToUpdate.setIsHalfDay(timecardDayDto.getIsHalfDay());
-					} else {
-						timecardDayToUpdate.setIsHalfDay(0);
-					}
-					if(timecardDayDto.getIsWork() == 1) {
-						timecardDayToUpdate.setIsWork(1);
-					} else {
-						timecardDayToUpdate.setIsWork(0);
-						if(timecardDayDto.getIsIdle() == 1) {
-							timecardDayToUpdate.setIsIdle(1);
-						} else {
-							timecardDayToUpdate.setIsIdle(0);
-							if(timecardDayDto.getIsTravel() == 1) {
-								timecardDayToUpdate.setIsTravel(1);
-							} else {
-								timecardDayToUpdate.setIsTravel(0);
-							}
-						}
-					}
-					
-					if((timecardDayDto.getOccupationId() != null && timecardDayDto.getOccupationId() > 0) && !timecardHeaderDto.getOccupationId().equals(timecardDayDto.getOccupationId())) {
-						timecardDayToUpdate.setScaleRate(timecardDayDto.getScaleRate());
-						timecardDayToUpdate.setHourlyScaleRate(timecardDayDto.getHourlyScaleRate());
-						timecardDayToUpdate.setRateUnits(timecardDayDto.getRateUnits());
-						if(timecardDayDto.getHourlyScaleRate().compareTo(ZERO) == 0 && timecardDayDto.getRateUnits().equals("H")) {
-							timecardDayToUpdate.setHourlyScaleRate(timecardDayDto.getScaleRate());
-						}
-					} else {
-						timecardDayToUpdate.setScaleRate(ZERO);
-						timecardDayToUpdate.setHourlyScaleRate(ZERO);
-						timecardDayToUpdate.setRateUnits("");
-					}
-					if(timecardHeaderDto.getIsForceToZeroScale() != null && timecardHeaderDto.getIsForceToZeroScale() == 1) {
-						timecardDayToUpdate.setScaleRate(ZERO);
-						timecardDayToUpdate.setHourlyScaleRate(ZERO);
-					}
-					if(timecardHeaderDto.getIsPayAtScaleRate() != null && timecardHeaderDto.getIsPayAtScaleRate() == 1) {
-						timecardDayToUpdate.setPayRate(timecardDayDto.getScaleRate());
-						timecardDayToUpdate.setHourlyOtRate(timecardDayDto.getHourlyScaleRate());
-					} else {
-						timecardDayToUpdate.setPayRate(timecardDayDto.getPayRate());
-						timecardDayToUpdate.setHourlyOtRate(timecardDayDto.getHourlyOtRate());
-					}
-					
-					if(timecardHeaderDto.getIsPayPremiumOt() != null && timecardHeaderDto.getIsPayPremiumOt() == 1) {
-						timecardDayToUpdate.setOtPremiumBasedOn(timecardDayDto.getOtPremiumBasedOn());
-					} else {
-						timecardDayToUpdate.setOtPremiumBasedOn(ZERO);
-					}
-					
-					if(timecardDayDto.getCdRuleId() != null && timecardDayDto.getCdRuleId() > 0) {
-						timecardDayToUpdate.setPensionHours(timecardDayDto.getPensionHours());
-					} else {
-						timecardDayToUpdate.setPensionHours(ZERO);
-					}
-					
-					break;
-				}
-			}
-			
-		}*/
-		
-		
 		return updatedTimecardDayList;
+	}
+	
 		
-	}
-	
-	/**
-	 * Gets the Day of Week (DOW).
-	 *
-	 * @param i - day subscript
-	 * @return DOW
-	 */
-	static public String getDOW(int i) {
-
-		String[] dow = new String[] {"", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-		return dow[i];
-
-	}
-	
 	//Get the grid Buttons
 	static public CrewTimecardHeaderDto getGridButtonsInformation(CrewTimecardHeaderDto crewTimecardDto) {
 		
@@ -855,7 +633,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			if(timecardDayDto.getUnPaidTravelHoursFrom() == null) timecardDayDto.setUnPaidTravelHoursFrom(ZERO);
 			if(timecardDayDto.getUnPaidTravelHoursTo() == null) timecardDayDto.setUnPaidTravelHoursTo(ZERO);
 			if(timecardDayDto.getTimeSetDismissal() == null) timecardDayDto.setTimeSetDismissal(ZERO);
-			if(timecardDayDto.getIsWaiveNp() == null) timecardDayDto.setIsWaiveNp(0);
+			//if(timecardDayDto.getIsWaiveNp() == null) timecardDayDto.setIsWaiveNp(0);
 			if(timecardDayDto.getRvHoursOverride() == null) timecardDayDto.setRvHoursOverride(ZERO);
 			if(timecardDayDto.getRvHours() == null) timecardDayDto.setRvHours(ZERO);
 			if(timecardDayDto.getOccupationId() == null) timecardDayDto.setOccupationId(0);
@@ -1016,7 +794,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				//crewTimecardDto.getIsOptionToWaiveMp().equals(1);
 				//(new Integer(1)).equals(crewTimecardDto.getIsOptionToWaiveMp())
 				//check for waive mp button
-				if(crewTimecardDto.getIsOptionToWaiveMp() != null && crewTimecardDto.getIsOptionToWaiveMp() != 1) {
+				/*if(crewTimecardDto.getIsOptionToWaiveMp() != null && crewTimecardDto.getIsOptionToWaiveMp() != 1) {
 					timecardDayDto.setIsWaiveMp1(0);
 					timecardDayDto.setIsWaiveMp2(0);
 				} else {
@@ -1029,9 +807,9 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					} else {
 						crewTimecardDto.setIsWaiveMPFound(0);
 					}
-				}
+				}*/
 				
-				//check for waive np button
+				/*//check for waive np button
 				if((timecardDayDto.getIsWaiveNp() != null && timecardDayDto.getIsWaiveNp() != 0 )) {
 					crewTimecardDto.setIsWaiveNPFound(1);
 				} else {
@@ -1043,7 +821,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					crewTimecardDto.setIsWaive150Found(1);
 				} else {
 					crewTimecardDto.setIsWaive150Found(0);
-				}
+				}*/
 				
 				//check for force hours
 				if(timecardDayDto.getRvHoursOverride() != null && timecardDayDto.getRvHoursOverride().doubleValue() > 0) {
@@ -1234,10 +1012,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				timecardDayDto.setUnPaidTravelHoursFrom(ZERO);
 				timecardDayDto.setUnPaidTravelHoursTo(ZERO);
 				timecardDayDto.setTimeSetDismissal(ZERO);
-				timecardDayDto.setIsWaiveMp1(0);
+				/*timecardDayDto.setIsWaiveMp1(0);
 				timecardDayDto.setIsWaiveMp2(0);
 				timecardDayDto.setIsWaiveNp(0);
-				timecardDayDto.setIsWaive150(0);
+				timecardDayDto.setIsWaive150(0);*/
 				timecardDayDto.setRvHours(ZERO);
 				timecardDayDto.setRvHoursOverride(ZERO);
 				timecardDayDto.setLocationId(0);
@@ -1397,10 +1175,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			timecardDayDto.setIsNdb(0);
 			timecardDayDto.setIsWalkingMeal1(0);
 			timecardDayDto.setIsWalkingMeal2(0);
-			timecardDayDto.setIsWaiveMp1(0);
+			/*timecardDayDto.setIsWaiveMp1(0);
 			timecardDayDto.setIsWaiveMp2(0);
 			timecardDayDto.setIsWaive150(0);
-			timecardDayDto.setIsWaiveNp(0);
+			timecardDayDto.setIsWaiveNp(0);*/
 			timecardDayDto.setIsWet(0);
 			timecardDayDto.setIsWig(0);
 			timecardDayDto.setIsSnow(0);
@@ -1424,12 +1202,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		 return crewTimecardHeader;
 	}
 	
-	private void computeTimecard(CrewTimecardHeaderDto crewTimecardDto) {
-		int firstDayOfTimecard = 1;
-		int dayNumber = 1;
-		int consecutiveDayNumber = 1;
-		boolean prevWeekExist = false;
-	}
+	
 	
 	public void setCrewTimecardDao(CrewTimecardDao crewTimecardDao) {
 		this.crewTimecardDao = crewTimecardDao;
