@@ -42,11 +42,11 @@
                     t1.client_parent_id AS clientParentId,
                     t1.is_active AS isActive,
                     t1.report_group_id AS reportGroupId,
-                    --t1.report_group AS reportGroup,
+                    <!-- t1.report_group AS reportGroup, -->
                     t1.disk_format_id AS diskFormatId,
-                    --t1.disk_format AS diskFormat,
+                    <!-- t1.disk_format AS diskFormat, -->
                     t1.cost_group_id AS costGroupId,
-                    --t1.cost_group AS costGroup,
+                    <!-- t1.cost_group AS costGroup, -->
                     t1.product_line_id AS productLineId,
                     t1.wc_group_id AS wcGroupId,
                     t1.home_venue AS homeVenue,

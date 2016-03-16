@@ -168,7 +168,7 @@ public class Client implements Serializable {
 	@Column(name = "Client_Billing_Pool_Id")
 	private Integer clientBillingPoolId;
 
-	@Column(name = "Created_On")
+	@Column(name = "Created_On", updatable = false)
 	private Date createDate;
 
 	@Column(name = "Is_Wage_Base_Per_Client")
