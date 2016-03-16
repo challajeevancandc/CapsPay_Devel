@@ -4896,5 +4896,4 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 						
 					}
-					
 				});

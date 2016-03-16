@@ -703,14 +703,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												reference : 'holidayColumn',
 												flex : 1,
 												align : 'center',
-												//hidden : true,
 												hideable : false,
-												/*renderer : function(value, metaData) {
-													return "<img src=\"js/ext/resources/images/default/menu/"
-															+ (value ? "checked.gif" : "unchecked.gif")
-															+ "\" align=\"middle\"/>";
-													return value;
-												},*/
+												renderer: function (value, metaData, record) {
+												    return (record.get('isContractUnionHoliday') == 0) ? '' : this.defaultRenderer(value, metaData);
+												},
+												listeners: {
+									                beforecheckchange: function(checkcolumn, rowIndex, checked, eOpts) {
+														 var row = this.getView().getRow(rowIndex),
+												            record = this.getView().getRecord(row);
+												        return (record.get('isContractUnionHoliday') != 0);
+													}
+									            },
 												minWidth : 70
 											},
 											{
