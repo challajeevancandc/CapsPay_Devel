@@ -301,16 +301,14 @@ Ext
 																{
 																	xtype : 'datefield',
 																	fieldLabel : '',
-																	format : Helper
-																			.getDefaultDateFormat(),
+																	format : Helper.getDefaultDateFormat(),
 																	margin : '0 0 0 10',
 																	width : 120
 																},
 																{
 																	xtype : 'datefield',
 																	fieldLabel : '',
-																	format : Helper
-																			.getDefaultDateFormat(),
+																	format : Helper.getDefaultDateFormat(),
 																	margin : '0 0 0 10',
 																	maxWidth : 120
 																} ]
@@ -360,13 +358,9 @@ Ext
 											dataIndex : 'checkNumbers',
 											renderer : function(value, record) {
 												record = record.record.data;
-												var val = record.checkNumbersMinimum
-														+ '';
-												if ((record.checkNumbersMaximum != 0)
-														&& (record.checkNumbersMaximum != record.checkNumbersMinimum)) {
-													val = val
-															+ ' - '
-															+ record.checkNumbersMaximum;
+												var val = record.checkNumbersMinimum + '';
+												if ((record.checkNumbersMaximum != 0) && (record.checkNumbersMaximum != record.checkNumbersMinimum)) {
+													val = val + ' - ' + record.checkNumbersMaximum;
 												}
 												return val;
 											}

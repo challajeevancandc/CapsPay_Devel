@@ -350,7 +350,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setIsForeignUse(0);
 							timecardDay.setBump(decimalValue);
 							timecardDay.setAllowance(decimalValue);
-							
 							timecardDay.setIsHalfDay(0);
 							
 							//timecardDay.setDeleted(hourTimecardGross.getDeleted());

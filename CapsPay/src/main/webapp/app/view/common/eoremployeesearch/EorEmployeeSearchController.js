@@ -79,8 +79,21 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				me.setDefaultValues(selectedRecord);
 				me.parentViewController.loadEorEmployeeData(selectedRecord);;
 			} else if (me.parentViewController.type == 'eor-voidadjustment-viewctrl') { // Eor Employee
-				me.setDefaultValues(selectedRecord);
-				me.parentViewController.getVoidAdjustmentList(selectedRecord);
+				if (me.lookupReference('targetSSN').getValue() != undefined && me.lookupReference('targetSSN').getValue() == true) {
+					var eorEmployeeId = selectedRecord.get('eorEmployeeId');
+					me.parentViewController.lookupReference('txtTargetssn').setValue(selectedRecord.get('ssn'));
+					if (me.parentViewController.lookupReference('txtTargetEorEmployeeId') != null) {
+						me.parentViewController.lookupReference('txtTargetEorEmployeeId').setValue(eorEmployeeId);
+					}
+					var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
+					if (me.parentViewController.lookupReference('dspTargetEmployee') != null || me.parentViewController.lookupReference('dspTargetEmployee') != undefined) {
+						me.parentViewController.lookupReference('dspTargetEmployee').setValue(currentEmployee);
+						me.parentViewController.lookupReference('dspTargetCorporation').setValue(selectedRecord.get('corporationName'));
+					}
+				} else {
+					me.setDefaultValues(selectedRecord);
+					me.parentViewController.getVoidAdjustmentList(selectedRecord);
+				}
 			} else {
 				me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 				if (me.parentViewController.lookupReference('dspCurrentEmployee') != null) {
