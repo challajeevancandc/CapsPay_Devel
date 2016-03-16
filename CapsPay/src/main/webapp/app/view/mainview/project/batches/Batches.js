@@ -70,7 +70,8 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			},
 			name : 'status',
 			listeners : {
-				select : 'onBatchStatusSelect'
+				select : 'onBatchStatusSelect',
+				itemdblclick : 'openTimeCardList'
 			}
 		}, {
 			xtype : 'checkbox',

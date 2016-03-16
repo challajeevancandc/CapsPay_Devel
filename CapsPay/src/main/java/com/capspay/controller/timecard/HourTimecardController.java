@@ -15,6 +15,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.service.timecard.HtgDeductionService;
 
 @RestController
 public class HourTimecardController extends ErrorHandlingController {
@@ -23,6 +24,9 @@ public class HourTimecardController extends ErrorHandlingController {
 
 	@Autowired
 	HourTimecardService hourTimecardService;
+	
+	@Autowired
+	HtgDeductionService htgDeductionService;
 
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
@@ -43,6 +47,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		logger.info("HourTimecardController -> saveOrUpdateHourTimecard");
 		try {
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+			//this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 			return hourTimecardDto;
 		} catch (Exception e) {
 			throw e;

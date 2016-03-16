@@ -27,7 +27,12 @@ Ext.define('CapsPay.view.common.note.NoteWindowController', {
 			}
 		}
 	},
-	
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			me.lookupReference('noteWindowForm').loadRecord(selectedRecord);
+		}
+	},
 	onRefreshNoteBtnClick : function(btn) {
 //		this.reloadGrid(this.lookupReference('noteWindowGrid'),	this.lookupReference('noteWindowForm'));
 		this.getStore('noteWindowList').load();

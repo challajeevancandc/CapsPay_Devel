@@ -93,6 +93,14 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 					listeners : {
 						specialkey : 'onEnterKeyPressed'
 					}
+				},{
+					xtype : 'hiddenfield',
+					margin : '0 0 0 10',
+					reference : 'targetSSN',
+					hidden : true,
+					width : '100%',
+					maxWidth : 100,
+					name : ''
 				}, {
 					xtype : 'button',
 					text : 'Submit',
