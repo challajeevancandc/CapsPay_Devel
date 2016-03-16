@@ -18,7 +18,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					timecardHeaderId : null,
 					timecardType : null,
 					prevTimecardType : null,
-					contractId : null,
 					crewTimecardData : null,
 					isEditable : false,
 					
@@ -3277,17 +3276,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						if(me.lookupReference('unionLocalCombo').getRawValue().trim() != "") {
 							var unionRecord = me.lookupReference('unionLocalCombo').getSelectedRecord();
 							crewTimecardData.unionLocalId = unionRecord.get('unionLocalId');
+							crewTimecardData.contractId = unionRecord.get('contractId');
 						}
 						
 						//timecard type
-						crewTimecardData.timecardType = me.timecardType;
-						crewTimecardData.prevTimecardType = me.prevTimecardType;
+						if(me.timecardType != null) {
+							crewTimecardData.timecardType = me.timecardType;
+							crewTimecardData.timecardTypeId = me.getTimecardTypeId(me.timecardType);
+							crewTimecardData.prevTimecardType = me.prevTimecardType;
+							crewTimecardData.prevTimecardTypeId = me.getTimecardTypeId(me.prevTimecardType);
+						}
+						//logged in user info
+						crewTimecardData.updateUser = Helper.getLoginUserId();
 						
-						 
 						var timecardDayList = [];
-						var modifiedTimecardDayList = timecardDayGridStore.getModifiedRecords();
-						for(var i = 0 ; i < modifiedTimecardDayList.length; i++) {
-							var timecardDay = modifiedTimecardDayList[i].getData();
+						for(var i = 0 ; i < timecardDayGridStore.getCount(); i++) {
+							var timecardDay = timecardDayGridStore.getAt(i).getData();
 							delete timecardDay['id'];
 							timecardDay.gridDate = Ext.util.Format.date(timecardDay.gridDate, 'Y-m-d');
 							timecardDay.isAdditionalSpot = (timecardDay.isAdditionalSpot ? 1 : 0); 
@@ -3305,10 +3309,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							timecardDay.isPhotoDouble = (timecardDay.isPhotoDouble ? 1 : 0); 
 							timecardDay.isSmoke = (timecardDay.isSmoke ? 1 : 0); 
 							timecardDay.isSnow = (timecardDay.isSnow ? 1 : 0); 
-							timecardDay.isTravel = (timecardDay.isTravel ? 1 : 0); 
-							//timecardDay.isTravelToArrive = (timecardDay.isTravelToArrive ? 1 : 0); 
-							//timecardDay.isTravelToLeave = (timecardDay.isTravelToLeave ? 1 : 0); 
-							//timecardDay.isUnPaidTravelHoursTo = (timecardDay.isUnPaidTravelHoursTo ? 1 : 0); 
+							timecardDay.isTravel = (timecardDay.isTravel ? 1 : 0);
 							timecardDay.isVenueMealPaid = (timecardDay.isVenueMealPaid ? 1 : 0); 
 							/*timecardDay.isWaive150 = (timecardDay.isWaive150 ? 1 : 0); 
 							timecardDay.isWaiveMp1 = (timecardDay.isWaiveMp1 ? 1 : 0); 
@@ -3316,8 +3317,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							timecardDay.isWaiveNp = (timecardDay.isWaiveNp ? 1 : 0); */
 							timecardDay.isWet = (timecardDay.isWet ? 1 : 0); 
 							timecardDay.isWig = (timecardDay.isWig ? 1 : 0); 
-							timecardDay.isWork = (timecardDay.isWork ? 1 : 0); 
-							//timecardDay.isWorkZone = (timecardDay.isWorkZone ? 1 : 0);
+							timecardDay.isWork = (timecardDay.isWork ? 1 : 0);
 							timecardDay.isWalkingMeal1 = (timecardDay.isWalkingMeal1 ? 1 : 0); 
 							timecardDay.isWalkingMeal2 = (timecardDay.isWalkingMeal2 ? 1 : 0);
 							timecardDayList.push(timecardDay);
@@ -3325,6 +3325,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						crewTimecardData.timecardDayList = timecardDayList;
 						me.saveCrewTimecard( crewTimecardData ,'crewTimecardController/saveOrUpdateCrewTimecard');
 						
+					},
+					
+					getTimecardTypeId : function(timecardType) {
+						var timecardTypeId = null;
+						if(timecardType == "CREW" || timecardType == "C") {
+							timecardTypeId = 3;
+						} else if(timecardType == "VENUE") {
+							timecardTypeId = 6;
+						} else if(timecardType == "CREW2" || timecardType == "C2") {
+							timecardTypeId = 4;
+						} else if(timecardType == "7DSAG" || timecardType == "7S") {
+							timecardTypeId = 2;
+						} else if(timecardType == "1DSAG" || timecardType == "1S") {
+							timecardTypeId = 1;
+						} else if(timecardType == "HRC" ) {
+							timecardTypeId = 5;
+						}
+						return timecardTypeId;
 					},
 					
 					saveCrewTimecard : function(crewTimecardData, url) {
