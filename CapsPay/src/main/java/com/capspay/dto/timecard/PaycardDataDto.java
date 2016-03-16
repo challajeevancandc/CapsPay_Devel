@@ -2,6 +2,7 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.TreeMap;
 
 public class PaycardDataDto implements Serializable {
 
@@ -17,6 +18,11 @@ public class PaycardDataDto implements Serializable {
 	private BigDecimal periodDays;
 	private BigDecimal periodVac;
 	private BigDecimal periodHol;
+	private Long invoiceGroupId;
+	private Integer eorEmployeeId;
+	
+	public TreeMap<String, DeductionDto> preTaxDeductions;
+	public TreeMap<String, DeductionDto> postTaxDeductions;
 
 	public BigDecimal getPeriodGross() {
 		return periodGross;
@@ -98,4 +104,37 @@ public class PaycardDataDto implements Serializable {
 		this.periodHol = periodHol;
 	}
 
+	public Long getInvoiceGroupId() {
+		return invoiceGroupId;
+	}
+
+	public void setInvoiceGroupId(Long invoiceGroupId) {
+		this.invoiceGroupId = invoiceGroupId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public TreeMap<String, DeductionDto> getPreTaxDeductions() {
+		return preTaxDeductions;
+	}
+
+	public void setPreTaxDeductions(TreeMap<String, DeductionDto> preTaxDeductions) {
+		this.preTaxDeductions = preTaxDeductions;
+	}
+
+	public TreeMap<String, DeductionDto> getPostTaxDeductions() {
+		return postTaxDeductions;
+	}
+
+	public void setPostTaxDeductions(TreeMap<String, DeductionDto> postTaxDeductions) {
+		this.postTaxDeductions = postTaxDeductions;
+	}
+
+	
 }

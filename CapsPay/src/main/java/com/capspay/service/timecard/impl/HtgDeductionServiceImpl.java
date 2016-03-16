@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,6 +41,9 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		DeductionDto deductionDto = new DeductionDto();
 		PaycardDataDto paycardDataDto = new PaycardDataDto();
 		
+		paycardDataDto.preTaxDeductions = new TreeMap<String, DeductionDto>();
+		paycardDataDto.postTaxDeductions = new TreeMap<String, DeductionDto>();
+		
 		// Delete One time deductions
 		this.htgDeductionDao.deleteOneTimeDeductions(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser());
 		
@@ -51,140 +55,180 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			
 				Integer preTaxSequence = 1;
 				Integer postTaxSequence = 1;
+				Integer previousEmployeeId = htgDeductionDto.getEorEmployeeId();
+				BeanUtils.copyProperties(htgDeductionDto, deductionDto);
 				
 				if (htgDeductionDto.getCalcOn().equalsIgnoreCase("D") && htgDeductionDto.getIsDateRangeUsed() > 0) {
 					hourTimecardDto.setMessage("Error: You cannot use a date range on this hourcard because a deduction is set to calculate based on Days.");
 				}
-				
-				if (htgDeductionDto.getContractUnionId() != null && htgDeductionDto.getContractUnionId() > 0) {
-					List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList = new ArrayList<EmployeeTotalsForPeriodDto>();
+				if (htgDeductionDto != null && (htgDeductionDto.getEorEmployeeId() == null || htgDeductionDto.getEorEmployeeId() < 0) && htgDeductionDto.getEorEmployeeId() != previousEmployeeId) {
 					
-					// Get Employee totals For Period
-					employeeTotalsForPeriodList = this.htgDeductionDao.getEmployeeTotalsForPeriod(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), 
-							hourTimecardDto.getEorEmployeeId(), hourTimecardDto.getContractUnionId(), hourTimecardDto.getEmployeeTypeName(), hourTimecardDto.getUnionLocalId(), htgDeductionDto.getWorkPeriod()); 
-					
-					if (employeeTotalsForPeriodList != null && !employeeTotalsForPeriodList.isEmpty()) {
+					//change Of contract
+					if (htgDeductionDto.getContractUnionId() != null && htgDeductionDto.getContractUnionId() > 0) {
 						
-						for (EmployeeTotalsForPeriodDto employeeTotalsForPeriodDto : employeeTotalsForPeriodList) {
-							// need to check with it 
-							if (employeeTotalsForPeriodDto.getWageType().equals("Gross")) {
-								paycardDataDto.setPeriodGross(employeeTotalsForPeriodDto.getPayAmount());
-								
-							} else if (employeeTotalsForPeriodDto.getWageType().equals("Hours")) {
-								paycardDataDto.setPeriodHours(employeeTotalsForPeriodDto.getPayAmount());
-								
-							} else if (employeeTotalsForPeriodDto.getWageType().equals("Hours 1X")) {
-								paycardDataDto.setPeriod1xHours(employeeTotalsForPeriodDto.getPayAmount());
-								
-							} else if (employeeTotalsForPeriodDto.getWageType().equals("Taxable Gross")) {
-								paycardDataDto.setPeriodTaxableGross(employeeTotalsForPeriodDto.getPayAmount());
-								
-							} else if (employeeTotalsForPeriodDto.getWageType().equals("Pensionable Gross")) {
-								paycardDataDto.setPeriodPensionableGross(employeeTotalsForPeriodDto.getPayAmount());
-								
-							} else if (employeeTotalsForPeriodDto.getWageType().equals("Scale Gross")) {
-								paycardDataDto.setPeriodScaleGross(employeeTotalsForPeriodDto.getPayAmount());
-								
-							} else if (employeeTotalsForPeriodDto.getWageType().equals("Days")) {
-								paycardDataDto.setPeriodDays(employeeTotalsForPeriodDto.getPayAmount());
-								
-							} else if (employeeTotalsForPeriodDto.getWageType().equals("Vac")) {
-								paycardDataDto.setPeriodVac(employeeTotalsForPeriodDto.getPayAmount());
-								
-							} else if (employeeTotalsForPeriodDto.getWageType().equals("Hol")) {
-								paycardDataDto.setPeriodHol(employeeTotalsForPeriodDto.getPayAmount());
-							} 
+						List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList = new ArrayList<EmployeeTotalsForPeriodDto>();
+						
+						// Employee totals For Period - updated Details
+						employeeTotalsForPeriodList = this.htgDeductionDao.getEmployeeTotalsForPeriod(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), 
+								hourTimecardDto.getEorEmployeeId(), hourTimecardDto.getContractUnionId(), hourTimecardDto.getEmployeeTypeName(), hourTimecardDto.getUnionLocalId(), htgDeductionDto.getWorkPeriod()); 
+						
+						if (employeeTotalsForPeriodList != null && !employeeTotalsForPeriodList.isEmpty()) {
+							
+							for (EmployeeTotalsForPeriodDto employeeTotalsForPeriodDto : employeeTotalsForPeriodList) {
+								// need to check with it 
+								if (employeeTotalsForPeriodDto.getWageType().equals("Gross")) {
+									paycardDataDto.setPeriodGross(employeeTotalsForPeriodDto.getPayAmount());
+									
+								} else if (employeeTotalsForPeriodDto.getWageType().equals("Hours")) {
+									paycardDataDto.setPeriodHours(employeeTotalsForPeriodDto.getPayAmount());
+									
+								} else if (employeeTotalsForPeriodDto.getWageType().equals("Hours 1X")) {
+									paycardDataDto.setPeriod1xHours(employeeTotalsForPeriodDto.getPayAmount());
+									
+								} else if (employeeTotalsForPeriodDto.getWageType().equals("Taxable Gross")) {
+									paycardDataDto.setPeriodTaxableGross(employeeTotalsForPeriodDto.getPayAmount());
+									
+								} else if (employeeTotalsForPeriodDto.getWageType().equals("Pensionable Gross")) {
+									paycardDataDto.setPeriodPensionableGross(employeeTotalsForPeriodDto.getPayAmount());
+									
+								} else if (employeeTotalsForPeriodDto.getWageType().equals("Scale Gross")) {
+									paycardDataDto.setPeriodScaleGross(employeeTotalsForPeriodDto.getPayAmount());
+									
+								} else if (employeeTotalsForPeriodDto.getWageType().equals("Days")) {
+									paycardDataDto.setPeriodDays(employeeTotalsForPeriodDto.getPayAmount());
+									
+								} else if (employeeTotalsForPeriodDto.getWageType().equals("Vac")) {
+									paycardDataDto.setPeriodVac(employeeTotalsForPeriodDto.getPayAmount());
+									
+								} else if (employeeTotalsForPeriodDto.getWageType().equals("Hol")) {
+									paycardDataDto.setPeriodHol(employeeTotalsForPeriodDto.getPayAmount());
+								} 
+							}
 						}
 					}
-				}
-				BeanUtils.copyProperties(htgDeductionDto, deductionDto);
-				
-				switch (htgDeductionDto.getSymmetryTaxId()) {
-				case 1:
-					deductionDto.setDeductionType(BenefitType._125);
-					break;
-				case 2:
-					deductionDto.setDeductionType(BenefitType._401K);
-					break;
-				case 3:
-					deductionDto.setDeductionType(BenefitType._403B);
-					break;
-				case 4:
-					deductionDto.setDeductionType(BenefitType._457);
-					break;
-				case 6:
-					deductionDto.setDeductionType(BenefitType._Roth401K);
-					break;
-				case 7:
-					deductionDto.setDeductionType(BenefitType._Roth403B);
-					break;
-				case 8:
-					deductionDto.setDeductionType(BenefitType._FSA);
-					break;
-				case 9:
-					deductionDto.setDeductionType(BenefitType._HSA);
-					break;
-				case 10:
-					deductionDto.setDeductionType(BenefitType._SimpleIRA);
-					break;
-				case 100:
-					deductionDto.setDeductionType(BenefitType._Custom);
-					break;
-				case 101:
-					deductionDto.setDeductionType(BenefitType._Custom);
-					break;
-				default:
-					deductionDto.setDeductionType(null);
-				}
-				
-				calculateDeductions(deductionDto, paycardDataDto);
-				
-				if (deductionDto.getCalculatedDeductionAmount().compareTo(decimalValue) > 0 && htgDeductionDto.getIsActive() == 1) {
 					
-					// Current Period Limit
-					if (htgDeductionDto.getCapWorkPeriodAmount().compareTo(decimalValue) > 0) {
-						this.htgDeductionDao.getTotalDeductionLimitOfCurrentWorkPeriod(htgDeductionDto.getEorEmployeeDeductionId(), 
-								htgDeductionDto.getContractUnionDeductionId(), htgDeductionDto.getBatchDeductionId(), hourTimecardDto.getEorEmployeeId(), 
-								htgDeductionDto.getWorkPeriod());
+					BeanUtils.copyProperties(htgDeductionDto, deductionDto);
+					// change
+//					BeanUtils.copyProperties(paycardDataDto, deductionDto);
+					
+					switch (htgDeductionDto.getSymmetryTaxId()) { // preTaxType
+					case 1:
+						deductionDto.setDeductionType(BenefitType._125);
+						break;
+					case 2:
+						deductionDto.setDeductionType(BenefitType._401K);
+						break;
+					case 3:
+						deductionDto.setDeductionType(BenefitType._403B);
+						break;
+					case 4:
+						deductionDto.setDeductionType(BenefitType._457);
+						break;
+					case 6:
+						deductionDto.setDeductionType(BenefitType._Roth401K);
+						break;
+					case 7:
+						deductionDto.setDeductionType(BenefitType._Roth403B);
+						break;
+					case 8:
+						deductionDto.setDeductionType(BenefitType._FSA);
+						break;
+					case 9:
+						deductionDto.setDeductionType(BenefitType._HSA);
+						break;
+					case 10:
+						deductionDto.setDeductionType(BenefitType._SimpleIRA);
+						break;
+					case 100:
+						deductionDto.setDeductionType(BenefitType._Custom);
+						break;
+					case 101:
+						deductionDto.setDeductionType(BenefitType._Custom);
+						break;
+					default:
+						deductionDto.setDeductionType(null);
 					}
 					
-					// Month Limit
-					if (htgDeductionDto.getCapMonthAmount().compareTo(decimalValue) > 0) {
-						this.htgDeductionDao.getTotalDeductionMTDLimit(htgDeductionDto.getEorEmployeeDeductionId(), htgDeductionDto.getContractUnionDeductionId(), 
-								htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId());
-					}
-					// year To date Limit
-					if(htgDeductionDto.getCapYtdAmount().compareTo(decimalValue) > 0) {
-						this.htgDeductionDao.getTotalDeductionYTDLimit(htgDeductionDto.getEorEmployeeDeductionId(), htgDeductionDto.getContractUnionDeductionId(), 
-								htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId(), htgDeductionDto.getPayDate());
+					
+					calculateDeductions(deductionDto, paycardDataDto);
+					
+					if (deductionDto.getCalculatedDeductionAmount().compareTo(decimalValue) > 0 && htgDeductionDto.getIsActive() == 1) {
+						
+						// Current Period Limit
+						if (htgDeductionDto.getCapWorkPeriodAmount().compareTo(decimalValue) > 0) {
+							this.htgDeductionDao.getTotalDeductionLimitOfCurrentWorkPeriod(htgDeductionDto.getEorEmployeeDeductionId(), 
+									htgDeductionDto.getContractUnionDeductionId(), htgDeductionDto.getBatchDeductionId(), hourTimecardDto.getEorEmployeeId(), 
+									htgDeductionDto.getWorkPeriod());
+						}
+						
+						// Month Limit
+						if (htgDeductionDto.getCapMonthAmount().compareTo(decimalValue) > 0) {
+							this.htgDeductionDao.getTotalDeductionMTDLimit(htgDeductionDto.getEorEmployeeDeductionId(), htgDeductionDto.getContractUnionDeductionId(), 
+									htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId());
+						}
+						// year To date Limit
+						if(htgDeductionDto.getCapYtdAmount().compareTo(decimalValue) > 0) {
+							this.htgDeductionDao.getTotalDeductionYTDLimit(htgDeductionDto.getEorEmployeeDeductionId(), htgDeductionDto.getContractUnionDeductionId(), 
+									htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId(), htgDeductionDto.getPayDate());
+						}
+						
+						// LTD
+						if (htgDeductionDto.getCapLifetimeAmount().compareTo(decimalValue) > 0) {
+							this.htgDeductionDao.getTotalDeductionLTDLimit(htgDeductionDto.getEorEmployeeDeductionId(), htgDeductionDto.getContractUnionDeductionId(), 
+									htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId());
+						}
 					}
 					
-					// LTD
-					if (htgDeductionDto.getCapLifetimeAmount().compareTo(decimalValue) > 0) {
-						this.htgDeductionDao.getTotalDeductionLTDLimit(htgDeductionDto.getEorEmployeeDeductionId(), htgDeductionDto.getContractUnionDeductionId(), 
-								htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId());
+					if (htgDeductionDto.getIsPreTax() == 1) {
+						//preTaxDeductions
+						paycardDataDto.preTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + preTaxSequence, deductionDto);
+            			preTaxSequence++;
+            			
+					} else {
+						//postTaxDeductions
+						paycardDataDto.postTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + postTaxSequence, deductionDto);
+            			postTaxSequence++;
 					}
 				}
-				
-				if (htgDeductionDto.getIsPreTax() == 1) {
-					//preTaxDeductions
-				} else {
-					//postTaxDeductions
-				}
-				
+//				BeanUtils.copyProperties(paycardDataDto, deductionDto);
 			}
 			// Insert Deductions
-			saveOrUpdateTimecardDeductions(deductionDto);
+			saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
 		}
 	}
 
-	private void saveOrUpdateTimecardDeductions(DeductionDto deductionDto) {
+	private void saveOrUpdateTimecardDeductions(PaycardDataDto paycardDataDto, DeductionDto deductionDto) {
 		logger.info("HtgDeductionServiceImpl -> saveOrUpdateTimecardDeductions");
 		
 		TimecardDeduction timecardDeduction = new TimecardDeduction();
-		BeanUtils.copyProperties(deductionDto, timecardDeduction);
-		// Looping Should be happen
-		this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
+		Integer j =1;
+		// Pre Tax deductions
+		deductionDto = paycardDataDto.postTaxDeductions.get("" + paycardDataDto.getEorEmployeeId()+ "-" + j);
+		while (deductionDto != null) {
+			if (deductionDto.getIsActive() == 0 || deductionDto.getNote().toString().length() > 0) {
+				deductionDto.setIsNotTaken(1);
+			} else {
+				deductionDto.setIsNotTaken(0);
+			}
+			BeanUtils.copyProperties(deductionDto, timecardDeduction);
+			this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
+			j++;
+			deductionDto = paycardDataDto.preTaxDeductions.get("" + paycardDataDto.getEorEmployeeId() + "-" + j);
+		}
+		
+		//Post Tax DEductions
+		j = 1;
+		deductionDto = paycardDataDto.postTaxDeductions.get("" + paycardDataDto.getEorEmployeeId() + "-" + j);
+		while (deductionDto != null) {
+			if (deductionDto.getIsActive() == 0 || deductionDto.getNote().toString().length() > 0) {
+				deductionDto.setIsNotTaken(1);
+			} else {
+				deductionDto.setIsNotTaken(0);
+			}
+			this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
+			j++;
+			deductionDto = paycardDataDto.postTaxDeductions.get("" + paycardDataDto.getEorEmployeeId() + "-" + j);
+		}
 	}
 
 	
@@ -198,8 +242,10 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			
 			if (deductionDto.getDeductionType() != null && deductionDto.getDeductionType().toString().length() > 0) {
 				// set PreTax deductions
+				paycardDataDto.preTaxDeductions.put("" + deductionDto.getEorEmployeeDeductionId() + "-" , deductionDto);
 			} else {
 				// set Post tax deductions
+				paycardDataDto.postTaxDeductions.put("" + deductionDto.getEorEmployeeDeductionId() + "-" , deductionDto);
 			}
 		}
 		
@@ -251,10 +297,13 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			// Percent
 			deductionDto.setCalculatedDeductionAmount(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculatedRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
 		}
-		if (deductionDto.getDeductionType() != null) {
-			// preTaxDeductions
+		
+		if (deductionDto.getDeductionType() != null && deductionDto.getDeductionType().toString().length() > 0) {
+			// set PreTax deductions
+			paycardDataDto.preTaxDeductions.put("" + deductionDto.getEorEmployeeDeductionId() + "-" , deductionDto);
 		} else {
-			//postTaxDeductions
+			// set Post tax deductions
+			paycardDataDto.postTaxDeductions.put("" + deductionDto.getEorEmployeeDeductionId() + "-" , deductionDto);
 		}
 	}
 }
