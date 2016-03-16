@@ -34,7 +34,7 @@ Ext.define('CapsPay.model.batch.BatchFee', {
 			},
 			{
 				name : 'rate',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'amount',
