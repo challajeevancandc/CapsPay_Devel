@@ -74,11 +74,22 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         // To Open timecard Detail window
 		//Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);		var me = this;
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var currentForm = me.lookupReference('empCheckForm').getValues();
 		var selectedRecord  = me.lookupReference('employeeCheckGrid').getSelectionModel().getSelection()[0].data;
 		var drillId = currentForm.drillId;
 		if (drillId == '1'){
-		var batchNumber = selectedRecord.batchId;
+    		var batchNumber = selectedRecord.batchId;
+    		//var batchType = me.lookupReference('BatchTypeCmb').getValue();
+    		headerBatchCombo.setValue(batchNumber);
+    		localStorage.setItem('batchId', batchNumber);
+    		Helper.removeDependentTabItem('isBatchHeaderDependent');
+        	Helper.setBatchId(batchNumber);
+        	//Helper.setBatchType(batchType);
+    		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+    		headerController.getBatchDetailByBatchNumber(batchNumber, eorId, 0);
+//    		headerController.openTimecardScreen(); 
+		/*var batchNumber = selectedRecord.batchId;
 		//var batchType = me.lookupReference('BatchTypeCmb').getValue();
 		headerBatchCombo.setValue(batchNumber);
 		localStorage.setItem('batchId', batchNumber);
@@ -86,7 +97,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
     	Helper.setBatchId(batchNumber);
     	//Helper.setBatchType(batchType);
 		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-		headerController.openTimecardScreen();   
+		headerController.openTimecardScreen();   */
 		} else if (drillId == '2'){
 			var ssn = currentForm.ssn;
 			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
