@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="htgCalculationSqlMap">
+
+	<select id="getPreviousTimecardGross" parameterType="java.util.Map" resultType="java.lang.BigDecimal">
+		SELECT          COALESCE(SUM(tcg.g_gross), 0) AS prevGross
+		FROM            Capspay.tc_TimeCard_Header tch
+		INNER JOIN      Capspay.em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
+		                                                   AND epe.is_deleted = 0
+		INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+		                                       AND pb.is_deleted = 0
+		INNER JOIN      Capspay.tc_TimeCard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
+		                                               AND tcd.is_deleted = 0
+		LEFT OUTER JOIN Capspay.tc_TimeCard_Gross tcg ON tcd.timecard_day_id = tcg.timecard_day_id
+		                                                 AND tcg.pay_type_code IN ('REG', 'OREG', 'DAY', 'WEEK',
+		                                                                           'TRVD', 'IDLE')
+		                                                 AND tcg.g_gross > 0
+		                                                 AND tcg.is_deleted = 0
+		WHERE           tch.is_deleted = 0
+		                AND tch.project_employee_id = #projectEmployeeId:long#
+		                <![CDATA[ 
+		                AND tch.timecard_header_id != #timecardHeaderId:long#  
+		                AND tcd.g_date < #startOfWeek:varchar#
+		                ]]>     
+		; 
+				
+	</select>
+	
+	<select id="getPreviousTimecardDayDetails" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgPreviousTcDayDetails">
+		SELECT          
+			tcd.g_date AS gridDate,
+            DATEDIFF(Day, '0001-01-01', tcd.g_date) - DATEDIFF(Day, '0001-01-01', #startOfWeek:date#) AS dayGap,
+            tcd.g_day_of_week AS gridDayOfWeek,
+            tcd.g_work_day_num AS workDayNum,
+            tcd.g_time_out AS prevTimeOut,
+            tcd.sag_makeup_ward_from_out AS prevMakupWardFromOut,
+            tcd.travel_from_arrive AS prevTravelFromArrive,
+            0 AS prevForce,
+            COALESCE(MAX(Ws.work_status), tcd.work_status) AS prevWorkStatus,
+            COALESCE(tcd.work_status, '') AS prevWorkStatusDesc,
+            tcd.g_is_work AS work,
+            tcd.g_is_idle AS isIdle,
+            tcd.g_is_holiday AS isHoliday,
+            tcd.g_is_travel AS isTravel,
+            SUM(COALESCE(tcg.g_gross, 0)) AS prevGross,
+		    tcd.g_work_zone AS prevWorkZone
+		FROM            Capspay.Tc_timecard_header tch
+		INNER JOIN      Capspay.Em_project_employee epe ON Epe.project_employee_id = tch.project_employee_id
+		INNER JOIN      Capspay.Pa_batch pb ON pb.batch_id = tch.batch_id
+		                                       AND pb.is_deleted = 0
+		INNER JOIN      Capspay.Cl_project pr ON pr.project_id = pb.project_id
+		                                         AND pr.is_deleted = 0
+		INNER JOIN      Capspay.Tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+		                                               AND tcd.is_deleted = 0
+		LEFT OUTER JOIN Capspay.Tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+		                                                 AND tcg.pay_type_code IN ('REG', 'OREG', 'DAY', 'WEEK',
+		                                                                           'TRVD', 'IDLE')
+		                                                 AND tcg.is_deleted = 0
+		LEFT OUTER JOIN Capspay.Su_work_status ws ON tcd.work_status = Ws.work_status_desc
+		                                             AND pr.contract_type_id = Ws.contract_type_id
+		                                             AND Ws.is_deleted = 0
+		                                             AND (Ws.union_local_id = 
+											   <![CDATA[
+												  (SELECT Ws2.union_local_id
+		                                                                       FROM   Capspay.Su_work_status ws2
+		                                                                       WHERE  tcd.work_status = Ws2.work_status_desc
+		                                                                              AND Ws2.is_deleted = 0
+		                                                                              AND (Ws2.contract_type_id = pr.contract_type_id
+		                                                                                    OR COALESCE(Ws2.contract_type_id, '') = '')
+		                                                                       ORDER  BY
+		                                                                        COALESCE(Ws2.contract_type_id, '') DESC,
+		                                                                        COALESCE(Ws2.work_status_desc, '') DESC,
+		                                                                        COALESCE(Ws2.union_local_id, '0') DESC
+		                                                                       Offset 0 ROWS FEtch Next 1 Rows Only
+		                                                                      ))
+											   ]]>     
+		
+		WHERE           tch.is_deleted = 0
+		                AND tch.project_employee_id = #projectEmployeeId:varchar#
+		                AND tch.timecard_header_id != #timecardHeaderId:long#  
+		                AND DATEDIFF(Day, '2014-01-01', #startOfWeek:date#) - DATEDIFF(Day, '2014-01-01', tcd.g_date) BETWEEN 1 AND 7
+		                 <![CDATA[
+		                AND  #startOfWeek2:date# <= tcd.g_date
+		                ]]>     
+		GROUP           BY
+		  tcd.g_date,
+		  tcd.g_day_of_week,
+		  tcd.g_work_day_num,
+		  tcd.g_time_out,
+		  tcd.sag_makeup_ward_from_out,
+		  tcd.travel_from_arrive,
+		  tcd.work_status,
+		  tcd.g_is_work,
+		  tcd.g_is_idle,
+		  tcd.g_is_holiday,
+		  tcd.g_is_travel,
+		  tcd.g_work_zone
+		ORDER           BY
+		  daygap DESC,
+		  workdaynum DESC,
+		  gridDayOfWeek DESC 
+				
+	</select>
+	
+	<select id="getHtgCdRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgCdRule">
+		SELECT          
+			cd.hg_consec_day_rule_id AS cdRuleId,
+            cd.rule_name AS ruleName,
+            cdra.unworked_day_type AS unWorkedDayType,
+            cdra.work_zone AS workZone,
+            cdd.effective_date AS effectiveDate,
+            cdd.is_counts_to_2_consec_idle AS countsTo2ConsecIdle,
+            cd.is_any_2_idle_days_break_wk AS isAnyIdleDayBreakWeek,
+            COALESCE(cd.must_work_before, '0') AS mustWorkBefore,
+            COALESCE(cd.must_work_after, '0') AS mustWorkAfter,
+            COALESCE(cd.is_idle_before_after_ok, '0') AS isIdleBeforeOrAfter,
+            COALESCE(cd.is_must_be_day_1_5, '0') AS isDay1To5,
+            COALESCE(cd.rounding_mins, '0') AS roundingMinutes,
+            COALESCE(cdd.consec_day_pay_band_id, '-1') AS consecutiveDayPayBandId,
+            cd.is_work AS isWork,
+            cdd.is_counts_to_consec AS isCountsToConsec,
+            cdd.is_counts_to_workweek AS isCountsToWorkWeek,
+            cdd.is_counts_to_2_consec_idle AS isCountsToConsecIdle,
+            COALESCE(cdd.pay_code, '') AS payCode,
+            COALESCE(cdd.pay_rate_src, '') AS payRateSource,
+            COALESCE(cdd.pay_hours, '0') AS payHours,
+            COALESCE(cdd.pension_code, '') AS pensionCode,
+            COALESCE(cdd.pension_hours, '0') AS pensionHours,
+            COALESCE(cdd.ot_premium, '1') AS otPremium,
+            COALESCE(cdd.is_include_in_wkly_ot_total, '0') AS isIncludeInWeeklyOt,
+            COALESCE(cdd.is_include_day_in_wkly_guar, '0') AS isIncludeDayInWeeklyGuar
+		FROM            Capspay.Hg_consec_day_rule_assignment cdra
+		JOIN            Capspay.Hg_consec_day_rule cd ON cd.hg_consec_day_rule_id = cdra.hg_consec_day_rule_id
+		                                                 AND cd.is_active = 1
+		                                                 AND cd.is_deleted = 0
+		JOIN            Capspay.Hg_consec_day_rule_detail cdd ON cd.hg_consec_day_rule_id = cdd.hg_consec_day_rule_id
+		                                                         AND cdd.is_deleted = 0
+		JOIN            Capspay.Hg_contract hc ON hc.contract_id = cdra.contract_id
+		                                          AND hc.is_deleted = 0
+		LEFT OUTER JOIN Capspay.Hg_union_contract huc ON huc.contract_id = hc.contract_id
+		                                                 AND cdra.union_contract_id = huc.union_contract_id
+		LEFT OUTER JOIN Capspay.Ax_union_local unl ON unl.union_local_id = huc.union_local_id
+		LEFT JOIN       Capspay.Cl_budget_type bt ON bt.budget_type_id = cdra.budget_type_id
+		LEFT JOIN       Capspay.Cl_project_category cpc ON cpc.project_category_id = cdra.project_category_id
+		LEFT JOIN       Capspay.Cl_project_special_rule cpsr ON cpsr.project_special_rule_id = cdra.project_special_rule_id
+		WHERE           cdra.contract_id =#contractId:integer#
+		                AND (cdra.union_contract_id = #unionContractId:integer#
+		                      OR cdra.union_contract_id IS NULL)
+		                AND (cdra.schedule_id = #scheduleId:integer# 
+		                      OR cdra.schedule_id IS NULL)
+		                AND (cdra.project_category_id = #projectCategoryId:int# 
+		                      OR COALESCE(cdra.project_category_id, '') = '')
+		                AND (cdra.project_special_rule_id = #projectSpecialRuleId:integer# 
+		                      OR cdra.project_special_rule_id IS NULL)
+		                AND (cdra.budget_type_id = #budgetId:integer# 
+		                      OR cdra.budget_type_id IS NULL)
+		                AND (cdra.schedule_occupation_id = #scheduleOccupationId:integer#
+		                      OR cdra.schedule_occupation_id IS NULL)
+		                AND cdra.work_zone IN (#workZone:varchar#, '')
+		                AND cdra.is_prod IN (#prod:varchar#, '')
+		                AND ((cd.is_work = 1 AND cdd.day_type = '1')
+		                      OR cdd.day_type = #dayType:varchar#)  
+		                AND cdra.unworked_day_type IN (#unworkedDayType:varchar#, '')
+		                AND COALESCE(cdra.work_status_desc, '') IN (#workStatusDesc:varchar#, '')
+		                AND cdra.day_number IN (#dayNumber:varchar#, '')
+		                AND cdra.day_of_week IN(#dayOfWeek:varchar#, '')
+		                AND cdra.is_deleted = 0
+		                <![CDATA[
+		                AND cdd.effective_date = (SELECT MAX(t6.effective_date)
+		                                          FROM   Capspay.Hg_consec_day_rule_detail t6
+		                                          WHERE  t6.hg_consec_day_rule_id = cd.hg_consec_day_rule_id
+		                                                 AND t6.is_deleted = 0
+		                                                 AND t6.effective_date <= #effectiveDate:date#  
+		                                         )
+		                 ]]>     
+		ORDER           BY
+		  COALESCE(cdra.schedule_occupation_id, -1) DESC,
+		  COALESCE(cdra.schedule_id, -1) DESC,
+		  COALESCE(cdra.union_contract_id, -1) DESC,
+		  bt.budget_type DESC,
+		  COALESCE(cpsr.project_special_rule, '') DESC,
+		  COALESCE(cpc.project_category, '') DESC,
+		  cdra.work_zone DESC,
+		  cdra.is_prod DESC,
+		  cdra.unworked_day_type DESC,
+		  cdra.day_number DESC,
+		  cdra.day_of_week DESC 
+		
+	</select>
+</mapper>

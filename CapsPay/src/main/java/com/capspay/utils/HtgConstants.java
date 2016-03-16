@@ -41,5 +41,7 @@ public class HtgConstants {
 	public static final String COD_DAY7 = "DAY7";
 	public static final String COD_PAY_MIN = "PayMin";
 	public static final String COD_DOUBLE_MULTS = "DoubleMults";
+	
+	public static int 	MAX_PRIOR_DAYS = 3;
 }
 

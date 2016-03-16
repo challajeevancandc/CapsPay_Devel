@@ -1,0 +1,16 @@
+package com.capspay.dao.timecard;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+
+import com.capspay.dto.htg.HtgCdRule;
+import com.capspay.dto.htg.HtgPreviousTcDayDetails;
+
+public interface HtgCalculationDao {
+	HtgCdRule getCdRule(Map<String, Object> params);
+	
+	BigDecimal getPreviousTimecardGross(Map<String, Object> params);
+	
+	List<HtgPreviousTcDayDetails> getPreviousTimecardDetails(Map<String, Object> params);
+}
