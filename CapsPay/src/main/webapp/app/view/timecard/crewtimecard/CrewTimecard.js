@@ -143,17 +143,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													        	 xtype : 'hiddenfield',
 													        	 name : 'employeeId'
 													         },
-													         {
-													        	 xtype : 'hiddenfield',
-													        	 name : 'contractId'
-													         },
 													         // end of employee
 															{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
 																fieldLabel : 'EID',
 																width : 150,
-																value : '606019656',
+																//value : '606019656',
 																name : 'ssn',
 																labelClsExtra : 'timecardCls',
 																reference : 'ssnField'
@@ -161,7 +157,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															{
 																xtype : 'displayfield',
 																fieldLabel : 'Last Name',
-																value : 'H',
+																//value : 'H',
 																width : 150,
 																name : 'lastName',
 																labelClsExtra : 'timecardCls',
@@ -170,7 +166,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															{
 																xtype : 'displayfield',
 																fieldLabel : 'First Name',
-																value : 'AUDRA',
+																//value : 'AUDRA',
 																width : 150,
 																name : 'firstName',
 																labelClsExtra : 'timecardCls',
@@ -179,7 +175,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															{
 																xtype : 'displayfield',
 																fieldLabel : 'Employee Type',
-																value : 'W2',
+																//value : 'W2',
 																width : 100,
 																name : 'employeeTypeName',
 																labelClsExtra : 'timecardCls',
@@ -189,7 +185,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																xtype : 'displayfield',
 																fieldLabel : 'Address',
 																width : 350,
-																value : '7650 ISABEL DR COTATI CA 94931-4134',
+																//value : '7650 ISABEL DR COTATI CA 94931-4134',
 																//hidden : true,
 																name : 'fullAddress',
 																labelClsExtra : 'timecardCls',
