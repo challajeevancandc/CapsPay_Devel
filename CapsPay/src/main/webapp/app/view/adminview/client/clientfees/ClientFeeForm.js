@@ -89,12 +89,20 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					change : 'onDefaultValueChange'
 				}*/
 			}, {
-				xtype : 'customnumberfield',
+				xtype : 'numberfield',
 				fieldLabel : 'Rate',
 				width:'90%',
+				allowBlank : false,
 				maxWidth : 250,
-				decimalPrecision : 6,
 				name : 'rate',
+				value : '',
+				hideTrigger: true,
+		        keyNavEnabled: false,
+		        mouseWheelEnabled: false,
+		        allowNegative: false,
+		        allowDecimals : true,
+		        decimalSeparator : '.',
+		        decimalPrecision : 4,
 				maxValue : 9999999,
 				maxLength : 16
 			}, {

@@ -64,13 +64,20 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					queryMode : 'local',
 					name : 'feeTypeId'
 				}, {
-					xtype : 'customnumberfield',
+					xtype : 'numberfield',
 					fieldLabel : 'Rate',
 					allowBlank : false,
 					margin : '0 0 0 10',
 					labelWidth : 50,
 					maxWidth : 150,
-					decimalPrecision : 4,
+					value : '',
+					hideTrigger: true,
+			        keyNavEnabled: false,
+			        mouseWheelEnabled: false,
+			        allowNegative: false,
+			        allowDecimals : true,
+			        decimalSeparator : '.',
+			        decimalPrecision : 4,
 					name : 'rate',
 					maxValue : 9999999,
 					maxLength : 16

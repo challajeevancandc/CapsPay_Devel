@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										reference : 'clientTypeCmb',
 										maxWidth : 300, 
 										 listeners : { 
-											 select : 'onClienTypeSelect'
+											 change : 'onClienTypeSelect'
 										}
 									},
 									{
@@ -883,10 +883,11 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 					name : 'updateDatetime'
 				}, {
 					xtype : 'tbspacer',
-					width : 50
+					width : 60
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Created On',
+					labelWidth : 50,
 					name : 'createDate',
 					reference : 'createDateFld'
 				} ]
