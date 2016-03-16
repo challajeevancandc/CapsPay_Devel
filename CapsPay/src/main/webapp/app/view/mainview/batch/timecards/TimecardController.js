@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                                var hourcardController = hourcardView.getController();
                                //Load hourcard detail
                                Helper.showProgressWin('Loading...','Please wait...');
-                               hourcardController.loadHourcard(record.get('timecardHeaderId'), hourcardController);
+                               hourcardController.loadHourcard(record.get('timecardHeaderId'), record.get('batchStatus'), hourcardController);
                             }
                            
                             if(record.get('timecardType') == 'CREW' || record.get('timecardType') == 'CREW2' || record.get('timecardType') == 'VENUE' || record.get('timecardType') == '7DSAG' || record.get('timecardType') == '7S') {

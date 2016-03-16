@@ -135,6 +135,7 @@ AS
                       NULL AS offsetRecordCount,
 				      pb.Batch_Type AS batchType,
 				  ig.Is_Checks_Printed AS isChecksPrinted,
+				  pb.Batch_Status AS batchStatus,
                       '01-details' AS detail_type
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
@@ -218,6 +219,7 @@ AS
              COUNT(*) AS offsetRecordCount,
 		     '' AS batchType,
 			0 AS isChecksPrinted,
+			'' AS batchStatus,
              '02-Totals' AS detail_type
       FROM   #tc_list
 

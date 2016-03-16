@@ -248,7 +248,10 @@ public class TimecardGross implements Serializable {
 	
 	@Column(name = "Hourly_Ot_Rate")
 	private BigDecimal hourlyOtRate;
-
+	
+	@Column(name = "Geocode")
+	private String geoCode;
+	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -855,6 +858,14 @@ public class TimecardGross implements Serializable {
 
 	public void setHourlyOtRate(BigDecimal hourlyOtRate) {
 		this.hourlyOtRate = hourlyOtRate;
+	}
+
+	public String getGeoCode() {
+		return geoCode;
+	}
+
+	public void setGeoCode(String geoCode) {
+		this.geoCode = geoCode;
 	}
 	
 }

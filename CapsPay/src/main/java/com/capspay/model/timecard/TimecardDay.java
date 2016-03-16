@@ -289,14 +289,14 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Is_Truck_Loading_Bump")
 	private Integer isTruckLoadingBump;
 
-	/*@Column(name = "Job_100")
+	@Column(name = "Job_100")
 	private BigDecimal job100;
 
 	@Column(name = "Job_150")
 	private BigDecimal job150;
 
 	@Column(name = "Job_200")
-	private BigDecimal job200;*/
+	private BigDecimal job200;
 
 	@Column(name = "G_Punch_Time_In")
 	private BigDecimal punchTimeIn;
@@ -1135,7 +1135,7 @@ public class TimecardDay implements Serializable {
 		this.isTruckLoadingBump = isTruckLoadingBump;
 	}
 
-	/*public BigDecimal getJob100() {
+	public BigDecimal getJob100() {
 		return job100;
 	}
 
@@ -1157,7 +1157,7 @@ public class TimecardDay implements Serializable {
 
 	public void setJob200(BigDecimal job200) {
 		this.job200 = job200;
-	}*/
+	}
 
 	public BigDecimal getPunchTimeIn() {
 		return punchTimeIn;

@@ -189,9 +189,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						hourCardEmployeeSearchViewController.parentViewController = me;
 					},
 					
-					loadHourcard : function(timecardHeaderId, hourcardController) {
+					loadHourcard : function(timecardHeaderId, batchStatus, hourcardController) {
 						var me = hourcardController;
 						//resetting the modified gross records
+						me.timecardHeaderId = timecardHeaderId;
+						me.batchStatus = batchStatus;
 						me.modifiedRecords = [];
 						 var storeObject = Helper.getStoreObject('hourTimecardController/getHourTimecardHeaderDetail', 'CapsPay.model.timecard.HourTimecard', {'timecardHeaderId' : timecardHeaderId}, false);
                          storeObject.load(function(records, operation, success) {
@@ -225,7 +227,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							Permission.getIsMasterAdmin() ? me.lookupReference('overrideSickTimeHours').show() : me.lookupReference('overrideSickTimeHours').hide();
 							hourcardDetail.isSickTimeAccrual == 1 ? me.lookupReference('sickTimeHoursField').show() : me.lookupReference('sickTimeHoursField').hide();
 						} else {
-							me.lookupReference('sickTimeAccrualCheckBox').hide();
+							if (hourcardDetail.isSickTimeAccrualForBatch == 0) {
+								me.lookupReference('sickTimeAccrualCheckBox').hide();
+							} else {
+								me.lookupReference('sickTimeAccrualCheckBox').show();
+							}
 							me.lookupReference('sickTimeAccrualCheckBox').setValue(false);
 							me.lookupReference('overrideSickTimeHours').hide();
 							me.lookupReference('sickTimeHoursField').hide();
@@ -340,7 +346,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					   //load hourcard detail
 					   if(me.timecardHeaderId != null) {
 						   Helper.showProgressWin('Loading...','Please wait...');
-						   me.loadHourcard( me.timecardHeaderId, me);
+						   me.loadHourcard( me.timecardHeaderId, me.batchStatus, me);
 					   }
 					},
 					onPrevBtnClick : function() {
@@ -1125,7 +1131,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 											me.lookupReference('viewFringeButton').enable();
 											me.lookupReference('recalculateFringeButton').enable();
 										}
-										Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me));
+										Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
 									}
 									Ext.MessageBox.hide(); 
 								} catch (ex) {
@@ -1268,7 +1274,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var me = this;
 						var status = me.isOpen();
 						var isFringeDeductionDisable = true;
-						if(me.hourcardHeaderDetail.timecardHeaderId != null && me.hourcardHeaderDetail.timecardHeaderId != 0){
+						if(me.timecardHeaderId != null && me.timecardHeaderId != 0){
 							isFringeDeductionDisable = false;
 						}
 						if(!status) {
@@ -1283,7 +1289,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('saveHourcardButton').enable();
 							me.lookupReference('retainHourcardButton').enable();
 							me.lookupReference('removeHourcardButton').enable();
-							if(timecardGrossId != null && timecardGrossId != 0) {
+							
+							if (timecardGrossId > 0 || me.timecardHeaderId > 0) {
+								me.lookupReference('updateButton').enable();
+								me.lookupReference('deleteButton').enable();
+								me.lookupReference('saveAsNewButton').enable();
+								me.lookupReference('viewDeductionButton').enable();
+								me.lookupReference('viewFringeButton').enable();
+								me.lookupReference('recalculateFringeButton').enable();
+							} else {
+								me.lookupReference('saveAsNewButton').enable();
+								me.lookupReference('viewDeductionButton').disable();
+								me.lookupReference('viewFringeButton').disable();
+								me.lookupReference('recalculateFringeButton').disable();
+							}
+							/*if(timecardGrossId != null && timecardGrossId != 0) {
 								me.lookupReference('updateButton').enable();
 								me.lookupReference('deleteButton').enable();
 								me.lookupReference('saveAsNewButton').enable();
@@ -1297,20 +1317,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								me.lookupReference('viewDeductionButton').disable();
 								me.lookupReference('viewFringeButton').disable();
 								me.lookupReference('recalculateFringeButton').disable();
-							}
+							}*/
 							if(isFringeDeductionDisable) {
 								me.lookupReference('recalculateFringeButton').disable();
 							} else {
 								me.lookupReference('recalculateFringeButton').enable();
 							}
 						}
-						/*if(isFringeDeductionDisable) {
+						if(isFringeDeductionDisable) {
 							me.lookupReference('viewDeductionButton').disable();
 							me.lookupReference('viewFringeButton').disable();
 						} else {
 							me.lookupReference('viewDeductionButton').enable();
 							me.lookupReference('viewFringeButton').enable();
-						}*/
+						}
 					},
 					
 					
@@ -1731,7 +1751,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}*/
 						
 						//
-						me.enableDisableButtons(null);
+						var timecardGrossId = null;
+						if (hourcardHeader.hourTimecardGrossList != undefined && hourcardHeader.hourTimecardGrossList != null) {
+							if (hourcardHeader.hourTimecardGrossList[0].timecardGrossId != undefined) {
+								timecardGrossId = hourcardHeader.hourTimecardGrossList[0].timecardGrossId;
+							} 
+						}
+						me.enableDisableButtons(timecardGrossId);
 						me.lookupReference('updateButton').disable();
 						me.lookupReference('deleteButton').disable();
 						
