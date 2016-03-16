@@ -1210,7 +1210,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											itemclick : 'onHourTimecardSelect'
 										}
 									} ]
-					}]
+					}],
+					
+					listeners : {
+						'close' : 'checkBeforeCloseHourcard'
+					}
 					
 
 				});
