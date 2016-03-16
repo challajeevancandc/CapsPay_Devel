@@ -82,9 +82,13 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private String timecardType;
     
+    private Integer timecardTypeId;
+    
     private String clientType;
     
     private String prevTimecardType;
+    
+    private Integer prevTimecardTypeId;
     
     private Integer otRoundingMinutes;
     
@@ -101,23 +105,7 @@ public class CrewTimecardHeaderDto implements Serializable {
     private Long batchId;
     
     private String batchStatus ;
-    
-   /* private Integer isUseFrenchHours;
-    
-    private String frenchHoursDay1;
-    
-    private String frenchHoursDay2;
-    
-    private String frenchHoursDay3;
-    
-    private String frenchHoursDay4;
-    
-    private String frenchHoursDay5;
-    
-    private String frenchHoursDay6;
-    
-    private String frenchHoursDay7;
-    */
+   
     private String workStartDate;
     
     private String timecardSOW;
@@ -505,11 +493,20 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.occupationId = occupationId;
 	}
 
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
+	}
+
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -648,21 +645,13 @@ public class CrewTimecardHeaderDto implements Serializable {
 	public void setIsCfwtExempt(Integer isCfwtExempt) {
 		this.isCfwtExempt = isCfwtExempt;
 	}
-	
+
 	public Integer getIsCfwtExemptForBatch() {
 		return isCfwtExemptForBatch;
 	}
 
 	public void setIsCfwtExemptForBatch(Integer isCfwtExemptForBatch) {
 		this.isCfwtExemptForBatch = isCfwtExemptForBatch;
-	}
-
-	public Integer getIsSickTimeAccrualForProject() {
-		return isSickTimeAccrualForProject;
-	}
-
-	public void setIsSickTimeAccrualForProject(Integer isSickTimeAccrualForProject) {
-		this.isSickTimeAccrualForProject = isSickTimeAccrualForProject;
 	}
 
 	public Integer getIsOvertimeExempt() {
@@ -681,12 +670,28 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.isSickTimeAccrual = isSickTimeAccrual;
 	}
 
+	public Integer getIsSickTimeAccrualForProject() {
+		return isSickTimeAccrualForProject;
+	}
+
+	public void setIsSickTimeAccrualForProject(Integer isSickTimeAccrualForProject) {
+		this.isSickTimeAccrualForProject = isSickTimeAccrualForProject;
+	}
+
 	public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
 	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
+	}
+
+	public String getHireLocationName() {
+		return hireLocationName;
+	}
+
+	public void setHireLocationName(String hireLocationName) {
+		this.hireLocationName = hireLocationName;
 	}
 
 	public BigDecimal getDayOverride() {
@@ -705,6 +710,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.timecardType = timecardType;
 	}
 
+	public Integer getTimecardTypeId() {
+		return timecardTypeId;
+	}
+
+	public void setTimecardTypeId(Integer timecardTypeId) {
+		this.timecardTypeId = timecardTypeId;
+	}
+
 	public String getClientType() {
 		return clientType;
 	}
@@ -719,6 +732,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setPrevTimecardType(String prevTimecardType) {
 		this.prevTimecardType = prevTimecardType;
+	}
+
+	public Integer getPrevTimecardTypeId() {
+		return prevTimecardTypeId;
+	}
+
+	public void setPrevTimecardTypeId(Integer prevTimecardTypeId) {
+		this.prevTimecardTypeId = prevTimecardTypeId;
 	}
 
 	public Integer getOtRoundingMinutes() {
@@ -1216,7 +1237,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
-	
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -1952,23 +1973,6 @@ public class CrewTimecardHeaderDto implements Serializable {
 	public void setTextUpdateCount(Integer textUpdateCount) {
 		this.textUpdateCount = textUpdateCount;
 	}
-	
-	public String getOccupationCode() {
-		return occupationCode;
-	}
-
-	public void setOccupationCode(String occupationCode) {
-		this.occupationCode = occupationCode;
-	}
-
-	public String getHireLocationName() {
-		return hireLocationName;
-	}
-
-	public void setHireLocationName(String hireLocationName) {
-		this.hireLocationName = hireLocationName;
-	}
-	
 
 	public String getUserId() {
 		return userId;
@@ -1993,5 +1997,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 	public void setTimecardDayList(List<CrewTimecardDayDto> timecardDayList) {
 		this.timecardDayList = timecardDayList;
 	}
+
+	
 	
 }
