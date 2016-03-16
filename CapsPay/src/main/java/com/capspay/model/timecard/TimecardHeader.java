@@ -251,8 +251,7 @@ public class TimecardHeader implements Serializable {
 		return timecardHeaderAdjustedFromId;
 	}
 
-	public void setTimecardHeaderAdjustedFromId(
-			Long timecardHeaderAdjustedFromId) {
+	public void setTimecardHeaderAdjustedFromId(Long timecardHeaderAdjustedFromId) {
 		this.timecardHeaderAdjustedFromId = timecardHeaderAdjustedFromId;
 	}
 
