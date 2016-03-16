@@ -241,7 +241,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			xtype : 'label',
 			text : 'W2 Period Information'
 		}, {
-			xtype : 'customgrid',
+			xtype : 'grid',
 			autoScroll : true,
 			flex : 1,
 			maxHeight : 100,

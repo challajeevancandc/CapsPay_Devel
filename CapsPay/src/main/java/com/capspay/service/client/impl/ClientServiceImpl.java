@@ -74,14 +74,15 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			if ("clientName".equalsIgnoreCase(sortColumn)) {
 				sortParams.append("t1.client_name " + sortOrder /*+ ", t1.client_type"*/);
-			} /*else {
+			} else {
 				if ("clientType".equalsIgnoreCase(sortColumn)) {
-					sortParams.append("t1.client_type " + sortOrder + ", t1.client_name");
+					sortParams.append("clt.client_type " + sortOrder + ", t1.client_name");
+				} else if ("amDepartment".equalsIgnoreCase(sortColumn)) {
+					sortParams.append("dpt.department_name " + sortOrder + ", t1.client_name");
+				} else {
+					sortParams.append("t1.client_name " + sortOrder);
 				}
-				else {
-					sortParams.append("t1.am_dept " + sortOrder + ", " t1.client_name");
-				}
-			}*/
+			}
 
 			StringBuilder filterParams = getFilterParams(filterParam);
 
@@ -235,7 +236,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				if ("clientName".equals(filter.getProperty())) {
 					filterParams.append(" AND (t1.client_name LIKE '%" + filter.getValue() + "%' OR t1.am_customer_num LIKE '%" + filter.getValue() + "%')");	
 				} else if ("clientType".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.client_type LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND clt.client_type LIKE '%" + filter.getValue() + "%'");	
 				}
 			}
 		} else {
