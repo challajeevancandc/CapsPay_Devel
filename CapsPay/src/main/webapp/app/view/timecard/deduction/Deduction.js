@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 							{
 								region : 'center',
 								xtype : 'grid',
+								modelName : 'CapsPay.model.timecard.Deduction',
 								// this model name property is used to add
 								// column level filter based
 								// upon model data type
@@ -90,7 +91,13 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 											text : 'Date',
 											hidden : true,
 											minWidth : 100,
-											dataIndex : 'deductionDate'
+											dataIndex : 'deductionDate',
+											renderer : function(value) {
+												if(value == '1900-01-01') {
+													value = ''; 
+												}
+												return value;
+											}
 										},
 										{
 											text : 'Deduction Type',
