@@ -312,6 +312,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							// margin : '0 0 0 10',
 							maxWidth : 220,
 							hidden : true,
+							reference : 'irsVendorId',
 							name : 'vendorId'
 						},{
 							xtype : 'customtextfield',
@@ -319,7 +320,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							labelWidth : 130,
 							// margin : '0 0 0 10',
 							maxWidth : 230,
-							name : 'vendorNumber'
+							reference : 'irsVendorNumber',
+							name : 'vendorNumber',
+							listeners : {
+								change : 'onVendorNumberChange',
+								specialkey : 'onVendorNumberEnterClick'
+							}
 						}, {
 							xtype : 'button',
 							iconCls : 'magnifier-icon',
@@ -421,6 +427,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Vendor Name',
 						maxWidth : 300,
 						margin : '5 0 0 10',
+						reference : 'irsVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
@@ -600,6 +607,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							// margin : '0 0 0 10',
 							maxWidth : 220,
 							hidden : true,
+							name : 'childVendorId',
 							name : 'vendorId'
 						},{
 							xtype : 'customtextfield',
@@ -607,7 +615,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							labelWidth : 150,
 							// margin : '0 0 0 10',
 							maxWidth : 250,
-							name : 'vendorNumber'
+							reference : 'childVendorNumber',
+							name : 'vendorNumber',
+							listeners : {
+								change : 'onVendorNumberChange',
+								specialkey : 'onVendorNumberEnterClick'
+							}
 						}, {
 							xtype : 'button',
 							iconCls : 'magnifier-icon',
@@ -707,6 +720,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Vendor Name',
 						maxWidth : 300,
 						margin : '6 0 0 10',
+						reference : 'childVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
@@ -836,7 +850,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							maxWidth : 230,
 							allowBlank : false,
 							reference : 'bankruptcyVendorNumber',
-							name : 'vendorNumber'
+							name : 'vendorNumber',
+							listeners : {
+								change : 'onVendorNumberChange',
+								specialkey : 'onVendorNumberEnterClick'
+							}
 						}, {
 							xtype : 'button',
 							iconCls : 'magnifier-icon',
@@ -913,6 +931,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Vendor Name',
 						maxWidth : 300,
 						margin : '7 0 0 10',
+						reference : 'bankruptcyVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
@@ -1061,6 +1080,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							// margin : '0 0 0 10',
 							maxWidth : 220,
 							hidden : true,
+							reference : 'stateVendorId',
 							name : 'vendorId'
 						},{
 							xtype : 'customtextfield',
@@ -1068,7 +1088,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							labelWidth : 150,
 							// margin : '0 0 0 10',
 							maxWidth : 240,
-							name : 'vendorNumber'
+							reference : 'stateVendorNumber',
+							name : 'vendorNumber',
+							listeners : {
+								change : 'onVendorNumberChange',
+								specialkey : 'onVendorNumberEnterClick'
+							}
 						}, {
 							xtype : 'button',
 							iconCls : 'magnifier-icon',
@@ -1174,6 +1199,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Vendor Name',
 						maxWidth : 300,
 						margin : '6 0 0 10',
+						reference : 'stateVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
@@ -1322,6 +1348,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							// margin : '0 0 0 10',
 							maxWidth : 220,
 							hidden : true,
+							reference : 'otherVendorId',
 							name : 'vendorId'
 						}, {
 							xtype : 'customtextfield',
@@ -1329,7 +1356,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							labelWidth : 150,
 							// margin : '0 0 0 10',
 							maxWidth : 240,
-							name : 'vendorNumber'
+							reference : 'otherVendorNumber',
+							name : 'vendorNumber',
+							listeners : {
+								change : 'onVendorNumberChange',
+								specialkey : 'onVendorNumberEnterClick'
+							}
 						}, {
 							xtype : 'button',
 							iconCls : 'magnifier-icon',
@@ -1422,6 +1454,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Vendor Name',
 						maxWidth : 300,
 						margin : '7 0 0 10',
+						reference : 'otherVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
@@ -1520,6 +1553,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							// margin : '0 0 0 10',
 							maxWidth : 220,
 							hidden : true,
+							reference : 'creditVendorId',
 							name : 'vendorId'
 						}, {
 							xtype : 'customtextfield',
@@ -1528,7 +1562,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							hideTrigger : true,
 							// margin : '0 0 0 10',
 							maxWidth : 230,
-							name : 'vendorNumber'
+							reference : 'creditVendorNumber',
+							name : 'vendorNumber',
+							listeners : {
+								change : 'onVendorNumberChange',
+								specialkey : 'onVendorNumberEnterClick'
+							}
 						}, {
 							xtype : 'button',
 							iconCls : 'magnifier-icon',
@@ -1589,6 +1628,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Vendor Name',
 						maxWidth : 300,
 						margin : '5 0 0 10',
+						reference : 'creditVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
@@ -1770,6 +1810,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							// margin : '0 0 0 10',
 							maxWidth : 220,
 							hidden : true,
+							reference : 'spousalVendorId',
 							name : 'vendorId'
 						}, {
 							xtype : 'customtextfield',
@@ -1777,7 +1818,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							labelWidth : 150,
 							// margin : '0 0 0 10',
 							maxWidth : 240,
-							name : 'vendorNumber'
+							reference : 'spousalVendorNumber',
+							name : 'vendorNumber',
+							listeners : {
+								change : 'onVendorNumberChange',
+								specialkey : 'onVendorNumberEnterClick'
+							}
 						}, {
 							xtype : 'button',
 							iconCls : 'magnifier-icon',
@@ -1876,6 +1922,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Vendor Name',
 						maxWidth : 300,
 						margin : '10 0 0 10',
+						reference : 'spousalVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',

@@ -406,7 +406,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
             			} else if (records.length == 0) {
             				Helper.showMessage('Information', 'The client you entered does not exist.', null, Ext.MessageBox.INFO);
             				//if client is not there then load default client list
-            				me.getClientList(eorId, '',  0);
+//            				me.getClientList(eorId, '',  0);
             			} else {
             				if(me.lookupReference('headerClientCombo'))
             				me.lookupReference('headerClientCombo').expand();

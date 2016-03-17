@@ -296,7 +296,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						// margin : '0 0 0 10',
 						maxWidth : 200,
 						reference : 'vendorNumberMTF',
-						name : 'vendorNumber'
+						name : 'vendorNumber',
+						listeners : {
+							change : 'onVendorNumberChange',
+							specialkey : 'onVendorNumberEnterClick'
+						}
 					}, {
 						xtype : 'button',
 						iconCls : 'magnifier-icon',
@@ -309,6 +313,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						fieldLabel : 'Vendor Name',
 						labelWidth : 120,
 						maxWidth : 220,
+						reference : 'vendorNameMTF',
 						name : 'vendorName'
 					} ]
 				}, {
@@ -343,19 +348,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						hideTrigger : true,
 						// margin : '0 0 0 10',
 						maxWidth : 200,
-						name : 'vendor2Number'
+						reference : 'vendor2NumberMTF',
+						name : 'vendor2Number',
+						listeners : {
+							change : 'onVendorNumber2Change',
+							specialkey : 'onVendorNumber2EnterClick'
+						}
 					}, {
 						xtype : 'button',
 						iconCls : 'magnifier-icon',
 						tooltip : 'Find Vendor',
 						listeners : {
-							click : 'onFindVendorBtnClick'
+							click : 'onFindVendor2BtnClick'
 						}
 					}]}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor2 Name',
 						labelWidth : 100,
 						maxWidth : 350,
+						reference : 'vendor2NameMTF',
 						name : 'vendor2Name'
 					} ]
 				} ]

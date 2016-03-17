@@ -645,7 +645,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					select : 'onUnionSelect',
 					specialkey : 'onUnionEnter'
 				}
-			}, /*{
+			}, {
 				xtype : 'fieldcontainer',
 				anchor : '100%',
 				layout : {
@@ -659,6 +659,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					xtype : 'customtextfield',
 					fieldLabel : 'Vendor Id',
 					hidden : true,
+					reference : 'txtVendorId',
 					name : 'vendorId',
 					anchor : '70%'
 				}, {
@@ -669,7 +670,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					// margin : '0 0 0 10',
 					anchor : '25%',
 					maxWidth : 250,
-					name : 'vendorNumber'
+					reference : 'txtVendorNumber',
+					name : 'vendorNumber',
+					listeners : {
+						change : 'onVendorNumberChange',
+						specialkey : 'onVendorNumberEnterClick'
+					}
 				}, {
 					xtype : 'button',
 					iconCls : 'magnifier-icon',
@@ -687,9 +693,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					anchor : '30%',
 					maxWidth : 300,
 					margin : '0 0 0 10',
+					reference : 'txtVendorName',
 					name : 'vendorName'
 				} ]
-			},*/ {
+			}, {
 				xtype : 'container',
 				layout : 'hbox',
 				padding : '5 5 0 0',

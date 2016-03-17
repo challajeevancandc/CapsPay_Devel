@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	requires : [
-			'CapsPay.view.mainview.eor.eoremployee.VendorSearchWin',
+			'CapsPay.view.mainview.eor.eoremployee.VendorSearchWindow',
 			'CapsPay.view.mainview.eor.eoremployee.AgentSearchWin',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState',
 			'CapsPay.model.eor.StateParams'],
@@ -802,16 +802,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		});
 		
 	},
-	onFindVendorBtnClick : function(btn) {
-		// open Vendor search window
-		Ext.create('CapsPay.view.mainview.eor.eoremployee.VendorSearchWin');
-	},
-
-	onFindAgentBtnClick : function(btn) {
-		// open Agent search window
-		Ext.create('CapsPay.view.mainview.eor.eoremployee.AgentSearchWin');
-	},
-
+	
 	// to display Trust Fund Tab based on birth date age less than 18
 	onBirthDateSelect : function(cmb, record, eOpts) {
 		var me = this;
@@ -3042,6 +3033,186 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			me.lookupReference('stateW4Cmb').reset();
 		}
 //	}
+	},
+
+	onVendorNumberChange : function(field, newValue, oldValue) {
+		var me = this;
+		var refVendorName = null;
+		var refVendorId = null;
+		var refVendorNumber = null;
+		var tab = me.lookupReference('eorEmployeeTabPanel');
+		if (tab.getActiveTab().getReference() == 'deductionsTab') {
+			refVendorName = 'txtVendorName';
+			refVendorId = 'txtVendorId';
+			refVendorNumber = 'txtVendorNumber';
+		} else if (tab.getActiveTab().getReference() == 'eorEmployeeTrustFund') {
+			refVendorName = 'vendorNameMTF';
+			refVendorId = 'vendorIdMTF';
+			refVendorNumber = 'vendorNumberMTF';
+		} else if (tab.getActiveTab().getReference() == 'garnishmentsTab') {
+			var garnishType = me.lookupReference('garnishmentTypeCombo').getRawValue();
+			if (garnishType == 'IRS_LEVY') {
+				refVendorName = 'irsVendorName';
+				refVendorId = 'irsVendorId';
+				refVendorNumber = 'irsVendorNumber';
+			} else if (garnishType == 'CHILD_SUPPORT') {
+				refVendorName = 'childVendorName';
+				refVendorId = 'childVendorId';
+				refVendorNumber = 'childVendorNumber';
+			} else if (garnishType == 'BANKRUPTCY') {
+				refVendorName = 'bankruptcyVendorName';
+				refVendorId = 'bankruptcyVendorId';
+				refVendorNumber = 'bankruptcyVendorNumber';
+			} else if (garnishType == 'STATE') {
+				refVendorName = 'stateVendorName';
+				refVendorId = 'stateVendorId';
+				refVendorNumber = 'stateVendorNumber';
+			} else if (garnishType == 'OTHER' || garnishType == 'OTHER_IRS' || garnishType == 'OTHER_STATE') {
+				refVendorName = 'otherVendorName';
+				refVendorId = 'otherVendorId';
+				refVendorNumber = 'otherVendorNumber';
+			} else if (garnishType == 'CREDIT') {
+				refVendorName = 'creditVendorName';
+				refVendorId = 'creditVendorId';
+				refVendorNumber = 'creditVendorNumber';
+			} else if (garnishType == 'SPOUSAL_SUPPORT') {
+				refVendorName = 'spousalVendorName';
+				refVendorId = 'spousalVendorId';
+				refVendorNumber = 'spousalVendorNumber';
+			}
+		}
+		
+		if (newValue.length <= 0) {
+			me.lookupReference(refVendorName).setValue('');
+			me.lookupReference(refVendorId).setValue('');
+			me.lookupReference(refVendorNumber).setValue('');
+		}
+	},
+	
+	onVendorNumber2Change : function(field, newValue, oldValue) {
+		var me = this;		
+		if (newValue.length <= 0) {
+			me.lookupReference('vendor2IdMTF').setValue('');
+			me.lookupReference('vendor2NumberMTF').setValue('');
+			me.lookupReference('vendor2NameMTF').setValue('');
+		}
+	},
+	
+	onFindVendorBtnClick : function(btn) {
+		//To Open the vendor search window and populate vendor list
+		var me = this;
+		me.fetchVendorList();
+	},	
+	
+	onVendorNumberEnterClick : function(button, e, options) {
+		var me = this;
+    	if(e.getKey() == e.ENTER) { 
+    		me.fetchVendorList();
+    	}
+    },
+    
+    onFindVendor2BtnClick : function(btn) {
+		//To Open the vendor search window and populate vendor list
+		var me = this;
+		me.fetchVendorList(2);
+	},	
+	
+	onVendorNumber2EnterClick : function(button, e, options) {
+		var me = this;
+    	if(e.getKey() == e.ENTER) { 
+    		me.fetchVendorList(2);
+    	}
+    },
+    
+    fetchVendorList : function(vendor2) {
+    	//To Open the vendor search window
+		var me = this;
+		var vendorSearchWindow = Ext.create('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindow');
+		var vendorSearchViewController = vendorSearchWindow.getController();
+		var tab = me.lookupReference('eorEmployeeTabPanel');
+		var refVendorName = null;
+		var refVendorId = null;
+		var refVendorNumber = null;
+		
+		if (tab.getActiveTab().getReference() == 'deductionsTab') {
+			refVendorName = 'txtVendorName';
+			refVendorId = 'txtVendorId';
+			refVendorNumber = 'txtVendorNumber';
+		} else if (tab.getActiveTab().getReference() == 'eorEmployeeTrustFund') {
+			if (vendor2 == 2) {
+				refVendorName = 'vendor2NameMTF';
+				refVendorId = 'vendor2IdMTF';
+				refVendorNumber = 'vendor2NumberMTF';
+			} else {
+				refVendorName = 'vendorNameMTF';
+				refVendorId = 'vendorIdMTF';
+				refVendorNumber = 'vendorNumberMTF';
+			}
+		} else if (tab.getActiveTab().getReference() == 'garnishmentsTab') {
+			var garnishType = me.lookupReference('garnishmentTypeCombo').getRawValue();
+			if (garnishType == 'IRS_LEVY') {
+				refVendorName = 'irsVendorName';
+				refVendorId = 'irsVendorId';
+				refVendorNumber = 'irsVendorNumber';
+			} else if (garnishType == 'CHILD_SUPPORT') {
+				refVendorName = 'childVendorName';
+				refVendorId = 'childVendorId';
+				refVendorNumber = 'childVendorNumber';
+			} else if (garnishType == 'BANKRUPTCY') {
+				refVendorName = 'bankruptcyVendorName';
+				refVendorId = 'bankruptcyVendorId';
+				refVendorNumber = 'bankruptcyVendorNumber';
+			} else if (garnishType == 'STATE') {
+				refVendorName = 'stateVendorName';
+				refVendorId = 'stateVendorId';
+				refVendorNumber = 'stateVendorNumber';
+			} else if (garnishType == 'OTHER' || garnishType == 'OTHER_IRS' || garnishType == 'OTHER_STATE') {
+				refVendorName = 'otherVendorName';
+				refVendorId = 'otherVendorId';
+				refVendorNumber = 'otherVendorNumber';
+			} else if (garnishType == 'CREDIT') {
+				refVendorName = 'creditVendorName';
+				refVendorId = 'creditVendorId';
+				refVendorNumber = 'creditVendorNumber';
+			} else if (garnishType == 'SPOUSAL_SUPPORT') {
+				refVendorName = 'spousalVendorName';
+				refVendorId = 'spousalVendorId';
+				refVendorNumber = 'spousalVendorNumber';
+			}
+		}
+		
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+			if (me.lookupReference(refVendorNumber).getValue().trim() != '') {
+				vendorSearchViewController.lookupReference('txtVendorNumber').setValue(me.lookupReference(refVendorNumber).getValue());
+				if (vendor2 == 2) {
+					vendorSearchViewController.lookupReference('txtVendor2').setValue(2);
+				}
+				var vendorSearchStore = vendorSearchViewController.getStore('vendorSearchList');
+				vendorSearchStore.getProxy().setExtraParams({
+					'eorId' : eorCmb.getValue(),
+					'vendorNumber' : me.lookupReference(refVendorNumber).getValue().trim()
+				});
+				vendorSearchStore.load(function(records,operation,success) {
+					if (success) {
+						if (vendorSearchStore.getCount() == 0) {
+							Helper.showMessage('Error','No Vendors found for me criteria.',null,Ext.MessageBox.ERROR);
+						} else if(vendorSearchStore.getCount() == 1) {
+							var selectedRecord = vendorSearchStore.getAt(0);
+							me.lookupReference(refVendorNumber).setValue(selectedRecord.get('vendorNumber'));
+							me.lookupReference(refVendorName).setValue(selectedRecord.get('vendorName'));
+							me.lookupReference(refVendorId).setValue(selectedRecord.get('vendorId'));
+							// close the window
+							vendorSearchWindow.destroy();
+						}
+					}
+				});
+			}
+    	// pass parent controller to pop up window
+		vendorSearchViewController.parentViewController = me;
+    },
+	onFindAgentBtnClick : function(btn) {
+		// open Agent search window
+		Ext.create('CapsPay.view.mainview.eor.eoremployee.AgentSearchWin');
 	}
 	
 });
