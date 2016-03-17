@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 				formFieldValues.clientId = clientHeaderCmb.getValue();
 				formFieldValues.feeType = me.lookupReference('feeTypeCombo').getSelectedRecord().get('feeType');
 				formFieldValues.description = me.lookupReference('feeTypeCombo').getRawValue();
-				if(me.currentForm.isValid()){
+				if(me.currentForm.isValid() && me.isClientFeeValid()){
 					// update the record
 					if (formFieldValues.clientFeeId != null && formFieldValues.clientFeeId != '') { 
 						me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -44,6 +44,14 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 						me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 					}
 				}
+			},
+			isClientFeeValid : function() {
+				var me = this;
+				if (me.lookupReference('txtRate').getValue() == null) {
+					Helper.showMessage('Error', "You must enter a Rate", null, Ext.MessageBox.INFO);
+					return false;
+				}
+				return true;
 			},
 			populateFeeListBasedOnClient : function() {
 				var me = this;

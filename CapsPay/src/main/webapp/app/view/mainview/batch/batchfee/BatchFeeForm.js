@@ -66,7 +66,6 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 				}, {
 					xtype : 'numberfield',
 					fieldLabel : 'Rate',
-					allowBlank : false,
 					margin : '0 0 0 10',
 					labelWidth : 50,
 					maxWidth : 150,
@@ -79,6 +78,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 			        decimalSeparator : '.',
 			        decimalPrecision : 4,
 					name : 'rate',
+					reference : 'txtRate',
 					maxValue : 9999999,
 					maxLength : 16
 				} ]
