@@ -1301,8 +1301,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		
 		
 		
-		// crewTimecardDto.getContractId()
-		
+		// Iterate each day and apply HTG Rule
 	}
 	
 	private void getConsecutiveDayRuleDetails(CrewTimecardHeaderDto crewTimecardDto, CrewTimeCardHtgDetails htgDetails, int firstDataEntryDay, int consecutiveDayNumber, int gridDayNumber, int i) throws ParseException {

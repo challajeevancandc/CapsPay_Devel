@@ -39,7 +39,7 @@ public class FringeDaoImpl implements FringeDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	private final CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+	// private final CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
 
 	@Override
 	public List<FringeDto> getTimecardFringeList(Long timecardHeaderId, Integer isShowFringesByDay, Integer isShowEmployeeFringes) {
@@ -74,7 +74,7 @@ public class FringeDaoImpl implements FringeDao {
 		logger.info("FringeDaoImpl -> deleteTimecardGrossByPrimaryHeaderKey");
 		boolean result = true;
 		try {
-			CriteriaUpdate<TimecardGross> timecardGrossUpdate = criteriaBuilder.createCriteriaUpdate(TimecardGross.class);
+			/*CriteriaUpdate<TimecardGross> timecardGrossUpdate = criteriaBuilder.createCriteriaUpdate(TimecardGross.class);
 			Root<TimecardGross> timecardGrossEntity = timecardGrossUpdate.from(TimecardGross.class);
 			timecardGrossUpdate.set("deleted", 1);
 			Path<Object> timecardHeaderIdPath = timecardGrossEntity.get("timecardHeaderId");
@@ -83,7 +83,7 @@ public class FringeDaoImpl implements FringeDao {
 			Expression<String> payTypeCodeSubString = criteriaBuilder.substring(payTypeCodePath, 1, 3);
 			Predicate payTypeCodeExpression = criteriaBuilder.equal(payTypeCodeSubString, "FR-");
 			timecardGrossUpdate.where(criteriaBuilder.and(timecardHeaderIdExpression, payTypeCodeExpression));
-			entityManager.createQuery(timecardGrossUpdate).executeUpdate();
+			entityManager.createQuery(timecardGrossUpdate).executeUpdate();*/
 
 		} catch (Exception e) {
 			result = false;
@@ -100,13 +100,13 @@ public class FringeDaoImpl implements FringeDao {
 		logger.info("FringeDaoImpl -> deleteFringeByPrimaryHeaderKey");
 		boolean result = true;
 		try {
-			CriteriaUpdate<Fringe> fringeUpdate = criteriaBuilder.createCriteriaUpdate(Fringe.class);
+			/*CriteriaUpdate<Fringe> fringeUpdate = criteriaBuilder.createCriteriaUpdate(Fringe.class);
 			Root<Fringe> fringeEntity = fringeUpdate.from(Fringe.class);
 			fringeUpdate.set("isDeleted", true);
 			Path<Long> timecardHeaderIdPath = fringeEntity.get("timecardHeaderId");
 			Predicate timecardHeaderIdExpression = criteriaBuilder.equal(timecardHeaderIdPath, timecardHeaderId);
 			fringeUpdate.where(timecardHeaderIdExpression);
-			entityManager.createQuery(fringeUpdate).executeUpdate();
+			entityManager.createQuery(fringeUpdate).executeUpdate();*/
 		} catch (Exception e) {
 			result = false;
 			logger.info(e.getLocalizedMessage());
@@ -122,7 +122,7 @@ public class FringeDaoImpl implements FringeDao {
 		logger.info("FringeDaoImpl -> deleteEmployerFringeByPrimaryHeaderKey");
 		boolean result = true;
 		try {
-			CriteriaUpdate<Fringe> employerFringeUpdate = criteriaBuilder.createCriteriaUpdate(Fringe.class);
+			/*CriteriaUpdate<Fringe> employerFringeUpdate = criteriaBuilder.createCriteriaUpdate(Fringe.class);
 			Root<Fringe> fringeEntity = employerFringeUpdate.from(Fringe.class);
 			Join<Fringe, FringeRuleLine> fringeLineJoin = fringeEntity.join("fringeLine");
 			employerFringeUpdate.set("isDeleted", true);
@@ -134,7 +134,7 @@ public class FringeDaoImpl implements FringeDao {
 			Predicate fringeLineDeletedExpression = criteriaBuilder.equal(fringeLineDeletedPath, 0);
 			Predicate fringeLineExpression = criteriaBuilder.and(employerFringeLineExpression, fringeLineDeletedExpression);
 			employerFringeUpdate.where(criteriaBuilder.and(timecardHeaderIdExpression, fringeLineExpression));
-			entityManager.createQuery(employerFringeUpdate).executeUpdate();
+			entityManager.createQuery(employerFringeUpdate).executeUpdate();*/
 		} catch (Exception e) {
 			result = false;
 			logger.info(e.getLocalizedMessage());

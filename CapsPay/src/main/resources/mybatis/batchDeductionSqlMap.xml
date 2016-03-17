@@ -12,6 +12,7 @@
 			AND is_deleted = 0
     
     </select>
+    
     <select id="getDeductionTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.DeductionTypeComboDto">
     
 		SELECT  t1.deduction_type_id AS deductionTypeId,
@@ -115,7 +116,6 @@
 		INSERT INTO capspay.tc_timecard_deduction
 		        ( timecard_header_id,
 		          deduction_type_id,
-		          <!-- drop_drop_batch_deduction_id, -->
 		          deduction_date,
 		          amount,
 		          amount_calculated_on,
@@ -130,7 +130,6 @@
 		        )
 		        SELECT  t2.timecard_header_id,
 		                #{deductionTypeId},
-		                <!-- #{batchDeductionId}, -->
 		                #{deductionDate},
 		                #{calculateRate},
 		                0,
@@ -145,11 +144,8 @@
 		        FROM    capspay.tc_timecard_header t2
 		        WHERE   t2.batch_id = #{batchId}
 		        		AND t2.is_deleted =0
-		        
-		        <!-- WHERE   t2.timecard_header_id IN ( SELECT    t3.timecard_header_id
-		                                          FROM      capspay.tc_timecard_header t3
-		                                          WHERE     t3.batch_id = #{batchId} ); -->
     </insert>
+    
     <update id="updateTimecardFlatRateDeduction" parameterType="com.capspay.dto.batch.TimecardDeductionDto">
 		UPDATE capspay.tc_timecard_deduction
 		SET    deduction_type_id = #{deductionTypeId},
@@ -176,7 +172,6 @@
 		INSERT  INTO capspay.tc_timecard_deduction
 		        ( timecard_header_id,
 		          deduction_type_id,
-		          <!-- drop_drop_batch_deduction_id -->
 		          deduction_date,
 		          amount,
 		          amount_calculated_on,
@@ -191,7 +186,6 @@
 		        )
 		        SELECT  t2.timecard_header_id,
 		                #{deductionTypeId},
-<!-- 		                #{batchDeductionId}, -->
 		                #{deductionDate},
 		                ROUND(t2.total_gross*#{calculateRate}/100.00,4),
 		                t2.total_gross,
@@ -205,12 +199,7 @@
 		                #{updateUser}
 		        FROM    capspay.tc_timecard_header t2
 		         WHERE   t2.batch_id = #{batchId}
-		         AND t2.is_deleted =0
-		         
-		        <!-- WHERE   t2.idtimecard_header IN ( SELECT    t3.idtimecard_header
-		                                          FROM      pc_pay_card t3
-		                                          WHERE     t3.batch_id = #{batchId} ); -->
-		    
+		         AND t2.is_deleted =0		    
     </insert>
     <update id="updateTimecardPercentageRateDeduction" parameterType="com.capspay.dto.batch.TimecardDeductionDto">
 		UPDATE capspay.tc_timecard_deduction

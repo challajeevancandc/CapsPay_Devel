@@ -19,13 +19,13 @@ import com.capspay.model.eor.TimecardMessage;
 
 public class FringeCalculator {
 
-	@Autowired
+	// @Autowired
 	TimecardMessageDao timecardMessageDao;
 
-	@Autowired
+	// @Autowired
 	FringeDao fringeDao;
 
-	@Autowired
+	// @Autowired
 	private static final Logger logger = LoggerFactory.getLogger(FringeCalculator.class);
 
 	private static final SimpleDateFormat DATE_FORMAT_WITH_TIME = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss.SSS");
