@@ -65,7 +65,7 @@ public class TimecardDeduction implements Serializable {
 	private Integer isOneTimeDeduction;
 	
 	@Column(name = "Is_Zero_Net")
-	private Integer isZeroNetCheck;
+	private Integer isZeroNet;
 	
 	@Column(name = "Calc_By")
 	private String calculateBy;
@@ -121,7 +121,7 @@ public class TimecardDeduction implements Serializable {
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 	
-	@Column(name = "Created_On")
+	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
 	
 	@Column(name = "Updated_On")
@@ -242,12 +242,12 @@ public class TimecardDeduction implements Serializable {
 		this.isOneTimeDeduction = isOneTimeDeduction;
 	}
 
-	public Integer getIsZeroNetCheck() {
-		return isZeroNetCheck;
+	public Integer getIsZeroNet() {
+		return isZeroNet;
 	}
 
-	public void setIsZeroNetCheck(Integer isZeroNetCheck) {
-		this.isZeroNetCheck = isZeroNetCheck;
+	public void setIsZeroNet(Integer isZeroNet) {
+		this.isZeroNet = isZeroNet;
 	}
 
 	public String getCalculateBy() {

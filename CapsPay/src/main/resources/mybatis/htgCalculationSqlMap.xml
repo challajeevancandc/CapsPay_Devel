@@ -19,10 +19,10 @@
 		                                                 AND tcg.g_gross > 0
 		                                                 AND tcg.is_deleted = 0
 		WHERE           tch.is_deleted = 0
-		                AND tch.project_employee_id = #projectEmployeeId:long#
+		                AND tch.project_employee_id = #{projectEmployeeId}
 		                <![CDATA[ 
-		                AND tch.timecard_header_id != #timecardHeaderId:long#  
-		                AND tcd.g_date < #startOfWeek:varchar#
+		                AND tch.timecard_header_id != #{timecardHeaderId}  
+		                AND tcd.g_date < #{startOfWeek}
 		                ]]>     
 		; 
 				
@@ -31,7 +31,7 @@
 	<select id="getPreviousTimecardDayDetails" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgPreviousTcDayDetails">
 		SELECT          
 			tcd.g_date AS gridDate,
-            DATEDIFF(Day, '0001-01-01', tcd.g_date) - DATEDIFF(Day, '0001-01-01', #startOfWeek:date#) AS dayGap,
+            DATEDIFF(Day, '0001-01-01', tcd.g_date) - DATEDIFF(Day, '0001-01-01', #{startOfWeek}) AS dayGap,
             tcd.g_day_of_week AS gridDayOfWeek,
             tcd.g_work_day_num AS workDayNum,
             tcd.g_time_out AS prevTimeOut,
@@ -78,11 +78,11 @@
 											   ]]>     
 		
 		WHERE           tch.is_deleted = 0
-		                AND tch.project_employee_id = #projectEmployeeId:varchar#
-		                AND tch.timecard_header_id != #timecardHeaderId:long#  
-		                AND DATEDIFF(Day, '2014-01-01', #startOfWeek:date#) - DATEDIFF(Day, '2014-01-01', tcd.g_date) BETWEEN 1 AND 7
+		                AND tch.project_employee_id = #{projectEmployeeId}
+		                AND tch.timecard_header_id != #{timecardHeaderId}  
+		                AND DATEDIFF(Day, '2014-01-01', #{startOfWeek}) - DATEDIFF(Day, '2014-01-01', tcd.g_date) BETWEEN 1 AND 7
 		                 <![CDATA[
-		                AND  #startOfWeek2:date# <= tcd.g_date
+		                AND  #{startOfWeek2} <= tcd.g_date
 		                ]]>     
 		GROUP           BY
 		  tcd.g_date,
@@ -145,34 +145,34 @@
 		LEFT JOIN       Capspay.Cl_budget_type bt ON bt.budget_type_id = cdra.budget_type_id
 		LEFT JOIN       Capspay.Cl_project_category cpc ON cpc.project_category_id = cdra.project_category_id
 		LEFT JOIN       Capspay.Cl_project_special_rule cpsr ON cpsr.project_special_rule_id = cdra.project_special_rule_id
-		WHERE           cdra.contract_id =#contractId:integer#
-		                AND (cdra.union_contract_id = #unionContractId:integer#
+		WHERE           cdra.contract_id = #{contractId}
+		                AND (cdra.union_contract_id = #{unionContractId}
 		                      OR cdra.union_contract_id IS NULL)
-		                AND (cdra.schedule_id = #scheduleId:integer# 
+		                AND (cdra.schedule_id = #{scheduleId}
 		                      OR cdra.schedule_id IS NULL)
-		                AND (cdra.project_category_id = #projectCategoryId:int# 
+		                AND (cdra.project_category_id = #{projectCategoryId} 
 		                      OR COALESCE(cdra.project_category_id, '') = '')
-		                AND (cdra.project_special_rule_id = #projectSpecialRuleId:integer# 
+		                AND (cdra.project_special_rule_id = #{projectSpecialRuleId} 
 		                      OR cdra.project_special_rule_id IS NULL)
-		                AND (cdra.budget_type_id = #budgetId:integer# 
+		                AND (cdra.budget_type_id = #{budgetId} 
 		                      OR cdra.budget_type_id IS NULL)
-		                AND (cdra.schedule_occupation_id = #scheduleOccupationId:integer#
+		                AND (cdra.schedule_occupation_id = #{scheduleOccupationId}
 		                      OR cdra.schedule_occupation_id IS NULL)
-		                AND cdra.work_zone IN (#workZone:varchar#, '')
-		                AND cdra.is_prod IN (#prod:varchar#, '')
+		                AND cdra.work_zone IN (#{workZone}, '')
+		                AND cdra.is_prod IN (#{prod}, '')
 		                AND ((cd.is_work = 1 AND cdd.day_type = '1')
-		                      OR cdd.day_type = #dayType:varchar#)  
-		                AND cdra.unworked_day_type IN (#unworkedDayType:varchar#, '')
-		                AND COALESCE(cdra.work_status_desc, '') IN (#workStatusDesc:varchar#, '')
-		                AND cdra.day_number IN (#dayNumber:varchar#, '')
-		                AND cdra.day_of_week IN(#dayOfWeek:varchar#, '')
+		                      OR cdd.day_type = #{dayType})  
+		                AND cdra.unworked_day_type IN (#{unworkedDayType}, '')
+		                AND COALESCE(cdra.work_status_desc, '') IN (#{workStatusDesc}, '')
+		                AND cdra.day_number IN (#{dayNumber}, '')
+		                AND cdra.day_of_week IN(#{dayOfWeek}, '')
 		                AND cdra.is_deleted = 0
 		                <![CDATA[
 		                AND cdd.effective_date = (SELECT MAX(t6.effective_date)
 		                                          FROM   Capspay.Hg_consec_day_rule_detail t6
 		                                          WHERE  t6.hg_consec_day_rule_id = cd.hg_consec_day_rule_id
 		                                                 AND t6.is_deleted = 0
-		                                                 AND t6.effective_date <= #effectiveDate:date#  
+		                                                 AND t6.effective_date <= #{effectiveDate}  
 		                                         )
 		                 ]]>     
 		ORDER           BY
