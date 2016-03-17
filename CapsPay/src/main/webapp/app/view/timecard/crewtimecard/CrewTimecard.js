@@ -959,7 +959,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													bind : {
 														store : '{workStatusComboList}'
 													},
-													valueField : 'workStatus',
+													valueField : 'workStatusDescription',
 													displayField : 'workStatusDescription',
 													queryMode : 'local'
 												},
@@ -1159,7 +1159,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											{
 												xtype : 'checkcolumn',
 												text : 'Meal 1 Grace',
-												dataIndex : 'meal1Grace',
+												dataIndex : 'isApplyGracePeriod1',
 												reference : 'meal1GraceColumn',
 												flex : 1,
 												align : 'center',
@@ -1217,7 +1217,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											{
 												xtype : 'checkcolumn',
 												text : 'Meal 2 Grace',
-												dataIndex : 'meal2Grace',
+												dataIndex : 'isApplyGracePeriod2',
 												reference : 'meal2GraceColumn',
 												flex : 1,
 												align : 'center',
