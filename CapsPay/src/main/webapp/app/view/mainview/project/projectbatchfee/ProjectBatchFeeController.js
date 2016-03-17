@@ -50,7 +50,7 @@ Ext.define(
 						if (me.lookupReference('feeTypeCombo').getSelectedRecord()) {
 							formFieldValues.feeType = me.lookupReference('feeTypeCombo').getSelectedRecord().get('feeType');
 						}
-						if (me.currentForm.isValid()) {
+						if (me.currentForm.isValid() && me.isProjectBatchFeeValid()) {
 							// update the record
 							if (formFieldValues.projectBatchFeeId != null && formFieldValues.projectBatchFeeId != '') {
 								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -58,5 +58,13 @@ Ext.define(
 								me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
 							}
 						}
+					},
+					isProjectBatchFeeValid : function() {
+						var me = this;
+						if (me.lookupReference('txtRate').getValue() == null) {
+							Helper.showMessage('Error', "You must enter a Rate", null, Ext.MessageBox.INFO);
+							return false;
+						}
+						return true;
 					}
 				});
