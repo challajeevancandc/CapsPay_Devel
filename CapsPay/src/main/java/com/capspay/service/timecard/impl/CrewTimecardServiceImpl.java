@@ -52,7 +52,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	@Autowired
 	private BatchService batchService;
 	
-	@Autowired
+	//@Autowired
 	private HtgCalculationDao htgCalculationDao;
 	
 	@Override
