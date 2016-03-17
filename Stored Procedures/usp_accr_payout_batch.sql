@@ -287,8 +287,8 @@ AS
                        ot_premium_based_on,
                        hourly_ot_rate,
                        g_guarantee_hours,
-                       g_is_waive_mp1,
-                       g_is_waive_mp2,
+                       --g_is_waive_mp1,
+                       --g_is_waive_mp2,
                        g_is_apply_grace_period_1,
                        g_is_apply_grace_period_2,
                        g_is_apply_wrap_period,
@@ -414,8 +414,8 @@ AS
                           0 AS ot_premium_based_on,
                           0 AS hourly_ot_rate,
                           0 AS g_guarantee_hours,
-                          0 AS g_is_waive_mp1,
-                          0 AS g_is_waive_mp2,
+                          --0 AS g_is_waive_mp1,
+                          --0 AS g_is_waive_mp2,
                           0 AS g_is_apply_grace_period_1,
                           0 AS g_is_apply_grace_period_2,
                           0 AS g_is_apply_wrap_period,
@@ -781,7 +781,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk1_val
                        WHEN frm.map_type = 'Mask' THEN
-                         Dbo.fn_mask_tk(COALESCE(tcg.tk1_val, ''), frm.tk1_val)
+                         CapsPay.fn_mask_tk(COALESCE(tcg.tk1_val, ''), frm.tk1_val)
                        ELSE
                          COALESCE(tcg.tk1_val, '')
                      END AS tk1_val,
@@ -791,7 +791,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk2_val
                        WHEN frm.map_type = 'Mask' THEN
-                         Dbo.fn_mask_tk(COALESCE(tcg.tk2_val, ''), frm.tk2_val)
+                         CapsPay.fn_mask_tk(COALESCE(tcg.tk2_val, ''), frm.tk2_val)
                        ELSE
                          COALESCE(tcg.tk2_val, '')
                      END AS tk2_val,
@@ -801,7 +801,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk3_val
                        WHEN frm.map_type = 'Mask' THEN
-                         Dbo.fn_mask_tk(COALESCE(tcg.tk3_val, ''), frm.tk3_val)
+                         CapsPay.fn_mask_tk(COALESCE(tcg.tk3_val, ''), frm.tk3_val)
                        ELSE
                          COALESCE(tcg.tk3_val, '')
                      END AS tk3_val,
@@ -811,7 +811,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk4_val
                        WHEN frm.map_type = 'Mask' THEN
-                         Dbo.fn_mask_tk(COALESCE(tcg.tk4_val, ''), frm.tk4_val)
+                         CapsPay.fn_mask_tk(COALESCE(tcg.tk4_val, ''), frm.tk4_val)
                        ELSE
                          COALESCE(tcg.tk4_val, '')
                      END AS tk4_val,
@@ -821,7 +821,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk5_val
                        WHEN frm.map_type = 'Mask' THEN
-                         Dbo.fn_mask_tk(COALESCE(tcg.tk5_val, ''), frm.tk5_val)
+                         CapsPay.fn_mask_tk(COALESCE(tcg.tk5_val, ''), frm.tk5_val)
                        ELSE
                          COALESCE(tcg.tk5_val, '')
                      END AS tk5_val,
@@ -831,7 +831,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk6_val
                        WHEN frm.map_type = 'Mask' THEN
-                         Dbo.fn_mask_tk(COALESCE(tcg.tk6_val, ''), frm.tk6_val)
+                         CapsPay.fn_mask_tk(COALESCE(tcg.tk6_val, ''), frm.tk6_val)
                        ELSE
                          COALESCE(tcg.tk6_val, '')
                      END AS tk6_val,
@@ -841,7 +841,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk7_val
                        WHEN frm.map_type = 'Mask' THEN
-                         Dbo.fn_mask_tk(COALESCE(tcg.tk7_val, ''), frm.tk7_val)
+                         CapsPay.fn_mask_tk(COALESCE(tcg.tk7_val, ''), frm.tk7_val)
                        ELSE
                          COALESCE(tcg.tk7_val, '')
                      END AS tk7_val,
@@ -851,7 +851,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk8_val
                        WHEN frm.map_type = 'Mask' THEN
-                         Dbo.fn_mask_tk(COALESCE(tcg.tk8_val, ''), frm.tk8_val)
+                         CapsPay.fn_mask_tk(COALESCE(tcg.tk8_val, ''), frm.tk8_val)
                        ELSE
                          COALESCE(tcg.tk8_val, '')
                      END AS tk8_val,
@@ -861,7 +861,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk9_val
                        WHEN frm.map_type = 'Mask' THEN
-                         Dbo.fn_mask_tk(COALESCE(tcg.tk9_val, ''), frm.tk9_val)
+                         CapsPay.fn_mask_tk(COALESCE(tcg.tk9_val, ''), frm.tk9_val)
                        ELSE
                          COALESCE(tcg.tk9_val, '')
                      END AS tk9_val,
@@ -871,7 +871,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk10_val
                        WHEN frm.map_type = 'Mask' THEN
-                         Dbo.fn_mask_tk(COALESCE(tcg.tk10_val, ''), frm.tk10_val)
+                         CapsPay.fn_mask_tk(COALESCE(tcg.tk10_val, ''), frm.tk10_val)
                        ELSE
                          COALESCE(tcg.tk10_val, '')
                      END AS tk10_val
