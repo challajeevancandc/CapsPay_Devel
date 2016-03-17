@@ -15,13 +15,13 @@ public interface HtgDeductionDao {
 	
 	// Calculate Deduction
 	
-	public HtgCurrentPeriodDeductionDto getTotalDeductionLimitOfCurrentWorkPeriod(Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer batchDeductionId, Integer eorEmployeeId, Integer workPeriod);
+	public List<HtgCurrentPeriodDeductionDto> getTotalDeductionLimitOfCurrentWorkPeriod(Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer batchDeductionId, Integer eorEmployeeId, Integer workPeriod);
 	
-	public HtgCurrentPeriodDeductionDto getTotalDeductionMTDLimit(Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer batchDeductionId, Integer eorEmployeeId);
+	public List<HtgCurrentPeriodDeductionDto> getTotalDeductionMTDLimit(Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer batchDeductionId, Integer eorEmployeeId);
 	
-	public HtgCurrentPeriodDeductionDto getTotalDeductionYTDLimit(Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer batchDeductionId, Integer eorEmployeeId, String payDate);
+	public List<HtgCurrentPeriodDeductionDto> getTotalDeductionYTDLimit(Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer batchDeductionId, Integer eorEmployeeId, String payDate);
 	
-	public HtgCurrentPeriodDeductionDto getTotalDeductionLTDLimit(Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer batchDeductionId, Integer eorEmployeeId);
+	public List<HtgCurrentPeriodDeductionDto> getTotalDeductionLTDLimit(Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer batchDeductionId, Integer eorEmployeeId);
 	
 	public TimecardDeduction saveOrUpdateTimecardDeduction(TimecardDeduction timecardDeduction);
 	

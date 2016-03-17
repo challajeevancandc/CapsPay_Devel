@@ -10,8 +10,8 @@ public class DeductionDto implements Serializable {
 	
 	private Long timecardDeductionId;
 	private Long timecardHeaderId;
-	private Long deductionTypeId;
-	private Long eorEmployeeDeductionId;
+	private Integer deductionTypeId;
+	private Integer eorEmployeeDeductionId;
 	private Integer contractUnionDeductionId;
 	private Integer batchDeductionId;
 	private Integer vendorId;
@@ -21,11 +21,9 @@ public class DeductionDto implements Serializable {
 	private com.symmetry.ste.BenefitType deductionType;
 	private String description;
 	private String calculatedOn;
-	private String calculatedBy;
-	private BigDecimal calculatedRate;
 	private BigDecimal amountCalculatedOn;
 	private BigDecimal amount;
-	private BigDecimal calculatedDeductionAmount;
+//	private BigDecimal calculatedDeductionAmount;
 	private String note;
 	private Integer isOneTimeDeduction;
 	private Integer isBillableDeduction;
@@ -66,6 +64,39 @@ public class DeductionDto implements Serializable {
 	private BigDecimal periodHol;
 	private Long invoiceGroupId;
 	
+	private Integer eorEmployeeId;
+	private String ssn;
+	private Integer contractUnionId;
+	private Integer isPreTax;
+	private Integer symmetryTaxId;
+	private String payFrequency;
+	private String employeeType;
+	private Integer symmetryNRA;
+	private Long batchId;
+	private String startOfWeek;
+	private Integer workPeriod;
+	private String workMonth;
+	private String workQuarter;
+	private String payPeriod;
+	private String payMonth;
+	private String payQuarter;
+	private String calculateBy;
+	private String calcOn;
+	private BigDecimal calculateRate;
+	private BigDecimal capLifetimeAmount;
+	private BigDecimal capYtdAmount;
+	private BigDecimal capWorkPeriodAmount;
+	private BigDecimal capMonthAmount;
+	private BigDecimal capCheckAmount;
+	private BigDecimal employeeMatchAmount;
+	private String inActiveReason;
+	private BigDecimal topUpLimit;
+	private BigDecimal netCheckMinimum;
+	private String payCycle;
+	private String unionId;
+	private Integer updateUser;
+	private String payDate;
+	
 	public TreeMap<String, DeductionDto> preTaxDeductions;
 	public TreeMap<String, DeductionDto> postTaxDeductions;
 	
@@ -87,19 +118,19 @@ public class DeductionDto implements Serializable {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
-	public Long getDeductionTypeId() {
+	public Integer getDeductionTypeId() {
 		return deductionTypeId;
 	}
 
-	public void setDeductionTypeId(Long deductionTypeId) {
+	public void setDeductionTypeId(Integer deductionTypeId) {
 		this.deductionTypeId = deductionTypeId;
 	}
 
-	public Long getEorEmployeeDeductionId() {
+	public Integer getEorEmployeeDeductionId() {
 		return eorEmployeeDeductionId;
 	}
 
-	public void setEorEmployeeDeductionId(Long eorEmployeeDeductionId) {
+	public void setEorEmployeeDeductionId(Integer eorEmployeeDeductionId) {
 		this.eorEmployeeDeductionId = eorEmployeeDeductionId;
 	}
 
@@ -175,21 +206,13 @@ public class DeductionDto implements Serializable {
 		this.calculatedOn = calculatedOn;
 	}
 
-	public String getCalculatedBy() {
-		return calculatedBy;
-	}
-
-	public void setCalculatedBy(String calculatedBy) {
-		this.calculatedBy = calculatedBy;
-	}
-
-	public BigDecimal getCalculatedRate() {
+	/*public BigDecimal getCalculatedRate() {
 		return calculatedRate;
 	}
 
 	public void setCalculatedRate(BigDecimal calculatedRate) {
 		this.calculatedRate = calculatedRate;
-	}
+	}*/
 
 	public BigDecimal getAmountCalculatedOn() {
 		return amountCalculatedOn;
@@ -207,13 +230,6 @@ public class DeductionDto implements Serializable {
 		this.amount = amount;
 	}
 
-	public BigDecimal getCalculatedDeductionAmount() {
-		return calculatedDeductionAmount;
-	}
-
-	public void setCalculatedDeductionAmount(BigDecimal calculatedDeductionAmount) {
-		this.calculatedDeductionAmount = calculatedDeductionAmount;
-	}
 
 	public String getNote() {
 		return note;
@@ -525,6 +541,262 @@ public class DeductionDto implements Serializable {
 
 	public void setPreTaxDeductions(TreeMap<String, DeductionDto> preTaxDeductions) {
 		this.preTaxDeductions = preTaxDeductions;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public Integer getContractUnionId() {
+		return contractUnionId;
+	}
+
+	public void setContractUnionId(Integer contractUnionId) {
+		this.contractUnionId = contractUnionId;
+	}
+
+	public Integer getIsPreTax() {
+		return isPreTax;
+	}
+
+	public void setIsPreTax(Integer isPreTax) {
+		this.isPreTax = isPreTax;
+	}
+
+	public Integer getSymmetryTaxId() {
+		return symmetryTaxId;
+	}
+
+	public void setSymmetryTaxId(Integer symmetryTaxId) {
+		this.symmetryTaxId = symmetryTaxId;
+	}
+
+	public String getPayFrequency() {
+		return payFrequency;
+	}
+
+	public void setPayFrequency(String payFrequency) {
+		this.payFrequency = payFrequency;
+	}
+
+	public String getEmployeeType() {
+		return employeeType;
+	}
+
+	public void setEmployeeType(String employeeType) {
+		this.employeeType = employeeType;
+	}
+
+	public Integer getSymmetryNRA() {
+		return symmetryNRA;
+	}
+
+	public void setSymmetryNRA(Integer symmetryNRA) {
+		this.symmetryNRA = symmetryNRA;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+
+	public String getStartOfWeek() {
+		return startOfWeek;
+	}
+
+	public void setStartOfWeek(String startOfWeek) {
+		this.startOfWeek = startOfWeek;
+	}
+
+	public Integer getWorkPeriod() {
+		return workPeriod;
+	}
+
+	public void setWorkPeriod(Integer workPeriod) {
+		this.workPeriod = workPeriod;
+	}
+
+	public String getWorkMonth() {
+		return workMonth;
+	}
+
+	public void setWorkMonth(String workMonth) {
+		this.workMonth = workMonth;
+	}
+
+	public String getWorkQuarter() {
+		return workQuarter;
+	}
+
+	public void setWorkQuarter(String workQuarter) {
+		this.workQuarter = workQuarter;
+	}
+
+	public String getPayPeriod() {
+		return payPeriod;
+	}
+
+	public void setPayPeriod(String payPeriod) {
+		this.payPeriod = payPeriod;
+	}
+
+	public String getPayMonth() {
+		return payMonth;
+	}
+
+	public void setPayMonth(String payMonth) {
+		this.payMonth = payMonth;
+	}
+
+	public String getPayQuarter() {
+		return payQuarter;
+	}
+
+	public void setPayQuarter(String payQuarter) {
+		this.payQuarter = payQuarter;
+	}
+
+	public String getCalculateBy() {
+		return calculateBy;
+	}
+
+	public void setCalculateBy(String calculateBy) {
+		this.calculateBy = calculateBy;
+	}
+
+	public String getCalcOn() {
+		return calcOn;
+	}
+
+	public void setCalcOn(String calcOn) {
+		this.calcOn = calcOn;
+	}
+
+	public BigDecimal getCalculateRate() {
+		return calculateRate;
+	}
+
+	public void setCalculateRate(BigDecimal calculateRate) {
+		this.calculateRate = calculateRate;
+	}
+
+	public BigDecimal getCapLifetimeAmount() {
+		return capLifetimeAmount;
+	}
+
+	public void setCapLifetimeAmount(BigDecimal capLifetimeAmount) {
+		this.capLifetimeAmount = capLifetimeAmount;
+	}
+
+	public BigDecimal getCapYtdAmount() {
+		return capYtdAmount;
+	}
+
+	public void setCapYtdAmount(BigDecimal capYtdAmount) {
+		this.capYtdAmount = capYtdAmount;
+	}
+
+	public BigDecimal getCapWorkPeriodAmount() {
+		return capWorkPeriodAmount;
+	}
+
+	public void setCapWorkPeriodAmount(BigDecimal capWorkPeriodAmount) {
+		this.capWorkPeriodAmount = capWorkPeriodAmount;
+	}
+
+	public BigDecimal getCapMonthAmount() {
+		return capMonthAmount;
+	}
+
+	public void setCapMonthAmount(BigDecimal capMonthAmount) {
+		this.capMonthAmount = capMonthAmount;
+	}
+
+	public BigDecimal getCapCheckAmount() {
+		return capCheckAmount;
+	}
+
+	public void setCapCheckAmount(BigDecimal capCheckAmount) {
+		this.capCheckAmount = capCheckAmount;
+	}
+
+	public BigDecimal getEmployeeMatchAmount() {
+		return employeeMatchAmount;
+	}
+
+	public void setEmployeeMatchAmount(BigDecimal employeeMatchAmount) {
+		this.employeeMatchAmount = employeeMatchAmount;
+	}
+
+	public String getInActiveReason() {
+		return inActiveReason;
+	}
+
+	public void setInActiveReason(String inActiveReason) {
+		this.inActiveReason = inActiveReason;
+	}
+
+	public BigDecimal getTopUpLimit() {
+		return topUpLimit;
+	}
+
+	public void setTopUpLimit(BigDecimal topUpLimit) {
+		this.topUpLimit = topUpLimit;
+	}
+
+	public BigDecimal getNetCheckMinimum() {
+		return netCheckMinimum;
+	}
+
+	public void setNetCheckMinimum(BigDecimal netCheckMinimum) {
+		this.netCheckMinimum = netCheckMinimum;
+	}
+
+	public String getPayCycle() {
+		return payCycle;
+	}
+
+	public void setPayCycle(String payCycle) {
+		this.payCycle = payCycle;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
+	}
+
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public String getPayDate() {
+		return payDate;
+	}
+
+	public void setPayDate(String payDate) {
+		this.payDate = payDate;
 	}
 
 	public TreeMap<String, DeductionDto> getPostTaxDeductions() {
