@@ -319,18 +319,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						if ((timecardType.toUpperCase() == "HRC") && !(Helper.getExternalUse())) {
 							timecardType = "HRC";
 						} else if ((timecardType.toUpperCase() == "1DSAG") || (previousTimecardType.toUpperCase() == "1DSAG") ) {
-							timecardType = "1S";
+							//timecardType = "1S";
+							timecardType = "1DSAG";
 						} else {
 							if ((timecardType.toUpperCase() == "7DSAG") || (previousTimecardType.toUpperCase() == "7DSAG")) {
-								timecardType = "7S";
+								//timecardType = "7S";
+								timecardType = "7DSAG";
 							} else {
 								if ((timecardType.toUpperCase() == "CREW") || (previousTimecardType.toUpperCase() == "CREW")) {
-									timecardType = "C";
+									//timecardType = "C";
+									timecardType = "CREW";
 								} else {
 									if((timecardType.toUpperCase() == "VENUE") || (previousTimecardType.toUpperCase() == "VENUE")) {
 										timecardType = "VENUE";
 									} else {
-										timecardType = "C2";
+										//timecardType = "C2";
+										timecardType = "CREW2";
 									}
 								}
 							}
@@ -432,7 +436,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							Helper.showScreen("Timecard", "CrewTimecard", '', 'crewtimecard', me, '');
 						} else if(timecardType == "VENUE") {
 							Helper.showScreen("Timecard", "Venue", '', 'crewtimecard', me, '');
-						} else if(timecardType == "CREW2") {
+						} else if(timecardType == "CREW2" || timecardType == 'C2') {
 							Helper.showScreen("Timecard", "CREW2", '', 'crewtimecard', me, '');
 						} else if(timecardType == "7DSAG" || timecardType == "7S") {
 							Helper.showScreen("Timecard", "7DSAG", '', 'crewtimecard', me, '');
