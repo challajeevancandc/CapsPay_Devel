@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 		if (me.lookupReference('feeTypeCombo').getSelectedRecord()) {
 			formFieldValues.feeType = me.lookupReference('feeTypeCombo').getSelectedRecord().get('feeType');
 		}
-		if (me.currentForm.isValid()) {
+		if (me.currentForm.isValid() && me.isBatchFeeValid()) {
 			// update the record
 			if (formFieldValues.batchFeeId != null && formFieldValues.batchFeeId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -54,6 +54,14 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
+	},
+	isBatchFeeValid : function() {
+		var me = this;
+		if (me.lookupReference('txtRate').getValue() == null) {
+			Helper.showMessage('Error', "You must enter a Rate", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		return true;
 	},
 	getBatchStatus : function() {
 		var me = this;
