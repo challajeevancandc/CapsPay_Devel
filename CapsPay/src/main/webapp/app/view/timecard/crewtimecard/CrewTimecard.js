@@ -944,11 +944,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											{
 												text : 'Work Status',
-												dataIndex : 'workStatus',
+												dataIndex : 'workStatusDescription',
 												reference : 'workStatusColumn',
 												flex : 1,
 												align : 'center',
-												renderer : 'workStatusRenderer',
+												//renderer : 'workStatusRenderer',
 												hideable : false,
 												editor : {
 													xtype : 'combo',
