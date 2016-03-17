@@ -8,7 +8,7 @@ public class FringeDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 
-	private Long timecardFringeId;
+	private Long fringeId;
 	
 	private Long timecardHeaderId;
 	
@@ -34,12 +34,12 @@ public class FringeDto implements Serializable {
 
 	private BigDecimal fringeAmount;
 
-	public Long getTimecardFringeId() {
-		return timecardFringeId;
+	public Long getFringeId() {
+		return fringeId;
 	}
 
-	public void setTimecardFringeId(Long timecardFringeId) {
-		this.timecardFringeId = timecardFringeId;
+	public void setFringeId(Long fringeId) {
+		this.fringeId = fringeId;
 	}
 
 	public Long getTimecardHeaderId() {

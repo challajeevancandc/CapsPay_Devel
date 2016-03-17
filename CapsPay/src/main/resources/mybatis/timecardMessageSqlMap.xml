@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="timecardMessageSqlMap">
+      <update id="deleteTimecardMessage" parameterType = "com.capspay.model.eor.TimecardMessage">
+       	UPDATE Capspay.Tc_Timecard_Msgs
+       	SET    is_deleted = 1
+       	WHERE  (batch_id = #{batchId}
+        	        OR 0 = #{batchId})
+              	AND (timecard_header_id = #{timecardHeaderId}
+                    OR 0 = #{timecardHeaderId})
+              	AND (process_type = #{processType}
+                    OR '*' = #{processType})
+              	AND is_deleted = 0; 				        
+      </update>
+
+</mapper>
