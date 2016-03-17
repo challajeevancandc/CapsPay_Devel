@@ -1,5 +1,5 @@
 $app-name:  dynamic( 'CapsPay' );
-$image-search-path: 'C:/CapsPayWC_2016/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
+$image-search-path: 'C:/CapsPayWC/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
 $theme-name:  dynamic( 'capspay-theme' );
 $include-capspay-application: dynamic(true);;
 $include-capspay-model-combomodel: dynamic(true);;
@@ -704,6 +704,9 @@ $include-capspay-view-mainview-eor-eoremployee-eoremployeemodel: dynamic(true);;
 $include-capspay-view-mainview-eor-eoremployee-eoremployeestatew4: dynamic(true);;
 $include-capspay-view-mainview-eor-eoremployee-eoremployeetrustfund: dynamic(true);;
 $include-capspay-view-mainview-eor-eoremployee-vendorsearchwin: dynamic(true);;
+$include-capspay-view-mainview-eor-eoremployee-vendorsearchwindow: dynamic(true);;
+$include-capspay-view-mainview-eor-eoremployee-vendorsearchwindowcontroller: dynamic(true);;
+$include-capspay-view-mainview-eor-eoremployee-vendorsearchwindowmodel: dynamic(true);;
 $include-capspay-view-mainview-eor-errorwin-errorwin: dynamic(true);;
 $include-capspay-view-mainview-eor-invoicing-invoice: dynamic(true);;
 $include-capspay-view-mainview-eor-invoicing-invoicecontroller: dynamic(true);;
