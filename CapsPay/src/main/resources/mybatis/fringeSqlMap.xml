@@ -104,12 +104,12 @@
      <select id="fetchCurrentPaycardGrossFringeForTimecardHeader" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
        SELECT SUM(g_gross)
        FROM   Capspay.Tc_Timecard_Gross
-       WHERE  timecard_header_id = #{timecardHeaderId:long}
+       WHERE  timecard_header_id = #{timecardHeaderId}
               AND SUBSTRING(pay_type_code, 1, 3) = 'FR-'
               AND is_deleted = 0 
      </select>
      
-     <select id="getContractCalculateFringes" parameterType="java.lang.Long" resultType="java.lang.Boolean">
+     <select id="getContractCalculateFringes" parameterType="java.lang.Long" resultType="java.lang.Integer">
 	   SELECT     con.is_calc_fringes AS contractCalcFringes
        FROM       Capspay.Tc_Timecard_Header tch
        INNER JOIN Capspay.Em_Project_Employee pe ON tch.project_employee_id = pe.project_employee_id
