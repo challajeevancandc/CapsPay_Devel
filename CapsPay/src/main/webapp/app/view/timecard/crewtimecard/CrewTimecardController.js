@@ -1183,7 +1183,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								'batchId' : Helper.getBatchId(),
 								'ssn' : selectedRecord.get('ssn'),
 								'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
-								'timecardHeaderId' : null
+								'timecardHeaderId' : null,
+								'timecardType' : Helper.getTimecardType()
 						};
 						var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
 						storeObject.load(function(records, operation, success) {
@@ -3756,6 +3757,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					validateFields : function() {
 						var me = this;
 						var isValid = true;
+						var errorList = [];
 						if(me.lookupReference('ssnField').getRawValue().length != 9) {
 							Helper.showMessage('Error', 'SSN must be 9 numeric characters', null, Ext.MessageBox.ERROR);
 							return false;
@@ -3907,7 +3909,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								
 							} else {
 								if(record.get('workStatus') == null || record.get('workStatus') == "" ) {
-									Helper.showMessage("Error", "Invalid Work Status on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("Invalid Work Status on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "Invalid Work Status on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									isTimecardDayValid = false;
 									return false;
 								}
@@ -3918,23 +3921,27 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									if(me.lookupReference('rateUnitCombo').getRawValue() != "Week" ) {
 										if(record.get('workZone') != null && record.get('workZone').toUpperCase() == "DISTANT" ) {
 											if(parseFloat(me.lookupReference('negotiateRateField').getValue()) == 0 && parseFloat(me.lookupReference('distantNegotiateRateField').getValue()) == 0 ) {
-												Helper.showMessage("Error", "Distant Rate required, update Project Employee and refresh  "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												errorList.push("Distant Rate required, update Project Employee and refresh  "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+												//Helper.showMessage("Error", "Distant Rate required, update Project Employee and refresh  "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 												isTimecardDayValid = false;
 												return false;
 											}
 											if(me.lookupReference('rateUnitCombo').getRawValue() == "Day" && parseFloat(me.lookupReference('guaranteeHoursField').getValue()) == 0 && parseFloat(me.lookupReference('distantGuaranteeHoursField').getValue()) == 0 ) {
-												Helper.showMessage("Error", "Distant Hours required, update Project Employee and refresh   "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												errorList.push("Distant Hours required, update Project Employee and refresh  "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+												//Helper.showMessage("Error", "Distant Hours required, update Project Employee and refresh   "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 												isTimecardDayValid = false;
 												return false;
 											}
 										} else {
 											if(parseFloat(me.lookupReference('negotiateRateField').getValue()) == 0) {
-												Helper.showMessage("Error", "Studio Rate required, update Project Employee and refresh   "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												errorList.push("Studio Rate required, update Project Employee and refresh  "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+												//Helper.showMessage("Error", "Studio Rate required, update Project Employee and refresh   "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 												isTimecardDayValid = false;
 												return false;
 											}
 											if(me.lookupReference('rateUnitCombo').getRawValue() == "Day" && parseFloat(me.lookupReference('guaranteeHoursField').getValue()) == 0) {
-												Helper.showMessage("Error", "Studio Hours required, update Project Employee and refresh  "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												errorList.push("Studio Hours required, update Project Employee and refresh  "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+												//Helper.showMessage("Error", "Studio Hours required, update Project Employee and refresh  "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 												isTimecardDayValid = false;
 												return false;
 											}
@@ -3942,13 +3949,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									} else {
 										if(record.get('workZone') != null && record.get('workZone').toUpperCase() == "DISTANT" ) {
 											if(parseFloat(me.lookupReference('guaranteeDaysField').getValue()) == 0 && parseFloat(me.lookupReference('distantGuaranteeDaysField').getValue()) == 0) {
-												Helper.showMessage("Error", "Distant Days required, update Project Employee and refresh "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												errorList.push("Distant Days required, update Project Employee and refresh  "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+												//Helper.showMessage("Error", "Distant Days required, update Project Employee and refresh "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 												isTimecardDayValid = false;
 												return false;
 											}
 										} else {
 											if(parseFloat(me.lookupReference('guaranteeDaysField').getValue()) == 0) {
-												Helper.showMessage("Error", "Studio Days required, update Project Employee and refresh "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												errorList.push("Studio Days required, update Project Employee and refresh  "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+												//Helper.showMessage("Error", "Studio Days required, update Project Employee and refresh "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 												isTimecardDayValid = false;
 												return false;
 											}
@@ -3966,7 +3975,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										|| (parseFloat(record.get('travelToArrive')) > 0 && parseFloat(record.get('travelToArrive')) > parseFloat(record.get('timeIn')) )
 										
 								) {
-									Helper.showMessage("Error", "Invalid Travel To Leave/Arrive times on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("Invalid Travel To Leave/Arrive times on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "Invalid Travel To Leave/Arrive times on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									isTimecardDayValid = false;
 									return false;
 								}
@@ -3984,7 +3994,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										|| (parseFloat(record.get('sagMakeUpWardToOut')) > 0 && parseFloat(record.get('sagMakeUpWardToOut')) > parseFloat(record.get('timeIn')) )
 										
 								) {
-									Helper.showMessage("Error", "Invalid Makeup/Wardbrobe In/Out times on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("Invalid Makeup/Wardbrobe In/Out times on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "Invalid Makeup/Wardbrobe In/Out times on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									isTimecardDayValid = false;
 									return false;
 								}
@@ -3992,16 +4003,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							
 							if(me.lookupReference('unionLocalCombo').getRawValue() == "NON") {
 								if(record.get('sickOrVacationHours') > 0 && record.get('sickOrVacation').trim().length <= 0) {
-									Helper.showMessage("Error", "Please fix the type Vacation "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("Please fix the type Vacation "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "Please fix the type Vacation "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									isTimecardDayValid = false;
 									return false;
 								} else {
 									if(record.get('sickOrVacation').trim().length > 0 && record.get('sickOrVacationHours') <= 0) {
-										Helper.showMessage("Error", "Please select valid sick/vacation hours "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("Please enter valid sick/vacation hours "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "Please select valid sick/vacation hours "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										isTimecardDayValid = false;
 										return false;
 									} else if((parseFloat(record.get('sickOrVacationHours')) + (parseFloat(record.get('timeOut')) - parseFloat(record.get('timeIn'))) - ((parseFloat(record.get('meal2TimeIn')) - parseFloat(record.get('meal2TimeOut'))) + (parseFloat(record.get('meal1TimeIn')) - parseFloat(record.get('meal1TimeOut'))))) > 8 ) {
-										Helper.showMessage("Error", "Sum Of hours cannot be greater than 8 if it has sicktime/vacation "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("Sum Of hours cannot be greater than 8 if it has sicktime/vacation "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "Sum Of hours cannot be greater than 8 if it has sicktime/vacation "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										isTimecardDayValid = false;
 										return false;
 									}
@@ -4016,14 +4030,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										|| (parseFloat(record.get('timeIn')) > 0 && parseFloat(record.get('timeIn')) == parseFloat(record.get('timeOut')) )
 										
 								) {
-									Helper.showMessage("Error", "Invalid In/Out times on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("Invalid In/Out times on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "Invalid In/Out times on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									isTimecardDayValid = false;
 									return false;
 								}
 							//}
 								
 								if(parseFloat(record.get('timeSetDismissal')) > parseFloat(record.get('timeOut'))) {
-									Helper.showMessage("Error", "Invalid Set Dismissal on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("Invalid Set Dismissal on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "Invalid Set Dismissal on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									isTimecardDayValid = false;
 									return false;
 								}
@@ -4042,8 +4058,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										) {
 											if(record.get('workStatus').toUpperCase() == "WORK" && record.get('workStatus').toUpperCase() != "SHOOT") {
 												// must have AICP code if status is work ignore 'shoot' because of batch defaults
-												Helper.showMessage("Error", "Enter "+ trackingKeydData.tk1Name
-												+ " value or remove work status on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+												/*Helper.showMessage("Error", "Enter "+ trackingKeydData.tk1Name
+												+ " value or remove work status on day "+ record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);*/
+												errorList.push("Enter "+ trackingKeydData.tk1Name + " value or remove work status on day  "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
 												isTimecardDayValid = false;
 												return false;
 											} else {
@@ -4147,7 +4164,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									// Employee starting work after NDB - Ignore
 								} else {
 									// NDB Mismatched In and Out Times
-									Helper.showMessage("Error", "Invalid NDB Out("+ record.get('ndbTimeOut')+ ")/In("+ record.get('ndbTimeIn')+ ") times on day " + record.get('dayOfWeek')+" " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("Invalid NDB Out("+ record.get('ndbTimeOut')+ ")/In("+ record.get('ndbTimeIn')+ ") times on day"+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "Invalid NDB Out("+ record.get('ndbTimeOut')+ ")/In("+ record.get('ndbTimeIn')+ ") times on day " + record.get('dayOfWeek')+" " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									isTimecardDayValid = false;
 									return false;
 								}
@@ -4159,7 +4177,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									
 									) {
 								// Meal 1 Mismatched In and Out Times
-								Helper.showMessage("Error", "Invalid Meal 1 Out/In times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								errorList.push("Invalid Meal 1 Out/In times on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+								//Helper.showMessage("Error", "Invalid Meal 1 Out/In times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 								isTimecardDayValid = false;
 								return false;
 							} else {
@@ -4169,7 +4188,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									|| (record.get('travelFromLeave').length > 0 && parseFloat(record.get('travelFromLeave')) > parseFloat(record.get('meal1TimeOut')))
 									) {
 										// Meal 1 Mismatched In and Out Times
-										Helper.showMessage("Error", "Invalid Meal 1 Out/In times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("Invalid Meal 1 Out/In times on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "Invalid Meal 1 Out/In times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										isTimecardDayValid = false;
 										return false;
 									}
@@ -4184,7 +4204,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									
 									) {
 								// Meal 2 Mismatched In and Out Times
-								Helper.showMessage("Error", "Invalid Meal 2 Out/In times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								errorList.push("Invalid Meal 2 Out/In times on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+								//Helper.showMessage("Error", "Invalid Meal 2 Out/In times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 								isTimecardDayValid = false;
 								return false;
 							}
@@ -4196,7 +4217,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									
 									) {
 								// Meal 2 Mismatched In and Out Times
-								Helper.showMessage("Error", "Invalid Out time on day" + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								errorList.push("Invalid Out time on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+								//Helper.showMessage("Error", "Invalid Out time on day" + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 								isTimecardDayValid = false;
 								return false;
 							}
@@ -4205,7 +4227,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									||(parseFloat(record.get('meal1TimeOut')) > parseFloat(record.get('meal2TimeOut')) && parseFloat(record.get('meal2TimeOut')) > 0)
 									) {
 								// Meals out of order
-								Helper.showMessage("Error", "Meals are out of order on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								errorList.push("Meals are out of order on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+								//Helper.showMessage("Error", "Meals are out of order on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 								isTimecardDayValid = false;
 								return false;
 							}
@@ -4218,7 +4241,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								|| (parseFloat(record.get('sagMakeUpWardFromOut')) > 0 && parseFloat(record.get('sagMakeUpWardFromOut')) <= parseFloat(record.get('timeOut')))
 								) {
 									// Mismatched In and Out Times
-									Helper.showMessage("Error", "Invalid Makeup/Wardbrobe From In/Out times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("Invalid Makeup/Wardbrobe From In/Out times on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "Invalid Makeup/Wardbrobe From In/Out times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									isTimecardDayValid = false;
 									return false;
 								}
@@ -4232,7 +4256,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								|| (parseFloat(record.get('travelFromArrive')) > 0 && parseFloat(record.get('travelFromArrive')) <= parseFloat(record.get('sagMakeUpWardFromOut')))
 								) {
 									// Mismatched In and Out Times
-									Helper.showMessage("Error", "Invalid Travel From Leave/Arrive times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("Invalid Travel From Leave/Arrive times on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "Invalid Travel From Leave/Arrive times on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									isTimecardDayValid = false;
 									return false;
 								}
@@ -4241,7 +4266,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									&& 	parseFloat(record.get('timeSetDismissal')) > 0
 								) {
 									// Travel Time and Set Dismissal cannot be mixed
-									Helper.showMessage("Error", "You cannot enter a 'Set Dismissal' time on the same work day as 'Paid Travel Hours' on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("You cannot enter a 'Set Dismissal' time on the same work day as 'Paid Travel Hours' on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "You cannot enter a 'Set Dismissal' time on the same work day as 'Paid Travel Hours' on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									isTimecardDayValid = false;
 									return false;
 								}
@@ -4250,12 +4276,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							if(Helper.getClientType() == "COMMERCIAL") {
 								if(record.get('isWalkingMeal2') == 1 || record.get('isWalkingMeal2') == true ) {
 									if(parseFloat(record.get('meal1TimeIn')) == 0) {
-										Helper.showMessage("Error", "Meal 1 must be entered for Walking Meals on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("Meal 1 must be entered for Walking Meals on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "Meal 1 must be entered for Walking Meals on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										isTimecardDayValid = false;
 										return false;
 									}
 									if(parseFloat(record.get('meal2TimeIn')) > 0) {
-										Helper.showMessage("Error", "Meal 2 must not be entered for Walking Meals on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("Meal 2 must not be entered for Walking Meals on day "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "Meal 2 must not be entered for Walking Meals on day " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										isTimecardDayValid = false;
 										return false;
 									}
@@ -4282,10 +4310,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									} else {
 										isTimecardDayValid = false;
 										if(Helper.getClientType() == "COMMERCIAL") {
-											Helper.showMessage("Error", "You must specify Guaranteed Daily Hours for Work Days without punch times  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+											errorList.push("You must specify Guaranteed Daily Hours for Work Days without punch times "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+											//Helper.showMessage("Error", "You must specify Guaranteed Daily Hours for Work Days without punch times  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 											return false;
 										} else {
-											Helper.showMessage("Error", "You must enter in/out times for  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+											errorList.push("You must enter in/out times for "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+											//Helper.showMessage("Error", "You must enter in/out times for  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 											return false;
 										}
 									}
@@ -4317,30 +4347,35 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									|| parseFloat(record.get('timeSetDismissal')) != 0
 								) {
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "You must not enter times when a Half Day is specified  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("You must not enter times when a Half Day is specified "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "You must not enter times when a Half Day is specified  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								}
 								
 								if(Helper.getClientType() == "COMMERCIAL") {
 									if(record.get('workStatus').toUpperCase() != "IDLE" && record.get('workStatus').toUpperCase() != "TRVD" && record.get('workStatus').toUpperCase() != "CANC" ) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", "Half day permitted on travel, Idle and Cancelled days only - " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("Half day permitted on travel, Idle and Cancelled days only - "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "Half day permitted on travel, Idle and Cancelled days only - " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 									if(parseFloat(me.lookupReference('guaranteeHoursField').getValue()) == 0 || parseFloat(me.lookupReference('guaranteeHoursField').getValue()) > 24) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", "Guaranteed Hours of 24 or less must be specified for a Half Day Work " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("Guaranteed Hours of 24 or less must be specified for a Half Day Work "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "Guaranteed Hours of 24 or less must be specified for a Half Day Work " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 								} else {
 									if(record.get('workStatus').toUpperCase() != "WORK" && record.get('workStatus').toUpperCase() != "TRVD" && record.get('workStatus').toUpperCase() != "CANC" ) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", "You can only have a Work or Travel or Cancel Status when a Half Day is specified " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("You can only have a Work or Travel or Cancel Status when a Half Day is specified "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "You can only have a Work or Travel or Cancel Status when a Half Day is specified " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 									if(record.get('workStatus').toUpperCase() != "WORK" && (parseFloat(me.lookupReference('guaranteeHoursField').getValue()) == 0 || parseFloat(me.lookupReference('guaranteeHoursField').getValue()) > 24)) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", "Guaranteed Hours of 24 or less must be specified for a Half Day Work " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("Guaranteed Hours of 24 or less must be specified for a Half Day Work "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "Guaranteed Hours of 24 or less must be specified for a Half Day Work " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 								}
@@ -4355,68 +4390,79 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										if(trackingKeydData.tk1Allow == 1 
 										&& trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').length >= 0 || parseInt(record.get('tk1Value')) <= 0)) {
 											isTimecardDayValid = false;
-											Helper.showMessage("Error", "Numeric "+ trackingKeydData.tk1Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+											errorList.push("Numeric "+ trackingKeydData.tk1Name + " is required on "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+											//Helper.showMessage("Error", "Numeric "+ trackingKeydData.tk1Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 											return false;
 										}
 									} else {
 										if(trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').length >= 0 )) {
 											isTimecardDayValid = false;
-											Helper.showMessage("Error", trackingKeydData.tk1Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+											errorList.push(trackingKeydData.tk1Name + " is required on "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+											//Helper.showMessage("Error", trackingKeydData.tk1Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 											return false;
 										}
 									}
 									
 									if(trackingKeydData.tk2Allow == 1 && trackingKeydData.tk2Req == 1 && (record.get('tk2Value') == null || record.get('tk2Value').length >= 0 )) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", trackingKeydData.tk2Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push(trackingKeydData.tk2Name + " is required on "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", trackingKeydData.tk2Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 									
 									if(trackingKeydData.tk3Allow == 1 && trackingKeydData.tk3Req == 1 && (record.get('tk3Value') == null || record.get('tk3Value').length >= 0 )) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", trackingKeydData.tk3Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push(trackingKeydData.tk3Name + " is required on "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", trackingKeydData.tk3Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 									
 									if(trackingKeydData.tk4Allow == 1 && trackingKeydData.tk4Req == 1 && (record.get('tk4Value') == null || record.get('tk4Value').length >= 0 )) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", trackingKeydData.tk4Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push(trackingKeydData.tk4Name + " is required on "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", trackingKeydData.tk4Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 									
 									if(trackingKeydData.tk5Allow == 1 && trackingKeydData.tk5Req == 1 && (record.get('tk5Value') == null || record.get('tk5Value').length >= 0 )) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", trackingKeydData.tk5Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push(trackingKeydData.tk5Name + " is required on "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", trackingKeydData.tk5Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 									
 									if(trackingKeydData.tk6Allow == 1 && trackingKeydData.tk6Req == 1 && (record.get('tk6Value') == null || record.get('tk6Value').length >= 0 )) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", trackingKeydData.tk6Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push(trackingKeydData.tk6Name + " is required on "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", trackingKeydData.tk6Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 									
 									if(trackingKeydData.tk7Allow == 1 && trackingKeydData.tk7Req == 1 && (record.get('tk7Value') == null || record.get('tk7Value').length >= 0 )) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", trackingKeydData.tk7Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push(trackingKeydData.tk7Name + " is required on "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", trackingKeydData.tk7Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 									
 									if(trackingKeydData.tk8Allow == 1 && trackingKeydData.tk8Req == 1 && (record.get('tk8Value') == null || record.get('tk8Value').length >= 0 )) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", trackingKeydData.tk8Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push(trackingKeydData.tk8Name + " is required on "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", trackingKeydData.tk8Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 									
 									if(trackingKeydData.tk9Allow == 1 && trackingKeydData.tk9Req == 1 && (record.get('tk9Value') == null || record.get('tk9Value').length >= 0 )) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", trackingKeydData.tk9Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push(trackingKeydData.tk9Name + " is required on "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", trackingKeydData.tk9Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 									
 									if(trackingKeydData.tk10Allow == 1 && trackingKeydData.tk10Req == 1 && (record.get('tk10Value') == null || record.get('tk10Value').length >= 0 )) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", trackingKeydData.tk10Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push(trackingKeydData.tk10Name + " is required on "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", trackingKeydData.tk10Name + " is required on " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 								}
@@ -4441,7 +4487,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										|| parseFloat(record.get('ndbTimeOut')) != 0
 									) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", "You must not enter any times on Travel days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("You must not enter any times on Travel days "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "You must not enter any times on Travel days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 								} else if(parseFloat(record.get('travelToLeave')) != 0
@@ -4460,7 +4507,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										|| parseFloat(record.get('ndbTimeOut')) != 0) {
 									
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "You must not enter any times on Travel days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("You must not enter any times on Travel days "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "You must not enter any times on Travel days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								}
 							}
@@ -4483,7 +4531,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										|| parseFloat(record.get('ndbTimeOut')) != 0
 									) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", "You must not enter any times on Cancel days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("You must not enter any times on Cancel days "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "You must not enter any times on Cancel days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 							}
@@ -4505,7 +4554,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										|| parseFloat(record.get('ndbTimeOut')) != 0
 									) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", "You must not enter Meals, etc. on Idle days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("You must not enter Meals, etc. on Idle days "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "You must not enter Meals, etc. on Idle days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 							}
@@ -4532,7 +4582,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								)	
 								) {
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "You can only enter Travel on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("You can only enter Travel on worked days "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "You can only enter Travel on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								}
 							}
@@ -4559,7 +4610,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								)	
 								) {
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "You can only enter Hotel to Set Time on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("You can only enter Hotel to Set Time on worked days "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "You can only enter Hotel to Set Time on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								}
 							}
@@ -4586,7 +4638,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								)	
 								) {
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "You can only enter Hotel to Set Time on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("You can only enter Hotel to Set Time on worked days "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "You can only enter Hotel to Set Time on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								}
 							}
@@ -4613,7 +4666,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								)	
 								) {
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "You can only enter Set to Hotel Time on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("You can only enter Set to Hotel Time on worked days "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "You can only enter Set to Hotel Time on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								}
 							}
@@ -4640,7 +4694,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								)	
 								) {
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "You can only enter Set Dismissal on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("You can only enter Set Dismissal on worked days "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "You can only enter Set Dismissal on worked days " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								}
 							}
@@ -4648,37 +4703,43 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							if((parseFloat(record.get('unPaidTravelHoursTo')) != 0 || parseFloat(record.get('unPaidTravelHoursFrom')) != 0) && (record.get('workZone').toUpperCase() == "" || record.get('workZone').toUpperCase() != "DISTANT")) { 
 								if(parseFloat(record.get('unPaidTravelHoursTo')) != 0) {
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "Work Zone must equal 'Distant' to use 'Unpaid Travel' field(s) " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("Work Zone must equal 'Distant' to use 'Unpaid Travel' field(s)  "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "Work Zone must equal 'Distant' to use 'Unpaid Travel' field(s) " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								} else {
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "Work Zone must equal 'Distant' to use 'Unpaid Travel' field(s)  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("Work Zone must equal 'Distant' to use 'Unpaid Travel' field(s) "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "Work Zone must equal 'Distant' to use 'Unpaid Travel' field(s)  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								}
 							}
 							
 							if((parseFloat(record.get('unPaidTravelHoursTo')) != 0 || parseFloat(record.get('unPaidTravelHoursFrom')) != 0) && (parseFloat(record.get('travelHours')) != 0)) { 
 								isTimecardDayValid = false;
-								Helper.showMessage("Error", "You cannot enter 'Drive Time' on the same work date as 'Unpaid Travel'. Please remove one " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								errorList.push("You cannot enter 'Drive Time' on the same work date as 'Unpaid Travel'. Please remove one "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+								//Helper.showMessage("Error", "You cannot enter 'Drive Time' on the same work date as 'Unpaid Travel'. Please remove one " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 								return false;
 							}
 							
 							if(parseFloat(record.get('unPaidTravelHoursFrom')) != 0 && (parseFloat(record.get('timeSetDismissal')) != 0)) { 
 								isTimecardDayValid = false;
-								Helper.showMessage("Error", "You cannot enter a 'Set Dismissal' time on the same work date as 'Unpaid Travel' at the end of the day. Please remove one  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								errorList.push("You cannot enter a 'Set Dismissal' time on the same work date as 'Unpaid Travel' at the end of the day. Please remove one  "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+								//Helper.showMessage("Error", "You cannot enter a 'Set Dismissal' time on the same work date as 'Unpaid Travel' at the end of the day. Please remove one  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 								return false;
 							}
 							
 							if((parseFloat(record.get('travelToLeave')) != 0 || parseFloat(record.get('travelToArrive')) != 0 || parseFloat(record.get('travelFromArrive')) != 0 || parseFloat(record.get('travelFromLeave')) != 0) && parseFloat(record.get('timeSetDismissal')) != 0) { 
 								isTimecardDayValid = false;
-								Helper.showMessage("Error", "You cannot enter a 'Set Dismissal' time on the same work date as 'Paid Travel Hours' " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+								errorList.push("You cannot enter a 'Set Dismissal' time on the same work date as 'Paid Travel Hours'  "+ record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+								//Helper.showMessage("Error", "You cannot enter a 'Set Dismissal' time on the same work date as 'Paid Travel Hours' " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 								return false;
 							}
 							
 							if(record.get('workStatus').toUpperCase() == "HOL" || record.get('workStatus').toUpperCase() == "HOLNOPAY" || record.get('workStatus').toUpperCase() == "HOLPAY") {
 								if(record.get('isHoliday') == 0 || record.get('isHoliday') == false) {
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "You can only use Work Status " + record.get('workStatus').toUpperCase() + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("You can only use Work Status " + record.get('workStatus').toUpperCase() + record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "You can only use Work Status " + record.get('workStatus').toUpperCase() + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								}
 								
@@ -4698,7 +4759,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										|| parseFloat(record.get('ndbTimeOut')) != 0
 									) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", "You must not enter Meals, etc. on HOLPAY days  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("You must not enter Meals, etc. on HOLPAY days  " + record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "You must not enter Meals, etc. on HOLPAY days  " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 								
@@ -4707,7 +4769,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							if(Helper.getClientType() == 'COMMERCIAL') {
 								if(me.lookupReference('payPremiumOTCheckBox').getValue() == 1 && parseFloat(record.get('scaleOtRate')) > 0) {
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "You cannot specify both Premium Pay and Scale OT Rate, either uncheck the Premium OT option or clear the Scale OT Rate " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("You cannot specify both Premium Pay and Scale OT Rate, either uncheck the Premium OT option or clear the Scale OT Rate " + record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "You cannot specify both Premium Pay and Scale OT Rate, either uncheck the Premium OT option or clear the Scale OT Rate " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								}
 							}
@@ -4716,7 +4779,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								var jobTitle = me.lookupReference('jobTitleCombo').getRawValue();
 								if(jobTitle == record.get('jobTitle') && (parseFloat(record.get('job100')) > 0 || parseFloat(record.get('job150')) > 0 || parseFloat(record.get('job200')) > 0  )) {
 									isTimecardDayValid = false;
-									Helper.showMessage("Error", "You can only specify Job hours when a different Job Title is selected " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+									errorList.push("You can only specify Job hours when a different Job Title is selected " + record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+									//Helper.showMessage("Error", "You can only specify Job hours when a different Job Title is selected " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 									return false;
 								}
 								if(parseFloat(record.get('job100')) > 0 || parseFloat(record.get('job150')) > 0 || parseFloat(record.get('job200')) > 0 ) {
@@ -4725,7 +4789,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											
 									) {
 										isTimecardDayValid = false;
-										Helper.showMessage("Error", "You cannot mix Split Days with Base Maintenance or Truck Loading " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
+										errorList.push("You cannot mix Split Days with Base Maintenance or Truck Loading " + record.get('gridDayOfWeek') + " " + record.get('gridDate'));
+										//Helper.showMessage("Error", "You cannot mix Split Days with Base Maintenance or Truck Loading " + record.get('dayOfWeek') + " " + record.get('gridDate'), null, Ext.MessageBox.ERROR);
 										return false;
 									}
 								}
