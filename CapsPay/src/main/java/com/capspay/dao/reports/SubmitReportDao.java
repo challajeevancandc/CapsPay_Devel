@@ -30,4 +30,6 @@ public interface SubmitReportDao {
 	ReportAudit getAuditRowById(int auditReportId);
 
 	void removeAuditRowById(Map<String, String> deleteParams);
+	
+	Integer getReportAuditIdByFuzzyName(String fuzzyName);
 }

@@ -183,9 +183,55 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						me.processInvoiceGrp(btn);
 					},
 					onRegenerateReportBtnClick : function(btn) {
-//						var me = this;
-//						me.processInvoiceGrp(btn);
+						var me = this;
+						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+						var paramsObject = {
+				 		   		invoiceGroupId : selectedRecord.invoiceGroupId,
+				 		   		projectId : selectedRecord.projectId,
+				 		   	    isCheckReissue : selectedRecord.isCheckReissue,
+				 		   		userId : Helper.getLoginUserId()
+				        };
+						
+						me.sendAjaxRequest('submitReportController/generateReports', paramsObject);
+						
+						me.processInvoiceGrp(btn);
 					},
+					
+					sendAjaxRequest : function(serviceUrl, paramsObject){
+						Ext.Ajax.setTimeout(120000);
+						Ext.Ajax.request({
+							url : serviceUrl,
+							timeout: 120000, //120 seconds
+							method : 'POST',
+							jsonData : paramsObject,
+							//jsonData : formValues,
+							success : function(response) {
+								try {
+									var result = Ext.decode(response.responseText);
+									/*if (result.reportAuditId) {
+										var param = {
+												auditReportId : result.reportAuditId,
+												userId : Helper.getLoginUserId()
+										};
+										me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
+									}*/
+								} catch (ex) {
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+								}
+							},
+							failure : function(response) {
+								if (response.responseText) {
+									Ext.Msg.alert('Error', response.responseText);
+								} else {
+									Ext.Msg.alert('Whoops', 'Something wrong happened!');
+								}
+							}
+						});
+					},
+					
 					processInvoiceGrp : function(btn) {
 						var me = this;
 						var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
@@ -195,6 +241,92 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					},
 					onDisplayReportBtnClick : function(btn) {
 						// write code here to display report
+						var me = this;
+						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+						var paramsObject = {
+				 		   		invoiceGroupId : selectedRecord.invoiceGroupId
+				        };
+						
+						me.sendAjaxRequestForReportAuditId('submitReportController/getReportAuditIdByFuzzyName', paramsObject);
+					},
+					sendAjaxRequestForReportAuditId : function(serviceUrl, paramsObject){
+						var me = this;
+						Ext.Ajax.setTimeout(120000);
+						Ext.Ajax.request({
+							url : serviceUrl,
+							timeout: 120000, //120 seconds
+							method : 'GET',
+							params : paramsObject,
+							//jsonData : formValues,
+							success : function(response) {
+								try {
+									var result = response.responseText;
+									if (result) {
+										var param = {
+												auditReportId : result,
+												userId : Helper.getLoginUserId()
+										};
+										me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
+									}
+								} catch (ex) {
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+								}
+							},
+							failure : function(response) {
+								if (response.responseText) {
+									Ext.Msg.alert('Error', response.responseText);
+								} else {
+									Ext.Msg.alert('Whoops', 'Something wrong happened!');
+								}
+							}
+						});
+					},
+					PostToTarget : function (data, target, url) {
+					    /// <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
+					    /// <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
+					    /// <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
+					    //Reuse the Form also
+					    try {
+					        var pForm = $('#formPost');
+					        pForm.remove();
+					        pForm = $('<Form />').attr('id', 'formPost');
+					        $('body').append(pForm);
+
+					        pForm.attr('action', url).attr('method', 'GET').attr('target', target);
+					        if (data.batches) pForm.batches = JSON.stringify(data.batches);
+					        for (var key in data) {
+					            var hdnVar = $('<input />').attr('name', key).attr('value', data[key]).attr('type', 'hidden');
+					            pForm.append(hdnVar);
+
+					        }
+
+					        setTimeout(function () { pForm[0].submit(); }, 100);
+					    } catch (err) {
+					        console.log(err);
+					    }
+					},
+					
+					sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
+						var me = this;
+						window.open(serviceUrl+"?auditReportId="+paramsObject.auditReportId+"&userId="+paramsObject.userId,"_blank");
+						return;
+						var win = Ext.create('Ext.window.Window', {
+			                title: 'Reports',
+			                items: [{
+			                    xtype: 'panel',
+			                    layout: 'fit',
+			                    id: 'reportPanel',
+			                    height: '100%',
+			                    width: '100%',
+			                    html: '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'			                   
+			                }]
+			            });
+			            win.show();
+			            me.PostToTarget(paramsObject, "pdfiframe", serviceUrl); 
+						return;
 					},
 					onFinalizeBtnClick : function(btn) {
 						var me = this;

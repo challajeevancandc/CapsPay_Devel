@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -141,9 +142,9 @@ public class SubmitReportController extends ErrorHandlingController {
 		return new FileSystemResource(report);
 	}
 	
-	@RequestMapping(value = "/submitReportController/generateReports", method = RequestMethod.GET)
+	@RequestMapping(value = "/submitReportController/generateReports", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit) throws Exception {
+	public PreInvoiceAuditDto generateReports(@RequestBody PreInvoiceAuditDto preInvoiceAudit) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		/*PreInvoiceAuditDto preInvoiceAuditTemp = new PreInvoiceAuditDto();
 		preInvoiceAuditTemp.setInvoiceGroupId(200690L);
@@ -156,6 +157,14 @@ public class SubmitReportController extends ErrorHandlingController {
 		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit);
 		return preInvoiceAudit;
 	}
+	
+	@RequestMapping(value = "/submitReportController/getReportAuditIdByFuzzyName", method = RequestMethod.GET)
+	@ResponseBody
+	public Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId) throws Exception {
+		logger.info("SubmitReportController -> getPreInvoiceReport");
+		return submitReportService.getReportAuditIdByFuzzyName(invoiceGroupId);
+	}
+	
 
 	public void setSubmitReportService(SubmitReportService submitReportService) {
 		this.submitReportService = submitReportService;

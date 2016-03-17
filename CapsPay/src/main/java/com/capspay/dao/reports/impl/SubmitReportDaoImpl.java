@@ -247,5 +247,11 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		}
 
 	}
+	@Override
+	public Integer getReportAuditIdByFuzzyName(String fuzzyName){
+		logger.info("SubmitReportDaoImpl -> getReportAuditIdByFuzzyName");
+		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getAuditRowByFuzzyName", fuzzyName);
+
+	}
 
 }

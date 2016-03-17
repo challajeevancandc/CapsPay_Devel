@@ -648,7 +648,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						//Helper.sendAjaxRequest(me, 'submitReportController/displayReport', me.prepareRequestObject(), me.lookupReference('formSubmitReport'), null, false, '', false);
 						// write code after submit button click
 							me.sendAjaxRequest('submitReportController/submitReport', params);
-						alert('submit report button click');
 					},
 					sendAjaxRequest : function(serviceUrl, paramsObject) {
 						var me = this;
