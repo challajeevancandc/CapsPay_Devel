@@ -34,6 +34,12 @@ public class FringeServiceImpl implements FringeService {
 			throw e;
 		}
 	}
+	
+	@Override
+	public boolean calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals) {
+		FringeCalculator fringeCalculator = new FringeCalculator();
+		return fringeCalculator.calculateTimeCardFringes(timecardHeaderId, userId, calculateEmployeeFringes, calculateAccruals);
+	}
 
 	public void setFringeDao(FringeDao fringeDao) {
 		this.fringeDao = fringeDao;

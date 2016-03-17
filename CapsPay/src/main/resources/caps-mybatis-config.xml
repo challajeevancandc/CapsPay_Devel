@@ -99,6 +99,7 @@
 		<mapper resource="mybatis/clientSalesPersonSqlMap.xml"/>
 		<mapper resource="mybatis/clientBillingSuiSqlMap.xml"/>
 		<mapper resource="mybatis/timeCardTypeSqlMap.xml"/>
+		<mapper resource="mybatis/timecardMessageSqlMap.xml"/>
 		<mapper resource="mybatis/benefitGroupSqlMap.xml"/>
 		<mapper resource="mybatis/eorStatusSqlMap.xml"/>
 		<mapper resource="mybatis/changeOfDaySqlMap.xml"/>		
