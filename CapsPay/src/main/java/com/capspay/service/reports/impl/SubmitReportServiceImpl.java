@@ -54,6 +54,7 @@ import com.capspay.model.reports.ReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.InvoiceGroupStatusEnum;
+import com.capspay.utils.ReportCollatedNameType;
 import com.capspay.utils.reports.AuditReportUtil;
 import com.capspay.utils.reports.ReportEvent;
 import com.capspay.utils.reports.ReportUtil;
@@ -1059,6 +1060,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			preInvoiceAudit.setErrorMessage("ERROR: Invoice group " + invoiceGroupId + " is " + invoiceGroupStatus + " and cannot be re-run.");
 			preInvoiceAudit.setInvoiceGroupStatus(invoiceGroupStatus);
 		} else {
+			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Running.name());
 			if (projectId != null) {
 				reportGroupId = invoiceDao.getReportGroupByProjectId(projectId);
 				if (reportGroupId == null) {
@@ -1367,7 +1369,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						collatedAuditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
 						collatedAuditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
 						collatedAuditRow.setRemoveDatetime(null);
-						submitReportDao.insertReportAuditRow(collatedAuditRow);
+						collatedAuditRow = submitReportDao.insertReportAuditRow(collatedAuditRow);
+						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
+						preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
 
 						if (logger.isDebugEnabled()) {
 							logger.debug("******************* BWReportAutomatedService.buildReportGroupProject EVENTS");
@@ -1581,4 +1585,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return longValue;
 	}
 
+	public Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId){
+		logger.info("SubmitReportServiceImpl -> getSubmitReportParams");
+		String reportName =  ReportCollatedNameType.EDIT.name()+"_"+invoiceGroupId;
+		String fuzzyName = "%"+reportName;
+		return submitReportDao.getReportAuditIdByFuzzyName(fuzzyName);
+		
+	}
 }

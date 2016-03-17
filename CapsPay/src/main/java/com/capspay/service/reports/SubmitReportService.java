@@ -24,4 +24,6 @@ public interface SubmitReportService {
 	File displayReport(int auditReportId, int userId, HttpServletResponse response);
 
 	PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit);
+	
+	Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId);
 }

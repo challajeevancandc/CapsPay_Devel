@@ -50,6 +50,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer isExecutivePay;
 	private String batchType;
 	private String status;
+	private Integer reportAuditId;
 	
 	private String errorMessage;
 	
@@ -375,4 +376,12 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.exportDirectory = exportDirectory;
 	}
 
+	public Integer getReportAuditId() {
+		return reportAuditId;
+	}
+
+	public void setReportAuditId(Integer reportAuditId) {
+		this.reportAuditId = reportAuditId;
+	}
+	
 }

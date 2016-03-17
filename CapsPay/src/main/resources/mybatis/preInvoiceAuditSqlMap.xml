@@ -60,4 +60,14 @@
 		ORDER BY t1.updated_on DESC;
 		 
 	</select>
+	
+	<select id ="getAuditRowByFuzzyName" parameterType = "java.lang.String" resultType = "java.lang.Integer">
+	   SELECT   Report_Audit_Id AS reportAuditId
+	   FROM     CapsPay.Rp_report_audit WITH ( NOLOCK )
+	   WHERE    Report_Name_Id LIKE #{value}
+	            AND Remove_datetime IS NULL
+	   ORDER BY Report_complete_datetime DESC
+	            OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
+		 
+	</select>
 </mapper>
