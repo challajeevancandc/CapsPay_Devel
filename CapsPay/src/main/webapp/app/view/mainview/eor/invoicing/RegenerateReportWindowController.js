@@ -16,24 +16,28 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		var me = this;
 		var currentForm = me.lookupReference('regenerateReportWindowForm').getValues();
 		var selectedRecord  = me.parentViewController.lookupReference('invoiceGroupListGrid');
+
+		
+//		var invioceDataDtoList = [];
+		currentForm.updateUser = Helper.getLoginUserId();
+		/*for (var i=0;i<selectedRecord.getSelection().length; i++) {
+			var invoiceGroupId = selectedRecord.getSelection()[i].get('invoiceGroupId');
+			currentForm.invoiceGroupId = invoiceGroupId;
+//			invioceDataDtoList.push(invoiceGroupId);			
+		}*/
+//		currentForm.invioceDataDtoList = invioceDataDtoList;
 		var paramsObject = {
- 		   		reportGroupId : currentForm.reportGroupId,
- 		   		//invoiceGroupId : selectedRecord.getSelection()[i].get('invoiceGroupId'),
- 		   		userId : Helper.getLoginUserId()
-        };
-		
-		
-		var invioceDataDtoList = [];
-		for (var i=0;i<selectedRecord.getSelection().length; i++) {
-			currentForm.invoiceGroupId = selectedRecord.getSelection()[i].get('invoiceGroupId');
-			currentForm.updateUser = Helper.getLoginUserId();
-			invioceDataDtoList.push(currentForm);			
-		}
+	   		reportGroupId : currentForm.reportGroupId,
+	   		invoiceGroupId : selectedRecord.getSelection()[0].get('invoiceGroupId'),
+	   		projectId : selectedRecord.getSelection()[0].get('projectId'),
+	   		isCheckReissue : selectedRecord.getSelection()[0].get('isCheckReissue'),
+	   		userId : Helper.getLoginUserId()
+		};
 		
 		me.getView().destroy();
 		
 		// write Ajay request 
-		me.sendAjaxRequest('invoiceController/reGenerateReports', invioceDataDtoList);
+		me.sendAjaxRequest('submitReportController/generateReports', paramsObject);
 		
 		var selectedId = "";
 		for (var i=0;i<selectedRecord.getSelection().length; i++) {
@@ -52,13 +56,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		});
 		
 	},
-	sendAjaxRequest : function(serviceUrl, invioceDataDtoList){
+	sendAjaxRequest : function(serviceUrl, paramsObject){
 		Ext.Ajax.setTimeout(120000);
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout: 120000, //120 seconds
 			method : 'POST',
-			jsonData : invioceDataDtoList,
+			jsonData : paramsObject,
 			//jsonData : formValues,
 			success : function(response) {
 				try {
