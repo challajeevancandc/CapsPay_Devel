@@ -178,10 +178,15 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						}
 					},
 					{
+						xtype : 'tbspacer',
+						height : 30
+					},
+					{
 						xtype : 'radiogroup',
 						//anchor : '35%',
 						fieldLabel : 'None',
 						labelStyle : 'visibility : hidden;',
+						labelWidth : 95,
 						// Arrange radio buttons into 3 columns, distributed
 						// vertically
 						//columns : 3,
@@ -223,7 +228,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		    		            	layout : 'column',
 		    		            	items : [{
 		    		            		columnWidth :1.0,
-		    		            		maxWidth : 300,
+		    		            		maxWidth : 320,
 		    		            		xtype : 'fieldcontainer',
 		    							//margin:'0 0 0 20',
 		    							layout : 'vbox',
@@ -380,7 +385,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						//anchor : '35%',
 						fieldLabel : 'End of Week',
 						labelSeparator : '',
-						labelWidth : 120,
+						labelWidth : 115,
 						layout : 'hbox',
 						items : [ {
 							boxLabel : 'Sunday',

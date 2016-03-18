@@ -145,6 +145,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						}
 		    		},
 		    		{
+		    			xtype : 'tbspacer',
+		    			height : 7
+		    		},
+		    		{
 						xtype : 'radiogroup',
 						width : '100%',
 						fieldLabel : '',
@@ -206,7 +210,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		    		            	layout : 'column',
 		    		            	items : [{
 		    		            		columnWidth :1.0,
-		    		            		maxWidth : 300,
+		    		            		maxWidth : 320,
 		    		            		xtype : 'fieldcontainer',
 		    							//margin:'0 0 0 20',
 		    							layout : 'vbox',
@@ -313,6 +317,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 						xtype : 'radiogroup',
 						defaultType : 'radiofield',
 						cls : 'empCheckRadio',
+						margin : '0 0 0 -3',
 						//width:'60%',
 						defaults : {
 							maxWidth:40,
@@ -326,6 +331,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							fieldLabel : 'Tax Year',
 							/*width : '35%',*/
 							maxWidth : 200,
+							labelWidth : 120,
 							valueField : 'yearId',
 							displayField : 'yearValue',
 							queryMode : 'local',
