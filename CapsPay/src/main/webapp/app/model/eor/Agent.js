@@ -13,17 +13,6 @@ Ext.define('CapsPay.model.eor.Agent', {
 				type : 'int'
 			},
 			{
-				name : 'isActive',
-				type : 'int'
-			},
-			{
-				name : 'createDatetime',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
-				}
-			},
-			{
 				name : 'agentNumber',
 				type : 'string'
 			},
@@ -36,7 +25,15 @@ Ext.define('CapsPay.model.eor.Agent', {
 				type : 'string'
 			},
 			{
+				name : 'address2',
+				type : 'string'
+			},
+			{
 				name : 'city',
+				type : 'string'
+			},
+			{
+				name : 'state',
 				type : 'string'
 			},
 			{
@@ -64,16 +61,30 @@ Ext.define('CapsPay.model.eor.Agent', {
 				type : 'string'
 			},
 			{
+				name : 'isActive',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+				}
+			},{
+				name : 'createDatetime',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount',
 				type : 'int'
 			}, {
 				name : 'updateUser',
-				type : 'string'
+				type : 'int'
 			} ]
 });
