@@ -1062,7 +1062,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		} else {
 			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Running.name());
 			if (projectId != null) {
+				if(preInvoiceAudit.getReportGroupId() == null) {
 				reportGroupId = invoiceDao.getReportGroupByProjectId(projectId);
+				}
+				else{
+					reportGroupId = new Long(preInvoiceAudit.getReportGroupId());
+				}
 				if (reportGroupId == null) {
 					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
 				} else {
