@@ -4,7 +4,7 @@
 
 <mapper namespace="htgCalculationSqlMap">
 
-	<select id="getPreviousTimecardGross" parameterType="java.util.Map" resultType="java.lang.BigDecimal">
+	<select id="getPreviousTimecardGross" parameterType="java.util.Map" resultType="java.lang.Double">
 		SELECT          COALESCE(SUM(tcg.g_gross), 0) AS prevGross
 		FROM            Capspay.tc_TimeCard_Header tch
 		INNER JOIN      Capspay.em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
@@ -28,7 +28,7 @@
 				
 	</select>
 	
-	<select id="getPreviousTimecardDayDetails" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgPreviousTcDayDetails">
+	<select id="getPreviousTimecardDayDetails" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgPreviousTcDayDetails">
 		SELECT          
 			tcd.g_date AS gridDate,
             DATEDIFF(Day, '0001-01-01', tcd.g_date) - DATEDIFF(Day, '0001-01-01', #{startOfWeek}) AS dayGap,
