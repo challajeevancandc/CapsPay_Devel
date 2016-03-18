@@ -59,6 +59,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport',
 					items : [ {
 						xtype : 'form',
 						border : false,
+						bodyStyle: 'background:#F6F6F6;',
+						style : 'background:#F6F6F6;',
 						reference : 'submitReportForm'
 					} ] 
 

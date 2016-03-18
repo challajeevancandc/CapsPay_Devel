@@ -155,7 +155,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														inputValue : 1,
 														uncheckedValue : 0,
 														//checked : defaultValues == null ? false: true,
-														checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+														//checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
 														reference : 'cbRange'+ i,
 														itemId : 'cbRange'+ i,
 														listeners : {
@@ -178,8 +178,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															displayField : 'sourceDisplayValue',
 															name : name + '_from',
 															queryMode : 'local',
-															multiSelect : true,
-															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+															//multiSelect : true,
+															disabled : true,
+															//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															store : me.populateStore(record),
 															reference : 'fromRange'+ i
 														} ]
@@ -200,7 +201,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															name: name + '_to',
 															displayField : 'sourceDisplayValue',
 															queryMode : 'local',
-															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+															disabled : true,
+															//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															store : me.populateStore(record),
 															reference : 'toRange'+ i
 														} ]
@@ -222,6 +224,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								this.lookupReference(fromRange).enable();
 								this.lookupReference(toRange).enable();
 							} else {
+								if(this.lookupReference(fromRange).getValue()) {
+									this.lookupReference(fromRange).setValue('');
+								}
+								if(this.lookupReference(toRange).getValue()) {
+									this.lookupReference(toRange).setValue('');
+								}
 								this.lookupReference(fromRange).disable();
 								this.lookupReference(toRange).disable();
 							}
@@ -247,7 +255,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								margin : '0 0 0 10',
 								inputValue : 1,
 								uncheckedValue : 0,
-								checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+								//checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
 								reference : 'cbLookup' + i,
 								listeners : {
 									change : 'onLookupComboCheckBoxClick'
@@ -268,7 +276,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 									valueField : 'sourceReportValue',
 									displayField : 'sourceDisplayValue',
 									queryMode : 'local',
-									disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+									disabled : true,
+									//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 									store : me.populateStore(record),
 									reference : 'cmbLookup' + i
 								} ]
@@ -285,6 +294,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 							if (field.getValue()) {
 								this.lookupReference(cmbLookup).enable();
 							} else {
+								if(this.lookupReference(cmbLookup).getValue()) {
+									this.lookupReference(cmbLookup).setValue('');
+								}
 								this.lookupReference(cmbLookup).disable();
 							}
 						}
@@ -317,7 +329,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														inputValue : 1,
 														uncheckedValue : 0,
 														//checked : defaultValues.toDate == null ? false : true,
-														checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+														//checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
 														reference : cbReference,
 														listeners : {
 															change : 'onDateRangeCheckBoxClick'
@@ -337,8 +349,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															maxWidth : 100,
 															name : name + '_from',
 															format : 'm/d/Y',
-															value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
-															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+															disabled : true,
+															//value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
+															//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															reference : 'fromDate'+ i
 														} ]
 													},
@@ -356,8 +369,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															maxWidth : 100,
 															format : 'm/d/Y',
 															name : name + '_to',
-															value : defaultValues.toDate == null ? new Date(): new Date(defaultValues.toDate),
-															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+															disabled : true,
+															//value : defaultValues.toDate == null ? new Date(): new Date(defaultValues.toDate),
+															//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															reference : 'toDate'+ i
 														} ]
 
@@ -377,7 +391,13 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								this.lookupReference(fromDateRef).enable();
 								this.lookupReference(toDateRef).enable();
 							} else {
+								if(this.lookupReference(fromDateRef).getValue()) {
+									this.lookupReference(fromDateRef).setValue('');
+								}
 								this.lookupReference(fromDateRef).disable();
+								if(this.lookupReference(toDateRef).getValue()) {
+									this.lookupReference(toDateRef).setValue('');
+								}
 								this.lookupReference(toDateRef).disable();
 							}
 						}
@@ -473,7 +493,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														inputValue : 1,
 														uncheckedValue : 0,
 														//checked : defaultValues == null ? false	: true,
-														checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+														//checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
 														reference : 'cbGenericTextField' + i,
 														listeners : {
 															change : 'onGenericTextCheckBoxClick'
@@ -491,7 +511,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															xtype : 'textfield',
 															margin : '0 0 0 10',
 															value : defaultValues == null ? '' : defaultValues,
-															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+															disabled : true,
+															//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															reference : 'txtGeneric' + i // ,
 														// disabled:
 														// '{!(cbGenericTextField'+i+').checked}'
@@ -510,6 +531,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 							if (field.getValue()) {
 								this.lookupReference(txtGeneric).enable();
 							} else {
+								if(this.lookupReference(txtGeneric).getValue()) {
+									this.lookupReference(txtGeneric).setValue('');
+								}
 								this.lookupReference(txtGeneric).disable();
 							}
 						}
@@ -536,7 +560,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 														columnWidth : 0.10,
 														maxWidth : 15,
 														xtype : 'checkbox',
-														checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+														//checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
 														margin : '0 0 0 10',
 														inputValue : 1,
 														uncheckedValue : 0,
@@ -558,7 +582,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															xtype : 'textfield',
 															margin : '0 0 0 10',
 															name : name + '_from',
-															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+															disabled : true,
+															//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															value : defaultValues.from == null ? ''	: defaultValues.from,
 															reference : 'searchFrom'+ i
 														} ]
@@ -576,7 +601,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 															xtype : 'textfield',
 															margin : '0 0 0 20',
 															name : name + '_to',
-															disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+															disabled : true,
+															//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 															value : defaultValues.to == null ? '' : defaultValues.to,
 															reference : 'searchTo' + i
 														} ]
@@ -596,6 +622,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								this.lookupReference(searchFrom).enable();
 								this.lookupReference(searchTo).enable();
 							} else {
+								if(this.lookupReference(searchFrom).getValue()) {
+									this.lookupReference(searchFrom).setValue('');
+								}
+								if(this.lookupReference(searchTo).getValue()) {
+									this.lookupReference(searchTo).setValue('');
+								}
 								this.lookupReference(searchFrom).disable();
 								this.lookupReference(searchTo).disable();
 							}
