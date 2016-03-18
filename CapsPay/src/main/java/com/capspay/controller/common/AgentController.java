@@ -1,0 +1,36 @@
+package com.capspay.controller.common;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.common.AgentDto;
+import com.capspay.service.common.AgentService;
+
+@RestController
+public class AgentController extends ErrorHandlingController {
+	
+	private static final Logger logger = LoggerFactory.getLogger(VendorController.class);
+	
+	@Autowired
+	AgentService agentService;
+	
+	@RequestMapping(value = "/agentController/getAgentList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<AgentDto> getAgentList(String param, String paramValue) throws Exception {
+		logger.info("AgentController -> getAgentList");
+		return agentService.getAgentList(param, paramValue);
+	}
+
+	public void setAgentService(AgentService agentService) {
+		this.agentService = agentService;
+	}
+	
+}

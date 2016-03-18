@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="agentListSqlMap">
+    
+    <select id="getAgentList" parameterType="java.util.Map" resultType="com.capspay.dto.common.AgentDto">
+		SELECT    t1.agent_id AS agentId,
+		          t1.agent_name AS agentName,
+		          t1.agent_num AS agentNumber,
+		          t1.addr_line_1 AS address1,
+		          t1.addr_line_2 AS address2,
+		          t1.city AS city,
+		          t1.state AS state,
+		          t1.country AS country,
+		          t1.zip AS zip,
+		          t1.phone1 AS phone1,
+		          t1.phone2 AS phone2,
+		          t1.fax AS fax,
+		          t1.email AS email,
+		          t1.is_active AS isActive,
+		          t1.is_deleted AS deleted,
+		          t1.update_count AS updateCount,
+		          t1.updated_on AS updateDatetime,
+		          t1.updated_by AS updateUser,
+		          t3.user_id AS userId
+		FROM      capspay.ax_agent t1
+		LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		WHERE     t1.is_deleted = 0 
+				  ${filterParams}
+    </select>
+</mapper>

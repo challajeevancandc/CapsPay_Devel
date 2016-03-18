@@ -165,6 +165,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 														},
 														{
 															xtype : 'textfield',
+															fieldLabel : 'Agent Id',
+															hidden : true,
+															reference : 'nfAgentId',
+															name : 'agentId'
+														},
+														{
+															xtype : 'textfield',
 															fieldLabel : 'Agent Number',
 															labelWidth : 90,
 															margin : '0 0 0 20',
@@ -173,7 +180,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 																disabled : '{!cbPayToAgent.checked}'
 															},
 															reference : 'nfAgentNumber',
-															name : 'agentNum'
+															name : 'agentNum',
+															listeners : {
+																change : 'onAgentNumberChange',
+																specialkey : 'onAgentNumberEnterClick'
+															}
 														},
 														{
 															xtype : 'button',
@@ -320,6 +331,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 											{
 												xtype : 'displayfield',
 												fieldLabel : 'Agent Name',
+												reference : 'nfAgentName',
 												name : 'agentName'
 											},
 											{
@@ -417,7 +429,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 															selectOnFocus : true,
 															fieldLabel : 'Employee Type',
 															forceSelection : true,
-															margin : '5 0 0 0',
 															maxWidth : 320,
 															bind : {
 																store : '{employeeTypeComboList}'
