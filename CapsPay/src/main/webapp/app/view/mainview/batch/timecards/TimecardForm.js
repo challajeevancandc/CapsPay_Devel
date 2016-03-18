@@ -201,7 +201,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		queryMode : 'local',
 		maxWidth : 150,
 		width : '20%',
-		name : 'contractUnionScheduleOccupationId',
+		name : 'occupationId',
 		reference : 'occupationCodeCmb',
 		bind : {
 			store : '{occupationCodeList}'
