@@ -253,7 +253,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							}
 						}
 					},
-					onGridRecordSelect : function (view, selectedRecord, item, index, event) {
+					onGridRecordSelect : function (view, selectedRecord, item, index, event, eOpts ) {
 						var me = this;
 						me.currentForm = me.lookupReference('timecardForm');
 						var computeBatchBtn = Ext.ComponentQuery.query('button[text="Compute Batch"]', me.getView())[0];
@@ -270,10 +270,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						
 						var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
 	            		var isEtcBatch =  Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('isEtcBatch');
-						
 						if(selectedRecord != undefined) {
-							me.currentForm.loadRecord(selectedRecord);
-							me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'));
+							//me.currentForm.loadRecord(selectedRecord);
+							me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'), selectedRecord);
 							
 							notesBtn.setHidden(false);
 							employeeBtn.setHidden(false);
@@ -303,13 +302,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							}
 						}
 					},
-					loadOccupationcodeList : function (projectEmployeeId) {
+					loadOccupationcodeList : function (projectEmployeeId, selectedRecord) {
 						var me = this;
 						var occupationCodeListStore = me.getStore('occupationCodeList');
 						occupationCodeListStore.getProxy().setExtraParams({
 							'projectEmployeeId' : projectEmployeeId
 						});
-						occupationCodeListStore.load();
+						occupationCodeListStore.load(function(records, operation, success) {
+							if(success) {
+								if(me.lookupReference('timecardForm')) {
+									me.lookupReference('timecardForm').loadRecord(selectedRecord);
+								}
+									
+							}
+							
+						});
 					},
 					
 					openTimecard : function (payCardId, timecardId, batchId, timecardType, previousTimecardType, onlyFlagged) {
