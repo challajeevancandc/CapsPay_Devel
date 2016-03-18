@@ -123,7 +123,7 @@
 		<mapper resource="mybatis/officeSqlMap.xml"/>
 		<mapper resource="mybatis/preInvoiceAuditSqlMap.xml"/>
 		<mapper resource="mybatis/eorEmployeeSqlMap.xml"/>
-		<mapper resource="mybatis/agentListSqlMap.xml"/>
+		<!-- <mapper resource="mybatis/agentListSqlMap.xml"/> -->
 		<mapper resource="mybatis/invoiceSqlMap.xml"/>
 		<mapper resource="mybatis/consolidateSqlMap.xml"/>
 		<mapper resource="mybatis/timecardSqlMap.xml"/>
@@ -150,6 +150,9 @@
 		<mapper resource="mybatis/reportGroupDetailProjectSqlMap.xml"/>
 		<mapper resource="mybatis/expenseSqlMap.xml"/>
 		<mapper resource="mybatis/htgDeductionSqlMap.xml"/>
+		
+		<mapper resource="mybatis/htgCalculationSqlMap.xml"/>
+		
 	</mappers>
 	
 </configuration>

@@ -40,25 +40,25 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private String clientProductionJobNumber;
 
-	private BigDecimal negotiationRate;
+	private BigDecimal negotiationRate = BigDecimal.ZERO;
 
 	private String rateUnit;
 
-	private BigDecimal guaranteeHours;
+	private BigDecimal guaranteeHours = BigDecimal.ZERO;
 		
-	private BigDecimal hourlyPayRate;
+	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
 	
 	private Integer isPayPremiumOt;
 	
 	private Integer payPremiumOtType;
 	
-	private BigDecimal scaleRate;
+	private BigDecimal scaleRate = BigDecimal.ZERO;
 	
 	private String scaleRateUnit;
 	
-	private BigDecimal hourlyScaleRate;
+	private BigDecimal hourlyScaleRate = BigDecimal.ZERO;
 	
-	private BigDecimal scaleOtRate;
+	private BigDecimal scaleOtRate = BigDecimal.ZERO;
 	
 	private Integer guaranteeDays;
 	
@@ -78,7 +78,7 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private String hireLocationName;
     
-    private BigDecimal dayOverride;
+    private BigDecimal dayOverride = BigDecimal.ZERO;
     
     private String timecardType;
     
@@ -92,9 +92,9 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private Integer otRoundingMinutes;
     
-    private BigDecimal weeklyCap;
+    private BigDecimal weeklyCap = BigDecimal.ZERO;
     
-    private BigDecimal sumToTatal;
+    private BigDecimal sumToTatal = BigDecimal.ZERO;
     
     private Integer isClientCalcTax;
     
@@ -152,15 +152,15 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private Integer isUseCostcodeMapping;
 	
-	private BigDecimal distantPayRate;
+	private BigDecimal distantPayRate = BigDecimal.ZERO;
 	
-	private BigDecimal distantHourlyPayRate;
+	private BigDecimal distantHourlyPayRate = BigDecimal.ZERO;
 	
-	private BigDecimal distantGuaranteeDays;
+	private BigDecimal distantGuaranteeDays = BigDecimal.ZERO;
 	
-	private BigDecimal distantGuaranteeHours;
+	private BigDecimal distantGuaranteeHours = BigDecimal.ZERO;
 	
-	private BigDecimal distantHourlyOtRate;
+	private BigDecimal distantHourlyOtRate = BigDecimal.ZERO;
 	
 	private Integer isForcePremOtBased10;
 	
@@ -226,28 +226,28 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private Integer projectEmployeeId;
     
-    private BigDecimal payRate;
+    private BigDecimal payRate = BigDecimal.ZERO;
     
     private Integer isPayPremiumOTBasedOn;
     
-    private BigDecimal otPremiumBasedOn;
+    private BigDecimal otPremiumBasedOn = BigDecimal.ZERO;
     
     private Integer isPayAtScaleRate;
     
-    private BigDecimal hourlyOTRate;
+    private BigDecimal hourlyOTRate = BigDecimal.ZERO;
     
-    private BigDecimal minCallHours;
+    private BigDecimal minCallHours = BigDecimal.ZERO;
     
     //total property
-    private BigDecimal totalGross;
+    private BigDecimal totalGross = BigDecimal.ZERO;
     
-    private BigDecimal totalExpenses;
+    private BigDecimal totalExpenses = BigDecimal.ZERO;
     
-    private BigDecimal totalOtherPay;
+    private BigDecimal totalOtherPay = BigDecimal.ZERO;
     
-    private BigDecimal estimatedGross;
+    private BigDecimal estimatedGross = BigDecimal.ZERO;
     
-    private BigDecimal totalEmployeeGross;
+    private BigDecimal totalEmployeeGross = BigDecimal.ZERO;
     
     
     private String message;
@@ -369,13 +369,13 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private Integer isDeductionCalculated;
     
-    private BigDecimal prodFee;
+    private BigDecimal prodFee = BigDecimal.ZERO;
     
-    private BigDecimal prodFeeCap;
+    private BigDecimal prodFeeCap = BigDecimal.ZERO;
     
-    private BigDecimal distantProdFee;
+    private BigDecimal distantProdFee = BigDecimal.ZERO;
     
-    private BigDecimal distantProdFeeCap;
+    private BigDecimal distantProdFeeCap = BigDecimal.ZERO;
     
     private String prodFeeUnits;
     
