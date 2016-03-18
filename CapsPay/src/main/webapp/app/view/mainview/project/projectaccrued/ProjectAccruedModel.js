@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedModel', {
 		remoteSort : true,
 		pageSize : 100,//Helper.getDefaultPageSize(),
 		startIndex : 0,
-		remoteFilter : true,
+		remoteFilter : false,
 		sorters : [ {
 			property : 'employeeName',
 			direction : 'asc'

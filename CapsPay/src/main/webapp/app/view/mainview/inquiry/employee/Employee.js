@@ -434,6 +434,26 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 	{
 		xtype : 'grid',
 		region : 'center',
+		viewConfig : {
+		
+			// based upon adjustment change the row color of grid row
+			getRowClass :function(record, rowIndex, rowParams, store) {
+		
+				if (record.get('isAdjustment') === 1) {
+					if (record.get('isCheckNumbersAssigned') === 1) {
+						return 'bw-grid-adjustment-cp';
+					} else {
+						return 'bw-grid-adjustment';
+					}
+				} else {
+					if (record.get('isCheckNumbersAssigned') === 1) {
+						return 'bw-grid-cp';
+					} else {
+						return 'bw-grid-open';
+					}
+				}
+		}
+		},
 		reference : 'employeeGrid',
 		enablePaging : {
 			storeName : '{employeeList}'
@@ -543,75 +563,61 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		}, {
 			text : 'Hourly Scale Rate',
 			dataIndex : 'hourlyScaleRate',
-			hidden : true,
 			renderer : Ext.util.Format.numberRenderer('0.000000'),
 			minWidth : 120
 		}, {
 			text : 'Pay Rate',
 			dataIndex : 'payRate',
-			hidden : true,
 			renderer : Ext.util.Format.numberRenderer('0.000000'),
 			minWidth : 100
 		}, {
 			text : 'Union',
 			dataIndex : 'unionId',
-			hidden : true,
 			minWidth : 70
 		}, {
 			text : 'Contract Type',
 			dataIndex : 'contractType',
-			hidden : true,
 			minWidth : 80
 		}, {
 			text : 'Agent',
 			dataIndex : 'agentNumber',
-			hidden : true,
 			minWidth : 50
 		}, {
 			text : 'Invoice Number',
 			dataIndex : 'invoiceNumber',
-			hidden : true,
 			minWidth : 80
 		}, {
 			text : 'Check Number',
 			dataIndex : 'checkNumber',
-			hidden : true,
 			minWidth : 80
 		}, {
 			text : 'Check Date',
 			dataIndex : 'checkDate',
-			hidden : true,
 			minWidth : 80
 		}, {
 			text : 'Rev Mask',
 			dataIndex : 'revMaskCorp',
-			hidden : true,
 			minWidth : 100
 		}, {
 			text : 'Exp Mask',
 			dataIndex : 'expMaskCorp',
-			hidden : true,
 			minWidth : 60
 		}, {
 			text : 'Customer Number',
 			dataIndex : 'customerNumber',
-			hidden : true,
 			minWidth : 150
 		}, {
 			text : 'Voucher',
 			dataIndex : 'voucherNumber',
-			hidden : true,
 			minWidth : 100
 		}, {
 			text : 'Pension Hours',
 			dataIndex : 'pensionHours',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
-			hidden : true,
 			minWidth : 90
 		}, {
 			text : 'Payment Status',
 			dataIndex : 'paymentStatus',
-			hidden : true,
 			minWidth : 100
 		}],
 		bind : {
