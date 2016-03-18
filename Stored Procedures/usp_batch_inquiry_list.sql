@@ -112,13 +112,15 @@ AS
 
           --First and Last Work Date By Batch
           SELECT     Ttc.Batch_id AS Batch_id,
-                     MIN(Tcd.G_date) AS First_work_date,
-                     MAX(Tcd.G_date) AS Last_work_date
+                     MIN(ISNULL(tcg.Work_Start_Date,Tcd.G_date)) AS First_work_date,
+                     MAX(ISNULL(tcg.Work_End_Date,Tcd.G_date)) AS Last_work_date
           INTO       #tmp_batch_fl_date
           FROM       #tmp_tc_list ttc
           INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
                                                        AND Tch.Is_deleted = 0
           INNER JOIN Capspay.Tc_timecard_day tcd ON Tcd.Timecard_header_id = Ttc.Timecard_header_id
+                                                    AND Tcd.Is_deleted = 0
+	     INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tcg.Timecard_header_id = Ttc.Timecard_header_id
                                                     AND Tcd.Is_deleted = 0
           GROUP      BY
             Ttc.Batch_id
@@ -255,8 +257,8 @@ AS
                           isnull(Bg.Corp_gross, 0)
                           + isnull(Be.Corp_expense, 0)
                           + isnull(Bo.Other_pay_corp, 0) AS Corporatewages,
-                          Bfl.First_work_date AS Firstworkdate,
-                          Bfl.Last_work_date AS Lastworkdate,
+                          ISNULL(Bfl.First_work_date,Pb.Work_Start_Date) AS Firstworkdate,
+                          ISNULL(Bfl.Last_work_date,Pb.Work_Start_Date) AS Lastworkdate,
 					ISNULL(ig.is_check_numbers_assigned, 0) AS isCheckNumbersAssigned,
 					IIF(pb.Batch_Type = 'Adjustment'
 						   OR pb.Batch_Type = 'Reissue-Checks',1,0) AS isAdjustment,
