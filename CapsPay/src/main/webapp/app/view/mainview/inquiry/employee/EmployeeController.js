@@ -311,8 +311,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 					me.lookupReference('totalPensionUnits').setValue(result.totalsData.pensionHours);
 					me.lookupReference('totalAmount').setValue(result.totalsData.payAmount);
 					me.lookupReference('totalPaid').setValue(result.totalsData.payAmount);
-					me.lookupReference('dspCurrentEmployee').setValue(result.employeeName);
-					me.lookupReference('dspCurrentCorporation').setValue('');
+					me.lookupReference('txtSSN').setValue(result.dataList[0].payeeSSN);
+					me.lookupReference('dspCurrentEmployee').setValue(result.dataList[0].payeeName);
+					me.lookupReference('dspCurrentCorporation').setValue(result.dataList[0].payeeCorp);
+					me.lookupReference('txtEorEmployeeId').setValue(result.dataList[0].eorEmployeeId);
 				}
 			});
 		} else {
