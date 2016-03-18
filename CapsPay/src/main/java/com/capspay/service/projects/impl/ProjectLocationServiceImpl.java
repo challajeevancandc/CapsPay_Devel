@@ -3,6 +3,7 @@ package com.capspay.service.projects.impl;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -92,7 +93,10 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 							throw new Exception("Address Validation error: the Location is for the state of " + projectLocationDto.getState() + " , but the address or zip is in " + avd.getNormalizedState());
 						}
 						projectLocationDto.setAddress1(avd.getNormalizedAddress1());
-						projectLocationDto.setCity(avd.getNormalizedCity());
+						
+						if (StringUtils.isBlank(projectLocationDto.getCity())) {
+							projectLocationDto.setCity(avd.getNormalizedCity());
+						}
 						projectLocationDto.setState(avd.getNormalizedState());
 						projectLocationDto.setZip(avd.getNormalizedZip());
 						projectLocationDto.setGeocode(avd.getLocationCode());
