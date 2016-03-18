@@ -150,7 +150,10 @@ AS
              job_number AS jobNumber,
              am_customer_num AS customerNumber,
              SUM(g_pension_hours) AS pensionHours,
+		   SUM(IIF(payment_status='Paid',g_gross,0)) AS paidAmount,
              payment_status AS paymentStatus,
+		   IsCheckNumbersAssigned AS IsCheckNumbersAssigned,
+		   IsAdjustment AS IsAdjustment,
              iif(@P_Consolidated_By = 0, timecard_day_id, @P_Consolidated_By) AS consolidatedBy
       INTO   #tmp_pre_result
       FROM   (SELECT          emp_keys.eor_ssn AS Ssn,
@@ -182,6 +185,8 @@ AS
                               iif((Ps.check_number IS NOT NULL
                                     OR Tcha.is_negative_adjustment = 1)
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
+					     IIF(Ps.check_number IS NOT NULL,1,0) AS IsCheckNumbersAssigned,
+						IIF(Tcha.timecard_header_adjustment_id IS NOT NULL,1,0) AS IsAdjustment,
                               Tcd.timecard_day_id
               FROM            #tc_list
               JOIN            Capspay.Tc_Timecard_Header Tch ON Tch.timecard_header_id = #tc_List.timecard_header_id
@@ -253,6 +258,8 @@ AS
                               iif((Ps.check_number IS NOT NULL
                                     OR Tcha.is_negative_adjustment = 1)
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
+					     IIF(Ps.check_number IS NOT NULL,1,0) AS IsCheckNumbersAssigned,
+						IIF(Tcha.timecard_header_adjustment_id IS NOT NULL,1,0) AS IsAdjustment,
                               Tce.timecard_expense_id
               FROM            #tc_list
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tc_List.timecard_header_id
@@ -325,6 +332,8 @@ AS
                               iif((Ps.check_number IS NOT NULL
                                     OR Tcha.is_negative_adjustment = 1)
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
+					     IIF(Ps.check_number IS NOT NULL,1,0) AS IsCheckNumbersAssigned,
+						IIF(Tcha.timecard_header_adjustment_id IS NOT NULL,1,0) AS IsAdjustment,
                               Tco.timecard_other_pay_id
               FROM            #tc_list
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tc_List.timecard_header_id
@@ -386,6 +395,8 @@ AS
         job_number,
         am_customer_num,
         payment_status,
+	   IsCheckNumbersAssigned,
+	   IsAdjustment,
         iif(@P_Consolidated_By = 0, timecard_day_id, @P_Consolidated_By)
 
       SELECT TOP 0 *,
@@ -434,7 +445,10 @@ AS
              '' AS Job_number,
              '' AS Am_customer_num,
              SUM(pensionhours) AS G_pension_hours,
+		   SUM(paidAmount) AS paidAmount,
              '' AS Payment_status,
+		   0 AS IsCheckNumbersAssigned,
+		   0 AS IsAdjustment,
              '' AS Consolidated_by,
              '02-Totals' AS Detail_type
       FROM   #tmp_pre_result
