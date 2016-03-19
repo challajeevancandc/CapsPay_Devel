@@ -537,5 +537,18 @@
 			              OR tcd.schedule_occupation_id = #{contractUnionScheduleOccupationId}
 			            );
      </select>
+     <select id="getExistingProjectEmployee" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.ProjectEmployeeForTimecardDto">
+     
+			SELECT TOP 1 
+					epe.project_employee_id AS projectEmployeeId,
+                    epe.contract_id AS contractId,
+                    epe.union_contract_id AS contractUnionId 
+			FROM    CapsPay.em_project_employee epe
+			WHERE   epe.employee_id = #{clientEmployeeId}
+			        AND epe.contract_id = #{contractId}
+			        AND epe.union_contract_id = #{contractUnionId} 
+			        AND epe.schedule_id = #{contractUnionScheduleId}
+			        AND epe.is_deleted = 0 
+     </select>
     
     </mapper>

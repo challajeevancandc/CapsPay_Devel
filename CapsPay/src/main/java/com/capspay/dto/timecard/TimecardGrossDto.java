@@ -78,6 +78,7 @@ public class TimecardGrossDto implements Serializable {
 	private String workStartDate;
 	private String workEndDate;
 	private String geoCode;
+	private Integer projectEmployeeId;
 	
 	//Additional Fields
 	
@@ -87,6 +88,7 @@ public class TimecardGrossDto implements Serializable {
 	private String workStatus;
 	private Integer dayNumber; //day
 	private Integer isProduction; //isProduction
+	
 	
 	
 	public Long getTimecardGrossId() {
@@ -627,6 +629,14 @@ public class TimecardGrossDto implements Serializable {
 
 	public String getGeoCode() {
 		return geoCode;
+	}
+
+	public Integer getProjectEmployeeId() {
+		return projectEmployeeId;
+	}
+
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
+		this.projectEmployeeId = projectEmployeeId;
 	}
 
 	public void setGeoCode(String geoCode) {
