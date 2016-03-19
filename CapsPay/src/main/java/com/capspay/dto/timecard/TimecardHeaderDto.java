@@ -90,6 +90,7 @@ public class TimecardHeaderDto implements Serializable {
 	private String dueDate;
 	private Integer contractUnionId;
 	private Integer contractUnionScheduleId;
+	private Integer clientEmployeeId;
 
 	List<HourTimecardGrossDto> hourTimecardGrossList;
 
@@ -724,6 +725,14 @@ public class TimecardHeaderDto implements Serializable {
 	public void setHourTimecardGrossList(
 			List<HourTimecardGrossDto> hourTimecardGrossList) {
 		this.hourTimecardGrossList = hourTimecardGrossList;
+	}
+
+	public Integer getClientEmployeeId() {
+		return clientEmployeeId;
+	}
+
+	public void setClientEmployeeId(Integer clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
 	}
 
 }

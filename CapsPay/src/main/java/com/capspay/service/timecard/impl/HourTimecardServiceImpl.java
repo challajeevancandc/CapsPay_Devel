@@ -411,16 +411,18 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										hourTimecardGross.getContractId(), hourTimecardGross.getContractUnionId(), hourTimecardGross.getContractUnionScheduleId());
 								
 								if (projectEmployeeForTimecardDto == null) {
-									BeanUtils.copyProperties(hourTimecardGross, projectEmployee);
-									projectEmployee.setClientEmployeeId(hourTimecardDto.getClientEmployeeId());
-									projectEmployee.setHireLocationId(hourTimecardDto.getHireLocationId());
-									projectEmployee.setIsActive(1);
-									projectEmployee.setUpdateUser(hourTimecardDto.getUpdateUser());
-									projectEmployee.setUpdateDatetime(new Date());
-									projectEmployee.setUpdateCount(0);
-									projectEmployee.setProjectId(hourTimecardDto.getProjectId());
-									projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
-									BeanUtils.copyProperties(projectEmployee, timecardGrossDto);
+									ProjectEmployee detailPrjEmployee = new ProjectEmployee();
+									BeanUtils.copyProperties(hourTimecardGross, detailPrjEmployee);
+									detailPrjEmployee.setProjectEmployeeId(null);
+									detailPrjEmployee.setClientEmployeeId(hourTimecardDto.getClientEmployeeId());
+									detailPrjEmployee.setHireLocationId(hourTimecardDto.getHireLocationId());
+									detailPrjEmployee.setIsActive(1);
+									detailPrjEmployee.setUpdateUser(hourTimecardDto.getUpdateUser());
+									detailPrjEmployee.setUpdateDatetime(new Date());
+									detailPrjEmployee.setUpdateCount(0);
+									detailPrjEmployee.setProjectId(hourTimecardDto.getProjectId());
+									detailPrjEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(detailPrjEmployee);
+									BeanUtils.copyProperties(detailPrjEmployee, timecardGrossDto);
 //									// Create EmOccupation
 //									BeanUtils.copyProperties(hourTimecardDto, projectEmployeeOccupation);
 //									projectEmployeeOccupation.setOccupationId(null);
