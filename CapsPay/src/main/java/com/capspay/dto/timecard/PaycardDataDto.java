@@ -20,6 +20,7 @@ public class PaycardDataDto implements Serializable {
 	private BigDecimal periodHol;
 	private Long invoiceGroupId;
 	private Integer eorEmployeeId;
+	private BigDecimal amountCalculatedOn;
 	
 	public TreeMap<String, DeductionDto> preTaxDeductions;
 	public TreeMap<String, DeductionDto> postTaxDeductions;
@@ -118,6 +119,14 @@ public class PaycardDataDto implements Serializable {
 
 	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public BigDecimal getAmountCalculatedOn() {
+		return amountCalculatedOn;
+	}
+
+	public void setAmountCalculatedOn(BigDecimal amountCalculatedOn) {
+		this.amountCalculatedOn = amountCalculatedOn;
 	}
 
 	public TreeMap<String, DeductionDto> getPreTaxDeductions() {

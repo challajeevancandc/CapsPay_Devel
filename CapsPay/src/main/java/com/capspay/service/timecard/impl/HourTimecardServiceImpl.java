@@ -402,15 +402,39 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							
 							if (hourTimecardDto.getContractId().equals(hourTimecardGross.getContractId()) &&  hourTimecardDto.getContractUnionId().equals(hourTimecardGross.getContractUnionId()) && 
 									hourTimecardDto.getContractUnionScheduleId().equals(hourTimecardGross.getContractUnionScheduleId())) {
-								projectEmployeeForTimecardDto.setProjectEmployeeId(timecardHeader.getProjectEmployeeId());
-								projectEmployeeForTimecardDto.setContractId(hourTimecardDto.getContractId());
-								projectEmployeeForTimecardDto.setContractUnionId(hourTimecardGross.getContractUnionId());
+								timecardGrossDto.setProjectEmployeeId(timecardHeader.getProjectEmployeeId());
+//								timecardGrossDto.setContractId(hourTimecardDto.getContractId());
+//								timecardGrossDto.setContractUnionId(hourTimecardGross.getContractUnionId());
 							} else {
 								projectEmployeeForTimecardDto = hourTimecardDao.getExistingProjectEmployee(hourTimecardDto.getClientEmployeeId(), 
 										hourTimecardGross.getContractId(), hourTimecardGross.getContractUnionId(), hourTimecardGross.getContractUnionScheduleId());
+								
+								if (projectEmployeeForTimecardDto == null) {
+									BeanUtils.copyProperties(hourTimecardGross, projectEmployee);
+									projectEmployee.setClientEmployeeId(hourTimecardDto.getClientEmployeeId());
+									projectEmployee.setHireLocationId(hourTimecardDto.getHireLocationId());
+									projectEmployee.setIsActive(1);
+									projectEmployee.setUpdateUser(hourTimecardDto.getUpdateUser());
+									projectEmployee.setUpdateDatetime(new Date());
+									projectEmployee.setUpdateCount(0);
+									projectEmployee.setProjectId(hourTimecardDto.getProjectId());
+									projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
+									BeanUtils.copyProperties(projectEmployee, timecardGrossDto);
+//									// Create EmOccupation
+//									BeanUtils.copyProperties(hourTimecardDto, projectEmployeeOccupation);
+//									projectEmployeeOccupation.setOccupationId(null);
+//									projectEmployeeOccupation.setRateUnits(hourTimecardDto.getRateUnit());
+//									projectEmployeeOccupation.setPayRate(hourTimecardDto.getPayRate());
+//									projectEmployeeOccupation.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
+//									projectEmployeeOccupation = hourTimecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
+//									hourTimecardDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
+//									hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+								} else {
+									BeanUtils.copyProperties(projectEmployeeForTimecardDto, timecardGrossDto);
+								}
 							}
 							
-							if (projectEmployeeForTimecardDto == null) {
+							/*if (projectEmployeeForTimecardDto == null) {
 								BeanUtils.copyProperties(hourTimecardGross, projectEmployee);
 								projectEmployee.setClientEmployeeId(hourTimecardDto.getClientEmployeeId());
 								projectEmployee.setHireLocationId(hourTimecardDto.getHireLocationId());
@@ -432,7 +456,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 //								hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 							}  else {
 								BeanUtils.copyProperties(projectEmployeeForTimecardDto, timecardGrossDto);
-							}
+							}*/
 //							projectEmployeeForTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 //							projectEmployeeForTimecardDto.setContractId(contractId);
 
