@@ -493,7 +493,9 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				timecardHeaderDto.setPayPremiumOtType(2); //New OT Premium Type (Multiplier)
 			}
 			
-			if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
+			
+			// TODO: Verify the functionality
+/*			if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
 				if(timecardHeaderDto.getIsRequiredHireLocation() != 1) {
 					if(timecardHeaderDto.getHireLocationId() == null) {
 						timecardHeaderDto.setIsRequiredHireLocation(1);
@@ -501,7 +503,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 			} else {
 				timecardHeaderDto.setIsRequiredHireLocation(0);
-			}
+			}*/
 			
 			if(timecardHeaderDto.getTimecardType() == null || !timecardType.equals(timecardHeaderDto.getTimecardType())) {
 				//First Time or change in Card Type
@@ -540,10 +542,6 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				timecardHeaderDto.setHourlyPayRate(timecardHeaderDto.getHourlyPayRate());
 			}
 						
-			if(timecardHeaderDto.getIsPayPremiumOt() == null) {
-				timecardHeaderDto.setIsPayPremiumOTBasedOn(0);
-			}
-			
 			/*if(timecardHeaderDto.getGuaranteeHours() != null && timecardHeaderDto.getGuaranteeHours().compareTo(new BigDecimal("24.00")) <= 0) {
 				timecardHeaderDto.setGuaranteeDays(0);
 			} else {
@@ -600,23 +598,8 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		
 	//Get the grid Buttons
 	static public CrewTimecardHeaderDto getGridButtonsInformation(CrewTimecardHeaderDto crewTimecardDto) {
-		
-		if(crewTimecardDto.getIsNonUnion() == null) crewTimecardDto.setIsNonUnion(0);
-		if(crewTimecardDto.getIsHalfDayAllowed() == null) crewTimecardDto.setIsHalfDayAllowed(0);
-		if(crewTimecardDto.getLocationId() == null) crewTimecardDto.setLocationId(0);
-		if(crewTimecardDto.getProjectLocationId() == null) crewTimecardDto.setProjectLocationId(0);
-		if(crewTimecardDto.getOccupationId() == null) crewTimecardDto.setOccupationId(0);
-		if(crewTimecardDto.getIsVenueJobTitleDaySplit() == null) crewTimecardDto.setIsVenueJobTitleDaySplit(0);
-		if(crewTimecardDto.getIsUnlockCommOccPayRates() == null) crewTimecardDto.setIsUnlockCommOccPayRates(0);
-		if(crewTimecardDto.getIsPayPremiumOTBasedOn() == null) crewTimecardDto.setIsPayPremiumOTBasedOn(0);
-		if(crewTimecardDto.getIsScaleOT() == null) crewTimecardDto.setIsScaleOT(0);
-		if(crewTimecardDto.getIsPayPremiumOt() == null) crewTimecardDto.setIsPayPremiumOt(0);
-		if(crewTimecardDto.getIsIgnorePremiumOT() == null) crewTimecardDto.setIsIgnorePremiumOT(0);
 		if(crewTimecardDto.getHourlyOTRate() == null) crewTimecardDto.setHourlyOTRate(ZERO);
 		if(crewTimecardDto.getDistantGuaranteeHours() == null) crewTimecardDto.setDistantGuaranteeHours(ZERO);
-		if(crewTimecardDto.getIsVenueConstructTime() == null) crewTimecardDto.setIsVenueConstructTime(0);
-		if(crewTimecardDto.getIsVenueMaintCostcodeTime() == null) crewTimecardDto.setIsVenueMaintCostcodeTime(0);
-		if(crewTimecardDto.getIsDefaultOnProd() == null) crewTimecardDto.setIsDefaultOnProd(0);
 		
 		List<CrewTimecardDayDto>  timecardDayDtoList  = crewTimecardDto.getTimecardDayList();
 		//Loop through for grid buttons enable and disable
@@ -709,7 +692,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 				
 				//check for client production job number
-				if(crewTimecardDto.getClientProductionJobNumberId() != null && timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId()) {
+				if(timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId()) {
 					timecardDayDto.setClientProductionJobNumberId(crewTimecardDto.getClientProductionJobNumberId());
 				} else {
 					timecardDayDto.setClientProductionJobNumberId(0);
@@ -761,15 +744,14 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 				
 				//check for grace button
-				if(crewTimecardDto.getIsAllowWalkingMeals() != null && (timecardDayDto.getIsWalkingMeal1() == 1 || timecardDayDto.getIsWalkingMeal2() == 1)) {
+				if(timecardDayDto.getIsWalkingMeal1() == 1 || timecardDayDto.getIsWalkingMeal2() == 1) {
 					crewTimecardDto.setIsWalkingFound(1);
 				} else {
 					crewTimecardDto.setIsWalkingFound(0);
 				}
 				//check for travel hours button
-				if(!crewTimecardDto.getUnionId().contains("DGA") 
-						&& (crewTimecardDto.getIsHideDriveTime() != null && crewTimecardDto.getIsHideDriveTime() != 1)
-						&& (timecardDayDto.getTravelHours() != null && timecardDayDto.getTravelHours().doubleValue() != 0)) {
+				if(!crewTimecardDto.getUnionId().contains("DGA") && crewTimecardDto.getIsHideDriveTime() != 1
+						&& timecardDayDto.getTravelHours() != null && timecardDayDto.getTravelHours().doubleValue() != 0) {
 					crewTimecardDto.setIsTravelHoursFound(1);
 				} else {
 					crewTimecardDto.setIsTravelHoursFound(0);
@@ -847,7 +829,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 						&& timecardDayDto.getOccupationId() != crewTimecardDto.getOccupationId()) {
 					crewTimecardDto.setIsOccFound(1);
 				} else {
-					if(crewTimecardDto.getIsVenueJobTitleDaySplit() != null && crewTimecardDto.getIsVenueJobTitleDaySplit().equals(1)) {
+					if(crewTimecardDto.getIsVenueJobTitleDaySplit() == 1) {
 						crewTimecardDto.setIsOccFound(1);
 					}
 				}
@@ -1024,7 +1006,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				}
 				
 				//check for client production job number
-				if(crewTimecardDto.getClientProductionJobNumberId() != null && timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId()) {
+				if(timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId()) {
 					timecardDayDto.setClientProductionJobNumberId(crewTimecardDto.getClientProductionJobNumberId());
 				} else {
 					timecardDayDto.setClientProductionJobNumberId(0);
@@ -1037,8 +1019,8 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 						crewTimecardDto.setIsWorkZoneFound(1);
 					}
 					//Default On Prod for new TCs
-					timecardDayDto.setIsProduction((crewTimecardDto.getIsDefaultOnProd().equals(1) ? 1 : 0));
-					crewTimecardDto.setIsOnProductionFound((crewTimecardDto.getIsDefaultOnProd().equals(1) ? 1 : 0));
+					timecardDayDto.setIsProduction(crewTimecardDto.getIsDefaultOnProd());
+					crewTimecardDto.setIsOnProductionFound(crewTimecardDto.getIsDefaultOnProd());
 				}
 				
 				//check for grace button
@@ -1192,6 +1174,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	
 	
 	private void computeTimecard(CrewTimecardHeaderDto crewTimecardDto) throws ParseException {
+		
+		// Fix null values for BigDecimal
+		resetNullsForTcHeader(crewTimecardDto);
+		
 		int firstDayOfTimecard = 1;
 		int dayNumber = 1;
 		int consecutiveDayNumber = 1;
@@ -1547,6 +1533,99 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		}
 	}
 	
+	private void resetNullsForTcHeader(CrewTimecardHeaderDto crewTimecardDto) {
+		if (crewTimecardDto.getGuaranteeHours() == null) {
+			crewTimecardDto.setGuaranteeHours(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getHourlyPayRate() == null) {
+			crewTimecardDto.setHourlyPayRate(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getHourlyScaleRate() == null) {
+			crewTimecardDto.setHourlyScaleRate(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getScaleRate() == null) {
+			crewTimecardDto.setScaleRate(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getScaleOtRate() == null) {
+			crewTimecardDto.setScaleOtRate(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getWeeklyCap() == null) {
+			crewTimecardDto.setWeeklyCap(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getSumToTatal() == null) {
+			crewTimecardDto.setSumToTatal(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getDistantPayRate() == null) {
+			crewTimecardDto.setDistantPayRate(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getDistantGuaranteeHours() == null) {
+			crewTimecardDto.setDistantGuaranteeHours(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getDistantHourlyPayRate() == null) {
+			crewTimecardDto.setDistantHourlyPayRate(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getDistantHourlyOtRate() == null) {
+			crewTimecardDto.setDistantHourlyOtRate(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getOtPremiumBasedOn() == null) {
+			crewTimecardDto.setOtPremiumBasedOn(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getHourlyOTRate() == null) {
+			crewTimecardDto.setHourlyOTRate(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getMinCallHours() == null) {
+			crewTimecardDto.setMinCallHours(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getTotalGross() == null) {
+			crewTimecardDto.setTotalGross(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getTotalExpenses() == null) {
+			crewTimecardDto.setTotalExpenses(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getTotalEmployeeGross() == null) {
+			crewTimecardDto.setTotalEmployeeGross(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getEstimatedGross() == null) {
+			crewTimecardDto.setEstimatedGross(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getTotalOtherPay() == null) {
+			crewTimecardDto.setTotalOtherPay(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getProdFee() == null) {
+			crewTimecardDto.setProdFee(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getProdFeeCap() == null) {
+			crewTimecardDto.setProdFeeCap(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getDistantProdFee() == null) {
+			crewTimecardDto.setDistantProdFee(BigDecimal.ZERO);
+		}
+		
+		if (crewTimecardDto.getDistantProdFeeCap() == null) {
+			crewTimecardDto.setDistantProdFeeCap(BigDecimal.ZERO);
+		}
+	}
 	
 	public void setCrewTimecardDao(CrewTimecardDao crewTimecardDao) {
 		this.crewTimecardDao = crewTimecardDao;
