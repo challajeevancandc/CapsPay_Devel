@@ -7,6 +7,7 @@ import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
+import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
@@ -49,6 +50,8 @@ public interface HourTimecardDao {
 	public TimecardDayDto getExistingTimecardDetails(Long timecardHeaderId, String workStartDate, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId);
 
 	public ProjectEmployeeDto getProjectEmployeeDetail(Integer projectEmployeeId);
+	
+	public ProjectEmployeeForTimecardDto getExistingProjectEmployee(Integer clientEmployeeId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId);
 
 }
  

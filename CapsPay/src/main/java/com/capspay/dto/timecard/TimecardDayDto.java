@@ -177,6 +177,7 @@ public class TimecardDayDto implements Serializable {
 	private String mpRuleName;
 	private String codRuleName;
 	private String cdRuleName;
+	private Integer projectEmployeeId;
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -1504,6 +1505,14 @@ public class TimecardDayDto implements Serializable {
 
 	public void setCdRuleName(String cdRuleName) {
 		this.cdRuleName = cdRuleName;
+	}
+
+	public Integer getProjectEmployeeId() {
+		return projectEmployeeId;
+	}
+
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
+		this.projectEmployeeId = projectEmployeeId;
 	}
 
 }
