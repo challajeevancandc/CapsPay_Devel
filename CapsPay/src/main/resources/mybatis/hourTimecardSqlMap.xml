@@ -530,11 +530,11 @@
 			WHERE   tcd.timecard_header_id = #{timecardHeaderId}
 			        AND tcd.is_deleted = 0
 			        AND ( tcg.Work_Start_Date = #{workStartDate}
-			              OR tcd.contract_id = #{contractId}
+			              <!-- OR tcd.contract_id = #{contractId}
 			              OR tcd.occupation_id = #{occupationId}
 			              OR tcd.project_location_id = #{projectLocationId}
 			              OR tcd.union_local_id = #{unionLocalId}
-			              OR tcd.schedule_occupation_id = #{contractUnionScheduleOccupationId}
+			              OR tcd.schedule_occupation_id = #{contractUnionScheduleOccupationId} -->
 			            );
      </select>
      <select id="getExistingProjectEmployee" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.ProjectEmployeeForTimecardDto">

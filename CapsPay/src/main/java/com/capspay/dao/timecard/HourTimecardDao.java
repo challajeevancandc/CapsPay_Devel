@@ -47,7 +47,7 @@ public interface HourTimecardDao {
 
 	public ClientEmployee saveOrUpdateClientEmployee(ClientEmployee clientEmployee);
 	
-	public TimecardDayDto getExistingTimecardDetails(Long timecardHeaderId, String workStartDate, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId);
+	public TimecardDayDto getExistingTimecardDetails(Long timecardHeaderId, String workStartDate/*, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId*/);
 
 	public ProjectEmployeeDto getProjectEmployeeDetail(Integer projectEmployeeId);
 	

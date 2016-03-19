@@ -294,10 +294,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						
 						hourTimecardGross = hourTimecardDto.getHourTimecardGrossList().get(i);
 						
-						// Check Existing time card day record with same start date/ contractId/ occupationId/ projectLocationId/ unionId/ schedule/ Occupation
-						existingRecord = hourTimecardDao.getExistingTimecardDetails(timecardHeader.getTimecardHeaderId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getContractId(),
+						// Check Existing time card day record with same work start date
+						existingRecord = hourTimecardDao.getExistingTimecardDetails(timecardHeader.getTimecardHeaderId(), hourTimecardGrossDto.getWorkStartDate()/*, hourTimecardGrossDto.getContractId(),
 										hourTimecardGrossDto.getContractUnionScheduleOccupationId(), hourTimecardGrossDto.getProjectLocationId(), hourTimecardGrossDto.getUnionLocalId(), 
-										hourTimecardGrossDto.getContractUnionScheduleId());
+										hourTimecardGrossDto.getContractUnionScheduleId()*/);
 						
 						
 						if (existingRecord != null) {
@@ -318,7 +318,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						
 						BeanUtils.copyProperties(timecardDayDto, timecardDay);
 						timecardDay.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
-						timecardDay.setContractId(hourTimecardGross.getContractId());
+//						timecardDay.setContractId(hourTimecardGross.getContractId());
 						timecardDay.setGridDate(hourTimecardGrossDto.getWorkStartDate());
 						timecardDay.setOccupationId(timecardHeader.getOccupationId()); 
 						timecardDay.setContractUnionScheduleOccupationId(hourTimecardDto.getContractUnionScheduleOccupationId());
@@ -332,7 +332,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardDay.setProjectLocationId(hourTimecardGross.getProjectLocationId());
 						timecardDay.setUpdateDatetime(timecardHeader.getUpdateDatetime());
 						timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
-						timecardDay.setUnionId(hourTimecardGrossDto.getUnionId());
+//						timecardDay.setUnionId(hourTimecardGrossDto.getUnionId());
 						
 						// Additional Fields
 						timecardDay.setIsProduction(hourTimecardGross.getIsProduction());
@@ -402,6 +402,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							
 							if (hourTimecardDto.getContractId().equals(hourTimecardGross.getContractId()) &&  hourTimecardDto.getContractUnionId().equals(hourTimecardGross.getContractUnionId()) && 
 									hourTimecardDto.getContractUnionScheduleId().equals(hourTimecardGross.getContractUnionScheduleId())) {
+								
 								timecardGrossDto.setProjectEmployeeId(timecardHeader.getProjectEmployeeId());
 //								timecardGrossDto.setContractId(hourTimecardDto.getContractId());
 //								timecardGrossDto.setContractUnionId(hourTimecardGross.getContractUnionId());
