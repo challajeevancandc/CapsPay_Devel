@@ -195,14 +195,14 @@ public class TimecardDayDto implements Serializable {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
-	public Integer getContractId() {
+	/*public Integer getContractId() {
 		return contractId;
 	}
 
 	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
-
+*/
 	public Integer getGridIndex() {
 		return gridIndex;
 	}

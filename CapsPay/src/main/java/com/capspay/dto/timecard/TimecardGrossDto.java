@@ -79,6 +79,9 @@ public class TimecardGrossDto implements Serializable {
 	private String workEndDate;
 	private String geoCode;
 	private Integer projectEmployeeId;
+	private Integer contractId;
+	private String unionId;
+	private Integer unionLocalId;
 	
 	//Additional Fields
 	
@@ -630,6 +633,10 @@ public class TimecardGrossDto implements Serializable {
 	public String getGeoCode() {
 		return geoCode;
 	}
+	
+	public void setGeoCode(String geoCode) {
+		this.geoCode = geoCode;
+	}
 
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
@@ -639,8 +646,28 @@ public class TimecardGrossDto implements Serializable {
 		this.projectEmployeeId = projectEmployeeId;
 	}
 
-	public void setGeoCode(String geoCode) {
-		this.geoCode = geoCode;
+	public Integer getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
+	}
+
+	public Integer getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(Integer unionLocalId) {
+		this.unionLocalId = unionLocalId;
 	}
 
 	public Integer getClientProductionJobNumberId() {

@@ -25,8 +25,8 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Timecard_Header_Id")
 	private Long timecardHeaderId;
 
-	@Column(name = "Contract_Id")
-	private Integer contractId;
+	/*@Column(name = "Contract_Id")
+	private Integer contractId;*/
 
 	@Column(name = "G_Grid_Index")
 	private Integer grindIndex;
@@ -406,11 +406,11 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Work_End_Date")
 	private String workEndDate;*/
 	
-	@Column(name = "Union_Id")
+	/*@Column(name = "Union_Id")
 	private String unionId;
 	
 	@Column(name = "Union_Local_Id")
-	private Integer unionLocalId;
+	private Integer unionLocalId;*/
 	
 	@Column(name = "Project_Employee_Id")
 	private Integer projectEmployeeId;
@@ -430,14 +430,6 @@ public class TimecardDay implements Serializable {
 
 	public void setTimecardHeaderId(Long timecardHeaderId) {
 		this.timecardHeaderId = timecardHeaderId;
-	}
-
-	public Integer getContractId() {
-		return contractId;
-	}
-
-	public void setContractId(Integer contractId) {
-		this.contractId = contractId;
 	}
 
 	public Integer getGrindIndex() {
@@ -1450,7 +1442,7 @@ public class TimecardDay implements Serializable {
 		this.workEndDate = workEndDate;
 	}*/
 
-	public String getUnionId() {
+	/*public String getUnionId() {
 		return unionId;
 	}
 
@@ -1464,7 +1456,7 @@ public class TimecardDay implements Serializable {
 
 	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
-	}
+	}*/
 
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;

@@ -135,16 +135,16 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 	
 	@Override
-	public TimecardDayDto getExistingTimecardDetails(Long timecardHeaderId, String workStartDate, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId) {
+	public TimecardDayDto getExistingTimecardDetails(Long timecardHeaderId, String workStartDate/*, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId*/) {
 		logger.info("HourTimecardDaoImpl -> getTimecardDayId");
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("workStartDate", workStartDate);
-		params.put("contractId", contractId);
+		/*params.put("contractId", contractId);
 		params.put("occupationId", occupationId);
 		params.put("projectLocationId", projectLocationId);
 		params.put("unionLocalId", unionLocalId);
-		params.put("contractUnionScheduleId", contractUnionScheduleId);
+		params.put("contractUnionScheduleId", contractUnionScheduleId);*/
 		return sessionTemplate.selectOne("hourTimecardSqlMap.getExistingTimecardDetails", params);
 	}
 	
