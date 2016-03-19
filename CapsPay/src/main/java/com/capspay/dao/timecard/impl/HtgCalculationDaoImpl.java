@@ -1,0 +1,36 @@
+package com.capspay.dao.timecard.impl;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+
+import org.mybatis.spring.SqlSessionTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.htg.HtgCdRule;
+import com.capspay.dto.htg.HtgPreviousTcDayDetails;
+
+@Repository
+public class HtgCalculationDaoImpl implements HtgCalculationDao {
+
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
+	@Override
+	public HtgCdRule getCdRule(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getHtgCdRule", params);
+	}
+
+	@Override
+	public BigDecimal getPreviousTimecardGross(Map<String, Object> params) {
+		return new BigDecimal(sessionTemplate.selectOne("htgCalculationSqlMap.getPreviousTimecardGross", params).toString());
+	}
+
+	@Override
+	public List<HtgPreviousTcDayDetails> getPreviousTimecardDetails(Map<String, Object> params) {
+		return sessionTemplate.selectList("htgCalculationSqlMap.getPreviousTimecardDayDetails", params);
+	}
+
+}
