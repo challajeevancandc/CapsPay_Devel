@@ -1468,11 +1468,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			me.lookupReference('nfCalculateRate').focus();
 			return false;
 		}
-		if (me.lookupReference('rfZeroNetCheck')
+		if (me.lookupReference('rfZeroNetCheck').getValue()
 				&& ((me.lookupReference('nfNetCheckMinimum').getValue() == null) 
 						|| (me.lookupReference('nfNetCheckMinimum').getValue() != 0))) {
 			Helper.showMessage('Deduction Error', "Net Check Minimum must be 0.00 if Zero Net Check is checked.", null, Ext.MessageBox.INFO);
-			me.lookupReference('nfCalculateRate').focus();
+			me.lookupReference('nfNetCheckMinimum').focus();
 			return false;
 		}
 		var ba = me.lookupReference('bankAccount').getValue();

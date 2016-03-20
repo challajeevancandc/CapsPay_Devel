@@ -21,7 +21,7 @@ Ext.define('CapsPay.util.Validation', {
 			'txtlastName' : 'Last Name may only have characters A-Z , \"-\" , \" ` \" and \",\"',
 			 
 			'spaceNotAllowed' : function() {
-				var re = /^[-_a-zA-Z0-9!@#$%&()_{}]+(\s+[-_a-zA-Z0-9!@#$%&+//,()_{}]+)*$/;
+				var re = /^[-_a-zA-Z0-9.,!@#$%&()_{}]+(\s+[-_a-zA-Z0-9!@#$%&+//,()_{}]+)*$/;
 				return function(v) {
 					return re.test(v);
 				};
