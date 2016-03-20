@@ -2059,7 +2059,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 										//me.lookupReference('changeLocationBtnSep').show();
 									}
 								} else {
-									me.lookupReference('newHourcardBtn').hide();
+									me.lookupReference('newHourcardBtn').disable();
+									//me.lookupReference('newHourcardBtn').hide();
 								}
 							}
 							
