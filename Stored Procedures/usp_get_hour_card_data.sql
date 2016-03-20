@@ -1,22 +1,24 @@
-DROP PROCEDURE CapsPay.usp_get_hour_card_data
-
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_hour_card_data (@p_Timecard_header_Id BIGINT)
+CREATE PROCEDURE [CapsPay].[usp_get_hour_card_data] (@p_Timecard_header_Id BIGINT)
 AS
   BEGIN
-      SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
---Gross
+      SET TRAN Isolation Level READ Uncommitted;
+
+      --Gross
       SELECT          DISTINCT
                       tch.batch_id AS batchId,
                       pb.batch_type AS batchType,
                       tch.timecard_header_id AS timecardHeaderId,
                       tcd.timecard_day_id AS timecardDayId,
                       tcg.timecard_gross_id AS timecardGrossId,
-                      null AS timecardExpenseId,
+                      NULL AS timecardExpenseId,
                       cont.contract_id AS contractId,
-                      tcd.union_id AS unionId,
-                      tcd.union_local_id AS unionLocalId,
+                      COALESCE(aul.union_id, tcd.union_id) AS unionId,
+                      COALESCE(aul.union_local_id, tcd.union_local_id) AS unionLocalId,
                       tch.voucher_number AS voucherNumber,
                       loc.location_id AS locationId,
                       tcd.project_location_id AS projectLocationId,
@@ -73,7 +75,7 @@ AS
                       tcg.is_override_pay_amount AS isPayAmountOverride,
                       tcg.pay_type AS payType,
                       pt.[description] AS payTypeDescription,
-				  tcg.pay_type_code AS payTypeCode,
+                      tcg.pay_type_code AS payTypeCode,
                       sched_occ.schedule_id AS contractUnionScheduleId,
                       sched.union_contract_id AS contractUnionId,
                       cont_type.contract_type AS contractType,
@@ -81,34 +83,43 @@ AS
                       tcg.is_hide_rate AS isHideRateOnAudit,
                       tcg.sick_time_hours AS sickTimeHours,
                       tcg.is_override_sick_time_hours AS isOverrideSickTimeHours,
-				  CASE WHEN prod_job_num IS NULL THEN NULL 
-				  ELSE CONCAT(cpjn.prod_job_num, ' : ', cpjn.description) END AS productionJobNumberDescription
-      FROM            CapsPay.tc_timecard_header tch
-      JOIN            CapsPay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                      CASE
+                        WHEN prod_job_num IS NULL THEN
+                          NULL
+                        ELSE
+                          concat(cpjn.prod_job_num, ' : ', cpjn.description)
+                      END AS productionJobNumberDescription,
+                      tch.is_sick_time_accrual AS isSickTimeAccrual,
+				  COALESCE(tcg.Project_Employee_Id, tch.Project_Employee_Id) AS projectEmployeeId
+      FROM            Capspay.Tc_timecard_header tch
+      JOIN            Capspay.Tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
-      INNER JOIN      CapsPay.tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+      INNER JOIN      Capspay.Tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                        AND tcg.timecard_header_id = tch.timecard_header_id
                                                        AND tcg.is_deleted = 0
-      LEFT OUTER JOIN CapsPay.su_location loc ON loc.location_id = tcd.location_id
+      LEFT OUTER JOIN Capspay.Su_location loc ON loc.location_id = tcd.location_id
                                                  AND loc.is_deleted = 0
-      LEFT OUTER JOIN CapsPay.hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
-      LEFT OUTER JOIN CapsPay.pr_pay_type pt ON pt.pay_type_id = tcg.pay_type_id
+      LEFT OUTER JOIN Capspay.Hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
+      LEFT OUTER JOIN Capspay.Pr_pay_type pt ON pt.pay_type_id = tcg.pay_type_id
                                                 AND pt.is_deleted = 0
       --LEFT OUTER JOIN CapsPay.tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
       --                                          AND tce.is_deleted = 0
-      LEFT OUTER JOIN CapsPay.hg_contract cont ON cont.contract_id = tcd.contract_id
-                                                  AND cont.is_deleted = 0
-      LEFT OUTER JOIN CapsPay.pa_batch pb ON pb.batch_id = tch.batch_id
-                                             AND pb.is_deleted = 0
-      LEFT OUTER JOIN CapsPay.cl_client_prod_job_num cpjn ON cpjn.client_prod_job_num_id = tcg.client_prod_job_num_id
-                                                             AND cpjn.is_deleted = 0
-      LEFT OUTER JOIN CapsPay.hg_contract_type cont_type ON cont_type.contract_type_id = cont.contract_type_id
-                                                            AND cont_type.is_deleted = 0
-      LEFT OUTER JOIN CapsPay.hg_schedule sched ON sched.schedule_id = sched_occ.schedule_id
+      LEFT OUTER JOIN Capspay.Hg_schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                    AND sched.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Hg_union_contract huc ON huc.union_contract_id = sched.union_contract_id
+                                                       AND huc.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Ax_union_local aul ON aul.union_local_id = huc.union_local_id
+      LEFT OUTER JOIN Capspay.Hg_contract cont ON cont.contract_id = ISNULL(tcg.contract_id, tch.Contract_Id)
+                                                  AND cont.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Pa_batch pb ON pb.batch_id = tch.batch_id
+                                             AND pb.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Cl_client_prod_job_num cpjn ON cpjn.client_prod_job_num_id = tcg.client_prod_job_num_id
+                                                             AND cpjn.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Hg_contract_type cont_type ON cont_type.contract_type_id = cont.contract_type_id
+                                                            AND cont_type.is_deleted = 0
       WHERE           tch.timecard_header_id = @p_Timecard_header_Id
                       AND tch.is_deleted = 0
-      ORDER BY workStartDate,payTypeId
-  END
-
-GO 
+      ORDER           BY
+        workstartdate,
+        paytypeid
+  END 
