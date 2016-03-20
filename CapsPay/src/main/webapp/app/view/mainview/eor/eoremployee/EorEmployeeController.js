@@ -1391,7 +1391,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				return false;
 			}
 		}
-		if (me.isBillableDeduction || me.lookupReference('rfRestrictToClient')) {
+		if (me.isBillableDeduction || me.lookupReference('rfRestrictToClient').getValue()) {
 			if (me.lookupReference('clientCombo').getValue() == null) {
 				var whichbox = me.isBillableDeduction ? 'Billable Deduction is required' : 'Restrict to Client is checked';
 				Helper.showMessage('Deduction Error', whichbox + " and a Client needs to be selected.", null, Ext.MessageBox.INFO);
@@ -1461,7 +1461,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			return false;
 		}
 		
-		if (me.lookupReference('rfZeroNetCheck')
+		if (me.lookupReference('rfZeroNetCheck').getValue()
 				&& (me.lookupReference('calculateByCmb') == 'P')
 				&& (me.lookupReference('nfCalculateRate').getValue() >= 100)) {
 			Helper.showMessage('Deduction Error', "Amount/Percentage cannot be 100 or more when the Calculate By is Percentage and Zero Net Check is checked.", null, Ext.MessageBox.INFO);
