@@ -76,15 +76,28 @@ Ext.define('CapsPay.util.Helper', {
 	 * @return true, if the user is a project user and gross should be hidden for a project user
 	 */
 	
-	isHideGross : function(currentClientData) {
-		 var currentClientData = Helper.getCurrentClientData();
+	isHideGross : function() {
+		 //var currentClientData = Helper.getCurrentClientData();
+		var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var hideGrossFromProjectUser = 0;
 		var isHideGross = false;
-		if ((currentClientData != null)
+		if(clientCombo) {
+			var clientRecord = clientCombo.getSelectedRecord();
+			if(clientRecord) {
+				hideGrossFromProjectUser = clientRecord.get('hideGrossFromProjectUser');
+			}
+		}
+		/*if ((currentClientData != null)
 		&& (currentClientData.hideGrossFromProjectUser != null)
 		&& (currentClientData.hideGrossFromProjectUser == "1")
 		&& (Helper.isProjectUser())) {
 			isHideGross = true;
-		}
+		}*/
+		if ( (hideGrossFromProjectUser != null)
+				&& (hideGrossFromProjectUser == "1")
+				&& (Helper.isProjectUser())) {
+					isHideGross = true;
+				}
 		return isHideGross;
 	},
 	
@@ -113,7 +126,15 @@ Ext.define('CapsPay.util.Helper', {
 	 *
 	 */
 	getClientType : function() {
-		return Helper.getCurrentClientData().clientType;
+		var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var clientType = "";
+		if(clientCombo) {
+			var clientRecord = clientCombo.getSelectedRecord();
+			if(clientRecord) {
+				clientType = clientRecord.get('clientType');
+			}
+		}
+		return clientType;//Helper.getCurrentClientData().clientType;
 	},
 	
 	/**
@@ -130,6 +151,16 @@ Ext.define('CapsPay.util.Helper', {
 	 */
 	isVenueClient : function() {
 		var isVenueClient = false;
+	/*	var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var clientType = "";
+		if(clientCombo) {
+			var clientRecord = clientCombo.getSelectedRecord();
+			if(clientRecord) {
+				clientType = clientRecord.get('clientType');
+			}
+		}
+		
+		*/
 		if ((Helper.getCurrentClientData() != null)
 		&& (Helper.getCurrentClientData().clientType != null)
 		&& ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase())) {
@@ -146,8 +177,30 @@ Ext.define('CapsPay.util.Helper', {
 	
 	isCommercialClient : function() {
 		var isCommercialClient = true;
-//		var loginData = Helper.getLoginData();
-		if ((Helper.getCurrentClientData().clientId != null)) {
+		var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var clientType = "";
+		if(clientCombo) {
+			var clientRecord = clientCombo.getSelectedRecord();
+			if(clientRecord) {
+				clientType = clientRecord.get('clientType');
+				if(clientRecord.get('clientId') != null && clientType != null && clientType.length > 0) {
+					if ("COMMERCIAL" == clientType.toUpperCase()) {
+						isCommercialClient = true;
+					} else {
+						isCommercialClient = false;
+					}
+				}
+				if ((isCommercialClient) 
+						&& (Helper.getBatchType() != null)
+						&& (Helper.getBatchType().length > 0) 
+						&& ("EXTRAS" == Helper.getBatchType().toUpperCase())) {
+					isCommercialClient = false;
+				}
+			}
+		}
+		
+		
+		/*if ((Helper.getCurrentClientData().clientId != null)) {
 			if ((Helper.getCurrentClientData() != null)
 					&& (Helper.getCurrentClientData().clientType != null)
 					&& (Helper.getCurrentClientData().clientType.length > 0)) {
@@ -163,7 +216,7 @@ Ext.define('CapsPay.util.Helper', {
 					&& ("EXTRAS" == Helper.getBatchType().toUpperCase())) {
 				isCommercialClient = false;
 			}
-		}
+		}*/
 		return isCommercialClient;
 	},
 	
