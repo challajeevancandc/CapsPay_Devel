@@ -67,6 +67,7 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer wageBasePerClient;
 	private String feinNumber;
 	private Integer invoiceGroupCount;
+	private Integer isHasOutstandingBalance;
 
 	
 	
@@ -550,4 +551,13 @@ public class ClientHeaderComboDto implements Serializable {
 		this.reportGroupId = reportGroupId;
 	}
 
+	public Integer getIsHasOutstandingBalance() {
+		return isHasOutstandingBalance;
+	}
+
+	public void setIsHasOutstandingBalance(Integer isHasOutstandingBalance) {
+		this.isHasOutstandingBalance = isHasOutstandingBalance;
+	}
+
+	
 }

@@ -82,6 +82,7 @@
 	        COALESCE(t1.credit_terms, '') AS creditTerms,
 	        COALESCE(CONVERT(VARCHAR, t1.created_on, 121), 'UNKNOWN') AS createDate,
 	        COALESCE(t1.start_of_work_period, '') AS startOfWorkPeriod,
+	        t1.has_outstanding_balance AS isHasOutstandingBalance,
 	        t1.is_deleted AS deleted,
             dpt.department_id AS departmentId,
             dpt.department_name AS amDepartment,
