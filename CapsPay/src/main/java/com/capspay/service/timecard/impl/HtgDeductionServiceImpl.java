@@ -108,6 +108,16 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 									paycardDataDto.setPeriodHol(employeeTotalsForPeriodDto.getPayAmount());
 								} 
 							}
+						} else {
+							paycardDataDto.setPeriodGross(decimalValue);
+							paycardDataDto.setPeriod1xHours(decimalValue);
+							paycardDataDto.setPeriodTaxableGross(decimalValue);
+							paycardDataDto.setPeriodTaxableGross(decimalValue);
+							paycardDataDto.setPeriodPensionableGross(decimalValue);
+							paycardDataDto.setPeriodScaleGross(decimalValue);
+							paycardDataDto.setPeriodDays(decimalValue);
+							paycardDataDto.setPeriodVac(decimalValue);
+							paycardDataDto.setPeriodHol(decimalValue);
 						}
 						previousUnionContractId = htgDeductionDto.getContractUnionId();
 					}
