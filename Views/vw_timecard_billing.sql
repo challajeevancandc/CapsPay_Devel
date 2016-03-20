@@ -2,7 +2,8 @@ DROP VIEW [CapsPay].[Vw_Timecard_Billing]
 GO
 CREATE VIEW [CapsPay].[Vw_Timecard_Billing]
 AS
-  SELECT timecard_header_id,
+  SELECT Timecard_Billing_Deduction_Id AS Timecard_Billing_Id,
+	    timecard_header_id,
          deduction_type_id AS Line_Type_Id,
          schedule_occupation_id,
          work_date,
@@ -37,7 +38,8 @@ AS
          'D' AS Line_Type
   FROM   Capspay.Tc_Timecard_Billing_Deduction
   UNION ALL
-  SELECT timecard_header_id,
+  SELECT Timecard_Billing_Fee_Id  AS Timecard_Billing_Id,
+	    timecard_header_id,
          fee_type_id AS Line_Type_Id,
          schedule_occupation_id,
          work_date,
@@ -72,7 +74,8 @@ AS
          'F' AS Line_Type
   FROM   Capspay.Tc_Timecard_Billing_Fee
   UNION ALL
-  SELECT timecard_header_id,
+  SELECT Timecard_Billing_Fringe_Id  AS Timecard_Billing_Id,
+	    timecard_header_id,
          fr_fringe_line_id AS Line_Type_Id,
          schedule_occupation_id,
          work_date,
@@ -107,7 +110,8 @@ AS
          'R' AS Line_Type
   FROM   Capspay.Tc_Timecard_Billing_Fringe
   UNION ALL
-  SELECT timecard_header_id,
+  SELECT Timecard_Billing_Tax_Id  AS Timecard_Billing_Id,
+	    timecard_header_id,
          tax_type_id AS Line_Type_Id,
          schedule_occupation_id,
          work_date,
@@ -142,7 +146,8 @@ AS
          'T' AS Line_Type
   FROM   Capspay.Tc_Timecard_Billing_Tax
   UNION ALL
-  SELECT timecard_header_id,
+  SELECT Timecard_Billing_Workers_Comp_Id  AS Timecard_Billing_Id,
+	    timecard_header_id,
          wc_code_id AS Line_Type_Id,
          schedule_occupation_id,
          work_date,
