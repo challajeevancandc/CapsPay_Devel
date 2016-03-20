@@ -431,6 +431,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
     				} else { //  all batches
     					me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue());
     				}
+				} else {
+					me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue());
 				}
             	
             	Helper.setProjectId(record.get('projectId'));
@@ -452,10 +454,10 @@ Ext.define('CapsPay.view.header.HeaderController', {
             
             closeProjectTabs : function() {
             	var me = this;
-            	//Clear the Batch list store data
+            /*	//Clear the Batch list store data
 				var batchComboStore =  me.getStore('batchComboList');
 				batchComboStore.removeAll();
-				me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),null, null);
+				me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),null, null);*/
 				
             	var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
         		var projectTab = Ext.ComponentQuery.query('client-projects');
@@ -588,8 +590,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 //        		var batchTab = Ext.ComponentQuery.query('project-batches',tabPanel)[0];
         		//close the batch tab
 //        		if (batchTab)
-//        		tabPanel.remove(batchTab);
-        		        				        				
+//        		tabPanel.remove(batchTab);	        				
 				Helper.showScreen("Timecards", "Timecards", 'timecards-icon', 'batch-timecard', me);
 				//select  the node
 				var menuList = Ext.ComponentQuery.query('#menuList')[0];
