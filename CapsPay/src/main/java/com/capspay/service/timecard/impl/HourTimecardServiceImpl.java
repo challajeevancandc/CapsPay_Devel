@@ -133,6 +133,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		BigDecimal decimalValue = new BigDecimal(0);
 		Integer contractId = hourTimecardDto.getContractId();
 		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
+		
 		//Integer existingProjectEmployeeId = null; 
 		
 		try {
@@ -142,7 +143,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				hourTimecardGrossDto = hourTimecardDto.getHourTimecardGrossList().get(0);
 				hourTimecardGrossDto.setBatchId(hourTimecardDto.getBatchId());
 				hourTimecardGrossDto.setBatchType(hourTimecardDto.getBatchType());
-				BeanUtils.copyProperties(hourTimecardGrossDto, hourTimecardDto);
+				
+				if (hourTimecardGrossDto.getDeleted() != 1) {
+					BeanUtils.copyProperties(hourTimecardGrossDto, hourTimecardDto);
+				}
 				
 				// Insert Or Update ClientEmployee - Assign clientEmployeeId
 				if ((hourTimecardDto.getClientEmployeeId() == null || hourTimecardDto.getClientEmployeeId() < 1)) {
@@ -156,7 +160,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					// Create EmProjectEmployee 
 					projectEmployee.setIsActive(1);
 					hourTimecardDto.setProjectEmployeeId(null);
-					BeanUtils.copyProperties(hourTimecardGrossDto, projectEmployee);
+					BeanUtils.copyProperties(hourTimecardDto, projectEmployee);
 					projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 					hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 					
@@ -239,7 +243,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setVoucherNumber(hourTimecardGrossDto.getVoucherNumber() == null || hourTimecardGrossDto.getVoucherNumber() == ApplicationConstants.EMPTY_STRING  ? null : hourTimecardGrossDto.getVoucherNumber());
 				timecardHeaderDto.setClientProductionJobNumberId(hourTimecardGrossDto.getClientProductionJobNumberId());
 				timecardHeaderDto.setResidentGeoCode(hourTimecardGrossDto.getGeoCode());
-				timecardHeaderDto.setOccupationId(hourTimecardDto.getHourTimecardGrossList().get(0).getContractUnionScheduleOccupationId());
+//				timecardHeaderDto.setOccupationId(hourTimecardDto.getHourTimecardGrossList().get(0).getContractUnionScheduleOccupationId());
 				timecardHeaderDto.setUnionLocalId(hourTimecardDto.getHourTimecardGrossList().get(0).getUnionLocalId());
 				timecardHeaderDto.setProjectLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getProjectLocationId());
 				timecardHeaderDto.setContractId(contractId);
@@ -302,9 +306,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						
 						if (existingRecord != null) {
 							BeanUtils.copyProperties(existingRecord, timecardDayDto);
+						} else {
+							BeanUtils.copyProperties(hourTimecardDto, timecardDayDto);
 						}
-						
-						BeanUtils.copyProperties(hourTimecardDto, timecardDayDto);
 						
 						// Save/update Time Card day details
 						if (timecardDayDto.getTimecardDayId() == null || timecardDayDto.getTimecardDayId() < 1) {
@@ -508,7 +512,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				}
 				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId());
-				BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
+				if (timecardHeaderDto != null) {
+					BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
+				}
+				//BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
 			}
 			return hourTimecardDto;
 		} catch (Exception e) {

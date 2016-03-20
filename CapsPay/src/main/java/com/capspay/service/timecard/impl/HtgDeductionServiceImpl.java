@@ -152,6 +152,9 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 						deductionDto.setDeductionType(null);
 					}
 					
+					paycardDataDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());
+					deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
+					
 					calculateDeductions(deductionDto, paycardDataDto);
 					
 					
