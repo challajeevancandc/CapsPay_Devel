@@ -19,51 +19,56 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			'CapsPay.model.eor.GtnMessage',
 			'CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow'],
 
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if(selectedRecord != undefined) {
+			var me = this;	
+			var count = me.lookupReference('invoiceGroupListGrid').getSelection().length;
+			if(count == 1) {
+				// to enable buttons on record selection 
+				me.enableDisablebuttons(me.lookupReference('invoiceGroupListGrid').getSelection()[0]);
+			} else {
+				me.lookupReference('btnUnFinalize').enable();
+				me.lookupReference('btnRecalcFees').enable();
+				me.lookupReference('btnRegenerateReports').enable();
+				me.lookupReference('btnAujustTaxes').disable();
+				me.lookupReference('btnAdjustBilling').disable();
+				me.lookupReference('btnDisplayReports').disable();
+				me.lookupReference('btnPrintChecks').enable();
+				me.lookupReference('btnPrintReports').enable();
+				me.lookupReference('btnExportReports').enable();
+				me.lookupReference('btnNotes').disable();
+				me.lookupReference('holdFromGLBtn').disable();
+				me.lookupReference('btnShowErrorWarnings').disable();
+			}
+			
+		}
+	},
 	checkPreviledgeBeforeViewRender : function() {
 		// Write code here to enable /hide any button based upon
 		// priviledge
 	},
 	populateDefaultValuesAfterViewRender : function() {
-		// Write code here to populate default values in view
-		// after view render
+		// Write code here to populate default values in view after view render
 		var me = this;
 		// populate office combo
-		var invoiceOfficeStore = this.getViewModel().getStore(
-				'invoiceOfficeComboList');
+		var invoiceOfficeStore = this.getViewModel().getStore('invoiceOfficeComboList');
 		invoiceOfficeStore.load(function(records, operation,
 				success) {
 			if (success && records.length > 0) {
 				// set Default value for office combo
 				me.getStore('invoiceOfficeComboList').insert(0,{'officeId' : null, 'processCenterName' : '* - ALL OFFICES'});
 				me.lookupReference('cmbInvoiceOffice').setValue(1);
-				/*me.lookupReference('cmbInvoiceOffice')
-						.setValue(records[0].data.id);*/
 			}
 			// disable the buttons
 			me.enableDisablebuttons(null);
 		});
-		// set default value of check order
-		/*var checkOrderStore = this
-				.getStore('checkSortOrderList');
-		checkOrderStore
-				.load(function(records, operation, success) {
-					if (success && records.length > 0) {
-						// set Default value for office combo
-						me.lookupReference('cmbCheckSortOrder')
-								.setValue(
-										records[0].data.checkSortOrder);
-					}
-				});*/
-					},
- 
-
-
-				onInvoiceGroupSelection : function(selModel, selected,
-							eOpts) {
-					var me = this;					
-					// to enable buttons on record selection 
-	me.enableDisablebuttons(selected);
+		
 	},
+	/*onInvoiceGroupSelection : function(selModel, selected, eOpts) {
+		var me = this;					
+		// to enable buttons on record selection 
+		me.enableDisablebuttons(selected);
+	},*/
 	enableDisablebuttons : function(selected) {
 		var me = this;
 		if (selected != null) {
@@ -78,6 +83,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			me.lookupReference('btnExportReports').enable();
 			me.lookupReference('btnNotes').enable();
 			me.lookupReference('holdFromGLBtn').enable();
+			me.lookupReference('btnShowErrorWarnings').enable();
 		} else {
 			me.lookupReference('btnUnFinalize').disable();
 			me.lookupReference('btnRecalcFees').disable();
@@ -90,31 +96,28 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			me.lookupReference('btnExportReports').disable();
 			me.lookupReference('btnNotes').disable();
 			me.lookupReference('holdFromGLBtn').disable();
+			me.lookupReference('btnShowErrorWarnings').disable();
 		}
 	},
 	onInvoiceOfficeSelect : function(combo, record, eOpts) {
 		// write code here on office selection
 		this.fetchInvoiceList();
 	},
-	onInvoiceActiveSelect : function(field, newValue, oldValue,
-			eOpts) {
+	onInvoiceActiveSelect : function(field, newValue, oldValue, eOpts) {
 		// Write code here on Active select
 		this.fetchInvoiceList();
 	},
-	onInvoiceAllUsersSelect : function(field, newValue,
-			oldValue, eOpts) {
+	onInvoiceAllUsersSelect : function(field, newValue, oldValue, eOpts) {
 		// write code here on all user check box select
 		this.fetchInvoiceList();
 	},
-	onInvoiceAllClientsSelect : function(field, newValue,
-			oldValue, eOpts) {
+	onInvoiceAllClientsSelect : function(field, newValue, oldValue, eOpts) {
 		var me = this;
 		if (newValue) {
 			me.lookupReference('cbInvoiceAllProjects').setValue(true);
 		}
 	},
-	onInvoiceAllProjectsSelect : function(field, newValue,
-			oldValue, eOpts) {
+	onInvoiceAllProjectsSelect : function(field, newValue, oldValue, eOpts) {
 		var me = this;
 		// write code here on all Projects check box select
 		me.fetchInvoiceList();
@@ -204,7 +207,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			timeout: 120000, //120 seconds
 			method : 'POST',
 			params : paramsObject,
-			//jsonData : formValues,
 			success : function(response) {
 				try {
 					if(isReloadGrid)
@@ -255,8 +257,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 	onExportReportsBtnClick : function(btn){
 		// write export report code here 
 	},
-	onHoldfromGLBtnClick : function(btn){
-
+	onHoldfromGLBtnClick : function(btn) {
 		// write hold from gl code here 
 		// write unfinalize code here 
 		var me = this;
@@ -314,7 +315,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		var invoicingNoteWindow = Ext.create('CapsPay.view.common.note.NoteWindow');
 		var invoicingNoteController = invoicingNoteWindow.getController();
 		
-		var parentKey = this.lookupReference('invoiceGroupListGrid').getSelection()[0].get('invoiceGroupId');
+		var parentKey = me.lookupReference('invoiceGroupListGrid').getSelection()[0].get('invoiceGroupId');
 		var parentTable = 'INVG';
 		
 		invoicingNoteController.lookupReference('txtParentKey').setValue(parentKey);
@@ -330,6 +331,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			'parentTable' : parentTable
 		});
 		noteStore.load();
+		//hide add note button
+		var noteAddBtn = Ext.ComponentQuery.query('button[text="Add note"]', invoicingNoteWindow)[0];
+		noteAddBtn.hide();
     	// pass parent controller to pop up window
 		invoicingNoteController.parentViewController = me;
 	},
@@ -496,7 +500,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		
 		onShowErrorWarningsBtnClick : function(btn) {
 			var me = this;
-			var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+			var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 			var errorStore = Helper.getStoreObject('preInvoiceAuditController/getMessagesOrWarnings', 'CapsPay.model.eor.GtnMessage', {invoiceGroupId : selectedRecord.invoiceGroupId}, false);
 			errorStore.load(function(records,operation,success) {
 				if(success) {
@@ -548,9 +552,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		me.lookupReference('fromPayDate').reset();
 		me.lookupReference('toPayDate').reset();
 		me.fetchInvoiceList();
+		
 	},
 	fetchInvoiceList : function() {
 		var me = this;
+		me.enableDisablebuttons(null);
 		var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
