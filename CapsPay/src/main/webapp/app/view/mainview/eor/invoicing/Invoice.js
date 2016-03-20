@@ -61,6 +61,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		},
 		reference : 'invoiceGroupListGrid',
 		titleText : 'Finalized Invoice Groups',
+		enableGridFilter : false,
 		dockedItems : [ {
 			xtype : 'form',
 			border : false,
@@ -336,6 +337,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		enablePaging : {
 			storeName : '{invoiceList}'
 		},
+		/* dockedItems: [{
+		        xtype: 'pagingtoolbar',
+		        bind : {
+		        	store: '{invoiceList}'
+		        },
+		        dock: 'bottom',
+		        displayInfo: true
+		    }],*/
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
@@ -535,10 +544,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		bind : {
 			store : '{invoiceList}'
 		},
-		flex : 3,
+		flex : 3
+		/*,
 		listeners : {
 			selectionchange : 'onInvoiceGroupSelection'
-		}
+		}*/
 	}, {
 		xtype : 'main-eor-invoiceform',
 		dockedItems : [ {
