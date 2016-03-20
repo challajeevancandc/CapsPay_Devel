@@ -712,7 +712,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							 if(!Ext.isEmpty(me.lookupReference('workStatusCombo').getRawValue()) && me.lookupReference('workStatusCombo').getRawValue() != "") {
 								 hourcardGross.set('workStatus' , me.lookupReference('workStatusCombo').getSelectedRecord().get('workStatus'));
 							 }
-							 
 							 hourcardGross.set('payRate',me.lookupReference('calculateRateField').getValue());
 							 hourcardGross.set('payAmount',me.lookupReference('payAmountField').getValue());
 							 hourcardGross.set('hourlyPayRate',me.lookupReference('calculateRateField').getValue());
@@ -766,6 +765,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								 	hourcardGross.set('payTypeCode', me.lookupReference('payTypeDescription').getValue());
 								 }
 							 Ext.apply(hourcardGross.data, form.getValues());
+							 
+							 if (me.timecardHeaderId != null && me.timecardHeaderId > 0) {
+								 hourcardGross.set('timecardHeaderId', me.timecardHeaderId);
+							 } else {
+								 hourcardGross.set('timecardHeaderId', null);
+							 }
+							 
 							 if(me.payTypeInformation != null && me.payTypeInformation.isFringeable == 1) {
 								 me.lookupReference('pensionHoursField').enable();
 								 hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
