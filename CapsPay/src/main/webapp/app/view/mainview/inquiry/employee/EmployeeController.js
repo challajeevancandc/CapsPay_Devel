@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		var me = this;
 		me.lookupReference('employeeSearchForm').reset();
 		me.getStore('employeeList').removeAll();
+		me.clearCombo();
 		me.lookupReference('totalUnits').setValue(0.00);
 		me.lookupReference('totalPensionUnits').setValue(0.00);
 		me.lookupReference('totalAmount').setValue(0.00);
@@ -43,7 +44,15 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 //		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
 //		pagingToolbar.updateInfo();
 	},
-	
+	clearCombo : function() {
+		var me = this;
+		me.getStore('clientComboList').removeAll();
+		me.getStore('projectComboList').removeAll();
+		me.getStore('batchComboList').removeAll();
+		me.getStore('unionComboList').removeAll();
+		me.getStore('performanceTypeCmb').removeAll();
+		me.getStore('payTypeCmb').removeAll();
+	},
 	//Drill down functionality
 	onRowDoubleClick : function() {
 		var me = this;
@@ -290,7 +299,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				'clientId' : currentForm.clientId,
 				'projectId' : currentForm.projectId,
 				'unionLocalId' : currentForm.unionLocalId,
-				'occupationId' : currentForm.contractUnionScheduleOccupationId,
+				'occupationId' : currentForm.occupationId,
 				'payType' : currentForm.payTypeId,
 				'batchId' : currentForm.batchId,
 				'voucherNumber' : currentForm.voucherNumber,
