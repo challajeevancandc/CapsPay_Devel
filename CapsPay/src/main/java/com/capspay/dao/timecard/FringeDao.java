@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import com.capspay.dto.timecard.FringeDto;
+import com.capspay.dto.timecard.FringeRuleDetailDto;
 
 public interface FringeDao {
 	
@@ -11,12 +12,16 @@ public interface FringeDao {
 
 	public BigDecimal fetchCurrentPaycardGrossFringeForTimecardHeader(long timecardHeaderId);
 
-	public boolean deleteTimecardGrossFringeByPrimaryHeaderKey(long timecardHeaderId) throws Exception;
+	public boolean deleteTimecardGrossFringeByPrimaryHeaderKey(long timecardHeaderId);
 
-	public boolean deleteFringeByPrimaryHeaderKey(long timecardHeaderId) throws Exception;
+	public boolean deleteFringeByPrimaryHeaderKey(long timecardHeaderId);
 
-	public boolean deleteEmployerFringeByPrimaryHeaderKey(long timecardHeaderId) throws Exception;
+	public boolean deleteEmployerFringeByPrimaryHeaderKey(long timecardHeaderId);
 
 	public boolean getContractCalculateFringes(long timecardHeaderId);
-
+	
+	public List<FringeRuleDetailDto> getFringeRuleDetailList(Long timecardHeaderId, Integer pass, Integer calculateAccruals);
+	
+	public boolean updateTimecardHeaderNoPensionFlag(long timecardHeaderId, Integer noPension);
+	
 }
