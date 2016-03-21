@@ -40,8 +40,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		me.lookupReference('totalAmount').setValue(0.00);
 		me.lookupReference('totalPaid').setValue(0.00);
 		//code to reset the paging toolbar
-		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
-		pagingToolbar.updateInfo();
+//		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
+//		pagingToolbar.updateInfo();
 	},
 	
 	//Drill down functionality
@@ -289,7 +289,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				'eorEmployeeId' : me.lookupReference('txtEorEmployeeId').getValue(), // currentForm.ssn,
 				'clientId' : currentForm.clientId,
 				'projectId' : currentForm.projectId,
-				'unionId' : currentForm.unionId,
+				'unionLocalId' : currentForm.unionLocalId,
 				'occupationId' : currentForm.contractUnionScheduleOccupationId,
 				'payType' : currentForm.payTypeId,
 				'batchId' : currentForm.batchId,
@@ -311,10 +311,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 					me.lookupReference('totalPensionUnits').setValue(result.totalsData.pensionHours);
 					me.lookupReference('totalAmount').setValue(result.totalsData.payAmount);
 					me.lookupReference('totalPaid').setValue(result.totalsData.payAmount);
-					me.lookupReference('txtSSN').setValue(result.dataList[0].payeeSSN);
-					me.lookupReference('dspCurrentEmployee').setValue(result.dataList[0].payeeName);
-					me.lookupReference('dspCurrentCorporation').setValue(result.dataList[0].payeeCorp);
-					me.lookupReference('txtEorEmployeeId').setValue(result.dataList[0].eorEmployeeId);
 				}
 			});
 		} else {

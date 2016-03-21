@@ -168,7 +168,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				queryMode : 'local',
 				width : '100%',
 				maxWidth : 300,
-				name : 'unionId',
+				name : 'unionLocalId',
 				bind : {
 					store : '{unionComboList}'
 				}

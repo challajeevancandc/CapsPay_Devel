@@ -31,7 +31,7 @@ public class EmployeeInquiryController {
 	@RequestMapping(value = "/employeeInquiryController/getEmployeeInquiryList", method = RequestMethod.GET)
 	public @ResponseBody
 	ResponseList<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId,
-			Integer clientId, Integer projectId, Integer unionId,
+			Integer clientId, Integer projectId, Integer unionLocalId,
 			Integer occupationId, String payType, Long batchId,
 			String voucherNumber, String checkNumber, Integer isAllWorkDates,
 			String workStartDateFrom, String workStartDateTo,
@@ -41,7 +41,7 @@ public class EmployeeInquiryController {
 		logger.info("EmployeeInquiryController -> getEmployeeInquiryList");
 		EmployeeInquiryDto employeeInquiryDto = new EmployeeInquiryDto();
 		Integer totalRecords = 0;
-		List<EmployeeInquiryDto> employeeInquirydetailsList = this.employeeInquiryService.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionId,
+		List<EmployeeInquiryDto> employeeInquirydetailsList = this.employeeInquiryService.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionLocalId,
 						occupationId, payType, batchId, voucherNumber,
 						checkNumber, isAllWorkDates, workStartDateFrom,
 						workStartDateTo, isAllCheckDates, checkDateFrom,
