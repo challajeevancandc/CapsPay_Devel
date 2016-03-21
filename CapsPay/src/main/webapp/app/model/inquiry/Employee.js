@@ -59,6 +59,10 @@ Ext.define('CapsPay.model.inquiry.Employee', {
 				type : 'float'
 			},
 			{
+				name : 'paidAmount',
+				type : 'float'
+			},
+			{
 				name : 'hourlyScaleRate',
 				type : 'float'
 			},

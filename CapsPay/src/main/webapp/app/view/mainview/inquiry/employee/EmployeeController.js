@@ -319,7 +319,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 					me.lookupReference('totalUnits').setValue(result.totalsData.payUnits);
 					me.lookupReference('totalPensionUnits').setValue(result.totalsData.pensionHours);
 					me.lookupReference('totalAmount').setValue(result.totalsData.payAmount);
-					me.lookupReference('totalPaid').setValue(result.totalsData.payAmount);
+					me.lookupReference('totalPaid').setValue(result.totalsData.paidAmount);
 				}
 			});
 		} else {
