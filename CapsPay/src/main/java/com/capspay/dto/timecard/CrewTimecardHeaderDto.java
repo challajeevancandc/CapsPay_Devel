@@ -230,8 +230,6 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private BigDecimal payPremiumOTBasedOn = BigDecimal.ZERO;
     
-    private BigDecimal otPremiumBasedOn = BigDecimal.ZERO;
-    
     private int isPayAtScaleRate;
     
     private BigDecimal hourlyOTRate = BigDecimal.ZERO;
@@ -1276,14 +1274,6 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setPayPremiumOTBasedOn(BigDecimal payPremiumOTBasedOn) {
 		this.payPremiumOTBasedOn = payPremiumOTBasedOn;
-	}
-
-	public BigDecimal getOtPremiumBasedOn() {
-		return otPremiumBasedOn;
-	}
-
-	public void setOtPremiumBasedOn(BigDecimal otPremiumBasedOn) {
-		this.otPremiumBasedOn = otPremiumBasedOn;
 	}
 
 	public int getIsPayAtScaleRate() {

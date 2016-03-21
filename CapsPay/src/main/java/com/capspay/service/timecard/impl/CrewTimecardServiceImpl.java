@@ -1675,8 +1675,8 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			crewTimecardDto.setDistantHourlyOtRate(BigDecimal.ZERO);
 		}
 		
-		if (crewTimecardDto.getOtPremiumBasedOn() == null) {
-			crewTimecardDto.setOtPremiumBasedOn(BigDecimal.ZERO);
+		if (crewTimecardDto.getPayPremiumOTBasedOn() == null) {
+			crewTimecardDto.setPayPremiumOTBasedOn(BigDecimal.ZERO);
 		}
 		
 		if (crewTimecardDto.getHourlyOTRate() == null) {
