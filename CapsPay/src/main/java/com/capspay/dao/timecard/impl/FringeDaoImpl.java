@@ -8,13 +8,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaUpdate;
-import javax.persistence.criteria.Expression;
-import javax.persistence.criteria.Join;
-import javax.persistence.criteria.Path;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -24,9 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.timecard.FringeDto;
-import com.capspay.model.rules.FringeRuleLine;
-import com.capspay.model.timecard.Fringe;
-import com.capspay.model.timecard.TimecardGross;
+import com.capspay.dto.timecard.FringeRuleDetailDto;
 
 @Repository
 public class FringeDaoImpl implements FringeDao {
@@ -60,94 +51,62 @@ public class FringeDaoImpl implements FringeDao {
 	public BigDecimal fetchCurrentPaycardGrossFringeForTimecardHeader(long timecardHeaderId) {
 		logger.info("FringeDaoImpl -> fetchCurrentPaycardGrossFringeForTimecardHeader");
 		BigDecimal result = null;
-		try {
-			result = (BigDecimal) sessionTemplate.selectOne("fringeSqlMap.fetchCurrentPaycardGrossFringeForTimecardHeader", timecardHeaderId);
-		} catch (Exception e) {
-			logger.info(e.getLocalizedMessage());
-			e.printStackTrace();
-		}
+		result = (BigDecimal) sessionTemplate.selectOne("fringeSqlMap.fetchCurrentPaycardGrossFringeForTimecardHeader", timecardHeaderId);
 		return result;
 	}
 
 	@Override
-	public boolean deleteTimecardGrossFringeByPrimaryHeaderKey(long timecardHeaderId) throws Exception {
+	public boolean deleteTimecardGrossFringeByPrimaryHeaderKey(long timecardHeaderId) {
 		logger.info("FringeDaoImpl -> deleteTimecardGrossByPrimaryHeaderKey");
 		boolean result = true;
-		try {
-			/*CriteriaUpdate<TimecardGross> timecardGrossUpdate = criteriaBuilder.createCriteriaUpdate(TimecardGross.class);
-			Root<TimecardGross> timecardGrossEntity = timecardGrossUpdate.from(TimecardGross.class);
-			timecardGrossUpdate.set("deleted", 1);
-			Path<Object> timecardHeaderIdPath = timecardGrossEntity.get("timecardHeaderId");
-			Predicate timecardHeaderIdExpression = criteriaBuilder.equal(timecardHeaderIdPath, timecardHeaderId);
-			Path<String> payTypeCodePath = timecardGrossEntity.get("payTypeCode");
-			Expression<String> payTypeCodeSubString = criteriaBuilder.substring(payTypeCodePath, 1, 3);
-			Predicate payTypeCodeExpression = criteriaBuilder.equal(payTypeCodeSubString, "FR-");
-			timecardGrossUpdate.where(criteriaBuilder.and(timecardHeaderIdExpression, payTypeCodeExpression));
-			entityManager.createQuery(timecardGrossUpdate).executeUpdate();*/
-
-		} catch (Exception e) {
-			result = false;
-			logger.info(e.getLocalizedMessage());
-			e.printStackTrace();
-			throw e;
-		}
-
+		sessionTemplate.update("fringeSqlMap.deleteTimecardGrossFringeByPrimaryHeaderKey", timecardHeaderId);
 		return result;
 	}
 
 	@Override
-	public boolean deleteFringeByPrimaryHeaderKey(long timecardHeaderId) throws Exception {
+	public boolean deleteFringeByPrimaryHeaderKey(long timecardHeaderId) {
 		logger.info("FringeDaoImpl -> deleteFringeByPrimaryHeaderKey");
 		boolean result = true;
-		try {
-			/*CriteriaUpdate<Fringe> fringeUpdate = criteriaBuilder.createCriteriaUpdate(Fringe.class);
-			Root<Fringe> fringeEntity = fringeUpdate.from(Fringe.class);
-			fringeUpdate.set("isDeleted", true);
-			Path<Long> timecardHeaderIdPath = fringeEntity.get("timecardHeaderId");
-			Predicate timecardHeaderIdExpression = criteriaBuilder.equal(timecardHeaderIdPath, timecardHeaderId);
-			fringeUpdate.where(timecardHeaderIdExpression);
-			entityManager.createQuery(fringeUpdate).executeUpdate();*/
-		} catch (Exception e) {
-			result = false;
-			logger.info(e.getLocalizedMessage());
-			e.printStackTrace();
-			throw e;
-		}
-
+		sessionTemplate.update("fringeSqlMap.deleteFringeByPrimaryHeaderKey", timecardHeaderId);
 		return result;
 	}
 
 	@Override
-	public boolean deleteEmployerFringeByPrimaryHeaderKey(long timecardHeaderId) throws Exception {
+	public boolean deleteEmployerFringeByPrimaryHeaderKey(long timecardHeaderId) {
 		logger.info("FringeDaoImpl -> deleteEmployerFringeByPrimaryHeaderKey");
 		boolean result = true;
-		try {
-			/*CriteriaUpdate<Fringe> employerFringeUpdate = criteriaBuilder.createCriteriaUpdate(Fringe.class);
-			Root<Fringe> fringeEntity = employerFringeUpdate.from(Fringe.class);
-			Join<Fringe, FringeRuleLine> fringeLineJoin = fringeEntity.join("fringeLine");
-			employerFringeUpdate.set("isDeleted", true);
-			Path<Long> timecardHeaderIdPath = fringeEntity.get("timecardHeaderId");
-			Predicate timecardHeaderIdExpression = criteriaBuilder.equal(timecardHeaderIdPath, timecardHeaderId);
-			Path<Integer> isPayToEmployeePath = fringeLineJoin.get("payToEmployee");
-			Path<Integer> fringeLineDeletedPath = fringeLineJoin.get("deleted");
-			Predicate employerFringeLineExpression = criteriaBuilder.equal(isPayToEmployeePath, 0);
-			Predicate fringeLineDeletedExpression = criteriaBuilder.equal(fringeLineDeletedPath, 0);
-			Predicate fringeLineExpression = criteriaBuilder.and(employerFringeLineExpression, fringeLineDeletedExpression);
-			employerFringeUpdate.where(criteriaBuilder.and(timecardHeaderIdExpression, fringeLineExpression));
-			entityManager.createQuery(employerFringeUpdate).executeUpdate();*/
-		} catch (Exception e) {
-			result = false;
-			logger.info(e.getLocalizedMessage());
-			e.printStackTrace();
-			throw e;
-		}
+		sessionTemplate.update("fringeSqlMap.deleteEmployerFringeByPrimaryHeaderKey", timecardHeaderId);
 		return result;
 	}
 
 	@Override
 	public boolean getContractCalculateFringes(long timecardHeaderId) {
+		logger.info("FringeDaoImpl -> getContractCalculateFringes");
 		boolean result = true;
 		result = (Boolean) sessionTemplate.selectOne("fringeSqlMap.getContractCalculateFringes", timecardHeaderId);
+		return result;
+	}
+	
+	@Override
+	public List<FringeRuleDetailDto> getFringeRuleDetailList(Long timecardHeaderId, Integer pass, Integer calculateAccruals) {
+		logger.info("FringeDaoImpl -> getFringeRuleDetailList");
+		List<FringeRuleDetailDto> fringeRuleDetailsList = new ArrayList<FringeRuleDetailDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("pass", pass);
+		params.put("calculateAccruals", calculateAccruals);
+		fringeRuleDetailsList = sessionTemplate.selectList("fringeSqlMap.getFringeRuleDetailList", params);
+		return fringeRuleDetailsList;
+	}
+	
+	@Override
+	public boolean updateTimecardHeaderNoPensionFlag(long timecardHeaderId, Integer noPension) {
+		logger.info("FringeDaoImpl -> updateTimecardHeaderNoPensionFlag");
+		boolean result = true;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("noPension", noPension);
+		sessionTemplate.update("fringeSqlMap.updateTimecardHeaderNoPensionFlag", params);
 		return result;
 	}
 	
