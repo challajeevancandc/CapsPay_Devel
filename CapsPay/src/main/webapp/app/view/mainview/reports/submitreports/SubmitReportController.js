@@ -724,15 +724,15 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					    /// <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
 					    //Reuse the Form also
 					    try {
-					        var pForm = $('#formPost');
+					        var pForm = $j('#formPost');
 					        pForm.remove();
-					        pForm = $('<Form />').attr('id', 'formPost');
-					        $('body').append(pForm);
+					        pForm = $j('<Form />').attr('id', 'formPost');
+					        $j('body').append(pForm);
 
 					        pForm.attr('action', url).attr('method', 'GET').attr('target', target);
 					        if (data.batches) pForm.batches = JSON.stringify(data.batches);
 					        for (var key in data) {
-					            var hdnVar = $('<input />').attr('name', key).attr('value', data[key]).attr('type', 'hidden');
+					            var hdnVar = $j('<input />').attr('name', key).attr('value', data[key]).attr('type', 'hidden');
 					            pForm.append(hdnVar);
 
 					        }
