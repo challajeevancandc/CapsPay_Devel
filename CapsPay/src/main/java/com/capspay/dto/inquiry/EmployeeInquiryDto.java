@@ -18,6 +18,7 @@ public class EmployeeInquiryDto implements Serializable {
 	private String payCode;
 	private BigDecimal payUnits;
 	private BigDecimal payAmount;
+	private BigDecimal paidAmount;
 	private BigDecimal hourlyScaleRate;
 	private BigDecimal payRate;
 	private String unionId;
@@ -116,6 +117,14 @@ public class EmployeeInquiryDto implements Serializable {
 
 	public void setPayAmount(BigDecimal payAmount) {
 		this.payAmount = payAmount;
+	}
+
+	public BigDecimal getPaidAmount() {
+		return paidAmount;
+	}
+
+	public void setPaidAmount(BigDecimal paidAmount) {
+		this.paidAmount = paidAmount;
 	}
 
 	public BigDecimal getHourlyScaleRate() {
