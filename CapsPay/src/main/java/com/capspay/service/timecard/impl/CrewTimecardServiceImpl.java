@@ -234,7 +234,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					crewTimecardDto.setHourlyPayRate(crewTimecardHeaderDto.getHourlyPayRate());
 					crewTimecardDto.setRateUnit(crewTimecardHeaderDto.getRateUnit());
 					crewTimecardDto.setIsPayPremiumOt(crewTimecardHeaderDto.getIsPayPremiumOt());
-					crewTimecardDto.setIsPayPremiumOTBasedOn(crewTimecardHeaderDto.getIsPayPremiumOTBasedOn());
+					crewTimecardDto.setPayPremiumOTBasedOn(crewTimecardHeaderDto.getPayPremiumOTBasedOn());
 					crewTimecardDto.setHourlyOTRate(crewTimecardHeaderDto.getHourlyOTRate());
 					crewTimecardDto.setMinCallHours(crewTimecardHeaderDto.getMinCallHours());
 					crewTimecardDto.setGuaranteeHours(crewTimecardHeaderDto.getGuaranteeHours());
@@ -246,7 +246,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					crewTimecardDto.setHourlyPayRate(ZERO);
 					crewTimecardDto.setRateUnit("");
 					crewTimecardDto.setIsPayPremiumOt(crewTimecardDto.getIsAllowPremiumOT());  //Use Batch Default 
-					crewTimecardDto.setIsPayPremiumOTBasedOn(0);
+					crewTimecardDto.setPayPremiumOTBasedOn(ZERO);
 					crewTimecardDto.setHourlyOTRate(ZERO);
 					crewTimecardDto.setMinCallHours(ZERO);
 					crewTimecardDto.setGuaranteeHours(ZERO);
@@ -265,7 +265,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				crewTimecardDto.setHourlyPayRate(ZERO);
 				crewTimecardDto.setRateUnit("");
 				crewTimecardDto.setIsPayPremiumOt(crewTimecardDto.getIsAllowPremiumOT());  //Use Batch Default 
-				crewTimecardDto.setIsPayPremiumOTBasedOn(0);
+				crewTimecardDto.setPayPremiumOTBasedOn(ZERO);
 				crewTimecardDto.setHourlyOTRate(ZERO);
 				crewTimecardDto.setMinCallHours(ZERO);
 				crewTimecardDto.setGuaranteeHours(ZERO);
@@ -492,7 +492,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			
 			if(timecardHeaderDto.getClientType().equals("COMMERCIAL") && timecardHeaderDto.getIsForcePremOtBased10() == 1) {
 				timecardHeaderDto.setIsPayPremiumOt(1);
-				timecardHeaderDto.setIsPayPremiumOTBasedOn(10); //Always 10 hours
+				timecardHeaderDto.setPayPremiumOTBasedOn(BigDecimal.TEN); //Always 10 hours
 				timecardHeaderDto.setIsIgnorePremiumOT(0);
 				timecardHeaderDto.setPayPremiumOtType(2); //New OT Premium Type (Multiplier)
 			}
@@ -856,13 +856,13 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 							if(timecardDayDto.getGuaranteeHours().doubleValue() > 0) {
 								//crewTimecardDto.setIsPayPremiumOTBasedOn(timecardDayDto.getGuaranteeHours());
 							} else {
-								crewTimecardDto.setIsPayPremiumOTBasedOn(0);
+								crewTimecardDto.setPayPremiumOTBasedOn(ZERO);
 							}
 						} else {
-							crewTimecardDto.setIsPayPremiumOTBasedOn(0);
+							crewTimecardDto.setPayPremiumOTBasedOn(ZERO);
 						}
 					} else {
-						crewTimecardDto.setIsPayPremiumOTBasedOn(0);
+						crewTimecardDto.setPayPremiumOTBasedOn(ZERO);
 					}
 					
 					if(crewTimecardDto.getIsScaleOT() == 1) {
@@ -1263,7 +1263,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		}
 		
 		
-		if (tch.getIsPayPremiumOt() == 1 && tch.getPayPremiumOtType() == 0 && tch.getIsPayPremiumOTBasedOn() > 0) {
+		if (tch.getIsPayPremiumOt() == 1 && tch.getPayPremiumOtType() == 0 && tch.getPayPremiumOTBasedOn().compareTo(ZERO) > 0) {
 			
 		}
 		// Fetch week time card data
