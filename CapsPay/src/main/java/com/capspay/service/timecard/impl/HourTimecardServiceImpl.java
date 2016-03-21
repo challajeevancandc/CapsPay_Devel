@@ -2,6 +2,7 @@ package com.capspay.service.timecard.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -32,6 +33,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.ApplicationConstants;
 //import com.capspay.utils.DateUtil;
+import com.capspay.utils.DateUtil;
 
 @Service(value = "hourTimecardService")
 @Transactional
@@ -194,33 +196,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				}
 				
-				
-				/*// Assigning Project Employee Id
-				if (hourTimecardDto.getProjectEmployeeId() != null && hourTimecardDto.getProjectEmployeeId() != 0) {
-					
-					projectEmployeeDto = hourTimecardDao.getProjectEmployeeDetail(hourTimecardDto.getProjectEmployeeId());
-					BeanUtils.copyProperties(projectEmployeeDto, hourTimecardDto);
-					// read Occupation details
-					projectEmployeeOccupationDto = hourTimecardDao.getOccupationDetail(projectEmployeeDto.getProjectEmployeeId(), hourTimecardDto.getHourTimecardGrossList().get(0).getContractUnionScheduleOccupationId());
-					if (projectEmployeeOccupationDto == null) {
-						BeanUtils.copyProperties(hourTimecardDto.getHourTimecardGrossList().get(0), projectEmployeeOccupation);
-						projectEmployeeOccupation.setProjectEmployeeId(projectEmployeeDto.getProjectEmployeeId());
-						projectEmployeeOccupation = hourTimecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
-					} else {
-						hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
-					}
-				} else {
-					// Create both EmProjectEmployee and EmOccupation
-					BeanUtils.copyProperties(hourTimecardDto, projectEmployee); // check hire location Id here
-					projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
-					
-					// Save Project Employee Occupation
-					hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
-					//BeanUtils.copyProperties(hourTimecardDto, projectEmployeeOccupation);
-					projectEmployeeOccupation = hourTimecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
-
-					BeanUtils.copyProperties(projectEmployeeOccupation, projectEmployeeOccupationDto);
-				}*/
 
 				// Save new or Update existing TcTimecardHeader
 				BeanUtils.copyProperties(hourTimecardDto, timecardHeaderDto);
@@ -284,6 +259,29 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setIsSickTimeAccrual(hourTimecardDto.getHourTimecardGrossList().get(0).getIsSickTimeAccrual());
 				timecardHeaderDto.setIsCfwtExempt(hourTimecardDto.getHourTimecardGrossList().get(0).getIsCwftExempt());
 				timecardHeaderDto.setIsFlagged(0);
+				
+				if (timecardHeaderDto.getStartOfWeek() != null) {
+					Date startOfWeek = DateUtil.parseDate(timecardHeaderDto.getStartOfWeek());
+					
+					Calendar cal = Calendar.getInstance();
+					cal.setTime(startOfWeek);
+				    Integer dayOftheYear = cal.get(Calendar.DAY_OF_YEAR); // Dy
+				    Integer weekOfStartOfweek = cal.get(Calendar.WEEK_OF_YEAR); //Wk
+				    Integer yearOfStartOfweek = cal.get(Calendar.YEAR);
+					Integer monthOfStartOfweek = cal.get(Calendar.MONTH) + 1;
+					Integer dayOfStartOfweek = cal.get(Calendar.DAY_OF_MONTH);
+					Integer quarterOfStartOfweek = monthOfStartOfweek/3;
+				    
+					timecardHeaderDto.setWorkPeriodD(yearOfStartOfweek*1000 + dayOftheYear);
+					timecardHeaderDto.setWorkPeriodW(yearOfStartOfweek*100 + weekOfStartOfweek);
+					timecardHeaderDto.setWorkPeriodBW((int) (yearOfStartOfweek*100 + java.lang.Math.floor(weekOfStartOfweek/2)));
+					timecardHeaderDto.setWorkPeriodSM(yearOfStartOfweek*100 + (dayOfStartOfweek <= 15 ? monthOfStartOfweek*2 -1 : monthOfStartOfweek*2));
+					timecardHeaderDto.setWorkPeriodM(yearOfStartOfweek*100 + monthOfStartOfweek);
+					timecardHeaderDto.setWorkPeriodQ(yearOfStartOfweek*100 + quarterOfStartOfweek);
+					timecardHeaderDto.setWorkPeriodSA(yearOfStartOfweek*100 + (monthOfStartOfweek < 7 ? 1 : 2));
+					timecardHeaderDto.setWorkPeriodA(yearOfStartOfweek);
+				}
+				
 				BeanUtils.copyProperties(timecardHeaderDto, timecardHeader);
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
