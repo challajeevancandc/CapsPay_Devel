@@ -1035,8 +1035,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var isDateSet = true;
 						if(dateField.isValid()) {
 							if(me.lookupReference('startofWeekField').getRawValue() != '' && me.lookupReference('startofWeekField').getRawValue().length > 0) {
-								var startOfWeek = Ext.util.Format.date(me.lookupReference('startofWeekField').getRawValue(),'m/d/Y');
+								/*var startOfWeek = Ext.util.Format.date(me.lookupReference('startofWeekField').getRawValue(),'m/d/Y');
 								if(startOfWeek == Ext.util.Format.date(me.crewTimecardData.startOfWeek,'m/d/Y') && startOfWeek == Ext.util.Format.date(me.getStore('timecardDayList').getAt(0).get('gridDate'),'m/d/Y')) {
+									return false;
+								}*/
+								var startOfWeek = Ext.util.Format.date(me.lookupReference('startofWeekField').getRawValue(),'Y-m-d');
+								if(startOfWeek == me.crewTimecardData.startOfWeek && startOfWeek == me.getStore('timecardDayList').getAt(0).get('gridDate')) {
 									return false;
 								}
 								var startDate = Ext.Date.parse(me.lookupReference('startofWeekField').getRawValue(), 'm/d/Y');
@@ -1052,7 +1056,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									var timecardDayList = me.getStore('timecardDayList');
 									for(var j = 0; j < timecardDayList.getCount(); j++) {
 										var record = timecardDayList.getAt(j);
-										record.set('gridDate', startDate);
+										//record.set('gridDate', startDate);
+										record.set('gridDate', Ext.util.Format.date(startDate,'Y-m-d'));
 										record.set('gridDayOfWeek', startDate.getDay());
 										record.commit();
 										startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
@@ -3151,8 +3156,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							for(var i = 0 ; i < timecardDayGridStore.getCount(); i++) {
 								var timecardDay = timecardDayGridStore.getAt(i).getData();
 								delete timecardDay['id'];
-								
-								timecardDay.gridDate = Ext.util.Format.date(timecardDay.gridDate, 'Y-m-d');
+								//timecardDay.gridDate = Ext.util.Format.date(timecardDay.gridDate, 'Y-m-d');
 								timecardDay.isAdditionalSpot = (timecardDay.isAdditionalSpot ? 1 : 0); 
 								timecardDay.isApplyGracePeriod1 = (timecardDay.isApplyGracePeriod1 ? 1 : 0); 
 								timecardDay.isApplyGracePeriod2 = (timecardDay.isApplyGracePeriod2 ? 1 : 0); 
