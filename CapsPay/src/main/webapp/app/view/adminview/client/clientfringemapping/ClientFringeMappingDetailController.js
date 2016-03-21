@@ -329,6 +329,11 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 		var textTk9Val = me.lookupReference('tk9Val').getValue().toString();
 		var textTk10Val = me.lookupReference('tk10Val').getValue().toString();
 		
+		if(me.lookupReference('fringeRuleCombo').getRawValue().trim() == "") {
+			Helper.showMessage('Error','Please Select Fringe Rule',null,Ext.MessageBox.ERROR);
+			me.lookupReference('fringeRuleCombo').focus();
+			return false;
+		}
 		
 //		var regExp1 =  /^[A-Za-z0-9$&#]*$/;
 		var regExp1 = /((?=.*[A-Za-z0-9])(?=.*[#$]))/;
@@ -479,11 +484,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		if(this.lookupReference('fringeRuleCombo').getRawValue().trim() == "") {
-			var gridStore = this.getStore('clientFringeMappingList');
+		var me = this;
+		if(me.lookupReference('fringeRuleCombo').getRawValue().trim() == "") {
+			var gridStore = me.getStore('clientFringeMappingList');
 			gridStore.removeAll();
 		}
-		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
+		me.reloadGrid(me.lookupReference(me.getView().gridReference),	me.lookupReference(me.getView().formReference));
 	},
 	// used this viewmodel initialization function to disable
 	// the save
