@@ -55,7 +55,7 @@ AS
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = un_cont.union_contract_id
                                                                AND un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
@@ -145,7 +145,7 @@ AS
                           'Gross' AS wageType,
                           SUM(tcg.G_Gross) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.Timecard_Day_Id
                                                          AND tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                             AND tch.is_deleted = 0
@@ -245,7 +245,7 @@ AS
                           'Gross 1X' AS wageType,
                           SUM(tcg.G_Gross) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.Timecard_Day_Id
                                                          AND tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                             AND tch.is_deleted = 0
@@ -346,7 +346,7 @@ AS
                           'Hours' AS wageType,
                           SUM(tcg.Actual_Work_Hours) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.Timecard_Day_Id
                                                          AND tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                             AND tch.is_deleted = 0
@@ -446,7 +446,7 @@ AS
                           'Hours 1X' AS wageType,
                           SUM(tcg.Actual_Work_Hours) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.Timecard_Day_Id
                                                          AND tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                             AND tch.is_deleted = 0
@@ -557,7 +557,7 @@ AS
                                   0
                               END) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.Timecard_Day_Id
                                                          AND tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                             AND tch.is_deleted = 0
@@ -663,7 +663,7 @@ AS
                               SUM(CONVERT(INT, ROUND(COALESCE(tcg.benefit_hourly_scale_rate, 0.00) * tcg.G_Hours * tcg.scale, 2)))
                           END AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.Timecard_Day_Id
                                                          AND tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                             AND tch.is_deleted = 0
@@ -763,7 +763,7 @@ AS
                           'Vac' AS wageType,
                           SUM(tcg.G_Gross) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.Timecard_Day_Id
                                                          AND tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                             AND tch.is_deleted = 0
@@ -864,7 +864,7 @@ AS
                           'Hol' AS wageType,
                           SUM(tcg.G_Gross) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.Timecard_Day_Id
                                                          AND tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                             AND tch.is_deleted = 0
@@ -965,7 +965,7 @@ AS
                           'Days' AS wageType,
                           COUNT(DISTINCT tcg.Timecard_Gross_Id) AS payAmount
           FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.Timecard_Day_Id
                                                          AND tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                             AND tch.is_deleted = 0
