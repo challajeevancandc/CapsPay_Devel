@@ -189,4 +189,43 @@
 		  cdra.day_of_week DESC 
 		
 	</select>
+	
+	<select id="getContractInformation" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimeCardHtgDetails">
+		SELECT 
+		    hc.Time_Rounding_Punch_Mins AS timeRoundingPunchMinutes,
+		    hc.Time_Rounding_Day_Mins AS timeRoundingDayMinutes,
+		    hc.Is_Gold_Time_Supported AS isGoldTimeSupported,
+		    hc.Is_Prev_Wk_Consec_Days AS isConsecutiveDayFromPreviousWeek,
+		    hc.Is_Sunday_Is_Day_7 AS isSundayDay7,
+		    hc.Travel_Hours_Max AS travelMaxHours,
+		    hc.Travel_Hours_Min AS travelMinHours,
+		    hc.Is_Half_Day_Allowed AS isHalfDayAllowed,
+		    hc.Is_Ndb_Allowed AS isNdbAllowed,
+		    hc.Is_Hire_Locations_Not_Required AS isDoesNotRequireHireLoacation,
+		    hs.Is_Exempt_Ind AS isExemptIndicator,
+		    hs.Is_Weekly_Ot AS isWeeklyOt,
+		    hs.Is_One_Idle_Breaks_Wk AS isOneIdleDayBreakWeek,
+		    hs.Is_On_Call_Ind AS isOnCallIndicator,
+		    hs.Is_On_Call_Pay_Same_As_Non_Exempt as isOnCallPaySameAsNonExempt,
+		    hs.Is_On_Call_Pay_Gold_Ot_Only AS isPayGoldOTOnly,
+		    hs.Is_On_Call_Pay_Mp AS isOnCallPayMp,
+		    hs.Is_On_Call_Pay_Np AS isOnCallPayNp,
+		    hs.Is_On_Call_Pay_Rv AS isOnCallPayRv,
+		    hs.Is_On_Call_Pay_Ld AS isOnCallPayLd,
+		    hs.Sum_To_Total AS sumToTotal,
+		    hs.Is_Scale_Ot_Ind AS isScaleOtIndicator,
+		    hs.Is_On_Call_Pay_Gold_Ot_Only AS isOnCallPayGoldOtOnly,
+		    hs.Is_Pay_At_Scale_Rate AS isPayAtScaleRate,
+		    huc.Union_Contract_Id as unionContractId,
+		    hs.Schedule_Id as scheduleId    
+		FROM capspay.Hg_Contract hc 
+		INNER JOIN CapsPay.Hg_Union_Contract huc ON huc.Contract_Id = hc.Contract_Id
+		INNER JOIN CapsPay.Hg_Schedule hs ON hs.Union_Contract_Id = huc.Union_Contract_Id
+		INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Id = hs.Schedule_Id
+		WHERE hc.Is_Deleted = 0 
+		AND huc.Is_Deleted = 0
+		AND hs.Is_Deleted = 0 
+		AND hc.Contract_Id = #{contractId}
+		AND hso.Schedule_Occupation_Id = #{scheduleOccupationId}
+	</select>
 </mapper>

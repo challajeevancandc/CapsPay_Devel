@@ -1184,10 +1184,23 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		boolean prevWeekExist = false;
 		int firstDataEntryDay = -1;
 		
+		System.out.println(crewTimecardDto.getScheduleId());
+		System.out.println(crewTimecardDto.getContractId());
+		System.out.println(crewTimecardDto.getUnionLocalId());
 
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+		// Read contract information. 
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractId", crewTimecardDto.getContractId());
+		params.put("scheduleOccupationId", crewTimecardDto.getContractUnionScheduleOccupationId());
+		crewTimeCardHtgDetails = htgCalculationDao.getContractInformation(params);
 		
 		List<CrewTimecardDayDto> timecardDayList = crewTimecardDto.getTimecardDayList();
 
+
+		
+		// Fetch week time card data
+		
 		// find first day with data
 		
 		for (CrewTimecardDayDto timecardDayDto : timecardDayList) {
@@ -1197,9 +1210,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			}
 		}
 		
-		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
-		// Read contract information. 
-		// Fetch week time card data
+
 		
 		// Every week is fresh week. no need to verify previous data. Reset day number and consecutive day number
 		if (crewTimeCardHtgDetails.getIsConsecutiveDayFromPreviousWeek() == 0) {
@@ -1624,6 +1635,263 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		
 		if (crewTimecardDto.getDistantProdFeeCap() == null) {
 			crewTimecardDto.setDistantProdFeeCap(BigDecimal.ZERO);
+		}
+		
+		for (CrewTimecardDayDto tcd : crewTimecardDto.getTimecardDayList()) {
+			if (tcd.getPayRate() == null) {
+				tcd.setPayRate(BigDecimal.ZERO);	
+			}
+			
+			if (tcd.getScaleOtRate() == null) {
+				tcd.setScaleOtRate(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getHourlyPayRate() == null) {
+				tcd.setHourlyPayRate(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getHourlyScaleRate() == null) {
+				tcd.setHourlyScaleRate(BigDecimal.ZERO);
+			}
+			if (tcd.getHourlyOtRate() == null) {
+				tcd.setHourlyOtRate(BigDecimal.ZERO);	
+			}
+			
+			if (tcd.getOtPremiumBasedOn() == null) {
+				tcd.setOtPremiumBasedOn(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getGuaranteeHours() == null) {
+				tcd.setGuaranteeHours(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getSagMakeUpWardFromIn() == null) {
+				tcd.setSagMakeUpWardFromIn(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getSagMakeUpWardFromOut() == null) {
+				tcd.setSagMakeUpWardFromOut(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getSagMakeUpWardToIn() == null) {
+				tcd.setSagMakeUpWardToIn(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getSagMakeUpWardToOut() == null) {
+				tcd.setSagMakeUpWardToOut(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getSagNudePay() == null) {
+				tcd.setSagNudePay(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getSagSmokePay() == null) {
+				tcd.setSagSmokePay(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getSagStuntAdjustment() == null) {
+				tcd.setSagStuntAdjustment(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getSagWardrobe() == null) {
+				tcd.setSagWardrobe(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getSagWetPay() == null) {
+				tcd.setSagWetPay(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getNdbTimeIn() == null) {
+				tcd.setNdbTimeIn(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getNdbTimeOut() == null) {
+				tcd.setNdbTimeOut(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getMeal1TimeIn() == null) {
+				tcd.setMeal1TimeIn(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getMeal1TimeOut() == null) {
+				tcd.setMeal1TimeOut(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getMeal2TimeIn() == null) {
+				tcd.setMeal2TimeIn(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getMeal2TimeOut() == null) {
+				tcd.setMeal2TimeOut(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getTimeSetDismissal() == null) {
+				tcd.setTimeSetDismissal(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getTimeIn() == null) {
+				tcd.setTimeIn(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getTimeOut() == null) {
+				tcd.setTimeOut(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getTravelFromArrive() == null) {
+				tcd.setTravelFromArrive(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getTravelFromLeave() == null) {
+				tcd.setTravelFromLeave(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getTravelHours() == null) {
+				tcd.setTravelHours(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getTravelToArrive() == null) {
+				tcd.setTravelToArrive(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getTravelToLeave() == null) {
+				tcd.setTravelToLeave(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getActualUnPaidTravelHours() == null) {
+				tcd.setActualUnPaidTravelHours(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getUnPaidTravelHoursFrom() == null) {
+				tcd.setUnPaidTravelHoursFrom(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getUnPaidTravelHoursTo() == null) {
+				tcd.setUnPaidTravelHoursTo(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getRvHours() == null) {
+				tcd.setRvHours(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getRvHoursOverride() == null) {
+				tcd.setRvHoursOverride(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getBump() == null) {
+				tcd.setBump(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getProdFee() == null) {
+				tcd.setProdFee(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getProdFeeCap() == null) {
+				tcd.setProdFeeCap(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getDistantProdFee() == null) {
+				tcd.setDistantProdFee(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getDistantProdFeeCap() == null) {
+				tcd.setDistantProdFeeCap(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getAllowance() == null) {
+				tcd.setAllowance(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getOtherAdjustment() == null) {
+				tcd.setOtherAdjustment(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getJob100() == null) {
+				tcd.setJob100(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getJob150() == null) {
+				tcd.setJob150(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getJob200() == null) {
+				tcd.setJob200(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getVenueBaseMaintenance100() == null) {
+				tcd.setVenueBaseMaintenance100(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getVenueBaseMaintenance150() == null) {
+				tcd.setVenueBaseMaintenance150(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getVenueBaseMaintenance200() == null) {
+				tcd.setVenueBaseMaintenance200(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getVenueConstructHours() == null) {
+				tcd.setVenueConstructHours(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getVenueConstructMaintenance() == null) {
+				tcd.setVenueConstructMaintenance(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getVenueHighHours() == null) {
+				tcd.setVenueHighHours(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getVenueHighMaintenance() == null) {
+				tcd.setVenueHighMaintenance(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getVenueLoading100() == null) {
+				tcd.setVenueLoading100(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getVenueLoading150() == null) {
+				tcd.setVenueLoading150(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getVenueLoading200() == null) {
+				tcd.setVenueLoading200(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getWorked1xHours() == null) {
+				tcd.setWorked1xHours(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getWorkedAllHours() == null) {
+				tcd.setWorkedAllHours(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getPaid1xHours() == null) {
+				tcd.setPaid1xHours(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getPaidAllHours() == null) {
+				tcd.setPaidAllHours(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getSickOrVacationHours() == null) {
+				tcd.setSickOrVacationHours(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getScaleOtRate() == null) {
+				tcd.setScaleOtRate(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getMpAmount() == null) {
+				tcd.setMpAmount(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getNpAmount() == null) {
+				tcd.setNpAmount(BigDecimal.ZERO);
+			}
+			
+			if (tcd.getNp1xAmount() == null) {
+				tcd.setNp1xAmount(BigDecimal.ZERO);
+			}
 		}
 	}
 	

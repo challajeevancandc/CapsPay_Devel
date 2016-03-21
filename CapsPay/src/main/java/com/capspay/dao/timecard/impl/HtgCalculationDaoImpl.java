@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
+import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
 @Repository
 public class HtgCalculationDaoImpl implements HtgCalculationDao {
@@ -31,6 +32,11 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	@Override
 	public List<HtgPreviousTcDayDetails> getPreviousTimecardDetails(Map<String, Object> params) {
 		return sessionTemplate.selectList("htgCalculationSqlMap.getPreviousTimecardDayDetails", params);
+	}
+	
+	@Override
+	public CrewTimeCardHtgDetails getContractInformation(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getContractInformation", params);
 	}
 
 }
