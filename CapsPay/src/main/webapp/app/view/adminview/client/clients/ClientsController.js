@@ -212,7 +212,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		formFieldValues.clientType = me.lookupReference('clientTypeCmb').getRawValue();
 		formFieldValues.amDepartment = me.lookupReference('departmentCmb').getRawValue();
 		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
-		formFieldValues.createDate = Date.parse(me.lookupReference('createDateFld').getValue());
+//		formFieldValues.createDate = Date.parse(me.lookupReference('createDateFld').getValue());
 
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
@@ -222,6 +222,16 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true);
 			}
 		}
+	},
+	
+	onDeleteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('clientsForm');
+		me.currentGrid = me.lookupReference('clientsGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		selectedRecord.createDate = null;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
 	
 	//common function to save/update the form

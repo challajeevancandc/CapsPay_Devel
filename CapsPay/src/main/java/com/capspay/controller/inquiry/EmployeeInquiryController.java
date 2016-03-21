@@ -32,7 +32,7 @@ public class EmployeeInquiryController {
 	public @ResponseBody
 	ResponseList<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId,
 			Integer clientId, Integer projectId, Integer unionLocalId,
-			Integer occupationId, String payType, Long batchId,
+			Integer occupationId, Integer payType, Long batchId,
 			String voucherNumber, String checkNumber, Integer isAllWorkDates,
 			String workStartDateFrom, String workStartDateTo,
 			Integer isAllCheckDates, String checkDateFrom, String checkDateTo,
