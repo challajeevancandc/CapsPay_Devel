@@ -480,8 +480,8 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		if(this.lookupReference('fringeRuleCombo').getRawValue().trim() == "") {
-			var gridStore = this.lookupReference('clientFringeMappingGrid').getStore();
-			gridStore.getProxy().setExtraParams({});
+			var gridStore = this.getStore('clientFringeMappingList');
+			gridStore.removeAll();
 		}
 		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
 	},
