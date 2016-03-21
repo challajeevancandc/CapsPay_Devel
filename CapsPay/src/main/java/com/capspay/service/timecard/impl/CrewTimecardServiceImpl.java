@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
@@ -42,6 +43,8 @@ import com.capspay.service.timecard.CrewTimecardService;
 public class CrewTimecardServiceImpl implements CrewTimecardService {
 
 	private static final Logger logger = LoggerFactory.getLogger(CrewTimecardServiceImpl.class);
+	
+	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 	@Autowired
 	private CrewTimecardDao crewTimecardDao;
@@ -51,6 +54,9 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	
 	@Autowired
 	private HtgCalculationDao htgCalculationDao;
+	
+	@Autowired
+	private TimecardMessageDao timecardMessageDao;
 	
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
@@ -62,7 +68,6 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		crewTimecardDto.setTimecardType(timecardType);	
 		try {
 			Integer noOfDays = 7;
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 			Calendar cal = Calendar.getInstance();
 			//reading batch defaults by batch id
 			crewTimecardDto = this.crewTimecardDao.getCrewTimecardDefaultsSettingByBatchId(batchId);
@@ -283,12 +288,11 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		List<HolidayDateDto> holidayList = new ArrayList<HolidayDateDto>();
 		List<CrewTimecardDayDto> timecardDayDtoList = crewTimecardHeader.getTimecardDayList();
 		//Load Holiday Flags for day
-		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		Date tempDate = formatter.parse(crewTimecardHeader.getStartOfWeek());
+		Date tempDate = sdf.parse(crewTimecardHeader.getStartOfWeek());
 		tempDate = new Date(tempDate.getTime() + (4*3600000));
 		Date newDate = new Date(tempDate.getTime() + (7*24*3600000));
 		tempDate = new Date(newDate.getTime());
-		String endOfWeek = formatter.format(tempDate);
+		String endOfWeek = sdf.format(tempDate);
 		//update holiday flags
 		if(crewTimecardHeader.getBatchStatus().equalsIgnoreCase("Open")) {
 			if("COMMERCIAL".equalsIgnoreCase(crewTimecardHeader.getClientType()) || ("1DSAG".equalsIgnoreCase(crewTimecardHeader.getTimecardType())) ) {
@@ -1049,13 +1053,11 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		List<CrewTimecardDayDto> timecardDayDtoList = new ArrayList<CrewTimecardDayDto>();
 		int noOfDays = 7;
 		
-		SimpleDateFormat dateFormattor = new SimpleDateFormat("yyyy-MM-dd");
-		
 		for(int i = 0 ; i < noOfDays; i++) {
 			CrewTimecardDayDto timecardDayDto = new CrewTimecardDayDto();
 			
-			Date currentDate = DateUtils.addDays(dateFormattor.parse(crewTimecardHeader.getStartOfWeek()), i);
-			timecardDayDto.setGridDate(dateFormattor.format(currentDate));
+			Date currentDate = DateUtils.addDays(sdf.parse(crewTimecardHeader.getStartOfWeek()), i);
+			timecardDayDto.setGridDate(sdf.format(currentDate));
 			timecardDayDto.setGridIndex(i);
 			timecardDayDto.setGridDayOfWeek(i + 1);
 			
@@ -1173,10 +1175,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	}
 	
 	
-	private void computeTimecard(CrewTimecardHeaderDto crewTimecardDto) throws ParseException {
+	private void computeTimecard(CrewTimecardHeaderDto tch) throws ParseException {
 		
 		// Fix null values for BigDecimal
-		resetNullsForTcHeader(crewTimecardDto);
+		resetNullsForTcHeader(tch);
 		
 		int firstDayOfTimecard = 1;
 		int dayNumber = 1;
@@ -1184,33 +1186,95 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		boolean prevWeekExist = false;
 		int firstDataEntryDay = -1;
 		
-		System.out.println(crewTimecardDto.getScheduleId());
-		System.out.println(crewTimecardDto.getContractId());
-		System.out.println(crewTimecardDto.getUnionLocalId());
+		System.out.println(tch.getScheduleId());
+		System.out.println(tch.getContractId());
+		System.out.println(tch.getUnionLocalId());
 
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
 		// Read contract information. 
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("contractId", crewTimecardDto.getContractId());
-		params.put("scheduleOccupationId", crewTimecardDto.getContractUnionScheduleOccupationId());
+		params.put("contractId", tch.getContractId());
+		params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
 		crewTimeCardHtgDetails = htgCalculationDao.getContractInformation(params);
 		
-		List<CrewTimecardDayDto> timecardDayList = crewTimecardDto.getTimecardDayList();
+		if (tch.getTimecardHeaderId() != null  && tch.getTimecardHeaderId() != 0) {
+			// Delete all error or warning message
+			params = new HashMap<String, Object>();
+			params.put("timecardHeaderId", tch.getTimecardHeaderId());
+			params.put("batchId", 0);
+			params.put("processType", "*");
+			params.put("updateUser", tch.getUpdateUser());
+			timecardMessageDao.deleteTimecardMessage(params);	
+		}
+		
+		
+		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
+		
 
+		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1 && "CREW2".equalsIgnoreCase(tch.getTimecardType()) && "W".equalsIgnoreCase(tch.getRateUnit())) {
+			int local = 0;
+			int distant = 0;
+			
+			for (CrewTimecardDayDto crewTimecardDayDto : timecardDayList) {
+				if (StringUtils.isNotBlank(crewTimecardDayDto.getWorkStatus())) {
+					if ("DISTANT".equalsIgnoreCase(crewTimecardDayDto.getWorkZone())) {
+						distant++;
+					} else {
+						local++;
+					}
+				}
+			}
+			
+			if (distant > 0 && local > 0) {
+				crewTimeCardHtgDetails.setWeekType("MIXED");
+			} else if (distant > 0) {
+				crewTimeCardHtgDetails.setWeekType("DISTANT");
+			} else {
+				crewTimeCardHtgDetails.setWeekType("LOCAL");
+			}
+			
+			// Now update Daily Rate, Hours, etc.
+			for (CrewTimecardDayDto tcd : timecardDayList) {
+				if ("DISTANT".equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType())) {
+					if (tch.getDistantGuaranteeHours().compareTo(ZERO) > 0) {
+						tcd.setGuaranteeHours(tch.getDistantGuaranteeHours());
+					} else {
+						tcd.setGuaranteeHours(tch.getGuaranteeHours());
+					}
+					
+					if (tch.getDistantHourlyPayRate().compareTo(ZERO) > 0) {
+						tcd.setHourlyPayRate(tch.getDistantHourlyPayRate());
+					} else {
+						tcd.setHourlyPayRate(tch.getHourlyPayRate());
+					}
+				}
+			}
+			
+			// TODO: Check logic @ line #10009
+			
+		} else {
+			crewTimeCardHtgDetails.setWeekType("");
+		}
 
 		
+		// Reset time card day if contract has setup for Sunday is Day 7
+		if (crewTimeCardHtgDetails.getIsSundayDay7() == 1) {
+			resetDayNum(timecardDayList);
+		}
+		
+		
+		if (tch.getIsPayPremiumOt() == 1 && tch.getPayPremiumOtType() == 0 && tch.getIsPayPremiumOTBasedOn() > 0) {
+			
+		}
 		// Fetch week time card data
-		
 		// find first day with data
 		
-		for (CrewTimecardDayDto timecardDayDto : timecardDayList) {
+		for (CrewTimecardDayDto tcd : timecardDayList) {
 			firstDataEntryDay++;
-			if (StringUtils.isNotBlank(timecardDayDto.getWorkStatus())) {
+			if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
 				break; 
 			}
 		}
-		
-
 		
 		// Every week is fresh week. no need to verify previous data. Reset day number and consecutive day number
 		if (crewTimeCardHtgDetails.getIsConsecutiveDayFromPreviousWeek() == 0) {
@@ -1220,22 +1284,22 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			// find the proper day number and consecutive day number
 		}
 		
+		
+		
 		Integer producerStartOfWeekDayNumber = null;
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		Calendar c = Calendar.getInstance();
 		
-		if (StringUtils.isNotBlank(crewTimecardDto.getStartOfProducersWeek()) && crewTimecardDto.getIsOnProducerWeek() == 1) {
-				c.setTime(sdf.parse(crewTimecardDto.getStartOfProducersWeek()));
+		if (StringUtils.isNotBlank(tch.getStartOfProducersWeek()) && tch.getIsOnProducerWeek() == 1) {
+				c.setTime(sdf.parse(tch.getStartOfProducersWeek()));
 				producerStartOfWeekDayNumber = c.get(Calendar.DAY_OF_WEEK);
 		}
 		boolean isProdStartWeekApplied = false;		
-		String producerStartOfWeek = crewTimecardDto.getStartOfProducersWeek();
+		String producerStartOfWeek = tch.getStartOfProducersWeek();
 		
 		
 		CrewTimecardDayDto tcd = timecardDayList.get(firstDataEntryDay);
 		
 		// Check whether first day of work week is on producer start of week
-		
 		if (producerStartOfWeekDayNumber != null) {
 			c.setTime(sdf.parse(tcd.getGridDate()));
 			// Reset dates if they are on producer start of week
@@ -1248,7 +1312,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		
 		// if producer start of week not applied. Determine start of week
 		if (!isProdStartWeekApplied) { 
-			determineStartOfWeek(crewTimecardDto, crewTimeCardHtgDetails, firstDataEntryDay);
+			determineStartOfWeek(tch, crewTimeCardHtgDetails, firstDataEntryDay);
 		}
 		
 		
@@ -1270,7 +1334,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				tcd.setGridConsecutiveDay(consecutiveDayNumber++);
 			} else {
 				// If there is no work status, check for CD rule whether to count towards work, consecutive or idle days
-				getConsecutiveDayRuleDetails(crewTimecardDto, crewTimeCardHtgDetails, firstDataEntryDay, consecutiveDayNumber, dayNumber, i);
+				getConsecutiveDayRuleDetails(tch, crewTimeCardHtgDetails, firstDataEntryDay, consecutiveDayNumber, dayNumber, i);
 			}
 		}
 		
@@ -1306,11 +1370,9 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		if (tcd.getIsHoliday() == 1) {
 			dayOfWeek = "H";
 		} else {
-			SimpleDateFormat sdfymd = new SimpleDateFormat("yyyy-MM-dd");
-
 				Calendar cal = Calendar.getInstance();
 				try {
-					cal.setTime(sdfymd.parse(tcd.getGridDate()));
+					cal.setTime(sdf.parse(tcd.getGridDate()));
 				} catch (ParseException e) {
 					e.printStackTrace();
 				}
@@ -1378,7 +1440,6 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		params.put("dayNumber", dayNumber);
 		params.put("dayOfWeek", dayOfWeek);
 		
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(sdf.parse(tcd.getGridDate()));
 		int day = cal.get(Calendar.DAY_OF_WEEK);
@@ -1544,6 +1605,31 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		}
 	}
 	
+	private void resetDayNum(List<CrewTimecardDayDto> timecardDayList) throws ParseException {
+		String firstDay = timecardDayList.get(0).getGridDate();
+		
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(sdf.parse(firstDay));
+		int day = cal.get(Calendar.DAY_OF_WEEK);
+		
+		//Sunday = 1, Monday = 2, etc.
+		day = day + 6;
+		if (day > 7) {
+			day = day - 7;
+		}
+		
+		for (CrewTimecardDayDto tcd : timecardDayList) {
+			tcd.setGridDayNumber(day);
+			tcd.setGridConsecutiveDay(day);
+			
+			if (day > 7) {
+				day = 1; 
+			} else {
+				day++;
+			}
+		}
+
+	}
 	private void resetNullsForTcHeader(CrewTimecardHeaderDto crewTimecardDto) {
 		if (crewTimecardDto.getGuaranteeHours() == null) {
 			crewTimecardDto.setGuaranteeHours(BigDecimal.ZERO);
@@ -1898,5 +1984,14 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	public void setCrewTimecardDao(CrewTimecardDao crewTimecardDao) {
 		this.crewTimecardDao = crewTimecardDao;
 	}
+
+	public void setHtgCalculationDao(HtgCalculationDao htgCalculationDao) {
+		this.htgCalculationDao = htgCalculationDao;
+	}
+
+	public void setTimecardMessageDao(TimecardMessageDao timecardMessageDao) {
+		this.timecardMessageDao = timecardMessageDao;
+	}
+
 
 }
