@@ -3119,14 +3119,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						//projectLocation Info
 						if(me.lookupReference('workLocationCombo').getRawValue().trim() != "") {
 							var locationRecord = me.lookupReference('workLocationCombo').getSelectedRecord();
-							crewTimecardData.projectLocationId = locationRecord.get('projectLocationId');
+							if(locationRecord != null) {
+								crewTimecardData.projectLocationId = locationRecord.get('projectLocationId');
+							}
 						}
 						
 						//Union Local info
 						if(me.lookupReference('unionLocalCombo').getRawValue().trim() != "") {
 							var unionRecord = me.lookupReference('unionLocalCombo').getSelectedRecord();
-							crewTimecardData.unionLocalId = unionRecord.get('unionLocalId');
-							crewTimecardData.contractId = unionRecord.get('contractId');
+							if(unionRecord != null) {
+								crewTimecardData.unionLocalId = unionRecord.get('unionLocalId');
+								crewTimecardData.contractId = unionRecord.get('contractId');
+								crewTimecardData.contractUnionId = unionRecord.get('contractUnionId');
+								crewTimecardData.scheduleId = unionRecord.get('scheduleId');
+								crewTimecardData.unionId = unionRecord.get('unionId');
+								
+							}
 						}
 						
 						//timecard type
@@ -3143,6 +3151,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							for(var i = 0 ; i < timecardDayGridStore.getCount(); i++) {
 								var timecardDay = timecardDayGridStore.getAt(i).getData();
 								delete timecardDay['id'];
+								
 								timecardDay.gridDate = Ext.util.Format.date(timecardDay.gridDate, 'Y-m-d');
 								timecardDay.isAdditionalSpot = (timecardDay.isAdditionalSpot ? 1 : 0); 
 								timecardDay.isApplyGracePeriod1 = (timecardDay.isApplyGracePeriod1 ? 1 : 0); 
@@ -3170,6 +3179,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								timecardDay.isWork = (timecardDay.isWork ? 1 : 0);
 								timecardDay.isWalkingMeal1 = (timecardDay.isWalkingMeal1 ? 1 : 0); 
 								timecardDay.isWalkingMeal2 = (timecardDay.isWalkingMeal2 ? 1 : 0);
+								var workStatusList = me.getStore('workStatusComboList');
+								var workStatusRecord = workStatusList.findRecord('workStatusDescription', timecardDay.workStatusDescription);
+								if(workStatusRecord != null) {
+									timecardDay.workStatus = workStatusRecord.get('workStatus');
+								} else {
+									timecardDay.workStatus = "";
+								}
+								//timecardDay.clientProductionJobNumberId
 								timecardDayList.push(timecardDay);
 							}
 							crewTimecardData.timecardDayList = timecardDayList;
@@ -3233,7 +3250,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										msg : "Work Start Date is 6 months before/after the current date. Do you want to continue?",
 										buttons : Ext.Msg.YESNO,
 										icon : Ext.Msg.QUESTION,
-										fn : function(btn){
+										fn : function(btn)  {
 											if(btn === "yes") {
 												me.saveCrewTimecard( crewTimecardData ,'crewTimecardController/saveOrUpdateCrewTimecard');
 											}
@@ -4749,7 +4766,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							if(workStatus.toUpperCase() == "HOL" || workStatus.toUpperCase() == "HOLNOPAY" || workStatus.toUpperCase() == "HOLPAY") {
 								if(record.get('isHoliday') == 0 || record.get('isHoliday') == false) {
 									isTimecardDayValid = false;
-									errorList.push("You can only use Work Status " + record.get('workStatus').toUpperCase() + dayOfWeek + " " + gridDate);
+									errorList.push("You can only use Work Status " + record.get('workStatusDescription').toUpperCase()+ + "  on Holidays " + dayOfWeek + " " + gridDate);
 								}
 								
 								if (me.getFloatValue(record.get('travelToLeave')) != 0
@@ -4882,6 +4899,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						} else {
 							return "";
 						}
+					},
+					
+					renderFloatValue : function(value, metaData, record, rowIndex, colIndex, store, view) {
+						return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 					},
 					
 					getFloatValue : function(value) {
