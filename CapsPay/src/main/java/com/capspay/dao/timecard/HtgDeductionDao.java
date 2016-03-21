@@ -25,6 +25,6 @@ public interface HtgDeductionDao {
 	
 	public TimecardDeduction saveOrUpdateTimecardDeduction(TimecardDeduction timecardDeduction);
 	
-	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long batchId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, String employeeType, Integer unionLocalId, Integer workPeriod);
+	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long batchId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod);
 	
 }
