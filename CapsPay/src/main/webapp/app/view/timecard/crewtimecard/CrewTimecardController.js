@@ -2280,7 +2280,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var unionRecord = me.lookupReference('unionLocalCombo').getSelectedRecord();
 						if(timecardHeaderRecord.get('negotiationRate') > 0) {
 							timecardHeaderRecord.set('isPayPremiumOt', me.crewTimecardData.isPayPremiumOt);
-							timecardHeaderRecord.set('isPayPremiumOTBasedOn', me.crewTimecardData.isPayPremiumOTBasedOn);
+							timecardHeaderRecord.set('payPremiumOTBasedOn', me.crewTimecardData.payPremiumOTBasedOn);
 							me.lookupReference('negotiatedRateField').setValue(me.crewTimecardData.negotiationRate);
 							if(me.getFloatValue(me.crewTimecardData.guaranteeHours) > 0) {
 								me.lookupReference('guaranteedHoursField').setValue(me.crewTimecardData.guaranteeHours);

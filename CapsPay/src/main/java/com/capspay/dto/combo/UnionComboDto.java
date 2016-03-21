@@ -11,6 +11,8 @@ public class UnionComboDto implements Serializable {
 	private String description;
 	private String parentUnion;
 	private Integer contractId;
+	private Integer contractUnionId;
+	private Integer scheduleId;
 	//extra property for timecard screen
 	private Integer isNonUnion;
 	private Integer isAllowOtPremium;
@@ -55,6 +57,22 @@ public class UnionComboDto implements Serializable {
 
 	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
+	}
+
+	public Integer getContractUnionId() {
+		return contractUnionId;
+	}
+
+	public void setContractUnionId(Integer contractUnionId) {
+		this.contractUnionId = contractUnionId;
+	}
+
+	public Integer getScheduleId() {
+		return scheduleId;
+	}
+
+	public void setScheduleId(Integer scheduleId) {
+		this.scheduleId = scheduleId;
 	}
 
 	public Integer getIsNonUnion() {
