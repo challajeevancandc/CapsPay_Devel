@@ -854,7 +854,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					if(crewTimecardDto.getIsScaleOT() != 1) {
 						if(crewTimecardDto.getIsPayPremiumOt() == 1) {
 							if(timecardDayDto.getGuaranteeHours().doubleValue() > 0) {
-								//crewTimecardDto.setIsPayPremiumOTBasedOn(timecardDayDto.getGuaranteeHours());
+								crewTimecardDto.setPayPremiumOTBasedOn(timecardDayDto.getGuaranteeHours());
 							} else {
 								crewTimecardDto.setPayPremiumOTBasedOn(ZERO);
 							}
