@@ -486,10 +486,11 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		if(me.lookupReference('fringeRuleCombo').getRawValue().trim() == "") {
-			var gridStore = me.getStore('clientFringeMappingList');
+			var gridStore = me.lookupReference('clientFringeMappingGrid').getStore();
 			gridStore.removeAll();
+		} else {
+			me.reloadGrid(me.lookupReference('clientFringeMappingGrid'), me.lookupReference('clientFringeMappingForm'));
 		}
-		me.reloadGrid(me.lookupReference(me.getView().gridReference),	me.lookupReference(me.getView().formReference));
 	},
 	// used this viewmodel initialization function to disable
 	// the save
