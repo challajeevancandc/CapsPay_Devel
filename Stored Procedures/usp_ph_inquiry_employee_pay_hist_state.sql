@@ -113,9 +113,9 @@ AS
                            ELSE
                              0
                          END) AS stateOtherWh,
-                     tax_type.[state] AS state,
+                     tax_type.[state] AS [state],
                      MAX(tax_type.tax_type) AS taxType,
-                     MAX(tax_type.description) AS stateDescription
+                     MAX(tax_type.[description]) AS stateDescription
           FROM       Capspay.Ps_Eor_Tax eor_tax
           INNER JOIN Capspay.Pr_Tax_Type tax_type ON eor_tax.tax_type_id = tax_type.tax_type_id
                                                      AND tax_type.is_state = 1
