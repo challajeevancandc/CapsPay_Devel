@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
+import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
 public interface HtgCalculationDao {
 	HtgCdRule getCdRule(Map<String, Object> params);
@@ -13,4 +14,6 @@ public interface HtgCalculationDao {
 	BigDecimal getPreviousTimecardGross(Map<String, Object> params);
 	
 	List<HtgPreviousTcDayDetails> getPreviousTimecardDetails(Map<String, Object> params);
+
+	CrewTimeCardHtgDetails getContractInformation(Map<String, Object> params);
 }

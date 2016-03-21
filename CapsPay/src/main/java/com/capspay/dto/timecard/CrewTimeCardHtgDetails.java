@@ -8,14 +8,20 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private static final long serialVersionUID = -7238174137410862629L;
 
 	// Contract
-	private int timeRoundingMinutes;
+	private int timeRoundingPunchMinutes;
+	private int timeRoundingDayMinutes;
 	private int isGoldTimeSupported;
 	private int isConsecutiveDayFromPreviousWeek;
 	private int isSundayDay7;
 	private BigDecimal travelMaxHours;
 	private BigDecimal travelMinHours;
+	private int isHalfDayAllowed;
+	private int isNdbAllowed;
+	private int isDoesNotRequireHireLoacation;
 
 	// Schedule
+	private int unionContractId;
+	private int scheduleId;
 	private int isExemptIndicator;
 	private int isWeeklyOt; // Used for SAG
 	private int isOneIdleDayBreakWeek;
@@ -90,12 +96,12 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private String projectSpecialRule;
 	private String budget;
 
-	public int getTimeRoundingMinutes() {
-		return timeRoundingMinutes;
+	public int getTimeRoundingPunchMinutes() {
+		return timeRoundingPunchMinutes;
 	}
 
-	public void setTimeRoundingMinutes(int timeRoundingMinutes) {
-		this.timeRoundingMinutes = timeRoundingMinutes;
+	public void setTimeRoundingPunchMinutes(int timeRoundingPunchMinutes) {
+		this.timeRoundingPunchMinutes = timeRoundingPunchMinutes;
 	}
 
 	public int getIsExemptIndicator() {
@@ -496,5 +502,53 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setBudget(String budget) {
 		this.budget = budget;
+	}
+
+	public int getIsHalfDayAllowed() {
+		return isHalfDayAllowed;
+	}
+
+	public void setIsHalfDayAllowed(int isHalfDayAllowed) {
+		this.isHalfDayAllowed = isHalfDayAllowed;
+	}
+
+	public int getIsNdbAllowed() {
+		return isNdbAllowed;
+	}
+
+	public void setIsNdbAllowed(int isNdbAllowed) {
+		this.isNdbAllowed = isNdbAllowed;
+	}
+
+	public int getIsDoesNotRequireHireLoacation() {
+		return isDoesNotRequireHireLoacation;
+	}
+
+	public void setIsDoesNotRequireHireLoacation(int isDoesNotRequireHireLoacation) {
+		this.isDoesNotRequireHireLoacation = isDoesNotRequireHireLoacation;
+	}
+
+	public int getTimeRoundingDayMinutes() {
+		return timeRoundingDayMinutes;
+	}
+
+	public void setTimeRoundingDayMinutes(int timeRoundingDayMinutes) {
+		this.timeRoundingDayMinutes = timeRoundingDayMinutes;
+	}
+
+	public int getUnionContractId() {
+		return unionContractId;
+	}
+
+	public void setUnionContractId(int unionContractId) {
+		this.unionContractId = unionContractId;
+	}
+
+	public int getScheduleId() {
+		return scheduleId;
+	}
+
+	public void setScheduleId(int scheduleId) {
+		this.scheduleId = scheduleId;
 	}
 }

@@ -659,72 +659,72 @@ public class HtgServiceImpl // implements HtgService
 			}*/
 		}
 		
-		if (crewTimeCardHtgDetails.getTimeRoundingMinutes() > 0 
+		if (crewTimeCardHtgDetails.getTimeRoundingPunchMinutes() > 0 
 				&& (TC_STATUS_HOA.equalsIgnoreCase(timecardDay.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(timecardDay.getWorkStatus()))) {
 			// Round hours entered
 			
 			if (timecardDay.getTimeIn().compareTo(ZERO) > 0) {
-				timecardDay.setTimeIn(roundHoursByPunchTime(timecardDay.getTimeIn(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setTimeIn(roundHoursByPunchTime(timecardDay.getTimeIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getTimeOut().compareTo(ZERO) > 0) {
-				timecardDay.setTimeOut(roundHoursByPunchTime(timecardDay.getTimeOut(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setTimeOut(roundHoursByPunchTime(timecardDay.getTimeOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getTravelFromArrive().compareTo(ZERO) > 0) {
-				timecardDay.setTravelFromArrive(roundHoursByPunchTime(timecardDay.getTravelFromArrive(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setTravelFromArrive(roundHoursByPunchTime(timecardDay.getTravelFromArrive(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getTravelFromLeave().compareTo(ZERO) > 0) {
-				timecardDay.setTravelFromLeave(roundHoursByPunchTime(timecardDay.getTravelFromLeave(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setTravelFromLeave(roundHoursByPunchTime(timecardDay.getTravelFromLeave(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getTravelToArrive().compareTo(ZERO) > 0) {
-				timecardDay.setTravelToArrive(roundHoursByPunchTime(timecardDay.getTravelToArrive(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setTravelToArrive(roundHoursByPunchTime(timecardDay.getTravelToArrive(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getTravelToLeave().compareTo(ZERO) > 0) {
-				timecardDay.setTravelToLeave(roundHoursByPunchTime(timecardDay.getTravelToLeave(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setTravelToLeave(roundHoursByPunchTime(timecardDay.getTravelToLeave(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getSagMakeUpWardFromIn().compareTo(ZERO) > 0) {
-				timecardDay.setSagMakeUpWardFromIn(roundHoursByPunchTime(timecardDay.getSagMakeUpWardFromIn(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setSagMakeUpWardFromIn(roundHoursByPunchTime(timecardDay.getSagMakeUpWardFromIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getSagMakeUpWardFromOut().compareTo(ZERO) > 0) {
-				timecardDay.setSagMakeUpWardFromOut(roundHoursByPunchTime(timecardDay.getSagMakeUpWardFromOut(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setSagMakeUpWardFromOut(roundHoursByPunchTime(timecardDay.getSagMakeUpWardFromOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getSagMakeUpWardToIn().compareTo(ZERO) > 0) {
-				timecardDay.setSagMakeUpWardToIn(roundHoursByPunchTime(timecardDay.getSagMakeUpWardToIn(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setSagMakeUpWardToIn(roundHoursByPunchTime(timecardDay.getSagMakeUpWardToIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getSagMakeUpWardToOut().compareTo(ZERO) > 0) {
-				timecardDay.setSagMakeUpWardToOut(roundHoursByPunchTime(timecardDay.getSagMakeUpWardToOut(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setSagMakeUpWardToOut(roundHoursByPunchTime(timecardDay.getSagMakeUpWardToOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getNdbTimeIn().compareTo(ZERO) > 0) {
-				timecardDay.setNdbTimeIn(roundHoursByPunchTime(timecardDay.getNdbTimeIn(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setNdbTimeIn(roundHoursByPunchTime(timecardDay.getNdbTimeIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getNdbTimeOut().compareTo(ZERO) > 0) {
-				timecardDay.setNdbTimeOut(roundHoursByPunchTime(timecardDay.getNdbTimeOut(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setNdbTimeOut(roundHoursByPunchTime(timecardDay.getNdbTimeOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getMeal1TimeIn().compareTo(ZERO) > 0) {
-				timecardDay.setMeal1TimeIn(roundHoursByPunchTime(timecardDay.getMeal1TimeIn(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setMeal1TimeIn(roundHoursByPunchTime(timecardDay.getMeal1TimeIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getMeal1TimeOut().compareTo(ZERO) > 0) {
-				timecardDay.setMeal1TimeOut(roundHoursByPunchTime(timecardDay.getMeal1TimeOut(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setMeal1TimeOut(roundHoursByPunchTime(timecardDay.getMeal1TimeOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getMeal2TimeIn().compareTo(ZERO) > 0) {
-				timecardDay.setMeal2TimeIn(roundHoursByPunchTime(timecardDay.getMeal2TimeIn(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setMeal2TimeIn(roundHoursByPunchTime(timecardDay.getMeal2TimeIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
 			if (timecardDay.getMeal2TimeOut().compareTo(ZERO) > 0) {
-				timecardDay.setMeal2TimeOut(roundHoursByPunchTime(timecardDay.getMeal2TimeOut(), crewTimeCardHtgDetails.getTimeRoundingMinutes()));
+				timecardDay.setMeal2TimeOut(roundHoursByPunchTime(timecardDay.getMeal2TimeOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 		} else {
 			// use actual hours entered;
