@@ -3,18 +3,15 @@ package com.capspay.service.timecard.impl;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 
-import javax.persistence.EntityManager;
-
-import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.rules.FringeRuleDto;
-import com.capspay.dto.timecard.FringeDto;
 import com.capspay.model.eor.TimecardMessage;
 
 public class FringeCalculator {
@@ -49,11 +46,22 @@ public class FringeCalculator {
 		boolean result = true;
 		BigDecimal currentEmployeeTotal = new BigDecimal("0.00");
 		try {
+			/*			
 			timecardMessage.setProcessType("Fringe");
 			timecardMessage.setUpdateUser(new Long(userId));
 			timecardMessage.setBatchId(0);
 			timecardMessage.setTimecardHeaderId((int) timecardHeaderId);
-			timecardMessageDao.deleteTimecardMessage(timecardMessage);
+			timecardMessageDao.deleteTimecardMessage(timecardMessage);*/
+			
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("timecardHeaderId", timecardHeaderId);
+			params.put("batchId", 0);
+			params.put("processType", "Fringe");
+			params.put("updateUser", userId);
+			
+			timecardMessageDao.deleteTimecardMessage(params);	
+			
+
 			if (calculateEmployeeFringes) {
 				currentEmployeeTotal = fetchCurrentPaycardGrossFringeForTimecardHeader(timecardHeaderId);
 				deleteTimecardGrossByPrimaryHeaderKey(timecardHeaderId, userId);
