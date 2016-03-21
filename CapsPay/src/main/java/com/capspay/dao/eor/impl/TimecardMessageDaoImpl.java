@@ -1,5 +1,7 @@
 package com.capspay.dao.eor.impl;
 
+import java.util.Map;
+
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
@@ -27,9 +29,9 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 	public TimecardMessage insertTimecardMessageData(TimecardMessage timecardMessage) {
 		logger.info("TimecardMessageDaoImpl -> insertTimecardMessageData");
 		TimecardMessage result = null;
-		try{
+		try {
 			result = entityManager.merge(timecardMessage);
-		}catch(Exception e){
+		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
 			e.printStackTrace();
 		}
@@ -37,12 +39,12 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 	}
 	
 	@Override
-	public boolean deleteTimecardMessage(TimecardMessage timecardMessage) {
+	public boolean deleteTimecardMessage(Map<String, Object> params) {
 		logger.info("TimecardMessageDaoImpl -> deleteTimecardMessageData");
 		boolean result = true;
-		try{
-			sessionTemplate.update("timecardMessageSqlMap.deleteTimecardMessage", timecardMessage);
-		}catch(Exception e){
+		try {
+			sessionTemplate.update("timecardMessageSqlMap.deleteTimecardMessage", params);
+		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
 			e.printStackTrace();
 			result = false;
