@@ -210,15 +210,13 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeaderDto.setUpdateCount(hourTimecardDto.getUpdateCount() + 1);
 				}
 				
-				//timecardHeaderDto.setUnionLocalId(hourTimecardDto.getContractUnionId());//
 				timecardHeaderDto.setRateUnit(hourTimecardDto.getRateUnits());
 				timecardHeaderDto.setPayRate(hourTimecardGrossDto.getPayRate());
-				timecardHeaderDto.setStartOfWeek(hourTimecardDto.getWorkStartWeek());
+				timecardHeaderDto.setStartOfWeek(hourTimecardDto.getHourTimecardGrossList().get(0).getWorkStartDate());
 				timecardHeaderDto.setTimecardTypeId(5); // 5-HRC
 				timecardHeaderDto.setVoucherNumber(hourTimecardGrossDto.getVoucherNumber() == null || hourTimecardGrossDto.getVoucherNumber() == ApplicationConstants.EMPTY_STRING  ? null : hourTimecardGrossDto.getVoucherNumber());
 				timecardHeaderDto.setClientProductionJobNumberId(hourTimecardGrossDto.getClientProductionJobNumberId());
 				timecardHeaderDto.setResidentGeoCode(hourTimecardGrossDto.getGeoCode());
-//				timecardHeaderDto.setOccupationId(hourTimecardDto.getHourTimecardGrossList().get(0).getContractUnionScheduleOccupationId());
 				timecardHeaderDto.setUnionLocalId(hourTimecardDto.getHourTimecardGrossList().get(0).getUnionLocalId());
 				timecardHeaderDto.setProjectLocationId(hourTimecardDto.getHourTimecardGrossList().get(0).getProjectLocationId());
 				timecardHeaderDto.setContractId(contractId);
@@ -270,15 +268,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				    Integer yearOfStartOfweek = cal.get(Calendar.YEAR);
 					Integer monthOfStartOfweek = cal.get(Calendar.MONTH) + 1;
 					Integer dayOfStartOfweek = cal.get(Calendar.DAY_OF_MONTH);
-					Integer quarterOfStartOfweek = monthOfStartOfweek/3;
+					Integer quarterOfStartOfweek = ((monthOfStartOfweek-1)/3) + 1;
 				    
-					timecardHeaderDto.setWorkPeriodD(yearOfStartOfweek*1000 + dayOftheYear);
-					timecardHeaderDto.setWorkPeriodW(yearOfStartOfweek*100 + weekOfStartOfweek);
-					timecardHeaderDto.setWorkPeriodBW((int) (yearOfStartOfweek*100 + java.lang.Math.floor(weekOfStartOfweek/2)));
-					timecardHeaderDto.setWorkPeriodSM(yearOfStartOfweek*100 + (dayOfStartOfweek <= 15 ? monthOfStartOfweek*2 -1 : monthOfStartOfweek*2));
-					timecardHeaderDto.setWorkPeriodM(yearOfStartOfweek*100 + monthOfStartOfweek);
-					timecardHeaderDto.setWorkPeriodQ(yearOfStartOfweek*100 + quarterOfStartOfweek);
-					timecardHeaderDto.setWorkPeriodSA(yearOfStartOfweek*100 + (monthOfStartOfweek < 7 ? 1 : 2));
+					timecardHeaderDto.setWorkPeriodD(yearOfStartOfweek * 1000 + dayOftheYear);
+					timecardHeaderDto.setWorkPeriodW(yearOfStartOfweek * 100 + weekOfStartOfweek);
+					timecardHeaderDto.setWorkPeriodBW((int) (yearOfStartOfweek * 100 + java.lang.Math.floor(weekOfStartOfweek / 2)));
+					timecardHeaderDto.setWorkPeriodSM(yearOfStartOfweek * 100 + (dayOfStartOfweek <= 15 ? (monthOfStartOfweek * 2) - 1 : monthOfStartOfweek * 2));
+					timecardHeaderDto.setWorkPeriodM(yearOfStartOfweek * 100 + monthOfStartOfweek);
+					timecardHeaderDto.setWorkPeriodQ(yearOfStartOfweek * 100 + quarterOfStartOfweek);
+					timecardHeaderDto.setWorkPeriodSA(yearOfStartOfweek * 100 + (monthOfStartOfweek < 7 ? 1 : 2));
 					timecardHeaderDto.setWorkPeriodA(yearOfStartOfweek);
 				}
 				
@@ -297,10 +295,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						hourTimecardGross = hourTimecardDto.getHourTimecardGrossList().get(i);
 						
 						// Check Existing time card day record with same work start date
-						existingRecord = hourTimecardDao.getExistingTimecardDetails(timecardHeader.getTimecardHeaderId(), hourTimecardGrossDto.getWorkStartDate()/*, hourTimecardGrossDto.getContractId(),
-										hourTimecardGrossDto.getContractUnionScheduleOccupationId(), hourTimecardGrossDto.getProjectLocationId(), hourTimecardGrossDto.getUnionLocalId(), 
-										hourTimecardGrossDto.getContractUnionScheduleId()*/);
-						
+						existingRecord = hourTimecardDao.getExistingTimecardDetails(timecardHeader.getTimecardHeaderId(), hourTimecardGrossDto.getWorkStartDate());
 						
 						if (existingRecord != null) {
 							BeanUtils.copyProperties(existingRecord, timecardDayDto);
@@ -320,7 +315,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						
 						BeanUtils.copyProperties(timecardDayDto, timecardDay);
 						timecardDay.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
-//						timecardDay.setContractId(hourTimecardGross.getContractId());
 						timecardDay.setGridDate(hourTimecardGrossDto.getWorkStartDate());
 						timecardDay.setOccupationId(timecardHeader.getOccupationId()); 
 						timecardDay.setContractUnionScheduleOccupationId(hourTimecardDto.getContractUnionScheduleOccupationId());
@@ -334,7 +328,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardDay.setProjectLocationId(hourTimecardGross.getProjectLocationId());
 						timecardDay.setUpdateDatetime(timecardHeader.getUpdateDatetime());
 						timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
-//						timecardDay.setUnionId(hourTimecardGrossDto.getUnionId());
 						
 						// Additional Fields
 						timecardDay.setIsProduction(hourTimecardGross.getIsProduction());
@@ -406,8 +399,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									hourTimecardDto.getContractUnionScheduleId().equals(hourTimecardGross.getContractUnionScheduleId())) {
 								
 								timecardGrossDto.setProjectEmployeeId(timecardHeader.getProjectEmployeeId());
-//								timecardGrossDto.setContractId(hourTimecardDto.getContractId());
-//								timecardGrossDto.setContractUnionId(hourTimecardGross.getContractUnionId());
 							} else {
 								projectEmployeeForTimecardDto = hourTimecardDao.getExistingProjectEmployee(hourTimecardDto.getClientEmployeeId(), 
 										hourTimecardGross.getContractId(), hourTimecardGross.getContractUnionId(), hourTimecardGross.getContractUnionScheduleId());
@@ -439,32 +430,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 							
-							/*if (projectEmployeeForTimecardDto == null) {
-								BeanUtils.copyProperties(hourTimecardGross, projectEmployee);
-								projectEmployee.setClientEmployeeId(hourTimecardDto.getClientEmployeeId());
-								projectEmployee.setHireLocationId(hourTimecardDto.getHireLocationId());
-								projectEmployee.setIsActive(1);
-								projectEmployee.setUpdateUser(hourTimecardDto.getUpdateUser());
-								projectEmployee.setUpdateDatetime(new Date());
-								projectEmployee.setUpdateCount(0);
-								projectEmployee.setProjectId(hourTimecardDto.getProjectId());
-								projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
-								BeanUtils.copyProperties(projectEmployee, timecardGrossDto);
-//								// Create EmOccupation
-//								BeanUtils.copyProperties(hourTimecardDto, projectEmployeeOccupation);
-//								projectEmployeeOccupation.setOccupationId(null);
-//								projectEmployeeOccupation.setRateUnits(hourTimecardDto.getRateUnit());
-//								projectEmployeeOccupation.setPayRate(hourTimecardDto.getPayRate());
-//								projectEmployeeOccupation.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
-//								projectEmployeeOccupation = hourTimecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
-//								hourTimecardDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
-//								hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
-							}  else {
-								BeanUtils.copyProperties(projectEmployeeForTimecardDto, timecardGrossDto);
-							}*/
-//							projectEmployeeForTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
-//							projectEmployeeForTimecardDto.setContractId(contractId);
-
 							if (timecardGrossDto.getTimecardGrossId() == null || timecardGrossDto.getTimecardGrossId() < 1) {
 								timecardGrossDto.setTimecardGrossId(null);
 								timecardGrossDto.setUpdateCount(0);

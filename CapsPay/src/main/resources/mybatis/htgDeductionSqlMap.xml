@@ -172,6 +172,6 @@
 	</select>
 	
 	<select id="getEmployeeTotalsForPeriod" resultType="com.capspay.dto.timecard.EmployeeTotalsForPeriodDto" parameterType = "java.util.Map">
-		EXEC CapsPay.usp_gtn_employee_totals_for_period #{batchId}, #{timecardHeaderId}, #{eorEmployeeId}, #{contractUnionId}, #{employeeTypeId}, #{unionLocalId}, #{workPeriod};
+		EXEC CapsPay.usp_gtn_employee_totals_for_period #{invoiceGroupId}, #{timecardHeaderId}, #{eorEmployeeId}, #{contractUnionId}, #{employeeTypeId}, #{unionLocalId}, #{workPeriod};
 	</select>
 </mapper>

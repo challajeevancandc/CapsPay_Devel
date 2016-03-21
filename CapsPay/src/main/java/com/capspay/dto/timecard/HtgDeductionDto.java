@@ -66,6 +66,7 @@ public class HtgDeductionDto implements Serializable {
 	private Integer isExcludeHoliday;
 	private Integer isDateRangeUsed;
 	private Integer updateUser;
+	private Integer employeeTypeId;
 	
 	private Integer workPeriodD;
 	private Integer workPeriodW;
@@ -547,6 +548,14 @@ public class HtgDeductionDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getEmployeeTypeId() {
+		return employeeTypeId;
+	}
+
+	public void setEmployeeTypeId(Integer employeeTypeId) {
+		this.employeeTypeId = employeeTypeId;
 	}
 
 	public Integer getWorkPeriodD() {
