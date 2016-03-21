@@ -77,7 +77,7 @@ AS
                                                                                              AND Tch.timecard_header_id IS NULL, Occ.is_pay_premium_ot, 0)) AS isPayPremiumOt,
                       IIF(Proj_emp.project_id = @P_Project_Id
                           AND Tch.timecard_header_id IS NOT NULL, Tch.ot_premium_based_on, IIF(Proj_emp.project_id = @P_Project_Id
-                                                                                               AND Tch.timecard_header_id IS NULL, Occ.ot_premium_based_on, 0)) AS isPayPremiumOTBasedOn,
+                                                                                               AND Tch.timecard_header_id IS NULL, Occ.ot_premium_based_on, 0)) AS payPremiumOTBasedOn,
                       0 AS isAllowPartialWorkWeek,
                       Pb.batch_id AS batchId,
                       Pb.is_cfwt_exempt AS isCfwtExempt,
