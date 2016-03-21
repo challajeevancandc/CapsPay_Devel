@@ -462,8 +462,35 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 												}
 
 										]
+									},
+									{
+										xtype : 'container',
+										width : '100%',
+										maxWidth : 470,
+										layout : {
+											type : 'hbox',
+											align : 'stretch',
+											pack : 'start'
+										},
+										defaults : {
+											width : '50%'
+										},
+										items : [
+												{
+													xtype : 'displayfield',
+													fieldLabel : 'Last updated By',
+													labelWidth : 140,
+													name : 'updateUserId'
+												},
+												{
+													xtype : 'displayfield',
+													fieldLabel : '@',
+													labelWidth : 20,
+													name : 'updateDatetime',
+													margin : '0 0 0 20'
+												}
+										]
 									}
-
 							]
 						},
 						{
@@ -489,7 +516,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										name : 'clientCoordinatorEmail',
 										reference : 'clientCoordinatorField',
 										maxWidth : 500
-
 									},
 									{
 										xtype : 'fieldcontainer',
@@ -543,7 +569,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													maxWidth : 220,
 													hidden : true
 												}
-
 										]
 									},
 									{
@@ -753,7 +778,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													labelWidth : 120,
 													maxWidth : 320
 												}
-
 										]
 									},
 									{
@@ -794,7 +818,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													labelWidth : 120,
 													maxWidth : 320
 												}
-
 										]
 									},
 									{
@@ -855,41 +878,17 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										uncheckedValue : 0,
 										labelWidth : 160,
 										maxWidth : 200
+									},
+									{
+										xtype : 'displayfield',
+										fieldLabel : 'Created On',
+										labelWidth : 70,
+										name : 'createDate',
+										margin : '25 0 0 0',
+										reference : 'createDateFld'
 									}
 
 							]
 						} ]
-
-			},
-			{
-				xtype : 'container',
-				layout : 'hbox',
-				padding : '0 5 0 0',
-				items : [ {
-					xtype : 'displayfield',
-					fieldLabel : 'Last updated By'
-				}, {
-					xtype : 'displayfield',
-					name : 'updateUserId'
-				}, {
-					xtype : 'displayfield',
-					labelSeparator : '',
-					margin : '0 0 0 10',
-					labelWidth : 15,
-					fieldLabel : ' @ '
-				}, {
-					xtype : 'displayfield',
-					margin : '0 0 0 10',
-					name : 'updateDatetime'
-				}, {
-					xtype : 'tbspacer',
-					width : 60
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Created On',
-					labelWidth : 50,
-					name : 'createDate',
-					reference : 'createDateFld'
-				} ]
 			} ]
 });
