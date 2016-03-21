@@ -115,7 +115,7 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 	}
 
 	@Override
-	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long batchId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, String employeeType, Integer unionLocalId, Integer workPeriod) {
+	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long batchId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod) {
 		logger.info("HtgDeductionDaoImpl -> getEmployeeTotalsForPeriod");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
@@ -123,12 +123,13 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("contractUnionId", contractUnionId);
-		params.put("employeeType", employeeType);
+		params.put("employeeTypeId", employeeTypeId);
 		params.put("unionLocalId", unionLocalId);
 		params.put("workPeriod", workPeriod);
 		if (batchId > 0) {
 			return sessionTemplate.selectList("htgDeductionSqlMap.getEmployeeTotalsForBatch", params);
 		} else {
+			// Pass Invoice GroupId
 			return sessionTemplate.selectList("htgDeductionSqlMap.getEmployeeTotalsForPeriod", params);
 		}
 	}

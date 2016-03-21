@@ -74,7 +74,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 						
 						// Employee totals For Period - updated Details
 						employeeTotalsForPeriodList = this.htgDeductionDao.getEmployeeTotalsForPeriod(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), 
-								hourTimecardDto.getEorEmployeeId(), hourTimecardDto.getContractUnionId(), hourTimecardDto.getEmployeeTypeName(), hourTimecardDto.getUnionLocalId(), htgDeductionDto.getWorkPeriod()); 
+								hourTimecardDto.getEorEmployeeId(), hourTimecardDto.getContractUnionId(), htgDeductionDto.getEmployeeTypeId(), hourTimecardDto.getUnionLocalId(), htgDeductionDto.getWorkPeriod()); 
 						
 						if (employeeTotalsForPeriodList != null && !employeeTotalsForPeriodList.isEmpty()) {
 							
@@ -82,6 +82,9 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 								
 								if (employeeTotalsForPeriodDto.getWageType().equals("Gross")) {
 									paycardDataDto.setPeriodGross(employeeTotalsForPeriodDto.getPayAmount());
+									
+								} else if (employeeTotalsForPeriodDto.getWageType().equals("Gross 1X")) {
+									paycardDataDto.setPeriod1XGross(employeeTotalsForPeriodDto.getPayAmount());
 									
 								} else if (employeeTotalsForPeriodDto.getWageType().equals("Hours")) {
 									paycardDataDto.setPeriodHours(employeeTotalsForPeriodDto.getPayAmount());
@@ -176,7 +179,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 									htgDeductionDto.getContractUnionDeductionId(), htgDeductionDto.getBatchDeductionId(), hourTimecardDto.getEorEmployeeId(), 
 									htgDeductionDto.getWorkPeriod());
 							
-							if (htgCurrentPeriodDeductionList != null) {
+							if (htgCurrentPeriodDeductionList != null && !htgCurrentPeriodDeductionList.isEmpty()) {
 								for (HtgCurrentPeriodDeductionDto htgCurrentPeriodDeduction : htgCurrentPeriodDeductionList) {
 									
 									BigDecimal periodDeduction = htgCurrentPeriodDeduction.getDeductionAmount();
@@ -317,14 +320,15 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 					}
 				}
 //				BeanUtils.copyProperties(paycardDataDto, deductionDto);
+				// Insert Deductions
+				deductionDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+				deductionDto.setUpdateCount(hourTimecardDto.getUpdateCount());
+				deductionDto.setDeleted(0);
+				paycardDataDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());
+				deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
+				saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
 			}
-			// Insert Deductions
-			deductionDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-			deductionDto.setUpdateCount(hourTimecardDto.getUpdateCount());
-			deductionDto.setDeleted(0);
-			paycardDataDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());
-			deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
-			saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
+			
 		}
 	}
 
@@ -333,8 +337,9 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		
 		TimecardDeduction timecardDeduction = new TimecardDeduction();
 		Integer j =1;
+		paycardDataDto.setEorEmployeeId(deductionDto.getEorEmployeeId());
 		// Pre Tax deductions
-		deductionDto = paycardDataDto.postTaxDeductions.get("" + deductionDto.getEorEmployeeId()+ "-" + j);
+		deductionDto = paycardDataDto.preTaxDeductions.get("" + deductionDto.getEorEmployeeId()+ "-" + j);
 		while (deductionDto != null) {
 			
 			if (deductionDto.getIsActive() == 0 || (deductionDto.getNote() != null && deductionDto.getNote().toString().length() > 0)) {
@@ -374,7 +379,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		j = 1;
 		deductionDto = paycardDataDto.postTaxDeductions.get("" + paycardDataDto.getEorEmployeeId() + "-" + j);
 		while (deductionDto != null) {
-			if (deductionDto.getIsActive() == 0 || deductionDto.getNote().toString().length() > 0) {
+			if (deductionDto.getIsActive() == 0 || (deductionDto.getNote() != null && deductionDto.getNote().toString().length() > 0 )) {
 				deductionDto.setIsNotTaken(1);
 			} else {
 				deductionDto.setIsNotTaken(0);
