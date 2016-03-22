@@ -3126,6 +3126,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							var locationRecord = me.lookupReference('workLocationCombo').getSelectedRecord();
 							if(locationRecord != null) {
 								crewTimecardData.projectLocationId = locationRecord.get('projectLocationId');
+								crewTimecardData.workState = locationRecord.get('locationState');
 							}
 						}
 						
@@ -3190,6 +3191,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								} else {
 									timecardDay.workStatus = "";
 								}
+								//locationState
+								var workLocationList = me.getStore('workLocationComboList');
+								var workLocationRecord = workLocationList.findRecord('locationId', timecardDay.locationId);
+								if(workLocationRecord != null) {
+									timecardDay.workState =  workLocationRecord.get('locationState');
+								} else {
+									timecardDay.workState = "";
+								}
+								
 								//timecardDay.clientProductionJobNumberId
 								timecardDayList.push(timecardDay);
 							}
