@@ -1963,7 +1963,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									}
 								}
 							}
-							
+														
 							 //If Option To Waive MP is set on, then un-hide columns
 							if(timecardHeaderRecord.get('isOptionToWaiveMp') == 1) {
 								if(me.lookupReference('waiveMp1Column').isHidden() || me.lookupReference('waiveMp2Column').isHidden()) {
@@ -3175,10 +3175,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								timecardDay.isSnow = (timecardDay.isSnow ? 1 : 0); 
 								timecardDay.isTravel = (timecardDay.isTravel ? 1 : 0);
 								timecardDay.isVenueMealPaid = (timecardDay.isVenueMealPaid ? 1 : 0); 
-								/*timecardDay.isWaive150 = (timecardDay.isWaive150 ? 1 : 0); 
+								//timecardDay.isWaive150 = (timecardDay.isWaive150 ? 1 : 0); 
 								timecardDay.isWaiveMp1 = (timecardDay.isWaiveMp1 ? 1 : 0); 
 								timecardDay.isWaiveMp2 = (timecardDay.isWaiveMp2 ? 1 : 0); 
-								timecardDay.isWaiveNp = (timecardDay.isWaiveNp ? 1 : 0); */
+								/*timecardDay.isWaiveNp = (timecardDay.isWaiveNp ? 1 : 0); */
 								timecardDay.isWet = (timecardDay.isWet ? 1 : 0); 
 								timecardDay.isWig = (timecardDay.isWig ? 1 : 0); 
 								timecardDay.isWork = (timecardDay.isWork ? 1 : 0);
