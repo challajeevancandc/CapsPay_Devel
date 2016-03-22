@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,//Helper.getDefaultPageSize(),
+			pageSize : 100,
 			startIndex : 0,
 			remoteFilter : false,
 			sorters : [ {

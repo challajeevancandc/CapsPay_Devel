@@ -28,9 +28,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 	},
 	items : [ {
 		region : 'north',
-		modelName :'CapsPay.model.inquiry.Batch',
 		xtype : 'form',
-		// xtype : 'container',
 		reference : 'batchsearchForm',
 		layout : 'column',
 		fieldDefaults : {
@@ -44,7 +42,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				type : 'vbox',
 				align : 'stretch'
 			},
-			modelName :'CapsPay.model.inquiry.Batch',
 			xtype : 'container',
 			layout : 'column',
 			items : [ {
@@ -59,7 +56,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					selectOnFocus : true,
 					fieldLabel : 'Client',
 					width : '100%',
-					//maxWidth : 330,
 					valueField : 'clientId',
 					displayField : 'clientName',
 					queryMode : 'local',
@@ -197,7 +193,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					checked : true,
 					name : 'allInvoice',
 					fieldLabel : 'All',
-					
 					cls : 'tbLblCls',
 					labelSeparator : '',
 					labelAlign : 'top',
@@ -214,11 +209,9 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					maxWidth : 100,
 					padding : '0 0 0 5',
 					fieldLabel : 'From',
-					//cls : 'tbLblCls',
 					labelSeparator : '',
 					labelAlign : 'top',
 					format : Helper.getDefaultDateFormat(),
-					//value : new Date(),
 					reference : 'fromInvoiceDate',
 					name : 'invoiceDateFrom',
 					listeners : {
@@ -233,10 +226,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					maxWidth : 100,
 					fieldLabel : 'To',
 					labelAlign : 'top',
-					//cls : 'tbLblCls',
 					labelSeparator : '',
 					format : Helper.getDefaultDateFormat(),
-					//value : new Date(),
 					padding : '0 0 0 10',
 					reference : 'toInvoiceDate',
 					name : 'invoiceDateTo',
@@ -258,8 +249,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					uncheckedValue : 0,
 					checked : true,
 					name : 'allTrans',
-					//fieldLabel : 'All',
-					//cls : 'tbLblCls',
 					labelSeparator : '',
 					labelAlign : 'top',
 					reference : 'cbBatchCreated',
@@ -275,12 +264,9 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					disabled : true,
 					maxWidth : 100,
 					padding : '0 0 0 5',
-					/*fieldLabel : 'From',*/
-					//cls : 'tbLblCls',
 					labelSeparator : '',
 					labelAlign : 'top',
 					format : Helper.getDefaultDateFormat(),
-					//value : new Date(),
 					reference : 'fromBatchCreatedDate',
 					name : 'transDateFrom',
 					listeners : {
@@ -292,13 +278,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 						disabled : '{cbBatchCreated.checked}'
 					},
 					maxWidth : 100,
-					//fieldLabel : 'To',
 					labelAlign : 'top',
-					//cls : 'tbLblCls',
 					labelSeparator : '',
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
-					//value : new Date(),
 					padding : '0 0 0 10',
 					reference : 'toBatchCreatedDate',
 					name : 'transDateTo',
@@ -309,7 +292,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			}, {
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Due',
-				//cls : 'tbLblCls',
 				labelWidth : 100,
 				labelSeparator : '',
 				layout : 'hbox',
@@ -333,7 +315,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					maxWidth : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
-					//value : new Date(),
 					padding : '0 0 0 5',
 					reference : 'fromDueDate',
 					name : 'dueDateFrom',
@@ -357,25 +338,18 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					}
 				} ]
 			} ]
-		} ],
-		listeners : {
-			afterrender : 'onBatchInquiryViewRender'
-		}
+		} ]
+		
 	},
-	
-
 	{
 		xtype : 'grid',
 		region : 'center',
 		viewConfig : {
-		
 			// based upon adjustment change the row color of grid row
 			getRowClass :function(record, rowIndex, rowParams, store) {
-		
 				if (record.get('batchStatus') == 'Processed' || record.get('batchStatus') == 'Sent to GL') {
 					return 'bw-grid-cp';
 				}
-				
 				if (record.get('isAdjustment') === 1) {
 					if (record.get('isCheckNumbersAssigned') === 1) {
 						return 'bw-grid-adjustment-cp';
@@ -392,17 +366,15 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		}
 		},
 		reference : 'batchGrid',
-		/*enablePaging : {
-			storeName : '{batchInquiryList}'
-		},*/
-		 bbar: Ext.create('Ext.PagingToolbar', {
-			 bind:{
+		 dockedItems: [{
+			    bind:{
 					store:'{batchInquiryList}'
 				},
+				dock: 'bottom',
 	            displayInfo : true,
 				displayMsg : 'Displaying records {0} - {1} of {2}',
 				emptyMsg : "No records to display"
-	    }),
+		    }],
 		tbar : [ {
 			xtype : 'button',
 			text : 'Search',
@@ -429,16 +401,12 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			layout : 'hbox',
 			style : 'background-color:white;',
 			padding : '5 0 0 0',
-			/*defaults:{
-				labelSeparator : ''
-			},*/
 			items : [ {
 				xtype : 'displayfield',
 				reference : 'dspTotalPayroll',
 				labelStyle : 'font-weight : bold',
 				labelWidth : 95,
 				value : '0.00',
-				//renderer : Ext.util.Format.numberRenderer('0,000.00'),
 				fieldLabel : 'Total Payrolled'
 			}, {
 				xtype : 'displayfield',
@@ -447,14 +415,12 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				labelStyle : 'font-weight : bold',
 				labelWidth : 90,
 				value : '0.00',
-				//renderer : Ext.util.Format.numberRenderer('0,000.00'),
 				fieldLabel : 'Total Invoiced'
 			}, {
 				xtype : 'displayfield',
 				margin : '0 0 0 20',
 				reference : 'dspTotalPaid',
 				value : '0.00',
-				//renderer : Ext.util.Format.numberRenderer('00,000.00'),
 				labelWidth : 65,
 				labelStyle : 'font-weight : bold',
 				fieldLabel : 'Total Paid'
@@ -471,49 +437,40 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		}, {
 			text : 'Batch',
 			dataIndex : 'batchId',
-			// flex : 1,
 			minWidth : 40
 		}, {
 			text : 'Batch Status',
 			dataIndex : 'batchStatus',
-			// flex : 1,
 			minWidth : 80
 		}, {
 			text : 'Batch Created',
 			dataIndex : 'batchCreatedDate',
-			// flex : 1,
 			minWidth : 120
 		}, {
 			text : 'Invoice Date',
 			dataIndex : 'invoiceDateFrom',
-			// flex : 1,
 			minWidth : 100
 		}, {
 			text : 'Due Date',
 			dataIndex : 'dueDateFrom',
-			// flex : 1,
 			minWidth : 80
 		}, {
 			text : 'Customer Number',
 			dataIndex : 'customerNumber',
-			// flex : 1,
 			minWidth : 150
 		}, {
 			text : 'Invoice Number',
 			dataIndex : 'invoiceNumber',
-			// flex : 1,
 			minWidth : 150
 		}, {
 			text : 'P/R Total',
 			dataIndex : 'prTotal',
 			renderer:  Ext.util.Format.numberRenderer('0.00'),
-			// flex : 1,
 			minWidth : 80
 		}, {
 			text : 'Invoice Total',
 			dataIndex : 'invoiceTotal',
 			renderer:  Ext.util.Format.numberRenderer('0.00'),
-			// flex : 1,
 			minWidth : 100
 		}, /*{
 			text : 'Amount Paid',
@@ -528,52 +485,29 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		}, {
 			text : 'Job Product',
 			dataIndex : 'jobProduct',
-			// flex : 1,
 			minWidth : 80
-		},/* {
-			text : 'Production Company',
-			dataIndex : 'productionCompany',
-			// flex : 1,
-			hidden : true,
-			minWidth : 100
 		}, {
-			text : 'Signatory',
-			dataIndex : 'signatory',
-			// flex : 1,
-			minWidth : 70
-		}, {
-			text : 'Company',
-			dataIndex : 'company',
-			// flex : 1,
-			hidden : true,
-			minWidth : 70
-		},*/ {
 			text : 'Taxable Wages',
 			dataIndex : 'taxableWages',
 			renderer:  Ext.util.Format.numberRenderer('0.00'),
-			// flex : 1,
 			minWidth : 120
 		}, {
 			text : 'Non-Taxable Wages',
 			dataIndex : 'nonTaxableWages',
 			renderer:  Ext.util.Format.numberRenderer('0.00'),
-			// flex : 1,
 			minWidth : 150
 		}, {
 			text : 'Corporate Wages',
 			dataIndex : 'corporateWages',
 			renderer:  Ext.util.Format.numberRenderer('0.00'),
-			// flex : 1,
 			minWidth : 140
 		}, {
 			text : 'First Work Date',
 			dataIndex : 'firstWorkDate',
-			// flex : 1,
 			minWidth : 140
 		}, {
 			text : 'Last Work Date',
 			dataIndex : 'lastWorkDate',
-			// flex : 1,
 			minWidth : 140
 		} ],
 		bind : {
@@ -584,5 +518,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		listeners : {
 			itemdblclick : 'openTimeCardDetail'
 		}
-	} ]
+	} ],
+	listeners : {
+		afterrender : 'onBatchInquiryViewRender'
+	}
 });

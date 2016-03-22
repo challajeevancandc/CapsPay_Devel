@@ -455,9 +455,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		}
 		},
 		reference : 'employeeGrid',
-		enablePaging : {
+		/*enablePaging : {
 			storeName : '{employeeList}'
-		},
+		},*/
 		tbar : [ {
 			xtype : 'button',
 			text : 'Search',
