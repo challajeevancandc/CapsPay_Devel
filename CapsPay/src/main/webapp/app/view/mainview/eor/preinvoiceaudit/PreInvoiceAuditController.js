@@ -187,6 +187,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 						var paramsObject = {
 				 		   		invoiceGroupId : selectedRecord.invoiceGroupId,
+				 		   		invoiceGroupStatus : selectedRecord.invoiceGroupStatus,
 				 		   		projectId : selectedRecord.projectId,
 				 		   	    isCheckReissue : selectedRecord.isCheckReissue,
 				 		   		userId : Helper.getLoginUserId()
