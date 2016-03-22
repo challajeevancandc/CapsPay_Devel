@@ -225,7 +225,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	columnWidth : 0.8,
 																	xtype : 'container',
 																	defaults : {
-																		labelWidth : 110
+																		labelWidth : 120
 																	},
 																	items : [
 																			{
@@ -252,6 +252,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 													{
 														xtype : 'radiogroup',
 														defaultType : 'radiofield',
+														cls : 'empCheckRadio',
+														margin : '0 0 0 -3',
 														width : '100%',
 														defaults : {
 															maxWidth : 40,
