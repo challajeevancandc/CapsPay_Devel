@@ -14,17 +14,14 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 				'CapsPay.model.eor.GtnMessage' ],*/
 
 		checkPreviledgeBeforeViewRender : function() {
-			// Write code here to enable /hide any button based upon
-			// priviledge
+			// Write code here to enable /hide any button based upon priviledge
 		},
 		onBatchInquiryViewRender : function() {
-			// Write code here to populate default values in view
-			// after view render
+			// Write code here to populate default values in view after view render
 			var me = this;
 			var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 			me.getClientList(eorCmb.getValue(), "", 0 );
-			
-			
+			//load office list
 			var batchInquiryOfficeStore = me.getStore('OfficeComboList');
 			batchInquiryOfficeStore.load(function(records, operation, success) {
 						if (success && records.length > 0) {
@@ -99,20 +96,16 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
     	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
     		var me = this;
             // To Open timecard Detail window
-    		//Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',this);		var me = this;
     		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
     		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
     		var selectedRecord  = me.lookupReference('batchGrid').getSelectionModel().getSelection()[0].data;
     		var batchNumber = selectedRecord.batchId;
-    		//var batchType = me.lookupReference('BatchTypeCmb').getValue();
     		headerBatchCombo.setValue(batchNumber);
     		localStorage.setItem('batchId', batchNumber);
     		Helper.removeDependentTabItem('isBatchHeaderDependent');
         	Helper.setBatchId(batchNumber);
-        	//Helper.setBatchType(batchType);
     		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
     		headerController.getBatchDetailByBatchNumber(batchNumber, eorId, 0);
-//    		headerController.openTimecardScreen();            
         },
         
     onClientSelect : function(cmb, record, eOpts) {
@@ -147,8 +140,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 	},
 	onBatchCreatedChange : function(field, newVal, oldVal, eOpts) {
 		var me = this;
-		me.enableDateField(field, 'fromBatchCreatedDate',
-				'toBatchCreatedDate');
+		me.enableDateField(field, 'fromBatchCreatedDate', 'toBatchCreatedDate');
 	},
 	onDueChange : function(field, newVal, oldVal, eOpts) {
 		var me = this;
@@ -179,11 +171,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 		me.lookupReference('dspTotalPayroll').setValue(0.00);
 		me.lookupReference('dspTotalInvoice').setValue(0.00);
 		me.lookupReference('dspTotalPaid').setValue(0.00);
-/*		//code to reset the paging toolbar
-		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
-		pagingToolbar.updateInfo();
-		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		me.getClientList(eorCmb.getValue(), "", 0 );*/
+		//code to reset the paging toolbar
 		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];   
 		me.getStore('batchInquiryList').totalCount = me.getStore('batchInquiryList').count(); //update the totalCount property of Store
 		pagingToolbar.onLoad();
