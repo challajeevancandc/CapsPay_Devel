@@ -36,6 +36,7 @@ import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.timecard.TimecardComputeService;
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -56,6 +57,9 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	
 	@Autowired
 	private TimecardMessageDao timecardMessageDao;
+	
+	@Autowired
+	private TimecardComputeService timecardComputeService;
 	
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
@@ -1262,6 +1266,12 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			// TODO: check functionality @ line #10104
 		} else if (crewTimeCardHtgDetails.getIsScaleOtIndicator() == 0) {
 			tch.setHourlyOTRate(ZERO);
+		}
+		
+		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1) {
+			timecardComputeService.processExemptTimecard(tch, crewTimeCardHtgDetails);
+		} else {
+			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails);
 		}
 			
 		

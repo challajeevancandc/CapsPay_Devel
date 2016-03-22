@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.capspay.dto.htg.HtgMinCallDto;
+import com.capspay.dto.htg.HtgMpRule;
 
 public class CrewTimeCardHtgDetails implements Serializable {
 
@@ -104,6 +105,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int numberOfDaysWorked = 0;
 	
 	private Map<String, HtgMinCallDto> minCallMap = new HashMap<String, HtgMinCallDto>();
+	private Map<String, HtgMpRule> mpRules = new HashMap<String, HtgMpRule>();
 
 	public int getTimeRoundingPunchMinutes() {
 		return timeRoundingPunchMinutes;
@@ -591,5 +593,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setMinCallMap(Map<String, HtgMinCallDto> minCallMap) {
 		this.minCallMap = minCallMap;
+	}
+
+	public Map<String, HtgMpRule> getMpRules() {
+		return mpRules;
+	}
+
+	public void setMpRules(Map<String, HtgMpRule> mpRules) {
+		this.mpRules = mpRules;
 	}
 }

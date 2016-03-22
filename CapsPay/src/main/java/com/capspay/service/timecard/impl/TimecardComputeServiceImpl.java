@@ -27,6 +27,8 @@ import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
+import com.capspay.dto.htg.HtgMpRuleDetail;
+import com.capspay.dto.htg.HtgMpRuleDetailIntervals;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
@@ -35,11 +37,12 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.utils.DateUtil;
 
 @Transactional (readOnly = true)
-@Service(value = "timecardComputeService")
-public class TimecardComputeServiceImpl {
+@Service
+public class TimecardComputeServiceImpl implements TimecardComputeService {
 	
 	private BigDecimal multiplier = ZERO;
 	private BigDecimal additionalMultiplier = ZERO;
@@ -51,51 +54,37 @@ public class TimecardComputeServiceImpl {
 	private HtgCalculationDao htgCalculationDao;
 	
 
-	public void computeCrewTimecard(CrewTimecardHeaderDto timecard) {
-		
-		// Get contract schedule information
-		
-		Integer isExemptOt = 0;
-		
-		if (isExemptOt == 0) {
-
-			
-		} else {
-			processExemptTimecard(timecard);
-		}
-
-	}
-	
-	private void processExemptTimecard(CrewTimecardHeaderDto timecard) {
+	@Override
+	public void processExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) {
 	
 		// iterate each time card day
 		
 		List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
 		
-		for (CrewTimecardDayDto timecardDay : timecard.getTimecardDayList()) {
+		for (CrewTimecardDayDto timecardDay : tch.getTimecardDayList()) {
 			
 			BigDecimal hourlyRate = ZERO;
 			BigDecimal workedHours = ZERO;
-			BigDecimal guaranteeHours = timecardDay.getGuaranteeHours() != null && timecardDay.getGuaranteeHours().compareTo(ZERO) > 0 ? timecardDay.getGuaranteeHours() : timecard.getGuaranteeHours();
+			BigDecimal guaranteeHours = timecardDay.getGuaranteeHours() != null && timecardDay.getGuaranteeHours().compareTo(ZERO) > 0 ? timecardDay.getGuaranteeHours() : tch.getGuaranteeHours();
 			
 			// Find hourly rate & worked hours
-			if (RATE_UNIT_DAY.equals(timecard.getRateUnit())) {
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(guaranteeHours) : timecard.getNegotiationRate().divide(guaranteeHours);
+			if (RATE_UNIT_DAY.equals(tch.getRateUnit())) {
+				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(guaranteeHours) : tch.getNegotiationRate().divide(guaranteeHours);
 				workedHours = guaranteeHours;
-			} else if (RATE_UNIT_WEEK.equals(timecard.getRateUnit())) {
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(guaranteeHours) : timecard.getNegotiationRate().divide(guaranteeHours);
+			} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
+				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(guaranteeHours) : tch.getNegotiationRate().divide(guaranteeHours);
 				
-				workedHours = guaranteeHours.divide(new BigDecimal(timecard.getGuaranteeDays()));
+				workedHours = guaranteeHours.divide(new BigDecimal(tch.getGuaranteeDays()));
 			} else {
 				// Assuming hourly rate
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate() : timecard.getNegotiationRate();
+				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
 				workedHours = guaranteeHours;
 			}
 			
 			TimecardGrossDto timecardGross = new TimecardGrossDto();
 			
 			timecardGross.setTimecardDayId(timecardDay.getTimecardDayId());
-			timecardGross.setTimecardHeaderId(timecard.getTimecardHeaderId());
+			timecardGross.setTimecardHeaderId(tch.getTimecardHeaderId());
 			
 			timecardGross.setTk1Value(timecardDay.getTk1Value());
 			timecardGross.setTk2Value(timecardDay.getTk2Value());
@@ -129,7 +118,8 @@ public class TimecardComputeServiceImpl {
 		}
 	}
 	
-	private void processNonExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) throws ParseException {
+	@Override
+	public void processNonExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) throws ParseException {
 		
 		int firstDayOfTimecard = 1;
 		int dayNumber = 1;
@@ -222,19 +212,19 @@ public class TimecardComputeServiceImpl {
 			
 			//Non-Blank Work Status or Hours entered 
 			
-			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0) {
+			if (StringUtils.isNotBlank(crewTimecardDayDto.getWorkStatus()) || crewTimecardDayDto.getTimeIn().compareTo(ZERO) > 0 || crewTimecardDayDto.getTimeOut().compareTo(ZERO) > 0) {
 				// Get previous timecard gross id;
 			}
 			
 			
 			// Only process if some form of time to calculate, e.g. Work, Holiday, Travel, Idle, or entered hours (work)
 			
-			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0 
-					|| (tcd.getIsHoliday() == 1 && tcd.getCdRule() != null && "NONE".equalsIgnoreCase(tcd.getCdRule().getPayCode()))) {
+			if (StringUtils.isNotBlank(crewTimecardDayDto.getWorkStatus()) || crewTimecardDayDto.getTimeIn().compareTo(ZERO) > 0 || crewTimecardDayDto.getTimeOut().compareTo(ZERO) > 0 
+					|| (crewTimecardDayDto.getIsHoliday() == 1 && crewTimecardDayDto.getCdRule() != null && "NONE".equalsIgnoreCase(crewTimecardDayDto.getCdRule().getPayCode()))) {
 			
 				// Load minimum Call set up
-				htgDetails.getMinCallMap().put(tcd.getGridDate(), getMinCallHours(tch, htgDetails, tcd));
-				
+				htgDetails.getMinCallMap().put(crewTimecardDayDto.getGridDate(), getMinCallHours(tch, htgDetails, crewTimecardDayDto));
+				htgDetails.getMpRules().put(crewTimecardDayDto.getGridDate(), loadMpRuleDetails(tch, htgDetails, crewTimecardDayDto));
 				// Load MP rule
 				
 				
@@ -305,7 +295,60 @@ public class TimecardComputeServiceImpl {
 		
 		params.put("budget", htgDetails.getBudget());
 		params.put("effectiveDate", tcd.getGridDate());
+		mpRule = htgCalculationDao.getMpRule(params);
 		
+		if (mpRule != null) {
+			List<HtgMpRuleDetail> mealDetailList = htgCalculationDao.getMpRuleDetails(mpRule.getMpRuleDetailId());
+			
+			// Iterate each MP rule detail assign it to the MP Rule Intervals
+			if (mealDetailList != null && !mealDetailList.isEmpty()) {
+				
+				for (HtgMpRuleDetail htgMpRuleDetail : mealDetailList) {
+					HtgMpRuleDetailIntervals interval = new HtgMpRuleDetailIntervals();
+					
+					List<HtgMpRuleDetailIntervals> intervalList = new ArrayList<HtgMpRuleDetailIntervals>();
+					
+					interval.setIntervalAmount(htgMpRuleDetail.getInterval1Amount());
+					interval.setIntervalCode(htgMpRuleDetail.getInterval1Code());
+					interval.setIsPayHour(htgMpRuleDetail.getIsPayHour1());
+					intervalList.add(interval);
+					
+					if (StringUtils.isNotBlank(htgMpRuleDetail.getInterval2Code())) {
+						interval = new HtgMpRuleDetailIntervals();
+						interval.setIntervalAmount(htgMpRuleDetail.getInterval2Amount());
+						interval.setIntervalCode(htgMpRuleDetail.getInterval2Code());
+						interval.setIsPayHour(htgMpRuleDetail.getIsPayHour2());
+						intervalList.add(interval);
+						
+						if (StringUtils.isNotBlank(htgMpRuleDetail.getInterval3Code())) {
+							interval = new HtgMpRuleDetailIntervals();
+							interval.setIntervalAmount(htgMpRuleDetail.getInterval3Amount());
+							interval.setIntervalCode(htgMpRuleDetail.getInterval3Code());
+							interval.setIsPayHour(htgMpRuleDetail.getIsPayHour3());
+							intervalList.add(interval);
+							
+							if (StringUtils.isNotBlank(htgMpRuleDetail.getInterval4Code())) {
+								interval = new HtgMpRuleDetailIntervals();
+								interval.setIntervalAmount(htgMpRuleDetail.getInterval4Amount());
+								interval.setIntervalCode(htgMpRuleDetail.getInterval4Code());
+								interval.setIsPayHour(htgMpRuleDetail.getIsPayHour4());
+								intervalList.add(interval);
+								
+								if (StringUtils.isNotBlank(htgMpRuleDetail.getInterval5Code())) {
+									interval = new HtgMpRuleDetailIntervals();
+									interval.setIntervalAmount(htgMpRuleDetail.getInterval5Amount());
+									interval.setIntervalCode(htgMpRuleDetail.getInterval5Code());
+									interval.setIsPayHour(htgMpRuleDetail.getIsPayHour5());
+									intervalList.add(interval);
+								}
+							}
+						}
+					}
+					htgMpRuleDetail.setIntervalList(intervalList);
+				}
+			}
+			mpRule.setMealDetailList(mealDetailList);
+		}
 		return mpRule;
 	}
 	
@@ -366,8 +409,8 @@ public class TimecardComputeServiceImpl {
 		
 		// params.put("unionJurisdictionId", crewTimecardDto.getHireLocationId());
 		// params.put("contractType", crewTimecardDto.getContractType());
-		params.put("projectCategory", htgDetails.getProjectCategory());
-		params.put("projectSpecialRule", htgDetails.getProjectSpecialRule());
+		params.put("projectCategoryId", 0);
+		params.put("projectSpecialRuleId", 0);
 		params.put("workZone", tcd.getWorkZone());
 		
 		params.put("numberOfDaysWorked", htgDetails.getNumberOfDaysWorked());
@@ -378,7 +421,7 @@ public class TimecardComputeServiceImpl {
 			params.put("prod", "OFF");
 		}
 		
-		params.put("budget", htgDetails.getBudget());
+		params.put("budgetId", 0);
 		params.put("effectiveDate", tcd.getGridDate());
 		
 		return htgCalculationDao.getMinimumCallSetup(params);
