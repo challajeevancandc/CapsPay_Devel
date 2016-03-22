@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import com.capspay.dto.htg.HtgCdRule;
+
 public class CrewTimecardDayDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -49,6 +51,9 @@ public class CrewTimecardDayDto implements Serializable {
 	// private int isStuntAdjustment;
 	private int isHoliday;
 	private int isTravel;
+	
+	private Integer isWaiveMp1;
+	private Integer isWaiveMp2;
 	/*
 	 * private int isWorkZone; private int isTravelToLeave; private int
 	 * isTravelToArrive; private int isUnPaidTravelHoursTo;
@@ -177,6 +182,12 @@ public class CrewTimecardDayDto implements Serializable {
 	private String mpRuleName;
 	private String codRuleName;
 	private String cdRuleName;
+	
+	private BigDecimal minimumCallHours;
+	
+	private HtgCdRule cdRule;
+	
+	private String workState;
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -1432,6 +1443,46 @@ public class CrewTimecardDayDto implements Serializable {
 
 	public void setCdRuleName(String cdRuleName) {
 		this.cdRuleName = cdRuleName;
+	}
+
+	public HtgCdRule getCdRule() {
+		return cdRule;
+	}
+
+	public void setCdRule(HtgCdRule cdRule) {
+		this.cdRule = cdRule;
+	}
+
+	public BigDecimal getMinimumCallHours() {
+		return minimumCallHours;
+	}
+
+	public void setMinimumCallHours(BigDecimal minimumCallHours) {
+		this.minimumCallHours = minimumCallHours;
+	}
+
+	public Integer getIsWaiveMp1() {
+		return isWaiveMp1;
+	}
+
+	public void setIsWaiveMp1(Integer isWaiveMp1) {
+		this.isWaiveMp1 = isWaiveMp1;
+	}
+
+	public Integer getIsWaiveMp2() {
+		return isWaiveMp2;
+	}
+
+	public void setIsWaiveMp2(Integer isWaiveMp2) {
+		this.isWaiveMp2 = isWaiveMp2;
+	}
+
+	public String getWorkState() {
+		return workState;
+	}
+
+	public void setWorkState(String workState) {
+		this.workState = workState;
 	}
 
 }

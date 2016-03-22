@@ -228,4 +228,168 @@
 		AND hc.Contract_Id = #{contractId}
 		AND hso.Schedule_Occupation_Id = #{scheduleOccupationId}
 	</select>
+	
+	<select id="getMinimumCallSetup" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgMinCallDto">
+		SELECT 
+			TOP(1)
+			hmca.Min_Call_Hours,
+			hmca.Rpv_Min_Call_Hours,
+			hmca.Rpv_Min_Call_Mult
+		FROM CapsPay.Hg_Min_Call_Assignment hmca 
+		INNER JOIN CapsPay.Hg_Contract hc ON hc.Contract_Id = hmca.Contract_Id AND hc.Is_Deleted = 0 
+		LEFT OUTER JOIN CapsPay.Hg_Union_Contract huc ON huc.Contract_Id = hc.Contract_Id 
+		LEFT OUTER JOIN CapsPay.Ax_Union_Local aul ON aul.Union_Local_Id = huc.Union_Local_Id 
+		LEFT JOIN       Capspay.Cl_budget_type bt ON bt.budget_type_id = hmca.budget_type_id
+		LEFT JOIN       Capspay.Cl_project_category cpc ON cpc.project_category_id = hmca.project_category_id
+		LEFT JOIN       Capspay.Cl_project_special_rule cpsr ON cpsr.project_special_rule_id = hmca.project_special_rule_id
+		WHERE           hmca.contract_id = #{contractId}
+				                AND (hmca.union_contract_id = #{unionContractId}
+				                      OR hmca.union_contract_id IS NULL)
+				                AND (hmca.schedule_id = #{scheduleId}
+				                      OR hmca.schedule_id IS NULL)
+				                AND (hmca.project_category_id = #{projectCategoryId} 
+				                      OR COALESCE(hmca.project_category_id, '') = '')
+				                AND (hmca.project_special_rule_id = #{projectSpecialRuleId} 
+				                      OR hmca.project_special_rule_id IS NULL)
+				                AND (hmca.budget_type_id = #{budgetId} 
+				                      OR hmca.budget_type_id IS NULL)
+				                AND (hmca.schedule_occupation_id = #{scheduleOccupationId}
+				                      OR hmca.schedule_occupation_id IS NULL)
+				                AND hmca.work_zone IN (#{workZone}, '')
+				                AND hmca.is_prod IN (#{prod}, '')
+				                AND hmca.day_type IN (#{dayType}, '')
+				                AND hmca.unworked_day_type IN (#{unworkedDayType}, '')
+				                AND COALESCE(hmca.work_status_desc, '') IN (#{workStatusDesc}, '')
+				                AND hmca.day_number IN (#{dayNumber}, '')
+				                AND hmca.day_of_week IN (#{dayOfWeek}, '')
+				                AND hmca.is_deleted = 0
+				                AND (hmca.work_state = #{workState} OR hmca.work_state = '')
+				                <![CDATA[
+				                AND cdd.effective_date = (SELECT MAX(t6.effective_date)
+				                                          FROM   Capspay.Hg_consec_day_rule_detail t6
+				                                          WHERE  t6.hg_consec_day_rule_id = cd.hg_consec_day_rule_id
+				                                                 AND t6.is_deleted = 0
+				                                                 AND t6.effective_date <= #{effectiveDate}  
+				                                         )
+				                 ]]>     
+				ORDER           BY
+				  COALESCE(hmca.schedule_occupation_id, -1) DESC,
+				  COALESCE(hmca.schedule_id, -1) DESC,
+				  COALESCE(hmca.union_contract_id, -1) DESC,
+				  bt.budget_type DESC,
+				  COALESCE(cpsr.project_special_rule, '') DESC,
+				  COALESCE(cpc.project_category, '') DESC,
+				  hmca.work_zone DESC,
+				  hmca.is_prod DESC,
+				  hmca.unworked_day_type DESC,
+				  hmca.day_number DESC,
+				  hmca.day_of_week DESC 
+				  hmca.number_of_days_worked DESC
+				  ;
+	</select>
+	
+	<select id="getMpRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgMpRule">
+		SELECT     
+			mp.mp_name AS ruleName,
+			mp.meal_penalty_id AS mpRuleId,
+			mpd.meal_penalty_detail_id AS mpRuleDetailId,
+			mpd.effective_date,
+			mpd.meal_len_min AS mealLengthMinimum,
+			mpd.meal_len_max AS mealLengthMaximum,
+			mpd.only_1_meal_within_code AS only1MealWithinCode,
+			mpd.only_1_meal_within_amt AS only1MealWithinAmount,
+			mpd.max_meals_with_penalty AS only1MealWithinAmount,
+			mpd.last_meal_min_hrs_code AS lastMealMinimumHoursCode,
+			mpd.last_meal_min_hrs_amt AS lastMealMinimumHoursAmount,
+			mpd.last_meal_total_work_min AS lastMealTotalWorkMinimum,
+			mpd.grace_period AS gracePeriod,
+			mpd.is_grace_period_2_diff AS isGracePeriod2Diff,
+			mpd.grace_period_2 AS gracePeriod2,
+			mpd.wrap_grace_period AS wrapGracePeriod,
+			mpd.interval_mins AS intervalMinutes,
+			mpd.interval_mins_2 AS intervalMinutes2,
+			mpd.is_meal_2_same_as_meal_1 AS isMeal2SameAsMeal1,
+			mpd.is_allow_french_hours AS allowFrenchHours,
+			mpd.is_last_meal_walking_allowed AS lastMealWalkingAllowed,
+			mpd.last_meal_walking_grace_period AS lastMealWalkingGracePeriod,
+			mpd.pay_last_meal_time_code AS payLastMealTimeCode,
+			mpd.is_meals_nd AS mealsNd,
+			mpd.is_meal_nd_in_gold_time AS mealNdInGoldTime,
+			mpd.is_subtract_meal_in_gold_time AS isSubtractMealInGoldTime,
+			mpd.mp_buyout_amt AS mpBuyoutAmount,
+			mpd.penalty_time_min AS penaltyTimeMinimum,
+			mpd.penalty_time_max AS penaltyTimeMaximum,
+			mpd.penalty_increment_mins AS penaltyIncrementMinutes,
+			mpd.penalty_meal_1_rate AS penaltyMeal1Rate,
+			mpd.penalty_meal_1_code AS penaltyMeal1Code,
+			mpd.ndb_cutoff_interval AS ndbCutoffInterval,
+			mpd.is_portal_to_portal AS isPortalToPortal,
+			mpd.is_incl_travel_am AS isIncludeTravelAM,
+			mpd.is_incl_travel_pm AS isIncludeTravelPM,
+			mpd.is_incl_mkup_am AS isIncludeMakeupAM,
+			mpd.is_incl_mkup_pm AS isIncludeMakeupPM
+		FROM       Capspay.Hg_Meal_Penalty_Assignment mpa
+		INNER JOIN Capspay.Hg_Meal_Penalty mp ON Mp.meal_penalty_id = mpa.meal_penalty_id
+		                                         AND mpa.is_deleted = 0
+		INNER JOIN Capspay.Hg_Meal_Penalty_Detail Mpd ON Mpd.meal_penalty_id = Mp.meal_penalty_id
+		                                                 AND Mp.is_deleted = 0
+		                                                 AND Mpd.is_deleted = 0
+		LEFT JOIN  Capspay.Cl_budget_type bt ON bt.budget_type_id = mpa.budget_type_id
+		LEFT JOIN  Capspay.Cl_project_category cpc ON cpc.project_category_id = mpa.project_category_id
+		LEFT JOIN  Capspay.Cl_project_special_rule cpsr ON cpsr.project_special_rule_id = mpa.project_special_rule_id
+		WHERE mpa.contract_id = #{contractId}
+			AND (mpa.union_contract_id = #{unionContractId} OR mpa.union_contract_id IS NULL)
+			AND (mpa.schedule_id = #{scheduleId} OR mpa.schedule_id IS NULL)
+			AND (mpa.project_category_id = #{projectCategoryId} OR COALESCE(mpa.project_category_id, '') = '')
+			AND (mpa.project_special_rule_id = #{projectSpecialRuleId} OR mpa.project_special_rule_id IS NULL)
+			AND (mpa.budget_type_id = #{budgetId}  OR mpa.budget_type_id IS NULL)
+			AND (mpa.schedule_occupation_id = #{scheduleOccupationId} OR mpa.schedule_occupation_id IS NULL)
+			AND mpa.work_zone IN (#{workZone}, '')
+			AND mpa.is_prod IN (#{prod}, '')
+			AND (mpa.work_state = #workState:varchar# OR mpa.work_state = '') 
+			<![CDATA[
+			AND Mpd.Effective_date = (
+			   SELECT Max(Hmpd2.Effective_date)
+			   FROM Capspay.Hg_Meal_Penalty_Detail Hmpd2
+			   WHERE Mp.Meal_penalty_id= Hmpd2.Meal_penalty_id AND Hmpd2.Is_deleted = 0 AND Hmpd2.Effective_date <= #effectiveDate:date#
+		     )
+		       ]]>     
+		ORDER BY
+			  COALESCE(mpa.schedule_occupation_id, -1) DESC,
+			  COALESCE(mpa.schedule_id, -1) DESC,
+			  COALESCE(mpa.union_contract_id, -1) DESC,
+			  mpa.work_state DESC,
+			  bt.budget_type DESC,
+			  COALESCE(cpsr.project_special_rule, '') DESC,
+			  COALESCE(cpc.project_category, '') DESC,
+			  mpa.work_zone DESC,
+			  mpa.is_prod DESC
+		
+	</select>
+	
+	<select id="getMpRuleDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.htg.HtgMpRuleDetail">
+		SELECT 
+			meal_number AS mealNumber,
+			meal_intervals AS numIntervals,
+			meal_elapsed_min AS elapsedMinHours,
+			meal_elapsed_max AS elapsedMaxHours,
+			meal_interval_1_code AS interval1Code,
+			meal_interval_1_amt AS interval1Amount,
+			is_meal_interval_1_pay_hour AS isPayHour1,
+			meal_interval_2_code AS interval2Code,
+			meal_interval_2_amt AS interval2Amount,
+			is_meal_interval_2_pay_hour isPayHour2,
+			meal_interval_3_code AS interval3Code,
+			meal_interval_3_amt AS interval3Amount,
+			is_meal_interval_3_pay_hour AS isPayHour3,
+			meal_interval_4_code AS interval4Code,
+			meal_interval_4_amt AS interval4Amount,
+			is_meal_interval_4_pay_hour AS isPayHour4,
+			meal_interval_5_code AS interval5Code,
+			meal_interval_5_amt AS interval5Amount,
+			is_meal_interval_5_pay_hour AS isPayHour5,
+			meal_interval_x_max AS intervalXMax
+		FROM   Capspay.Hg_meal_penalty_meal
+		WHERE  meal_penalty_detail_id = #{mpRuleDetailId} 
+	</select>
 </mapper>

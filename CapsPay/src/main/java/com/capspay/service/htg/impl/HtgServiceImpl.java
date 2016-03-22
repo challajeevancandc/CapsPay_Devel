@@ -316,8 +316,8 @@ public class HtgServiceImpl // implements HtgService
 			} else {
 				// Calculate hours before meal
 				// TODO: Check the functionality of meal cancelled;
-				if ((punchData.getIsActualWork() == 1 || (punchData.getIsTravel() == 1 && mpRule.getPortalToPortal() == 1))
-						&& (punchData.getIsTravel() == 0 || mpRule.getPortalToPortal() == 1) && punchData.getIsLongMeal() == 0) {
+				if ((punchData.getIsActualWork() == 1 || (punchData.getIsTravel() == 1 && mpRule.getIsPortalToPortal() == 1))
+						&& (punchData.getIsTravel() == 0 || mpRule.getIsPortalToPortal() == 1) && punchData.getIsLongMeal() == 0) {
 					
 					// Check time dis-missal
 					if (punchData.getEndTime().compareTo(tcd.getTimeOut()) == 0) {
@@ -495,7 +495,7 @@ public class HtgServiceImpl // implements HtgService
 					}
 				}
 				
-				if (mealDetail.getIsPayHour() == 1) {
+				if (intervalList.get(k).getIsPayHour() == 1) {
 					//Pay is for a "Full" Hour/Amount per Interval
 					mpAmount = mpAmount.add(temp);
 				} else {

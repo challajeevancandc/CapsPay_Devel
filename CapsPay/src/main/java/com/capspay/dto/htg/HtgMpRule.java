@@ -8,8 +8,9 @@ public class HtgMpRule implements Serializable {
 
 	private static final long serialVersionUID = -9079818123468229541L;
 
-	private Integer mpRuleId;
-	private Integer mpRuleHeaderId;
+	private int mpRuleId;
+	private String ruleName;
+	private int mpRuleDetailId;
 
 	private BigDecimal mealLengthMinimum;
 
@@ -19,7 +20,7 @@ public class HtgMpRule implements Serializable {
 
 	private BigDecimal only1MealWithinAmount;
 
-	private Integer maximumMealsWithPenalty;
+	private int maximumMealsWithPenalty;
 
 	private String lastMealMinimumHoursCode;
 
@@ -27,33 +28,33 @@ public class HtgMpRule implements Serializable {
 
 	private BigDecimal lastMealTotalWorkMinimum;
 
-	private Integer gracePeriod;
+	private int gracePeriod;
 
-	private Integer isGracePeriod2Diff;
+	private int isGracePeriod2Diff;
 
-	private Integer gracePeriod2;
+	private int gracePeriod2;
 
-	private Integer wrapGracePeriod;
+	private int wrapGracePeriod;
 
-	private Integer intervalMinutes;
+	private int intervalMinutes;
 
-	private Integer intervalMinutes2;
+	private int intervalMinutes2;
 
-	private Integer isMeal2SameAsMeal1;
+	private int isMeal2SameAsMeal1;
 
-	private Integer allowFrenchHours;
+	private int allowFrenchHours;
 
-	private Integer lastMealWalkingAllowed;
+	private int lastMealWalkingAllowed;
 
 	private BigDecimal lastMealWalkingGracePeriod;
 
 	private String payLastMealTimeCode;
 
-	private Integer mealsNd;
+	private int mealsNd;
 
-	private Integer mealNdInGoldTime;
+	private int mealNdInGoldTime;
 
-	private Integer isSubtractMealInGoldTime;
+	private int isSubtractMealInGoldTime;
 
 	private BigDecimal mpBuyoutAmount;
 
@@ -61,7 +62,7 @@ public class HtgMpRule implements Serializable {
 
 	private BigDecimal penaltyTimeMaximum;
 
-	private Integer penaltyIncrementMinutes;
+	private int penaltyIncrementMinutes;
 
 	private BigDecimal penaltyMeal1Rate;
 
@@ -69,32 +70,40 @@ public class HtgMpRule implements Serializable {
 
 	private BigDecimal ndbCutoffInterval;
 
-	private Integer portalToPortal;
+	private int isPortalToPortal;
 
-	private Integer includeTravelAM;
+	private int isIncludeTravelAM;
 
-	private Integer includeTravelPM;
+	private int isIncludeTravelPM;
 
-	private Integer includeMakeupAM;
+	private int isIncludeMakeupAM;
 
-	private Integer includeMakeupPM;
-	
+	private int isIncludeMakeupPM;
+
 	List<HtgMpRuleDetail> mealDetailList;
 
-	public Integer getMpRuleId() {
+	public int getMpRuleId() {
 		return mpRuleId;
 	}
 
-	public void setMpRuleId(Integer mpRuleId) {
+	public void setMpRuleId(int mpRuleId) {
 		this.mpRuleId = mpRuleId;
 	}
 
-	public Integer getMpRuleHeaderId() {
-		return mpRuleHeaderId;
+	public String getRuleName() {
+		return ruleName;
 	}
 
-	public void setMpRuleHeaderId(Integer mpRuleHeaderId) {
-		this.mpRuleHeaderId = mpRuleHeaderId;
+	public void setRuleName(String ruleName) {
+		this.ruleName = ruleName;
+	}
+
+	public int getMpRuleDetailId() {
+		return mpRuleDetailId;
+	}
+
+	public void setMpRuleDetailId(int mpRuleDetailId) {
+		this.mpRuleDetailId = mpRuleDetailId;
 	}
 
 	public BigDecimal getMealLengthMinimum() {
@@ -129,11 +138,11 @@ public class HtgMpRule implements Serializable {
 		this.only1MealWithinAmount = only1MealWithinAmount;
 	}
 
-	public Integer getMaximumMealsWithPenalty() {
+	public int getMaximumMealsWithPenalty() {
 		return maximumMealsWithPenalty;
 	}
 
-	public void setMaximumMealsWithPenalty(Integer maximumMealsWithPenalty) {
+	public void setMaximumMealsWithPenalty(int maximumMealsWithPenalty) {
 		this.maximumMealsWithPenalty = maximumMealsWithPenalty;
 	}
 
@@ -149,8 +158,7 @@ public class HtgMpRule implements Serializable {
 		return lastMealMinimumHoursAmount;
 	}
 
-	public void setLastMealMinimumHoursAmount(
-			BigDecimal lastMealMinimumHoursAmount) {
+	public void setLastMealMinimumHoursAmount(BigDecimal lastMealMinimumHoursAmount) {
 		this.lastMealMinimumHoursAmount = lastMealMinimumHoursAmount;
 	}
 
@@ -162,75 +170,75 @@ public class HtgMpRule implements Serializable {
 		this.lastMealTotalWorkMinimum = lastMealTotalWorkMinimum;
 	}
 
-	public Integer getGracePeriod() {
+	public int getGracePeriod() {
 		return gracePeriod;
 	}
 
-	public void setGracePeriod(Integer gracePeriod) {
+	public void setGracePeriod(int gracePeriod) {
 		this.gracePeriod = gracePeriod;
 	}
 
-	public Integer getIsGracePeriod2Diff() {
+	public int getIsGracePeriod2Diff() {
 		return isGracePeriod2Diff;
 	}
 
-	public void setIsGracePeriod2Diff(Integer isGracePeriod2Diff) {
+	public void setIsGracePeriod2Diff(int isGracePeriod2Diff) {
 		this.isGracePeriod2Diff = isGracePeriod2Diff;
 	}
 
-	public Integer getGracePeriod2() {
+	public int getGracePeriod2() {
 		return gracePeriod2;
 	}
 
-	public void setGracePeriod2(Integer gracePeriod2) {
+	public void setGracePeriod2(int gracePeriod2) {
 		this.gracePeriod2 = gracePeriod2;
 	}
 
-	public Integer getWrapGracePeriod() {
+	public int getWrapGracePeriod() {
 		return wrapGracePeriod;
 	}
 
-	public void setWrapGracePeriod(Integer wrapGracePeriod) {
+	public void setWrapGracePeriod(int wrapGracePeriod) {
 		this.wrapGracePeriod = wrapGracePeriod;
 	}
 
-	public Integer getIntervalMinutes() {
+	public int getIntervalMinutes() {
 		return intervalMinutes;
 	}
 
-	public void setIntervalMinutes(Integer intervalMinutes) {
+	public void setIntervalMinutes(int intervalMinutes) {
 		this.intervalMinutes = intervalMinutes;
 	}
 
-	public Integer getIntervalMinutes2() {
+	public int getIntervalMinutes2() {
 		return intervalMinutes2;
 	}
 
-	public void setIntervalMinutes2(Integer intervalMinutes2) {
+	public void setIntervalMinutes2(int intervalMinutes2) {
 		this.intervalMinutes2 = intervalMinutes2;
 	}
 
-	public Integer getIsMeal2SameAsMeal1() {
+	public int getIsMeal2SameAsMeal1() {
 		return isMeal2SameAsMeal1;
 	}
 
-	public void setIsMeal2SameAsMeal1(Integer isMeal2SameAsMeal1) {
+	public void setIsMeal2SameAsMeal1(int isMeal2SameAsMeal1) {
 		this.isMeal2SameAsMeal1 = isMeal2SameAsMeal1;
 	}
 
-	public Integer getAllowFrenchHours() {
+	public int getAllowFrenchHours() {
 		return allowFrenchHours;
 	}
 
-	public void setAllowFrenchHours(Integer allowFrenchHours) {
+	public void setAllowFrenchHours(int allowFrenchHours) {
 		this.allowFrenchHours = allowFrenchHours;
 	}
 
-	public Integer getLastMealWalkingAllowed() {
+	public int getLastMealWalkingAllowed() {
 		return lastMealWalkingAllowed;
 	}
 
-	public void setLastMealWalkingAllowed(Integer lastMealWalkingAllowed) {
+	public void setLastMealWalkingAllowed(int lastMealWalkingAllowed) {
 		this.lastMealWalkingAllowed = lastMealWalkingAllowed;
 	}
 
@@ -238,8 +246,7 @@ public class HtgMpRule implements Serializable {
 		return lastMealWalkingGracePeriod;
 	}
 
-	public void setLastMealWalkingGracePeriod(
-			BigDecimal lastMealWalkingGracePeriod) {
+	public void setLastMealWalkingGracePeriod(BigDecimal lastMealWalkingGracePeriod) {
 		this.lastMealWalkingGracePeriod = lastMealWalkingGracePeriod;
 	}
 
@@ -251,27 +258,27 @@ public class HtgMpRule implements Serializable {
 		this.payLastMealTimeCode = payLastMealTimeCode;
 	}
 
-	public Integer getMealsNd() {
+	public int getMealsNd() {
 		return mealsNd;
 	}
 
-	public void setMealsNd(Integer mealsNd) {
+	public void setMealsNd(int mealsNd) {
 		this.mealsNd = mealsNd;
 	}
 
-	public Integer getMealNdInGoldTime() {
+	public int getMealNdInGoldTime() {
 		return mealNdInGoldTime;
 	}
 
-	public void setMealNdInGoldTime(Integer mealNdInGoldTime) {
+	public void setMealNdInGoldTime(int mealNdInGoldTime) {
 		this.mealNdInGoldTime = mealNdInGoldTime;
 	}
 
-	public Integer getIsSubtractMealInGoldTime() {
+	public int getIsSubtractMealInGoldTime() {
 		return isSubtractMealInGoldTime;
 	}
 
-	public void setIsSubtractMealInGoldTime(Integer isSubtractMealInGoldTime) {
+	public void setIsSubtractMealInGoldTime(int isSubtractMealInGoldTime) {
 		this.isSubtractMealInGoldTime = isSubtractMealInGoldTime;
 	}
 
@@ -299,11 +306,11 @@ public class HtgMpRule implements Serializable {
 		this.penaltyTimeMaximum = penaltyTimeMaximum;
 	}
 
-	public Integer getPenaltyIncrementMinutes() {
+	public int getPenaltyIncrementMinutes() {
 		return penaltyIncrementMinutes;
 	}
 
-	public void setPenaltyIncrementMinutes(Integer penaltyIncrementMinutes) {
+	public void setPenaltyIncrementMinutes(int penaltyIncrementMinutes) {
 		this.penaltyIncrementMinutes = penaltyIncrementMinutes;
 	}
 
@@ -331,44 +338,44 @@ public class HtgMpRule implements Serializable {
 		this.ndbCutoffInterval = ndbCutoffInterval;
 	}
 
-	public Integer getPortalToPortal() {
-		return portalToPortal;
+	public int getIsPortalToPortal() {
+		return isPortalToPortal;
 	}
 
-	public void setPortalToPortal(Integer portalToPortal) {
-		this.portalToPortal = portalToPortal;
+	public void setIsPortalToPortal(int isPortalToPortal) {
+		this.isPortalToPortal = isPortalToPortal;
 	}
 
-	public Integer getIncludeTravelAM() {
-		return includeTravelAM;
+	public int getIsIncludeTravelAM() {
+		return isIncludeTravelAM;
 	}
 
-	public void setIncludeTravelAM(Integer includeTravelAM) {
-		this.includeTravelAM = includeTravelAM;
+	public void setIsIncludeTravelAM(int isIncludeTravelAM) {
+		this.isIncludeTravelAM = isIncludeTravelAM;
 	}
 
-	public Integer getIncludeTravelPM() {
-		return includeTravelPM;
+	public int getIsIncludeTravelPM() {
+		return isIncludeTravelPM;
 	}
 
-	public void setIncludeTravelPM(Integer includeTravelPM) {
-		this.includeTravelPM = includeTravelPM;
+	public void setIsIncludeTravelPM(int isIncludeTravelPM) {
+		this.isIncludeTravelPM = isIncludeTravelPM;
 	}
 
-	public Integer getIncludeMakeupAM() {
-		return includeMakeupAM;
+	public int getIsIncludeMakeupAM() {
+		return isIncludeMakeupAM;
 	}
 
-	public void setIncludeMakeupAM(Integer includeMakeupAM) {
-		this.includeMakeupAM = includeMakeupAM;
+	public void setIsIncludeMakeupAM(int isIncludeMakeupAM) {
+		this.isIncludeMakeupAM = isIncludeMakeupAM;
 	}
 
-	public Integer getIncludeMakeupPM() {
-		return includeMakeupPM;
+	public int getIsIncludeMakeupPM() {
+		return isIncludeMakeupPM;
 	}
 
-	public void setIncludeMakeupPM(Integer includeMakeupPM) {
-		this.includeMakeupPM = includeMakeupPM;
+	public void setIsIncludeMakeupPM(int isIncludeMakeupPM) {
+		this.isIncludeMakeupPM = isIncludeMakeupPM;
 	}
 
 	public List<HtgMpRuleDetail> getMealDetailList() {
