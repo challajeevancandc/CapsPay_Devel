@@ -28,6 +28,11 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 				eorId : selectedRecord.get('eorId')
 			});
 			eorStatusList.load();		
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+			if (saveBtn) {
+				// enabling save button
+				saveBtn.setDisabled(false);
+			}
 		}
 	},
 	
@@ -56,9 +61,9 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 			// update the record
 			if (formFieldValues.eorId != null && formFieldValues.eorId != '') { 
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-			} else { // new record saving
+			} /*else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
-			}
+			}*/
 		}
 	},
 	
@@ -67,6 +72,11 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 		me.getStore('eorStatusList').removeAll();
 		me.resetFormFields(me.lookupReference('eorMaintenanceForm'));
 		me.getStore('stateComboList').filter('iso' , 'US');
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		if (saveBtn) {
+			// enabling save button
+			saveBtn.setDisabled(true);
+		}
 	},
 	
 	// Refreshing the grid data
@@ -75,6 +85,17 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 		me.getStore('eorStatusList').removeAll();
 		me.reloadGrid(me.lookupReference('eorMaintenanceGrid'), me.lookupReference('eorMaintenanceForm'));
 		me.getStore('stateComboList').filter('iso' , 'US');
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		if (saveBtn) {
+			// enabling save button
+			saveBtn.setDisabled(true);
+		}
+	},
+	
+	initViewModel : function(viewModel) {
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
+		if (saveBtn != undefined)
+			saveBtn.setDisabled(true);
 	}
 	
 });
