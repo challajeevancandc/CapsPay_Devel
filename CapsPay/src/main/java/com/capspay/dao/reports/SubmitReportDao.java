@@ -32,4 +32,6 @@ public interface SubmitReportDao {
 	void removeAuditRowById(Map<String, String> deleteParams);
 	
 	Integer getReportAuditIdByFuzzyName(String fuzzyName);
+	
+	Integer setInvoiceStatus(Long invoiceGroupId, String status);
 }

@@ -175,8 +175,6 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 			Integer auditRowId = (Integer) sessionTemplate.selectOne("reportAuditSqlMap.getAuditRowIdByName", auditRow);
 			if (auditRowId != null && auditRowId != 0) {
 				auditRow.setReportAuditId(auditRowId);
-				System.out.println(auditRow.getRemoveDatetime());
-				// row.setRemoveDatetime(null);
 			}
 
 			auditRow = entityManager.merge(auditRow);
@@ -246,6 +244,15 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 			ex.printStackTrace();
 		}
 
+	}
+	@Override
+	public Integer setInvoiceStatus(Long invoiceGroupId, String status) {
+		logger.info("SubmitReportDaoImpl -> setInvoiceStatus");
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("status", status);
+		return sessionTemplate.update("preInvoiceAuditSqlMap.setInvoiceStatus", parameters);
+		
 	}
 	@Override
 	public Integer getReportAuditIdByFuzzyName(String fuzzyName){
