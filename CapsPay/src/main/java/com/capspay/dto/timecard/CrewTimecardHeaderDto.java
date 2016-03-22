@@ -408,6 +408,8 @@ public class CrewTimecardHeaderDto implements Serializable {
     private String userId;
     
     private String updateDatetime;
+    
+    private String workState;
 	
 	private List<CrewTimecardDayDto> timecardDayList;
 
@@ -1986,6 +1988,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setTimecardDayList(List<CrewTimecardDayDto> timecardDayList) {
 		this.timecardDayList = timecardDayList;
+	}
+
+	public String getWorkState() {
+		return workState;
+	}
+
+	public void setWorkState(String workState) {
+		this.workState = workState;
 	}
 
 	

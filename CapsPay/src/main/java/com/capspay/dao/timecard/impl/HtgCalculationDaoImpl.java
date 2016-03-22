@@ -10,6 +10,9 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
+import com.capspay.dto.htg.HtgMinCallDto;
+import com.capspay.dto.htg.HtgMpRule;
+import com.capspay.dto.htg.HtgMpRuleDetail;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
@@ -37,6 +40,21 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	@Override
 	public CrewTimeCardHtgDetails getContractInformation(Map<String, Object> params) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getContractInformation", params);
+	}
+
+	@Override
+	public HtgMinCallDto getMinimumCallSetup(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getMinimumCallSetup", params);
+	}
+	
+	@Override
+	public HtgMpRule getMpRule(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getMpRule", params);
+	}
+	
+	@Override
+	public HtgMpRuleDetail getMpRuleDetails(final Long mpRuleDetailId) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getMpRuleDetails", mpRuleDetailId);
 	}
 
 }

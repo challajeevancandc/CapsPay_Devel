@@ -8,37 +8,40 @@ public class HtgMpRuleDetail implements Serializable {
 
 	private static final long serialVersionUID = -2770506227149267515L;
 
-	private Integer mealNumber;
+	private int mealNumber;
 	private BigDecimal elapsedMinHours;
 	private BigDecimal elapsedMaxHours;
-	private Integer numIntervals;
+	private int numIntervals;
 
 	private String interval1Code;
 	private BigDecimal interval1Amount;
+	private int isPayHour1;
 
 	private String interval2Code;
 	private BigDecimal interval2Amount;
+	private int isPayHour2;
 
 	private String interval3Code;
 	private BigDecimal interval3Amount;
+	private int isPayHour3;
 
 	private String interval4Code;
 	private BigDecimal interval4Amount;
+	private int isPayHour4;
 
 	private String interval5Code;
 	private BigDecimal interval5Amount;
+	private int isPayHour5;
 
-	private Integer intervalXMax;
-	
-	private Integer isPayHour;
-	
+	private int intervalXMax;
+
 	List<HtgMpRuleDetailIntervals> intervalList;
 
-	public Integer getMealNumber() {
+	public int getMealNumber() {
 		return mealNumber;
 	}
 
-	public void setMealNumber(Integer mealNumber) {
+	public void setMealNumber(int mealNumber) {
 		this.mealNumber = mealNumber;
 	}
 
@@ -58,11 +61,11 @@ public class HtgMpRuleDetail implements Serializable {
 		this.elapsedMaxHours = elapsedMaxHours;
 	}
 
-	public Integer getNumIntervals() {
+	public int getNumIntervals() {
 		return numIntervals;
 	}
 
-	public void setNumIntervals(Integer numIntervals) {
+	public void setNumIntervals(int numIntervals) {
 		this.numIntervals = numIntervals;
 	}
 
@@ -82,6 +85,14 @@ public class HtgMpRuleDetail implements Serializable {
 		this.interval1Amount = interval1Amount;
 	}
 
+	public int getIsPayHour1() {
+		return isPayHour1;
+	}
+
+	public void setIsPayHour1(int isPayHour1) {
+		this.isPayHour1 = isPayHour1;
+	}
+
 	public String getInterval2Code() {
 		return interval2Code;
 	}
@@ -96,6 +107,14 @@ public class HtgMpRuleDetail implements Serializable {
 
 	public void setInterval2Amount(BigDecimal interval2Amount) {
 		this.interval2Amount = interval2Amount;
+	}
+
+	public int getIsPayHour2() {
+		return isPayHour2;
+	}
+
+	public void setIsPayHour2(int isPayHour2) {
+		this.isPayHour2 = isPayHour2;
 	}
 
 	public String getInterval3Code() {
@@ -114,6 +133,14 @@ public class HtgMpRuleDetail implements Serializable {
 		this.interval3Amount = interval3Amount;
 	}
 
+	public int getIsPayHour3() {
+		return isPayHour3;
+	}
+
+	public void setIsPayHour3(int isPayHour3) {
+		this.isPayHour3 = isPayHour3;
+	}
+
 	public String getInterval4Code() {
 		return interval4Code;
 	}
@@ -128,6 +155,14 @@ public class HtgMpRuleDetail implements Serializable {
 
 	public void setInterval4Amount(BigDecimal interval4Amount) {
 		this.interval4Amount = interval4Amount;
+	}
+
+	public int getIsPayHour4() {
+		return isPayHour4;
+	}
+
+	public void setIsPayHour4(int isPayHour4) {
+		this.isPayHour4 = isPayHour4;
 	}
 
 	public String getInterval5Code() {
@@ -146,11 +181,19 @@ public class HtgMpRuleDetail implements Serializable {
 		this.interval5Amount = interval5Amount;
 	}
 
-	public Integer getIntervalXMax() {
+	public int getIsPayHour5() {
+		return isPayHour5;
+	}
+
+	public void setIsPayHour5(int isPayHour5) {
+		this.isPayHour5 = isPayHour5;
+	}
+
+	public int getIntervalXMax() {
 		return intervalXMax;
 	}
 
-	public void setIntervalXMax(Integer intervalXMax) {
+	public void setIntervalXMax(int intervalXMax) {
 		this.intervalXMax = intervalXMax;
 	}
 
@@ -160,14 +203,6 @@ public class HtgMpRuleDetail implements Serializable {
 
 	public void setIntervalList(List<HtgMpRuleDetailIntervals> intervalList) {
 		this.intervalList = intervalList;
-	}
-
-	public Integer getIsPayHour() {
-		return isPayHour;
-	}
-
-	public void setIsPayHour(Integer isPayHour) {
-		this.isPayHour = isPayHour;
 	}
 
 }

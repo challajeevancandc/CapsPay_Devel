@@ -9,6 +9,7 @@ public class HtgMpRuleDetailIntervals implements Serializable {
 
 	private String intervalCode;
 	private BigDecimal intervalAmount;
+	private int isPayHour;
 
 	public String getIntervalCode() {
 		return intervalCode;
@@ -24,6 +25,14 @@ public class HtgMpRuleDetailIntervals implements Serializable {
 
 	public void setIntervalAmount(BigDecimal intervalAmount) {
 		this.intervalAmount = intervalAmount;
+	}
+
+	public int getIsPayHour() {
+		return isPayHour;
+	}
+
+	public void setIsPayHour(int isPayHour) {
+		this.isPayHour = isPayHour;
 	}
 
 }

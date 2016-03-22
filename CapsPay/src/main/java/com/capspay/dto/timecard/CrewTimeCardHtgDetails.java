@@ -2,6 +2,10 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
+
+import com.capspay.dto.htg.HtgMinCallDto;
 
 public class CrewTimeCardHtgDetails implements Serializable {
 
@@ -41,7 +45,9 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isPayAtScaleRate;
 
 	// Minimum Call Setup
-	private BigDecimal minimumCallHours;
+	private BigDecimal minimumCallHours = BigDecimal.ZERO;
+	private BigDecimal rpvMinCallHours = BigDecimal.ZERO;
+	private BigDecimal rpvMinCallMultiplier = BigDecimal.ZERO;
 
 	// Contract - union - scale rate
 	private BigDecimal scaleRate;
@@ -91,10 +97,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int resetWorkWeekForIdleDays = 0;
 	
 	// Project related data
-	
 	private String projectCategory;
 	private String projectSpecialRule;
 	private String budget;
+	
+	private int numberOfDaysWorked = 0;
+	
+	private Map<String, HtgMinCallDto> minCallMap = new HashMap<String, HtgMinCallDto>();
 
 	public int getTimeRoundingPunchMinutes() {
 		return timeRoundingPunchMinutes;
@@ -550,5 +559,37 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setScheduleId(int scheduleId) {
 		this.scheduleId = scheduleId;
+	}
+
+	public int getNumberOfDaysWorked() {
+		return numberOfDaysWorked;
+	}
+
+	public void setNumberOfDaysWorked(int numberOfDaysWorked) {
+		this.numberOfDaysWorked = numberOfDaysWorked;
+	}
+
+	public BigDecimal getRpvMinCallHours() {
+		return rpvMinCallHours;
+	}
+
+	public void setRpvMinCallHours(BigDecimal rpvMinCallHours) {
+		this.rpvMinCallHours = rpvMinCallHours;
+	}
+
+	public BigDecimal getRpvMinCallMultiplier() {
+		return rpvMinCallMultiplier;
+	}
+
+	public void setRpvMinCallMultiplier(BigDecimal rpvMinCallMultiplier) {
+		this.rpvMinCallMultiplier = rpvMinCallMultiplier;
+	}
+
+	public Map<String, HtgMinCallDto> getMinCallMap() {
+		return minCallMap;
+	}
+
+	public void setMinCallMap(Map<String, HtgMinCallDto> minCallMap) {
+		this.minCallMap = minCallMap;
 	}
 }
