@@ -264,6 +264,9 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Union_Local_Id")
 	private Integer unionLocalId;
 	
+	@Column(name = "Project_Location_Id")
+	private Integer projectLocationId;
+	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -910,6 +913,14 @@ public class TimecardGross implements Serializable {
 
 	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
+	}
+
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
 	}
 	
 }
