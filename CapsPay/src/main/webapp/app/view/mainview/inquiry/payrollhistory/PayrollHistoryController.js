@@ -105,8 +105,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					me.getStore('taxDeductionList').loadData(result.payrollHistoryDeductions);
 					me.getStore('localTaxList').loadData(result.payrollHistoryLocal);
 					me.getStore('stateTaxList').loadData(result.payrollHistoryState);
-					me.lookupReference('federalTaxTotal').setValue(result.federalTaxTotal);
-					me.lookupReference('federalTotal').setValue(result.federalTaxTotal);
+					me.lookupReference('federalTaxTotal').setValue(result.payrollHistoryFedaral.totalFederal);
+//					me.lookupReference('federalTotal').setValue(result.federalTaxTotal);
 					me.lookupReference('localTaxTotal').setValue(result.localTaxTotal ? result.localTaxTotal : 0.00);
 					me.lookupReference('stateTaxTotal').setValue(result.stateTaxTotal ? result.stateTaxTotal : 0.00);
 					me.lookupReference('deductionsTotal').setValue(result.deductionsTotal ? result.deductionsTotal : 0.00);
@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 						me.lookupReference('wagesTotal').setValue('');
 					}
 					
-					me.lookupReference('earningHours').setValue(result.hoursTotal ? result.hoursTotal : 0.00);
+//					me.lookupReference('earningHours').setValue(result.hoursTotal ? result.hoursTotal : 0.00);
 					var wageTotal =  me.lookupReference('wagesTotal').getValue();
 					var deductionsTotal =  me.lookupReference('deductionsTotal').getValue() ;
 					var federalTaxTotal =  me.lookupReference('federalTaxTotal').getValue() ;
@@ -132,7 +132,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 						me.lookupReference('wagesTotal').setValue('');
 					}
 					me.lookupReference('netAmountfield').setValue(netAmount);
-					me.lookupReference('earningWages').setValue(result.earningWages > 0 ? result.earningWages : 0.00);
+//					me.lookupReference('earningWages').setValue(result.earningWages > 0 ? result.earningWages : 0.00);
 					var federalRecord = Ext.create('Ext.data.Model',{});
 					Ext.apply(federalRecord.data, result.payrollHistoryFedaral);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-federal')[0].loadRecord(federalRecord);
@@ -140,6 +140,13 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					var employerContributionRecord = Ext.create('Ext.data.Model',{});
 					Ext.apply(employerContributionRecord.data, result.payrollHistoryEmployerContribution);
 					Ext.ComponentQuery.query('inquiry-payrollhistory-federal')[0].loadRecord(employerContributionRecord);
+					if (result.payrollHistoryEmployerContribution != null) {
+						me.lookupReference('ficaWHAmount').setValue(result.payrollHistoryEmployerContribution.ficaWHAmount ? result.payrollHistoryEmployerContribution.ficaWHAmount : 0.00);
+						me.lookupReference('mediWHAmount').setValue(result.payrollHistoryEmployerContribution.mediWHAmount ? result.payrollHistoryEmployerContribution.mediWHAmount : 0.00);
+					} else {
+						me.lookupReference('ficaWHAmount').setValue('');
+						me.lookupReference('mediWHAmount').setValue('');
+					}
 					if (result.payrollHistoryEarnings != null) {
 						me.lookupReference('dspCurrentEmployee').setValue(result.payrollHistoryEarnings.payeeName);
 					} else {

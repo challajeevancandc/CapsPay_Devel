@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'federalTaxTotal',
+				name : 'totalFederal',
 				reference : 'federalTotal',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
@@ -178,11 +178,13 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'ficaAmount',
+				name : 'ficaWHAmount',
+				reference : 'ficaWHAmount',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'mediAmount',
+				name : 'mediWHAmount',
+				reference : 'mediWHAmount',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			} ]
 		} ]

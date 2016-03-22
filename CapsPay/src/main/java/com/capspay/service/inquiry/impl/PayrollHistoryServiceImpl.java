@@ -1,6 +1,5 @@
 package com.capspay.service.inquiry.impl;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,8 +34,8 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 	public PayrollHistoryDetailDto getPayrollHistoryDetails(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter) throws Exception {
 		logger.info("PayrollHistoryServiceImpl -> getPayrollHistoryDetails");
 		try {
-			BigDecimal fedralTaxTotal;
-			BigDecimal earningWages;
+//			BigDecimal fedralTaxTotal;
+//			BigDecimal earningWages;
 			List<PayrollHistoryDeductionsDto> payrollHistoryDeductionsList = new ArrayList<PayrollHistoryDeductionsDto>();
 			PayrollHistoryDeductionsDto payrollHistoryDeductionsDto = new PayrollHistoryDeductionsDto();
 			PayrollHistoryEarningsDto payrollHistoryEarnings = new PayrollHistoryEarningsDto();
@@ -71,27 +70,28 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 
 			if (payrollHistoryLocal.size() > 0) {
 				payrollHistoryLocalDto = payrollHistoryLocal.get(0);
-				payrollHistoryDetail.setLocalTaxTotal(payrollHistoryLocalDto.getLocalGross());
+				payrollHistoryDetail.setLocalTaxTotal(payrollHistoryLocalDto.getLocalWh());
+				payrollHistoryLocal.remove(0);
 			}
 
 			if (payrollHistoryState.size() > 0) {
 				payrollHistoryStateDto = payrollHistoryState.get(0);
-				payrollHistoryDetail.setStateTaxTotal(payrollHistoryStateDto.getStateSDIWh());
+				payrollHistoryDetail.setStateTaxTotal(payrollHistoryStateDto.getStateTaxTotal());
 				payrollHistoryState.remove(0);
 			}
 			
-			if (payrollHistoryEarnings != null) {
+			/*if (payrollHistoryEarnings != null) {
 				payrollHistoryDetail.setWagesTotal(payrollHistoryEarnings.getTotalWages());
 				payrollHistoryDetail.setHoursTotal(payrollHistoryEarnings.getHoursTotal());
 				earningWages = payrollHistoryEarnings.getRegularWages().add(payrollHistoryEarnings.getOvertimeWages()).add(payrollHistoryEarnings.getHolidayWages().add(payrollHistoryEarnings.getVacationWages()).add(payrollHistoryEarnings.getPersonalWages().add(payrollHistoryEarnings.getSickWages())));
 				payrollHistoryDetail.setEarningWages(earningWages);
-			}
+			}*/
 			payrollHistoryDetail.setPayrollHistoryDeductions(payrollHistoryDeductionsList);
 
-			if (payrollHistoryFedaral != null) {
+			/*if (payrollHistoryFedaral != null) {
 				fedralTaxTotal = payrollHistoryFedaral.getFederalWHAmount().add(payrollHistoryFedaral.getFicaWHAmount()).add(payrollHistoryFedaral.getMediWHAmount());
 				payrollHistoryDetail.setFederalTaxTotal(fedralTaxTotal);
-			}
+			}*/
 			payrollHistoryDetail.setPayrollHistoryEarnings(payrollHistoryEarnings);
 			payrollHistoryDetail.setPayrollHistoryEftInformation(payrollHistoryEftInformation);
 			payrollHistoryDetail.setPayrollHistoryFedaral(payrollHistoryFedaral);

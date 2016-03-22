@@ -16,6 +16,7 @@ public class PayrollHistoryStateDto implements Serializable {
 	private BigDecimal stateSDIWh;
 	private BigDecimal stateOtherTaxableGross;
 	private BigDecimal stateOtherWh;
+	private BigDecimal stateTaxTotal;
 	private String taxType;
 	private String stateDescription;
 
@@ -89,6 +90,14 @@ public class PayrollHistoryStateDto implements Serializable {
 
 	public void setStateOtherWh(BigDecimal stateOtherWh) {
 		this.stateOtherWh = stateOtherWh;
+	}
+
+	public BigDecimal getStateTaxTotal() {
+		return stateTaxTotal;
+	}
+
+	public void setStateTaxTotal(BigDecimal stateTaxTotal) {
+		this.stateTaxTotal = stateTaxTotal;
 	}
 
 	public String getTaxType() {
