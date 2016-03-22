@@ -900,7 +900,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
-			name : 'isDefaulOnProd'
+			name : 'isDefaultOnProd'
 		}, {
 			fieldLabel : 'No Billing Cutoffs',
 			labelWidth : 120,

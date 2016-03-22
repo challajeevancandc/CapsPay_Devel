@@ -169,7 +169,7 @@ Ext.define('CapsPay.model.client.Projects', {
 				type : 'string'
 			},
 			{
-				name : 'isDefaulOnProd',
+				name : 'isDefaultOnProd',
 				type : 'int'
 			},
 			{
