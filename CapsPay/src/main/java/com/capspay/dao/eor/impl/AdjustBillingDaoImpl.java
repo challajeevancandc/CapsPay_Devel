@@ -1,0 +1,80 @@
+package com.capspay.dao.eor.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
+import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.eor.AdjustBillingDao;
+import com.capspay.dto.eor.BillingDto;
+import com.capspay.model.eor.BillingDeduction;
+import com.capspay.model.eor.BillingFee;
+import com.capspay.model.eor.BillingFringe;
+import com.capspay.model.eor.BillingTax;
+import com.capspay.model.eor.BillingWorkersComp;
+
+@Repository
+public class AdjustBillingDaoImpl implements AdjustBillingDao {
+	
+	private static final Logger logger = LoggerFactory.getLogger(AdjustBillingDaoImpl.class);
+
+	@PersistenceContext
+	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
+	@Override
+	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId) {
+		logger.info("AdjustBillingDaoImpl -> getAdjustBillingList");
+		List<BillingDto> timecardBillingTaxList = new ArrayList<BillingDto>();
+		timecardBillingTaxList = sessionTemplate.selectList("adjustBillingSqlMap.getAdjustBillingList", invoiceGroupId);
+		return timecardBillingTaxList;
+	}
+
+	@Override
+	public BillingTax saveOrUpdateBillingTax(BillingTax billingTax) {
+		logger.info("AdjustBillingDaoImpl -> saveOrUpdateBillingTax");
+		return entityManager.merge(billingTax);
+	}
+	
+	@Override
+	public BillingDeduction saveOrUpdateBillingDeduction(BillingDeduction billingDeduction) {
+		logger.info("AdjustBillingDaoImpl -> saveOrUpdateBillingDeduction");
+		return entityManager.merge(billingDeduction);
+	}
+
+	@Override
+	public BillingFee saveOrUpdateBillingFee(BillingFee billingFee) {
+		logger.info("AdjustBillingDaoImpl -> saveOrUpdateBillingFee");
+		return entityManager.merge(billingFee);
+	}
+
+	@Override
+	public BillingFringe saveOrUpdateBillingFringe(BillingFringe billingFringe) {
+		logger.info("AdjustBillingDaoImpl -> saveOrUpdateBillingFringe");
+		return entityManager.merge(billingFringe);
+	}
+
+	@Override
+	public BillingWorkersComp saveOrUpdateBillingWorkersComp(BillingWorkersComp billingWorkersComp) {
+		logger.info("AdjustBillingDaoImpl -> saveOrUpdateBillingWorkersComp");
+		return entityManager.merge(billingWorkersComp);
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+
+}
