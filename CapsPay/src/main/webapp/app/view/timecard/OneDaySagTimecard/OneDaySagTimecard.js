@@ -390,10 +390,7 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 											fieldLabel : 'Allowance'
 										}]
 									}]
-					         }
-,
-					
-					
+					         }	
 					]
 					
 /*					items: [{
