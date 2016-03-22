@@ -781,7 +781,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				//crewTimecardDto.getIsOptionToWaiveMp().equals(1);
 				//(new Integer(1)).equals(crewTimecardDto.getIsOptionToWaiveMp())
 				//check for waive mp button
-				/*if(crewTimecardDto.getIsOptionToWaiveMp() != null && crewTimecardDto.getIsOptionToWaiveMp() != 1) {
+				if( crewTimecardDto.getIsOptionToWaiveMp() != 1) {
 					timecardDayDto.setIsWaiveMp1(0);
 					timecardDayDto.setIsWaiveMp2(0);
 				} else {
@@ -794,7 +794,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					} else {
 						crewTimecardDto.setIsWaiveMPFound(0);
 					}
-				}*/
+				}
 				
 				/*//check for waive np button
 				if((timecardDayDto.getIsWaiveNp() != null && timecardDayDto.getIsWaiveNp() != 0 )) {
@@ -990,9 +990,9 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				timecardDayDto.setUnPaidTravelHoursFrom(ZERO);
 				timecardDayDto.setUnPaidTravelHoursTo(ZERO);
 				timecardDayDto.setTimeSetDismissal(ZERO);
-				/*timecardDayDto.setIsWaiveMp1(0);
+				timecardDayDto.setIsWaiveMp1(0);
 				timecardDayDto.setIsWaiveMp2(0);
-				timecardDayDto.setIsWaiveNp(0);
+				/*timecardDayDto.setIsWaiveNp(0);
 				timecardDayDto.setIsWaive150(0);*/
 				timecardDayDto.setRvHours(ZERO);
 				timecardDayDto.setRvHoursOverride(ZERO);
@@ -1148,9 +1148,9 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			timecardDayDto.setIsNdb(0);
 			timecardDayDto.setIsWalkingMeal1(0);
 			timecardDayDto.setIsWalkingMeal2(0);
-			/*timecardDayDto.setIsWaiveMp1(0);
+			timecardDayDto.setIsWaiveMp1(0);
 			timecardDayDto.setIsWaiveMp2(0);
-			timecardDayDto.setIsWaive150(0);
+			/*timecardDayDto.setIsWaive150(0);
 			timecardDayDto.setIsWaiveNp(0);*/
 			timecardDayDto.setIsWet(0);
 			timecardDayDto.setIsWig(0);
