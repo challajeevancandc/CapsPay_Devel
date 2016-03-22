@@ -53,8 +53,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                                crewTimecardController.loadExistingTimecard(record.get('timecardHeaderId'), record.get('timecardType').toUpperCase(), 'Read');
                             }
                             
-                            if(record.get('timecardType') == '1S') {
+                            if(record.get('timecardType') == '1DSAG') {
                             	//for sag and extra card
+                            	//Close timecard window if exists
+          					    me.closeTimecardScreenIfExists();
+          					   //Open crewtimecard view
+                                me.openTimecard(record.get('timecardHeaderId'), record.get('timecardHeaderId'),Helper.getBatchId(),"CREW", record.get('previousTimecardType'), 0);
+                                // Get crewtimecard controller
+        						var oneDaySagTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+                                var oneDaySagTimecardController = oneDaySagTimecardView.getController();
+                                //Load crewtimecard detail
+                                Helper.showProgressWin('Loading...','Please wait...');
+                                //crewTimecardController.timecardType = record.get('timecardType').toUpperCase();
+                                oneDaySagTimecardController.loadSagOrExtraExistingTimecard(record.get('timecardHeaderId'), record.get('timecardType').toUpperCase());
                             }
                         }
 	                },
@@ -872,8 +883,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							Helper.showScreen("Timecard", "CREW2", '', 'crewtimecard', me, '');
 						} else if(timecardType == "7DSAG" || timecardType == "7S") {
 							Helper.showScreen("Timecard", "7DSAG", '', 'crewtimecard', me, '');
-						} else if(timecardType == "1S") {
-							//Helper.showScreen("Timecard", "Extra", '', 'crewtimecard', me, '');
+						} else if(timecardType == "1DSAG") {
+						    Helper.showScreen("Timecard", "1DSAG", '', 'onedaysagtimecard', me, '');
 						}
 						
 						

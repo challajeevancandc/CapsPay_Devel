@@ -239,7 +239,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.reports.submitreports.SubmitReport',
               /*timecards view like hour card, crew card, venue card , sag card and extra card*/
               'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard',
-              'CapsPay.view.timecard.crewtimecard.CrewTimecard'
+              'CapsPay.view.timecard.crewtimecard.CrewTimecard',
+              'CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard'
 	],
 	
 	getParameterByName : function(name) {
@@ -251,7 +252,7 @@ Ext.define('CapsPay.Application', {
 	
     launch: function () {
     	//initialize the tooltip
-    	 Ext.tip.QuickTipManager.init();
+    	Ext.tip.QuickTipManager.init();
     	var windowName = this.getParameterByName("windowName");
       /* // function is used to update the layout after window resize
     	Ext.on('resize',function(){
