@@ -53,8 +53,8 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 	
 	@Override
-	public HtgMpRuleDetail getMpRuleDetails(final Long mpRuleDetailId) {
-		return sessionTemplate.selectOne("htgCalculationSqlMap.getMpRuleDetails", mpRuleDetailId);
+	public List<HtgMpRuleDetail> getMpRuleDetails(int mpRuleDetailId) {
+		return sessionTemplate.selectList("htgCalculationSqlMap.getMpRuleDetails", mpRuleDetailId);
 	}
 
 }

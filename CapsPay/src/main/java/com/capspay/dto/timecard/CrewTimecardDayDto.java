@@ -11,8 +11,11 @@ public class CrewTimecardDayDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	private Long timecardDayId;
+	
 	private Long timecardHeaderId;
+	
 	private int contractId;
+	
 	private int gridIndex;
 	private int locationId;
 	private String locationCode;

@@ -24,5 +24,5 @@ public interface HtgCalculationDao {
 
 	HtgMpRule getMpRule(Map<String, Object> params);
 
-	HtgMpRuleDetail getMpRuleDetails(Long mpRuleDetailId);
+	List<HtgMpRuleDetail> getMpRuleDetails(int mpRuleDetailId);
 }
