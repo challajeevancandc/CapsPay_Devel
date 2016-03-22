@@ -1944,7 +1944,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										margin : '1 2 1 2',
 									    dockedItems: [{
 									        xtype: 'toolbar',
-									        enableOverflow : true,
+									       // enableOverflow : true,
 									        dock: 'top',
 									        reference : 'gridButtons',
 									        items: [
@@ -2160,7 +2160,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											]
 									 }, {
 									        xtype: 'toolbar',
-									        enableOverflow : true,
+									       // enableOverflow : true,
 									        dock: 'bottom',
 									        layout : {
 									        	type : 'vbox',
@@ -2169,7 +2169,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									        items : [{
 									        	//navigation buttons
 									        	xtype : 'toolbar',
-									        	enableOverflow : true,
+									        	//enableOverflow : true,
 									        	flex : 1,
 									        	items: [ {
 											        xtype : 'label'	,
@@ -2255,7 +2255,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									        },{
 									        	// features button
 									        	xtype : 'toolbar',
-									        	enableOverflow : true,
+									        	//enableOverflow : true,
 									        	items: [ {
 											        xtype : 'button'	,
 											        text : 'Print',
@@ -2354,7 +2354,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									        },{
 									        	// Notes
 									        	xtype : 'toolbar',
-									        	enableOverflow : true,
+									        	//enableOverflow : true,
 									        	items: [ {
 											        xtype : 'textarea',
 											        width : 600,
@@ -2386,7 +2386,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									        }, {
 									        	// Notes
 									        	xtype : 'toolbar',
-									        	enableOverflow : true,
+									        	//enableOverflow : true,
 									        	items: [{
 													xtype : 'button',
 													text : 'Duplicate Employee to following week',

@@ -135,7 +135,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		},
 		type : 'float'
 	},
-	/*{
+	{
 		name : 'isWaiveMp1',
 		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
@@ -147,7 +147,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 			return (value == null || value == 0) ? false : true;
 		},
 		type : 'int'
-	},{
+	},/*{
 		name : 'isWaiveNp',
 		convert : function(value) {
 			return (value == null || value == 0) ? false : true;
