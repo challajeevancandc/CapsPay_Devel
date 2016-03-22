@@ -67,6 +67,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 			success : function(response) {
 				try {
 					var result = response.responseText;
+					if (result) {
+						
+					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();

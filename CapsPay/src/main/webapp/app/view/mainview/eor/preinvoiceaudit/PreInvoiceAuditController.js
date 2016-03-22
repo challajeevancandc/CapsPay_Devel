@@ -191,13 +191,16 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				 		   	    isCheckReissue : selectedRecord.isCheckReissue,
 				 		   		userId : Helper.getLoginUserId()
 				        };
-						
-						me.sendAjaxRequest('submitReportController/generateReports', paramsObject);
+						var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
+						var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex); 
+						me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
+						me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
+						me.sendAjaxRequest('submitReportController/generateReports', paramsObject, preInvoiceStore);
 						
 						me.processInvoiceGrp(btn);
 					},
 					
-					sendAjaxRequest : function(serviceUrl, paramsObject){
+					sendAjaxRequest : function(serviceUrl, paramsObject, preInvoiceStore) {
 						Ext.Ajax.setTimeout(120000);
 						Ext.Ajax.request({
 							url : serviceUrl,
@@ -208,6 +211,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							success : function(response) {
 								try {
 									var result = Ext.decode(response.responseText);
+									if (result.invoiceGroupStatus) {
+										var status = result.invoiceGroupStatus;
+										preInvoiceStore.set("invoiceGroupStatus", status);
+										preInvoiceStore.commit();
+									}
 									/*if (result.reportAuditId) {
 										var param = {
 												auditReportId : result.reportAuditId,
@@ -249,7 +257,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						
 						me.sendAjaxRequestForReportAuditId('submitReportController/getReportAuditIdByFuzzyName', paramsObject);
 					},
-					sendAjaxRequestForReportAuditId : function(serviceUrl, paramsObject){
+					sendAjaxRequestForReportAuditId : function(serviceUrl, paramsObject) {
 						var me = this;
 						Ext.Ajax.setTimeout(120000);
 						Ext.Ajax.request({
