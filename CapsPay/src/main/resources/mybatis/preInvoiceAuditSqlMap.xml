@@ -70,4 +70,11 @@
 	            OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
 		 
 	</select>
+	
+    <select id ="setInvoiceStatus" parameterType = "java.util.Map" resultType = "java.lang.Integer">
+		UPDATE  CapsPay.Pr_Invoice_Group
+		SET     Status = #{status}
+		WHERE   Invoice_Group_Id = #{invoiceGroupId};
+		 
+	</select>
 </mapper>

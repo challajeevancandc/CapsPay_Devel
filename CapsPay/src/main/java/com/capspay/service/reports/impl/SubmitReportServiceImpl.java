@@ -1374,9 +1374,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						collatedAuditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
 						collatedAuditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
 						collatedAuditRow.setRemoveDatetime(null);
+						submitReportDao.setInvoiceStatus(invoiceGroupId, "RUNNING");
 						collatedAuditRow = submitReportDao.insertReportAuditRow(collatedAuditRow);
+						submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
-						preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
 
 						if (logger.isDebugEnabled()) {
 							logger.debug("******************* BWReportAutomatedService.buildReportGroupProject EVENTS");

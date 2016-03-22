@@ -453,6 +453,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												xtype : 'button',
 												text : 'Display Reports',
 												reference : 'btnDisplayReports',
+												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onDisplayReportBtnClick'
 											},
 											{
