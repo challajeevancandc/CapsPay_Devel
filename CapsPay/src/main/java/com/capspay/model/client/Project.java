@@ -125,7 +125,7 @@ public class Project implements Serializable {
 	private String defaultWorkZone;
 
 	@Column(name = "Is_Default_On_Prod")
-	private int isDefaulOnProd;
+	private Integer isDefaultOnProd;
 
 	@Column(name = "Default_Time_In")
 	private BigDecimal defaultTimeIn;
@@ -510,12 +510,12 @@ public class Project implements Serializable {
 		this.defaultWorkZone = defaultWorkZone;
 	}
 
-	public int getIsDefaulOnProd() {
-		return isDefaulOnProd;
+	public Integer getIsDefaultOnProd() {
+		return isDefaultOnProd;
 	}
 
-	public void setIsDefaulOnProd(int isDefaulOnProd) {
-		this.isDefaulOnProd = isDefaulOnProd;
+	public void setIsDefaultOnProd(Integer isDefaultOnProd) {
+		this.isDefaultOnProd = isDefaultOnProd;
 	}
 
 	public BigDecimal getDefaultTimeIn() {

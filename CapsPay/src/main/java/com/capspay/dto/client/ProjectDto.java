@@ -53,7 +53,7 @@ public class ProjectDto implements Serializable {
 	private Integer departmentId;
 	private String amDepartment;
 	private String defaultWorkZone;
-	private int isDefaulOnProd;
+	private Integer isDefaultOnProd;
 
 	private BigDecimal defaultTimeIn;
 	private BigDecimal defaultTimeM1Out;
@@ -453,12 +453,12 @@ public class ProjectDto implements Serializable {
 		this.defaultWorkZone = defaultWorkZone;
 	}
 
-	public int getIsDefaulOnProd() {
-		return isDefaulOnProd;
+	public Integer getIsDefaultOnProd() {
+		return isDefaultOnProd;
 	}
 
-	public void setIsDefaulOnProd(int isDefaulOnProd) {
-		this.isDefaulOnProd = isDefaulOnProd;
+	public void setIsDefaultOnProd(Integer isDefaultOnProd) {
+		this.isDefaultOnProd = isDefaultOnProd;
 	}
 
 	public BigDecimal getDefaultTimeIn() {

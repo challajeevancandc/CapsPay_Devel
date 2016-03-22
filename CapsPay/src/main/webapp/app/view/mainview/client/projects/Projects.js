@@ -402,7 +402,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		// flex : 1,
 		}, {
 			text : 'Default On Prod',
-			dataIndex : 'isDefaulOnProd',
+			dataIndex : 'isDefaultOnProd',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
