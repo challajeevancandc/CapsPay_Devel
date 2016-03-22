@@ -38,7 +38,8 @@ public class PayrollHistoryEarningsDto implements Serializable {
 	private String payeeCorp;
 	private BigDecimal wagesTotal;
 	private BigDecimal hoursTotal;
-	
+	private BigDecimal totalEarningHours;
+	private BigDecimal totalEarningWages;
 	
 	
 	public BigDecimal getRegularHours() {
@@ -287,6 +288,22 @@ public class PayrollHistoryEarningsDto implements Serializable {
 
 	public void setHoursTotal(BigDecimal hoursTotal) {
 		this.hoursTotal = hoursTotal;
+	}
+
+	public BigDecimal getTotalEarningHours() {
+		return totalEarningHours;
+	}
+
+	public void setTotalEarningHours(BigDecimal totalEarningHours) {
+		this.totalEarningHours = totalEarningHours;
+	}
+
+	public BigDecimal getTotalEarningWages() {
+		return totalEarningWages;
+	}
+
+	public void setTotalEarningWages(BigDecimal totalEarningWages) {
+		this.totalEarningWages = totalEarningWages;
 	}
 
 }

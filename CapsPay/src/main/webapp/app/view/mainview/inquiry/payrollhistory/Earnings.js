@@ -135,7 +135,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'hoursTotal',
+				name : 'totalEarningHours',//'hoursTotal',
 				reference : 'earningHours',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
@@ -194,7 +194,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				xtype : 'displayfield',
-				name : 'earningWages',
+				name : 'totalEarningWages',//'earningWages',
 				reference : 'earningWages',
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
