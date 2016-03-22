@@ -46,13 +46,16 @@ AS
                stateSDIGross    DECIMAL(18, 2),
                stateSDIWh       DECIMAL(18, 2),
                stateOtherGross  DECIMAL(18, 2),
-               stateOtherWh     DECIMAL(18, 2),
+               stateOtherWh     DECIMAL(18, 2),			
                [state]          VARCHAR(2),
                taxType          VARCHAR(50),
-               stateDescription VARCHAR(255)
+               stateDescription VARCHAR(255),
+			stateTaxTotal     DECIMAL(18, 2)
             )
 	     
 		INSERT INTO #tmp_results
+		SELECT *,ISNULL(stateWh,0)+ISNULL(stateSDIWh,0)+ISNULL(stateOtherWh,0) AS stateTaxTotal
+		FROM (
           SELECT     'Totals' AS Totals,
 				  SUM(CASE
                            WHEN tax_type.is_employer = 1
@@ -135,7 +138,7 @@ AS
                      AND (@P_All_Chk_Dates = 1
                            OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
           GROUP      BY
-            tax_type.[state]
+            tax_type.[state]) AS a
 
           SELECT 
                SUM(sutaGross) AS sutaTaxableGross,
@@ -146,6 +149,7 @@ AS
                SUM(stateSDIWh) AS stateSDIWh,
                SUM(stateOtherGross) AS stateOtherTaxableGross,
                SUM(stateOtherWh) AS stateOtherWh,
+			SUM(stateTaxTotal) AS stateTaxTotal,
                [state],
                taxType,
                stateDescription
