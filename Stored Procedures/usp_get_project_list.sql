@@ -84,7 +84,7 @@ AS
                       dpt.department_id AS departmentId,
                       dpt.department_name AS amDepartment,
                       COALESCE(t1.default_work_zone, '') AS defaultWorkZone,
-                      COALESCE(t1.is_default_on_prod, '0') AS isDefaulOnProd,
+                      COALESCE(t1.is_default_on_prod, '0') AS isDefaultOnProd,
                       COALESCE(t1.default_time_in, '0') AS defaultTimeIn,
                       COALESCE(t1.default_time_m1_out, '0') AS defaultTimeM1Out,
                       COALESCE(t1.default_time_m1_in, '0') AS defaultTimeM1In,
