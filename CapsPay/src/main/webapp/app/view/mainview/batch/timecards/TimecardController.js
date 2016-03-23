@@ -668,6 +668,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								if(me.lookupReference('lookupEmployeeBtn')) {
 									me.lookupReference('lookupEmployeeBtn').disable();
 								}
+								me.lookupReference('timecardForm').loadRecord(selectedRecord);
 								me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'), selectedRecord);
 								me.setButtonsEnabled();
 							} else {
@@ -747,7 +748,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						occupationCodeListStore.load(function(records, operation, success) {
 							if(success) {
 								if(me.lookupReference('timecardForm')) {
-									me.lookupReference('timecardForm').loadRecord(selectedRecord);
+									if(selectedRecord.get('occupationCode') != null && selectedRecord.get('occupationCode') != "") {
+										//set job title if not found in  job title combo
+										var jobTitleStore = me.getStore('occupationCodeList');
+										var jobTitle = jobTitleStore.findRecord('occupationCode', selectedRecord.get('occupationCode'));
+										if(jobTitle != null && me.lookupReference('occupationCodeCmb') != undefined) {
+											me.lookupReference('occupationCodeCmb').setValue(jobTitle.get('occupationId'));
+										}
+									}
+									
 								}
 									
 							}
