@@ -10,6 +10,8 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 	timecardHeaderId : null,
 	parentViewController : null,
 	modifiedRecords : [],
+	
+		
 	onFringeCloseBtnClick : function(btn) {
 		// Destroy fringe view
 		var me = this;
