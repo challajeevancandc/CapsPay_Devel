@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
+import com.capspay.model.timecard.Fringe;
 
 @Repository
 public class FringeDaoImpl implements FringeDao {
@@ -45,6 +46,12 @@ public class FringeDaoImpl implements FringeDao {
 			fringeList = sessionTemplate.selectList("fringeSqlMap.getTimecardFringeSummedList", params);
 		}
 		return fringeList;
+	}
+	
+	@Override
+	public Fringe saveOrUpdateFringes(Fringe fringe) {
+		logger.info("FringeDaoImpl -> saveOrUpdateFringes");
+		return entityManager.merge(fringe);
 	}
 
 	@Override

@@ -6,14 +6,17 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.setup.UnionDto;
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.service.timecard.FringeService;
+import com.capspay.utils.ApplicationConstants;
 
 @RestController
 public class FringeController extends ErrorHandlingController {
@@ -31,6 +34,17 @@ public class FringeController extends ErrorHandlingController {
 		try {
 			fringeDtoList = fringeService.getTimecardFringeList(timecardHeaderId, isShowFringesByDay, isShowEmployeeFringes);
 			return fringeDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/fringeController/saveOrUpdateFringes", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	List<FringeDto> saveOrUpdateFringes(@RequestBody List<FringeDto> fringeList) throws Exception {
+		logger.info("FringeController -> saveOrUpdateFringes");
+		try {
+			return fringeService.saveOrUpdateFringes(fringeList);
 		} catch (Exception e) {
 			throw e;
 		}

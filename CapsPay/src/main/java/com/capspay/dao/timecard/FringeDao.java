@@ -5,10 +5,13 @@ import java.util.List;
 
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
+import com.capspay.model.timecard.Fringe;
 
 public interface FringeDao {
 	
 	public List<FringeDto> getTimecardFringeList(Long timecardHeaderId, Integer isShowFringesByDay, Integer isShowEmployeeFringes);
+	
+	public Fringe saveOrUpdateFringes(Fringe fringe);
 
 	public BigDecimal fetchCurrentPaycardGrossFringeForTimecardHeader(long timecardHeaderId);
 

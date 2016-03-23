@@ -10,6 +10,8 @@
             tcf.timecard_header_id AS timecardHeaderId ,
             tcf.timecard_day_id AS timecardDayId ,
             tcf.fr_fringe_line_id AS fringeLineId ,
+            tcf.Multiplier_Code AS multiplierCode,
+		    tcf.Schedule_Occupation_Id AS scheduleOccupationId,
             fl.is_pay_to_employee AS isPayToEmployee ,
             fl.is_bill_to_client AS isBillToClient ,
             <![CDATA[
@@ -28,19 +30,20 @@
             tcf.calc_by AS calculatedBy ,
             tcf.fringe_quantity AS fringeQuantity ,
             tcf.fringe_amount AS fringeAmount ,
-           <!--  tcf.Tk1_Val AS tk1Val ,
-            tcf.Tk2_Val AS tk2Val ,
-            tcf.Tk3_Val AS tk3Val ,
-            tcf.Tk4_Val AS tk4Val ,
-            tcf.Tk5_Val AS tk5Val ,
-            tcf.Tk6_Val AS tk6Val ,
-            tcf.Tk7_Val AS tk7Val ,
-            tcf.Tk8_Val AS tk8Val ,
-            tcf.Tk9_Val AS tk9Val ,
-            tcf.Tk10_Val AS tk10Val , -->
+            tcf.Tk1_Val AS tk1Value ,
+            tcf.Tk2_Val AS tk2Value ,
+            tcf.Tk3_Val AS tk3Value ,
+            tcf.Tk4_Val AS tk4Value ,
+            tcf.Tk5_Val AS tk5Value ,
+            tcf.Tk6_Val AS tk6Value ,
+            tcf.Tk7_Val AS tk7Value ,
+            tcf.Tk8_Val AS tk8Value ,
+            tcf.Tk9_Val AS tk9Value ,
+            tcf.Tk10_Val AS tk10Value , 
             tcf.is_deleted AS deleted ,
             tcf.update_count AS updateCount ,
-            tcf.updated_by AS updateUser
+            tcf.updated_by AS updateUser,
+            tcf.updated_On AS updateDatetime
     FROM    CapsPay.Tc_Fringe tcf
             INNER JOIN CapsPay.Fr_Fringe_Line fl ON fl.fr_fringe_line_id = tcf.fr_fringe_line_id
                                                     AND fl.is_deleted = 0
@@ -89,7 +92,7 @@
                   OR 1 = #{isShowEmployeeFringes}
                 )
     GROUP BY description ,
-            tcf.fr_fringe_line_id ,
+            tcf.fr_fringe_line_id ,	
             fr.fringe_code ,
             ft.fringe_type ,
             ft.fringe_sub_type ,
