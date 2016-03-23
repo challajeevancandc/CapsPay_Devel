@@ -1162,6 +1162,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							var fringeView = Ext.create('CapsPay.view.timecard.fringe.Fringe');
 							fringeView.getController().timecardHeaderId = me.hourcardHeaderDetail.timecardHeaderId;
 							fringeView.getController().getFringeList(1);
+							//if batch type is accrual payout or batch is not open then hide edit fringes button
+							var fringeEditButton = Ext.ComponentQuery.query('#fringeEditBtnItemId', fringeView)[0];
+							if(fringeEditButton != null) {
+								if(Helper.isAccrualPayoutBatch(Helper.getBatchType()) || !me.isOpen()) {
+									fringeEditButton.disable();
+								} else {
+									fringeEditButton.enable();
+								}
+							}
+							
 						}
 					},
 					onRecalcFringesBtnClick : function() {
