@@ -232,9 +232,9 @@
 	<select id="getMinimumCallSetup" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgMinCallDto">
 		SELECT 
 			TOP(1)
-			hmca.Min_Call_Hours,
-			hmca.Rpv_Min_Call_Hours,
-			hmca.Rpv_Min_Call_Mult
+			hmca.Min_Call_Hours AS minimumCallHours,
+			hmca.Rpv_Min_Call_Hours AS rpvMinCallHours,
+			hmca.Rpv_Min_Call_Mult AS rpvMinCallMultiplier
 		FROM CapsPay.Hg_Min_Call_Assignment hmca 
 		INNER JOIN CapsPay.Hg_Contract hc ON hc.Contract_Id = hmca.Contract_Id AND hc.Is_Deleted = 0 
 		LEFT OUTER JOIN CapsPay.Hg_Union_Contract huc ON huc.Contract_Id = hc.Contract_Id 
@@ -258,20 +258,10 @@
 				                AND hmca.work_zone IN (#{workZone}, '')
 				                AND hmca.is_prod IN (#{prod}, '')
 				                AND hmca.day_type IN (#{dayType}, '')
-				                AND hmca.unworked_day_type IN (#{unworkedDayType}, '')
-				                AND COALESCE(hmca.work_status_desc, '') IN (#{workStatusDesc}, '')
 				                AND hmca.day_number IN (#{dayNumber}, '')
 				                AND hmca.day_of_week IN (#{dayOfWeek}, '')
+				                AND (hmca.number_of_days_worked  = #{numberOfDaysWorked} OR COALESCE(hmca.number_of_days_worked, '')  = '') 
 				                AND hmca.is_deleted = 0
-				                AND (hmca.work_state = #{workState} OR hmca.work_state = '')
-				                <![CDATA[
-				                AND cdd.effective_date = (SELECT MAX(t6.effective_date)
-				                                          FROM   Capspay.Hg_consec_day_rule_detail t6
-				                                          WHERE  t6.hg_consec_day_rule_id = cd.hg_consec_day_rule_id
-				                                                 AND t6.is_deleted = 0
-				                                                 AND t6.effective_date <= #{effectiveDate}  
-				                                         )
-				                 ]]>     
 				ORDER           BY
 				  COALESCE(hmca.schedule_occupation_id, -1) DESC,
 				  COALESCE(hmca.schedule_id, -1) DESC,
@@ -281,9 +271,8 @@
 				  COALESCE(cpc.project_category, '') DESC,
 				  hmca.work_zone DESC,
 				  hmca.is_prod DESC,
-				  hmca.unworked_day_type DESC,
 				  hmca.day_number DESC,
-				  hmca.day_of_week DESC 
+				  hmca.day_of_week DESC,
 				  hmca.number_of_days_worked DESC
 				  ;
 	</select>
@@ -346,12 +335,12 @@
 			AND (mpa.schedule_occupation_id = #{scheduleOccupationId} OR mpa.schedule_occupation_id IS NULL)
 			AND mpa.work_zone IN (#{workZone}, '')
 			AND mpa.is_prod IN (#{prod}, '')
-			AND (mpa.work_state = #workState:varchar# OR mpa.work_state = '') 
+			AND (mpa.work_state = #{workState} OR mpa.work_state = '') 
 			<![CDATA[
 			AND Mpd.Effective_date = (
 			   SELECT Max(Hmpd2.Effective_date)
 			   FROM Capspay.Hg_Meal_Penalty_Detail Hmpd2
-			   WHERE Mp.Meal_penalty_id= Hmpd2.Meal_penalty_id AND Hmpd2.Is_deleted = 0 AND Hmpd2.Effective_date <= #effectiveDate:date#
+			   WHERE Mp.Meal_penalty_id= Hmpd2.Meal_penalty_id AND Hmpd2.Is_deleted = 0 AND Hmpd2.Effective_date <= #{effectiveDate}
 		     )
 		       ]]>     
 		ORDER BY
@@ -367,7 +356,7 @@
 		
 	</select>
 	
-	<select id="getMpRuleDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.htg.HtgMpRuleDetail">
+	<select id="getMpRuleDetails" parameterType="java.lang.Integer" resultType="com.capspay.dto.htg.HtgMpRuleDetail">
 		SELECT 
 			meal_number AS mealNumber,
 			meal_intervals AS numIntervals,
@@ -391,5 +380,128 @@
 			meal_interval_x_max AS intervalXMax
 		FROM   Capspay.Hg_meal_penalty_meal
 		WHERE  meal_penalty_detail_id = #{mpRuleDetailId} 
+	</select>
+	
+	<select id="getNpRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgNpRule">
+		SELECT     np.night_premium_id AS nightPremiumId,
+           np.description AS description
+		FROM       Capspay.Hg_night_premium_assignment hnpa
+		INNER JOIN Capspay.Hg_night_premium np ON np.night_premium_id = hnpa.night_premium_id
+		LEFT JOIN  Capspay.Cl_budget_type bt ON bt.budget_type_id = hnpa.budget_type_id AND bt.Is_Deleted = 0
+		LEFT JOIN  Capspay.Cl_project_category cpc ON cpc.project_category_id = hnpa.project_category_id AND cpc.Is_Deleted = 0
+		LEFT JOIN  Capspay.Cl_project_special_rule cpsr ON cpsr.project_special_rule_id = hnpa.project_special_rule_id AND cpsr.Is_Deleted = 0
+		WHERE    hnpa.is_deleted = 0
+		         AND np.is_deleted = 0
+		         AND hnpa.contract_id = #{contractId}
+				 AND (hnpa.union_contract_id = #{unionContractId} OR hnpa.union_contract_id IS NULL)
+				 AND (hnpa.schedule_id = #{scheduleId} OR hnpa.schedule_id IS NULL)
+				 AND (hnpa.project_category_id = #{projectCategoryId} OR COALESCE(hnpa.project_category_id, '') = '')
+				 AND (hnpa.project_special_rule_id = #{projectSpecialRuleId} OR hnpa.project_special_rule_id IS NULL)
+				 AND (hnpa.budget_type_id = #{budgetId}  OR hnpa.budget_type_id IS NULL)
+				 AND (hnpa.schedule_occupation_id = #{scheduleOccupationId} OR hnpa.schedule_occupation_id IS NULL)
+				 AND hnpa.work_zone IN (#{workZone}, '')
+				 AND hnpa.is_prod IN (#{prod}, '')
+				 AND (hnpa.work_state = #{workState} OR hnpa.work_state = '') 
+				
+		ORDER BY
+			  COALESCE(hnpa.schedule_occupation_id, -1) DESC,
+			  COALESCE(hnpa.schedule_id, -1) DESC,
+			  COALESCE(hnpa.union_contract_id, -1) DESC,
+			  hnpa.work_state DESC,
+			  bt.budget_type DESC,
+			  COALESCE(cpsr.project_special_rule, '') DESC,
+			  COALESCE(cpc.project_category, '') DESC,
+			  hnpa.work_zone DESC,
+			  hnpa.is_prod DESC
+				
+	</select>
+	
+	<select id="getNpRuleDetails" parameterType="java.lang.Integer" resultType="com.capspay.dto.htg.HtgNpRuleDetail">
+		SELECT 
+			night_premium_detail_id AS nightPremiumDetailId,
+			called_to_work_begin AS calledToWorkBegin,
+			called_to_work_end AS calledToWorkEnd,
+			work_day_start_begin AS workDayStartBegin,
+			work_day_start_end AS workDayStartEnd,
+			premium_percentage AS premiumPercentage,
+			is_pay_on_1x_only AS isPayOn1xOnly,
+			is_pay_at_1x_only AS isPayAt1xOnly,
+			is_pay_worked_only AS isPayWorkedOnly,
+			is_pay_on_gold_time AS isPayOnGoldTime,
+			max_hourly_rate AS maximumHourlyRate,
+			is_incl_travel_am AS isIncludeTravelAM,
+			is_incl_travel_pm AS isIncludeTravelPM,
+			is_incl_mkup_am AS isIncludeMakeupAM,
+			is_incl_mkup_pm AS isIncludeMakeupPM
+		FROM   Capspay.Hg_night_premium_detail
+		WHERE  night_premium_id = #{nightPremiumId}
+		       AND is_deleted = 0 
+	</select>
+	
+	<select id="getCodRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgCodRule">
+		SELECT     
+			cod.hg_change_of_day_rule_id AS changeOfDayRuleId,
+			cod.rule_name AS ruleName,
+			codd.effective_date AS ruleName,
+			codd.is_change_into AS isChangeInto,
+			codd.in_time_of_day AS inTimeOfDay,
+			codd.elapsed_hrs AS elapsedHours,
+			codd.elapsed_hrs_condition AS elapsedHoursCondition,
+			codd.is_affects_current_day AS isAffectsCurrentDay,
+			codd.process_option AS processOption,
+			codd.is_change_out AS isChangeOut,
+			codd.out_time_of_day AS outTimeOfDay
+		FROM       Capspay.Hg_change_of_day_rule_assignment coda
+		INNER JOIN Capspay.Hg_change_of_day_rule cod ON cod.hg_change_of_day_rule_id = coda.hg_change_of_day_rule_id
+		INNER JOIN Capspay.Hg_change_of_day_rule_detail codd ON codd.hg_change_of_day_rule_id = cod.hg_change_of_day_rule_id
+		LEFT JOIN  Capspay.Cl_budget_type bt ON bt.budget_type_id = coda.budget_type_id
+		                                        AND bt.is_deleted = 0
+		LEFT JOIN  Capspay.Cl_project_category cpc ON cpc.project_category_id = coda.project_category_id
+		                                              AND cpc.is_deleted = 0
+		LEFT JOIN  Capspay.Cl_project_special_rule cpsr ON cpsr.project_special_rule_id = coda.project_special_rule_id
+		                                                   AND cpsr.is_deleted = 0
+		WHERE      
+		    coda.Is_Deleted = 0
+		    AND cod.Is_Deleted = 0
+		    AND codd.Is_Deleted = 0
+		    <![CDATA[
+		    AND codd.Effective_Date  = (SELECT MAX(effective_Date) FROM CapsPay.Hg_Change_Of_Day_Rule_Detail t1  
+					 WHERE t1.hg_change_of_day_rule_id = cod.hg_change_of_day_rule_id
+					 AND t1.Is_Deleted = 0 AND t1.Effective_Date <= #{effectiveDate})
+		 	]]>     
+		    AND coda.contract_id = #{contractId}
+		    AND (coda.union_contract_id = #{unionContractId} OR coda.union_contract_id IS NULL)
+		    AND (coda.schedule_id = #{scheduleId} OR coda.schedule_id IS NULL)
+		    AND (coda.project_category_id = #{projectCategoryId} OR COALESCE(coda.project_category_id, '') = '')
+		    AND (coda.project_special_rule_id = #{projectSpecialRuleId} OR coda.project_special_rule_id IS NULL)
+		    AND (coda.budget_type_id = #{budgetId}  OR coda.budget_type_id IS NULL)
+		    AND (coda.schedule_occupation_id = #{scheduleOccupationId} OR coda.schedule_occupation_id IS NULL)
+		    AND coda.work_zone IN (#{workZone}, '')
+		    AND coda.is_prod IN (#{prod}, '') 
+		    AND coda.day_type IN (#{dayType}, '')
+		    AND (coda.day_number IN (#{dayNumber}, '')  
+				  OR (coda.day_number = '5' AND #dayNumber:varchar# IN ('1','2','3','4','5' ))
+		            OR (coda.day_number = '5X' AND #dayNumber:varchar# = '5'))
+		    AND hmca.day_of_week IN (#{dayOfWeek}, '')
+		    AND COALESCE(coda.work_status_desc, '') IN (#{workStatusDesc}, '')
+		    AND coda.work_status IN (#workStatus:varchar#, '')
+	
+		ORDER BY 
+			COALESCE(coda.schedule_occupation_id, -1) DESC,
+			COALESCE(coda.schedule_id, -1) DESC,
+			COALESCE(coda.union_contract_id, -1) DESC,
+			bt.budget_type DESC,
+			COALESCE(cpsr.project_special_rule, '') DESC,
+			COALESCE(cpc.project_category, '') DESC,
+			coda.work_zone DESC,
+			coda.is_prod DESC,
+			coda.work_status DESC,
+			coda.work_status_desc DESC,
+			coda.day_number DESC,
+			coda.day_of_week DESC,
+			codd.is_change_into DESC,
+			codd.in_time_of_day,
+			codd.is_change_out DESC,
+			codd.out_time_of_day
 	</select>
 </mapper>

@@ -5,8 +5,12 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.capspay.dto.htg.HtgCdRule;
+import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
+import com.capspay.dto.htg.HtgNpRule;
+import com.capspay.dto.htg.HtgRvRule;
 
 public class CrewTimeCardHtgDetails implements Serializable {
 
@@ -106,6 +110,10 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	
 	private Map<String, HtgMinCallDto> minCallMap = new HashMap<String, HtgMinCallDto>();
 	private Map<String, HtgMpRule> mpRules = new HashMap<String, HtgMpRule>();
+	private Map<String, HtgNpRule> npRules = new HashMap<String, HtgNpRule>();
+	private Map<String, HtgRvRule> rvRules = new HashMap<String, HtgRvRule>();
+	
+	private Map<String, HtgCodRule> codRules = new HashMap<String, HtgCodRule>();
 
 	public int getTimeRoundingPunchMinutes() {
 		return timeRoundingPunchMinutes;
@@ -601,5 +609,29 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setMpRules(Map<String, HtgMpRule> mpRules) {
 		this.mpRules = mpRules;
+	}
+
+	public Map<String, HtgNpRule> getNpRules() {
+		return npRules;
+	}
+
+	public void setNpRules(Map<String, HtgNpRule> npRules) {
+		this.npRules = npRules;
+	}
+
+	public Map<String, HtgRvRule> getRvRules() {
+		return rvRules;
+	}
+
+	public void setRvRules(Map<String, HtgRvRule> rvRules) {
+		this.rvRules = rvRules;
+	}
+
+	public Map<String, HtgCodRule> getCodRules() {
+		return codRules;
+	}
+
+	public void setCodRules(Map<String, HtgCodRule> codRules) {
+		this.codRules = codRules;
 	}
 }
