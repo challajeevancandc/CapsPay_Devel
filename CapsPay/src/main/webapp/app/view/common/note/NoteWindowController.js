@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.common.note.NoteWindowController', {
 		}
 	},
 	onRefreshNoteBtnClick : function(btn) {
-//		this.reloadGrid(this.lookupReference('noteWindowGrid'),	this.lookupReference('noteWindowForm'));
+		this.getStore('noteWindowForm').reset();
 		this.getStore('noteWindowList').load();
 	},
 	

@@ -72,6 +72,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var me = this;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+		
 		me.currentForm = me.lookupReference('batchesForm');
 		me.currentGrid = me.lookupReference('batchesGrid');
 		var batchesForm1 = me.lookupReference('batchesForm1').getValues();
@@ -84,6 +85,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			formValues.batchIdTo = headerBatchCombo.getValue();
 		}
 		if (formValues.batchIdTo != null && formValues.batchIdTo != undefined) {
+			var batchStatus = headerBatchCombo.getSelectedRecord().get('batchStatus');
             if (batchStatus == 'Open') {
                   formValues.batchId = me.lookupReference('batchNumber').getValue();
                   formValues.updateCount = batchesForm1.updateCount;
