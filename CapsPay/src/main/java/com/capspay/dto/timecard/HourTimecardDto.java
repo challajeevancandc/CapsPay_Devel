@@ -21,7 +21,6 @@ public class HourTimecardDto implements Serializable {
 	private Long batchId;
 	private String batchType;
 	private Integer projectEmployeeId;
-	// private Integer occupationId;
 	private String checkMemo;
 	private Integer employeeTypeId;
 	private Integer flagged;
@@ -1122,8 +1121,7 @@ public class HourTimecardDto implements Serializable {
 		return productionJobNumberDescription;
 	}
 
-	public void setProductionJobNumberDescription(
-			String productionJobNumberDescription) {
+	public void setProductionJobNumberDescription(String productionJobNumberDescription) {
 		this.productionJobNumberDescription = productionJobNumberDescription;
 	}
 
