@@ -1,13 +1,46 @@
 package com.capspay.dto.timecard;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class FringeRuleDetailDto implements Serializable {
 
 
 	private static final long serialVersionUID = -5930096919734917799L;
-     
+    
+/*	private Integer contractId;
+	private Integer unionContractId;
+	private Integer scheduleId;
+	private String projectCategory;
+	private String projectSpecialRule;
+	private Integer scheduleOccupationId;
+	private String budgetType;
+	private String workZone;
+	private Integer isOnProd;
+	private String workStatus;
+	private String workStatusDescription;
+	private Integer guaranteeDays;
+	private Integer workDayNumber;
+	private String workStartDate;
+	private Integer clientId;
+	private String clientType;
+	private Integer batchId;
+	private long employeeId;
+	private String ssn;
+	
+	
+	
+	private Date dateWorkStartDate;
+	private String shortWorkStartDate;
+	private String workEndDate;*/
+	
+	
+	
+	
+	
+	
+	
 	private int updateUser;
 	private String jobTitle;
 	private String scaleMultiplier = "0";
@@ -87,9 +120,9 @@ public class FringeRuleDetailDto implements Serializable {
 	private String isHoliday;
 	private String isVacation;
 	private long timecardHeaderId;
-	private String calculateError;
+	private String calculationError;
 	private String totalGross;
-	private int timeCardHeaderUpdateCount;
+	private int timecardHeaderUpdateCount;
 	private String timecardType;
 	private String allowPartialWorkWeek;
 	private String previousTimecardType;
@@ -127,7 +160,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private String npAmount;
 	
 
-/*	private int currentDayFringe = -1;
+	private int currentDayFringe = -1;
 	private int fringeDayLine;
 	private String fringeDayDescription;
 	private BigDecimal fringeDayAmount;
@@ -151,7 +184,13 @@ public class FringeRuleDetailDto implements Serializable {
 	private BigDecimal fringeAnnualPerClientAmount;
 	private String clientCalcFringes = ""; 
 	private String contractCalcFringes = "";
-	private String fringeDate = "";*/
+	private String fringeDate = "";
+	
+	
+	private BigDecimal   totalEmployerFringes;
+	private BigDecimal   totalEmployeeFringes;
+	private BigDecimal   totalAccrueFringes;
+
 	
 	
 	public int getUpdateUser() {
@@ -610,11 +649,11 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setTimecardHeaderId(long timecardHeaderId) {
 		this.timecardHeaderId = timecardHeaderId;
 	}
-	public String getCalculateError() {
-		return calculateError;
+	public String getCalculationError() {
+		return calculationError;
 	}
-	public void setCalculateError(String calculateError) {
-		this.calculateError = calculateError;
+	public void setCalculationError(String calculationError) {
+		this.calculationError = calculationError;
 	}
 	public String getTotalGross() {
 		return totalGross;
@@ -622,11 +661,11 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setTotalGross(String totalGross) {
 		this.totalGross = totalGross;
 	}
-	public int getTimeCardHeaderUpdateCount() {
-		return timeCardHeaderUpdateCount;
+	public int getTimecardHeaderUpdateCount() {
+		return timecardHeaderUpdateCount;
 	}
-	public void setTimeCardHeaderUpdateCount(int timeCardHeaderUpdateCount) {
-		this.timeCardHeaderUpdateCount = timeCardHeaderUpdateCount;
+	public void setTimecardHeaderUpdateCount(int timecardHeaderUpdateCount) {
+		this.timecardHeaderUpdateCount = timecardHeaderUpdateCount;
 	}
 	public String getTimecardType() {
 		return timecardType;
@@ -820,5 +859,176 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setNpAmount(String npAmount) {
 		this.npAmount = npAmount;
 	}
+	public int getCurrentDayFringe() {
+		return currentDayFringe;
+	}
+	public void setCurrentDayFringe(int currentDayFringe) {
+		this.currentDayFringe = currentDayFringe;
+	}
+	public int getFringeDayLine() {
+		return fringeDayLine;
+	}
+	public void setFringeDayLine(int fringeDayLine) {
+		this.fringeDayLine = fringeDayLine;
+	}
+	public String getFringeDayDescription() {
+		return fringeDayDescription;
+	}
+	public void setFringeDayDescription(String fringeDayDescription) {
+		this.fringeDayDescription = fringeDayDescription;
+	}
+	public BigDecimal getFringeDayAmount() {
+		return fringeDayAmount;
+	}
+	public void setFringeDayAmount(BigDecimal fringeDayAmount) {
+		this.fringeDayAmount = fringeDayAmount;
+	}
+	public int getCurrentEpisode() {
+		return currentEpisode;
+	}
+	public void setCurrentEpisode(int currentEpisode) {
+		this.currentEpisode = currentEpisode;
+	}
+	public int getCurrentEpisodeFringe() {
+		return currentEpisodeFringe;
+	}
+	public void setCurrentEpisodeFringe(int currentEpisodeFringe) {
+		this.currentEpisodeFringe = currentEpisodeFringe;
+	}
+	public String getFringeEpisodes() {
+		return fringeEpisodes;
+	}
+	public void setFringeEpisodes(String fringeEpisodes) {
+		this.fringeEpisodes = fringeEpisodes;
+	}
+	public int getFringeEpisodeLine() {
+		return fringeEpisodeLine;
+	}
+	public void setFringeEpisodeLine(int fringeEpisodeLine) {
+		this.fringeEpisodeLine = fringeEpisodeLine;
+	}
+	public String getFringeEpisodeDescription() {
+		return fringeEpisodeDescription;
+	}
+	public void setFringeEpisodeDescription(String fringeEpisodeDescription) {
+		this.fringeEpisodeDescription = fringeEpisodeDescription;
+	}
+	public BigDecimal getFringeEpisodeAmount() {
+		return fringeEpisodeAmount;
+	}
+	public void setFringeEpisodeAmount(BigDecimal fringeEpisodeAmount) {
+		this.fringeEpisodeAmount = fringeEpisodeAmount;
+	}
+	public int getCurrentProjectFringe() {
+		return currentProjectFringe;
+	}
+	public void setCurrentProjectFringe(int currentProjectFringe) {
+		this.currentProjectFringe = currentProjectFringe;
+	}
+	public int getFringeProjectLine() {
+		return fringeProjectLine;
+	}
+	public void setFringeProjectLine(int fringeProjectLine) {
+		this.fringeProjectLine = fringeProjectLine;
+	}
+	public String getFringeProjectDescription() {
+		return fringeProjectDescription;
+	}
+	public void setFringeProjectDescription(String fringeProjectDescription) {
+		this.fringeProjectDescription = fringeProjectDescription;
+	}
+	public BigDecimal getFringeProjectAmount() {
+		return fringeProjectAmount;
+	}
+	public void setFringeProjectAmount(BigDecimal fringeProjectAmount) {
+		this.fringeProjectAmount = fringeProjectAmount;
+	}
+	public int getCurrentAnnualFringe() {
+		return currentAnnualFringe;
+	}
+	public void setCurrentAnnualFringe(int currentAnnualFringe) {
+		this.currentAnnualFringe = currentAnnualFringe;
+	}
+	public int getFringeAnnualLine() {
+		return fringeAnnualLine;
+	}
+	public void setFringeAnnualLine(int fringeAnnualLine) {
+		this.fringeAnnualLine = fringeAnnualLine;
+	}
+	public String getFringeAnnualDescription() {
+		return fringeAnnualDescription;
+	}
+	public void setFringeAnnualDescription(String fringeAnnualDescription) {
+		this.fringeAnnualDescription = fringeAnnualDescription;
+	}
+	public BigDecimal getFringeAnnualAmount() {
+		return fringeAnnualAmount;
+	}
+	public void setFringeAnnualAmount(BigDecimal fringeAnnualAmount) {
+		this.fringeAnnualAmount = fringeAnnualAmount;
+	}
+	public int getCurrentAnnualPerClientFringe() {
+		return currentAnnualPerClientFringe;
+	}
+	public void setCurrentAnnualPerClientFringe(int currentAnnualPerClientFringe) {
+		this.currentAnnualPerClientFringe = currentAnnualPerClientFringe;
+	}
+	public int getFringeAnnualPerClientLine() {
+		return fringeAnnualPerClientLine;
+	}
+	public void setFringeAnnualPerClientLine(int fringeAnnualPerClientLine) {
+		this.fringeAnnualPerClientLine = fringeAnnualPerClientLine;
+	}
+	public String getFringeAnnualPerClientDescription() {
+		return fringeAnnualPerClientDescription;
+	}
+	public void setFringeAnnualPerClientDescription(
+			String fringeAnnualPerClientDescription) {
+		this.fringeAnnualPerClientDescription = fringeAnnualPerClientDescription;
+	}
+	public BigDecimal getFringeAnnualPerClientAmount() {
+		return fringeAnnualPerClientAmount;
+	}
+	public void setFringeAnnualPerClientAmount(
+			BigDecimal fringeAnnualPerClientAmount) {
+		this.fringeAnnualPerClientAmount = fringeAnnualPerClientAmount;
+	}
+	public String getClientCalcFringes() {
+		return clientCalcFringes;
+	}
+	public void setClientCalcFringes(String clientCalcFringes) {
+		this.clientCalcFringes = clientCalcFringes;
+	}
+	public String getContractCalcFringes() {
+		return contractCalcFringes;
+	}
+	public void setContractCalcFringes(String contractCalcFringes) {
+		this.contractCalcFringes = contractCalcFringes;
+	}
+	public String getFringeDate() {
+		return fringeDate;
+	}
+	public void setFringeDate(String fringeDate) {
+		this.fringeDate = fringeDate;
+	}
+	public BigDecimal getTotalEmployerFringes() {
+		return totalEmployerFringes;
+	}
+	public void setTotalEmployerFringes(BigDecimal totalEmployerFringes) {
+		this.totalEmployerFringes = totalEmployerFringes;
+	}
+	public BigDecimal getTotalEmployeeFringes() {
+		return totalEmployeeFringes;
+	}
+	public void setTotalEmployeeFringes(BigDecimal totalEmployeeFringes) {
+		this.totalEmployeeFringes = totalEmployeeFringes;
+	}
+	public BigDecimal getTotalAccrueFringes() {
+		return totalAccrueFringes;
+	}
+	public void setTotalAccrueFringes(BigDecimal totalAccrueFringes) {
+		this.totalAccrueFringes = totalAccrueFringes;
+	}
 	
+		
 }
