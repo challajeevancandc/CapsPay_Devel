@@ -977,6 +977,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					
 					loadUnionLocals : function(locationId) {
 						var me = this;
+						if(me.lookupReference('unionLocalCombo')) {
+							me.lookupReference('unionLocalCombo').reset();
+						}
+						if(me.lookupReference('jobTitleCombo')) {
+							me.lookupReference('jobTitleCombo').reset();
+						}
+						if(me.lookupReference('hireLocationCombo')) {
+							me.lookupReference('hireLocationCombo').reset();
+						}
+						
 						var unionLocalStore = me.getStore('unionLocalComboList');
 						unionLocalStore.getProxy().setExtraParams({
 							'clientId' : Helper.getClientId(),
@@ -999,6 +1009,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					
 					loadJobTitles : function(locationId, unionId) {
 						var me = this;
+						if(me.lookupReference('jobTitleCombo')) {
+							me.lookupReference('jobTitleCombo').reset();
+						}
 						var jobTitleStore = me.getStore('jobTitleComboList');
 						jobTitleStore.getProxy().setExtraParams({
 							'clientId' : Helper.getClientId(),
@@ -1013,6 +1026,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					
 					loadHirelocations : function(locationId, unionId) {
 						var me = this;
+						if(me.lookupReference('hireLocationCombo')) {
+							me.lookupReference('hireLocationCombo').reset();
+						}
 						var hireLocationStore = me.getStore('hireLocationComboList');
 						hireLocationStore.getProxy().setExtraParams({
 							'clientId' : Helper.getClientId(),
