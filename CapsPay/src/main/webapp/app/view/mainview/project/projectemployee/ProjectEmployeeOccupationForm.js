@@ -136,6 +136,25 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														width : 90
 													},
 													{
+														xtype : 'textfield',
+														fieldLabel : 'Occupation Id',
+														hidden : true,
+														reference : 'txtOccupationId',
+														name : 'occupationId'
+													},
+													{
+														xtype : 'textfield',
+														fieldLabel : 'projectEmployee Id',
+														hidden : true,
+														name : 'projectEmployeeId'
+													},
+													{
+														xtype : 'textfield',
+														fieldLabel : 'updateCount',
+														hidden : true,
+														name : 'updateCount'
+													},
+													{
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : '',
@@ -429,26 +448,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														maxLength : 20,
 														reference : 'txtDistantProductionFeeCap',
 														name : 'distantProductionFeeCap'
-													},
-													{
-														xtype : 'textfield',
-														fieldLabel : 'Occupation Id',
-														hidden : true,
-														reference : 'txtOccupationId',
-														name : 'occupationId'
-													},
-													{
-														xtype : 'textfield',
-														fieldLabel : 'projectEmployee Id',
-														hidden : true,
-														name : 'projectEmployeeId'
-													},
-													{
-														xtype : 'textfield',
-														fieldLabel : 'updateCount',
-														hidden : true,
-														name : 'updateCount'
-													}]
+													}
+													]
 										}
 							
 								]
