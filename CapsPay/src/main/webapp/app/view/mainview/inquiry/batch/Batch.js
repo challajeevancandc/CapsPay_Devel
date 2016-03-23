@@ -342,7 +342,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		
 	},
 	{
-		xtype : 'grid',
+		xtype : 'customgrid',
+		enableGridFilter : false,
 		region : 'center',
 		viewConfig : {
 			// based upon adjustment change the row color of grid row
@@ -366,15 +367,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		}
 		},
 		reference : 'batchGrid',
-		 dockedItems: [{
-			    bind:{
-					store:'{batchInquiryList}'
-				},
-				dock: 'bottom',
-	            displayInfo : true,
-				displayMsg : 'Displaying records {0} - {1} of {2}',
-				emptyMsg : "No records to display"
-		    }],
+		
+		enablePaging : {
+			storeName : '{batchInquiryList}'
+		},
 		tbar : [ {
 			xtype : 'button',
 			text : 'Search',
