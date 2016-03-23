@@ -198,6 +198,9 @@ public class TimecardHeader implements Serializable {
     
     @Column(name = "Prev_Timecard_Type_Id")
     private Integer prevTypeCardTypeId;
+    
+    @Column(name = "Eor_Employee_Id")
+	private Integer eorEmployeeId;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -677,6 +680,14 @@ public class TimecardHeader implements Serializable {
 
 	public void setPrevTypeCardTypeId(Integer prevTypeCardTypeId) {
 		this.prevTypeCardTypeId = prevTypeCardTypeId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
 	}
 
 }

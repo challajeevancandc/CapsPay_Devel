@@ -213,7 +213,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 							htgCurrentPeriodDeductionList = this.htgDeductionDao.getTotalDeductionMTDLimit(htgDeductionDto.getEorEmployeeDeductionId(), htgDeductionDto.getContractUnionDeductionId(), 
 									htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId());
 							
-							if (htgCurrentPeriodDeductionList != null) {
+							if (htgCurrentPeriodDeductionList != null && !htgCurrentPeriodDeductionList.isEmpty()) {
 								for (HtgCurrentPeriodDeductionDto htgCurrentPeriodDeduction : htgCurrentPeriodDeductionList) {
 									
 									BigDecimal periodDeduction = htgCurrentPeriodDeduction.getDeductionAmount();
@@ -248,7 +248,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 									htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId(), htgDeductionDto.getPayDate());
 							
 							
-							if (htgCurrentPeriodDeductionList != null) {
+							if (htgCurrentPeriodDeductionList != null && !htgCurrentPeriodDeductionList.isEmpty()) {
 								for (HtgCurrentPeriodDeductionDto htgCurrentPeriodDeduction : htgCurrentPeriodDeductionList) {
 									
 									BigDecimal periodDeduction = htgCurrentPeriodDeduction.getDeductionAmount();
@@ -281,7 +281,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 							htgCurrentPeriodDeductionList = this.htgDeductionDao.getTotalDeductionLTDLimit(htgDeductionDto.getEorEmployeeDeductionId(), htgDeductionDto.getContractUnionDeductionId(), 
 									htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId());
 							
-							if (htgCurrentPeriodDeductionList != null) {
+							if (htgCurrentPeriodDeductionList != null && !htgCurrentPeriodDeductionList.isEmpty()) {
 								for (HtgCurrentPeriodDeductionDto htgCurrentPeriodDeduction : htgCurrentPeriodDeductionList) {
 									
 									BigDecimal periodDeduction = htgCurrentPeriodDeduction.getDeductionAmount();

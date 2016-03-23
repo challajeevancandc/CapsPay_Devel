@@ -86,7 +86,7 @@ public class TimecardHeaderDto implements Serializable {
 	private String message;
 	private Integer contractUnionScheduleOccupationId;
 	private String userId;
-	private String eorEmployeeId;
+	private Integer eorEmployeeId;
 	private String dueDate;
 	private Integer contractUnionId;
 	private Integer contractUnionScheduleId;
@@ -686,11 +686,11 @@ public class TimecardHeaderDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public String getEorEmployeeId() {
+	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
 
-	public void setEorEmployeeId(String eorEmployeeId) {
+	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 
