@@ -1023,7 +1023,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			projectEmployeeOccupationStore.getProxy().setExtraParams({
 				projectEmployeeId : selectedRecord.get('projectEmployeeId')
 			});
-			
+			me.lookupReference('projectemployeeoccupationform').reset();
 			projectEmployeeOccupationStore.load(function(records,operation,success) {
 				if (success) {
 					Ext.MessageBox.hide();
@@ -1031,13 +1031,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 						var occMax = records.length - 1;
 						me.modifiedRecords = records;
 						//populate the occupation list
+						me.lookupReference('projectemployeeoccupationform').reset();
 						for (var i = 0; i < me.modifiedRecords.length; i++) {
 			        		var occupationModel = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation');
 			        		Ext.apply(occupationModel.data, me.modifiedRecords[i].data);
 			        		me.lookupReference('projectemployeeoccupationform').loadRecord(occupationModel);
-			        		/*if (occupationModel.get('occupationId') > 0) {
-			        			me.lookupReference('txtOccupationId').setValue(occupationModel.get('occupationId'));
-			        		}*/
 						}
 						me.occIndexMax = occMax;
 						occ0.enable();
