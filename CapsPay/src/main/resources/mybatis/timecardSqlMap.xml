@@ -39,6 +39,7 @@
      
 		SELECT  t1.project_employee_id AS projectemployeeId,
 		        CONCAT(t2.occ_code,' - ',t2.description) AS occupationCode,
+		        t2.occ_code AS occCode,
 		        t1.pay_rate AS payRate,
 		        t1.rate_units AS rateUnits,
 		        t1.min_call_hrs AS minimumCallHours,

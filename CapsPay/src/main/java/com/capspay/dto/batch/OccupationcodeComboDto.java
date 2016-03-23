@@ -17,6 +17,7 @@ public class OccupationcodeComboDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private Integer occupationId;
+	private String occCode;
 
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
@@ -97,5 +98,14 @@ public class OccupationcodeComboDto implements Serializable {
 	public void setOccupationId(Integer occupationId) {
 		this.occupationId = occupationId;
 	}
+
+	public String getOccCode() {
+		return occCode;
+	}
+
+	public void setOccCode(String occCode) {
+		this.occCode = occCode;
+	}
+	
 
 }
