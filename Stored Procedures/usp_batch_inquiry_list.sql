@@ -60,6 +60,9 @@ AS
           IF OBJECT_ID('tempdb..#tmp_batch_fringe') IS NOT NULL
             DROP TABLE #tmp_batch_fringe
 
+          IF OBJECT_ID('tempdb..#tmp_batch_fee') IS NOT NULL
+            DROP TABLE #tmp_batch_fee
+
           IF OBJECT_ID('tempdb..#tmp_result') IS NOT NULL
             DROP TABLE #tmp_result
 
@@ -304,7 +307,7 @@ AS
                               + isnull(Be.Expense_amount, 0)
                               + isnull(Bo.Other_pay_amount, 0)
                               + isnull(Bb.Bill_amount, 0)
-                              + isnull(Bf.Fringe_amount, 0)) AS Total_invoiced,
+                              + isnull(Bf.Fringe_amount, 0)+ISNULL(bfbill.bill_amount,0)) AS Total_invoiced,
                           0 AS Client_name,
                           NULL AS Job_product,
                           NULL AS Taxable_wages,
@@ -325,6 +328,7 @@ AS
           LEFT OUTER JOIN #tmp_batch_bill bb ON Bb.Batch_id = Ttc.Batch_id
           LEFT OUTER JOIN #tmp_batch_fringe bf ON Bf.Batch_id = Ttc.Batch_id
           LEFT OUTER JOIN #tmp_batch_fl_date bfl ON Bfl.Batch_id = Ttc.Batch_id
+		LEFT OUTER JOIN #tmp_batch_fee bfbill ON bfbill.Batch_Id = Ttc.Batch_Id
 
           SET @Sql='SELECT * FROM   #tmp_result ORDER BY detailType,'
                    + isnull(@P_Order_By, 'batchId desc')
@@ -353,6 +357,9 @@ AS
 
           IF OBJECT_ID('tempdb..#tmp_batch_fringe') IS NOT NULL
             DROP TABLE #tmp_batch_fringe
+
+          IF OBJECT_ID('tempdb..#tmp_batch_fee') IS NOT NULL
+            DROP TABLE #tmp_batch_fee
 
           IF OBJECT_ID('tempdb..#tmp_result') IS NOT NULL
             DROP TABLE #tmp_result
