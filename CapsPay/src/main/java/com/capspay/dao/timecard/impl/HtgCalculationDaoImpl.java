@@ -10,9 +10,12 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
+import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
+import com.capspay.dto.htg.HtgNpRule;
+import com.capspay.dto.htg.HtgNpRuleDetail;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
@@ -55,6 +58,21 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	@Override
 	public List<HtgMpRuleDetail> getMpRuleDetails(int mpRuleDetailId) {
 		return sessionTemplate.selectList("htgCalculationSqlMap.getMpRuleDetails", mpRuleDetailId);
+	}
+
+	@Override
+	public HtgNpRule getNpRule(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getNpRule", params);
+	}
+
+	@Override
+	public List<HtgNpRuleDetail> getNpRuleDetails(int nightPremiumId) {
+		return sessionTemplate.selectList("htgCalculationSqlMap.getNpRuleDetails", nightPremiumId);
+	}
+
+	@Override
+	public HtgCodRule getCodRule(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getCodRule", params);
 	}
 
 }

@@ -25,10 +25,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
+import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
 import com.capspay.dto.htg.HtgMpRuleDetailIntervals;
+import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
@@ -206,27 +208,39 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 				
 		// Iterate each day and get rule associated
-		for (CrewTimecardDayDto crewTimecardDayDto : timecardDayList) {
+		for (int i = 0; i < 7; i++) {
+			tcd = timecardDayList.get(i);
 			// TODO: Please revisit # 6734
-			
-			
 			//Non-Blank Work Status or Hours entered 
 			
-			if (StringUtils.isNotBlank(crewTimecardDayDto.getWorkStatus()) || crewTimecardDayDto.getTimeIn().compareTo(ZERO) > 0 || crewTimecardDayDto.getTimeOut().compareTo(ZERO) > 0) {
+			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0) {
 				// Get previous timecard gross id;
 			}
 			
 			
 			// Only process if some form of time to calculate, e.g. Work, Holiday, Travel, Idle, or entered hours (work)
 			
-			if (StringUtils.isNotBlank(crewTimecardDayDto.getWorkStatus()) || crewTimecardDayDto.getTimeIn().compareTo(ZERO) > 0 || crewTimecardDayDto.getTimeOut().compareTo(ZERO) > 0 
-					|| (crewTimecardDayDto.getIsHoliday() == 1 && crewTimecardDayDto.getCdRule() != null && "NONE".equalsIgnoreCase(crewTimecardDayDto.getCdRule().getPayCode()))) {
+			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0 
+					|| (tcd.getIsHoliday() == 1 && tcd.getCdRule() != null && "NONE".equalsIgnoreCase(tcd.getCdRule().getPayCode()))) {
 			
 				// Load minimum Call set up
-				htgDetails.getMinCallMap().put(crewTimecardDayDto.getGridDate(), getMinCallHours(tch, htgDetails, crewTimecardDayDto));
-				htgDetails.getMpRules().put(crewTimecardDayDto.getGridDate(), loadMpRuleDetails(tch, htgDetails, crewTimecardDayDto));
-				// Load MP rule
+				htgDetails.getMinCallMap().put(tcd.getGridDate(), getMinCallHours(tch, htgDetails, tcd));
 				
+				// Load MP rule
+				htgDetails.getMpRules().put(tcd.getGridDate(), loadMpRuleDetails(tch, htgDetails, tcd));
+				
+				// Load NP rule
+				if (("WORK".equalsIgnoreCase(tcd.getWorkStatus()) || "HOA".equalsIgnoreCase(tcd.getWorkStatus()))
+						&& (tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0)) {
+					htgDetails.getNpRules().put(tcd.getGridDate(), loadNpRuleDetails(tch, htgDetails, tcd));
+				}
+				
+				// Load RV Rule
+				// htgDetails.getRvRules().put(crewTimecardDayDto.getGridDate(), loadRvRuleDetails(tch, htgDetails, crewTimecardDayDto));
+				
+				// Load COD Rule
+				
+				loadCodRuleDetails(tch, htgDetails, tcd, true, i);
 				
 			}
 			
@@ -245,8 +259,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		// Load OT rule for
 		
-		// Load MP rule
-		
 		// CAll HTG Service
 		
 		
@@ -256,6 +268,125 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		
 	}
+	
+	private HtgCodRule loadCodRuleDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, boolean isCurrentDay, int currentIndex) {
+		String dayOfWeek = "";
+		
+		String workStatus = tcd.getWorkStatus();
+		String workStatusDesc = tcd.getWorkStatusDescription();
+		
+		if (tcd.getIsHoliday() == 1) {
+			if (isCurrentDay) {
+				//Current day is Holiday
+				dayOfWeek = "H";
+			} else {
+				//This Day is Prior to a Holiday
+				dayOfWeek = "DPH";
+				
+				workStatus = tch.getTimecardDayList().get(currentIndex + 1).getWorkStatus();
+				workStatusDesc = tch.getTimecardDayList().get(currentIndex + 1).getWorkStatusDescription();
+			}
+			
+		} else {
+			Calendar cal = Calendar.getInstance();
+			try {
+				cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
+			} catch (ParseException e) {
+				e.printStackTrace();
+			}
+			int intDOW = cal.get(Calendar.DAY_OF_WEEK);
+			if (intDOW == 1 || intDOW >= 5) {
+				dayOfWeek = "" + intDOW;
+			}
+		}
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		
+		params.put("dayNumber", tcd.getGridDayNumber());
+		params.put("dayOfWeek", dayOfWeek);
+		params.put("contractId", tch.getContractId());
+		params.put("unionId", tch.getUnionId());
+		params.put("unionContractId", tch.getContractUnionId());
+		params.put("scheduleId", tch.getScheduleId());
+		
+		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
+		} else {
+			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
+		}
+		
+		// params.put("unionJurisdictionId", crewTimecardDto.getHireLocationId());
+		// params.put("contractType", crewTimecardDto.getContractType());
+		params.put("projectCategoryId", 0);
+		params.put("projectSpecialRuleId", 0);
+		params.put("workZone", tcd.getWorkZone());
+		
+		params.put("workStatusDesc", workStatusDesc);
+		params.put("workStatus", workStatus);
+		
+		if (tcd.getIsProduction() == 1) {
+			params.put("prod", "ON");
+		} else {
+			params.put("prod", "OFF");
+		}
+		
+		params.put("budgetId", 0);
+		params.put("effectiveDate", tcd.getGridDate());
+		
+		return htgCalculationDao.getCodRule(params);
+	}
+	
+	private HtgRvRule loadRvRuleDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
+		HtgRvRule rvRule = new HtgRvRule();
+		
+		return rvRule;
+	}
+	
+	private HtgNpRule loadNpRuleDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		
+		params.put("contractId", tch.getContractId());
+		params.put("unionId", tch.getUnionId());
+		params.put("unionContractId", tch.getContractUnionId());
+		params.put("scheduleId", tch.getScheduleId());
+		
+		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
+		} else {
+			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
+		}
+		
+		params.put("unionJurisdictionId", tch.getHireLocationId());
+		params.put("contractType", tch.getContractType());
+		params.put("projectCategoryId", htgDetails.getProjectCategory());
+		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRule());
+		params.put("workZone", tcd.getWorkZone());
+		
+		params.put("numberOfDaysWorked", htgDetails.getNumberOfDaysWorked());
+		
+		if (tcd.getIsProduction() == 1) {
+			params.put("prod", "ON");
+		} else {
+			params.put("prod", "OFF");
+		}
+		
+		if (StringUtils.isNotBlank(tcd.getWorkState())) {
+			params.put("workState", tcd.getWorkState());
+		} else {
+			params.put("workState", tch.getWorkState());
+		}
+		
+		params.put("budgetId", htgDetails.getBudget());
+		params.put("effectiveDate", tcd.getGridDate());
+		
+		HtgNpRule npRule = htgCalculationDao.getNpRule(params);
+		
+		if (npRule != null) {
+			npRule.setNpRuleDetailList(htgCalculationDao.getNpRuleDetails(npRule.getNightPremiumId()));
+		}
+		return npRule;
+	}
+	
 	
 	private HtgMpRule loadMpRuleDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
 		HtgMpRule mpRule = new HtgMpRule();
@@ -275,8 +406,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		params.put("unionJurisdictionId", tch.getHireLocationId());
 		params.put("contractType", tch.getContractType());
-		params.put("projectCategory", htgDetails.getProjectCategory());
-		params.put("projectSpecialRule", htgDetails.getProjectSpecialRule());
+		params.put("projectCategoryId", htgDetails.getProjectCategory());
+		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRule());
 		params.put("workZone", tcd.getWorkZone());
 		
 		params.put("numberOfDaysWorked", htgDetails.getNumberOfDaysWorked());
@@ -293,7 +424,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			params.put("workState", tch.getWorkState());
 		}
 		
-		params.put("budget", htgDetails.getBudget());
+		params.put("budgetId", htgDetails.getBudget());
 		params.put("effectiveDate", tcd.getGridDate());
 		mpRule = htgCalculationDao.getMpRule(params);
 		

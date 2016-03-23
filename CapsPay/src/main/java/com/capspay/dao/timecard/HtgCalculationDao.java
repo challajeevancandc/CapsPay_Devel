@@ -5,9 +5,12 @@ import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.htg.HtgCdRule;
+import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
+import com.capspay.dto.htg.HtgNpRule;
+import com.capspay.dto.htg.HtgNpRuleDetail;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
@@ -25,4 +28,10 @@ public interface HtgCalculationDao {
 	HtgMpRule getMpRule(Map<String, Object> params);
 
 	List<HtgMpRuleDetail> getMpRuleDetails(int mpRuleDetailId);
+	
+	HtgNpRule getNpRule(Map<String, Object> params);
+	
+	HtgCodRule getCodRule(Map<String, Object> params);
+
+	List<HtgNpRuleDetail> getNpRuleDetails(int nightPremiumId);
 }
