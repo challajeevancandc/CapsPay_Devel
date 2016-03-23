@@ -4,7 +4,7 @@ Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_minor_trust_fund_list] @P_Invoice_Group_Id BIGINT,
                                                                @P_Pay_Date         DATE,
-												   @P_User_Id		   Int
+                                                               @P_User_Id          INT
 AS
   BEGIN
       SET Nocount ON;
@@ -115,33 +115,30 @@ AS
           INTO            #tmp_mtf
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
-                                                     AND ps.is_deleted = 0 AND ig.invoice_group_id = @P_Invoice_Group_Id
+                                                     AND ps.is_deleted = 0
+                                                     AND ig.invoice_group_id = @P_Invoice_Group_Id
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND tch.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND (tch.timecard_header_adjusted_from_id IS NULL
                                                                               OR tcha.is_adjust_eor = 1)
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
-          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
-                                                                  AND proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON cl_emp.employee_id = cl_emp.employee_id
-                                                        AND cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
                                                          AND ig.eor_id = emp.eor_id
                                                          AND emp.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                   AND emp_m.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Address perm_addr ON emp.eor_employee_id = perm_addr.eor_employee_id
-                                                                               AND perm_addr.Addr_Type = 'P'
-                                                                               AND perm_addr.is_deleted = 0
+                                                                       AND perm_addr.addr_type = 'P'
+                                                                       AND perm_addr.is_deleted = 0
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                   AND tcg.is_taxable = 1 --see Ticket --1445									
-                                                   AND tcg.is_deleted = 0
+          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tcg.is_taxable = 1 --see Ticket --1445									
+                                                           AND tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Su_Minor_Trust minor_resident ON minor_resident.[state] = perm_addr.[state]
           LEFT OUTER JOIN Capspay.Su_Minor_Trust minor_work ON minor_work.[state] = tcg.work_state
                                                                AND minor_resident.[state] IS NULL
@@ -174,7 +171,7 @@ AS
                           AND perm_addr.eor_employee_address_id = (SELECT TOP(1) paddr2.eor_employee_address_id
                                                                    FROM   Capspay.Eo_Eor_Employee_Address paddr2
                                                                    WHERE  emp.eor_employee_id = paddr2.eor_employee_id
-                                                                          AND paddr2.Addr_Type = 'P'
+                                                                          AND paddr2.addr_type = 'P'
                                                                           AND paddr2.is_deleted = 0
                                                                           AND COALESCE(tcg.work_start_date, pb.work_start_date) >= CAST(paddr2.effective_date AS DATE)
                                                                    ORDER  BY
@@ -188,7 +185,7 @@ AS
             emp_m.last_name,
             emp.pay_frequency,
             emp_type.employee_type,
-            emp_type.Is_Symmetry_Nra,
+            emp_type.is_symmetry_nra,
             ps.pay_sheet_id,
             pb.batch_id,
             tch.start_of_week,
@@ -282,40 +279,38 @@ AS
             workperiod,
             emp_mtf.eor_employee_minor_trust_fund_id,
             ps.pay_sheet_id
-		  --,emp_mtf.created_on
 
-          IF OBJECT_ID('tempdb..#tmp_neg_mtf') IS NOT NULL
-            DROP TABLE #tmp_neg_mtf
-
-          SELECT          DISTINCT
-                          ps.invoice_group_id,
-                          ps.pay_sheet_id,
-                          --MIN(tch.timecard_header_id) AS timecard_header_id,
-                          --MIN(tchold.timecard_header_id) AS timecard_header_id_old,
-                          tchold.pay_sheet_id AS pay_sheet_id_old,
-                          ps_ded.eor_employee_minor_trust_fund_id AS eor_employee_minor_trust_fund_id,
-                          SUM(ps_ded.amount) AS amount,
-                          SUM(ps_ded.amount_calculated_on) AS calculated_on
-          INTO            #tmp_neg_mtf
-          FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                     AND ps.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tchold ON tch.timecard_header_adjusted_from_id = tchold.timecard_header_id
-                                                               AND tchold.is_deleted = 0
-          INNER JOIN      Capspay.Ps_Deduction ps_ded ON tchold.pay_sheet_id = ps_ded.pay_sheet_id
-                                                         AND ps_ded.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
-                                                                        AND tcha.is_deleted = 0
-          WHERE           ps.invoice_group_id = @P_Invoice_Group_Id
-                          AND tch.is_deleted = 0
-                          AND tcha.is_negative_adjustment = 1
-                          AND tcha.is_check_reissue = 0
-          GROUP           BY
-            ps.invoice_group_id,
-            ps.pay_sheet_id,
-		  tchold.pay_sheet_id,
-            ps_ded.eor_employee_minor_trust_fund_id
-
+          --,emp_mtf.created_on
+          --      IF OBJECT_ID('tempdb..#tmp_neg_mtf') IS NOT NULL
+          --        DROP TABLE #tmp_neg_mtf
+          --      SELECT          DISTINCT
+          --                      ps.invoice_group_id,
+          --                      ps.pay_sheet_id,
+          --                      --MIN(tch.timecard_header_id) AS timecard_header_id,
+          --                      --MIN(tchold.timecard_header_id) AS timecard_header_id_old,
+          --                      tchold.pay_sheet_id AS pay_sheet_id_old,
+          --                      ps_ded.eor_employee_minor_trust_fund_id AS eor_employee_minor_trust_fund_id,
+          --                      SUM(ps_ded.amount) AS amount,
+          --                      SUM(ps_ded.amount_calculated_on) AS calculated_on
+          --      INTO            #tmp_neg_mtf
+          --      FROM            Capspay.Tc_Timecard_Header tch
+          --      INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+          --                                                 AND ps.is_deleted = 0
+          --      INNER JOIN      Capspay.Tc_Timecard_Header tchold ON tch.timecard_header_adjusted_from_id = tchold.timecard_header_id
+          --                                                           AND tchold.is_deleted = 0
+          --      INNER JOIN      Capspay.Ps_Deduction ps_ded ON tchold.pay_sheet_id = ps_ded.pay_sheet_id
+          --                                                     AND ps_ded.is_deleted = 0
+          --      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          --                                                                    AND tcha.is_deleted = 0
+          --      WHERE           ps.invoice_group_id = @P_Invoice_Group_Id
+          --                      AND tch.is_deleted = 0
+          --                      AND tcha.is_negative_adjustment = 1
+          --                      AND tcha.is_check_reissue = 0
+          --      GROUP           BY
+          --        ps.invoice_group_id,
+          --        ps.pay_sheet_id,
+          --tchold.pay_sheet_id,
+          --        ps_ded.eor_employee_minor_trust_fund_id
           --SELECT          mtf.*,
           --                negmtf.timecard_header_id AS creditTimecard_Header_id,
           --                COALESCE(negmtf.calculated_on, 0) AS sumCreditCalculatedOn,
@@ -323,41 +318,38 @@ AS
           --FROM            #tmp_mtf mtf
           --LEFT OUTER JOIN #tmp_neg_mtf negmtf ON mtf.pay_sheet_id = negmtf.pay_sheet_id
           --                                       AND mtf.eor_employee_minor_trust_fund_id = negmtf.eor_employee_minor_trust_fund_id
-	    INSERT INTO CapsPay.Ps_Deduction
-	            ( Pay_Sheet_Id ,
-	              Eor_Employee_Garnishment_Id ,
-	              Eor_Employee_Minor_Trust_Fund_Id ,
-	              Deduction_Date ,
-	              Amount ,
-	              Calc_By ,
-	              Amount_Calculated_On ,
-	              Is_Not_Taken ,
-	              Is_Deleted ,
-	              Update_Count ,
-	              Created_On ,
-	              Updated_On ,
-	              Updated_By 
-	            )
-	    SELECT  mtf.pay_sheet_id,
-	              NULL AS Eor_Employee_Garnishment_Id,
-	              mtf.Eor_Employee_Minor_Trust_Fund_Id,
-	              @P_Pay_Date AS Deduction_Date,
-	              COALESCE(negmtf.amount, 0) AS Amount,
-	              '%' AS Calc_By,
-	              COALESCE(negmtf.calculated_on, 0) AS Amount_Calculated_On,
-	              0 AS Is_Not_Taken,
-	              0 AS Is_Deleted,
-	              0 AS Update_Count,
-	              GETDATE() AS Created_On,
-	              GETDATE() AS Updated_On,
-	              @P_User_Id AS Updated_By
-          FROM            #tmp_mtf mtf
-          LEFT OUTER JOIN #tmp_neg_mtf negmtf ON mtf.pay_sheet_id = negmtf.pay_sheet_id
-                                                 AND mtf.eor_employee_minor_trust_fund_id = negmtf.eor_employee_minor_trust_fund_id
+          INSERT INTO Capspay.Ps_Deduction
+                      (pay_sheet_id,
+                       eor_employee_garnishment_id,
+                       eor_employee_minor_trust_fund_id,
+                       deduction_date,
+                       amount,
+                       calc_by,
+                       amount_calculated_on,
+                       is_not_taken,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by)
+          SELECT mtf.pay_sheet_id,
+                 NULL AS Eor_Employee_Garnishment_Id,
+                 mtf.eor_employee_minor_trust_fund_id,
+                 @P_Pay_Date AS Deduction_Date,
+                 COALESCE(ROUND((sumgross * mtf.withholdpercent) / 100, 2), 0) AS Amount,
+                 '%' AS Calc_By,
+                 COALESCE(sumgross, 0) AS Amount_Calculated_On,
+                 0 AS Is_Not_Taken,
+                 0 AS Is_Deleted,
+                 0 AS Update_Count,
+                 GETDATE() AS Created_On,
+                 GETDATE() AS Updated_On,
+                 @P_User_Id AS Updated_By
+          FROM   #tmp_mtf mtf
       END Try
 
-      BEGIN CATCH
-      THROW;
+      BEGIN Catch
+          THROW;
       END Catch
   END
 
