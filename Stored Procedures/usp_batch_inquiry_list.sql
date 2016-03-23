@@ -146,7 +146,7 @@ AS
                                                              AND Proj_emp.Is_deleted = 0
           INNER JOIN Capspay.Em_employee cl_emp ON Cl_emp.Employee_id = Proj_emp.Employee_id
                                                    AND Cl_emp.Is_deleted = 0
-          INNER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_id = Cl_emp.Eor_employee_id
+          LEFT OUTER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_id = Cl_emp.Eor_employee_id
                                                     AND Emp.Is_deleted = 0
           GROUP      BY
             Ttc.Batch_id
@@ -162,7 +162,7 @@ AS
           INTO       #tmp_batch_expenses
           FROM       #tmp_tc_list ttc
           INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
-                                                       AND Tch.Is_deleted = 0
+                                                       AND Tch.Is_deleted = 0 AND tch.Timecard_Type_Id!=5
           INNER JOIN Capspay.Tc_expense tce ON Tce.Timecard_header_id = Ttc.Timecard_header_id
                                                AND Tce.Is_deleted = 0
           INNER JOIN Capspay.As_expense_definition ed ON Ed.Expense_definition_id = Tce.Expense_definition_id
@@ -171,7 +171,7 @@ AS
                                                              AND Proj_emp.Is_deleted = 0
           INNER JOIN Capspay.Em_employee cl_emp ON Cl_emp.Employee_id = Proj_emp.Employee_id
                                                    AND Cl_emp.Is_deleted = 0
-          INNER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_id = Cl_emp.Eor_employee_id
+          LEFT OUTER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_id = Cl_emp.Eor_employee_id
                                                     AND Emp.Is_deleted = 0
           GROUP      BY
             Ttc.Batch_id
@@ -184,14 +184,14 @@ AS
           INTO       #tmp_batch_other_pay
           FROM       #tmp_tc_list ttc
           INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
-                                                       AND Tch.Is_deleted = 0
+                                                       AND Tch.Is_deleted = 0 AND tch.Timecard_Type_Id!=5
           INNER JOIN Capspay.Tc_other_pay tco ON Tco.Timecard_header_id = Ttc.Timecard_header_id
                                                  AND Tco.Is_deleted = 0
           INNER JOIN Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
                                                              AND Proj_emp.Is_deleted = 0
           INNER JOIN Capspay.Em_employee cl_emp ON Cl_emp.Employee_id = Proj_emp.Employee_id
                                                    AND Cl_emp.Is_deleted = 0
-          INNER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_id = Cl_emp.Eor_employee_id
+          LEFT OUTER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_id = Cl_emp.Eor_employee_id
                                                     AND Emp.Is_deleted = 0
           GROUP      BY
             Ttc.Batch_id
