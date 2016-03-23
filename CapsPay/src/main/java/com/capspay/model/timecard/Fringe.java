@@ -31,13 +31,13 @@ public class Fringe implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Tc_Fringe_Id")
-	private Long fringeId;
+	private Long timecardFringeId;
 
 	@Column(name = "Fr_Fringe_Line_Id")
 	private Integer fringeLineId;
 	
-	@ManyToOne(cascade = CascadeType.ALL)
-	private FringeRuleLine fringeLine;
+	/*@ManyToOne(cascade = CascadeType.ALL )
+	private FringeRuleLine fringeLine;*/
 
 	@Column(name = "Timecard_Header_Id")
 	private Long timecardHeaderId;
@@ -55,7 +55,7 @@ public class Fringe implements Serializable {
 	private BigDecimal fringeRate;
 
 	@Column(name = "Calc_By")
-	private String calcBy;
+	private String calculatedBy;
 
 	@Column(name = "Fringe_Quantity")
 	private BigDecimal fringeQuantity;
@@ -67,62 +67,62 @@ public class Fringe implements Serializable {
 	private Integer clientProdJobNumId;
 
 	@Column(name = "Tk1_Val_Fringe")
-	private String tk1ValFringe;
+	private String tk1ValueFringe;
 
 	@Column(name = "Tk1_Val")
-	private String tk1Val;
+	private String tk1Value;
 
 	@Column(name = "Tk2_Val")
-	private String tk2Val;
+	private String tk2Value;
 
 	@Column(name = "Tk3_Val")
-	private String tk3Val;
+	private String tk3Value;
 
 	@Column(name = "Tk4_Val")
-	private String tk4Val;
+	private String tk4Value;
 
 	@Column(name = "Tk5_Val")
-	private String tk5Val;
+	private String tk5Value;
 
 	@Column(name = "Tk6_Val")
-	private String tk6Val;
+	private String tk6Value;
 
 	@Column(name = "Tk7_Val")
-	private String tk7Val;
+	private String tk7Value;
 
 	@Column(name = "Tk8_Val")
-	private String tk8Val;
+	private String tk8Value;
 
 	@Column(name = "Tk9_Val")
-	private String tk9Val;
+	private String tk9Value;
 
 	@Column(name = "Tk10_Val")
-	private String tk10Val;
+	private String tk10Value;
 
 	@Column(name = "Is_Payout_Pending")
-	private boolean isPayoutPending;
+	private Integer isPayoutPending;
 
 	@Column(name = "Fringe_Effective_Date")
-	private Date fringeEffectiveDate;
+	private String fringeEffectiveDate;
 
 	@Column(name = "Is_Deleted")
-	private boolean isDeleted;
+	private Integer deleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
 	@Column(name = "Updated_On")
-	private Date updatedOn;
+	private Date updateDatetime;
 
 	@Column(name = "Updated_By")
-	private Integer updatedBy;
+	private Integer updateUser;
 
-	public Long getFringeId() {
-		return fringeId;
+	public Long getTimecardFringeId() {
+		return timecardFringeId;
 	}
 
-	public void setFringeId(Long fringeId) {
-		this.fringeId = fringeId;
+	public void setTimecardFringeId(Long timecardFringeId) {
+		this.timecardFringeId = timecardFringeId;
 	}
 
 	public Integer getFringeLineId() {
@@ -131,14 +131,6 @@ public class Fringe implements Serializable {
 
 	public void setFringeLineId(Integer fringeLineId) {
 		this.fringeLineId = fringeLineId;
-	}
-
-	public FringeRuleLine getFringeLine() {
-		return fringeLine;
-	}
-
-	public void setFringeLine(FringeRuleLine fringeLine) {
-		this.fringeLine = fringeLine;
 	}
 
 	public Long getTimecardHeaderId() {
@@ -181,12 +173,12 @@ public class Fringe implements Serializable {
 		this.fringeRate = fringeRate;
 	}
 
-	public String getCalcBy() {
-		return calcBy;
+	public String getCalculatedBy() {
+		return calculatedBy;
 	}
 
-	public void setCalcBy(String calcBy) {
-		this.calcBy = calcBy;
+	public void setCalculatedBy(String calculatedBy) {
+		this.calculatedBy = calculatedBy;
 	}
 
 	public BigDecimal getFringeQuantity() {
@@ -213,116 +205,116 @@ public class Fringe implements Serializable {
 		this.clientProdJobNumId = clientProdJobNumId;
 	}
 
-	public String getTk1ValFringe() {
-		return tk1ValFringe;
+	public String getTk1ValueFringe() {
+		return tk1ValueFringe;
 	}
 
-	public void setTk1ValFringe(String tk1ValFringe) {
-		this.tk1ValFringe = tk1ValFringe;
+	public void setTk1ValueFringe(String tk1ValueFringe) {
+		this.tk1ValueFringe = tk1ValueFringe;
 	}
 
-	public String getTk1Val() {
-		return tk1Val;
+	public String getTk1Value() {
+		return tk1Value;
 	}
 
-	public void setTk1Val(String tk1Val) {
-		this.tk1Val = tk1Val;
+	public void setTk1Value(String tk1Value) {
+		this.tk1Value = tk1Value;
 	}
 
-	public String getTk2Val() {
-		return tk2Val;
+	public String getTk2Value() {
+		return tk2Value;
 	}
 
-	public void setTk2Val(String tk2Val) {
-		this.tk2Val = tk2Val;
+	public void setTk2Value(String tk2Value) {
+		this.tk2Value = tk2Value;
 	}
 
-	public String getTk3Val() {
-		return tk3Val;
+	public String getTk3Value() {
+		return tk3Value;
 	}
 
-	public void setTk3Val(String tk3Val) {
-		this.tk3Val = tk3Val;
+	public void setTk3Value(String tk3Value) {
+		this.tk3Value = tk3Value;
 	}
 
-	public String getTk4Val() {
-		return tk4Val;
+	public String getTk4Value() {
+		return tk4Value;
 	}
 
-	public void setTk4Val(String tk4Val) {
-		this.tk4Val = tk4Val;
+	public void setTk4Value(String tk4Value) {
+		this.tk4Value = tk4Value;
 	}
 
-	public String getTk5Val() {
-		return tk5Val;
+	public String getTk5Value() {
+		return tk5Value;
 	}
 
-	public void setTk5Val(String tk5Val) {
-		this.tk5Val = tk5Val;
+	public void setTk5Value(String tk5Value) {
+		this.tk5Value = tk5Value;
 	}
 
-	public String getTk6Val() {
-		return tk6Val;
+	public String getTk6Value() {
+		return tk6Value;
 	}
 
-	public void setTk6Val(String tk6Val) {
-		this.tk6Val = tk6Val;
+	public void setTk6Value(String tk6Value) {
+		this.tk6Value = tk6Value;
 	}
 
-	public String getTk7Val() {
-		return tk7Val;
+	public String getTk7Value() {
+		return tk7Value;
 	}
 
-	public void setTk7Val(String tk7Val) {
-		this.tk7Val = tk7Val;
+	public void setTk7Value(String tk7Value) {
+		this.tk7Value = tk7Value;
 	}
 
-	public String getTk8Val() {
-		return tk8Val;
+	public String getTk8Value() {
+		return tk8Value;
 	}
 
-	public void setTk8Val(String tk8Val) {
-		this.tk8Val = tk8Val;
+	public void setTk8Value(String tk8Value) {
+		this.tk8Value = tk8Value;
 	}
 
-	public String getTk9Val() {
-		return tk9Val;
+	public String getTk9Value() {
+		return tk9Value;
 	}
 
-	public void setTk9Val(String tk9Val) {
-		this.tk9Val = tk9Val;
+	public void setTk9Value(String tk9Value) {
+		this.tk9Value = tk9Value;
 	}
 
-	public String getTk10Val() {
-		return tk10Val;
+	public String getTk10Value() {
+		return tk10Value;
 	}
 
-	public void setTk10Val(String tk10Val) {
-		this.tk10Val = tk10Val;
+	public void setTk10Value(String tk10Value) {
+		this.tk10Value = tk10Value;
 	}
 
-	public boolean isPayoutPending() {
+	public Integer getIsPayoutPending() {
 		return isPayoutPending;
 	}
 
-	public void setPayoutPending(boolean isPayoutPending) {
+	public void setIsPayoutPending(Integer isPayoutPending) {
 		this.isPayoutPending = isPayoutPending;
 	}
 
-	public Date getFringeEffectiveDate() {
+	public String getFringeEffectiveDate() {
 		return fringeEffectiveDate;
 	}
 
-	public void setFringeEffectiveDate(Date fringeEffectiveDate) {
+	public void setFringeEffectiveDate(String fringeEffectiveDate) {
 		this.fringeEffectiveDate = fringeEffectiveDate;
 	}
 
-	public boolean isDeleted() {
-		return isDeleted;
+	public Integer getDeleted() {
+		return deleted;
 	}
 
-	public void setDeleted(boolean isDeleted) {
-		this.isDeleted = isDeleted;
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -332,20 +324,23 @@ public class Fringe implements Serializable {
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
-
-	public Date getUpdatedOn() {
-		return updatedOn;
+	
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdatedOn(Date updatedOn) {
-		this.updatedOn = updatedOn;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
-	public Integer getUpdatedBy() {
-		return updatedBy;
+	public Integer getUpdateUser() {
+		return updateUser;
 	}
 
-	public void setUpdatedBy(Integer updatedBy) {
-		this.updatedBy = updatedBy;
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
 	}
+
+		
+	
 }

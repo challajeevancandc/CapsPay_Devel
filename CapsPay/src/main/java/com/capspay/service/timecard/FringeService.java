@@ -7,6 +7,8 @@ import com.capspay.dto.timecard.FringeDto;
 public interface FringeService {
 	
 	public List<FringeDto> getTimecardFringeList( Long timecardHeaderId, Integer isShowFringesByDay, Integer isShowEmployeeFringes ) throws Exception;
+	
+	public List<FringeDto> saveOrUpdateFringes(List<FringeDto> fringeList)  throws Exception;
 
 	boolean calculateTimeCardFringes(long idTimecardHeader, int idUser, boolean calcEmployeeFringes, boolean calcAccruals);
 

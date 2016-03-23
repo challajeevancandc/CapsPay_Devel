@@ -2,6 +2,7 @@ package com.capspay.service.timecard.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,11 +19,13 @@ import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
 import com.capspay.model.eor.TimecardMessage;
+import com.capspay.model.timecard.Fringe;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.FringeService;
 
 @Service(value = "fringeService")
 @Transactional
-public class FringeServiceImpl implements FringeService {
+public class FringeServiceImpl extends ConcurrencyControllServiceUtility implements FringeService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(FringeServiceImpl.class);
 
@@ -65,6 +68,32 @@ public class FringeServiceImpl implements FringeService {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	
+	@Override
+	public List<FringeDto> saveOrUpdateFringes(List<FringeDto> fringeList) throws Exception {
+		List<FringeDto> fringeDtoList = new ArrayList<FringeDto>();
+		for(FringeDto fringeDto : fringeList) {
+			Fringe fringe = new Fringe();
+			//Concurrency Control
+			if (fringeDto.getTimecardFringeId() != null && fringeDto.getTimecardFringeId() > 0) {
+				fringe = getEntityById(Fringe.class, fringeDto.getTimecardFringeId());
+				if(fringeDto.getUpdateCount() == null) {
+					fringeDto.setUpdateCount(0);
+				}
+				if(fringe.getUpdateCount() == null) {
+					fringe.setUpdateCount(0);
+				}
+				checkConcurrencyControl(fringe.getUpdateCount(), fringeDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(fringeDto, fringe);
+			//Update fringe
+			fringe.setUpdateCount(fringeDto.getUpdateCount() + 1);
+			fringe.setUpdateDatetime(new Date());
+			fringeDao.saveOrUpdateFringes(fringe);
+		}
+		//fringeDtoList = fringeDao.getTimecardFringeList(fringeList.get(0).getTimecardHeaderId(), 1, 0);
+		return fringeDtoList;
 	}
 	
 	@Override
@@ -557,5 +586,5 @@ public class FringeServiceImpl implements FringeService {
 		this.fringeDao = fringeDao;
 	}
 
-
+	
 }
