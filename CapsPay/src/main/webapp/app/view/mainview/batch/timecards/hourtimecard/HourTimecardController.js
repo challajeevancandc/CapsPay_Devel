@@ -761,9 +761,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								  }
 								 */
 							 }
-							 if (me.lookupReference('payTypeDescription').getValue() && isUpdateClick) {
+							 if (me.lookupReference('payTypeDescription').getValue()) {
 								 	hourcardGross.set('payTypeCode', me.lookupReference('payTypeDescription').getValue());
-								 }
+							 }
 							 Ext.apply(hourcardGross.data, form.getValues());
 							 
 							 if (me.timecardHeaderId != null && me.timecardHeaderId > 0) {
@@ -938,7 +938,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('workEndDateField').focus();
 							return false;
 						}
-						if ((me.payTypeInformation == null || me.payTypeInformation == undefined) && me.lookupReference('payTypeIdTxtField').getValue() <= 0) {
+						if (me.lookupReference('payTypeIdTxtField').getValue() == null || me.lookupReference('payTypeIdTxtField').getValue() < 1) {
 							Helper.showMessage("Error", "Pay Type must be a valid pay type!", null , Ext.MessageBox.ERROR);
 							me.lookupReference('payTypeTxtField').focus();
 							return false;
