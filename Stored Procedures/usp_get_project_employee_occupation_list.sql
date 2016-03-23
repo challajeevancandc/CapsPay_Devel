@@ -9,7 +9,7 @@ AS
 
   BEGIN
       BEGIN Try
-          SELECT     Occ.Occupation_id AS projectEmployeeOccupationId,
+          SELECT     Occ.Occupation_id AS occupationId,
                      Occ.Effective_date AS effectiveDate,
                      Sched.Schedule_code AS scheduleCode,
                      Sched_occ.Occ_code AS occupationCode,
