@@ -23,16 +23,16 @@ Ext.define('CapsPay.view.timecard.fringe.FringeModel', {
 			}
 		},
 		calculatedByComboList : {
-			fields : [ 'paramValue', 'paramDescription' ],
+			fields : [ 'calculatedBy', 'calculatedBy' ],
 			data : [ {
-				"paramValue" : "PCT",
-				"paramDescription" : "%"
+				"calculatedBy" : "%",
+				"calculatedBy" : "%"
 			}, {
-				"paramValue" : "FLATD",
-				"paramDescription" : "FLATD#"
+				"calculatedBy" : "FLATD",
+				"calculatedBy" : "FLATD"
 			}, {
-				"paramValue" : "FLATH",
-				"paramDescription" : "FLATH"
+				"calculatedBy" : "FLATH",
+				"calculatedBy" : "FLATH"
 			}
 			]
 		}

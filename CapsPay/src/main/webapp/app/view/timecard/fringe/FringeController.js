@@ -8,7 +8,6 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.timecard-fringe-viewctrl',
 	timecardHeaderId : null,
-	parentViewController : null,
 	modifiedRecords : [],
 	
 		
@@ -26,13 +25,15 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 				buttons : Ext.Msg.YESNO,
 				icon : Ext.Msg.QUESTION,
 				fn : function(btn){
-					if(btn == "Yes") {
+					if(btn == "yes") {
+						me.reconfigureFringeGrid(false);
 						me.getFringeList(1);
 					}
 				}
 
 			});
 		} else {
+			me.reconfigureFringeGrid(false);
 			me.getFringeList(1);
 		}
 	},
@@ -45,13 +46,15 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 				buttons : Ext.Msg.YESNO,
 				icon : Ext.Msg.QUESTION,
 				fn : function(btn){
-					if(btn == "Yes") {
+					if(btn == "yes") {
+						me.reconfigureFringeGrid(false);
 						me.getFringeList(0);
 					}
 				}
 
 			});
 		} else {
+			me.reconfigureFringeGrid(false);
 			me.getFringeList(0);
 		}
 	},
@@ -70,30 +73,60 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 	},
 	onFringeEditBtnClick : function(btn, pressed, eOpts) {
 		var me = this;
+		var noOfModifiedRecords = me.lookupReference('timecardFringeGrid').getStore().getModifiedRecords();
 		if(pressed) {
 			btn.setText("Save Edit");
 			me.reconfigureFringeGrid(true);
 		} else {
 			btn.setText("Edit");
-			if(me.modifiedRecords.length == 0) {
+			if(noOfModifiedRecords.length == 0) {
 				Helper.showMessage("Info", "No Fringes have been changed.", null, Ext.MessageBox.INFO);
 				return;
 			} else {
-				var noOfModifiedRecords = me.lookupReference('timecardFringeGrid').getStore().getModifiedRecords();
 				for(var i = 0 ; i < noOfModifiedRecords.length; i++) {
-					me.modifiedRecords.push(noOfModifiedRecords.getAt(i).getData());
+					noOfModifiedRecords[i].set('updateUser', Helper.getLoginUserId());
+					//noOfModifiedRecords[i].commit();
+					me.modifiedRecords.push(noOfModifiedRecords[i].getData());
 				}
-				me.saveFringeData();
-				me.reconfigureFringeGrid(false);
+				me.saveFringeData(me.modifiedRecords);
+				//me.reconfigureFringeGrid(false);
 			}
 		}
 	},
 	
-	saveFringeData : function() {
+	saveFringeData : function(modifiedRecords) {
+		//write code here to save the fringe data
 		var me = this;
-		me.modifiedRecords = [];
-		alert("saveFringeData");
-		// write code here to save the fringe data
+		Ext.Ajax.request({
+			url : 'fringeController/saveOrUpdateFringes',
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			jsonData : modifiedRecords,
+			success : function(response) {
+				try {
+					me.modifiedRecords = [];
+					me.lookupReference('timecardFringeGrid').getStore().removeAll();
+					me.getFringeList(1);
+					/*var records = Ext.decode(response.responseText);
+					if(records.length > 0) {
+						me.lookupReference('timecardFringeGrid').getStore().loadData(records);
+					}*/
+					
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	
 	reconfigureFringeGrid : function(isEdit) {
@@ -103,14 +136,14 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 		if(isEdit) {
 			fringeGrid.on("edit",function(editor , e) {
 				if(e.field == "fringeRate") {
-					var newValue = parseFloat(e.value).toFixed(6);
-					var oldValue = parseFloat(e.originalValue ).toFixed(6);
+					var newValue = me.getFloatValue(e.value).toFixed(6);
+					var oldValue = me.getFloatValue(e.originalValue ).toFixed(6);
 					if(newValue == oldValue) {
 						return ;
 					}
-					var totalAmount = (newValue*parseFloat(e.record('fringeQuantity')).toFixed(4));
-					e.record.set("fringeAmount", parseFloat(totalAmount).toFixed(2));
-					e.record.set("fringeRate", parseFloat(newValue));
+					var totalAmount = (newValue*me.getFloatValue(e.record.get('fringeQuantity')).toFixed(4));
+					e.record.set("fringeAmount", me.getFloatValue(totalAmount).toFixed(2));
+					e.record.set("fringeRate", me.getFloatValue(newValue));
 				} else if(e.field == "calculatedBy") {
 					var newValue = e.value;
 					var oldValue = e.originalValue;
@@ -119,23 +152,23 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 					}
 					e.record.set("calculatedBy", newValue);
 				} else if(e.field == "fringeQuantity") {
-					var newValue = parseFloat(e.value).toFixed(4);
-					var oldValue = parseFloat(e.originalValue ).toFixed(4);
+					var newValue = me.getFloatValue(e.value).toFixed(4);
+					var oldValue = me.getFloatValue(e.originalValue ).toFixed(4);
 					if(newValue == oldValue) {
 						return ; // no changes
 					}
-					var totalAmount = (newValue*parseFloat(e.record('fringeRate')).toFixed(2));
-					e.record.set("fringeAmount", parseFloat(totalAmount).toFixed(2));
-					e.record.set("fringeQuantity", parseFloat(newValue).toFixed(4));
+					var totalAmount = (newValue*me.getFloatValue(e.record.get('fringeRate')).toFixed(2));
+					e.record.set("fringeAmount", me.getFloatValue(totalAmount).toFixed(2));
+					e.record.set("fringeQuantity", me.getFloatValue(newValue).toFixed(4));
 				} else if(e.field == "fringeAmount") {
-					var newValue = parseFloat(e.value).toFixed(2);
-					var oldValue = parseFloat(e.originalValue ).toFixed(2);
+					var newValue = me.getFloatValue(e.value).toFixed(2);
+					var oldValue = me.getFloatValue(e.originalValue ).toFixed(2);
 					if(newValue == oldValue) {
 						return ; // no changes
 					}
-					var totalAmount = (newValue/parseFloat(e.record('fringeRate')).toFixed(2));
-					e.record.set("fringeQuantity", parseFloat(totalAmount).toFixed(2));
-					e.record.set("fringeAmount", parseFloat(newValue).toFixed(2));
+					var totalAmount = (newValue/me.getFloatValue(e.record.get('fringeRate')).toFixed(2));
+					e.record.set("fringeQuantity", me.getFloatValue(totalAmount).toFixed(2));
+					e.record.set("fringeAmount", me.getFloatValue(newValue).toFixed(2));
 				}
 			});
 			fringeColumns = [ {
@@ -160,6 +193,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 				align : 'right',
 				flex : 1,
 				minWidth : 100 ,
+				renderer : Ext.util.Format.numberRenderer('0.000000'),
 				editor : {
 					xtype : 'customnumberfield',
 					decimalPrecision : 6,
@@ -170,12 +204,13 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 				text : 'Calc By',
 				dataIndex : 'calculatedBy',
 				align : 'right',
+				//renderer : 'comboValueRenderer',
 				flex : 1,
 				minWidth : 100,
 				editor : {
 					xtype : 'combo',
-					valueField : 'paramValue',
-					displayField : 'paramDescription',
+					valueField : 'calculatedBy',
+					displayField : 'calculatedBy',
 					queryMode : 'local',
 					bind : {
 						store : '{calculatedByComboList}'
@@ -187,6 +222,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 				align : 'right',
 				flex : 1,
 				minWidth : 100,
+				renderer : Ext.util.Format.numberRenderer('0.0000'),
 				editor : {
 					xtype : 'customnumberfield',
 					decimalPrecision : 4,
@@ -199,6 +235,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 				align : 'right',
 				flex : 1,
 				minWidth : 150,
+				renderer : Ext.util.Format.numberRenderer('0.00'),
 				editor : {
 					xtype : 'customnumberfield',
 					decimalPrecision : 2,
@@ -227,10 +264,29 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 				text : 'Amount',
 				dataIndex : 'fringeAmount',
 				align : 'right',
+				renderer : Ext.util.Format.numberRenderer('0.00'),
 				flex : 1,
 				minWidth : 150
 			} ];
 		}
 		fringeGrid.reconfigure(null , fringeColumns);
+	},
+	getFloatValue : function(value) {
+		if(Ext.isEmpty(value)) {
+			return 0;
+		} else {
+			return parseFloat(value);
+		}
+		
+	},
+	comboValueRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
+		var editor = metaData.column.getEditor();
+		var comboStore = editor.getStore();
+		var selectedRecord = comboStore.findRecord(metaData.column.dataIndex, value);
+		if(selectedRecord != null) {
+			return selectedRecord.get(editor.displayField);
+		} else {
+			return "";
+		}
 	}
 });

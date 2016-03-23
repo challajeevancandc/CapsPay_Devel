@@ -31,6 +31,11 @@ Ext.define('CapsPay.view.timecard.fringe.Fringe', {
 						reference : 'timecardFringeGrid',
 						flex : 1,
 						scrollable : true,
+						selModel: 'cellmodel',
+					    plugins: {
+					        ptype: 'cellediting',
+					        clicksToEdit: 1
+					    },
 						columns : [ {
 							xtype : 'rownumberer',
 							width : 40,
@@ -89,7 +94,7 @@ Ext.define('CapsPay.view.timecard.fringe.Fringe', {
 										itemId : 'fringeEditBtnItemId',
 										reference : 'fringeEditBtn',
 										enableToggle : true,
-										hidden : ((sessionStorage.getItem("tc_editFringe") == "1") || (sessionStorage.getItem("tc_isMasterAdmin") == "1")) ? false : true,
+										//hidden : ((sessionStorage.getItem("tc_editFringe") == "1") || (sessionStorage.getItem("tc_isMasterAdmin") == "1")) ? false : true,
 										listeners : {
 												'toggle' : 'onFringeEditBtnClick'
 										}
