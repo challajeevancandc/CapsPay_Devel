@@ -166,6 +166,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 					}
 					
 					paycardDataDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());
+					deductionDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());
 					deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
 					
 					calculateDeductions(deductionDto, paycardDataDto);
@@ -467,7 +468,9 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				deductionDto.setAmountCalculatedOn(decimalValue);
 			}
 		}
-		
+		if (deductionDto.getAmountCalculatedOn() == null) {
+			deductionDto.setAmountCalculatedOn(decimalValue);
+		}
 		if (deductionDto.getCalculateBy().equalsIgnoreCase("F")) {
 			// Flat
 			if (deductionDto.getCalcOn().equalsIgnoreCase("F")) {
