@@ -157,4 +157,11 @@
 		WHERE  timecard_header_id = #{timecardHeaderId} 
 			   AND is_deleted = 0 
 	</select>
+	
+	<select id="updateTimecardHeaderTotalGross" parameterType="java.util.Map">
+	    UPDATE  CapsPay.tc_timecard_header
+	    SET     total_gross = total_gross + #{fringeTotal}
+	    WHERE   Timecard_Header_Id = #{timecardHeaderId}
+	            AND Update_Count = #{timecardHeaderUpdateCount};
+	</select>
 </mapper>

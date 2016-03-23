@@ -24,4 +24,6 @@ public interface FringeDao {
 	
 	public boolean updateTimecardHeaderNoPensionFlag(long timecardHeaderId, Integer noPension);
 	
+	public boolean updateTimecardHeaderTotalGross(long timecardHeaderId, Integer timecardHeaderUpdateCount, BigDecimal fringeDifference);
+	
 }

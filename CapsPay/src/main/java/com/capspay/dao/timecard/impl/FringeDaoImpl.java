@@ -110,6 +110,18 @@ public class FringeDaoImpl implements FringeDao {
 		return result;
 	}
 	
+	@Override
+	public boolean updateTimecardHeaderTotalGross(long timecardHeaderId, Integer timecardHeaderUpdateCount, BigDecimal fringeDifference) {
+		logger.info("FringeDaoImpl -> updateTimecardHeaderTotalGross");
+		boolean result = true;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("timecardHeaderUpdateCount", timecardHeaderUpdateCount);
+		params.put("fringeTotal", fringeDifference);
+		sessionTemplate.update("fringeSqlMap.updateTimecardHeaderTotalGross", params);
+		return result;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
