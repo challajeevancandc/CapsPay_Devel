@@ -134,7 +134,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 		reference : 'cmbCountry',
 		name : 'country',
 		listeners : {
-			change : 'onCountrySelect'
+			select : 'onCountrySelect'
 		}
 	}, {
 		xtype : 'displayfield',

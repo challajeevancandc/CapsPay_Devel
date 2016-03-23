@@ -104,6 +104,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var updateUser = Helper.getLoginUserId();
 		if (projectCmb.getValue()) {
+			me.lookupReference('projectLocationsGrid').getStore().removeAll();
 			var gridStore = me.lookupReference('projectLocationsGrid').getStore();
 			gridStore.getProxy().setExtraParams({
 				'projectId' : projectCmb.getValue(),
@@ -112,8 +113,20 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 			});
 			gridStore.load();
 		}
-		this.resetFormFields(this.lookupReference('projectLocationsForm'));
+		me.clearFormsField();
 	},
+	
+	onClearBtnClick : function(btn) {
+		var me = this;
+		me.clearFormsField();
+	},
+	
+	clearFormsField : function() {
+		var me = this;
+		me.resetFormFields(me.lookupReference('projectLocationsForm'));
+		me.getStore('stateComboList').filter('iso' , 'US');
+	},
+	
  // Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
