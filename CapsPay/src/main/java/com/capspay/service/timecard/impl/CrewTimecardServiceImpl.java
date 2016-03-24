@@ -1202,11 +1202,18 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		resetNullsForTcHeader(tch);
 		
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+		
+		// Read Batch Information
+		//crewTimeCardHtgDetails = htgCalculationDao.getBatchInformation(tch.getBatchId());
+		assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
+		
+		
+		if (tch.getIsSucces() == 0) {
+			return;
+		}
+		
 		// Read contract information. 
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("contractId", tch.getContractId());
-		params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
-		crewTimeCardHtgDetails = htgCalculationDao.getContractInformation(params);
 		
 		if (tch.getTimecardHeaderId() != null  && tch.getTimecardHeaderId() != 0) {
 			// Delete all error or warning message
@@ -1289,10 +1296,66 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		} else {
 			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails);
 		}
-			
+		
 		
 	}
 	
+	private void assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", tch.getProjectId());
+		params.put("clientId", tch.getClientId());
+		params.put("locationId", tch.getLocationId());
+		params.put("unionLocalId", tch.getUnionLocalId());
+		params.put("scheduleOccCode", tch.getOccupationCode());
+		params.put("contractType", tch.getContractType());
+		
+		// Get ContractIds
+		
+		List<Integer> contractIds = htgCalculationDao.getUniqueContractId(params);
+		
+		if (contractIds == null || contractIds.isEmpty()) {
+			// No Contract Found
+			tch.setIsSucces(0);
+			tch.setErrorMessage("No contract found");
+			return;
+		} else if (contractIds.size() > 1) {
+			//	More than one contract found; check for hire location
+			tch.setIsRequiredHireLocation(1);
+			if (tch.getHireLocationId() == 0) {
+				// Throw error message as hire location is required.
+				tch.setIsSucces(0);
+				tch.setErrorMessage("More than contract found. Hire Location is required");
+				return;
+			}
+			params.put("hireLocationId", tch.getHireLocationId());
+			contractIds = htgCalculationDao.getUniqueContractId(params);
+			
+			if (contractIds == null || contractIds.isEmpty()) {
+				// No Contract Found with hire location
+				tch.setIsSucces(0);
+				tch.setErrorMessage("More than contract found with hire location");
+				return;
+			} else if (contractIds.size() > 1) {
+				// More than one contract found for same hire location
+				tch.setIsSucces(0);
+				tch.setErrorMessage("More than contract found with hire location. Please contact CAPS");
+				return;
+			}
+		} 
+		
+		tch.setIsSucces(1);
+		
+		params.put("contractId", contractIds.get(0));
+		crewTimeCardHtgDetails = htgCalculationDao.getContractInformation(params);
+		tch.setContractId(contractIds.get(0));
+		tch.setScheduleId(crewTimeCardHtgDetails.getScheduleId());
+		tch.setContractUnionScheduleOccupationId(crewTimeCardHtgDetails.getScheduleOccupationId());
+		
+		
+		// Check for Day level occupations and validation
+		
+		
+	}
 	
 	private void resetDayNum(List<CrewTimecardDayDto> timecardDayList) throws ParseException {
 		String firstDay = timecardDayList.get(0).getGridDate();

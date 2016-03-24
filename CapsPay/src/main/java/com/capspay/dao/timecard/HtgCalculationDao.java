@@ -22,6 +22,8 @@ public interface HtgCalculationDao {
 	BigDecimal getPreviousTimecardGross(Map<String, Object> params);
 	
 	List<HtgPreviousTcDayDetails> getPreviousTimecardDetails(Map<String, Object> params);
+	
+	CrewTimeCardHtgDetails getBatchInformation(long batchId);
 
 	CrewTimeCardHtgDetails getContractInformation(Map<String, Object> params);
 	
@@ -42,4 +44,8 @@ public interface HtgCalculationDao {
 	HtgOtRule getOtRule(Map<String, Object> params);
 	
 	List<OtRuleMultiplierDetailDto> getOtRuleMultiplier(int otRuleDetailId);
+	
+	List<Integer> getUniqueContractId(Map<String, Object> params);
+
+	List<Integer> getUniqueContractIdByHireLocations(Map<String, Object> params);
 }

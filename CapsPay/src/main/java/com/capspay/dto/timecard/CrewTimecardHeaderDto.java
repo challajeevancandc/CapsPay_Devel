@@ -411,6 +411,10 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private String workState;
 	
+    private String errorMessage;
+    
+    private int isSucces;
+    
 	private List<CrewTimecardDayDto> timecardDayList;
 
 	public Long getTimecardHeaderId() {
@@ -1998,6 +2002,20 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.workState = workState;
 	}
 
-	
+	public String getErrorMessage() {
+		return errorMessage;
+	}
+
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
+	}
+
+	public int getIsSucces() {
+		return isSucces;
+	}
+
+	public void setIsSucces(int isSucces) {
+		this.isSucces = isSucces;
+	}
 	
 }

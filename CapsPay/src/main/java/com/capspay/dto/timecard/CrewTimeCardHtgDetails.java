@@ -5,11 +5,11 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgNpRule;
+import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgRvRule;
 
 public class CrewTimeCardHtgDetails implements Serializable {
@@ -35,6 +35,12 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isWeeklyOt; // Used for SAG
 	private int isOneIdleDayBreakWeek;
 	private int isPayProdFee;
+    private int isDisAllowPayHourly;
+    private int isDisAllowPayDaily;
+    private int isDisAllowPayWeekly;
+    private int isDisAllowPayHourlyGuarantee;
+    
+    private int scheduleOccupationId;
 
 	// For On call contracts
 	private int isOnCallIndicator;
@@ -115,6 +121,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private Map<String, HtgRvRule> rvRules = new HashMap<String, HtgRvRule>();
 	
 	private Map<String, HtgCodRule> codRules = new HashMap<String, HtgCodRule>();
+	private Map<String, HtgOtRule> otRules = new HashMap<String, HtgOtRule>();
 
 	public int getTimeRoundingPunchMinutes() {
 		return timeRoundingPunchMinutes;
@@ -642,5 +649,53 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setIsPayProdFee(int isPayProdFee) {
 		this.isPayProdFee = isPayProdFee;
+	}
+
+	public Map<String, HtgOtRule> getOtRules() {
+		return otRules;
+	}
+
+	public void setOtRules(Map<String, HtgOtRule> otRules) {
+		this.otRules = otRules;
+	}
+
+	public int getIsDisAllowPayHourly() {
+		return isDisAllowPayHourly;
+	}
+
+	public void setIsDisAllowPayHourly(int isDisAllowPayHourly) {
+		this.isDisAllowPayHourly = isDisAllowPayHourly;
+	}
+
+	public int getIsDisAllowPayDaily() {
+		return isDisAllowPayDaily;
+	}
+
+	public void setIsDisAllowPayDaily(int isDisAllowPayDaily) {
+		this.isDisAllowPayDaily = isDisAllowPayDaily;
+	}
+
+	public int getIsDisAllowPayWeekly() {
+		return isDisAllowPayWeekly;
+	}
+
+	public void setIsDisAllowPayWeekly(int isDisAllowPayWeekly) {
+		this.isDisAllowPayWeekly = isDisAllowPayWeekly;
+	}
+
+	public int getIsDisAllowPayHourlyGuarantee() {
+		return isDisAllowPayHourlyGuarantee;
+	}
+
+	public void setIsDisAllowPayHourlyGuarantee(int isDisAllowPayHourlyGuarantee) {
+		this.isDisAllowPayHourlyGuarantee = isDisAllowPayHourlyGuarantee;
+	}
+
+	public int getScheduleOccupationId() {
+		return scheduleOccupationId;
+	}
+
+	public void setScheduleOccupationId(int scheduleOccupationId) {
+		this.scheduleOccupationId = scheduleOccupationId;
 	}
 }

@@ -4045,7 +4045,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									return false;
 								}
 								if(me.lookupReference('unionLocalCombo').getRawValue().toUpperCase() != 'NONE') {
-									if(me.lookupReference('jobTitleCombo').getRawValue() != "" && me.lookupReference('jobTitleCombo').getSelectedRecord() == null) {
+									if(me.lookupReference('jobTitleCombo').getRawValue() != "" && me.lookupReference('jobTitleCombo').getSelectedRecord() != null) {
 										if(me.lookupReference('jobTitleCombo').getSelectedRecord()) {
 											var occupationCode = me.lookupReference('jobTitleCombo').getSelectedRecord().get('occupationCode');
 											if(occupationCode.length < 2) {
