@@ -212,7 +212,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							success : function(response) {
 								try {
 									var result = Ext.decode(response.responseText);
-									if (result.invoiceGroupStatus) {
+									if (result) {
 										var status = result.invoiceGroupStatus;
 										preInvoiceStore.set("invoiceGroupStatus", status);
 										preInvoiceStore.commit();
