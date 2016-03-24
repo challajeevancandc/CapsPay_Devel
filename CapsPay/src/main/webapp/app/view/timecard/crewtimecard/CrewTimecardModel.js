@@ -15,7 +15,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 	             'CapsPay.model.system.WorkZone',
 	             'CapsPay.model.system.WorkStatus',
 	             'CapsPay.model.client.ClientProdJobNumber',
-	             'CapsPay.model.system.HireLocation'
+	             'CapsPay.model.system.HireLocation',
+	             'CapsPay.model.timecard.TimecardProjectEmployeeOccupation'
 	             ],
 	alias : 'viewmodel.crewtimecard-viewmodel',
 	stores : {
@@ -81,6 +82,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionScheduleOccupationController/getOccupationComboListForTimecard',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		timecardProjectEmployeeOccupationComboList : {
+			model : 'CapsPay.model.timecard.TimecardProjectEmployeeOccupation',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'crewTimecardController/getProjectEmployeeOccupationComboListForTimecard',
 				reader : {
 					type : 'json',
 					rootProperty : ''

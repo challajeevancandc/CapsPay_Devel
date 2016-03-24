@@ -1227,6 +1227,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var me = this;
 						//enable fields and button
 						me.enableDisableFields(false);
+						
+						//load grid jobtile combo if client type is not commercial
+						if(Helper.getClientType() != "COMMERCIAL") {
+							var occupationStore = me.getStore('timecardProjectEmployeeOccupationComboList');
+							occupationStore.getProxy().setExtraParams({
+								'projectEmployeeId' : crewTimecardData.projectEmployeeId
+							});
+							occupationStore.load();
+						}
 						//load header detail
 						me.loadDependentCombo(crewTimecardData, request);
 						
@@ -1252,7 +1261,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										|| (record.get('timeOut') != '' && record.get('timeOut') != null && me.getFloatValue(record.get('timeOut')) > 0)
 										)
 								) {
-									if(crewTimecardData.occupationCode != null && crewTimecardData.occupationCode != "" && crewTimecardData.contractUnionScheduleOccupationId != record.get('contractUnionScheduleOccupationId')) {
+									if(crewTimecardData.occupationCode != null && crewTimecardData.occupationCode != "" && crewTimecardData.occupationCode != record.get('occupationCode')) {
 										if(me.lookupReference('jobTitleCombo') != null) {
 											record.set('jobTitle', record.get('jobTitle'));
 										} else {
@@ -1304,7 +1313,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 						//set job title if not found in  job title combo
 						var jobTitleStore = me.getStore('jobTitleComboList');
-						var jobTitleExists = jobTitleStore.findRecord('contractUnionScheduleOccupationId', crewTimecardData.contractUnionScheduleOccupationId);
+						var jobTitleExists = jobTitleStore.findRecord('occupationCode', crewTimecardData.occupationCode);
 						if(jobTitleExists == null) {
 							var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
 							if(jobTitleExists == null) {
@@ -2528,15 +2537,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 												jobTitleStore.load(function(records, operation, success) {
 													if(success) {
 														// this line is used to set the Job title if schedule occupation is does not match
-														var jobTitleExists = jobTitleStore.findRecord('contractUnionScheduleOccupationId', crewTimecardData.contractUnionScheduleOccupationId);
+														var jobTitleExists = jobTitleStore.findRecord('occupationCode', crewTimecardData.occupationCode);
 														if(jobTitleExists == null) {
 															var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
 															if(jobTitleExists != null) {
-																crewTimecardData.contractUnionScheduleOccupationId = jobTitleExists.get('contractUnionScheduleOccupationId');
+																crewTimecardData.occupationCode = jobTitleExists.get('occupationCode');
 															} else {
 																var jobTitleExists = jobTitleStore.findRecord('occupationCode', crewTimecardData.occupationCode);
 																if(jobTitleExists != null) {
-																	crewTimecardData.contractUnionScheduleOccupationId = jobTitleExists.get('contractUnionScheduleOccupationId');
+																	crewTimecardData.occupationCode = jobTitleExists.get('occupationCode');
 																}
 															}
 														}
@@ -2630,7 +2639,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							if(record.get('isAllowOtPremium') == 1) {
 								if(me.crewTimecardData != null && me.crewTimecardData.isUnlockCommOccPayRates != 0 
 										&& me.crewTimecardData.unionId == record.get('unionId')
-										&& me.crewTimecardData.occupationId == (me.lookupReference('jobTitleCombo').getSelectedRecord() != undefined ? me.lookupReference('jobTitleCombo').getSelectedRecord().get('contractUnionScheduleOccupationId') : '')
+										&& me.crewTimecardData.occupationId == (me.lookupReference('jobTitleCombo').getSelectedRecord() != undefined ? me.lookupReference('jobTitleCombo').getSelectedRecord().get('occupationCode') : '')
 										&& me.getFloatValue(me.crewTimecardData.negotiatedRate) > 0
 								) {
 									me.showOtPremReadOnly();
@@ -2732,7 +2741,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							if(me.lookupReference('unionLocalCombo').getSelectedRecord()) {
 								if(me.lookupReference('unionLocalCombo').getSelectedRecord().get('isAllowOtPremium') == 1) {
 									if(me.isUnlockCommOccPayRates != 0&& me.crewTimecardData.unionId == record.get('unionId')
-											&& me.crewTimecardData.occupationId == (me.lookupReference('jobTitleCombo').getSelectedRecord() != undefined ? me.lookupReference('jobTitleCombo').getSelectedRecord().get('contractUnionScheduleOccupationId') : '')
+											&& me.crewTimecardData.occupationId == (me.lookupReference('jobTitleCombo').getSelectedRecord() != undefined ? me.lookupReference('jobTitleCombo').getSelectedRecord().get('occupationCode') : '')
 											&& me.getFloatValue(me.crewTimecardData.negotiatedRate) > 0) {
 										me.showOtPremReadOnly();
 									} else {
@@ -3151,11 +3160,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							var unionRecord = me.lookupReference('unionLocalCombo').getSelectedRecord();
 							if(unionRecord != null) {
 								crewTimecardData.unionLocalId = unionRecord.get('unionLocalId');
-								crewTimecardData.contractId = unionRecord.get('contractId');
-								crewTimecardData.contractUnionId = unionRecord.get('contractUnionId');
-								crewTimecardData.scheduleId = unionRecord.get('scheduleId');
 								crewTimecardData.unionId = unionRecord.get('unionId');
-								
 							}
 						}
 						
@@ -3212,8 +3217,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								var workLocationRecord = workLocationList.findRecord('locationId', timecardDay.locationId);
 								if(workLocationRecord != null) {
 									timecardDay.workState =  workLocationRecord.get('locationState');
+									timecardDay.projectLocationId = workLocationRecord.get('projectLocationId');
 								} else {
 									timecardDay.workState = "";
+									timecardDay.projectLocationId = "";
 								}
 								
 								//timecardDay.clientProductionJobNumberId
@@ -3672,8 +3679,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							if(Helper.getClientType() == "COMMERCIAL" && me.crewTimecardData != null && me.crewTimecardData.isUnlockCommOccPayRates == 0) {
 								var dataIndex = context.column.dataIndex;
 								if(dataIndex == 'payRate' || dataIndex == 'scaleOTRate' || dataIndex == 'guaranteeHours') {
-									var jobTitle = context.get('contractUnionScheduleOccupationId');
-									var index = me.lookupReference('jobTitleCombo').getStore().findExact('contractUnionScheduleOccupationId', jobTitle);
+									var jobTitle = context.get('occupationCode');
+									var index = me.lookupReference('jobTitleCombo').getStore().findExact('occupationCode', jobTitle);
 									//if((jobTitle != null || me.crewTimecardData.contractUnionScheduleOccupationId == jobTitle) && (index < 0 || me.crewTimecardData.isOvertimeExempt != 0 || me.crewTimecardData.negotiationRate == 0) && )
 								}
 							}
@@ -4908,7 +4915,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					jobTitleRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
 						var me = this;
 						var jobTitleList = me.getStore('jobTitleComboList');
-						var jobTitleRecord = jobTitleList.findRecord('contractUnionScheduleOccupationId', value);
+						var jobTitleRecord = jobTitleList.findRecord('occupationCode', value);
 						if(jobTitleRecord != null) {
 							return jobTitleRecord.get('jobTitle');
 						} else {
