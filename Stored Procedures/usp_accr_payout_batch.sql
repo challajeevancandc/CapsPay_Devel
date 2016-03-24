@@ -14,7 +14,6 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       BEGIN Try
-
           IF @P_Batch_Id_New IS NULL
               OR @P_Project_Id IS NULL
             RETURN
@@ -287,8 +286,8 @@ AS
                        ot_premium_based_on,
                        hourly_ot_rate,
                        g_guarantee_hours,
-                       --g_is_waive_mp1,
-                       --g_is_waive_mp2,
+                       g_is_waive_mp1,
+                       g_is_waive_mp2,
                        g_is_apply_grace_period_1,
                        g_is_apply_grace_period_2,
                        g_is_apply_wrap_period,
@@ -379,12 +378,8 @@ AS
                        update_count,
                        updated_on,
                        updated_by,
-                       temp_id,
                        sick_or_vacation,
                        sick_or_vacation_hrs,
-                       contract_id,
-                       union_local_id,
-                       union_id,
                        --work_start_date,
                        --work_end_date,
                        ot_rule_id,
@@ -414,8 +409,8 @@ AS
                           0 AS ot_premium_based_on,
                           0 AS hourly_ot_rate,
                           0 AS g_guarantee_hours,
-                          --0 AS g_is_waive_mp1,
-                          --0 AS g_is_waive_mp2,
+                          0 AS g_is_waive_mp1,
+                          0 AS g_is_waive_mp2,
                           0 AS g_is_apply_grace_period_1,
                           0 AS g_is_apply_grace_period_2,
                           0 AS g_is_apply_wrap_period,
@@ -506,14 +501,8 @@ AS
                           0 AS update_count,
                           GETDATE() AS updated_on,
                           @P_User_Id AS updated_by,
-                          NULL AS temp_id,
                           0 AS sick_or_vacation,
                           0 AS sick_or_vacation_hrs,
-                          tcd.contract_id,
-                          tcd.union_local_id,
-                          tcd.union_id,
-                          --tcg.work_start_date,
-                          --tcg.work_end_date,
                           tcd.ot_rule_id,
                           tcd.meal_penalty_id,
                           tcd.hg_consec_day_rule_id,
@@ -524,7 +513,7 @@ AS
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
           INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
           INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON occ.schedule_occupation_id = sched_occ.schedule_occupation_id
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.Temp_Id
+          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.temp_id
                                                          AND tcd.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                   AND tch_tk.is_deleted = 0
@@ -745,28 +734,25 @@ AS
             tchn_tk.tk3_val,
             tchn_tk.tk4_val,
             tchn_tk.tk5_val,
-            tcdn.schedule_occupation_id; 
+            tcdn.schedule_occupation_id;
 
           --Update tc records with gross amount
-
-		WITH tc_gross(timecard_header_id,gross_amount)
-		AS
-		(SELECT     tcg.timecard_header_id,
-                             SUM(tcg.g_gross) AS g_gross
-                  FROM       Capspay.Tc_Timecard_Header tch
-                  INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                            AND tcd.is_deleted = 0
-                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
-                                                              AND tcg.is_deleted = 0
-                  WHERE      tch.batch_id = @P_Batch_Id_New
-                             AND tch.is_deleted = 0
-                  GROUP      BY
-                   tcg.timecard_header_id)
-          
-		UPDATE Capspay.Tc_Timecard_Header
+          WITH Tc_gross(timecard_header_id, gross_amount)
+               AS (SELECT     tcg.timecard_header_id,
+                              SUM(tcg.g_gross) AS g_gross
+                   FROM       Capspay.Tc_Timecard_Header tch
+                   INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                             AND tcd.is_deleted = 0
+                   INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+                                                               AND tcg.is_deleted = 0
+                   WHERE      tch.batch_id = @P_Batch_Id_New
+                              AND tch.is_deleted = 0
+                   GROUP      BY
+                    tcg.timecard_header_id)
+          UPDATE Capspay.Tc_Timecard_Header
           SET    total_gross = gross_amount
           FROM   Capspay.Tc_Timecard_Header tch
-		JOIN tc_gross ON tc_gross.timecard_header_id = tch.timecard_header_id
+                 JOIN Tc_gross ON Tc_gross.timecard_header_id = tch.timecard_header_id
 
           --
           -- Now remap the tracking keys according to the client fringe mapping rules
@@ -781,7 +767,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk1_val
                        WHEN frm.map_type = 'Mask' THEN
-                         CapsPay.fn_mask_tk(COALESCE(tcg.tk1_val, ''), frm.tk1_val)
+                         Capspay.fn_mask_tk(COALESCE(tcg.tk1_val, ''), frm.tk1_val)
                        ELSE
                          COALESCE(tcg.tk1_val, '')
                      END AS tk1_val,
@@ -791,7 +777,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk2_val
                        WHEN frm.map_type = 'Mask' THEN
-                         CapsPay.fn_mask_tk(COALESCE(tcg.tk2_val, ''), frm.tk2_val)
+                         Capspay.fn_mask_tk(COALESCE(tcg.tk2_val, ''), frm.tk2_val)
                        ELSE
                          COALESCE(tcg.tk2_val, '')
                      END AS tk2_val,
@@ -801,7 +787,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk3_val
                        WHEN frm.map_type = 'Mask' THEN
-                         CapsPay.fn_mask_tk(COALESCE(tcg.tk3_val, ''), frm.tk3_val)
+                         Capspay.fn_mask_tk(COALESCE(tcg.tk3_val, ''), frm.tk3_val)
                        ELSE
                          COALESCE(tcg.tk3_val, '')
                      END AS tk3_val,
@@ -811,7 +797,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk4_val
                        WHEN frm.map_type = 'Mask' THEN
-                         CapsPay.fn_mask_tk(COALESCE(tcg.tk4_val, ''), frm.tk4_val)
+                         Capspay.fn_mask_tk(COALESCE(tcg.tk4_val, ''), frm.tk4_val)
                        ELSE
                          COALESCE(tcg.tk4_val, '')
                      END AS tk4_val,
@@ -821,7 +807,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk5_val
                        WHEN frm.map_type = 'Mask' THEN
-                         CapsPay.fn_mask_tk(COALESCE(tcg.tk5_val, ''), frm.tk5_val)
+                         Capspay.fn_mask_tk(COALESCE(tcg.tk5_val, ''), frm.tk5_val)
                        ELSE
                          COALESCE(tcg.tk5_val, '')
                      END AS tk5_val,
@@ -831,7 +817,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk6_val
                        WHEN frm.map_type = 'Mask' THEN
-                         CapsPay.fn_mask_tk(COALESCE(tcg.tk6_val, ''), frm.tk6_val)
+                         Capspay.fn_mask_tk(COALESCE(tcg.tk6_val, ''), frm.tk6_val)
                        ELSE
                          COALESCE(tcg.tk6_val, '')
                      END AS tk6_val,
@@ -841,7 +827,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk7_val
                        WHEN frm.map_type = 'Mask' THEN
-                         CapsPay.fn_mask_tk(COALESCE(tcg.tk7_val, ''), frm.tk7_val)
+                         Capspay.fn_mask_tk(COALESCE(tcg.tk7_val, ''), frm.tk7_val)
                        ELSE
                          COALESCE(tcg.tk7_val, '')
                      END AS tk7_val,
@@ -851,7 +837,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk8_val
                        WHEN frm.map_type = 'Mask' THEN
-                         CapsPay.fn_mask_tk(COALESCE(tcg.tk8_val, ''), frm.tk8_val)
+                         Capspay.fn_mask_tk(COALESCE(tcg.tk8_val, ''), frm.tk8_val)
                        ELSE
                          COALESCE(tcg.tk8_val, '')
                      END AS tk8_val,
@@ -861,7 +847,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk9_val
                        WHEN frm.map_type = 'Mask' THEN
-                         CapsPay.fn_mask_tk(COALESCE(tcg.tk9_val, ''), frm.tk9_val)
+                         Capspay.fn_mask_tk(COALESCE(tcg.tk9_val, ''), frm.tk9_val)
                        ELSE
                          COALESCE(tcg.tk9_val, '')
                      END AS tk9_val,
@@ -871,7 +857,7 @@ AS
                        WHEN frm.map_type = 'Set' THEN
                          frm.tk10_val
                        WHEN frm.map_type = 'Mask' THEN
-                         CapsPay.fn_mask_tk(COALESCE(tcg.tk10_val, ''), frm.tk10_val)
+                         Capspay.fn_mask_tk(COALESCE(tcg.tk10_val, ''), frm.tk10_val)
                        ELSE
                          COALESCE(tcg.tk10_val, '')
                      END AS tk10_val
@@ -1277,8 +1263,9 @@ AS
                   LEFT OUTER JOIN Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = cl.client_type_id
                                                                     AND cl_type.is_deleted = 0
                   INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcd.timecard_day_id = tcg.timecard_day_id
+                                                                   AND tch.timecard_header_id = tcg.timecard_header_id
                                                                    AND tcg.is_deleted = 0
-                  INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
+                  INNER JOIN      Capspay.Em_Project_Employee proj_emp ON isnull(tcg.project_employee_id, tch.project_employee_id) = proj_emp.project_employee_id
                   INNER JOIN      Capspay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
                   INNER JOIN      Capspay.Hg_Schedule sched ON proj_emp.schedule_id = sched.schedule_id
                                                                AND 0 = sched.is_deleted
@@ -1374,7 +1361,7 @@ AS
                                                                           AND tch_tk.is_deleted = 0
                   WHERE           tch.batch_id = @P_Batch_Id_New
                                   AND tch.is_deleted = 0
-                                  AND ISNULL(tcha.is_negative_adjustment,0) = 0
+                                  AND isnull(tcha.is_negative_adjustment, 0) = 0
                   GROUP           BY
                     pb.batch_id,
                     tch.timecard_header_id,
@@ -1786,7 +1773,7 @@ AS
                                                                AND un.is_deleted = 0
                   WHERE           pb.batch_id = @P_Batch_Id_New
                                   AND e.is_deleted = 0
-                                  AND ISNULL(tcha.is_negative_adjustment,0) = 0
+                                  AND isnull(tcha.is_negative_adjustment, 0) = 0
                   ---- AND (@idtimecard = 0 OR pc.idTimecard_header = @idtimecard)
                   GROUP           BY
                     pb.batch_id,
@@ -1998,11 +1985,10 @@ AS
           --rev_mask_corp
           FROM   #tmp_batch_pcg_inserts
 
-
-		--Clear the temp id for further reuse
-		UPDATE CapsPay.Tc_Timecard_Header
-		SET Temp_Id=NULL
-		WHERE Batch_Id=@P_Batch_Id_New
+          --Clear the temp id for further reuse
+          UPDATE Capspay.Tc_Timecard_Header
+          SET    temp_id = NULL
+          WHERE  batch_id = @P_Batch_Id_New
 
           IF OBJECT_ID('tempdb..#tmp_batch_pcg_inserts') IS NOT NULL
             DROP TABLE #tmp_batch_pcg_inserts
