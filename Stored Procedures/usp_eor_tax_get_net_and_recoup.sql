@@ -21,7 +21,7 @@ AS
                       psps.net_amount AS netAmount,
                       COALESCE(recDed.amount, 0) AS recoupAmount,
                       COALESCE(recDed.ideor_employee_deduction, 0) AS idEorEmployeeDeduction,
-                      COALESCE(recDed.idtimecard_deduction, 0) AS idTimecardDeduction,
+                      COALESCE(recDed.timecard_deduction_id, 0) AS idTimecardDeduction,
                       COALESCE(td1.timecard_header_id, tch1.timecard_header_id, 0) AS idtimecardHeader,
                       tch1.isadjustmentbatch
       FROM            Capspay.Ps_Pay_Sheet psps
@@ -32,7 +32,7 @@ AS
                                                      AND ig.is_deleted = 0
                                                      AND psps.pay_sheet_id = @P_Pay_Sheet_Id
       LEFT OUTER JOIN(SELECT          ps.pay_sheet_id,
-                                      tch.timecard_header_id AS idtimecard_header,
+                                      tch.timecard_header_id AS timecard_header_id,
                                       iif(ba.batch_type = 'Adjustment', 1, 0) AS isAdjustmentBatch
                       FROM            Capspay.Ps_Pay_Sheet ps
                       INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
@@ -52,7 +52,7 @@ AS
       LEFT OUTER JOIN(SELECT     ps.pay_sheet_id,
                                  SUM(ed.cap_lifetime_amt) AS amount,
                                  ed.eor_employee_deduction_id AS ideor_employee_deduction,
-                                 td.timecard_deduction_id AS idtimecard_deduction
+                                 td.timecard_deduction_id AS timecard_deduction_id
                       FROM       Capspay.Ps_Pay_Sheet ps
                       INNER JOIN Capspay.Eo_Eor_Employee_Deduction ed ON ps.eor_employee_id = ed.eor_employee_id
                                                                          AND ps.pay_sheet_id = @P_Pay_Sheet_Id
@@ -76,7 +76,7 @@ AS
                        ps.pay_sheet_id,
                        ed.eor_employee_deduction_id,
                        td.timecard_deduction_id) recDed ON psps.pay_sheet_id = recDed.pay_sheet_id
-      LEFT OUTER JOIN Tc_Timecard_Deduction td1 ON recDed.idtimecard_deduction = td1.idtimecard_deduction
+      LEFT OUTER JOIN Tc_Timecard_Deduction td1 ON recDed.timecard_deduction_id = td1.timecard_deduction_id
       WHERE           psps.is_deleted = 0
                       AND psps.invoice_group_id = @P_Invoice_Group_Id
   END
