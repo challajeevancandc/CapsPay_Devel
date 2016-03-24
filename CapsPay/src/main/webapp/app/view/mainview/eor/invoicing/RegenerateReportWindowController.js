@@ -29,15 +29,21 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		var paramsObject = {
 	   		reportGroupId : currentForm.reportGroupId,
 	   		invoiceGroupId : selectedRecord.getSelection()[0].get('invoiceGroupId'),
+	   		invoiceGroupStatus : selectedRecord.getSelection()[0].get('invoiceGroupStatus'),
 	   		projectId : selectedRecord.getSelection()[0].get('projectId'),
 	   		isCheckReissue : selectedRecord.getSelection()[0].get('isCheckReissue'),
 	   		userId : Helper.getLoginUserId()
 		};
 		
+		var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().selectionStartIdx;
+		var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex); 
+		me.parentViewController.getStore('invoiceList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
+		me.parentViewController.getStore('invoiceList').getAt(selectionIndex).commit();
+		
 		me.getView().destroy();
 		
 		// write Ajay request 
-		me.sendAjaxRequest('submitReportController/generateReports', paramsObject);
+		me.sendAjaxRequest('submitReportController/generateReports', paramsObject, invoiceStore);
 		
 		var selectedId = "";
 		for (var i=0;i<selectedRecord.getSelection().length; i++) {
@@ -56,7 +62,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		});
 		
 	},
-	sendAjaxRequest : function(serviceUrl, paramsObject){
+	sendAjaxRequest : function(serviceUrl, paramsObject, invoiceStore) {
 		Ext.Ajax.setTimeout(120000);
 		Ext.Ajax.request({
 			url : serviceUrl,
@@ -66,9 +72,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 			//jsonData : formValues,
 			success : function(response) {
 				try {
-					var result = response.responseText;
+					var result = Ext.decode(response.responseText);
 					if (result) {
-						
+						var status = result.invoiceGroupStatus;
+						invoiceStore.set("invoiceGroupStatus", status);
+						invoiceStore.commit();
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation

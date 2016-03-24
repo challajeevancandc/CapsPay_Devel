@@ -1060,7 +1060,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			preInvoiceAudit.setErrorMessage("ERROR: Invoice group " + invoiceGroupId + " is " + invoiceGroupStatus + " and cannot be re-run.");
 			preInvoiceAudit.setInvoiceGroupStatus(invoiceGroupStatus);
 		} else {
-//			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Running.name());
+			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Running.name());
 			if (projectId != null) {
 				if(preInvoiceAudit.getReportGroupId() == null) {
 				reportGroupId = invoiceDao.getReportGroupByProjectId(projectId);
