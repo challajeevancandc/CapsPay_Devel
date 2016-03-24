@@ -10,7 +10,13 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 	timecardHeaderId : null,
 	modifiedRecords : [],
 	
-		
+	onFringeViewRender : function() {
+		var me = this;
+		if(Permission.isUserPermitable("EditFringe") || Permission.getIsMasterAdmin()) {
+			me.lookupReference('fringeEditBtn').show();
+		}
+	},
+	
 	onFringeCloseBtnClick : function(btn) {
 		// Destroy fringe view
 		var me = this;
