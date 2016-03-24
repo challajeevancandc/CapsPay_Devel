@@ -10,9 +10,9 @@ public class HtgOtRule implements Serializable {
 
 	private static final long serialVersionUID = 691692447241223476L;
 
-	private Integer otRuleId;
-	private Integer otRuleHeaderId;
-	private Integer otRuleDetailId;
+	private int otRuleId;
+	private int otRuleHeaderId;
+	private int otRuleDetailId;
 	private Integer otRuleLongDayId;
 
 	// Rule Data
@@ -20,60 +20,61 @@ public class HtgOtRule implements Serializable {
 
 	// Header Data
 	private String ruleCalcMethod;
-	private BigDecimal weelOtAfter;
+	private BigDecimal weekOtAfter;
 	private String weekTotalCalcMethod;
 	private String workTotalDaysToCount;
-	private Integer isOtOnElapsed;
-	private Integer isGoldOnElapsed;
-	private Integer isIncludeTravelInWorkTotal;
+	private int isOtOnElapsed;
+	private int isGoldOnElapsed;
+	private int isIncludeTravelInWorkTotal;
 	private BigDecimal dailyUnPaidTravel;
 
 	// Rule Detail
 	private String dayCode;
 	private BigDecimal goldTimeAfterHours;
-	private Integer isGoldTimeRound1stHour;
-	private Integer isApplyOtCeiling;
+	private int isGoldTimeRound1stHour;
+	private int isApplyOtCeiling;
 
 	private BigDecimal travelMinMultiplier;
 	private BigDecimal travelMaxMultiplier;
-	private Integer isTravelInMinCall;
+	private int isTravelInMinCall;
 	private BigDecimal shortWeekProrationPercent;
 	private BigDecimal premiumDay;
-	private Integer isTravelCountsToGold;
+	private int isTravelCountsToGold;
+	private int isMultiGoldTimeRule;
 
 	List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList;
 	
 	private int currentIndicator = 0;
 
-	public Integer getOtRuleId() {
+	public int getOtRuleId() {
 		return otRuleId;
 	}
 
-	public void setOtRuleId(Integer otRuleId) {
+	public void setOtRuleId(int otRuleId) {
 		this.otRuleId = otRuleId;
 	}
 
-	public Integer getOtRuleHeaderId() {
+	public int getOtRuleHeaderId() {
 		return otRuleHeaderId;
 	}
 
-	public void setOtRuleHeaderId(Integer otRuleHeaderId) {
+	public void setOtRuleHeaderId(int otRuleHeaderId) {
 		this.otRuleHeaderId = otRuleHeaderId;
 	}
 
-	public Integer getOtRuleDetailId() {
+	public int getOtRuleDetailId() {
 		return otRuleDetailId;
 	}
 
-	public void setOtRuleDetailId(Integer otRuleDetailId) {
+	public void setOtRuleDetailId(int otRuleDetailId) {
 		this.otRuleDetailId = otRuleDetailId;
 	}
 
-	public Integer getOtRuleLongDayId() {
+	public int getOtRuleLongDayId() {
 		return otRuleLongDayId;
 	}
 
-	public void setOtRuleLongDayId(Integer otRuleLongDayId) {
+	public void setOtRuleLongDayId(int otRuleLongDayId) {
 		this.otRuleLongDayId = otRuleLongDayId;
 	}
 
@@ -93,12 +94,12 @@ public class HtgOtRule implements Serializable {
 		this.ruleCalcMethod = ruleCalcMethod;
 	}
 
-	public BigDecimal getWeelOtAfter() {
-		return weelOtAfter;
+	public BigDecimal getWeekOtAfter() {
+		return weekOtAfter;
 	}
 
-	public void setWeelOtAfter(BigDecimal weelOtAfter) {
-		this.weelOtAfter = weelOtAfter;
+	public void setWeekOtAfter(BigDecimal weekOtAfter) {
+		this.weekOtAfter = weekOtAfter;
 	}
 
 	public String getWeekTotalCalcMethod() {
@@ -117,27 +118,27 @@ public class HtgOtRule implements Serializable {
 		this.workTotalDaysToCount = workTotalDaysToCount;
 	}
 
-	public Integer getIsOtOnElapsed() {
+	public int getIsOtOnElapsed() {
 		return isOtOnElapsed;
 	}
 
-	public void setIsOtOnElapsed(Integer isOtOnElapsed) {
+	public void setIsOtOnElapsed(int isOtOnElapsed) {
 		this.isOtOnElapsed = isOtOnElapsed;
 	}
 
-	public Integer getIsGoldOnElapsed() {
+	public int getIsGoldOnElapsed() {
 		return isGoldOnElapsed;
 	}
 
-	public void setIsGoldOnElapsed(Integer isGoldOnElapsed) {
+	public void setIsGoldOnElapsed(int isGoldOnElapsed) {
 		this.isGoldOnElapsed = isGoldOnElapsed;
 	}
 
-	public Integer getIsIncludeTravelInWorkTotal() {
+	public int getIsIncludeTravelInWorkTotal() {
 		return isIncludeTravelInWorkTotal;
 	}
 
-	public void setIsIncludeTravelInWorkTotal(Integer isIncludeTravelInWorkTotal) {
+	public void setIsIncludeTravelInWorkTotal(int isIncludeTravelInWorkTotal) {
 		this.isIncludeTravelInWorkTotal = isIncludeTravelInWorkTotal;
 	}
 
@@ -165,19 +166,19 @@ public class HtgOtRule implements Serializable {
 		this.goldTimeAfterHours = goldTimeAfterHours;
 	}
 
-	public Integer getIsGoldTimeRound1stHour() {
+	public int getIsGoldTimeRound1stHour() {
 		return isGoldTimeRound1stHour;
 	}
 
-	public void setIsGoldTimeRound1stHour(Integer isGoldTimeRound1stHour) {
+	public void setIsGoldTimeRound1stHour(int isGoldTimeRound1stHour) {
 		this.isGoldTimeRound1stHour = isGoldTimeRound1stHour;
 	}
 
-	public Integer getIsApplyOtCeiling() {
+	public int getIsApplyOtCeiling() {
 		return isApplyOtCeiling;
 	}
 
-	public void setIsApplyOtCeiling(Integer isApplyOtCeiling) {
+	public void setIsApplyOtCeiling(int isApplyOtCeiling) {
 		this.isApplyOtCeiling = isApplyOtCeiling;
 	}
 
@@ -197,11 +198,11 @@ public class HtgOtRule implements Serializable {
 		this.travelMaxMultiplier = travelMaxMultiplier;
 	}
 
-	public Integer getIsTravelInMinCall() {
+	public int getIsTravelInMinCall() {
 		return isTravelInMinCall;
 	}
 
-	public void setIsTravelInMinCall(Integer isTravelInMinCall) {
+	public void setIsTravelInMinCall(int isTravelInMinCall) {
 		this.isTravelInMinCall = isTravelInMinCall;
 	}
 
@@ -222,11 +223,11 @@ public class HtgOtRule implements Serializable {
 		this.premiumDay = premiumDay;
 	}
 
-	public Integer getIsTravelCountsToGold() {
+	public int getIsTravelCountsToGold() {
 		return isTravelCountsToGold;
 	}
 
-	public void setIsTravelCountsToGold(Integer isTravelCountsToGold) {
+	public void setIsTravelCountsToGold(int isTravelCountsToGold) {
 		this.isTravelCountsToGold = isTravelCountsToGold;
 	}
 
@@ -245,6 +246,14 @@ public class HtgOtRule implements Serializable {
 
 	public void setCurrentIndicator(int currentIndicator) {
 		this.currentIndicator = currentIndicator;
+	}
+
+	public int getIsMultiGoldTimeRule() {
+		return isMultiGoldTimeRule;
+	}
+
+	public void setIsMultiGoldTimeRule(int isMultiGoldTimeRule) {
+		this.isMultiGoldTimeRule = isMultiGoldTimeRule;
 	}
 
 }

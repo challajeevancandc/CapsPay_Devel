@@ -11,7 +11,9 @@ import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
 import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgNpRuleDetail;
+import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
+import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
 public interface HtgCalculationDao {
@@ -34,4 +36,10 @@ public interface HtgCalculationDao {
 	HtgCodRule getCodRule(Map<String, Object> params);
 
 	List<HtgNpRuleDetail> getNpRuleDetails(int nightPremiumId);
+	
+	Integer verifyProdFee(Map<String, Object> params);
+	
+	HtgOtRule getOtRule(Map<String, Object> params);
+	
+	List<OtRuleMultiplierDetailDto> getOtRuleMultiplier(int otRuleDetailId);
 }

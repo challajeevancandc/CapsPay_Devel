@@ -34,6 +34,7 @@ import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
+import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -239,12 +240,23 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// htgDetails.getRvRules().put(crewTimecardDayDto.getGridDate(), loadRvRuleDetails(tch, htgDetails, crewTimecardDayDto));
 				
 				// Load COD Rule
+				htgDetails.getCodRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, tcd, true, i));
 				
-				loadCodRuleDetails(tch, htgDetails, tcd, true, i);
+				// TODO: Line #7052 - Add logic of pay additional day
+				
+				// Check for Pay PROD Fee
+				if (htgDetails.getIsPayProdFee() == 1) {
+					checkForProdFee(tch, htgDetails, tcd);
+				} else {
+					tcd.setIsPayProdFee(0);
+				}
 				
 			}
 			
+			
 		}
+		
+		// Load OT Multiplier
 				
 		// Iterate each day and apply HTG Rule
 		// Get information about previous time card for weekly OT & CD Rule
@@ -267,6 +279,153 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Check for rest violation rule
 		
 		
+	}
+	
+	private HtgOtRule loadOtRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
+		
+		HtgOtRule otRule = new HtgOtRule();
+		String dayType = "";
+		String detailDayType = "" + tcd.getGridConsecutiveDay();
+		dayType = tcd.getWorkStatus().toUpperCase();
+		if (!("WORK".equals(dayType) || "IDLE".equals(dayType))) {
+			if ("HOL".equals(dayType) || "HOLNOPAY".equals(dayType) || "HOLPAY".equals(dayType)) {
+				dayType = "HOL";
+			}
+			
+			if (tcd.getTimeIn().compareTo(ZERO) == 0 && tcd.getTimeOut().compareTo(ZERO) == 0) {
+				if (tcd.getIsHoliday() == 1) {
+					dayType = "HOL";
+				} else {
+					dayType = "DOWN";
+				}
+				
+			}
+		}
+		
+		String dayOfWeek = "";
+		
+		if (tcd.getIsHoliday() == 1) {
+			dayOfWeek = "H";
+			detailDayType = "H";
+		} else {
+			Calendar cal = Calendar.getInstance();
+			try {
+				cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
+			} catch (ParseException e) {
+				e.printStackTrace();
+			}
+			dayOfWeek = "" + cal.get(Calendar.DAY_OF_WEEK);
+		}
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		
+		params.put("dayType", dayType);
+		params.put("detailDayType", detailDayType);
+		params.put("dayNumber", tcd.getGridConsecutiveDay());
+		params.put("dayOfWeek", dayOfWeek);
+		params.put("contractId", tch.getContractId());
+		params.put("unionId", tch.getUnionId());
+		params.put("unionContractId", tch.getContractUnionId());
+		params.put("scheduleId", tch.getScheduleId());
+		
+		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
+		} else {
+			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
+		}
+		
+		// params.put("unionJurisdictionId", crewTimecardDto.getHireLocationId());
+		// params.put("contractType", crewTimecardDto.getContractType());
+		params.put("projectCategoryId", 0);
+		params.put("projectSpecialRuleId", 0);
+		params.put("workZone", tcd.getWorkZone());
+		
+		params.put("numberOfDaysWorked", htgDetails.getNumberOfDaysWorked());
+		
+		
+		if (tcd.getIsProduction() == 1) {
+			params.put("prod", "ON");
+		} else {
+			params.put("prod", "OFF");
+		}
+		
+		params.put("budgetId", 0);
+		params.put("effectiveDate", tcd.getGridDate());
+		params.put("holidayName", tcd.getHolidayName());
+		params.put("workStatusDesc", tcd.getWorkStatusDescription());
+		
+		if (StringUtils.isNotBlank(tcd.getWorkState())) {
+			params.put("workState", tcd.getWorkState());
+		} else {
+			params.put("workState", tch.getWorkState());
+		}
+		
+		otRule = htgCalculationDao.getOtRule(params);
+		
+		if (otRule != null) {
+			otRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplier(otRule.getOtRuleDetailId()));
+		} else {
+			// Throw Error message
+		}
+		return null;
+	}
+	
+	private void checkForProdFee(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
+		String dayOfWeek = "";
+		
+		if (tcd.getIsHoliday() == 1) {
+			dayOfWeek = "H";
+		} else {
+			Calendar cal = Calendar.getInstance();
+			try {
+				cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
+			} catch (ParseException e) {
+				e.printStackTrace();
+			}
+			int intDOW = cal.get(Calendar.DAY_OF_WEEK);
+			if (intDOW == 1 || intDOW == 7) {
+				dayOfWeek = "" + intDOW;
+			}
+		}
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		
+		params.put("dayNumber", tcd.getGridConsecutiveDay());
+		params.put("dayOfWeek", dayOfWeek);
+		params.put("contractId", tch.getContractId());
+		params.put("unionId", tch.getUnionId());
+		params.put("unionContractId", tch.getContractUnionId());
+		params.put("scheduleId", tch.getScheduleId());
+		
+		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
+		} else {
+			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
+		}
+		
+		// params.put("unionJurisdictionId", crewTimecardDto.getHireLocationId());
+		// params.put("contractType", crewTimecardDto.getContractType());
+		params.put("projectCategoryId", 0);
+		params.put("projectSpecialRuleId", 0);
+		params.put("workZone", tcd.getWorkZone());
+		
+		params.put("workStatusDesc", tcd.getWorkStatusDescription());
+		params.put("workStatus", tcd.getWorkStatus());
+		
+		if (tcd.getIsProduction() == 1) {
+			params.put("prod", "ON");
+		} else {
+			params.put("prod", "OFF");
+		}
+		params.put("budgetId", 0);
+		
+		Integer isPayProdFee = htgCalculationDao.verifyProdFee(params);
+		
+		if (isPayProdFee != null) {
+			tcd.setIsPayProdFee(isPayProdFee);
+		} else {
+			tcd.setIsPayProdFee(0);
+		}
 	}
 	
 	private HtgCodRule loadCodRuleDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, boolean isCurrentDay, int currentIndex) {
@@ -302,7 +461,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		
-		params.put("dayNumber", tcd.getGridDayNumber());
+		params.put("dayNumber", tcd.getGridConsecutiveDay());
 		params.put("dayOfWeek", dayOfWeek);
 		params.put("contractId", tch.getContractId());
 		params.put("unionId", tch.getUnionId());
@@ -504,7 +663,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 		
-		String dayNumber = getDayNumberForMinCall(tch, htgDetails, tcd.getGridDayNumber());
+		String dayNumber = getDayNumberForMinCall(tch, htgDetails, tcd.getGridConsecutiveDay());
 		String dayOfWeek = "";
 		
 		if (tcd.getIsHoliday() == 1) {

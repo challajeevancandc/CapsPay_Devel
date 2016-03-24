@@ -16,7 +16,9 @@ import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
 import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgNpRuleDetail;
+import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
+import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
 @Repository
@@ -73,6 +75,21 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	@Override
 	public HtgCodRule getCodRule(Map<String, Object> params) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getCodRule", params);
+	}
+
+	@Override
+	public Integer verifyProdFee(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.verifyProdFee", params);
+	}
+
+	@Override
+	public HtgOtRule getOtRule(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getOtRule", params);
+	}
+
+	@Override
+	public List<OtRuleMultiplierDetailDto> getOtRuleMultiplier(int otRuleDetailId) {
+		return sessionTemplate.selectList("htgCalculationSqlMap.getOtRuleMultiplier", otRuleDetailId);
 	}
 
 }

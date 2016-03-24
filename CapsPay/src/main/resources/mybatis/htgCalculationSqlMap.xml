@@ -217,7 +217,8 @@
 		    hs.Is_On_Call_Pay_Gold_Ot_Only AS isOnCallPayGoldOtOnly,
 		    hs.Is_Pay_At_Scale_Rate AS isPayAtScaleRate,
 		    huc.Union_Contract_Id as unionContractId,
-		    hs.Schedule_Id as scheduleId    
+		    hs.Schedule_Id as scheduleId,
+		    hs.is_pay_prod_fee as isPayProdFee  
 		FROM capspay.Hg_Contract hc 
 		INNER JOIN CapsPay.Hg_Union_Contract huc ON huc.Contract_Id = hc.Contract_Id
 		INNER JOIN CapsPay.Hg_Schedule hs ON hs.Union_Contract_Id = huc.Union_Contract_Id
@@ -478,13 +479,12 @@
 		    AND (coda.schedule_occupation_id = #{scheduleOccupationId} OR coda.schedule_occupation_id IS NULL)
 		    AND coda.work_zone IN (#{workZone}, '')
 		    AND coda.is_prod IN (#{prod}, '') 
-		    AND coda.day_type IN (#{dayType}, '')
 		    AND (coda.day_number IN (#{dayNumber}, '')  
-				  OR (coda.day_number = '5' AND #dayNumber:varchar# IN ('1','2','3','4','5' ))
-		            OR (coda.day_number = '5X' AND #dayNumber:varchar# = '5'))
-		    AND hmca.day_of_week IN (#{dayOfWeek}, '')
+				  OR (coda.day_number = '5' AND #{dayNumber} IN ('1','2','3','4','5' ))
+		            OR (coda.day_number = '5X' AND #{dayNumber} = '5'))
+		    AND coda.day_of_week IN (#{dayOfWeek}, '')
 		    AND COALESCE(coda.work_status_desc, '') IN (#{workStatusDesc}, '')
-		    AND coda.work_status IN (#workStatus:varchar#, '')
+		    AND coda.work_status IN (#{workStatus}, '')
 	
 		ORDER BY 
 			COALESCE(coda.schedule_occupation_id, -1) DESC,
@@ -503,5 +503,135 @@
 			codd.in_time_of_day,
 			codd.is_change_out DESC,
 			codd.out_time_of_day
+	</select>
+	
+	<select id="verifyProdFee" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT hpfa.Is_Pay_Prod_Fee AS isPayProdFee FROM CapsPay.Hg_Prod_Fee_Assignment hpfa
+		INNER JOIN CapsPay.Hg_Contract hc ON hc.Contract_Id = hpfa.Contract_Id AND hpfa.Is_Deleted = 0 AND hc.Is_Deleted = 0
+		LEFT JOIN  Capspay.Cl_budget_type bt ON bt.budget_type_id = hpfa.budget_type_id
+				                              AND bt.is_deleted = 0
+		LEFT JOIN  Capspay.Cl_project_category cpc ON cpc.project_category_id = hpfa.project_category_id
+				                                  AND cpc.is_deleted = 0
+		LEFT JOIN  Capspay.Cl_project_special_rule cpsr ON cpsr.project_special_rule_id = hpfa.project_special_rule_id
+				                                          AND cpsr.is_deleted = 0
+		WHERE      
+		    hpfa.contract_id = #{contractId}
+		    AND (hpfa.union_contract_id = #{unionContractId} OR hpfa.union_contract_id IS NULL)
+		    AND (hpfa.schedule_id = #{scheduleId} OR hpfa.schedule_id IS NULL)
+		    AND (hpfa.project_category_id = #{projectCategoryId} OR COALESCE(hpfa.project_category_id, '') = '')
+		    AND (hpfa.project_special_rule_id = #{projectSpecialRuleId} OR hpfa.project_special_rule_id IS NULL)
+		    AND (hpfa.budget_type_id = #{budgetId}  OR hpfa.budget_type_id IS NULL)
+		    AND (hpfa.schedule_occupation_id = #{scheduleOccupationId} OR hpfa.schedule_occupation_id IS NULL)
+		    AND hpfa.work_zone IN (#{workZone}, '')
+		    AND hpfa.is_prod IN (#{prod}, '') 
+		    AND hpfa.day_type IN (#{dayType}, '')    
+		    AND hmca.day_of_week IN (#{dayOfWeek}, '')
+		    AND COALESCE(hpfa.work_status_desc, '') IN (#{workStatusDesc}, '')
+		    AND hpfa.work_status IN (#{workStatus}, '')
+			
+		ORDER BY 
+		    COALESCE(hpfa.schedule_occupation_id, -1) DESC,
+		    COALESCE(hpfa.schedule_id, -1) DESC,
+		    COALESCE(hpfa.union_contract_id, -1) DESC,
+		    bt.budget_type DESC,
+		    COALESCE(cpsr.project_special_rule, '') DESC,
+		    COALESCE(cpc.project_category, '') DESC,
+		    hpfa.work_zone DESC,
+		    hpfa.is_prod DESC,
+		    hpfa.work_status DESC,
+		    hpfa.work_status_desc DESC,
+		    hpfa.day_number DESC,
+		    hpfa.day_of_week DESC
+	</select>
+	
+	<select id="getOtRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgOtRule">
+		SELECT     TOP(1)
+			oth.ot_rule_id AS otRuleId,
+			oth.ot_rule_header_id AS otRuleHeaderId,
+			oth.rule_long_day_id AS otRuleLongDayId,
+			otd.ot_rule_detail_id AS otRuleDetailId,
+			ot.rule_name AS ruleName,
+			oth.rule_calc_method AS ruleCalcMethod,
+			oth.wk_tot_1x AS weekOtAfter,
+			oth.wk_tot_calc_method AS weekTotalCalcMethod,
+			oth.is_ot_calc_elapsed AS isOtOnElapsed,
+			oth.is_gold_calc_elapsed AS isGoldOnElapsed,
+			oth.wk_tot_days_to_count AS workTotalDaysToCount,
+			oth.is_wk_tot_include_travel AS isIncludeTravelInWorkTotal,
+			oth.daily_unpaid_travel AS dailyUnPaidTravel,			
+			otd.gold_time_after AS goldTimeAfterHours,
+			otd.is_gold_time_round_1st_hour AS isGoldTimeRound1stHour,
+			otd.is_apply_ot_ceiling AS isApplyOtCeiling,
+			otd.travel_min_mult AS travelMinMultiplier,
+			otd.travel_max_mult AS travelMaxMultiplier,
+			otd.is_travel_in_min_call AS isTravelInMinCall,
+			otd.short_week_proration_percent AS shortWeekProrationPercent,
+			otd.ot_premium AS premiumDay,
+			otd.is_travel_outside_mc_counts_to_gold AS isTravelCountsToGold,
+			otd.is_multi_gold_time_rule isMultiGoldTimeRule
+		FROM       Capspay.Hg_ot_rule_assignment ota
+		INNER JOIN Capspay.Hg_ot_rule ot ON ot.ot_rule_id = ota.ot_rule_id
+		INNER JOIN Capspay.Hg_ot_rule_header oth ON oth.ot_rule_id = ot.ot_rule_id
+		INNER JOIN Capspay.Hg_ot_rule_detail otd ON otd.ot_rule_header_id = oth.ot_rule_header_id
+		LEFT JOIN  Capspay.Cl_budget_type bt ON bt.budget_type_id = ota.budget_type_id
+		LEFT JOIN  Capspay.Cl_project_category cpc ON cpc.project_category_id = ota.project_category_id
+		LEFT JOIN  Capspay.Cl_project_special_rule cpsr ON cpsr.project_special_rule_id = ota.project_special_rule_id
+		WHERE      ota.is_deleted = 0
+			AND ot.is_deleted = 0
+			AND oth.is_deleted = 0
+			AND ota.contract_id = #{contractId}
+ 			AND (ota.union_contract_id = #{unionContractId} OR ota.union_contract_id IS NULL)
+		    AND (ota.schedule_id = #{scheduleId} OR ota.schedule_id IS NULL)
+		    AND (ota.project_category_id = #{projectCategoryId} OR COALESCE(ota.project_category_id, '') = '')
+		    AND (ota.project_special_rule_id = #{projectSpecialRuleId} OR ota.project_special_rule_id IS NULL)
+		    AND (ota.budget_type_id = #{budgetId}  OR ota.budget_type_id IS NULL)
+		    AND (ota.schedule_occupation_id = #{scheduleOccupationId} OR ota.schedule_occupation_id IS NULL)
+		    AND ota.work_zone IN (#{workZone}, '')
+		    AND ota.is_prod IN (#{prod}, '') 
+		    AND ota.day_type IN (#{dayType}, '')    
+		    AND hmca.day_of_week IN (#{dayOfWeek}, '')
+		    AND COALESCE(ota.work_status_desc, '') IN (#{workStatusDesc}, '')
+		    AND ota.work_status IN (#{workStatus}, '')
+		    AND (ota.number_of_days_worked  = #{numberOfDaysWorked} OR COALESCE(ota.number_of_days_worked, '')  = '') 
+		    AND (ota.holiday_code = #{holidayName} OR (COALESCE(ota.holiday_code, '') = 'ANY' and #{holidayName} > '') OR COALESCE(ota.holiday_code, '') = '')
+		    <![CDATA[
+          	AND (ota.number_of_days_worked <= #{numberOfDaysWorked} OR ota.number_of_days_worked IS NULL)
+          	AND (COALESCE(hra.day_number, '') IN (#{dayNumber}, '')
+	            OR (ota.day_number = '5' AND #{dayNumber} <= '5')
+	            OR (ota.day_number = '5X' AND #{dayNumber} = '5'))
+	        AND oth.effective_date = (SELECT MAX(oth2.effective_date)
+                                     FROM   Capspay.Hg_ot_rule_header oth2
+                                     WHERE  oth2.is_deleted = 0
+                                            AND oth2.ot_rule_id = ot.ot_rule_id
+                                            AND oth2.effective_date <= #{effectiveDate})
+			]]>   
+			AND otd.day_code = #{dayType}
+		ORDER BY 
+			COALESCE(ota.schedule_occupation_id, -1) DESC,
+			COALESCE(ota.schedule_id, -1) DESC,
+			COALESCE(ota.union_contract_id, -1) DESC,
+			bt.budget_type DESC,
+			COALESCE(cpsr.project_special_rule, '') DESC,
+			COALESCE(cpc.project_category, '') DESC,
+			ota.work_zone DESC,
+			ota.is_prod DESC,    
+			COALESCE(ota.holiday_code, '') DESC,
+			COALESCE(ota.number_of_days_worked, 0) DESC,
+			COALESCE(ota.day_type, '0') DESC,
+			ota.work_status_desc DESC,
+			ota.day_number DESC,
+			ota.day_of_week DESC
+	</select>
+	
+	<select id="getOtRuleMultiplier" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.OtRuleMultiplierDetailDto">
+		SELECT ot_mult_det.Ot_Rule_Multiplier_Detail_Id AS ruleMultiplierDetailId,
+			ot_mult.rule_sort_index AS ruleSortIndex,
+			ot_mult_det.rule_multiplier AS ruleMultiplier,
+			ot_mult_det.rule_hours AS ruleHours
+		FROM   CapsPay.hg_ot_rule_multiplier_detail ot_mult_det
+		JOIN   CapsPay.hg_ot_rule_multiplier ot_mult ON ot_mult.ot_rule_multiplier_id = ot_mult_det.ot_rule_multiplier_id
+		JOIN   CapsPay.hg_ot_rule_detail ot_detail ON ot_detail.ot_rule_detail_id = ot_mult_det.ot_rule_detail_id
+		WHERE  ot_detail.Is_Deleted = 0
+		       AND ot_detail.ot_rule_detail_id = #{otRuleDetailId}
 	</select>
 </mapper>

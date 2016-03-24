@@ -188,9 +188,12 @@ public class CrewTimecardDayDto implements Serializable {
 	
 	private BigDecimal minimumCallHours;
 	
+	
 	private HtgCdRule cdRule;
 	
 	private String workState;
+	
+	private int isPayProdFee;
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -1486,6 +1489,14 @@ public class CrewTimecardDayDto implements Serializable {
 
 	public void setWorkState(String workState) {
 		this.workState = workState;
+	}
+
+	public int getIsPayProdFee() {
+		return isPayProdFee;
+	}
+
+	public void setIsPayProdFee(int isPayProdFee) {
+		this.isPayProdFee = isPayProdFee;
 	}
 
 }
