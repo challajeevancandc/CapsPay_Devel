@@ -13,7 +13,7 @@ AS
             RETURN;
 
           IF OBJECT_ID('tempdpb..#tmp_batch_pcg_deletes') IS NOT NULL
-            DROP TABLE #tmp_batch_pcg_deletes
+            DROP TABLE #tmp_batch_pcg_deletes;
 
           SELECT          tcg.Timecard_Gross_Id,
                           Tch.timecard_header_id,
