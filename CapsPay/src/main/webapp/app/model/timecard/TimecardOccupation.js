@@ -1,4 +1,4 @@
-Ext.define('CapsPay.model.timecard.TimecardProjectEmployeeOccupation', {
+Ext.define('CapsPay.model.timecard.TimecardOccupation', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
@@ -16,6 +16,18 @@ Ext.define('CapsPay.model.timecard.TimecardProjectEmployeeOccupation', {
 			{
 				name : 'occupationCode',
 				type : 'string'
+			},
+			{
+				name : 'description',
+				type : 'string'
+			},
+			{
+				name : 'JobTitle',
+				type : 'string'
+			},
+			{
+				name : 'isHideDriveTime',
+				type : 'int'
 			},
 			{
 				name : 'payRate',
