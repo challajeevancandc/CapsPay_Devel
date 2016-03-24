@@ -53,7 +53,7 @@
 		        AND t4.Location_Id = #{locationId}
 		        AND cont_type.Contract_Type = #{contractType}
 		        AND ( cc.Contract_Id IS NOT NULL OR prc.Contract_Id IS NOT NULL )
-		        AND ( tc_type.Timecard_Type != 'HRC' OR #{isHRCSchedules} = 1)
+		        AND ( s.timecard_type_id != 5 OR #{isHRCSchedules} = 1)
 		 ORDER BY t2.Union_Id ,
 		        t2.Description;
     </select>
