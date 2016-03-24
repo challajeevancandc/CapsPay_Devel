@@ -104,19 +104,19 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     	if (rec != null) {
 			me.lookupReference('rateUnitsCmb').setValue(rec.get('rateUnits'));
 			if (Helper.getCurrentProjectData().isForceZeroScale == 1) {
-				me.lookupReference('txtPayRate').setValue('');
-				me.lookupReference('txtHourlyOTRate').setValue('');
+				me.lookupReference('txtPayRate').setValue('0.000000');
+				me.lookupReference('txtHourlyOTRate').setValue('0.000000');
 				
-				me.lookupReference('txtDistantPayRate').setValue('');
-				me.lookupReference('txtDistantHourlyOTRate').setValue('');
+				me.lookupReference('txtDistantPayRate').setValue('0.000000');
+				me.lookupReference('txtDistantHourlyOTRate').setValue('0.000000');
 			} else {
 				me.lookupReference('txtPayRate').setValue(rec.get('scaleRate'));
 				me.lookupReference('txtHourlyOTRate').setValue(rec.get('hourlyScaleOtRate'));
-				me.lookupReference('txtPayPremiumOTBasedOn').setValue('');
+				me.lookupReference('txtPayPremiumOTBasedOn').setValue('0.000000');
 				
 				me.lookupReference('txtDistantPayRate').setValue(rec.get('distantScaleRate'));
 				me.lookupReference('txtDistantHourlyOTRate').setValue(rec.get('distantHourlyScaleOtRate'));
-				me.lookupReference('txtDistantPayPremiumOTBasedOn').setValue('');
+				me.lookupReference('txtDistantPayPremiumOTBasedOn').setValue('0.000000');
 			}
 			
 			me.lookupReference('txtProductionFee').setValue(rec.get('scaleProdFee'));
@@ -1183,7 +1183,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.currentGrid = me.lookupReference('projectEmployeeGrid');
 		var formFieldValues = me.prepareRequestObject();
 		//Mixin - function to save the form
-		if (me.currentForm.isValid()) {
+		if (me.currentForm.isValid() && me.occupationRowValidate()) {
 			if (formFieldValues.projectEmployeeId != null && formFieldValues.projectEmployeeId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -1218,6 +1218,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 
 		var projectEmployeeOccupationDtoList = [];
 		if(me.prevOccupationButton != null && me.modifiedRecords[me.prevOccupationButton] == undefined) {
+			me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
+		} else {
 			me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
 		}
 		me.modifiedRecords.forEach(function(record){

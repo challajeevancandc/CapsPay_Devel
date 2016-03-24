@@ -143,9 +143,11 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			// Save/Update/Delete
 			BeanUtils.copyProperties(projectEmployeeDto, projectEmployee);
 			
+			String employeeId = null;
 			ClientEmployeeDto clientEmployeeDto = new ClientEmployeeDto();
-			String employeeId = Integer.toString(projectEmployeeDto.getClientEmployeeId());
-			
+			if (projectEmployeeDto.getClientEmployeeId() != null) {
+				employeeId = Integer.toString(projectEmployeeDto.getClientEmployeeId());
+			}
 			/*----begin check for employee in different client----*/
 			if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
 				if (employeeId != null && employeeId.length() > 0) {
@@ -163,7 +165,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			//----end check for employee in different client---- 
 			
-			if ((projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) && employeeId.length() < 1) {
+			if ((projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1)) {
 				//lookup client-emp key by name and SSN
 				Long key = (Long) this.clientEmployeeDao.getEmployeeKey(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getLastName(), projectEmployeeDto.getFirstName());
 				if (key == null) {
@@ -177,12 +179,16 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				} else {
 					//try to insert using name & SSN
 					employeeId = "";
+					clientEmployeeDto.setLastName(projectEmployeeDto.getLastName());
+					clientEmployeeDto.setFirstName(projectEmployeeDto.getFirstName());
+					clientEmployeeDto.setSsn(projectEmployeeDto.getSsn());
 					clientEmployeeDto.setIsCorpInd(0);
 					clientEmployeeDto.setSutaState("CA");
 					clientEmployeeDto.setWorkersCompTypeCode(projectEmployeeDto.getWorkersCompensationType());
 					clientEmployeeDto.setClientId(projectEmployeeDto.getClientId());
 					clientEmployeeDto.setAmEmployeeNumber(projectEmployeeDto.getSsn());
 					clientEmployeeDto.setUpdateUser(projectEmployeeDto.getUpdateUser());
+					clientEmployeeDto.setDeleted(0);
 					
 					String name = (String) this.clientEmployeeDao.checkEmployeeNumber(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn());
 					if ((name == null) || (name.length() == 0)) {
@@ -213,12 +219,13 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						//insert row
 						projectEmployee.setProjectEmployeeId(null);
 						projectEmployee.setUpdateCount(0);
+						projectEmployee.setDeleted(0);
 						projectEmployee.setUpdateDatetime(new Date());
 						projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
 //						if (projectEmployee.getProjectEmployeeId() > 0) {
 //							projectEmployeeDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 //						}
-						BeanUtils.copyProperties(projectEmployee, projectEmployeeDto);
+//						BeanUtils.copyProperties(projectEmployee, projectEmployeeDto);
 					} else {
 						projectEmployeeDto.setUpdateCount(-5);
 						projectEmployeeDto.setMessage("Error: That project employee already exists as: " + name);
