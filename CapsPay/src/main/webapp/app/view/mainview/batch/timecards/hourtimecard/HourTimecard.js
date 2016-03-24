@@ -1176,6 +1176,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											xtype : 'button',
 											enableToggle : true,
 											text : 'Enable Fringes',
+											reference : 'enablefringeBtn',
 											//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 											listeners : {
 												toggle : 'onEnableFringesBtnClick'

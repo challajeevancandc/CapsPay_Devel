@@ -1392,12 +1392,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					},*/
 					onEnableFringesBtnClick : function(button, pressed, eOpts) {
 						var me = this;
-						if(pressed) {
+						if(me.lookupReference('enablefringeBtn').getText() == 'Enable Fringes') {
+							me.lookupReference('enablefringeBtn').setText('Disable Fringes');
 							me.isEnableFringes = true;
 						} else {
+							me.lookupReference('enablefringeBtn').setText('Enable Fringes');
 							me.isEnableFringes = false;
 						}
-						
 					},
 					onTotalsBtnClick : function() {
 						var me = this;
@@ -1522,7 +1523,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 											Permission.getIsMasterAdmin() ? me.lookupReference('overrideSickTimeHours').show() : me.lookupReference('overrideSickTimeHours').hide();
 										} else {
 											me.lookupReference('sickTimeHoursField').hide();
-											 me.lookupReference('overrideSickTimeHours').hide();
+											me.lookupReference('overrideSickTimeHours').hide();
 										}
 									} else {
 										var msg = "This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.";
