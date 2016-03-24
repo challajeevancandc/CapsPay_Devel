@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					payTypeInformation : null,
 					timecardHeaderId : null,
 					defaultContractId : null,
+					defaultPayRate : null,
 					onEmpSearchComboSelect : function(cmb, record, eOpts) {
 						var me = this;
 						var empSerch = cmb.getValue();
@@ -1036,6 +1037,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.setDefaultValues(false, false);
 						me.lookupReference('workLocationCombo').setValue(batchDefaultLocation);
 						me.lookupReference('sickTimeAccrualCheckBox').setValue(sickTimeAccrualCheckBoxValue);
+						me.lookupReference('calculateRateField').setValue(me.defaultPayRate);
 					},
 					setDefaultValues : function(isUpdateClick, isSaveAsNewClick) {
 						Helper.showProgressWin('Loading...','Please wait...');
@@ -1719,7 +1721,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if(me.hourcardHeaderDetail == null) {
 							return ;
 						}
-						
+						me.defaultPayRate = hourcardHeader.payRate;
 						if(hourcardHeader.contractType == null) {
 							hourcardHeader.contractType = Helper.getCurrentProjectData().contractType;
 						}
