@@ -241,7 +241,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 							BigDecimal capYtdLimit = deductionDto.getCapYtdAmount().add(deductionDto.getTopUpLimit());
 							
 							htgCurrentPeriodDeductionDto = this.htgDeductionDao.getTotalDeductionYTDLimit(htgDeductionDto.getEorEmployeeDeductionId(), htgDeductionDto.getContractUnionDeductionId(), 
-									htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId(), htgDeductionDto.getPayDate());
+									htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId(), hourTimecardDto.getDueDate());
 							
 							
 							if (htgCurrentPeriodDeductionDto != null) {
@@ -319,6 +319,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				deductionDto.setDeleted(0);
 				paycardDataDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());
 				deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
+				deductionDto.setAmount(deductionDto.getCalculateRate());
 				saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
 			}
 			
