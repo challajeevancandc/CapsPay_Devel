@@ -83,31 +83,32 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			formValues.batchIdTo = diffBatch;
 		} else {
 			formValues.batchIdTo = headerBatchCombo.getValue();
+			var batchStatus = headerBatchCombo.getSelectedRecord().get('batchStatus');
+			if (batchStatus != 'Open') {
+				Helper.showMessage("Error", "You cannot copy timecards into a batch that is not Open", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
+				return false;
+			}
 		}
 		if (formValues.batchIdTo != null && formValues.batchIdTo != undefined) {
-			var batchStatus = headerBatchCombo.getSelectedRecord().get('batchStatus');
-            if (batchStatus == 'Open') {
-                  formValues.batchId = me.lookupReference('batchNumber').getValue();
-                  formValues.updateCount = batchesForm1.updateCount;
-                  formValues.batchStatus = me.lookupReference('batchStatus').getValue();
-                  formValues.batchDescription = batchesForm1.batchDescription;
-                  formValues.workStartDate = batchesForm1.workStartDate;
-                  formValues.dueDate = batchesForm1.dueDate;
-                  formValues.payDate = me.lookupReference('payDate').getValue();
-                  formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
-                  if (me.lookupReference('locationCmb').getSelectedRecord() != undefined) {
-                         formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
-                  }
-                  formValues.projectId = headerProjectCombo.getValue();
-                  
-                  formValues.isCopyCommand = true;
-                  formValues.deleted = 0;
-                  // code to copy record
-                  me.showCopyConfirmation('Are you sure you want to copy timecards from batch '+ formValues.batchId +' to batch ' + formValues.batchIdTo + '?', 'Confirm',Helper.COPY_OPERATION,
-                                me.currentGrid, me.currentForm, formValues, copyWindowController);
-            } else {
-                  Helper.showMessage("Error", "You cannot copy timecards into a batch that is not Open", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
-            }
+              formValues.batchId = me.lookupReference('batchNumber').getValue();
+              formValues.updateCount = batchesForm1.updateCount;
+              formValues.batchStatus = me.lookupReference('batchStatus').getValue();
+              formValues.batchDescription = batchesForm1.batchDescription;
+              formValues.workStartDate = batchesForm1.workStartDate;
+              formValues.dueDate = batchesForm1.dueDate;
+              formValues.payDate = me.lookupReference('payDate').getValue();
+              formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
+              if (me.lookupReference('locationCmb').getSelectedRecord() != undefined) {
+                     formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
+              }
+              formValues.projectId = headerProjectCombo.getValue();
+              
+              formValues.isCopyCommand = true;
+              formValues.deleted = 0;
+              // code to copy record
+              me.showCopyConfirmation('Are you sure you want to copy timecards from batch '+ formValues.batchId +' to batch ' + formValues.batchIdTo + '?', 'Confirm',Helper.COPY_OPERATION,
+                            me.currentGrid, me.currentForm, formValues, copyWindowController);
+            
 	     } else {
 	            Helper.showMessage("Error", "You must select a target batch in order to copy.", Helper.COPY_OPERATION, Ext.MessageBox.ERROR);
 	     }
