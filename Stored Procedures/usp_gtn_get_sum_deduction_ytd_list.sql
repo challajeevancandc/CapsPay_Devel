@@ -25,7 +25,7 @@ AS
                                                      AND ps.eor_employee_id = ivs.eor_employee_id
                                                      AND ivs.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                       AND tch.is_deleted = 0
+                                                       AND tch.is_deleted = 0 AND tch.eor_employee_id = @P_Eor_Employee_Id
           INNER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                              AND (tc_ded.eor_employee_deduction_id = @P_Eor_Employee_Deduction_Id
                                                                    OR tc_ded.union_contract_deduction_id = @P_Union_Contract_Deduction_Id)
@@ -33,10 +33,8 @@ AS
                                                              AND tc_ded.is_not_taken = 0
           INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                             AND pb.is_deleted = 0
-          INNER JOIN Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
-                                                          AND emp_keys.eor_id = ig.eor_id
-                                                          AND emp_keys.eor_employee_id = @P_Eor_Employee_Id
-          INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_keys.eor_employee_id
+          INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+		AND emp.eor_id = ig.eor_id
           WHERE      ig.is_deleted = 0
                      AND ig.is_finalized = 1
                      AND ig.pay_date <= @P_Pay_Date

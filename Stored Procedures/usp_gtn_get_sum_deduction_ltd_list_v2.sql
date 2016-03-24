@@ -37,11 +37,7 @@ AS
                                                              AND tc_ded.is_not_taken = 0
           INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                             AND pb.is_deleted = 0
-          INNER JOIN Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
-                                                             AND proj_emp.is_deleted = 0
-          INNER JOIN Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
-                                                   AND cl_emp.is_deleted = 0
-          INNER JOIN Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
+          INNER JOIN Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
                                                     AND ig.eor_id = emp.eor_id
                                                     AND emp.eor_employee_id = @P_Eor_Employee_Id
                                                     AND emp.is_deleted = 0

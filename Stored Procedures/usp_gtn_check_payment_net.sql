@@ -7,8 +7,6 @@ AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-      SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
 
       BEGIN Try
           IF @P_Invoice_Group_Id = 0

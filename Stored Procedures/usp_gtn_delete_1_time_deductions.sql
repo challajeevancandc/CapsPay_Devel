@@ -13,7 +13,7 @@ AS
       BEGIN TRY
           IF @p_Invoice_Group_Id = 0
               OR @p_User_id = 0
-            RETURN
+            RETURN;
 
           IF OBJECT_ID('tempdb..#tmp_timecard_deduction') IS NOT NULL
             DROP TABLE #tmp_timecard_deduction
