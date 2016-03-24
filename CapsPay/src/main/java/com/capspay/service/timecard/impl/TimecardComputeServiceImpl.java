@@ -251,6 +251,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					tcd.setIsPayProdFee(0);
 				}
 				
+				// Load OT Rule
+				htgDetails.getOtRules().put(tcd.getGridDate(), loadOtRule(tch, htgDetails, tcd));
+				
 			}
 			
 			
@@ -285,7 +288,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		HtgOtRule otRule = new HtgOtRule();
 		String dayType = "";
-		String detailDayType = "" + tcd.getGridConsecutiveDay();
+		String detailDayType = "5";
+		if (tcd.getGridConsecutiveDay() == 6) {
+			detailDayType = "6";
+		} else if (tcd.getGridConsecutiveDay() == 7) {
+			detailDayType = "7";
+		}
 		dayType = tcd.getWorkStatus().toUpperCase();
 		if (!("WORK".equals(dayType) || "IDLE".equals(dayType))) {
 			if ("HOL".equals(dayType) || "HOLNOPAY".equals(dayType) || "HOLPAY".equals(dayType)) {
@@ -367,7 +375,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} else {
 			// Throw Error message
 		}
-		return null;
+		return otRule;
 	}
 	
 	private void checkForProdFee(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {

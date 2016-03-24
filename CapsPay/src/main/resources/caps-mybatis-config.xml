@@ -4,6 +4,9 @@
 		 "http://mybatis.org/dtd/mybatis-3-config.dtd">
 
 <configuration>
+	<settings>
+		<setting name="logImpl" value="LOG4J"/>
+	</settings>
 	<mappers>
 		<mapper resource="mybatis/userSqlMap.xml"/>
 		<mapper resource="mybatis/eorSqlMap.xml"/>

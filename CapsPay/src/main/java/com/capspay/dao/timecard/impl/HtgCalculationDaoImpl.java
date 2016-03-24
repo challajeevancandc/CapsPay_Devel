@@ -92,4 +92,20 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		return sessionTemplate.selectList("htgCalculationSqlMap.getOtRuleMultiplier", otRuleDetailId);
 	}
 
+	@Override
+	public CrewTimeCardHtgDetails getBatchInformation(long batchId) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getBatchInformation", batchId);
+	}
+
+	@Override
+	public List<Integer> getUniqueContractId(Map<String, Object> params) {
+		return sessionTemplate.selectList("htgCalculationSqlMap.getUniqueContractId", params);
+	}
+	
+
+	@Override
+	public List<Integer> getUniqueContractIdByHireLocations(Map<String, Object> params) {
+		return sessionTemplate.selectList("htgCalculationSqlMap.getUniqueContractId", params);
+	}
+
 }

@@ -141,6 +141,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													         },
 													         {
 													        	 xtype : 'hiddenfield',
+													        	 name : 'contractType'
+													         },
+													         {
+													        	 xtype : 'hiddenfield',
 													        	 name : 'employeeId'
 													         },
 													         // end of employee
