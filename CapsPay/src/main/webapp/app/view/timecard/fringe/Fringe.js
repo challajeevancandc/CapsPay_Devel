@@ -94,11 +94,15 @@ Ext.define('CapsPay.view.timecard.fringe.Fringe', {
 										itemId : 'fringeEditBtnItemId',
 										reference : 'fringeEditBtn',
 										enableToggle : true,
+										hidden : true,
 										//hidden : ((sessionStorage.getItem("tc_editFringe") == "1") || (sessionStorage.getItem("tc_isMasterAdmin") == "1")) ? false : true,
 										listeners : {
 												'toggle' : 'onFringeEditBtnClick'
 										}
 									} ]
 						} ]
-					} ]
+					} ],
+					listeners : {
+						afterrender : 'onFringeViewRender'
+					}
 				});
