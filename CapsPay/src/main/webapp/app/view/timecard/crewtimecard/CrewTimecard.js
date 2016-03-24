@@ -326,7 +326,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	listConfig : {
 																		minWidth : 300
 																	},
-																	valueField : 'contractUnionScheduleOccupationId',
+																	//valueField : 'contractUnionScheduleOccupationId',
+																	valueField : 'occupationCode',
 																	displayField : 'description',
 																	tpl: Ext.create('Ext.XTemplate',
 															                  '<tpl for=".">',
@@ -336,7 +337,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															                  '</tpl>'
 																	),
 																	queryMode : 'local',
-																	name : 'contractUnionScheduleOccupationId',
+																	//name : 'contractUnionScheduleOccupationId',
+																	name : 'occupationCode',
 																	listeners : {
 																		select : 'onJobTitleSelect'
 																	}
@@ -1710,7 +1712,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												minWidth : 90
 											},
 											{   text : 'Job Title',
-												dataIndex : 'contractUnionScheduleOccupationId',
+												//dataIndex : 'contractUnionScheduleOccupationId',
+												dataIndex : 'occupationCode',
 												reference : 'jobTitleColumn',
 												flex : 1,
 												align : 'left',
@@ -1719,12 +1722,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													xtype : 'combo',
 													selectOnFocus : true,
 													bind : {
-														store : '{jobTitleComboList}'
+														store : (Helper.getClientType() == 'COMMERCIAL' ? '{jobTitleComboList}' : '{timecardProjectEmployeeOccupationComboList}')
 													},
 													listConfig : {
 														minWidth : 300
 													},
-													valueField : 'contractUnionScheduleOccupationId',
+													valueField : 'occupationCode',
 													displayField : 'jobTitle',
 													queryMode : 'local'
 												},
