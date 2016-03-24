@@ -6,7 +6,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
-import com.capspay.dto.timecard.TimecardProjectEmployeeOccupationDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
 
 public interface CrewTimecardService {
 
@@ -24,5 +24,5 @@ public interface CrewTimecardService {
 
 	public List<GrossDto> getTimecardGrossList(Long timecardHeaderId) throws Exception;
 
-	public List<TimecardProjectEmployeeOccupationDto> getProjectEmployeeOccupationComboListForTimecard( Long projectEmployeeId) throws Exception;
+	public List<TimecardOccupationComboDto> getProjectEmployeeOccupationComboListForTimecard( Long projectEmployeeId) throws Exception;
 }

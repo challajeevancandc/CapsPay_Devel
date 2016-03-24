@@ -759,7 +759,7 @@
     
     </select>
     
-    	<select id="getTimecardProjectEmployeeOccupationList"  parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TimecardProjectEmployeeOccupationDto">
+    	<select id="getTimecardProjectEmployeeOccupationList"  parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TimecardOccupationComboDto">
      
 			SELECT          occ.project_employee_id AS projectEmployeeId,
 			                sched_occ.occ_code AS occupationCode,
