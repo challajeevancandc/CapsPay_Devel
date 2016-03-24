@@ -1228,18 +1228,34 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						//enable fields and button
 						me.enableDisableFields(false);
 						
-						//load grid jobtile combo if client type is not commercial
-						if(Helper.getClientType() != "COMMERCIAL") {
-							var occupationStore = me.getStore('timecardProjectEmployeeOccupationComboList');
-							occupationStore.getProxy().setExtraParams({
-								'projectEmployeeId' : crewTimecardData.projectEmployeeId
-							});
-							occupationStore.load();
-						}
 						//load header detail
 						me.loadDependentCombo(crewTimecardData, request);
 						
 						
+					},
+					
+					loadGridJobTitles : function(locationId, unionId) {
+						var me = this;
+						//load grid jobtile combo if client type is not commercial
+						var gridOccupationStore = me.getStore('timecardDayJobTitleComboList');
+						if(Helper.getClientType() != "COMMERCIAL") {
+							gridOccupationStore.getProxy().url = 'crewTimecardController/getProjectEmployeeOccupationComboListForTimecard';
+							gridOccupationStore.getProxy().setExtraParams({
+								'projectEmployeeId' : crewTimecardData.projectEmployeeId
+							});
+							gridOccupationStore.load();
+						} else {
+							gridOccupationStore.getProxy().url = 'contractUnionScheduleOccupationController/getOccupationComboListForTimecard';
+							gridOccupationStore.getProxy().setExtraParams({
+								'clientId' : Helper.getClientId(),
+								'projectId' : Helper.getProjectId(),
+								'locationId' : locationId, // batch location id,
+								'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
+								'unionId' : unionId,// get union id based upon
+								'isHRCSchedules' : 0
+							});
+							gridOccupationStore.load();
+						}
 					},
 					
 					loadHeaderDetail : function(crewTimecardData, request) {
@@ -2526,6 +2542,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 												} 
 												
 												var jobTitleStore = me.getStore('jobTitleComboList');
+												//load grid job titles
+												me.loadGridJobTitles(crewTimecardData.locationId, crewTimecardData.unionId);
 												jobTitleStore.getProxy().setExtraParams({
 													'clientId' : Helper.getClientId(),
 													'projectId' : Helper.getProjectId(),
@@ -2676,6 +2694,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						
 						//load job titles
 						me.loadJobTitles(me.lookupReference('workLocationCombo').getValue(), me.lookupReference('unionLocalCombo').getRawValue());
+						me.loadGridJobTitles(me.lookupReference('workLocationCombo').getValue(), me.lookupReference('unionLocalCombo').getRawValue());
 						//load hirelocation
 						me.loadHirelocations(me.lookupReference('workLocationCombo').getValue(), me.lookupReference('unionLocalCombo').getRawValue());
 						//load work zone combo
@@ -3223,6 +3242,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									timecardDay.projectLocationId = "";
 								}
 								
+								//locationState
+								var workLocationList = me.getStore('workLocationComboList');
+								var workLocationRecord = workLocationList.findRecord('locationId', timecardDay.locationId);
+								if(workLocationRecord != null) {
+									timecardDay.workState =  workLocationRecord.get('locationState');
+									timecardDay.projectLocationId = workLocationRecord.get('projectLocationId');
+								} else {
+									timecardDay.workState = "";
+									timecardDay.projectLocationId = "";
+								}
+								timecardDay.unionLocalId = crewTimecardData.unionLocalId;
+								timecardDay.unionId = crewTimecardData.unionId;
 								//timecardDay.clientProductionJobNumberId
 								timecardDayList.push(timecardDay);
 							}
@@ -3340,7 +3371,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					},
 					
 					saveCrewTimecard : function(crewTimecardData, url) {
-						var me = this;
 						// write code here to save hour card
 						//me.showProgressWindow('Updating, please wait...', 'Updating...');
 						Ext.Ajax.request({
@@ -3351,18 +3381,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							success : function(response) {
 								try {
 									//reseting the modified records on save
-									/*me.modifiedRecords = [];
-									if (response != undefined) {
-										var hourcardDetail = Ext.decode(response.responseText);
-										if(hourcardDetail.hourTimecardGrossList != null) {
-											me.lookupReference('hourcardGrid').getStore().removeAll();
-											me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
-											me.lookupReference('viewDeductionButton').enable();
-											me.lookupReference('viewFringeButton').enable();
-											me.lookupReference('recalculateFringeButton').enable();
-										}
-									}
-									Ext.MessageBox.hide(); */
+									
+									Ext.MessageBox.hide(); 
 								} catch (ex) {
 									//Hide the progress bar upon success of operation
 									Ext.MessageBox.hide();

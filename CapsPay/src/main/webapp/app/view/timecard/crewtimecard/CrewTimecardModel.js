@@ -8,15 +8,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.timecard.TimecardDay', 
 	             'CapsPay.model.system.Location',
-	             'CapsPay.model.setup.Contracts', 
-	             'CapsPay.model.setup.ContractUnionScheduleOccupation',
+	             //'CapsPay.model.setup.Contracts', 
+	             //'CapsPay.model.setup.ContractUnionScheduleOccupation',
 	             'CapsPay.model.setup.Union',
-	             'CapsPay.model.setup.ContractUnionSchedule',
+	             //'CapsPay.model.setup.ContractUnionSchedule',
 	             'CapsPay.model.system.WorkZone',
 	             'CapsPay.model.system.WorkStatus',
 	             'CapsPay.model.client.ClientProdJobNumber',
 	             'CapsPay.model.system.HireLocation',
-	             'CapsPay.model.timecard.TimecardProjectEmployeeOccupation'
+	             'CapsPay.model.timecard.TimecardOccupation'
 	             ],
 	alias : 'viewmodel.crewtimecard-viewmodel',
 	stores : {
@@ -77,7 +77,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 		},
 				
 		jobTitleComboList : {
-			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
+			model : 'CapsPay.model.timecard.TimecardOccupation',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -89,8 +89,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 			}
 		},
 		
-		timecardProjectEmployeeOccupationComboList : {
-			model : 'CapsPay.model.timecard.TimecardProjectEmployeeOccupation',
+		timecardDayJobTitleComboList : {
+			model : 'CapsPay.model.timecard.TimecardOccupation',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'contractUnionScheduleOccupationController/getOccupationComboListForTimecard',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		/*TimecardOccupationComboList : {
+			model : 'CapsPay.model.timecard.TimecardOccupation',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -100,7 +113,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 					rootProperty : ''
 				}
 			}
-		},
+		},*/
 		
 		unionLocalComboList : {
 			model : 'CapsPay.model.setup.Union',
