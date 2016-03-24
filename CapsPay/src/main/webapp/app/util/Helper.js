@@ -442,7 +442,7 @@ Ext.define('CapsPay.util.Helper', {
 		// get the navigation panel store(treepanel) and remove the dependent pages based upon Eor selection
 		var menuListStore = Ext.ComponentQuery.query('#menuList')[0].getStore();
 		var menuItemCount = menuListStore.getCount();
-		for(var i = 0 ; i < menuItemCount ; i++){
+		for(var i = 0 ; i < menuItemCount ; i++) {
 			var record =  menuListStore.getAt(i);
 			if(record.get(dependencyValue)){
 				var itemSelector = record.get('xtype');
@@ -452,6 +452,24 @@ Ext.define('CapsPay.util.Helper', {
 					tabPanel.remove(currentTabItem);
 				}
 			}
+		}
+		
+		//code to close the timecard window (hrc/crew/crew2/sag/extra)
+		var hourTimecardWindow = Ext.ComponentQuery.query('batch-hourtimecard',tabPanel)[0];
+		if(hourTimecardWindow != undefined) {
+			tabPanel.remove(hourTimecardWindow);
+		}
+		
+		//crew/crew2/venue
+		var crewTimecardWindow = Ext.ComponentQuery.query('crewtimecard',tabPanel)[0];
+		if(crewTimecardWindow != undefined) {
+			tabPanel.remove(crewTimecardWindow);
+		}
+		
+		//one day sag/extra
+		var sagTimecardWindow = Ext.ComponentQuery.query('onedaysagtimecard',tabPanel)[0];
+		if(sagTimecardWindow != undefined) {
+			tabPanel.remove(sagTimecardWindow);
 		}
 	},
 	
