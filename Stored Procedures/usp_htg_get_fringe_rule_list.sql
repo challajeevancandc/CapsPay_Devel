@@ -35,7 +35,7 @@ AS
                                                 FROM   CapsPay.Hg_Scale_Rate t2 
                                                 WHERE  t2.Schedule_Occupation_Id = scale_rate.Schedule_Occupation_Id
                                                        AND t2.is_deleted = 0
-                                                       AND t2.effective_date <= tcd.work_start_date
+                                                       AND t2.effective_date <= ISNULL(tcg.work_start_date,tcd.G_Date)
                                                 ORDER  BY
                                                  t2.effective_date DESC,
                                                  t2.Updated_On DESC,
@@ -95,7 +95,7 @@ SELECT          tcg.timecard_gross_id,
                 tcd.work_status AS work_status_desc,
                 COALESCE(tch.Guarantee_Days, 0) AS guaranteeDays,
                 tcd.G_Work_Day_Num,
-                tcd.Work_Start_Date,
+                tcg.Work_Start_Date,
                 cl.client_id,
                 cl_type.client_type,
                 pb.batch_id,
@@ -110,8 +110,8 @@ SELECT          tcg.timecard_gross_id,
                 COALESCE(prev_tc_type.timecard_type, tc_type.timecard_type) AS prev_timecard_type,
                 tch.update_count AS tchUpdateCount,
                 tcd.Timecard_Day_Id,
-                tcd.Work_Start_Date AS dateWorkStartDate,
-                CONVERT(VARCHAR, tcd.Work_Start_Date, 100) AS shortWorkStartDate,
+                tcg.Work_Start_Date AS dateWorkStartDate,
+                CONVERT(VARCHAR, tcg.Work_Start_Date, 100) AS shortWorkStartDate,
                 tcg.schedule_occupation_id,
                 tcg.Pay_Type_Code,
                 tcg.G_Mult,
@@ -152,7 +152,7 @@ SELECT          tcg.timecard_gross_id,
                     0.00
                 END AS nonFringeableAmount,
                 COALESCE(np.np_amount, 0) AS npAmount,
-                tcd.Work_End_Date,
+                tcg.Work_End_Date,
                 pt.[Description],
                 tcg.is_holidayable,
                 tcg.is_vacationable,
@@ -177,11 +177,11 @@ INNER JOIN      CapsPay.Em_Employee cl_emp ON proj_emp.Employee_Id = cl_emp.Empl
                                     AND cl_emp.is_deleted = 0
 INNER JOIN      CapsPay.Hg_Schedule_Occupation sched_occ ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
                                             AND sched_occ.is_deleted = 0
-INNER JOIN      CapsPay.Hg_Contract cont ON ISNULL(tcd.Contract_Id,tch.Contract_Id) = cont.Contract_Id
+INNER JOIN      CapsPay.Hg_Contract cont ON ISNULL(tcg.Contract_Id,tch.Contract_Id) = cont.Contract_Id
                                 AND cont.is_deleted = 0
-LEFT OUTER JOIN CapsPay.Ax_Union_Local un ON ISNULL(tcd.Union_Local_Id,tch.Union_Local_Id) = un.Union_Local_Id
-LEFT OUTER JOIN CapsPay.Hg_Union_Contract un_cont ON ISNULL(tcd.Contract_Id,tch.Contract_Id) = un_cont.Contract_Id
-                                        AND ISNULL(tcd.Union_Local_Id,tch.Union_Local_Id) = un_cont.Union_Local_Id
+LEFT OUTER JOIN CapsPay.Ax_Union_Local un ON ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id) = un.Union_Local_Id
+LEFT OUTER JOIN CapsPay.Hg_Union_Contract un_cont ON ISNULL(tcg.Contract_Id,tch.Contract_Id) = un_cont.Contract_Id
+                                        AND ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id) = un_cont.Union_Local_Id
 LEFT OUTER JOIN #tmp_tcg_np np ON np.timecard_day_id = tcg.timecard_day_id
 LEFT OUTER JOIN CapsPay.Cl_Project_Category proj_cat ON proj_cat.Project_Category_Id=proj.Project_Category_Id AND proj_cat.Is_Deleted=0
 LEFT OUTER JOIN CapsPay.Cl_Project_Special_Rule proj_spr ON proj_spr.Project_Special_Rule_Id=proj.Project_Special_Rule_Id AND proj_spr.Is_Deleted=0
@@ -192,7 +192,7 @@ LEFT OUTER JOIN CapsPay.Tc_Timecard_Type prev_tc_type ON prev_tc_type.Timecard_T
 WHERE           tcg.timecard_header_id = @P_Timecard_Header_Id
                 AND tcg.is_deleted = 0
 ORDER           BY
-tcd.Work_Start_Date,
+tcg.Work_Start_Date,
 COALESCE(tcg.timecard_day_id, 999999999)
 
           CREATE INDEX tmp_tcg_cards
