@@ -1722,7 +1722,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													xtype : 'combo',
 													selectOnFocus : true,
 													bind : {
-														store : (Helper.getClientType() == 'COMMERCIAL' ? '{jobTitleComboList}' : '{timecardProjectEmployeeOccupationComboList}')
+														store : '{timecardDayJobTitleComboList}'//(Helper.getClientType() == 'COMMERCIAL' ? '{jobTitleComboList}' : '{timecardProjectEmployeeOccupationComboList}')
 													},
 													listConfig : {
 														minWidth : 300
