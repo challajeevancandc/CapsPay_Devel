@@ -149,6 +149,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					}
 					if (result.payrollHistoryEarnings != null) {
 						me.lookupReference('dspCurrentEmployee').setValue(result.payrollHistoryEarnings.payeeName);
+						me.lookupReference('dspCurrentCorporation').setValue(result.payrollHistoryEarnings.payeeCorp);
+						me.lookupReference('txtSSN').setValue(result.payrollHistoryEarnings.payeeSSN);
 					} else {
 						me.resetEarnings();
 					}
