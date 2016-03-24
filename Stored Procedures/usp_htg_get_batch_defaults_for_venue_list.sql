@@ -7,7 +7,8 @@ AS
       BEGIN TRY
           IF @P_Batch_Id IS NULL
               OR @P_Occupation_Id IS NULL
-            RETURN
+            RETURN;
+
               SELECT          pb_defaults.batch_id AS batchId,
                               pb_defaults.shoot_date AS shootDate,
                               pb_defaults.work_zone AS workZone,

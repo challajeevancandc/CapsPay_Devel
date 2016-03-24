@@ -18,7 +18,8 @@ AS
               OR @P_Schedule_Occupation_Id IS NULL
               OR @P_Contract_Type_Id IS NULL
               OR @P_Effective_Date IS NULL
-            RETURN
+            RETURN;
+
               SELECT     sched.schedule_id,
                          sched.is_exempt_ind AS overtimeExempt,
                          sched.is_scale_ot_ind AS scaleOTInd,
