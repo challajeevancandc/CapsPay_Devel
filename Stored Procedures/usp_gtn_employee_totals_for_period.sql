@@ -63,16 +63,12 @@ AS
                                                                  OR (COALESCE(Tcd.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
                                                            AND Tcg.is_taxable = 1
                                                            AND Tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcd.contract_id, Tch.contract_id) = Un_cont.contract_id
-                                                               AND isnull(Tcd.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
+                                                               AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id != 0
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
-                                                                  AND Proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
-                                                        AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON Ps.eor_employee_id = Emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
                                                          AND Ig.eor_id = Emp.eor_id
                                                          AND Emp.eor_employee_id = @P_Eor_Employee_Id
                                                          AND Emp.is_deleted = 0
@@ -163,16 +159,12 @@ AS
                                                            AND (@P_Union_Local_Id IS NULL
                                                                  OR (COALESCE(Tcd.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                            AND Tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcd.contract_id, Tch.contract_id) = Un_cont.contract_id
-                                                               AND isnull(Tcd.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
+                                                               AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
-                                                                  AND Proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
-                                                        AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON Ps.eor_employee_id = Emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
                                                          AND Ig.eor_id = Emp.eor_id
                                                          AND Emp.eor_employee_id = @P_Eor_Employee_Id
                                                          AND Emp.is_deleted = 0
@@ -261,21 +253,17 @@ AS
                                                          AND Tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                            AND Tcd.timecard_day_id = Tcg.timecard_day_id
-          INNER JOIN      Capspay.Ax_Union_Local un ON isnull(Tcd.union_local_id, Tch.union_local_id) = Un.union_local_id
+          INNER JOIN      Capspay.Ax_Union_Local un ON isnull(Tcg.union_local_id, Tch.union_local_id) = Un.union_local_id
                                                        AND (@P_Union_Local_Id IS NULL
-                                                             OR (COALESCE(Tcd.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                             OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                        AND Tcg.g_mult = 100
                                                        AND Tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcd.contract_id, Tch.contract_id) = Un_cont.contract_id
-                                                               AND isnull(Tcd.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
+                                                               AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
-                                                                  AND Proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
-                                                        AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON Ps.eor_employee_id = Emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
                                                          AND Ig.eor_id = Emp.eor_id
                                                          AND Emp.eor_employee_id = @P_Eor_Employee_Id
                                                          AND Emp.is_deleted = 0
@@ -364,18 +352,14 @@ AS
                                                          AND Tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                            AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcd.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                            AND Tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcd.contract_id, Tch.contract_id) = Un_cont.contract_id
-                                                               AND isnull(Tcd.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
+                                                               AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
-                                                                  AND Proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
-                                                        AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON Ps.eor_employee_id = Emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
                                                          AND Ig.eor_id = Emp.eor_id
                                                          AND Emp.eor_employee_id = @P_Eor_Employee_Id
                                                          AND Emp.is_deleted = 0
@@ -465,19 +449,15 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                            AND Tcd.timecard_day_id = Tcg.timecard_day_id
                                                            AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcd.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                            AND Tcg.scale = 1.00
                                                            AND Tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcd.contract_id, Tch.contract_id) = Un_cont.contract_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                AND isnull(tcd.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
-                                                                  AND Proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
-                                                        AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON Ps.eor_employee_id = Emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
                                                          AND Ig.eor_id = Emp.eor_id
                                                          AND Emp.eor_employee_id = @P_Eor_Employee_Id
                                                          AND Emp.is_deleted = 0
@@ -572,18 +552,14 @@ AS
                                                          AND Tcd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                            AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcd.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                            AND Tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract Un_cont ON isnull(Tcd.contract_id, Tch.contract_id) = Un_cont.contract_id
-                                                               AND isnull(Tcd.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract Un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
+                                                               AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Em_Project_Employee Proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
-                                                                  AND Proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee Cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
-                                                        AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee Emp ON Ps.eor_employee_id = Emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee Emp ON tch.eor_employee_id = Emp.eor_employee_id
                                                          AND Ig.eor_id = Emp.eor_id
                                                          AND Emp.eor_employee_id = @P_Eor_Employee_Id
                                                          AND Emp.is_deleted = 0
@@ -681,18 +657,14 @@ AS
                                                            AND Tcd.timecard_day_id = Tcg.timecard_day_id
                                                            AND Tcg.is_feesable = 1
                                                            AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcd.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                            AND Tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcd.contract_id, Tch.contract_id) = Un_cont.contract_id
-                                                               AND isnull(Tcd.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
+                                                               AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
-                                                                  AND Proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
-                                                        AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON Ps.eor_employee_id = Emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
                                                          AND Ig.eor_id = Emp.eor_id
                                                          AND Emp.eor_employee_id = @P_Eor_Employee_Id
                                                          AND Emp.is_deleted = 0
@@ -784,19 +756,15 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                            AND Tcd.timecard_day_id = Tcg.timecard_day_id
                                                            AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcd.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                            AND (Tcg.is_vacationable = 1)
                                                            AND Tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcd.contract_id, Tch.contract_id) = Un_cont.contract_id
-                                                               AND isnull(Tcd.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
+                                                               AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
-                                                                  AND Proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
-                                                        AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON Ps.eor_employee_id = Emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
                                                          AND Ig.eor_id = Emp.eor_id
                                                          AND Emp.eor_employee_id = @P_Eor_Employee_Id
                                                          AND Emp.is_deleted = 0
@@ -886,19 +854,15 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                            AND Tcd.timecard_day_id = Tcg.timecard_day_id
                                                            AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcd.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                            AND (Tcg.is_holidayable = 1)
                                                            AND Tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcd.contract_id, Tch.contract_id) = Un_cont.contract_id
-                                                               AND isnull(Tcd.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
+                                                               AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
-                                                                  AND Proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
-                                                        AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON Ps.eor_employee_id = Emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
                                                          AND Ig.eor_id = Emp.eor_id
                                                          AND Emp.eor_employee_id = @P_Eor_Employee_Id
                                                          AND Emp.is_deleted = 0
@@ -988,18 +952,14 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                            AND Tcd.timecard_day_id = Tcg.timecard_day_id
                                                            AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcd.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                            AND Tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcd.contract_id, Tch.contract_id) = Un_cont.contract_id
-                                                               AND isnull(Tcd.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
+                                                               AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
-          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
-                                                                  AND Proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
-                                                        AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON Ps.eor_employee_id = Emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
                                                          AND Ig.eor_id = Emp.eor_id
                                                          AND Emp.eor_employee_id = @P_Eor_Employee_Id
                                                          AND Emp.is_deleted = 0
