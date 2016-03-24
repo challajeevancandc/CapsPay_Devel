@@ -22,6 +22,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private int projectLocationId;
 	private int clientProductionJobNumberId;
 	private int occupationId;
+	private String occupationCode;
 	private int contractUnionScheduleOccupationId;
 	private String jobTitle;
 	private String gridDate;
@@ -265,6 +266,14 @@ public class CrewTimecardDayDto implements Serializable {
 
 	public void setOccupationId(int occupationId) {
 		this.occupationId = occupationId;
+	}
+	
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
 	}
 
 	public int getContractUnionScheduleOccupationId() {

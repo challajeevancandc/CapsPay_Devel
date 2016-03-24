@@ -34,7 +34,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
-import com.capspay.dto.timecard.TimecardProjectEmployeeOccupationDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
@@ -366,10 +366,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	}
 	
 	@Override
-	public List<TimecardProjectEmployeeOccupationDto> getProjectEmployeeOccupationComboListForTimecard(Long projectEmployeeId) throws Exception {
+	public List<TimecardOccupationComboDto> getProjectEmployeeOccupationComboListForTimecard(Long projectEmployeeId) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getProjectEmployeeOccupationComboListForTimecard");
 		try {
-			List<TimecardProjectEmployeeOccupationDto> occupationDtos = new ArrayList<TimecardProjectEmployeeOccupationDto>();
+			List<TimecardOccupationComboDto> occupationDtos = new ArrayList<TimecardOccupationComboDto>();
 			occupationDtos = this.crewTimecardDao.getProjectEmployeeOccupationComboListForTimecard(projectEmployeeId);
 			return occupationDtos;
 		} catch (Exception e) {

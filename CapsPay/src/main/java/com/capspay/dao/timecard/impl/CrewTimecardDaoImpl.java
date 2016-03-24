@@ -21,7 +21,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
-import com.capspay.dto.timecard.TimecardProjectEmployeeOccupationDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
 
 @Repository
 public class CrewTimecardDaoImpl implements CrewTimecardDao {
@@ -107,7 +107,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 	
 	@Override
-	public List<TimecardProjectEmployeeOccupationDto> getProjectEmployeeOccupationComboListForTimecard(Long projectEmployeeId) {
+	public List<TimecardOccupationComboDto> getProjectEmployeeOccupationComboListForTimecard(Long projectEmployeeId) {
 		logger.info("CrewTimecardDaoImpl -> getProjectEmployeeOccupationComboListForTimecard");
 		return sessionTemplate.selectList("crewTimecardSqlMap.getTimecardProjectEmployeeOccupationList", projectEmployeeId);
 	}

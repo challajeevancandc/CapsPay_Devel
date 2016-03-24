@@ -18,7 +18,7 @@ import com.capspay.dto.timecard.CrewTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
-import com.capspay.dto.timecard.TimecardProjectEmployeeOccupationDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.timecard.CrewTimecardService;
 
 @RestController
@@ -120,9 +120,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	
 	@RequestMapping(value = "/crewTimecardController/getProjectEmployeeOccupationComboListForTimecard", method = RequestMethod.GET)
 	public @ResponseBody
-	List<TimecardProjectEmployeeOccupationDto> getProjectEmployeeOccupationComboListForTimecard(Long projectEmployeeId) throws Exception {
+	List<TimecardOccupationComboDto> getProjectEmployeeOccupationComboListForTimecard(Long projectEmployeeId) throws Exception {
 		logger.info("CrewTimecardController -> getProjectEmployeeOccupationComboListForTimecard");
-		List<TimecardProjectEmployeeOccupationDto> occupationDtos = new ArrayList<TimecardProjectEmployeeOccupationDto>();
+		List<TimecardOccupationComboDto> occupationDtos = new ArrayList<TimecardOccupationComboDto>();
 		try {
 			occupationDtos = this.crewTimecardService.getProjectEmployeeOccupationComboListForTimecard(projectEmployeeId);
 			return occupationDtos;
