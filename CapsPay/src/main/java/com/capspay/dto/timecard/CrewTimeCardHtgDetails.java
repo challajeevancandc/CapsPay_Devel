@@ -34,6 +34,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isExemptIndicator;
 	private int isWeeklyOt; // Used for SAG
 	private int isOneIdleDayBreakWeek;
+	private int isPayProdFee;
 
 	// For On call contracts
 	private int isOnCallIndicator;
@@ -633,5 +634,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setCodRules(Map<String, HtgCodRule> codRules) {
 		this.codRules = codRules;
+	}
+
+	public int getIsPayProdFee() {
+		return isPayProdFee;
+	}
+
+	public void setIsPayProdFee(int isPayProdFee) {
+		this.isPayProdFee = isPayProdFee;
 	}
 }
