@@ -699,7 +699,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										valueField : 'lookupId',
 										displayField : 'value',
 										queryMode : 'local',
-										forceSelection : true,
+//										forceSelection : true,
 										listConfig : {
 											minWidth : 200
 										},
