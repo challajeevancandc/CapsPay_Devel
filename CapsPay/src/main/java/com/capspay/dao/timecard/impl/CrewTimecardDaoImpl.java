@@ -20,8 +20,8 @@ import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
-import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
+import com.capspay.dto.timecard.TimecardProjectEmployeeOccupationDto;
 
 @Repository
 public class CrewTimecardDaoImpl implements CrewTimecardDao {
@@ -105,6 +105,14 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		logger.info("CrewTimecardDaoImpl -> getTimecardGrossList");
 		return sessionTemplate.selectList("crewTimecardSqlMap.getTimecardGrossList", timecardHeaderId);
 	}
+	
+	@Override
+	public List<TimecardProjectEmployeeOccupationDto> getProjectEmployeeOccupationComboListForTimecard(Long projectEmployeeId) {
+		logger.info("CrewTimecardDaoImpl -> getProjectEmployeeOccupationComboListForTimecard");
+		return sessionTemplate.selectList("crewTimecardSqlMap.getTimecardProjectEmployeeOccupationList", projectEmployeeId);
+	}
+	
+	
 	
 	@Override
 	public List<HolidayDateDto> getWorkWeeksHolidayListForContractUnion(Integer contractId, String unionId, String startOfWeek, String endOfWeek) {

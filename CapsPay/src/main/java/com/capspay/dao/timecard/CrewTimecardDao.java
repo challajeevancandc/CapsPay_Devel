@@ -8,6 +8,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
+import com.capspay.dto.timecard.TimecardProjectEmployeeOccupationDto;
 
 public interface CrewTimecardDao {
 
@@ -32,4 +33,6 @@ public interface CrewTimecardDao {
 	List<TimecardDetailDto> getTimecardDetails(Long timecardHeaderId, Integer isClientUser);
 
 	List<GrossDto> getTimecardGrossList(Long timecardHeaderId);
+
+	List<TimecardProjectEmployeeOccupationDto> getProjectEmployeeOccupationComboListForTimecard( Long projectEmployeeId);
 }
