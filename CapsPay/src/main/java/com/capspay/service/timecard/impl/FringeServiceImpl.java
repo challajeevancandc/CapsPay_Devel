@@ -151,6 +151,15 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 								fringeDetails.setUpdateUser(userId);
 		
 								TimecardHeaderDto timecard = fringeDao.fetchTimecardHeaderDataById(timecardHeaderId);
+								/*if(timecard.getTimecardType().equalsIgnoreCase("HRC")){
+									//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
+						        	sqlMapper.update("TcFringeSqlMap.insertPayCardGrossForEmployeeFringe", fringeDetails);
+						        	TcTimeCardHeaderSqlServiceImpl.refreshTcTimecardHeader3(timecard);
+								}
+								else{
+									//Write "Pay To Employee" Fringe Rows to Pay Card Gross using sp_accept_batch
+									sqlMapper.insert("TcFringeSqlMap.insertPayCardGross", fringeDetails);
+								}*/
 
 							}
 
@@ -578,109 +587,15 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    	hourcard = true;
 	    }
 
-		if (oneDay || venue || hourcard) {/* 				
+		if (oneDay || venue || hourcard) { 				
 
 			try {
-				AsOneDayPayAssignmentSqlMap odpResult = null;
-				AsOneDayPayAssignmentSqlMap odpfringeDetails = null;
+				// AsOneDayPayAssignmentSqlMap odpResult = null;
 
-				AsOneDayPayAssignmentSqlServiceImpl odpImpl = null;
-				odpImpl = new AsOneDayPayAssignmentSqlServiceImpl();
-				sqlMapper = IbatisConfig.getSqlMapInstance();
-				odpfringeDetails = new AsOneDayPayAssignmentSqlMap();
-				odpfringeDetails.setIdclient(fringeDetails.getIdClient());
-				odpfringeDetails.setIdbatch(fringeDetails.getIdBatch());
-				odpfringeDetails.setIdcontract(fringeDetails.getIdContract());
-				if (fringeDetails.getIdUnionContract() != null) {
-					odpfringeDetails.setIdunioncontract(""+fringeDetails.getIdUnionContract());
-				}
-				odpfringeDetails.setIdschedule(""+fringeDetails.getIdSchedule());
-				odpfringeDetails.setIdscheduleoccupation(""+fringeDetails.getIdScheduleOccupation());
-
-				if (fringeDetails.getWorkDayNum() < 6) {
-					odpfringeDetails.setDayNumber("5");
-				} else {
-					odpfringeDetails.setDayNumber(""+fringeDetails.getWorkDayNum());
-				}
-
-				Date tempDate = fringeDetails.getDateWorkStartDate(); 
-				tempDate = new Date(tempDate.getTime() + (4*3600000));
-				cal.setTime(tempDate);
-				int day = cal.get(Calendar.DAY_OF_WEEK);
-	            String dow = getDOW(day);
-
-	            if ((dow != null)
-			     && ("1".equals(dow) || "7".equals(dow) || "H".equalsIgnoreCase(dow))) {
-					odpfringeDetails.setDayOfWeek(dow);
-				} else {
-					odpfringeDetails.setDayOfWeek("");
-				}
-
-				for (int j = 0; j <= lastRow; j++) {
-
-					odpfringeDetails.setGMult(tcg.getGMult(j));
-					odpfringeDetails.setHtgPayCode(tcg.getPayTypeCode(j));
-					odpResult = odpImpl.fetchAsOneDayPayAssignmentData(odpfringeDetails, sqlMapper);
-
-					if (odpResult != null) {
-						
-						if ((odpResult.getTk1Val() != null)
-						&& (odpResult.getTk1Val().length() > 0)) {
-							tcg.setTk1Val(odpResult.getTk1Val(), j);
-						}
-						if ((odpResult.getTk2Val() != null)
-						&& (odpResult.getTk2Val().length() > 0)) {
-							tcg.setTk2Val(odpResult.getTk2Val(), j);
-						}
-						if ((odpResult.getTk3Val() != null)
-						&& (odpResult.getTk3Val().length() > 0)) {
-							tcg.setTk3Val(odpResult.getTk3Val(), j);
-						}
-						if ((odpResult.getTk4Val() != null)
-						&& (odpResult.getTk4Val().length() > 0)) {
-							tcg.setTk4Val(odpResult.getTk4Val(), j);
-						}
-						if ((odpResult.getTk5Val() != null)
-						&& (odpResult.getTk5Val().length() > 0)) {
-							tcg.setTk5Val(odpResult.getTk5Val(), j);
-						}
-						if ((odpResult.getTk6Val() != null)
-						&& (odpResult.getTk6Val().length() > 0)) {
-							tcg.setTk6Val(odpResult.getTk6Val(), j);
-						}
-						if ((odpResult.getTk7Val() != null)
-						&& (odpResult.getTk7Val().length() > 0)) {
-							tcg.setTk7Val(odpResult.getTk7Val(), j);
-						}
-						if ((odpResult.getTk8Val() != null)
-						&& (odpResult.getTk8Val().length() > 0)) {
-							tcg.setTk8Val(odpResult.getTk8Val(), j);
-						}
-						if ((odpResult.getTk9Val() != null)
-						&& (odpResult.getTk9Val().length() > 0)) {
-							tcg.setTk9Val(odpResult.getTk9Val(), j);
-						}
-						if ((odpResult.getTk10Val() != null)
-						&& (odpResult.getTk10Val().length() > 0)) {
-							tcg.setTk10Val(odpResult.getTk10Val(), j);
-						}
-						
-					}
-					
-				}
-	    	
 			} catch (Exception e) {
-				System.out.println("*** Fringe - client costcode lookup failed for TCH " + fringeDetails.getIdTimecardHeader() + " ***");
 				e.printStackTrace();
-				msgfringeDetails.setSeverity("E");
-				msgfringeDetails.setCompute_msg("Error with client costcode lookup for TCH " + fringeDetails.getIdTimecardHeader() + ", contact System Support");
-				msgSqlService.insertTcTimeCardMsgsData(msgfringeDetails);
-				msgfringeDetails.setCompute_msg(e.toString());
-				msgSqlService.insertTcTimeCardMsgsData(msgfringeDetails);
-				rc = false;
 			}
-		
-		*/}
+		}
 	    
 	    if (result) {
 	    	
