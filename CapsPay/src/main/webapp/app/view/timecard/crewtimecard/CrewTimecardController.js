@@ -3438,7 +3438,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					saveCrewTimecard : function(crewTimecardData, url) {
 						// write code here to save crewtimecard 
 						var me = this;
-						me.showProgressWindow('Computing, please wait...', 'Computing...');
+						Helper.showProgressWin('Computing...','Please wait...');
 						Ext.Ajax.request({
 							url : url,
 							timeout: 120000, //120 seconds
@@ -3453,6 +3453,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										Helper.showMessage('Error', responseObj.errorMessage, null, Ext.MessageBox.ERROR);
 										if(responseObj.isRequiredHireLocation == 1) {
 											me.lookupReference('hireLocationCombo').show();
+										}
+									}
+									
+									if(responseObj.isSucces == 1) {
+										var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
+										for(var i = 0 ;i < timecardDayList.getCount(); i++) {
+											timecardDayList.getAt(i).commit();
 										}
 									}
 									
