@@ -25,6 +25,7 @@ import java.util.List;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.stereotype.Service;
 
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgDayPunchData;
@@ -36,14 +37,16 @@ import com.capspay.dto.htg.HtgNpRuleDetail;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
-import com.capspay.dto.timecard.TimecardDayDto;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.service.htg.HtgService;
 
-public class HtgServiceImpl // implements HtgService 
+@Service
+public class HtgServiceImpl implements HtgService 
 {
 
-	//@Override
-	public List<TimecardGrossDto> applyHtgRules(TimecardDayDto timecardDay, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule) throws IllegalAccessException, InvocationTargetException {
+	@Override
+	public List<TimecardGrossDto> applyHtgRules(CrewTimecardDayDto timecardDay, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule) throws IllegalAccessException, InvocationTargetException {
 		
 		BigDecimal totalHours = ZERO;
 		BigDecimal meal1Hours = ZERO;
@@ -226,7 +229,7 @@ public class HtgServiceImpl // implements HtgService
 	
 
 	// Based on rule set up, check meal penalties
-	private void applyMealPenaltyRule(HtgMpRule mpRule, List<HtgDayPunchData> dayPunchDataList, TimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails) {
+	private void applyMealPenaltyRule(HtgMpRule mpRule, List<HtgDayPunchData> dayPunchDataList, CrewTimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails) {
 		// Iterate each each punch data and check for meal penalties.
 		
 		BigDecimal hoursSincePriorMeal = ZERO, temp = ZERO;
@@ -414,7 +417,7 @@ public class HtgServiceImpl // implements HtgService
 	}
 	
 	// Calculates Meal penalties based on rule setup 
-	public int calcMealPenalties(HtgMpRule mpRule, int mealDetailIndex, TimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties) {
+	public int calcMealPenalties(HtgMpRule mpRule, int mealDetailIndex, CrewTimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties) {
 		BigDecimal temp = ZERO;
 		HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(mealDetailIndex);
 		// Calculate meal penalties based on MP rule.
@@ -518,7 +521,7 @@ public class HtgServiceImpl // implements HtgService
 		return mealsWithPenalties;
 	}
 	
-	private void applyNightPremiumRule(HtgNpRule npRule, CrewTimeCardHtgDetails crewTimeCardHtgDetails, TimecardDayDto tcd, List<HtgDayPunchData> punchList) {
+	private void applyNightPremiumRule(HtgNpRule npRule, CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardDayDto tcd, List<HtgDayPunchData> punchList) {
 		BigDecimal npGross = ZERO;
 		boolean nightRates = false;
 		
@@ -552,7 +555,7 @@ public class HtgServiceImpl // implements HtgService
 		// TODO : Add functionality of #2026 in calling method
 	}
 	
-	private void calcNightPremium(HtgNpRuleDetail npDetail, CrewTimeCardHtgDetails crewTimeCardHtgDetails, TimecardDayDto tcd, List<HtgDayPunchData> punchList) {
+	private void calcNightPremium(HtgNpRuleDetail npDetail, CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardDayDto tcd, List<HtgDayPunchData> punchList) {
 		// Check hours worked
 		for (HtgDayPunchData punchData : punchList) {
 			if ((PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(punchData.getPunchType()))
@@ -612,7 +615,7 @@ public class HtgServiceImpl // implements HtgService
 		}
 	}
 	
-	private void applyRoundingsToPunchTime(TimecardDayDto timecardDay, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgOtRule otRule) {
+	private void applyRoundingsToPunchTime(CrewTimecardDayDto timecardDay, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgOtRule otRule) {
 
 		// Check for rounding and calculate punch times 
 		
@@ -742,7 +745,7 @@ public class HtgServiceImpl // implements HtgService
 	}
 	
 	// Calculate punch time, type of punch and total worked hours 
-	private List<HtgDayPunchData> calculatePunchTime(TimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgCodRule codRule) throws IllegalAccessException, InvocationTargetException {
+	private List<HtgDayPunchData> calculatePunchTime(CrewTimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgCodRule codRule) throws IllegalAccessException, InvocationTargetException {
 		List<HtgDayPunchData> dayPunchDataList = new ArrayList<HtgDayPunchData>();
 		BigDecimal temp = ZERO;
 		BigDecimal runningWorkTime = ZERO;
@@ -988,62 +991,23 @@ public class HtgServiceImpl // implements HtgService
 		int firstOutGridChange = 1;
 		int firstInGridChange = 1;
 		
-		//Current Day - check for "Change Out"  
-		if (codRule.getCodCurrent() >= 0 && !StringUtils.isBlank(codRule.getElapsedHoursCondition()) 
-				&& !"NONE".equalsIgnoreCase(codRule.getProcessOption()) 
-				&& !"DoubleMults".equals(codRule.getProcessOption())  //Handled separately
-				&& !"PayAddlDay".equals(codRule.getProcessOption())   //Handled separately
-				&& !"Day7_Curr".equals(codRule.getProcessOption())    //Handled separately
-				&& codRule.getIsChangeOut() == 1
-				&& codRule.getOutTimeOfDay().compareTo(tcd.getTimeOut()) < 0
-				&& (StringUtils.isBlank(codRule.getElapsedHoursCondition()) 
-						|| ("MX".equalsIgnoreCase(codRule.getElapsedHoursCondition()) 
-								&& (codRule.getElapsedHours() == 0 || codRule.getElapsedHours() >  codRule.getOutTimeOfDay().subtract(tcd.getTimeIn()).intValue()))
-						|| ("MN".equalsIgnoreCase(codRule.getElapsedHoursCondition()) 
-								&& (codRule.getElapsedHours() == 0 || codRule.getElapsedHours() <=  codRule.getOutTimeOfDay().subtract(tcd.getTimeIn()).intValue())))) {
-			
-			codRule.setCodCurrent(0);
-			codRule.setProcessOption("NONE");
-			
-			for (int i = 0; i < dayPunchDataList.size(); i++) {
-				HtgDayPunchData pd = dayPunchDataList.get(i);
-				
-				// If End time is crossing the COD rule set up, split into separate punches.
-				if (pd.getEndTime().compareTo(codRule.getOutTimeOfDay()) > 0) {
-					crewTimeCardHtgDetails.setIsCodChange(1);
-					if (pd.getStartTime().compareTo(codRule.getOutTimeOfDay()) < 0) {
-						
-						BigDecimal diff = pd.getEndTime().subtract(codRule.getOutTimeOfDay());
-						BigDecimal firstDuration = codRule.getOutTimeOfDay().subtract(pd.getStartTime());
-						BigDecimal secondDuration = pd.getEndTime().subtract(codRule.getOutTimeOfDay());
-						
-						HtgDayPunchData punchData2 = new HtgDayPunchData();
-						BeanUtils.copyProperties(punchData2, pd);
-						pd.setEndTime(pd.getEndTime().subtract(diff));
-						punchData2.setStartTime(punchData2.getStartTime().add(diff));
-						punchData2.setIsCodGridChange(firstInGridChange);
-						dayPunchDataList.add(i++, punchData2);
-						firstInGridChange = 0;
-					}
-				}
-			}
-			
-			//Next Day - check for "Change Out" only 
-			if (codRule.getIsChangeOut() == 1 && !StringUtils.isBlank(codRule.getElapsedHoursCondition()) 
+		if (codRule != null) {
+			//Current Day - check for "Change Out"  
+			if (codRule.getCodCurrent() >= 0 && !StringUtils.isBlank(codRule.getElapsedHoursCondition()) 
 					&& !"NONE".equalsIgnoreCase(codRule.getProcessOption()) 
-					&& !"DoubleMults".equals(codRule.getProcessOption()) 	//Handled separately
-					&& !"PayAddlDay".equals(codRule.getProcessOption())  	//Handled separately
-					&& !"Day7_Curr".equals(codRule.getProcessOption())   	//Handled separately
-					&& codRule.getOutTimeOfDay().add(new BigDecimal("24.0")).compareTo(tcd.getTimeOut()) < 0
-					&& (("MX".equalsIgnoreCase(codRule.getElapsedHoursCondition()) && codRule.getElapsedHours() >  codRule.getOutTimeOfDay().subtract(tcd.getTimeIn()).intValue())
-						|| ("MN".equalsIgnoreCase(codRule.getElapsedHoursCondition()) && codRule.getElapsedHours() <=  codRule.getOutTimeOfDay().subtract(tcd.getTimeIn()).intValue()))) {
+					&& !"DoubleMults".equals(codRule.getProcessOption())  //Handled separately
+					&& !"PayAddlDay".equals(codRule.getProcessOption())   //Handled separately
+					&& !"Day7_Curr".equals(codRule.getProcessOption())    //Handled separately
+					&& codRule.getIsChangeOut() == 1
+					&& codRule.getOutTimeOfDay().compareTo(tcd.getTimeOut()) < 0
+					&& (StringUtils.isBlank(codRule.getElapsedHoursCondition()) 
+							|| ("MX".equalsIgnoreCase(codRule.getElapsedHoursCondition()) 
+									&& (codRule.getElapsedHours() == 0 || codRule.getElapsedHours() >  codRule.getOutTimeOfDay().subtract(tcd.getTimeIn()).intValue()))
+							|| ("MN".equalsIgnoreCase(codRule.getElapsedHoursCondition()) 
+									&& (codRule.getElapsedHours() == 0 || codRule.getElapsedHours() <=  codRule.getOutTimeOfDay().subtract(tcd.getTimeIn()).intValue())))) {
 				
-				
-				//This should be very rare, employee would have to start work on say a Monday, 
-				// work all through Tuesday and into Wednesday
-				codRule.setProcessOption2(codRule.getProcessOption());
-				
-				// Split punch times
+				codRule.setCodCurrent(0);
+				codRule.setProcessOption("NONE");
 				
 				for (int i = 0; i < dayPunchDataList.size(); i++) {
 					HtgDayPunchData pd = dayPunchDataList.get(i);
@@ -1051,52 +1015,11 @@ public class HtgServiceImpl // implements HtgService
 					// If End time is crossing the COD rule set up, split into separate punches.
 					if (pd.getEndTime().compareTo(codRule.getOutTimeOfDay()) > 0) {
 						crewTimeCardHtgDetails.setIsCodChange(1);
-						if (pd.getStartTime().compareTo(codRule.getOutTimeOfDay().add(new BigDecimal("24"))) < 0 
-								&& pd.getEndTime().compareTo(codRule.getOutTimeOfDay().add(new BigDecimal("24"))) > 0) {
+						if (pd.getStartTime().compareTo(codRule.getOutTimeOfDay()) < 0) {
 							
 							BigDecimal diff = pd.getEndTime().subtract(codRule.getOutTimeOfDay());
-							BigDecimal firstDuration = codRule.getOutTimeOfDay().add(new BigDecimal("24")).subtract(pd.getStartTime());
+							BigDecimal firstDuration = codRule.getOutTimeOfDay().subtract(pd.getStartTime());
 							BigDecimal secondDuration = pd.getEndTime().subtract(codRule.getOutTimeOfDay());
-							
-							HtgDayPunchData punchData2 = new HtgDayPunchData();
-							BeanUtils.copyProperties(punchData2, pd);
-							pd.setEndTime(pd.getEndTime().subtract(diff));
-							punchData2.setStartTime(punchData2.getStartTime().add(diff));
-							punchData2.setIsCodGridChange(firstInGridChange);
-							dayPunchDataList.add(i++, punchData2);
-							firstOutGridChange = 0;
-						}
-					}
-				}
-			}
-			
-		} else {
-			//Following Day - check for "Change Into" and "Change Out" 
-			if (codRule.getIsChangeInto() == 1 && codRule.getInTimeOfDay().compareTo(tcd.getTimeOut()) < 0) {
-				codRule.setCodCurrent(1);
-				
-				if (StringUtils.isBlank(codRule.getProcessOption2())) {
-					
-					if (codRule.getProcessOption().startsWith("PayMin")) {
-						codRule.setProcessOption2(codRule.getProcessOption());
-					} else {
-						codRule.setProcessOption2("Default");
-					}
-				} 
-				
-				// Split punch times
-				for (int i = 0; i < dayPunchDataList.size(); i++) {
-					HtgDayPunchData pd = dayPunchDataList.get(i);
-					
-					// If End time is crossing the COD rule set up, split into separate punches.
-					if (pd.getEndTime().compareTo(codRule.getInTimeOfDay()) > 0) {
-						
-						crewTimeCardHtgDetails.setIsCodChange(1);
-						if (pd.getStartTime().compareTo(codRule.getInTimeOfDay()) < 0) {
-							
-							BigDecimal diff = pd.getEndTime().subtract(codRule.getInTimeOfDay());
-							BigDecimal firstDuration = codRule.getInTimeOfDay().subtract(pd.getStartTime());
-							BigDecimal secondDuration = pd.getEndTime().subtract(codRule.getInTimeOfDay());
 							
 							HtgDayPunchData punchData2 = new HtgDayPunchData();
 							BeanUtils.copyProperties(punchData2, pd);
@@ -1108,15 +1031,98 @@ public class HtgServiceImpl // implements HtgService
 						}
 					}
 				}
+				
+				//Next Day - check for "Change Out" only 
+				if (codRule.getIsChangeOut() == 1 && !StringUtils.isBlank(codRule.getElapsedHoursCondition()) 
+						&& !"NONE".equalsIgnoreCase(codRule.getProcessOption()) 
+						&& !"DoubleMults".equals(codRule.getProcessOption()) 	//Handled separately
+						&& !"PayAddlDay".equals(codRule.getProcessOption())  	//Handled separately
+						&& !"Day7_Curr".equals(codRule.getProcessOption())   	//Handled separately
+						&& codRule.getOutTimeOfDay().add(new BigDecimal("24.0")).compareTo(tcd.getTimeOut()) < 0
+						&& (("MX".equalsIgnoreCase(codRule.getElapsedHoursCondition()) && codRule.getElapsedHours() >  codRule.getOutTimeOfDay().subtract(tcd.getTimeIn()).intValue())
+							|| ("MN".equalsIgnoreCase(codRule.getElapsedHoursCondition()) && codRule.getElapsedHours() <=  codRule.getOutTimeOfDay().subtract(tcd.getTimeIn()).intValue()))) {
+					
+					
+					//This should be very rare, employee would have to start work on say a Monday, 
+					// work all through Tuesday and into Wednesday
+					codRule.setProcessOption2(codRule.getProcessOption());
+					
+					// Split punch times
+					
+					for (int i = 0; i < dayPunchDataList.size(); i++) {
+						HtgDayPunchData pd = dayPunchDataList.get(i);
+						
+						// If End time is crossing the COD rule set up, split into separate punches.
+						if (pd.getEndTime().compareTo(codRule.getOutTimeOfDay()) > 0) {
+							crewTimeCardHtgDetails.setIsCodChange(1);
+							if (pd.getStartTime().compareTo(codRule.getOutTimeOfDay().add(new BigDecimal("24"))) < 0 
+									&& pd.getEndTime().compareTo(codRule.getOutTimeOfDay().add(new BigDecimal("24"))) > 0) {
+								
+								BigDecimal diff = pd.getEndTime().subtract(codRule.getOutTimeOfDay());
+								BigDecimal firstDuration = codRule.getOutTimeOfDay().add(new BigDecimal("24")).subtract(pd.getStartTime());
+								BigDecimal secondDuration = pd.getEndTime().subtract(codRule.getOutTimeOfDay());
+								
+								HtgDayPunchData punchData2 = new HtgDayPunchData();
+								BeanUtils.copyProperties(punchData2, pd);
+								pd.setEndTime(pd.getEndTime().subtract(diff));
+								punchData2.setStartTime(punchData2.getStartTime().add(diff));
+								punchData2.setIsCodGridChange(firstInGridChange);
+								dayPunchDataList.add(i++, punchData2);
+								firstOutGridChange = 0;
+							}
+						}
+					}
+				}
+				
+			} else {
+				//Following Day - check for "Change Into" and "Change Out" 
+				if (codRule.getIsChangeInto() == 1 && codRule.getInTimeOfDay().compareTo(tcd.getTimeOut()) < 0) {
+					codRule.setCodCurrent(1);
+					
+					if (StringUtils.isBlank(codRule.getProcessOption2())) {
+						
+						if (codRule.getProcessOption().startsWith("PayMin")) {
+							codRule.setProcessOption2(codRule.getProcessOption());
+						} else {
+							codRule.setProcessOption2("Default");
+						}
+					} 
+					
+					// Split punch times
+					for (int i = 0; i < dayPunchDataList.size(); i++) {
+						HtgDayPunchData pd = dayPunchDataList.get(i);
+						
+						// If End time is crossing the COD rule set up, split into separate punches.
+						if (pd.getEndTime().compareTo(codRule.getInTimeOfDay()) > 0) {
+							
+							crewTimeCardHtgDetails.setIsCodChange(1);
+							if (pd.getStartTime().compareTo(codRule.getInTimeOfDay()) < 0) {
+								
+								BigDecimal diff = pd.getEndTime().subtract(codRule.getInTimeOfDay());
+								BigDecimal firstDuration = codRule.getInTimeOfDay().subtract(pd.getStartTime());
+								BigDecimal secondDuration = pd.getEndTime().subtract(codRule.getInTimeOfDay());
+								
+								HtgDayPunchData punchData2 = new HtgDayPunchData();
+								BeanUtils.copyProperties(punchData2, pd);
+								pd.setEndTime(pd.getEndTime().subtract(diff));
+								punchData2.setStartTime(punchData2.getStartTime().add(diff));
+								punchData2.setIsCodGridChange(firstInGridChange);
+								dayPunchDataList.add(i++, punchData2);
+								firstInGridChange = 0;
+							}
+						}
+					}
+				}
+			}
+			
+			if (crewTimeCardHtgDetails.getIsCodChange() == 1 
+					&& !"DoubleMults".equals(codRule.getProcessOption())
+					&& !"PayAddlDay".equals(codRule.getProcessOption())
+					&& !"Day7_Curr".equals(codRule.getProcessOption()))  {
+				tcd.setCodRuleName("COD Override");
 			}
 		}
 		
-		if (crewTimeCardHtgDetails.getIsCodChange() == 1 
-				&& !"DoubleMults".equals(codRule.getProcessOption())
-				&& !"PayAddlDay".equals(codRule.getProcessOption())
-				&& !"Day7_Curr".equals(codRule.getProcessOption()))  {
-			tcd.setCodRuleName("COD Override");
-		}
 		
 		
 		return dayPunchDataList;

@@ -22,8 +22,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isGoldTimeSupported;
 	private int isConsecutiveDayFromPreviousWeek;
 	private int isSundayDay7;
-	private BigDecimal travelMaxHours;
-	private BigDecimal travelMinHours;
+	private BigDecimal travelMaxHours = BigDecimal.ZERO;
+	private BigDecimal travelMinHours = BigDecimal.ZERO;
 	private int isHalfDayAllowed;
 	private int isNdbAllowed;
 	private int isDoesNotRequireHireLoacation;
@@ -62,38 +62,38 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal rpvMinCallMultiplier = BigDecimal.ZERO;
 
 	// Contract - union - scale rate
-	private BigDecimal scaleRate;
+	private BigDecimal scaleRate = BigDecimal.ZERO;
 
 	// Minimum wages
-	private BigDecimal minimumWage;
+	private BigDecimal minimumWage = BigDecimal.ZERO;
 
 	// Previous Week details
-	private BigDecimal previousWeekHours;
+	private BigDecimal previousWeekHours = BigDecimal.ZERO;
 
 	// Batch Level settings
 	private int isBatchWaiveMp;
 
 	// From Current Time card
-	private BigDecimal guaranteeHours;
-	private BigDecimal previousDayTimeOut;
+	private BigDecimal guaranteeHours = BigDecimal.ZERO;
+	private BigDecimal previousDayTimeOut = BigDecimal.ZERO;
 	private String rateUnit;
 	private String timecardType;
 
 	// For Day & Weekly calculation
-	private BigDecimal totalHours;
-	private BigDecimal workedHours;
-	private BigDecimal totalWeeklyHours;
-	private BigDecimal totalWeeklyWorkedHours;
-	private BigDecimal totalMealHours;
+	private BigDecimal totalHours = BigDecimal.ZERO;
+	private BigDecimal workedHours = BigDecimal.ZERO;
+	private BigDecimal totalWeeklyHours = BigDecimal.ZERO;
+	private BigDecimal totalWeeklyWorkedHours = BigDecimal.ZERO;
+	private BigDecimal totalMealHours = BigDecimal.ZERO;
 
 	// Used for RV & NP calculation
-	private BigDecimal workStartTime;
-	private BigDecimal workEndTime;
-	private BigDecimal hourlyBumpRate;
+	private BigDecimal workStartTime = BigDecimal.ZERO;
+	private BigDecimal workEndTime = BigDecimal.ZERO;
+	private BigDecimal hourlyBumpRate = BigDecimal.ZERO;
 	private int isCodChange;
 
-	private BigDecimal previousDayMultiplier;
-	private BigDecimal previousGross;
+	private BigDecimal previousDayMultiplier = BigDecimal.ZERO;
+	private BigDecimal previousGross = BigDecimal.ZERO;
 
 	private int prevDistantDays;
 	private int isFirstWeek;
