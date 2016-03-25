@@ -2,7 +2,7 @@ DROP PROCEDURE [CapsPay].[usp_adjust_taxes_list]
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_adjust_taxes_list] @P_Invoice_Group_Id BIGINT
+CREATE PROCEDURE [CapsPay].[usp_adjust_taxes_list] @P_Invoice_Group_Id BIGINT,@P_Eor_Employee_Id INT
 AS
     SET Nocount ON;
   BEGIN
@@ -106,6 +106,7 @@ AS
                       AND ps.is_deleted = 0
                       AND tax_type.is_deleted = 0
                       AND ps.invoice_group_id = @P_Invoice_Group_Id
+				  AND ps.Eor_Employee_Id=@P_Eor_Employee_Id
       ORDER           BY
         ps.last_name,
         ps.first_name,
