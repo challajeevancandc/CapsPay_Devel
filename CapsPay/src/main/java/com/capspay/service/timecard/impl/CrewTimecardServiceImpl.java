@@ -1328,7 +1328,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				return;
 			}
 			params.put("hireLocationId", tch.getHireLocationId());
-			contractIds = htgCalculationDao.getUniqueContractId(params);
+			contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
 			
 			if (contractIds == null || contractIds.isEmpty()) {
 				// No Contract Found with hire location

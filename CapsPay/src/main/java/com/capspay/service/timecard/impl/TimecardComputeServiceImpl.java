@@ -34,12 +34,12 @@ import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
-import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.utils.DateUtil;
 
@@ -55,6 +55,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	
 	@Autowired
 	private HtgCalculationDao htgCalculationDao;
+	
+	@Autowired
+	private HtgService htgService;
 	
 
 	@Override
@@ -129,6 +132,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		int consecutiveDayNumber = 1;
 		boolean prevWeekExist = false;
 		int firstDataEntryDay = -1;
+		
+		BigDecimal weeklyBumpGross = BigDecimal.ZERO;
 		
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 		
@@ -211,16 +216,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Iterate each day and get rule associated
 		for (int i = 0; i < 7; i++) {
 			tcd = timecardDayList.get(i);
-			// TODO: Please revisit # 6734
+			// TODO: Please revisit # 6734 - 6861
 			//Non-Blank Work Status or Hours entered 
-			
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0) {
 				// Get previous timecard gross id;
 			}
 			
 			
 			// Only process if some form of time to calculate, e.g. Work, Holiday, Travel, Idle, or entered hours (work)
-			
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0 
 					|| (tcd.getIsHoliday() == 1 && tcd.getCdRule() != null && "NONE".equalsIgnoreCase(tcd.getCdRule().getPayCode()))) {
 			
@@ -253,12 +256,45 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				// Load OT Rule
 				htgDetails.getOtRules().put(tcd.getGridDate(), loadOtRule(tch, htgDetails, tcd));
-				
 			}
 			
-			
+			if ("W".equals(tch.getRateUnit())) {
+				//Bumps for Weekly pay has to be "averaged" across week
+				for (CrewTimecardDayDto crewTimecardDayDto : timecardDayList) {
+					weeklyBumpGross = weeklyBumpGross.add(crewTimecardDayDto.getBump());
+				}
+			}
 		}
 		
+		BigDecimal hours = tch.getGuaranteeHours();
+		
+		if (hours.compareTo(BigDecimal.ZERO) == 0) {
+			//Assume 40 hours per week
+			hours = new BigDecimal("40");
+		}
+		
+		if (weeklyBumpGross.compareTo(BigDecimal.ZERO) != 0) {
+			htgDetails.setHourlyBumpRate(weeklyBumpGross.divide(hours, 6, RoundingMode.HALF_UP));
+		} else {
+			htgDetails.setHourlyBumpRate(BigDecimal.ZERO);
+		}
+		
+		//Need to Pro-rate Weekly Guarantee and "1.5X After" hours
+		
+		
+
+		//Start of Weekly Calculation - "For" Loop
+		for (CrewTimecardDayDto timecardDay : timecardDayList) {
+			try {
+				
+				if (StringUtils.isNotBlank(timecardDay.getWorkStatus())) {
+					htgService.applyHtgRules(timecardDay, htgDetails, htgDetails.getOtRules().get(timecardDay.getGridDate()), 
+							htgDetails.getMpRules().get(timecardDay.getGridDate()), htgDetails.getNpRules().get(timecardDay.getGridDate()), htgDetails.getCodRules().get(timecardDay.getGridDate()));
+				}
+			} catch(Exception e) {
+				e.printStackTrace();
+			}
+		}
 		// Load OT Multiplier
 				
 		// Iterate each day and apply HTG Rule
@@ -1272,5 +1308,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// TODO - tcd.setG_Message("Rest Violation occurred, but penalty multiplier capped on " + sdfmdy.format(tcd.getG_Date(i)), "", "Info", -1);
 			}
 		}
+	}
+
+	public void setHtgService(HtgService htgService) {
+		this.htgService = htgService;
 	}
 }
