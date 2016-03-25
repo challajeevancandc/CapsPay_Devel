@@ -3437,7 +3437,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					
 					saveCrewTimecard : function(crewTimecardData, url) {
 						// write code here to save crewtimecard 
-						//me.showProgressWindow('Updating, please wait...', 'Updating...');
+						var me = this;
+						me.showProgressWindow('Computing, please wait...', 'Computing...');
 						Ext.Ajax.request({
 							url : url,
 							timeout: 120000, //120 seconds
@@ -3447,6 +3448,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								try {
 									//reseting the modified records on save
 									Ext.MessageBox.hide(); 
+									var responseObj = Ext.decode(response.responseText);
+									if(responseObj.errorMessage != "" && responseObj.errorMessage != null) {
+										Helper.showMessage('Error', responseObj.errorMessage, null, Ext.MessageBox.ERROR);
+										if(responseObj.isRequiredHireLocation == 1) {
+											me.lookupReference('hireLocationCombo').show();
+										}
+									}
+									
+									
 								} catch (ex) {
 									//Hide the progress bar upon success of operation
 									Ext.MessageBox.hide();
