@@ -2186,20 +2186,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													xtype : 'button',
 													text : 'First',
 													reference : 'firstButton',
+													tooltip : 'Get first Pay Card in Batch',
 													handler : 'onFirstBtnClick'
 												},{
 													xtype : 'button',
 													text : 'Prev',
+													tooltip : 'Get previous Pay Card in Batch',
 													reference : 'prevButton',
 													handler : 'onPrevBtnClick'
 												},{
 													xtype : 'button',
 													text : '< Flagged',
+													tooltip : "Get previous 'Flagged' Time Card in Batch",
 													reference : 'backFlaggedButton',
 													handler : 'onPrevFlaggedBtnClick'
 												},{
 													xtype : 'button',
 													text : '< No TC',
+													tooltip : "Get previous 'un-saved' Time Card in Batch",
 													reference : 'backNoTimecardButton',
 													handler : 'onPrevNoTimecardBtnClick'
 												},{
@@ -2221,6 +2225,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												{
 													xtype : 'button',
 													text : 'No TC >',
+													tooltip : "Get next 'un-saved' Time Card in Batch",
 													reference : 'forwardNoTimecardButton',
 													handler : 'onNextNoTimecardBtnClick'
 												},
@@ -2228,6 +2233,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													xtype : 'button',
 													text : 'Flagged >',
 													reference : 'forwardFlaggedButton',
+													tooltip : "Get next 'Flagged' Time Card in Batch",
 													//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 													handler : 'onNextFlaggedBtnClick'
 												},
@@ -2235,12 +2241,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													xtype : 'button',
 													text : 'Next',
 													reference : 'nextButton',
+													tooltip : "Get next Pay Card in Batch",
 													//hidden : (sessionStorage.getItem("tc_forceNoFringeCalculation") == "1" ? false : true),
 													handler : 'onNextBtnClick'
 												},
 												{
 													xtype : 'button',
 													text : 'Last',
+													tooltip : "Get last Pay Card in Batch",
 													reference : 'lastButton',
 													handler : 'onLastBtnClick'
 												},
