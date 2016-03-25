@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 			if (me.parentViewController.type == 'batch-hourtimecard-viewctrl') { //Hour Timecard
 				me.parentViewController.onEmployeeSelect(selectedRecord);
 			} else if (me.parentViewController.type == 'crewtimecard-viewctrl') { // Crew timecard
-				me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord);
+				me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
 			} else if (me.parentViewController.type == 'inquiry-employeecheck-viewctrl') { // Employee Check - Inquiry
 				me.setDefaultValues(selectedRecord);
 				me.parentViewController.getEmployeeCheckList();
