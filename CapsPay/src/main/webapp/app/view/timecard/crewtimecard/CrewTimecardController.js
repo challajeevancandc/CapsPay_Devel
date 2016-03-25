@@ -117,6 +117,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var me = this;
 						var hourCardEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
 						var hourCardEmployeeSearchViewController = hourCardEmployeeSearchWindow.getController();
+						// pass parent controller to pop up window
+						hourCardEmployeeSearchViewController.parentViewController = me;
 						Helper.showProgressWin('Loading...','Please wait...');
 						var employeeSearchCombo = me.lookupReference('empSearchCombo');
 						var searchType = employeeSearchCombo.getValue();
@@ -155,9 +157,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									} else {
 										me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 										//populate the defaults for this employee
-										me.getCrewTimecardDefaultsSettingBySsn(selectedRecord);
-										// close the window
-										hourCardEmployeeSearchWindow.destroy();
+										me.getCrewTimecardDefaultsSettingBySsn(selectedRecord, hourCardEmployeeSearchWindow);
+										/*// close the window
+										hourCardEmployeeSearchWindow.destroy();*/
 										
 									}
 								} else {
@@ -175,8 +177,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							
 						});
 						me.lookupReference('empSearchCombo').setValue('SSN');
-				    	// pass parent controller to pop up window
-						hourCardEmployeeSearchViewController.parentViewController = me;
+				    	
 					},
 					
 					enableDisableFields : function(isDisabled) {
@@ -1095,14 +1096,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 					},
 					
-					onEmployeeSelect : function(view, selectedRecord, item, index, event) {
+					/*onEmployeeSelect : function(view, selectedRecord, item, index, event) {
 						var me = this;
 						me.lookupReference('employeeDetailPanel').show();
 						//this.lookupReference('eorEmployeeSearchList').setValue(selectedRecord.get('firstName'));
-						/*var me = this;
-						me.lookupReference('employeePanel').loadRecord(selectedRecord);*/
+						var me = this;
+						me.lookupReference('employeePanel').loadRecord(selectedRecord);
 						me.getCrewTimecardDefaultsSettingBySsn(selectedRecord);
-					},
+					},*/
 					
 					setTrackingKeysFields : function(timecardHeaderRecord) {
 						var me = this;
@@ -1207,7 +1208,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			               });
 					},
 					
-					getCrewTimecardDefaultsSettingBySsn : function(selectedRecord) {
+					getCrewTimecardDefaultsSettingBySsn : function(selectedRecord , eorEmployeeSearchWindow) {
 						var me = this;
 						try {
 							Helper.showProgressWin('Loading...','Please wait...');
@@ -1226,6 +1227,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							storeObject.load(function(records, operation, success) {
 								if(success) {
 									if(operation._response.responseText != "") {
+										eorEmployeeSearchWindow.destroy();
 										var crewTimecardData = Ext.decode(operation._response.responseText);
 										me.crewTimecardData = crewTimecardData;
 										//load crew timecard
