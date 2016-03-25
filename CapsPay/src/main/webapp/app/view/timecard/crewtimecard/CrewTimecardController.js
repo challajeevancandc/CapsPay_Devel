@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					currentClientData : null,
 					currentProjectData : null,
 					loginData : null,
-					modifiedRecords : [],
+					//modifiedRecords : [],
 					timecardHeaderId : null,
 					timecardType : null,
 					prevTimecardType : null,
@@ -954,12 +954,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						});
 						workLocationStore.load(function(records, operation, success){
 							if(success) {
-								if(workLocationStore.getCount() == 1) {
+								/*if(workLocationStore.getCount() == 1) {
 									var selectedRecord = workLocationStore.getAt(0);
 									var workLocationCombo = me.lookupReference('workLocationCombo');
 									workLocationCombo.select(selectedRecord);
 									workLocationCombo.fireEvent('select',workLocationCombo,selectedRecord);
-								}
+								}*/
 							}
 						});
 					},
@@ -1252,15 +1252,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						
 					},
 					
-					loadGridJobTitles : function(locationId, unionId) {
+					loadGridJobTitles : function(locationId, unionId, projectEmployeeId) {
 						var me = this;
 						try {
 							//load grid jobtile combo if client type is not commercial
 							var gridOccupationStore = me.getStore('timecardDayJobTitleComboList');
-							if(Helper.getClientType() != "COMMERCIAL") {
+							if(Helper.getClientType() != "COMMERCIAL" && projectEmployeeId != "" && projectEmployeeId != null) {
 								gridOccupationStore.getProxy().url = 'crewTimecardController/getProjectEmployeeOccupationComboListForTimecard';
 								gridOccupationStore.getProxy().setExtraParams({
-									'projectEmployeeId' : crewTimecardData.projectEmployeeId
+									'projectEmployeeId' : projectEmployeeId
 								});
 								gridOccupationStore.load();
 							} else {
@@ -1358,6 +1358,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
 								if(jobTitleExists == null) {
 									me.lookupReference('jobTitleCombo').setRawValue(crewTimecardData.jobTitle);
+								}
+							}
+							
+							//check for workLocation exist or not
+							if(crewTimecardData.locationId != null && crewTimecardData.locationId != "") {
+								var workLocationStore = me.getStore('workLocationComboList');
+								var workLocationRecord = workLocationStore.findRecord('locationId', crewTimecardData.locationId);
+								if(workLocationRecord == null) {
+									if(workLocationStore.getCount() == 1) {
+										var selectedRecord = workLocationStore.getAt(0);
+										var workLocationCombo = me.lookupReference('workLocationCombo');
+										workLocationCombo.select(selectedRecord);
+										workLocationCombo.fireEvent('select',workLocationCombo,selectedRecord);
+									}
 								}
 							}
 							
@@ -2577,7 +2591,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 													
 													var jobTitleStore = me.getStore('jobTitleComboList');
 													//load grid job titles
-													me.loadGridJobTitles(crewTimecardData.locationId, crewTimecardData.unionId);
+													me.loadGridJobTitles(crewTimecardData.locationId, crewTimecardData.unionId, crewTimecardData.projectEmployeeId);
 													jobTitleStore.getProxy().setExtraParams({
 														'clientId' : Helper.getClientId(),
 														'projectId' : Helper.getProjectId(),
@@ -2735,7 +2749,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							
 							//load job titles
 							me.loadJobTitles(me.lookupReference('workLocationCombo').getValue(), me.lookupReference('unionLocalCombo').getRawValue());
-							me.loadGridJobTitles(me.lookupReference('workLocationCombo').getValue(), me.lookupReference('unionLocalCombo').getRawValue());
+							me.loadGridJobTitles(me.lookupReference('workLocationCombo').getValue(), me.lookupReference('unionLocalCombo').getRawValue(), me.lookupReference('projectEmployeeField').getValue());
 							//load hirelocation
 							me.loadHirelocations(me.lookupReference('workLocationCombo').getValue(), me.lookupReference('unionLocalCombo').getRawValue());
 							//load work zone combo
@@ -3145,38 +3159,74 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						
 					},
 					
+					isChanged : function() {
+						var me = this;
+						var isChange = false;
+						if(me.timecardHeaderId == null || me.timecardHeaderId == 0) {
+							// New Timecard
+							return true;
+						}
+						if(Helper.getClientType() == "VENUE") {
+							var noOfModifiedRecords = me.getStore('timecardDayList').getModifiedRecords().length;
+							if(noOfModifiedRecords > 0) {
+								isChange = true;
+							}
+						}
+						return isChange;
+					},
+					
+					getTimecard : function(type) {
+						var me = this;
+						if(me.isChanged()) {
+							Ext.Msg.show({
+								title : 'Confirm',
+								msg : "Are you sure you want to scroll, changes will be lost?",
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn : function(btn) {
+									if(btn == 'yes') {
+										me.getTimecardFromBatch(type);
+									}
+								}
+
+							});
+						} else {
+							me.getTimecardFromBatch(type);
+						}
+					},
+					
 					//Navigation buttons handler
 					onFirstBtnClick : function (btn) {
 						var me = this;
-						me.getTimecardFromBatch("first");
+						me.getTimecard("first");
 					},
 					onPrevBtnClick : function (btn) {
 						var me = this;
-						me.getTimecardFromBatch("prev");
+						me.getTimecard("prev");
 					},
 					onPrevFlaggedBtnClick : function (btn) {
 						var me = this;
-						me.getTimecardFromBatch("prevFlagged");
+						me.getTimecard("prevFlagged");
 					},
 					onPrevNoTimecardBtnClick : function (btn) {
 						var me = this;
-						me.getTimecardFromBatch("prevNoTc");
+						me.getTimecard("prevNoTc");
 					},
 					onNextNoTimecardBtnClick : function (btn) {
 						var me = this;
-						me.getTimecardFromBatch("nextFlagged");
+						me.getTimecard("nextNoTc");
 					},
 					onNextFlaggedBtnClick : function (btn) {
 						var me = this;
-						me.getTimecardFromBatch("nextNoTc");
+						me.getTimecard("nextFlagged");
 					},
 					onNextBtnClick : function (btn) {
 						var me = this;
-						me.getTimecardFromBatch("next");
+						me.getTimecard("next");
 					},
 					onLastBtnClick : function (btn) {
 						var me = this;
-						me.getTimecardFromBatch("last");
+						me.getTimecard("last");
 					},
 					onSaveTkBtnClick : function (btn) {
 						
