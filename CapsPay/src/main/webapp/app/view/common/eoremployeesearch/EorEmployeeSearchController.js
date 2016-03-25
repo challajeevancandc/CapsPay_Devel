@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				me.parentViewController.loadEorEmployeeData(selectedRecord);;
 			} else if (me.parentViewController.type == 'eor-voidadjustment-viewctrl') { // Eor Employee
 				if (me.lookupReference('targetSSN').getValue() != undefined && me.lookupReference('targetSSN').getValue() == true) {
-					var eorEmployeeId = selectedRecord.get('eorEmployeeId');
+					//var eorEmployeeId = selectedRecord.get('eorEmployeeId');
 					me.parentViewController.lookupReference('txtTargetssn').setValue(selectedRecord.get('ssn'));
 					if (me.parentViewController.lookupReference('txtTargetEorEmployeeId') != null) {
 						me.parentViewController.lookupReference('txtTargetEorEmployeeId').setValue(eorEmployeeId);
@@ -218,7 +218,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 						// close the window
 						eorEmployeeSearchWindow.destroy();
 					}*/
-					me.parentViewController.eorEmployeeId = eorEmployeeId;
+					me.parentViewController.eorEmployeeId = selectedRecord.get('eorEmployeeId');
 				} else {
 					var ssn = me.lookupReference('txtSSN').getValue();
 					ssn = ssn.replace(/-/g, "");
