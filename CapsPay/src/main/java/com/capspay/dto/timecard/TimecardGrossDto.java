@@ -27,6 +27,7 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isHoliday;
 	private Integer isVacation;
 	private Integer isTaxable;
+	private Integer isPensionable;
 	private BigDecimal pensionHours;
 	private Integer isFromCalculation;
 	private Integer contractUnionScheduleOccupationId;
@@ -726,5 +727,13 @@ public class TimecardGrossDto implements Serializable {
 	public void setIsProduction(Integer isProduction) {
 		this.isProduction = isProduction;
 	}
+
+	public Integer getIsPensionable() {
+		return isPensionable;
+	}
+
+	public void setIsPensionable(Integer isPensionable) {
+		this.isPensionable = isPensionable;
+	}	
 
 }

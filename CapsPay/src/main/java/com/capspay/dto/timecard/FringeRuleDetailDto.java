@@ -9,7 +9,7 @@ public class FringeRuleDetailDto implements Serializable {
 
 	private static final long serialVersionUID = -5930096919734917799L;
     
-/*	private Integer contractId;
+	private Integer contractId;
 	private Integer unionContractId;
 	private Integer scheduleId;
 	private String projectCategory;
@@ -22,302 +22,147 @@ public class FringeRuleDetailDto implements Serializable {
 	private String workStatusDescription;
 	private Integer guaranteeDays;
 	private Integer workDayNumber;
-	private String workStartDate;
 	private Integer clientId;
 	private String clientType;
-	private Integer batchId;
-	private long employeeId;
-	private String ssn;
-	
-	
-	
-	private Date dateWorkStartDate;
-	private String shortWorkStartDate;
-	private String workEndDate;*/
-	
-	
-	
-	
-	
-	
-	
-	private int updateUser;
-	private String jobTitle;
-	private String scaleMultiplier = "0";
-	private boolean dayProcessed;
-	private boolean weekProcessed;
-	private int pass;
-	private int calculateAccruals;
 	private int batchId;
 	private long employeeId;
-	private long projectEmployeeId;
-	private String unionId;
-	private String unionContractId;
-	private String clientId;
-	private String clientType;
-	private String contractId;
-	private int scheduleId;
-	private int scheduleOccupationId;
-	private int scheduleOccupationId2;
-	private String workZone;
-	private String prod;
-	private String subContractType;
-	private String projectCategory;
-	private String projectSpecialRule;
-	private String workStatus;
-	private String workStatusDesc;
-	private int fringeRuleId;
-	private int fringeRuleAssignmentId;
-	private String fringeLine;
-	private String fringeEffectiveDate;
-	private String fringeCode;
-	private String fringeType;
-	private String fringeSubType;
-	private String description;
-	private String calculatedBy;
-	private String multiplierCode;
-	private String multiplierAmount;
-	private String roundingCode;
-	private String minimumUnits;
-	private String maximumUnits;
-	private String maximumUnitsDaily;
-	private String capDaily;
-	private String capEpisode;
-	private String capProject;
-	private String capAnnual;
-	private String capAnnualPerClient;
-	private String sortOrder;
-	private String tk1Name;
-	private String tk1Value;
-	private String tk2Name;
-	private String tk2Value;
-	private String tk3Name;
-	private String tk3Value;
-	private String tk4Name;
-	private String tk4Value;
-	private String tk5Name;
-	private String tk5Value;
-	private String tk6Name;
-	private String tk6Value;
-	private String tk7Name;
-	private String tk7Value;
-	private String tk8Name;
-	private String tk8Value;
-	private String tk9Name;
-	private String tk9Value;
-	private String tk10Name;
-	private String tk10Value;
-	private String payToEmployee;
-	private String billToClient;
-	private String payTypeCode;
-	private String payTypeFringeAmount;
-
-	private String includeHoliday;
-	private String includeVacation;
-
-	private String includeExpenses;
-
-	private String isHoliday;
-	private String isVacation;
+	private String ssn;
+	private Integer projectEmployeeId;
 	private long timecardHeaderId;
-	private String calculationError;
-	private String totalGross;
-	private int timecardHeaderUpdateCount;
 	private String timecardType;
-	private String allowPartialWorkWeek;
+	private Integer isAllowPartialWorkWeek;
 	private String previousTimecardType;
-	private String timecardDayId;
+	//tcg.start_Of_Week--> String,
+	private String calculationError;
+	private Integer timecardHeaderUpdateCount;
+	private long timecardDayId;
+	
 	private String workStartDate;
 	private Date dateWorkStartDate;
 	private String shortWorkStartDate;
 	private String workEndDate;
-	private int guaranteeDays;
-	private int workDayNum;
-	private String fringePayTypeCode;
+	
+	private String payTypeCode;
+	private BigDecimal payTypeFringeAmount;
+	private Integer multiplier;
 	private String rateUnits;
-	private String multiplier;
-	private String payRate;
-	private String hourlyPayRate;
-	private String hourlyOTRate;
-	private String hourlyScaleRate;
-	private String payUnits;
-	private String guaranteeHours;
-	private String actualWorkHours;
-	private String paidWorkHours;
-	private String pensionHours;
-	private String fringeableAmount;
-	private String nonFringeableAmount;
-	private String holidayAmt;
-	private String vacationAmt;
-	private String holidayRate;
-	private String vacationRate;
-
-
-	private String isExpired;
-	private int isMultiDayError = 0;
-
-	private int includeNP = 0;
-	private String npAmount;
-	
-
-	private int currentDayFringe = -1;
-	private int fringeDayLine;
+	private BigDecimal payRate;
+	private BigDecimal hourlyPayRate;
+	private BigDecimal hourlyOTRate;
+	private BigDecimal hourlyScaleRate;			
+	private BigDecimal payUnits;
+	private BigDecimal guaranteeHours;
+	private BigDecimal actualWorkHours;
+	private BigDecimal fringeableAmount;
+	private BigDecimal nonFringeableAmount;
+	private BigDecimal npAmount;
+	private String description;
+	private String multiplierCode;
+	private Integer isHoliday;
+	private Integer isVacation;
+	private Integer fringeRuleId;
+	private Integer fringeRuleAssignmentId;
+	private Integer fringeLineId;
+	private String fringeEffectiveDate;
+	private String fringeCode;
+	private String fringeType;
 	private String fringeDayDescription;
-	private BigDecimal fringeDayAmount;
-	private int currentEpisode = -1;
-	private int currentEpisodeFringe;
-	private String fringeEpisodes;
-	private int fringeEpisodeLine;
-	private String fringeEpisodeDescription;
+	private String fringePayTypeCode;
+	private Integer payToEmployee;
+	private Integer billToClient;
+	private String roundingCode;
+	private BigDecimal minimumUnits;
+	private BigDecimal maximumUnits;
+	private BigDecimal maximumUnitsDaily;
+	private BigDecimal capDaily;
+	private BigDecimal capEpisode;
+	private BigDecimal capProject;
+	private BigDecimal capAnnual;
+	private BigDecimal capAnnualPerClient;
+	private Integer isExpired;
+	private Integer isMultiDayError;
+	private String jobTitle;
+	private BigDecimal scaleMultiplier;
+	
+	//for clear fringes
+	private Integer fringeEpisodeLine;
 	private BigDecimal fringeEpisodeAmount;
-	private int currentProjectFringe = -1;
-	private int fringeProjectLine;
-	private String fringeProjectDescription;
+	private Integer currentEpisodeFringe;
+	private Integer fringeProjectLine;
 	private BigDecimal fringeProjectAmount;
-	private int currentAnnualFringe = -1;
-	private int fringeAnnualLine;
-	private String fringeAnnualDescription;
+	private Integer currentProjectFringe;
+	private Integer fringeAnnualLine;
 	private BigDecimal fringeAnnualAmount;
-	private int currentAnnualPerClientFringe = -1;
-	private int fringeAnnualPerClientLine;
-	private String fringeAnnualPerClientDescription;
-	private BigDecimal fringeAnnualPerClientAmount;
-	private String clientCalcFringes = ""; 
-	private String contractCalcFringes = "";
-	private String fringeDate = "";
+	private Integer currentAnnualFringe;
+	private BigDecimal totalEmployerFringes;
+	private BigDecimal totalEmployeeFringes;
+	private BigDecimal totalAccrueFringes;
 	
+	// save fringes
+	private boolean weekProcessed;
+	private boolean dayProcessed;
+	private BigDecimal totalGross;
+	private BigDecimal paidWorkHours;
+	private BigDecimal pensionHours;
+	private BigDecimal holidayAmount;
+	private BigDecimal holidayRate;
+	private BigDecimal vacationAmount;
+	private BigDecimal vacationRate;
+	private Integer updateUser;
 	
-	private BigDecimal   totalEmployerFringes;
-	private BigDecimal   totalEmployeeFringes;
-	private BigDecimal   totalAccrueFringes;
-
-	
-	
-	public int getUpdateUser() {
-		return updateUser;
-	}
-	public void setUpdateUser(int updateUser) {
-		this.updateUser = updateUser;
-	}
-	public String getJobTitle() {
-		return jobTitle;
-	}
-	public void setJobTitle(String jobTitle) {
-		this.jobTitle = jobTitle;
-	}
-	public String getScaleMultiplier() {
-		return scaleMultiplier;
-	}
-	public void setScaleMultiplier(String scaleMultiplier) {
-		this.scaleMultiplier = scaleMultiplier;
-	}
-	public boolean isDayProcessed() {
-		return dayProcessed;
-	}
-	public void setDayProcessed(boolean dayProcessed) {
-		this.dayProcessed = dayProcessed;
-	}
-	public boolean isWeekProcessed() {
-		return weekProcessed;
-	}
-	public void setWeekProcessed(boolean weekProcessed) {
-		this.weekProcessed = weekProcessed;
-	}
-	public int getPass() {
-		return pass;
-	}
-	public void setPass(int pass) {
-		this.pass = pass;
-	}
-	public int getCalculateAccruals() {
-		return calculateAccruals;
-	}
-	public void setCalculateAccruals(int calculateAccruals) {
-		this.calculateAccruals = calculateAccruals;
-	}
-	public int getBatchId() {
-		return batchId;
-	}
-	public void setBatchId(int batchId) {
-		this.batchId = batchId;
-	}
-	public long getEmployeeId() {
-		return employeeId;
-	}
-	public void setEmployeeId(long employeeId) {
-		this.employeeId = employeeId;
-	}
-	public long getProjectEmployeeId() {
-		return projectEmployeeId;
-	}
-	public void setProjectEmployeeId(long projectEmployeeId) {
-		this.projectEmployeeId = projectEmployeeId;
-	}
-	public String getUnionId() {
-		return unionId;
-	}
-	public void setUnionId(String unionId) {
-		this.unionId = unionId;
-	}
-	public String getUnionContractId() {
-		return unionContractId;
-	}
-	public void setUnionContractId(String unionContractId) {
-		this.unionContractId = unionContractId;
-	}
-	public String getClientId() {
-		return clientId;
-	}
-	public void setClientId(String clientId) {
-		this.clientId = clientId;
-	}
-	public String getClientType() {
-		return clientType;
-	}
-	public void setClientType(String clientType) {
-		this.clientType = clientType;
-	}
-	public String getContractId() {
+	//compute fringes
+    private BigDecimal fringeQuantity;
+    private BigDecimal fringeAmount;
+    private BigDecimal fringeRate;
+    private String FringeMultiplier;
+    private String calculatedBy;
+    private Integer includeNP;
+    private BigDecimal multiplierAmount;
+    
+    private String tk1Name;
+    private String tk1Value;
+    private String tk2Name;
+    private String tk2Value;
+    private String tk3Name;
+    private String tk3Value;
+    private String tk4Name;
+    private String tk4Value;
+    private String tk5Name;
+    private String tk5Value;
+    private String tk6Name;
+    private String tk6Value;
+    private String tk7Name;
+    private String tk7Value;
+    private String tk8Name;
+    private String tk8Value;
+    private String tk9Name;
+    private String tk9Value;
+    private String tk10Name;
+    private String tk10Value;
+    
+    private String fringeEpisode;	
+    private Integer currentDayFringe;
+    private Integer maximumSumFringes;
+    private BigDecimal fringeDayAmount;
+    
+    
+	public Integer getContractId() {
 		return contractId;
 	}
-	public void setContractId(String contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
-	public int getScheduleId() {
+	public Integer getUnionContractId() {
+		return unionContractId;
+	}
+	public void setUnionContractId(Integer unionContractId) {
+		this.unionContractId = unionContractId;
+	}
+	public Integer getScheduleId() {
 		return scheduleId;
 	}
-	public void setScheduleId(int scheduleId) {
+	public void setScheduleId(Integer scheduleId) {
 		this.scheduleId = scheduleId;
-	}
-	public int getScheduleOccupationId() {
-		return scheduleOccupationId;
-	}
-	public void setScheduleOccupationId(int scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
-	}
-	public int getScheduleOccupationId2() {
-		return scheduleOccupationId2;
-	}
-	public void setScheduleOccupationId2(int scheduleOccupationId2) {
-		this.scheduleOccupationId2 = scheduleOccupationId2;
-	}
-	public String getWorkZone() {
-		return workZone;
-	}
-	public void setWorkZone(String workZone) {
-		this.workZone = workZone;
-	}
-	public String getProd() {
-		return prod;
-	}
-	public void setProd(String prod) {
-		this.prod = prod;
-	}
-	public String getSubContractType() {
-		return subContractType;
-	}
-	public void setSubContractType(String subContractType) {
-		this.subContractType = subContractType;
 	}
 	public String getProjectCategory() {
 		return projectCategory;
@@ -331,35 +176,281 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setProjectSpecialRule(String projectSpecialRule) {
 		this.projectSpecialRule = projectSpecialRule;
 	}
+	public Integer getScheduleOccupationId() {
+		return scheduleOccupationId;
+	}
+	public void setScheduleOccupationId(Integer scheduleOccupationId) {
+		this.scheduleOccupationId = scheduleOccupationId;
+	}
+	public String getBudgetType() {
+		return budgetType;
+	}
+	public void setBudgetType(String budgetType) {
+		this.budgetType = budgetType;
+	}
+	public String getWorkZone() {
+		return workZone;
+	}
+	public void setWorkZone(String workZone) {
+		this.workZone = workZone;
+	}
+	public Integer getIsOnProd() {
+		return isOnProd;
+	}
+	public void setIsOnProd(Integer isOnProd) {
+		this.isOnProd = isOnProd;
+	}
 	public String getWorkStatus() {
 		return workStatus;
 	}
 	public void setWorkStatus(String workStatus) {
 		this.workStatus = workStatus;
 	}
-	public String getWorkStatusDesc() {
-		return workStatusDesc;
+	public String getWorkStatusDescription() {
+		return workStatusDescription;
 	}
-	public void setWorkStatusDesc(String workStatusDesc) {
-		this.workStatusDesc = workStatusDesc;
+	public void setWorkStatusDescription(String workStatusDescription) {
+		this.workStatusDescription = workStatusDescription;
 	}
-	public int getFringeRuleId() {
+	public Integer getGuaranteeDays() {
+		return guaranteeDays;
+	}
+	public void setGuaranteeDays(Integer guaranteeDays) {
+		this.guaranteeDays = guaranteeDays;
+	}
+	public Integer getWorkDayNumber() {
+		return workDayNumber;
+	}
+	public void setWorkDayNumber(Integer workDayNumber) {
+		this.workDayNumber = workDayNumber;
+	}
+	public Integer getClientId() {
+		return clientId;
+	}
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
+	}
+	public String getClientType() {
+		return clientType;
+	}
+	public void setClientType(String clientType) {
+		this.clientType = clientType;
+	}
+	public Integer getBatchId() {
+		return batchId;
+	}
+	public void setBatchId(Integer batchId) {
+		this.batchId = batchId;
+	}
+	public long getEmployeeId() {
+		return employeeId;
+	}
+	public void setEmployeeId(long employeeId) {
+		this.employeeId = employeeId;
+	}
+	public String getSsn() {
+		return ssn;
+	}
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+	public Integer getProjectEmployeeId() {
+		return projectEmployeeId;
+	}
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
+		this.projectEmployeeId = projectEmployeeId;
+	}
+	public long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+	public void setTimecardHeaderId(long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+	public String getTimecardType() {
+		return timecardType;
+	}
+	public void setTimecardType(String timecardType) {
+		this.timecardType = timecardType;
+	}
+	public Integer getIsAllowPartialWorkWeek() {
+		return isAllowPartialWorkWeek;
+	}
+	public void setIsAllowPartialWorkWeek(Integer isAllowPartialWorkWeek) {
+		this.isAllowPartialWorkWeek = isAllowPartialWorkWeek;
+	}
+	public String getPreviousTimecardType() {
+		return previousTimecardType;
+	}
+	public void setPreviousTimecardType(String previousTimecardType) {
+		this.previousTimecardType = previousTimecardType;
+	}
+	public String getCalculationError() {
+		return calculationError;
+	}
+	public void setCalculationError(String calculationError) {
+		this.calculationError = calculationError;
+	}
+	public Integer getTimecardHeaderUpdateCount() {
+		return timecardHeaderUpdateCount;
+	}
+	public void setTimecardHeaderUpdateCount(Integer timecardHeaderUpdateCount) {
+		this.timecardHeaderUpdateCount = timecardHeaderUpdateCount;
+	}
+	public long getTimecardDayId() {
+		return timecardDayId;
+	}
+	public void setTimecardDayId(long timecardDayId) {
+		this.timecardDayId = timecardDayId;
+	}
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+	public Date getDateWorkStartDate() {
+		return dateWorkStartDate;
+	}
+	public void setDateWorkStartDate(Date dateWorkStartDate) {
+		this.dateWorkStartDate = dateWorkStartDate;
+	}
+	public String getShortWorkStartDate() {
+		return shortWorkStartDate;
+	}
+	public void setShortWorkStartDate(String shortWorkStartDate) {
+		this.shortWorkStartDate = shortWorkStartDate;
+	}
+	public String getWorkEndDate() {
+		return workEndDate;
+	}
+	public void setWorkEndDate(String workEndDate) {
+		this.workEndDate = workEndDate;
+	}
+	public String getPayTypeCode() {
+		return payTypeCode;
+	}
+	public void setPayTypeCode(String payTypeCode) {
+		this.payTypeCode = payTypeCode;
+	}
+	public BigDecimal getPayTypeFringeAmount() {
+		return payTypeFringeAmount;
+	}
+	public void setPayTypeFringeAmount(BigDecimal payTypeFringeAmount) {
+		this.payTypeFringeAmount = payTypeFringeAmount;
+	}
+	public Integer getMultiplier() {
+		return multiplier;
+	}
+	public void setMultiplier(Integer multiplier) {
+		this.multiplier = multiplier;
+	}
+	public String getRateUnits() {
+		return rateUnits;
+	}
+	public void setRateUnits(String rateUnits) {
+		this.rateUnits = rateUnits;
+	}
+	public BigDecimal getPayRate() {
+		return payRate;
+	}
+	public void setPayRate(BigDecimal payRate) {
+		this.payRate = payRate;
+	}
+	public BigDecimal getHourlyPayRate() {
+		return hourlyPayRate;
+	}
+	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
+		this.hourlyPayRate = hourlyPayRate;
+	}
+	public BigDecimal getHourlyOTRate() {
+		return hourlyOTRate;
+	}
+	public void setHourlyOTRate(BigDecimal hourlyOTRate) {
+		this.hourlyOTRate = hourlyOTRate;
+	}
+	public BigDecimal getHourlyScaleRate() {
+		return hourlyScaleRate;
+	}
+	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
+		this.hourlyScaleRate = hourlyScaleRate;
+	}
+	public BigDecimal getPayUnits() {
+		return payUnits;
+	}
+	public void setPayUnits(BigDecimal payUnits) {
+		this.payUnits = payUnits;
+	}
+	public BigDecimal getGuaranteeHours() {
+		return guaranteeHours;
+	}
+	public void setGuaranteeHours(BigDecimal guaranteeHours) {
+		this.guaranteeHours = guaranteeHours;
+	}
+	public BigDecimal getActualWorkHours() {
+		return actualWorkHours;
+	}
+	public void setActualWorkHours(BigDecimal actualWorkHours) {
+		this.actualWorkHours = actualWorkHours;
+	}
+	public BigDecimal getFringeableAmount() {
+		return fringeableAmount;
+	}
+	public void setFringeableAmount(BigDecimal fringeableAmount) {
+		this.fringeableAmount = fringeableAmount;
+	}
+	public BigDecimal getNonFringeableAmount() {
+		return nonFringeableAmount;
+	}
+	public void setNonFringeableAmount(BigDecimal nonFringeableAmount) {
+		this.nonFringeableAmount = nonFringeableAmount;
+	}
+	public BigDecimal getNpAmount() {
+		return npAmount;
+	}
+	public void setNpAmount(BigDecimal npAmount) {
+		this.npAmount = npAmount;
+	}
+	public String getDescription() {
+		return description;
+	}
+	public void setDescription(String description) {
+		this.description = description;
+	}
+	public String getMultiplierCode() {
+		return multiplierCode;
+	}
+	public void setMultiplierCode(String multiplierCode) {
+		this.multiplierCode = multiplierCode;
+	}
+	public Integer getIsHoliday() {
+		return isHoliday;
+	}
+	public void setIsHoliday(Integer isHoliday) {
+		this.isHoliday = isHoliday;
+	}
+	public Integer getIsVacation() {
+		return isVacation;
+	}
+	public void setIsVacation(Integer isVacation) {
+		this.isVacation = isVacation;
+	}
+	public Integer getFringeRuleId() {
 		return fringeRuleId;
 	}
-	public void setFringeRuleId(int fringeRuleId) {
+	public void setFringeRuleId(Integer fringeRuleId) {
 		this.fringeRuleId = fringeRuleId;
 	}
-	public int getFringeRuleAssignmentId() {
+	public Integer getFringeRuleAssignmentId() {
 		return fringeRuleAssignmentId;
 	}
-	public void setFringeRuleAssignmentId(int fringeRuleAssignmentId) {
+	public void setFringeRuleAssignmentId(Integer fringeRuleAssignmentId) {
 		this.fringeRuleAssignmentId = fringeRuleAssignmentId;
 	}
-	public String getFringeLine() {
-		return fringeLine;
+	public Integer getFringeLineId() {
+		return fringeLineId;
 	}
-	public void setFringeLine(String fringeLine) {
-		this.fringeLine = fringeLine;
+	public void setFringeLineId(Integer fringeLineId) {
+		this.fringeLineId = fringeLineId;
 	}
 	public String getFringeEffectiveDate() {
 		return fringeEffectiveDate;
@@ -379,35 +470,29 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setFringeType(String fringeType) {
 		this.fringeType = fringeType;
 	}
-	public String getFringeSubType() {
-		return fringeSubType;
+	public String getFringeDayDescription() {
+		return fringeDayDescription;
 	}
-	public void setFringeSubType(String fringeSubType) {
-		this.fringeSubType = fringeSubType;
+	public void setFringeDayDescription(String fringeDayDescription) {
+		this.fringeDayDescription = fringeDayDescription;
 	}
-	public String getDescription() {
-		return description;
+	public String getFringePayTypeCode() {
+		return fringePayTypeCode;
 	}
-	public void setDescription(String description) {
-		this.description = description;
+	public void setFringePayTypeCode(String fringePayTypeCode) {
+		this.fringePayTypeCode = fringePayTypeCode;
 	}
-	public String getCalculatedBy() {
-		return calculatedBy;
+	public Integer getPayToEmployee() {
+		return payToEmployee;
 	}
-	public void setCalculatedBy(String calculatedBy) {
-		this.calculatedBy = calculatedBy;
+	public void setPayToEmployee(Integer payToEmployee) {
+		this.payToEmployee = payToEmployee;
 	}
-	public String getMultiplierCode() {
-		return multiplierCode;
+	public Integer getBillToClient() {
+		return billToClient;
 	}
-	public void setMultiplierCode(String multiplierCode) {
-		this.multiplierCode = multiplierCode;
-	}
-	public String getMultiplierAmount() {
-		return multiplierAmount;
-	}
-	public void setMultiplierAmount(String multiplierAmount) {
-		this.multiplierAmount = multiplierAmount;
+	public void setBillToClient(Integer billToClient) {
+		this.billToClient = billToClient;
 	}
 	public String getRoundingCode() {
 		return roundingCode;
@@ -415,59 +500,251 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setRoundingCode(String roundingCode) {
 		this.roundingCode = roundingCode;
 	}
-	public String getMinimumUnits() {
+	public BigDecimal getMinimumUnits() {
 		return minimumUnits;
 	}
-	public void setMinimumUnits(String minimumUnits) {
+	public void setMinimumUnits(BigDecimal minimumUnits) {
 		this.minimumUnits = minimumUnits;
 	}
-	public String getMaximumUnits() {
+	public BigDecimal getMaximumUnits() {
 		return maximumUnits;
 	}
-	public void setMaximumUnits(String maximumUnits) {
+	public void setMaximumUnits(BigDecimal maximumUnits) {
 		this.maximumUnits = maximumUnits;
 	}
-	public String getMaximumUnitsDaily() {
+	public BigDecimal getMaximumUnitsDaily() {
 		return maximumUnitsDaily;
 	}
-	public void setMaximumUnitsDaily(String maximumUnitsDaily) {
+	public void setMaximumUnitsDaily(BigDecimal maximumUnitsDaily) {
 		this.maximumUnitsDaily = maximumUnitsDaily;
 	}
-	public String getCapDaily() {
+	public BigDecimal getCapDaily() {
 		return capDaily;
 	}
-	public void setCapDaily(String capDaily) {
+	public void setCapDaily(BigDecimal capDaily) {
 		this.capDaily = capDaily;
 	}
-	public String getCapEpisode() {
+	public BigDecimal getCapEpisode() {
 		return capEpisode;
 	}
-	public void setCapEpisode(String capEpisode) {
+	public void setCapEpisode(BigDecimal capEpisode) {
 		this.capEpisode = capEpisode;
 	}
-	public String getCapProject() {
+	public BigDecimal getCapProject() {
 		return capProject;
 	}
-	public void setCapProject(String capProject) {
+	public void setCapProject(BigDecimal capProject) {
 		this.capProject = capProject;
 	}
-	public String getCapAnnual() {
+	public BigDecimal getCapAnnual() {
 		return capAnnual;
 	}
-	public void setCapAnnual(String capAnnual) {
+	public void setCapAnnual(BigDecimal capAnnual) {
 		this.capAnnual = capAnnual;
 	}
-	public String getCapAnnualPerClient() {
+	public BigDecimal getCapAnnualPerClient() {
 		return capAnnualPerClient;
 	}
-	public void setCapAnnualPerClient(String capAnnualPerClient) {
+	public void setCapAnnualPerClient(BigDecimal capAnnualPerClient) {
 		this.capAnnualPerClient = capAnnualPerClient;
 	}
-	public String getSortOrder() {
-		return sortOrder;
+	public Integer getIsExpired() {
+		return isExpired;
 	}
-	public void setSortOrder(String sortOrder) {
-		this.sortOrder = sortOrder;
+	public void setIsExpired(Integer isExpired) {
+		this.isExpired = isExpired;
+	}
+	public Integer getIsMultiDayError() {
+		return isMultiDayError;
+	}
+	public void setIsMultiDayError(Integer isMultiDayError) {
+		this.isMultiDayError = isMultiDayError;
+	}
+	public String getJobTitle() {
+		return jobTitle;
+	}
+	public void setJobTitle(String jobTitle) {
+		this.jobTitle = jobTitle;
+	}
+	public BigDecimal getScaleMultiplier() {
+		return scaleMultiplier;
+	}
+	public void setScaleMultiplier(BigDecimal scaleMultiplier) {
+		this.scaleMultiplier = scaleMultiplier;
+	}
+	public Integer getFringeEpisodeLine() {
+		return fringeEpisodeLine;
+	}
+	public void setFringeEpisodeLine(Integer fringeEpisodeLine) {
+		this.fringeEpisodeLine = fringeEpisodeLine;
+	}
+	public BigDecimal getFringeEpisodeAmount() {
+		return fringeEpisodeAmount;
+	}
+	public void setFringeEpisodeAmount(BigDecimal fringeEpisodeAmount) {
+		this.fringeEpisodeAmount = fringeEpisodeAmount;
+	}
+	public Integer getCurrentEpisodeFringe() {
+		return currentEpisodeFringe;
+	}
+	public void setCurrentEpisodeFringe(Integer currentEpisodeFringe) {
+		this.currentEpisodeFringe = currentEpisodeFringe;
+	}
+	public Integer getFringeProjectLine() {
+		return fringeProjectLine;
+	}
+	public void setFringeProjectLine(Integer fringeProjectLine) {
+		this.fringeProjectLine = fringeProjectLine;
+	}
+	public BigDecimal getFringeProjectAmount() {
+		return fringeProjectAmount;
+	}
+	public void setFringeProjectAmount(BigDecimal fringeProjectAmount) {
+		this.fringeProjectAmount = fringeProjectAmount;
+	}
+	public Integer getCurrentProjectFringe() {
+		return currentProjectFringe;
+	}
+	public void setCurrentProjectFringe(Integer currentProjectFringe) {
+		this.currentProjectFringe = currentProjectFringe;
+	}
+	public Integer getFringeAnnualLine() {
+		return fringeAnnualLine;
+	}
+	public void setFringeAnnualLine(Integer fringeAnnualLine) {
+		this.fringeAnnualLine = fringeAnnualLine;
+	}
+	public BigDecimal getFringeAnnualAmount() {
+		return fringeAnnualAmount;
+	}
+	public void setFringeAnnualAmount(BigDecimal fringeAnnualAmount) {
+		this.fringeAnnualAmount = fringeAnnualAmount;
+	}
+	public Integer getCurrentAnnualFringe() {
+		return currentAnnualFringe;
+	}
+	public void setCurrentAnnualFringe(Integer currentAnnualFringe) {
+		this.currentAnnualFringe = currentAnnualFringe;
+	}
+	public BigDecimal getTotalEmployerFringes() {
+		return totalEmployerFringes;
+	}
+	public void setTotalEmployerFringes(BigDecimal totalEmployerFringes) {
+		this.totalEmployerFringes = totalEmployerFringes;
+	}
+	public BigDecimal getTotalEmployeeFringes() {
+		return totalEmployeeFringes;
+	}
+	public void setTotalEmployeeFringes(BigDecimal totalEmployeeFringes) {
+		this.totalEmployeeFringes = totalEmployeeFringes;
+	}
+	public BigDecimal getTotalAccrueFringes() {
+		return totalAccrueFringes;
+	}
+	public void setTotalAccrueFringes(BigDecimal totalAccrueFringes) {
+		this.totalAccrueFringes = totalAccrueFringes;
+	}
+	public boolean isWeekProcessed() {
+		return weekProcessed;
+	}
+	public void setWeekProcessed(boolean weekProcessed) {
+		this.weekProcessed = weekProcessed;
+	}
+	public boolean isDayProcessed() {
+		return dayProcessed;
+	}
+	public void setDayProcessed(boolean dayProcessed) {
+		this.dayProcessed = dayProcessed;
+	}
+	public BigDecimal getTotalGross() {
+		return totalGross;
+	}
+	public void setTotalGross(BigDecimal totalGross) {
+		this.totalGross = totalGross;
+	}
+	public BigDecimal getPaidWorkHours() {
+		return paidWorkHours;
+	}
+	public void setPaidWorkHours(BigDecimal paidWorkHours) {
+		this.paidWorkHours = paidWorkHours;
+	}
+	public BigDecimal getPensionHours() {
+		return pensionHours;
+	}
+	public void setPensionHours(BigDecimal pensionHours) {
+		this.pensionHours = pensionHours;
+	}
+	public BigDecimal getHolidayAmount() {
+		return holidayAmount;
+	}
+	public void setHolidayAmount(BigDecimal holidayAmount) {
+		this.holidayAmount = holidayAmount;
+	}
+	public BigDecimal getHolidayRate() {
+		return holidayRate;
+	}
+	public void setHolidayRate(BigDecimal holidayRate) {
+		this.holidayRate = holidayRate;
+	}
+	public BigDecimal getVacationAmount() {
+		return vacationAmount;
+	}
+	public void setVacationAmount(BigDecimal vacationAmount) {
+		this.vacationAmount = vacationAmount;
+	}
+	public BigDecimal getVacationRate() {
+		return vacationRate;
+	}
+	public void setVacationRate(BigDecimal vacationRate) {
+		this.vacationRate = vacationRate;
+	}
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
+	}
+	public BigDecimal getFringeQuantity() {
+		return fringeQuantity;
+	}
+	public void setFringeQuantity(BigDecimal fringeQuantity) {
+		this.fringeQuantity = fringeQuantity;
+	}
+	public BigDecimal getFringeAmount() {
+		return fringeAmount;
+	}
+	public void setFringeAmount(BigDecimal fringeAmount) {
+		this.fringeAmount = fringeAmount;
+	}
+	public BigDecimal getFringeRate() {
+		return fringeRate;
+	}
+	public void setFringeRate(BigDecimal fringeRate) {
+		this.fringeRate = fringeRate;
+	}
+	public String getFringeMultiplier() {
+		return FringeMultiplier;
+	}
+	public void setFringeMultiplier(String fringeMultiplier) {
+		FringeMultiplier = fringeMultiplier;
+	}
+	public String getCalculatedBy() {
+		return calculatedBy;
+	}
+	public void setCalculatedBy(String calculatedBy) {
+		this.calculatedBy = calculatedBy;
+	}
+	public Integer getIncludeNP() {
+		return includeNP;
+	}
+	public void setIncludeNP(Integer includeNP) {
+		this.includeNP = includeNP;
+	}
+	public BigDecimal getMultiplierAmount() {
+		return multiplierAmount;
+	}
+	public void setMultiplierAmount(BigDecimal multiplierAmount) {
+		this.multiplierAmount = multiplierAmount;
 	}
 	public String getTk1Name() {
 		return tk1Name;
@@ -589,293 +866,23 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setTk10Value(String tk10Value) {
 		this.tk10Value = tk10Value;
 	}
-	public String getPayToEmployee() {
-		return payToEmployee;
+	public String getFringeEpisode() {
+		return fringeEpisode;
 	}
-	public void setPayToEmployee(String payToEmployee) {
-		this.payToEmployee = payToEmployee;
+	public void setFringeEpisode(String fringeEpisode) {
+		this.fringeEpisode = fringeEpisode;
 	}
-	public String getBillToClient() {
-		return billToClient;
-	}
-	public void setBillToClient(String billToClient) {
-		this.billToClient = billToClient;
-	}
-	public String getPayTypeCode() {
-		return payTypeCode;
-	}
-	public void setPayTypeCode(String payTypeCode) {
-		this.payTypeCode = payTypeCode;
-	}
-	public String getPayTypeFringeAmount() {
-		return payTypeFringeAmount;
-	}
-	public void setPayTypeFringeAmount(String payTypeFringeAmount) {
-		this.payTypeFringeAmount = payTypeFringeAmount;
-	}
-	public String getIncludeHoliday() {
-		return includeHoliday;
-	}
-	public void setIncludeHoliday(String includeHoliday) {
-		this.includeHoliday = includeHoliday;
-	}
-	public String getIncludeVacation() {
-		return includeVacation;
-	}
-	public void setIncludeVacation(String includeVacation) {
-		this.includeVacation = includeVacation;
-	}
-	public String getIncludeExpenses() {
-		return includeExpenses;
-	}
-	public void setIncludeExpenses(String includeExpenses) {
-		this.includeExpenses = includeExpenses;
-	}
-	public String getIsHoliday() {
-		return isHoliday;
-	}
-	public void setIsHoliday(String isHoliday) {
-		this.isHoliday = isHoliday;
-	}
-	public String getIsVacation() {
-		return isVacation;
-	}
-	public void setIsVacation(String isVacation) {
-		this.isVacation = isVacation;
-	}
-	public long getTimecardHeaderId() {
-		return timecardHeaderId;
-	}
-	public void setTimecardHeaderId(long timecardHeaderId) {
-		this.timecardHeaderId = timecardHeaderId;
-	}
-	public String getCalculationError() {
-		return calculationError;
-	}
-	public void setCalculationError(String calculationError) {
-		this.calculationError = calculationError;
-	}
-	public String getTotalGross() {
-		return totalGross;
-	}
-	public void setTotalGross(String totalGross) {
-		this.totalGross = totalGross;
-	}
-	public int getTimecardHeaderUpdateCount() {
-		return timecardHeaderUpdateCount;
-	}
-	public void setTimecardHeaderUpdateCount(int timecardHeaderUpdateCount) {
-		this.timecardHeaderUpdateCount = timecardHeaderUpdateCount;
-	}
-	public String getTimecardType() {
-		return timecardType;
-	}
-	public void setTimecardType(String timecardType) {
-		this.timecardType = timecardType;
-	}
-	public String getAllowPartialWorkWeek() {
-		return allowPartialWorkWeek;
-	}
-	public void setAllowPartialWorkWeek(String allowPartialWorkWeek) {
-		this.allowPartialWorkWeek = allowPartialWorkWeek;
-	}
-	public String getPreviousTimecardType() {
-		return previousTimecardType;
-	}
-	public void setPreviousTimecardType(String previousTimecardType) {
-		this.previousTimecardType = previousTimecardType;
-	}
-	public String getTimecardDayId() {
-		return timecardDayId;
-	}
-	public void setTimecardDayId(String timecardDayId) {
-		this.timecardDayId = timecardDayId;
-	}
-	public String getWorkStartDate() {
-		return workStartDate;
-	}
-	public void setWorkStartDate(String workStartDate) {
-		this.workStartDate = workStartDate;
-	}
-	public Date getDateWorkStartDate() {
-		return dateWorkStartDate;
-	}
-	public void setDateWorkStartDate(Date dateWorkStartDate) {
-		this.dateWorkStartDate = dateWorkStartDate;
-	}
-	public String getShortWorkStartDate() {
-		return shortWorkStartDate;
-	}
-	public void setShortWorkStartDate(String shortWorkStartDate) {
-		this.shortWorkStartDate = shortWorkStartDate;
-	}
-	public String getWorkEndDate() {
-		return workEndDate;
-	}
-	public void setWorkEndDate(String workEndDate) {
-		this.workEndDate = workEndDate;
-	}
-	public int getGuaranteeDays() {
-		return guaranteeDays;
-	}
-	public void setGuaranteeDays(int guaranteeDays) {
-		this.guaranteeDays = guaranteeDays;
-	}
-	public int getWorkDayNum() {
-		return workDayNum;
-	}
-	public void setWorkDayNum(int workDayNum) {
-		this.workDayNum = workDayNum;
-	}
-	public String getFringePayTypeCode() {
-		return fringePayTypeCode;
-	}
-	public void setFringePayTypeCode(String fringePayTypeCode) {
-		this.fringePayTypeCode = fringePayTypeCode;
-	}
-	public String getRateUnits() {
-		return rateUnits;
-	}
-	public void setRateUnits(String rateUnits) {
-		this.rateUnits = rateUnits;
-	}
-	public String getMultiplier() {
-		return multiplier;
-	}
-	public void setMultiplier(String multiplier) {
-		this.multiplier = multiplier;
-	}
-	public String getPayRate() {
-		return payRate;
-	}
-	public void setPayRate(String payRate) {
-		this.payRate = payRate;
-	}
-	public String getHourlyPayRate() {
-		return hourlyPayRate;
-	}
-	public void setHourlyPayRate(String hourlyPayRate) {
-		this.hourlyPayRate = hourlyPayRate;
-	}
-	public String getHourlyOTRate() {
-		return hourlyOTRate;
-	}
-	public void setHourlyOTRate(String hourlyOTRate) {
-		this.hourlyOTRate = hourlyOTRate;
-	}
-	public String getHourlyScaleRate() {
-		return hourlyScaleRate;
-	}
-	public void setHourlyScaleRate(String hourlyScaleRate) {
-		this.hourlyScaleRate = hourlyScaleRate;
-	}
-	public String getPayUnits() {
-		return payUnits;
-	}
-	public void setPayUnits(String payUnits) {
-		this.payUnits = payUnits;
-	}
-	public String getGuaranteeHours() {
-		return guaranteeHours;
-	}
-	public void setGuaranteeHours(String guaranteeHours) {
-		this.guaranteeHours = guaranteeHours;
-	}
-	public String getActualWorkHours() {
-		return actualWorkHours;
-	}
-	public void setActualWorkHours(String actualWorkHours) {
-		this.actualWorkHours = actualWorkHours;
-	}
-	public String getPaidWorkHours() {
-		return paidWorkHours;
-	}
-	public void setPaidWorkHours(String paidWorkHours) {
-		this.paidWorkHours = paidWorkHours;
-	}
-	public String getPensionHours() {
-		return pensionHours;
-	}
-	public void setPensionHours(String pensionHours) {
-		this.pensionHours = pensionHours;
-	}
-	public String getFringeableAmount() {
-		return fringeableAmount;
-	}
-	public void setFringeableAmount(String fringeableAmount) {
-		this.fringeableAmount = fringeableAmount;
-	}
-	public String getNonFringeableAmount() {
-		return nonFringeableAmount;
-	}
-	public void setNonFringeableAmount(String nonFringeableAmount) {
-		this.nonFringeableAmount = nonFringeableAmount;
-	}
-	public String getHolidayAmt() {
-		return holidayAmt;
-	}
-	public void setHolidayAmt(String holidayAmt) {
-		this.holidayAmt = holidayAmt;
-	}
-	public String getVacationAmt() {
-		return vacationAmt;
-	}
-	public void setVacationAmt(String vacationAmt) {
-		this.vacationAmt = vacationAmt;
-	}
-	public String getHolidayRate() {
-		return holidayRate;
-	}
-	public void setHolidayRate(String holidayRate) {
-		this.holidayRate = holidayRate;
-	}
-	public String getVacationRate() {
-		return vacationRate;
-	}
-	public void setVacationRate(String vacationRate) {
-		this.vacationRate = vacationRate;
-	}
-	public String getIsExpired() {
-		return isExpired;
-	}
-	public void setIsExpired(String isExpired) {
-		this.isExpired = isExpired;
-	}
-	public int getIsMultiDayError() {
-		return isMultiDayError;
-	}
-	public void setIsMultiDayError(int isMultiDayError) {
-		this.isMultiDayError = isMultiDayError;
-	}
-	public int getIncludeNP() {
-		return includeNP;
-	}
-	public void setIncludeNP(int includeNP) {
-		this.includeNP = includeNP;
-	}
-	public String getNpAmount() {
-		return npAmount;
-	}
-	public void setNpAmount(String npAmount) {
-		this.npAmount = npAmount;
-	}
-	public int getCurrentDayFringe() {
+	public Integer getCurrentDayFringe() {
 		return currentDayFringe;
 	}
-	public void setCurrentDayFringe(int currentDayFringe) {
+	public void setCurrentDayFringe(Integer currentDayFringe) {
 		this.currentDayFringe = currentDayFringe;
 	}
-	public int getFringeDayLine() {
-		return fringeDayLine;
+	public Integer getMaximumSumFringes() {
+		return maximumSumFringes;
 	}
-	public void setFringeDayLine(int fringeDayLine) {
-		this.fringeDayLine = fringeDayLine;
-	}
-	public String getFringeDayDescription() {
-		return fringeDayDescription;
-	}
-	public void setFringeDayDescription(String fringeDayDescription) {
-		this.fringeDayDescription = fringeDayDescription;
+	public void setMaximumSumFringes(Integer maximumSumFringes) {
+		this.maximumSumFringes = maximumSumFringes;
 	}
 	public BigDecimal getFringeDayAmount() {
 		return fringeDayAmount;
@@ -883,152 +890,5 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setFringeDayAmount(BigDecimal fringeDayAmount) {
 		this.fringeDayAmount = fringeDayAmount;
 	}
-	public int getCurrentEpisode() {
-		return currentEpisode;
-	}
-	public void setCurrentEpisode(int currentEpisode) {
-		this.currentEpisode = currentEpisode;
-	}
-	public int getCurrentEpisodeFringe() {
-		return currentEpisodeFringe;
-	}
-	public void setCurrentEpisodeFringe(int currentEpisodeFringe) {
-		this.currentEpisodeFringe = currentEpisodeFringe;
-	}
-	public String getFringeEpisodes() {
-		return fringeEpisodes;
-	}
-	public void setFringeEpisodes(String fringeEpisodes) {
-		this.fringeEpisodes = fringeEpisodes;
-	}
-	public int getFringeEpisodeLine() {
-		return fringeEpisodeLine;
-	}
-	public void setFringeEpisodeLine(int fringeEpisodeLine) {
-		this.fringeEpisodeLine = fringeEpisodeLine;
-	}
-	public String getFringeEpisodeDescription() {
-		return fringeEpisodeDescription;
-	}
-	public void setFringeEpisodeDescription(String fringeEpisodeDescription) {
-		this.fringeEpisodeDescription = fringeEpisodeDescription;
-	}
-	public BigDecimal getFringeEpisodeAmount() {
-		return fringeEpisodeAmount;
-	}
-	public void setFringeEpisodeAmount(BigDecimal fringeEpisodeAmount) {
-		this.fringeEpisodeAmount = fringeEpisodeAmount;
-	}
-	public int getCurrentProjectFringe() {
-		return currentProjectFringe;
-	}
-	public void setCurrentProjectFringe(int currentProjectFringe) {
-		this.currentProjectFringe = currentProjectFringe;
-	}
-	public int getFringeProjectLine() {
-		return fringeProjectLine;
-	}
-	public void setFringeProjectLine(int fringeProjectLine) {
-		this.fringeProjectLine = fringeProjectLine;
-	}
-	public String getFringeProjectDescription() {
-		return fringeProjectDescription;
-	}
-	public void setFringeProjectDescription(String fringeProjectDescription) {
-		this.fringeProjectDescription = fringeProjectDescription;
-	}
-	public BigDecimal getFringeProjectAmount() {
-		return fringeProjectAmount;
-	}
-	public void setFringeProjectAmount(BigDecimal fringeProjectAmount) {
-		this.fringeProjectAmount = fringeProjectAmount;
-	}
-	public int getCurrentAnnualFringe() {
-		return currentAnnualFringe;
-	}
-	public void setCurrentAnnualFringe(int currentAnnualFringe) {
-		this.currentAnnualFringe = currentAnnualFringe;
-	}
-	public int getFringeAnnualLine() {
-		return fringeAnnualLine;
-	}
-	public void setFringeAnnualLine(int fringeAnnualLine) {
-		this.fringeAnnualLine = fringeAnnualLine;
-	}
-	public String getFringeAnnualDescription() {
-		return fringeAnnualDescription;
-	}
-	public void setFringeAnnualDescription(String fringeAnnualDescription) {
-		this.fringeAnnualDescription = fringeAnnualDescription;
-	}
-	public BigDecimal getFringeAnnualAmount() {
-		return fringeAnnualAmount;
-	}
-	public void setFringeAnnualAmount(BigDecimal fringeAnnualAmount) {
-		this.fringeAnnualAmount = fringeAnnualAmount;
-	}
-	public int getCurrentAnnualPerClientFringe() {
-		return currentAnnualPerClientFringe;
-	}
-	public void setCurrentAnnualPerClientFringe(int currentAnnualPerClientFringe) {
-		this.currentAnnualPerClientFringe = currentAnnualPerClientFringe;
-	}
-	public int getFringeAnnualPerClientLine() {
-		return fringeAnnualPerClientLine;
-	}
-	public void setFringeAnnualPerClientLine(int fringeAnnualPerClientLine) {
-		this.fringeAnnualPerClientLine = fringeAnnualPerClientLine;
-	}
-	public String getFringeAnnualPerClientDescription() {
-		return fringeAnnualPerClientDescription;
-	}
-	public void setFringeAnnualPerClientDescription(
-			String fringeAnnualPerClientDescription) {
-		this.fringeAnnualPerClientDescription = fringeAnnualPerClientDescription;
-	}
-	public BigDecimal getFringeAnnualPerClientAmount() {
-		return fringeAnnualPerClientAmount;
-	}
-	public void setFringeAnnualPerClientAmount(
-			BigDecimal fringeAnnualPerClientAmount) {
-		this.fringeAnnualPerClientAmount = fringeAnnualPerClientAmount;
-	}
-	public String getClientCalcFringes() {
-		return clientCalcFringes;
-	}
-	public void setClientCalcFringes(String clientCalcFringes) {
-		this.clientCalcFringes = clientCalcFringes;
-	}
-	public String getContractCalcFringes() {
-		return contractCalcFringes;
-	}
-	public void setContractCalcFringes(String contractCalcFringes) {
-		this.contractCalcFringes = contractCalcFringes;
-	}
-	public String getFringeDate() {
-		return fringeDate;
-	}
-	public void setFringeDate(String fringeDate) {
-		this.fringeDate = fringeDate;
-	}
-	public BigDecimal getTotalEmployerFringes() {
-		return totalEmployerFringes;
-	}
-	public void setTotalEmployerFringes(BigDecimal totalEmployerFringes) {
-		this.totalEmployerFringes = totalEmployerFringes;
-	}
-	public BigDecimal getTotalEmployeeFringes() {
-		return totalEmployeeFringes;
-	}
-	public void setTotalEmployeeFringes(BigDecimal totalEmployeeFringes) {
-		this.totalEmployeeFringes = totalEmployeeFringes;
-	}
-	public BigDecimal getTotalAccrueFringes() {
-		return totalAccrueFringes;
-	}
-	public void setTotalAccrueFringes(BigDecimal totalAccrueFringes) {
-		this.totalAccrueFringes = totalAccrueFringes;
-	}
 	
-		
 }

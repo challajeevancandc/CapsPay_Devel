@@ -5,7 +5,10 @@ import java.util.List;
 
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
+import com.capspay.dto.timecard.TimecardFringeDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.timecard.Fringe;
+
 
 public interface FringeDao {
 	
@@ -28,5 +31,17 @@ public interface FringeDao {
 	public boolean updateTimecardHeaderNoPensionFlag(long timecardHeaderId, Integer noPension);
 	
 	public boolean updateTimecardHeaderTotalGross(long timecardHeaderId, Integer timecardHeaderUpdateCount, BigDecimal fringeDifference);
+	
+	public boolean setTimecardHeaderErrorFlag(long timecardHeaderId);
+	
+	public boolean clearTimecardHeaderErrorFlag(long timecardHeaderId);
+	
+	public BigDecimal getActualWorkedHours(long timecardHeaderId, long timecardDayId);
+	
+	public List<TimecardFringeDto> getTimecardFringeDayTotalsList(TimecardFringeDto timecardFringeDto);
+	
+	public TimecardFringeDto updateTimecardFringeData(TimecardFringeDto timecardFringeDto);
+	
+	public TimecardHeaderDto fetchTimecardHeaderDataById(long timecardHeaderId);
 	
 }
