@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="adjustTaxesSqlMap">
+    
+    <select id="getAdjustEorTaxList" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.EorTaxDto">
+    
+    	EXEC CapsPay.usp_adjust_taxes_list #{invoiceGroupId}
+    
+    </select>
+    
+     <select id="getPaysheetDetailsById" parameterType = "java.lang.Long" resultType="com.capspay.dto.eor.PaySheetDto">
+    
+		SELECT  t1.pay_sheet_id AS paySheetId,
+		        t1.invoice_group_id AS invoiceGroupId,
+		        t1.eor_employee_id AS eorEmployeeId,
+		        t1.employee_type_id AS employeeTypeId,
+		        t1.pay_date AS payDate,
+		        t1.pay_year AS payYear,
+		        t1.pay_year_month AS payYearMonth,
+		        t1.pay_period_d AS payPeriodDay,
+		        t1.pay_period_w AS payPeriodWeek,
+		        t1.pay_period_bw AS payPeriodBiWeek,
+		        t1.pay_period_sm AS payPeriodSemiMonth,
+		        t1.pay_period_m AS payPeriodMonth,
+		        t1.pay_period_q AS payPeriodQuarter,
+		        t1.pay_period_sa AS payPeriodSemiAnnual,
+		        t1.project_employee_id AS projectEmployeeId,
+		        t1.ssn AS ssn,
+		        t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
+		        t1.is_pay_to_agent AS isPayToAgent,
+		        t1.agent_id AS agentId,
+		        t1.pay_frequency AS payFrequency,
+		        t1.last_name AS lastName,
+		        t1.first_name AS firstName,
+		        t1.middle_initial AS middleInitial,
+		        t1.payee AS payee,
+		        t1.eor_employee_address_res_id AS eorEmployeeAddressResidentId,
+		        t1.eor_employee_address_mail_id AS eorEmployeeAddressMailId,
+		        t1.eor_employee_w4_fed_id AS eorEmployeeW4federalId,
+		        t1.net_amount AS netAmount,
+		        t1.expense_check_number AS expenseCheckNumber,
+		        t1.check_number AS checkNumber,
+		        t1.is_error AS isError,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.created_on AS createDatetime,
+		        t1.updated_on AS updateDatetime,
+		        t1.updated_by AS updateUser,
+		        t2.user_id AS userId
+		FROM    CapsPay.ps_pay_sheet t1
+		        LEFT JOIN CapsPay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0
+		        AND t1.pay_sheet_id = #{paySheetId}; 
+    
+    </select>
+    
+    <select id="getEorNetRecoupDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorNetRecoupDto">
+    
+    	EXEC CapsPay.usp_eor_tax_get_net_and_recoup #{invoiceGroupId}, #{paySheetId};
+    
+    </select>
+    
+    </mapper>
