@@ -167,4 +167,126 @@
 	    WHERE   Timecard_Header_Id = #{timecardHeaderId}
 	            AND Update_Count = #{timecardHeaderUpdateCount};
 	</select>
+	
+	<select id="setTimecardHeaderErrorFlag" parameterType="java.lang.Long">
+	    UPDATE  CapsPay.tc_timecard_header
+	    SET     Drop_calc_error = 'Y'
+	    WHERE   Timecard_Header_Id = #{timecardHeaderId};
+	</select>
+	
+	<select id="clearTimecardHeaderErrorFlag" parameterType="java.lang.Long">
+	    UPDATE  CapsPay.tc_timecard_header
+	    SET     Drop_calc_error = 'N'
+	    WHERE   Timecard_Header_Id = #{timecardHeaderId};
+	</select>
+	
+	<select id="getActualWorkedHours" parameterType="java.util.Map">
+	    SELECT  SUM(SCALE * actual_work_hours) AS actualWorkedHours
+	    FROM    CapsPay.tc_timecard_gross
+	    WHERE   Is_Deleted = 0
+	            AND Timecard_Header_Id = #{timecardHeaderId}
+	            AND Timecard_Day_Id = #{timecardDayId}
+	            AND Is_Holidayable = 0
+	            AND Is_Vacationable = 0;
+	</select>
+	
+	<select id="getTimecardFringeDayTotalsList" parameterType="java.util.Map">
+		SELECT  Tcf.fr_fringe_line_id AS fringeLineId ,
+		        SUM(Tcf.fringe_amount) AS fringeAmount
+		FROM    Capspay.Tc_Timecard_Header tch WITH ( NOLOCK )
+		        INNER JOIN Capspay.Tc_Timecard_Day tcd WITH ( NOLOCK ) ON Tch.timecard_header_id = Tcd.timecard_header_id
+		                                                              AND Tcd.is_deleted = 0
+		                                                              AND Tch.contract_id = #{contractId}
+		        INNER JOIN Capspay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
+		                                                              AND tcg.timecard_day_id = tcd.timecard_day_id
+		                                                              AND tcg.is_deleted = 0
+		        INNER JOIN Capspay.Tc_Fringe tcf WITH ( NOLOCK ) ON Tcd.timecard_day_id = Tcf.timecard_day_id
+		                                                              AND Tcf.is_deleted = 0
+		        INNER JOIN Capspay.Em_Project_Employee proj_emp WITH ( NOLOCK ) ON proj_emp.project_employee_id = ISNULL(tcg.project_employee_id,
+		                                                              tch.project_employee_id)
+		                                                              AND proj_emp.is_deleted = 0
+		WHERE   proj_emp.employee_id = #{employeeId}
+		        AND Tch.contract_id = #{contractId}
+		        AND Tcd.g_date = #{workStartDate}
+		        AND tch.is_deleted = 0
+		GROUP BY Tcf.fr_fringe_line_id
+		ORDER BY Tcf.fr_fringe_line_id; 
+	</select>
+	
+	<select id="fetchTimecardHeaderDataById" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TimecardHeaderDto">
+		SELECT  tch.timecard_header_id AS idTimecardHeader ,
+		        tch_tk.tk1_val AS tk1Val ,
+		        tch_tk.tk2_val AS tk2Val ,
+		        tch_tk.tk3_val AS tk3Val ,
+		        tch_tk.tk4_val AS tk4Val ,
+		        tch_tk.tk5_val AS tk5Val ,
+		        tch_tk.tk6_val AS tk6Val ,
+		        tch_tk.tk7_val AS tk7Val ,
+		        tch_tk.tk8_val AS tk8Val ,
+		        tch_tk.tk9_val AS tk9Val ,
+		        tch_tk.tk10_val AS tk10Val ,
+		        tch.location_id AS idLocation ,
+		        tch.project_location_id AS idProjectLocation ,
+		        IIF(tch.is_calc_error = 1, 'Y', 'N') AS calcError ,
+		        tch.created_by AS createdByUser ,
+		        tch.start_of_week AS startOfWeek ,
+		        tch.contract_id AS idContract ,
+		        cont.[contract_name] AS contractName ,
+		        tch.occupation_id AS idOccupation ,
+		        sched_occ.occ_code AS occCode ,
+		        sched_occ.[description] AS occDescription ,
+		        tch.pay_rate AS payRate ,
+		        tch.rate_units AS rateUnits ,
+		        tch.hourly_pay_rate AS hourlyPayRate ,
+		        tch.is_pay_premium_ot AS payPremiumOt ,
+		        tch.ot_premium_based_on AS otPremiumBasedOn ,
+		        tch.hourly_ot_rate AS hourlyOTRate ,
+		        tch.prior_period_work_days AS priorPeriodWorkDays ,
+		        tch.is_override_consec_days AS consecDaysOveride ,
+		        tch.guarantee_hours AS guaranteeHours ,
+		        tch.guarantee_days AS guaranteeDays ,
+		        tch.min_call_hrs AS minCallHrs ,
+		        tch.is_payout_holiday AS payoutHoliday ,
+		        tch.is_payout_vacation AS payoutVacation ,
+		        tch.is_payout_ot_only AS payoutOTOnly ,
+		        tch.is_payout_st_only AS payoutSTOnly ,
+		        tch.total_gross AS totalGross ,
+		        tch.total_expenses AS totalExpenses ,
+		        tch.total_otherpay AS totalOtherPay ,
+		        tch.estimated_gross AS estimatedGross ,
+		        tch.pay_freq AS payFreq ,
+		        tch.voucher_number AS voucherNumber ,
+		        tc_type.timecard_type AS timecardType ,
+		        prev_tc_type.timecard_type AS prevTimecardType ,
+		        un.union_id AS unionId ,
+		        tch.is_new_commercial AS newCommercial ,
+		        tch.hire_location_id AS idUnionJurisdiction ,
+		        tch.is_allow_partial_work_week AS allowPartialWorkWeek ,
+		        tch.pay_sheet_id AS idpaySheet ,
+		        tch.is_deductions_calced AS isDeductionsCalced ,
+		        tch.client_prod_job_num_id AS idclientProdJobNum ,
+		        tch.is_deleted AS deleted ,
+		        tch.update_count AS updateCount ,
+		        tch.updated_on AS updateDatetime ,
+		        tch.updated_by AS updateUser ,
+		        usr.[user_id] AS updateUserid
+		FROM    Capspay.Tc_Timecard_Header tch
+		        LEFT JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = tch.updated_by
+		        LEFT OUTER JOIN Capspay.Hg_Contract cont ON cont.contract_id = tch.contract_id
+		                                                    AND cont.is_deleted = 0
+		        LEFT OUTER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
+		                                                     AND occ.is_deleted = 0
+		        LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+		                                                              AND sched_occ.is_deleted = 0
+		        LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
+		                                                            AND tc_type.is_deleted = 0
+		        LEFT OUTER JOIN Capspay.Tc_Timecard_Type prev_tc_type ON prev_tc_type.timecard_type_id = tch.timecard_type_id
+		                                                              AND prev_tc_type.is_deleted = 0
+		        LEFT OUTER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
+		                                                     AND un.is_deleted = 0
+		        LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
+		                                                              AND tch_tk.is_deleted = 0
+		WHERE   tch.is_deleted = 0
+		        AND tch.timecard_header_id = 1342951;
+	</select>
 </mapper>

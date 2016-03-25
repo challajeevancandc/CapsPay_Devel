@@ -18,7 +18,10 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
+import com.capspay.dto.timecard.TimecardFringeDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.timecard.Fringe;
+
 
 @Repository
 public class FringeDaoImpl implements FringeDao {
@@ -90,7 +93,11 @@ public class FringeDaoImpl implements FringeDao {
 	public boolean getContractCalculateFringes(long timecardHeaderId) {
 		logger.info("FringeDaoImpl -> getContractCalculateFringes");
 		boolean result = true;
-		result = (Boolean) sessionTemplate.selectOne("fringeSqlMap.getContractCalculateFringes", timecardHeaderId);
+		int contractCalculateFringes = 0;
+		contractCalculateFringes = sessionTemplate.selectOne("fringeSqlMap.getContractCalculateFringes", timecardHeaderId);
+		if(contractCalculateFringes != 1){
+			result = false;
+		}
 		return result;
 	}
 	
@@ -127,6 +134,54 @@ public class FringeDaoImpl implements FringeDao {
 		params.put("fringeTotal", fringeDifference);
 		sessionTemplate.update("fringeSqlMap.updateTimecardHeaderTotalGross", params);
 		return result;
+	}
+	
+	@Override
+	public boolean setTimecardHeaderErrorFlag(long timecardHeaderId) {
+		logger.info("FringeDaoImpl -> setTimecardHeaderErrorFlag");
+		boolean result = true;
+		sessionTemplate.update("fringeSqlMap.setTimecardHeaderErrorFlag", timecardHeaderId);
+		return result;
+	}
+	
+	@Override
+	public boolean clearTimecardHeaderErrorFlag(long timecardHeaderId) {
+		logger.info("FringeDaoImpl -> clearTimecardHeaderErrorFlag");
+		boolean result = true;
+		sessionTemplate.update("fringeSqlMap.clearTimecardHeaderErrorFlag", timecardHeaderId);
+		return result;
+	}
+	
+	@Override
+	public BigDecimal getActualWorkedHours(long timecardHeaderId, long timecardDayId) {
+		logger.info("FringeDaoImpl -> getActualWorkedHours");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("timecardDayId", timecardDayId);
+		return sessionTemplate.selectOne("fringeSqlMap.getActualWorkedHours", params);
+	}
+
+	@Override
+	public List<TimecardFringeDto> getTimecardFringeDayTotalsList(TimecardFringeDto timecardFringeDto) {
+		logger.info("FringeDaoImpl -> getTimecardFringeDayTotalsList");
+		List<TimecardFringeDto> timecardFringeList = null;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("employeeId", timecardFringeDto.getEmployeeId());
+		params.put("contractId", timecardFringeDto.getContractId());
+		params.put("workStartDate", timecardFringeDto.getWorkStartDate());
+		timecardFringeList = sessionTemplate.selectList("fringeSqlMap.getTimecardFringeDayTotalsList", params);
+		return timecardFringeList;
+		
+	}
+	
+	public TimecardFringeDto updateTimecardFringeData(TimecardFringeDto timecardFringeDto) {
+		timecardFringeDto = entityManager.merge(timecardFringeDto);
+		return timecardFringeDto;
+	}
+	
+	public TimecardHeaderDto fetchTimecardHeaderDataById(long timecardHeaderId) {
+		
+		return sessionTemplate.selectOne("fringeSqlMap.fetchTimecardHeaderDataById", timecardHeaderId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
