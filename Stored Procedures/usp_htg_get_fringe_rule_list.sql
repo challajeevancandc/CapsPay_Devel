@@ -80,7 +80,7 @@ AS
             DROP TABLE #tmp_tcg_cards
 
 SELECT          tcg.timecard_gross_id,
-                ISNULL(tcd.contract_id,tch.contract_id) AS Contract_id,
+                ISNULL(tcg.contract_id,tch.contract_id) AS Contract_id,
                 un_cont.Union_Contract_id,
                 sched_occ.schedule_id,
 			 proj_cat.project_category_id,
