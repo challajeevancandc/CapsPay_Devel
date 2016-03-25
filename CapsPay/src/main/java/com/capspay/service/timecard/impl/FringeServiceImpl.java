@@ -151,15 +151,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 								fringeDetails.setUpdateUser(userId);
 		
 								TimecardHeaderDto timecard = fringeDao.fetchTimecardHeaderDataById(timecardHeaderId);
-								/*if(timecard.getTimecardType().equalsIgnoreCase("HRC")){
-									//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
-						        	sqlMapper.update("TcFringeSqlMap.insertPayCardGrossForEmployeeFringe", fringeDetails);
-						        	TcTimeCardHeaderSqlServiceImpl.refreshTcTimecardHeader3(timecard);
-								}
-								else{
-									//Write "Pay To Employee" Fringe Rows to Pay Card Gross using sp_accept_batch
-									sqlMapper.insert("TcFringeSqlMap.insertPayCardGross", fringeDetails);
-								}*/
+
 
 							}
 
