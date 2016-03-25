@@ -6,49 +6,49 @@ CREATE PROCEDURE [CapsPay].[usp_adjust_taxes_list] @P_Invoice_Group_Id BIGINT
 AS
     SET Nocount ON;
   BEGIN
-      SELECT          eor_tax.ps_eor_tax_id AS idpsEorTax,
-                      eor_tax.timecard_header_id AS idtimecardHeader,
-                      eor_tax.tax_type_id AS idTaxType,
-                      eor_tax.timecard_header_void_id AS idPayCardVoid,
+      SELECT          eor_tax.ps_eor_tax_id AS eorTaxId,
+                      eor_tax.timecard_header_id AS timecardHeaderId,
+                      eor_tax.tax_type_id AS taxTypeId,
+                      eor_tax.timecard_header_void_id AS timecardHeaderVoidId,
                       --eor_tax.state_w4_effective_date AS stateW4EffectiveDate,
                       eor_tax.is_employee_tax AS isEmployeeTax,
                       eor_tax.country AS country,
                       eor_tax.[state] AS state,
                       eor_tax.amount AS amount,
                       --eor_tax.calc_by AS calcBy,
-                      eor_tax.amount_calculated_on AS calculatedOn,
-                      eor_tax.taxable_amount AS taxable,
-                      eor_tax.geocode AS geocode,
+                      eor_tax.amount_calculated_on AS amountCalculatedOn,
+                      eor_tax.taxable_amount AS taxableAmount,
+                      eor_tax.geocode AS geoCode,
                       eor_tax.pay_year_month AS payYearMonth,
-                      eor_tax.orig_pay_year_month AS origPayYearMonth,
+                      eor_tax.orig_pay_year_month AS originalPayYearMonth,
                       eor_tax.is_deleted AS deleted,
                       eor_tax.update_count AS updateCount,
                       eor_tax.created_on AS createDatetime,
                       eor_tax.updated_on AS updateDatetime,
                       eor_tax.updated_by AS updateUser,
-                      usr.user_id AS updateUserid,
-                      ps.invoice_group_id AS idInvoiceGroup,
-                      ps.eor_employee_id AS ideorEmployee,
+                      usr.user_id AS userId,
+                      ps.invoice_group_id AS invoiceGroupId,
+                      ps.eor_employee_id AS eorEmployeeId,
                       ps.pay_date AS payDate,
                       ps.ssn AS ssn,
-                      ps.eor_loan_out_corp_id AS ideorLoanOutCorp,
+                      ps.eor_loan_out_corp_id AS eorLoanOutCorpId,
                       ps.last_name AS lastName,
                       ps.first_name AS firstName,
                       ps.middle_initial AS middleInitial,
                       ps.net_amount AS netAmount,
                       COALESCE(recdemp_ded.amount, 0) AS recoupAmount,
-                      COALESCE(recdemp_ded.eor_employee_deduction_id, 0) AS idEorEmployeeDeduction,
-                      COALESCE(recdemp_ded.timecard_deduction_id, 0) AS idTimecardDeduction,
+                      COALESCE(recdemp_ded.eor_employee_deduction_id, 0) AS eorEmployeeDeductionId,
+                      COALESCE(recdemp_ded.timecard_deduction_id, 0) AS timecardDeductionId,
                       tax_type.tax_type AS taxType,
                       tax_type.[description] AS description,
-                      tax_type.symmetry_id AS idSymmetry,
+                      tax_type.symmetry_id AS symmetryId,
                       COALESCE(tax_type.overhead_type, '') AS overheadType,
                       tax_type.is_employer AS isEmployer,
-                      tax_type.is_fed AS isFed,
+                      tax_type.is_fed AS isFederal,
                       tax_type.is_state AS isState,
                       tax_type.is_local AS isLocal,
                       COALESCE(eor_loc_corp.corp_name, '') AS corpName,
-                      COALESCE(eor_loc_corp.fed_id, '') AS fedId,
+                      COALESCE(eor_loc_corp.fed_id, '') AS federalId,
                       CASE
                         WHEN tax_type.is_employer = 0
                              AND ((tax_type.tax_type LIKE '%EIC%')
@@ -62,9 +62,9 @@ AS
                           1
                         ELSE
                           0
-                      END AS okToUpdate,
-                      iif(pb.batch_type = 'Adjustment', 1, 0) AS isadjustmentbatch,
-				  ps.Pay_Sheet_Id
+                      END AS isOkToUpdate,
+                      iif(pb.batch_type = 'Adjustment', 1, 0) AS isAdjustmentBatch,
+				  ps.Pay_Sheet_Id AS paySheetId
       FROM            Capspay.Ps_Eor_Tax eor_tax
       LEFT JOIN       Capspay.Sys_Security_User usr ON usr.security_user_id = eor_tax.updated_by
                                                        AND usr.is_deleted = 0
