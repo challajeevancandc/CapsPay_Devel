@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
@@ -16,7 +17,10 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	private static final long serialVersionUID = -7238174137410862629L;
 
+	private int isCommercialCard;
+	
 	// Contract
+	private String contractName;
 	private int timeRoundingPunchMinutes;
 	private int timeRoundingDayMinutes;
 	private int isGoldTimeSupported;
@@ -27,6 +31,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isHalfDayAllowed;
 	private int isNdbAllowed;
 	private int isDoesNotRequireHireLoacation;
+	private int isNonUnion;
 
 	// Schedule
 	private int unionContractId;
@@ -39,6 +44,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
     private int isDisAllowPayDaily;
     private int isDisAllowPayWeekly;
     private int isDisAllowPayHourlyGuarantee;
+    private BigDecimal hourlyOtCap;
+    private BigDecimal hourlyOtRate;
     
     private int scheduleOccupationId;
 
@@ -53,6 +60,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private String sumToTotal;
 	private int isScaleOtIndicator;
 	private int isOnCallPayGoldOtOnly;
+	private int isAllowPartialWeek;
 
 	private int isPayAtScaleRate;
 
@@ -80,6 +88,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private String timecardType;
 
 	// For Day & Weekly calculation
+	private BigDecimal totalActualHours = BigDecimal.ZERO;
+	private BigDecimal totalOneXHours = BigDecimal.ZERO;
 	private BigDecimal totalHours = BigDecimal.ZERO;
 	private BigDecimal workedHours = BigDecimal.ZERO;
 	private BigDecimal totalWeeklyHours = BigDecimal.ZERO;
@@ -113,15 +123,20 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private String projectSpecialRule;
 	private String budget;
 	
+	private int daysInWeek = 7;
 	private int numberOfDaysWorked = 0;
+	
+	private BigDecimal workWeekHours;
+	
+	private BigDecimal negotiationRate = BigDecimal.ZERO;
 	
 	private Map<String, HtgMinCallDto> minCallMap = new HashMap<String, HtgMinCallDto>();
 	private Map<String, HtgMpRule> mpRules = new HashMap<String, HtgMpRule>();
 	private Map<String, HtgNpRule> npRules = new HashMap<String, HtgNpRule>();
 	private Map<String, HtgRvRule> rvRules = new HashMap<String, HtgRvRule>();
-	
 	private Map<String, HtgCodRule> codRules = new HashMap<String, HtgCodRule>();
 	private Map<String, HtgOtRule> otRules = new HashMap<String, HtgOtRule>();
+	private Map<String, HtgCdRule> cdRules = new HashMap<String, HtgCdRule>();
 
 	public int getTimeRoundingPunchMinutes() {
 		return timeRoundingPunchMinutes;
@@ -697,5 +712,101 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setScheduleOccupationId(int scheduleOccupationId) {
 		this.scheduleOccupationId = scheduleOccupationId;
+	}
+
+	public Map<String, HtgCdRule> getCdRules() {
+		return cdRules;
+	}
+
+	public int getIsAllowPartialWeek() {
+		return isAllowPartialWeek;
+	}
+
+	public void setIsAllowPartialWeek(int isAllowPartialWeek) {
+		this.isAllowPartialWeek = isAllowPartialWeek;
+	}
+
+	public void setCdRules(Map<String, HtgCdRule> cdRules) {
+		this.cdRules = cdRules;
+	}
+
+	public BigDecimal getTotalOneXHours() {
+		return totalOneXHours;
+	}
+
+	public void setTotalOneXHours(BigDecimal totalOneXHours) {
+		this.totalOneXHours = totalOneXHours;
+	}
+
+	public BigDecimal getTotalActualHours() {
+		return totalActualHours;
+	}
+
+	public void setTotalActualHours(BigDecimal totalActualHours) {
+		this.totalActualHours = totalActualHours;
+	}
+
+	public int getDaysInWeek() {
+		return daysInWeek;
+	}
+
+	public void setDaysInWeek(int daysInWeek) {
+		this.daysInWeek = daysInWeek;
+	}
+
+	public BigDecimal getWorkWeekHours() {
+		return workWeekHours;
+	}
+
+	public void setWorkWeekHours(BigDecimal workWeekHours) {
+		this.workWeekHours = workWeekHours;
+	}
+
+	public BigDecimal getNegotiationRate() {
+		return negotiationRate;
+	}
+
+	public void setNegotiationRate(BigDecimal negotiationRate) {
+		this.negotiationRate = negotiationRate;
+	}
+
+	public int getIsNonUnion() {
+		return isNonUnion;
+	}
+
+	public void setIsNonUnion(int isNonUnion) {
+		this.isNonUnion = isNonUnion;
+	}
+
+	public BigDecimal getHourlyOtCap() {
+		return hourlyOtCap;
+	}
+
+	public void setHourlyOtCap(BigDecimal hourlyOtCap) {
+		this.hourlyOtCap = hourlyOtCap;
+	}
+
+	public BigDecimal getHourlyOtRate() {
+		return hourlyOtRate;
+	}
+
+	public void setHourlyOtRate(BigDecimal hourlyOtRate) {
+		this.hourlyOtRate = hourlyOtRate;
+	}
+
+	public int getIsCommercialCard() {
+		return isCommercialCard;
+	}
+
+	public void setIsCommercialCard(int isCommercialCard) {
+		this.isCommercialCard = isCommercialCard;
+	}
+
+	public String getContractName() {
+		return contractName;
+	}
+
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
 	}
 }
