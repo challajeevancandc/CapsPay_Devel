@@ -20,17 +20,17 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private int projectLocationId;
 	
-	private String workLocation;
+	private String workLocation; //not in use
 
 	private int unionLocalId;
 	
-	private String unionLocal;
+	private String unionLocal; //not in use
 	
 	private int occupationId; // NEED TO CHECK
 	
 	private String occupationCode; 
 	
-	private int contractUnionScheduleOccupationId;
+	private int contractUnionScheduleOccupationId; //later we will remove
 
 	private String jobTitle;
 
@@ -38,7 +38,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private int clientProductionJobNumberId;
 	
-	private String clientProductionJobNumber;
+	private String clientProductionJobNumber;  //not in use
 
 	private BigDecimal negotiationRate = BigDecimal.ZERO;
 
@@ -50,13 +50,13 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private int isPayPremiumOt;
 	
-	private int payPremiumOtType;
+	private int payPremiumOtType; //in service layer
 	
-	private BigDecimal scaleRate = BigDecimal.ZERO;
+	private BigDecimal scaleRate = BigDecimal.ZERO; //not in use
 	
-	private String scaleRateUnit;
+	private String scaleRateUnit; // not in use
 	
-	private BigDecimal hourlyScaleRate = BigDecimal.ZERO;
+	private BigDecimal hourlyScaleRate = BigDecimal.ZERO; //not in use
 	
 	private BigDecimal scaleOtRate = BigDecimal.ZERO;
 	
@@ -68,7 +68,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private int isCfwtExemptForBatch;
 	
-	private int isOvertimeExempt;
+	private int isOvertimeExempt; // not in use
 	
 	private int isSickTimeAccrual;
     
@@ -76,7 +76,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
     private int hireLocationId;
     
-    private String hireLocationName;
+    private String hireLocationName; // not in use
     
     private int dayOverride;
     
@@ -90,15 +90,15 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private int prevTimecardTypeId;
     
-    private int otRoundingMinutes;
+    private int otRoundingMinutes; // not in use
     
-    private BigDecimal weeklyCap = BigDecimal.ZERO;
+    private BigDecimal weeklyCap = BigDecimal.ZERO; // not use in Ui
     
-    private BigDecimal sumToTatal = BigDecimal.ZERO;
+    private BigDecimal sumToTatal = BigDecimal.ZERO; // not use in Ui
     
-    private int isClientCalcTax;
+    private int isClientCalcTax; // not use in ui
     
-    private int isPayProdFee;
+    private int isPayProdFee; // not in ui but u are using in htg
     
     
     //Default batch Information
@@ -162,7 +162,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private BigDecimal distantHourlyOtRate = BigDecimal.ZERO;
 	
-	private int isForcePremOtBased10;
+	private int isForcePremOtBased10; // not in ui 
 	
 	private int isRetainColumns;
 	    
@@ -230,11 +230,11 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private BigDecimal payPremiumOTBasedOn = BigDecimal.ZERO;
     
-    private int isPayAtScaleRate;
+    private int isPayAtScaleRate; // not use in ui but you are using in htg
     
-    private BigDecimal hourlyOTRate = BigDecimal.ZERO;
+    private BigDecimal hourlyOTRate = BigDecimal.ZERO; //not use in ui but column in table
     
-    private BigDecimal minCallHours = BigDecimal.ZERO;
+    private BigDecimal minCallHours = BigDecimal.ZERO; // not use in ui but column in table
     
     //total property
     private BigDecimal totalGross = BigDecimal.ZERO;
@@ -248,7 +248,7 @@ public class CrewTimecardHeaderDto implements Serializable {
     private BigDecimal totalEmployeeGross = BigDecimal.ZERO;
     
     
-    private String message;
+    //private String message;
     
     //buttons hide or show porperty in timecard day grid
     private String venueMaintCostcodeValue;
@@ -367,23 +367,23 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private int isDeductionCalculated;
     
-    private BigDecimal prodFee = BigDecimal.ZERO;
+    private BigDecimal prodFee = BigDecimal.ZERO; // not use in ui
     
-    private BigDecimal prodFeeCap = BigDecimal.ZERO;
+    private BigDecimal prodFeeCap = BigDecimal.ZERO;  // not use in ui
     
-    private BigDecimal distantProdFee = BigDecimal.ZERO;
+    private BigDecimal distantProdFee = BigDecimal.ZERO;  // not use in ui
     
-    private BigDecimal distantProdFeeCap = BigDecimal.ZERO;
+    private BigDecimal distantProdFeeCap = BigDecimal.ZERO;  // not use in ui
     
-    private String prodFeeUnits;
+    private String prodFeeUnits;  // not use in ui
     
     private String notes;
     
-    private String wCompcode;
+    private String wCompcode; // not in use
     
     private int isCalcFringes;
     
-    private int isSameBumpOnPremiumDay;
+    private int isSameBumpOnPremiumDay; //NOT IN USE
     
     private int isCalcError;
     
@@ -397,9 +397,9 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private int occUpdateCount;
     
-    private String projectName;
+    private String projectName; // not use in ui
     
-    private String budgetType;
+    private String budgetType; // not use in ui
     
     private int isPrevWkConsecDays;
     
@@ -1346,13 +1346,13 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.totalEmployeeGross = totalEmployeeGross;
 	}
 
-	public String getMessage() {
+	/*public String getMessage() {
 		return message;
 	}
 
 	public void setMessage(String message) {
 		this.message = message;
-	}
+	}*/
 
 	public String getVenueMaintCostcodeValue() {
 		return venueMaintCostcodeValue;
