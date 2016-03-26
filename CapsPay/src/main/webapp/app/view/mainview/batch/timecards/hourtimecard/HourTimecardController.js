@@ -720,8 +720,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							 if(me.payTypeInformation != null) {
 								 if(me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
 									 hourcardGross.set('payTypeCode', "FR-");
+									 hourcardGross.set('payTypeCodeDescription', me.lookupReference('payTypeTxtField').getValue() + ' - ' +me.lookupReference('payTypeDescription').getValue());
 								 } else {
 									 hourcardGross.set('payTypeCode', me.lookupReference('payTypeDescription').getValue());//me.lookupReference('payTypeDescription').getValue());
+									 hourcardGross.set('payTypeCodeDescription', me.lookupReference('payTypeTxtField').getValue() + ' - ' + me.lookupReference('payTypeDescription').getValue());
 								 }
 								 
 								 hourcardGross.set('revMask', me.payTypeInformation.revMask);
@@ -764,6 +766,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							 }
 							 if (me.lookupReference('payTypeDescription').getValue()) {
 								 	hourcardGross.set('payTypeCode', me.lookupReference('payTypeDescription').getValue());
+								 	hourcardGross.set('payTypeCodeDescription', me.lookupReference('payTypeTxtField').getValue() + ' - ' +me.lookupReference('payTypeDescription').getValue());
 							 }
 							 Ext.apply(hourcardGross.data, form.getValues());
 							 
