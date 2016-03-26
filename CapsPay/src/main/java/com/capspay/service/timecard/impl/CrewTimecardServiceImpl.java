@@ -3,6 +3,7 @@ package com.capspay.service.timecard.impl;
 
 import static com.capspay.utils.ApplicationConstants.ZERO;
 
+import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.ParseException;
@@ -1196,7 +1197,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 	}
 	
 	
-	private void computeTimecard(CrewTimecardHeaderDto tch) throws ParseException {
+	private void computeTimecard(CrewTimecardHeaderDto tch) throws ParseException, IllegalAccessException, InvocationTargetException {
 		
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
@@ -1204,6 +1205,7 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
 		
 		// Read Batch Information
+		
 		//crewTimeCardHtgDetails = htgCalculationDao.getBatchInformation(tch.getBatchId());
 		assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
 		
@@ -1291,6 +1293,12 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			tch.setHourlyOTRate(ZERO);
 		}
 		
+		if ("COMMERCIAL".equalsIgnoreCase(tch.getClientType())) {
+			crewTimeCardHtgDetails.setIsCommercialCard(1);
+		} else {
+			crewTimeCardHtgDetails.setIsCommercialCard(0);
+		}
+		
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1) {
 			timecardComputeService.processExemptTimecard(tch, crewTimeCardHtgDetails);
 		} else {
@@ -1350,10 +1358,9 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		tch.setContractId(contractIds.get(0));
 		tch.setScheduleId(crewTimeCardHtgDetails.getScheduleId());
 		tch.setContractUnionScheduleOccupationId(crewTimeCardHtgDetails.getScheduleOccupationId());
-		
+		tch.setContractUnionId(crewTimeCardHtgDetails.getUnionContractId());
 		
 		// Check for Day level occupations and validation
-		
 		
 	}
 	

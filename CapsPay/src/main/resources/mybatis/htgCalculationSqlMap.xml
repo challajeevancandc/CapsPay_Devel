@@ -261,6 +261,7 @@
 	
 	<select id="getContractInformation" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimeCardHtgDetails">
 		SELECT 
+			hc.contract_name AS contractName,
 		    hc.Time_Rounding_Punch_Mins AS timeRoundingPunchMinutes,
 		    hc.Time_Rounding_Day_Mins AS timeRoundingDayMinutes,
 		    hc.Is_Gold_Time_Supported AS isGoldTimeSupported,
@@ -292,8 +293,10 @@
 		    hs.is_disallow_pay_hourly AS isDisAllowPayHourly,
             hs.is_disallow_pay_daily AS isDisAllowPayDaily,
             hs.is_disallow_pay_weekly AS isDisAllowPayWeekly,
-            hs.is_disallow_hourly_guarantee AS isDisAllowPayHourlyGuarantee
-		FROM capspay.Hg_Contract hc 
+            hs.is_disallow_hourly_guarantee AS isDisAllowPayHourlyGuarantee,
+            hs.is_pay_short_week_studio AS isAllowPartialWorkWeek,
+            hc.is_non_union as isNonUnion
+		FROM CapsPay.Hg_Contract hc 
 		INNER JOIN CapsPay.Hg_Union_Contract huc ON huc.Contract_Id = hc.Contract_Id
 		INNER JOIN Capspay.Ax_union_local un ON huc.union_local_id = un.union_local_id
 		                                                     AND huc.is_deleted = 0
@@ -660,16 +663,15 @@
 			AND ot.is_deleted = 0
 			AND oth.is_deleted = 0
 			AND ota.contract_id = #{contractId}
- <!-- 			AND (ota.union_contract_id = #{unionContractId} OR ota.union_contract_id IS NULL)
+  			AND (ota.union_contract_id = #{unionContractId} OR ota.union_contract_id IS NULL)
 		    AND (ota.schedule_id = #{scheduleId} OR ota.schedule_id IS NULL)
 		    AND (ota.project_category_id = #{projectCategoryId} OR COALESCE(ota.project_category_id, '') = '')
 		    AND (ota.project_special_rule_id = #{projectSpecialRuleId} OR ota.project_special_rule_id IS NULL)
 		    AND (ota.budget_type_id = #{budgetId}  OR ota.budget_type_id IS NULL)
-		    AND (ota.schedule_occupation_id = #{scheduleOccupationId} OR ota.schedule_occupation_id IS NULL) -->
+		    AND (ota.schedule_occupation_id = #{scheduleOccupationId} OR ota.schedule_occupation_id IS NULL) 
 		    AND ota.work_zone IN (#{workZone}, '')
 		    AND ota.is_prod IN (#{prod}, '') 
-		    AND (ota.day_of_week = #{dayType} OR COALESCE(ota.day_of_week, '')  = '')
-		    AND ota.day_type IN (#{dayType}, '')    
+		    AND (ota.day_type = #{dayType} OR COALESCE(ota.day_type, '')  = '')		
 		    AND (ota.day_of_week = #{dayOfWeek} OR COALESCE(ota.day_of_week, '')  = '')		   
 		    AND COALESCE(ota.work_status_desc, '') IN (#{workStatusDesc}, '')		    
 		    AND (ota.number_of_days_worked  = #{numberOfDaysWorked} OR COALESCE(ota.number_of_days_worked, '')  = '') 
