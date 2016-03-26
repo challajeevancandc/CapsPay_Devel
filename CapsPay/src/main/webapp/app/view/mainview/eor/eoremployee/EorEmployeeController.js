@@ -291,7 +291,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		me.lookupReference('eorEmployeeDataForm').reset();
 		me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
-		me.lookupReference('eorEmployeeI9Form').reset();
+//		me.lookupReference('eorEmployeeI9Form').reset();
 		me.lookupReference('eorEmployeeStateW4Form').reset();
 		me.lookupReference('eorEmployeeGarnishmentsForm').reset();
 		me.lookupReference('eorEmployeeDeductionForm').reset();
@@ -342,6 +342,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
+					result[0].updateDatetime = Ext.util.Format.date(new Date(result[0].updateDatetime), Helper.getDefaultDateTimeFormat());
+					result[0].pUpdateDatetime = Ext.util.Format.date(new Date(result[0].pUpdateDatetime), Helper.getDefaultDateTimeFormat());
+					result[0].mailingUpdateDatetime = Ext.util.Format.date(new Date(result[0].mailingUpdateDatetime), Helper.getDefaultDateTimeFormat());
+					result[0].w4FederalUpdateDatetime = Ext.util.Format.date(new Date(result[0].w4FederalUpdateDatetime), Helper.getDefaultDateTimeFormat());
 					var eorEmployeeDataRecord = Ext.create('CapsPay.model.eor.EorEmployeeData',{});
 					Ext.apply(eorEmployeeDataRecord.data, result[0]);
 					me.lookupReference('eorEmployeeDataForm').loadRecord(eorEmployeeDataRecord);
@@ -772,7 +776,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					me.lookupReference('eorEmployeeDataForm').reset();
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 					me.getStore('eorEmployeeDataNoteList').removeAll();
-					me.lookupReference('eorEmployeeI9Form').reset();
+//					me.lookupReference('eorEmployeeI9Form').reset();
 					me.lookupReference('eorEmployeeStateW4Form').reset();
 					me.lookupReference('eorEmployeeGarnishmentsForm').reset();
 					me.lookupReference('eorEmployeeDeductionForm').reset();
@@ -1128,6 +1132,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			me.currentForm = me.lookupReference('eorEmployeeDeductionForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
+			if (selectedRecord.get('clientId') != 0 && selectedRecord.get('isBillableDeduction') == 0) {
+				me.lookupReference('rfRestrictToClient').setValue(true);
+			}
 			var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 			if (me.lookupReference('clientCombo').getValue() == null) {
 				me.getClientList(eorCombo.getValue(), '', selectedRecord.get('clientId'), selectedRecord, true);
@@ -1352,8 +1359,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		formFieldValues.isBillableDeduction = me.isBillableDeduction ? 1 : 0;
 		formFieldValues.inActiveReason = me.lookupReference('deductionInActiveReasonCmb').getValue();
 		formFieldValues.calculateBy = me.lookupReference('calculateByCmb').getValue();
+		formFieldValues.deductionType = me.lookupReference('deductionTypeCombo').getSelectedRecord().get('deductionType');
+		formFieldValues.clientName = me.lookupReference('clientCombo').getRawValue();
 		if (!me.isBillableDeduction && !me.lookupReference('rfRestrictToClient').getValue()) {
 			formFieldValues.clientId = null;
+			formFieldValues.clientName = '';
 		}
 		if (me.currentForm.isValid() && me.isEorEmployeeDeductionValid()) {
 			// update the record
