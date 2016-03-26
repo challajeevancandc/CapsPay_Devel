@@ -982,7 +982,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										},
 										{
 											text : 'Pay Type',
-											dataIndex : 'payTypeCode',
+											dataIndex : 'payTypeCodeDescription',//'payTypeCode',
 											width : 140
 										},
 										{

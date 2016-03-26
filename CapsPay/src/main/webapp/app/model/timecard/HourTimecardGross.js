@@ -102,6 +102,10 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 		},*/
 		type : 'string'
 	}, {
+		name : 'payTypeCodeDescription',
+		persist : false,
+		type : 'string'
+	}, {
 		name : 'payType',
 		type : 'string'
 	}, {
