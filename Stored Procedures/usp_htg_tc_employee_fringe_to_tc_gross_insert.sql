@@ -93,13 +93,13 @@ AS
                AS (SELECT     Pb.batch_id,
                               Tch.timecard_header_id,
                               Tcd.timecard_day_id,
-                              Tcd.contract_id AS Contract_id,
+                              ISNULL(Tcg.contract_id,tch.contract_id) AS Contract_id,
                               Tcd.occupation_id AS Occupation_id,
                               MIN(isnull(Tcg.work_start_date, Tcd.g_date)) AS Work_start_date,
                               MAX(isnull(Tcg.work_end_date, Tcd.g_date)) AS Work_end_date,
                               Tcg.schedule_occupation_id,
-                              Tcd.union_id AS Union_id,
-                              Tcd.union_local_id AS Union_local_id,
+                              Tcg.union_id AS Union_id,
+                              ISNULL(Tcg.union_local_id,tch.union_local_id) AS Union_local_id,
                               Tcg.tk1_val,
                               Tcg.tk2_val,
                               Tcg.tk3_val,
@@ -138,11 +138,11 @@ AS
                     Pb.batch_id,
                               Tch.timecard_header_id,
                               Tcd.timecard_day_id,
-                              Tcd.contract_id,
+                              ISNULL(Tcg.contract_id,tch.contract_id),
                               Tcd.occupation_id,
                               Tcg.schedule_occupation_id,
-                              Tcd.union_id,
-                              Tcd.union_local_id,
+                              Tcg.union_id,
+                              ISNULL(Tcg.union_local_id,tch.union_local_id),
                               Tcg.tk1_val,
                               Tcg.tk2_val,
                               Tcg.tk3_val,
@@ -467,8 +467,8 @@ AS
                                                   AND Cl.is_deleted = 0
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
                                                                   AND Proj_emp.is_deleted = 0
-          INNER JOIN      Capspay.Em_Employee cl_emp ON Cl_emp.employee_id = Proj_emp.employee_id
-                                                        AND Cl_emp.is_deleted = 0
+          --INNER JOIN      Capspay.Em_Employee cl_emp ON Cl_emp.employee_id = Proj_emp.employee_id
+          --                                              AND Cl_emp.is_deleted = 0
           INNER JOIN      Capspay.Hg_Schedule sched ON Proj_emp.schedule_id = Sched.schedule_id
                                                        AND 0 = Sched.is_deleted
           LEFT JOIN       Capspay.Su_Location loc ON Tcd.location_id = Loc.location_id
@@ -476,7 +476,7 @@ AS
           LEFT JOIN       Capspay.Cl_Project_Location proj_loc ON Tcd.location_id = Proj_loc.location_id
                                                                   AND Proj.project_id = Proj_loc.project_id
                                                                   AND 0 = Proj_loc.is_deleted
-                                                                  AND Proj_loc.project_location_id = COALESCE(Tcd.project_location_id, Tch.project_location_id, Proj_loc.project_location_id)
+                                                                  AND (COALESCE(Tcd.project_location_id, Tch.project_location_id,'')='' OR Proj_loc.project_location_id = COALESCE(Tcd.project_location_id, Tch.project_location_id))
           INNER JOIN      Tcg_rate rate ON Tcd.timecard_header_id = Rate.timecard_header_id
                                            AND Tcd.timecard_day_id = Rate.timecard_day_id
           LEFT JOIN       Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = COALESCE(Rate.schedule_occupation_id, Tcd.schedule_occupation_id,
@@ -485,7 +485,8 @@ AS
                                                                AND 0 = Un_cont.is_deleted
           INNER JOIN      Capspay.Hg_Contract cont ON Cont.contract_id = Un_cont.contract_id
                                                       AND 0 = Cont.is_deleted
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON Cl_emp.eor_employee_id = Emp.eor_employee_id
+	     INNER JOIN CapsPay.Ax_Union_Local un ON un.Union_Local_Id = un_cont.Union_Local_Id AND un.Is_Deleted=0
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
                                                          AND Emp.is_deleted = 0
           LEFT OUTER JOIN Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
           LEFT OUTER JOIN Capspay.Su_Paytype_Mapping pt_mapping ON Pt_mapping.gross_mapping_id = (SELECT TOP 1 gross_mapping_id
@@ -1041,7 +1042,13 @@ AS
                        work_end_date,
                        pay_rate,
                        hourly_pay_rate,
-                       hourly_ot_rate)
+                       hourly_ot_rate,
+				   Geocode,
+				   Project_Employee_Id,
+				   Contract_Id,
+				   Union_Local_Id,
+				   Union_Id,
+				   Project_Location_Id)
           SELECT    timecard_header_id,
                     timecard_day_id,
                     tk1_val,
@@ -1117,7 +1124,13 @@ AS
                     t1.X_work_end_date,
                     t1.Pay_rate,
                     t1.hourly_pay_rate,
-                    t1.Hourly_Ot_Rate
+                    t1.Hourly_Ot_Rate,
+				t1.Geocode,
+				t1.Project_Employee_Id,
+				t1.contract_id,
+				t1.union_local_id,
+				t1.union_id,
+				t1.Project_Location_Id
           FROM      #tmp_batch_pcg_inserts t1
           LEFT JOIN Capspay.Pr_Pay_Type t2 ON T1.pay_type_id = T2.pay_type_id
                                               AND T2.is_deleted = 0
