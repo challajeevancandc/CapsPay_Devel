@@ -1,8 +1,5 @@
-SET ANSI_NULLS ON
+DROP PROCEDURE [CapsPay].[usp_get_hour_card_data] 
 GO
-SET QUOTED_IDENTIFIER ON
-GO
-
 CREATE PROCEDURE [CapsPay].[usp_get_hour_card_data] (@p_Timecard_header_Id BIGINT)
 AS
   BEGIN
@@ -17,15 +14,15 @@ AS
                       tcg.timecard_gross_id AS timecardGrossId,
                       NULL AS timecardExpenseId,
                       cont.contract_id AS contractId,
-                      COALESCE(aul.union_id, tcd.union_id) AS unionId,
-                      COALESCE(aul.union_local_id, tcd.union_local_id) AS unionLocalId,
+                      COALESCE(aul.union_id, tcg.union_id) AS unionId,
+                      COALESCE(aul.union_local_id, tcg.union_local_id) AS unionLocalId,
                       tch.voucher_number AS voucherNumber,
                       loc.location_id AS locationId,
-                      tcd.project_location_id AS projectLocationId,
+                      ISNULL(tcg.project_location_id,tcd.project_location_id) AS projectLocationId,
                       tcg.client_prod_job_num_id AS clientProductionJobNumberId,
-                      tcd.occupation_id AS occupationId,
+                      occ.occupation_id AS occupationId,
                       tcg.schedule_occupation_id AS contractUnionScheduleOccupationId,
-                      tcd.work_status AS workStatus,
+				  ISNULL(tcg.work_status,tcd.work_status) AS workStatus,
                       sched_occ.occ_code AS occupationCode,
                       sched_occ.[description] AS occupationDescription,
                       tcg.g_calc_pay_rate AS payRate,
@@ -97,13 +94,14 @@ AS
       INNER JOIN      Capspay.Tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                        AND tcg.timecard_header_id = tch.timecard_header_id
                                                        AND tcg.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Su_location loc ON loc.location_id = tcd.location_id
+	 LEFT OUTER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id = ISNULL(tcg.Project_Location_Id,tcd.Project_Location_Id) AND proj_loc.Is_Deleted=0
+      LEFT OUTER JOIN Capspay.Su_location loc ON loc.location_id = ISNULL(proj_loc.Project_Location_Id,tcd.Location_Id)
                                                  AND loc.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
-      LEFT OUTER JOIN Capspay.Pr_pay_type pt ON pt.pay_type_id = tcg.pay_type_id
+	 LEFT OUTER JOIN Capspay.Hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
+      LEFT OUTER JOIN CapsPay.Em_Occupation occ ON occ.Schedule_Occupation_Id=isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
+	 AND occ.Project_Employee_Id=tcg.Project_Employee_Id AND occ.Is_Deleted=0
+	 LEFT OUTER JOIN Capspay.Pr_pay_type pt ON pt.pay_type_id = tcg.pay_type_id
                                                 AND pt.is_deleted = 0
-      --LEFT OUTER JOIN CapsPay.tc_expense tce ON tce.timecard_header_id = tch.timecard_header_id
-      --                                          AND tce.is_deleted = 0
       LEFT OUTER JOIN Capspay.Hg_schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                    AND sched.is_deleted = 0
       LEFT OUTER JOIN Capspay.Hg_union_contract huc ON huc.union_contract_id = sched.union_contract_id
