@@ -49,7 +49,9 @@ AS
                                                                       AND eor_garn.Is_Deleted = 0
                      LEFT OUTER JOIN CapsPay.Ps_Deduction garn ON eor_garn.Eor_Employee_Garnishment_Id = garn.Eor_Employee_Garnishment_Id
                                                          AND ps.Pay_Sheet_Id = garn.Pay_Sheet_Id
-                                                         AND garn.Timecard_Header_Void_Id = tch.Timecard_Header_Id 
+                                                         
+					  /*this join has to be revisited as the requirement for adjustmnet is not finalized yet*/
+											  AND garn.Timecard_Header_Void_Id = tch.Timecard_Header_Id 
                                                          AND garn.Is_deleted = 0
                      LEFT OUTER JOIN CapsPay.Tc_Timecard_Deduction tc_ded ON eor_garn.Eor_Employee_Garnishment_Id = tc_ded.Eor_Employee_Garnishment_Id
                                                                   AND tch.Timecard_Header_Id = tc_ded.Timecard_Header_Id
