@@ -23,6 +23,7 @@ public class HourTimecardGrossDto implements Serializable {
 	private Integer payTypeId;
 	private String payType;
 	private String payTypeCode;
+	private String payTypeCodeDescription;
 	private String payTypeDescription;
 	private Integer multiplier;
 	private BigDecimal guaranteeHours;
@@ -225,6 +226,14 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setPayTypeCode(String payTypeCode) {
 		this.payTypeCode = payTypeCode;
+	}
+
+	public String getPayTypeCodeDescription() {
+		return payTypeCodeDescription;
+	}
+
+	public void setPayTypeCodeDescription(String payTypeCodeDescription) {
+		this.payTypeCodeDescription = payTypeCodeDescription;
 	}
 
 	public String getPayTypeDescription() {
