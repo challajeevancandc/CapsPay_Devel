@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 					gridReference : 'deductionWindowGrid',
 					formReference : 'timecardDeductionForm',
 					layout : 'border',
-					// modal : true,
+					modal : true,
 					autoShow : true,
 					closable : true,
 					width : 950,
