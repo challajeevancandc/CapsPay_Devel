@@ -11,9 +11,9 @@ AS
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       BEGIN TRY
-          IF @P_Timecard_Header_Id = 0
+          IF @P_Timecard_Header_Id IS null
               OR @p_Pass = 0
-            RETURN
+            RETURN;
 
           -- Ticket 2062 - Update Scale Rates if any change since TCG row created
           IF OBJECT_ID('#tmp_tcg_scale_cards') IS NOT NULL
