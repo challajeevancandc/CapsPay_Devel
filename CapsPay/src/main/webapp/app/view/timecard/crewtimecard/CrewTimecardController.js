@@ -1298,7 +1298,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								var timecardDayStore = me.getStore('timecardDayList');
 								for(var i = 0; i < timecardDayStore.getCount(); i++) {
 									var record = me.getStore('timecardDayList').getAt(i);
-									if((record.get('workStatus') != null && record.get('workStatus') != "") 
+									if((record.get('workStatusDescription') != null && record.get('workStatusDescription') != "") 
 											|| ((record.get('timeIn') != '' && record.get('timeIn') != null && me.getFloatValue(record.get('timeIn')) > 0)
 											|| (record.get('timeOut') != '' && record.get('timeOut') != null && me.getFloatValue(record.get('timeOut')) > 0)
 											)
@@ -1313,9 +1313,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											record.set('jobTitle', '');
 										}
 										
-										if(record.get('scaleRate') != null && record.get('scaleRate') > 0 && record.get('scaleRate') == crewTimecardData.scaleRate) {
+										/*if(record.get('scaleRate') != null && record.get('scaleRate') > 0 && record.get('scaleRate') == crewTimecardData.scaleRate) {
 											record.set('scaleRate', '');
-										}
+										}*/
 										if(record.get('payRate') != null && record.get('payRate') > 0 && record.get('payRate') == crewTimecardData.payRate) {
 											record.set('payRate', '');
 										} 
@@ -1339,7 +1339,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										
 									} else {
 										record.set('jobTitle', '');
-										record.set('scaleRate', '');
+										//record.set('scaleRate', '');
 										record.set('payRate', '');
 										record.set('guaranteeHours', '');
 									}
@@ -3575,7 +3575,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
 							for(var i = 0 ; i < timecardDayList.getCount(); i++) {
 								var timecardDayRecord = timecardDayList.getAt(i);
-								if((timecardDayRecord.get('workStatus') != null && timecardDayRecord.get('workStatus').length > 0) ||( timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
+								if((timecardDayRecord.get('workStatusDescription') != null && timecardDayRecord.get('workStatusDescription').length > 0) ||( timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
 									gridDate = timecardDayRecord.get('gridDate');
 								}
 							}
