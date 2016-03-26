@@ -412,8 +412,8 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Union_Local_Id")
 	private Integer unionLocalId;*/
 	
-	@Column(name = "Project_Employee_Id")
-	private Integer projectEmployeeId;
+	/*@Column(name = "Project_Employee_Id")
+	private Integer projectEmployeeId;*/
 	
 
 	public Long getTimecardDayId() {
@@ -1458,12 +1458,12 @@ public class TimecardDay implements Serializable {
 		this.unionLocalId = unionLocalId;
 	}*/
 
-	public Integer getProjectEmployeeId() {
+	/*public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
 
 	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
-	}
+	}*/
 
 }

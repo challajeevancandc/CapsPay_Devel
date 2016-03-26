@@ -10,7 +10,7 @@ public class TimecardDayDto implements Serializable {
 
 	private Long timecardDayId;
 	private Long timecardHeaderId;
-	private Integer contractId;
+//	private Integer contractId;
 	private Integer gridIndex;
 	private Integer locationId;
 	private String locationCode;
