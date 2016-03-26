@@ -1352,6 +1352,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		formFieldValues.isBillableDeduction = me.isBillableDeduction ? 1 : 0;
 		formFieldValues.inActiveReason = me.lookupReference('deductionInActiveReasonCmb').getValue();
 		formFieldValues.calculateBy = me.lookupReference('calculateByCmb').getValue();
+		if (!me.isBillableDeduction && !me.lookupReference('rfRestrictToClient').getValue()) {
+			formFieldValues.clientId = null;
+		}
 		if (me.currentForm.isValid() && me.isEorEmployeeDeductionValid()) {
 			// update the record
 			if (formFieldValues.eorEmployeeDeductionId != null && formFieldValues.eorEmployeeDeductionId != '') {
