@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							mainView.destroy();
 							// clear the session storage
 							sessionStorage.removeItem("CapsPayLoggedIn");
-							
+							Helper.setIsAdminApp(true);
 							Ext.Ajax.setDefaultHeaders(
 									{
 										'securedToken': ''
