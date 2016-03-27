@@ -154,6 +154,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			me.lookupReference('saveButton').disable();
 			me.lookupReference('deleteButton').disable();
 		}
+		me.lookupReference('calculateByCombo').enable();
 	},
 	onSaveBtnClick : function(btn) {
 		var me = this;
@@ -161,6 +162,9 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		me.currentGrid = me.lookupReference('deductionWindowGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
+		if(formFieldValues.calculatedOn == "F" || formFieldValues. isZeroNetCheck == 1) {
+			formFieldValues.calculateBy = "F";
+		}
 		formFieldValues.description =  me.lookupReference('deductionTypeCombo').getRawValue();
 		if (me.currentForm.isValid()) {
 			if (formFieldValues.timecardDeductionId != null && formFieldValues.timecardDeductionId != '') { // update the record
