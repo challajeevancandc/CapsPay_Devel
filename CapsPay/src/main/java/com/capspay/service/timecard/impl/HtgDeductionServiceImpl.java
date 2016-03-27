@@ -300,19 +300,17 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 							}
 						}
 					}
-					
 					if (htgDeductionDto.getIsPreTax() == 1) {
 						//preTaxDeductions
 						paycardDataDto.preTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + preTaxSequence, deductionDto);
-            			preTaxSequence++;
-            			
+	        			preTaxSequence++;
+	        			
 					} else {
 						//postTaxDeductions
 						paycardDataDto.postTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + postTaxSequence, deductionDto);
-            			postTaxSequence++;
+	        			postTaxSequence++;
 					}
 				}
-//				BeanUtils.copyProperties(paycardDataDto, deductionDto);
 				// Insert Deductions
 				deductionDto.setUpdateUser(hourTimecardDto.getUpdateUser());
 				deductionDto.setUpdateCount(hourTimecardDto.getUpdateCount());
@@ -331,9 +329,10 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		
 		TimecardDeduction timecardDeduction = new TimecardDeduction();
 		Integer j =1;
-		paycardDataDto.setEorEmployeeId(deductionDto.getEorEmployeeId());
+		Integer eorEmployeeId = deductionDto.getEorEmployeeId();
+		//paycardDataDto.setEorEmployeeId(deductionDto.getEorEmployeeId());
 		// Pre Tax deductions
-		deductionDto = paycardDataDto.preTaxDeductions.get("" + deductionDto.getEorEmployeeId()+ "-" + j);
+		deductionDto = paycardDataDto.preTaxDeductions.get("" + eorEmployeeId+ "-" + j);
 		while (deductionDto != null) {
 			
 			if (deductionDto.getIsActive() == 0 || (deductionDto.getNote() != null && deductionDto.getNote().toString().length() > 0)) {
@@ -366,12 +365,12 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			timecardDeduction.setUpdateDatetime(new Date());
 			this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			j++;
-			deductionDto = paycardDataDto.preTaxDeductions.get("" + deductionDto.getEorEmployeeId() + "-" + j);
+			deductionDto = paycardDataDto.preTaxDeductions.get("" + eorEmployeeId + "-" + j);
 		}
 		
 		//Post Tax DEductions
-		j = 1;
-		deductionDto = paycardDataDto.postTaxDeductions.get("" + paycardDataDto.getEorEmployeeId() + "-" + j);
+//		j = 1;
+		deductionDto = paycardDataDto.postTaxDeductions.get("" + eorEmployeeId + "-" + j);
 		while (deductionDto != null) {
 			if (deductionDto.getIsActive() == 0 || (deductionDto.getNote() != null && deductionDto.getNote().toString().length() > 0 )) {
 				deductionDto.setIsNotTaken(1);
@@ -403,7 +402,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			timecardDeduction.setUpdateDatetime(new Date());
 			this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			j++;
-			deductionDto = paycardDataDto.postTaxDeductions.get("" + deductionDto.getEorEmployeeId() + "-" + j);
+			deductionDto = paycardDataDto.postTaxDeductions.get("" + eorEmployeeId + "-" + j);
 		}
 	}
 

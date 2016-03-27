@@ -80,6 +80,10 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		} else {
 			timecardDeduction.setIsOneTimeDeduction(1);
 		}
+		
+		if (timecardDeduction.getIsZeroNet() == null || timecardDeduction.getIsZeroNet() == 0 ) {
+			timecardDeduction.setIsNotTaken(0);
+		}
 		timecardDeduction.setTk1Value(timecardDeduction.getTk1Value() == null || timecardDeduction.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk1Value());
 		timecardDeduction.setTk2Value(timecardDeduction.getTk2Value() == null || timecardDeduction.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk2Value());
 		timecardDeduction.setTk3Value(timecardDeduction.getTk3Value() == null || timecardDeduction.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk3Value());

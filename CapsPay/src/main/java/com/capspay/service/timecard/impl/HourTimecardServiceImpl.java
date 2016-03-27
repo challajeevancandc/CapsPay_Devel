@@ -188,7 +188,13 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						} else {
 							// Create EmOccupation
 							BeanUtils.copyProperties(hourTimecardDto, projectEmployeeOccupation);
-							projectEmployeeOccupation.setOccupationId(null);
+							if (projectEmployeeOccupation.getOccupationId() == null || projectEmployeeOccupation.getOccupationId() < 1) {
+								projectEmployeeOccupation.setOccupationId(null);
+								projectEmployeeOccupation.setUpdateCount(0);
+							} else {
+								projectEmployeeOccupation.setUpdateCount(hourTimecardDto.getUpdateCount() + 1);
+							}
+							projectEmployeeOccupation.setUpdateDatetime(new Date());
 							projectEmployeeOccupation.setRateUnits(hourTimecardDto.getRateUnit());
 							projectEmployeeOccupation.setPayRate(hourTimecardDto.getPayRate());
 							projectEmployeeOccupation.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
