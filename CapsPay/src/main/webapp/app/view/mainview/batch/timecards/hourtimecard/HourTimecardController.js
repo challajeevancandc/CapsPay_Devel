@@ -1265,6 +1265,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var me = this;
 						var deductionView = null;
 						deductionView = Ext.create('CapsPay.view.timecard.deduction.Deduction');
+						deductionView.getController().setTrackingKeys();
 						if(me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.get('timecardHeaderId') != null && me.hourcardHeaderDetail.get('timecardHeaderId') >= 0) {
 							deductionView.getController().timecardController = me;
 							deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');

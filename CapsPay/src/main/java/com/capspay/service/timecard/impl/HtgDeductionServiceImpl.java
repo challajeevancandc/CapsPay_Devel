@@ -56,6 +56,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		
 		if (deductionList != null && !deductionList.isEmpty()) {
 			for (HtgDeductionDto htgDeductionDto : deductionList) {
+				BigDecimal CalcRate = htgDeductionDto.getCalculateRate();
 			
 				Integer preTaxSequence = 1;
 				Integer postTaxSequence = 1;
@@ -300,6 +301,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 							}
 						}
 					}
+					deductionDto.setCalculatedDeductionAmount(CalcRate);
 					if (htgDeductionDto.getIsPreTax() == 1) {
 						//preTaxDeductions
 						paycardDataDto.preTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + preTaxSequence, deductionDto);
@@ -318,6 +320,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				paycardDataDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());
 				deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
 				deductionDto.setAmount(deductionDto.getCalculateRate());
+				System.out.println(CalcRate);
 				saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
 			}
 			
@@ -363,6 +366,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				timecardDeduction.setUpdateCount(deductionDto.getUpdateCount() + 1);
 			}
 			timecardDeduction.setUpdateDatetime(new Date());
+			timecardDeduction.setCalculateRate(deductionDto.getCalculatedDeductionAmount());
 			this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			j++;
 			deductionDto = paycardDataDto.preTaxDeductions.get("" + eorEmployeeId + "-" + j);
@@ -400,6 +404,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				timecardDeduction.setUpdateCount(deductionDto.getUpdateCount() + 1);
 			}
 			timecardDeduction.setUpdateDatetime(new Date());
+			timecardDeduction.setCalculateRate(deductionDto.getCalculatedDeductionAmount());
 			this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			j++;
 			deductionDto = paycardDataDto.postTaxDeductions.get("" + eorEmployeeId + "-" + j);

@@ -23,7 +23,7 @@ public class DeductionDto implements Serializable {
 	private String calculatedOn;
 	private BigDecimal amountCalculatedOn;
 	private BigDecimal amount;
-//	private BigDecimal calculatedDeductionAmount;
+	private BigDecimal calculatedDeductionAmount;
 	private String note;
 	private Integer isOneTimeDeduction;
 	private Integer isBillableDeduction;
@@ -96,6 +96,7 @@ public class DeductionDto implements Serializable {
 	private String unionId;
 	private Integer updateUser;
 	private String payDate;
+	private Integer sequence;
 	
 	public TreeMap<String, DeductionDto> preTaxDeductions;
 	public TreeMap<String, DeductionDto> postTaxDeductions;
@@ -230,6 +231,14 @@ public class DeductionDto implements Serializable {
 		this.amount = amount;
 	}
 
+
+	public BigDecimal getCalculatedDeductionAmount() {
+		return calculatedDeductionAmount;
+	}
+
+	public void setCalculatedDeductionAmount(BigDecimal calculatedDeductionAmount) {
+		this.calculatedDeductionAmount = calculatedDeductionAmount;
+	}
 
 	public String getNote() {
 		return note;
@@ -797,6 +806,14 @@ public class DeductionDto implements Serializable {
 
 	public void setPayDate(String payDate) {
 		this.payDate = payDate;
+	}
+
+	public Integer getSequence() {
+		return sequence;
+	}
+
+	public void setSequence(Integer sequence) {
+		this.sequence = sequence;
 	}
 
 	public TreeMap<String, DeductionDto> getPostTaxDeductions() {

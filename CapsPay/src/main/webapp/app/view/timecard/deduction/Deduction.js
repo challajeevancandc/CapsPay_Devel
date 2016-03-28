@@ -446,18 +446,24 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 														}
 													},
 													{
-														xtype : 'customnumberfield',
+														xtype : 'numberfield',
 														fieldLabel : 'Rate',
-														allowBlank : false,
 														margin : '0 0 0 10',
-														width : '25%',
-														maxWidth : 120,
 														labelWidth : 50,
-														decimalPrecision : 4,
-														maxLength : 14,
-														maxValue : 999999999,
+														maxWidth : 120,
+														width : '25%',
+														value : '',
+														hideTrigger: true,
+												        keyNavEnabled: false,
+												        mouseWheelEnabled: false,
+												        allowNegative: false,
+												        allowDecimals : true,
+												        decimalSeparator : '.',
+												        decimalPrecision : 4,
+														name : 'calculateRate',
 														reference : 'rateField',
-														name : 'calculateRate'
+														maxValue : 9999999,
+														maxLength : 14
 													},
 													{
 														xtype : 'customnumberfield',
