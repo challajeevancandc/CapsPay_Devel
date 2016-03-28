@@ -61,8 +61,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin', {
 					width : '100%',
 					maxWidth : 100,
 					name : '',
-					plugins : [ new CapsPay.util.InputTextMask(
-							'999-99-9999') ]
+					maskRe: /[+0-9]/,
+					maskType: 'ssn'
 				},
 				{
 					columnWidth : .01,

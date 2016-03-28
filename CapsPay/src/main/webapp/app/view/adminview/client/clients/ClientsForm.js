@@ -95,7 +95,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													reference : 'txtFeinNumber',
 													minLength :9,
 													maxLength : 10,
-													plugins : [ new CapsPay.util.InputTextMask('99-9999999') ],
+													maskType: 'fein',
+													maskRe: /[+0-9]/,
 													// maxWidth:250,
 													name : 'feinNumber'
 												}

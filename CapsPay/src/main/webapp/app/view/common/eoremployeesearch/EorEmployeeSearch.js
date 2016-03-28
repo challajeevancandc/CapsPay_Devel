@@ -10,8 +10,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 	             'Ext.grid.Panel',
 	             'Ext.window.Window',
 	             'CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController',
-	             'CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel',
-	             'CapsPay.util.InputTextMask'],
+	             'CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel'],
 	controller : 'eoremployeesearch-viewctrl',
 	viewModel : {
 		type : 'eoremployeesearch-viewmodel'
@@ -64,10 +63,8 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 					width : '100%',
 					maxWidth : 100,
 					name : 'ssn',
-					plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
-					/*plugins: [Ext.create('CapsPay.util.InputTextMask', {
-						mask : '999-99-9999'
-					})],*/
+					maskType: 'ssn',
+					maskRe: /[+0-9]/,
 					listeners : {
 						specialkey : 'onEnterKeyPressed'
 					}

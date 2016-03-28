@@ -98,58 +98,63 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	},
 	
 	loadEorEmployeeList : function() {
-		var me = this;
-		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-		var employeeSearchCombo = me.lookupReference('empSearchCombo');
-		var searchType = employeeSearchCombo.getValue();
-		var params = {'eorId' : eorId, 'searchType' : searchType, 'searchBy' : ''};
-		if(employeeSearchCombo.getRawValue().trim().length < 0) {
-			Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
-			return false;
-		}
-		if(searchType == "SSN") {
-			var ssn = me.lookupReference('txtSSN').getValue();
-			ssn = ssn.replace(/-/g, "");
-			var regExp = /^\d{9}$/;
-			if(!regExp.test(ssn)) {
-				Helper.showMessage('Invalid Search', "Search must be a valid SSN with 9 digits.", null, Ext.MessageBox.INFO);
-				return ;
+		try {
+			var me = this;
+			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+			var employeeSearchCombo = me.lookupReference('empSearchCombo');
+			var searchType = employeeSearchCombo.getValue();
+			var params = {'eorId' : eorId, 'searchType' : searchType, 'searchBy' : ''};
+			if(employeeSearchCombo.getRawValue().trim().length < 0) {
+				Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
+				return false;
 			}
-			params.searchBy = ssn;
-			me.getEorEmployeeList(params);
-			
-		} else if(searchType == "SSN4LastName") {
-			var ssn = me.lookupReference('txtEmployee').getValue();
-			var lastName = me.lookupReference('txtEmployee1').getValue();
-			ssn = ssn.replace(/-/g, "");
-			var regExp = /^\d{4}$/;
-			if(!regExp.test(ssn)) {
-				Helper.showMessage('Invalid Search', "Search must be the last 4 digits of the SSN with or without a partial or whole Last name.", null, Ext.MessageBox.INFO);
-				return ;
+			if(searchType == "SSN") {
+				var ssnField = me.lookupReference('txtSSN');
+				var ssn = ssnField.getValue();
+				ssn = ssn.replace(/-/g, "");
+				var regExp = /^\d{9}$/;
+				if(!regExp.test(ssn)) {
+					Helper.showMessage('Invalid Search', "Search must be a valid SSN with 9 digits.", null, Ext.MessageBox.INFO);
+					return ;
+				}
+				params.searchBy = ssn;
+				me.getEorEmployeeList(params);
+			} else if(searchType == "SSN4LastName") {
+				var ssn = me.lookupReference('txtEmployee').getValue();
+				var lastName = me.lookupReference('txtEmployee1').getValue();
+				ssn = ssn.replace(/-/g, "");
+				var regExp = /^\d{4}$/;
+				if(!regExp.test(ssn)) {
+					Helper.showMessage('Invalid Search', "Search must be the last 4 digits of the SSN with or without a partial or whole Last name.", null, Ext.MessageBox.INFO);
+					return ;
+				}
+				params.searchBy = ssn +''+ lastName;
+				me.getEorEmployeeList(params);//ssn n lastname
+			} else if(searchType == "EmployeeId") {
+				var employeeId = me.lookupReference('txtEmployee').getValue();
+				params.searchBy = employeeId;
+				me.getEorEmployeeList(params);//emp id
+			} else if(searchType == "Phone") {
+				var phone = me.lookupReference('txtEmployee').getValue();
+				params.searchBy = phone;
+				me.getEorEmployeeList(params);
+			} else if(searchType == "Corp") {
+				var corporation = me.lookupReference('txtEmployee').getValue();
+				params.searchBy = corporation;
+				me.getEorEmployeeList(params);
+			} else if(searchType == "CorpFedId") {
+				var corporationFedId = me.lookupReference('txtEmployee').getValue();
+				params.searchBy = corporationFedId;
+				me.getEorEmployeeList(params);
+			} else {
+				var lastName = me.lookupReference('txtEmployee').getValue();
+				var firstName = me.lookupReference('txtEmployee1').getValue();
+				params.searchBy = lastName + '#' + firstName;
+				me.getEorEmployeeList(params);
 			}
-			params.searchBy = ssn +''+ lastName;
-			me.getEorEmployeeList(params);//ssn n lastname
-		} else if(searchType == "EmployeeId") {
-			var employeeId = me.lookupReference('txtEmployee').getValue();
-			params.searchBy = employeeId;
-			me.getEorEmployeeList(params);//emp id
-		} else if(searchType == "Phone") {
-			var phone = me.lookupReference('txtEmployee').getValue();
-			params.searchBy = phone;
-			me.getEorEmployeeList(params);
-		} else if(searchType == "Corp") {
-			var corporation = me.lookupReference('txtEmployee').getValue();
-			params.searchBy = corporation;
-			me.getEorEmployeeList(params);
-		} else if(searchType == "CorpFedId") {
-			var corporationFedId = me.lookupReference('txtEmployee').getValue();
-			params.searchBy = corporationFedId;
-			me.getEorEmployeeList(params);
-		} else {
-			var lastName = me.lookupReference('txtEmployee').getValue();
-			var firstName = me.lookupReference('txtEmployee1').getValue();
-			params.searchBy = lastName + '#' + firstName;
-			me.getEorEmployeeList(params);
+		} catch (e) {
+			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			throw e;
 		}
 	},
 	
@@ -458,24 +463,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		if (cmbCountry) {
 			stateStore.filter('iso' , cmbCountry);
 		}
-		
-//		if(cmbCountry == 'US' || cmbCountry == 'CA') {
-//			me.lookupReference('txtPhone1').addPlugin( new CapsPay.util.InputTextMask(
-//			'999-999-9999'));
-//			me.lookupReference('txtPhone2').addPlugin( new CapsPay.util.InputTextMask(
-//			'999-999-9999'));
-//			//me.lookupReference('txtPhone1').focus();
-//			/*me.lookupReference('txtPhone1').updateLayout();
-//			me.lookupReference('txtPhone1').updateLayout();*/
-//		} else {
-//			me.lookupReference('txtPhone1').addPlugin( new CapsPay.util.InputTextMask(
-//			'9999999999'));
-//			me.lookupReference('txtPhone2').addPlugin( new CapsPay.util.InputTextMask(
-//			'9999999999'));
-//			/*me.lookupReference('txtPhone1').updateLayout();*/
-//			//me.lookupReference('txtPhone1').focus();
-//		}
-		
 	},
 	
 	onCountryComboMailingSelect : function(cmb, record, eOpts) {

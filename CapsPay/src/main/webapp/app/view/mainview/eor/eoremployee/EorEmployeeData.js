@@ -89,13 +89,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 												fieldLabel : 'SSN',
 												maxWidth : 210,
 												allowBlank : false,
-												plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ],
-												/*id: 'SSN',      
-												maskRe: /[+0-9]/, // this only allows digits
-												autoCreate: {tag: "input", type: "text", maxlength: 11}, // this doesn’t allow 12th character to be entered
-												plugins: new Ext.ux.plugin.FormatSSN(),
-												enableKeyEvents: true,
-									            validationEvent:true,*/
+												maskType: 'ssn',
+												maskRe: /[+0-9]/,
 												reference : 'txtEmployeeDataSSN',
 												name : 'ssn'
 											},
@@ -325,7 +320,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 												xtype : 'textfield',
 												fieldLabel : 'Phone 1',
 												maxWidth : 210,
-												plugins : [ new CapsPay.util.InputTextMask('999-999-9999') ],
+												maskType: 'phone',
+												maskRe: /[+0-9]/,
 												name : 'phone1'
 											},
 											{
@@ -477,7 +473,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',{
 												fieldLabel : 'Phone 2',
 												maxWidth : 230,
 												margin : '5 0 0 0',
-												plugins : [ new CapsPay.util.InputTextMask('999-999-9999') ],
+												maskType: 'phone',
+												maskRe: /[+0-9]/,
 												name : 'phone2'
 											},
 											{

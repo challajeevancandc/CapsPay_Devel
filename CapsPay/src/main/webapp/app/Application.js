@@ -73,7 +73,6 @@ Ext.define('CapsPay.Application', {
 				'CapsPay.view.common.ComboGrid',
 
 				'CapsPay.util.Helper',
-				'CapsPay.util.InputTextMask',
 				'CapsPay.view.common.CustomTextField',
 				'CapsPay.util.Validation',
 				'Ext.grid.filters.Filters',
