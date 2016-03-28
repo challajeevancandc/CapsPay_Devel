@@ -3,13 +3,13 @@ DROP PROCEDURE Capspay.[usp_get_monthly_wage_count]
 Go
 
 CREATE PROCEDURE Capspay.[usp_get_monthly_wage_count] (@P_Eor_Id          TINYINT,
-                                                     @P_All_Work_Dates  BIT,
-                                                     @P_Work_Start_Date DATE,
-                                                     @P_Work_End_Date   DATE,
-                                                     @P_All_Pay_Dates   BIT,
-                                                     @P_Pay_Date_From   DATE,
-                                                     @P_Pay_Date_To     DATE,
-                                                     @P_Work_State      VARCHAR(2))
+                                                       @P_All_Work_Dates  BIT,
+                                                       @P_Work_Start_Date DATE,
+                                                       @P_Work_End_Date   DATE,
+                                                       @P_All_Pay_Dates   BIT,
+                                                       @P_Pay_Date_From   DATE,
+                                                       @P_Pay_Date_To     DATE,
+                                                       @P_Work_State      VARCHAR(2))
 AS
   BEGIN
       IF @P_Eor_Id IS NULL
@@ -22,7 +22,8 @@ AS
           FROM   (
                  --TC Gross
                  SELECT          iif(tcg.work_state = ''
-                                      OR tcg.work_state IS NULL, '[NO STATE]', tcg.work_state) AS workState,
+                                      OR tcg.work_state IS NULL
+                                      OR tcg.work_state = '0', '[NO STATE]', tcg.work_state) AS workState,
                                  tcg.g_gross AS monthToDateGross,
                                  1 AS monthToDateCount
                  FROM            Capspay.Tc_Timecard_Gross tcg
@@ -51,12 +52,12 @@ AS
                  UNION ALL
                  --TC Expenses
                  SELECT          iif(loc.[loc_state] IS NULL, '[NO STATE]', loc.[loc_state]) AS workState,
-                                 tce.expense_amount AS monthToDateGross,
+                                 format(tce.expense_amount, '0.00') AS monthToDateGross,
                                  1 AS monthToDateCount
                  FROM            Capspay.Tc_Expense tce
                  INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                                    AND tch.is_deleted = 0
-                                                                   AND ISNULL(tch.timecard_type_id,0) != 5
+                                                                   AND isnull(tch.timecard_type_id, 0) != 5
                  INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                         AND pb.is_deleted = 0
                  INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
@@ -78,12 +79,12 @@ AS
                   UNION ALL
                   --TC Other Pay
                   SELECT          iif(loc.[loc_state] IS NULL, '[NO STATE]', loc.[loc_state]) AS workState,
-                                  tco.other_pay_total_gross AS monthToDateGross,
+                                  format(tco.other_pay_total_gross, '0.00') AS monthToDateGross,
                                   1 AS monthToDateCount
                   FROM            Capspay.Tc_Other_Pay tco
                   INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                                     AND tch.is_deleted = 0
-                                                                    AND ISNULL(tch.timecard_type_id,0) != 5
+                                                                    AND isnull(tch.timecard_type_id, 0) != 5
                   INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                          AND pb.is_deleted = 0
                   INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
