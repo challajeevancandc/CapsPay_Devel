@@ -1,7 +1,9 @@
 package com.capspay.dao.eor.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -13,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.AdjustBillingDao;
+import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
 import com.capspay.dto.eor.BillingDto;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.model.eor.BillingFee;
@@ -32,11 +35,22 @@ public class AdjustBillingDaoImpl implements AdjustBillingDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId) {
+	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId, Integer eorEmployeeId) {
 		logger.info("AdjustBillingDaoImpl -> getAdjustBillingList");
 		List<BillingDto> timecardBillingTaxList = new ArrayList<BillingDto>();
-		timecardBillingTaxList = sessionTemplate.selectList("adjustBillingSqlMap.getAdjustBillingList", invoiceGroupId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		timecardBillingTaxList = sessionTemplate.selectList("adjustBillingSqlMap.getAdjustBillingList", params);
 		return timecardBillingTaxList;
+	}
+	
+	@Override
+	public List<AdjustBillingEmployeeComboDto> getEorEmployeeListByInvoiceGroupId(Long invoiceGroupId) {
+		logger.info("AdjustBillingDaoImpl -> getEorEmployeeListByInvoiceGroupId");
+		List<AdjustBillingEmployeeComboDto> employeeComboList = new ArrayList<AdjustBillingEmployeeComboDto>();
+		employeeComboList = sessionTemplate.selectList("adjustBillingSqlMap.getEorEmployeeListByInvoiceGroupId", invoiceGroupId);
+		return employeeComboList;
 	}
 
 	@Override
@@ -68,7 +82,7 @@ public class AdjustBillingDaoImpl implements AdjustBillingDao {
 		logger.info("AdjustBillingDaoImpl -> saveOrUpdateBillingWorkersComp");
 		return entityManager.merge(billingWorkersComp);
 	}
-
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

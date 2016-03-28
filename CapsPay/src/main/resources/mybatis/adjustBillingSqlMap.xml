@@ -15,7 +15,7 @@
 	
 		SELECT  ps.eor_employee_id AS eorEmployeeId,
 		        CONCAT(SUBSTRING(ps.ssn, 1, 3), '-', SUBSTRING(ps.ssn, 4, 2), '-',
-		               SUBSTRING(ps.ssn, 6, 4), ps.last_name, ', ', ps.first_name) AS employeeDescription
+		               SUBSTRING(ps.ssn, 6, 4),'  ', ps.last_name, ', ', ps.first_name) AS employeeDescription
 		FROM    Capspay.vw_timecard_billing tcb
 		        LEFT JOIN Capspay.sys_security_user usr ON usr.security_user_id = tcb.updated_by
 		        INNER JOIN Capspay.tc_timecard_header tch ON tch.timecard_header_id = tcb.timecard_header_id

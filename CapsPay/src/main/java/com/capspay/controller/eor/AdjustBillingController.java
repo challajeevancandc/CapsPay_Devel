@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
 import com.capspay.dto.eor.BillingDto;
 import com.capspay.service.eor.AdjustBillingService;
 
@@ -24,20 +25,29 @@ public class AdjustBillingController extends ErrorHandlingController {
 	@Autowired
 	AdjustBillingService adjustBillingService;
 
-	@RequestMapping(value = "/adjustBillingController/getTimecardBillingTaxList", method = RequestMethod.GET)
+	@RequestMapping(value = "/adjustBillingController/getAdjustBillingList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<BillingDto> getTimecardBillingTaxList(Long invoiceGroupId) throws Exception {
+	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId, Integer eorEmployeeId) throws Exception {
 		logger.info("AdjustBillingController -> getTimecardBillingTaxList");
 		List<BillingDto> timecardBillingTaxList = new ArrayList<BillingDto>();
-		timecardBillingTaxList = this.adjustBillingService.getAdjustBillingList(invoiceGroupId);
+		timecardBillingTaxList = this.adjustBillingService.getAdjustBillingList(invoiceGroupId, eorEmployeeId);
 		return timecardBillingTaxList;
 	}
 	
 	@RequestMapping(value = "/adjustBillingController/saveOrUpdateBilling", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	BillingDto saveOrUpdateTimecardBillingTax(@RequestBody BillingDto timecardBillingTaxDto) throws Exception {
+	BillingDto saveOrUpdateBilling(@RequestBody BillingDto timecardBillingTaxDto) throws Exception {
 		logger.info("AdjustBillingController -> saveOrUpdateBilling");
 		return adjustBillingService.saveOrUpdateBilling(timecardBillingTaxDto);
+	}
+	
+	@RequestMapping(value = "/adjustBillingController/getEorEmployeeListByInvoiceGroupId", method = RequestMethod.GET)
+	@ResponseBody
+	public List<AdjustBillingEmployeeComboDto> getEorEmployeeListByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		logger.info("AdjustBillingController -> getTimecardBillingTaxList");
+		List<AdjustBillingEmployeeComboDto> employeeList = new ArrayList<AdjustBillingEmployeeComboDto>();
+		employeeList = this.adjustBillingService.getEorEmployeeListByInvoiceGroupId(invoiceGroupId);
+		return employeeList;
 	}
 
 	public void setBillingTaxService(AdjustBillingService billingTaxService) {
