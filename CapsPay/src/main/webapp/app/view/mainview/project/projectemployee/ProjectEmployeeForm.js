@@ -411,6 +411,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
+					margin : '0 0 0 5',
 					name : 'userId'
 				}, {
 					xtype : 'displayfield',

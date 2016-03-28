@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
 			//Hide the progress bar upon success of operation
 			//Ext.MessageBox.hide();
 		} else {
-//			currentGrid.clearFilters(true);
+			currentGrid.clearFilters(true);
 			//reload the store of grid
 			currentGrid.getStore().load(function() {
 				//Hide the progress bar upon success of operation
@@ -70,6 +70,64 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
 					refreshBtn.enable();
 				}
 			});
+		}
+	},
+	
+	setExpenseWindowTrackingKeys : function() {
+		var me = this;
+		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+		if(trackingKeyRecord != undefined) {
+			
+			if(trackingKeyRecord.tk1Allow == 1) {
+				me.lookupReference('expWinTk1Value').setFieldLabel(trackingKeyRecord.tk1Name);
+				me.lookupReference('expWinTk1Column').setText(trackingKeyRecord.tk1Name);
+				me.lookupReference('expWinTk1Value').show();
+				me.lookupReference('expWinTk1Column').show();				
+			} else {
+				me.lookupReference('expWinTk1Value').hide();
+				me.lookupReference('expWinTk1Column').hide();
+			}
+			
+			if(trackingKeyRecord.tk2Allow == 1) {
+				me.lookupReference('expWinTk2Value').setFieldLabel(trackingKeyRecord.tk2Name);
+				me.lookupReference('expWinTk2Column').setText(trackingKeyRecord.tk2Name);
+				me.lookupReference('expWinTk2Value').show();
+				me.lookupReference('expWinTk2Column').show();				
+			} else {
+				me.lookupReference('expWinTk2Value').hide();
+				me.lookupReference('expWinTk2Column').hide();
+			}
+			
+			if(trackingKeyRecord.tk3Allow == 1) {
+				me.lookupReference('expWinTk3Value').setFieldLabel(trackingKeyRecord.tk3Name);
+				me.lookupReference('expWinTk3Column').setText(trackingKeyRecord.tk3Name);
+				me.lookupReference('expWinTk3Value').show();
+				me.lookupReference('expWinTk3Column').show();				
+			} else {
+				me.lookupReference('expWinTk3Value').hide();
+				me.lookupReference('expWinTk3Column').hide();
+			}
+			
+			if(trackingKeyRecord.tk4Allow == 1) {
+				me.lookupReference('expWinTk4Value').setFieldLabel(trackingKeyRecord.tk4Name);
+				me.lookupReference('expWinTk4Column').setText(trackingKeyRecord.tk4Name);
+				me.lookupReference('expWinTk4Value').show();
+				me.lookupReference('expWinTk4Column').show();				
+			} else {
+				me.lookupReference('expWinTk4Value').hide();
+				me.lookupReference('expWinTk4Column').hide();
+			}
+			
+			if(trackingKeyRecord.tk5Allow == 1) {
+				me.lookupReference('expWinTk5Value').setFieldLabel(trackingKeyRecord.tk5Name);
+				me.lookupReference('expWinTk5Column').setText(trackingKeyRecord.tk5Name);
+				me.lookupReference('expWinTk5Value').show();
+				me.lookupReference('expWinTk5Column').show();				
+			} else {
+				me.lookupReference('expWinTk5Value').hide();
+				me.lookupReference('expWinTk5Column').hide();
+			}
+			
 		}
 	}
 
