@@ -1,5 +1,5 @@
 $app-name:  dynamic( 'CapsPay' );
-$image-search-path: 'C:/CapsPayWC/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
+$image-search-path: 'C:/CapsPayWC_2016/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
 $theme-name:  dynamic( 'capspay-theme' );
 $include-capspay-application: dynamic(true);;
 $include-capspay-model-combomodel: dynamic(true);;
@@ -719,10 +719,6 @@ $include-capspay-view-mainview-eor-invoicing-invoicemodel: dynamic(true);;
 $include-capspay-view-mainview-eor-invoicing-regeneratereportwindow: dynamic(true);;
 $include-capspay-view-mainview-eor-invoicing-regeneratereportwindowcontroller: dynamic(true);;
 $include-capspay-view-mainview-eor-invoicing-regeneratereportwindowmodel: dynamic(true);;
-$include-capspay-view-mainview-eor-invoicing-adjusttaxes-eortaxes: dynamic(true);;
-$include-capspay-view-mainview-eor-invoicing-adjusttaxes-eortaxescontroller: dynamic(true);;
-$include-capspay-view-mainview-eor-invoicing-adjusttaxes-eortaxesform: dynamic(true);;
-$include-capspay-view-mainview-eor-invoicing-adjusttaxes-eortaxesmodel: dynamic(true);;
 $include-capspay-view-mainview-eor-preinvoiceaudit-preinvoiceaudit: dynamic(true);;
 $include-capspay-view-mainview-eor-preinvoiceaudit-preinvoiceauditcontroller: dynamic(true);;
 $include-capspay-view-mainview-eor-preinvoiceaudit-preinvoiceauditform: dynamic(true);;
