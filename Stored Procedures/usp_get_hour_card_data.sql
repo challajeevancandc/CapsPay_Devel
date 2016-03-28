@@ -96,7 +96,7 @@ AS
                                                        AND tcg.timecard_header_id = tch.timecard_header_id
                                                        AND tcg.is_deleted = 0
 	 LEFT OUTER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id = ISNULL(tcg.Project_Location_Id,tcd.Project_Location_Id) AND proj_loc.Is_Deleted=0
-      LEFT OUTER JOIN Capspay.Su_location loc ON loc.location_id = ISNULL(proj_loc.Project_Location_Id,tcd.Location_Id)
+      LEFT OUTER JOIN Capspay.Su_location loc ON loc.location_id = ISNULL(proj_loc.Location_Id,tcd.Location_Id)
                                                  AND loc.is_deleted = 0
 	 LEFT OUTER JOIN Capspay.Hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
       LEFT OUTER JOIN CapsPay.Em_Occupation occ ON occ.Schedule_Occupation_Id=isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
