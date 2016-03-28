@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					timecardHeaderId : null,
 					defaultContractId : null,
 					defaultPayRate : null,
+					eorEmployeeId : null,
 					onEmpSearchComboSelect : function(cmb, record, eOpts) {
 						var me = this;
 						var empSerch = cmb.getValue();
@@ -1101,6 +1102,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.hourcardHeaderDetail.set('ssn', me.lookupReference('ssnField').getValue());
 						me.hourcardHeaderDetail.set('updateUser', Helper.getLoginUserId());
 						me.hourcardHeaderDetail.set('totalGross', me.lookupReference('totalGrossAmount').getValue());
+						me.hourcardHeaderDetail.set('eorEmployeeId', me.eorEmployeeId);
 						
 						var hourcardGrossList = [];
 						var count = me.modifiedRecords.length;//me.lookupReference('hourcardGrid').getStore().getCount();
@@ -1609,6 +1611,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.hourcardHeaderDetail.set('fullAddress', selectedRecord.get('fullAddress'));
 						me.hourcardHeaderDetail.set('employeeTypeName', selectedRecord.get('employeeType'));
 						me.hourcardHeaderDetail.set('corporationName', selectedRecord.get('corporationName'));
+						me.eorEmployeeId = selectedRecord.get('eorEmployeeId');
 						me.loadEmployeeSearchData(me.hourcardHeaderDetail);
 					},
 					
