@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 	extend : 'Ext.container.Container',
 	xtype : 'eor-eoremployee',
-	title : 'Cost Group',
+	title : 'Eor Employee',
 	requires : [ 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',

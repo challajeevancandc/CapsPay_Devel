@@ -38,6 +38,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var me = this ;
 		var expenseWindow = Ext.create('CapsPay.view.mainview.project.projectemployee.ExpenseWindow');
 		var expenseController = expenseWindow.getController();
+		expenseController.setExpenseWindowTrackingKeys();
 		expenseController.lookupReference('txtProjectEmployeeId').setValue(me.lookupReference('txtProjectEmployeeId').getValue());
 		var txtProjectEmployeeId = me.lookupReference('txtProjectEmployeeId').getValue();
 		var expenseStore = expenseController.getStore('expenseWindowList');
@@ -1185,12 +1186,13 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		//Mixin - function to save the form
 		if (me.currentForm.isValid() && me.occupationRowValidate()) {
 			if (formFieldValues.projectEmployeeId != null && formFieldValues.projectEmployeeId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true);
 			}
 			me.modifiedRecords = [];
 			me.resetOccButtons();
+			me.lookupReference('btnReimbursement').hide();
 			me.lookupReference('txtLastName').setReadOnly(false);
 			me.lookupReference('txtFirstName').setReadOnly(false);
 			me.lookupReference('txtSSN').setReadOnly(false);
@@ -1220,7 +1222,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		if(me.prevOccupationButton != null && me.modifiedRecords[me.prevOccupationButton] == undefined) {
 			me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
 		} else {
-			me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
+			if (me.modifiedRecords[me.prevOccupationButton].deleted != 1) {
+				me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
+			}
 		}
 		me.modifiedRecords.forEach(function(record){
 			if (record.data != undefined) {

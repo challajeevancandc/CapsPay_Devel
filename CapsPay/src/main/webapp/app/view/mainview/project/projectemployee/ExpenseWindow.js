@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 		pack : 'start'
 	},
 	items : [ {
-		xtype : 'grid',
+		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.project.ProjectEmployeeExpense',
@@ -73,26 +73,31 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 			text : 'TK1 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'expWinTk1Column',
 			dataIndex : 'tk1Value'
 		}, {
 			text : 'TK2 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'expWinTk2Column',
 			dataIndex : 'tk2Value'
 		}, {
 			text : 'TK3 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'expWinTk3Column',
 			dataIndex : 'tk3Value'
 		}, {
 			text : 'TK4 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'expWinTk4Column',
 			dataIndex : 'tk4Value'
 		}, {
 			text : 'TK5 Val',
 			minWidth : 100,
 			hidden : true,
+			reference : 'expWinTk5Column',
 			dataIndex : 'tk5Value'
 		}, {
 			text : 'Update Count',
@@ -133,9 +138,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 			xtype : 'hiddenfield',
 			fieldLabel : 'UpdateCount',
 			name : 'updateCount'
-		},{
+		},
+		{
 			xtype : 'label',
-			html : '<b>You can enter Quantity and Rate, Quantity and Amount, or all three.'
+			html : '<b>You can enter Quantity and Rate, Quantity and Amount, or all three.</b>'
 		}, {
 			xtype : 'fieldcontainer',
 			anchor : '100%',
@@ -150,7 +156,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				selectOnFocus : true,
 				fieldLabel : 'Expense',
 				width : '35%',
-				maxWidth : 250,
+				maxWidth : 210,
 				bind : {
 					store : '{expenseDefinitionComboList}'
 				},
@@ -196,12 +202,54 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				name : 'expenseTaxable'
 			} ]
 		}, {
-			xtype : 'customtextfield',
+			xtype : 'fieldcontainer',
 			anchor : '100%',
-			labelAlign : 'top',
-			maxWidth : 200,
-			fieldLabel : 'AICP#',
-			name : 'tk1Value'
+			layout : 'hbox',
+			defaults : {
+				labelSeparator : '',
+				labelAlign : 'top',
+				margin : '0 0 0 0'
+			},
+			items : [ {
+				xtype : 'customtextfield',
+				maxWidth : 100,
+				fieldLabel : 'Tk1 Val',
+				reference : 'expWinTk1Value',
+				hidden : true,
+				name : 'tk1Value'
+			},{
+				xtype : 'customtextfield',
+				maxWidth : 100,
+				margin : '0 0 0 10',
+				fieldLabel : 'Tk2 Val',
+				reference : 'expWinTk2Value',
+				hidden : true,
+				name : 'tk2Value'
+			},{
+				xtype : 'customtextfield',
+				maxWidth : 100,
+				margin : '0 0 0 10',
+				fieldLabel : 'Tk3 Val',
+				reference : 'expWinTk3Value',
+				hidden : true,
+				name : 'tk3Value'
+			},{
+				xtype : 'customtextfield',
+				maxWidth : 100,
+				margin : '0 0 0 10',
+				fieldLabel : 'Tk4 Val',
+				reference : 'expWinTk4Value',
+				hidden : true,
+				name : 'tk4Value'
+			},{
+				xtype : 'customtextfield',
+				maxWidth : 100,
+				margin : '0 0 0 10',
+				fieldLabel : 'Tk5 Val',
+				reference : 'expWinTk5Value',
+				hidden : true,
+				name : 'tk5Value'
+			} ]
 		},
 		{
 			xtype : 'container',

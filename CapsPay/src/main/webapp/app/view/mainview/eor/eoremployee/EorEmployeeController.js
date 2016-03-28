@@ -772,8 +772,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					
 					if(me.lookupReference('eorEmployeeCorporation') != undefined) {
 						me.lookupReference('eorEmployeeCorporationForm').reset();
-						me.lookupReference('eorEmployeeTabPanel')
-						.remove(me.lookupReference('eorEmployeeCorporation'),true);
+						me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeCorporation'),true);
 					}
 					if (me.lookupReference('eorEmployeeTrustFund') != undefined){
 						me.lookupReference('eorEmployeeTrustFundForm').reset();
