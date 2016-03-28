@@ -201,7 +201,7 @@ $include-capspay-store-servicecommunication: dynamic(true);;
 $include-capspay-store-systemsecurityquestion: dynamic(true);;
 $include-capspay-util-commontoolbarfunction: dynamic(true);;
 $include-capspay-util-helper: dynamic(true);;
-$include-capspay-util-inputtextmask: dynamic(true);;
+$include-capspay-util-inputtextmask: dynamic(false);;
 $include-capspay-util-permission: dynamic(true);;
 $include-capspay-util-validation: dynamic(true);;
 $include-capspay-view-adminview-client-clientbenefitgroup-clientbenefitgroup: dynamic(true);;
