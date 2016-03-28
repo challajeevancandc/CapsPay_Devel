@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					defaultContractId : null,
 					defaultPayRate : null,
 					eorEmployeeId : null,
+					keepHourcardGrossList : null,
 					onEmpSearchComboSelect : function(cmb, record, eOpts) {
 						var me = this;
 						var empSerch = cmb.getValue();
@@ -414,12 +415,44 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					onHourCardRetainBtnClick : function() {
 						// write code  here to retain the hour timecard
 						var me = this;
-						me.showEmployeeSearchWindow(true);
+						if(me.modifiedRecords.length > 0) {
+							Ext.Msg.show({
+								title : 'WARN',
+								msg : "You have unsaved changes. Do you wish to continue? 'No' to return and save changes or click 'Yes' to proceed.",
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn : function(btn) {
+									if(btn == 'yes') {
+										me.showEmployeeSearchWindow(true, true);
+									}
+								}
+
+							});
+						} else {
+							me.showEmployeeSearchWindow(true, true);
+						}
+						
 					},
 					onHourCardRemoveBtnClick : function() {
 						// write code  here to remove the hour timecard
 						var me = this;
-						me.showEmployeeSearchWindow(true);
+						if(me.modifiedRecords.length > 0) {
+							Ext.Msg.show({
+								title : 'WARN',
+								msg : "You have unsaved changes. Do you wish to continue? 'No' to return and save changes or click 'Yes' to proceed.",
+								buttons : Ext.Msg.YESNO,
+								icon : Ext.Msg.QUESTION,
+								fn : function(btn) {
+									if(btn == 'yes') {
+										me.showEmployeeSearchWindow(true, false);
+									}
+								}
+
+							});
+						} else {
+							me.showEmployeeSearchWindow(true, false);
+						}
+						
 					},
 					onContractNameSelect : function(combo, record) {
 						var me= this;
@@ -1103,7 +1136,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.hourcardHeaderDetail.set('updateUser', Helper.getLoginUserId());
 						me.hourcardHeaderDetail.set('totalGross', me.lookupReference('totalGrossAmount').getValue());
 						me.hourcardHeaderDetail.set('eorEmployeeId', me.eorEmployeeId);
-						
 						var hourcardGrossList = [];
 						var count = me.modifiedRecords.length;//me.lookupReference('hourcardGrid').getStore().getCount();
 						for(var i = 0 ; i < count; i++) {
@@ -1449,10 +1481,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						// write code here to fetch the existing hour card details
 						alert('fetchHourTimecard existing');
 					},
-					showEmployeeSearchWindow : function(isClosable) {
+					showEmployeeSearchWindow : function(isClosable , isKeepExistingRecords) {
 						var me = this;
 						var eorEmployeeSearchView = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch',{closable : isClosable});
-						eorEmployeeSearchView.getController().hourcardController = me;
+						eorEmployeeSearchView.getController().parentViewController = me;
+						eorEmployeeSearchView.getController().lookupReference('empSearchCombo').setValue('SSN');
+						me.keepHourcardGrossList = isKeepExistingRecords;
 					},
 					
 					showPayTypeSearchWindow : function() {
@@ -1669,6 +1703,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						if(hourcardHeader == "" && hourcardHeader == null) {
 							Helper.showMessage("Error", "There was an error loading this "+hourcardHeader.ssn+".\nPlease resubmit.", null, Ext.MessageBox.ERROR);
 						}
+						// code for  (hourcard retain button) /hourcard remove button
+						if(me.keepHourcardGrossList == true) {
+							var timecardGrossList = me.getStore('hourTimecardList');
+							for(var i = 0 ; i < timecardGrossList.getCount(); i++) {
+								var hourcardGross = timecardGrossList.getAt(i);
+								hourcardGross.set('timecardHeaderId', null);
+								hourcardGross.set('timecardGrossId', null);
+								hourcardGross.set('timecardDayId', null);
+								hourcardGross.commit();
+								me.modifiedRecords.push(hourcardGross);
+							}
+						} else {
+							 me.getStore('hourTimecardList').removeAll();
+							 me.keepHourcardGrossList = false;
+							 me.timecardHeaderId = null;
+							 me.modifiedRecords = [];
+						}
+						
 						//initialize revert button
 						me.initializeRevertButton(null, hourcardHeader.prevTimecardType);
 						// setting project info
