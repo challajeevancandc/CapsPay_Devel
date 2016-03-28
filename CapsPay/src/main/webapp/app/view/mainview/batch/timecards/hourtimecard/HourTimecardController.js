@@ -1048,6 +1048,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								hourcardGrossStore.removeAt(recordIndex);
 							} else {
 								hourcardGrossStore.removeAt(recordIndex);
+								for(var i= 0 ; i < me.modifiedRecords.length; i++) {
+									if(me.modifiedRecords[i].get('id') == hourcardGross.get('id')) {
+										me.modifiedRecords.splice(i, 1);
+									}
+								}
 							}
 							me.setDefaultValues(false, false);
 							me.setTotals(hourcardGrossStore);
