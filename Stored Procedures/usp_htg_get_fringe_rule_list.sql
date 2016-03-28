@@ -1,7 +1,7 @@
 DROP PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list]
 GO
 CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
-                                                        @p_Pass             INT,
+                                                        @p_Pass             INT, --1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
                                                         @p_Accrual          INT
 AS
     SPROC:
