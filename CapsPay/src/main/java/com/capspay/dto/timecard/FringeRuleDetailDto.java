@@ -344,6 +344,9 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setMultiplier(Integer multiplier) {
 		this.multiplier = multiplier;
 	}
+	public void setBatchId(int batchId) {
+		this.batchId = batchId;
+	}
 	public String getRateUnits() {
 		return rateUnits;
 	}

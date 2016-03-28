@@ -18,8 +18,10 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
+import com.capspay.dto.timecard.OneDayPayAssignmentDto;
 import com.capspay.dto.timecard.TimecardFringeDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.client.TimecardFringe;
 import com.capspay.model.timecard.Fringe;
 
 
@@ -174,15 +176,52 @@ public class FringeDaoImpl implements FringeDao {
 		
 	}
 	
-	public TimecardFringeDto updateTimecardFringeData(TimecardFringeDto timecardFringeDto) {
-		timecardFringeDto = entityManager.merge(timecardFringeDto);
-		return timecardFringeDto;
+	public TimecardFringe updateTimecardFringeData(TimecardFringe fringe) {
+		//TimecardFringeDto timecardFringeDto = new TimecardFringeDto();
+		fringe = entityManager.merge(fringe);
+		return fringe;
 	}
 	
 	public TimecardHeaderDto fetchTimecardHeaderDataById(long timecardHeaderId) {
 		
 		return sessionTemplate.selectOne("fringeSqlMap.fetchTimecardHeaderDataById", timecardHeaderId);
 	}
+	
+	public OneDayPayAssignmentDto fetchOneDayPayAssignmentData(OneDayPayAssignmentDto oneDayPayAssignmentDto) {
+		logger.info("FringeDaoImpl -> fetchOneDayPayAssignmentData");
+		//Map<String, Object> params = new HashMap<String, Object>();
+
+		oneDayPayAssignmentDto = sessionTemplate.selectOne("fringeSqlMap.getBatchOneDayPayAssignmentList", oneDayPayAssignmentDto);
+		
+		if (oneDayPayAssignmentDto == null) {
+			
+			oneDayPayAssignmentDto = sessionTemplate.selectOne("fringeSqlMap.getOneDayPayAssignmentList", oneDayPayAssignmentDto);
+		}
+		return oneDayPayAssignmentDto;
+	}
+	
+	public Integer insertPayCardGrossForEmployeeFringe(TimecardFringeDto fringeRuleDetailDto) {
+		Integer result = 0;
+		logger.info("FringeDaoImpl -> insertPayCardGrossForEmployeeFringe");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", fringeRuleDetailDto.getBatchId());
+		params.put("timecardHeaderId", fringeRuleDetailDto.getTimecardHeaderId());
+		params.put("updateUser", fringeRuleDetailDto.getUpdateUser());
+		result = sessionTemplate.update("fringeSqlMap.insertPayCardGrossForEmployeeFringe", params);	
+		return result;
+	}
+	
+	public Integer refreshTimecardHeader(TimecardHeaderDto timecardHeaderDto) {
+		Integer result = 0;
+		logger.info("FringeDaoImpl -> refreshTimecardHeader");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("previousTypecardTypeId", timecardHeaderDto.getPrevTypeCardTypeId());
+		params.put("timecardHeaderId", timecardHeaderDto.getTimecardHeaderId());
+		params.put("startOfWeek", timecardHeaderDto.getStartOfWeek());
+		result = sessionTemplate.update("fringeSqlMap.refreshTimecardHeader", params);	
+		return result;
+	}
+	
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

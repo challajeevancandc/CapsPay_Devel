@@ -13,26 +13,26 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "Tc_Fringe")
-public class AccruedFringe implements Serializable {
+public class TimecardFringe implements Serializable {
 
 	private static final long serialVersionUID = 2149277269004353489L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Tc_Fringe_Id")
-	private Integer accruedFringeId;
+	private Long accruedFringeId;
 
 	@Column(name = "Fr_Fringe_Line_Id")
 	private Integer fringeLineId;
 
 	@Column(name = "Timecard_Header_Id")
-	private Integer timecardHeaderId;
+	private Long timecardHeaderId;
 
 	@Column(name = "Timecard_Day_Id")
-	private Integer timecardDayId;
+	private Long timecardDayId;
 
 	@Column(name = "Schedule_Occupation_Id")
-	private Integer contractUnionScheduleOccupationId;
+	private Integer scheduleOccupationId;
 
 	@Column(name = "Multiplier_Code")
 	private String multiplierCode;
@@ -41,7 +41,7 @@ public class AccruedFringe implements Serializable {
 	private BigDecimal fringeRate;
 
 	@Column(name = "Calc_By")
-	private String calcBy;
+	private String calculatedBy;
 
 	@Column(name = "Fringe_Quantity")
 	private BigDecimal fringeQuantity;
@@ -85,7 +85,7 @@ public class AccruedFringe implements Serializable {
 	@Column(name = "Tk10_Val")
 	private String tk10Value;
 
-	@Column(name = "Payout_Pending")
+	@Column(name = "Is_Payout_Pending")
 	private Integer payoutPending;
 
 	@Column(name = "Fringe_Effective_Date")
@@ -103,11 +103,13 @@ public class AccruedFringe implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
-	public Integer getAccruedFringeId() {
+
+
+	public Long getAccruedFringeId() {
 		return accruedFringeId;
 	}
 
-	public void setAccruedFringeId(Integer accruedFringeId) {
+	public void setAccruedFringeId(Long accruedFringeId) {
 		this.accruedFringeId = accruedFringeId;
 	}
 
@@ -119,28 +121,28 @@ public class AccruedFringe implements Serializable {
 		this.fringeLineId = fringeLineId;
 	}
 
-	public Integer getTimecardHeaderId() {
+	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
 
-	public void setTimecardHeaderId(Integer timecardHeaderId) {
+	public void setTimecardHeaderId(Long timecardHeaderId) {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
-	public Integer getTimecardDayId() {
+	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
 
-	public void setTimecardDayId(Integer timecardDayId) {
+	public void setTimecardDayId(Long timecardDayId) {
 		this.timecardDayId = timecardDayId;
 	}
 
-	public Integer getContractUnionScheduleOccupationId() {
-		return contractUnionScheduleOccupationId;
+	public Integer getScheduleOccupationId() {
+		return scheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
-		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	public void setScheduleOccupationId(Integer scheduleOccupationId) {
+		this.scheduleOccupationId = scheduleOccupationId;
 	}
 
 	public String getMultiplierCode() {
@@ -159,12 +161,12 @@ public class AccruedFringe implements Serializable {
 		this.fringeRate = fringeRate;
 	}
 
-	public String getCalcBy() {
-		return calcBy;
+	public String getCalculatedBy() {
+		return calculatedBy;
 	}
 
-	public void setCalcBy(String calcBy) {
-		this.calcBy = calcBy;
+	public void setCalculatedBy(String calculatedBy) {
+		this.calculatedBy = calculatedBy;
 	}
 
 	public BigDecimal getFringeQuantity() {
