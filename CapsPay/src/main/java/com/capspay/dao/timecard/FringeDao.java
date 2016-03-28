@@ -5,8 +5,10 @@ import java.util.List;
 
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
+import com.capspay.dto.timecard.OneDayPayAssignmentDto;
 import com.capspay.dto.timecard.TimecardFringeDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.client.TimecardFringe;
 import com.capspay.model.timecard.Fringe;
 
 
@@ -40,8 +42,14 @@ public interface FringeDao {
 	
 	public List<TimecardFringeDto> getTimecardFringeDayTotalsList(TimecardFringeDto timecardFringeDto);
 	
-	public TimecardFringeDto updateTimecardFringeData(TimecardFringeDto timecardFringeDto);
+	public TimecardFringe updateTimecardFringeData(TimecardFringe fringe);
 	
 	public TimecardHeaderDto fetchTimecardHeaderDataById(long timecardHeaderId);
+	
+	public OneDayPayAssignmentDto fetchOneDayPayAssignmentData(OneDayPayAssignmentDto oneDayPayAssignmentDto);
+	
+	public Integer insertPayCardGrossForEmployeeFringe(TimecardFringeDto fringeRuleDetailDto);
+	
+	public Integer refreshTimecardHeader(TimecardHeaderDto timecardHeaderDto);
 	
 }

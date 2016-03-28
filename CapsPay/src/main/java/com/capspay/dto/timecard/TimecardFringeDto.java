@@ -2,13 +2,14 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Date;
 
 public class TimecardFringeDto implements Serializable {
 
 	private static final long serialVersionUID = -2168799719411809141L;
 	
-	private long timecardHeaderId;
-	private long timecardDayId;
+	private Long timecardHeaderId;
+	private Long timecardDayId;
 	private Integer clientId;
 	private Integer batchId;
 	private long employeeId;
@@ -25,7 +26,7 @@ public class TimecardFringeDto implements Serializable {
 	private Integer scheduleOccupationId;
     private BigDecimal fringeQuantity;
     private BigDecimal fringeRate;
-    private String FringeMultiplier;
+    private String multiplierCode;
     private String calculatedBy;
     private String fringeEpisode;
     
@@ -41,18 +42,24 @@ public class TimecardFringeDto implements Serializable {
     private String tk9Value;
     private String tk10Value;
     
+    
+	private Long accruedFringeId;
+	private Integer contractUnionScheduleOccupationId;
+	private Integer clientProdJobNumberId;
+	private String tk1ValueFringe;
+	private Integer payoutPending;
+	private Date updateDatetime;
 	
-	
-	public long getTimecardHeaderId() {
+	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
-	public void setTimecardHeaderId(long timecardHeaderId) {
+	public void setTimecardHeaderId(Long timecardHeaderId) {
 		this.timecardHeaderId = timecardHeaderId;
 	}
-	public long getTimecardDayId() {
+	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
-	public void setTimecardDayId(long timecardDayId) {
+	public void setTimecardDayId(Long timecardDayId) {
 		this.timecardDayId = timecardDayId;
 	}
 	public Integer getClientId() {
@@ -145,12 +152,7 @@ public class TimecardFringeDto implements Serializable {
 	public void setFringeRate(BigDecimal fringeRate) {
 		this.fringeRate = fringeRate;
 	}
-	public String getFringeMultiplier() {
-		return FringeMultiplier;
-	}
-	public void setFringeMultiplier(String fringeMultiplier) {
-		FringeMultiplier = fringeMultiplier;
-	}
+
 	public String getCalculatedBy() {
 		return calculatedBy;
 	}
@@ -222,6 +224,49 @@ public class TimecardFringeDto implements Serializable {
 	}
 	public void setTk10Value(String tk10Value) {
 		this.tk10Value = tk10Value;
+	}
+	public String getMultiplierCode() {
+		return multiplierCode;
+	}
+	public void setMultiplierCode(String multiplierCode) {
+		this.multiplierCode = multiplierCode;
+	}
+	public Long getAccruedFringeId() {
+		return accruedFringeId;
+	}
+	public void setAccruedFringeId(Long accruedFringeId) {
+		this.accruedFringeId = accruedFringeId;
+	}
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+	public void setContractUnionScheduleOccupationId(
+			Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+	public Integer getClientProdJobNumberId() {
+		return clientProdJobNumberId;
+	}
+	public void setClientProdJobNumberId(Integer clientProdJobNumberId) {
+		this.clientProdJobNumberId = clientProdJobNumberId;
+	}
+	public String getTk1ValueFringe() {
+		return tk1ValueFringe;
+	}
+	public void setTk1ValueFringe(String tk1ValueFringe) {
+		this.tk1ValueFringe = tk1ValueFringe;
+	}
+	public Integer getPayoutPending() {
+		return payoutPending;
+	}
+	public void setPayoutPending(Integer payoutPending) {
+		this.payoutPending = payoutPending;
+	}
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 	
 

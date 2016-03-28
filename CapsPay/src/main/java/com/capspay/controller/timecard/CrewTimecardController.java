@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dto.timecard.CrewTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.timecard.FringeService;
 
 @RestController
 public class CrewTimecardController extends ErrorHandlingController  {
@@ -28,6 +28,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 
 	@Autowired
 	CrewTimecardService crewTimecardService;
+	
+	@Autowired
+	FringeService fringeService;
 	
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
@@ -57,10 +60,10 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		
 	@RequestMapping(value = "/crewTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	CrewTimecardDto recalculateFringes(Integer batchId, Integer timecardHeaderId, String userId , boolean calculateAccruals) throws Exception {
+	Boolean recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		logger.info("CrewTimecardController -> recalculateFringes");
 		try {
-			return null;//this.crewTimecardService.recalculateFringes(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
+			return fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals);
 		} catch (Exception e) {
 			throw e;
 		}

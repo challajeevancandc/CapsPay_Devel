@@ -214,31 +214,31 @@
 	</select>
 	
 	<select id="fetchTimecardHeaderDataById" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TimecardHeaderDto">
-		SELECT  tch.timecard_header_id AS idTimecardHeader ,
-		        tch_tk.tk1_val AS tk1Val ,
-		        tch_tk.tk2_val AS tk2Val ,
-		        tch_tk.tk3_val AS tk3Val ,
-		        tch_tk.tk4_val AS tk4Val ,
-		        tch_tk.tk5_val AS tk5Val ,
-		        tch_tk.tk6_val AS tk6Val ,
-		        tch_tk.tk7_val AS tk7Val ,
-		        tch_tk.tk8_val AS tk8Val ,
-		        tch_tk.tk9_val AS tk9Val ,
-		        tch_tk.tk10_val AS tk10Val ,
-		        tch.location_id AS idLocation ,
-		        tch.project_location_id AS idProjectLocation ,
-		        IIF(tch.is_calc_error = 1, 'Y', 'N') AS calcError ,
+		SELECT  tch.timecard_header_id AS timecardHeaderId ,
+		        tch_tk.tk1_val AS tk1Value ,
+		        tch_tk.tk2_val AS tk2Value ,
+		        tch_tk.tk3_val AS tk3Value ,
+		        tch_tk.tk4_val AS tk4Value ,
+		        tch_tk.tk5_val AS tk5Value ,
+		        tch_tk.tk6_val AS tk6Value ,
+		        tch_tk.tk7_val AS tk7Value ,
+		        tch_tk.tk8_val AS tk8Value ,
+		        tch_tk.tk9_val AS tk9Value ,
+		        tch_tk.tk10_val AS tk10Value ,
+		        tch.location_id AS locationId ,
+		        tch.project_location_id AS projectLocationId ,
+		        IIF(tch.is_calc_error = 1, 'Y', 'N') AS calculationError ,
 		        tch.created_by AS createdByUser ,
 		        tch.start_of_week AS startOfWeek ,
-		        tch.contract_id AS idContract ,
+		        tch.contract_id AS contractId ,
 		        cont.[contract_name] AS contractName ,
-		        tch.occupation_id AS idOccupation ,
-		        sched_occ.occ_code AS occCode ,
-		        sched_occ.[description] AS occDescription ,
+		        tch.occupation_id AS occupationId ,
+		        sched_occ.occ_code AS occupationCode ,
+		        sched_occ.[description] AS occupationDescription ,
 		        tch.pay_rate AS payRate ,
 		        tch.rate_units AS rateUnits ,
 		        tch.hourly_pay_rate AS hourlyPayRate ,
-		        tch.is_pay_premium_ot AS payPremiumOt ,
+		        tch.is_pay_premium_ot AS isPayPremiumOT ,
 		        tch.ot_premium_based_on AS otPremiumBasedOn ,
 		        tch.hourly_ot_rate AS hourlyOTRate ,
 		        tch.prior_period_work_days AS priorPeriodWorkDays ,
@@ -246,30 +246,30 @@
 		        tch.guarantee_hours AS guaranteeHours ,
 		        tch.guarantee_days AS guaranteeDays ,
 		        tch.min_call_hrs AS minCallHrs ,
-		        tch.is_payout_holiday AS payoutHoliday ,
-		        tch.is_payout_vacation AS payoutVacation ,
-		        tch.is_payout_ot_only AS payoutOTOnly ,
-		        tch.is_payout_st_only AS payoutSTOnly ,
+		        tch.is_payout_holiday AS isPayoutHoliday ,
+		        tch.is_payout_vacation AS isPayoutVacation ,
+		        tch.is_payout_ot_only AS isPayoutOtOnly ,
+		        tch.is_payout_st_only AS isPayoutStOnly ,
 		        tch.total_gross AS totalGross ,
 		        tch.total_expenses AS totalExpenses ,
 		        tch.total_otherpay AS totalOtherPay ,
 		        tch.estimated_gross AS estimatedGross ,
-		        tch.pay_freq AS payFreq ,
+		        tch.pay_freq AS payFrequency ,
 		        tch.voucher_number AS voucherNumber ,
-		        tc_type.timecard_type AS timecardType ,
-		        prev_tc_type.timecard_type AS prevTimecardType ,
+		        tc_type.timecard_Type_Id AS timecardTypeId ,
+		        prev_tc_type.timecard_type AS previousTimecardType ,
 		        un.union_id AS unionId ,
-		        tch.is_new_commercial AS newCommercial ,
-		        tch.hire_location_id AS idUnionJurisdiction ,
-		        tch.is_allow_partial_work_week AS allowPartialWorkWeek ,
-		        tch.pay_sheet_id AS idpaySheet ,
-		        tch.is_deductions_calced AS isDeductionsCalced ,
-		        tch.client_prod_job_num_id AS idclientProdJobNum ,
+		        tch.is_new_commercial AS isNewCommercial ,
+		        tch.hire_location_id AS hireLocationId ,
+		        tch.is_allow_partial_work_week AS isAllowPartialWorkWeek ,
+		        tch.pay_sheet_id AS paySheetId ,
+		        tch.is_deductions_calced AS isDeductionCalculated ,
+		        tch.client_prod_job_num_id AS clientProductionJobNumberId ,
 		        tch.is_deleted AS deleted ,
 		        tch.update_count AS updateCount ,
 		        tch.updated_on AS updateDatetime ,
 		        tch.updated_by AS updateUser ,
-		        usr.[user_id] AS updateUserid
+		        usr.[user_id] AS userId
 		FROM    Capspay.Tc_Timecard_Header tch
 		        LEFT JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = tch.updated_by
 		        LEFT OUTER JOIN Capspay.Hg_Contract cont ON cont.contract_id = tch.contract_id
@@ -287,6 +287,183 @@
 		        LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
 		                                                              AND tch_tk.is_deleted = 0
 		WHERE   tch.is_deleted = 0
-		        AND tch.timecard_header_id = 1342951;
+		        AND tch.timecard_header_id = #{timecardHeaderId}
 	</select>
+	
+	<select id="getBatchOneDayPayAssignmentList" parameterType="com.capspay.dto.timecard.OneDayPayAssignmentDto">
+	
+		SELECT  tk1_val AS Tk1value ,
+		        tk2_val AS Tk2value ,
+		        tk3_val AS Tk3value ,
+		        tk4_val AS Tk4value ,
+		        tk5_val AS Tk5value ,
+		        tk6_val AS Tk6value ,
+		        tk7_val AS Tk7value ,
+		        tk8_val AS Tk8value ,
+		        tk9_val AS Tk9value ,
+		        tk10_val AS Tk10value
+		FROM    Capspay.Pa_Batch_Gross_Costcode_Mapping pb_gross_cstcd_map
+		WHERE   pb_gross_cstcd_map.batch_id = #{batchId}
+		        AND ( pb_gross_cstcd_map.htg_pay_code IS NULL
+		              OR pb_gross_cstcd_map.htg_pay_code = #{payCode}
+		            )
+		        AND ( pb_gross_cstcd_map.g_mult IS NULL
+		              OR pb_gross_cstcd_map.g_mult = #{multiplier}
+		            )
+		        AND ( pb_gross_cstcd_map.day_number IS NULL
+		              OR pb_gross_cstcd_map.day_number = #{dayNumber}
+		            )
+		        AND ( pb_gross_cstcd_map.day_of_week IS NULL
+		              OR pb_gross_cstcd_map.day_of_week = 0
+		            )
+		        AND pb_gross_cstcd_map.is_deleted = 0
+		        AND ( pb_gross_cstcd_map.contract_id IS NULL
+		              OR pb_gross_cstcd_map.contract_id = #{contractId}
+		            )
+		        AND ( pb_gross_cstcd_map.union_contract_id IS NULL
+		              OR pb_gross_cstcd_map.union_contract_id = #{unionContractId}
+		            )
+		        AND ( pb_gross_cstcd_map.schedule_id IS NULL
+		              OR pb_gross_cstcd_map.schedule_id = #{scheduleId}
+		            )
+		        AND ( pb_gross_cstcd_map.schedule_occupation_id IS NULL
+		              OR pb_gross_cstcd_map.schedule_occupation_id = #{scheduleOccupationId}
+		            )
+		        AND pb_gross_cstcd_map.not_null_count = ( SELECT    MAX(not_null_count)
+		                                                  FROM      Capspay.Pa_Batch_Gross_Costcode_Mapping ipb_gross_cstcd_map
+		                                                  WHERE     ipb_gross_cstcd_map.batch_id = #{batchId}
+		                                                            AND ( ipb_gross_cstcd_map.htg_pay_code IS NULL
+		                                                              OR ipb_gross_cstcd_map.htg_pay_code = #{payCode}
+		                                                              )
+		                                                            AND ( ipb_gross_cstcd_map.g_mult IS NULL
+		                                                              OR ipb_gross_cstcd_map.g_mult = #{multiplier}
+		                                                              )
+		                                                            AND ( ipb_gross_cstcd_map.day_number IS NULL
+		                                                              OR ipb_gross_cstcd_map.day_number = #{dayNumber}
+		                                                              )
+		                                                            AND ( ipb_gross_cstcd_map.day_of_week IS NULL
+		                                                              OR ipb_gross_cstcd_map.day_of_week = 0
+		                                                              )
+		                                                            AND ipb_gross_cstcd_map.is_deleted = 0
+		                                                            AND ( ipb_gross_cstcd_map.contract_id IS NULL
+		                                                              OR ipb_gross_cstcd_map.contract_id = #{contractId}
+		                                                              )
+		                                                            AND ( ipb_gross_cstcd_map.union_contract_id IS NULL
+		                                                              OR ipb_gross_cstcd_map.union_contract_id = #{unionContractId}
+		                                                              )
+		                                                            AND ( ipb_gross_cstcd_map.schedule_id IS NULL
+		                                                              OR ipb_gross_cstcd_map.schedule_id = #{scheduleId}
+		                                                              )
+		                                                            AND ( ipb_gross_cstcd_map.schedule_occupation_id IS NULL
+		                                                              OR ipb_gross_cstcd_map.schedule_occupation_id = #{scheduleOccupationId}
+		                                                              )
+		                                                );
+	</select>
+	
+	<select id="getOneDayPayAssignmentList" parameterType="com.capspay.dto.timecard.OneDayPayAssignmentDto">
+		SELECT  tk1_val AS tk1Value ,
+		        tk2_val AS tk2Value ,
+		        tk3_val AS tk3Value ,
+		        tk4_val AS tk4Value ,
+		        tk5_val AS tk5Value ,
+		        tk6_val AS tk6Value ,
+		        tk7_val AS tk7Value ,
+		        tk8_val AS tk8Value ,
+		        tk9_val AS tk9Value ,
+		        tk10_val AS tk10Value
+		FROM    Capspay.Cl_Client_Costcode_Mapping cl_cstcd_map
+		WHERE   cl_cstcd_map.client_id = #{clientId}
+		        AND ( cl_cstcd_map.htg_pay_code IS NULL
+		              OR cl_cstcd_map.htg_pay_code = #{payCode}
+		            )
+		        AND ( cl_cstcd_map.g_mult IS NULL
+		              OR cl_cstcd_map.g_mult = #{multiplier}
+		            )
+		        AND ( cl_cstcd_map.day_number IS NULL
+		              OR cl_cstcd_map.day_number = #{dayNumber}
+		            )
+		        AND ( cl_cstcd_map.day_of_week IS NULL
+		              OR cl_cstcd_map.day_of_week = 0
+		            )
+		        AND cl_cstcd_map.is_deleted = 0
+		        AND ( cl_cstcd_map.contract_id IS NULL
+		              OR cl_cstcd_map.contract_id = #{contractId}
+		            )
+		        AND ( cl_cstcd_map.union_contract_id IS NULL
+		              OR cl_cstcd_map.union_contract_id = #{unionContractId}
+		            )
+		        AND ( cl_cstcd_map.schedule_id IS NULL
+		              OR cl_cstcd_map.schedule_id = #{scheduleId}
+		            )
+		        AND ( cl_cstcd_map.schedule_occupation_id IS NULL
+		              OR cl_cstcd_map.schedule_occupation_id = #{scheduleOccupationId}
+		            )
+		        AND cl_cstcd_map.not_null_count = ( SELECT  MAX(not_null_count)
+		                                            FROM    CapsPay.Cl_Client_Costcode_Mapping icl_cstcd_map
+		                                            WHERE   icl_cstcd_map.Client_id = #{clientId}
+		                                                    AND ( icl_cstcd_map.Htg_pay_code IS NULL
+		                                                          OR icl_cstcd_map.Htg_pay_code = #{payCode}
+		                                                        )
+		                                                    AND ( icl_cstcd_map.G_mult IS NULL
+		                                                          OR icl_cstcd_map.G_mult = #{multiplier}
+		                                                        )
+		                                                    AND ( icl_cstcd_map.Day_number IS NULL
+		                                                          OR icl_cstcd_map.Day_number = #{dayNumber
+		                                                        )
+		                                                    AND ( icl_cstcd_map.Day_of_week IS NULL
+		                                                          OR icl_cstcd_map.Day_of_week = 0
+		                                                        )
+		                                                    AND icl_cstcd_map.Is_deleted = 0
+		                                                    AND ( icl_cstcd_map.Contract_id IS NULL
+		                                                          OR icl_cstcd_map.Contract_id = #{contractId
+		                                                        )
+		                                                    AND ( icl_cstcd_map.Union_contract_id IS NULL
+		                                                          OR icl_cstcd_map.Union_contract_id = #{unionContractId}
+		                                                        )
+		                                                    AND ( icl_cstcd_map.Schedule_id IS NULL
+		                                                          OR icl_cstcd_map.Schedule_id = #{scheduleId}
+		                                                        )
+		                                                    AND ( icl_cstcd_map.Schedule_occupation_id IS NULL
+		                                                          OR icl_cstcd_map.Schedule_occupation_id = #{scheduleOccupationId}
+		                                                        )
+		                                          );
+
+	</select>
+	
+	<select id="refreshTimecardHeader" parameterType="java.util.Map">
+		UPDATE  CapsPay.Tc_Timecard_Header
+		SET     total_Gross = COALESCE(( SELECT SUM(pay_amount)
+		                                 FROM   CapsPay.Vw_Gross_Lines
+		                                 WHERE  Timecard_header_id = #{timecardHeaderId}
+		                                        AND Is_Deleted = 0
+		                               ), 0) ,
+		        Start_Of_Week = ( SELECT    CASE WHEN #{previousTypecardTypeId} IS NOT NULL
+		                                         THEN #{startOfWeek}
+		                                         ELSE MIN(work_start_date)
+		                                    END
+		                          FROM      CapsPay.Vw_Gross_Lines
+		                          WHERE     Timecard_header_id = #{timecardHeaderId}
+		                                    AND Is_DELETED = 0
+		                        ) ,
+		        Union_Local_Id = ( SELECT   tcg.Union_Local_Id
+		                           FROM     CapsPay.Vw_Gross_Lines tcg
+		                                    INNER JOIN CapsPay.pr_pay_type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id
+		                           WHERE    tcg.timecard_header_id = #{timecardHeaderId}
+		                                    AND tcg.is_deleted = 0
+		                           ORDER BY tcg.work_start_date ,
+		                                    pt.pay_type ,
+		                                    tcg.scale
+		                                    OFFSET 0 ROWS 
+		                FETCH NEXT 1 ROWS ONLY
+		                         ) ,
+		        total_Expenses = 0 ,
+		        total_OtherPay = 0
+		WHERE   Timecard_header_id = #{timecardHeaderId};
+	</select>
+	
+	<select id="insertPayCardGrossForEmployeeFringe" parameterType="java.util.Map">
+		EXEC tc_employee_fringe_to_pc_pay_card_gross_insert #{batchId}, #{timecardHeaderId}, #{updateUser}; 		
+	</select>
+	
+	
 </mapper>
