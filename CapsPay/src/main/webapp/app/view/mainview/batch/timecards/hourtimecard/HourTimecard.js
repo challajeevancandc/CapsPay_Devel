@@ -21,97 +21,78 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					//plugins : 'viewport',
 					layout : 'border',
 					tbar : [ {
-			    		   columnWidth : 0.40,
-			    		   xtype : 'container',
-			    		  // margin : '5 0 0 10',
-			    		   maxWidth : 400,
-			    		   layout : {
-			    			   type : 'vbox',
-			    			   align : 'stretch',
-			    			   pack : 'start'
-			    		   },
-			    		   items : [{
-			   				xtype : 'fieldcontainer',
-							layout : {
-								type : 'column',
-								pack : 'start'
-							},
-							items : [ {
-								columnWidth : .40,
-								xtype : 'combo',
-								selectOnFocus : true,
-								valueField : 'searchType',
-								displayField : 'searchBy',
-								reference : 'empSearchCombo',
-								value : 'SSN',
-								queryMode : 'local',
-								forceSelection : true,
-								bind : {
-									store : '{eorEmployeeSearchComboList}'
-								},
-								listConfig : {
-									minWidth : 300
-								},
-								name : '',
-								listeners : {
-									change : 'onEmpSearchComboSelect'
-								}
-							}, {
-								columnWidth : .25,
-								xtype : 'textfield',
-								margin : '0 0 0 10',
-								reference : 'txtSSN',
-								width : '100%',
-								maxWidth : 100,
-								name : '',
-								maskType: 'ssn',
-								maskRe: /[+0-9]/,
-								listeners : {
-									specialkey : 'onEnterKeyPressed'
-								}
-							},{
-								columnWidth : .25,
-								xtype : 'customtextfield',
-								margin : '0 0 0 10',
-								reference : 'txtEmployee',
-								hidden : true,
-								width : '100%',
-								maxWidth : 100,
-								name : '',
-								listeners : {
-									specialkey : 'onEnterKeyPressed'
-								}
-							},{
-								columnWidth : .25,
-								xtype : 'customtextfield',
-								margin : '0 0 0 10',
-								reference : 'txtEmployee1',
-								hidden : true,
-								width : '100%',
-								maxWidth : 100,
-								name : '',
-								listeners : {
-									specialkey : 'onEnterKeyPressed'
-								}
-							} ]
+		   				xtype : 'fieldcontainer',
+		   				reference : 'employeeDetailPanel',
+						layout : {
+							type : 'column',
+							pack : 'start'
 						},
-						{
-							xtype : 'hiddenfield',
+						items : [ {
+							columnWidth : .40,
+							xtype : 'combo',
+							selectOnFocus : true,
+							valueField : 'searchType',
+							displayField : 'searchBy',
+							reference : 'empSearchCombo',
+							value : 'SSN',
+							queryMode : 'local',
+							forceSelection : true,
+							bind : {
+								store : '{eorEmployeeSearchComboList}'
+							},
+							listConfig : {
+								minWidth : 300
+							},
+							name : '',
+							listeners : {
+								change : 'onEmpSearchComboSelect'
+							}
+						}, {
+							columnWidth : .25,
+							xtype : 'textfield',
 							margin : '0 0 0 10',
-							reference : 'txtEorEmployeeId',
+							reference : 'txtSSN',
 							width : '100%',
 							maxWidth : 100,
-							name : 'eorEmployeeId'
-						}]
-			    		  
-			    	   },{
-						xtype : 'label',
+							name : '',
+							maskType: 'ssn',
+							maskRe: /[+0-9]/,
+							listeners : {
+								specialkey : 'onEnterKeyPressed'
+							}
+						},{
+							columnWidth : .25,
+							xtype : 'customtextfield',
+							margin : '0 0 0 10',
+							reference : 'txtEmployee',
+							hidden : true,
+							width : '100%',
+							maxWidth : 100,
+							name : '',
+							listeners : {
+								specialkey : 'onEnterKeyPressed'
+							}
+						},{
+							columnWidth : .25,
+							xtype : 'customtextfield',
+							margin : '0 0 0 10',
+							reference : 'txtEmployee1',
+							hidden : true,
+							width : '100%',
+							maxWidth : 100,
+							name : '',
+							listeners : {
+								specialkey : 'onEnterKeyPressed'
+							}
+						} ]
+					},{
+						xtype : 'displayfield',
 						style : 'font-weight : bold;',
 						width : 400,
 						labelStyle : 'font-weight : bold;',
 						reference : 'projectInfoLbl'
 					},'->',{
-						xtype : 'label',
+						xtype : 'displayfield',
 						style : 'font-weight : bold;',
 						labelStyle : 'font-weight : bold;',
 						reference : 'computedByInfoLbl'
