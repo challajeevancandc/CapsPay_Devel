@@ -194,6 +194,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					
 					loadHourcard : function(timecardHeaderId, batchStatus, hourcardController) {
 						var me = hourcardController;
+						//hide the emplyee search panel if it is existing timecard
+						me.lookupReference('employeeDetailPanel').hide();
 						//resetting the modified gross records
 						me.timecardHeaderId = timecardHeaderId;
 						me.batchStatus = batchStatus;
@@ -1611,12 +1613,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var me = this;
 						var projectHeaderCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 						var projectInfo = "Project: "+projectHeaderCmb.getRawValue()+" Batch: "+Helper.getBatchId();
-						me.lookupReference('projectInfoLbl').setText(projectInfo);
+						me.lookupReference('projectInfoLbl').setValue(projectInfo);
 						if (hourcardHeader.updateUser == undefined || hourcardHeader.updateUser == null) {
-							me.lookupReference('computedByInfoLbl').setText("");
+							me.lookupReference('computedByInfoLbl').setValue("");
 						} else {
 							projectInfo = "Last Computed"+(Helper.getLoginData().userId == null ? "" : " By: "+hourcardHeader.userId)+"  On: "+new Date(hourcardHeader.updateDatetime); //Ext.util.Format.date(new Date(hourcardHeader.updateDatetime), Helper.getDefaultDateTimeFormat());
-							me.lookupReference('computedByInfoLbl').setText(projectInfo);
+							me.lookupReference('computedByInfoLbl').setValue(projectInfo);
 						}
 					},
 					
