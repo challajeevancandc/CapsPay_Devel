@@ -61,7 +61,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm',
 //					allowBlank : false,
 					name : 'ssn',
 					reference : 'txtSsn',
-					plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ]
+					maskRe: /[+0-9]/,
+					maskType: 'ssn'
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'Email',

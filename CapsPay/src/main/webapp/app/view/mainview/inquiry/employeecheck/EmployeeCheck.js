@@ -84,7 +84,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 							width : '100%',
 							maxWidth : 100,
 							name : 'ssn',
-							plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
+							maskType: 'ssn',
+							maskRe: /[+0-9]/,
 							listeners : {
 								specialkey : 'onEnterKeyPressed'
 							}
@@ -484,8 +485,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 					// value:'___-__-____',
 					width : '100%',
 					maxWidth : 100,
-					name : '',
-					plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ]
+					name : ''
 				}, {
 					columnWidth : .01,
 					xtype : 'textfield',

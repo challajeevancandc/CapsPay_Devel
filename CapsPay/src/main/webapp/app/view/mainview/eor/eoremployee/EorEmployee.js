@@ -78,14 +78,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 						change : 'onEmpSearchComboSelect'
 					}
 				}, {
-					columnWidth : .25,
+					columnWidth : .26,
 					xtype : 'textfield',
 					margin : '0 0 0 10',
 					reference : 'txtSSN',
 					width : '100%',
 					maxWidth : 100,
 					name : '',
-					plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
+					maskType: 'ssn',
+					maskRe: /[+0-9]/,
 					listeners : {
 						specialkey : 'onEnterKeyPressed'
 					}

@@ -27,7 +27,8 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 						fieldLabel : 'Enter SSN',
 						margin : '0 0 0 10',
 						reference : 'txtSSN',
-						plugins: [new CapsPay.util.InputTextMask('999-99-9999')],
+						maskType: 'ssn',
+						maskRe: /[+0-9]/,
 						listeners : {
 							specialkey : 'onEnterKeyPressed'
 						}
