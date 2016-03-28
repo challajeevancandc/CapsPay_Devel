@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.AdjustBillingDao;
+import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
 import com.capspay.dto.eor.BillingDto;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.model.eor.BillingFee;
@@ -31,11 +32,11 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 	AdjustBillingDao adjustBillingDao;
 	
 	@Override
-	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId) throws Exception {
+	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId, Integer eorEmployeeId) throws Exception {
 		logger.info("AdjustBillingServiceImpl -> getAdjustBillingList");
 		try {
 			List<BillingDto> timecardBillingTaxList = new ArrayList<BillingDto>();
-			timecardBillingTaxList = this.adjustBillingDao.getAdjustBillingList(invoiceGroupId);
+			timecardBillingTaxList = this.adjustBillingDao.getAdjustBillingList(invoiceGroupId, eorEmployeeId);
 			return timecardBillingTaxList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -108,24 +109,18 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingWorkersComp = this.adjustBillingDao.saveOrUpdateBillingWorkersComp(billingWorkersComp);
 				BeanUtils.copyProperties( billingWorkersComp, billingDto);
 			}
-			
-			// Concurrency Check
-			/*if (timecardBillingTaxId != null && timecardBillingTaxId > 0) {
-				billingTax = getEntityById(BillingTax.class, timecardBillingTaxId);
-				checkConcurrencyControl(billingTax.getUpdateCount(), billingDto.getUpdateCount());
-			}*/
-			// Save, Update
-			/*if (timecardBillingTaxId == null || timecardBillingTaxId < 1) {
-				timecardBillingTaxId = null;
-				billingDto.setUpdateCount(0);
-				billingDto.setCreateDatetime(new Date());
-			} else {
-				billingDto.setUpdateCount(billingDto.getUpdateCount() + 1);
-			}
-			billingDto.setUpdateDatetime(new Date());
-			
-			BeanUtils.copyProperties(billingDto, billingTax);*/
 			return billingDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@Override
+	public List<AdjustBillingEmployeeComboDto> getEorEmployeeListByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		logger.info("AdjustBillingServiceImpl -> getEorEmployeeListByInvoiceGroupId");
+		try {
+			return this.adjustBillingDao.getEorEmployeeListByInvoiceGroupId(invoiceGroupId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

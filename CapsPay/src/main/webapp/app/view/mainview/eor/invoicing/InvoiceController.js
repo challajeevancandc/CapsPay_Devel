@@ -239,22 +239,41 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		});
 	},
 	
-	onRecalcFeesBtnClick : function(btn){
+	onRecalcFeesBtnClick : function(btn) {
 		// write recal fees code here 
 	},
 	onAdjustTaxesBtnClick : function(btn){
-		// write Adjust tax code here 
+		
 	},
-	onAdjustBillingBtnClick : function(btn){
-		// write Adjust Billing code here 
-	},
-	onPrintChecksBtnClick : function(btn){
+	
+	onAdjustBillingBtnClick : function(btn) {
+        var me = this;
+        var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+        
+        Helper.showScreen("AdjustBilling", "AdjustBilling", '', 'main-eor-invoice-adjustBilling', me, '');
+        var adjustBillingView = Ext.ComponentQuery.query('main-eor-invoice-adjustBilling')[0];
+        var adjustBillingViewController = adjustBillingView.getController();
+        adjustBillingViewController.lookupReference('eorBillingInvoiceGroup').setValue(selectedRecord.invoiceGroupId);
+        var adjustBilling = adjustBillingViewController.getStore('employeeList');
+        adjustBilling.getProxy().setExtraParams ({
+			'invoiceGroupId' : selectedRecord.invoiceGroupId
+		});
+        adjustBilling.load();
+//      employeeInquiryViewController.loadEorEmployeeList();
+	/*
+		
+		// Open Billing AdjustMent 
+		var me = this;
+		Helper.showScreen("AdjustBilling", "AdjustBilling", '', 'main-eor-invoice-adjustBilling', me, '');
+	*/},
+	
+	onPrintChecksBtnClick : function(btn) {
 		// write Print checks code here 
 	},
-	onPrintReportsBtnClick : function(btn){
+	onPrintReportsBtnClick : function(btn) {
 		// write print report code here 
 	},
-	onExportReportsBtnClick : function(btn){
+	onExportReportsBtnClick : function(btn) {
 		// write export report code here 
 	},
 	onHoldfromGLBtnClick : function(btn) {
