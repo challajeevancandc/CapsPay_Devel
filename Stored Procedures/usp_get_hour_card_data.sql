@@ -73,6 +73,7 @@ AS
                       tcg.pay_type AS payType,
                       pt.[description] AS payTypeDescription,
                       tcg.pay_type_code AS payTypeCode,
+				  COALESCE(tcg.pay_type + ' - ' + pt.[description], '') AS payTypeCodeDescription,
                       sched_occ.schedule_id AS contractUnionScheduleId,
                       sched.union_contract_id AS contractUnionId,
                       cont_type.contract_type AS contractType,
