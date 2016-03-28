@@ -19,12 +19,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					            'Ext.data.Store'
 					            ],
 					//timecardController : null,            
-					currentClientData : null,
+				/*	currentClientData : null,
 					currentProjectData : null,
-					loginData : null,
+					loginData : null,*/
 					hourcardHeaderDetail : null,
 					modifiedRecords : [],
-					isNew : false,
+					//isNew : false,
 					isEnableFringes : false,
 					payTypeInformation : null,
 					timecardHeaderId : null,
@@ -1172,6 +1172,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							jsonData : formValues,
 							success : function(response) {
 								try {
+									//set compute flag to auto refresh timecard screen
+									Helper.setComputeFlag(true);
 									//reseting the modified records on save
 									me.modifiedRecords = [];
 									if (response != undefined) {
@@ -1187,12 +1189,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 									}
 									Ext.MessageBox.hide(); 
 								} catch (ex) {
+									//set compute flag to auto refresh timecard screen
+									Helper.setComputeFlag(false);
 									//Hide the progress bar upon success of operation
 									Ext.MessageBox.hide();
 									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 								}
 							},
 							failure : function(response) {
+								//set compute flag to auto refresh timecard screen
+								Helper.setComputeFlag(false);
 								if (response.responseText) {
 									Ext.Msg.alert('Error', response.responseText);
 								} else {

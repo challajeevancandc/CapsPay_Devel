@@ -867,7 +867,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						sessionStorage.setItem("tc_isTimecardPermission", Permission.isUserAuthorized("PcWorkBatch" , null) ? "1" : "0");
 						Helper.setTimecardType(timecardType);
 						// set computed flag of timecard
-						this.setComputeFlag(false);
+						Helper.setComputeFlag(false);
 						// refresh work batch 
 						//this.setOnFocus();
 						
@@ -898,45 +898,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						
 						
 					},
-								
-					/*
-					setOnFocus : function() {
-						var me = this;
-						window.onfocus = function () {
-							try {
-								me.computeOnFocus();
-							} catch(err) {
-								txt="There was an error on this page.\n\n";
-						  		txt+="Error description: " + err.description + "\n\n";
-						  		txt+="Click OK to continue.\n\n";
-						  		alert(txt);
-							}
-						};
-						
-					},*/
-					
-					/*
-					 * Set a sessionStorage for the compute flag.
-					 */
-					setComputeFlag : function(flag) {
-						var strFlag = "N";
-						if (flag) {
-							strFlag = "Y";
-						}
-						sessionStorage.setItem("tc_computeFlag", strFlag);
-					},
-					
-					/*
-					 * return true if the compute tc_computeFlag is set to 'y'
-					 */
-					isComputed : function() {
-						var isComputed = false;
-						var computed = sessionStorage.getItem("tc_computeFlag");
-						if ((computed != null) && (computed.length > 0) && (computed == "Y")) {
-							isComputed = true;
-						}
-						return isComputed;
-					},
 					
 					/*
 					 * when the window gets focus.
@@ -947,18 +908,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					 */
 					computeOnFocus : function() {
 						var me = this;
-						var timeNow = new Date().getTime();
-						if(((timeNow - timecardOpenedTime) > 5000) && (me.isComputed() && (Helper.getBatchId() != null) && (Helper.getBatchId().length > 0))) {
-							//show work batch screen
-							Helper.showScreen("Timecards","Timecards", "timecards-icon",'batch-timecard',me);
+						if(Helper.getComputeFlag() && Helper.getBatchId() != null && Helper.getBatchId() != "") {
+							me.getTimecardList();
 							//Get Tabpanel Object
-							var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+							/*var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 							var timecardScreenView = Ext.ComponentQuery.query('#Timecards', tabPanel)[0];
 							var timecardController = timecardScreenView.getController();
 							// refresh the work batch(timecards screen)
-							timecardController.lookupReference('timecardGrid').getStore().loadPage(1);
+							timecardController.lookupReference('timecardGrid').getStore().loadPage(1);*/
 							// set Compute flag
-							me.setComputeFlag(false);
+							Helper.setComputeFlag(false);
 						}
 					},
 					
@@ -1749,7 +1708,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					},
 					*/										
 					afterTimecardsWindowRender : function() {
-						
+						// set Compute flag
+						Helper.setComputeFlag(false);
 						var me = this;
 						var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
 						if(batchInformation == null) {

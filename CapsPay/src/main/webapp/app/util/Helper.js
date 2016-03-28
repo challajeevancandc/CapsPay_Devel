@@ -51,14 +51,16 @@ Ext.define('CapsPay.util.Helper', {
 		timecardType : null,
 		//isVenueClient : false,
 		isAdminApp : true,
-		timecardSearchEorEmployee : ""
+		timecardSearchEorEmployee : "",
+		// this is used to toauto refresh the timecards screen on compute - make it true
+		computeFlag : false
 		
 	},
 	constructor : function(config) {
 		this.initConfig(config);
 						
 	},
-	
+		
 	/*
 	 * returns true if the batch type is set to 'Accr-Payout'
 	 */
