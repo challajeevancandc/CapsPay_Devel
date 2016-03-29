@@ -1116,7 +1116,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var me = this;
 						try {
 							var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
-							if(timecardHeaderRecord.get('clientType') != "COMMERCIAL" || timecardHeaderRecord.get('clientType') != "VENUE") {
+							if(timecardHeaderRecord.get('clientType') != "COMMERCIAL" && timecardHeaderRecord.get('clientType') != "VENUE") {
 								if (trackingKeyRecord.tk1Allow == 1 ) {
 									me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk1Name);
 									me.lookupReference('tk1Name').show();
@@ -4244,7 +4244,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									}
 								}
 							}
-							
 							
 							if(Helper.getClientType() != 'COMMERCIAL') {
 								var trackingKeydData = Helper.getCurrentTrackingKeyData();
