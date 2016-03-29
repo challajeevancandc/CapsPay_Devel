@@ -57,8 +57,8 @@
 		        INNER JOIN CapsPay.Su_Holiday_Date t7 WITH ( NOLOCK ) ON t6.Holiday_Def_Id = t7.Holiday_Def_Id  AND t7.Is_Deleted = 0
 		        INNER JOIN CapsPay.Su_Holiday_Def t8 WITH ( NOLOCK ) ON t7.Holiday_Def_Id = t8.Holiday_Def_Id AND t8.Is_Deleted = 0
 		WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
-		   <![CDATA[ AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) >= DATEDIFF(day , '1900-01-01', #{startOfWeek}) 
-					 AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) <= DATEDIFF(day , '1900-01-01', #{endOfWeek}) 
+		   <![CDATA[ AND DATEDIFF(day , '1900-01-01', t7.holiday_date) >= DATEDIFF(day , '1900-01-01', #{startOfWeek}) 
+					 AND DATEDIFF(day , '1900-01-01', t7.holiday_date) <= DATEDIFF(day , '1900-01-01', #{endOfWeek}) 
 			]]>  
 		        AND t1.Is_Deleted = 0
 		ORDER BY t7.Holiday_Date;
