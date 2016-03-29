@@ -6,7 +6,7 @@
     
     <select id="getAdjustEorTaxList" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.EorTaxDto">
     
-    	EXEC CapsPay.usp_adjust_taxes_list #{invoiceGroupId}
+    	EXEC CapsPay.usp_adjust_taxes_list #{invoiceGroupId}, #{eorEmployeeId}
     
     </select>
     
@@ -62,4 +62,59 @@
     
     </select>
     
+    
+    <select id="getAdjustEorEmployeeList" parameterType = "java.lang.Long" resultType="com.capspay.dto.eor.AdjustBillingEmployeeComboDto">
+    
+		SELECT  DISTINCT
+		        ps.eor_employee_id AS eorEmployeeId,
+		        CONCAT(SUBSTRING(ps.ssn, 1, 3), '-', SUBSTRING(ps.ssn, 4, 2), '-',
+		               SUBSTRING(ps.ssn, 6, 4), ps.last_name, ', ', ps.first_name) AS employeeDescription
+		FROM    Capspay.ps_eor_tax eor_tax
+		        LEFT JOIN Capspay.sys_security_user usr ON usr.security_user_id = eor_tax.updated_by
+		                                                   AND usr.is_deleted = 0
+		        INNER JOIN Capspay.tc_timecard_header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
+		                                                     AND tch.is_deleted = 0
+		        INNER JOIN Capspay.pa_batch pb ON tch.batch_id = pb.batch_id
+		                                          AND pb.is_deleted = 0
+		        INNER JOIN Capspay.ps_pay_sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+		                                              AND ps.is_deleted = 0
+		        INNER JOIN Capspay.pr_tax_type tax_type ON tax_type.tax_type_id = eor_tax.tax_type_id
+		                                                   AND tax_type.is_deleted = 0
+		        LEFT JOIN Capspay.eo_eor_loan_out_corp eor_loc_corp ON eor_loc_corp.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
+		                                                              AND eor_loc_corp.is_deleted = 0
+		        LEFT OUTER JOIN ( SELECT     DISTINCT
+		                                    ps.pay_sheet_id,
+		                                    emp_ded.cap_lifetime_amt AS amount,
+		                                    emp_ded.eor_employee_deduction_id AS eor_employee_deduction_id,
+		                                    tc_ded.timecard_deduction_id AS timecard_deduction_id
+		                          FROM      Capspay.ps_pay_sheet ps
+		                                    INNER JOIN Capspay.eo_eor_employee_deduction emp_ded ON ps.eor_employee_id = emp_ded.eor_employee_id
+		                                                              AND emp_ded.is_deleted = 0
+		                                                              AND emp_ded.is_active = 0
+		                                                              AND emp_ded.invoice_group_id = ps.invoice_group_id
+		                                    INNER JOIN Capspay.pr_deduction_type emp_ded_type ON emp_ded.deduction_type_id = emp_ded_type.deduction_type_id
+		                                                              AND emp_ded_type.is_deleted = 0
+		                                                              AND emp_ded_type.deduction_type IN (
+		                                                              'REC' )
+		                                    INNER JOIN Capspay.tc_timecard_header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+		                                                              AND ps.is_deleted = 0
+		                                                              AND tch.is_deleted = 0
+		                                    INNER JOIN Capspay.tc_timecard_deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
+		                                                              AND tc_ded.is_deleted = 0
+		                                                              AND tc_ded.amount = emp_ded.cap_lifetime_amt
+		                                                              * -1
+		                                    INNER JOIN Capspay.pr_deduction_type ded_type ON tc_ded.deduction_type_id = ded_type.deduction_type_id
+		                                                              AND ded_type.is_deleted = 0
+		                                                              AND ded_type.deduction_type IN (
+		                                                              'OSET' )
+		                          WHERE     ps.invoice_group_id = #{invoiceGroupId}
+		                        ) recdemp_ded ON ps.pay_sheet_id = recdemp_ded.pay_sheet_id
+		WHERE   eor_tax.is_deleted = 0
+		        AND eor_tax.is_employee_tax = 1
+		        AND ps.is_deleted = 0
+		        AND tax_type.is_deleted = 0
+		        AND ps.invoice_group_id = #{invoiceGroupId}
+		ORDER BY eoremployeeid;
+    
+    </select>
     </mapper>

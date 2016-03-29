@@ -1,0 +1,50 @@
+package com.capspay.controller.eor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
+import com.capspay.dto.eor.EorTaxDto;
+import com.capspay.service.eor.AdjustTaxesService;
+
+@RestController
+public class AdjustTaxesController extends ErrorHandlingController {
+
+    private static final Logger logger = LoggerFactory.getLogger(AdjustTaxesController.class);
+    
+    @Autowired
+    AdjustTaxesService adjustTaxesService;
+    
+    @RequestMapping(value = "/adjustTaxesController/getAdjustEorEmployeeList", method = RequestMethod.GET)
+    @ResponseBody
+    public List<AdjustBillingEmployeeComboDto> getAdjustEorEmployeeList(Long invoiceGroupId) throws Exception {
+	logger.info("AdjustBillingController -> getAdjustEorEmployeeList");
+	List<AdjustBillingEmployeeComboDto> eorTaxEmployeeList = new ArrayList<AdjustBillingEmployeeComboDto>();
+	eorTaxEmployeeList = this.adjustTaxesService.getAdjustEorEmployeeList(invoiceGroupId);
+	return eorTaxEmployeeList;
+    }
+    
+    @RequestMapping(value = "/adjustTaxesController/getAdjustEorTaxList", method = RequestMethod.GET)
+    @ResponseBody
+    public List<EorTaxDto> getAdjustEorTaxList(Long invoiceGroupId, Long eorEmployeeId) throws Exception {
+	logger.info("AdjustBillingController -> getAdjustEorTaxList");
+	List<EorTaxDto> eorTaxList = new ArrayList<EorTaxDto>();
+	eorTaxList = this.adjustTaxesService.getAdjustEorTaxList(invoiceGroupId, eorEmployeeId);
+	return eorTaxList;
+    }
+
+    public void setAdjustTaxesService(AdjustTaxesService adjustTaxesService) {
+        this.adjustTaxesService = adjustTaxesService;
+    }
+    
+    
+}
