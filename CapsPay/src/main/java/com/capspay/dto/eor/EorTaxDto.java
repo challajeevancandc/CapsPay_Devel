@@ -14,7 +14,7 @@ public class EorTaxDto implements Serializable {
 	private Long timecardHeaderVoidId;
 	private Integer isEmployeeTax;
 	private String country;
-	private Integer state;
+	private String state;
 	private BigDecimal amount;
 	private BigDecimal amountCalculatedOn;
 	private BigDecimal taxableAmount;
@@ -101,11 +101,11 @@ public class EorTaxDto implements Serializable {
 		this.country = country;
 	}
 
-	public Integer getState() {
+	public String getState() {
 		return state;
 	}
 
-	public void setState(Integer state) {
+	public void setState(String state) {
 		this.state = state;
 	}
 
