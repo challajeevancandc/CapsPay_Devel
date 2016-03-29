@@ -78,10 +78,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 					bind : {
 						store : '{eorTaxEmployeeComboList}'
 					},
-					reference : 'cmbInvoiceOffice',
-					/*listeners : {
-						select : 'onInvoiceOfficeSelect'
-					},*/
+					reference : 'cmbEmployee',
+					listeners : {
+						select : 'onEmployeeSelect'
+					},
 					name : 'eorEmployeeId'
 				}]
 			} ]

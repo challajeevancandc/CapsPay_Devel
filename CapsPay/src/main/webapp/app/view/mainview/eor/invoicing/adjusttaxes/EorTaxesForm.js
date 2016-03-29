@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', {
 	},
 	items : [{
 		xtype : 'grid',
-		reference : 'eorEmployeeDirectDepositNoteGrid',
+		reference : 'adujustTaxesNoteGrid',
 		modelName : 'CapsPay.model.common.Notes',
 		margin : '10 0 0 0',
 		// width : '85%',
@@ -38,18 +38,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', {
 			minWidth : 120
 		} ],
 		bind : {
-			store : '{eorEmployeeDirectDepositNoteList}'
+			store : '{adujustTaxesNoteList}'
 		},
 		flex : 1,
 		split : true,
 		listeners : {
-			itemclick : 'onEorEmployeeDirectDepositNoteSelection'
+			itemclick : 'onAdujustTaxesNoteSelection'
 		}
 	},
 	{
 		xtype : 'form',
 		border : false,
-		reference : 'eorEmployeeDirectDepositNoteForm',
+		reference : 'adujustTaxesNoteForm',
 		url : 'noteController/saveOrUpdateNote',
 		items : [ {
 			xtype : 'fieldcontainer',
@@ -61,19 +61,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', {
 			items : [ {
 				xtype : 'button',
 				text : 'Add / Update',
-				handler : 'onAddUpdateEorEmployeeDirectDepositNoteBtnClick'// onSaveBtnClick
+				handler : 'onAddUpdateAdujustTaxesNoteBtnClick'// onSaveBtnClick
 			}, {
 				xtype : 'button',
 				text : 'Clear',
 				margin : '0 0 0 10',
-				handler : 'onClearEorEmployeeDirectDepositNoteBtnClick'
+				handler : 'onClearAdujustTaxesBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Delete',
 				margin : '0 0 0 10',
 				disabled : true,
-				reference : 'deleteEorEmployeeDirectDepositNote',
-				handler : 'onDeleteEorEmployeeDirectDepositNoteBtnClick'
+				reference : 'deleteAdujustTaxesNote',
+				handler : 'onDeleteAdujustTaxesNoteBtnClick'
 			} ]
 		}, {
 			xtype : 'hiddenfield',
