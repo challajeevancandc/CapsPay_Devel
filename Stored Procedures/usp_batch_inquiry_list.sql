@@ -153,7 +153,7 @@ AS
 
           --Expense Amount
           SELECT     Ttc.Batch_id AS Batch_id,
-                     SUM(Tce.Expense_amount) AS Expense_amount,
+                     SUM(CONVERT(DECIMAL(13,4),FORMAT(Tce.Expense_amount,'0.00'))) AS Expense_amount,
                      SUM(iif((Ed.Is_taxable = 1
                               AND Emp.Employee_type_id != 2), Tce.Expense_amount, 0)) AS Expense_taxable,
                      SUM(iif((Ed.Is_taxable = 0
@@ -162,7 +162,7 @@ AS
           INTO       #tmp_batch_expenses
           FROM       #tmp_tc_list ttc
           INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
-                                                       AND Tch.Is_deleted = 0 AND tch.Timecard_Type_Id!=5
+                                                       AND Tch.Is_deleted = 0 AND ISNULL(tch.Timecard_Type_Id,0)!=5
           INNER JOIN Capspay.Tc_expense tce ON Tce.Timecard_header_id = Ttc.Timecard_header_id
                                                AND Tce.Is_deleted = 0
           INNER JOIN Capspay.As_expense_definition ed ON Ed.Expense_definition_id = Tce.Expense_definition_id
@@ -184,7 +184,7 @@ AS
           INTO       #tmp_batch_other_pay
           FROM       #tmp_tc_list ttc
           INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
-                                                       AND Tch.Is_deleted = 0 AND tch.Timecard_Type_Id!=5
+                                                       AND Tch.Is_deleted = 0 AND ISNULL(tch.Timecard_Type_Id,0)!=5
           INNER JOIN Capspay.Tc_other_pay tco ON Tco.Timecard_header_id = Ttc.Timecard_header_id
                                                  AND Tco.Is_deleted = 0
           INNER JOIN Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
