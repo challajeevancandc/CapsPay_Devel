@@ -101,7 +101,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				if(fringe.getUpdateCount() == null) {
 					fringe.setUpdateCount(0);
 				}
-				checkConcurrencyControl(fringe.getUpdateCount(), fringeDto.getUpdateCount());
+				//checkConcurrencyControl(fringe.getUpdateCount(), fringeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(fringeDto, fringe);
 			//Update fringe
