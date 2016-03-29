@@ -128,10 +128,11 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 		params.put("workPeriod", workPeriod);
 		if (batchId > 0) {
 			return sessionTemplate.selectList("htgDeductionSqlMap.getEmployeeTotalsForBatch", params);
-		} else {
+		} /*else {
 			// Pass Invoice GroupId
 			return sessionTemplate.selectList("htgDeductionSqlMap.getEmployeeTotalsForPeriod", params);
-		}
+		}*/
+		return null;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

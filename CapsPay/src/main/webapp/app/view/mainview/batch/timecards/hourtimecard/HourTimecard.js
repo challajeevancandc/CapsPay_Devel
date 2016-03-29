@@ -948,7 +948,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										},
 										{
 											text : 'Work Location',
-											dataIndex : 'workState',
+											dataIndex : 'locationCode',
 											width : 125
 										},
 										{
@@ -1016,7 +1016,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											text : 'TK1',
 											dataIndex : 'tk1Value',
 											sortable : false,
-											//hidden : true,
+											hidden : true,
 											reference : 'tk1Column',
 											width : 100
 										},
@@ -1024,7 +1024,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											text : 'TK2',
 											dataIndex : 'tk2Value',
 											sortable : false,
-											//hidden : true,
+											hidden : true,
 											reference : 'tk2Column',
 											width : 100
 										},
@@ -1032,7 +1032,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											text : 'TK3',
 											dataIndex : 'tk3Value',
 											sortable : false,
-											//hidden : true,
+											hidden : true,
 											reference : 'tk3Column',
 											width : 100
 										},
@@ -1040,7 +1040,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											text : 'TK4',
 											dataIndex : 'tk4Value',
 											sortable : false,
-											//hidden : true,
+											hidden : true,
 											reference : 'tk4Column',
 											width : 100
 										},
@@ -1048,7 +1048,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											text : 'TK5',
 											dataIndex : 'tk5Value',
 											sortable : false,
-											//hidden : true,
+											hidden : true,
 											reference : 'tk5Column',
 											width : 100
 										},
@@ -1056,7 +1056,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											text : 'TK6',
 											dataIndex : 'tk6Value',
 											sortable : false,
-											//hidden : true,
+											hidden : true,
 											reference : 'tk6Column',
 											width : 100
 										},
@@ -1064,7 +1064,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											text : 'TK7',
 											dataIndex : 'tk7Value',
 											sortable : false,
-											//hidden : true,
+											hidden : true,
 											reference : 'tk7Column',
 											width : 100
 										},
@@ -1072,7 +1072,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											text : 'TK8',
 											dataIndex : 'tk8Value',
 											sortable : false,
-											//hidden : true,
+											hidden : true,
 											reference : 'tk8Column',
 											width : 100
 										},
@@ -1080,7 +1080,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											text : 'TK9',
 											dataIndex : 'tk9Value',
 											sortable : false,
-											//hidden : true,
+											hidden : true,
 											reference : 'tk9Column',
 											width : 100
 										},
@@ -1088,7 +1088,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											text : 'TK10',
 											dataIndex : 'tk10Value',
 											sortable : false,
-											//hidden : true,
+											hidden : true,
 											reference : 'tk10Column',
 											width : 100
 										},
@@ -1187,6 +1187,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 										{
 											xtype : 'hiddenfield',
 											reference : 'totalGrossAmount'
+										},{
+											xtype : 'hiddenfield',
+											name : 'eorEmployeeId',
+											reference : 'eorEmployeeIdField'
+												
 										}
 										],
 										listeners : {

@@ -3,6 +3,7 @@ package com.capspay.controller.timecard;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,8 +38,14 @@ public class HourTimecardController extends ErrorHandlingController {
 	TimecardHeaderDto getHourTimecardHeaderDetail(@RequestParam Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardController -> getHourTimecardHeaderDetail");
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
+		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			timecardHeaderDto = hourTimecardService.getHourTimecardHeaderDetail(timecardHeaderId);
+			if (timecardHeaderDto != null) {
+				// Re-Calculate Deductions  
+				BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
+				this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			}
 			return timecardHeaderDto;
 		} catch (Exception e) {
 			throw e;
@@ -51,8 +58,11 @@ public class HourTimecardController extends ErrorHandlingController {
 		logger.info("HourTimecardController -> saveOrUpdateHourTimecard");
 		try {
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+			
+			// Calculating Deductions
 			this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 			
+			//Calculating Fringes
 			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 				fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
 			} else {
