@@ -4353,7 +4353,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									if(record.get('workStatusDescription') == null || record.get('workStatusDescription') == "" ) {
 										if(me.lookupReference('rateUnitCombo').getRawValue() != "Week" ) {
 											if(record.get('workZone') != null && record.get('workZone').toUpperCase() == "DISTANT" ) {
-												if(me.getFloatValue(me.lookupReference('negotiateRateField').getValue()) == 0 && me.getFloatValue(me.lookupReference('distantNegotiateRateField').getValue()) == 0 ) {
+												if(me.getFloatValue(me.lookupReference('negotiatedRateField').getValue()) == 0 && me.getFloatValue(me.lookupReference('distantNegotiateRateField').getValue()) == 0 ) {
 													errorList.push("Distant Rate required, update Project Employee and refresh  "+ dayOfWeek + " " + gridDate);
 													isTimecardDayValid = false;
 												}
@@ -4362,7 +4362,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 													isTimecardDayValid = false;
 												}
 											} else {
-												if(me.getFloatValue(me.lookupReference('negotiateRateField').getValue()) == 0) {
+												if(me.getFloatValue(me.lookupReference('negotiatedRateField').getValue()) == 0) {
 													errorList.push("Studio Rate required, update Project Employee and refresh  "+ dayOfWeek + " " + gridDate);
 													isTimecardDayValid = false;
 												}
@@ -4430,7 +4430,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										if(record.get('sickOrVacation').trim().length > 0 && me.getFloatValue(record.get('sickOrVacationHours')) <= 0) {
 											errorList.push("Please enter valid sick/vacation hours "+ dayOfWeek + " " + gridDate);
 											isTimecardDayValid = false;
-										} else if((me.getFloatValue(record.get('sickOrVacationHours')) + (me.getFloatValue(record.get('timeOut')) - me.getFloatValue(record.get('timeIn'))) - ((me.getFloatValue(record.get('meal2TimeIn')) - me.getFloatValue(record.get('meal2TimeOut'))) + (me.getFloatValue(record.get('meal1TimeIn')) - me.getFloatValue(record.get('meal1TimeOut'))))) > 8 ) {
+										} else if(record.get('sickOrVacationHours').trim().length > 0 && (me.getFloatValue(record.get('sickOrVacationHours')) + (me.getFloatValue(record.get('timeOut')) - me.getFloatValue(record.get('timeIn'))) - ((me.getFloatValue(record.get('meal2TimeIn')) - me.getFloatValue(record.get('meal2TimeOut'))) + (me.getFloatValue(record.get('meal1TimeIn')) - me.getFloatValue(record.get('meal1TimeOut'))))) > 8 ) {
 											errorList.push("Sum Of hours cannot be greater than 8 if it has sicktime/vacation "+ dayOfWeek + " " + gridDate);
 											isTimecardDayValid = false;
 										}
