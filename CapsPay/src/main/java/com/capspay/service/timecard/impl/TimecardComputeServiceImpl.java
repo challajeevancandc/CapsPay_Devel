@@ -406,7 +406,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						calculateHourlyPayRateForWeek(tch, htgDetails, tcd, otRule, cdRule, i);
 					}
 					
-					htgService.applyHtgRules(tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate));
+					htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i);
 					
 					if ((i < 6 && tcd.getGridConsecutiveDay() > tch.getTimecardDayList().get(i + 1).getGridConsecutiveDay()) 
 							|| (!"WORK".equalsIgnoreCase(tcd.getWorkStatus()) && !"HOA".equalsIgnoreCase(tcd.getWorkStatus()))) {
@@ -605,7 +605,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if ("SAG7D".equalsIgnoreCase(otRule.getWeekTotalCalcMethod()) && tch.getRateUnit().equals("W")
 						&& (timecardDay.getIsHoliday() == 1 || timecardDay.getGridConsecutiveDay() == 6 || timecardDay.getGridConsecutiveDay() == 7)) {
 				} else {
-					// TODO: check functioanlity of hourly premium day rate
+					// TODO: check functioanality of hourly premium day rate
 				}
 			}
 			
@@ -1206,6 +1206,21 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		String dayNumber = getDayNumber(crewTimecardDto, htgDetails, i, consecutiveDayNumber, gridDayNumber, firstDataEntryDay == i ? 1: 0);
 		String dayOfWeek = "";
 		
+		if (tcd.getIsHoliday() == 1) {
+			dayOfWeek = "H";
+		} else {
+			Calendar cal = Calendar.getInstance();
+			try {
+				cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
+			} catch (ParseException e) {
+				e.printStackTrace();
+			}
+			
+			if (cal.get(Calendar.DAY_OF_WEEK) == 1 || cal.get(Calendar.DAY_OF_WEEK) == 7) {
+				dayOfWeek = "" + cal.get(Calendar.DAY_OF_WEEK);
+			}
+		}
+		
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("unWorkedDayType", workStatus);
 		params.put("workStatusDesc", tcd.getWorkStatusDescription());
@@ -1247,8 +1262,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		// params.put("unionJurisdictionId", crewTimecardDto.getHireLocationId());
 		// params.put("contractType", crewTimecardDto.getContractType());
-		params.put("projectCategory", htgDetails.getProjectCategory());
-		params.put("projectSpecialRule", htgDetails.getProjectSpecialRule());
+		params.put("projectCategoryId", htgDetails.getProjectCategory());
+		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRule());
 		params.put("workZone", tcd.getWorkZone());
 		
 		if (tcd.getIsProduction() == 1) {
@@ -1257,7 +1272,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			params.put("prod", "OFF");
 		}
 		
-		params.put("budget", htgDetails.getBudget());
+		params.put("budgetId", htgDetails.getBudget());
 		params.put("effectiveDate", tcd.getGridDate());
 		
 		HtgCdRule cdRule = htgCalculationDao.getCdRule(params);
@@ -1661,8 +1676,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		
 		// Get interval information
-		if (new BigDecimal(rvRule.getInterval()).compareTo(ZERO) > 0)
-		{
+		if (new BigDecimal(rvRule.getInterval()).compareTo(ZERO) > 0) {
 			increment = new BigDecimal(rvRule.getInterval()).divide(new BigDecimal("60.00"), 4, RoundingMode.HALF_UP);
 			
 			if (increment.compareTo(BigDecimal.ONE) != 0 

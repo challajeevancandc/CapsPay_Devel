@@ -9,9 +9,13 @@ import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 
 
 public interface HtgService {
-	List<TimecardGrossDto> applyHtgRules(CrewTimecardDayDto timecardDay, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule) throws IllegalAccessException, InvocationTargetException;
+
+	List<TimecardGrossDto> applyHtgRules(CrewTimecardHeaderDto tch, CrewTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails,
+			HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule, int dayIndex)
+			throws IllegalAccessException, InvocationTargetException;
 }

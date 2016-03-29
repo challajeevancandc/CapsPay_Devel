@@ -189,13 +189,13 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 						
 			tempDate = sdf.parse(crewTimecardDto.getStartOfWeek());
 			//tempDate = crewTimecardDto.getStartOfWeek(); //.get  dtime.parse(startDt.getRawValue());
-			tempDate = new Date(tempDate.getTime() + (4*3600000));
+			tempDate = new Date(tempDate.getTime() + (4 * 3600000));
 			if (crewTimecardDto.getTimecardSOW().equals("SUNPRIOR")) {
 				//backdate start of week to Sunday prior
 				cal.setTime(tempDate);
-				int dow = cal.get(Calendar.DAY_OF_WEEK)-1;
+				int dow = cal.get(Calendar.DAY_OF_WEEK) - 1;
 				if (dow != 0) {
-					tempDate = new Date(tempDate.getTime() - (dow*24*3600000));
+					tempDate = new Date(tempDate.getTime() - (dow * 24 * 3600000));
 					crewTimecardDto.setStartOfWeek(sdf.format(new Date(tempDate.getTime())));
 				}
 			}
@@ -206,10 +206,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					timecardDayDto.setIsHoliday(0);
 				}
 				cal.setTime(tempDate);
-				int day = cal.get(Calendar.DAY_OF_WEEK)-1;
-	           // String dow = getDOW(day);
-	            timecardDayDto.setGridDayOfWeek(day);
-				Date newDate2 = new Date(tempDate.getTime() + (24*3600000));
+				int day = cal.get(Calendar.DAY_OF_WEEK) - 1;
+				// String dow = getDOW(day);
+				timecardDayDto.setGridDayOfWeek(day);
+				Date newDate2 = new Date(tempDate.getTime() + (24 * 3600000));
 				tempDate = new Date(newDate2.getTime());
 			}
 			
@@ -1361,6 +1361,13 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 		tch.setContractUnionId(crewTimeCardHtgDetails.getUnionContractId());
 		
 		// Check for Day level occupations and validation
+		
+		for (CrewTimecardDayDto tcd : tch.getTimecardDayList()) {
+			if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
+				tcd.setContractId(contractIds.get(0));
+				// tcd.setContractUnionScheduleOccupationId();
+			}
+		}
 		
 	}
 	
