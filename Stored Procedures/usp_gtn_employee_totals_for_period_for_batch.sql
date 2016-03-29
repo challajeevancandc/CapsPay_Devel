@@ -43,11 +43,9 @@ AS
                           END AS workPeriod,
                           'Taxable Gross' AS wageType,
                           SUM(tcg.g_gross) AS payAmount
-          FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                         AND tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                            AND tch.is_deleted = 0
+          FROM            Capspay.Tc_Timecard_Header tch
+          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                           AND tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -74,10 +72,10 @@ AS
                                                                AND emp_type.is_deleted = 0
           WHERE           pb.batch_id = @P_Batch_Id
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
+                          AND tch.is_deleted = 0
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
                           AND tcg.is_taxable = 1
-                          AND tcg.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
                                 OR (emp.pay_frequency = 'W'
@@ -141,11 +139,9 @@ AS
                           END AS workPeriod,
                           'Gross' AS wageType,
                           SUM(tcg.g_gross) AS payAmount
-          FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                         AND tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                            AND tch.is_deleted = 0
+          FROM            Capspay.Tc_Timecard_Header tch
+          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -174,7 +170,7 @@ AS
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
-                          AND tcg.is_deleted = 0
+                          AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
                                 OR (emp.pay_frequency = 'W'
@@ -238,11 +234,9 @@ AS
                           END AS workPeriod,
                           'Gross 1X' AS wageType,
                           SUM(tcg.g_gross) AS payAmount
-          FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                         AND tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                            AND tch.is_deleted = 0
+          FROM            Capspay.Tc_Timecard_Header tch
+          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -272,7 +266,7 @@ AS
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
                           AND tcg.g_mult = 100
-                          AND tcg.is_deleted = 0
+                          AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
                                 OR (emp.pay_frequency = 'W'
@@ -336,11 +330,9 @@ AS
                           END AS workPeriod,
                           'Hours' AS wageType,
                           SUM(tcg.actual_work_hours) AS payAmount
-          FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                         AND tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                            AND tch.is_deleted = 0
+          FROM            Capspay.Tc_Timecard_Header tch
+          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -369,7 +361,7 @@ AS
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
-                          AND tcg.is_deleted = 0
+                          AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
                                 OR (emp.pay_frequency = 'W'
@@ -433,11 +425,9 @@ AS
                           END AS workPeriod,
                           'Hours 1X' AS wageType,
                           SUM(tcg.actual_work_hours) AS payAmount
-          FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                         AND tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                            AND tch.is_deleted = 0
+          FROM            Capspay.Tc_Timecard_Header tch
+          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -467,7 +457,7 @@ AS
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
                           AND tcg.scale = 1.00
-                          AND tcg.is_deleted = 0
+                          AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
                                 OR (emp.pay_frequency = 'W'
@@ -541,11 +531,9 @@ AS
                                 ELSE
                                   0
                               END) AS payAmount
-          FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                         AND tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                            AND tch.is_deleted = 0
+          FROM            Capspay.Tc_Timecard_Header tch
+          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -574,7 +562,7 @@ AS
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
                           AND (@P_Union_Contract_Id = 0
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
-                          AND tcg.is_deleted = 0
+                          AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
                                 OR (emp.pay_frequency = 'W'
@@ -644,11 +632,9 @@ AS
                             ELSE
                               SUM(CONVERT(INT, ROUND(COALESCE(tcg.benefit_hourly_scale_rate, 0.00) * tcg.g_hours * tcg.scale, 2)))
                           END AS payAmount
-          FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                         AND tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                            AND tch.is_deleted = 0
+          FROM            Capspay.Tc_Timecard_Header tch
+          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -677,7 +663,7 @@ AS
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
-                          AND tcg.is_deleted = 0
+                          AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
                                 OR (emp.pay_frequency = 'W'
@@ -741,12 +727,10 @@ AS
                           END AS workPeriod,
                           'Vac' AS wageType,
                           SUM(tcg.g_gross) AS payAmount
-          FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                         AND tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                            AND tch.is_deleted = 0
-                                                            AND (tcg.pay_type = 'FR-VAC')
+          FROM            Capspay.Tc_Timecard_Header tch
+          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tcg.is_deleted = 0
+                                                           AND (tcg.pay_type = 'FR-VAC')
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -775,7 +759,7 @@ AS
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
-                          AND tcg.is_deleted = 0
+                          AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
                                 OR (emp.pay_frequency = 'W'
@@ -839,12 +823,10 @@ AS
                           END AS workPeriod,
                           'Hol' AS wageType,
                           SUM(tcg.g_gross) AS payAmount
-          FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                         AND tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                            AND tch.is_deleted = 0
-                                                            AND (tcg.pay_type = 'FR-HOL')
+          FROM            Capspay.Tc_Timecard_Header tch
+          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tcg.is_deleted = 0
+                                                           AND (tcg.pay_type = 'FR-HOL')
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -873,7 +855,7 @@ AS
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
-                          AND tcg.is_deleted = 0
+                          AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
                                 OR (emp.pay_frequency = 'W'
@@ -937,11 +919,9 @@ AS
                           END AS workPeriod,
                           'Days' AS wageType,
                           COUNT(DISTINCT tcg.timecard_gross_id) AS payAmount
-          FROM            Capspay.Tc_Timecard_Gross tcg
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                         AND tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                            AND tch.is_deleted = 0
+          FROM            Capspay.Tc_Timecard_Header tch
+          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                           AND tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -970,7 +950,7 @@ AS
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
-                          AND tcg.is_deleted = 0
+                          AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
                                 OR (emp.pay_frequency = 'W'
