@@ -462,7 +462,7 @@
 	</select>
 	
 	<select id="insertPayCardGrossForEmployeeFringe" parameterType="java.util.Map">
-		EXEC tc_employee_fringe_to_pc_pay_card_gross_insert #{batchId}, #{timecardHeaderId}, #{updateUser}; 		
+		EXEC capspay.usp_htg_tc_employee_fringe_to_tc_gross_insert #{batchId}, #{timecardHeaderId}, #{updateUser}; 		
 	</select>
 	
 	
