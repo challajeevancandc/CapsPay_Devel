@@ -70,7 +70,7 @@ public class HourTimecardController extends ErrorHandlingController {
 	Boolean recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		logger.info("HourTimecardController -> recalculateFringes");
 		try {
-			return fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals);
+			return fringeService.calculateTimeCardFringes(timecardHeaderId, userId, true, calculateAccruals);
 		} catch (Exception e) {
 			throw e;
 		}
