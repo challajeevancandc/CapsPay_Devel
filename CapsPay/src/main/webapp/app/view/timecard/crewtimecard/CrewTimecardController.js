@@ -4656,12 +4656,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											}
 										} else {
 											if(record.get('workZone') != null && record.get('workZone').toUpperCase() == "DISTANT" ) {
-												if(me.getFloatValue(me.lookupReference('guaranteeDaysField').getValue()) == 0 && me.getFloatValue(me.lookupReference('distantGuaranteeDaysField').getValue()) == 0) {
+												if(me.getFloatValue(me.lookupReference('guaranteedDaysField').getValue()) == 0 && me.getFloatValue(me.lookupReference('distantGuaranteeDaysField').getValue()) == 0) {
 													errorList.push("Distant Days required, update Project Employee and refresh  "+ dayOfWeek + " " + gridDate);
 													isTimecardDayValid = false;
 												}
 											} else {
-												if(me.getFloatValue(me.lookupReference('guaranteeDaysField').getValue()) == 0) {
+												if(me.getFloatValue(me.lookupReference('guaranteedDaysField').getValue()) == 0) {
 													errorList.push("Studio Days required, update Project Employee and refresh  "+ dayOfWeek + " " + gridDate);
 													isTimecardDayValid = false;
 												}
