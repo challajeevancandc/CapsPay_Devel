@@ -32,7 +32,8 @@ AS
               LEFT OUTER JOIN Capspay.Pa_Batch_Deduction pb_ded ON pb.batch_id = pb_ded.batch_id
               WHERE           ((tcd.update_count = 0
                                 AND (tcd.eor_employee_deduction_id IS NOT NULL
-                                      OR tcd.union_contract_deduction_id IS NOT NULL))
+                                      OR tcd.union_contract_deduction_id IS NOT NULL
+							   OR pb_ded.Batch_Deduction_Id IS NOT NULL))
                                 OR (tcd.update_count > 0
                                     AND ((eor_ded.eor_employee_deduction_id IS NOT NULL
                                           AND (eor_ded.effective_date > COALESCE(pb.pay_date, pb.due_date, pb.work_start_date, GETDATE())
