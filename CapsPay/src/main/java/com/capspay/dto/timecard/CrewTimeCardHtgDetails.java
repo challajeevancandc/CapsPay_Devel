@@ -128,6 +128,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	
 	private BigDecimal workWeekHours;
 	
+	private BigDecimal cdPayHours = BigDecimal.ZERO;
+	
 	private BigDecimal negotiationRate = BigDecimal.ZERO;
 	
 	private Map<String, HtgMinCallDto> minCallMap = new HashMap<String, HtgMinCallDto>();
@@ -808,5 +810,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setContractName(String contractName) {
 		this.contractName = contractName;
+	}
+
+	public BigDecimal getCdPayHours() {
+		return cdPayHours;
+	}
+
+	public void setCdPayHours(BigDecimal cdPayHours) {
+		this.cdPayHours = cdPayHours;
 	}
 }

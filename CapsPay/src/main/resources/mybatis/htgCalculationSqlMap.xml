@@ -105,7 +105,7 @@
 	</select>
 	
 	<select id="getHtgCdRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgCdRule">
-		SELECT          
+		SELECT    TOP(1)      
 			cd.hg_consec_day_rule_id AS cdRuleId,
             cd.rule_name AS ruleName,
             cdra.unworked_day_type AS unWorkedDayType,
@@ -147,25 +147,20 @@
 		LEFT JOIN       Capspay.Cl_project_special_rule cpsr ON cpsr.project_special_rule_id = cdra.project_special_rule_id
 		WHERE           cdra.contract_id = #{contractId}
 		                AND (cdra.union_contract_id = #{unionContractId}
-		                      OR cdra.union_contract_id IS NULL)
+		                      OR COALESCE(cdra.union_contract_id, '') = '')
 		                AND (cdra.schedule_id = #{scheduleId}
-		                      OR cdra.schedule_id IS NULL)
-		                AND (cdra.project_category_id = #{projectCategoryId} 
-		                      OR COALESCE(cdra.project_category_id, '') = '')
-		                AND (cdra.project_special_rule_id = #{projectSpecialRuleId} 
-		                      OR cdra.project_special_rule_id IS NULL)
-		                AND (cdra.budget_type_id = #{budgetId} 
-		                      OR cdra.budget_type_id IS NULL)
+		                      OR COALESCE(cdra.schedule_id, '') = '')
+
 		                AND (cdra.schedule_occupation_id = #{scheduleOccupationId}
-		                      OR cdra.schedule_occupation_id IS NULL)
-		                AND cdra.work_zone IN (#{workZone}, '')
+		                      OR COALESCE(cdra.schedule_occupation_id, '') = '')
+		                AND (cdra.work_zone = #{workZone} OR COALESCE(cdra.work_zone, '') = '')
 		                AND cdra.is_prod IN (#{prod}, '')
 		                AND ((cd.is_work = 1 AND cdd.day_type = '1')
 		                      OR cdd.day_type = #{dayType})  
-		                AND cdra.unworked_day_type IN (#{unworkedDayType}, '')
+		                AND (cdra.unworked_day_type = #{unWorkedDayType} OR COALESCE(cdra.unworked_day_type, '') = '')
 		                AND COALESCE(cdra.work_status_desc, '') IN (#{workStatusDesc}, '')
 		                AND cdra.day_number IN (#{dayNumber}, '')
-		                AND cdra.day_of_week IN(#{dayOfWeek}, '')
+		                AND (cdra.day_of_week = #{dayOfWeek} OR COALESCE(cdra.day_of_week, '') = '')
 		                AND cdra.is_deleted = 0
 		                <![CDATA[
 		                AND cdd.effective_date = (SELECT MAX(t6.effective_date)

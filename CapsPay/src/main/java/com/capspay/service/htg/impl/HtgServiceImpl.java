@@ -25,10 +25,15 @@ import java.util.List;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgDayPunchData;
+import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
 import com.capspay.dto.htg.HtgMpRuleDetailIntervals;
@@ -38,15 +43,20 @@ import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.service.htg.HtgService;
 
+@Transactional (readOnly = true)
 @Service
 public class HtgServiceImpl implements HtgService 
 {
 
+	@Autowired
+	private HtgCalculationDao htgCalculationDao;
+	
 	@Override
-	public List<TimecardGrossDto> applyHtgRules(CrewTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule) throws IllegalAccessException, InvocationTargetException {
+	public List<TimecardGrossDto> applyHtgRules(CrewTimecardHeaderDto tch, CrewTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws IllegalAccessException, InvocationTargetException {
 		
 		BigDecimal totalHours = ZERO;
 		BigDecimal meal1Hours = ZERO;
@@ -67,9 +77,21 @@ public class HtgServiceImpl implements HtgService
 			if (htgDetails.getIsOnCallPayMp() == 0
 					&& htgDetails.getIsOnCallPayNp() == 0
 					&& htgDetails.getIsOnCallPayRv() == 0
-					&& htgDetails.getIsOnCallPayGoldOtOnly() == 0 && htgDetails.getMinimumCallHours() != null && htgDetails.getMinimumCallHours().compareTo(ZERO) > 0 && guaranteeHours.compareTo(htgDetails.getMinimumCallHours()) < 0) {
-				guaranteeHours = htgDetails.getMinimumCallHours();
+					&& htgDetails.getIsOnCallPayGoldOtOnly() == 0) {
+				HtgMinCallDto dayMinCallSetup = htgDetails.getMinCallMap().get(timecardDay.getGridDate());
+				
+				if (dayMinCallSetup != null && dayMinCallSetup.getMinimumCallHours().compareTo(ZERO) > 0) {
+					if (guaranteeHours.compareTo(dayMinCallSetup.getMinimumCallHours()) < 0) {
+						guaranteeHours = dayMinCallSetup.getMinimumCallHours();
+					}
+				} else {
+					// If there is no day level min call hours, compare against header level
+					if (guaranteeHours.compareTo(htgDetails.getMinimumCallHours()) < 0) {
+						guaranteeHours = dayMinCallSetup.getMinimumCallHours();
+					}
+				}
 			}
+			
 			HtgDayPunchData punchData = new HtgDayPunchData();
 			punchData.setPunchType(PUNCH_TYPE_WORK);
 			punchData.setStartTime(ZERO);
@@ -185,12 +207,22 @@ public class HtgServiceImpl implements HtgService
 		BigDecimal  totalWorkedHours = totalHours;
 		
 		// Check total worked hours against minimum call set up and guarantee hours.
-		if (totalHours.compareTo(htgDetails.getMinimumCallHours())  < 0 ) {
-			totalHours = htgDetails.getMinimumCallHours();
+		
+		HtgMinCallDto dayMinCallSetup = htgDetails.getMinCallMap().get(timecardDay.getGridDate());
+		
+		if (dayMinCallSetup != null && dayMinCallSetup.getMinimumCallHours().compareTo(ZERO) > 0) {
+			if (totalHours.compareTo(dayMinCallSetup.getMinimumCallHours()) < 0) {
+				totalHours = dayMinCallSetup.getMinimumCallHours();
+			}
+		} else {
+			// If there is no day level min call hours, compare against header level
+			if (totalHours.compareTo(htgDetails.getMinimumCallHours()) < 0) {
+				totalHours = dayMinCallSetup.getMinimumCallHours();
+			}
 		}
 		
 		if (totalHours.compareTo(htgDetails.getGuaranteeHours())  < 0 ) {
-			totalHours = htgDetails.getMinimumCallHours();
+			totalHours = htgDetails.getGuaranteeHours();
 		}
 		
 		
@@ -223,10 +255,127 @@ public class HtgServiceImpl implements HtgService
 		if (npRule != null  && timecardDay.getTimeIn().compareTo(ZERO) == 0 && (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayNp() == 1)) {
 			applyNightPremiumRule(npRule, htgDetails, timecardDay, modifiedPunchList);
 		}
-	
+		
+		
 		return null;
 	}
 	
+	
+	private void applycdRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
+		boolean isActualWork = "HOA".equalsIgnoreCase(tcd.getWorkStatus());
+		BigDecimal payHours = BigDecimal.ZERO;
+		boolean processDay = true;
+		String prevDayWorkStatus = null;
+		if (dayIndex > 0) {
+			prevDayWorkStatus = tch.getTimecardDayList().get(dayIndex - 1).getWorkStatus();
+		}
+		
+		
+		if (tcd.getIsHoliday() == 1 
+				&& ("HOA".equalsIgnoreCase(tcd.getWorkStatus()) ||  "IDLE".equalsIgnoreCase(tcd.getWorkStatus()))
+				&& (cdRule.getMustWorkAfter() > 0 || cdRule.getMustWorkBefore() > 0)) {
+			//Holiday not Worked with "Must Work Before/After" criteria
+			String result = null;
+			
+			if (cdRule.getMustWorkBefore() > 0) {
+				// One day vochure card.
+				if (dayIndex == htgDetails.getFirstDayToCount() && htgDetails.getTimecardType().startsWith("1D")) {
+					//Check has to be performed on prior TC
+					result = workedBeforeAfterOK(tcd, true, dayIndex);
+					
+					if (!"OK".equals(result)) {
+						processDay = false;
+						
+						if ("NOTC".equals(result)) {
+							// TODO : Add error warning 9822
+						} else {
+							// TODO : Add error warning 9828
+						}
+					}
+				} else if ((dayIndex == 2 || (dayIndex == htgDetails.getFirstDayToCount() + 1)) && cdRule.getMustWorkBefore() == 2) {
+					
+					if ("WORK".equalsIgnoreCase(prevDayWorkStatus)) {
+						result = workedBeforeAfterOK(tcd, true, dayIndex);
+						
+						if (!"OK".equals(result)) {
+							processDay = false;
+							
+							if ("NOTC".equals(result)) {
+								// TODO : Add error warning 9822
+							} else {
+								// TODO : Add error warning 9828
+							}
+						}
+					} else {
+						//This HNW does not qualify to be paid
+						processDay = false;
+						// TODO : Add error warning 9871
+					}
+				} else if (!((cdRule.getMustWorkBefore() == 1 || cdRule.getMustWorkBefore() == 2) 							
+							&& ("WORK".equalsIgnoreCase(prevDayWorkStatus) || "HOA".equalsIgnoreCase(prevDayWorkStatus) || ("IDLE".equalsIgnoreCase(prevDayWorkStatus) && htgDetails.getIsOneIdleDayBreakWeek() == 1)))) {
+					//Can check on this TC
+					//This HNW does not qualify to be paid
+					// TODO : Add error warning 9899
+					processDay = false;
+				}
+			} 
+			
+			if (processDay && cdRule.getMustWorkAfter() > 0) {
+				if ((dayIndex == 5 && cdRule.getMustWorkAfter() == 2)
+					|| (dayIndex == 6 && cdRule.getMustWorkAfter() == 1)
+					|| htgDetails.getTimecardType().startsWith("1D")) {
+					//Check has to be performed on subsequent TC
+					result = workedBeforeAfterOK(tcd, false, dayIndex);
+					
+					if (!"OK".equals(result)) {
+						processDay = false;
+						
+						if ("NOTC".equals(result)) {
+							// TODO : Add error warning 9929
+						} else {
+							// TODO : Add error warning 9936
+						}
+					}
+				} else if (!((cdRule.getMustWorkAfter() == 1 || cdRule.getMustWorkAfter() == 2) 							
+						&& ("WORK".equalsIgnoreCase(tch.getTimecardDayList().get(dayIndex + 1).getWorkStatus()) 
+								|| "HOA".equalsIgnoreCase(tch.getTimecardDayList().get(dayIndex + 1).getWorkStatus()) 
+								|| ("IDLE".equalsIgnoreCase(tch.getTimecardDayList().get(dayIndex + 1).getWorkStatus()) && htgDetails.getIsOneIdleDayBreakWeek() == 1))
+						&& ("WORK".equalsIgnoreCase(tch.getTimecardDayList().get(dayIndex + 2).getWorkStatus()) 
+								|| "HOA".equalsIgnoreCase(tch.getTimecardDayList().get(dayIndex + 2).getWorkStatus()) 
+								|| ("IDLE".equalsIgnoreCase(tch.getTimecardDayList().get(dayIndex + 2).getWorkStatus()) && htgDetails.getIsOneIdleDayBreakWeek() == 1)))) {
+					//This HNW does not qualify to be paid
+					processDay = false;
+					// TODO : Add error warning 9968
+				}
+			}
+			
+			if (processDay 
+					&& !"HOLNOPAY".equalsIgnoreCase(tcd.getWorkStatus())
+					&& ("HOL".equalsIgnoreCase(tcd.getWorkStatus()) || htgDetails.getIsOnCallIndicator() == 1 || ("W".equals(tch.getRateUnit()) && tch.getGuaranteeDays() >= tcd.getGridConsecutiveDay())) ) {
+				
+				if (cdRule.getConsecutiveDayPayBandId() == null || cdRule.getConsecutiveDayPayBandId() < 0) {
+					// No Pay Bands specified
+					
+					
+				} else {
+					
+				}
+			}
+			
+		}
+		
+		
+	}
+	
+	private int calculatedCd(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgCdRule cdRule, int dayIndex) {
+		
+		return 0;
+	}
+	
+	private String workedBeforeAfterOK(CrewTimecardDayDto tch, boolean isBefore, int dayIndex) {
+		
+		return null;
+	}
 
 	// Based on rule set up, check meal penalties
 	private void applyMealPenaltyRule(HtgMpRule mpRule, List<HtgDayPunchData> dayPunchDataList, CrewTimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails) {
