@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							,{
 						xtype : 'displayfield',
 						style : 'font-weight : bold;',
-						width : 200,
+						width : 400,
 						style : 'font-weight : bold;',
 						//text : 'Project: TEST  Batch: 199626',
 						reference : 'projectInfoLbl'
