@@ -58,6 +58,7 @@ public class TimecardDeductionDto implements Serializable {
 	private String description;
 	private String batchType;
 	private Integer isBillableDeduction;
+	
 
     public Long getTimecardDeductionId() {
 	return timecardDeductionId;

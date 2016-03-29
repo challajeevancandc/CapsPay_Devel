@@ -99,6 +99,7 @@ public class HourTimecardGrossDto implements Serializable {
 	private String revMaskCorp;
 	private Integer sortOrder;
 	private Integer projectEmployeeId;
+	private String locationCode;
 	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -826,6 +827,14 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
+	}
+
+	public String getLocationCode() {
+		return locationCode;
+	}
+
+	public void setLocationCode(String locationCode) {
+		this.locationCode = locationCode;
 	}
 	
 }

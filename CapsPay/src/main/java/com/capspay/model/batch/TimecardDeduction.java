@@ -37,8 +37,8 @@ public class TimecardDeduction implements Serializable {
 	@Column(name = "Union_Contract_Deduction_Id")
 	private Integer contractUnionDeductionId;
 	
-	/*@Column(name = "Batch_Deduction_Id")
-	private Integer batchDeductionId;*/
+	@Column(name = "Batch_Deduction_Id")
+	private Integer batchDeductionId;
 	
 	@Column(name = "Eor_Employee_Garnishment_Id")
 	private Integer eorEmployeeGarnishmentId;
@@ -170,13 +170,13 @@ public class TimecardDeduction implements Serializable {
 		this.contractUnionDeductionId = contractUnionDeductionId;
 	}
 
-	/*public Integer getBatchDeductionId() {
+	public Integer getBatchDeductionId() {
 		return batchDeductionId;
 	}
 
 	public void setBatchDeductionId(Integer batchDeductionId) {
 		this.batchDeductionId = batchDeductionId;
-	}*/
+	}
 
 	public Integer getEorEmployeeGarnishmentId() {
 		return eorEmployeeGarnishmentId;

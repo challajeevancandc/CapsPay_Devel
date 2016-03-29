@@ -211,7 +211,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                                      		me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
                                      		me.setTotals(me.lookupReference('hourcardGrid').getStore());
 	                                       }
-	                                       me.loadDetail(hourcardDetail);      	
+	                                       me.loadDetail(hourcardDetail); 
+	                                       me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId); 
 	                                    }
 	                               }
 			               });
@@ -726,6 +727,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								 hourcardGross.set('workLocation' , me.lookupReference('workLocationCombo').getSelectedRecord().get('locationCode'));
 								 hourcardGross.set('workState' , me.lookupReference('workLocationCombo').getSelectedRecord().get('locationState'));
 								 hourcardGross.set('projectLocationId' , me.lookupReference('workLocationCombo').getSelectedRecord().get('projectLocationId'));
+								 hourcardGross.set('locationCode' , me.lookupReference('workLocationCombo').getSelectedRecord().get('locationCode'));
 							 }
 							 if(me.lookupReference('contractCombo').getSelectedRecord() != null) {
 								 hourcardGross.set('contractName' , me.lookupReference('contractCombo').getSelectedRecord().get('contractName'));
@@ -1142,7 +1144,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.hourcardHeaderDetail.set('ssn', me.lookupReference('ssnField').getValue());
 						me.hourcardHeaderDetail.set('updateUser', Helper.getLoginUserId());
 						me.hourcardHeaderDetail.set('totalGross', me.lookupReference('totalGrossAmount').getValue());
-						me.hourcardHeaderDetail.set('eorEmployeeId', me.eorEmployeeId);
+						me.hourcardHeaderDetail.set('eorEmployeeId', me.lookupReference('eorEmployeeIdField').getValue());
 						var hourcardGrossList = [];
 						var count = me.modifiedRecords.length;//me.lookupReference('hourcardGrid').getStore().getCount();
 						for(var i = 0 ; i < count; i++) {
@@ -1660,6 +1662,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.hourcardHeaderDetail.set('employeeTypeName', selectedRecord.get('employeeType'));
 						me.hourcardHeaderDetail.set('corporationName', selectedRecord.get('corporationName'));
 						me.eorEmployeeId = selectedRecord.get('eorEmployeeId');
+						me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
 						me.loadEmployeeSearchData(me.hourcardHeaderDetail);
 					},
 					
