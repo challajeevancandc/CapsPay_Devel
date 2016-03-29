@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 
@@ -27,6 +28,9 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	HtgDeductionService htgDeductionService;
+	
+	@Autowired
+	FringeService fringeService;
 
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
@@ -48,6 +52,13 @@ public class HourTimecardController extends ErrorHandlingController {
 		try {
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			
+			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+				fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
+			} else {
+				fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
+			}
+
 			return hourTimecardDto;
 		} catch (Exception e) {
 			throw e;
@@ -56,10 +67,10 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/hourTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	TimecardHeaderDto recalculateFringes(Integer batchId, Integer timecardHeaderId, String userId , boolean calculateAccruals) throws Exception {
+	Boolean recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		logger.info("HourTimecardController -> recalculateFringes");
 		try {
-			return null;//this.hourTimecardService.recalculateFringes(batchId, timecardHeaderId, lastName, firstName, ssn, startOfWeek, type);
+			return fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals);
 		} catch (Exception e) {
 			throw e;
 		}
