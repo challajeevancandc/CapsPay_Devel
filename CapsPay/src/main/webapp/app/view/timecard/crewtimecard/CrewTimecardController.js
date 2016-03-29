@@ -4583,7 +4583,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										}
 									} else {
 										
-										if(record.get('isHoliday') == false) {
+										if(record.get('isHoliday')) {
 											var workStatusList = me.getStore('workStatusComboList');
 											var workStatusRecord = workStatusList.findRecord('workStatus', 'HOL');
 											if(workStatusRecord != null) {
@@ -4640,7 +4640,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 													errorList.push("Distant Rate required, update Project Employee and refresh  "+ dayOfWeek + " " + gridDate);
 													isTimecardDayValid = false;
 												}
-												if(me.lookupReference('rateUnitCombo').getRawValue() == "Day" && me.getFloatValue(me.lookupReference('guaranteeHoursField').getValue()) == 0 && me.getFloatValue(me.lookupReference('distantGuaranteeHoursField').getValue()) == 0 ) {
+												if(me.lookupReference('rateUnitCombo').getRawValue() == "Day" && me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) == 0 && me.getFloatValue(me.lookupReference('distantGuaranteeHoursField').getValue()) == 0 ) {
 													errorList.push("Distant Hours required, update Project Employee and refresh  "+ dayOfWeek + " " + gridDate);
 													isTimecardDayValid = false;
 												}
@@ -4649,7 +4649,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 													errorList.push("Studio Rate required, update Project Employee and refresh  "+ dayOfWeek + " " + gridDate);
 													isTimecardDayValid = false;
 												}
-												if(me.lookupReference('rateUnitCombo').getRawValue() == "Day" && me.getFloatValue(me.lookupReference('guaranteeHoursField').getValue()) == 0) {
+												if(me.lookupReference('rateUnitCombo').getRawValue() == "Day" && me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) == 0) {
 													errorList.push("Studio Hours required, update Project Employee and refresh  "+ dayOfWeek + " " + gridDate);
 													isTimecardDayValid = false;
 												}
@@ -4974,7 +4974,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 										record.set("timeIn", '08.00');
 										record.set("timeOut", '16.00');
 									} else {
-										if(me.getFloatValue(me.lookupReference('guaranteeHoursField').getValue()) > 0) {
+										if(me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) > 0) {
 											
 										} else {
 											isTimecardDayValid = false;
@@ -5018,7 +5018,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											isTimecardDayValid = false;
 											errorList.push("Half day permitted on travel, Idle and Cancelled days only - "+ dayOfWeek + " " + gridDate);
 										}
-										if(me.getFloatValue(me.lookupReference('guaranteeHoursField').getValue()) == 0 || me.getFloatValue(me.lookupReference('guaranteeHoursField').getValue()) > 24) {
+										if(me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) == 0 || me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) > 24) {
 											isTimecardDayValid = false;
 											errorList.push("Guaranteed Hours of 24 or less must be specified for a Half Day Work "+ dayOfWeek + " " + gridDate);
 										}
@@ -5027,7 +5027,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											isTimecardDayValid = false;
 											errorList.push("You can only have a Work or Travel or Cancel Status when a Half Day is specified "+ dayOfWeek + " " + gridDate);
 										}
-										if(workStatus.toUpperCase() != "WORK" && (me.getFloatValue(me.lookupReference('guaranteeHoursField').getValue()) == 0 || me.getFloatValue(me.lookupReference('guaranteeHoursField').getValue()) > 24)) {
+										if(workStatus.toUpperCase() != "WORK" && (me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) == 0 || me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) > 24)) {
 											isTimecardDayValid = false;
 											errorList.push("Guaranteed Hours of 24 or less must be specified for a Half Day Work "+ dayOfWeek + " " + gridDate);
 										}
@@ -5341,7 +5341,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								if(workStatus.toUpperCase() == "HOL" || workStatus.toUpperCase() == "HOLNOPAY" || workStatus.toUpperCase() == "HOLPAY") {
 									if(record.get('isHoliday') == 0 || record.get('isHoliday') == false) {
 										isTimecardDayValid = false;
-										errorList.push("You can only use Work Status " + record.get('workStatusDescription').toUpperCase()+ + "  on Holidays " + dayOfWeek + " " + gridDate);
+										errorList.push("You can only use Work Status " + record.get('workStatusDescription').toUpperCase()+ "  on Holidays " + dayOfWeek + " " + gridDate);
 									}
 									
 									if (me.getFloatValue(record.get('travelToLeave')) != 0
