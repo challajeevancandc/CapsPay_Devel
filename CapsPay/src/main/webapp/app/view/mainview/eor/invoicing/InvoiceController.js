@@ -243,6 +243,26 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		// write recal fees code here 
 	},
 	onAdjustTaxesBtnClick : function(btn){
+		var me = this;
+		// write Adjust tax code here 
+		
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		var eorTaxesTab = Ext.ComponentQuery.query('main-eor-invoice-adjusttaxes-eortaxes',tabPanel)[0];
+		if (eorTaxesTab != undefined) {
+			tabPanel.remove(eorTaxesTab);
+		}	
+		var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+		
+		Helper.showScreen("EOR Taxes", "EOR Taxes", '', 'main-eor-invoice-adjusttaxes-eortaxes', me, '');
+		var eorTaxesView = Ext.ComponentQuery.query('main-eor-invoice-adjusttaxes-eortaxes')[0];
+		var eorTaxesViewController = eorTaxesView.getController();
+		eorTaxesViewController.lookupReference('eorTaxesInvoiceGroup').setValue(selectedRecord.invoiceGroupId);
+		
+		var eorTaxesStore = eorTaxesViewController.getStore('eorTaxEmployeeComboList');
+		eorTaxesStore.getProxy().setExtraParams ({
+			'invoiceGroupId' : selectedRecord.invoiceGroupId
+		});
+		eorTaxesStore.load();
 		
 	},
 	

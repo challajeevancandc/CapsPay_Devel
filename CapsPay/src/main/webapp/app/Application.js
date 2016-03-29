@@ -240,6 +240,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard',
               'CapsPay.view.timecard.crewtimecard.CrewTimecard',
               'CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard',
+              'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes',
+              'CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard',
               'CapsPay.view.mainview.eor.invoicing.AdjustBilling'
 	],
 	
