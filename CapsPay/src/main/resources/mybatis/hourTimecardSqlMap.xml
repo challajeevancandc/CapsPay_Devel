@@ -526,10 +526,10 @@
 			        tcg.work_start_date AS workStartDate,
 			        tcg.work_end_date AS workEndDate
 			FROM    CapsPay.tc_timecard_day tcd
-			INNER JOIN CapsPay.tc_timecard_gross tcg on tcd.timecard_day_id=tcg.timecard_day_id and tcg.is_deleted=0
+			INNER JOIN CapsPay.tc_timecard_gross tcg on tcd.timecard_day_id = tcg.timecard_day_id and tcg.is_deleted=0
 			WHERE   tcd.timecard_header_id = #{timecardHeaderId}
 			        AND tcd.is_deleted = 0
-			        AND ( tcg.Work_Start_Date = #{workStartDate}
+			        AND ( tcd.g_date = #{workStartDate}
 			              <!-- OR tcd.contract_id = #{contractId}
 			              OR tcd.occupation_id = #{occupationId}
 			              OR tcd.project_location_id = #{projectLocationId}
