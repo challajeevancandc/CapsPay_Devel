@@ -124,8 +124,8 @@ public class EorEmployeeGarnishment implements Serializable {
 	@Column(name = "Credit_Amt")
 	private BigDecimal creditAmount;
 	
-	@Column(name = "Credit_Garnishment_Type")
-	private String creditGarnishmentType;
+	@Column(name = "Credit_Garnishment_Type_Id")
+	private Integer creditGarnishmentTypeId;
 	
 	@Column(name = "Is_Active")
 	private Integer isActive;
@@ -425,12 +425,12 @@ public class EorEmployeeGarnishment implements Serializable {
 		this.creditAmount = creditAmount;
 	}
 
-	public String getCreditGarnishmentType() {
-		return creditGarnishmentType;
+	public Integer getCreditGarnishmentTypeId() {
+	    return creditGarnishmentTypeId;
 	}
 
-	public void setCreditGarnishmentType(String creditGarnishmentType) {
-		this.creditGarnishmentType = creditGarnishmentType;
+	public void setCreditGarnishmentTypeId(Integer creditGarnishmentTypeId) {
+	    this.creditGarnishmentTypeId = creditGarnishmentTypeId;
 	}
 
 	public Integer getIsActive() {

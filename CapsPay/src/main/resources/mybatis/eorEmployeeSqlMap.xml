@@ -359,7 +359,7 @@
 		          t1.max_order_pct AS maxOrderPercent,
 		          COALESCE(t1.min_wage_multiplier, 0) AS minimumWageMultiplier,
 		          t1.credit_amt AS creditAmount,
-		          t1.credit_garnishment_type AS creditGarnishmentType,
+		          t1.credit_garnishment_type_id AS creditGarnishmentTypeId,
 		          t1.is_active AS isActive,
 		          t1.is_deleted AS deleted,
 		          t1.update_count AS updateCount,

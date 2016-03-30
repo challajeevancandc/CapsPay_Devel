@@ -83,7 +83,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				text : 'Outstanding Credit',
 				dataIndex : 'outstandingCredit',
 				// flex : 1,
-				minWidth : 140
+				minWidth : 140,
+				renderer : function(value) {
+					return '$'+value;
+				}
 			} ],
 			bind : {
 				store : '{eorEmployeeGarnishmentListTab}'
@@ -130,7 +133,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				reference : 'garnishmentTypeCombo',
 				name : 'garnishmentTypeId',
 				listeners : {
-					select : 'onGarnishTypeComboSelect'
+					change : 'onGarnishTypeComboSelect'
 				}
 			}, {
 				xtype : 'tbspacer',
@@ -492,7 +495,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						// margin : '5 0 0 0',
 						maxWidth : 200,
 						decimalPrecision : 0,
-						minValue : 0,
+						minValue : 1,
 						maxValue : 100,
 						name : 'priority'
 					}, {
@@ -779,12 +782,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						name : 'updateCount',
 						anchor : '70%'
 					}, {
-						xtype : 'numberfield',
+						xtype : 'customnumberfield',
 						fieldLabel : 'Priority',
 						hideTrigger : true,
 						// margin : '5 0 0 0',
 						maxWidth : 200,
-						value : '0',
+						decimalPrecision : 0,
 						minValue : 1,
 						maxValue : 100,
 						name : 'priority'
@@ -917,7 +920,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						name : 'expiryDate'
 					}, {
 						xtype : 'customnumberfield',
-						fieldLabel : 'Final Amount',
+						fieldLabel : 'Period Exempt Amount',
 						margin : '5 0 0 10',
 						maxWidth : 250,
 						name : 'finalAmount'
@@ -990,13 +993,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						name : 'updateCount',
 						anchor : '70%'
 					},{
-						xtype : 'numberfield',
+						xtype : 'customnumberfield',
 						fieldLabel : 'Priority',
 						hideTrigger : true,
 						// margin : '5 0 0 0',
 						maxWidth : 200,
-						value : '0',
-						minValue : 0,
+						decimalPrecision : 0,
+						minValue : 1,
 						maxValue : 100,
 						name : 'priority'
 					}, {
@@ -1125,8 +1128,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						selectOnFocus : true,
 						fieldLabel : 'State',
 						valueField : 'state',
-						displayField : 'value',
-						queryMode : 'name',
+						displayField : 'name',
+						queryMode : 'local',
 						forceSelection : true,
 						allowBlank : false,
 						maxWidth : 220,
@@ -1258,13 +1261,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						name : 'updateCount',
 						anchor : '70%'
 					},{
-						xtype : 'numberfield',
+						xtype : 'customnumberfield',
 						fieldLabel : 'Priority',
 						hideTrigger : true,
 						// margin : '5 0 0 0',
 						maxWidth : 200,
-						value : '0',
-						minValue : 0,
+						decimalPrecision : 0,
+						minValue : 1,
 						maxValue : 100,
 						name : 'priority'
 					}, {
@@ -1607,17 +1610,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Garnishment Type',
-						valueField : 'garnishType',
-						displayField : 'garnishTypeDesc',
+						valueField : 'garnishmentTypeId',
+						displayField : 'garnishmentType',
 						queryMode : 'local',
 						forceSelection : true,
 						allowBlank : false,
 						maxWidth : 300,
 						margin : '5 0 0 10',
 						bind : {
-							store : '{granishmentTypeList}'
+							store : '{creditGarnishmentTypeComboList}'
 						},
-						name : 'garnishmentTypeId'
+						name : 'creditGarnishmentTypeId'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Blank',
@@ -1688,13 +1691,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						name : 'updateCount',
 						anchor : '70%'
 					},{
-						xtype : 'numberfield',
+						xtype : 'customnumberfield',
 						fieldLabel : 'Priority',
 						hideTrigger : true,
 						// margin : '5 0 0 0',
 						maxWidth : 200,
-						value : '0',
-						minValue : 0,
+						decimalPrecision : 0,
+						minValue : 1,
 						maxValue : 100,
 						name : 'priority'
 					}, {

@@ -43,6 +43,7 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 	private Integer isMinimumWageX30;//
 	private Integer minimumWageMultiplier;
 	private BigDecimal creditAmount;
+	private Integer creditGarnishmentTypeId;
 	private String creditGarnishmentType;
 	private Integer isActive;
 	private Integer deleted;
@@ -340,6 +341,14 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 
 	public void setCreditAmount(BigDecimal creditAmount) {
 		this.creditAmount = creditAmount;
+	}
+
+	public Integer getCreditGarnishmentTypeId() {
+	    return creditGarnishmentTypeId;
+	}
+
+	public void setCreditGarnishmentTypeId(Integer creditGarnishmentTypeId) {
+	    this.creditGarnishmentTypeId = creditGarnishmentTypeId;
 	}
 
 	public String getCreditGarnishmentType() {
