@@ -35,13 +35,14 @@ AS
                                                                   AND tc_ded.is_deleted = 0
           LEFT OUTER JOIN CapsPay.eo_eor_employee_deduction eor_ded ON eor_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
           LEFT OUTER JOIN CapsPay.hg_union_contract_deduction un_ded ON un_ded.union_contract_deduction_id = tc_ded.union_contract_deduction_id
-          LEFT OUTER JOIN CapsPay.pa_batch_deduction pb_ded ON pb.Batch_Id = pb_ded.Batch_Id
+          LEFT OUTER JOIN CapsPay.pa_batch_deduction pb_ded ON tc_ded.batch_deduction_id = pb_ded.batch_deduction_id
 
 
 
           WHERE           (tc_ded.update_count = 0 
                            AND (tc_ded.eor_employee_deduction_id IS NOT NULL
-                                 OR tc_ded.union_contract_deduction_id IS NOT NULL))
+                                 OR tc_ded.union_contract_deduction_id IS NOT NULL
+						   OR tc_ded.Batch_Deduction_Id IS NOT NULL))
                            OR (eor_ded.eor_employee_deduction_id IS NOT NULL
                                AND (eor_ded.effective_date > ig.pay_date
                                      OR eor_ded.is_active = 0
