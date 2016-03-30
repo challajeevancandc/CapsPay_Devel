@@ -801,6 +801,36 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								   } 
 								  }
 								 */
+							 } else {
+								 if (me.lookupReference('hourcardGrid').getSelectionModel().getSelection() != null && me.lookupReference('hourcardGrid').getSelectionModel().getSelection() != undefined) {
+									 var selectedGridRecord = me.lookupReference('hourcardGrid').getSelectionModel().getSelection()[0].getData();
+									 
+									 hourcardGross.set('revMask', selectedGridRecord.revMask);
+									 hourcardGross.set('revMaskCorp', selectedGridRecord.revMaskCorp);
+									 hourcardGross.set('expMask', selectedGridRecord.expMask);
+									 hourcardGross.set('expMaskCorp', selectedGridRecord.expMaskCorp);
+									 hourcardGross.set('isSession', selectedGridRecord.isSession);
+									 hourcardGross.set('isMultiple', selectedGridRecord.isMultiple);
+									 hourcardGross.set('isUsage', selectedGridRecord.isUsage);
+									 hourcardGross.set('isVacation', selectedGridRecord.isVacation);
+									 hourcardGross.set('isHoliday',selectedGridRecord.isHoliday);
+									 hourcardGross.set('isMisc', selectedGridRecord.isMisc);
+									 hourcardGross.set('isTaxable', selectedGridRecord.isTaxable);
+									 hourcardGross.set('isCompable', selectedGridRecord.isCompable);
+									 hourcardGross.set('isFringeable',selectedGridRecord.isFringeable);
+									 hourcardGross.set('isCommissionable', selectedGridRecord.isCommissionable);
+									 hourcardGross.set('isFeesable', selectedGridRecord.isFeesable);
+									 hourcardGross.set('isSupplementalPay', selectedGridRecord.isSupplementalPay);
+									 hourcardGross.set('isExpense', selectedGridRecord.isExpense);
+									 hourcardGross.set('sortOrder', selectedGridRecord.sortOrder);
+									 
+									 if (selectedGridRecord.isExpense == 1 || selectedGridRecord.isMisc == 1 || selectedGridRecord.isHoliday == 1 || selectedGridRecord.isVacation == 1) {
+											hourcardGross.set('actualWorkHours', '0.00');
+										} else {
+											hourcardGross.set('actualWorkHours', me.lookupReference('payUnitsField').getValue());
+										}
+										hourcardGross.set('sickTimeHours', me.lookupReference('payUnitsField').getValue());
+								 }
 							 }
 							 if (me.lookupReference('payTypeDescription').getValue()) {
 								 	hourcardGross.set('payTypeCode', me.lookupReference('payTypeDescription').getValue());
