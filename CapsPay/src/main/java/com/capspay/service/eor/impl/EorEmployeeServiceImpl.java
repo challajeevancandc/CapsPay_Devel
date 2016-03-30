@@ -233,6 +233,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				//CRUD operation for Client Rehire Eor Employee
 				if (eorEmployeeDataDto.getClientId() != null) {
 					EorEmployeeClientRehire eorEmployeeClientRehire = new EorEmployeeClientRehire();
+					if (eorEmployeeDataDto.getClientHireDate().equals(ApplicationConstants.EMPTY_STRING)) {
+					    eorEmployeeDataDto.setClientHireDate(null);
+					}
 					int eorEmployeeClientRehireId = this.eorEmployeeDao.getEorEmployeeClientRehireExisting(eorEmployeeDataDto.getClientId(), eorEmployeeDataDto.getEorEmployeeId());
 					if (eorEmployeeClientRehireId == 0) {
 						if (eorEmployeeDataDto.getRehireDate() != null || eorEmployeeDataDto.getClientHireDate() != null) {

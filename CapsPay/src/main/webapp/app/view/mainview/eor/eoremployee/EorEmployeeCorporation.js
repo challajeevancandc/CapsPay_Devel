@@ -53,6 +53,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			margin : '5 0 0 5',
 			anchor : '25%',
 			maxWidth : 250,
+			allowBlank : false,
+			maxLength : 9,
+			minLength : 9,
+			reference : 'txtEorCorpFEIN',
 			name : 'fedId'
 		}, {
 			xtype : 'customtextfield',
@@ -60,6 +64,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			margin : '5 0 0 5',
 			anchor : '30%',
 			maxWidth : 300,
+			allowBlank : false,
+			reference : 'txtEorCorpName',
 			name : 'corpName'
 		}, {
 			xtype : 'combo',
@@ -160,7 +166,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 					displayField : 'name',
 					value : Helper.getDefaultCountry(),
 					queryMode : 'local',
-					// forceSelection : true,
+					forceSelection : true,
+					reference : 'cmbEorCorpCountry',
 					anchor : '30%',
 					maxWidth : 300,
 					margin : '0 0 0 10',
@@ -182,6 +189,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			margin : '0 0 0 5',
 			anchor : '23%',
 			maxWidth : 230,
+			reference : 'cmbEorCorpZip',
 			name : 'zip'
 		}, {
 			xtype : 'fieldcontainer',
