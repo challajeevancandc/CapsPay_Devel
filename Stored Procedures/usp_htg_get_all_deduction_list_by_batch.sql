@@ -314,8 +314,8 @@ AS
                                                                   AND tch.timecard_header_id = tc_ded.timecard_header_id
                                                                   AND tc_ded.update_count != 0
                                                                   AND tc_ded.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Pa_Batch_Deduction pb_ded ON pb_ded.batch_id = pb.batch_id
-                                                               AND pb_ded.is_deleted = 0
+          --LEFT OUTER JOIN Capspay.Pa_Batch_Deduction pb_ded ON pb_ded.batch_id = pb.batch_id
+          --                                                     AND pb_ded.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           WHERE           pb.batch_id = @P_Batch_Id
@@ -323,7 +323,7 @@ AS
                           AND un_ded.is_active = 1
                           AND tch.is_deleted = 0
                           AND ISNULL(tcha.is_negative_adjustment,0) = 0
-                          AND pb_ded.batch_deduction_id IS NULL
+                          AND tc_ded.batch_deduction_id IS NULL
           GROUP           BY
             emp.eor_employee_id,
             pb.batch_id,
@@ -341,7 +341,7 @@ AS
                           0 AS contractUnionId,
                           NULL AS eorEmployeeDeductionId,
                           NULL AS contractUnionDeductionId,
-                          pb_ded.batch_deduction_id AS batchDeductionId,
+                          tc_ded.batch_deduction_id AS batchDeductionId,
                           NULL AS timecardDeductionId,
                           0 AS isOneTimeDeduction,
                           pb.batch_id AS batchId,
@@ -388,20 +388,20 @@ AS
           LEFT OUTER JOIN Capspay.Pr_Deduction_Limit ded_limit ON ded_class.symmetry_tax_id = ded_limit.symmetry_tax_id
                                                                   AND ded_limit.[year] = YEAR(@P_Pay_Date)
                                                                   AND ded_limit.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON tch.timecard_header_id = tc_ded.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON pb_ded.Batch_Deduction_Id=tc_ded.Batch_Deduction_Id
+													 AND tch.timecard_header_id = tc_ded.timecard_header_id
                                                                   AND tc_ded.update_count != 0
                                                                   AND tc_ded.is_deleted = 0
           WHERE           pb.batch_id = @P_Batch_Id
                           AND tch.timecard_header_id = @P_Timecard_Header_Id
                           AND tch.is_deleted = 0
                           AND ISNULL(tcha.is_negative_adjustment,0) = 0
-          --AND pb.Batch_Deduction_Id IS NULL
-          -- GROUP BY proj_emp.ideor_employee, tch.idTimecard_header, onCon.idUnionContract, pb_ded.idbatch_deduction
+          AND tc_ded.Batch_Deduction_Id IS NULL
           GROUP           BY
             emp.eor_employee_id,
             tch.timecard_header_id,
             pb.batch_id,
-            pb_ded.batch_deduction_id
+            tc_ded.batch_deduction_id
 
           IF OBJECT_ID('tempdb..#zz_final_onetime_deductions') IS NOT NULL
             DROP TABLE #zz_final_onetime_deductions
@@ -460,7 +460,7 @@ AS
                                                                        AND emp_ded.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract_Deduction un_ded ON tc_ded.union_contract_deduction_id = un_ded.union_contract_deduction_id
                                                                         AND un_ded.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Pa_Batch_Deduction pb_ded ON pb.batch_id = pb_ded.batch_id
+          LEFT OUTER JOIN Capspay.Pa_Batch_Deduction pb_ded ON pb_ded.Batch_Deduction_Id = tc_ded.Batch_Deduction_Id
                                                                AND pb_ded.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
           WHERE           pb.batch_id = @P_Batch_Id
@@ -470,7 +470,7 @@ AS
                           AND ((tc_ded.is_one_time_deduction = 1
                                 AND emp_ded.eor_employee_deduction_id IS NULL
                                 AND un_ded.union_contract_deduction_id IS NULL
-                                AND pb_ded.batch_deduction_id IS NULL)
+                                AND tc_ded.batch_deduction_id IS NULL)
                                 OR ((tc_ded.update_count > 0)
                                     AND ((emp_ded.eor_employee_deduction_id IS NOT NULL
                                           AND emp_ded.is_deleted = 0
@@ -478,7 +478,7 @@ AS
                                           OR (un_ded.union_contract_deduction_id IS NOT NULL
                                               AND un_ded.is_deleted = 0
                                               AND un_ded.is_active = 1)
-                                          OR (pb_ded.batch_deduction_id IS NOT NULL
+                                          OR (tc_ded.batch_deduction_id IS NOT NULL
                                               AND pb_ded.is_deleted = 0))))
           GROUP           BY
             emp.eor_employee_id,

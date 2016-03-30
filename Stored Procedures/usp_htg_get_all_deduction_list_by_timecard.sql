@@ -54,7 +54,7 @@ AS
                           ded_type.short_description AS description,
                           tc_ded.eor_employee_deduction_id AS eorEmployeeDeductionId,
                           tc_ded.union_contract_deduction_id AS contractUnionDeductionId,
-                          pb_ded.batch_deduction_id AS batchDeductionId,
+                          tc_ded.batch_deduction_id AS batchDeductionId,
                           tc_ded.deduction_date AS deductionDate,
                           tc_ded.is_one_time_deduction AS isOneTimeDeduction,
                           CASE
@@ -108,7 +108,7 @@ AS
                                                                         AND un_ded.is_deleted = 0
                                                                         AND un_ded.is_active = 1
                                                                         AND tc_ded.is_one_time_deduction = 0
-          LEFT OUTER JOIN CapsPay.pa_batch_deduction pb_ded ON pb_ded.batch_id = pb.batch_id
+          LEFT OUTER JOIN CapsPay.pa_batch_deduction pb_ded ON pb_ded.batch_deduction_id = tc_ded.batch_deduction_id
                                                                AND pb_ded.is_deleted = 0
                                                                AND tc_ded.is_one_time_deduction = 0
 		LEFT OUTER JOIN CapsPay.Sys_Security_User sysUser ON tc_ded.Updated_By = sysUser.Security_User_Id
