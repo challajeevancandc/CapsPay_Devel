@@ -160,6 +160,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	
 	getEorEmployeeList : function(params) {
 		var me = this;
+		if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
+			me.lookupReference('eorEmployeeDataForm').reset();
+			me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
+		}
 		var eorEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
 		var eorEmployeeSearchViewController = eorEmployeeSearchWindow.getController();
 		Helper.showProgressWin('Loading...','Please wait...');
@@ -1039,14 +1043,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				xtype : 'button',
 				iconCls : 'delete-icon',
 				tooltip : 'Clear State',
+				value : i,
 				margin : '0 0 0 3',
 				listeners : {
-					click : 'onClearBtnClick'
+					click : 'onCorpStateClearBtnClick'
 				}
 			}]
 		});
 		return genericCorpState;
 	},
+	
+	onCorpStateClearBtnClick : function(btn) {
+		var me = this;
+		var i = btn.value;
+		me.lookupReference('eorEmployeeCorporationStateForm'+i).reset();
+	},
+	
 	// to display Corp tab when employee type is CORP
 	onEmployeeTypeComboSelect : function(cmb, record, eOpts) {
 		var me = this;
@@ -2040,6 +2052,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
 			}
+			me.lookupReference('garnishmentTypeCombo').reset();
 			me.lookupReference('deleteEorEmployeeGarnishment').setDisabled(true);
 		}
 	},
@@ -2120,7 +2133,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	isIRSLEVYValid : function() {
 		var me = this;
 		if (!me.lookupReference('rfIRSActive').getValue()) {
-			if (!me.lookupReference('irsInActiveReason').getValue() == '') {
+			if (me.lookupReference('irsInActiveReason').getValue() == '') {
 				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
 				me.lookupReference('irsInActiveReason').focus();
 				return false;
@@ -2139,7 +2152,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	isChildSupportValid : function() {
 		var me = this;
 		if (!me.lookupReference('rfChildSupportActive').getValue()) {
-			if (!me.lookupReference('childSupportInActiveReason').getValue() == '') {
+			if (me.lookupReference('childSupportInActiveReason').getValue() == '') {
 				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
 				me.lookupReference('childSupportInActiveReason').focus();
 				return false;
@@ -2156,7 +2169,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	isSpousalSupportValid : function() {
 		var me = this;
 		if (!me.lookupReference('rfSpousalSupportActive').getValue()) {
-			if (!me.lookupReference('spousalSupportInActiveReason').getValue() == '') {
+			if (me.lookupReference('spousalSupportInActiveReason').getValue() == '') {
 				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
 				me.lookupReference('spousalSupportInActiveReason').focus();
 				return false;
@@ -2173,7 +2186,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	isBankruptcyValid : function() {
 		var me = this;
 		if (!me.lookupReference('rfBankruptcyActive').getValue()) {
-			if (!me.lookupReference('bankruptcyInActiveReason').getValue() == '') {
+			if (me.lookupReference('bankruptcyInActiveReason').getValue() == '') {
 				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
 				me.lookupReference('bankruptcyInActiveReason').focus();
 				return false;
@@ -2190,7 +2203,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	isOtherValid : function() {
 		var me = this;
 		if (!me.lookupReference('rfOtherActive').getValue()) {
-			if (!me.lookupReference('otherInActiveReason').getValue() == '') {
+			if (me.lookupReference('otherInActiveReason').getValue() == '') {
 				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
 				me.lookupReference('otherInActiveReason').focus();
 				return false;
@@ -2202,7 +2215,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	isStateValid : function() {
 		var me = this;
 		if (!me.lookupReference('rfStateActive').getValue()) {
-			if (!me.lookupReference('stateInActiveReason').getValue() == '') {
+			if (me.lookupReference('stateInActiveReason').getValue() == '') {
 				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
 				me.lookupReference('stateInActiveReason').focus();
 				return false;
@@ -2401,6 +2414,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
+					result[0].updateDatetime = Ext.util.Format.date(new Date(result[0].updateDatetime), Helper.getDefaultDateTimeFormat());
 					var eorEmployeeCorpRecord = Ext.create('CapsPay.model.eor.EorEmployeeCorporation',{});
 					Ext.apply(eorEmployeeCorpRecord.data, result[0]);
 					me.lookupReference('eorEmployeeCorporationForm').loadRecord(eorEmployeeCorpRecord);

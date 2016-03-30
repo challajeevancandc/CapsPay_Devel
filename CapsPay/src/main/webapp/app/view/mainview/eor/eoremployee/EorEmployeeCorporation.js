@@ -181,7 +181,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				} ]
 			} ]
 		}, {
-			xtype : 'numberfield',
+			xtype : 'customtextfield',
 			fieldLabel : 'Zip',
 			hideTrigger : true,
 			keyNavEnabled : false,

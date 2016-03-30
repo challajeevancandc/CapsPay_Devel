@@ -645,6 +645,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				}
 			}
 		},
+		creditGarnishmentTypeComboList : {
+			model : 'CapsPay.model.eor.GarnishmentType',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getGarnishmentTypeCombo',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		eorEmployeeGarnishmentNoteList : {
 			model : 'CapsPay.model.common.Notes',
 			autoLoad : false,
@@ -749,7 +762,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			fields : [ 'accType', 'accTypeDesc' ],
 			data : [ {
 				"accType" : "C",
-				"accTypeDesc" : "CHECKIND"
+				"accTypeDesc" : "CHECKING"
 			}, {
 				"accType" : "S",
 				"accTypeDesc" : "SAVINGS"

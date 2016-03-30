@@ -77,6 +77,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 			xtype : 'fieldset',
 			maxWidth : 700,
 			title : 'State W4 Parameters',
+			cls : 'garnishmentTab',
 			anchor : '100%',
 			autoHeight : true,
 			autoDestroy : true ,

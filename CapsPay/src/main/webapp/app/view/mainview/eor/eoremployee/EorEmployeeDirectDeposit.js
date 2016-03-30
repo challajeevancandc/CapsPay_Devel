@@ -138,7 +138,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				xtype : 'customtextfield',
 				fieldLabel : 'Order of Payment',
 				labelWidth : 120,
-				maxWidth : 290,
+				minWidth : 290,
 				minValue : 1,
 				maxValue : 10,
 				value : 1,
@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				xtype : 'customtextfield',
 				fieldLabel : 'Bank Name',
 				labelWidth : 120,
-				maxWidth : 290,
+				minWidth : 290,
 				maxLength : 45,
 				allowBlank : false,
 				reference : 'bankNameDD',
@@ -157,14 +157,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				xtype : 'customtextfield',
 				fieldLabel : 'Bank Route',
 				labelWidth : 120,
-				maxWidth : 290,
+				minWidth : 290,
 				maxLength : 9,
 				allowBlank : false,
 				reference : 'bankRouteDD',
 				name : 'bankRoute'
 			}, {
-				xtype : 'fieldcontainer',
-				anchor : '100%',
+				xtype : 'container',
+//				anchor : '100%',
 				layout : {
 					type : 'hbox',
 					pack : 'start'
@@ -183,15 +183,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					items : [ {
 						xtype : 'customtextfield',
 						fieldLabel : 'Bank Account',
-						anchor : '40%',
-						maxWidth : 300,
+//						anchor : '40%',
+						minWidth : 295,
 						maxLength : 20,
 						allowBlank : false,
 						name : 'bankAccount'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Limit Amount',
-						anchor : '40%',
+//						anchor : '40%',
 						maxWidth : 300,
 						reference : 'limitAmount',
 						name : 'limitAmount'
@@ -235,10 +235,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					anchor : '100%',
 					layout : {
 						type : 'vbox',
+						align : 'stretch',
 						pack : 'start'
 					},
 					defaults : {
-						labelWidth : 150,
 						labelSeparator : ''
 					},
 					items : [ {
@@ -246,13 +246,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 						fieldLabel : 'Paperless Check Stub',
 						inputValue : 1,
 						uncheckedValue : 0,
+						labelWidth : 130,
 						margin : '0 0 0 10',
+						minWidth : 300,
 						name : 'isPaperlessCheckStub'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Prenote Status Date',
-						anchor : '30%',
-						maxWidth : 300,
+//						anchor : '30%',
+						labelWidth : 130,
+						minWidth : 300,
 						margin : '5 0 0 10',
 						name : 'preNoteStatusDate'
 					} ]

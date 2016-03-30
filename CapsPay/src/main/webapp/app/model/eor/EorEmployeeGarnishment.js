@@ -116,6 +116,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeGarnishment', {
 		name : 'creditAmount',
 		type : 'float'
 	}, {
+		name : 'creditGarnishmentTypeId',
+		type : 'int'
+	}, {
 		name : 'creditGarnishmentType',
 		type : 'string'
 	}, {
