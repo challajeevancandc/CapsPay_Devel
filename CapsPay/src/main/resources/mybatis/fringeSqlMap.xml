@@ -5,17 +5,17 @@
 <mapper namespace="fringeSqlMap">
 
     <select id="getTimecardFringeList" parameterType = "java.util.Map" resultType="com.capspay.dto.timecard.FringeDto">
-    SELECT  tcf.tc_fringe_id AS timecardFringeId ,
-            tcf.fringe_effective_date AS fringeEffectiveDate ,
-            tcf.timecard_header_id AS timecardHeaderId ,
-            tcf.timecard_day_id AS timecardDayId ,
-            tcf.fr_fringe_line_id AS fringeLineId ,
+    SELECT  tcf.tc_fringe_id AS timecardFringeId,
+            tcf.fringe_effective_date AS fringeEffectiveDate,
+            tcf.timecard_header_id AS timecardHeaderId,
+            tcf.timecard_day_id AS timecardDayId,
+            tcf.fr_fringe_line_id AS fringeLineId,
             tcf.Multiplier_Code AS multiplierCode,
 		    tcf.Schedule_Occupation_Id AS scheduleOccupationId,
-            fl.is_pay_to_employee AS isPayToEmployee ,
-            fl.is_bill_to_client AS isBillToClient ,
+            fl.is_pay_to_employee AS isPayToEmployee,
+            fl.is_bill_to_client AS isBillToClient,
             <![CDATA[
-            CONCAT(FORMAT(tcd.g_date, 'MM/dd'), ' ', fr.fringe_code) AS fringeDescription ,
+            CONCAT(FORMAT(tcd.g_date, 'MM/dd'), ' ', fr.fringe_code) AS fringeDescription,
             CONCAT(ft.fringe_type,
                    CASE WHEN ft.fringe_sub_type > ''
                         THEN CONCAT(' - ', ft.fringe_sub_type)
@@ -24,24 +24,24 @@
                              WHEN fl.is_bill_to_client = 1 THEN ' (Employer)'
                              ELSE ' (Accrue)'
                         END, tcf.multiplier_code, ' @ ', tcf.Fringe_Quantity,
-                   ' X ', tcf.fringe_rate) AS fringeDescription2 ,
+                   ' X ', tcf.fringe_rate) AS fringeDescription2,
             ]]>  
-            tcf.fringe_rate AS fringeRate ,
-            tcf.calc_by AS calculatedBy ,
-            tcf.fringe_quantity AS fringeQuantity ,
-            tcf.fringe_amount AS fringeAmount ,
-            tcf.Tk1_Val AS tk1Value ,
-            tcf.Tk2_Val AS tk2Value ,
-            tcf.Tk3_Val AS tk3Value ,
-            tcf.Tk4_Val AS tk4Value ,
-            tcf.Tk5_Val AS tk5Value ,
-            tcf.Tk6_Val AS tk6Value ,
-            tcf.Tk7_Val AS tk7Value ,
-            tcf.Tk8_Val AS tk8Value ,
-            tcf.Tk9_Val AS tk9Value ,
-            tcf.Tk10_Val AS tk10Value , 
-            tcf.is_deleted AS deleted ,
-            tcf.update_count AS updateCount ,
+            tcf.fringe_rate AS fringeRate,
+            tcf.calc_by AS calculatedBy,
+            tcf.fringe_quantity AS fringeQuantity,
+            tcf.fringe_amount AS fringeAmount,
+            tcf.Tk1_Val AS tk1Value,
+            tcf.Tk2_Val AS tk2Value,
+            tcf.Tk3_Val AS tk3Value,
+            tcf.Tk4_Val AS tk4Value,
+            tcf.Tk5_Val AS tk5Value,
+            tcf.Tk6_Val AS tk6Value,
+            tcf.Tk7_Val AS tk7Value,
+            tcf.Tk8_Val AS tk8Value,
+            tcf.Tk9_Val AS tk9Value,
+            tcf.Tk10_Val AS tk10Value, 
+            tcf.is_deleted AS deleted,
+            tcf.update_count AS updateCount,
             tcf.updated_by AS updateUser,
             tcf.updated_On AS updateDatetime
     FROM    CapsPay.Tc_Fringe tcf
@@ -59,21 +59,21 @@
             AND ( fl.is_pay_to_employee = 0
                   OR 1 = #{isShowEmployeeFringes}
                 )
-    ORDER BY tcd.g_grid_index ,
-            ft.print_order ,
-            description;
+    ORDER BY tcd.g_grid_index,
+            ft.print_order,
+            fringeDescription;
     </select>
     
      <select id="getTimecardFringeSummedList" parameterType = "java.util.Map" resultType="com.capspay.dto.timecard.FringeDto">
      
-    SELECT  fr.fringe_code AS fringeDescription ,
+    SELECT  fr.fringe_code AS fringeDescription,
     	 <![CDATA[
             CONCAT(ft.fringe_type,
                    IIF(ft.fringe_sub_type > '', CONCAT(' - ',
                                                        MAX(ft.fringe_sub_type)), ''),
                    IIF(fl.is_pay_to_employee = 1, ' (Employee)', IIF(fl.is_bill_to_client = 1, ' (Employer)', ' (Accrue)')),
                    tcf.multiplier_code, ' @ ', SUM(tcf.fringe_quantity), ' X ',
-                   SUM(tcf.fringe_rate)) AS fringeDescription2 ,
+                   SUM(tcf.fringe_rate)) AS fringeDescription2,
          ]]> 
             SUM(tcf.fringe_amount) AS fringeAmount
     FROM    CapsPay.Tc_Fringe tcf WITH ( NOLOCK )
@@ -91,15 +91,15 @@
             AND ( fl.is_pay_to_employee = 0
                   OR 1 = #{isShowEmployeeFringes}
                 )
-    GROUP BY description ,
-            tcf.fr_fringe_line_id ,	
-            fr.fringe_code ,
-            ft.fringe_type ,
-            ft.fringe_sub_type ,
-            fl.is_pay_to_employee ,
-            fl.is_bill_to_client ,
+    GROUP BY description,
+            tcf.fr_fringe_line_id,	
+            fr.fringe_code,
+            ft.fringe_type,
+            ft.fringe_sub_type,
+            fl.is_pay_to_employee,
+            fl.is_bill_to_client,
             tcf.multiplier_code
-    ORDER BY description ,
+    ORDER BY description,
             tcf.fr_fringe_line_id;
   
      </select>
@@ -191,7 +191,7 @@
 	</select>
 	
 	<select id="getTimecardFringeDayTotalsList" parameterType="java.util.Map">
-		SELECT  Tcf.fr_fringe_line_id AS fringeLineId ,
+		SELECT  Tcf.fr_fringe_line_id AS fringeLineId,
 		        SUM(Tcf.fringe_amount) AS fringeAmount
 		FROM    Capspay.Tc_Timecard_Header tch WITH ( NOLOCK )
 		        INNER JOIN Capspay.Tc_Timecard_Day tcd WITH ( NOLOCK ) ON Tch.timecard_header_id = Tcd.timecard_header_id
@@ -214,61 +214,61 @@
 	</select>
 	
 	<select id="fetchTimecardHeaderDataById" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.TimecardHeaderDto">
-		SELECT  tch.timecard_header_id AS timecardHeaderId ,
-		        tch_tk.tk1_val AS tk1Value ,
-		        tch_tk.tk2_val AS tk2Value ,
-		        tch_tk.tk3_val AS tk3Value ,
-		        tch_tk.tk4_val AS tk4Value ,
-		        tch_tk.tk5_val AS tk5Value ,
-		        tch_tk.tk6_val AS tk6Value ,
-		        tch_tk.tk7_val AS tk7Value ,
-		        tch_tk.tk8_val AS tk8Value ,
-		        tch_tk.tk9_val AS tk9Value ,
-		        tch_tk.tk10_val AS tk10Value ,
-		        tch.location_id AS locationId ,
-		        tch.project_location_id AS projectLocationId ,
-		        IIF(tch.is_calc_error = 1, 'Y', 'N') AS calculationError ,
-		        tch.created_by AS createdByUser ,
-		        tch.start_of_week AS startOfWeek ,
-		        tch.contract_id AS contractId ,
-		        cont.[contract_name] AS contractName ,
-		        tch.occupation_id AS occupationId ,
-		        sched_occ.occ_code AS occupationCode ,
-		        sched_occ.[description] AS occupationDescription ,
-		        tch.pay_rate AS payRate ,
-		        tch.rate_units AS rateUnits ,
-		        tch.hourly_pay_rate AS hourlyPayRate ,
-		        tch.is_pay_premium_ot AS isPayPremiumOT ,
-		        tch.ot_premium_based_on AS otPremiumBasedOn ,
-		        tch.hourly_ot_rate AS hourlyOTRate ,
-		        tch.prior_period_work_days AS priorPeriodWorkDays ,
-		        tch.is_override_consec_days AS consecDaysOveride ,
-		        tch.guarantee_hours AS guaranteeHours ,
-		        tch.guarantee_days AS guaranteeDays ,
-		        tch.min_call_hrs AS minCallHrs ,
-		        tch.is_payout_holiday AS isPayoutHoliday ,
-		        tch.is_payout_vacation AS isPayoutVacation ,
-		        tch.is_payout_ot_only AS isPayoutOtOnly ,
-		        tch.is_payout_st_only AS isPayoutStOnly ,
-		        tch.total_gross AS totalGross ,
-		        tch.total_expenses AS totalExpenses ,
-		        tch.total_otherpay AS totalOtherPay ,
-		        tch.estimated_gross AS estimatedGross ,
-		        tch.pay_freq AS payFrequency ,
-		        tch.voucher_number AS voucherNumber ,
-		        tc_type.timecard_Type_Id AS timecardTypeId ,
-		        prev_tc_type.timecard_type AS previousTimecardType ,
-		        un.union_id AS unionId ,
-		        tch.is_new_commercial AS isNewCommercial ,
-		        tch.hire_location_id AS hireLocationId ,
-		        tch.is_allow_partial_work_week AS isAllowPartialWorkWeek ,
-		        tch.pay_sheet_id AS paySheetId ,
-		        tch.is_deductions_calced AS isDeductionCalculated ,
-		        tch.client_prod_job_num_id AS clientProductionJobNumberId ,
-		        tch.is_deleted AS deleted ,
-		        tch.update_count AS updateCount ,
-		        tch.updated_on AS updateDatetime ,
-		        tch.updated_by AS updateUser ,
+		SELECT  tch.timecard_header_id AS timecardHeaderId,
+		        tch_tk.tk1_val AS tk1Value,
+		        tch_tk.tk2_val AS tk2Value,
+		        tch_tk.tk3_val AS tk3Value,
+		        tch_tk.tk4_val AS tk4Value,
+		        tch_tk.tk5_val AS tk5Value,
+		        tch_tk.tk6_val AS tk6Value,
+		        tch_tk.tk7_val AS tk7Value,
+		        tch_tk.tk8_val AS tk8Value,
+		        tch_tk.tk9_val AS tk9Value,
+		        tch_tk.tk10_val AS tk10Value,
+		        tch.location_id AS locationId,
+		        tch.project_location_id AS projectLocationId,
+		        IIF(tch.is_calc_error = 1, 'Y', 'N') AS calculationError,
+		        tch.created_by AS createdByUser,
+		        tch.start_of_week AS startOfWeek,
+		        tch.contract_id AS contractId,
+		        cont.[contract_name] AS contractName,
+		        tch.occupation_id AS occupationId,
+		        sched_occ.occ_code AS occupationCode,
+		        sched_occ.[description] AS occupationDescription,
+		        tch.pay_rate AS payRate,
+		        tch.rate_units AS rateUnits,
+		        tch.hourly_pay_rate AS hourlyPayRate,
+		        tch.is_pay_premium_ot AS isPayPremiumOT,
+		        tch.ot_premium_based_on AS otPremiumBasedOn,
+		        tch.hourly_ot_rate AS hourlyOTRate,
+		        tch.prior_period_work_days AS priorPeriodWorkDays,
+		        tch.is_override_consec_days AS consecDaysOveride,
+		        tch.guarantee_hours AS guaranteeHours,
+		        tch.guarantee_days AS guaranteeDays,
+		        tch.min_call_hrs AS minCallHrs,
+		        tch.is_payout_holiday AS isPayoutHoliday,
+		        tch.is_payout_vacation AS isPayoutVacation,
+		        tch.is_payout_ot_only AS isPayoutOtOnly,
+		        tch.is_payout_st_only AS isPayoutStOnly,
+		        tch.total_gross AS totalGross,
+		        tch.total_expenses AS totalExpenses,
+		        tch.total_otherpay AS totalOtherPay,
+		        tch.estimated_gross AS estimatedGross,
+		        tch.pay_freq AS payFrequency,
+		        tch.voucher_number AS voucherNumber,
+		        tc_type.timecard_Type_Id AS timecardTypeId,
+		        prev_tc_type.timecard_type AS previousTimecardType,
+		        un.union_id AS unionId,
+		        tch.is_new_commercial AS isNewCommercial,
+		        tch.hire_location_id AS hireLocationId,
+		        tch.is_allow_partial_work_week AS isAllowPartialWorkWeek,
+		        tch.pay_sheet_id AS paySheetId,
+		        tch.is_deductions_calced AS isDeductionCalculated,
+		        tch.client_prod_job_num_id AS clientProductionJobNumberId,
+		        tch.is_deleted AS deleted,
+		        tch.update_count AS updateCount,
+		        tch.updated_on AS updateDatetime,
+		        tch.updated_by AS updateUser,
 		        usr.[user_id] AS userId
 		FROM    Capspay.Tc_Timecard_Header tch
 		        LEFT JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = tch.updated_by
@@ -292,15 +292,15 @@
 	
 	<select id="getBatchOneDayPayAssignmentList" parameterType="com.capspay.dto.timecard.OneDayPayAssignmentDto">
 	
-		SELECT  tk1_val AS Tk1value ,
-		        tk2_val AS Tk2value ,
-		        tk3_val AS Tk3value ,
-		        tk4_val AS Tk4value ,
-		        tk5_val AS Tk5value ,
-		        tk6_val AS Tk6value ,
-		        tk7_val AS Tk7value ,
-		        tk8_val AS Tk8value ,
-		        tk9_val AS Tk9value ,
+		SELECT  tk1_val AS Tk1value,
+		        tk2_val AS Tk2value,
+		        tk3_val AS Tk3value,
+		        tk4_val AS Tk4value,
+		        tk5_val AS Tk5value,
+		        tk6_val AS Tk6value,
+		        tk7_val AS Tk7value,
+		        tk8_val AS Tk8value,
+		        tk9_val AS Tk9value,
 		        tk10_val AS Tk10value
 		FROM    Capspay.Pa_Batch_Gross_Costcode_Mapping pb_gross_cstcd_map
 		WHERE   pb_gross_cstcd_map.batch_id = #{batchId}
@@ -361,15 +361,15 @@
 	</select>
 	
 	<select id="getOneDayPayAssignmentList" parameterType="com.capspay.dto.timecard.OneDayPayAssignmentDto">
-		SELECT  tk1_val AS tk1Value ,
-		        tk2_val AS tk2Value ,
-		        tk3_val AS tk3Value ,
-		        tk4_val AS tk4Value ,
-		        tk5_val AS tk5Value ,
-		        tk6_val AS tk6Value ,
-		        tk7_val AS tk7Value ,
-		        tk8_val AS tk8Value ,
-		        tk9_val AS tk9Value ,
+		SELECT  tk1_val AS tk1Value,
+		        tk2_val AS tk2Value,
+		        tk3_val AS tk3Value,
+		        tk4_val AS tk4Value,
+		        tk5_val AS tk5Value,
+		        tk6_val AS tk6Value,
+		        tk7_val AS tk7Value,
+		        tk8_val AS tk8Value,
+		        tk9_val AS tk9Value,
 		        tk10_val AS tk10Value
 		FROM    Capspay.Cl_Client_Costcode_Mapping cl_cstcd_map
 		WHERE   cl_cstcd_map.client_id = #{clientId}
@@ -436,7 +436,7 @@
 		                                 FROM   CapsPay.Vw_Gross_Lines
 		                                 WHERE  Timecard_header_id = #{timecardHeaderId}
 		                                        AND Is_Deleted = 0
-		                               ), 0) ,
+		                               ), 0),
 		        Start_Of_Week = ( SELECT    CASE WHEN #{previousTypecardTypeId} IS NOT NULL
 		                                         THEN #{startOfWeek}
 		                                         ELSE MIN(work_start_date)
@@ -444,19 +444,19 @@
 		                          FROM      CapsPay.Vw_Gross_Lines
 		                          WHERE     Timecard_header_id = #{timecardHeaderId}
 		                                    AND Is_DELETED = 0
-		                        ) ,
+		                        ),
 		        Union_Local_Id = ( SELECT   tcg.Union_Local_Id
 		                           FROM     CapsPay.Vw_Gross_Lines tcg
 		                                    INNER JOIN CapsPay.pr_pay_type pt ON pt.Pay_Type_Id = tcg.Pay_Type_Id
 		                           WHERE    tcg.timecard_header_id = #{timecardHeaderId}
 		                                    AND tcg.is_deleted = 0
-		                           ORDER BY tcg.work_start_date ,
-		                                    pt.pay_type ,
+		                           ORDER BY tcg.work_start_date,
+		                                    pt.pay_type,
 		                                    tcg.scale
 		                                    OFFSET 0 ROWS 
 		                FETCH NEXT 1 ROWS ONLY
-		                         ) ,
-		        total_Expenses = 0 ,
+		                         ),
+		        total_Expenses = 0,
 		        total_OtherPay = 0
 		WHERE   Timecard_header_id = #{timecardHeaderId};
 	</select>
