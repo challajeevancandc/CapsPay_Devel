@@ -475,6 +475,54 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}		
 	},
 	
+	validateFedId : function() {
+		var me = this;
+		var fein = me.lookupReference('txtEorCorpFEIN').getValue();
+		var regExp = /^\d{9}$/;
+		if(!regExp.test(fein)) {
+			return false;
+		} else {
+			return true;
+		}
+	},
+	isCorpValid : function() {
+		var me = this;
+		if (!me.validateFedId()) {
+			Helper.showMessage('Corporation Data Error', "The Federal Registration Id must be nine(9) digits.", null, Ext.MessageBox.INFO);
+			me.lookupReference('txtEorCorpFEIN').focus();
+			return false;
+		}
+		if (me.lookupReference('txtEorCorpName').getValue() == '') {
+			Helper.showMessage('Corporation Data Error', "The Corporation name cannot be blank", null, Ext.MessageBox.INFO);
+			me.lookupReference('txtEorCorpName').focus();
+			return false;
+		}		
+		if ((me.lookupReference('cmbEorCorpCountry').getValue() == 'US')
+				&& (me.lookupReference('cmbEorCorpZip').getValue().toString().trim().length < 5)) {
+			Helper.showMessage('Zip Error', "Zip code should be at least of 5 digits", null, Ext.MessageBox.INFO);
+			me.lookupReference('cmbEorCorpZip').focus();
+			return false;
+		}
+		return true;
+	},
+	
+	isEorCorpTabValid : function() {
+		var me = this;
+		if (!me.validateFedId()) {
+			var tab = me.lookupReference('eorEmployeeTabPanel');
+			if (tab.getActiveTab().getReference() != 'eorEmployeeCorporation') {
+				Helper.showMessage('Corporation Error', "A valid corporation is required to save a new Employee as a Corporation.", null, Ext.MessageBox.INFO);
+				me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeCorporation'),true);
+				return false;
+			}
+		} else {
+			if (me.isCorpValid() && me.lookupReference('eorEmployeeCorporationForm').isValid()) {
+				return true;
+			}
+		}
+		
+	},
+	
 	onSaveBtnClick : function() {
 		var me = this;
 		var permanentAddressIsLatest = false;
@@ -505,23 +553,26 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 
 		var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
-				
+		
+		//Corporation Tab data
 		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
-			var eorEmployeeCorp = this.lookupReference('eorEmployeeCorporationForm').getValues();
-			eorEmployeeCorp.eorId = eorId;
-			eorEmployeeCorp.deleted = 0;
-			
-			var eorEmployeeCorporationStateDtoList = [];
-			
-			for (var i = 0; i < 10; i++) {
-				var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm'+i).getValues();
-				eorEmployeeCorporationStateForm.deleted = 0;
-				if (eorEmployeeCorporationStateForm.state != '' && eorEmployeeCorporationStateForm.state != null) {
-					eorEmployeeCorporationStateDtoList.push(eorEmployeeCorporationStateForm);
-				}				
+			if (me.isEorCorpTabValid()) {
+				var eorEmployeeCorp = me.lookupReference('eorEmployeeCorporationForm').getValues();
+				eorEmployeeCorp.eorId = eorId;
+				eorEmployeeCorp.deleted = 0;
+				
+				var eorEmployeeCorporationStateDtoList = [];
+				
+				for (var i = 0; i < 10; i++) {
+					var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm'+i).getValues();
+					eorEmployeeCorporationStateForm.deleted = 0;
+					if (eorEmployeeCorporationStateForm.state != '' && eorEmployeeCorporationStateForm.state != null) {
+						eorEmployeeCorporationStateDtoList.push(eorEmployeeCorporationStateForm);
+					}				
+				}
+				eorEmployeeCorp.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
+				currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;
 			}
-			eorEmployeeCorp.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
-			currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;
 		}
 		
 		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeeW4FedValid()) {
@@ -543,7 +594,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
 		currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
 		currentForm.updateUser = Helper.getLoginUserId();
-		this.showProgressWindow('Updating, please wait...', 'Updating...');
+		/*this.showProgressWindow('Updating, please wait...', 'Updating...');
 		Ext.Ajax.request({
 			url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
 			timeout: 120000, //120 seconds
@@ -591,7 +642,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
-		});
+		});*/
 	}
 	},
 	
@@ -606,6 +657,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var cbPayToAgent = me.lookupReference('cbPayToAgent');
 		var nfAgentNumber = me.lookupReference('nfAgentNumber');
 		
+		if (!me.isClientRehireValid()) {
+			return false;
+		}
 		var ssn = txtEmployeeSSN.getValue().replace(/-/g, "");
 		var regExp = /^\d{9}$/;
 		if(!regExp.test(ssn)) {
@@ -677,7 +731,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		
 		if((employeeCitizen.getValue() == 'N')
 				  &&(eorEmployeeType.getRawValue() != 'Corporation')
-				  &&(!eorEmployeeType.getRawValue().startsWith("FOR"))) {
+				  &&(!eorEmployeeType.getRawValue().startsWith('Foreigner'))) {
 			Helper.showMessage('Employee Data Error', "The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'.", null, Ext.MessageBox.INFO);
 			eorEmployeeType.focus();
 			return false;
@@ -690,6 +744,73 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				nfAgentNumber.focus();
 				return false;
 			}
+		}
+		return true;
+	},
+	
+	isClientRehireValid : function() {
+		var me = this;
+		var clientId = me.lookupReference('clientRehireCombo').getValue();
+		var hireDate = me.lookupReference('dtEorHireDate').getValue();
+		var rehireDate = me.lookupReference('dtRehireDate').getValue();
+		var clientHireDate = me.lookupReference('dfClientHireDate').getValue();
+		
+		if (clientId != null && clientId != '') {
+			
+			if (rehireDate != null) {
+				if (clientHireDate == null) {
+					Helper.showMessage('Employee Data Error', "Re Hire date is invalid without Client hire date.", null, Ext.MessageBox.INFO);
+					me.lookupReference('dfClientHireDate').focus();
+					return false;
+				}
+			}
+			
+			if (clientHireDate != null) {
+				if (((new Date(clientHireDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 20) > 30)) {
+					Helper.showMessage('Employee Data Error', "Client hire date Cannot be after 30 days from today", null, Ext.MessageBox.INFO);
+					me.lookupReference('dfClientHireDate').focus();
+					return false;
+				}
+			}
+			
+			if (clientHireDate != null && hireDate != null) {
+				if (clientHireDate < hireDate) {
+//				if (((me.lookupReference('dfClientHireDate').getRawValue()).compareTo(me.lookupReference('dtEorHireDate').getRawValue())) < 0) {
+					Helper.showMessage('Employee Data Error', "Client-Hire Date must be Same/After EOR Hire Date.", null, Ext.MessageBox.INFO);
+					me.lookupReference('dfClientHireDate').focus();
+					return false;
+				}
+			}
+			
+			if (clientHireDate != null && rehireDate != null) {
+				if (((new Date(rehireDate).getTime() - new Date(clientHireDate).getTime()) / (1000 * 60 * 60 * 20) < 30)) {
+					Helper.showMessage('Employee Data Error', "Rehire date must be after 30 days of client hire date.", null, Ext.MessageBox.INFO);
+					me.lookupReference('dtRehireDate').focus();
+					return false;
+				}
+			}
+			
+			/*if (clientHireDate != null) {
+				if ((clientHireDate == hireDate) >= 0) {
+					return true;
+				} else {
+					Helper.showMessage('Employee Data Error', "Client Hire Date must be Same/After EOR Hire Date.", null, Ext.MessageBox.INFO);
+					me.lookupReference('dfClientHireDate').focus();
+					return false;
+				}
+			}*/
+			
+			/*if (rehireDate != null) {
+				if (((rehireDate.getTime() - clientHireDate.getTime()) / (1000 * 60 * 60 * 20) > 30)) {
+					return true;
+				} else {
+					Helper.showMessage('Employee Data Error', "Client Re-Hire Date must be after 30 days of Client Hire Date.", null, Ext.MessageBox.INFO);
+					me.lookupReference('dtRehireDate').focus();
+					return false;
+				}
+			}*/
+		} else {
+			return true;
 		}
 		return true;
 	},
@@ -760,6 +881,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn === 'yes') {
+					me.lookupReference('eorEmployeeHeaderForm').reset();
 					me.lookupReference('eorEmployeeDataForm').reset();
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 					me.getStore('eorEmployeeDataNoteList').removeAll();
@@ -837,8 +959,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	
 	onEmployeeStatusComboSelect : function(cmb, record, eOpts) {
 		var me = this;
-		var status = cmb.getValue();
-		if (status == 'A' || status == 'T') {
+		var status = me.lookupReference('cmbEmployeeStatus').getValue();
+		if (status == 'T') {
 			me.lookupReference('dtTermDate').enable();
 		} else {
 			me.lookupReference('dtTermDate').disable();
@@ -938,10 +1060,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var cbFwtExempt = me.lookupReference('cbFwtExempt');
 		var dtExemptExpiry = me.lookupReference('dtExemptExpiry');
 		
-		cmbFilingStatus.enable();
+//		cmbFilingStatus.enable();
 //		nfNumAllowances.enable();
-		cbFwtExempt.enable();
-		dtExemptExpiry.enable();
+//		cbFwtExempt.enable();
+//		dtExemptExpiry.enable();
 		if (employeeType === 'CORP') {		//When Corp is selected
 			me.lookupReference('eorEmployeeTabPanel').insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				title : 'Corp',
@@ -964,40 +1086,39 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			}
 			me.lookupReference('feldsetW4Federal').enable();
 			if (cmb.getSelectedRecord()) {
-			if (cmb.getSelectedRecord().get('allowFedW4Override')) {
-				if (me.lookupReference('rfLookIRSStatus').getValue() != 1) {
-					if(!cmb.getRawValue().startsWith("NRA")) {
-						cmbFilingStatus.enable();
-					} else {
-						cmbFilingStatus.setValue('4');
-						cmbFilingStatus.disable();
+				if (cmb.getSelectedRecord().get('allowFedW4Override')) {
+					if (me.lookupReference('rfLookIRSStatus').getValue() != 1) {
+						if(!cmb.getRawValue().startsWith("NRA")) {
+							cmbFilingStatus.enable();
+						} else {
+							cmbFilingStatus.setValue('4');
+							cmbFilingStatus.disable();
+						}
+						nfNumAllowances.enable();
+						if (cmb.getSelectedRecord().get('employeeType') == 'W2') {
+							cbFwtExempt.enable();
+						} else {
+							cbFwtExempt.disable();
+						}
+						dtExemptExpiry.enable();
 					}
-					nfNumAllowances.enable();
-					if (cmb.getSelectedRecord().get('employeeType') == 'W2') {
-						cbFwtExempt.enable();
-					} else {
-						cbFwtExempt.disable();
+				} else {
+					if (me.lookupReference('rfLookIRSStatus').getValue() != 1) {
+						if(!cmb.getRawValue().startsWith("NRA")) {
+							cmbFilingStatus.setValue('1');
+						} else {
+							cmbFilingStatus.setValue('4');
+							nfNumAllowances.setValue('1');
+						}
+						cbFwtExempt.setValue(false);
+						dtExemptExpiry.setValue(null);
 					}
-					dtExemptExpiry.enable();
+					cmbFilingStatus.disable();
+					nfNumAllowances.disable();
+					cbFwtExempt.disable();
+					dtExemptExpiry.disable();
 				}
 			}
-			} else {
-				if (me.lookupReference('rfLookIRSStatus').getValue() != 1) {
-					if(!cmb.getRawValue().startsWith("NRA")) {
-						cmbFilingStatus.setValue('1');
-					} else {
-						cmbFilingStatus.setValue('4');
-						nfNumAllowances.setValue('1');
-					}
-					cbFwtExempt.setValue(false);
-					dtExemptExpiry.setValue(null);
-				}
-				cmbFilingStatus.disable();
-				nfNumAllowances.disable();
-				cbFwtExempt.disable();
-				dtExemptExpiry.disable();
-			}
-			
 			if (cmb.getRawValue().startsWith("NRA")) {
 				me.lookupReference('dfNraExpiryDate').show();
 			} else {
@@ -1007,6 +1128,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 	},
 	
+	onLookIRSStatusChange : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('cmbFilingStatus').setDisabled(true);
+			me.lookupReference('nfNumAllowances').setDisabled(true);
+		} else {
+			me.lookupReference('cmbFilingStatus').setDisabled(false);
+			me.lookupReference('nfNumAllowances').setDisabled(false);
+		}
+	},
 	
 	/*Deduction Tab Starts*/
 	onClientEnter : function(field, e) {
@@ -1053,7 +1184,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				if (isBillable) {
 					var clientSelected = clientStore.getAt(0);
 					var clientCombo = me.lookupReference('clientCombo');
-					clientCombo.select(clientSelected);
+					if (records.length == 1) {
+						clientCombo.select(clientSelected);
+					}
 					if (me.isBillableDeduction) {
 						me.loadClientTkComboFields();
 						//me.setTKValues(selectedRecord);
@@ -1115,6 +1248,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var me = this;
 		if (selectedRecord != undefined) {
 			//Getting the current form object
+			me.lookupReference('eorEmployeeDeductionForm').reset();
 			me.currentForm = me.lookupReference('eorEmployeeDeductionForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
@@ -1130,6 +1264,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					me.loadClientTkComboFields();
 					me.setTKValues(selectedRecord);
 				}
+			}
+			if (me.lookupReference('unionLocalCombo').getRawValue() == '') {
+				this.getUnionList('', null);
+				me.lookupReference('unionLocalCombo').setValue(selectedRecord.get('unionLocalId'));
 			}
 			me.lookupReference('deleteEorEmployeeDeduction').setDisabled(false);
 		}
