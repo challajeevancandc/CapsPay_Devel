@@ -598,7 +598,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
 		currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
 		currentForm.updateUser = Helper.getLoginUserId();
-		/*this.showProgressWindow('Updating, please wait...', 'Updating...');
+		this.showProgressWindow('Updating, please wait...', 'Updating...');
 		Ext.Ajax.request({
 			url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
 			timeout: 120000, //120 seconds
@@ -646,7 +646,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
-		});*/
+		});
 	}
 	},
 	
