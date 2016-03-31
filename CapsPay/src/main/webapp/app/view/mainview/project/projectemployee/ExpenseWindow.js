@@ -27,6 +27,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 		pack : 'start'
 	},
 	items : [ {
+		xtype : 'hiddenfield',
+		fieldLabel : 'Project Employee Id',
+		reference : 'txtProjectEmployeeId',
+		name : 'projectEmployeeId'
+	},{
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
@@ -60,15 +65,18 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 		}, {
 			text : 'Amount',
 			minWidth : 200,
-			dataIndex : 'expenseTaxable'
+			dataIndex : 'expenseTaxable',
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Quantity',
 			minWidth : 200,
-			dataIndex : 'expenseQuantity'
+			dataIndex : 'expenseQuantity',
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Rate',
 			minWidth : 200,
-			dataIndex : 'expenseRate'
+			dataIndex : 'expenseRate',
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'TK1 Val',
 			minWidth : 100,
@@ -130,11 +138,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 			fieldLabel : 'Project Employee Expense Id',
 			name : 'projectEmployeeExpenseId'
 		}, {
-			xtype : 'hiddenfield',
-			fieldLabel : 'Project Employee Id',
-			reference : 'txtProjectEmployeeId',
-			name : 'projectEmployeeId'
-		},{
 			xtype : 'hiddenfield',
 			fieldLabel : 'UpdateCount',
 			name : 'updateCount'
@@ -260,7 +263,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				fieldLabel : 'Last updated By'
 			}, {
 				xtype : 'displayfield',
-				name : 'updateUser'
+				name : 'userId'
 			}, {
 				xtype : 'displayfield',
 				labelSeparator : '',

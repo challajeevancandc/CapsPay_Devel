@@ -294,7 +294,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								reference  : 'occ0',
 								text : '1',
 								value : 0,
-			                    enableToggle: true,
+//			                    enableToggle: true,
 								listeners : {
 									click : 'onOcc0BtnClick'
 								}
@@ -303,7 +303,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								text : '+',
 								value : 1,
 								reference  : 'occ1',
-			                    enableToggle: true,
+//			                    enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
 									click : 'onOcc1BtnClick'
@@ -314,7 +314,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								value : 2,
 								reference  : 'occ2',
 								hidden : true,
-								enableToggle: true,
+//								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
 									click : 'onOcc2BtnClick'
@@ -325,7 +325,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								value : 3,
 								reference  : 'occ3',
 								hidden : true,
-								enableToggle: true,
+//								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
 									click : 'onOcc3BtnClick'
@@ -336,7 +336,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								value : 4,
 								reference  : 'occ4',
 								hidden : true,
-								enableToggle: true,
+//								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
 									click : 'onOcc4BtnClick'
@@ -347,7 +347,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								value : 5,
 								reference  : 'occ5',
 								hidden : true,
-								enableToggle: true,
+//								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
 									click : 'onOcc5BtnClick'
@@ -358,7 +358,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								value : 6,
 								reference  : 'occ6',
 								hidden : true,
-								enableToggle: true,
+//								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
 									click : 'onOcc6BtnClick'
@@ -369,7 +369,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 								value : 7,
 								reference  : 'occ7',
 								hidden : true,
-								enableToggle: true,
+//								enableToggle: true,
 								margin : '0 0 0 5',
 								listeners : {
 									click : 'onOcc7BtnClick'
