@@ -37,19 +37,22 @@ AS
                  SUM(monthtodatecount) AS monthToDateCount
           FROM   (
                  --TC Gross
-                 SELECT     iif(tcg.work_state = ' '
-                                 OR tcg.work_state IS NULL
-                                 OR tcg.work_state = '0', '[NO STATE]', tcg.work_state) AS workState,
+                 SELECT     iif(ISNULL(tcg.work_state,loc.Loc_State) = ' '
+                                 OR ISNULL(tcg.work_state,loc.Loc_State) IS NULL
+                                 OR tcg.work_state = '0', '[NO STATE]', ISNULL(tcg.work_state,loc.Loc_State)) AS workState,
                             tcg.g_gross AS monthToDateGross,
                             1 AS monthToDateCount
                  FROM       #tmp_batches pb
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
                                                               AND tch.is_deleted = 0
                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+			  LEFT OUTER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id=tcg.Project_Location_Id AND proj_loc.Is_Deleted=0
+			  LEFT OUTER JOIN CapsPay.Su_Location loc ON loc.Location_Id = ISNULL(proj_loc.Location_Id,tch.Location_Id)
                  WHERE      tcg.is_deleted = 0
                             AND (@P_Work_State IS NULL
-                                  OR iif(tcg.work_state = ' '
-                                          OR tcg.work_state IS NULL, '[NO STATE]', tcg.work_state) = @P_Work_State)
+                                  OR iif(ISNULL(tcg.work_state,loc.Loc_State) = ' '
+                                 OR ISNULL(tcg.work_state,loc.Loc_State) IS NULL
+                                 OR tcg.work_state = '0', '[NO STATE]', ISNULL(tcg.work_state,loc.Loc_State)) = @P_Work_State)
                             AND (@P_All_Work_Dates = 1
                                   OR (COALESCE(tcg.work_start_date, '') >= @P_Work_Start_Date
                                       AND COALESCE(tcg.work_end_date, '') <= @P_Work_End_Date))
