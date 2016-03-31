@@ -9,7 +9,7 @@ AS
       BEGIN Try
           IF @P_Client_Id IS NULL
             RETURN
-              SELECT COUNT(DISTINCT Invoice_Group_Id) AS clientPayWeeks
+              SELECT COUNT(Invoice_Group_Id) AS clientPayWeeks
               FROM   Capspay.Pr_Invoice_Group
               WHERE  Client_Id = @P_Client_Id
                      AND is_sent_to_accounting = 1
@@ -21,4 +21,4 @@ AS
       END Catch
   END
 
-Go 
+Go
