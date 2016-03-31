@@ -78,6 +78,8 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private String hireLocationName; // not in use
     
+    private String sumToTotal;
+    
     private int dayOverride;
     
     private String timecardType;
@@ -692,6 +694,13 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public String getHireLocationName() {
 		return hireLocationName;
+	}
+	public String getSumToTotal() {
+		return sumToTotal;
+	}
+
+	public void setSumToTotal(String sumToTotal) {
+		this.sumToTotal = sumToTotal;
 	}
 
 	public void setHireLocationName(String hireLocationName) {

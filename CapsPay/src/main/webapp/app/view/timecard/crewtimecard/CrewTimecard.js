@@ -731,7 +731,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												align : 'right',
 												//hidden : true,
 												hideable : false,
-												editor : {
+												/*editor : {
 													xtype : 'numberfield',
 													maxValue :  7,
 													minValue : 0, //prevents negative numbers
@@ -739,7 +739,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    hideTrigger : true,
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
-												},
+												},*/
 												width : 60
 											},
 											{
@@ -749,7 +749,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												align : 'right',
 												//hidden : true,
 												hideable : false,
-												editor : {
+												/*editor : {
 													xtype : 'numberfield',
 													maxValue :  7,
 													minValue : 0, //prevents negative numbers
@@ -757,7 +757,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    hideTrigger : true,
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
-												},
+												},*/
 												width : 80
 											},
 											{

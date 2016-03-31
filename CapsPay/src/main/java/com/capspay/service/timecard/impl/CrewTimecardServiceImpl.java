@@ -675,9 +675,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			//check for holiday button
 			if(timecardDayDto.getIsContractUnionHoliday() == 1) {
 				crewTimecardDto.setIsHolidayFound(1);
-			} else {
+			} 
+			/*else {
 				crewTimecardDto.setIsHolidayFound(0);
-			}
+			}*/
 			//check for halfday button
 			if(crewTimecardDto.getIsNonUnion() == 1) {
 				timecardDayDto.setIsHalfDay(0);
@@ -686,9 +687,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				if(crewTimecardDto.getIsHalfDayAllowed() == 1) {
 					if(timecardDayDto.getIsHalfDay() == 1) {
 						crewTimecardDto.setIsHalfDayFound(1);
-					} else {
-						crewTimecardDto.setIsHalfDayFound(0);
 					}
+					/*else {
+						crewTimecardDto.setIsHalfDayFound(0);
+					}*/
 				} else {
 					timecardDayDto.setIsHalfDay(0);
 				}
@@ -696,9 +698,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 			//check for work status button
 			if(timecardDayDto.getWorkStatus() != null && (timecardDayDto.getWorkStatus().compareTo(" ") > 0)) {
 				crewTimecardDto.setIsWorkStatusFound(1);
-			} else {
-				crewTimecardDto.setIsWorkStatusFound(0);
 			}
+			/*else {
+				crewTimecardDto.setIsWorkStatusFound(0);
+			}*/
 			
 			if((timecardDayDto.getWorkStatus() != null && timecardDayDto.getWorkStatus().compareTo(" ") > 0)
 				|| ( timecardDayDto.getTimeIn().doubleValue() > 0 || timecardDayDto.getTimeOut().doubleValue() > 0 || timecardDayDto.getTk1Value().compareTo(" ") > 0)	
@@ -706,16 +709,18 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				//check for on prod button
 				if(timecardDayDto.getIsProduction() == 1 && !crewTimecardDto.getClientType().equalsIgnoreCase("COMMERCIAL") && !(crewTimecardDto.getClientType().equalsIgnoreCase("VENUE") || crewTimecardDto.getTimecardType().equalsIgnoreCase("VENUE")) ) {
 					crewTimecardDto.setIsOnProductionFound(1);
-				} else {
-					crewTimecardDto.setIsOnProductionFound(0);
 				}
+				/*else {
+					crewTimecardDto.setIsOnProductionFound(0);
+				}*/
 				
 				////check for workZone button
 				if(timecardDayDto.getWorkZone() != null && timecardDayDto.getWorkZone().compareTo(" ") < 0) {
 					crewTimecardDto.setIsWorkZoneFound(1);
-				} else {
+				} 
+				/*else {
 					crewTimecardDto.setIsWorkZoneFound(0);
-				}
+				}*/
 				
 				//check for client production job number
 				if(timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId()) {
@@ -731,9 +736,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					|| (timecardDayDto.getTravelFromArrive() != null && timecardDayDto.getTravelFromArrive().doubleValue() != 0)
 					) {
 					crewTimecardDto.setIsTravelTimesFound(1);
-				} else {
-					crewTimecardDto.setIsTravelTimesFound(0);
 				}
+				/*else {
+					crewTimecardDto.setIsTravelTimesFound(0);
+				}*/
 				//check for makeup button
 				if((timecardDayDto.getSagMakeUpWardToIn() != null && timecardDayDto.getSagMakeUpWardToIn().doubleValue() != 0)
 						|| (timecardDayDto.getSagMakeUpWardToOut() != null && timecardDayDto.getSagMakeUpWardToOut().doubleValue() != 0)
@@ -741,63 +747,72 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 						|| (timecardDayDto.getSagMakeUpWardFromOut() != null && timecardDayDto.getSagMakeUpWardFromOut().doubleValue() != 0)
 						) {
 					crewTimecardDto.setIsMakeupFound(1);
-				} else {
+				} 
+				/*else {
 					crewTimecardDto.setIsMakeupFound(0);
-				}
+				}*/
 				
 				//check for ndb button
 				if(timecardDayDto.getIsNdb() == 1) {
 					crewTimecardDto.setIsNdbFound(1);
-				} else {
-					crewTimecardDto.setIsNdbFound(0);
 				}
+				/*else {
+					crewTimecardDto.setIsNdbFound(0);
+				}*/
 				
 				//check for meal 2 button
 				if((timecardDayDto.getMeal2TimeIn() != null && timecardDayDto.getMeal2TimeIn().doubleValue() > 0)
 					|| (timecardDayDto.getMeal2TimeOut() != null && timecardDayDto.getMeal2TimeOut().doubleValue() > 0)	
 						) {
 					crewTimecardDto.setIsMeal2Found(1);
-				} else {
-					crewTimecardDto.setIsMeal2Found(0);
 				}
+				/*else {
+					crewTimecardDto.setIsMeal2Found(0);
+				}*/
 				
 				//check for grace button
 				if(timecardDayDto.getIsApplyGracePeriod1() == 1 || timecardDayDto.getIsApplyGracePeriod2() == 1
 						|| timecardDayDto.getIsApplyWrapPeriod() == 1) {
 					crewTimecardDto.setIsGraceFound(1);
-				} else {
+				} 
+				/*else {
 					crewTimecardDto.setIsGraceFound(0);
-				}
+				}*/
 				
-				//check for grace button
-				if(timecardDayDto.getIsWalkingMeal1() == 1 || timecardDayDto.getIsWalkingMeal2() == 1) {
+				//check for walking button
+				if(crewTimecardDto.getIsAllowWalkingMeals() == 1 && (timecardDayDto.getIsWalkingMeal1() == 1 || timecardDayDto.getIsWalkingMeal2() == 1)) {
 					crewTimecardDto.setIsWalkingFound(1);
-				} else {
-					crewTimecardDto.setIsWalkingFound(0);
 				}
+				/*else {
+					crewTimecardDto.setIsWalkingFound(0);
+				}*/
 				//check for travel hours button
 				if(!crewTimecardDto.getUnionId().contains("DGA") && crewTimecardDto.getIsHideDriveTime() != 1
 						&& timecardDayDto.getTravelHours() != null && timecardDayDto.getTravelHours().doubleValue() != 0) {
 					crewTimecardDto.setIsTravelHoursFound(1);
-				} else {
+				} 
+				/*else {
 					crewTimecardDto.setIsTravelHoursFound(0);
-				}
+				}*/
 				
 				//check for unpaid travel hours button
 				if((timecardDayDto.getUnPaidTravelHoursFrom() != null && timecardDayDto.getUnPaidTravelHoursFrom().doubleValue() != 0)
 					|| (timecardDayDto.getUnPaidTravelHoursTo() != null && timecardDayDto.getUnPaidTravelHoursTo().doubleValue() != 0)	
 						) {
 					crewTimecardDto.setIsUnpaidTravelHoursFound(1);
-				} else {
-					crewTimecardDto.setIsUnpaidTravelHoursFound(0);
 				}
+				
+				/*else {
+					crewTimecardDto.setIsUnpaidTravelHoursFound(0);
+				}*/
 				
 				//check for set dismissal button
 				if((timecardDayDto.getTimeSetDismissal() != null && timecardDayDto.getTimeSetDismissal().doubleValue() != 0 )) {
 					crewTimecardDto.setIsSetDismissalFound(1);
-				} else {
-					crewTimecardDto.setIsSetDismissalFound(0);
 				}
+				/*else {
+					crewTimecardDto.setIsSetDismissalFound(0);
+				}*/
 				
 				//crewTimecardDto.getIsOptionToWaiveMp().equals(1);
 				//(new Integer(1)).equals(crewTimecardDto.getIsOptionToWaiveMp())
@@ -812,9 +827,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 							|| (timecardDayDto.getIsWaiveMp2() != null && timecardDayDto.getIsWaiveMp2() == 1)
 							) {
 						crewTimecardDto.setIsWaiveMPFound(1);
-					} else {
-						crewTimecardDto.setIsWaiveMPFound(0);
 					}
+					/*else {
+						crewTimecardDto.setIsWaiveMPFound(0);
+					}*/
 				}
 				
 				/*//check for waive np button
@@ -837,18 +853,21 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				} else {
 					if(timecardDayDto.getRvHours() != null && timecardDayDto.getRvHours().doubleValue() > 0) {
 						crewTimecardDto.setIsForceFound(1);
-					} else {
+					} 
+					/*else {
 						crewTimecardDto.setIsForceFound(0);
-					}
+					}*/
 				}
 				
 				////check for work location button
 				if(timecardDayDto.getLocationId() > 0 && crewTimecardDto.getLocationId() > 0 
 						&& (timecardDayDto.getLocationId() != crewTimecardDto.getLocationId() || timecardDayDto.getProjectLocationId() != crewTimecardDto.getProjectLocationId())) {
 					crewTimecardDto.setIsLocationFound(1);
-				} else {
-					crewTimecardDto.setIsLocationFound(0);
 				}
+				
+				/*else {
+					crewTimecardDto.setIsLocationFound(0);
+				}*/
 				
 			////check for occupation button
 				if(timecardDayDto.getOccupationId() > 0  
@@ -940,9 +959,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					|| (timecardDayDto.getTk10Value() != null  && !timecardDayDto.getTk10Value().equalsIgnoreCase(crewTimecardDto.getTk10Value()))
 						) {
 					crewTimecardDto.setIsTrackingKeyFound(1);
-				} else {
-					crewTimecardDto.setIsTrackingKeyFound(0);
 				}
+				/*else {
+					crewTimecardDto.setIsTrackingKeyFound(0);
+				}*/
 				
 				//check for venue maintenace button
 				if(crewTimecardDto.getIsVenueConstructTime() == 1 && crewTimecardDto.getIsVenueMaintCostcodeTime() == 1 
@@ -965,9 +985,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				   timecardDayDto.getIsVenueMealPaid() == 1
 				   ) {
 					crewTimecardDto.setIsLoadingFound(1);
-				} else {
-					crewTimecardDto.setIsLoadingFound(0);
 				}
+				/*else {
+					crewTimecardDto.setIsLoadingFound(0);
+				}*/
 				
 				//check for day split button
 				if(timecardDayDto.getJob100().doubleValue() > 0 ||
@@ -975,9 +996,11 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 					timecardDayDto.getJob200().doubleValue() > 0
 				) {
 					crewTimecardDto.setIsDaySplitFound(1);
-				} else {
+				} 
+				
+				/*else {
 					crewTimecardDto.setIsDaySplitFound(0);
-				}
+				}*/
 				
 				
 			} else {
@@ -1027,9 +1050,10 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				//check for on prod button
 				if(timecardDayDto.getIsProduction() == 1) {
 					crewTimecardDto.setIsOnProductionFound(1);
-				} else {
-					crewTimecardDto.setIsOnProductionFound(0);
 				}
+				/*else {
+					crewTimecardDto.setIsOnProductionFound(0);
+				}*/
 				
 				//check for client production job number
 				if(timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId()) {
@@ -1052,16 +1076,18 @@ public class CrewTimecardServiceImpl implements CrewTimecardService {
 				//check for grace button
 				if(timecardDayDto.getIsApplyGracePeriod1() == 1 || timecardDayDto.getIsApplyGracePeriod2() == 1 || timecardDayDto.getIsApplyWrapPeriod() == 1) {
 					crewTimecardDto.setIsGraceFound(1);
-				} else {
+				} 
+				/*else {
 					crewTimecardDto.setIsGraceFound(0);
-				}
+				}*/
 				
 				//check for ndb button
 				if(timecardDayDto.getIsNdb() == 1) {
 					crewTimecardDto.setIsNdbFound(1);
-				} else {
-					crewTimecardDto.setIsNdbFound(0);
 				}
+				/*else {
+					crewTimecardDto.setIsNdbFound(0);
+				}*/
 			}
 			
 		}
