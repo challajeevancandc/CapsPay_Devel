@@ -305,7 +305,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						hourTimecardGross = hourTimecardDto.getHourTimecardGrossList().get(i);
 						
 						// Check Existing time card day record with same work start date
-						existingRecord = hourTimecardDao.getExistingTimecardDetails(timecardHeader.getTimecardHeaderId(), hourTimecardGrossDto.getWorkStartDate());
+						existingRecord = hourTimecardDao.getExistingTimecardDetails(timecardHeader.getTimecardHeaderId(), hourTimecardGross.getWorkStartDate());
 						
 						if (existingRecord != null) {
 							BeanUtils.copyProperties(existingRecord, timecardDayDto);
@@ -325,7 +325,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						
 						BeanUtils.copyProperties(timecardDayDto, timecardDay);
 						timecardDay.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
-						timecardDay.setGridDate(hourTimecardGrossDto.getWorkStartDate());
+						timecardDay.setGridDate(hourTimecardGross.getWorkStartDate());
 						timecardDay.setOccupationId(timecardHeader.getOccupationId()); 
 						timecardDay.setContractUnionScheduleOccupationId(hourTimecardDto.getContractUnionScheduleOccupationId());
 						timecardDay.setPayRate(hourTimecardGrossDto.getCalculateRate());
@@ -397,7 +397,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						
 						//timecardDay.setDeleted(hourTimecardGross.getDeleted());
 						timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
-						timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
+						//timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
 						
 						// Save/update Time card Gross details
 						if (timecardGrossDto != null) {
@@ -448,7 +448,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 							
 							timecardGrossDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
-							timecardGrossDto.setTimecardDayId(timecardDayDto.getTimecardDayId());
+							timecardGrossDto.setTimecardDayId(timecardDay.getTimecardDayId());
 							timecardGrossDto.setCalcPayRate(hourTimecardGross.getPayRate());
 							timecardGrossDto.setHours(hourTimecardGross.getPayUnits());
 							timecardGrossDto.setWorkState(hourTimecardGross.getWorkState());
