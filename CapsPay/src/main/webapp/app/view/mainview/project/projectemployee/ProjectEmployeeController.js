@@ -91,7 +91,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		
 		if (clientCmb.getValue()) {
 			contractComboStore.getProxy().setExtraParams({
-				'contractType' : contractType
+				'clientId' : clientCmb.getValue(),
+				'contractType' : contractType,
+				'projectId' : projectCmb.getValue()
 			});
 			contractComboStore.load();
 		}
@@ -168,11 +170,14 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var contractUnoinSchedule = me.lookupReference('contractUnoinScheduleCmb');
 		var rateUnits = me.lookupReference('rateUnitsCmb');
 		
-		if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') != null)) {
-			if (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') == 1) {
-				tempHideGtyInd = true;
+		if (contractUnoinSchedule.getSelectedRecord()) {
+			if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') != null)) {
+				if (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') == 1) {
+					tempHideGtyInd = true;
+				}
 			}
 		}
+		
 		if (tempHideGtyInd) {
 			var tempGty = contractUnoinSchedule.getSelectedRecord().get('guaranteeHours');
 			if (tempGty > 24) {
@@ -200,6 +205,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					&& (contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1))  {
 				visScaleOtPay = true;
 			}
+			
 			if ((rateUnits.getValue() != null) 
 					&& (rateUnits.getValue() == 'W')) {
 				visHourlyPay = true;
@@ -937,6 +943,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 				
 		if (contractUnionScheduleCmb.getValue()) {
+			me.setOTFields();
 			// To populate Contract Union Schedule Occupation List based on scheduleId
 			contractUnionScheduleOccStore.getProxy().setExtraParams({
 				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
@@ -978,7 +985,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			//Getting the current form object
-			Helper.showProgressWin('Loading...','Please wait...');
+//			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store feeTypeId
 			me.projectEmployeeId = selectedRecord.get('projectEmployeeId');
@@ -1074,6 +1081,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 									if(success){
 										// load form data
 										me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
+										me.setOTFields();
 										Ext.MessageBox.hide();
 									}
 								});
@@ -1150,6 +1158,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.clearComboStore(true, true, true);
 		me.enableOrDisableButtons(true, true);
 		me.initViewModel();
+		this.lookupReference('lblGtyHours').update('<br><br>Gty Hours');
 		me.lookupReference('btnReimbursement').hide();
 		me.modifiedRecords.length = 0;
 		me.modifiedRecords = [];
@@ -1170,6 +1179,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.clearComboStore(true, true, true);
 		me.enableOrDisableButtons(true, true);
 		me.initViewModel();
+		this.lookupReference('lblGtyHours').update('<br><br>Gty Hours');
 		me.lookupReference('btnReimbursement').hide();
 		me.modifiedRecords.length = 0;
 		me.modifiedRecords = [];
@@ -1192,6 +1202,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			}
 			me.modifiedRecords = [];
 			me.resetOccButtons();
+			this.lookupReference('lblGtyHours').update('<br><br>Gty Hours');
 			me.lookupReference('btnReimbursement').hide();
 			me.lookupReference('txtLastName').setReadOnly(false);
 			me.lookupReference('txtFirstName').setReadOnly(false);

@@ -24,7 +24,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
 		me.currentGrid = me.lookupReference('expenseWindowGrid');
 		var formFieldValues = me.currentForm.getValues();
 		var expenseDefinitionCmb = me.lookupReference('expenseDefinitionCmb').getRawValue();
-		formFieldValues.expenseName = expenseDefinitionCmb; 
+		formFieldValues.expenseName = expenseDefinitionCmb;
+		formFieldValues.projectEmployeeId = me.lookupReference('txtProjectEmployeeId').getValue();
 		if (me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.projectEmployeeExpenseId != null && formFieldValues.projectEmployeeExpenseId != '') {

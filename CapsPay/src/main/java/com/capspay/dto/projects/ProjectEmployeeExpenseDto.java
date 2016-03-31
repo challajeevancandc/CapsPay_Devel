@@ -28,6 +28,7 @@ public class ProjectEmployeeExpenseDto implements Serializable {
     private Integer updateCount;
     private Date updateDatetime;
     private Integer updateUser;
+    private String userId;
 
     private String expenseCode;
     private String expenseName;
@@ -206,6 +207,14 @@ public class ProjectEmployeeExpenseDto implements Serializable {
 
     public void setExpenseName(String expenseName) {
         this.expenseName = expenseName;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 
 }

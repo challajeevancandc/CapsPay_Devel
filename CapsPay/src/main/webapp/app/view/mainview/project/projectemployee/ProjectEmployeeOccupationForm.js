@@ -74,7 +74,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														xtype : 'label',
 														margin : '0 0 0 10',
 														reference : 'lblPayPremiumOTBasedOn',
-														html : 'Ot Premium Based on (hrs)',
+														html : 'OT Premium Based on (hrs)',
 														labelWidth : 200,
 														width : 72
 													}, {

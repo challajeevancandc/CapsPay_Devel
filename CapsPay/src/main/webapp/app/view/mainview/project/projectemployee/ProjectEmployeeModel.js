@@ -98,7 +98,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'contractController/getContractListByContractType',
+				url : 'contractController/getContractComboListForClient',
 				reader : {
 					type : 'json',
 					rootProperty : ''
