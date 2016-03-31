@@ -341,7 +341,7 @@ AS
                           0 AS contractUnionId,
                           NULL AS eorEmployeeDeductionId,
                           NULL AS contractUnionDeductionId,
-                          tc_ded.batch_deduction_id AS batchDeductionId,
+                          pb_ded.batch_deduction_id AS batchDeductionId,
                           NULL AS timecardDeductionId,
                           0 AS isOneTimeDeduction,
                           pb.batch_id AS batchId,
@@ -401,7 +401,7 @@ AS
             emp.eor_employee_id,
             tch.timecard_header_id,
             pb.batch_id,
-            tc_ded.batch_deduction_id
+            pb_ded.batch_deduction_id
 
           IF OBJECT_ID('tempdb..#zz_final_onetime_deductions') IS NOT NULL
             DROP TABLE #zz_final_onetime_deductions
