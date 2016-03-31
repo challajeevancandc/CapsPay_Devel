@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 				}
 			});
 		}
-		Helper.setTrackingKeys(me);
+//		Helper.setTrackingKeys(me);
 		/*if (me.timecardController.isOpen(me.batchStatus)) {
 			me.lookupReference('clearButton').enable();
 			me.lookupReference('saveButton').enable();
@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		}
 		me.lookupReference('deductionTypeCombo').show();
 		me.lookupReference('deductionTypeCombo').enable();
-		Helper.setTrackingKeys(me);
+//		Helper.setTrackingKeys(me);
 	},
 	onVendorNumberChange : function(field, newValue, oldValue) {
 		var me = this;
@@ -271,7 +271,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		}
     	// pass parent controller to pop up window
 		vendorSearchViewController.parentViewController = me;
-	},
+	}/*,
 	
 	setTrackingKeys : function() {
 		var me = this;
@@ -425,6 +425,6 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			}
 			
 		}
-	}
+	}*/
 	
 });
