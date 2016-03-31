@@ -1,6 +1,6 @@
-DROP PROCEDURE [dbo].[usp_gtn_get_garnishment_credit_list]
+DROP PROCEDURE [CapsPay].[usp_gtn_get_garnishment_credit_list]
 GO
-CREATE PROCEDURE [dbo].[usp_gtn_get_garnishment_credit_list] @P_Eor_Employee_Garnishment_Id INT
+CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_credit_list] @P_Eor_Employee_Garnishment_Id INT
 AS
   BEGIN
       SET Nocount ON;
