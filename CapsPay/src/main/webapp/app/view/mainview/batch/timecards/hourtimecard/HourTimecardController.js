@@ -1271,7 +1271,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 					},
 					onRecalcFringesBtnClick : function() {
-						debugger;
+						
 						var me = this ;
 						if(me.modifiedRecords.length > 0) {
 							Helper.showMessage('Information', "The HourCard has changes that must be Saved to recalculate fringes." , null, Ext.MessageBox.INFO);
@@ -1282,7 +1282,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.recalculateFringes(me.hourcardHeaderDetail);
 					},
 					recalculateFringes : function(hourcardDetail) {
-						debugger;
+
 						// write code here to recalculate fringes
 						var me = this;
 						var calculateAccruals = true;
