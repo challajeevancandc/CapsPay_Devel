@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 	// added property to get the grid object and form
 	// dynamically
 	gridReference : 'adjustBillingListGrid',
-	formReference : 'adjustBillingForm',
+	formReference : 'adjustBillingMainForm',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',

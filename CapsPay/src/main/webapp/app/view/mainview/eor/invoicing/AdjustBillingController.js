@@ -35,12 +35,33 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 		employeeListStore.load();
 	},
 	
+	onClearBtnClick : function(btn) {
+		this.resetFormFields(this.lookupReference('adjustBillingForm1'));
+	},
+	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		this.reloadGrid(this.lookupReference('adjustBillingListGrid'),	this.lookupReference('adjustBillingForm1'));
+	},
+	
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			this.currentForm = this.lookupReference('adjustBillingForm');
+			// load record in form
+			this.lookupReference('adjustBillingForm1').loadRecord(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			this.enableButtonsOnRecordSelection(this.currentForm);
+		}
+	},
+	
 	loadAdujustBillingNoteList : function() {
 		var me = this;
 		var eorEmployeeDataNoteStore = me.getStore('adjustBillingNoteList');
-		EorEmployeeDataNoteStore.getProxy().setExtraParams({
+		eorEmployeeDataNoteStore.getProxy().setExtraParams({
 			'parentKey' : me.lookupReference('employeeNameCombo').getValue(),
-			'parentTable' : 'EORTX'
+			'parentTable' : 'BLADJ'
 		});
 		eorEmployeeDataNoteStore.load();
 	},
@@ -50,10 +71,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 		me.currentForm = me.lookupReference('adjustBillingForm');
 		me.currentGrid = me.lookupReference('adjustBillingListGrid');
 		
-		var formFieldValues = me.currentForm.getValues();
+		var formFieldValues = me.lookupReference('adjustBillingForm1').getValues();
 		formFieldValues.lineType = me.lookupReference('lineTypeField').getValue();
 		if (me.currentForm.isValid()) {
-			if (formFieldValues.timecardDeductionId != null && formFieldValues.timecardDeductionId != '') { // update the record
+			if (formFieldValues.timecardBillingId != null && formFieldValues.timecardBillingId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
 			} else { 
 				//me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
@@ -68,7 +89,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 		me.currentGrid = me.lookupReference('adjustBillingNoteGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.parentKey = me.lookupReference('employeeNameCombo').getValue();
-		formFieldValues.parentTable = 'EORTX';
+		formFieldValues.parentTable = 'BLADJ';
 		if (me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.textId != null && formFieldValues.textId != '') {

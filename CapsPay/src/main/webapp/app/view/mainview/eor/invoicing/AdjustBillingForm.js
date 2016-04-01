@@ -19,7 +19,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 		labelSeparator : ' : ',
 		labelWidth : 140
 	},
-	items : [
+	items : [{
+		xtype : 'form',
+		border : false,
+		reference : 'adjustBillingForm1',
+		items : [
 		/* hidden field is used to save the form */
 		{
 			xtype : 'customtextfield',
@@ -282,7 +286,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	},
+	}]},
 	
 	{
 		xtype : 'grid',
@@ -351,12 +355,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			fieldLabel : 'Note Id',
 			name : 'textId',
 			width : '80%'
-		}, {
+		}, /*{
 			xtype : 'hiddenfield',
 			fieldLabel : 'Update Count',
 			name : 'updateCount',
 			width : '80%'
-		},  {
+		},*/  {
 			xtype : 'customtextarea',
 			fieldLabel : 'Note',
 			labelAlign : 'top',
