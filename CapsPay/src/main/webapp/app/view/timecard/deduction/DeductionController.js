@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		me.currentForm = me.lookupReference('timecardDeductionForm');
 		if(selectedRecord != undefined) {
 			
-			if(selectedRecord.get('calculatedOn') == "F" || selectedRecord.get('isZeroNetCheck').getValue()) {
+			if(selectedRecord.get('calculatedOn') == "F" || selectedRecord.get('isZeroNetCheck')) {
 				me.lookupReference('calculateByCombo').setValue('F');
 				me.lookupReference('calculateByCombo').disable();
 			} else {
