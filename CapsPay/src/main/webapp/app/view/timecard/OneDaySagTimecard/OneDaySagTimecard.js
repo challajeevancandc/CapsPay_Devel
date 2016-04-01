@@ -4,13 +4,13 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
+Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 					extend : 'Ext.form.Panel',
 					xtype : 'onedaysagtimecard',
 					requires : [
 							'Ext.container.Container',
-							'CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecardController',
-							'CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecardModel'],
+							'CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController',
+							'CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel'],
 					controller : 'onedaysagtimecard-viewctrl',
 					viewModel : {
 						type : 'onedaysagtimecard-viewmodel'
@@ -19,6 +19,7 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 					
 					items : [{
 						xtype : 'form',
+						reference : 'oneDaySagVoucherForm',
 						frame : true,
 						width : 892,
 						layout: {
@@ -78,7 +79,7 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 														fieldLabel : 'First Name'
 													},{
 														xtype : 'displayfield',
-														name : 'productionTitle',
+														name : 'projectName',
 														width : 310,
 														fieldLabel : 'Production Title'
 													},{
@@ -104,6 +105,7 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 														xtype : 'textfield',
 														name : 'voucherNumber',
 														width : 100,
+														maxLength : 45,
 														fieldLabel : 'Voucher Number'
 													},{
 														xtype : 'combo',
@@ -115,26 +117,43 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 														queryMode : 'local',
 														valueField : 'unionId',
 														displayField : 'unionId',
-														fieldLabel : 'Union Local'
+														reference : 'unionLocalCombo',
+														fieldLabel : 'Union Local',
+														listeners : {
+															select : 'onUnionLocalSelect'
+														}
 													}, {
 														xtype : 'combo',
-														name : 'contractUnionScheduleId',
+														fieldLabel : 'Job Title',
 														width : 200,
 														bind : {
-															store : '{unionLocalComboList}'
+															store : '{jobTitleComboList}'
 														},
-														queryMode : 'local',
-														valueField : 'contractUnionScheduleId',
+														listConfig : {
+															minWidth : 300
+														},
+														valueField : 'occupationCode',
 														displayField : 'description',
-														fieldLabel : 'Job Title'
+														tpl: Ext.create('Ext.XTemplate',
+												                  '<tpl for=".">',
+												                   '<div class="x-boundlist-item">',
+												                     '{occupationCode} - {description}',
+												                   '</div>',
+												                  '</tpl>'
+														),
+														queryMode : 'local',
+														name : 'occupationCode',
+														reference : 'jobTitleCombo'
 													},{
 														xtype : 'customnumberfield',
-														name : 'dailyPay',
+														name : 'negotiationRate',
 														width : 60,
+														reference : 'dailyPayField',
 														fieldLabel : 'Daily Pay'
 													},{
 														xtype : 'customnumberfield',
-														name : 'dailyPayHours',
+														name : 'guaranteeHours',
+														reference : 'guaranteeHoursField',
 														margin : '0 0 0 0',
 														width : 50,
 														fieldLabel : '/ Hours'
@@ -165,11 +184,13 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 											items : [{
 												xtype : 'customnumberfield',
 												name : 'meal1Start',
+												reference : 'meal1StartField',
 												width : 50,
 												fieldLabel : 'Start'
 											},{
 												xtype : 'customnumberfield',
 												name : 'meal1Finish',
+												reference : 'meal1FinishField',
 												width : 50,
 												fieldLabel : 'Finish'
 											},{
@@ -190,11 +211,13 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 											items : [{
 												xtype : 'customnumberfield',
 												name : 'meal2Start',
+												reference : 'meal2StartField',
 												width : 50,
 												fieldLabel : 'Start'
 											},{
 												xtype : 'customnumberfield',
 												name : 'meal2Finish',
+												reference : 'meal2FinishField',
 												width : 50,
 												fieldLabel : 'Finish'
 											},{
@@ -214,11 +237,13 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 											items : [{
 												xtype : 'customnumberfield',
 												name : 'travelStartBeforeWork',
+												reference : 'travelStartBeforeWorkField',
 												width : 50,
 												fieldLabel : 'Start'
 											},{
 												xtype : 'customnumberfield',
 												name : 'travelFinishBeforeWork',
+												reference : 'travelFinishBeforeWorkField',
 												width : 50,
 												margin : '0 0 0 5',
 												fieldLabel : 'Finish'
@@ -236,12 +261,14 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 											items : [{
 												xtype : 'customnumberfield',
 												name : 'travelStartAfterWork',
+												reference : 'travelStartAfterWorkField',
 												width : 50,
 												fieldLabel : 'Start'
 											},{
 												xtype : 'customnumberfield',
 												name : 'travelFinishAfterWork',
 												width : 50,
+												reference : 'travelFinishAfterWorkField',
 												margin : '0 0 0 5',
 												fieldLabel : 'Finish'
 											}]
@@ -257,19 +284,22 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 											xtype : 'datefield',
 											fieldLabel : 'Date',
 											width : 100,
-											name : 'date'
+											reference : 'startOfWeekField',
+											name : 'startOfWeek'
 											
 										},{
 											xtype : 'checkbox',
 											fieldLabel : 'Hol',
 											width : 20,
 											margin : '0 0 0 5',
+											reference : 'holidayField',
 											name : 'isHoliday'
 										},{
 											xtype : 'displayfield',
 											fieldLabel : 'Work Loc',
 											margin : '0 0 0 15',
 											width : 150,
+											reference : 'workLocationField',
 											name : 'workLocation'
 										},{
 											xtype : 'checkbox',
@@ -279,26 +309,30 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 										},{
 											xtype : 'customnumberfield',
 											name : 'ndbStart',
+											reference : 'ndbStartField',
 											width : 50,
 											margin : '0 0 0 5',
 											fieldLabel : 'Start'
 										},{
 											xtype : 'customnumberfield',
 											name : 'ndbEnd',
+											reference : 'ndbEndField',
 											width : 50,
 											margin : '0 0 0 5',
 											fieldLabel : 'End'
 										},{
 											xtype : 'customnumberfield',
-											name : 'startingTime',
+											name : 'workStartingTime',
 											width : 80,
 											margin : '0 0 0 5',
+											reference : 'workStartingTimeField',
 											fieldLabel : 'Starting Time'
 										},{
 											xtype : 'customnumberfield',
-											name : 'dismissalTime',
+											name : 'workEndTime',
 											width : 100,
 											margin : '0 0 0 5',
+											reference : 'workEndTimeField',
 											fieldLabel : 'Dismissal Time'
 										}]
 									}, {
@@ -336,7 +370,7 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 												fieldLabel : 'Miles'
 											},{
 												xtype : 'customnumberfield',
-												name : 'milesExpense',
+												name : 'mileage',
 												margin : '0 0 0 5',
 												width : 50,
 												fieldLabel : '$'
@@ -358,13 +392,13 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 											},
 											items : [{
 												xtype : 'checkbox',
-												name : 'isScale',
+												name : 'isAuto',
 												width : 40,
 												margin : '0 0 0 5',
 												fieldLabel : 'Scale'
 											},{
 												xtype : 'customnumberfield',
-												name : 'scale',
+												name : 'auto',
 												margin : '0 0 0 5',
 												width : 50,
 												fieldLabel : '$'
@@ -435,20 +469,55 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecard', {
 											xtype : 'customnumberfield',
 											fieldLabel : 'Props',
 											width : 100,
-											name : 'Props'
+											name : 'props'
 											
 										},{
 											xtype : 'combo',
 											fieldLabel : 'Status',
 											width : 150,
 											margin : '0 0 0 5',
-											name : 'workStatus'
+											bind : {
+												store : '{workStatusComboList}'
+											},
+											valueField : 'workStatusDescription',
+											displayField : 'workStatusDescription',
+											reference : 'workStatusCombo',
+											queryMode : 'local',
+											name : 'workStatusDescription'
 										},{
+											xtype : 'checkbox',
+											fieldLabel : 'Photo Double',
+											width : 100,
+											reference : 'photoDoubleField',
+											margin : '0 0 0 5',
+											name : 'isPhotoDouble'
+										}, {
 											xtype : 'customnumberfield',
 											fieldLabel : 'Adjustment',
 											width : 100,
 											margin : '0 0 0 5',
 											name : 'adjustment'
+										},{
+											xtype : 'customnumberfield',
+											fieldLabel : 'Foreign Use',
+											reference : 'foreignUseField',
+											width : 100,
+											margin : '0 0 0 5',
+											name : 'foreignUse'
+										},{
+											xtype : 'customnumberfield',
+											fieldLabel : 'Additional Spot',
+											reference : 'additionalSpotField',
+											width : 100,
+											margin : '0 0 0 5',
+											name : 'additionalSpot'
+										},{
+											xtype : 'customnumberfield',
+											fieldLabel : 'Integration Fee',
+											reference : 'integrationFeeField',
+											width : 100,
+											margin : '0 0 0 5',
+											name : 'integrationFee'
 										}]
 									},{
 										xtype : 'fieldcontainer', 

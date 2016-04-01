@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecardModel', {
+Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 
 	             'CapsPay.model.setup.ContractUnionScheduleOccupation',
@@ -59,6 +59,19 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecardModel', {
 			}
 		},
 		
+		workStatusComboList : {
+			model : 'CapsPay.model.system.WorkStatus',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'workStatusController/getWorkStatusComboListByUnionId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		unionLocalComboList : {
 			model : 'CapsPay.model.setup.Union',
 			autoLoad : false,
@@ -70,13 +83,6 @@ Ext.define('CapsPay.view.timecard.OneDaySagTimecard.OneDaySagTimecardModel', {
 					rootProperty : ''
 				}
 			}
-		},
-		
-		statusComboList : {
-			fields : ['rateUnit', 'description'],
-			data : [{'rateUnit' : 'H', 'description' : 'Hour'},
-			        {'rateUnit' : 'D', 'description' : 'Day'},
-			        {'rateUnit' : 'W', 'description' : 'Week'}]
 		}
 	}
 });
