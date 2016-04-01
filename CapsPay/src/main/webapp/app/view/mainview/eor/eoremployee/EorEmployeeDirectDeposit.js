@@ -83,7 +83,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				text : 'Limit Amount',
 				dataIndex : 'limitAmount',
 				// flex : 1,
-				minWidth : 120
+				minWidth : 120,
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			} ],
 			bind : {
 				store : '{eorEmployeeDirectDepositListTab}'

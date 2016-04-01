@@ -92,7 +92,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 				text : 'Outstanding Credit',
 				dataIndex : 'outStandingCredit',
 				// flex : 1,
-				minWidth : 100
+				minWidth : 100,
+				renderer : function(value) {
+					return '$'+value;
+				}
 			} ],
 			bind : {
 				store : '{eorEmployeeTrustFundListTab}'
