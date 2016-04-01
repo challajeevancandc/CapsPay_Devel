@@ -59,8 +59,8 @@
             AND ( fl.is_pay_to_employee = 0
                   OR 1 = #{isShowEmployeeFringes}
                 )
-    ORDER BY tcd.g_grid_index,
-            ft.print_order,
+    ORDER BY <!-- tcd.g_grid_index,
+            ft.print_order, -->
             fringeDescription;
     </select>
     
@@ -170,13 +170,13 @@
 	
 	<select id="setTimecardHeaderErrorFlag" parameterType="java.lang.Long">
 	    UPDATE  CapsPay.tc_timecard_header
-	    SET     Drop_calc_error = 'Y'
+	    SET     Is_Calc_Error = 1
 	    WHERE   Timecard_Header_Id = #{timecardHeaderId};
 	</select>
 	
 	<select id="clearTimecardHeaderErrorFlag" parameterType="java.lang.Long">
 	    UPDATE  CapsPay.tc_timecard_header
-	    SET     Drop_calc_error = 'N'
+	    SET     Is_Calc_Error = 0
 	    WHERE   Timecard_Header_Id = #{timecardHeaderId};
 	</select>
 	

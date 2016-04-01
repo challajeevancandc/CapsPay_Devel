@@ -1,6 +1,8 @@
 package com.capspay.controller.timecard;
 
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.timecard.FringeService;
@@ -64,9 +67,15 @@ public class HourTimecardController extends ErrorHandlingController {
 			
 			//Calculating Fringes
 			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-				fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
+				Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
+				if (!result) {
+					hourTimecardDto.setFringeStatus("fringeError");
+				}
 			} else {
-				fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
+				Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
+				if (!result) {
+					hourTimecardDto.setFringeStatus("fringeError");
+				}
 			}
 
 			return hourTimecardDto;
@@ -94,6 +103,18 @@ public class HourTimecardController extends ErrorHandlingController {
 		try {
 			hourTimecard = this.hourTimecardService.getEmployeeDetailsBySSN(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
 			return hourTimecard;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/hourTimecardController/getFringeErrorsList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<TimeCardMessageDto> getFringeErrorsList(Integer timecardHeaderId) throws Exception {
+		logger.info("HourTimecardController -> getFringeErrorsList");
+		
+		try {
+			return this.fringeService.getTimecardMessagesList(timecardHeaderId);
 		} catch (Exception e) {
 			throw e;
 		}

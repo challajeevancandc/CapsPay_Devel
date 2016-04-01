@@ -28,7 +28,7 @@ public class TimecardMessage implements Serializable {
 	private Integer batchId;
 
 	@Column(name = "Timecard_Header_Id")
-	private Integer timecardHeaderId;
+	private Long timecardHeaderId;
 
 	@Column(name = "SSN")
 	private String SSN;
@@ -49,7 +49,7 @@ public class TimecardMessage implements Serializable {
 	private Integer isDeleted;
 
 	@Column(name = "Updated_By")
-	private Long updateUser;
+	private Integer updateUser;
 
 	public Long getMessageId() {
 		return messageId;
@@ -67,11 +67,11 @@ public class TimecardMessage implements Serializable {
 		this.batchId = batchId;
 	}
 
-	public Integer getTimecardHeaderId() {
+	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
 
-	public void setTimecardHeaderId(Integer timecardHeaderId) {
+	public void setTimecardHeaderId(Long timecardHeaderId) {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
@@ -123,11 +123,13 @@ public class TimecardMessage implements Serializable {
 		this.isDeleted = isDeleted;
 	}
 
-	public Long getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Long updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
+
+
 }

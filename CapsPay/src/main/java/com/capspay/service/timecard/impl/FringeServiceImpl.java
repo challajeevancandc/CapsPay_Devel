@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
 import com.capspay.dto.timecard.OneDayPayAssignmentDto;
@@ -55,7 +56,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		private BigDecimal employeeTotal = new BigDecimal("0.00");
 		private BigDecimal employerTotal = new BigDecimal("0.00");
 		private BigDecimal timecardTotalFringeHours = new BigDecimal("0.00");
-		private String calculationError = "";
+		private Integer calculationError = 0;
 
 		private boolean isFringeWritten = false;
 		
@@ -184,7 +185,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					result = false;
 				}
 				
-				if ((!result) && (!calculationError.equals("Y"))) {
+				if ((!result) && (calculationError != 1)) {
 
 					updateTimecardHeaderErrorFlag(timecardHeaderId, true);
 
@@ -329,9 +330,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			while (fringeDetails != null && fringeDetails.getTimecardHeaderId() == previousTimecardHeaderId) {
 
-				if (fringeDetails.getIsExpired().equals("1")) {
+				if (fringeDetails.getIsExpired() == 1) {
 					timecardMessage.setSeverity("E");
 					timecardMessage.setBatchId(fringeDetails.getBatchId());
+					timecardMessage.setUpdateUser(fringeDetails.getUpdateUser());
+					timecardMessage.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 					timecardMessage.setComputeMessage("Fringe "+ fringeDetails.getFringeType() + " has expired");
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
 					result = false;
@@ -1971,6 +1974,10 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	}
 	
+	public List<TimeCardMessageDto> getTimecardMessagesList(Integer timecardHeaderId) {
+		
+		return 	timecardMessageDao.getTimecardMessagesList(timecardHeaderId);
+	}
     // Gets an integer from a passed String.
 
     private int getInt(String s) {

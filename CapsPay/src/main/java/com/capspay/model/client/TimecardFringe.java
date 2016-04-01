@@ -37,7 +37,7 @@ public class TimecardFringe implements Serializable {
 	@Column(name = "Multiplier_Code")
 	private String multiplierCode;
 
-	@Column(name = "Fringe_Rate")
+	@Column(name = "Fringe_Rate", precision = 16, scale = 6)
 	private BigDecimal fringeRate;
 
 	@Column(name = "Calc_By")
