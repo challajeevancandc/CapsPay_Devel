@@ -140,16 +140,11 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("workStartDate", workStartDate);
-		/*params.put("contractId", contractId);
-		params.put("occupationId", occupationId);
-		params.put("projectLocationId", projectLocationId);
-		params.put("unionLocalId", unionLocalId);
-		params.put("contractUnionScheduleId", contractUnionScheduleId);*/
 		return sessionTemplate.selectOne("hourTimecardSqlMap.getExistingTimecardDetails", params);
 	}
 	
 	@Override
-	public ProjectEmployeeForTimecardDto getExistingProjectEmployee(Integer clientEmployeeId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId) {
+	public ProjectEmployeeForTimecardDto getExistingProjectEmployee(Integer clientEmployeeId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId, Integer projectId) {
 		logger.info("HourTimecardDaoImpl -> getExistingProjectEmployee");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
@@ -157,8 +152,15 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("contractId", contractId);
 		params.put("contractUnionId", contractUnionId);
 		params.put("contractUnionScheduleId", contractUnionScheduleId);
+		params.put("projectId", projectId);
 		
 		return sessionTemplate.selectOne("hourTimecardSqlMap.getExistingProjectEmployee", params);
+	}
+	
+	@Override
+	public TimecardDay updateTimecardDayBasedOnWorkStartDate(TimecardDay timecardDay) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

@@ -83,6 +83,36 @@ public class AdjustBillingDaoImpl implements AdjustBillingDao {
 		return entityManager.merge(billingWorkersComp);
 	}
 	
+	@Override
+	public BillingDto getTimecardBillingTaxDetailsById(Long billingTaxId) {
+		logger.info("AdjustBillingDaoImpl -> getTimecardBillingTaxDetailsById");
+		return sessionTemplate.selectOne("adjustBillingSqlMap.getTimecardBillingTaxDetailsById", billingTaxId);
+	}
+
+	@Override
+	public BillingDto getTimecardDeductionDetailsById(Long billingDeductionId) {
+		logger.info("AdjustBillingDaoImpl -> getTimecardDeductionDetailsById");
+		return sessionTemplate.selectOne("adjustBillingSqlMap.getTimecardDeductionDetailsById", billingDeductionId);
+	}
+
+	@Override
+	public BillingDto getTimecardFeeDetailsById(Long billingFeeId) {
+		logger.info("AdjustBillingDaoImpl -> getTimecardFeeDetailsById");
+		return sessionTemplate.selectOne("adjustBillingSqlMap.getTimecardFeeDetailsById", billingFeeId);
+	}
+
+	@Override
+	public BillingDto getTimecardFringeDetailsById(Long billingFringeId) {
+		logger.info("AdjustBillingDaoImpl -> getTimecardFringeDetailsById");
+		return sessionTemplate.selectOne("adjustBillingSqlMap.getTimecardFringeDetailsById", billingFringeId);
+	}
+
+	@Override
+	public BillingDto getTimecardWCompDetailsById(Long billingWorkersCompId) {
+		logger.info("AdjustBillingDaoImpl -> getTimecardWCompDetailsById");
+		return sessionTemplate.selectOne("adjustBillingSqlMap.getTimecardWCompDetailsById", billingWorkersCompId);
+	}
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -90,5 +120,4 @@ public class AdjustBillingDaoImpl implements AdjustBillingDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
 }

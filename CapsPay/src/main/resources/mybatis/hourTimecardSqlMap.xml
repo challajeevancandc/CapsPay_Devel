@@ -548,6 +548,7 @@
 			        AND epe.contract_id = #{contractId}
 			        AND epe.union_contract_id = #{contractUnionId} 
 			        AND epe.schedule_id = #{contractUnionScheduleId}
+			        AND epe.project_id = #{projectId}
 			        AND epe.is_deleted = 0 
      </select>
     

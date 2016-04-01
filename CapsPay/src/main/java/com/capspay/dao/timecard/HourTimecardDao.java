@@ -23,10 +23,6 @@ public interface HourTimecardDao {
 	
 	public BatchDefaultsDto getBatchDefaultsByBatchId(Long batchId);
 	
-//	public HourTimecardDto getHourTimecardFromBatch(Integer batchId, Integer timecardHeaderId, String lastName, String firstName, String ssn, String startOfWeek,String type);
-	
-//	public ProjectEmployeeDto getProjectEmployeeDetail(Integer clientEmployeeId, Integer projectId, Integer contractUnionId, Integer contractUnionScheduleId);
-	
 	public ProjectEmployeeOccupationDto getOccupationDetail(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId);
 	
 	public ProjectEmployeeOccupationDto createNewOccupation(HourTimecardGrossDto hourTimecardGrossDto, ProjectEmployeeDto projectEmployeeDto);
@@ -41,17 +37,19 @@ public interface HourTimecardDao {
 	
 	public TimecardDay saveOrUpdateTimecardDay(TimecardDay timecardDay);
 	
+	public TimecardDay updateTimecardDayBasedOnWorkStartDate(TimecardDay timecardDay);
+	
 	public TimecardGross saveOrUpdateTimecardGross(TimecardGross timecardGross);
 	
 	public List<HourTimecardGrossDto> getHourTimecardHeaderDetail(Long timecardHeaderId);
 
 	public ClientEmployee saveOrUpdateClientEmployee(ClientEmployee clientEmployee);
 	
-	public TimecardDayDto getExistingTimecardDetails(Long timecardHeaderId, String workStartDate/*, Integer contractId, Integer occupationId, Integer projectLocationId, Integer unionLocalId, Integer contractUnionScheduleId*/);
+	public TimecardDayDto getExistingTimecardDetails(Long timecardHeaderId, String workStartDate);
 
 	public ProjectEmployeeDto getProjectEmployeeDetail(Integer projectEmployeeId);
 	
-	public ProjectEmployeeForTimecardDto getExistingProjectEmployee(Integer clientEmployeeId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId);
+	public ProjectEmployeeForTimecardDto getExistingProjectEmployee(Integer clientEmployeeId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId, Integer projectId);
 
 }
  

@@ -21,7 +21,7 @@ public class BillingTaxDto implements Serializable {
 	private String calculateBy;
 	private BigDecimal amount;
 	private String description;
-	private BigDecimal country;
+	private String country;
 	private String state;
 	private Integer clientProductionJobNumberId;
 	private String tk1ValueFringe;
@@ -146,11 +146,11 @@ public class BillingTaxDto implements Serializable {
 		this.description = description;
 	}
 
-	public BigDecimal getCountry() {
+	public String getCountry() {
 		return country;
 	}
 
-	public void setCountry(BigDecimal country) {
+	public void setCountry(String country) {
 		this.country = country;
 	}
 

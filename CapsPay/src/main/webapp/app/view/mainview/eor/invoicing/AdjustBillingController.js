@@ -6,8 +6,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 	alias : 'controller.main-eor-invoice-adjustBilling-viewctrl',
 	
 	
-	onEmployeeSelect : function(invoiceGroupId) {
-		// Write code here to populate default values in view after view render
+	onEmployeeSelect : function() {
+		var me = this;
+		me.getBillingList();
+	},
+	
+	getBillingList : function() {
 		var me = this;
 		// populate office combo
 		var invoiceGroupId = me.lookupReference('eorBillingInvoiceGroup').getValue();
@@ -29,24 +33,22 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 		});
 		employeeListStore.load();
 	},
-	onSaveBtnClick : function() {/*
+	
+	onSaveBtnClick : function() {
 		var me = this;
-		me.currentForm = me.lookupReference('timecardDeductionForm');
-		me.currentGrid = me.lookupReference('deductionWindowGrid');
+		me.currentForm = me.lookupReference('adjustBillingForm');
+		me.currentGrid = me.lookupReference('adjustBillingListGrid');
+		
 		var formFieldValues = me.currentForm.getValues();
-		formFieldValues.timecardHeaderId = me.timecardHeaderId;
-		if(formFieldValues.calculatedOn == "F" || formFieldValues. isZeroNetCheck == 1) {
-			formFieldValues.calculateBy = "F";
-		}
-		formFieldValues.description =  me.lookupReference('deductionTypeCombo').getRawValue();
-		if (me.currentForm.isValid() && me.isRateValid()) {
+		formFieldValues.lineType = me.lookupReference('lineTypeField').getValue();
+		if (me.currentForm.isValid()) {
 			if (formFieldValues.timecardDeductionId != null && formFieldValues.timecardDeductionId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
-			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
+			} else { 
+				//me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+				Helper.showMessage('Error','Please Select the record first.',null,Ext.MessageBox.ERROR);
 			}	
-			me.getDeductionList(me.timecardHeaderId);
 		}
-	*/}
+	}
 
 });

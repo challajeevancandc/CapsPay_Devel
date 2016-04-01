@@ -26,5 +26,13 @@ public interface AdjustBillingDao {
 	
 	public List<AdjustBillingEmployeeComboDto> getEorEmployeeListByInvoiceGroupId(Long invoiceGroupId);
 	
+	public BillingDto getTimecardBillingTaxDetailsById(Long billingTaxId); 
+	
+	public BillingDto getTimecardDeductionDetailsById(Long billingDeductionId); 
+	
+	public BillingDto getTimecardFeeDetailsById(Long billingFeeId); 
 
+	public BillingDto getTimecardFringeDetailsById(Long billingFringeId); 
+
+	public BillingDto getTimecardWCompDetailsById(Long billingWorkersCompId); 
 }

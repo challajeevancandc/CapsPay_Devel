@@ -35,8 +35,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			
 			
 			items : [ {
-				columnWidth : 0.25,
-				maxWidth : 320,
+//				columnWidth : 0.25,
 				xtype : 'fieldcontainer',
 				layout : 'vbox',
 				defaults : {
@@ -60,10 +59,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 					queryMode : 'local',
 					fieldLabel : 'Employee (search using Last name)',
 					cls : 'tbLblCls',
+//					minWidth : 350,
 					forceSelection : true,
 					reference : 'employeeNameCombo',
 					name : 'eorEmployeeId',
-					maxWidth : 600,
+					minWidth : 350,
 					listeners : {
 						select : 'onEmployeeSelect'
 					}
@@ -85,29 +85,29 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 		} ],
 		columns : [{
 			text : 'Last Name',
-			minWidth : 100,
+			minWidth : 200,
 			hidden : false,
 			dataIndex : 'lastName'
 		}, {
 			text : 'First Name',
-			minWidth : 100,
+			minWidth : 200,
 			hidden : false,
 			dataIndex : 'firstName'
 		}, {
 			text : 'SSN',
-			minWidth : 100,
+			minWidth : 150,
 			hidden : false,
 			dataIndex : 'ssn'
 		}, {
 			text : 'Job Title',
-			minWidth : 200,
+			minWidth : 250,
 			hidden : false,
 			dataIndex : 'scheduleOccupation'
 		}, {
 			text : 'Billing Type',
-			minWidth : 200,
+			minWidth : 350,
 			hidden : false,
-			dataIndex : 'taxTypeDescription'
+			dataIndex : 'description'
 		}, {
 			text : 'Tax Rate',
 			minWidth : 90,
@@ -123,13 +123,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			text : 'Billed On',
 			minWidth : 90,
 			hidden : false,
-			dataIndex : 'amountBilledOn',
+			dataIndex : 'taxableAmount',
 			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Amount',
 			minWidth : 90,
 			hidden : false,
-			dataIndex : 'taxableAmount',
+			dataIndex : 'amountBilledOn',
 			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}],
 		bind : {

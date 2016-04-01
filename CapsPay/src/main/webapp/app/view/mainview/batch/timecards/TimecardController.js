@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						var me = this;
 						if(me.checkBatchSelectedOrNot()) {
 							if (me.isValidContent()) {
-								var selectedRecord  = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0];
+//								var selectedRecord  = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0];
 								me.updateBatch(me, "reviewBatch");
 							}
 						}
@@ -1155,42 +1155,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									if(dueDate == "01/01/1900") {
 										dueDate = "";
 									}
-									me.lookupReference('dspTotalGross').setValue(totalGross);
-									me.lookupReference('dspTotalEstimated').setValue(Ext.util.Format.number((timecardDetail.batchTotalEstimatedGross == null ? 0 : timecardDetail.batchTotalEstimatedGross) , '0,000.00'));
-									me.lookupReference('dspFlagged').setValue((timecardDetail.batchFlaggedCount == null ? 0 : timecardDetail.batchFlaggedCount));
-									me.lookupReference('dspErrors').setValue((timecardDetail.batchErrorCount == null ? 0 : timecardDetail.batchErrorCount));
-									me.lookupReference('dspDueDate').setValue(dueDate);
-									me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(Ext.util.Format.date(new Date(timecardDetail.createdDate), Helper.getDefaultDateTimeFormat()), 'm/d/Y'));
-									
+									try {
+										me.lookupReference('dspTotalGross').setValue(totalGross);
+										me.lookupReference('dspTotalEstimated').setValue(Ext.util.Format.number((timecardDetail.batchTotalEstimatedGross == null ? 0 : timecardDetail.batchTotalEstimatedGross) , '0,000.00'));
+										me.lookupReference('dspFlagged').setValue((timecardDetail.batchFlaggedCount == null ? 0 : timecardDetail.batchFlaggedCount));
+										me.lookupReference('dspErrors').setValue((timecardDetail.batchErrorCount == null ? 0 : timecardDetail.batchErrorCount));
+										me.lookupReference('dspDueDate').setValue(dueDate);
+										me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(Ext.util.Format.date(new Date(timecardDetail.createdDate), Helper.getDefaultDateTimeFormat()), 'm/d/Y'));
+										
+									} catch (e) {
+										Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+										throw e;
+										}
 									var batchStatus = timecardDetail.batchStatus;
 									me.batchStatus = timecardDetail.batchStatus;
-									/*
-									if (batchStatus == "Completed") {
-										batchStatus = "Input Complete";
-									}
-									if (batchStatus == "Submitted") {
-										batchStatus = "Submitted to CAPS";
-									}
-									if (batchStatus == "Approved") {
-										batchStatus = "Review Complete";
-									}
-									if (batchStatus == "Sent") {
-										batchStatus = "Imported";
-									}
-									*/
-									
-									/*if ((batchStatus == 'Pre-Invoiced' || batchStatus == 'Invoiced') && timecardDetail.invoiceGroupId != 0) {
-										batchStatus = batchStatus+ " as IG "+timecardDetail.invoiceGroupId;
-									}
-									if (batchStatus == "Open" && timecardDetail.isEtcBatch == 0) {
-										batchStatus = "Open / Internal-Only";
-									}
-									
-									if (timecardDetail.isEtcBatch == 1) {
-										me.lookupReference('titleInfo').setText(timecardDetail.batchType+" Batch "+headerBatchId+" "+batchStatus + " from ETC");
-									} else {
-										me.lookupReference('titleInfo').setText(timecardDetail.batchType+" Batch "+headerBatchId+" "+batchStatus);
-									} */
 									me.processStatus = timecardDetail.processStatus;
 									me.manageToolbarButtons1(timecardDetail.isEtcBatch, timecardDetail.batchType, batchStatus, timecardDetail.processStatus, timecardDetail.isChecksPrinted, headerBatchId, timecardDetail);
 									if(Helper.isClientUser()) {
@@ -1215,7 +1193,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									}
 									me.setButtonsForBatchType();
 									
-									//me.manageToolbarButtons(timecardDetail.isEtcBatch, timecardDetail.batchType, timecardDetail.batchStatus, headerBatchId);
 								}
 							});
 						}

@@ -64,7 +64,17 @@ public class BillingDto implements Serializable {
 	private String fringeType;
 	private String wcCode;
 	private String deductionType;
+	private String clientProductionJobNumber;
+	/*private Integer line = 1;*/
+	private String calculateByDescription;
+	
+	private Long billingTaxId;
+	private Long billingFeeId;
+	private Long billingDeductionId;
+	private Long billingFringeId;
+	private Long billingWorkersCompId;
 
+	
 	public Long getTimecardBillingId() {
 		return timecardBillingId;
 	}
@@ -229,8 +239,7 @@ public class BillingDto implements Serializable {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(
-			Integer clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
@@ -513,4 +522,69 @@ public class BillingDto implements Serializable {
 	public void setDeductionType(String deductionType) {
 		this.deductionType = deductionType;
 	}
+
+	public String getClientProductionJobNumber() {
+		return clientProductionJobNumber;
+	}
+
+	public void setClientProductionJobNumber(String clientProductionJobNumber) {
+		this.clientProductionJobNumber = clientProductionJobNumber;
+	}
+
+/*	public Integer getLine() {
+		return line;
+	}
+
+	public void setLine(Integer line) {
+		this.line = line;
+	}*/
+
+	public String getCalculateByDescription() {
+		return calculateByDescription;
+	}
+
+	public void setCalculateByDescription(String calculateByDescription) {
+		this.calculateByDescription = calculateByDescription;
+	}
+
+	public Long getBillingTaxId() {
+		return billingTaxId;
+	}
+
+	public void setBillingTaxId(Long billingTaxId) {
+		this.billingTaxId = billingTaxId;
+	}
+
+	public Long getBillingFeeId() {
+		return billingFeeId;
+	}
+
+	public void setBillingFeeId(Long billingFeeId) {
+		this.billingFeeId = billingFeeId;
+	}
+
+	public Long getBillingDeductionId() {
+		return billingDeductionId;
+	}
+
+	public void setBillingDeductionId(Long billingDeductionId) {
+		this.billingDeductionId = billingDeductionId;
+	}
+
+	public Long getBillingFringeId() {
+		return billingFringeId;
+	}
+
+	public void setBillingFringeId(Long billingFringeId) {
+		this.billingFringeId = billingFringeId;
+	}
+
+	public Long getBillingWorkersCompId() {
+		return billingWorkersCompId;
+	}
+
+	public void setBillingWorkersCompId(Long billingWorkersCompId) {
+		this.billingWorkersCompId = billingWorkersCompId;
+	}
+	
 }
