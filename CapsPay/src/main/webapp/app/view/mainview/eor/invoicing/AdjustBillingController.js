@@ -22,6 +22,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 			'eorEmployeeId' : eorEmployeeId
 		});
 		billingStore.load();
+		me.loadAdujustBillingNoteList();
 	},
 	
 	getEmployeeList : function(invoiceGroupId) {
@@ -32,6 +33,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 			'invoiceGroupId' : invoiceGroupId
 		});
 		employeeListStore.load();
+	},
+	
+	loadAdujustBillingNoteList : function() {
+		var me = this;
+		var eorEmployeeDataNoteStore = me.getStore('adjustBillingNoteList');
+		EorEmployeeDataNoteStore.getProxy().setExtraParams({
+			'parentKey' : me.lookupReference('employeeNameCombo').getValue(),
+			'parentTable' : 'EORTX'
+		});
+		eorEmployeeDataNoteStore.load();
 	},
 	
 	onSaveBtnClick : function() {
@@ -49,6 +60,48 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 				Helper.showMessage('Error','Please Select the record first.',null,Ext.MessageBox.ERROR);
 			}	
 		}
+	},
+	
+	onAddUpdateAdujustBillingNoteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('adjustBillingNoteForm');
+		me.currentGrid = me.lookupReference('adjustBillingNoteGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.parentKey = me.lookupReference('employeeNameCombo').getValue();
+		formFieldValues.parentTable = 'EORTX';
+		if (me.currentForm.isValid()) {
+			// update the record
+			if (formFieldValues.textId != null && formFieldValues.textId != '') {
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid,me.currentForm, formFieldValues, false);
+			}
+			me.lookupReference('deleteAdjustBillingNote').setDisabled(true);
+		}
+	},
+	
+	onClearAdjustBillingNoteBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('adjustBillingNoteForm').reset();
+	},
+	
+	onDeleteAdjustBillingNoteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('adjustBillingNoteForm');
+		me.currentGrid = me.lookupReference('adjustBillingNoteGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	},
+	
+	adjustBillingNoteSelection : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			me.currentForm = me.lookupReference('adjustBillingNoteForm');
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);
+			me.lookupReference('deleteAdjustBillingNote').setDisabled(false);
+		}
 	}
-
 });
