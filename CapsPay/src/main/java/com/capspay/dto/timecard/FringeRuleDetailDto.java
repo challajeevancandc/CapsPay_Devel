@@ -2,6 +2,7 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Date;
 
 public class FringeRuleDetailDto implements Serializable {
@@ -33,7 +34,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private Integer isAllowPartialWorkWeek;
 	private String previousTimecardType;
 	//tcg.start_Of_Week--> String,
-	private String calculationError;
+	private Integer calculationError;
 	private Integer timecardHeaderUpdateCount;
 	private long timecardDayId;
 	
@@ -284,10 +285,11 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setPreviousTimecardType(String previousTimecardType) {
 		this.previousTimecardType = previousTimecardType;
 	}
-	public String getCalculationError() {
+	
+	public Integer getCalculationError() {
 		return calculationError;
 	}
-	public void setCalculationError(String calculationError) {
+	public void setCalculationError(Integer calculationError) {
 		this.calculationError = calculationError;
 	}
 	public Integer getTimecardHeaderUpdateCount() {
@@ -744,10 +746,10 @@ public class FringeRuleDetailDto implements Serializable {
 		this.includeNP = includeNP;
 	}
 	public BigDecimal getMultiplierAmount() {
-		return multiplierAmount;
+		return multiplierAmount.setScale(6, RoundingMode.HALF_UP);
 	}
 	public void setMultiplierAmount(BigDecimal multiplierAmount) {
-		this.multiplierAmount = multiplierAmount;
+		this.multiplierAmount = multiplierAmount.setScale(6, RoundingMode.HALF_UP);
 	}
 	public String getTk1Name() {
 		return tk1Name;

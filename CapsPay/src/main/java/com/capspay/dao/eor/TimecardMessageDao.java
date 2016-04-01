@@ -1,7 +1,9 @@
 package com.capspay.dao.eor;
 
+import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.model.eor.TimecardMessage;
 
 public interface TimecardMessageDao {
@@ -9,5 +11,7 @@ public interface TimecardMessageDao {
 	TimecardMessage insertTimecardMessageData(TimecardMessage timecardMessage);
 
 	boolean deleteTimecardMessage(Map<String, Object> params);
+	
+	List<TimeCardMessageDto> getTimecardMessagesList(Integer timecardHeaderId);
 
 }
