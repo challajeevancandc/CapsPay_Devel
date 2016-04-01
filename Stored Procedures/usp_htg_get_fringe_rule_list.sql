@@ -16,7 +16,7 @@ AS
             RETURN;
 
           -- Ticket 2062 - Update Scale Rates if any change since TCG row created
-          IF OBJECT_ID('#tmp_tcg_scale_cards') IS NOT NULL
+          IF OBJECT_ID('tempdb..#tmp_tcg_scale_cards') IS NOT NULL
             DROP TABLE #tmp_tcg_scale_cards
 
           SELECT     tcg.timecard_gross_id,
