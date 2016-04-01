@@ -1,0 +1,1364 @@
+package com.capspay.dto.timecard;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.List;
+
+import com.capspay.dto.combo.UnionComboDto;
+import com.capspay.dto.combo.WorkStatusComboDto;
+
+public class OneDaySagHeaderDto implements Serializable {
+	
+	private static final long serialVersionUID = 1L;
+
+	private Long timecardHeaderId;
+	
+	private Long timecardHeaderAdjustedFromId;
+	
+	private int isNegativeAdjustment;
+	
+	private String startOfWeek;
+
+	private int locationId;
+	
+	private int projectLocationId;
+	
+	private String workLocation; 
+
+	private int unionLocalId;
+		
+	private int occupationId; // NEED TO CHECK
+	
+	private String occupationCode; 
+	
+	private String jobTitle;
+
+	private String taxFrequency;
+
+	private int clientProductionJobNumberId;
+	
+	private int isContractUnionHoliday;
+	
+	private int isHoliday;
+
+	private BigDecimal negotiationRate = BigDecimal.ZERO;
+
+	private String rateUnit;
+
+	private BigDecimal guaranteeHours = BigDecimal.ZERO;
+		
+	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
+	
+	/*private int isPayPremiumOt;
+	
+	private int payPremiumOtType; //in service layer
+	
+	private BigDecimal scaleRate = BigDecimal.ZERO; //not in use
+	
+	private BigDecimal hourlyScaleRate = BigDecimal.ZERO; //not in use
+	
+	private BigDecimal scaleOtRate = BigDecimal.ZERO;*/
+	
+	//private int guaranteeDays;
+	
+	private int isAllowPartialWorkWeek;
+	
+	private int isCfwtExempt;
+	
+	private int isCfwtExemptForBatch;
+	
+	private int isSickTimeAccrual;
+    
+	private int isSickTimeAccrualForProject;
+
+    private String sumToTotal;
+    
+   // private int dayOverride;
+    
+    private String timecardType;
+    
+    private int timecardTypeId;
+    
+    private String clientType;
+    
+    private String prevTimecardType;
+    
+    private int prevTimecardTypeId;
+      
+    //Default batch Information
+    private Long batchId;
+    
+    private String batchStatus ;
+   
+    private String workStartDate;
+    
+    private String timecardSOW;
+    
+    private String defaultWorkZone;
+    
+    private int isAllowWalkingMeals;
+    
+    private int isAllowPayBelowScale;
+    
+    private int isGoldTimeSuppoted;
+    
+    private int isSundayIsDay7;
+    
+    private int isSuppressRegPay;
+    
+    private int isTravelAtOTPremRate;
+    
+    private int isDefaultOnProd;
+	
+	private int isWaiveMp;
+	
+	private int isIgnorePremiumOT;
+	
+	private int isAllowPremiumOT;
+	
+	private String contractType ;
+	
+	private String amDepartment;
+	
+	private int isOnProducerWeek;
+	
+	private int restrictTo8PerDay;
+	
+	private String startOfProducersWeek;
+	
+	private int isOptionToWaiveMp;
+	
+	private int isForceToZeroScale;
+	
+	private int isForceNoFringeCalc;
+	
+	private int isUnlockCommOccPayRates;
+	
+	private int isUseCostcodeMapping;
+	
+	//private int isRetainColumns;
+	    
+   //Tracking keys information
+    
+   /* private String tk1Value;
+
+	private String tk2Value;
+
+	private String tk3Value;
+
+	private String tk4Value;
+
+	private String tk5Value;
+
+	private String tk6Value;
+
+	private String tk7Value;
+
+	private String tk8Value;
+
+	private String tk9Value;
+
+	private String tk10Value;*/
+	
+	//Employee information
+  	
+   /* private String fullAddress;
+    
+    private String employeeTypeName;
+    
+    private String corporationName;
+    
+   
+    
+    private int isCorp;*/
+    
+    private int contractId;
+    
+   // private String contractName;
+    
+    private int scheduleId;
+    
+    private String scheduleCode;
+    
+       
+    private BigDecimal payRate = BigDecimal.ZERO;
+    
+    private BigDecimal payPremiumOTBasedOn = BigDecimal.ZERO;
+    
+    //total property
+    private BigDecimal totalGross = BigDecimal.ZERO;
+    
+    private BigDecimal totalExpenses = BigDecimal.ZERO;
+    
+    private BigDecimal totalOtherPay = BigDecimal.ZERO;
+    
+    private BigDecimal estimatedGross = BigDecimal.ZERO;
+    
+    private BigDecimal totalEmployeeGross = BigDecimal.ZERO;
+   
+    private String notes;
+    
+    private String wCompcode; 
+    
+   // private int isCalcFringes; // not in use
+    
+    private int isCalcError;
+    
+    private int updateCount;
+    
+    private int deleted;
+    
+    private int updateUser;
+    
+    private int projectEmployeeUpdateCount;
+    
+    private int occUpdateCount;
+    
+    private int isPrevWkConsecDays;
+    
+    private int textUpdateCount;
+    
+    private String userId;
+    
+    private String updateDatetime;
+    
+    private String workState;
+    
+    //one day sag information
+    private String ssn;
+    
+	private String lastName;
+	    
+	private String firstName;
+	
+	private Long eorEmployeeId;
+	    
+    private Long employeeId;
+	
+    private String projectName;
+    
+    private BigDecimal basicWageRate;
+    
+    private String unionId;
+    
+    private int contractUnionId;
+    
+    private int clientId;
+    
+    private int projectId;
+    
+    private int projectEmployeeId;
+    
+    private String voucherNumber;
+    
+    private BigDecimal meal1Start;
+    
+    private BigDecimal meal1Finish;
+    
+    private Integer meal1Grace;
+    
+    private BigDecimal meal2Start;
+    
+    private BigDecimal meal2Finish;
+    
+    private Integer meal2Wrap;
+    
+    private BigDecimal travelStartBeforeWork;
+    
+    private BigDecimal travelFinishBeforeWork;
+    
+    private BigDecimal travelStartAfterWork;
+    
+    private BigDecimal travelFinishAfterWork;
+    
+    private Integer isNdb ;
+    
+    private BigDecimal ndbStart;
+    
+    private BigDecimal ndbEnd;
+    
+    private BigDecimal workStartingTime;
+    
+    private BigDecimal workEndTime;
+    
+    private BigDecimal wardrobe;
+    
+    private BigDecimal miles;
+    
+    private BigDecimal mileage;
+    
+    private Integer isAuto;
+    
+    private BigDecimal auto;
+    
+    private Integer isWet;
+    
+    private Integer isDust;
+    
+    private Integer isSmoke;
+    
+    private Integer isSnow;
+    
+    private Integer isWig;
+    
+    private Integer isMakeUp;
+    
+    private Integer isPhotoDouble;
+    
+    private BigDecimal bump;
+    
+    private BigDecimal allowance;
+    
+    private BigDecimal props;
+    
+    private BigDecimal adjustment;
+    
+    private BigDecimal foreignUse;
+    
+    private Integer isFlagged; 
+	
+    private String errorMessage;
+    
+    private int isSuccess;
+    
+    private List<UnionComboDto> unionLocalList;
+    
+    private List<TimecardOccupationComboDto> occupationList;
+    
+    private List<WorkStatusComboDto> workStatusList;
+
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+
+	public Long getTimecardHeaderAdjustedFromId() {
+		return timecardHeaderAdjustedFromId;
+	}
+
+	public void setTimecardHeaderAdjustedFromId(Long timecardHeaderAdjustedFromId) {
+		this.timecardHeaderAdjustedFromId = timecardHeaderAdjustedFromId;
+	}
+
+	public int getIsNegativeAdjustment() {
+		return isNegativeAdjustment;
+	}
+
+	public void setIsNegativeAdjustment(int isNegativeAdjustment) {
+		this.isNegativeAdjustment = isNegativeAdjustment;
+	}
+
+	public String getStartOfWeek() {
+		return startOfWeek;
+	}
+
+	public void setStartOfWeek(String startOfWeek) {
+		this.startOfWeek = startOfWeek;
+	}
+
+	public int getLocationId() {
+		return locationId;
+	}
+
+	public void setLocationId(int locationId) {
+		this.locationId = locationId;
+	}
+
+	public int getProjectLocationId() {
+		return projectLocationId;
+	}
+
+	public void setProjectLocationId(int projectLocationId) {
+		this.projectLocationId = projectLocationId;
+	}
+
+	public String getWorkLocation() {
+		return workLocation;
+	}
+
+	public void setWorkLocation(String workLocation) {
+		this.workLocation = workLocation;
+	}
+
+	public int getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(int unionLocalId) {
+		this.unionLocalId = unionLocalId;
+	}
+
+	public int getOccupationId() {
+		return occupationId;
+	}
+
+	public void setOccupationId(int occupationId) {
+		this.occupationId = occupationId;
+	}
+
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
+	}
+
+	public String getJobTitle() {
+		return jobTitle;
+	}
+
+	public void setJobTitle(String jobTitle) {
+		this.jobTitle = jobTitle;
+	}
+
+	public String getTaxFrequency() {
+		return taxFrequency;
+	}
+
+	public void setTaxFrequency(String taxFrequency) {
+		this.taxFrequency = taxFrequency;
+	}
+
+	public int getClientProductionJobNumberId() {
+		return clientProductionJobNumberId;
+	}
+
+	public void setClientProductionJobNumberId(int clientProductionJobNumberId) {
+		this.clientProductionJobNumberId = clientProductionJobNumberId;
+	}
+
+	public int getIsContractUnionHoliday() {
+		return isContractUnionHoliday;
+	}
+
+	public void setIsContractUnionHoliday(int isContractUnionHoliday) {
+		this.isContractUnionHoliday = isContractUnionHoliday;
+	}
+
+	public int getIsHoliday() {
+		return isHoliday;
+	}
+
+	public void setIsHoliday(int isHoliday) {
+		this.isHoliday = isHoliday;
+	}
+
+	public BigDecimal getNegotiationRate() {
+		return negotiationRate;
+	}
+
+	public void setNegotiationRate(BigDecimal negotiationRate) {
+		this.negotiationRate = negotiationRate;
+	}
+
+	public String getRateUnit() {
+		return rateUnit;
+	}
+
+	public void setRateUnit(String rateUnit) {
+		this.rateUnit = rateUnit;
+	}
+
+	public BigDecimal getGuaranteeHours() {
+		return guaranteeHours;
+	}
+
+	public void setGuaranteeHours(BigDecimal guaranteeHours) {
+		this.guaranteeHours = guaranteeHours;
+	}
+
+	public BigDecimal getHourlyPayRate() {
+		return hourlyPayRate;
+	}
+
+	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
+		this.hourlyPayRate = hourlyPayRate;
+	}
+
+	public int getIsAllowPartialWorkWeek() {
+		return isAllowPartialWorkWeek;
+	}
+
+	public void setIsAllowPartialWorkWeek(int isAllowPartialWorkWeek) {
+		this.isAllowPartialWorkWeek = isAllowPartialWorkWeek;
+	}
+
+	public int getIsCfwtExempt() {
+		return isCfwtExempt;
+	}
+
+	public void setIsCfwtExempt(int isCfwtExempt) {
+		this.isCfwtExempt = isCfwtExempt;
+	}
+
+	public int getIsCfwtExemptForBatch() {
+		return isCfwtExemptForBatch;
+	}
+
+	public void setIsCfwtExemptForBatch(int isCfwtExemptForBatch) {
+		this.isCfwtExemptForBatch = isCfwtExemptForBatch;
+	}
+
+	public int getIsSickTimeAccrual() {
+		return isSickTimeAccrual;
+	}
+
+	public void setIsSickTimeAccrual(int isSickTimeAccrual) {
+		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+
+	public int getIsSickTimeAccrualForProject() {
+		return isSickTimeAccrualForProject;
+	}
+
+	public void setIsSickTimeAccrualForProject(int isSickTimeAccrualForProject) {
+		this.isSickTimeAccrualForProject = isSickTimeAccrualForProject;
+	}
+
+	public String getSumToTotal() {
+		return sumToTotal;
+	}
+
+	public void setSumToTotal(String sumToTotal) {
+		this.sumToTotal = sumToTotal;
+	}
+
+	public String getTimecardType() {
+		return timecardType;
+	}
+
+	public void setTimecardType(String timecardType) {
+		this.timecardType = timecardType;
+	}
+
+	public int getTimecardTypeId() {
+		return timecardTypeId;
+	}
+
+	public void setTimecardTypeId(int timecardTypeId) {
+		this.timecardTypeId = timecardTypeId;
+	}
+
+	public String getClientType() {
+		return clientType;
+	}
+
+	public void setClientType(String clientType) {
+		this.clientType = clientType;
+	}
+
+	public String getPrevTimecardType() {
+		return prevTimecardType;
+	}
+
+	public void setPrevTimecardType(String prevTimecardType) {
+		this.prevTimecardType = prevTimecardType;
+	}
+
+	public int getPrevTimecardTypeId() {
+		return prevTimecardTypeId;
+	}
+
+	public void setPrevTimecardTypeId(int prevTimecardTypeId) {
+		this.prevTimecardTypeId = prevTimecardTypeId;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+
+	public String getBatchStatus() {
+		return batchStatus;
+	}
+
+	public void setBatchStatus(String batchStatus) {
+		this.batchStatus = batchStatus;
+	}
+
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+
+	public String getTimecardSOW() {
+		return timecardSOW;
+	}
+
+	public void setTimecardSOW(String timecardSOW) {
+		this.timecardSOW = timecardSOW;
+	}
+
+	public String getDefaultWorkZone() {
+		return defaultWorkZone;
+	}
+
+	public void setDefaultWorkZone(String defaultWorkZone) {
+		this.defaultWorkZone = defaultWorkZone;
+	}
+
+	public int getIsAllowWalkingMeals() {
+		return isAllowWalkingMeals;
+	}
+
+	public void setIsAllowWalkingMeals(int isAllowWalkingMeals) {
+		this.isAllowWalkingMeals = isAllowWalkingMeals;
+	}
+
+	public int getIsAllowPayBelowScale() {
+		return isAllowPayBelowScale;
+	}
+
+	public void setIsAllowPayBelowScale(int isAllowPayBelowScale) {
+		this.isAllowPayBelowScale = isAllowPayBelowScale;
+	}
+
+	public int getIsGoldTimeSuppoted() {
+		return isGoldTimeSuppoted;
+	}
+
+	public void setIsGoldTimeSuppoted(int isGoldTimeSuppoted) {
+		this.isGoldTimeSuppoted = isGoldTimeSuppoted;
+	}
+
+	public int getIsSundayIsDay7() {
+		return isSundayIsDay7;
+	}
+
+	public void setIsSundayIsDay7(int isSundayIsDay7) {
+		this.isSundayIsDay7 = isSundayIsDay7;
+	}
+
+	public int getIsSuppressRegPay() {
+		return isSuppressRegPay;
+	}
+
+	public void setIsSuppressRegPay(int isSuppressRegPay) {
+		this.isSuppressRegPay = isSuppressRegPay;
+	}
+
+	public int getIsTravelAtOTPremRate() {
+		return isTravelAtOTPremRate;
+	}
+
+	public void setIsTravelAtOTPremRate(int isTravelAtOTPremRate) {
+		this.isTravelAtOTPremRate = isTravelAtOTPremRate;
+	}
+
+	public int getIsDefaultOnProd() {
+		return isDefaultOnProd;
+	}
+
+	public void setIsDefaultOnProd(int isDefaultOnProd) {
+		this.isDefaultOnProd = isDefaultOnProd;
+	}
+
+	public int getIsWaiveMp() {
+		return isWaiveMp;
+	}
+
+	public void setIsWaiveMp(int isWaiveMp) {
+		this.isWaiveMp = isWaiveMp;
+	}
+
+	public int getIsIgnorePremiumOT() {
+		return isIgnorePremiumOT;
+	}
+
+	public void setIsIgnorePremiumOT(int isIgnorePremiumOT) {
+		this.isIgnorePremiumOT = isIgnorePremiumOT;
+	}
+
+	public int getIsAllowPremiumOT() {
+		return isAllowPremiumOT;
+	}
+
+	public void setIsAllowPremiumOT(int isAllowPremiumOT) {
+		this.isAllowPremiumOT = isAllowPremiumOT;
+	}
+
+	public String getContractType() {
+		return contractType;
+	}
+
+	public void setContractType(String contractType) {
+		this.contractType = contractType;
+	}
+
+	public String getAmDepartment() {
+		return amDepartment;
+	}
+
+	public void setAmDepartment(String amDepartment) {
+		this.amDepartment = amDepartment;
+	}
+
+	public int getIsOnProducerWeek() {
+		return isOnProducerWeek;
+	}
+
+	public void setIsOnProducerWeek(int isOnProducerWeek) {
+		this.isOnProducerWeek = isOnProducerWeek;
+	}
+
+	public int getRestrictTo8PerDay() {
+		return restrictTo8PerDay;
+	}
+
+	public void setRestrictTo8PerDay(int restrictTo8PerDay) {
+		this.restrictTo8PerDay = restrictTo8PerDay;
+	}
+
+	public String getStartOfProducersWeek() {
+		return startOfProducersWeek;
+	}
+
+	public void setStartOfProducersWeek(String startOfProducersWeek) {
+		this.startOfProducersWeek = startOfProducersWeek;
+	}
+
+	public int getIsOptionToWaiveMp() {
+		return isOptionToWaiveMp;
+	}
+
+	public void setIsOptionToWaiveMp(int isOptionToWaiveMp) {
+		this.isOptionToWaiveMp = isOptionToWaiveMp;
+	}
+
+	public int getIsForceToZeroScale() {
+		return isForceToZeroScale;
+	}
+
+	public void setIsForceToZeroScale(int isForceToZeroScale) {
+		this.isForceToZeroScale = isForceToZeroScale;
+	}
+
+	public int getIsForceNoFringeCalc() {
+		return isForceNoFringeCalc;
+	}
+
+	public void setIsForceNoFringeCalc(int isForceNoFringeCalc) {
+		this.isForceNoFringeCalc = isForceNoFringeCalc;
+	}
+
+	public int getIsUnlockCommOccPayRates() {
+		return isUnlockCommOccPayRates;
+	}
+
+	public void setIsUnlockCommOccPayRates(int isUnlockCommOccPayRates) {
+		this.isUnlockCommOccPayRates = isUnlockCommOccPayRates;
+	}
+
+	public int getIsUseCostcodeMapping() {
+		return isUseCostcodeMapping;
+	}
+
+	public void setIsUseCostcodeMapping(int isUseCostcodeMapping) {
+		this.isUseCostcodeMapping = isUseCostcodeMapping;
+	}
+
+	public int getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(int contractId) {
+		this.contractId = contractId;
+	}
+
+	public int getScheduleId() {
+		return scheduleId;
+	}
+
+	public void setScheduleId(int scheduleId) {
+		this.scheduleId = scheduleId;
+	}
+
+	public String getScheduleCode() {
+		return scheduleCode;
+	}
+
+	public void setScheduleCode(String scheduleCode) {
+		this.scheduleCode = scheduleCode;
+	}
+
+	public BigDecimal getPayRate() {
+		return payRate;
+	}
+
+	public void setPayRate(BigDecimal payRate) {
+		this.payRate = payRate;
+	}
+
+	public BigDecimal getPayPremiumOTBasedOn() {
+		return payPremiumOTBasedOn;
+	}
+
+	public void setPayPremiumOTBasedOn(BigDecimal payPremiumOTBasedOn) {
+		this.payPremiumOTBasedOn = payPremiumOTBasedOn;
+	}
+
+	public BigDecimal getTotalGross() {
+		return totalGross;
+	}
+
+	public void setTotalGross(BigDecimal totalGross) {
+		this.totalGross = totalGross;
+	}
+
+	public BigDecimal getTotalExpenses() {
+		return totalExpenses;
+	}
+
+	public void setTotalExpenses(BigDecimal totalExpenses) {
+		this.totalExpenses = totalExpenses;
+	}
+
+	public BigDecimal getTotalOtherPay() {
+		return totalOtherPay;
+	}
+
+	public void setTotalOtherPay(BigDecimal totalOtherPay) {
+		this.totalOtherPay = totalOtherPay;
+	}
+
+	public BigDecimal getEstimatedGross() {
+		return estimatedGross;
+	}
+
+	public void setEstimatedGross(BigDecimal estimatedGross) {
+		this.estimatedGross = estimatedGross;
+	}
+
+	public BigDecimal getTotalEmployeeGross() {
+		return totalEmployeeGross;
+	}
+
+	public void setTotalEmployeeGross(BigDecimal totalEmployeeGross) {
+		this.totalEmployeeGross = totalEmployeeGross;
+	}
+
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
+	}
+
+	public String getwCompcode() {
+		return wCompcode;
+	}
+
+	public void setwCompcode(String wCompcode) {
+		this.wCompcode = wCompcode;
+	}
+
+	public int getIsCalcError() {
+		return isCalcError;
+	}
+
+	public void setIsCalcError(int isCalcError) {
+		this.isCalcError = isCalcError;
+	}
+
+	public int getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(int updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public int getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(int deleted) {
+		this.deleted = deleted;
+	}
+
+	public int getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(int updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public int getProjectEmployeeUpdateCount() {
+		return projectEmployeeUpdateCount;
+	}
+
+	public void setProjectEmployeeUpdateCount(int projectEmployeeUpdateCount) {
+		this.projectEmployeeUpdateCount = projectEmployeeUpdateCount;
+	}
+
+	public int getOccUpdateCount() {
+		return occUpdateCount;
+	}
+
+	public void setOccUpdateCount(int occUpdateCount) {
+		this.occUpdateCount = occUpdateCount;
+	}
+
+	public int getIsPrevWkConsecDays() {
+		return isPrevWkConsecDays;
+	}
+
+	public void setIsPrevWkConsecDays(int isPrevWkConsecDays) {
+		this.isPrevWkConsecDays = isPrevWkConsecDays;
+	}
+
+	public int getTextUpdateCount() {
+		return textUpdateCount;
+	}
+
+	public void setTextUpdateCount(int textUpdateCount) {
+		this.textUpdateCount = textUpdateCount;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public String getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(String updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public String getWorkState() {
+		return workState;
+	}
+
+	public void setWorkState(String workState) {
+		this.workState = workState;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public Long getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Long eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public Long getEmployeeId() {
+		return employeeId;
+	}
+
+	public void setEmployeeId(Long employeeId) {
+		this.employeeId = employeeId;
+	}
+
+	public String getProjectName() {
+		return projectName;
+	}
+
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
+	}
+
+	public BigDecimal getBasicWageRate() {
+		return basicWageRate;
+	}
+
+	public void setBasicWageRate(BigDecimal basicWageRate) {
+		this.basicWageRate = basicWageRate;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
+	}
+
+	public int getContractUnionId() {
+		return contractUnionId;
+	}
+
+	public void setContractUnionId(int contractUnionId) {
+		this.contractUnionId = contractUnionId;
+	}
+
+	public int getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(int clientId) {
+		this.clientId = clientId;
+	}
+
+	public int getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(int projectId) {
+		this.projectId = projectId;
+	}
+
+	public int getProjectEmployeeId() {
+		return projectEmployeeId;
+	}
+
+	public void setProjectEmployeeId(int projectEmployeeId) {
+		this.projectEmployeeId = projectEmployeeId;
+	}
+
+	public String getVoucherNumber() {
+		return voucherNumber;
+	}
+
+	public void setVoucherNumber(String voucherNumber) {
+		this.voucherNumber = voucherNumber;
+	}
+
+	public BigDecimal getMeal1Start() {
+		return meal1Start;
+	}
+
+	public void setMeal1Start(BigDecimal meal1Start) {
+		this.meal1Start = meal1Start;
+	}
+
+	public BigDecimal getMeal1Finish() {
+		return meal1Finish;
+	}
+
+	public void setMeal1Finish(BigDecimal meal1Finish) {
+		this.meal1Finish = meal1Finish;
+	}
+
+	public Integer getMeal1Grace() {
+		return meal1Grace;
+	}
+
+	public void setMeal1Grace(Integer meal1Grace) {
+		this.meal1Grace = meal1Grace;
+	}
+
+	public BigDecimal getMeal2Start() {
+		return meal2Start;
+	}
+
+	public void setMeal2Start(BigDecimal meal2Start) {
+		this.meal2Start = meal2Start;
+	}
+
+	public BigDecimal getMeal2Finish() {
+		return meal2Finish;
+	}
+
+	public void setMeal2Finish(BigDecimal meal2Finish) {
+		this.meal2Finish = meal2Finish;
+	}
+
+	public Integer getMeal2Wrap() {
+		return meal2Wrap;
+	}
+
+	public void setMeal2Wrap(Integer meal2Wrap) {
+		this.meal2Wrap = meal2Wrap;
+	}
+
+	public BigDecimal getTravelStartBeforeWork() {
+		return travelStartBeforeWork;
+	}
+
+	public void setTravelStartBeforeWork(BigDecimal travelStartBeforeWork) {
+		this.travelStartBeforeWork = travelStartBeforeWork;
+	}
+
+	public BigDecimal getTravelFinishBeforeWork() {
+		return travelFinishBeforeWork;
+	}
+
+	public void setTravelFinishBeforeWork(BigDecimal travelFinishBeforeWork) {
+		this.travelFinishBeforeWork = travelFinishBeforeWork;
+	}
+
+	public BigDecimal getTravelStartAfterWork() {
+		return travelStartAfterWork;
+	}
+
+	public void setTravelStartAfterWork(BigDecimal travelStartAfterWork) {
+		this.travelStartAfterWork = travelStartAfterWork;
+	}
+
+	public BigDecimal getTravelFinishAfterWork() {
+		return travelFinishAfterWork;
+	}
+
+	public void setTravelFinishAfterWork(BigDecimal travelFinishAfterWork) {
+		this.travelFinishAfterWork = travelFinishAfterWork;
+	}
+
+	public Integer getIsNdb() {
+		return isNdb;
+	}
+
+	public void setIsNdb(Integer isNdb) {
+		this.isNdb = isNdb;
+	}
+
+	public BigDecimal getNdbStart() {
+		return ndbStart;
+	}
+
+	public void setNdbStart(BigDecimal ndbStart) {
+		this.ndbStart = ndbStart;
+	}
+
+	public BigDecimal getNdbEnd() {
+		return ndbEnd;
+	}
+
+	public void setNdbEnd(BigDecimal ndbEnd) {
+		this.ndbEnd = ndbEnd;
+	}
+
+	public BigDecimal getWorkStartingTime() {
+		return workStartingTime;
+	}
+
+	public void setWorkStartingTime(BigDecimal workStartingTime) {
+		this.workStartingTime = workStartingTime;
+	}
+
+	public BigDecimal getWorkEndTime() {
+		return workEndTime;
+	}
+
+	public void setWorkEndTime(BigDecimal workEndTime) {
+		this.workEndTime = workEndTime;
+	}
+
+	public BigDecimal getWardrobe() {
+		return wardrobe;
+	}
+
+	public void setWardrobe(BigDecimal wardrobe) {
+		this.wardrobe = wardrobe;
+	}
+
+	public BigDecimal getMiles() {
+		return miles;
+	}
+
+	public void setMiles(BigDecimal miles) {
+		this.miles = miles;
+	}
+
+	public BigDecimal getMileage() {
+		return mileage;
+	}
+
+	public void setMileage(BigDecimal mileage) {
+		this.mileage = mileage;
+	}
+
+	public Integer getIsAuto() {
+		return isAuto;
+	}
+
+	public void setIsAuto(Integer isAuto) {
+		this.isAuto = isAuto;
+	}
+
+	public BigDecimal getAuto() {
+		return auto;
+	}
+
+	public void setAuto(BigDecimal auto) {
+		this.auto = auto;
+	}
+
+	public Integer getIsWet() {
+		return isWet;
+	}
+
+	public void setIsWet(Integer isWet) {
+		this.isWet = isWet;
+	}
+
+	public Integer getIsDust() {
+		return isDust;
+	}
+
+	public void setIsDust(Integer isDust) {
+		this.isDust = isDust;
+	}
+
+	public Integer getIsSmoke() {
+		return isSmoke;
+	}
+
+	public void setIsSmoke(Integer isSmoke) {
+		this.isSmoke = isSmoke;
+	}
+
+	public Integer getIsSnow() {
+		return isSnow;
+	}
+
+	public void setIsSnow(Integer isSnow) {
+		this.isSnow = isSnow;
+	}
+
+	public Integer getIsWig() {
+		return isWig;
+	}
+
+	public void setIsWig(Integer isWig) {
+		this.isWig = isWig;
+	}
+
+	public Integer getIsMakeUp() {
+		return isMakeUp;
+	}
+
+	public void setIsMakeUp(Integer isMakeUp) {
+		this.isMakeUp = isMakeUp;
+	}
+
+	public Integer getIsPhotoDouble() {
+		return isPhotoDouble;
+	}
+
+	public void setIsPhotoDouble(Integer isPhotoDouble) {
+		this.isPhotoDouble = isPhotoDouble;
+	}
+
+	public BigDecimal getBump() {
+		return bump;
+	}
+
+	public void setBump(BigDecimal bump) {
+		this.bump = bump;
+	}
+
+	public BigDecimal getAllowance() {
+		return allowance;
+	}
+
+	public void setAllowance(BigDecimal allowance) {
+		this.allowance = allowance;
+	}
+
+	public BigDecimal getProps() {
+		return props;
+	}
+
+	public void setProps(BigDecimal props) {
+		this.props = props;
+	}
+
+	public BigDecimal getAdjustment() {
+		return adjustment;
+	}
+
+	public void setAdjustment(BigDecimal adjustment) {
+		this.adjustment = adjustment;
+	}
+
+	public BigDecimal getForeignUse() {
+		return foreignUse;
+	}
+
+	public void setForeignUse(BigDecimal foreignUse) {
+		this.foreignUse = foreignUse;
+	}
+
+	public Integer getIsFlagged() {
+		return isFlagged;
+	}
+
+	public void setIsFlagged(Integer isFlagged) {
+		this.isFlagged = isFlagged;
+	}
+
+	public String getErrorMessage() {
+		return errorMessage;
+	}
+
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
+	}
+
+	public int getIsSuccess() {
+		return isSuccess;
+	}
+
+	public void setIsSuccess(int isSuccess) {
+		this.isSuccess = isSuccess;
+	}
+
+	public List<UnionComboDto> getUnionLocalList() {
+		return unionLocalList;
+	}
+
+	public void setUnionLocalList(List<UnionComboDto> unionLocalList) {
+		this.unionLocalList = unionLocalList;
+	}
+
+	public List<TimecardOccupationComboDto> getOccupationList() {
+		return occupationList;
+	}
+
+	public void setOccupationList(List<TimecardOccupationComboDto> occupationList) {
+		this.occupationList = occupationList;
+	}
+
+	public List<WorkStatusComboDto> getWorkStatusList() {
+		return workStatusList;
+	}
+
+	public void setWorkStatusList(List<WorkStatusComboDto> workStatusList) {
+		this.workStatusList = workStatusList;
+	}
+
+	
+
+}

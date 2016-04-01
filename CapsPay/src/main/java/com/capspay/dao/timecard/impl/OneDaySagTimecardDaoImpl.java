@@ -1,0 +1,95 @@
+package com.capspay.dao.timecard.impl;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
+import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.timecard.OneDaySagTimecardDao;
+import com.capspay.dto.projects.BatchDefaultDto;
+import com.capspay.dto.setup.HolidayDateDto;
+import com.capspay.dto.timecard.OneDaySagHeaderDto;
+
+@Repository
+public class OneDaySagTimecardDaoImpl implements OneDaySagTimecardDao {
+
+private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDaoImpl.class);
+	
+	@PersistenceContext
+	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
+	@Override
+	public List<OneDaySagHeaderDto> getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getTimecardDefaultsSettingBySsn");
+		List<OneDaySagHeaderDto> timecardList = new ArrayList<OneDaySagHeaderDto>();
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		params.put("batchId", batchId);
+		params.put("ssn", ssn);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		timecardList = sessionTemplate.selectList("oneDaySagTimecardSqlMap.getTimecardDefaultsSettingBySsn", params);
+		return timecardList;
+	}
+
+	@Override
+	public OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard( OneDaySagHeaderDto oneDaySagHeaderDto) {
+		logger.info("OneDaySagTimecardDaoImpl -> saveOrUpdateOneDaySagTimecard");
+		return entityManager.merge(oneDaySagHeaderDto);
+	}
+
+	@Override
+	public OneDaySagHeaderDto getTimecardHeaderDetail(Long timecardHeaderId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getTimecardHeaderDetail");
+		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getTimecardHeaderDetail", timecardHeaderId);
+	}
+
+	@Override
+	public OneDaySagHeaderDto getTimecardDefaultsSettingByBatchId(Long batchId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getTimecardDefaultsSettingByBatchId");
+		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getTimecardDefaultsSettingByBatchId", batchId);
+	}
+
+	@Override
+	public List<HolidayDateDto> getWorkWeeksHolidayListForContractUnion( Integer contractId, String unionId, String startOfWeek, String endOfWeek) {
+		logger.info("OneDaySagTimecardDaoImpl -> getWorkWeeksHolidayListForContractUnion");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("contractId", contractId);
+		params.put("unionId", unionId);
+		params.put("startOfWeek", startOfWeek);
+		params.put("endOfWeek", endOfWeek);
+		return sessionTemplate.selectList("oneDaySagTimecardSqlMap.getWorkWeeksHolidayListForContractUnion", params);
+	}
+
+	@Override
+	public List<BatchDefaultDto> getBatchDefaultList(Long batchId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getBatchDefaultList");
+		return sessionTemplate.selectList("oneDaySagTimecardSqlMap.getBatchDefaultList", batchId);
+	}
+
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
+	
+
+}

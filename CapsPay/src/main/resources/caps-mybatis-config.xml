@@ -157,6 +157,9 @@
 		<mapper resource="mybatis/htgCalculationSqlMap.xml"/>
 		<mapper resource="mybatis/adjustBillingSqlMap.xml"/>
 		<mapper resource="mybatis/adjustTaxesSqlMap.xml"/>
+		<mapper resource="mybatis/oneDaySagTimecardSqlMap.xml"/>
+		
+		
 		
 	</mappers>
 	

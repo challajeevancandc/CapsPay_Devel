@@ -1,0 +1,82 @@
+package com.capspay.controller.timecard;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.UnionComboDto;
+import com.capspay.dto.combo.WorkStatusComboDto;
+import com.capspay.dto.timecard.OneDaySagHeaderDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.service.setup.ContractUnionScheduleOccupationService;
+import com.capspay.service.setup.UnionService;
+import com.capspay.service.system.WorkStatusService;
+import com.capspay.service.timecard.OneDaySagTimecardService;
+
+@RestController
+public class OneDaySagTimecardController extends ErrorHandlingController {
+	
+	private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardController.class);
+
+	@Autowired
+	OneDaySagTimecardService oneDaySagTimecardService;
+	
+	@Autowired
+	private WorkStatusService workStatusService;
+	
+	@Autowired
+	private UnionService unionService;
+	
+	@Autowired
+	ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+
+	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", method = RequestMethod.GET)
+	public @ResponseBody
+	OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
+		logger.info("OneDaySagTimecardController -> getTimecardDefaultsSettingBySsn");
+		OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
+		List<TimecardOccupationComboDto> occupationList = new ArrayList<TimecardOccupationComboDto>();
+		try {
+			oneDaySagHeaderDto = this.oneDaySagTimecardService.getTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId, timecardType);
+			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(oneDaySagHeaderDto.getContractType(), "");
+			oneDaySagHeaderDto.setWorkStatusList(workStatusComboDtoList);
+			unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
+			oneDaySagHeaderDto.setUnionLocalList(unionComboDtoList);
+			occupationList = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, oneDaySagHeaderDto.getUnionId(), oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
+			oneDaySagHeaderDto.setOccupationList(occupationList);
+			return oneDaySagHeaderDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/crewTimecardController/saveOrUpdateOneDaySagTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(@RequestBody OneDaySagHeaderDto oneDaySagHeaderDto) throws Exception {
+		logger.info("OneDaySagTimecardController -> saveOrUpdateOneDaySagTimecard");
+		try {
+			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
+			return oneDaySagHeaderDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	public void setOneDaySagTimecardService(
+			OneDaySagTimecardService oneDaySagTimecardService) {
+		this.oneDaySagTimecardService = oneDaySagTimecardService;
+	}
+	
+	
+}
