@@ -74,29 +74,33 @@ Ext.define('CapsPay.model.eor.AdjustBilling', {
 			{
 				name : 'isFlat',
 				type  : 'int'
-			},{
+			},
+			{
 				name : 'calculateBy',
 				type  : 'string'
-			},{
+			},
+			{
 				name : 'taxableAmount',
 				type  : 'float'
-			},{
+			},
+			{
 				name : 'wcCode',
 				type  : 'string'
-			},{
+			},
+			{
 				name : 'workDate',
 				type  : 'string'
-			},{
+			},
+			{
 				name : 'clientProductionJobNumberId',
 				type  : 'int'
-			},{
+			},
+			{
 				name : 'country',
 				type  : 'string'
-			},{
+			},
+			{
 				name : 'workState',
-				type  : 'string'
-			},{
-				name : 'lineType',
 				type  : 'string'
 			}]
 });

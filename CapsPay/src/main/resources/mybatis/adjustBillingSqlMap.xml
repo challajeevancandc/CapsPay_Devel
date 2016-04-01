@@ -53,8 +53,213 @@
 		        ps.first_name,
 		        ps.ssn;	
 	
-	
-	
 	</select>
+	
+	<select id="getTimecardDeductionDetailsById" resultType ="com.capspay.dto.eor.BillingDto" parameterType = "java.lang.Long">
+	
+		SELECT TOP 1
+		        timecard_billing_deduction_id AS billingDeductionId,
+		        timecard_header_id AS timecardHeaderId,
+		        deduction_type_id AS deductionTypeId,
+		        schedule_occupation_id AS contractUnionScheduleOccupationId,
+		        work_date AS workDate,
+		        work_state AS workState,
+		        is_flat AS isFlat,
+		        amount_billed_on AS amountBilledOn,
+		        taxable_amount AS taxableAmount,
+		        tax_rate AS taxRate,
+		        calc_by AS calculateBy,
+		        amount AS amount,
+		        description AS description,
+		        country AS country,
+		        state AS state,
+		        client_prod_job_num_id AS clientProductionJobNumberId,
+		        tk1_val_fringe AS tk1ValueFringe,
+		        tk1_val AS tk1Value,
+		        tk2_val AS tk2Value,
+		        tk3_val AS tk3Value,
+		        tk4_val AS tk4Value,
+		        tk5_val AS tk5Value,
+		        tk6_val AS tk6Value,
+		        tk7_val AS tk7Value,
+		        tk8_val AS tk8Value,
+		        tk9_val AS tk9Value,
+		        tk10_val AS tk10Value,
+		        tk_work_state AS tkWorkState,
+		        is_deleted AS deleted,
+		        update_count AS updateCount,
+		        created_on AS createDatetime,
+		        updated_on AS updateDatetime,
+		        updated_by AS updateUser,
+		        temp_id AS tempId
+		FROM    CapsPay.tc_timecard_billing_deduction
+		WHERE   timecard_billing_deduction_id = #{billingDeductionId};
+		
+	</select>
+	<select id="getTimecardBillingTaxDetailsById" resultType ="com.capspay.dto.eor.BillingDto" parameterType = "java.lang.Long">
+	
+		SELECT TOP 1
+		        Timecard_Billing_Tax_Id AS billingTaxId,
+		        timecard_header_id AS timecardHeaderId,
+		        tax_type_id AS taxTypeId,
+		        schedule_occupation_id AS contractUnionScheduleOccupationId,
+		        work_date AS workDate,
+		        work_state AS workState,
+		        is_flat AS isFlat,
+		        amount_billed_on AS amountBilledOn,
+		        taxable_amount AS taxableAmount,
+		        tax_rate AS taxRate,
+		        calc_by AS calculateBy,
+		        amount AS amount,
+		        description AS description,
+		        country AS country,
+		        state AS state,
+		        client_prod_job_num_id AS clientProductionJobNumberId,
+		        tk1_val_fringe AS tk1ValueFringe,
+		        tk1_val AS tk1Value,
+		        tk2_val AS tk2Value,
+		        tk3_val AS tk3Value,
+		        tk4_val AS tk4Value,
+		        tk5_val AS tk5Value,
+		        tk6_val AS tk6Value,
+		        tk7_val AS tk7Value,
+		        tk8_val AS tk8Value,
+		        tk9_val AS tk9Value,
+		        tk10_val AS tk10Value,
+		        tk_work_state AS tkWorkState,
+		        is_deleted AS deleted,
+		        update_count AS updateCount,
+		        created_on AS createDatetime,
+		        updated_on AS updateDatetime,
+		        updated_by AS updateUser,
+		        temp_id AS tempId
+		FROM    CapsPay.Tc_Timecard_Billing_Tax
+		WHERE   timecard_billing_tax_id = #{billingTaxId}
+		
+	</select>
+	<select id="getTimecardFeeDetailsById" resultType ="com.capspay.dto.eor.BillingDto" parameterType = "java.lang.Long">
+	
+		SELECT TOP 1
+		        timecard_billing_fee_id AS billingFeeId,
+		        timecard_header_id AS timecardHeaderId,
+		        fee_type_id AS feeTypeId,
+		        schedule_occupation_id AS contractUnionScheduleOccupationId,
+		        work_date AS workDate,
+		        work_state AS workState,
+		        is_flat AS isFlat,
+		        amount_billed_on AS amountBilledOn,
+		        taxable_amount AS taxableAmount,
+		        tax_rate AS taxRate,
+		        calc_by AS calculateBy,
+		        amount AS amount,
+		        description AS description,
+		        country AS country,
+		        state AS state,
+		        client_prod_job_num_id AS clientProductionJobNumberId,
+		        tk1_val_fringe AS tk1ValueFringe,
+		        tk1_val AS tk1Value,
+		        tk2_val AS tk2Value,
+		        tk3_val AS tk3Value,
+		        tk4_val AS tk4Value,
+		        tk5_val AS tk5Value,
+		        tk6_val AS tk6Value,
+		        tk7_val AS tk7Value,
+		        tk8_val AS tk8Value,
+		        tk9_val AS tk9Value,
+		        tk10_val AS tk10Value,
+		        tk_work_state AS tkWorkState,
+		        is_deleted AS deleted,
+		        update_count AS updateCount,
+		        created_on AS createDatetime,
+		        updated_on AS updateDatetime,
+		        updated_by AS updateUser,
+		        temp_id AS tempId
+		FROM    CapsPay.tc_timecard_billing_fee
+		WHERE   timecard_billing_fee_id = #{billingFeeId}
+		
+	</select>
+	<select id="getTimecardFringeDetailsById" resultType ="com.capspay.dto.eor.BillingDto" parameterType = "java.lang.Long">
+	
+		SELECT TOP 1
+		        timecard_billing_fringe_id AS billingFringeId,
+		        timecard_header_id AS timecardHeaderId,
+		        fr_fringe_line_id AS fringeLineId,
+		        schedule_occupation_id AS contractUnionScheduleOccupationId,
+		        work_date AS workDate,
+		        work_state AS workState,
+		        is_flat AS isFlat,
+		        amount_billed_on AS amountBilledOn,
+		        taxable_amount AS taxableAmount,
+		        tax_rate AS taxRate,
+		        calc_by AS calculateBy,
+		        amount AS amount,
+		        description AS description,
+		        country AS country,
+		        state AS state,
+		        client_prod_job_num_id AS clientProductionJobNumberId,
+		        tk1_val_fringe AS tk1ValueFringe,
+		        tk1_val AS tk1Value,
+		        tk2_val AS tk2Value,
+		        tk3_val AS tk3Value,
+		        tk4_val AS tk4Value,
+		        tk5_val AS tk5Value,
+		        tk6_val AS tk6Value,
+		        tk7_val AS tk7Value,
+		        tk8_val AS tk8Value,
+		        tk9_val AS tk9Value,
+		        tk10_val AS tk10Value,
+		        tk_work_state AS tkWorkState,
+		        is_deleted AS deleted,
+		        update_count AS updateCount,
+		        created_on AS createDatetime,
+		        updated_on AS updateDatetime,
+		        updated_by AS updateUser,
+		        temp_id AS tempId
+		FROM    CapsPay.tc_timecard_billing_fringe
+		WHERE   timecard_billing_fringe_id = #{billingFringeId}
+		
+	</select>
+	<select id="getTimecardWCompDetailsById" resultType ="com.capspay.dto.eor.BillingDto" parameterType = "java.lang.Long">
+	
+		SELECT TOP 1
+		        timecard_billing_workers_comp_id AS billingWorkersCompId,
+		        timecard_header_id AS timecardHeaderId,
+		        wc_code_id AS wcCodeId,
+		        schedule_occupation_id AS contractUnionScheduleOccupationId,
+		        work_date AS workDate,
+		        work_state AS workState,
+		        is_flat AS isFlat,
+		        amount_billed_on AS amountBilledOn,
+		        taxable_amount AS taxableAmount,
+		        tax_rate AS taxRate,
+		        calc_by AS calculateBy,
+		        amount AS amount,
+		        description AS description,
+		        country AS country,
+		        state AS state,
+		        client_prod_job_num_id AS clientProductionJobNumberId,
+		        tk1_val_fringe AS tk1ValueFringe,
+		        tk1_val AS tk1Value,
+		        tk2_val AS tk2Value,
+		        tk3_val AS tk3Value,
+		        tk4_val AS tk4Value,
+		        tk5_val AS tk5Value,
+		        tk6_val AS tk6Value,
+		        tk7_val AS tk7Value,
+		        tk8_val AS tk8Value,
+		        tk9_val AS tk9Value,
+		        tk10_val AS tk10Value,
+		        tk_work_state AS tkWorkState,
+		        is_deleted AS deleted,
+		        update_count AS updateCount,
+		        created_on AS createDatetime,
+		        updated_on AS updateDatetime,
+		        updated_by AS updateUser,
+		        temp_id AS tempId
+		FROM    CapsPay.Tc_Timecard_Billing_Workers_Comp
+		WHERE   Timecard_Billing_Workers_Comp_Id = #{billingWorkersCompId}																																			
+		
+	</select>
+	
 	
 </mapper>

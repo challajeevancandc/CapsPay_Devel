@@ -59,7 +59,7 @@ public class BillingFringe implements Serializable {
 	private String description;
 	
 	@Column(name = "Country")
-	private BigDecimal country;
+	private String country;
 	
 	@Column(name = "State")
 	private String state;
@@ -226,11 +226,11 @@ public class BillingFringe implements Serializable {
 		this.description = description;
 	}
 
-	public BigDecimal getCountry() {
+	public String getCountry() {
 		return country;
 	}
 
-	public void setCountry(BigDecimal country) {
+	public void setCountry(String country) {
 		this.country = country;
 	}
 

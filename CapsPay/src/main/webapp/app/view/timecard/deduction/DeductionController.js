@@ -109,6 +109,14 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		var me = this;
 		me.currentForm = me.lookupReference('timecardDeductionForm');
 		if(selectedRecord != undefined) {
+			
+			if(combo.getValue() == "F" || me.lookupReference('zeroNetCheckBox').getValue()) {
+				me.lookupReference('calculateByCombo').setValue('F');
+				me.lookupReference('calculateByCombo').disable();
+			} else {
+				me.lookupReference('calculateByCombo').enable();
+			}
+
 			if(((selectedRecord.get('contractUnionDeductionId') != null && selectedRecord.get('contractUnionDeductionId') > 0) ||
 					(selectedRecord.get('contractUnionDeductionId') != null && selectedRecord.get('contractUnionDeductionId') > 0)) && (selectedRecord.get('batchType').toLowerCase() != 'adjustment')
 			) {
@@ -135,6 +143,14 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 				}
 			}
 			me.currentForm.loadRecord(selectedRecord);
+			
+			if(selectedRecord.get('calculatedOn') == "F" || selectedRecord.get('isZeroNetCheck')) {
+				me.lookupReference('calculateByCombo').setValue('F');
+				me.lookupReference('calculateByCombo').disable();
+			} else {
+				me.lookupReference('calculateByCombo').enable();
+			}
+			
 			if(selectedRecord.get('isBillableDeduction') == 1) {
 				me.lookupReference('billableDeduction').setValue(selectedRecord.get('isBillableDeduction') == 1 ? 'Yes' : 'No');
 			}
