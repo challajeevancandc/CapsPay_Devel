@@ -421,27 +421,30 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (eorEmployeeDataDto.getW4FederalIsLatest() == 1) {
 					EorEmployeeW4Federal eorEmployeeW4Federal = new EorEmployeeW4Federal();
 					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
-					Date today = Calendar.getInstance().getTime();        
+					Date today = Calendar.getInstance().getTime();
 					String effctiveDate = df.format(today);
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeW4Federal);
 					
+					if (eorEmployeeW4Federal.getW4FederalExemptExpiry().equals(ApplicationConstants.EMPTY_STRING)) {
+					    eorEmployeeW4Federal.setW4FederalExemptExpiry(null);
+					}
 					if (eorEmployeeW4Federal.getW4FedEorEmployeeId() == null) {
 						eorEmployeeW4Federal.setW4FedEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					}
 					
 	//				if (eorEmployeeDataDto.getW4FederalIsLatest() == 1) {
-						if (eorEmployeeW4Federal.getEorEmployeeW4FederalId() != null) {
-							this.eorEmployeeDao.updateEorEmployeeW4Federal(eorEmployeeDataDto.getEorEmployeeId());
-						}
-						eorEmployeeW4Federal.setEorEmployeeW4FederalId(null);
-						eorEmployeeW4Federal.setW4FederalEffectiveDate(effctiveDate);
-						eorEmployeeW4Federal.setW4FederalUpdateDatetime(new Date());
-						eorEmployeeW4Federal.setW4FederalCreateDatetime(new Date());
-						eorEmployeeW4Federal.setW4FederalUpdateCount(0);
-						eorEmployeeW4Federal.setW4FederalUpdateUser(eorEmployeeDataDto.getUpdateUser());
-						eorEmployeeW4Federal.setW4FederalDeleted(0);
-						eorEmployeeW4Federal.setW4FederalIsLatest(1);
-						eorEmployeeW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeW4Federal(eorEmployeeW4Federal);
+    					if (eorEmployeeW4Federal.getEorEmployeeW4FederalId() != null) {
+    						this.eorEmployeeDao.updateEorEmployeeW4Federal(eorEmployeeDataDto.getEorEmployeeId());
+    					}
+					eorEmployeeW4Federal.setEorEmployeeW4FederalId(null);
+					eorEmployeeW4Federal.setW4FederalEffectiveDate(effctiveDate);
+					eorEmployeeW4Federal.setW4FederalUpdateDatetime(new Date());
+					eorEmployeeW4Federal.setW4FederalCreateDatetime(new Date());
+					eorEmployeeW4Federal.setW4FederalUpdateCount(0);
+					eorEmployeeW4Federal.setW4FederalUpdateUser(eorEmployeeDataDto.getUpdateUser());
+    					eorEmployeeW4Federal.setW4FederalDeleted(0);
+    					eorEmployeeW4Federal.setW4FederalIsLatest(1);
+    					eorEmployeeW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeW4Federal(eorEmployeeW4Federal);
 	//				}
 					BeanUtils.copyProperties(eorEmployeeW4Federal, eorEmployeeDataDto);
 				}

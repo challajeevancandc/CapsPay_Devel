@@ -72,17 +72,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				text : 'Amt/Pct',
 				dataIndex : 'calculateRate',
 				// flex : 1,
-				minWidth : 90
+				minWidth : 90,
+				renderer : Ext.util.Format.numberRenderer('0.0000')
 			}, {
 				text : 'YTD Limit',
 				dataIndex : 'capYtdAmount',
 				// flex : 1,
-				minWidth : 90
+				minWidth : 90,
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				text : 'Monthly Limit',
 				dataIndex : 'capMonthAmount',
 				// flex : 1,
-				minWidth : 100
+				minWidth : 100,
+				renderer : Ext.util.Format.numberRenderer('0.00')
 			}, {
 				text : 'Active',
 				dataIndex : 'isActive',
@@ -212,6 +215,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					maxWidth : 200,
 					minValue : 1,
 					value : 1,
+					reference : 'deductionPriority',
 					name : 'priority'
 				}, {
 					xtype : 'label',

@@ -1495,13 +1495,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		formFieldValues.isBillableDeduction = me.isBillableDeduction ? 1 : 0;
 		formFieldValues.inActiveReason = me.lookupReference('deductionInActiveReasonCmb').getValue();
 		formFieldValues.calculateBy = me.lookupReference('calculateByCmb').getValue();
-		formFieldValues.deductionType = me.lookupReference('deductionTypeCombo').getSelectedRecord().get('deductionType');
+		if (me.lookupReference('deductionTypeCombo').getSelectedRecord()) {
+			formFieldValues.deductionType = me.lookupReference('deductionTypeCombo').getSelectedRecord().get('deductionType');
+		}		
 		formFieldValues.clientName = me.lookupReference('clientCombo').getRawValue();
 		if (!me.isBillableDeduction && !me.lookupReference('rfRestrictToClient').getValue()) {
 			formFieldValues.clientId = null;
 			formFieldValues.clientName = '';
 		}
-		if (me.currentForm.isValid() && me.isEorEmployeeDeductionValid()) {
+		if (me.currentForm.isValid() && me.isEorEmployeeDeductionClientCheck()) {
 			// update the record
 			if (formFieldValues.eorEmployeeDeductionId != null && formFieldValues.eorEmployeeDeductionId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -1529,6 +1531,73 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		selectedRecord.updateDatetime = null;
 		selectedRecord.createDatetime = null;
 		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+	},
+	
+	isEorEmployeeDeductionClientCheck : function() {
+		var me = this;
+		
+		if (me.isEorEmployeeDeductionValid()) {
+			var currentForm = me.lookupReference('eorEmployeeDeductionForm').getValues();
+			var gridListStore = me.lookupReference('eorEmployeeDeductionGrid').getStore();
+			var recordCount = gridListStore.getCount();
+			if ((me.isBillableDeduction && me.lookupReference('deductionTypeCombo').getValue() != null)
+					|| (me.lookupReference('rfRestrictToClient').getValue() && me.lookupReference('deductionTypeCombo').getValue() != null)) {
+				for (var i = 0; i < recordCount; i++) {
+					var record = gridListStore.data.items[i];
+					if ((currentForm.eorEmployeeDeductionId != record.get('eorEmployeeDeductionId'))
+							&& record.get('clientId') != null) {
+						if ((record.get('deductionTypeId') == me.lookupReference('deductionTypeCombo').getValue())
+								&& (record.get('clientId') == me.lookupReference('clientCombo').getValue())) {
+							Helper.showMessage('Error', me.lookupReference('deductionTypeCombo').getRawValue() + " Deduction is already saved for this Client, please select other Deduction type", null, Ext.MessageBox.INFO);
+							me.lookupReference('deductionTypeCombo').focus();
+							return false;
+						}
+					}
+				}
+			}
+			if (!me.checkPrioities()) {
+				Helper.showMessage('Deduction Alert', "An existing Deduction with the same Priority and Effective Date exists and cannot be duplicated.<br/>Please use a different Priority or Effective Date.", null, Ext.MessageBox.INFO);
+				me.lookupReference('deductionPriority').focus();
+				return false;
+			}
+			return true;
+		}
+		
+	},
+	
+	checkPrioities : function() {
+		var me = this;
+		var currentForm = me.lookupReference('eorEmployeeDeductionForm').getValues();
+		var gridListStore = me.lookupReference('eorEmployeeDeductionGrid').getStore();
+		var recordCount = gridListStore.getCount();
+		if (me.lookupReference('rfDeductionActive').getValue() == 0)
+			return true;
+		for (var i = 0; i < recordCount; i++) {
+			var record = gridListStore.data.items[i];
+			if (record.get('isActive') == 0)
+				continue;
+			if (record.get('eorEmployeeDeductionId') == currentForm.eorEmployeeDeductionId)
+				continue;
+			if ((record.get('priority') == currentForm.priority)
+					&& (record.get('effectiveDate') == currentForm.effectiveDate)) {
+				return false;
+			}
+		}
+		return true;
+	},
+	
+	checkZeroNet : function() {
+		var me = this;
+		var currentForm = me.lookupReference('eorEmployeeDeductionForm').getValues();
+		var gridListStore = me.lookupReference('eorEmployeeDeductionGrid').getStore();
+		var recordCount = gridListStore.getCount();
+		for (var i = 0; i < recordCount; i++) {
+			var record = gridListStore.data.items[i];
+			if ((record.get('isZeroNet') == 1) && (record.get('eorEmployeeDeductionId') != currentForm.eorEmployeeDeductionId)) {
+				return true;
+			}
+		}
+		return false;
 	},
 	
 	isEorEmployeeDeductionValid : function() {
@@ -1610,6 +1679,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			return false;
 		}
 		
+		if(me.lookupReference('rfZeroNetCheck').getValue()){
+			if(checkZeroNet()){
+				Helper.showMessage('Deduction Error', "Only (1) one 'Zero Net' Deduction is allowed.", null, Ext.MessageBox.INFO);
+				me.lookupReference('rfZeroNetCheck').focus();
+				return false;
+			}
+		}
+		
 		if (me.lookupReference('rfZeroNetCheck').getValue()
 				&& (me.lookupReference('calculateByCmb') == 'P')
 				&& (me.lookupReference('nfCalculateRate').getValue() >= 100)) {
@@ -1636,12 +1713,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			me.lookupReference('bankAccount').focus();
 			return false;
 		}
-//		if ((me.lookupReference('deductionTypeCombo').getSelectedRecord().get('is401K') == 1)
-//				&& (me.lookupReference('unionLocalCombo').getValue() == null)) {
-//			Helper.showMessage('Deduction Error', "For 401K a Union is required.", null, Ext.MessageBox.INFO);
-//			me.lookupReference('bankAccount').focus();
-//			return false;
-//		}
+		if (me.lookupReference('deductionTypeCombo').getSelectedRecord()) {
+			if ((me.lookupReference('deductionTypeCombo').getSelectedRecord().get('is401K') == 1)
+					&& (me.lookupReference('unionLocalCombo').getValue() == null)) {
+				Helper.showMessage('Deduction Error', "For 401K a Union is required.", null, Ext.MessageBox.INFO);
+				me.lookupReference('bankAccount').focus();
+				return false;
+			}
+		}
+		
 		return true;
 	},
 	
