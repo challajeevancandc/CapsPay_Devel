@@ -145,7 +145,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						//enable fields and button
 						me.enableDisableFields(false);*/
 						//load header detail
-						//me.loadDependentCombo(crewTimecardData, request);
+						//me.loadDependentCombo(sagTimecardData, request);
 						me.loadDetail(sagTimecardData, request);
 						
 					},
@@ -254,63 +254,63 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						
 					},
 /*					
-					loadDependentCombo : function(crewTimecardData, request) {
+					loadDependentCombo : function(sagTimecardData, request) {
 						var me = this;
 						try {
-							if(crewTimecardData.locationId != null) {
+							if(sagTimecardData.locationId != null) {
 								var unionLocalStore = me.getStore('unionLocalComboList');
 								unionLocalStore.getProxy().setExtraParams({
 									'clientId' : Helper.getClientId(),
 									'projectId' : Helper.getProjectId(),
-									'locationId' : crewTimecardData.locationId != null ? crewTimecardData.locationId : 0, // batch location id,
+									'locationId' : sagTimecardData.locationId != null ? sagTimecardData.locationId : 0, // batch location id,
 									'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
 									'isHRCSchedules' : 0
 								});
 								unionLocalStore.load(function(records, operation, success) {
 									if(success) {
-										if(crewTimecardData.unionId !=  null) {
+										if(sagTimecardData.unionId !=  null) {
 											var jobTitleStore = me.getStore('jobTitleComboList');
 											jobTitleStore.getProxy().setExtraParams({
 												'clientId' : Helper.getClientId(),
 												'projectId' : Helper.getProjectId(),
-												'locationId' : crewTimecardData.locationId, // batch location id,
+												'locationId' : sagTimecardData.locationId, // batch location id,
 												'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
-												'unionId' : crewTimecardData.unionId,// get union id based upon
+												'unionId' : sagTimecardData.unionId,// get union id based upon
 												'isHRCSchedules' : 0
 											});
 											jobTitleStore.load(function(records, operation, success) {
 												if(success) {
 													// this line is used to set the Job title if schedule occupation is does not match
-													var jobTitleExists = jobTitleStore.findRecord('occupationCode', crewTimecardData.occupationCode);
+													var jobTitleExists = jobTitleStore.findRecord('occupationCode', sagTimecardData.occupationCode);
 													if(jobTitleExists == null) {
-														var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
+														var jobTitleExists = jobTitleStore.findRecord('description', sagTimecardData.jobTitle);
 														if(jobTitleExists != null) {
-															crewTimecardData.occupationCode = jobTitleExists.get('occupationCode');
+															sagTimecardData.occupationCode = jobTitleExists.get('occupationCode');
 														} else {
-															var jobTitleExists = jobTitleStore.findRecord('occupationCode', crewTimecardData.occupationCode);
+															var jobTitleExists = jobTitleStore.findRecord('occupationCode', sagTimecardData.occupationCode);
 															if(jobTitleExists != null) {
-																crewTimecardData.occupationCode = jobTitleExists.get('occupationCode');
+																sagTimecardData.occupationCode = jobTitleExists.get('occupationCode');
 															}
 														}
 													}
 													
-													//me.loadHeaderDetail(crewTimecardData, request);
+													//me.loadHeaderDetail(sagTimecardData, request);
 													
 												}
 											});
 											
 											//load work status
-											me.loadWorkStatus(crewTimecardData.unionId);
+											me.loadWorkStatus(sagTimecardData.unionId);
 											
 											
 											
 										} else {
-											//me.loadHeaderDetail(crewTimecardData, request);
+											//me.loadHeaderDetail(sagTimecardData, request);
 										}
 									}
 								});
 							} else {
-								//me.loadHeaderDetail(crewTimecardData, request);
+								//me.loadHeaderDetail(sagTimecardData, request);
 							}
 						} catch (e) {
 						 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
@@ -373,6 +373,301 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 							'unionId' :  unionId
 						});
 						workStatusStore.load();
+					},
+					
+					onRefreshBtnClick : function (btn) {
+						var me = this;
+						Ext.Msg.show({
+							title : 'Confirm',
+							msg : 'Are you sure you want to refresh the header data? You will lose any header overrides e.g. negotiated rate.  You will not lose any data in the timesheet grid (other than Occ. related).',
+							buttons : Ext.Msg.YESNO,
+							icon : Ext.Msg.QUESTION,
+							fn : function(btn) {
+								if (btn === 'yes') {
+									//Showing the progress bar
+									 Helper.showProgressWin('Loading...','Please wait...');
+									 me.loadExistingTimecard(me.timecardHeaderId, me.timecardType, "Refresh");
+								} else {
+									return;
+								}
+							}
+
+						});
+					},
+					
+					//Navigation buttons handler
+					onFirstBtnClick : function (btn) {
+						var me = this;
+						me.getTimecardFromBatch("first");
+					},
+					onPrevBtnClick : function (btn) {
+						var me = this;
+						me.getTimecardFromBatch("prev");
+					},
+					onPrevFlaggedBtnClick : function (btn) {
+						var me = this;
+						me.getTimecardFromBatch("prevFlagged");
+					},
+					onNextFlaggedBtnClick : function (btn) {
+						var me = this;
+						me.getTimecardFromBatch("nextFlagged");
+					},
+					onNextBtnClick : function (btn) {
+						var me = this;
+						me.getTimecardFromBatch("next");
+					},
+					onLastBtnClick : function (btn) {
+						var me = this;
+						me.getTimecardFromBatch("last");
+					},
+					
+					getTimecardFromBatch : function(type) {
+						var me = this;
+						try {
+							 //load crewtimecard from timecard List screen
+							   var timecardsView = Ext.ComponentQuery.query('batch-timecard')[0];
+							   var timecardController = timecardsView.getController();
+							   var timecardsGrid = timecardController.lookupReference('timecardGrid');
+							   var timecardListStore = timecardsGrid.getStore();
+							   var selectedTimecard = me.sagTimecardData.timecardHeaderId != null ? timecardListStore.findRecord('timecardHeaderId',me.sagTimecardData.timecardHeaderId) : timecardsGrid.getSelection()[0];
+							   // create store for filters hourcard list
+							   var storeDataOfCurrentPage = Ext.create('Ext.data.Store');
+							   Ext.apply(storeDataOfCurrentPage.data, timecardListStore.data);
+							   //storeDataOfCurrentPage.filter('timecardType', 'HRC');
+							   storeDataOfCurrentPage.filterBy(function(record) {
+								   if(type == 'prevFlagged' || type == 'nextFlagged') {
+									   return record.get('timecardType') != 'HRC' && record.get('isFlagged') == 1;
+								   } else if(type == 'prevNoTc' || type == 'nextNoTc') {
+									   return record.get('timecardType') != 'HRC' && (record.get('timecardHeaderId') == -1 || record.get('timecardHeaderId') == 0 || record.get('timecardHeaderId') == null);
+								   } else {
+									   return record.get('timecardType') != 'HRC';
+								   }
+								   
+							   });
+							   if(selectedTimecard != undefined) {
+								   var isTimecardInCurrentPage = false;
+								   var recordIndex = storeDataOfCurrentPage.findExact('timecardHeaderId', selectedTimecard.get('timecardHeaderId'));
+								   var currentTimecard = null;
+								   if(type == 'next') {
+									   if(storeDataOfCurrentPage.getAt(recordIndex + 1) != undefined) {
+										   currentTimecard = storeDataOfCurrentPage.getAt(recordIndex + 1);
+										   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+										   isTimecardInCurrentPage = true;
+									   }
+								   } else if(type == 'prev') {
+									   if(storeDataOfCurrentPage.getAt(recordIndex - 1) != undefined) {
+										   currentTimecard = storeDataOfCurrentPage.getAt(recordIndex - 1);
+										   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+										   isTimecardInCurrentPage = true;
+									   }
+								   } else if(type == 'first') {
+									   isTimecardInCurrentPage = true;
+									   currentTimecard = storeDataOfCurrentPage.first();
+									   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+								   } else if(type == 'last') {
+									   isTimecardInCurrentPage = true;
+									   currentTimecard = storeDataOfCurrentPage.last();
+									   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+								   }
+								   else if(type == 'prevFlagged') {
+									   var flaggedRecord = storeDataOfCurrentPage.findRecord('timecardHeaderId', (currentTimecard != null ? currentTimecard.get('timecardHeaderId') : null));
+									   if(flaggedRecord != null) {
+										   if(storeDataOfCurrentPage.getAt(recordIndex - 1) != undefined) {
+											   currentTimecard = storeDataOfCurrentPage.getAt(recordIndex - 1);
+											   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+											   isTimecardInCurrentPage = true;
+										   }
+									   } else {
+										   if(storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex - 1))) != undefined) {
+											   currentTimecard = storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex - 1)));
+											   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+											   isTimecardInCurrentPage = true;
+										   }
+									   }
+								   } else if(type == 'nextFlagged') {
+									   var flaggedRecord = storeDataOfCurrentPage.findRecord('timecardHeaderId', (currentTimecard != null ? currentTimecard.get('timecardHeaderId') : null));
+									   if(flaggedRecord != null) {
+										   if(storeDataOfCurrentPage.getAt(recordIndex + 1) != undefined) {
+											   currentTimecard = storeDataOfCurrentPage.getAt(recordIndex + 1);
+											   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+											   isTimecardInCurrentPage = true;
+										   }
+									   } else {
+										   if(storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex + 1))) != undefined) {
+											   currentTimecard = storeDataOfCurrentPage.getAt((recordIndex == -1 ? 0 : (recordIndex + 1)));
+											   me.timecardHeaderId = currentTimecard.get('timecardHeaderId');
+											   isTimecardInCurrentPage = true;
+										   }
+									   }
+								   }
+								   if(!isTimecardInCurrentPage) {
+									   Helper.showMessage('Error', 'No more Time Cards for your request, goto next page by clicking next button in timecards screen if available.', null, Ext.MessageBox.ERROR);
+									   return ; 
+								   }
+							   } else {
+								   Helper.showMessage('Error', 'Please select any timecard from timecard screen.', null, Ext.MessageBox.ERROR);
+								   me.timecardHeaderId = null;
+								   return ;
+							   }
+							   //load crewcard detail
+							   if(me.timecardHeaderId != null) {
+								   Helper.showProgressWin('Loading...','Please wait...');
+								   me.loadExistingTimecard(currentTimecard.get('timecardHeaderId'), currentTimecard.get('timecardType'), 'Read');
+							   }
+						} catch (e) {
+						 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+						 throw e;
+						}
+                      
+					},
+					
+					onFringesBtnClick : function (btn) {
+						var me = this;
+						if(me.sagTimecardData != null && me.sagTimecardData.timecardHeaderId != null && me.sagTimecardData.timecardHeaderId >= 0) {
+							var fringeView = Ext.create('CapsPay.view.timecard.fringe.Fringe');
+							fringeView.getController().timecardHeaderId = me.sagTimecardData.timecardHeaderId;
+							fringeView.getController().getFringeList(1);
+						}
+					},
+					
+					onDeductionsBtnClick : function (btn) {
+						var me = this;
+						var deductionView = null;
+						deductionView = Ext.create('CapsPay.view.timecard.deduction.Deduction');
+						var deductionController = deductionView.getController();
+						if(me.sagTimecardData != null && me.sagTimecardData.timecardHeaderId != null && me.sagTimecardData.timecardHeaderId > 0) {
+							deductionController.timecardController = me;
+							deductionController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
+							deductionController.batchStatus = me.sagTimecardData.batchStatus;
+							var expDate = me.getLastWorkedDate();
+							if (expDate == null || expDate == '') {
+								expDate = me.sagTimecardData.startOfWeek;
+							}
+							deductionController.defaultDeductionDate = expDate;
+							deductionController.getDeductionList(me.sagTimecardData.timecardHeaderId);
+							if (me.isOpen(me.sagTimecardData.batchStatus)) {
+								deductionController.lookupReference('clearButton').enable();
+								deductionController.lookupReference('saveButton').enable();
+							}
+							else {
+								deductionController.lookupReference('clearButton').disable();
+								deductionController.lookupReference('saveButton').disable();
+							}
+						}
+						else {
+							deductionController.lookupReference('clearButton').enable();
+							deductionController.lookupReference('saveButton').enable();
+						}
+					},
+					
+					onReimbursementsBtnClick : function (btn) {
+						var me = this;
+						try {
+							var expenseView = null;
+							expenseView = Ext.create('CapsPay.view.timecard.expense.Expense');
+							var expenseViewController = expenseView.getController();
+							expenseViewController.crewTimecardController = me;
+							expenseViewController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
+							expenseViewController.batchStatus = me.sagTimecardData.batchStatus;
+							var expDate = me.getLastWorkedDate();
+							if (expDate == null || expDate == '') {
+								expDate = me.sagTimecardData.startOfWeek;
+							}
+							expenseViewController.defaultExpenseDate = expDate;
+							//set default expense date 
+							expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
+							if(me.sagTimecardData.timecardHeaderId > 0) {
+								expenseViewController.getExpenseList(me.sagTimecardData.timecardHeaderId);
+								if (me.isOpen(me.sagTimecardData.batchStatus)) {
+									expenseViewController.lookupReference('clearButton').enable();
+									expenseViewController.lookupReference('saveButton').enable();
+								}
+								else {
+									expenseViewController.lookupReference('clearButton').disable();
+									expenseViewController.lookupReference('saveButton').disable();
+								}
+							} else {
+								expenseViewController.lookupReference('clearButton').enable();
+								expenseViewController.lookupReference('saveButton').enable();
+							}
+						} catch (e) {
+						 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+						 throw e;
+						}
+						
+					},
+					getLastWorkedDate : function() {
+						var me = this;
+						try {
+							var gridDate = '';
+							var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
+							for(var i = 0 ; i < timecardDayList.getCount(); i++) {
+								var timecardDayRecord = timecardDayList.getAt(i);
+								if((timecardDayRecord.get('workStatusDescription') != null && timecardDayRecord.get('workStatusDescription').length > 0) ||( timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
+									gridDate = timecardDayRecord.get('gridDate');
+								}
+							}
+							return gridDate;
+						} catch (e) {
+						 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+						 throw e;
+						}
+						
+					},
+					
+					onRulesBtnClick : function (btn) {
+						var me = this;
+						me.showRules();
+					},
+					showRules : function() {
+						var me = this;
+						try {
+							var rulesWindow = Ext.create('CapsPay.view.timecard.RulesWindow'); 
+							if(me.sagTimecardData != null && me.sagTimecardData.timecardHeaderId != null && me.sagTimecardData.timecardHeaderId > 0) {
+								var rulesGrid = Ext.ComponentQuery.query('#rulesGrid', rulesWindow)[0];
+								var rulesStore = rulesGrid.getStore();
+								rulesStore.removeAll();
+								
+								if(me.sagTimecardData.contractName != null && !Ext.isEmpty(me.sagTimecardData.contractName)) {
+									rulesStore.add({'ruleName' : 'Contract - ' + me.sagTimecardData.contractName + ", Schedule - " + me.sagTimecardData.scheduleCode});
+								} else {
+									rulesStore.add({'ruleName' : 'Contract - None'});
+								}
+								
+								var timecardDayList = me.getStore('timecardDayList');
+								//var totalWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow');
+								if(timecardDayList.getCount() > 0) {
+									timecardDayList.each(function(record) {
+										if(record.get('cdRuleName') != null && !Ext.isEmpty(record.get('cdRuleName')) && record.get('cdRuleName').toUpperCase() != 'NONE') {
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - CD Rule - ' + record.get('cdRuleName')});
+										}
+										if(record.get('otRuleName') != null && !Ext.isEmpty(record.get('otRuleName')) && record.get('otRuleName').toUpperCase() != 'NONE') {
+											var dayCode = record.get('gridDayNumber');
+											if(record.get('isHoliday')) {
+												dayCode = 'H';
+											}
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + '(' + dayCode +') - OT Rule - ' + record.get('otRuleName')});
+										}
+										if(record.get('mpRuleName') != null && !Ext.isEmpty(record.get('mpRuleName')) ) {
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - MP Rule - ' + record.get('mpRuleName')});
+										}
+										if(record.get('npRuleName') != null && !Ext.isEmpty(record.get('npRuleName')) ) {
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - NP Rule - ' + record.get('npRuleName')});
+										}
+										if(record.get('rvRuleName') != null && !Ext.isEmpty(record.get('rvRuleName')) && record.get('rvRuleName').toUpperCase() != 'NONE' && record.get('rvRuleName').toUpperCase() != 'N/A') {
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - RV Rule - ' + record.get('rvRuleName')});
+										}
+										if(record.get('codRuleName') != null && !Ext.isEmpty(record.get('codRuleName')) && record.get('codRuleName').toUpperCase() != 'NONE' && record.get('codRuleName').toUpperCase() != 'N/A') {
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - COD Rule - ' + record.get('codRuleName')});
+										}
+										
+									});
+								}
+							}
+						} catch (e) {
+						 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+						 throw e;
+						}
 					},
 					
 					isValidContent : function() {
