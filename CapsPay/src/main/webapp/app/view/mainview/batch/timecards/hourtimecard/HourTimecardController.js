@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					            'CapsPay.model.timecard.PayType',
 					            'CapsPay.model.timecard.HourTimecard',
 					            'CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow',
+					            'CapsPay.view.timecard.fringe.FringeErrorWindow',
 					            'Ext.data.Store'
 					            ],
 					//timecardController : null,            
@@ -1218,8 +1219,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 											me.lookupReference('recalculateFringeButton').enable();
 										}
 										Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
+										Ext.MessageBox.hide(); 
+										if (hourcardDetail.fringeStatus == 'fringeError') {
+											var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
+											var fringeErrorViewController = fringeErrorWindow.getController();
+											
+											var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
+											fringeErrorStore.getProxy().setExtraParams({
+												'timecardHeaderId' : hourcardDetail.timecardHeaderId
+											});
+											fringeErrorStore.load();
+										}
 									}
-									Ext.MessageBox.hide(); 
+									
 								} catch (ex) {
 									//set compute flag to auto refresh timecard screen
 									Helper.setComputeFlag(false);
@@ -1259,6 +1271,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 					},
 					onRecalcFringesBtnClick : function() {
+						debugger;
 						var me = this ;
 						if(me.modifiedRecords.length > 0) {
 							Helper.showMessage('Information', "The HourCard has changes that must be Saved to recalculate fringes." , null, Ext.MessageBox.INFO);
@@ -1269,6 +1282,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.recalculateFringes(me.hourcardHeaderDetail);
 					},
 					recalculateFringes : function(hourcardDetail) {
+						debugger;
 						// write code here to recalculate fringes
 						var me = this;
 						var calculateAccruals = true;
@@ -1284,7 +1298,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						var storeObject = Helper.getStoreObject('hourTimecardController/recalculateFringes' , 'CapsPay.model.timecard.HourTimecard', params, false);
 						storeObject.load(function(records, operation, success) {
 							if(success) {
+								var timecardHeaderId = me.getStore('hourTimecardList').getData().items[0].get('timecardHeaderId');
 								var hourcardDetail = Ext.decode(operation._response.responseText);
+								if (!hourcardDetail) {
+									var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
+									var fringeErrorViewController = fringeErrorWindow.getController();
+									
+									var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
+									fringeErrorStore.getProxy().setExtraParams({
+										'timecardHeaderId' : timecardHeaderId
+									});
+									fringeErrorStore.load();
+								}
+								/*var hourcardDetail = Ext.decode(operation._response.responseText);
 								if( hourcardDetail.message != '' || hourcardDetail.message == null) {
 									Helper.showMessage('Error', hourcardDetail.message , null, Ext.MessageBox.ERROR);
 								} else {
@@ -1295,7 +1321,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								// code to show fringe errors window
 								if(hourcardDetail.status == 'FRINGE ERROR') {
 									// WRITE CODE HER TO SHOW THE FRINGE ERROR WINDOW
-								}
+								}*/
 							}
 						});
 					},
