@@ -332,7 +332,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			items : [ {
 				xtype : 'button',
 				text : 'Add / Update',
-				handler : 'onAddUpdateAdjustBillingNoteBtnClick'// onSaveBtnClick
+				handler : 'onAddUpdateAdujustBillingNoteBtnClick'// onSaveBtnClick
 			}, {
 				xtype : 'button',
 				text : 'Clear',
@@ -346,7 +346,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				reference : 'deleteAdjustBillingNote',
 				handler : 'onDeleteAdjustBillingNoteBtnClick'
 			} ]
-		},/*{
+		},{
 			xtype : 'hiddenfield',
 			fieldLabel : 'Note Id',
 			name : 'textId',
@@ -364,7 +364,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			width : '60%',
 			height : '20',
 			name : 'note'
-		},*/ {
+		}, {
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',

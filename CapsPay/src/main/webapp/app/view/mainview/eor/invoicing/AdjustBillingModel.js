@@ -42,6 +42,20 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingModel',
 						"calculateBy" : "FLATH",
 						"calculateByDescription" : "FLATH"
 					} ]
+				},
+				
+				adjustBillingNoteList : {
+					model : 'CapsPay.model.common.Notes',
+					autoLoad : false,
+					autoDestroy : true,
+					proxy : {
+						type : 'ajax',
+						url : 'noteController/getNoteList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
 				}
 			}
 
