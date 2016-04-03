@@ -17,223 +17,295 @@ CREATE PROCEDURE [CapsPay].[usp_employee_worked_by_state_inquiry_list] @P_Eor_Em
                                                                        @P_Pageoffset      SMALLINT,
                                                                        @P_Pagelimit       SMALLINT
 AS
-BEGIN
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+  BEGIN
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
-    DECLARE @Sql NVARCHAR(4000);
+      DECLARE @Sql NVARCHAR(4000);
 
-    IF OBJECT_ID('tempdb..#tmp_pre_result') IS NOT NULL
-      DROP TABLE #tmp_pre_result
+      IF OBJECT_ID('tempdb..#tmp_pre_result') IS NOT NULL
+        DROP TABLE #tmp_pre_result
 
-    IF OBJECT_ID('tempdb..#tmp_result') IS NOT NULL
-      DROP TABLE #tmp_result
+      IF OBJECT_ID('tempdb..#tmp_result') IS NOT NULL
+        DROP TABLE #tmp_result
 
-    CREATE TABLE #tmp_pre_result
-      (
-         ssn             VARCHAR(10),
-         startofweek     DATE,
-         endofweek       DATE,
-         workstartdate   DATE,
-         workenddate     DATE,
-         workdays        INT,
-         workstate       VARCHAR(2),
-         payunits        DECIMAL(9, 2),
-         grossamount     DECIMAL(20, 6),
-         taxablegross    DECIMAL(20, 6),
-         nontaxablegross DECIMAL(20, 6)
-      )
+      CREATE TABLE #tmp_pre_result
+        (
+           ssn             VARCHAR(10),
+           startofweek     DATE,
+           endofweek       DATE,
+           workstartdate   DATE,
+           workenddate     DATE,
+           workdays        INT,
+           workstate       VARCHAR(2),
+           payunits        DECIMAL(9, 2),
+           grossamount     DECIMAL(20, 6),
+           taxablegross    DECIMAL(20, 6),
+           nontaxablegross DECIMAL(20, 6)
+        )
 
-    CREATE TABLE #tmp_result
-      (
-         ssn                VARCHAR(10),
-         workstartdate      DATE,
-         workenddate        DATE,
-         workdays           INT,
-         workstate          VARCHAR(2),
-         payunits           DECIMAL(9, 2),
-         grossamount        DECIMAL(20, 2),
-         taxablegross       DECIMAL(20, 2),
-         nontaxablegross    DECIMAL(20, 2),
-         offsetrecordscount INT,
-         detail_type        VARCHAR(15),
-         id                 INT IDENTITY
-      )
+      CREATE TABLE #tmp_result
+        (
+           ssn                VARCHAR(10),
+           workstartdate      DATE,
+           workenddate        DATE,
+           workdays           INT,
+           workstate          VARCHAR(2),
+           payunits           DECIMAL(9, 2),
+           grossamount        DECIMAL(20, 2),
+           taxablegross       DECIMAL(20, 2),
+           nontaxablegross    DECIMAL(20, 2),
+           offsetrecordscount INT,
+           detail_type        VARCHAR(15),
+           id                 INT IDENTITY
+        )
 
-    INSERT INTO #tmp_pre_result
-                (ssn,
-                 startofweek,
-                 endofweek,
-                 workstartdate,
-                 workenddate,
-                 workdays,
-                 workstate,
-                 payunits,
-                 grossamount,
-                 taxablegross,
-                 nontaxablegross)
-    --Gross
-    SELECT ssn,
-           startofweek,
-           endofweek,
-           workstartdate,
-           workenddate,
-           COUNT(DISTINCT workstartdate) AS workDays,
-           workstate,
-           SUM(payunits) AS payUnits,
-           ROUND(SUM(grossamount),2) AS grossAmount,
-           ROUND(SUM(taxablegross),2) AS taxableGross,
-           ROUND(SUM(nontaxablegross),2) AS nonTaxableGross
-    FROM   (SELECT          COALESCE(emp_m.ssn, 0) AS ssn,
-                            CASE
-                              WHEN DATEPART(Dw, tcg.work_start_date) >= @P_Week_Start_Day THEN
-                                DATEADD(Day, -DATEPART(Dw, tcg.work_start_date) + @P_Week_Start_Day, tcg.work_start_date)
-                              ELSE
-                                DATEADD(Day, -6, tcg.work_start_date)
-                            END AS startOfWeek,
-                            CASE
-                              WHEN DATEPART(Dw, tcg.work_start_date) >= @P_Week_Start_Day THEN
-                                DATEADD(Day, 6, DATEADD(Day, -DATEPART(Dw, tcg.work_start_date) + @P_Week_Start_Day, tcg.work_start_date))
-                              ELSE
-                                DATEADD(Day, 6, DATEADD(Day, -6, tcg.work_start_date))
-                            END AS endOfWeek,
-                            tcg.work_start_date AS workStartDate,
-                            tcg.work_end_date AS workEndDate,
-                            1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)) AS workDays,
-                            loc.loc_state AS workState,
-                            SUM(CASE
-                                  WHEN tcg.is_expense = 0 THEN
-                                    tcg.g_hours
-                                  ELSE
-                                    0
-                                END) AS payUnits,
-                            SUM(tcg.g_gross) AS grossAmount,
-                            SUM(CASE
-                                  WHEN tcg.is_taxable = 1 THEN
-                                    tcg.g_gross
-                                  ELSE
-                                    0
-                                END) AS taxableGross,
-                            SUM(CASE
-                                  WHEN tcg.is_taxable = 0 THEN
-                                    tcg.g_gross
-                                  ELSE
-                                    0
-                                END) AS nonTaxableGross
-            FROM            Capspay.Tc_Timecard_Gross tcg
-            INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-                                                              AND tch.is_deleted = 0
-            INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
-                                                           AND tcd.is_deleted = 0
-            INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                   AND pb.is_deleted = 0
-            INNER JOIN      Capspay.Su_Location loc ON loc.location_id = tcd.location_id
-            INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id AND emp.Is_Deleted=0
-		  INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
-            LEFT OUTER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                      AND inv.is_deleted = 0
-            LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
-                                                           AND ig.is_deleted = 0
-            LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                       AND ps.is_deleted = 0
-            WHERE           tch.eor_employee_id = @P_Eor_Employee_Id
-                            AND tcg.is_deleted = 0
-                            AND (@P_Work_State IS NULL
-                                  OR @P_Work_State = loc.loc_state)
-                            AND (@P_Office_Id IS NULL
-                                  OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
-                            AND (@P_All_Work_Dates = 1
-                                  OR (COALESCE(tcg.work_start_date, '') >= @P_Work_Date_From
-                                      AND (COALESCE(Tcg.work_end_date, '') <= @P_Work_Date_To)))
-                            AND (@P_All_Chk_Dates = 1
-                                  OR (COALESCE(ig.pay_date, '') BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                            AND ps.check_number IS NOT NULL
-                            AND ig.is_sent_to_accounting = 1
-            GROUP           BY
-              COALESCE(emp_m.ssn, 0),
-              tcg.work_start_date,
-              Tcg.work_end_date,
-              1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)),
-              loc.loc_state
-            UNION ALL
-            --Expenses
-            SELECT          COALESCE(emp_m.ssn, 0) AS ssn,
-                            CASE
-                              WHEN DATEPART(Dw, tce.expense_date) >= @P_Week_Start_Day THEN
-                                DATEADD(Day, -DATEPART(Dw, tce.expense_date) + @P_Week_Start_Day, tce.expense_date)
-                              ELSE
-                                DATEADD(Day, -6, tce.expense_date)
-                            END AS startOfWeek,
-                            CASE
-                              WHEN DATEPART(Dw, tce.expense_date) >= @P_Week_Start_Day THEN
-                                DATEADD(Day, 6, DATEADD(Day, -DATEPART(Dw, tce.expense_date) + @P_Week_Start_Day, tce.expense_date))
-                              ELSE
-                                DATEADD(Day, 6, DATEADD(Day, -6, tce.expense_date))
-                            END AS endOfWeek,
-                            tce.expense_date AS workStartDate,
-                            tce.expense_date AS workEndDate,
-                            1 AS workDays,
-                            loc.loc_state AS workState,
-                            SUM(tce.expense_quantity) AS payUnits,
-                            SUM(tce.expense_amount) AS grossAmount,
-                            SUM(CASE
-                                  WHEN exp_def.is_taxable = 1 THEN
-                                    tce.expense_amount
-                                  ELSE
-                                    0
-                                END) AS taxableGross,
-                            SUM(CASE
-                                  WHEN exp_def.is_taxable = 0 THEN
-                                    tce.expense_amount
-                                  ELSE
-                                    0
-                                END) AS nonTaxableGross
-            FROM            Capspay.Tc_Expense tce
-            INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
-                                                              AND tch.is_deleted = 0
-            INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                   AND pb.is_deleted = 0
-            INNER JOIN      Capspay.Su_Location loc ON loc.location_id = isnull(tce.location_id, tch.location_id)
-            INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id AND emp.Is_Deleted=0
-		  INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
-            LEFT OUTER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                      AND inv.is_deleted = 0
-            LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
-                                                           AND ig.is_deleted = 0
-            LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                       AND ps.is_deleted = 0
-            LEFT OUTER JOIN Capspay.As_Expense_Definition exp_def ON exp_def.expense_definition_id = tce.expense_definition_id
-                                                                     AND exp_def.is_deleted = 0
-            WHERE           tch.eor_employee_id = @P_Eor_Employee_Id
-                            AND tce.is_deleted = 0
-                            AND (@P_Work_State IS NULL
-                                  OR @P_Work_State = loc.loc_state)
-                            AND (@P_Office_Id IS NULL
-                                  OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
-                            AND (@P_All_Work_Dates = 1
-                                  OR (COALESCE(tce.expense_date, '') BETWEEN @P_Work_Date_From AND @P_Work_Date_To))
-                            AND (@P_All_Chk_Dates = 1
-                                  OR (COALESCE(ig.pay_date, '') BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                            AND ps.check_number IS NOT NULL
-                            AND ig.is_sent_to_accounting = 1
-            GROUP           BY
-              COALESCE(emp_m.ssn, 0),
-              tce.expense_date,
-              loc.loc_state) AS a
-    GROUP  BY
-      ssn,
-      startofweek,
-      endofweek,
-      workstartdate,
-      workenddate,
-      workstate
+      SELECT proj_emp.project_employee_id,
+             emp_m.ssn
+      INTO   #tmp_emp_keys
+      FROM   Capspay.Eo_Eor_Employee emp
+      JOIN   Capspay.Em_Employee cl_emp ON cl_emp.eor_employee_id = emp.eor_employee_id
+                                           AND cl_emp.is_deleted = 0
+      JOIN   Capspay.Em_Project_Employee proj_emp ON proj_emp.employee_id = cl_emp.employee_id
+                                                     AND proj_emp.is_deleted = 0
+      JOIN   Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                     AND emp_m.is_deleted = 0
+      WHERE  emp.eor_employee_id = @P_Eor_Employee_Id
+             AND emp.is_deleted = 0
 
-    SET @P_Order_By = isnull(@P_Order_By, 'workStartDate')
-    SET @Sql = 'Insert Into #tmp_result Select ssn,IIF('
-               + @P_Consolidated_By
-               + '=1,workstartdate,startofweek) AS workstartdate,IIF('
-               + @P_Consolidated_By
-               +
+      CREATE INDEX Ix_project_employee_id_#tmp_emp_keys
+        ON #tmp_emp_keys(project_employee_id)
+        Include(Ssn)
+
+      INSERT INTO #tmp_pre_result
+                  (ssn,
+                   startofweek,
+                   endofweek,
+                   workstartdate,
+                   workenddate,
+                   workdays,
+                   workstate,
+                   payunits,
+                   grossamount,
+                   taxablegross,
+                   nontaxablegross)
+      --Gross
+      SELECT ssn,
+             startofweek,
+             endofweek,
+             workstartdate,
+             workenddate,
+             COUNT(DISTINCT workstartdate) AS workDays,
+             workstate,
+             SUM(payunits) AS payUnits,
+             ROUND(SUM(grossamount), 2) AS grossAmount,
+             ROUND(SUM(taxablegross), 2) AS taxableGross,
+             ROUND(SUM(nontaxablegross), 2) AS nonTaxableGross
+      FROM   (SELECT          COALESCE(proj_emp.ssn, 0) AS ssn,
+                              CASE
+                                WHEN DATEPART(Dw, tcg.work_start_date) >= @P_Week_Start_Day THEN
+                                  DATEADD(Day, -DATEPART(Dw, tcg.work_start_date) + @P_Week_Start_Day, tcg.work_start_date)
+                                ELSE
+                                  DATEADD(Day, -6, tcg.work_start_date)
+                              END AS startOfWeek,
+                              CASE
+                                WHEN DATEPART(Dw, tcg.work_start_date) >= @P_Week_Start_Day THEN
+                                  DATEADD(Day, 6, DATEADD(Day, -DATEPART(Dw, tcg.work_start_date) + @P_Week_Start_Day, tcg.work_start_date))
+                                ELSE
+                                  DATEADD(Day, 6, DATEADD(Day, -6, tcg.work_start_date))
+                              END AS endOfWeek,
+                              tcg.work_start_date AS workStartDate,
+                              tcg.work_end_date AS workEndDate,
+                              1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)) AS workDays,
+                              loc.loc_state AS workState,
+                              COUNT(CASE
+                                      WHEN tcg.is_expense = 0 THEN
+                                        tcg.g_hours
+                                      ELSE
+                                        0
+                                    END) AS payUnits,
+                              SUM(tcg.g_gross) AS grossAmount,
+                              SUM(CASE
+                                    WHEN tcg.is_taxable = 1 THEN
+                                      tcg.g_gross
+                                    ELSE
+                                      0
+                                  END) AS taxableGross,
+                              SUM(CASE
+                                    WHEN tcg.is_taxable = 0 THEN
+                                      tcg.g_gross
+                                    ELSE
+                                      0
+                                  END) AS nonTaxableGross
+              FROM            Capspay.Tc_Timecard_Header tch
+              INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                               AND tch.is_deleted = 0
+              INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                                     AND pb.is_deleted = 0
+              INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
+                                                                      AND proj_loc.is_deleted = 0
+              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
+              INNER JOIN      #tmp_emp_keys proj_emp ON proj_emp.project_employee_id = isnull(tcg.project_employee_id, tch.project_employee_id)
+              LEFT OUTER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                                                        AND inv.is_deleted = 0
+              LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
+                                                             AND ig.is_deleted = 0
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                         AND ps.is_deleted = 0
+              WHERE           tcg.is_deleted = 0
+                              AND (@P_Work_State IS NULL
+                                    OR @P_Work_State = loc.loc_state)
+                              AND (@P_Office_Id IS NULL
+                                    OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
+                              AND (@P_All_Work_Dates = 1
+                                    OR (COALESCE(tcg.work_start_date, '') >= @P_Work_Date_From
+                                        AND (COALESCE(Tcg.work_end_date, '') <= @P_Work_Date_To)))
+                              AND (@P_All_Chk_Dates = 1
+                                    OR (COALESCE(ig.pay_date, '') BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+                              AND ps.check_number IS NOT NULL
+                              AND ig.is_sent_to_accounting = 1
+              GROUP           BY
+                COALESCE(proj_emp.ssn, 0),
+                tcg.work_start_date,
+                Tcg.work_end_date,
+                1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)),
+                loc.loc_state
+              UNION ALL
+              --Expenses
+              SELECT          COALESCE(proj_emp.ssn, 0) AS ssn,
+                              CASE
+                                WHEN DATEPART(Dw, tce.expense_date) >= @P_Week_Start_Day THEN
+                                  DATEADD(Day, -DATEPART(Dw, tce.expense_date) + @P_Week_Start_Day, tce.expense_date)
+                                ELSE
+                                  DATEADD(Day, -6, tce.expense_date)
+                              END AS startOfWeek,
+                              CASE
+                                WHEN DATEPART(Dw, tce.expense_date) >= @P_Week_Start_Day THEN
+                                  DATEADD(Day, 6, DATEADD(Day, -DATEPART(Dw, tce.expense_date) + @P_Week_Start_Day, tce.expense_date))
+                                ELSE
+                                  DATEADD(Day, 6, DATEADD(Day, -6, tce.expense_date))
+                              END AS endOfWeek,
+                              tce.expense_date AS workStartDate,
+                              tce.expense_date AS workEndDate,
+                              1 AS workDays,
+                              loc.loc_state AS workState,
+                              SUM(tce.expense_quantity) AS payUnits,
+                              SUM(tce.expense_amount) AS grossAmount,
+                              SUM(CASE
+                                    WHEN tce.is_taxable = 1 THEN
+                                      tce.expense_amount
+                                    ELSE
+                                      0
+                                  END) AS taxableGross,
+                              SUM(CASE
+                                    WHEN tce.is_taxable = 0 THEN
+                                      tce.expense_amount
+                                    ELSE
+                                      0
+                                  END) AS nonTaxableGross
+              FROM            Capspay.Tc_Expense tce
+              INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
+                                                                AND tch.is_deleted = 0
+              INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                                     AND pb.is_deleted = 0
+              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = isnull(tce.location_id, tch.location_id)
+              INNER JOIN      #tmp_emp_keys proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
+              LEFT OUTER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                                                        AND inv.is_deleted = 0
+              LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
+                                                             AND ig.is_deleted = 0
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                         AND ps.is_deleted = 0
+              WHERE           tce.is_deleted = 0
+                              AND (@P_Work_State IS NULL
+                                    OR @P_Work_State = loc.loc_state)
+                              AND (@P_Office_Id IS NULL
+                                    OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
+                              AND (@P_All_Work_Dates = 1
+                                    OR (COALESCE(tce.expense_date, '') BETWEEN @P_Work_Date_From AND @P_Work_Date_To))
+                              AND (@P_All_Chk_Dates = 1
+                                    OR (COALESCE(ig.pay_date, '') BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+                              AND ps.check_number IS NOT NULL
+                              AND ig.is_sent_to_accounting = 1
+              GROUP           BY
+                COALESCE(proj_emp.ssn, 0),
+                tce.expense_date,
+                loc.loc_state
+              UNION ALL
+              --Other Pay
+              SELECT          COALESCE(proj_emp.ssn, 0) AS ssn,
+                              CASE
+                                WHEN DATEPART(Dw, tco.other_pay_date) >= @P_Week_Start_Day THEN
+                                  DATEADD(Day, -DATEPART(Dw, tco.other_pay_date) + @P_Week_Start_Day, tco.other_pay_date)
+                                ELSE
+                                  DATEADD(Day, -6, tco.other_pay_date)
+                              END AS startOfWeek,
+                              CASE
+                                WHEN DATEPART(Dw, tco.other_pay_date) >= @P_Week_Start_Day THEN
+                                  DATEADD(Day, 6, DATEADD(Day, -DATEPART(Dw, tco.other_pay_date) + @P_Week_Start_Day, tco.other_pay_date))
+                                ELSE
+                                  DATEADD(Day, 6, DATEADD(Day, -6, tco.other_pay_date))
+                              END AS endOfWeek,
+                              tco.other_pay_date AS workStartDate,
+                              tco.other_pay_date AS workEndDate,
+                              1 AS workDays,
+                              loc.loc_state AS workState,
+                              SUM(tco.other_pay_quantity) AS payUnits,
+                              SUM(tco.other_pay_total_gross) AS grossAmount,
+                              SUM(CASE
+                                    WHEN tco.is_taxable = 1 THEN
+                                      tco.other_pay_total_gross
+                                    ELSE
+                                      0
+                                  END) AS taxableGross,
+                              SUM(CASE
+                                    WHEN tco.is_taxable = 0 THEN
+                                      tco.other_pay_total_gross
+                                    ELSE
+                                      0
+                                  END) AS nonTaxableGross
+              FROM            Capspay.Tc_Other_Pay tco
+              INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
+                                                                AND tch.is_deleted = 0
+              INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                                     AND pb.is_deleted = 0
+              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = tch.location_id
+              INNER JOIN      #tmp_emp_keys proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
+              LEFT OUTER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                                                        AND inv.is_deleted = 0
+              LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
+                                                             AND ig.is_deleted = 0
+              LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                         AND ps.is_deleted = 0
+              WHERE           tco.is_deleted = 0
+                              AND (@P_Work_State IS NULL
+                                    OR @P_Work_State = loc.loc_state)
+                              AND (@P_Office_Id IS NULL
+                                    OR @P_Office_Id = COALESCE(pb.invoice_office_id, 0))
+                              AND (@P_All_Work_Dates = 1
+                                    OR (COALESCE(tco.other_pay_date, '') BETWEEN @P_Work_Date_From AND @P_Work_Date_To))
+                              AND (@P_All_Chk_Dates = 1
+                                    OR (COALESCE(ig.pay_date, '') BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+                              AND ps.check_number IS NOT NULL
+                              AND ig.is_sent_to_accounting = 1
+              GROUP           BY
+                COALESCE(proj_emp.ssn, 0),
+                tco.other_pay_date,
+                loc.loc_state) AS a
+      GROUP  BY
+        ssn,
+        startofweek,
+        endofweek,
+        workstartdate,
+        workenddate,
+        workstate
+
+      SET @P_Order_By = isnull(@P_Order_By, 'workStartDate')
+      SET @Sql = 'Insert Into #tmp_result Select ssn,IIF('
+                 + @P_Consolidated_By
+                 + '=1,workstartdate,startofweek) AS workstartdate,IIF('
+                 + @P_Consolidated_By
+                 +
 '=1,workenddate,endofweek) AS workenddate,Sum(workdays),workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, IIF('
            + @P_Consolidated_By
            + '=1,workstartdate,startofweek),IIF('
