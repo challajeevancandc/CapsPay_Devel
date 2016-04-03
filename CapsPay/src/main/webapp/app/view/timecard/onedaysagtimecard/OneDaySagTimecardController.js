@@ -24,7 +24,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                         storeObject.load(function(records, operation, success) {
                                 if(success) {
                                 	Ext.MessageBox.hide();
-                               	debugger;
                                     var sagTimecardDetail = Ext.decode(operation._response.responseText);
                                     if(sagTimecardDetail != undefined) {
                                     	me.sagTimecardData = sagTimecardDetail;
