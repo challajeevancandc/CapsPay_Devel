@@ -35,6 +35,7 @@ AS
          created_on,
          updated_on,
          updated_by,
+	    temp_id,
          'D' AS Line_Type
   FROM   Capspay.Tc_Timecard_Billing_Deduction
   UNION ALL
@@ -71,6 +72,7 @@ AS
          created_on,
          updated_on,
          updated_by,
+	    temp_id,
          'F' AS Line_Type
   FROM   Capspay.Tc_Timecard_Billing_Fee
   UNION ALL
@@ -107,6 +109,7 @@ AS
          created_on,
          updated_on,
          updated_by,
+	    temp_id,
          'R' AS Line_Type
   FROM   Capspay.Tc_Timecard_Billing_Fringe
   UNION ALL
@@ -143,6 +146,7 @@ AS
          created_on,
          updated_on,
          updated_by,
+	    temp_id,
          'T' AS Line_Type
   FROM   Capspay.Tc_Timecard_Billing_Tax
   UNION ALL
@@ -179,6 +183,7 @@ AS
          created_on,
          updated_on,
          updated_by,
+	    temp_id,
          'W' AS Line_Type
   FROM   Capspay.Tc_Timecard_Billing_Workers_Comp
 
