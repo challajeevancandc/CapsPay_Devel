@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					crewTimecardData : null,
 					isEditable : false,
 					errorList : null,
+					requestType : null,
 					onEmpSearchComboSelect : function(cmb, record, eOpts) {
 						var me = this;
 						var empSerch = cmb.getValue();
@@ -1338,17 +1339,80 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 					},
 					
+					copyTimes : function(record, dayToCopy) {
+						if(record.get('gridDate') != dayToCopy.get('gridDate')) {
+							//if(record)
+						}
+					},
+					
 					loadHeaderDetail : function(crewTimecardData, request) {
 						var me = this;
 						try {
 							Ext.MessageBox.hide();
 							//load timecard day data
 							if(request != 'Refresh') {
-								me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
-								for(var i = 0 ; i < me.getStore('timecardDayList').getCount(); i++) {
-									var record = me.getStore('timecardDayList').getAt(i);
-									record.commit();
+								if(me.requestType == 'CopyTimesNewEmployee') {
+									var noOfDaysForCopyTimes = Ext.create('Ext.data.Store');
+									Ext.apply(noOfDaysForCopyTimes.data, me.lookupReference('crewTimecardGrid').getStore().data);
+									noOfDaysForCopyTimes.filterBy(function(record){
+										if(record.get('timecardDayId') != null && record.get('timecardDayId') != 0) return true;
+									});
+									for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
+										var record = crewTimecardData.timecardDayList[i];
+										
+										var dayCopyTimes = noOfDaysForCopyTimes.findRecord('gridIndex', record.gridIndex);
+										if(dayCopyTimes != null) {
+											var gridDate = record.gridDate;
+											var isContractUnionHoliday = record.isContractUnionHoliday;
+											var isHoliday = record.isHoliday;
+											dayCopyTimes = dayCopyTimes.copy(null);
+											Ext.apply(crewTimecardData.timecardDayList[i], dayCopyTimes.data);
+											crewTimecardData.timecardDayList[i].gridDate = gridDate;
+											crewTimecardData.timecardDayList[i].isContractUnionHoliday = isContractUnionHoliday;
+											crewTimecardData.timecardDayList[i].isHoliday = isHoliday;
+											crewTimecardData.timecardDayList[i].timecardDayId = null;
+											crewTimecardData.timecardDayList[i].occupationId = null;
+											crewTimecardData.timecardDayList[i].contractUnionScheduleOccupationId = null;
+											crewTimecardData.timecardDayList[i].locationId = null;
+											crewTimecardData.timecardDayList[i].locationCode = null;
+											crewTimecardData.timecardDayList[i].occupationCode = null;
+											crewTimecardData.timecardDayList[i].jobTitle = null;
+											crewTimecardData.timecardDayList[i].projectLocationId = null;
+											crewTimecardData.timecardDayList[i].hourlyPayRate = null;
+											crewTimecardData.timecardDayList[i].otPremiumBasedOn = '';
+											crewTimecardData.timecardDayList[i].unionId = "";
+											crewTimecardData.timecardDayList[i].unionLocalId = "";
+											crewTimecardData.timecardDayList[i].hourlyScaleRate = null;
+											crewTimecardData.timecardDayList[i].scaleRate = null;
+											crewTimecardData.timecardDayList[i].payRate = null;
+											//crewTimecardData.timecardDayList[i].scaleOTRate = null;
+											crewTimecardData.timecardDayList[i].guaranteeHours = null;
+											crewTimecardData.timecardDayList[i].hourlyOtRate = null;
+											crewTimecardData.timecardDayList[i].cdRuleId = null;
+											crewTimecardData.timecardDayList[i].cdRuleName = null;
+											crewTimecardData.timecardDayList[i].codRuleId = null;
+											crewTimecardData.timecardDayList[i].codRuleName = null;
+											crewTimecardData.timecardDayList[i].mPRuleId = null;
+											crewTimecardData.timecardDayList[i].mpRuleName = null;
+											crewTimecardData.timecardDayList[i].npRuleId = null;
+											crewTimecardData.timecardDayList[i].npRuleName = null;
+											crewTimecardData.timecardDayList[i].otRuleId = null;
+											crewTimecardData.timecardDayList[i].otRuleName = null;
+											
+										}
+									}
+									
+									me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
+																		
+								} else {
+									me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
+									for(var i = 0 ; i < me.getStore('timecardDayList').getCount(); i++) {
+										var record = me.getStore('timecardDayList').getAt(i);
+										record.commit();
+									}
 								}
+								
+								
 							} else {
 								var timecardDayStore = me.getStore('timecardDayList');
 								for(var i = 0; i < timecardDayStore.getCount(); i++) {
@@ -4238,15 +4302,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 						me.timecardHeaderId = null;
 						me.showEmployeeSearchWindow();
+						me.requestType = "NewTimesNewEmployee";
 					},
 					onDuplicateEmployeeAndTimesToFollowingWeekBtnClick : function (btn) {
 						
 					},
 					onRetainTimesForNextTimecardBtnClick : function (btn) {
-						
+						var me = this;
+						me.timecardHeaderId = null;
+						me.showEmployeeSearchWindow();
+						me.requestType = "CopyTimesNewEmployee";
 					},
 					
-					showEmployeeSearchWindow : function() {
+					showEmployeeSearchWindow : function(requestType) {
 						var me = this;
 						var eorEmployeeSearchView = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
 						eorEmployeeSearchView.getController().parentViewController = me;
