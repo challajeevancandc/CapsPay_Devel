@@ -10,7 +10,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					            'CapsPay.view.timecard.RulesWindow' , 'CapsPay.view.timecard.detail.TimecardDetail' ,
 					            'CapsPay.model.timecard.Detail', 'CapsPay.view.timecard.deduction.Deduction',
 					            'CapsPay.view.timecard.fringe.Fringe',
-					            'CapsPay.view.timecard.ClientValidationWindow'
+					            'CapsPay.view.timecard.ClientValidationWindow',
+					            'CapsPay.view.common.eoremployeesearch.EorEmployeeSearch',
 					            ],          
 					currentClientData : null,
 					currentProjectData : null,
@@ -1475,7 +1476,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									me.lookupReference('printButton').disable();
 									me.lookupReference('refreshButton').disable();
 									me.lookupReference('duplicateEmployeeToFollowingWeekButton').disable();
-									me.lookupReference('inputNextTimecardButton').disable();
+									me.lookupReference('inputNextTimecardButton').enable();
 									me.lookupReference('duplicateEmployeeAndTimesToFollowingWeek').disable();
 									me.lookupReference('retainTimesForNextTimecardButton').disable();
 									if(timecardHeaderRecord.get('clientType') != "COMMERCIAL") {
@@ -4230,13 +4231,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						
 					},
 					onInputNextTimecardBtnClick : function (btn) {
-						
+						var me = this;
+						me.lookupReference('timecardHeaderPanel').reset();
+						if(Helper.getClientType() == "COMMERCIAL") {
+							me.lookupReference('jobTitleCombo').getStore().removeAll();
+						}
+						me.timecardHeaderId = null;
+						me.showEmployeeSearchWindow();
 					},
 					onDuplicateEmployeeAndTimesToFollowingWeekBtnClick : function (btn) {
 						
 					},
 					onRetainTimesForNextTimecardBtnClick : function (btn) {
 						
+					},
+					
+					showEmployeeSearchWindow : function() {
+						var me = this;
+						var eorEmployeeSearchView = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
+						eorEmployeeSearchView.getController().parentViewController = me;
+						eorEmployeeSearchView.getController().lookupReference('empSearchCombo').setValue('SSN');
 					},
 					
 					renderPunchTimes : function(value, metaData, record, recordIndex, colIndex) {

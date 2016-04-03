@@ -220,6 +220,8 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 						} catch(e) {
 							// do nothing
 						}
+					}  else if (me.parentViewController.type == 'crewtimecard-viewctrl') { // Crew timecard
+						me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
 					}
 					/*else {
 						var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName');
