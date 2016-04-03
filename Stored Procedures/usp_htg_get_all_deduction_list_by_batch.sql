@@ -254,6 +254,7 @@ AS
                           0 AS isOneTimeDeduction,
                           pb.batch_id AS batchId,
                           un.union_id AS unionId,
+					 un.Union_Local_Id AS unionLocalId
                           SUM(CASE
                                 WHEN tch.timecard_type_id = 5
                                      AND tcg.work_start_date != tcg.work_end_date THEN

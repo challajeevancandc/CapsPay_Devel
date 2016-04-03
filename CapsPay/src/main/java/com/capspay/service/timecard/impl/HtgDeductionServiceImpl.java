@@ -70,13 +70,13 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				if (htgDeductionDto != null && (htgDeductionDto.getEorEmployeeId() != null && htgDeductionDto.getEorEmployeeId() > 0) && htgDeductionDto.getEorEmployeeId() == previousEmployeeId) {
 					
 					//change Of contract
-					if (htgDeductionDto.getContractUnionId() != previousUnionContractId/*htgDeductionDto.getContractUnionId() != null && htgDeductionDto.getContractUnionId() > 0*/) {
+					if (htgDeductionDto.getContractUnionId() != previousUnionContractId) {
 						
 						List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList = new ArrayList<EmployeeTotalsForPeriodDto>();
 						
 						// Employee totals For Period - updated Details
 						employeeTotalsForPeriodList = this.htgDeductionDao.getEmployeeTotalsForPeriod(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), 
-								hourTimecardDto.getEorEmployeeId(), hourTimecardDto.getContractUnionId(), htgDeductionDto.getEmployeeTypeId(), hourTimecardDto.getUnionLocalId(), htgDeductionDto.getWorkPeriod()); 
+								hourTimecardDto.getEorEmployeeId(), htgDeductionDto.getContractUnionId(), htgDeductionDto.getEmployeeTypeId(), htgDeductionDto.getUnionLocalId(), htgDeductionDto.getWorkPeriod()); 
 						
 						if (employeeTotalsForPeriodList != null && !employeeTotalsForPeriodList.isEmpty()) {
 							

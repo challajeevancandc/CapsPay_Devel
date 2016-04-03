@@ -52,6 +52,7 @@ public class HtgDeductionDto implements Serializable {
 	private BigDecimal netCheckMinimum;
 	private String payCycle;
 	private String unionId;
+	private Integer unionLocalId;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
@@ -436,6 +437,14 @@ public class HtgDeductionDto implements Serializable {
 
 	public void setUnionId(String unionId) {
 		this.unionId = unionId;
+	}
+
+	public Integer getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(Integer unionLocalId) {
+		this.unionLocalId = unionLocalId;
 	}
 
 	public String getTk1Value() {
