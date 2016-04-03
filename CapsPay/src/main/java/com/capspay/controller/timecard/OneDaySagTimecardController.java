@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -61,7 +62,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/crewTimecardController/saveOrUpdateOneDaySagTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(@RequestBody OneDaySagHeaderDto oneDaySagHeaderDto) throws Exception {
 		logger.info("OneDaySagTimecardController -> saveOrUpdateOneDaySagTimecard");
@@ -72,9 +73,30 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+	
+	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardHeaderDetail", method = RequestMethod.GET)
+	public @ResponseBody
+	OneDaySagHeaderDto getTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType) throws Exception {
+		logger.info("OneDaySagTimecardController -> getTimecardHeaderDetail");
+		OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
+		List<TimecardOccupationComboDto> occupationList = new ArrayList<TimecardOccupationComboDto>();
+		try {
+			oneDaySagHeaderDto = oneDaySagTimecardService.getTimecardHeaderDetail(timecardHeaderId, timecardType);
+			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(oneDaySagHeaderDto.getContractType(), "");
+			oneDaySagHeaderDto.setWorkStatusList(workStatusComboDtoList);
+			unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getProjectId(), oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
+			oneDaySagHeaderDto.setUnionLocalList(unionComboDtoList);
+			occupationList = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getProjectId(), oneDaySagHeaderDto.getUnionId(), oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
+			oneDaySagHeaderDto.setOccupationList(occupationList);
+			return oneDaySagHeaderDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 
-	public void setOneDaySagTimecardService(
-			OneDaySagTimecardService oneDaySagTimecardService) {
+	public void setOneDaySagTimecardService(OneDaySagTimecardService oneDaySagTimecardService) {
 		this.oneDaySagTimecardService = oneDaySagTimecardService;
 	}
 	

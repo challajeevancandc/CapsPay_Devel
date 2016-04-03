@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 
 public interface OneDaySagTimecardDao {
@@ -11,6 +12,8 @@ public interface OneDaySagTimecardDao {
 	List<OneDaySagHeaderDto> getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId);
 
 	OneDaySagHeaderDto getTimecardHeaderDetail(Long timecardHeaderId);
+	
+	List<CrewTimecardDayDto> getTimecardDayList(Long timecardHeaderId);
 
 	OneDaySagHeaderDto getTimecardDefaultsSettingByBatchId(Long batchId);
 
