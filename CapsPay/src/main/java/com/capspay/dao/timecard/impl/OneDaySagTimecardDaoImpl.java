@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.timecard.OneDaySagTimecardDao;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 
 @Repository
@@ -56,6 +57,12 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 	public OneDaySagHeaderDto getTimecardHeaderDetail(Long timecardHeaderId) {
 		logger.info("OneDaySagTimecardDaoImpl -> getTimecardHeaderDetail");
 		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getTimecardHeaderDetail", timecardHeaderId);
+	}
+	
+	@Override
+	public List<CrewTimecardDayDto> getTimecardDayList(Long timecardHeaderId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getTimecardDayList");
+		return sessionTemplate.selectList("oneDaySagTimecardSqlMap.getTimecardDayList", timecardHeaderId);
 	}
 
 	@Override

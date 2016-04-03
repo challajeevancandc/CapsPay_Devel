@@ -37,6 +37,8 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	private int clientProductionJobNumberId;
 	
+	private int isForcePremOtBased10;
+	
 	private int isContractUnionHoliday;
 	
 	private int isHoliday;
@@ -49,15 +51,17 @@ public class OneDaySagHeaderDto implements Serializable {
 		
 	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
 	
-	/*private int isPayPremiumOt;
+	private int isPayPremiumOt;
 	
 	private int payPremiumOtType; //in service layer
 	
-	private BigDecimal scaleRate = BigDecimal.ZERO; //not in use
+	private BigDecimal scaleRate = BigDecimal.ZERO; 
+	
+	private String scaleRateUnit;
 	
 	private BigDecimal hourlyScaleRate = BigDecimal.ZERO; //not in use
 	
-	private BigDecimal scaleOtRate = BigDecimal.ZERO;*/
+	private BigDecimal scaleOtRate = BigDecimal.ZERO;
 	
 	//private int guaranteeDays;
 	
@@ -135,6 +139,8 @@ public class OneDaySagHeaderDto implements Serializable {
 	private int isUnlockCommOccPayRates;
 	
 	private int isUseCostcodeMapping;
+	
+	private int isPayAtScaleRate;
 	
 	//private int isRetainColumns;
 	    
@@ -251,45 +257,45 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private String voucherNumber;
     
-    private BigDecimal meal1Start;
+    private BigDecimal meal1Start = BigDecimal.ZERO;
     
-    private BigDecimal meal1Finish;
+    private BigDecimal meal1Finish = BigDecimal.ZERO;
     
     private Integer meal1Grace;
     
-    private BigDecimal meal2Start;
+    private BigDecimal meal2Start = BigDecimal.ZERO;
     
-    private BigDecimal meal2Finish;
+    private BigDecimal meal2Finish = BigDecimal.ZERO;
     
     private Integer meal2Wrap;
     
-    private BigDecimal travelStartBeforeWork;
+    private BigDecimal travelStartBeforeWork = BigDecimal.ZERO;
     
-    private BigDecimal travelFinishBeforeWork;
+    private BigDecimal travelFinishBeforeWork = BigDecimal.ZERO;
     
-    private BigDecimal travelStartAfterWork;
+    private BigDecimal travelStartAfterWork = BigDecimal.ZERO;
     
-    private BigDecimal travelFinishAfterWork;
+    private BigDecimal travelFinishAfterWork = BigDecimal.ZERO;
     
     private Integer isNdb ;
     
-    private BigDecimal ndbStart;
+    private BigDecimal ndbStart = BigDecimal.ZERO;
     
-    private BigDecimal ndbEnd;
+    private BigDecimal ndbEnd = BigDecimal.ZERO;
     
-    private BigDecimal workStartingTime;
+    private BigDecimal workStartingTime = BigDecimal.ZERO;
     
-    private BigDecimal workEndTime;
+    private BigDecimal workEndTime = BigDecimal.ZERO;
     
-    private BigDecimal wardrobe;
+    private BigDecimal wardrobe = BigDecimal.ZERO;
     
-    private BigDecimal miles;
+    private BigDecimal miles = BigDecimal.ZERO;
     
-    private BigDecimal mileage;
+    private BigDecimal mileage = BigDecimal.ZERO;
     
-    private Integer isAuto;
+    private Integer isAuto ;
     
-    private BigDecimal auto;
+    private BigDecimal auto = BigDecimal.ZERO;
     
     private Integer isWet;
     
@@ -305,21 +311,29 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private Integer isPhotoDouble;
     
-    private BigDecimal bump;
+    private BigDecimal bump = BigDecimal.ZERO;
     
-    private BigDecimal allowance;
+    private BigDecimal totalBump = BigDecimal.ZERO;
     
-    private BigDecimal props;
+    private BigDecimal allowance = BigDecimal.ZERO;
     
-    private BigDecimal adjustment;
+    private BigDecimal props = BigDecimal.ZERO;
     
-    private BigDecimal foreignUse;
+    private BigDecimal adjustment = BigDecimal.ZERO;
+    
+    private String workStatus;
+    
+    private String workStatusDescription;
+    
+    private BigDecimal foreignUse = BigDecimal.ZERO;
     
     private Integer isFlagged; 
 	
     private String errorMessage;
     
     private int isSuccess;
+    
+    private List<CrewTimecardDayDto> timecardDayList;
     
     private List<UnionComboDto> unionLocalList;
     
@@ -349,6 +363,24 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setIsNegativeAdjustment(int isNegativeAdjustment) {
 		this.isNegativeAdjustment = isNegativeAdjustment;
+	}
+	
+	
+
+	public String getWorkStatus() {
+		return workStatus;
+	}
+
+	public void setWorkStatus(String workStatus) {
+		this.workStatus = workStatus;
+	}
+
+	public String getWorkStatusDescription() {
+		return workStatusDescription;
+	}
+
+	public void setWorkStatusDescription(String workStatusDescription) {
+		this.workStatusDescription = workStatusDescription;
 	}
 
 	public String getStartOfWeek() {
@@ -430,6 +462,16 @@ public class OneDaySagHeaderDto implements Serializable {
 	public void setClientProductionJobNumberId(int clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
+	
+	
+
+	public int getIsForcePremOtBased10() {
+		return isForcePremOtBased10;
+	}
+
+	public void setIsForcePremOtBased10(int isForcePremOtBased10) {
+		this.isForcePremOtBased10 = isForcePremOtBased10;
+	}
 
 	public int getIsContractUnionHoliday() {
 		return isContractUnionHoliday;
@@ -477,6 +519,55 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
 		this.hourlyPayRate = hourlyPayRate;
+	}
+	
+	public int getIsPayPremiumOt() {
+		return isPayPremiumOt;
+	}
+
+	public void setIsPayPremiumOt(int isPayPremiumOt) {
+		this.isPayPremiumOt = isPayPremiumOt;
+	}
+
+	public int getPayPremiumOtType() {
+		return payPremiumOtType;
+	}
+
+	public void setPayPremiumOtType(int payPremiumOtType) {
+		this.payPremiumOtType = payPremiumOtType;
+	}
+
+	public BigDecimal getScaleRate() {
+		return scaleRate;
+	}
+
+	public void setScaleRate(BigDecimal scaleRate) {
+		this.scaleRate = scaleRate;
+	}
+
+	public String getScaleRateUnit() {
+		return scaleRateUnit;
+	}
+
+	public void setScaleRateUnit(String scaleRateUnit) {
+		this.scaleRateUnit = scaleRateUnit;
+	}
+	
+	
+	public BigDecimal getHourlyScaleRate() {
+		return hourlyScaleRate;
+	}
+
+	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
+		this.hourlyScaleRate = hourlyScaleRate;
+	}
+
+	public BigDecimal getScaleOtRate() {
+		return scaleOtRate;
+	}
+
+	public void setScaleOtRate(BigDecimal scaleOtRate) {
+		this.scaleOtRate = scaleOtRate;
 	}
 
 	public int getIsAllowPartialWorkWeek() {
@@ -765,6 +856,16 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setIsUseCostcodeMapping(int isUseCostcodeMapping) {
 		this.isUseCostcodeMapping = isUseCostcodeMapping;
+	}
+	
+	
+
+	public int getIsPayAtScaleRate() {
+		return isPayAtScaleRate;
+	}
+
+	public void setIsPayAtScaleRate(int isPayAtScaleRate) {
+		this.isPayAtScaleRate = isPayAtScaleRate;
 	}
 
 	public int getContractId() {
@@ -1274,6 +1375,16 @@ public class OneDaySagHeaderDto implements Serializable {
 	public BigDecimal getBump() {
 		return bump;
 	}
+	
+	
+
+	public BigDecimal getTotalBump() {
+		return totalBump;
+	}
+
+	public void setTotalBump(BigDecimal totalBump) {
+		this.totalBump = totalBump;
+	}
 
 	public void setBump(BigDecimal bump) {
 		this.bump = bump;
@@ -1333,6 +1444,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setIsSuccess(int isSuccess) {
 		this.isSuccess = isSuccess;
+	}
+
+	public List<CrewTimecardDayDto> getTimecardDayList() {
+		return timecardDayList;
+	}
+
+	public void setTimecardDayList(List<CrewTimecardDayDto> timecardDayList) {
+		this.timecardDayList = timecardDayList;
 	}
 
 	public List<UnionComboDto> getUnionLocalList() {
