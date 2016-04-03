@@ -15,9 +15,24 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					timecardController : null,
 					sagTimecardData : null,
 					isNonUnion : 0,
+					timecardHeaderId : null,
 					
-		            loadSagOrExtraExistingTimecard : function(timecardHeaderId, timecardType) {
-		            	
+		            loadSagOrExtraExistingTimecard : function(timecardHeaderId, timecardType, request) {
+		            	var me = this;
+						me.timecardHeaderId = timecardHeaderId;
+					    var storeObject = Helper.getStoreObject('oneDaySagTimecardController/getTimecardHeaderDetail', 'CapsPay.model.timecard.CrewTimecard', {'timecardHeaderId' : timecardHeaderId, 'timecardType' : timecardType}, false);
+                        storeObject.load(function(records, operation, success) {
+                                if(success) {
+                                	Ext.MessageBox.hide();
+                               	debugger;
+                                    var sagTimecardDetail = Ext.decode(operation._response.responseText);
+                                    if(sagTimecardDetail != undefined) {
+                                    	me.sagTimecardData = sagTimecardDetail;
+                                    	//load sag/extra timecard
+    									me.loadTimecard(sagTimecardDetail, request);	
+	                                 }
+	                            }
+			               });
 		            },
 		            
 		            /*
