@@ -31,11 +31,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 		region : 'center',
 		xtype : 'customgrid',
 		selModel: 'cellmodel',
-		/*selModel: 'cellmodel',
-	    plugins: {
-	        ptype: 'cellediting',
-	        clicksToEdit: 1
-	    },*/
 		enableCellEditing : true,
 		reference : 'eorTaxesListGrid',
 		titleText : 'Taxes',
@@ -161,7 +156,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 			items : [ {
 				xtype : 'button',
 				text : 'Save',
-				handler : 'onClearBtnClick'
+				handler : 'onSaveBtnClick'
 			},
 			{
 				xtype : 'button',
@@ -169,6 +164,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
 			},'->',{
+				xtype : 'displayfield',
+				labelWidth : 80,
+				fieldLabel : 'Recoup',
+				reference : 'eorTaxesRecoupTotal',
+				value : 'US$0.00'				
+			},{
 				xtype : 'displayfield',
 				labelWidth : 80,
 				fieldLabel : 'Net Total',
