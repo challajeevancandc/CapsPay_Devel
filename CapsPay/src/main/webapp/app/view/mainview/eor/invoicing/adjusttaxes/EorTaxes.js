@@ -30,7 +30,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
-		
+		selModel: 'cellmodel',
+		/*selModel: 'cellmodel',
+	    plugins: {
+	        ptype: 'cellediting',
+	        clicksToEdit: 1
+	    },*/
+		enableCellEditing : true,
 		reference : 'eorTaxesListGrid',
 		titleText : 'Taxes',
 		dockedItems : [ {
@@ -88,7 +94,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 		} ],
 		
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer',
+			resizable : true
 		}, {
 			text : 'Last Name',
 			minWidth : 120,
@@ -105,6 +112,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 		}, {
 			text : 'SSN',
 			minWidth : 120,
+			renderer : 'ssnRenderer',
 			dataIndex : 'ssn'
 		}, {
 			text : 'State',
@@ -113,18 +121,30 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 		}, {
 			text : 'Description',
 			minWidth : 120,
+			flex : 1,
 			dataIndex : 'description'
 		}, {
 			text : 'Amount',
 			minWidth : 90,
-			dataIndex : 'amount'
+			dataIndex : 'amount',
+			align : 'right',
+			renderer: Ext.util.Format.usMoney,
+			editor : {
+				xtype : 'customnumberfield',
+				decimalPrecision : 2,
+				allowBlank : false,
+				minValue : 0
+			}
 		}, {
 			text : 'Calculated On',
 			minWidth : 100,
-			dataIndex : 'calculatedOn'
+			align : 'right',
+			renderer: Ext.util.Format.usMoney,
+			dataIndex : 'amountCalculatedOn'
 		}, {
 			text : 'Pay Date',
 			minWidth : 100,
+			align : 'center',
 			dataIndex : 'payDate'
 		}],
 		bind : {
@@ -148,7 +168,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 				text : 'Refresh List',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
-			},'-->',{
+			},'->',{
 				xtype : 'displayfield',
 				labelWidth : 80,
 				fieldLabel : 'Net Total',
