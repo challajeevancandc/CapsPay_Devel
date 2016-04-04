@@ -79,10 +79,9 @@
 		        ul.parent_union AS parentUnion,
 		        ul.description AS description
 		FROM    Capspay.tc_timecard_header tch
-		        INNER JOIN Capspay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-		                                                  AND tcd.is_deleted = 0
-		        INNER JOIN Capspay.ax_union_local ul ON ul.union_local_id = ISNULL(tcd.union_local_id,
-		                                                              tch.union_local_id)
+		        INNER JOIN Capspay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+		                                                  AND tcg.is_deleted = 0
+		        INNER JOIN Capspay.ax_union_local ul ON ul.union_local_id = ISNULL(tcg.union_local_id, tch.union_local_id)
 		                                                AND ul.is_deleted = 0
 		        INNER JOIN Capspay.vw_employee_keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
 		                                                        AND emp_keys.eor_employee_id = #{eorEmployeeId}
