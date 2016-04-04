@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
 import com.capspay.dto.eor.EorTaxDto;
+import com.capspay.dto.eor.InvoiceGroupTaxDto;
 import com.capspay.service.eor.AdjustTaxesService;
 
 @RestController
@@ -45,11 +46,12 @@ public class AdjustTaxesController extends ErrorHandlingController {
     
 	@RequestMapping(value = "/adjustTaxesController/updateEorTaxes", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	List<EorTaxDto> updateEorTaxes(@RequestBody List<EorTaxDto> eorTaxDto) throws Exception {
+	List<EorTaxDto> updateEorTaxes(@RequestBody InvoiceGroupTaxDto invoiceGroupTaxDto) throws Exception {
 		logger.info("adjustTaxesController -> updateEorTaxes");
+		List<EorTaxDto> eorTaxDtoList = new ArrayList<EorTaxDto>();
 		try {
-			eorTaxDto = this.adjustTaxesService.updateEorTaxes(eorTaxDto);
-			return eorTaxDto;
+			eorTaxDtoList = this.adjustTaxesService.updateEorTaxes(invoiceGroupTaxDto.getEorTaxDtoList());
+			return eorTaxDtoList;
 		} catch (Exception e) {
 			throw e;
 		}
