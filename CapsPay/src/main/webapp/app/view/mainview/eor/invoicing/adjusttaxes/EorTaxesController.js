@@ -83,6 +83,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			me.currentForm.loadRecord(selectedRecord);
 			me.lookupReference('deleteAdujustTaxesNote').setDisabled(false);
 		}
+	},
+	
+	ssnRenderer :  function(value, metaData) {
+		if(Ext.isEmpty(value)) return "";
+		if (value != null && value.length == 9) {
+			value = value.substring(0,3)+"-"+value.substring(3,5)+"-"+value.substring(5);
+		}
+		return value;
 	}
 		
 
