@@ -551,5 +551,17 @@
 			        AND epe.project_id = #{projectId}
 			        AND epe.is_deleted = 0 
      </select>
+     
+     <update id="updateTimecardDay" parameterType="java.util.Map">
+     
+			UPDATE  CapsPay.tc_timecard_day
+			SET     is_deleted = 1
+			FROM    CapsPay.tc_timecard_day tcd
+			        LEFT OUTER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+			                                                         AND tcg.is_deleted = 0
+			WHERE   tcg.timecard_day_id IS NULL
+			        AND tcd.is_deleted = 0
+			        AND tcd.timecard_day_id = #{timecardDayId};     
+     </update>
     
     </mapper>

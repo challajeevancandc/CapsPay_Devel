@@ -158,11 +158,15 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 	
 	@Override
-	public TimecardDay updateTimecardDayBasedOnWorkStartDate(TimecardDay timecardDay) {
-		// TODO Auto-generated method stub
-		return null;
+	public Integer updateTimecardDay(Long timecardHeaderId, Long timecardDayId) {
+		logger.info("HourTimecardDaoImpl -> updateTimecardDay");
+		
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("timecardDayId", timecardDayId);
+		return sessionTemplate.update("hourTimecardSqlMap.updateTimecardDay", params);
 	}
-
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

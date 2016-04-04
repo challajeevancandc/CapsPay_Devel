@@ -17,4 +17,6 @@ public interface HourTimecardService {
 	public TimecardHeaderDto getHourTimecardHeaderDetail(Long timecardHeaderId) throws Exception;
 	
 	public List<HourTimecardGrossDto> getHourTimecardGrossList(Long timecardHeaderId) throws Exception;
+	
+	public Integer updateTimecardDay(Long timecardHeaderId, Long timecardDayId) throws Exception;
 }
