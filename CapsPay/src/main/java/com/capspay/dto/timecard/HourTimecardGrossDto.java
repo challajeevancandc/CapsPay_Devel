@@ -9,7 +9,7 @@ public class HourTimecardGrossDto implements Serializable {
 
 	private Long timecardGrossId;
 	private Long timecardHeaderId;
-	private Integer timecardDayId;
+	private Long timecardDayId;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
@@ -117,11 +117,11 @@ public class HourTimecardGrossDto implements Serializable {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
-	public Integer getTimecardDayId() {
+	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
 
-	public void setTimecardDayId(Integer timecardDayId) {
+	public void setTimecardDayId(Long timecardDayId) {
 		this.timecardDayId = timecardDayId;
 	}
 

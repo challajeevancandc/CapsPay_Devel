@@ -321,6 +321,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									BeanUtils.copyProperties(savedTxRecord, timecardDayDto);
 									existingRecourdFound = true;
 									timecardDayId = savedTxRecord.getTimecardDayId();
+								} else {
+									timecardDayDto.setTimecardDayId(null);
 								}
 							}
 							if (!existingRecourdFound) {
@@ -421,11 +423,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						// Save/update Time card Gross details
 						if (timecardGrossDto != null) {
 							BeanUtils.copyProperties(hourTimecardGross, timecardGrossDto);
-							//Long existingTimecardDayId = 0L; 
-							/*if (timecardGrossDto.getDeleted() == 0) {
-								existingTimecardDayId = timecardGrossDto.getTimecardDayId();
-								updateTimecardDay(timecardGrossDto.getTimecardHeaderId(), existingTimecardDayId);
-							}*/
 							
 							// Check Existing Project Employee with same contractId and unionId and scheduleId
 							
@@ -553,9 +550,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public Integer updateTimecardDay(Long timecardHeaderId, Long timecardDayId) throws Exception {
+	public Integer updateTimecardDay(Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardServiceImpl -> updateTimecardDay");
-		return this.hourTimecardDao.updateTimecardDay(timecardHeaderId, timecardDayId);
+		return this.hourTimecardDao.updateTimecardDay(timecardHeaderId);
 	}
 
 	public void setHourTimecardDao(HourTimecardDao hourTimecardDao) {

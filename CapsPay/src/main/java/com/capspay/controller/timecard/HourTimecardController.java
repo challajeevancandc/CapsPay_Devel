@@ -61,6 +61,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		logger.info("HourTimecardController -> saveOrUpdateHourTimecard");
 		try {
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			
 			// Calculating Deductions
 			this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);

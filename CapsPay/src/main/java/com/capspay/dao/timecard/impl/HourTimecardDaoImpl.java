@@ -158,12 +158,11 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 	
 	@Override
-	public Integer updateTimecardDay(Long timecardHeaderId, Long timecardDayId) {
+	public Integer updateTimecardDay(Long timecardHeaderId) {
 		logger.info("HourTimecardDaoImpl -> updateTimecardDay");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
-		params.put("timecardDayId", timecardDayId);
 		return sessionTemplate.update("hourTimecardSqlMap.updateTimecardDay", params);
 	}
 	
