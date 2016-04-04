@@ -428,6 +428,7 @@ Ext
 																					margin : '0 0 0 20',
 																					labelWidth : 100,
 																					maxWidth : 210,
+																					format : Helper.getDefaultDateFormat(),
 																					hidden : true,
 																					reference : 'dfNraExpiryDate',
 																					name : 'nraExpiryDate'
@@ -591,8 +592,7 @@ Ext
 																						},
 																						valueField : 'state',
 																						displayField : 'state',
-																						tpl : Ext
-																								.create(
+																						tpl : Ext.create(
 																										'Ext.XTemplate',
 																										'<tpl for=".">',
 																										'<div class="x-boundlist-item">',
@@ -703,13 +703,14 @@ Ext
 																			maxWidth : 320,
 																			name : 'mailingZip'
 																		},
-																		{
+																/*		{
 																			xtype : 'displayfield',
-																			cls : 'displayfieldCls'
-																		},
+																			cls : 'eorEmpDisplayfieldCls'
+																		},*/
 																		{
 																			xtype : 'displayfield',
 																			fieldLabel : 'Update Userid',
+																			margin : '23 0 0 0',
 																			name : 'mailingUserId'
 																		} ]
 															},
@@ -751,8 +752,7 @@ Ext
 																						},
 																						valueField : 'state',
 																						displayField : 'state',
-																						tpl : Ext
-																								.create(
+																						tpl : Ext.create(
 																										'Ext.XTemplate',
 																										'<tpl for=".">',
 																										'<div class="x-boundlist-item">',
@@ -881,13 +881,8 @@ Ext
 																		{
 																			xtype : 'displayfield',
 																			fieldLabel : 'Effective Date',
-																			value : Ext.util.Format
-																					.date(
-																							new Date(),
-																							'm/d/Y'),
-																			// format
-																			// :
-																			// Helper.getDefaultDateFormat(),
+																			value : Ext.util.Format.date(new Date(),'m/d/Y'),
+																			// format : Helper.getDefaultDateFormat(),
 																			maxWidth : 320,
 																			name : 'w4FederalEffectiveDate'
 																		} ]
@@ -958,6 +953,7 @@ Ext
 																			xtype : 'datefield',
 																			fieldLabel : 'Exempt Expiry',
 																			maxWidth : 210,
+																			format : Helper.getDefaultDateFormat(),
 																			reference : 'dtExemptExpiry',
 																			name : 'w4FederalExemptExpiry'
 																		},
@@ -1007,7 +1003,7 @@ Ext
 											reference : 'eorEmployeeDataNoteGrid',
 											modelName : 'CapsPay.model.common.Notes',
 											margin : '10 0 0 5',
-											width : '85%',
+											width : '100%',
 											height : 100,
 											border : true,
 											autoScroll : true,
@@ -1035,80 +1031,71 @@ Ext
 											}
 										},
 										{
+
 											xtype : 'form',
 											border : false,
 											reference : 'eorEmployeeDataNoteForm',
 											url : 'noteController/saveOrUpdateNote',
-											items : [
-													{
-														xtype : 'fieldcontainer',
-														margin : '5 0 0 30',
-														layout : {
-															type : 'hbox',
-															pack : 'center'
-														},
-														items : [
-																{
-																	xtype : 'button',
-																	text : 'Add / Update',
-																	handler : 'onAddUpdateEorEmployeeDataNoteBtnClick'// onSaveBtnClick
-																},
-																{
-																	xtype : 'button',
-																	text : 'Clear',
-																	margin : '0 0 0 10',
-																	handler : 'onClearEorEmployeeDataNoteBtnClick'
-																},
-																{
-																	xtype : 'button',
-																	text : 'Delete',
-																	disabled : true,
-																	reference : 'deleteEorEmployeeDataNote',
-																	margin : '0 0 0 10',
-																	handler : 'onDeleteEorEmployeeDataNoteBtnClick'
-																} ]
-													},
-													{
-														xtype : 'hiddenfield',
-														fieldLabel : 'Note Id',
-														name : 'textId',
-														width : '80%'
-													},
-													{
-														xtype : 'hiddenfield',
-														fieldLabel : 'Update Count',
-														name : 'updateCount',
-														width : '80%'
-													},
-													{
-														xtype : 'customtextarea',
-														fieldLabel : 'Note',
-														labelAlign : 'top',
-														margin : '5 0 0 5',
-														width : '60%',
-														height : '20',
-														name : 'note'
-													},
-													{
-														xtype : 'container',
-														layout : 'hbox',
-														padding : '5 5 0 5',
-														items : [
-																{
-																	xtype : 'displayfield',
-																	fieldLabel : 'Updated Userid',
-																	name : 'userId'
-																},
-																{
-																	xtype : 'tbspacer',
-																	width : 90
-																},
-																{
-																	xtype : 'displayfield',
-																	fieldLabel : 'Update Date',
-																	name : 'updateDatetime'
-																} ]
-													} ]
-										} ]
+											items : [{
+											xtype : 'fieldcontainer',
+											margin : '5 0 0 0',
+											layout : {
+												type : 'hbox',
+												pack : 'center'
+											},
+											items : [ {
+												xtype : 'button',
+												text : 'Add / Update',
+												handler : 'onAddUpdateEorEmployeeDataNoteBtnClick'// onSaveBtnClick
+											}, {
+												xtype : 'button',
+												text : 'Clear',
+												margin : '0 0 0 10',
+												handler : 'onClearEorEmployeeDataNoteBtnClick'
+											}, {
+												xtype : 'button',
+												text : 'Delete',
+												margin : '0 0 0 10',
+												disabled : true,
+												reference : 'deleteEorEmployeeDataNote',
+												handler : 'onDeleteEorEmployeeDataNoteBtnClick'
+											} ]
+										}, {
+											xtype : 'hiddenfield',
+											fieldLabel : 'Note Id',
+											name : 'textId',
+											width : '80%'
+										},{
+											xtype : 'hiddenfield',
+											fieldLabel : 'Update Count',
+											name : 'updateCount',
+											width : '80%'
+										},{
+											xtype : 'customtextarea',
+											fieldLabel : 'Note',
+											labelAlign : 'top',
+											allowBlank : false,
+											// margin : '5 0 0 0',
+											width : '70%',
+											height : '20',
+											name : 'note'
+										}, {
+											xtype : 'container',
+											layout : 'hbox',
+											padding : '5 5 0 0',
+											// anchor : '80%',
+											items : [ {
+												xtype : 'displayfield',
+												fieldLabel : 'Updated Userid',
+												name : 'userId'
+											}, {
+												xtype : 'tbspacer',
+												width : 90
+											}, {
+												xtype : 'displayfield',
+												fieldLabel : 'Update Date',
+												name : 'updateDatetime'
+											} ]
+										}]} ]
 							} ]
 				});

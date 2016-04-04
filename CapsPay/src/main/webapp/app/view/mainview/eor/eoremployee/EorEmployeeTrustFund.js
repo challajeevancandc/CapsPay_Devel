@@ -523,7 +523,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 			fieldLabel : 'Note',
 			labelAlign : 'top',
 			// margin : '5 0 0 0',
-			// width : '100%',
+			allowBlank : false,
+			width : '70%',
 			height : '20',
 			name : 'note'
 		}, {

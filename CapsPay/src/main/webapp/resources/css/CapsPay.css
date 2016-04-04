@@ -424,6 +424,10 @@ img.logoImg {
 	min-height : 20px !important;
 }
 
+.eorEmpDisplayfieldCls .x-form-display-field-default {
+	min-height : 22px !important;
+}
+
 .contractunionscheduleCls .x-form-display-field-default {
 	min-height : 18px !important;
 } 

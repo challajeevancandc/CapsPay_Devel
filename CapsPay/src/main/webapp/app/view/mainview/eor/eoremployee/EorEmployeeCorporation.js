@@ -167,6 +167,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 					value : Helper.getDefaultCountry(),
 					queryMode : 'local',
 					forceSelection : true,
+					value : 'US',
 					reference : 'cmbEorCorpCountry',
 					anchor : '30%',
 					maxWidth : 300,
