@@ -293,6 +293,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 				if (timecardHeader != null) {
 					
+					List<TimecardDay> timecardDayList = new ArrayList<TimecardDay>();
+					
 					for (int i = 0; i < hourTimecardDto.getHourTimecardGrossList().size(); i++) {
 						
 						TimecardDayDto existingRecord = new TimecardDayDto();
@@ -302,11 +304,26 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						
 						// Check Existing time card day record with same work start date
 						existingRecord = hourTimecardDao.getExistingTimecardDetails(timecardHeader.getTimecardHeaderId(), hourTimecardGross.getWorkStartDate());
-						
+						boolean existingRecourdFound = false;
+						Long timecardDayId = null;
 						if (existingRecord != null) {
+							// Existing record found.
 							BeanUtils.copyProperties(existingRecord, timecardDayDto);
+							timecardDayId = existingRecord.getTimecardDayId();
 						} else {
-							BeanUtils.copyProperties(hourTimecardDto, timecardDayDto);
+							// Existing record not found.  Check whether we have already created DayDTO in transaction.
+							existingRecourdFound = false;
+							for (TimecardDay savedTxRecord : timecardDayList) {
+								if (savedTxRecord.getGridDate().equals(hourTimecardGross.getWorkStartDate())) {
+									BeanUtils.copyProperties(savedTxRecord, timecardDayDto);
+									existingRecourdFound = true;
+									timecardDayId = savedTxRecord.getTimecardDayId();
+								}
+							}
+							if (!existingRecourdFound) {
+								// Create hour card DTO
+								BeanUtils.copyProperties(hourTimecardDto, timecardDayDto);
+							}
 						}
 						
 						// Save/update Time Card day details
@@ -317,84 +334,87 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDayDto.setUpdateCount(timecardDayDto.getUpdateCount() + 1);
 						}
 						
-						TimecardDay timecardDay = new TimecardDay();
-						
-						BeanUtils.copyProperties(timecardDayDto, timecardDay);
-						timecardDay.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
-						timecardDay.setGridDate(hourTimecardGross.getWorkStartDate());
-						timecardDay.setOccupationId(timecardHeader.getOccupationId()); 
-						timecardDay.setContractUnionScheduleOccupationId(hourTimecardDto.getContractUnionScheduleOccupationId());
-						timecardDay.setPayRate(hourTimecardGrossDto.getCalculateRate());
-						timecardDay.setHourlyOTRate(hourTimecardGrossDto.getHourlyOTRate());
-						timecardDay.setWorkStatus(hourTimecardGrossDto.getWorkStatus());
-						timecardDay.setWorkZone(hourTimecardGrossDto.getWorkZone());
-						timecardDay.setIsHoliday(hourTimecardGross.getIsHoliday());
-						timecardDay.setContractUnionScheduleOccupationId(hourTimecardGross.getContractUnionScheduleOccupationId());
-						timecardDay.setSickOrVacationHours(hourTimecardGross.getSickTimeHours()); 
-						timecardDay.setProjectLocationId(hourTimecardGross.getProjectLocationId());
-						timecardDay.setUpdateDatetime(timecardHeader.getUpdateDatetime());
-						timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
-						
-						// Additional Fields
-						timecardDay.setIsProduction(hourTimecardGross.getIsProduction());
-						timecardDay.setWorkStatus(hourTimecardGross.getWorkStatus());
-						timecardDay.setIsProduction(hourTimecardGross.getIsProduction());
-						timecardDay.setClientProductionJobNumberId(hourTimecardGross.getClientProductionJobNumberId());
-						timecardDay.setGridDayNumber(hourTimecardGrossDto.getDay());
-						timecardDay.setGridDayOfWeek(1);
-						
-						// Setting defaults - as these are required for CREW TC
-						timecardDay.setGuaranteeHours(decimalValue);
-						timecardDay.setIsApplyGracePeriod1(0);
-						timecardDay.setIsApplyGracePeriod2(0);
-						timecardDay.setIsApplyWrapPeriod(0);
-						timecardDay.setIsWork(0);
-						timecardDay.setIsIdle(0);
-						timecardDay.setIsTravel(0);
-						timecardDay.setTravelToLeave(decimalValue);
-						timecardDay.setSagMakeUpWardFromIn(decimalValue);
-						timecardDay.setSagMakeUpWardFromOut(decimalValue);
-						timecardDay.setTimeIn(decimalValue);
-						timecardDay.setIsNdb(0);
-						timecardDay.setNdbTimeIn(decimalValue);
-						timecardDay.setNdbTimeOut(decimalValue);
-						timecardDay.setMeal1TimeIn(decimalValue);
-						timecardDay.setMeal1TimeOut(decimalValue);
-						timecardDay.setIsWalkingMeal1(0);
-						timecardDay.setIsWalkingMeal2(0);
-						timecardDay.setMeal2TimeIn(decimalValue);
-						timecardDay.setMeal2TimeOut(decimalValue);
-						timecardDay.setTimeOut(decimalValue);
-						timecardDay.setSagMakeUpWardToIn(decimalValue);
-						timecardDay.setSagMakeUpWardToOut(decimalValue);
-						timecardDay.setTravelFromLeave(decimalValue);
-						timecardDay.setTravelFromArrive(decimalValue);
-						timecardDay.setSagWardrobe(decimalValue);
-						timecardDay.setSagStuntAdjustment(decimalValue);
-						timecardDay.setSagSmokePay(decimalValue);
-						timecardDay.setSagWetPay(decimalValue);
-						timecardDay.setSagNudePay(decimalValue);
-						timecardDay.setTravelToArrive(decimalValue);
-						timecardDay.setUnPaidTravelHoursTo(decimalValue);
-						timecardDay.setUnPaidTravelHoursFrom(decimalValue);
-						timecardDay.setTimeSetDismissal(decimalValue);
-						timecardDay.setIsWet(0);
-						timecardDay.setIsSmoke(0);
-						timecardDay.setIsDust(0);
-						timecardDay.setIsSnow(0);
-						timecardDay.setIsWig(0);
-						timecardDay.setIsAdditionalSpot(0);
-						timecardDay.setIsPhotoDouble(0);
-						timecardDay.setIsIntegration(0);
-						timecardDay.setIsForeignUse(0);
-						timecardDay.setBump(decimalValue);
-						timecardDay.setAllowance(decimalValue);
-						timecardDay.setIsHalfDay(0);
-						
-						//timecardDay.setDeleted(hourTimecardGross.getDeleted());
-						timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
-						//timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
-						
+						if (!existingRecourdFound) {
+							TimecardDay timecardDay = new TimecardDay();
+							BeanUtils.copyProperties(timecardDayDto, timecardDay);
+							timecardDay.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
+							timecardDay.setGridDate(hourTimecardGross.getWorkStartDate());
+							timecardDay.setOccupationId(timecardHeader.getOccupationId()); 
+							timecardDay.setContractUnionScheduleOccupationId(hourTimecardDto.getContractUnionScheduleOccupationId());
+							timecardDay.setPayRate(hourTimecardGrossDto.getCalculateRate());
+							timecardDay.setHourlyOTRate(hourTimecardGrossDto.getHourlyOTRate());
+							timecardDay.setWorkStatus(hourTimecardGrossDto.getWorkStatus());
+							timecardDay.setWorkZone(hourTimecardGrossDto.getWorkZone());
+							timecardDay.setIsHoliday(hourTimecardGross.getIsHoliday());
+							timecardDay.setContractUnionScheduleOccupationId(hourTimecardGross.getContractUnionScheduleOccupationId());
+							timecardDay.setSickOrVacationHours(hourTimecardGross.getSickTimeHours()); 
+							timecardDay.setProjectLocationId(hourTimecardGross.getProjectLocationId());
+							timecardDay.setUpdateDatetime(timecardHeader.getUpdateDatetime());
+							timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
+							
+							// Additional Fields
+							timecardDay.setIsProduction(hourTimecardGross.getIsProduction());
+							timecardDay.setWorkStatus(hourTimecardGross.getWorkStatus());
+							timecardDay.setIsProduction(hourTimecardGross.getIsProduction());
+							timecardDay.setClientProductionJobNumberId(hourTimecardGross.getClientProductionJobNumberId());
+							timecardDay.setGridDayNumber(hourTimecardGrossDto.getDay());
+							timecardDay.setGridDayOfWeek(1);
+							
+							// Setting defaults - as these are required for CREW TC
+							timecardDay.setGuaranteeHours(decimalValue);
+							timecardDay.setIsApplyGracePeriod1(0);
+							timecardDay.setIsApplyGracePeriod2(0);
+							timecardDay.setIsApplyWrapPeriod(0);
+							timecardDay.setIsWork(0);
+							timecardDay.setIsIdle(0);
+							timecardDay.setIsTravel(0);
+							timecardDay.setTravelToLeave(decimalValue);
+							timecardDay.setSagMakeUpWardFromIn(decimalValue);
+							timecardDay.setSagMakeUpWardFromOut(decimalValue);
+							timecardDay.setTimeIn(decimalValue);
+							timecardDay.setIsNdb(0);
+							timecardDay.setNdbTimeIn(decimalValue);
+							timecardDay.setNdbTimeOut(decimalValue);
+							timecardDay.setMeal1TimeIn(decimalValue);
+							timecardDay.setMeal1TimeOut(decimalValue);
+							timecardDay.setIsWalkingMeal1(0);
+							timecardDay.setIsWalkingMeal2(0);
+							timecardDay.setMeal2TimeIn(decimalValue);
+							timecardDay.setMeal2TimeOut(decimalValue);
+							timecardDay.setTimeOut(decimalValue);
+							timecardDay.setSagMakeUpWardToIn(decimalValue);
+							timecardDay.setSagMakeUpWardToOut(decimalValue);
+							timecardDay.setTravelFromLeave(decimalValue);
+							timecardDay.setTravelFromArrive(decimalValue);
+							timecardDay.setSagWardrobe(decimalValue);
+							timecardDay.setSagStuntAdjustment(decimalValue);
+							timecardDay.setSagSmokePay(decimalValue);
+							timecardDay.setSagWetPay(decimalValue);
+							timecardDay.setSagNudePay(decimalValue);
+							timecardDay.setTravelToArrive(decimalValue);
+							timecardDay.setUnPaidTravelHoursTo(decimalValue);
+							timecardDay.setUnPaidTravelHoursFrom(decimalValue);
+							timecardDay.setTimeSetDismissal(decimalValue);
+							timecardDay.setIsWet(0);
+							timecardDay.setIsSmoke(0);
+							timecardDay.setIsDust(0);
+							timecardDay.setIsSnow(0);
+							timecardDay.setIsWig(0);
+							timecardDay.setIsAdditionalSpot(0);
+							timecardDay.setIsPhotoDouble(0);
+							timecardDay.setIsIntegration(0);
+							timecardDay.setIsForeignUse(0);
+							timecardDay.setBump(decimalValue);
+							timecardDay.setAllowance(decimalValue);
+							timecardDay.setIsHalfDay(0);
+							
+							//timecardDay.setDeleted(hourTimecardGross.getDeleted());
+							timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
+							timecardDayList.add(timecardDay);
+							
+							timecardDayId = timecardDay.getTimecardDayId();
+							//timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
+						}
 						// Save/update Time card Gross details
 						if (timecardGrossDto != null) {
 							BeanUtils.copyProperties(hourTimecardGross, timecardGrossDto);
@@ -444,7 +464,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 							
 							timecardGrossDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
-							timecardGrossDto.setTimecardDayId(timecardDay.getTimecardDayId());
+							timecardGrossDto.setTimecardDayId(timecardDayId);
 							timecardGrossDto.setCalcPayRate(hourTimecardGross.getPayRate());
 							timecardGrossDto.setHours(hourTimecardGross.getPayUnits());
 							timecardGrossDto.setWorkState(hourTimecardGross.getWorkState());
