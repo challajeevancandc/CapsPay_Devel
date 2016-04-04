@@ -36,7 +36,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		                if (eorTaxListStore.getAt(i).data.amount) {
 		                    selectedWComp += eorTaxListStore.getAt(i).data.amount;
 		                }
-		            }							
+		            }	
+		           // me.resetNetTotal(eorTaxListStore.getAt(i).data.isAdjustmentBatch);
 		            me.lookupReference('eorTaxesNetTotal').setValue('US$'+selectedWComp);
 				}
 			}
@@ -94,6 +95,109 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 			me.lookupReference('deleteAdujustTaxesNote').setDisabled(false);
+		}
+	},
+	
+	onSaveBtnClick : function(btn) {
+	    var me = this;
+		var eorTaxListStore = me.getStore('eorTaxList');		
+		if(eorTaxListStore.getModifiedRecords().length == 0) {
+			Ext.MessageBox.show({
+				title : 'Error',
+				msg :'No Taxes have been changed.',
+				buttons : Ext.MessageBox.OK,
+				animateTarget : btn != null ? btn.el : null,
+				icon : Ext.MessageBox.ERROR
+			});
+			return ;
+		}
+		var modifiedTaxes = [];
+		var noOfModifiedTax = eorTaxListStore.getModifiedRecords();
+		for(var i = 0; i < noOfModifiedTax.length; i++) {
+			modifiedTaxes.push(noOfModifiedTax[i].data);
+		}
+		var invoiceGroupId = me.lookupReference('eorTaxesInvoiceGroup').getValue();
+		
+		var requestObject = {};
+		requestObject.invoiceGroupId = invoiceGroupId;
+		requestObject.eorTaxDtoList = modifiedTaxes
+		
+		Ext.Ajax.request({
+		    url: 'adjustTaxesController/updateEorTaxes',
+		    method: 'POST',  
+		    jsonData: requestObject,
+		    success: function(response) {
+		    },                                    
+		    failure: function(response){console.log('failure');}
+		});
+				
+	},
+	
+	resetNetTotal : function(netTotal, recoupTotal, isAdjustmentBatch) {
+		var me = this;
+		
+		if (isAdjustmentBatch == 1) {
+			me.lookupReference('eorTaxesRecoupTotal').show();
+		} else {
+			me.lookupReference('eorTaxesRecoupTotal').hide();
+			recoupTotal = 0;
+		}
+		/*
+		var netTotalNum = netTotal;
+		var recoupTotalNum = recoupTotal;*/
+
+		me.lookupReference('eorTaxesNetTotal').setValue('US$'+netTotal);
+		me.lookupReference('eorTaxesRecoupTotal').setValue('US$'+recoupTotal);
+	},
+	
+	saveTaxes : function(params,  url) {
+		Ext.Ajax.request({
+			url : url,
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			params : params,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		var eorTaxListStore = me.getStore('eorTaxList');		
+		if(eorTaxListStore.getModifiedRecords().length > 0) {
+			Ext.Msg.show({
+				title : 'Warn',
+				msg : 'Unsaved changes will be lost. Do you wish to proceed?',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn : function(btn) {
+					if(btn == "yes") {
+						me.reloadGrid(me.lookupReference('eorTaxesListGrid'),	me.lookupReference('eorTaxesForm'));
+						//me.lookupReference('cmbEmployee').reset();
+						
+					}
+				}
+
+			});
+		} else {
+			me.reloadGrid(me.lookupReference('eorTaxesListGrid'),	me.lookupReference('eorTaxesForm'));
+			//me.lookupReference('cmbEmployee').reset();
 		}
 	},
 	
