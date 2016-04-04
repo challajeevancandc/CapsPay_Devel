@@ -1113,7 +1113,7 @@ AS
                           DATEPART(Quarter, pb.pay_date) AS payQuarter,
                           COALESCE(ded_type.deduction_type_id, -2) AS deductionTypeId,
                           COALESCE(ded_type.description, '') AS description,
-                          COALESCE(emp_ded.calc_by, '') AS calcBy,
+                          COALESCE(ded_type.calc_by, '') AS calcBy,
                           COALESCE(ded_type.calc_on, '') AS calcOn,
                           0.00 AS calculateOn,
                           COALESCE(emp_ded.calc_rate, 0) AS calcRate,
