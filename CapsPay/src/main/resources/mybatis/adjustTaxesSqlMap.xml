@@ -117,4 +117,138 @@
 		ORDER BY eoremployeeid;
     
     </select>
+    
+    <select id="updatePaySheetNet" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorTaxDto">
+    
+	    UPDATE  CapsPay.ps_pay_sheet
+	    SET     net_amount = #{netAmount} ,
+	            Updated_By = #{updateUser} ,
+	            Update_Count = UPDATE_COUNT + 1 ,
+	            Updated_On = GETDATE()
+	    WHERE   Pay_Sheet_Id = #{paySheetId}
+	            AND Update_Count = Update_Count ;
+    
+    </select>
+    
+    <select id="updateEorEmployeeDeduction" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorTaxDto">
+    
+		UPDATE  CapsPay.eo_eor_employee_deduction
+		SET     cap_lifetime_amt = #{amount} ,
+		        calc_rate = #{amount} ,
+		        Updated_By = {updateUser}
+		WHERE   Eor_Employee_Deduction_Id = #{eorEmployeeDeductionId};
+    
+    </select>
+    
+    <select id="updateRecoupOffsettingDeduction" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorTaxDto">
+	    UPDATE  CapsPay.tc_timecard_deduction
+	    SET     amount = -1 *  #{amount} ,
+	            calc_rate = -1 * #{amount} ,
+	            Updated_By = {updateUser}
+	    WHERE   Timecard_Deduction_Id = #{timeDeductionId};
+
+    </select>
+    
+    <insert id="insertRecoupAndOffsettingDeductions" parameterType="java.util.Map">
+		INSERT INTO capspay.eo_eor_employee_deduction
+		     (Eor_Employee_Id,
+			 Invoice_Group_Id,
+             Deduction_Type_Id,
+             Description,
+             Calc_By,
+             Calc_On,
+             Calc_Rate,
+             Cap_Lifetime_Amt,
+             Priority,
+             bank_account,
+             Bank_Route,
+             Effective_Date,
+             Is_Active,
+			 Inactive_Reason,
+             Created_On,
+             Is_Deleted,
+             Update_Count,
+             Updated_On,
+             Updated_By)
+       values (#{eorEmployeeId},
+        #{invoiceGroupId},
+        (
+        SELECT  pr.Deduction_Type_Id
+        FROM    CapsPay.pr_deduction_type pr
+                INNER JOIN CapsPay.su_lookup su ON pr.deduction_type = su.value
+                                                   AND pr.Is_Deleted = 0
+                                                   AND su.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP'
+                                                   AND su.Is_Deleted = 0
+        ORDER BY pr.Deduction_Type_Id
+                OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY),
+        #{recoupMessage},
+        'F',
+        'F',
+        #{recoupAmount},
+        #{recoupAmount},
+        1,
+        '',
+        '',
+        GETDATE(),
+        0,
+		'AWAITING',
+        GETDATE(),
+        0,
+        0,
+        GETDATE(),
+        #{updateUser});
+    </insert>
+    
+    <!-- 
+     <insert id="insertRecoupDeduction" parameterClass="PaymentList">
+	insert into eo_eor_employee_deduction
+            (ideor_employee,
+			 idInvoice_group,
+             idDeduction_type,
+             description,
+             calc_by,
+             calc_on,
+             calc_rate,
+             cap_lifetime_amt,
+             priority,
+             bank_account,
+             bank_route,
+             effective_date,
+             is_active,
+			 inactive_reason,
+             create_datetime,
+             Deleted,
+             update_count,
+             update_datetime,
+             update_user)
+	values (#idEorEmployee:long#,
+        #idInvoiceGroup:long#,
+        (
+        	select idDeduction_type from pr_deduction_type pr 
+        	inner join su_lookup su on pr.deduction_type = su.value 
+        		and pr.deleted = 0 
+        		and su.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP' 
+        		and su.deleted = 0
+        	ORDER BY  idDeduction_type
+        	OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY),
+        #recoupMessage:varchar#,
+        'F',
+        'F',
+        #recoupAmount:varchar#,
+        #recoupAmount:varchar#,
+        1,
+        '',
+        '',
+        GETDATE(),
+        0,
+		'AWAITING',
+        GETDATE(),
+        #deleted:int#,
+        0,
+        GETDATE(),
+        #updateUser:int#);
+  	<selectKey resultClass="long" keyProperty="ideorEmployeeDeduction">
+		SELECT IDENT_CURRENT('eo_eor_employee_deduction') AS ideorEmployeeDeduction
+	</selectKey>
+</insert> -->
     </mapper>

@@ -6,6 +6,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -41,7 +42,19 @@ public class AdjustTaxesController extends ErrorHandlingController {
 	eorTaxList = this.adjustTaxesService.getAdjustEorTaxList(invoiceGroupId, eorEmployeeId);
 	return eorTaxList;
     }
+    
+	@RequestMapping(value = "/adjustTaxesController/updateEorTaxes", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	List<EorTaxDto> updateEorTaxes(@RequestBody List<EorTaxDto> eorTaxDto) throws Exception {
+		logger.info("adjustTaxesController -> updateEorTaxes");
+		try {
+			eorTaxDto = this.adjustTaxesService.updateEorTaxes(eorTaxDto);
+			return eorTaxDto;
+		} catch (Exception e) {
+			throw e;
+		}
 
+	}
     public void setAdjustTaxesService(AdjustTaxesService adjustTaxesService) {
         this.adjustTaxesService = adjustTaxesService;
     }
