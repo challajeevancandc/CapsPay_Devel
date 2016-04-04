@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					            'CapsPay.model.timecard.Detail', 'CapsPay.view.timecard.deduction.Deduction',
 					            'CapsPay.view.timecard.fringe.Fringe',
 					            'CapsPay.view.timecard.ClientValidationWindow',
-					            'CapsPay.view.common.eoremployeesearch.EorEmployeeSearch',
+					            'CapsPay.view.common.eoremployeesearch.EorEmployeeSearch'
 					            ],          
 					currentClientData : null,
 					currentProjectData : null,
