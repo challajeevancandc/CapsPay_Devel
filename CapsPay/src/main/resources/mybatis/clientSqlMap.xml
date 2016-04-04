@@ -138,7 +138,8 @@
 	<select id="getClientTkComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientTKComboDto">
 		 SELECT   DISTINCT
 		          t2.client_id AS clientId,
-		          t2.client_name AS clientName,
+		          CONCAT(t2.client_name, ' - ', t2.am_customer_num) AS clientName,
+		          t2.client_name AS clName,
 		          t2.am_customer_num AS amCustomerNum,
 		          t4.tk1_name AS tk1Name,
 		          t4.is_tk1_allow AS tk1Allow,

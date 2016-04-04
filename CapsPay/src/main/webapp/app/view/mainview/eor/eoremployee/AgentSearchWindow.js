@@ -67,10 +67,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.AgentSearchWindow', {
 		autoScroll : true,
 		 title : 'Agent Search Results',
 		columns : [ {
+			xtype : 'rownumberer'
+		}, {
 			text : 'Agent Id',
-			dataIndex : 'AgentId',
-			minWidth : 150,
-			hidden:true
+			dataIndex : 'agentId',
+			minWidth : 100
 		}, {
 			text : 'Agent Num',
 			dataIndex : 'agentNumber',

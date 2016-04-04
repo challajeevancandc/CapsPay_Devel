@@ -635,7 +635,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				fieldLabel : 'Union',
 				labelSeparator : '',
 				valueField : 'unionLocalId',
-				displayField : 'unionId',
+				displayField : 'description',
 				queryMode : 'local',
 				labelWidth : 150,
 //				forceSelection : true,
@@ -800,6 +800,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			labelAlign : 'top',
 			// margin : '5 0 0 0',
 			width : '70%',
+			allowBlank : false,
 			height : '20',
 			name : 'note'
 		}, {

@@ -80,7 +80,8 @@
     
     <select id="getEorEmployeeClientRehireList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeClientRehireDto">
     	 SELECT DISTINCT t2.client_id        AS clientId,
-		                 t2.client_name      AS clientName,
+		                 CONCAT(t2.client_name,' - ',t2.am_customer_num) AS clientName,
+		                 t2.client_name AS clName,
 		                 t2.am_customer_num  AS amCustomerNum,
 		                 t3.client_hire_date AS clientHireDate,
 		                 t3.rehire_date      AS rehireDate
@@ -568,15 +569,15 @@
 		          t0.listvalues AS listValues,
 		          t0.defaultvalue AS defaultValue,
 		          t0.helptext AS helpText,
-		          COALESCE(t1.Eor_Employee_W4_State_Id, '') AS eorEmployeeW4StateId,
+		          COALESCE(t1.eor_employee_w4_state_id, '') AS eorEmployeeW4StateId,
 		          COALESCE(t1.effective_date, '') AS effectiveDate,
-		          COALESCE(t1.Created_On, '') AS createDatetime,
-		          COALESCE(t1.[State], '') AS state,
+		          COALESCE(t1.created_on, '') AS createDatetime,
+		          COALESCE(t1.[state], '') AS state,
 		          COALESCE(t1.value, '') AS paramValue,
-		          COALESCE(t1.Eor_Employee_Id, '') AS eorEmployeeId,
-		          COALESCE(t1.Is_Deleted, '') AS deleted,
+		          COALESCE(t1.eor_employee_id, '') AS eorEmployeeId,
+		          COALESCE(t1.is_deleted, '') AS deleted,
 		          COALESCE(t1.update_count, '') AS updateCount,
-		          COALESCE(t1.Updated_On, '') AS updateDatetime,
+		          t1.updated_on AS updateDatetime,
 		          COALESCE(t3.[user_id], '') AS userId
 		FROM      symmetrytaxes.dbo.state_parms AS t0
 		LEFT JOIN capspay.eo_eor_employee_w4_state t1 ON t0.stateabbrev = t1.[State]

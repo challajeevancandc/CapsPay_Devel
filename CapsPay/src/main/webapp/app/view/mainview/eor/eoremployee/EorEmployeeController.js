@@ -298,7 +298,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var me = this;
 		me.lookupReference('eorEmployeeHeaderForm').reset();
 		me.lookupReference('eorEmployeeDataForm').reset();
-		me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
+		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
 //		me.lookupReference('eorEmployeeI9Form').reset();
 		me.lookupReference('eorEmployeeStateW4Form').reset();
@@ -351,6 +351,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
+					if (result[0].termDate != null) {
+						result[0].termDate = result[0].termDate.substring(0, 10);
+					}
 					result[0].updateDatetime = Ext.util.Format.date(new Date(result[0].updateDatetime), Helper.getDefaultDateTimeFormat());
 					result[0].pUpdateDatetime = Ext.util.Format.date(new Date(result[0].pUpdateDatetime), Helper.getDefaultDateTimeFormat());
 					result[0].mailingUpdateDatetime = Ext.util.Format.date(new Date(result[0].mailingUpdateDatetime), Helper.getDefaultDateTimeFormat());
@@ -581,16 +584,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		
 		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeeW4FedValid()) {
 		currentForm.eorId = eorId;
-		var ssn = currentForm.ssn.replace(/-/g, "");
-		currentForm.ssn = ssn;
-		var phone1 = currentForm.phone1.replace(/-/g, "");
-		phone1 = phone1.replace(/_/g, "");
-		currentForm.phone1 = phone1;
-		var phone2 = currentForm.phone2.replace(/-/g, "");
-		phone2 = phone2.replace(/_/g, "");
-		currentForm.phone2 = phone2;
-		currentForm.ssn = ssn;
 		currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
+		currentForm.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
+		currentForm.w4FederalNumAllowances = me.lookupReference('nfNumAllowances').getValue();
+		currentForm.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getRawValue();
 		currentForm.deleted = 0;
 		currentForm.employeeDeleted = 0;
 		currentForm.isSsnVerified = 0;
@@ -887,7 +884,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				if (btn === 'yes') {
 					me.lookupReference('eorEmployeeHeaderForm').reset();
 					me.lookupReference('eorEmployeeDataForm').reset();
-					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
+					me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 					me.getStore('eorEmployeeDataNoteList').removeAll();
 //					me.lookupReference('eorEmployeeI9Form').reset();
 					me.lookupReference('eorEmployeeStateW4Form').reset();
@@ -936,28 +933,29 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    	dayCount++;
 	    	past.setDate(past.getDate()+1);
 	    }
-	    
-	    if(age <= 18 && dayCount < 6575) {
-	    	Ext.Msg.alert('Info', 'This person is a minor');
-	    	if (me.lookupReference('eorEmployeeTrustFund') == undefined){
-	    		if(me.lookupReference('eorEmployeeCorporation') == undefined) {
-		    		me.lookupReference('eorEmployeeTabPanel').insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
-		    			title : 'Trust Fund',
-						reference : 'eorEmployeeTrustFund'
-					}));
-	    		}
-	    		else {
-	    			me.lookupReference('eorEmployeeTabPanel').insert(4,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
-						title : 'Trust Fund',
-						reference : 'eorEmployeeTrustFund'
-					}));
-	    		}
-	    	}
-	    }
-	    else {
-	    	if (me.lookupReference('eorEmployeeTrustFund') != undefined) {
-				me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeTrustFund'),true);
-			}
+	    if (me.lookupReference('dtEmployeeBirthDate').getRawValue().length >= 10) {
+		    if(age <= 18 && dayCount < 6575) {
+		    	Ext.Msg.alert('Info', 'This person is a minor');
+		    	if (me.lookupReference('eorEmployeeTrustFund') == undefined){
+		    		if(me.lookupReference('eorEmployeeCorporation') == undefined) {
+			    		me.lookupReference('eorEmployeeTabPanel').insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
+			    			title : 'Trust Fund',
+							reference : 'eorEmployeeTrustFund'
+						}));
+		    		}
+		    		else {
+		    			me.lookupReference('eorEmployeeTabPanel').insert(4,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
+							title : 'Trust Fund',
+							reference : 'eorEmployeeTrustFund'
+						}));
+		    		}
+		    	}
+		    }
+		    else {
+		    	if (me.lookupReference('eorEmployeeTrustFund') != undefined) {
+					me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeTrustFund'),true);
+				}
+		    }
 	    }
 	},
 	
@@ -2613,6 +2611,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			case 'PREDOMINANT_CITY':
 				fields = this.createCombo(paramsList[i], i);
 				break;
+			case 'PERSONALEXEMPTION':
+				fields = this.createCombo(paramsList[i], i);
+				break;
 				
 			case 'BASICALLOWANCES':
 				fields = this.createNumberField(paramsList[i], i);
@@ -2639,7 +2640,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				fields = this.createNumberField(paramsList[i], i);
 				break;
 			case 'TOTALEXEMPTIONAMT':
-				fields = this.createNumberField(paramsList[i], i);
+				fields = this.createCustomNumberField(paramsList[i], i);
 				break;
 			case 'TOTALALLOWANCESNYC':
 				fields = this.createNumberField(paramsList[i], i);
@@ -2657,6 +2658,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				fields = this.createNumberField(paramsList[i], i);
 				break;	
 			case 'PERSONALEXEMPTIONS':
+				fields = this.createNumberField(paramsList[i], i);
+				break;
+			case 'PERSONALALLOWANCES':
 				fields = this.createNumberField(paramsList[i], i);
 				break;
 				
@@ -2739,6 +2743,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	},
 	createUpdateUser : function(record, i, defaultValues) {
 //		var me = this;
+		var updateDatetime = record.get('updateDatetime').substring(0,10);
+		if (updateDatetime == '1970-01-01') {
+			updateDatetime = '';
+		} else {
+			updateDatetime = record.get('updateDatetime');
+		}
 		var updateUser = Ext.create('Ext.container.Container', {
 			layout : {
 				type : 'column',
@@ -2757,7 +2767,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Update Date',
-				value : record.get('updateDatetime'),
+				value : updateDatetime,
 				name : 'updateDatetime'
 			}  ]
 		});
@@ -3006,6 +3016,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				minWidth : 500,
 				margin : '5 0 0 0',
 				columns : 2,
+				value : record.get('defaultValue'),
 				reference : 'rd'+ record.get('internalParamName') + i,
 				items : [{ 
 						boxLabel: 'Yes', 
@@ -3130,6 +3141,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 		
 		if (parameterType == 'PREDOMINANT_CITY') {
+			var listValues = record.get('listValues');
+			if(listValues){
+				var data=listValues.split(',');
+				var sourceStateValue = [];
+				for (var i = 0; i < data.length; i++) {
+					var d = data[i].replace(' ', '');
+					var n = d.lastIndexOf('=');
+					sourceStateValue.push(d.substring(0,n));
+				}
+				return sourceStateValue;
+			}
+		}
+		
+		if (parameterType == 'PERSONALEXEMPTION') {
 			var listValues = record.get('listValues');
 			if(listValues){
 				var data=listValues.split(',');
