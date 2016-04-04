@@ -10,7 +10,7 @@ public class PaySheetDto implements Serializable {
 
 	private Long paySheetId;
 	private Long invoiceGroupId;
-	private Integer eorEmployeeId;
+	private Long eorEmployeeId;
 	private Integer employeeTypeId;
 	private String payDate;
 	private Integer payYear;
@@ -62,11 +62,11 @@ public class PaySheetDto implements Serializable {
 		this.invoiceGroupId = invoiceGroupId;
 	}
 
-	public Integer getEorEmployeeId() {
+	public Long getEorEmployeeId() {
 		return eorEmployeeId;
 	}
 
-	public void setEorEmployeeId(Integer eorEmployeeId) {
+	public void setEorEmployeeId(Long eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 

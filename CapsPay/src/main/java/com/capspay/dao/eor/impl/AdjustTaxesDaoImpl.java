@@ -47,9 +47,11 @@ public class AdjustTaxesDaoImpl implements AdjustTaxesDao {
     }
 
     @Override
-    public EorTax updateEorTaxes(EorTax eorTax) {
+    public Integer updateEorTaxes(EorTax eorTax) {
 	logger.info("AdjustTaxesDaoImpl -> updateEorTaxes");
-	return entityManager.merge(eorTax);
+	Integer updated = 1;
+	entityManager.merge(eorTax);
+	return updated;
     }
 
     @Override
@@ -65,6 +67,56 @@ public class AdjustTaxesDaoImpl implements AdjustTaxesDao {
 	params.put("invoiceGroupId", invoiceGroupId);
 	params.put("paySheetId", paySheetId);
 	return sessionTemplate.selectOne("adjustTaxesSqlMap.getPaysheetDetailsById", params);
+    }
+    
+    @Override
+    public Integer updatePaySheetNet(PaySheetDto paySheetDto) {
+	logger.info("AdjustTaxesDaoImpl -> updatePaySheetNet");
+	Map<String, Object> params = new HashMap<String, Object>();
+	params.put("netAmount", paySheetDto.getNetAmount());
+	params.put("updateUser", paySheetDto.getUpdateUser());
+	params.put("paySheetId", paySheetDto.getPaySheetId());
+	return sessionTemplate.update("adjustTaxesSqlMap.updatePaySheetNet", params);
+    }
+    
+    @Override
+    public Integer updateEorEmployeeDeduction(EorNetRecoupDto eorNetRecoupDto) {
+	logger.info("AdjustTaxesDaoImpl -> updateEorEmployeeDeduction");
+	Map<String, Object> params = new HashMap<String, Object>();
+	params.put("amount", eorNetRecoupDto.getAmount());
+	//params.put("updateUser", eorNetRecoupDto.getu());
+	params.put("eorEmployeeDeductionId", eorNetRecoupDto.getEorEmployeeDeductionId());
+	return sessionTemplate.update("adjustTaxesSqlMap.getAdjustEorTaxList", params);
+    }
+    
+    @Override
+    public Integer updateRecoupOffsettingDeduction(EorNetRecoupDto eorNetRecoupDto) {
+	logger.info("AdjustTaxesDaoImpl -> updateRecoupOffsettingDeduction");
+	Map<String, Object> params = new HashMap<String, Object>();
+	params.put("amount", eorNetRecoupDto.getAmount());
+	//params.put("updateUser", eorNetRecoupDto.getu());
+	params.put("timeDeductionId", eorNetRecoupDto.getTimecardDeductionId());
+	return sessionTemplate.update("adjustTaxesSqlMap.getAdjustEorTaxList", params);
+    }
+    
+    @Override
+    public boolean insertRecoupAndOffsettingDeductions(Long invoiceGroupId, Integer updateUser, Long eorEmployeeId, String ssn, String payee, Long timecardHeaderId, Long paySheetId, String recoupAmount) {
+    logger.info("AdjustTaxesDaoImpl -> insertRecoupAndOffsettingDeductions");
+    Map<String, Object> params = new HashMap<String, Object>();
+	params.put("invoiceGroupId", invoiceGroupId);
+	params.put("updateUser", updateUser);
+	params.put("eorEmployeeId", eorEmployeeId);
+	params.put("ssn", ssn);
+	params.put("payee", payee);
+	params.put("timecardHeaderId", timecardHeaderId);
+	params.put("paySheetId",paySheetId);
+	params.put("recoupAmount", recoupAmount);
+    Boolean result = false;
+    Integer inserted = sessionTemplate.insert("batchDeductionSqlMap.insertTimecardFlatRateDeduction", params);
+    if(inserted == 1){
+    	result = true;
+    }
+    return result;
     }
 
 }

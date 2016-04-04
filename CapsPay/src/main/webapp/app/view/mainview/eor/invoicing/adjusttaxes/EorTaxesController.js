@@ -28,7 +28,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 								'invoiceGroupId' : invoiceGroupId,
 								'eorEmployeeId' : eorEmployeeId					
 							});
-		eorTaxListStore.load();
+		eorTaxListStore.load(function(records,operation,success) {
+			if (success) {
+				if (records.length > 0) {
+	    			var selectedWComp = null;
+		            for(var i =0 ; i < eorTaxListStore.getCount() ; i++) {
+		                if (eorTaxListStore.getAt(i).data.amount) {
+		                    selectedWComp += eorTaxListStore.getAt(i).data.amount;
+		                }
+		            }							
+		            me.lookupReference('eorTaxesNetTotal').setValue('US$'+selectedWComp);
+				}
+			}
+		});
 		me.loadAdujustTaxesNoteList();
 		
 	},

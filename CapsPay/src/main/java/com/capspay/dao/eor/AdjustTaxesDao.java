@@ -18,5 +18,13 @@ public interface AdjustTaxesDao {
 
     public EorNetRecoupDto getEorNetRecoupDetails(Long invoiceGroupId, Long paySheetId);
 
-    public EorTax updateEorTaxes(EorTax eorTax);
+    public Integer updateEorTaxes(EorTax eorTax);
+    
+    public Integer updatePaySheetNet(PaySheetDto paySheetDto);
+    
+    public Integer updateEorEmployeeDeduction(EorNetRecoupDto eorNetRecoupDto);
+    
+    public Integer updateRecoupOffsettingDeduction(EorNetRecoupDto eorNetRecoupDto);
+    
+    public boolean insertRecoupAndOffsettingDeductions(Long invoiceGroupId, Integer updateUser, Long eorEmployeeId, String ssn, String payee, Long timecardHeaderId, Long paySheetId, String recoupAmount);
 }

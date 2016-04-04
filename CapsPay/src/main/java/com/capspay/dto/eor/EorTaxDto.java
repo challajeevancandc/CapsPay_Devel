@@ -18,6 +18,7 @@ public class EorTaxDto implements Serializable {
 	private BigDecimal amount;
 	private BigDecimal amountCalculatedOn;
 	private BigDecimal taxableAmount;
+	private BigDecimal changedAmount;
 	private String geoCode;
 	private Integer payYearMonth;
 	private Integer originalPayYearMonth;
@@ -403,6 +404,14 @@ public class EorTaxDto implements Serializable {
 
 	public void setPaySheetId(Long paySheetId) {
 		this.paySheetId = paySheetId;
+	}
+
+	public BigDecimal getChangedAmount() {
+		return changedAmount;
+	}
+
+	public void setChangedAmount(BigDecimal changedAmount) {
+		this.changedAmount = changedAmount;
 	}
 
 }

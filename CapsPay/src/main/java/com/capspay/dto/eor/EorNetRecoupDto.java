@@ -10,6 +10,7 @@ public class EorNetRecoupDto implements Serializable {
 	private Long paySheetId;
 	private Long invoiceGroupId;
 	private BigDecimal netAmount;
+	private BigDecimal amount;
 	private BigDecimal recoupAmount;
 	private Integer eorEmployeeDeductionId;
 	private Long timecardDeductionId;
@@ -78,6 +79,14 @@ public class EorNetRecoupDto implements Serializable {
 
 	public void setIsAdjustmentBatch(Integer isAdjustmentBatch) {
 		this.isAdjustmentBatch = isAdjustmentBatch;
+	}
+
+	public BigDecimal getAmount() {
+		return amount;
+	}
+
+	public void setAmount(BigDecimal amount) {
+		this.amount = amount;
 	}
 
 }
