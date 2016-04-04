@@ -561,7 +561,7 @@
 			                                                         AND tcg.is_deleted = 0
 			WHERE   tcg.timecard_day_id IS NULL
 			        AND tcd.is_deleted = 0
-			        AND tcd.timecard_day_id = #{timecardDayId};     
+			        AND tcd.timecard_header_id = #{timecardHeaderId};     
      </update>
     
     </mapper>

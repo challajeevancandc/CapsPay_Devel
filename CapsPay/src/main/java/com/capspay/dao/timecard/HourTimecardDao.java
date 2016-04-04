@@ -51,7 +51,7 @@ public interface HourTimecardDao {
 	
 	public ProjectEmployeeForTimecardDto getExistingProjectEmployee(Integer clientEmployeeId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId, Integer projectId);
 	
-	public Integer updateTimecardDay(Long timecardHeaderId, Long timecardDayId);
+	public Integer updateTimecardDay(Long timecardHeaderId);
 
 }
  
