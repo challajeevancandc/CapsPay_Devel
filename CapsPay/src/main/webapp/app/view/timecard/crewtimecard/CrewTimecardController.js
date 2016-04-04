@@ -1345,6 +1345,117 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 					},
 					
+					/**
+					 * Clear grid.
+					 */
+					clearGrid : function() {
+						var me = this;
+						var timecardDayListStore = me.getStore('timecardDayList');
+
+						for (var i = 0; i < timecardDayListStore.getCount(); i++) {
+							var record = timecardDayListStore.getAt(i);
+							record.set("isHalfday", 0);
+							record.set("workStatus", "");
+							record.set("workStatusDescription", "");
+							record.set("isProduction", 0);
+							record.set("workZone", "");
+							record.set("travelToLeave", "");
+							record.set("travelToArrive", "");
+							record.set("sagMakeUpWardToIn", "");
+							record.set("sagMakeUpWardToOut", "");
+							record.set("timeIn", "");
+							record.set("isNdb", 0);
+							record.set("ndbTimeOut", "");
+							record.set("ndbTimeIn", "");
+							record.set("isApplyGracePeriod1", 0);
+							record.set("meal1TimeOut", "");
+							record.set("meal1TimeIn", "");
+							record.set("isWalkingMeal1", 0);
+							record.set("isApplyGracePeriod2", 0);
+							record.set("meal2TimeOut", "");
+							record.set("meal2TimeIn", "");
+							record.set("isWalkingMeal2", 0);
+							record.set("isApplyWrapPeriod", 0);
+							record.set("timeOut", "");
+							record.set("venueHighHours", "");
+							record.set("venueHighMaintenance", "");
+							record.set("venueConstructHours", "");
+							record.set("venueConstructMaintenance", "");
+							record.set("venueRiggingHours", "");
+							record.set("venueRiggingMaintenance", "");
+							record.set("venueBaseMaintenance100", "");
+							record.set("venueBaseMaintenance150", "");
+							record.set("venueBaseMaintenance200", "");
+							record.set("venueLoading100", "");
+							record.set("venueLoading150", "");
+							record.set("venueLoading200", "");
+							record.set("isVenueMealPaid", 0);
+							record.set("sagMakeUpWardFromIn", "");
+							record.set("sagMakeUpWardFromOut", "");
+							record.set("travelFromLeave", "");
+							record.set("travelFromArrive", "");
+							record.set("isWet", false);
+							record.set("isSmoke", false);
+							record.set("isDust", false);
+							record.set("isSnow", false);
+							record.set("isWig", false);
+							record.set("isMakeUp", false);
+							record.set("bump", "");
+							record.set("allowance", "");
+							record.set("sagStuntAdjustment", "");
+							record.set("otherAdjustment", "");
+							record.set("travelHours", "");
+							record.set("unPaidTravelHoursTo", "");
+							record.set("unPaidTravelHoursFrom", "");
+							record.set("timeSetDismissal", "");
+							record.set("isWaiveMp1", false);
+							record.set("isWaiveMp2", false);
+							//record.set("e_waive_NP", false);
+							//record.set("e_waive_150", false);
+							record.set("rvHours", "");
+							record.set("rvHoursOverride", "");
+							record.set("locationId", "");
+							record.set("locationCode", "");
+							record.set("workState", "");
+							record.set("jobTitle", "");
+							record.set("occupationCode", "");
+							record.set("job100", "");
+							record.set("job150", "");
+							record.set("job200", "");
+							record.set("scaleRate", "");
+							record.set("payRate", "");
+							//record.set("e_PremBasedOnHours", "");
+							record.set("payRate", "");
+							record.set("guaranteeHours", "");
+							record.set("tk1Value", "");
+							record.set("tk2Value", "");
+							record.set("tk3Value", "");
+							record.set("tk4Value", "");
+							record.set("tk5Value", "");
+							record.set("tk6Value", "");
+							record.set("tk7Value", "");
+							record.set("tk8Value", "");
+							record.set("tk9Value", "");
+							record.set("tk10Value", "");
+							record.set("clientProductionJobNumberId", "");
+							record.set("sickOrVacation", "");
+							record.set("sickOrVacationHours", "");
+							record.set("contractUnionScheduleOccupationId", "");
+							record.set("occupationId", "");
+							record.set("punchTimeIn", "");
+							record.set("punchTimeMeal1Out", "");
+							record.set("punchTimeMeal1In", "");
+							record.set("punchTimeOut", "");
+							record.set("worked1xHours", "");
+							record.set("workedAllHours", "");
+							record.set("paid1xHours", "");
+							record.set("paidAllHours", "");
+							record.commit();
+
+						}
+
+					},
+					
 					loadHeaderDetail : function(crewTimecardData, request) {
 						var me = this;
 						try {
@@ -1404,7 +1515,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									
 									me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 																		
-								} else {
+								}  else {
+								
 									me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 									for(var i = 0 ; i < me.getStore('timecardDayList').getCount(); i++) {
 										var record = me.getStore('timecardDayList').getAt(i);
@@ -4292,7 +4404,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						
 					},
 					onDuplicateEmployeeToFollowingWeekBtnClick : function (btn) {
-						
+						var me = this;
+						me.timecardHeaderId = null;
+						me.requestType = "NewTimesSameEmployee";
+						// Increment Start Date by 1 Week
+						me.lookupReference('startofWeekField').getRawValue();
+						var startDate = Ext.Date.parse(me.lookupReference('startofWeekField').getRawValue(), 'm/d/Y');
+						startDate = Ext.Date.add(startDate, Ext.Date.DAY, 7);
+						me.lookupReference('startofWeekField').setValue(startDate);
+						me.clearGrid();
+						me.lookupReference('notesField').setValue('');
+						me.lookupReference('estimatedGrossField').setValue('0.00');
+						me.lookupReference('employeeGrossField').setValue('0.00');
 					},
 					onInputNextTimecardBtnClick : function (btn) {
 						var me = this;
@@ -4305,7 +4428,23 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.requestType = "NewTimesNewEmployee";
 					},
 					onDuplicateEmployeeAndTimesToFollowingWeekBtnClick : function (btn) {
-						
+						var me = this;
+						me.timecardHeaderId = null;
+						me.requestType = "CopyTimesSameEmployee";
+						// Increment Start Date by 1 Week
+						me.lookupReference('startofWeekField').getRawValue();
+						var startDate = Ext.Date.parse(me.lookupReference('startofWeekField').getRawValue(), 'm/d/Y');
+						startDate = Ext.Date.add(startDate, Ext.Date.DAY, 7);
+						me.lookupReference('startofWeekField').setValue(startDate);
+						var timecardDayListStore = me.getStore('timecardDayList');
+						for (var i = 0; i < timecardDayListStore.getCount(); i++) {
+							var record = timecardDayListStore.getAt(i);
+							record.set('timecardDayId', null);
+							record.commit();
+						}
+						me.lookupReference('notesField').setValue('');
+						me.lookupReference('estimatedGrossField').setValue('0.00');
+						me.lookupReference('employeeGrossField').setValue('0.00');
 					},
 					onRetainTimesForNextTimecardBtnClick : function (btn) {
 						var me = this;
