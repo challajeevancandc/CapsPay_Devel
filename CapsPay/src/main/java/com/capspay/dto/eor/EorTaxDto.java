@@ -25,7 +25,7 @@ public class EorTaxDto implements Serializable {
 	private Integer deleted;
 	private Integer updateCount;
 	private String createDatetime;
-	private Date updateDatetime;
+	private String updateDatetime;
 	private Integer updateUser;
 	private String userId;
 	private Long invoiceGroupId;
@@ -182,11 +182,11 @@ public class EorTaxDto implements Serializable {
 		this.createDatetime = createDatetime;
 	}
 
-	public Date getUpdateDatetime() {
+	public String getUpdateDatetime() {
 		return updateDatetime;
 	}
 
-	public void setUpdateDatetime(Date updateDatetime) {
+	public void setUpdateDatetime(String updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
 
