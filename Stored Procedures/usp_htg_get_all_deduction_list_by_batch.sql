@@ -49,7 +49,7 @@ AS
                                                                AND emp_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Deduction emp_ded ON emp.eor_employee_id = emp_ded.eor_employee_id
                                                                        AND (COALESCE(emp_ded.union_local_id, '') = ''
-                                                                             OR emp_ded.union_local_id = tch.union_local_id)
+                                                                             OR emp_ded.union_local_id = isnull(tcg.Union_Local_Id, tch.union_local_id))
                                                                        AND COALESCE(emp_ded.effective_date, '2001-01-01') <= @P_Pay_Date
                                                                        AND (COALESCE(emp_ded.pay_cycle, '') = ''
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'AP'
@@ -66,7 +66,7 @@ AS
                                                                       OR COALESCE(ig.is_finalized, 0) = 1)
                                                                 AND ded_type.is_deleted = 0
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                               AND isnull(tcg.contract_id, tch.union_local_id) = un_cont.union_local_id
+                                                               AND isnull(tcg.Union_Local_Id, tch.union_local_id) = un_cont.union_local_id
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
@@ -199,7 +199,7 @@ AS
                                                                AND emp_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Deduction emp_ded ON emp.eor_employee_id = emp_ded.eor_employee_id
                                                                        AND (COALESCE(emp_ded.union_local_id, '') = ''
-                                                                             OR emp_ded.union_local_id = tch.union_local_id)
+                                                                             OR emp_ded.union_local_id = isnull(tcg.Union_Local_Id, tch.union_local_id))
                                                                        AND COALESCE(emp_ded.effective_date, '2001-01-01') <= @P_Pay_Date
                                                                        AND (COALESCE(emp_ded.pay_cycle, '') = ''
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'AP'
@@ -254,7 +254,7 @@ AS
                           0 AS isOneTimeDeduction,
                           pb.batch_id AS batchId,
                           un.union_id AS unionId,
-					 un.Union_Local_Id AS unionLocalId
+					 un.Union_Local_Id AS unionLocalId,
                           SUM(CASE
                                 WHEN tch.timecard_type_id = 5
                                      AND tcg.work_start_date != tcg.work_end_date THEN
@@ -330,7 +330,8 @@ AS
             tch.timecard_header_id,
             #zz_Union_Deds.union_contract_id,
             un_ded.union_contract_deduction_id,
-            un.union_id
+            un.union_id,
+		  un.Union_Local_Id
 
           IF OBJECT_ID('tempdb..#zz_final_batch_deductions') IS NOT NULL
             DROP TABLE #zz_final_batch_deductions
