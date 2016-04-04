@@ -4416,6 +4416,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('notesField').setValue('');
 						me.lookupReference('estimatedGrossField').setValue('0.00');
 						me.lookupReference('employeeGrossField').setValue('0.00');
+						me.lookupReference('computedByInfoLbl').setValue('');
 					},
 					onInputNextTimecardBtnClick : function (btn) {
 						var me = this;
@@ -4445,6 +4446,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('notesField').setValue('');
 						me.lookupReference('estimatedGrossField').setValue('0.00');
 						me.lookupReference('employeeGrossField').setValue('0.00');
+						me.lookupReference('computedByInfoLbl').setValue('');
 					},
 					onRetainTimesForNextTimecardBtnClick : function (btn) {
 						var me = this;
