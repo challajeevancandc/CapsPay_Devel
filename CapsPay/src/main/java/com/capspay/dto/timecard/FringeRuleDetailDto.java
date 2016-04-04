@@ -96,7 +96,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private BigDecimal fringeAnnualAmount;
 	private Integer currentAnnualFringe;
 	private BigDecimal totalEmployerFringes;
-	private BigDecimal totalEmployeeFringes;
+	private BigDecimal totalEmployeeFringes =  new BigDecimal(0.00);
 	private BigDecimal totalAccrueFringes;
 	
 	// save fringes

@@ -11,5 +11,21 @@
               	AND (process_type = #{processType} OR '*' = #{processType})
               	AND is_deleted = 0; 				        
       </update>
+      
+    <select id="getTimecardMessagesList" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.TimeCardMessageDto">
+		SELECT DISTINCT
+		        0 AS messageId ,
+		        tc_msgs.batch_id AS batchId ,
+		        tc_msgs.timecard_header_id AS timecardHeaderId ,
+		        CONCAT('(', tc_msgs.severity, ') ', tc_msgs.compute_msg) AS computeMessage ,
+		        tc_msgs.process_type AS processType ,
+		        tc_msgs.severity AS severity ,
+		        tc_msgs.is_deleted AS isDeleted ,
+		        tc_msgs.updated_by AS updateUser
+		FROM    Capspay.Tc_Timecard_Msgs tc_msgs
+		WHERE   tc_msgs.Timecard_Header_Id = #{timecardHeaderId}
+		        AND tc_msgs.is_deleted = 0
+		ORDER BY computeMessage;		   
+    </select>
 
 </mapper>

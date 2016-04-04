@@ -1704,19 +1704,19 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 				if (fringeDetails.getPayToEmployee() == 1) {
 
-					fringeDetails.setTotalEmployeeFringes(new BigDecimal("0.00").add(fringeDetails.getFringeAmount()));
+					fringeDetails.setTotalEmployeeFringes(fringeDetails.getTotalEmployeeFringes().add(fringeDetails.getFringeAmount()));
 
 				}
 				else {
 
 					if (fringeDetails.getBillToClient() == 1) {
 
-						fringeDetails.setTotalEmployerFringes(new BigDecimal("0.00").add(fringeDetails.getFringeAmount()));
+						fringeDetails.setTotalEmployerFringes(fringeDetails.getTotalEmployeeFringes().add(fringeDetails.getFringeAmount()));
 						
 					}
 					else {
 
-						fringeDetails.setTotalAccrueFringes(new BigDecimal("0.00").add(fringeDetails.getFringeAmount()));
+						fringeDetails.setTotalAccrueFringes(fringeDetails.getTotalEmployeeFringes().add(fringeDetails.getFringeAmount()));
 						
 					}
 
