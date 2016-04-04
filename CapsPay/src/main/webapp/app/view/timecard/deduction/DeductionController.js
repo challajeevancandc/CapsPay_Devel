@@ -171,6 +171,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			me.lookupReference('deleteButton').disable();
 		}
 		me.lookupReference('calculateByCombo').enable();
+		me.lookupReference('calculatedOnCombo').enable();
 	},
 	onSaveBtnClick : function(btn) {
 		var me = this;
@@ -225,6 +226,8 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		me.lookupReference('deleteButton').disable();
 		me.lookupReference('timecardDeductionForm').reset();
 		me.getDeductionList(me.timecardHeaderId);
+		me.lookupReference('calculateByCombo').enable();
+		me.lookupReference('calculatedOnCombo').enable();
 	},
 	onCloseBtnClick : function(btn) {
 		var me= this;
