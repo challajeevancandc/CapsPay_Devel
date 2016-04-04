@@ -174,6 +174,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					projectEmployeeOccupation.setRateUnits(hourTimecardDto.getRateUnit());
 					projectEmployeeOccupation.setPayRate(hourTimecardDto.getPayRate());
 					projectEmployeeOccupation.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
+					projectEmployeeOccupation.setEffectiveDate(hourTimecardDto.getWorkStartWeek());
 					projectEmployeeOccupation.setDeleted(0);
 					projectEmployeeOccupation = hourTimecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 					hourTimecardDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
