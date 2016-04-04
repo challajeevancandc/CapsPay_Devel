@@ -37,7 +37,7 @@ public interface HourTimecardDao {
 	
 	public TimecardDay saveOrUpdateTimecardDay(TimecardDay timecardDay);
 	
-	public TimecardDay updateTimecardDayBasedOnWorkStartDate(TimecardDay timecardDay);
+//	public TimecardDay updateTimecardDayBasedOnWorkStartDate(TimecardDay timecardDay);
 	
 	public TimecardGross saveOrUpdateTimecardGross(TimecardGross timecardGross);
 	
@@ -50,6 +50,8 @@ public interface HourTimecardDao {
 	public ProjectEmployeeDto getProjectEmployeeDetail(Integer projectEmployeeId);
 	
 	public ProjectEmployeeForTimecardDto getExistingProjectEmployee(Integer clientEmployeeId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId, Integer projectId);
+	
+	public Integer updateTimecardDay(Long timecardHeaderId, Long timecardDayId);
 
 }
  
