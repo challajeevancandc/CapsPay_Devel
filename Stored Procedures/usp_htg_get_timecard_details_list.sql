@@ -263,7 +263,7 @@ AS
                               COALESCE(un.union_id, '') AS unionid,
                               COALESCE(Tch.is_new_commercial, 0) AS isNewCommercial,
                              -- COALESCE(Tch.timecard_header_id, -1) AS Idtimecardheader,
-                              COALESCE(Tch.is_calc_error, 'N') AS isCalcError,
+                              IIF(Tch.is_calc_error=1,'Y','N') AS isCalcError,
                               COALESCE(Tch.prior_period_work_days, 0) AS dayOverride,
                               COALESCE(Tch.is_override_consec_days, 0) AS isOverrideConsecutiveDay,
                               COALESCE(Tch.is_payout_holiday, 0) AS isPayoutHoliday,
