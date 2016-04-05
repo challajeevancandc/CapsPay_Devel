@@ -48,4 +48,8 @@ public interface HtgCalculationDao {
 	List<Integer> getUniqueContractId(Map<String, Object> params);
 
 	List<Integer> getUniqueContractIdByHireLocations(Map<String, Object> params);
+	
+	Integer getDaysWorkedAfterHNW(Map<String, Object> params);
+	
+	Integer getDaysWorkedBeforeHNW(Map<String, Object> params);
 }

@@ -7,7 +7,7 @@ public class HtgDayPunchData implements Serializable {
 
 	private static final long serialVersionUID = 7152758729595476860L;
 
-	private BigDecimal punchTime;
+	private BigDecimal punchTime = BigDecimal.ZERO;
 
 	private String punchType;
 
@@ -17,13 +17,13 @@ public class HtgDayPunchData implements Serializable {
 
 	private int isGuaranteedWork;
 
-	private BigDecimal startTime;
+	private BigDecimal startTime = BigDecimal.ZERO;
 
-	private BigDecimal endTime;
+	private BigDecimal endTime = BigDecimal.ZERO;
 
-	private BigDecimal rate;
+	private BigDecimal rate = BigDecimal.ZERO;
 
-	private BigDecimal multiplier;
+	private BigDecimal multiplier = BigDecimal.ZERO;
 	
 	private int isOnGoldTime;
 	
@@ -36,6 +36,8 @@ public class HtgDayPunchData implements Serializable {
 	private int isCodGridChange;
 	
 	private int otGridRowIndex;
+	
+	private BigDecimal amount = BigDecimal.ZERO;
 
 	public BigDecimal getPunchTime() {
 		return punchTime;
@@ -155,5 +157,13 @@ public class HtgDayPunchData implements Serializable {
 
 	public void setOtGridRowIndex(int otGridRowIndex) {
 		this.otGridRowIndex = otGridRowIndex;
+	}
+
+	public BigDecimal getAmount() {
+		return amount;
+	}
+
+	public void setAmount(BigDecimal amount) {
+		this.amount = amount;
 	}
 }

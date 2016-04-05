@@ -261,7 +261,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					|| (tcd.getIsHoliday() == 1 && tcd.getCdRule() != null && "NONE".equalsIgnoreCase(tcd.getCdRule().getPayCode()))) {
 			
 				// Load minimum Call set up
-				htgDetails.getMinCallMap().put(tcd.getGridDate(), getMinCallHours(tch, htgDetails, tcd));
+				getMinCallHours(tch, htgDetails, tcd);
 				
 				// Load MP rule
 				htgDetails.getMpRules().put(tcd.getGridDate(), loadMpRuleDetails(tch, htgDetails, tcd));
@@ -1021,7 +1021,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	
 	
 	// Gets minimum call set up for the day
-	private HtgMinCallDto getMinCallHours(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
+	private void getMinCallHours(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
 		String dayType = "";
 		dayType = tcd.getWorkStatus().toUpperCase();
 		if (!("WORK".equals(dayType) || "IDLE".equals(dayType))) {
@@ -1090,7 +1090,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		params.put("budgetId", 0);
 		params.put("effectiveDate", tcd.getGridDate());
 		
-		return htgCalculationDao.getMinimumCallSetup(params);
+		HtgMinCallDto minCallDetails = htgCalculationDao.getMinimumCallSetup(params);
+		
+		if (minCallDetails == null) {
+			tcd.setMinimumCallHours(tch.getMinCallHours());
+		} else {
+			tcd.setMinimumCallHours(minCallDetails.getMinimumCallHours());
+		}
+		
 	}
 	
 	/*private void getConsecutiveDayRuleDetails(CrewTimecardHeaderDto crewTimecardDto, CrewTimeCardHtgDetails htgDetails, int firstDataEntryDay, int consecutiveDayNumber, int gridDayNumber, int i) throws ParseException {

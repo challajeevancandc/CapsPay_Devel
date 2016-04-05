@@ -108,4 +108,14 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		return sessionTemplate.selectList("htgCalculationSqlMap.getUniqueContractId", params);
 	}
 
+	@Override
+	public Integer getDaysWorkedAfterHNW(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getDaysWorkedAfterHNW", params);
+	}
+
+	@Override
+	public Integer getDaysWorkedBeforeHNW(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getDaysWorkedAfterHNW", params);
+	}
+
 }
