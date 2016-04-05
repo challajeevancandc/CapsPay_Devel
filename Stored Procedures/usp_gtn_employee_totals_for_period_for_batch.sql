@@ -46,12 +46,11 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                            AND tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (COALESCE(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND @P_Union_Contract_Id IS NOT NULL
-                                                               AND @P_Union_Contract_Id = un_cont.union_contract_id
+                                                               AND (@P_Union_Contract_Id IS NULL OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -142,12 +141,12 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND @P_Union_Contract_Id IS NOT NULL
-                                                               AND @P_Union_Contract_Id = un_cont.union_contract_id
+                                                               AND (@P_Union_Contract_Id IS NULL
+                                                               OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -237,12 +236,12 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND @P_Union_Contract_Id IS NOT NULL
-                                                               AND @P_Union_Contract_Id = un_cont.union_contract_id
+                                                               AND (@P_Union_Contract_Id IS NULL
+                                                               OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -333,12 +332,12 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND @P_Union_Contract_Id IS NOT NULL
-                                                               AND @P_Union_Contract_Id = un_cont.union_contract_id
+                                                               AND (@P_Union_Contract_Id IS NULL
+                                                               OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -428,12 +427,12 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND @P_Union_Contract_Id IS NOT NULL
-                                                               AND @P_Union_Contract_Id = un_cont.union_contract_id
+                                                               AND (@P_Union_Contract_Id IS NULL
+                                                               OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -534,12 +533,12 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND @P_Union_Contract_Id IS NOT NULL
-                                                               AND @P_Union_Contract_Id = un_cont.union_contract_id
+                                                               AND (@P_Union_Contract_Id IS NULL
+                                                               OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -635,12 +634,12 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND @P_Union_Contract_Id IS NOT NULL
-                                                               AND @P_Union_Contract_Id = un_cont.union_contract_id
+                                                               AND (@P_Union_Contract_Id IS NULL
+                                                               OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -731,12 +730,12 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tcg.is_deleted = 0
                                                            AND (tcg.pay_type = 'FR-VAC')
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND @P_Union_Contract_Id IS NOT NULL
-                                                               AND @P_Union_Contract_Id = un_cont.union_contract_id
+                                                               AND (@P_Union_Contract_Id IS NULL
+                                                               OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -827,12 +826,12 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tcg.is_deleted = 0
                                                            AND (tcg.pay_type = 'FR-HOL')
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND @P_Union_Contract_Id IS NOT NULL
-                                                               AND @P_Union_Contract_Id = un_cont.union_contract_id
+                                                               AND (@P_Union_Contract_Id IS NULL
+                                                               OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -922,12 +921,12 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
                                                                      OR (isnull(tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-                                                               AND @P_Union_Contract_Id IS NOT NULL
-                                                               AND @P_Union_Contract_Id = un_cont.union_contract_id
+                                                               AND (@P_Union_Contract_Id IS NULL
+                                                               OR @P_Union_Contract_Id = un_cont.union_contract_id)
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
