@@ -54,16 +54,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				width : '100%'
 			},
 			items : [ {
+				xtype : 'hidden',
+				width : 150,
+				name : 'lineType',
+				reference : 'lineTypeField'
+			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Line Type',
 				width : 150,
-				name : 'lineType',
-				/*renderer : function(value, metaData, record) {
-					var lineType = record.get('lineType');
-					return (lineType == "T" ? "Tax" : productionJobNumberDescription);
-				},*/
-				
-				reference : 'lineTypeField'
+				name : 'lineTypeDescription'
+//				reference : 'lineTypeField'
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Fee Type',
@@ -83,7 +83,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				width : 150,
 				name : 'taxRate',
 				reference : 'taxRateField',
-				renderer:  Ext.util.Format.numberRenderer('0.000000')
+				decimalPrecision : 6
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Amt. Taxable',

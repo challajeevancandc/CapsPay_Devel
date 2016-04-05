@@ -124,13 +124,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			minWidth : 90,
 			hidden : false,
 			dataIndex : 'taxableAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer: function(value) {
+				return '$'+ Ext.util.Format.number(value, '0.00');
+			}  
 		}, {
 			text : 'Amount',
 			minWidth : 90,
 			hidden : false,
 			dataIndex : 'amountBilledOn',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer: function(value) {
+				return '$'+ Ext.util.Format.number(value, '0.00');
+			}  
 		}],
 		bind : {
 			store : '{billingList}'
