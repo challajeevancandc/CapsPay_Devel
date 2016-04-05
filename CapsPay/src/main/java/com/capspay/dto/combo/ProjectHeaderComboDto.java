@@ -37,6 +37,7 @@ public class ProjectHeaderComboDto implements Serializable {
 	private Long hireLocationId;
 	private String workersCompensationTypeCode;
 	private Integer isAllowPayBelowScale;
+	private Integer departmentId;
 	private String amDepartment;
 	private String defaultWorkZone;
 	private Integer isDefaulOnProd;
@@ -286,6 +287,14 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	public void setIsAllowPayBelowScale(Integer isAllowPayBelowScale) {
 		this.isAllowPayBelowScale = isAllowPayBelowScale;
+	}
+
+	public Integer getDepartmentId() {
+	    return departmentId;
+	}
+
+	public void setDepartmentId(Integer departmentId) {
+	    this.departmentId = departmentId;
 	}
 
 	public String getAmDepartment() {

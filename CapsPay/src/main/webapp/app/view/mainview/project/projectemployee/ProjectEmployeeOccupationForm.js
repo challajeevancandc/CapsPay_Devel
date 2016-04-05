@@ -322,6 +322,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 										},
 										{
 											xtype : 'form',
+											reference : 'distanctOccpationFields',
 											border : false,
 											layout : 'hbox',
 											margin : '5 0 0 0',
@@ -623,6 +624,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 								} ]
 							}, {
 								xtype : 'container',
+								reference : 'distantTK',
 								layout : 'hbox',
 								defaults : {
 									padding : '5 0 0 0',
