@@ -39,6 +39,10 @@ Ext.define('CapsPay.model.eor.EorTaxes', {
 				type  : 'float'
 			},
 			{
+				name : 'changedAmount',
+				type  : 'float'
+			},
+			{
 				name : 'geoCode',
 				type  : 'string'
 			},

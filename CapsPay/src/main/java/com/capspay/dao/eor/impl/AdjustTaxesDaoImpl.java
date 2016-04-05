@@ -18,6 +18,7 @@ import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
 import com.capspay.dto.eor.EorNetRecoupDto;
 import com.capspay.dto.eor.EorTaxDto;
 import com.capspay.dto.eor.PaySheetDto;
+import com.capspay.dto.eor.PaymentDto;
 import com.capspay.model.eor.EorTax;
 
 @Repository
@@ -66,7 +67,7 @@ public class AdjustTaxesDaoImpl implements AdjustTaxesDao {
 	Map<String, Object> params = new HashMap<String, Object>();
 	params.put("invoiceGroupId", invoiceGroupId);
 	params.put("paySheetId", paySheetId);
-	return sessionTemplate.selectOne("adjustTaxesSqlMap.getPaysheetDetailsById", params);
+	return sessionTemplate.selectOne("adjustTaxesSqlMap.getEorNetRecoupDetails", params);
     }
     
     @Override
@@ -117,6 +118,17 @@ public class AdjustTaxesDaoImpl implements AdjustTaxesDao {
     	result = true;
     }
     return result;
+    }
+    
+    public Integer updatePayment(PaymentDto paymentDto) {
+    	Integer updated = 1;
+    	entityManager.merge(paymentDto);
+    	return updated;
+    }
+    
+    @Override
+    public List<PaymentDto> getPaymentForPaySheet(Long paySheetId) {
+    	return sessionTemplate.selectList("adjustTaxesSqlMap.getPaymentForPaySheet", paySheetId);
     }
 
 }
