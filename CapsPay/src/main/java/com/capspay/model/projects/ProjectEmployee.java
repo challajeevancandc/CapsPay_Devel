@@ -11,7 +11,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
-import org.hibernate.annotations.ColumnDefault;
+//import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "Em_Project_Employee")
@@ -46,19 +46,19 @@ public class ProjectEmployee implements Serializable {
 	private String workersCompensationType;
 	
 	@Column(name = "Is_On_Producer_Week")
-	@ColumnDefault (value = "0")
+	//@ColumnDefault (value = "0")
 	private Integer isOnProducerWeek;
 	
 	@Column(name = "Is_Overtime_Exempt")
-	@ColumnDefault (value = "0")
+	//@ColumnDefault (value = "0")
 	private Integer isOvertimeExempt;
 	
 	@Column(name = "Is_Restrict_To_8_Per_Day")
-	@ColumnDefault (value = "0")
+	//@ColumnDefault (value = "0")
 	private Integer isRestrictTo8PerDay;
 	
 	@Column(name = "Is_Allow_Pay_Below_Scale")
-	@ColumnDefault (value = "0")
+	//@ColumnDefault (value = "0")
 	private Integer isAllowPayBelowScale;
 	
 	@Column(name = "Accrual_Paid_Unworked_Hol")
@@ -74,11 +74,11 @@ public class ProjectEmployee implements Serializable {
 	private Integer isActive;
 	
 	@Column(name = "Is_Pay_Expense_Sep_Check")
-	@ColumnDefault (value = "0")
+	//@ColumnDefault (value = "0")
 	private Integer isPayExpenseSepCheck;
 	
 	@Column(name = "Is_Deleted")
-	@ColumnDefault (value = "0")
+	//@ColumnDefault (value = "0")
 	private Integer deleted;
 	
 	@Column(name = "Update_Count")
