@@ -114,16 +114,16 @@
 		        AND ps.is_deleted = 0
 		        AND tax_type.is_deleted = 0
 		        AND ps.invoice_group_id = #{invoiceGroupId}
-		ORDER BY eoremployeeid;
+		ORDER BY eorEmployeeId;
     
     </select>
     
     <select id="updatePaySheetNet" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorTaxDto">
     
 	    UPDATE  CapsPay.ps_pay_sheet
-	    SET     net_amount = #{netAmount} ,
-	            Updated_By = #{updateUser} ,
-	            Update_Count = UPDATE_COUNT + 1 ,
+	    SET     net_amount = #{netAmount},
+	            Updated_By = #{updateUser},
+	            Update_Count = UPDATE_COUNT + 1,
 	            Updated_On = GETDATE()
 	    WHERE   Pay_Sheet_Id = #{paySheetId}
 	            AND Update_Count = Update_Count ;
@@ -133,8 +133,8 @@
     <select id="updateEorEmployeeDeduction" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorTaxDto">
     
 		UPDATE  CapsPay.eo_eor_employee_deduction
-		SET     cap_lifetime_amt = #{amount} ,
-		        calc_rate = #{amount} ,
+		SET     cap_lifetime_amt = #{amount},
+		        calc_rate = #{amount},
 		        Updated_By = {updateUser}
 		WHERE   Eor_Employee_Deduction_Id = #{eorEmployeeDeductionId};
     
@@ -142,8 +142,8 @@
     
     <select id="updateRecoupOffsettingDeduction" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorTaxDto">
 	    UPDATE  CapsPay.tc_timecard_deduction
-	    SET     amount = -1 *  #{amount} ,
-	            calc_rate = -1 * #{amount} ,
+	    SET     amount = -1 *  #{amount},
+	            calc_rate = -1 * #{amount},
 	            Updated_By = {updateUser}
 	    WHERE   Timecard_Deduction_Id = #{timeDeductionId};
 
@@ -198,57 +198,37 @@
         GETDATE(),
         #{updateUser});
     </insert>
+   
+    <select id="getPaymentForPaySheet" parameterType = "java.lang.Long" resultType="com.capspay.dto.eor.PaymentDto">
     
-    <!-- 
-     <insert id="insertRecoupDeduction" parameterClass="PaymentList">
-	insert into eo_eor_employee_deduction
-            (ideor_employee,
-			 idInvoice_group,
-             idDeduction_type,
-             description,
-             calc_by,
-             calc_on,
-             calc_rate,
-             cap_lifetime_amt,
-             priority,
-             bank_account,
-             bank_route,
-             effective_date,
-             is_active,
-			 inactive_reason,
-             create_datetime,
-             Deleted,
-             update_count,
-             update_datetime,
-             update_user)
-	values (#idEorEmployee:long#,
-        #idInvoiceGroup:long#,
-        (
-        	select idDeduction_type from pr_deduction_type pr 
-        	inner join su_lookup su on pr.deduction_type = su.value 
-        		and pr.deleted = 0 
-        		and su.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP' 
-        		and su.deleted = 0
-        	ORDER BY  idDeduction_type
-        	OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY),
-        #recoupMessage:varchar#,
-        'F',
-        'F',
-        #recoupAmount:varchar#,
-        #recoupAmount:varchar#,
-        1,
-        '',
-        '',
-        GETDATE(),
-        0,
-		'AWAITING',
-        GETDATE(),
-        #deleted:int#,
-        0,
-        GETDATE(),
-        #updateUser:int#);
-  	<selectKey resultClass="long" keyProperty="ideorEmployeeDeduction">
-		SELECT IDENT_CURRENT('eo_eor_employee_deduction') AS ideorEmployeeDeduction
-	</selectKey>
-</insert> -->
+		SELECT  pp.Ps_Payment_Id AS paymentId,
+		        pp.Pay_Sheet_Id AS paySheetId,
+		        pp.Bank_Id AS bankId,
+		        pp.payment_type AS paymentType,
+		        pp.is_sep_expense AS isExpense,
+		        pp.payment_status AS paymentStatus,
+		        pp.payment_number AS paymentNumber,
+		        pp.amount AS amount,
+		        pp.check_number AS checkNumber,
+		        pp.bank_name AS bankName,
+		        pp.bank_route AS bankRoute,
+		        pp.acct_type AS acountType,
+		        pp.bank_acct AS bankAccount,
+		        pp.limit_amount AS limitAmount,
+		        pp.memo_line AS memoLine,
+		        pp.is_deleted AS deleted,
+		        pp.update_count AS updateCount,
+		        pp.Created_On AS createDatetime,
+		        pp.Updated_On AS updateDatetime,
+		        pp.Updated_By AS updateUser,
+		        usr.user_id AS updateUserid
+		FROM    Capspay.Ps_Payment pp
+		        LEFT JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = pp.updated_by
+		WHERE   pp.pay_sheet_id = #{paySheetId}
+		        AND pp.is_deleted = 0
+		        AND pp.payment_status = ''
+		        AND pp.is_sep_expense = 0
+		ORDER BY pp.payment_number;
+    
+    </select>
     </mapper>

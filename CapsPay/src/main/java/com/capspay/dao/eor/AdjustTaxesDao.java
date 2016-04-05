@@ -6,6 +6,7 @@ import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
 import com.capspay.dto.eor.EorNetRecoupDto;
 import com.capspay.dto.eor.EorTaxDto;
 import com.capspay.dto.eor.PaySheetDto;
+import com.capspay.dto.eor.PaymentDto;
 import com.capspay.model.eor.EorTax;
 
 public interface AdjustTaxesDao {
@@ -27,4 +28,8 @@ public interface AdjustTaxesDao {
     public Integer updateRecoupOffsettingDeduction(EorNetRecoupDto eorNetRecoupDto);
     
     public boolean insertRecoupAndOffsettingDeductions(Long invoiceGroupId, Integer updateUser, Long eorEmployeeId, String ssn, String payee, Long timecardHeaderId, Long paySheetId, String recoupAmount);
+    
+    public List<PaymentDto> getPaymentForPaySheet(Long paySheetId);
+    
+    public Integer updatePayment(PaymentDto paymentDto);
 }
