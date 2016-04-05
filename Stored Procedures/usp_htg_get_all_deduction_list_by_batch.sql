@@ -159,7 +159,7 @@ AS
           SELECT          'EOR' AS deductionType,
                           cl_emp.eor_employee_id AS eorEmployeeId,
                           tch.timecard_header_id AS timecardHeaderId,
-                          0 AS contractUnionId,
+                          emp_ded.union_contract_id AS contractUnionId,
                           emp_ded.eor_employee_deduction_id AS eorEmployeeDeductionId,
                           NULL AS contractUnionDeductionId,
                           NULL AS batchDeductionId,
@@ -167,6 +167,7 @@ AS
                           0 AS isOneTimeDeduction,
                           pb.batch_id AS batchId,
                           '' AS unionId,
+					 emp_ded.union_local_id AS unionLocalId,
                           SUM(CASE
                                 WHEN tch.timecard_type_id = 5
                                      AND tcg.work_start_date != tcg.work_end_date THEN
@@ -238,7 +239,7 @@ AS
             cl_emp.eor_employee_id,
             pb.batch_id,
             tch.timecard_header_id,
-            emp_ded.eor_employee_deduction_id
+            emp_ded.eor_employee_deduction_id,emp_ded.union_local_id,emp_ded.union_contract_id
 
           IF OBJECT_ID('tempdb..#tmp_final_union_deductions') IS NOT NULL
             DROP TABLE #tmp_final_union_deductions
@@ -656,6 +657,7 @@ AS
                           COALESCE(emp_ded.net_check_min, 0) AS netCheckMinimum,
                           COALESCE(emp_ded.pay_cycle, emp.pay_frequency) AS payCycle,
                           t1.unionid AS unionId,
+					 t1.unionLocalId AS unionLocalId,
                           emp_ded.tk1_val AS tk1Value,
                           emp_ded.tk2_val AS tk2Value,
                           emp_ded.tk3_val AS tk3Value,
@@ -668,7 +670,7 @@ AS
                           emp_ded.tk10_val AS tk10Value,
                           0 AS isExcludeVacation,
                           0 AS isExcludeHoliday,
-                          t1.isdaterangeused
+                          t1.isDateRangeUsed
           FROM            #tmp_final_eor_deductions t1
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eoremployeeid
                                                          AND emp.is_deleted = 0
@@ -859,6 +861,7 @@ AS
                           COALESCE(emp_ded.net_check_min, 0) AS netCheckMin,
                           COALESCE(emp_ded.pay_cycle, emp.pay_frequency) AS payCycle,
                           t1.unionid AS unionId,
+					 t1.unionLocalId AS unionLocalId,
                           NULL AS tk1Value,
                           NULL AS tk2Value,
                           NULL AS tk3Value,
@@ -871,7 +874,7 @@ AS
                           NULL AS tk10Value,
                           0 AS isExcludeVacation,
                           0 AS isExcludeHoliday,
-                          t1.isdaterangeused
+                          t1.isDateRangeUsed
           FROM            #tmp_final_union_deductions t1
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eoremployeeid
                                                          AND emp.is_deleted = 0
@@ -999,6 +1002,7 @@ AS
                           0 AS netCheckMin,
                           '' AS payCycle,
                           '' AS unionId,
+					 null AS unionLocalId,
                           NULL AS tk1Value,
                           NULL AS tk2Value,
                           NULL AS tk3Value,
@@ -1011,7 +1015,7 @@ AS
                           NULL AS tk10Value,
                           0 AS isExcludeVacation,
                           0 AS isExcludeHoliday,
-                          t1.isdaterangeused
+                          t1.isDateRangeUsed
           FROM            #zz_final_batch_deductions t1
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eoremployeeid
                                                          AND emp.is_deleted = 0
@@ -1137,6 +1141,7 @@ AS
                           0 AS netCheckMin,
                           '' AS payCycle,
                           t1.unionid AS unionId,
+					 null AS unionLocalId,
                           emp_ded.tk1_val AS tk1Value,
                           emp_ded.tk2_val AS tk2Value,
                           emp_ded.tk3_val AS tk3Value,
@@ -1149,7 +1154,7 @@ AS
                           emp_ded.tk10_val AS tk10Value,
                           0 AS isExcludeVacation,
                           0 AS isExcludeHoliday,
-                          t1.isdaterangeused
+                          t1.isDateRangeUsed
           FROM            #zz_final_onetime_deductions t1
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eoremployeeid
                                                          AND emp.is_deleted = 0
