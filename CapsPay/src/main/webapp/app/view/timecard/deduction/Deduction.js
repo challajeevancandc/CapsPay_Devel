@@ -103,13 +103,13 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 											text : 'Deduction Type',
 											hidden : true,
 											minWidth : 100,
-											dataIndex : 'deductionType'
+											dataIndex : 'timecardDeductionType'
 										},
 										{
 											text : 'Description',
 											minWidth : 200,
 											flex : 1,
-											dataIndex : 'description'
+											dataIndex : 'deductionType'
 										},
 										{
 											text : 'Calc On',
@@ -396,7 +396,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 														width : '65%',
 														maxWidth : 600,
 														reference : 'dspDescription',
-														name : 'description'
+														name : 'deductionType'
 													} ]
 										},
 										{

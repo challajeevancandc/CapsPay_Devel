@@ -58,6 +58,7 @@ public class TimecardDeductionDto implements Serializable {
 	private String description;
 	private String batchType;
 	private Integer isBillableDeduction;
+	private String timecardDeductionType;
 	
 
     public Long getTimecardDeductionId() {
@@ -434,6 +435,14 @@ public class TimecardDeductionDto implements Serializable {
 
 	public void setIsBillableDeduction(Integer isBillableDeduction) {
 		this.isBillableDeduction = isBillableDeduction;
+	}
+
+	public String getTimecardDeductionType() {
+		return timecardDeductionType;
+	}
+
+	public void setTimecardDeductionType(String timecardDeductionType) {
+		this.timecardDeductionType = timecardDeductionType;
 	}
 
 }
