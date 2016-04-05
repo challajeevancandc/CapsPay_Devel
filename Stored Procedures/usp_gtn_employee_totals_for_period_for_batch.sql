@@ -560,7 +560,7 @@ AS
                                                                AND emp_type.is_deleted = 0
           WHERE           pb.batch_id = @P_Batch_Id
                           AND tcg.timecard_header_id = @P_Timecard_Header_Id
-                          AND (@P_Union_Contract_Id = 0
+                          AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = un_cont.union_contract_id)
                           AND tch.is_deleted = 0
                           AND ((emp.pay_frequency = 'D'
