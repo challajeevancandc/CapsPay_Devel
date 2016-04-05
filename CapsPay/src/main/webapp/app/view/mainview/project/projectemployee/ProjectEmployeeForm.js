@@ -87,6 +87,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										maxWidth : 100,
 										reference : 'txtSSN',
 										name : 'ssn',
+										minLength : 9,
 										maxLength : 9
 											
 									},
@@ -130,6 +131,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										listConfig : {
 											minWidth : 350
 										},
+										allowBlank : false,
 										name : 'contractId',
 										listeners : {
 											select : 'onContractSelect'
@@ -150,6 +152,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										displayField : 'unionId',
 										queryMode : 'local',
 										forceSelection : true,
+										allowBlank : false,
 										name : 'contractUnionId',
 										reference : 'contractUnoinLocalCmb',
 										listeners : {
@@ -171,6 +174,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										displayField : 'scheduleCode',
 										queryMode : 'local',
 										forceSelection : true,
+										allowBlank : false,
 										name : 'contractUnionScheduleId',
 										reference : 'contractUnoinScheduleCmb',
 										listeners : {
@@ -209,6 +213,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 									{
 										xtype : 'combo',
 										selectOnFocus : true,
+										allowBlank : false,
 										fieldLabel : 'AM Dept',
 										labelWidth : 130,
 										margin : '0 0 0 10',
@@ -264,6 +269,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										fieldLabel : 'Allow Pay Below Scale',
 										labelWidth : 130,
 										margin : '0 0 0 10',
+										reference : 'cbAllowPayBelowScale',
 										name : 'isAllowPayBelowScale'
 									},
 									{

@@ -317,10 +317,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				this.lookupReference('txtGuaranteeHours').show();
 				this.lookupReference('txtDistantGuaranteeHours').show();
 			} else {
-				this.lookupReference('lblGtyHours').hide();
-				this.lookupReference('txtGuaranteeHours').hide();
+				this.lookupReference('lblGtyHours').show();
+				this.lookupReference('txtGuaranteeHours').show();
 				this.lookupReference('txtGuaranteeHours').setValue(0.00);
-				this.lookupReference('txtDistantGuaranteeHours').hide();
+				this.lookupReference('txtDistantGuaranteeHours').show();
 				this.lookupReference('txtDistantGuaranteeHours').setValue(0.00);
 			}
 		}
@@ -878,12 +878,23 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	},
 	
 	setFieldValue : function() {
+		var me = this;
+		if (Helper.getCurrentProjectData() != null) {
+			me.lookupReference('hireLocationNameCmb').setValue(Helper.getCurrentProjectData().hireLocationId);
+			me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentProjectData().departmentId);
+			me.lookupReference('cbAllowPayBelowScale').setValue(Helper.getCurrentProjectData().isAllowPayBelowScale);
+		}
 		if (Helper.isVenueClient()) {
-			this.lookupReference('txtCardNumber').show();
-			this.lookupReference('txtCardNumber').setValue();
+			me.lookupReference('txtCardNumber').show();
+			me.lookupReference('txtCardNumber').setValue();
 		} else {
-			this.lookupReference('txtCardNumber').hide();
-			this.lookupReference('txtCardNumber').setValue("");
+			me.lookupReference('txtCardNumber').hide();
+			me.lookupReference('txtCardNumber').setValue("");
+		}
+		
+		if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
+			me.lookupReference('distanctOccpationFields').hide();
+			me.lookupReference('distantTK').hide();
 		}
 	},
 	
@@ -985,7 +996,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			//Getting the current form object
-//			Helper.showProgressWin('Loading...','Please wait...');
+			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store feeTypeId
 			me.projectEmployeeId = selectedRecord.get('projectEmployeeId');
@@ -1158,6 +1169,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.clearComboStore(true, true, true);
 		me.enableOrDisableButtons(true, true);
 		me.initViewModel();
+		me.setFieldValue();
+		me.setOTFields();
 		this.lookupReference('lblGtyHours').update('<br><br>Gty Hours');
 		me.lookupReference('btnReimbursement').hide();
 		me.modifiedRecords.length = 0;
@@ -1179,6 +1192,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.clearComboStore(true, true, true);
 		me.enableOrDisableButtons(true, true);
 		me.initViewModel();
+		me.setFieldValue();
+		me.setOTFields();
 		this.lookupReference('lblGtyHours').update('<br><br>Gty Hours');
 		me.lookupReference('btnReimbursement').hide();
 		me.modifiedRecords.length = 0;
