@@ -126,4 +126,6 @@ public interface EorEmployeeDao {
 	void setClientEmployee(Integer eorEmployeeId);
 	
 	void deleteEorEmployee(Integer eorEmployeeId, Integer updateUser);
+	
+	List<EorEmployeeCorporationDto> checkEorEmployeeCorpFEIN(String fein);
 }
