@@ -972,7 +972,7 @@ AS
                           COALESCE(ded_type.deduction_type_id, -2) AS idDeductionType,
                           COALESCE(ded_type.description, '') AS description,
                           COALESCE(emp_ded.calc_by, '') AS calcBy,
-                          '' AS calcOn,
+					 ISNULL(ded_type.calc_on,'') AS calcOn,
                           0.00 AS calculateOn,
                           COALESCE(emp_ded.calc_rate, 0) AS calcRate,
                           COALESCE(ded_type.cap_lifetime_amt, 0) AS capLifetimeAmt,
