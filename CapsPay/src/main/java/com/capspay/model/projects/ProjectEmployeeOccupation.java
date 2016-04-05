@@ -11,6 +11,8 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import org.hibernate.annotations.ColumnDefault;
+
 @Entity
 @Table(name = "Em_Occupation")
 public class ProjectEmployeeOccupation implements Serializable {
@@ -32,63 +34,82 @@ public class ProjectEmployeeOccupation implements Serializable {
 	private String effectiveDate;
 	
 	@Column(name = "Pay_Rate")
+	@ColumnDefault("0.00")
 	private BigDecimal payRate;
 	
 	@Column(name = "Distant_Pay_Rate")
+	@ColumnDefault("0.00")
 	private BigDecimal distantPayRate;
 	
 	@Column(name = "Rate_Units")
 	private String rateUnits;
 	
 	@Column(name = "Hourly_Pay_Rate")
+	@ColumnDefault("0.00")
 	private BigDecimal hourlyPayRate;
 	
 	@Column(name = "Distant_Hourly_Pay_Rate")
+	@ColumnDefault("0.00")
 	private BigDecimal distantHourlyPayRate;
 	
 	@Column(name = "Is_Pay_Premium_Ot")
+	@ColumnDefault("0")
 	private Integer isPayPremiumOT;
 	
 	@Column(name = "Ot_Premium_Based_On")
+	@ColumnDefault("0.00")
 	private BigDecimal payPremiumOTBasedOn;
 	
 	@Column(name = "Distant_Ot_Premium_Based_On")
+	@ColumnDefault("0.00")
 	private BigDecimal distantPayPremiumOTBasedOn;
 	
 	@Column(name = "Hourly_Ot_Rate")
+	@ColumnDefault("0.00")
 	private BigDecimal hourlyOTRate;
 	
 	@Column(name = "Distant_Hourly_Ot_Rate")
+	@ColumnDefault("0.00")
 	private BigDecimal distantHourlyOTRate;
 	
 	@Column(name = "Min_Call_Hrs")
+	@ColumnDefault("0.00")
 	private BigDecimal minimumCallHours;
 	
 	@Column(name = "Guarantee_Hours")
+	@ColumnDefault("0.00")
 	private BigDecimal guaranteeHours;
 	
 	@Column(name = "Distant_Guarantee_Hours")
+	@ColumnDefault("0.00")
 	private BigDecimal distantGuaranteeHours;
 	
 	@Column(name = "Guarantee_Days")
+	@ColumnDefault("0")
 	private Integer guaranteeDays;
 	
 	@Column(name = "Distant_Guarantee_Days")
+	@ColumnDefault("0")
 	private Integer distantGuaranteeDays;
 	
 	@Column(name = "Prod_Fee")
+	@ColumnDefault("0.00")
 	private BigDecimal productionFee;
 	
 	@Column(name = "Distant_Prod_Fee")
+	@ColumnDefault("0.00")
 	private BigDecimal distantProductionFee;
 	
 	@Column(name = "Prod_Fee_Cap")
+	@ColumnDefault("0.00")
 	private BigDecimal productionFeeCap;
 	
 	@Column(name = "Distant_Prod_Fee_Cap")
+	@ColumnDefault("0.00")
 	private BigDecimal distantProductionFeeCap;
 	
 	@Column(name = "Prod_Fee_Units")
+	@ColumnDefault("0.00")
 	private String productionFeeUnits;
 	
 	@Column(name = "Tk1_Default")

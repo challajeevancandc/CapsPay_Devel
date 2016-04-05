@@ -204,9 +204,9 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private String corporationName;
     
-    private Long eorEmployeeId;
+    private Integer eorEmployeeId;
     
-    private Long employeeId;
+    private Integer employeeId;
     
     private int isCorp;
     
@@ -1179,19 +1179,19 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.corporationName = corporationName;
 	}
 
-	public Long getEorEmployeeId() {
+	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
 
-	public void setEorEmployeeId(Long eorEmployeeId) {
+	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 
-	public Long getEmployeeId() {
+	public Integer getEmployeeId() {
 		return employeeId;
 	}
 
-	public void setEmployeeId(Long employeeId) {
+	public void setEmployeeId(Integer employeeId) {
 		this.employeeId = employeeId;
 	}
 

@@ -7,7 +7,6 @@ import java.util.Map;
 
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
-import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgOtRule;
@@ -46,8 +45,19 @@ public class CrewTimeCardHtgDetails implements Serializable {
     private int isDisAllowPayHourlyGuarantee;
     private BigDecimal hourlyOtCap;
     private BigDecimal hourlyOtRate;
-    
+
+    // Schedule occupation
     private int scheduleOccupationId;
+    private BigDecimal hourlyScaleRate;
+    private BigDecimal hourlyScaleOtRate;
+    
+    private BigDecimal distantScheduleScaleRate;
+    private BigDecimal distantScheduleScaleOtRate;
+    private BigDecimal prodFee;
+    private BigDecimal distantProdFee;
+    private BigDecimal benefitHourlyScaleRate;
+    private String prodFeeUnits;
+    
 
 	// For On call contracts
 	private int isOnCallIndicator;
@@ -61,9 +71,10 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isScaleOtIndicator;
 	private int isOnCallPayGoldOtOnly;
 	private int isAllowPartialWeek;
-
 	private int isPayAtScaleRate;
 
+	
+	
 	// Minimum Call Setup
 	private BigDecimal minimumCallHours = BigDecimal.ZERO;
 	private BigDecimal rpvMinCallHours = BigDecimal.ZERO;
@@ -86,6 +97,11 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal previousDayTimeOut = BigDecimal.ZERO;
 	private String rateUnit;
 	private String timecardType;
+	
+	private BigDecimal dailyGuaranteeHours = BigDecimal.ZERO;
+	private BigDecimal dailyMinCall = BigDecimal.ZERO;
+	private BigDecimal otHourlyCap = BigDecimal.ZERO;
+	private BigDecimal maxBasicHourlyRate = BigDecimal.ZERO;
 
 	// For Day & Weekly calculation
 	private BigDecimal totalActualHours = BigDecimal.ZERO;
@@ -132,7 +148,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	
 	private BigDecimal negotiationRate = BigDecimal.ZERO;
 	
-	private Map<String, HtgMinCallDto> minCallMap = new HashMap<String, HtgMinCallDto>();
 	private Map<String, HtgMpRule> mpRules = new HashMap<String, HtgMpRule>();
 	private Map<String, HtgNpRule> npRules = new HashMap<String, HtgNpRule>();
 	private Map<String, HtgRvRule> rvRules = new HashMap<String, HtgRvRule>();
@@ -620,14 +635,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.rpvMinCallMultiplier = rpvMinCallMultiplier;
 	}
 
-	public Map<String, HtgMinCallDto> getMinCallMap() {
-		return minCallMap;
-	}
-
-	public void setMinCallMap(Map<String, HtgMinCallDto> minCallMap) {
-		this.minCallMap = minCallMap;
-	}
-
 	public Map<String, HtgMpRule> getMpRules() {
 		return mpRules;
 	}
@@ -818,5 +825,101 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setCdPayHours(BigDecimal cdPayHours) {
 		this.cdPayHours = cdPayHours;
+	}
+
+	public BigDecimal getDailyGuaranteeHours() {
+		return dailyGuaranteeHours;
+	}
+
+	public void setDailyGuaranteeHours(BigDecimal dailyGuaranteeHours) {
+		this.dailyGuaranteeHours = dailyGuaranteeHours;
+	}
+
+	public BigDecimal getDailyMinCall() {
+		return dailyMinCall;
+	}
+
+	public void setDailyMinCall(BigDecimal dailyMinCall) {
+		this.dailyMinCall = dailyMinCall;
+	}
+
+	public BigDecimal getOtHourlyCap() {
+		return otHourlyCap;
+	}
+
+	public void setOtHourlyCap(BigDecimal otHourlyCap) {
+		this.otHourlyCap = otHourlyCap;
+	}
+
+	public BigDecimal getMaxBasicHourlyRate() {
+		return maxBasicHourlyRate;
+	}
+
+	public void setMaxBasicHourlyRate(BigDecimal maxBasicHourlyRate) {
+		this.maxBasicHourlyRate = maxBasicHourlyRate;
+	}
+
+	public BigDecimal getHourlyScaleRate() {
+		return hourlyScaleRate;
+	}
+
+	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
+		this.hourlyScaleRate = hourlyScaleRate;
+	}
+
+	public BigDecimal getHourlyScaleOtRate() {
+		return hourlyScaleOtRate;
+	}
+
+	public void setHourlyScaleOtRate(BigDecimal hourlyScaleOtRate) {
+		this.hourlyScaleOtRate = hourlyScaleOtRate;
+	}
+
+	public BigDecimal getDistantScheduleScaleRate() {
+		return distantScheduleScaleRate;
+	}
+
+	public void setDistantScheduleScaleRate(BigDecimal distantScheduleScaleRate) {
+		this.distantScheduleScaleRate = distantScheduleScaleRate;
+	}
+
+	public BigDecimal getDistantScheduleScaleOtRate() {
+		return distantScheduleScaleOtRate;
+	}
+
+	public void setDistantScheduleScaleOtRate(BigDecimal distantScheduleScaleOtRate) {
+		this.distantScheduleScaleOtRate = distantScheduleScaleOtRate;
+	}
+
+	public BigDecimal getProdFee() {
+		return prodFee;
+	}
+
+	public void setProdFee(BigDecimal prodFee) {
+		this.prodFee = prodFee;
+	}
+
+	public BigDecimal getDistantProdFee() {
+		return distantProdFee;
+	}
+
+	public void setDistantProdFee(BigDecimal distantProdFee) {
+		this.distantProdFee = distantProdFee;
+	}
+
+	public BigDecimal getBenefitHourlyScaleRate() {
+		return benefitHourlyScaleRate;
+	}
+
+	public void setBenefitHourlyScaleRate(BigDecimal benefitHourlyScaleRate) {
+		this.benefitHourlyScaleRate = benefitHourlyScaleRate;
+	}
+
+	public String getProdFeeUnits() {
+		return prodFeeUnits;
+	}
+
+	public void setProdFeeUnits(String prodFeeUnits) {
+		this.prodFeeUnits = prodFeeUnits;
 	}
 }

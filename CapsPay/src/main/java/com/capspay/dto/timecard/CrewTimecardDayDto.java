@@ -187,7 +187,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private String codRuleName;
 	private String cdRuleName;
 	
-	private BigDecimal minimumCallHours;
+	private BigDecimal minimumCallHours = BigDecimal.ZERO;
 	
 	
 	private HtgCdRule cdRule;

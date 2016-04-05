@@ -21,7 +21,9 @@ import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -33,7 +35,6 @@ import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgDayPunchData;
-import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
 import com.capspay.dto.htg.HtgMpRuleDetailIntervals;
@@ -55,6 +56,11 @@ public class HtgServiceImpl implements HtgService
 	@Autowired
 	private HtgCalculationDao htgCalculationDao;
 	
+	int overrideMultiplier = 0;
+	
+	BigDecimal hoursPerDay = BigDecimal.ZERO;
+	BigDecimal hours = BigDecimal.ZERO;
+	
 	@Override
 	public List<TimecardGrossDto> applyHtgRules(CrewTimecardHeaderDto tch, CrewTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws IllegalAccessException, InvocationTargetException {
 		
@@ -65,29 +71,31 @@ public class HtgServiceImpl implements HtgService
 		List<HtgDayPunchData> actualPunchList = new ArrayList<HtgDayPunchData>();
 		List<HtgDayPunchData> modifiedPunchList = new ArrayList<HtgDayPunchData>();
 		
+		initRates(tch, timecardDay, htgDetails, otRule, dayIndex);
+		
 		// If On call indicator or no time entered.
 		if ((htgDetails.getIsOnCallIndicator() == 1  &&
 				htgDetails.getIsOnCallPaySameAsNonExempt() == 0) || timecardDay.getTimeIn() == null) {
 			// Ignore hours entered
 			// Use guarantee hours or minimum call hours
 			
-			BigDecimal guaranteeHours = timecardDay.getGuaranteeHours() != null && timecardDay.getGuaranteeHours().compareTo(ZERO) > 0 ? timecardDay.getGuaranteeHours() : htgDetails.getGuaranteeHours();
+			BigDecimal guaranteeHours = timecardDay.getGuaranteeHours() != null 
+					&& timecardDay.getGuaranteeHours().compareTo(ZERO) > 0 ? timecardDay.getGuaranteeHours() : htgDetails.getGuaranteeHours();
 			
 			// Check guarantee hours against minimum call setup
 			if (htgDetails.getIsOnCallPayMp() == 0
 					&& htgDetails.getIsOnCallPayNp() == 0
 					&& htgDetails.getIsOnCallPayRv() == 0
 					&& htgDetails.getIsOnCallPayGoldOtOnly() == 0) {
-				HtgMinCallDto dayMinCallSetup = htgDetails.getMinCallMap().get(timecardDay.getGridDate());
 				
-				if (dayMinCallSetup != null && dayMinCallSetup.getMinimumCallHours().compareTo(ZERO) > 0) {
-					if (guaranteeHours.compareTo(dayMinCallSetup.getMinimumCallHours()) < 0) {
-						guaranteeHours = dayMinCallSetup.getMinimumCallHours();
+				if (timecardDay.getMinimumCallHours().compareTo(ZERO) > 0) {
+					if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
+						guaranteeHours = timecardDay.getMinimumCallHours();
 					}
 				} else {
 					// If there is no day level min call hours, compare against header level
-					if (guaranteeHours.compareTo(htgDetails.getMinimumCallHours()) < 0) {
-						guaranteeHours = dayMinCallSetup.getMinimumCallHours();
+					if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
+						guaranteeHours = timecardDay.getMinimumCallHours();
 					}
 				}
 			}
@@ -203,21 +211,22 @@ public class HtgServiceImpl implements HtgService
 			meal2Hours = timecardDay.getMeal2TimeIn().subtract(timecardDay.getMeal2TimeOut());
 		}
 		
+		if (!"WORK".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+			HtgCdRule cdRule = htgDetails.getCdRules().get(timecardDay.getGridDate());
+			applyCdRule(tch, htgDetails, timecardDay, otRule, cdRule, modifiedPunchList, dayIndex);
+		}
 		
 		BigDecimal  totalWorkedHours = totalHours;
 		
 		// Check total worked hours against minimum call set up and guarantee hours.
-		
-		HtgMinCallDto dayMinCallSetup = htgDetails.getMinCallMap().get(timecardDay.getGridDate());
-		
-		if (dayMinCallSetup != null && dayMinCallSetup.getMinimumCallHours().compareTo(ZERO) > 0) {
-			if (totalHours.compareTo(dayMinCallSetup.getMinimumCallHours()) < 0) {
-				totalHours = dayMinCallSetup.getMinimumCallHours();
+		if (timecardDay.getMinimumCallHours().compareTo(ZERO) > 0) {
+			if (totalHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
+				totalHours = timecardDay.getMinimumCallHours();
 			}
 		} else {
 			// If there is no day level min call hours, compare against header level
 			if (totalHours.compareTo(htgDetails.getMinimumCallHours()) < 0) {
-				totalHours = dayMinCallSetup.getMinimumCallHours();
+				totalHours = timecardDay.getMinimumCallHours();
 			}
 		}
 		
@@ -261,7 +270,7 @@ public class HtgServiceImpl implements HtgService
 	}
 	
 	
-	private void applycdRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
+	private void applyCdRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
 		boolean isActualWork = "HOA".equalsIgnoreCase(tcd.getWorkStatus());
 		BigDecimal payHours = BigDecimal.ZERO;
 		boolean processDay = true;
@@ -281,7 +290,7 @@ public class HtgServiceImpl implements HtgService
 				// One day vochure card.
 				if (dayIndex == htgDetails.getFirstDayToCount() && htgDetails.getTimecardType().startsWith("1D")) {
 					//Check has to be performed on prior TC
-					result = workedBeforeAfterOK(tcd, true, dayIndex);
+					result = workedBeforeAfterOK(htgDetails, tch, tcd, true, dayIndex);
 					
 					if (!"OK".equals(result)) {
 						processDay = false;
@@ -295,7 +304,7 @@ public class HtgServiceImpl implements HtgService
 				} else if ((dayIndex == 2 || (dayIndex == htgDetails.getFirstDayToCount() + 1)) && cdRule.getMustWorkBefore() == 2) {
 					
 					if ("WORK".equalsIgnoreCase(prevDayWorkStatus)) {
-						result = workedBeforeAfterOK(tcd, true, dayIndex);
+						result = workedBeforeAfterOK(htgDetails, tch, tcd, true, dayIndex);
 						
 						if (!"OK".equals(result)) {
 							processDay = false;
@@ -325,7 +334,7 @@ public class HtgServiceImpl implements HtgService
 					|| (dayIndex == 6 && cdRule.getMustWorkAfter() == 1)
 					|| htgDetails.getTimecardType().startsWith("1D")) {
 					//Check has to be performed on subsequent TC
-					result = workedBeforeAfterOK(tcd, false, dayIndex);
+					result = workedBeforeAfterOK(htgDetails, tch, tcd, false, dayIndex);
 					
 					if (!"OK".equals(result)) {
 						processDay = false;
@@ -348,33 +357,252 @@ public class HtgServiceImpl implements HtgService
 					// TODO : Add error warning 9968
 				}
 			}
+		}
+		
+		if (processDay 
+				&& !"HOLNOPAY".equalsIgnoreCase(tcd.getWorkStatus())
+				&& ("HOL".equalsIgnoreCase(tcd.getWorkStatus()) || htgDetails.getIsOnCallIndicator() == 0 || ("W".equals(tch.getRateUnit()) && tch.getGuaranteeDays() >= tcd.getGridConsecutiveDay())) ) {
 			
-			if (processDay 
-					&& !"HOLNOPAY".equalsIgnoreCase(tcd.getWorkStatus())
-					&& ("HOL".equalsIgnoreCase(tcd.getWorkStatus()) || htgDetails.getIsOnCallIndicator() == 1 || ("W".equals(tch.getRateUnit()) && tch.getGuaranteeDays() >= tcd.getGridConsecutiveDay())) ) {
+			if (cdRule.getConsecutiveDayPayBandId() == null || cdRule.getConsecutiveDayPayBandId() < 0) {
+				// No Pay Bands specified
+				overrideMultiplier = calculatedCd(tch, htgDetails, tcd, otRule, cdRule, punchList, dayIndex);
+				payHours = htgDetails.getCdPayHours();
+			} else {
+				//Pay Bands specified
+			}
+		}
+	}
+	
+	private void checkPensionHours(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex, BigDecimal pensionHours) {
+		
+		BigDecimal pensionTime = BigDecimal.ZERO;
+		
+		if (cdRule.getPensionCode().equalsIgnoreCase("PAID")) {
+			if (pensionHours.compareTo(ZERO) > 0) {
 				
-				if (cdRule.getConsecutiveDayPayBandId() == null || cdRule.getConsecutiveDayPayBandId() < 0) {
-					// No Pay Bands specified
-					
-					
-				} else {
-					
+			} else {
+			}
+		}
+	}
+	
+	private int calculatedCd(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
+		BigDecimal overrideRate = ZERO;
+		String payCode = cdRule.getPayCode().toUpperCase();
+		
+		HtgDayPunchData punchData = punchList.get(0);
+		
+		htgDetails.setCdPayHours(ZERO);
+		
+		if (cdRule.getPayRateSource().equalsIgnoreCase("NEG")) {
+			overrideRate = tcd.getHourlyPayRate();
+		} else {
+			overrideRate = tcd.getHourlyScaleRate();
+		}
+		
+		if (StringUtils.isBlank(payCode) || "NONE".equalsIgnoreCase(payCode)) {
+			if ("TRVD".equalsIgnoreCase(tcd.getWorkStatus())) {
+				BigDecimal origPunchTime = punchData.getPunchTime();
+				htgDetails.setCdPayHours(origPunchTime);
+				
+				if (origPunchTime.compareTo(ZERO) == 0) {
+					payCode = "GUAR";
+					punchData.setPunchTime(htgDetails.getDailyGuaranteeHours());
+					htgDetails.setCdPayHours(htgDetails.getDailyGuaranteeHours());
 				}
+				
+				if (punchData.getPunchTime().compareTo(otRule.getTravelMinMultiplier()) < 0) {
+					//Travel less than contract minimum
+					if (!tch.getRateUnit().equals("D") || htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ONE) != 0) {
+						punchData.setPunchTime(otRule.getTravelMinMultiplier());
+						htgDetails.setCdPayHours(otRule.getTravelMinMultiplier());
+					} else {
+						htgDetails.setCdPayHours(punchData.getPunchTime());
+					}
+				} else if (otRule.getTravelMaxMultiplier().compareTo(ZERO) != 0 && punchData.getPunchTime().compareTo(otRule.getTravelMaxMultiplier()) > 0) {
+					//Travel exceeds contract maximum 
+					punchData.setPunchTime(otRule.getTravelMaxMultiplier());
+					htgDetails.setCdPayHours(otRule.getTravelMaxMultiplier());
+				}
+				
+				//Special processing for Travel Days even when a CD Payment is not specified
+				
+				if (tcd.getIsHalfDay() == 1) {
+					payCode = "HALF";
+					punchData.setPunchTime(punchData.getPunchTime().divide(new BigDecimal("2"), 4, RoundingMode.HALF_UP));
+				}
+				
+				if (origPunchTime.compareTo(ZERO) > 0) {
+					return overrideMultiplier;
+				}
+			} else {
+				return overrideMultiplier;
 			}
 			
 		}
 		
+		punchData.setPunchType("WORK");
 		
+		if (payCode.startsWith("FLAT") 
+				|| payCode.startsWith("WG/3") 
+				|| payCode.startsWith("WG/5") 
+				|| payCode.startsWith("WG/6") 
+				|| payCode.startsWith("WG/56") 
+				|| payCode.startsWith("WG/12")) {
+			
+			if ((htgDetails.getIsOnCallIndicator() == 1 && htgDetails.getIsOnCallPaySameAsNonExempt() == 0)
+					|| cdRule.getPayHours().compareTo(punchData.getPunchTime()) > 0) {
+				punchData.setPunchTime(cdRule.getPayHours());
+				htgDetails.setCdPayHours(cdRule.getPayHours());
+			} 
+		} else if (payCode.startsWith("GUAR") 
+				|| payCode.startsWith("GUAR1") 
+				|| payCode.startsWith("GUA1P") 
+				|| payCode.startsWith("HALF")) {
+			BigDecimal daysHours = BigDecimal.ZERO;
+			
+			if (htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
+				daysHours = htgDetails.getDailyGuaranteeHours();
+			} else {
+				daysHours = htgDetails.getDailyMinCall();
+			}
+			
+			if (daysHours.compareTo(punchData.getPunchTime()) > 0) {
+				if ("WORK".equalsIgnoreCase(tcd.getWorkStatus())) {
+					punchData.setPunchTime(daysHours);
+					htgDetails.setCdPayHours(daysHours);
+				} else if ("W".equals(htgDetails.getSumToTotal()) && daysHours.compareTo(otRule.getOtRuleMultiplierDetailList().get(0).getRuleHours()) > 0) {
+					punchData.setPunchTime(otRule.getOtRuleMultiplierDetailList().get(0).getRuleHours());
+					htgDetails.setCdPayHours(otRule.getOtRuleMultiplierDetailList().get(0).getRuleHours());
+				} else {
+					punchData.setPunchTime(daysHours);
+					htgDetails.setCdPayHours(daysHours);
+				}
+			}
+			
+		} else if (payCode.startsWith("MC")) {
+			/*if (htgDetails.getMinCallMap().get(tcd.getGridDate()).getMinimumCallHours().compareTo(punchData.getPunchTime()) > 0) {
+				punchData.setPunchTime(tcd.getMinimumCallHours());
+				htgDetails.setCdPayHours(punchData.getPunchTime());
+			}*/
+			punchData.setPunchTime(tcd.getMinimumCallHours());
+			htgDetails.setCdPayHours(punchData.getPunchTime());
+		} else {
+			if (payCode.equals("WORK")) {
+				htgDetails.setCdPayHours(punchData.getPunchTime());
+			}
+		}
+		
+		
+		if (htgDetails.getTimeRoundingDayMinutes() > 0) {
+			punchData.setPunchTime(roundHoursByPunchTime(punchData.getPunchTime(), htgDetails.getTimeRoundingDayMinutes()));
+		}
+		
+		if (tcd.getWorkStatus().equalsIgnoreCase("TRVD") && tcd.getIsHalfDay() == 0) { 
+			if (htgDetails.getIsOnCallIndicator() == 1 && ("D".equals(tch.getRateUnit()) || "W".equals(tch.getRateUnit()))) {
+				punchData.setPunchTime(BigDecimal.ONE);
+				htgDetails.setCdPayHours(BigDecimal.ONE);
+			} else {
+				if (punchData.getPunchTime().compareTo(otRule.getTravelMinMultiplier()) < 0) {
+					//Travel less than contract minimum
+					if (!tch.getRateUnit().equals("D") || htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ONE) != 0) {
+						punchData.setPunchTime(otRule.getTravelMinMultiplier());
+						htgDetails.setCdPayHours(otRule.getTravelMinMultiplier());
+					} else {
+						htgDetails.setCdPayHours(punchData.getPunchTime());
+					}
+				} else if (otRule.getTravelMaxMultiplier().compareTo(ZERO) != 0 && punchData.getPunchTime().compareTo(otRule.getTravelMaxMultiplier()) > 0) {
+					//Travel exceeds contract maximum 
+					punchData.setPunchTime(otRule.getTravelMaxMultiplier());
+					htgDetails.setCdPayHours(otRule.getTravelMaxMultiplier());
+				}
+			}
+		}
+		
+		if (punchData.getPunchTime().compareTo(ZERO) > 0) {
+			if (payCode.equals("FLAT1")
+					|| payCode.equals("GUAR1")
+					|| payCode.equals("GUA1P")
+					|| payCode.equals("MC1X")) {
+				// Don't use Grid and always 1X
+				overrideMultiplier = 100;
+				if (payCode.equals("GUA1P")) {
+					// TODO: Use check premium guarantee
+				}
+			} else if (payCode.equals("FLATD")) {
+				// Don't use Grid, but first rate of day, e.g. 1X Days 1 - 5, 1.5X Day 6 and 2X Day 7
+			}
+		}
+		
+		//If using Grid Multipliers, distribute hours
+		if (payCode.equals("GUAR")
+				|| payCode.equals("MCALL")
+				|| payCode.equals("MCALD")
+				|| payCode.equals("FLATG")
+				|| payCode.equals("HALF")) {
+			
+			for (HtgDayPunchData htgDayPunchData : punchList) {
+				htgDayPunchData.setIsCalculated(0);
+			}
+			
+			
+			applyOtRule(htgDetails, otRule, htgDetails.getMpRules().get(tcd.getGridDate()), htgDetails.getCodRules().get(tcd.getGridDate()), punchList);
+			
+			if (payCode.equals("HALF") || tcd.getIsHalfDay() == 1) {
+				for (HtgDayPunchData htgDayPunchData : punchList) {
+					htgDayPunchData.setPunchTime(htgDayPunchData.getPunchTime().divide(new BigDecimal("2"), 4, RoundingMode.HALF_UP));
+				}
+				
+				htgDetails.setCdPayHours(htgDetails.getCdPayHours().divide(new BigDecimal("2"), 4, RoundingMode.HALF_UP));
+			}
+		}
+		
+		if (tcd.getWorkStatus().equalsIgnoreCase("TRVD") && tch.getRateUnit().equals("W") && otRule.getIsIncludeTravelInWorkTotal() == 1) {
+			// TODO: hours, actual hours
+		}
+		
+		return overrideMultiplier;
 	}
 	
-	private int calculatedCd(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgCdRule cdRule, int dayIndex) {
+	private String workedBeforeAfterOK(CrewTimeCardHtgDetails htgDetails, CrewTimecardHeaderDto tch, CrewTimecardDayDto tcd, boolean isBefore, int dayIndex) {
 		
-		return 0;
-	}
-	
-	private String workedBeforeAfterOK(CrewTimecardDayDto tch, boolean isBefore, int dayIndex) {
+		String result = "OK";
 		
-		return null;
+		Map<String, Object> params = new HashMap<String, Object>();
+		
+		HtgCdRule cdRule = htgDetails.getCdRules().get(tcd.getGridDate());
+		params.put("projectEmployeeId", tch.getProjectEmployeeId());
+		params.put("timecardHeaderId", tch.getTimecardHeaderId());
+		params.put("currentDay", tcd.getGridDate());
+		params.put("idleAcceptable", cdRule.getIsIdleBeforeOrAfter());
+		
+		Integer priorWorkDays = null;
+		if (isBefore) {
+			priorWorkDays = htgCalculationDao.getDaysWorkedBeforeHNW(params);
+		} else {
+			priorWorkDays = htgCalculationDao.getDaysWorkedAfterHNW(params);
+		}
+		
+		if (priorWorkDays == null) {
+			//No TC with any entered days found
+			result = "NOTC";
+		} else {
+			if (isBefore) {
+				if (priorWorkDays > cdRule.getMustWorkBefore()) {
+					if (cdRule.getIsIdleBeforeOrAfter() == 1) {
+						result = "No work/idle in prior " + (priorWorkDays - 1) + " days";
+					} else {
+						result = "No work in prior " + (priorWorkDays - 1) + " days";
+					}
+				}
+			} else {
+				if (cdRule.getIsIdleBeforeOrAfter() == 1) {
+					result = "No work/idle in following " + (priorWorkDays - 1) + " days";
+				} else {
+					result = "No work in following " + (priorWorkDays - 1) + " days";
+				}
+			}
+		}
+		return result;
 	}
 
 	// Based on rule set up, check meal penalties
@@ -1698,5 +1926,89 @@ public class HtgServiceImpl implements HtgService
 
 		}
 		return hours;
+	}
+	
+	// Init rates 
+	public void initRates(CrewTimecardHeaderDto tch, CrewTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, int dayIndex) { 
+		hoursPerDay = BigDecimal.ZERO;
+		hours = BigDecimal.ZERO;
+        
+		if (timecardDay.getGuaranteeHours().compareTo(ZERO) != 0) {
+			hours = timecardDay.getGuaranteeHours();
+		} else {
+			hours = tch.getGuaranteeHours();
+		}
+		
+		// Need to get Guaranteed hours per day
+		if (tch.getRateUnit().equalsIgnoreCase("W")) {
+			
+			if (hours.compareTo(new BigDecimal("24.00")) > 0) {
+				
+				if (tch.getGuaranteeDays() != 0) {
+					hours = hours.divide(new BigDecimal(tch.getGuaranteeDays()), 4, RoundingMode.HALF_UP);
+				} else {
+					//Assume 5 day week
+					hours = hours.divide(new BigDecimal("5"), 4, RoundingMode.HALF_UP);
+				}
+			} else if (hours.compareTo(ZERO) == 0) {
+				//Assume 8 hours per day
+				hours = new BigDecimal("8");
+			}
+		}
+		
+		if ((tch.getRateUnit().equalsIgnoreCase("W") && tch.getGuaranteeDays() >= timecardDay.getGridConsecutiveDay())
+				|| (StringUtils.isBlank(otRule.getWorkTotalDaysToCount()) 
+						|| "ALL".equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) 
+						|| timecardDay.getGridConsecutiveDay() <= 5 
+						|| (timecardDay.getGridConsecutiveDay() <= 6 && "DY1-6".equalsIgnoreCase(otRule.getWorkTotalDaysToCount())))) {
+			
+			if (tch.getRateUnit().equalsIgnoreCase("W") 
+					&& htgDetails.getIsOnCallIndicator() == 0 
+					&& timecardDay.getIsHoliday() == 1 
+					&& "WORK".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+				htgDetails.setDailyGuaranteeHours(BigDecimal.ZERO);
+			} else {
+				htgDetails.setDailyGuaranteeHours(hours);
+			}
+		} else {
+			if (tch.getRateUnit().equalsIgnoreCase("W")) {
+				// Don't use guaranteed hours outside of regular week
+				htgDetails.setDailyGuaranteeHours(BigDecimal.ZERO);
+			} else {
+				htgDetails.setDailyGuaranteeHours(hours);
+			}
+		}
+		
+		if (htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
+			hoursPerDay = htgDetails.getDailyGuaranteeHours();
+		}
+		
+		
+		if (timecardDay.getMinimumCallHours().compareTo(BigDecimal.ZERO) > 0) {
+			htgDetails.setDailyMinCall(timecardDay.getMinimumCallHours());
+		} else if (tch.getMinCallHours().compareTo(BigDecimal.ZERO) > 0) {
+			htgDetails.setDailyMinCall(tch.getMinCallHours());
+		} else if (htgDetails.getIsCommercialCard() == 0) {
+			if (!tch.getRateUnit().equalsIgnoreCase("H") && htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
+				htgDetails.setDailyMinCall(new BigDecimal("8"));
+				
+				//TODO:  warning message #5490
+			} else {
+				htgDetails.setDailyMinCall(BigDecimal.ZERO);
+			}
+		}
+		
+		
+		if (htgDetails.getIsCommercialCard() == 0) {
+			if (htgDetails.getDailyMinCall().compareTo(BigDecimal.ZERO) > 0) {
+				timecardDay.setCdRuleName(timecardDay.getCdRuleName() + " / Min.Call - " + htgDetails.getDailyMinCall());
+			} else {
+				timecardDay.setCdRuleName(timecardDay.getCdRuleName() + " / No Min. Call set");
+			}
+		}
+		
+		if (hoursPerDay.compareTo(BigDecimal.ZERO) == 0) {
+			hoursPerDay = htgDetails.getDailyMinCall();
+		}
 	}
 }

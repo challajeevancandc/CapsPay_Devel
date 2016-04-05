@@ -132,7 +132,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		ProjectEmployee projectEmployee = new ProjectEmployee();
 		ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
 		HourTimecardGrossDto hourTimecardGrossDto = new HourTimecardGrossDto();
-		BigDecimal decimalValue = new BigDecimal(0);
 		Integer contractId = hourTimecardDto.getContractId();
 		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
 		
@@ -159,6 +158,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				
 				projectEmployeeForTimecardDto = hourTimecardDao.getExistingProjectEmployee(hourTimecardDto.getClientEmployeeId(), hourTimecardDto.getContractId(), hourTimecardDto.getContractUnionId(), hourTimecardDto.getContractUnionScheduleId(), hourTimecardDto.getProjectId());
+				
 				if (projectEmployeeForTimecardDto == null) {
 					// Create EmProjectEmployee 
 					projectEmployee.setIsActive(1);
@@ -234,17 +234,17 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				
 				// Setting defaults - as these are required for CREW TC
 				timecardHeaderDto.setGuaranteeDays(0);
-				timecardHeaderDto.setGuaranteeHours(decimalValue);
+				timecardHeaderDto.setGuaranteeHours(BigDecimal.ZERO);
 				timecardHeaderDto.setIsPayPremiumOT(0);
-				timecardHeaderDto.setHourlyOTRate(decimalValue);
+				timecardHeaderDto.setHourlyOTRate(BigDecimal.ZERO);
 				timecardHeaderDto.setPriorPeriodWorkDays(0);
 				timecardHeaderDto.setIsOverrideConsecDays(0);
-				timecardHeaderDto.setMinCallHours(decimalValue);
+				timecardHeaderDto.setMinCallHours(BigDecimal.ZERO);
 				timecardHeaderDto.setIsPayoutHoliday(0);
 				timecardHeaderDto.setIsPayoutOtOnly(0);
 				timecardHeaderDto.setIsPayoutVacation(0);
 				timecardHeaderDto.setIsPayoutStOnly(0);
-				timecardHeaderDto.setTotalOtherPay(decimalValue);
+				timecardHeaderDto.setTotalOtherPay(BigDecimal.ZERO);
 				//timecardHeaderDto.setIsNoPension(0);
 				timecardHeaderDto.setWorkPeriodA(0);
 				timecardHeaderDto.setWorkPeriodBW(0);
@@ -254,9 +254,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setWorkPeriodSA(0);
 				timecardHeaderDto.setWorkPeriodSM(0);
 				timecardHeaderDto.setWorkPeriodW(0);
-//				timecardHeaderDto.setHourlyPayRate(decimalValue);
-				timecardHeaderDto.setOtPremiumBasedOn(decimalValue);
-				timecardHeaderDto.setTotalExpenses(decimalValue);
+//				timecardHeaderDto.setHourlyPayRate(BigDecimal.ZERO);
+				timecardHeaderDto.setOtPremiumBasedOn(BigDecimal.ZERO);
+				timecardHeaderDto.setTotalExpenses(BigDecimal.ZERO);
 				timecardHeaderDto.setIsDeductionCalculated(0);
 				timecardHeaderDto.setIsFringesCalculated(0);
 				timecardHeaderDto.setCalcError(0);
@@ -367,40 +367,40 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setGridDayOfWeek(1);
 							
 							// Setting defaults - as these are required for CREW TC
-							timecardDay.setGuaranteeHours(decimalValue);
+							timecardDay.setGuaranteeHours(BigDecimal.ZERO);
 							timecardDay.setIsApplyGracePeriod1(0);
 							timecardDay.setIsApplyGracePeriod2(0);
 							timecardDay.setIsApplyWrapPeriod(0);
 							timecardDay.setIsWork(0);
 							timecardDay.setIsIdle(0);
 							timecardDay.setIsTravel(0);
-							timecardDay.setTravelToLeave(decimalValue);
-							timecardDay.setSagMakeUpWardFromIn(decimalValue);
-							timecardDay.setSagMakeUpWardFromOut(decimalValue);
-							timecardDay.setTimeIn(decimalValue);
+							timecardDay.setTravelToLeave(BigDecimal.ZERO);
+							timecardDay.setSagMakeUpWardFromIn(BigDecimal.ZERO);
+							timecardDay.setSagMakeUpWardFromOut(BigDecimal.ZERO);
+							timecardDay.setTimeIn(BigDecimal.ZERO);
 							timecardDay.setIsNdb(0);
-							timecardDay.setNdbTimeIn(decimalValue);
-							timecardDay.setNdbTimeOut(decimalValue);
-							timecardDay.setMeal1TimeIn(decimalValue);
-							timecardDay.setMeal1TimeOut(decimalValue);
+							timecardDay.setNdbTimeIn(BigDecimal.ZERO);
+							timecardDay.setNdbTimeOut(BigDecimal.ZERO);
+							timecardDay.setMeal1TimeIn(BigDecimal.ZERO);
+							timecardDay.setMeal1TimeOut(BigDecimal.ZERO);
 							timecardDay.setIsWalkingMeal1(0);
 							timecardDay.setIsWalkingMeal2(0);
-							timecardDay.setMeal2TimeIn(decimalValue);
-							timecardDay.setMeal2TimeOut(decimalValue);
-							timecardDay.setTimeOut(decimalValue);
-							timecardDay.setSagMakeUpWardToIn(decimalValue);
-							timecardDay.setSagMakeUpWardToOut(decimalValue);
-							timecardDay.setTravelFromLeave(decimalValue);
-							timecardDay.setTravelFromArrive(decimalValue);
-							timecardDay.setSagWardrobe(decimalValue);
-							timecardDay.setSagStuntAdjustment(decimalValue);
-							timecardDay.setSagSmokePay(decimalValue);
-							timecardDay.setSagWetPay(decimalValue);
-							timecardDay.setSagNudePay(decimalValue);
-							timecardDay.setTravelToArrive(decimalValue);
-							timecardDay.setUnPaidTravelHoursTo(decimalValue);
-							timecardDay.setUnPaidTravelHoursFrom(decimalValue);
-							timecardDay.setTimeSetDismissal(decimalValue);
+							timecardDay.setMeal2TimeIn(BigDecimal.ZERO);
+							timecardDay.setMeal2TimeOut(BigDecimal.ZERO);
+							timecardDay.setTimeOut(BigDecimal.ZERO);
+							timecardDay.setSagMakeUpWardToIn(BigDecimal.ZERO);
+							timecardDay.setSagMakeUpWardToOut(BigDecimal.ZERO);
+							timecardDay.setTravelFromLeave(BigDecimal.ZERO);
+							timecardDay.setTravelFromArrive(BigDecimal.ZERO);
+							timecardDay.setSagWardrobe(BigDecimal.ZERO);
+							timecardDay.setSagStuntAdjustment(BigDecimal.ZERO);
+							timecardDay.setSagSmokePay(BigDecimal.ZERO);
+							timecardDay.setSagWetPay(BigDecimal.ZERO);
+							timecardDay.setSagNudePay(BigDecimal.ZERO);
+							timecardDay.setTravelToArrive(BigDecimal.ZERO);
+							timecardDay.setUnPaidTravelHoursTo(BigDecimal.ZERO);
+							timecardDay.setUnPaidTravelHoursFrom(BigDecimal.ZERO);
+							timecardDay.setTimeSetDismissal(BigDecimal.ZERO);
 							timecardDay.setIsWet(0);
 							timecardDay.setIsSmoke(0);
 							timecardDay.setIsDust(0);
@@ -410,8 +410,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setIsPhotoDouble(0);
 							timecardDay.setIsIntegration(0);
 							timecardDay.setIsForeignUse(0);
-							timecardDay.setBump(decimalValue);
-							timecardDay.setAllowance(decimalValue);
+							timecardDay.setBump(BigDecimal.ZERO);
+							timecardDay.setAllowance(BigDecimal.ZERO);
 							timecardDay.setIsHalfDay(0);
 							
 							//timecardDay.setDeleted(hourTimecardGross.getDeleted());

@@ -281,23 +281,37 @@
 		    hs.Is_Scale_Ot_Ind AS isScaleOtIndicator,
 		    hs.Is_On_Call_Pay_Gold_Ot_Only AS isOnCallPayGoldOtOnly,
 		    hs.Is_Pay_At_Scale_Rate AS isPayAtScaleRate,
-		    huc.Union_Contract_Id as unionContractId,
-		    hs.Schedule_Id as scheduleId,
-		    hso.Schedule_Occupation_Id AS scheduleOccupationId,     
+		    huc.union_contract_id as unionContractId,
+		    hs.schedule_id as scheduleId,
+		    hso.schedule_occupation_id AS scheduleOccupationId,     
 		    hs.is_pay_prod_fee as isPayProdFee,
 		    hs.is_disallow_pay_hourly AS isDisAllowPayHourly,
             hs.is_disallow_pay_daily AS isDisAllowPayDaily,
             hs.is_disallow_pay_weekly AS isDisAllowPayWeekly,
             hs.is_disallow_hourly_guarantee AS isDisAllowPayHourlyGuarantee,
             hs.is_pay_short_week_studio AS isAllowPartialWorkWeek,
-            hc.is_non_union as isNonUnion
+            hc.is_non_union as isNonUnion,            
+    		hs.ot_hourly_cap AS otHourlyCap,
+    		hs.max_basic_hourly_rate AS maxBasicHourlyRate,
+    		hsr.scale_rate AS hourlyScaleRate,
+			hsr.hourly_scale_ot_rate AS hourlyScaleOtRate,
+			hsr.distant_scale_rate AS distantScheduleScaleRate,
+			hsr.distant_hourly_scale_rate AS hourlyScaleRate,
+			hsr.distant_hourly_scale_ot_rate AS distantScheduleScaleOtRate,
+			hsr.scale_prod_fee AS prodFee,
+			hsr.distant_scale_prod_fee AS distantProdFee,
+			hsr.scale_prod_fee_units AS prodFeeUnits,
+			hsr.benefit_hourly_scale_rate benefitHourlyScaleRate           
 		FROM CapsPay.Hg_Contract hc 
 		INNER JOIN CapsPay.Hg_Union_Contract huc ON huc.Contract_Id = hc.Contract_Id
 		INNER JOIN Capspay.Ax_union_local un ON huc.union_local_id = un.union_local_id
 		                                                     AND huc.is_deleted = 0
 		INNER JOIN CapsPay.Hg_Schedule hs ON hs.Union_Contract_Id = huc.Union_Contract_Id
 		INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Id = hs.Schedule_Id
-		INNER JOIN Capspay.Hg_contract_work_location cont_work_loc ON cont_work_loc.contract_id = hc.contract_id AND cont_work_loc.is_deleted = 0
+		INNER JOIN Capspay.Hg_contract_work_location cont_work_loc ON cont_work_loc.contract_id = hc.contract_id 
+										AND cont_work_loc.is_deleted = 0
+		INNER JOIN Capspay.Hg_scale_rate hsr ON hsr.schedule_occupation_id = hso.schedule_occupation_id
+                                        AND hsr.is_deleted = 0
 		WHERE hc.Is_Deleted = 0 
 			AND huc.Is_Deleted = 0
 			AND hs.Is_Deleted = 0 
@@ -306,6 +320,7 @@
 	        AND hso.occ_code = #{scheduleOccCode}        
 	        AND un.is_deleted = 0
 	        AND hc.contract_id = #{contractId}
+            AND hsr.effective_date = (SELECT MAX(hsr2.effective_date) FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id) 
 	</select>
 	
 	<select id="getMinimumCallSetup" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgMinCallDto">
@@ -709,5 +724,61 @@
 		JOIN   CapsPay.hg_ot_rule_detail ot_detail ON ot_detail.ot_rule_detail_id = ot_mult_det.ot_rule_detail_id
 		WHERE  ot_detail.Is_Deleted = 0
 		       AND ot_detail.ot_rule_detail_id = #{otRuleDetailId}
+	</select>
+	
+	<select id="getDaysWorkedBeforeHNW" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT  
+			TOP (1)   CASE
+             WHEN tcd.work_status = 'WORK'
+                   OR tcd.work_status = 'SW'
+                   OR tcd.work_status = 'SWF'
+                   OR tcd.work_status = 'WF'
+                   OR tcd.work_status = 'HOA'
+                   OR (tcd.work_status = 'IDLE'
+                       AND 1 = 1) THEN
+               DATEDIFF(Day, tcd.g_date, #{currentDay})
+             ELSE
+               999
+           	END AS priorWorkDays
+		FROM       Capspay.Tc_timecard_header tch
+		INNER JOIN Capspay.Em_project_employee epe ON epe.project_employee_id = tch.project_employee_id
+		                                              AND epe.is_deleted = 0
+		INNER JOIN Capspay.Pa_batch pb ON pb.batch_id = tch.batch_id
+		                                  AND pb.is_deleted = 0
+		INNER JOIN Capspay.Tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+		                                          AND tcd.is_deleted = 0
+		WHERE      tch.is_deleted = 0
+		           AND tch.project_employee_id = #{projectEmployeeId}
+		           AND tch.timecard_header_id != #{timecardHeaderId}
+		           AND DATEDIFF(Day, tcd.g_date,  #{currentDay}) BETWEEN 1 AND 7
+		ORDER BY priorWorkDays;
+	</select>
+	
+	<select id="getDaysWorkedAfterHNW" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT  
+			TOP (1)   CASE
+             WHEN tcd.work_status = 'WORK'
+                   OR tcd.work_status = 'SW'
+                   OR tcd.work_status = 'SWF'
+                   OR tcd.work_status = 'WF'
+                   OR tcd.work_status = 'HOA'
+                   OR (tcd.work_status = 'IDLE'
+                       AND 1 = 1) THEN
+               DATEDIFF(Day, tcd.g_date, #{currentDay}) * -1
+             ELSE
+               999
+           	END AS priorWorkDays
+		FROM       Capspay.Tc_timecard_header tch
+		INNER JOIN Capspay.Em_project_employee epe ON epe.project_employee_id = tch.project_employee_id
+		                                              AND epe.is_deleted = 0
+		INNER JOIN Capspay.Pa_batch pb ON pb.batch_id = tch.batch_id
+		                                  AND pb.is_deleted = 0
+		INNER JOIN Capspay.Tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+		                                          AND tcd.is_deleted = 0
+		WHERE      tch.is_deleted = 0
+		           AND tch.project_employee_id = #{projectEmployeeId}
+		           AND tch.timecard_header_id != #{timecardHeaderId}
+		           AND DATEDIFF(Day, tcd.g_date,  #{currentDay}) BETWEEN -7 AND -1
+		ORDER BY priorWorkDays;
 	</select>
 </mapper>
