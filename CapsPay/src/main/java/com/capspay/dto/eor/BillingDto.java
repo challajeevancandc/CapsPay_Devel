@@ -73,7 +73,7 @@ public class BillingDto implements Serializable {
 	private Long billingDeductionId;
 	private Long billingFringeId;
 	private Long billingWorkersCompId;
-
+	private String lineTypeDescription;
 	
 	public Long getTimecardBillingId() {
 		return timecardBillingId;
@@ -585,6 +585,14 @@ public class BillingDto implements Serializable {
 
 	public void setBillingWorkersCompId(Long billingWorkersCompId) {
 		this.billingWorkersCompId = billingWorkersCompId;
+	}
+
+	public String getLineTypeDescription() {
+		return lineTypeDescription;
+	}
+
+	public void setLineTypeDescription(String lineTypeDescription) {
+		this.lineTypeDescription = lineTypeDescription;
 	}
 	
 }

@@ -93,7 +93,8 @@ public class TimecardGrossDto implements Serializable {
 	private String workStatus;
 	private Integer dayNumber; //day
 	private Integer isProduction; //isProduction
-	
+	private BigDecimal hourlyOtRate;
+	private BigDecimal hourlyPayRate;
 	
 	
 	public Long getTimecardGrossId() {
@@ -734,6 +735,22 @@ public class TimecardGrossDto implements Serializable {
 
 	public void setIsPensionable(Integer isPensionable) {
 		this.isPensionable = isPensionable;
+	}
+
+	public BigDecimal getHourlyOtRate() {
+		return hourlyOtRate;
+	}
+
+	public void setHourlyOtRate(BigDecimal hourlyOtRate) {
+		this.hourlyOtRate = hourlyOtRate;
+	}
+
+	public BigDecimal getHourlyPayRate() {
+		return hourlyPayRate;
+	}
+
+	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
+		this.hourlyPayRate = hourlyPayRate;
 	}	
 
 }
