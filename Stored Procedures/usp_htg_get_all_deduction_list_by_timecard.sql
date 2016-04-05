@@ -31,7 +31,7 @@ AS
                               'UNION'
                             ELSE
                               'BATCH'
-                          END AS deductionType,
+                          END AS timecardDeductionType,
                           CASE
                             WHEN tc_ded.is_zero_net = 1 THEN
                               99
@@ -51,7 +51,7 @@ AS
                           END AS priority,
                           tc_ded.timecard_deduction_id AS timecardDeductionId,
                           tc_ded.deduction_type_id AS deductionTypeId,
-                          ded_type.short_description AS description,
+                          ded_type.short_description AS deductionType,
                           tc_ded.eor_employee_deduction_id AS eorEmployeeDeductionId,
                           tc_ded.union_contract_deduction_id AS contractUnionDeductionId,
                           tc_ded.batch_deduction_id AS batchDeductionId,

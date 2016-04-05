@@ -122,9 +122,9 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 		params.put("batchId", batchId);
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("eorEmployeeId", eorEmployeeId);
-		params.put("contractUnionId", contractUnionId);
+		params.put("contractUnionId", contractUnionId == null || contractUnionId == 0 ? null : contractUnionId);
 		params.put("employeeTypeId", employeeTypeId);
-		params.put("unionLocalId", unionLocalId);
+		params.put("unionLocalId", unionLocalId == null || unionLocalId == 0 ? null : unionLocalId);
 		params.put("workPeriod", workPeriod);
 		if (batchId > 0) {
 			return sessionTemplate.selectList("htgDeductionSqlMap.getEmployeeTotalsForBatch", params);

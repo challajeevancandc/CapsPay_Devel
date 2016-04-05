@@ -32,7 +32,7 @@ Ext.define('CapsPay.model.timecard.Deduction', {
 		name : 'deductionDate',
 		type : 'string'
 	},  {
-		name : 'description',
+		name : 'deductionType',
 		type : 'string'
 	},{
 		name : 'calculateBy',
