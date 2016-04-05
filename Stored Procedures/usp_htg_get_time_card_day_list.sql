@@ -19,7 +19,7 @@ AS
 						tch.is_calc_error AS isCalcError,
                               tcd.g_grid_index AS gridIndex,
                               tcd.location_id AS locationId,
-                              COALESCE(tcd.project_location_id, -1) AS projectLocationId,
+                              tcd.project_location_id AS projectLocationId,
                               COALESCE(loc.loc_code, '') + ' - '
                               + COALESCE(proj_loc.zip, '') AS locationCode, --workLocation
                               COALESCE(loc.loc_state, '') AS workState,
@@ -177,13 +177,13 @@ AS
                                                          AND proj.is_deleted = 0
               INNER JOIN      Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
                                                                       AND proj_emp.is_deleted = 0
-              INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = tcd.occupation_id
+              INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = ISNULL(tcd.occupation_id,tch.Occupation_Id)
                                                            AND occ.is_deleted = 0
               INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
               LEFT OUTER JOIN Capspay.Su_Location loc ON loc.location_id = tcd.location_id
                                                          AND loc.is_deleted = 0
               LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_id = proj.project_id
-                                                                      AND proj_loc.project_location_id = tcd.project_location_id
+                                                                      AND proj_loc.project_location_id = ISNULL(tcd.project_location_id,tch.Project_Location_Id)
                                                                       AND proj_loc.is_deleted = 0
               --LEFT OUTER JOIN Capspay.Hg_Ot_Rule ot_rule ON tcd.ot_rule_id = ot_rule.ot_rule_id
               --                                              AND ot_rule.is_deleted = 0
