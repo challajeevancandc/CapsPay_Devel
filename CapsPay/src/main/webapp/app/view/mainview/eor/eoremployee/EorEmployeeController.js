@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 
     onTabChange : function(tab,newTab,currentTab) {
 		var me = this;
-		if (me.lookupReference('eorEmployeeId').getValue() == '' && newTab.getReference() != 'eorEmployeeData') {
+		if (me.lookupReference('eorEmployeeId').getValue() == '' && (newTab.getReference() != 'eorEmployeeData' && newTab.getReference() != 'eorEmployeeCorporation')) {
 			me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
 			me.getStore('stateComboList').filter('iso' , 'US');
 			me.getStore('stateComboMailingList').filter('iso' , 'US');
@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			return false;
 		} else {
 			if (newTab.getReference() == "deductionsTab") {
+				me.lookupReference('tbSaveBtn').setDisabled(true);
 				var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 				var clientStore = me.getStore('clientTKComboList');
 				clientStore.getProxy().setExtraParams({
@@ -41,16 +42,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				me.loadEorEmployeeDeductionTabList();
 				me.loadEorEmployeeDeductionNoteTabList();
 			} else if (newTab.getReference() == "directDepositTab") {
+				me.lookupReference('tbSaveBtn').setDisabled(true);
 				me.loadEorEmployeeDirectDepositTabList();
 				me.loadEorEmployeeDirectDepositNoteTabList();
 			} else if (newTab.getReference() == "garnishmentsTab") {
+				me.lookupReference('tbSaveBtn').setDisabled(true);
 				me.loadEorEmployeeGarnishmentTabList();
 				me.loadEorEmployeeGarnishmentNoteTabList();
 			} else if (newTab.getReference() == "stateW4Tab") {
+				me.lookupReference('tbSaveBtn').setDisabled(true);
 				me.loadEorEmployeeStateW4TabList();
 			} else if (newTab.getReference() == "eorEmployeeTrustFund") {
+				me.lookupReference('tbSaveBtn').setDisabled(true);
 				me.loadEorEmployeeTrustFundTabList();
 				me.loadEorEmployeeMinorTrustFundNoteTabList();
+			} else if (newTab.getReference() == "eorEmployeeData") {
+				me.lookupReference('tbSaveBtn').setDisabled(false);
+			} else if (newTab.getReference() == "eorEmployeeCorporation") {
+				me.lookupReference('tbSaveBtn').setDisabled(false);
 			}
 		}
 	},
@@ -530,6 +539,52 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		
 	},
 	
+	onFEINCheck : function() {
+		var me = this;
+		var fein = me.lookupReference('txtEorCorpFEIN').getValue();
+		if (fein.length == 9) {
+			var paramsObject = {
+					fein : fein
+			};
+			me.isFEINExistAjaxRequest('eorEmployeeController/fetchEorEmployeeCorpDataByFEIN', paramsObject);
+		}
+	},
+	isFEINExistAjaxRequest : function(serviceUrl, paramsObject) {
+//		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 120000, //120 seconds
+			method : 'GET',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					if (response.responseText != '') {
+						var result = Ext.decode(response.responseText);
+						if (result.message != null || result.message != '') {
+							Ext.Msg.show({
+								title : 'Info',
+								msg : result.message,
+								icon : Ext.Msg.INFO,
+								buttons : Ext.Msg.OK
+							});
+						}
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
 	onSaveBtnClick : function() {
 		var me = this;
 		var permanentAddressIsLatest = false;
@@ -569,13 +624,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				eorEmployeeCorp.deleted = 0;
 				
 				var eorEmployeeCorporationStateDtoList = [];
-				
+				var corpStateArr = [];
 				for (var i = 0; i < 10; i++) {
 					var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm'+i).getValues();
 					eorEmployeeCorporationStateForm.deleted = 0;
 					if (eorEmployeeCorporationStateForm.state != '' && eorEmployeeCorporationStateForm.state != null) {
 						eorEmployeeCorporationStateDtoList.push(eorEmployeeCorporationStateForm);
-					}				
+						corpStateArr.push(eorEmployeeCorporationStateForm.state);
+					}
+				}
+				var sortArr = corpStateArr.slice().sort();
+				for (var i = 0; i < corpStateArr.length - 1; i++) {
+					
+					if (sortArr[i + 1] == sortArr[i]) {
+						Helper.showMessage('Corporation Data Error', "Corporation States Cannot be Duplicated", null, Ext.MessageBox.INFO);
+						return false;
+					}
 				}
 				eorEmployeeCorp.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
 				currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;

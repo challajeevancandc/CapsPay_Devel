@@ -57,7 +57,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			maxLength : 9,
 			minLength : 9,
 			reference : 'txtEorCorpFEIN',
-			name : 'fedId'
+			name : 'fedId',
+			listeners : {
+				blur : 'onFEINCheck'
+			}
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Corporate Name',

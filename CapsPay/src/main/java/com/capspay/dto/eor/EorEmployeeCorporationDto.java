@@ -24,6 +24,7 @@ public class EorEmployeeCorporationDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
+	private String message;
 	
 	private List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList;
 
@@ -153,6 +154,14 @@ public class EorEmployeeCorporationDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getMessage() {
+	    return message;
+	}
+
+	public void setMessage(String message) {
+	    this.message = message;
 	}
 
 	public List<EorEmployeeCorporationStateDto> getEorEmployeeCorporationStateDtoList() {
