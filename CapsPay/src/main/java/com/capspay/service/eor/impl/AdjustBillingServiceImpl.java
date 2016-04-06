@@ -63,16 +63,26 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				
 				selectedBillingDto = this.adjustBillingDao.getTimecardBillingTaxDetailsById(billingDto.getTimecardBillingId());
 				
-				selectedBillingDto.setAmount(billingDto.getAmount());
+/*				selectedBillingDto.setAmount(billingDto.getAmount());
 				selectedBillingDto.setCalculateBy(billingDto.getCalculateBy());
 				selectedBillingDto.setTaxRate(billingDto.getTaxRate());
 				selectedBillingDto.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
 				selectedBillingDto.setWorkDate(billingDto.getWorkDate());
 				selectedBillingDto.setUpdateDatetime(new Date());
 				selectedBillingDto.setUpdateUser(billingDto.getUpdateUser());
-				selectedBillingDto.setUpdateCount(billingDto.getUpdateCount());
+				selectedBillingDto.setUpdateCount(billingDto.getUpdateCount());*/
 				
-				BeanUtils.copyProperties(selectedBillingDto, billingTax);
+				billingTax = getEntityById(BillingTax.class, billingDto.getTimecardBillingId());
+				billingTax.setAmount(billingDto.getAmount()); 
+				billingTax.setCalculateBy(billingDto.getCalculateBy());
+				billingTax.setTaxRate(billingDto.getTaxRate());
+				billingTax.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
+				billingTax.setWorkDate(billingDto.getWorkDate());
+				billingTax.setUpdateDatetime(new Date());
+				billingTax.setUpdateUser(billingDto.getUpdateUser());
+				billingTax.setUpdateCount(billingDto.getUpdateCount());
+				
+				//BeanUtils.copyProperties(selectedBillingDto, billingTax);
 				
 				billingTax = this.adjustBillingDao.saveOrUpdateBillingTax(billingTax);
 				BeanUtils.copyProperties( billingTax, billingDto);
