@@ -50,6 +50,24 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		me.loadAdujustTaxesNoteList();
 		
 	},
+
+	changeNetTotal : function () {
+		var me = this;
+		var eorTaxListStore = me.getStore('eorTaxList');
+		var totalAmount = null;
+		var amountCalculatedOn = null;
+		for (var i = 0; i < eorTaxListStore.getCount(); i++) {
+			if (eorTaxListStore.getAt(i).data.amount) {
+            	totalAmount += eorTaxListStore.getAt(i).data.amount;
+            }
+			if (eorTaxListStore.getAt(i).data.amountCalculatedOn != 0) {
+				amountCalculatedOn = eorTaxListStore.getAt(i).data.amountCalculatedOn;
+            }
+		}
+		var netTotal = amountCalculatedOn - totalAmount;
+        me.lookupReference('eorTaxesNetTotal').setValue('US$'+Ext.util.Format.number(netTotal, '0.00'));
+	},
+	
 	loadAdujustTaxesNoteList : function() {
 		var me = this;
 		var EorEmployeeDataNoteStore = me.getStore('adujustTaxesNoteList');
@@ -138,7 +156,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		});
 				
 	},
-	
+
 	resetNetTotal : function(netTotal, recoupTotal, isAdjustmentBatch) {
 		var me = this;
 		
@@ -205,6 +223,42 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			me.reloadGrid(me.lookupReference('eorTaxesListGrid'),	me.lookupReference('eorTaxesForm'));
 			//me.lookupReference('cmbEmployee').reset();
 		}
+	},
+	
+	reloadGrid : function(currentGrid, currentForm) { //onRefreshBtnClick
+		/*//Showing the progress bar
+		this.showProgressWindow('Loading, please wait...', 'Loading...');*/
+		var me = this;
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
+		//disbale refresh button
+		if(refreshBtn != undefined) {
+			refreshBtn.disable();
+		}
+		//resetting the form on refresh button click
+		currentForm.reset();
+		this.disableButtonsOnListReload(currentForm);
+		// clearing the store of grid
+		currentGrid.getStore().removeAll();
+		// To remove the all filters from grid columns
+		if(currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
+			currentGrid.clearFilters(true);
+			//enable refresh button
+			if(refreshBtn != undefined) {
+				refreshBtn.enable();
+			}
+			//Hide the progress bar upon success of operation
+		} else {
+			currentGrid.clearFilters(true);
+			//reload the store of grid
+			currentGrid.getStore().load(function() {
+				//enable refresh button
+				if(refreshBtn != undefined) {
+					refreshBtn.enable();
+				}
+				me.changeNetTotal();
+			});
+		}
+		
 	},
 	
 	ssnRenderer :  function(value, metaData) {
