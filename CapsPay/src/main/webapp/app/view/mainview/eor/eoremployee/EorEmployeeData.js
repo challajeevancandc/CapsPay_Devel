@@ -546,6 +546,7 @@ Ext
 																			xtype : 'customtextfield',
 																			fieldLabel : 'Zip',
 																			maxWidth : 320,
+																			reference : 'pZip',
 																			name : 'pZip'
 																		},
 																		{
@@ -618,6 +619,7 @@ Ext
 																						displayField : 'name',
 																						value : 'US',
 																						queryMode : 'local',
+																						reference : 'pCountry',
 																						name : 'pCountry',
 																						listeners : {
 																							select : 'onCountryComboSelect'
@@ -689,6 +691,7 @@ Ext
 																			xtype : 'customtextfield',
 																			fieldLabel : 'Address 1',
 																			maxWidth : 320,
+																			reference : 'mailingAddressLine1',
 																			name : 'mailingAddressLine1'
 																		},
 																		{
@@ -701,6 +704,7 @@ Ext
 																			xtype : 'customtextfield',
 																			fieldLabel : 'Zip',
 																			maxWidth : 320,
+																			reference : 'mailingZip',
 																			name : 'mailingZip'
 																		},
 																/*		{
@@ -778,6 +782,7 @@ Ext
 																						displayField : 'name',
 																						value : 'US',
 																						queryMode : 'local',
+																						reference : 'mailingCountry',
 																						name : 'mailingCountry',
 																						listeners : {
 																							select : 'onCountryComboMailingSelect'
@@ -795,6 +800,7 @@ Ext
 																			xtype : 'checkbox',
 																			inputValue : 1,
 																			uncheckedValue : 0,
+																			reference : 'isMailingActive',
 																			name : 'mailingIsMailingActive',
 																			boxLabel : 'Is Active'
 																		},
