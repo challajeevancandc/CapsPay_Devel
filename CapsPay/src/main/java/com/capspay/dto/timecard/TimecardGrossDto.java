@@ -18,8 +18,8 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isForce;
 	private BigDecimal calcPayRate;
 	private Integer multiplier;
-	private BigDecimal hours;
-	private BigDecimal gross;
+	private BigDecimal hours = BigDecimal.ZERO;
+	private BigDecimal gross = BigDecimal.ZERO;
 	private Integer isActualWork;
 	private Integer isFringeable;
 	private Integer isCompable;

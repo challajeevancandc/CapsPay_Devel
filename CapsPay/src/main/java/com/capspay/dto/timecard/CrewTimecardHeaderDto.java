@@ -417,6 +417,8 @@ public class CrewTimecardHeaderDto implements Serializable {
     
     private int isSucces;
     
+    private String geoCode;
+    
 	private List<CrewTimecardDayDto> timecardDayList;
 
 	public Long getTimecardHeaderId() {
@@ -2025,6 +2027,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsSucces(int isSucces) {
 		this.isSucces = isSucces;
+	}
+
+	public String getGeoCode() {
+		return geoCode;
+	}
+
+	public void setGeoCode(String geoCode) {
+		this.geoCode = geoCode;
 	}
 	
 }
