@@ -229,6 +229,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		    if (eorEmployeeDataDto.getClientHireDate().equals(ApplicationConstants.EMPTY_STRING)) {
 			eorEmployeeDataDto.setClientHireDate(null);
 		    }
+		    if (eorEmployeeDataDto.getRehireDate().equals(ApplicationConstants.EMPTY_STRING)) {
+			eorEmployeeDataDto.setRehireDate(null);
+		    }
 		    int eorEmployeeClientRehireId = this.eorEmployeeDao.getEorEmployeeClientRehireExisting(eorEmployeeDataDto.getClientId(), eorEmployeeDataDto.getEorEmployeeId());
 		    if (eorEmployeeClientRehireId == 0) {
 			if (eorEmployeeDataDto.getRehireDate() != null || eorEmployeeDataDto.getClientHireDate() != null) {
@@ -275,9 +278,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 			if (avd.isGeoCoded()) {
 			    eorEmployeeDataDto.setpAddressLine1(avd.getNormalizedAddress1());
-			    if (eorEmployeeDataDto.getpCity().equals(ApplicationConstants.EMPTY_STRING)) {
-				eorEmployeeDataDto.setpCity(avd.getNormalizedCity());
-			    }
+			    eorEmployeeDataDto.setpCity(avd.getNormalizedCity());
 			    eorEmployeeDataDto.setpState(avd.getNormalizedState());
 			    eorEmployeeDataDto.setpZip(avd.getNormalizedZip());
 			    eorEmployeeDataDto.setpAddressGeocode(avd.getLocationCode());
@@ -351,9 +352,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 			if (avd.isGeoCoded()) {
 			    eorEmployeeDataDto.setMailingAddressLine1(avd.getNormalizedAddress1());
-			    if (eorEmployeeDataDto.getMailingCity().equals(ApplicationConstants.EMPTY_STRING)) {
-				eorEmployeeDataDto.setMailingCity(avd.getNormalizedCity());
-			    }
+			    eorEmployeeDataDto.setMailingCity(avd.getNormalizedCity());
 			    eorEmployeeDataDto.setMailingState(avd.getNormalizedState());
 			    eorEmployeeDataDto.setMailingZip(avd.getNormalizedZip());
 			    eorEmployeeDataDto.setMailingAddressGeocode(avd.getLocationCode());

@@ -60,6 +60,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				me.lookupReference('tbSaveBtn').setDisabled(false);
 			} else if (newTab.getReference() == "eorEmployeeCorporation") {
 				me.lookupReference('tbSaveBtn').setDisabled(false);
+				/*if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
+					me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
+				}*/
 			}
 		}
 	},
@@ -528,7 +531,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			var tab = me.lookupReference('eorEmployeeTabPanel');
 			if (tab.getActiveTab().getReference() != 'eorEmployeeCorporation') {
 				Helper.showMessage('Corporation Error', "A valid corporation is required to save a new Employee as a Corporation.", null, Ext.MessageBox.INFO);
-				me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeCorporation'),true);
+//				me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeCorporation'),true);
 				return false;
 			}
 		} else {
@@ -646,7 +649,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			}
 		}
 		
-		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeeW4FedValid()) {
+		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid()) {
+			if (mailingAddressIsLatest) {
+				if (me.isEorEmployeeMailingAddress()) {
+					return false;
+				}
+			}
 		currentForm.eorId = eorId;
 		currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
 		currentForm.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
@@ -692,8 +700,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 								buttons : Ext.Msg.OK
 							});
 						}
-						
 					}
+					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -811,6 +819,56 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			}
 		}
 		return true;
+	},
+	
+	isEorEmployeePAddress : function() {
+		var me = this;
+		var regExp1 = /^\d{5}$/;
+		var regExp2 = /^\d{5}-\d{4}$/;
+		var countryValue = me.lookupReference('pCountry').getValue(); 
+		var stateValue = me.lookupReference('stateCombo').getValue();
+		var zipValue = me.lookupReference('pZip').getValue();
+		
+		if((countryValue == 'US' || countryValue == 'USA') && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))){
+			Helper.showMessage('Permanent Address Data Error','Zip is not valid for a '+countryField.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
+			me.lookupReference('pZip').focus();
+			return false;
+		}
+		if ((countryValue != 'US') && (zipValue.toString().trim().length < 5)) {
+			Helper.showMessage('Zip Error','Zip code should be at least of 5 digits',null,Ext.MessageBox.ERROR);
+			me.lookupReference('pZip').focus();
+			return false;
+		}
+		return true;
+		
+	},
+	
+	isEorEmployeeMailingAddress : function() {
+		var me = this;
+		var regExp1 = /^\d{5}$/;
+		var regExp2 = /^\d{5}-\d{4}$/;
+		var countryValue = me.lookupReference('mailingCountry').getValue(); 
+		var stateValue = me.lookupReference('stateComboMailing').getValue();
+		var zipValue = me.lookupReference('mailingZip').getValue();
+		
+		if((countryValue == 'US' || countryValue == 'USA') && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))){
+			Helper.showMessage('Mailing Address Data Error','Zip is not valid for a '+countryField.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
+			me.lookupReference('mailingZip').focus();
+			return true;
+		}
+		if ((countryValue != 'US') && (zipValue.toString().trim().length < 5)) {
+			Helper.showMessage('Zip Error','Zip code should be at least of 5 digits',null,Ext.MessageBox.ERROR);
+			me.lookupReference('mailingZip').focus();
+			return true;
+		}
+		if ((me.lookupReference('mailingAddressLine1').getValue().toString().trim().length == 0)
+				&& (me.lookupReference('isMailingActive').getValue())) {
+			Helper.showMessage('Mailing Address Data Error','A valid Mailing Address is required if Is Active is checked.',null,Ext.MessageBox.ERROR);
+			me.lookupReference('mailingAddressLine1').focus();
+			return true;
+		}
+		return false;
+		
 	},
 	
 	isClientRehireValid : function() {
