@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
+import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
@@ -116,6 +117,11 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	@Override
 	public Integer getDaysWorkedBeforeHNW(Map<String, Object> params) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getDaysWorkedAfterHNW", params);
+	}
+	
+	@Override
+	public HtgDayScheduleRate getScaleRateInformation(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getScaleRateInformation", params);
 	}
 
 }
