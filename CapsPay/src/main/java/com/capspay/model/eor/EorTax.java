@@ -44,7 +44,7 @@ public class EorTax implements Serializable {
 	private String country;
 	
 	@Column(name = "State")
-	private Integer state;
+	private String state;
 	
 	@Column(name = "Amount")
 	private BigDecimal amount;
@@ -146,11 +146,11 @@ public class EorTax implements Serializable {
 		this.country = country;
 	}
 
-	public Integer getState() {
+	public String getState() {
 		return state;
 	}
 
-	public void setState(Integer state) {
+	public void setState(String state) {
 		this.state = state;
 	}
 

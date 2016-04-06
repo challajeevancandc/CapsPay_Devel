@@ -21,6 +21,7 @@ import com.capspay.dto.eor.EorTaxDto;
 import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.eor.PaymentDto;
 import com.capspay.model.eor.EorTax;
+import com.capspay.model.eor.Payment;
 import com.capspay.service.eor.AdjustTaxesService;
 
 @Service(value = "adjustTaxesService")
@@ -102,9 +103,9 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 
 				// Determine the delta amount and update the ps_eor_tax rows
 				for (EorTaxDto taxRow : paySheetList.get(paySheetId)) {
-					deltaAmount = deltaAmount.add(new BigDecimal("200.00").subtract(taxRow.getAmount()));
-					taxRow.setAmount(new BigDecimal("200.00"));
-					// taxRow.setUpdateUser(updateUser);
+					deltaAmount = deltaAmount.add(taxRow.getAmount().subtract(taxRow.getChangedAmount()));
+					taxRow.setAmount(taxRow.getAmount());
+				    taxRow.setUpdateUser(updateUser);
 					BeanUtils.copyProperties(taxRow, eorTax);
 					int updated = adjustTaxesDao.updateEorTaxes(eorTax);
 					if (updated != 1) {
@@ -183,6 +184,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 
 						}
 					}
+				}
 
 					// Get a list of payments to apply the deltaAmt to.
 
@@ -198,7 +200,9 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 							deltaAmount = BigDecimal.ZERO;
 						}
 						paymentRow.setUpdateUser(updateUser);
-						int updated = adjustTaxesDao.updatePayment(paymentRow);
+						Payment payment = new Payment();
+						BeanUtils.copyProperties(paymentRow, payment);
+						int updated = adjustTaxesDao.updatePayment(payment);
 						if (updated != 1) {
 							throw new Exception("Unable to update PsPayment for PsPaySheet " + paySheetId);
 						}
@@ -209,7 +213,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 					}
 
 				}
-			} catch (BeansException e) {
+			 catch (BeansException e) {
 				e.printStackTrace();
 				throw e;
 			}

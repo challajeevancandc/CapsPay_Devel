@@ -20,6 +20,7 @@ import com.capspay.dto.eor.EorTaxDto;
 import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.eor.PaymentDto;
 import com.capspay.model.eor.EorTax;
+import com.capspay.model.eor.Payment;
 
 @Repository
 public class AdjustTaxesDaoImpl implements AdjustTaxesDao {
@@ -120,9 +121,9 @@ public class AdjustTaxesDaoImpl implements AdjustTaxesDao {
     return result;
     }
     
-    public Integer updatePayment(PaymentDto paymentDto) {
+    public Integer updatePayment(Payment payment) {
     	Integer updated = 1;
-    	entityManager.merge(paymentDto);
+    	entityManager.merge(payment);
     	return updated;
     }
     
