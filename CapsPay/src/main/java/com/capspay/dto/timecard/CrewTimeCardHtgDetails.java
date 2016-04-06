@@ -45,19 +45,22 @@ public class CrewTimeCardHtgDetails implements Serializable {
     private int isDisAllowPayHourlyGuarantee;
     private BigDecimal hourlyOtCap;
     private BigDecimal hourlyOtRate;
+    
+    private BigDecimal isAllowBelowScaleRate;
 
     // Schedule occupation
     private int scheduleOccupationId;
-    private BigDecimal hourlyScaleRate;
-    private BigDecimal hourlyScaleOtRate;
+    private BigDecimal hourlyScaleRate = BigDecimal.ZERO;
+    private BigDecimal hourlyScaleOtRate = BigDecimal.ZERO;
     
-    private BigDecimal distantScheduleScaleRate;
-    private BigDecimal distantScheduleScaleOtRate;
-    private BigDecimal prodFee;
-    private BigDecimal distantProdFee;
-    private BigDecimal benefitHourlyScaleRate;
+    private BigDecimal distantScheduleScaleRate = BigDecimal.ZERO;
+    private BigDecimal distantScheduleScaleOtRate = BigDecimal.ZERO;
+    private BigDecimal prodFee = BigDecimal.ZERO;
+    private BigDecimal distantProdFee = BigDecimal.ZERO;
+    private BigDecimal benefitHourlyScaleRate = BigDecimal.ZERO;
     private String prodFeeUnits;
-    
+	private BigDecimal maxBasicHourlyRate = BigDecimal.ZERO;
+	
 
 	// For On call contracts
 	private int isOnCallIndicator;
@@ -97,11 +100,12 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal previousDayTimeOut = BigDecimal.ZERO;
 	private String rateUnit;
 	private String timecardType;
+	private Integer timecardTypeId;
 	
 	private BigDecimal dailyGuaranteeHours = BigDecimal.ZERO;
 	private BigDecimal dailyMinCall = BigDecimal.ZERO;
 	private BigDecimal otHourlyCap = BigDecimal.ZERO;
-	private BigDecimal maxBasicHourlyRate = BigDecimal.ZERO;
+
 
 	// For Day & Weekly calculation
 	private BigDecimal totalActualHours = BigDecimal.ZERO;
@@ -921,5 +925,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setProdFeeUnits(String prodFeeUnits) {
 		this.prodFeeUnits = prodFeeUnits;
+	}
+
+	public Integer getTimecardTypeId() {
+		return timecardTypeId;
+	}
+
+	public void setTimecardTypeId(Integer timecardTypeId) {
+		this.timecardTypeId = timecardTypeId;
 	}
 }

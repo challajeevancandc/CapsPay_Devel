@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
+import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
@@ -52,4 +53,6 @@ public interface HtgCalculationDao {
 	Integer getDaysWorkedAfterHNW(Map<String, Object> params);
 	
 	Integer getDaysWorkedBeforeHNW(Map<String, Object> params);
+
+	HtgDayScheduleRate getScaleRateInformation(Map<String, Object> params);
 }

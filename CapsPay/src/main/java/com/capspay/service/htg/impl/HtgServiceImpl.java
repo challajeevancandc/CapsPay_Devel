@@ -265,10 +265,20 @@ public class HtgServiceImpl implements HtgService
 			applyNightPremiumRule(npRule, htgDetails, timecardDay, modifiedPunchList);
 		}
 		
+		writeToTcg(modifiedPunchList);
 		
 		return null;
 	}
 	
+	private List<TimecardGrossDto> writeToTcg(List<HtgDayPunchData> modifiedPunchList) {
+		List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
+		
+		for (HtgDayPunchData punchData : modifiedPunchList) {
+			System.out.println(punchData.getPunchTime() + "  " + punchData.getMultiplier() + " -- " + punchData.getPunchType());
+		}
+		return timecardGrossList;
+		
+	}
 	
 	private void applyCdRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
 		boolean isActualWork = "HOA".equalsIgnoreCase(tcd.getWorkStatus());
@@ -708,88 +718,88 @@ public class HtgServiceImpl implements HtgService
 				}
 					
 			}
+		}	
+		// If employee has not taken any meals through the day.
+		if (totalMeals == 0
+				&& tcd.getIsWaiveMp1() == 0
+				&& hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0
+				&& mealDetail.getElapsedMaxHours().compareTo(ZERO) > 0) {
 			
-			// If employee has not taken any meals through the day.
-			if (totalMeals == 0
-					&& tcd.getIsWaiveMp1() == 1
-					&& hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0
-					&& mealDetail.getElapsedMaxHours().compareTo(ZERO) > 0) {
-				
-				//If employee starts work after NDB - ignore 
-				if (!(tcd.getNdbTimeIn().compareTo(ZERO) > 0 
-							&& tcd.getNdbTimeIn().compareTo(tcd.getTimeIn()) < 0 
-							&& (tcd.getSagMakeUpWardToIn().compareTo(ZERO) == 0 || tcd.getNdbTimeIn().compareTo(tcd.getSagMakeUpWardToIn()) < 0))) {
-					//If Non-Deductible Breakfast entered, adjust hours 
-					if (tcd.getNdbTimeOut().compareTo(ZERO) == 0
-							|| mpRule.getNdbCutoffInterval().compareTo(ZERO) == 0
-							|| tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0) {
-						
-						if (tcd.getNdbTimeIn().compareTo(ZERO) > 0) {
-							//When NDB "In Time" specified, then reduce time
+			//If employee starts work after NDB - ignore 
+			if (!(tcd.getNdbTimeIn().compareTo(ZERO) > 0 
+						&& (tcd.getNdbTimeIn().compareTo(tcd.getTimeIn()) < 0 
+						&& (tcd.getSagMakeUpWardToIn().compareTo(ZERO) == 0 || tcd.getNdbTimeIn().compareTo(tcd.getSagMakeUpWardToIn()) < 0)))) {
+				//If Non-Deductible Breakfast entered, adjust hours 
+				if (tcd.getNdbTimeOut().compareTo(ZERO) == 0
+						|| mpRule.getNdbCutoffInterval().compareTo(ZERO) == 0
+						|| tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0) {
+					
+					if (tcd.getIsNdb() == 1) {
+						//When NDB "In Time" specified, then reduce time
+						if (tcd.getNdbTimeIn().compareTo(ZERO)  > 0) {
 							if (tcd.getSagMakeUpWardToIn().compareTo(ZERO) != 0) {
 								temp = tcd.getNdbTimeIn().subtract(tcd.getSagMakeUpWardToIn());
 							}
 							else {
 								temp = tcd.getNdbTimeIn().subtract(tcd.getTimeIn());
 							}
-							
 							hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
 						} else {
 							hoursSincePriorMeal = ZERO;
 						}
-					} else  {
-						// TODO: Warning message  "NDB does not occur within permitted interval # 12312
-					}
-					
-					// If wrap period
-					if ((tcd.getIsApplyWrapPeriod() == 1 || tcd.getIsAutoApplyWrapGrace() == 1)
-							&& mpRule.getGracePeriod() > 0) {
-						temp = new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
-						temp = temp.add(mealDetail.getElapsedMaxHours());
-					} else {
-						temp = mealDetail.getElapsedMaxHours();
-					}
-					
-					if (hoursSincePriorMeal.compareTo(temp) < 0 && tcd.getIsApplyWrapPeriod() == 1) {
-						
-						// TODO - Add logic to supress MP waive message
-						// TODO - Warning message - Meal Penalty waived as within Wrap Period on #12509
-					} else {
-						calcMealPenalties(mpRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties);
-					}
-				} 
-			} else if (totalMeals > 0
-					&& tcd.getIsWaiveMp2() == 1
-					&& hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0
-					&& mealDetail.getElapsedMaxHours().compareTo(ZERO) > 0) {
+					} 
+				} else  {
+					// TODO: Warning message  "NDB does not occur within permitted interval # 12312
+				}
 				
-				if ((tcd.getIsApplyWrapPeriod() == 1 || TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType())) && mpRule.getWrapGracePeriod() > 0) {
+				// If wrap period
+				if ((tcd.getIsApplyWrapPeriod() == 1 || tcd.getIsAutoApplyWrapGrace() == 1)
+						&& mpRule.getGracePeriod() > 0) {
 					temp = new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
 					temp = temp.add(mealDetail.getElapsedMaxHours());
 				} else {
-					temp = temp.add(mealDetail.getElapsedMaxHours());
+					temp = mealDetail.getElapsedMaxHours();
 				}
 				
-				if (hoursSincePriorMeal.compareTo(temp) <= 0) {
-					// TODO : Check for supress mp logic
-					if (tcd.getIsApplyWrapPeriod() == 1) {
-						// TODO - Warning message -  Meal Penalties waived as within Wrap Period on #12554
-					}
-					return;
+				if (hoursSincePriorMeal.compareTo(temp) < 0 && tcd.getIsApplyWrapPeriod() == 1) {
+					
+					// TODO - Add logic to supress MP waive message
+					// TODO - Warning message - Meal Penalty waived as within Wrap Period on #12509
+				} else {
+					calcMealPenalties(mpRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties);
 				}
-				
-				// Check for French hours
-				
-				// TODO: Add French hour logic
-				
-				// TODO: Add walking meal functionality;
-				
-				if (mpRule.getIsMeal2SameAsMeal1() != 1) {
-					mealDetailIndex = 1;
-				}
-				
-				calcMealPenalties(mpRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties);
+			} 
+		} else if (totalMeals > 0
+				&& tcd.getIsWaiveMp2() == 1
+				&& hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0
+				&& mealDetail.getElapsedMaxHours().compareTo(ZERO) > 0) {
+			
+			if ((tcd.getIsApplyWrapPeriod() == 1 || TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType())) && mpRule.getWrapGracePeriod() > 0) {
+				temp = new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+				temp = temp.add(mealDetail.getElapsedMaxHours());
+			} else {
+				temp = temp.add(mealDetail.getElapsedMaxHours());
 			}
+			
+			if (hoursSincePriorMeal.compareTo(temp) <= 0) {
+				// TODO : Check for supress mp logic
+				if (tcd.getIsApplyWrapPeriod() == 1) {
+					// TODO - Warning message -  Meal Penalties waived as within Wrap Period on #12554
+				}
+				return;
+			}
+			
+			// Check for French hours
+			
+			// TODO: Add French hour logic
+			
+			// TODO: Add walking meal functionality;
+			
+			if (mpRule.getIsMeal2SameAsMeal1() != 1) {
+				mealDetailIndex = 1;
+			}
+			
+			calcMealPenalties(mpRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties);
 		}
 	}
 	
@@ -894,6 +904,8 @@ public class HtgServiceImpl implements HtgService
 		if (mpAmount.compareTo(new BigDecimal("0.00")) > 0) {
 			mealsWithPenalties++;
 		}
+		
+		System.out.println(mpAmount);
 		
 		return mealsWithPenalties;
 	}
