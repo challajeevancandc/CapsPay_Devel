@@ -8,6 +8,7 @@ import com.capspay.dto.eor.EorTaxDto;
 import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.eor.PaymentDto;
 import com.capspay.model.eor.EorTax;
+import com.capspay.model.eor.Payment;
 
 public interface AdjustTaxesDao {
 
@@ -31,5 +32,5 @@ public interface AdjustTaxesDao {
     
     public List<PaymentDto> getPaymentForPaySheet(Long paySheetId);
     
-    public Integer updatePayment(PaymentDto paymentDto);
+    public Integer updatePayment(Payment payment);
 }

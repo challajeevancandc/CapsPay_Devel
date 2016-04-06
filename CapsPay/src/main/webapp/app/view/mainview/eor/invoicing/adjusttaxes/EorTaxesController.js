@@ -31,14 +31,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		eorTaxListStore.load(function(records,operation,success) {
 			if (success) {
 				if (records.length > 0) {
-	    			var selectedWComp = null;
+	    			var totalAmount = null;
+	    			var amountCalculatedOn = null;
 		            for(var i =0 ; i < eorTaxListStore.getCount() ; i++) {
 		                if (eorTaxListStore.getAt(i).data.amount) {
-		                    selectedWComp += eorTaxListStore.getAt(i).data.amount;
+		                	totalAmount += eorTaxListStore.getAt(i).data.amount;
+		                }
+		                if (eorTaxListStore.getAt(i).data.amountCalculatedOn != 0) {
+							amountCalculatedOn = eorTaxListStore.getAt(i).data.amountCalculatedOn;
 		                }
 		            }	
+		            var netTotal = amountCalculatedOn - totalAmount;
 		           // me.resetNetTotal(eorTaxListStore.getAt(i).data.isAdjustmentBatch);
-		            me.lookupReference('eorTaxesNetTotal').setValue('US$'+selectedWComp);
+		            me.lookupReference('eorTaxesNetTotal').setValue('US$'+Ext.util.Format.number(netTotal, '0.00'));
 				}
 			}
 		});
@@ -115,6 +120,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		var noOfModifiedTax = eorTaxListStore.getModifiedRecords();
 		for(var i = 0; i < noOfModifiedTax.length; i++) {
 			modifiedTaxes.push(noOfModifiedTax[i].data);
+			modifiedTaxes[i].changedAmount = noOfModifiedTax[i].previousValues.amount;
 		}
 		var invoiceGroupId = me.lookupReference('eorTaxesInvoiceGroup').getValue();
 		
