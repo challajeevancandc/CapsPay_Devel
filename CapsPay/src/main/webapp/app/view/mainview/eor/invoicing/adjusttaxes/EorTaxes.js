@@ -128,7 +128,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 				xtype : 'customnumberfield',
 				decimalPrecision : 2,
 				allowBlank : false,
-				minValue : 0
+				minValue : 0,
+				listeners : {
+					blur : 'changeNetTotal'
+				}
 			}
 		}, {
 			text : 'Calculated On',
