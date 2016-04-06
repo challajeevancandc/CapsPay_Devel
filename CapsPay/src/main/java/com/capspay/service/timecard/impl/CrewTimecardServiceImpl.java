@@ -39,16 +39,19 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
+import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
+import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 
 @Service(value = "crewTimecardService")
@@ -370,9 +373,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 	public List<GrossDto> getTimecardGrossList(Long timecardHeaderId) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getTimecardGrossList");
 		try {
-			List<GrossDto> timecardGrossDtos = new ArrayList<GrossDto>();
-			timecardGrossDtos = this.crewTimecardDao.getTimecardGrossList(timecardHeaderId);
-			return timecardGrossDtos;
+			List<GrossDto> timecardDayDtos = new ArrayList<GrossDto>();
+			timecardDayDtos = this.crewTimecardDao.getTimecardGrossList(timecardHeaderId);
+			return timecardDayDtos;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -400,7 +403,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		computeTimecard(crewTimecardDto);
 		
 		// Save time card details if everything okay.
-		if (crewTimecardDto.getIsSucces() == 0) {
+		if (crewTimecardDto.getIsSucces() == 1) {
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			
 			// Save Crew time card
@@ -555,9 +558,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							// Load stored time card header
 							timecardDay = getEntityById(TimecardDay.class, timecardDay.getTimecardDayId());
 						} 
-						
+						timecardDayDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 						BeanUtils.copyProperties(timecardDay, timecardDayDto);
-						timecardDay.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+						
 						if (timecardDayDto.getLocationId() == 0) {
 							timecardDay.setLocationId(null);
 							timecardDay.setProjectLocationId(null);
@@ -568,9 +571,104 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							timecardDay.setOccupationId(null);
 						} 
 						
+						timecardDay.setGrindIndex(timecardDayDto.getGridIndex());
+						
 						timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 						
 						timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
+						
+						for (TimecardGrossDto tcgDto : timecardDayDto.getTimecardGrossList()) {
+							
+							
+							TimecardGross tcg = new TimecardGross();
+							
+							BeanUtils.copyProperties(tcg, tcgDto);
+							tcg.setTimecardGrossId(null);
+							tcg.setTcFringePayoutId(null);
+							tcg.setIdTcTimecardDayHnwPayout(null);
+							
+							tcg.setMultiplier(tcgDto.getMultiplier());
+							tcg.setHours(tcgDto.getHours());
+							tcg.setIsFromCalculation(1);
+							tcg.setPayType(tcgDto.getPayType());
+							
+							if (timecardDayDto.getContractUnionScheduleOccupationId() != 0) {
+								tcg.setContractUnionScheduleOccupationId(timecardDayDto.getContractUnionScheduleOccupationId());
+							} else {
+								tcg.setContractUnionScheduleOccupationId(crewTimecardDto.getContractUnionScheduleOccupationId());
+							}
+							
+							tcg.setTimecardDayId(timecardDayDto.getTimecardDayId());
+							tcg.setTimecardHeaderId(timecardDayDto.getTimecardHeaderId());
+							
+							tcg.setContractId(crewTimecardDto.getContractId());
+							tcg.setUnionId(crewTimecardDto.getUnionId());
+							tcg.setUnionLocalId(crewTimecardDto.getUnionLocalId());
+							tcg.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
+							
+							if (timecardDayDto.getProjectLocationId() > 0) {
+								tcg.setProjectLocationId(timecardDayDto.getProjectLocationId());
+								tcg.setGeoCode(timecardDayDto.getGeoCode());
+							} else {
+								tcg.setProjectLocationId(crewTimecardDto.getProjectLocationId());
+								tcg.setGeoCode(crewTimecardDto.getGeoCode());
+							}
+							
+							if (timecardDayDto.getClientProductionJobNumberId() > 0) {
+								tcg.setClientProductionJobNumberId(timecardDayDto.getClientProductionJobNumberId());
+							} else {
+								tcg.setClientProductionJobNumberId(timecardHeader.getClientProductionJobNumberId());
+							}
+							
+							tcg.setDayNumber(timecardDayDto.getGridDayNumber());
+							
+							tcg.setActualWorkHours(tcgDto.getHours());
+				
+							tcg.setTk1Value(timecardDayDto.getTk1Value() == null || timecardDayDto.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk1Value());
+							tcg.setTk2Value(timecardDayDto.getTk2Value() == null || timecardDayDto.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk2Value());
+							tcg.setTk3Value(timecardDayDto.getTk3Value() == null || timecardDayDto.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk3Value());
+							tcg.setTk4Value(timecardDayDto.getTk4Value() == null || timecardDayDto.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk4Value());
+							tcg.setTk5Value(timecardDayDto.getTk5Value() == null || timecardDayDto.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk5Value());
+							tcg.setTk6Value(timecardDayDto.getTk6Value() == null || timecardDayDto.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk6Value());
+							tcg.setTk7Value(timecardDayDto.getTk7Value() == null || timecardDayDto.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk7Value());
+							tcg.setTk8Value(timecardDayDto.getTk8Value() == null || timecardDayDto.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk8Value());
+							tcg.setTk9Value(timecardDayDto.getTk9Value() == null || timecardDayDto.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk9Value());
+							tcg.setTk10Value(timecardDayDto.getTk10Value() == null || timecardDayDto.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk10Value());
+							
+							tcg.setWorkStartDate(timecardDayDto.getGridDate());
+							tcg.setWorkEndDate(timecardDayDto.getGridDate());
+							tcg.setScale(BigDecimal.ONE);
+							
+							// Negotiate rate.
+							if (timecardDayDto.getPayRate().compareTo(ZERO) > 0) {
+								tcg.setPayRate(timecardDayDto.getPayRate());	
+							} else {
+								tcg.setPayRate(crewTimecardDto.getNegotiationRate());
+							}
+							
+							if (timecardDayDto.getHourlyPayRate().compareTo(ZERO) > 0) {
+								tcg.setCalcPayRate(timecardDayDto.getHourlyPayRate());	
+								tcg.setHourlyPayRate(timecardDayDto.getHourlyPayRate());	
+							} else {
+								tcg.setCalcPayRate(crewTimecardDto.getHourlyPayRate());
+								tcg.setHourlyPayRate(crewTimecardDto.getHourlyPayRate());	
+							}
+							
+							if (timecardDayDto.getHourlyScaleRate().compareTo(ZERO) > 0) {
+								tcg.setHourlyScaleRate(timecardDayDto.getHourlyScaleRate());
+							} else {
+								tcg.setHourlyScaleRate(crewTimecardDto.getHourlyScaleRate());
+							}
+							
+							if (timecardDayDto.getHourlyOtRate().compareTo(ZERO) > 0) {
+								tcg.setHourlyOtRate(timecardDayDto.getHourlyOtRate());
+							} else {
+								tcg.setHourlyOtRate(crewTimecardDto.getHourlyOTRate());
+							}
+							
+							tcg.setBenefitHourlyScaleRate(ZERO);
+							tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+						}
 					}
 	
 				}
@@ -1542,7 +1640,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					tcd.setDistantProdFee(dayScheduleRate.getDistantProdFee());
 					tcd.setProdFee(tcd.getProdFee());
 					tcd.setContractUnionScheduleOccupationId(dayScheduleRate.getScheduleOccupationId());
-				}
+				} 
 			}
 		}
 		

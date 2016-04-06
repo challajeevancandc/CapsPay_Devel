@@ -200,7 +200,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Iterate all day data
 		// Determine day numbering
 		for (int i = 0; i < 7; i++) {
+			
 			tcd = timecardDayList.get(i);
+			tcd.setGridIndex(i);
 			c.setTime(DateUtil.parseDate(tcd.getGridDate()));
 			
 			if (dayNumber >= 7 || (producerStartOfWeekDayNumber != null && producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK))) {

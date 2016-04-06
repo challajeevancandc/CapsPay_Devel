@@ -62,7 +62,7 @@ public class HtgServiceImpl implements HtgService
 	BigDecimal hours = BigDecimal.ZERO;
 	
 	@Override
-	public List<TimecardGrossDto> applyHtgRules(CrewTimecardHeaderDto tch, CrewTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws IllegalAccessException, InvocationTargetException {
+	public void applyHtgRules(CrewTimecardHeaderDto tch, CrewTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws IllegalAccessException, InvocationTargetException {
 		
 		BigDecimal totalHours = ZERO;
 		BigDecimal meal1Hours = ZERO;
@@ -265,19 +265,35 @@ public class HtgServiceImpl implements HtgService
 			applyNightPremiumRule(npRule, htgDetails, timecardDay, modifiedPunchList);
 		}
 		
-		writeToTcg(modifiedPunchList);
-		
-		return null;
+		writeToTcg(timecardDay, modifiedPunchList);
 	}
 	
-	private List<TimecardGrossDto> writeToTcg(List<HtgDayPunchData> modifiedPunchList) {
+	private void writeToTcg(CrewTimecardDayDto timecardDay, List<HtgDayPunchData> modifiedPunchList) {
 		List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
-		
+		BigDecimal prevMultiplier = ZERO;
+		TimecardGrossDto tcg = null;
 		for (HtgDayPunchData punchData : modifiedPunchList) {
+			if (PUNCH_TYPE_WORK.equals(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(punchData.getPunchType())) {
+				if (prevMultiplier.compareTo(punchData.getMultiplier()) != 0) {
+					prevMultiplier = punchData.getMultiplier();
+					tcg = new TimecardGrossDto();
+					tcg.setMultiplier(punchData.getMultiplier().intValue());
+					tcg.setGross(tcg.getGross().add(punchData.getMultiplier().multiply(punchData.getPunchTime())));
+					tcg.setHours(tcg.getHours().add(punchData.getPunchTime()));
+					tcg.setPayType("REG");
+					tcg.setMp1Units(0);
+					tcg.setMp2Units(0);
+					timecardGrossList.add(tcg);
+				} else {
+					tcg.setGross(tcg.getGross().add(punchData.getMultiplier().multiply(punchData.getPunchTime())));
+					tcg.setHours(tcg.getHours().add(punchData.getPunchTime()));
+				}
+				prevMultiplier = punchData.getMultiplier();
+				
+			}
 			System.out.println(punchData.getPunchTime() + "  " + punchData.getMultiplier() + " -- " + punchData.getPunchType());
 		}
-		return timecardGrossList;
-		
+		timecardDay.setTimecardGrossList(timecardGrossList);
 	}
 	
 	private void applyCdRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
@@ -905,8 +921,9 @@ public class HtgServiceImpl implements HtgService
 			mealsWithPenalties++;
 		}
 		
-		System.out.println(mpAmount);
-		
+		tcd.setMpAmount(tcd.getMpAmount().add(mpAmount));
+		tcd.setMeal1Units(tcd.getMeal1Units() + meal1UsedInterals);
+		tcd.setMeal2Units(tcd.getMeal2Units() + meal2UsedInterals);
 		return mealsWithPenalties;
 	}
 	

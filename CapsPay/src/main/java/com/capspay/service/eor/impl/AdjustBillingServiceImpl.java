@@ -61,7 +61,6 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingTax.setUpdateDatetime(new Date());
 				billingTax.setUpdateUser(billingDto.getUpdateUser());
 				billingTax.setUpdateCount(billingDto.getUpdateCount());
-
 				billingTax = this.adjustBillingDao.saveOrUpdateBillingTax(billingTax);
 				BeanUtils.copyProperties(billingTax, billingDto);
 			} else  if (billingDto.getLineType().equalsIgnoreCase("F")) {

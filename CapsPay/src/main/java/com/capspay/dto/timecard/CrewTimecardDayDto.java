@@ -3,6 +3,7 @@ package com.capspay.dto.timecard;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 import com.capspay.dto.htg.HtgCdRule;
 
@@ -173,12 +174,16 @@ public class CrewTimecardDayDto implements Serializable {
 	private BigDecimal scaleRate = BigDecimal.ZERO;
 	private int unionLocalId;
 	private int isCalcError; // not in ui
+	private String geoCode;
 
 	// Only for HTG Calculation
 
 	private BigDecimal mpAmount = BigDecimal.ZERO;
+	private int meal1Units = 0;
+	private int meal2Units = 0;
 	private BigDecimal npAmount = BigDecimal.ZERO;
 	private BigDecimal np1xAmount = BigDecimal.ZERO;
+	
 	private int isContractUnionHoliday;
 	private String holidayName; // not in ui
 	private String otRuleName;
@@ -195,6 +200,8 @@ public class CrewTimecardDayDto implements Serializable {
 	private String workState;
 	
 	private int isPayProdFee; // not in ui
+	
+	private List<TimecardGrossDto> timecardGrossList;
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -1506,6 +1513,38 @@ public class CrewTimecardDayDto implements Serializable {
 
 	public void setIsPayProdFee(int isPayProdFee) {
 		this.isPayProdFee = isPayProdFee;
+	}
+
+	public int getMeal1Units() {
+		return meal1Units;
+	}
+
+	public void setMeal1Units(int meal1Units) {
+		this.meal1Units = meal1Units;
+	}
+
+	public int getMeal2Units() {
+		return meal2Units;
+	}
+
+	public void setMeal2Units(int meal2Units) {
+		this.meal2Units = meal2Units;
+	}
+
+	public List<TimecardGrossDto> getTimecardGrossList() {
+		return timecardGrossList;
+	}
+
+	public void setTimecardGrossList(List<TimecardGrossDto> timecardGrossList) {
+		this.timecardGrossList = timecardGrossList;
+	}
+
+	public String getGeoCode() {
+		return geoCode;
+	}
+
+	public void setGeoCode(String geoCode) {
+		this.geoCode = geoCode;
 	}
 
 }
