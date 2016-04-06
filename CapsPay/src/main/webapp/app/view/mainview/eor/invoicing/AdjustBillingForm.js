@@ -15,10 +15,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	fieldDefaults : {
-		labelSeparator : ' : ',
-		labelWidth : 140
-	},
 	items : [{
 		xtype : 'form',
 		border : false,
@@ -88,7 +84,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Amt. Taxable',
 				width : 150,
-				name : 'amount',
+				name : 'taxableAmount',
 				reference : 'taxableAmountField',
 				renderer:  Ext.util.Format.numberRenderer('0.00')
 			}, {
@@ -224,7 +220,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Billed On',
 				width : 150,
-				name : 'taxableAmount',
+				name : 'amountBilledOn',
 				reference : 'billedOnField',
 				renderer:  Ext.util.Format.numberRenderer('0.00')
 			}, {
@@ -259,7 +255,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				xtype : 'textfield',
 				fieldLabel : 'Amount',
 				width : 50,
-				name : 'amountBilledOn',
+				name : 'amount',
 				reference : 'amountField',
 				renderer:  Ext.util.Format.numberRenderer('0.00')
 			}]
@@ -289,6 +285,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 	}]},
 	
 	{
+		xtype : 'fieldcontainer',
+		// flex: 1,
+		items : [{
 		xtype : 'grid',
 		reference : 'adjustBillingNoteGrid',
 		modelName : 'CapsPay.model.common.Notes',
@@ -316,12 +315,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 		bind : {
 			store : '{adjustBillingNoteList}'
 		},
-		flex : 1,
-		split : true,
 		listeners : {
 			itemclick : 'adjustBillingNoteSelection'
 		}
-	}, {
+	}]}, {
 			xtype : 'form',
 			border : false,
 			reference : 'adjustBillingNoteForm',

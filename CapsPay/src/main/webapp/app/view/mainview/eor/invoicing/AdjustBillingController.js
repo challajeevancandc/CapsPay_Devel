@@ -73,6 +73,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 		
 		var formFieldValues = me.lookupReference('adjustBillingForm1').getValues();
 		formFieldValues.lineType = me.lookupReference('lineTypeField').getValue();
+		formFieldValues.taxableAmount = me.lookupReference('taxableAmountField').getValue();
+		formFieldValues.amountBilledOn = me.lookupReference('billedOnField').getValue();
+		
 		if (me.currentForm.isValid()) {
 			if (formFieldValues.timecardBillingId != null && formFieldValues.timecardBillingId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
