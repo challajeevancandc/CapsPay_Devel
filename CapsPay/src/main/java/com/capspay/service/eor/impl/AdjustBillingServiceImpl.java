@@ -49,31 +49,11 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 	public BillingDto saveOrUpdateBilling(BillingDto billingDto) throws Exception {
 		logger.info("AdjustBillingServiceImpl -> saveOrUpdateBilling");
 		try {
-			BillingTax billingTax = new BillingTax();
-			BillingDeduction billingDeduction = new BillingDeduction();
-			BillingFee billingFee = new BillingFee();
-			BillingFringe billingFringe = new BillingFringe();
-			BillingWorkersComp billingWorkersComp = new BillingWorkersComp();
-			BillingDto selectedBillingDto = new BillingDto();
-			
 			billingDto.setUpdateCount(billingDto.getUpdateCount() + 1);
-			
 			// Billing Taxes
 			if (billingDto.getLineType().equalsIgnoreCase("T")) {
-				
-				selectedBillingDto = this.adjustBillingDao.getTimecardBillingTaxDetailsById(billingDto.getTimecardBillingId());
-				
-/*				selectedBillingDto.setAmount(billingDto.getAmount());
-				selectedBillingDto.setCalculateBy(billingDto.getCalculateBy());
-				selectedBillingDto.setTaxRate(billingDto.getTaxRate());
-				selectedBillingDto.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
-				selectedBillingDto.setWorkDate(billingDto.getWorkDate());
-				selectedBillingDto.setUpdateDatetime(new Date());
-				selectedBillingDto.setUpdateUser(billingDto.getUpdateUser());
-				selectedBillingDto.setUpdateCount(billingDto.getUpdateCount());*/
-				
-				billingTax = getEntityById(BillingTax.class, billingDto.getTimecardBillingId());
-				billingTax.setAmount(billingDto.getAmount()); 
+				BillingTax billingTax = getEntityById(BillingTax.class, billingDto.getTimecardBillingId());
+				billingTax.setAmount(billingDto.getAmount());
 				billingTax.setCalculateBy(billingDto.getCalculateBy());
 				billingTax.setTaxRate(billingDto.getTaxRate());
 				billingTax.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
@@ -81,90 +61,61 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingTax.setUpdateDatetime(new Date());
 				billingTax.setUpdateUser(billingDto.getUpdateUser());
 				billingTax.setUpdateCount(billingDto.getUpdateCount());
-				
-				//BeanUtils.copyProperties(selectedBillingDto, billingTax);
-				
+
 				billingTax = this.adjustBillingDao.saveOrUpdateBillingTax(billingTax);
-				BeanUtils.copyProperties( billingTax, billingDto);
-			}
-			
-			// Billing Fees
-			if (billingDto.getLineType().equalsIgnoreCase("F")) {
-				
-				selectedBillingDto = this.adjustBillingDao.getTimecardFeeDetailsById(billingDto.getTimecardBillingId());
-				
-				selectedBillingDto.setAmount(billingDto.getAmount());
-				selectedBillingDto.setCalculateBy(billingDto.getCalculateBy());
-				selectedBillingDto.setTaxRate(billingDto.getTaxRate());
-				selectedBillingDto.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
-				selectedBillingDto.setWorkDate(billingDto.getWorkDate());
-				selectedBillingDto.setUpdateDatetime(new Date());
-				selectedBillingDto.setUpdateUser(billingDto.getUpdateUser());
-				selectedBillingDto.setUpdateCount(billingDto.getUpdateCount());
-				
-				BeanUtils.copyProperties(selectedBillingDto, billingFee);
-				
-//				billingFee.setBillingFeeId(billingDto.getTimecardBillingId());
+				BeanUtils.copyProperties(billingTax, billingDto);
+			} else  if (billingDto.getLineType().equalsIgnoreCase("F")) {
+				// Billing Fees
+				BillingFee billingFee = getEntityById(BillingFee.class, billingDto.getTimecardBillingId());
+				billingFee.setAmount(billingDto.getAmount());
+				billingFee.setCalculateBy(billingDto.getCalculateBy());
+				billingFee.setTaxRate(billingDto.getTaxRate());
+				billingFee.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
+				billingFee.setWorkDate(billingDto.getWorkDate());
+				billingFee.setUpdateDatetime(new Date());
+				billingFee.setUpdateUser(billingDto.getUpdateUser());
+				billingFee.setUpdateCount(billingDto.getUpdateCount());
 				billingFee = this.adjustBillingDao.saveOrUpdateBillingFee(billingFee);
-				BeanUtils.copyProperties( billingFee, billingDto);
-			}
-			
-			// Billing Fringes
-			if (billingDto.getLineType().equalsIgnoreCase("R")) {
-				
-				selectedBillingDto = this.adjustBillingDao.getTimecardFringeDetailsById(billingDto.getTimecardBillingId());
-				
-				selectedBillingDto.setAmount(billingDto.getAmount());
-				selectedBillingDto.setCalculateBy(billingDto.getCalculateBy());
-				selectedBillingDto.setTaxRate(billingDto.getTaxRate());
-				selectedBillingDto.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
-				selectedBillingDto.setWorkDate(billingDto.getWorkDate());
-				selectedBillingDto.setUpdateDatetime(new Date());
-				selectedBillingDto.setUpdateUser(billingDto.getUpdateUser());
-				selectedBillingDto.setUpdateCount(billingDto.getUpdateCount());
-				
-				BeanUtils.copyProperties(selectedBillingDto, billingFringe);
-//				billingFringe.setBillingFringeId(billingDto.getTimecardBillingId());
+				BeanUtils.copyProperties(billingFee, billingDto);
+			} else if (billingDto.getLineType().equalsIgnoreCase("R")) {
+				// Billing Fringes
+				BillingFringe billingFringe = getEntityById(BillingFringe.class, billingDto.getTimecardBillingId());
+				billingFringe.setAmount(billingDto.getAmount());
+				billingFringe.setCalculateBy(billingDto.getCalculateBy());
+				billingFringe.setTaxRate(billingDto.getTaxRate());
+				billingFringe.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
+				billingFringe.setWorkDate(billingDto.getWorkDate());
+				billingFringe.setUpdateDatetime(new Date());
+				billingFringe.setUpdateUser(billingDto.getUpdateUser());
+				billingFringe.setUpdateCount(billingDto.getUpdateCount());
 				billingFringe = this.adjustBillingDao.saveOrUpdateBillingFringe(billingFringe);
-				BeanUtils.copyProperties( billingFringe, billingDto);
-			}
-			
-			// Billing Deductions
-			if (billingDto.getLineType().equalsIgnoreCase("D")) {
-				selectedBillingDto = this.adjustBillingDao.getTimecardDeductionDetailsById(billingDto.getTimecardBillingId());
-				
-				selectedBillingDto.setAmount(billingDto.getAmount());
-				selectedBillingDto.setCalculateBy(billingDto.getCalculateBy());
-				selectedBillingDto.setTaxRate(billingDto.getTaxRate());
-				selectedBillingDto.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
-				selectedBillingDto.setWorkDate(billingDto.getWorkDate());
-				selectedBillingDto.setUpdateDatetime(new Date());
-				selectedBillingDto.setUpdateUser(billingDto.getUpdateUser());
-				selectedBillingDto.setUpdateCount(billingDto.getUpdateCount());
-				
-				BeanUtils.copyProperties(selectedBillingDto, billingDeduction);
-//				billingDeduction.setBillingDeductionId(billingDto.getTimecardBillingId());
+				BeanUtils.copyProperties(billingFringe, billingDto);
+			} else if (billingDto.getLineType().equalsIgnoreCase("D")) {
+				// Billing Deductions
+				BillingDeduction billingDeduction = getEntityById(BillingDeduction.class, billingDto.getTimecardBillingId());
+				billingDeduction.setAmount(billingDto.getAmount());
+				billingDeduction.setCalculateBy(billingDto.getCalculateBy());
+				billingDeduction.setTaxRate(billingDto.getTaxRate());
+				billingDeduction.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
+				billingDeduction.setWorkDate(billingDto.getWorkDate());
+				billingDeduction.setUpdateDatetime(new Date());
+				billingDeduction.setUpdateUser(billingDto.getUpdateUser());
+				billingDeduction.setUpdateCount(billingDto.getUpdateCount());
 				billingDeduction = this.adjustBillingDao.saveOrUpdateBillingDeduction(billingDeduction);
-				BeanUtils.copyProperties( billingDeduction, billingDto);
-			}
-			
-			// Billing Workers Comp
-			if (billingDto.getLineType().equalsIgnoreCase("W")) {
-				selectedBillingDto = this.adjustBillingDao.getTimecardWCompDetailsById(billingDto.getTimecardBillingId());
-				
-				selectedBillingDto.setAmount(billingDto.getAmount());
-				selectedBillingDto.setCalculateBy(billingDto.getCalculateBy());
-				selectedBillingDto.setTaxRate(billingDto.getTaxRate());
-				selectedBillingDto.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
-				selectedBillingDto.setWorkDate(billingDto.getWorkDate());
-				selectedBillingDto.setUpdateDatetime(new Date());
-				selectedBillingDto.setUpdateUser(billingDto.getUpdateUser());
-				selectedBillingDto.setUpdateCount(billingDto.getUpdateCount());
-				
-				BeanUtils.copyProperties(selectedBillingDto, billingWorkersComp);
-//				billingWorkersComp.setBillingWorkersCompId(billingDto.getTimecardBillingId());
+				BeanUtils.copyProperties(billingDeduction, billingDto);
+			} else if (billingDto.getLineType().equalsIgnoreCase("W")) {
+				// Billing Workers Comp
+				BillingWorkersComp billingWorkersComp = getEntityById(BillingWorkersComp.class, billingDto.getTimecardBillingId());
+				billingWorkersComp.setAmount(billingDto.getAmount());
+				billingWorkersComp.setCalculateBy(billingDto.getCalculateBy());
+				billingWorkersComp.setTaxRate(billingDto.getTaxRate());
+				billingWorkersComp.setClientProductionJobNumberId(billingDto.getClientProductionJobNumberId());
+				billingWorkersComp.setWorkDate(billingDto.getWorkDate());
+				billingWorkersComp.setUpdateDatetime(new Date());
+				billingWorkersComp.setUpdateUser(billingDto.getUpdateUser());
+				billingWorkersComp.setUpdateCount(billingDto.getUpdateCount());
 				billingWorkersComp = this.adjustBillingDao.saveOrUpdateBillingWorkersComp(billingWorkersComp);
-				BeanUtils.copyProperties( billingWorkersComp, billingDto);
+				BeanUtils.copyProperties(billingWorkersComp, billingDto);
 			}
 			return billingDto;
 		} catch (Exception e) {
