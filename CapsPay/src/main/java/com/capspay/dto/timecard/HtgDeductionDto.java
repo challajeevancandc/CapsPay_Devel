@@ -78,6 +78,10 @@ public class HtgDeductionDto implements Serializable {
 	private Integer workPeriodSA;
 	private Integer workPeriodA;
 	private String payDate;
+	private String workStartDate;
+	private String workEndDate;
+	private String lastName;
+	private String firstName;
 
 	public String getDeductionType() {
 		return deductionType;
@@ -637,6 +641,38 @@ public class HtgDeductionDto implements Serializable {
 
 	public void setPayDate(String payDate) {
 		this.payDate = payDate;
+	}
+
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+
+	public String getWorkEndDate() {
+		return workEndDate;
+	}
+
+	public void setWorkEndDate(String workEndDate) {
+		this.workEndDate = workEndDate;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
 	}
 	
 }

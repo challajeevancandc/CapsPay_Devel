@@ -153,6 +153,7 @@ public class HourTimecardDto implements Serializable {
 	private String productionJobNumberDescription;
 	private Integer isFringeable;
 	private String fringeStatus;
+	private Long invoiceGroupId;
 
 	// list of HourTimecard Gross List
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
@@ -1148,6 +1149,14 @@ public class HourTimecardDto implements Serializable {
 
 	public void setFringeStatus(String fringeStatus) {
 		this.fringeStatus = fringeStatus;
+	}
+
+	public Long getInvoiceGroupId() {
+		return invoiceGroupId;
+	}
+
+	public void setInvoiceGroupId(Long invoiceGroupId) {
+		this.invoiceGroupId = invoiceGroupId;
 	}
 
 }
