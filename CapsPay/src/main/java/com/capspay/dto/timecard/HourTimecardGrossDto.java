@@ -100,6 +100,7 @@ public class HourTimecardGrossDto implements Serializable {
 	private Integer sortOrder;
 	private Integer projectEmployeeId;
 	private String locationCode;
+	private Integer isShowLocation;
 	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -835,6 +836,14 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setLocationCode(String locationCode) {
 		this.locationCode = locationCode;
+	}
+
+	public Integer getIsShowLocation() {
+		return isShowLocation;
+	}
+
+	public void setIsShowLocation(Integer isShowLocation) {
+		this.isShowLocation = isShowLocation;
 	}
 	
 }

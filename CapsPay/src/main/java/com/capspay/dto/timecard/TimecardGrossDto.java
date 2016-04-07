@@ -84,6 +84,7 @@ public class TimecardGrossDto implements Serializable {
 	private String unionId;
 	private Integer unionLocalId;
 	private Integer projectLocationId;
+	private String expenseLocation;
 	
 	//Additional Fields
 	
@@ -679,6 +680,14 @@ public class TimecardGrossDto implements Serializable {
 
 	public void setProjectLocationId(Integer projectLocationId) {
 		this.projectLocationId = projectLocationId;
+	}
+
+	public String getExpenseLocation() {
+		return expenseLocation;
+	}
+
+	public void setExpenseLocation(String expenseLocation) {
+		this.expenseLocation = expenseLocation;
 	}
 
 	public Integer getClientProductionJobNumberId() {
