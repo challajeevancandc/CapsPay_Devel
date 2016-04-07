@@ -93,9 +93,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	}
 
 	@Override
-	public HtgCurrentPeriodDeductionDto getSumOf401KDeductionYTD(
-			Long invoiceGroupId, Integer eorEmployeeId, Integer symmetryTaxId,
-			String payDate, Integer deductionTypeId) {
+	public HtgCurrentPeriodDeductionDto getSumOf401KDeductionYTD(Long invoiceGroupId, Integer eorEmployeeId, Integer symmetryTaxId, String payDate, Integer deductionTypeId) {
 		logger.info("GtnDeductionDaoImpl -> getSumOf401KDeductionYTD");
 
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -109,11 +107,8 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	}
 
 	@Override
-	public HtgCurrentPeriodDeductionDto getSumOfDeductionYTD(
-			Long invoiceGroupId, Integer eorEmployeeId,
-			Integer eorEmployeeDeductionId, String payDate,
-			Integer deductionTypeId) {
-logger.info("GtnDeductionDaoImpl -> getSumOfDeductionYTD");
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionYTD(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId,  String payDate, Integer deductionTypeId) {
+		logger.info("GtnDeductionDaoImpl -> getSumOfDeductionYTD");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
@@ -123,5 +118,18 @@ logger.info("GtnDeductionDaoImpl -> getSumOfDeductionYTD");
 		params.put("deductionTypeId", deductionTypeId);
 		
 		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionYTD", params);
+	}
+
+	@Override
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionLTD(Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, String payDate) {
+		logger.info("GtnDeductionDaoImpl -> getSumOfDeductionLTD");
+		
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
+		params.put("contractUnionDeductionId", contractUnionDeductionId);
+		params.put("payDate", payDate);
+		
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionLTD", params);
 	}
 }

@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.eor.AdjustBillingDao;
 import com.capspay.dao.timecard.HtgDeductionDao;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
@@ -22,6 +23,7 @@ import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
 import com.capspay.dto.timecard.HtgDeductionDto;
 import com.capspay.dto.timecard.PaycardDataDto;
 import com.capspay.model.batch.TimecardDeduction;
+import com.capspay.model.eor.BillingDeduction;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.utils.ApplicationConstants;
 import com.symmetry.ste.BenefitType;
@@ -34,6 +36,9 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 	
 	@Autowired
 	private HtgDeductionDao htgDeductionDao;
+	
+	@Autowired
+	private AdjustBillingDao adjustBillingDao;
 	
 	BigDecimal decimalValue = new BigDecimal(0.00);
 
@@ -320,13 +325,15 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				paycardDataDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());
 				deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
 				deductionDto.setAmount(deductionDto.getCalculateRate());
+				paycardDataDto.setGTN(false);
 				saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
 			}
 			
 		}
 	}
 
-	private void saveOrUpdateTimecardDeductions(PaycardDataDto paycardDataDto, DeductionDto deductionDto) {
+	@Override
+	public void saveOrUpdateTimecardDeductions(PaycardDataDto paycardDataDto, DeductionDto deductionDto) {
 		logger.info("HtgDeductionServiceImpl -> saveOrUpdateTimecardDeductions");
 		
 		TimecardDeduction timecardDeduction = new TimecardDeduction();
@@ -367,6 +374,15 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			timecardDeduction.setUpdateDatetime(new Date());
 			timecardDeduction.setCalculateRate(deductionDto.getCalculatedDeductionAmount());
 			this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
+			
+			if(paycardDataDto.isGTN) {
+				// Insert Billable Deductions
+				if (deductionDto.getIsBillableDeduction() == 1 && deductionDto.getIsNotTaken() == 0 && deductionDto.getIsZeroNet() == 0) {
+					
+					this.saveBillableDeductions(deductionDto);
+				}
+			}
+			
 			j++;
 			deductionDto = paycardDataDto.preTaxDeductions.get("" + eorEmployeeId + "-" + j);
 		}
@@ -405,11 +421,38 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			timecardDeduction.setUpdateDatetime(new Date());
 			timecardDeduction.setCalculateRate(deductionDto.getCalculatedDeductionAmount());
 			this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
+			
+			if(paycardDataDto.isGTN) {
+				// Insert Billable Deductions
+				if (deductionDto.getIsBillableDeduction() == 1 && deductionDto.getIsNotTaken() == 0 && deductionDto.getIsZeroNet() == 0) {
+					
+					this.saveBillableDeductions(deductionDto);
+				}
+			}
+			
 			j++;
 			deductionDto = paycardDataDto.postTaxDeductions.get("" + eorEmployeeId + "-" + j);
 		}
 	}
 
+	private void saveBillableDeductions(DeductionDto deductionDto) {
+		
+		BillingDeduction billingDeduction = new BillingDeduction();
+		
+		BeanUtils.copyProperties(deductionDto, billingDeduction);
+		billingDeduction.setContractUnionScheduleOccupationId(null);
+		billingDeduction.setAmount(deductionDto.getCalculatedDeductionAmount().multiply(new BigDecimal("-1")));
+		billingDeduction.setAmountBilledOn(deductionDto.getCalculatedDeductionAmount().multiply(new BigDecimal("-1")));
+		if (deductionDto.getCalculateBy().equalsIgnoreCase("P")) {
+			billingDeduction.setCalculateBy("%");
+		} else if (deductionDto.getCalculateBy().equalsIgnoreCase("F")) {
+			billingDeduction.setCalculateBy("FLAT");
+		} else {
+			billingDeduction.setCalculateBy("?");
+		}
+		this.adjustBillingDao.saveOrUpdateBillingDeduction(billingDeduction);
+		
+	}
 	
 	@Override
 	public void calculateDeductions(DeductionDto deductionDto, PaycardDataDto paycardDataDto) {
