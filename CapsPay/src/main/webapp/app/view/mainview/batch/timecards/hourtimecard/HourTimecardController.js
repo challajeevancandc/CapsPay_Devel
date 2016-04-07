@@ -1115,6 +1115,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.lookupReference('workLocationCombo').setValue(batchDefaultLocation);
 						me.lookupReference('sickTimeAccrualCheckBox').setValue(sickTimeAccrualCheckBoxValue);
 						me.lookupReference('calculateRateField').setValue(me.defaultPayRate);
+						me.lookupReference('expenseLocationField').hide();
+						me.lookupReference('expenseLocationField').setValue('');
 					},
 					setDefaultValues : function(isUpdateClick, isSaveAsNewClick) {
 						Helper.showProgressWin('Loading...','Please wait...');
