@@ -28,13 +28,13 @@ AS
 
       WITH Tcd_union_id(timecard_header_id, union_local_id)
            AS (SELECT DISTINCT
-                      tcd.timecard_header_id,
-                      tcd.union_local_id
-               FROM   Capspay.Tc_Timecard_Day tcd
-               JOIN   Capspay.Tc_Timecard_Header itch ON itch.timecard_header_id = tcd.timecard_header_id
+                      tcg.timecard_header_id,
+                      tcg.union_local_id
+               FROM   Capspay.Tc_Timecard_Header itch
+               JOIN   Capspay.Tc_Timecard_Gross tcg ON itch.timecard_header_id = tcg.timecard_header_id
                                                          AND itch.batch_id = @P_Batch_Id
                                                          AND itch.is_deleted = 0
-               WHERE  tcd.is_deleted = 0),
+               WHERE  tcg.is_deleted = 0),
            Tc_unions(timecard_header_id, unions)
            AS (SELECT DISTINCT
                       tcdu.timecard_header_id,
@@ -47,16 +47,18 @@ AS
                FROM   Tcd_union_id tcdu),
            Tc_occ_code(timecard_header_id, occ_code)
            AS (SELECT DISTINCT
-                      tch.timecard_header_id,
+                      tcd.timecard_header_id,
                       STUFF((SELECT     DISTINCT
                                         concat(',', iif(sched_occ.is_active = 1, sched_occ.occ_code, NULL))
                              FROM       Capspay.Em_Occupation occ
                              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                                     AND sched_occ.is_deleted = 0
-                             WHERE      occ.occupation_id = tch.occupation_id
+                             WHERE      occ.occupation_id = ISNULL(tcd.occupation_id,tch.occupation_id)
                                         AND occ.is_deleted = 0
                              FOR Xml Path('')), 1, 1, '') AS occ_codes
-               FROM   Capspay.Tc_Timecard_Header tch),
+               FROM   CapsPay.Tc_Timecard_Header tch
+			JOIN Capspay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id AND tcd.Is_Deleted = 0
+			WHERE tch.Is_Deleted=0 AND tch.Batch_Id=@P_Batch_Id),
            Tc_occ_desc(timecard_header_id, occ_desc)
            AS (SELECT DISTINCT
                       tch.timecard_header_id,
@@ -65,10 +67,12 @@ AS
                              FROM       Capspay.Em_Occupation occ
                              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                                     AND sched_occ.is_deleted = 0
-                             WHERE      occ.occupation_id = tch.occupation_id
+                             WHERE      occ.occupation_id = ISNULL(tcd.occupation_id,tch.occupation_id)
                                         AND occ.is_deleted = 0
                              FOR Xml Path('')), 1, 1, '') AS occ_desc
-               FROM   Capspay.Tc_Timecard_Header tch),
+               FROM   CapsPay.Tc_Timecard_Header tch
+			JOIN Capspay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id AND tcd.Is_Deleted = 0
+			WHERE tch.Is_Deleted=0 AND tch.Batch_Id=@P_Batch_Id),
            Tc_notes(timecard_header_id, nt_count)
            AS (SELECT parent_key AS Timecard_Header_Id,
                       COUNT(*) AS notes
@@ -133,13 +137,13 @@ AS
                       iif(@P_Is_Client_User = 1, NULL, tch_adj.void_type) AS voidType,
                       tc_u.unions AS unions,
                       NULL AS offsetRecordCount,
-				      pb.Batch_Type AS batchType,
-				  ig.Is_Checks_Printed AS isChecksPrinted,
-				  pb.Batch_Status AS batchStatus,
+                      pb.batch_type AS batchType,
+                      ig.is_checks_printed AS isChecksPrinted,
+                      pb.batch_status AS batchStatus,
                       '01-details' AS detail_type
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
-	 INNER JOIN CapsPay.vw_employee_keys emp_keys ON emp_keys.project_employee_id = tch.Project_Employee_Id
+      INNER JOIN      Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
       INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                              AND pb.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.timecard_header_adjusted_from_id
@@ -148,9 +152,10 @@ AS
                                                                        AND tch_adj.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_keys.eor_employee_id
                                                      AND emp.is_deleted = 0
-										   AND emp.[status] = 'A'
-      LEFT OUTER JOIN CapsPay.Vw_Tc_to_Ig_mapping tc_to_ig ON tc_to_ig.timecard_header_id = tch.Timecard_Header_Id
-	 LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = tc_to_ig.invoice_group_id AND ig.Is_Deleted=0
+                                                     AND emp.[status] = 'A'
+      LEFT OUTER JOIN Capspay.Vw_Tc_To_Ig_Mapping tc_to_ig ON tc_to_ig.timecard_header_id = tch.timecard_header_id
+      LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = tc_to_ig.invoice_group_id
+                                                     AND ig.is_deleted = 0
       LEFT OUTER JOIN Tc_notes tc_n ON tc_n.timecard_header_id = tch.timecard_header_id
       LEFT OUTER JOIN Tc_unions tc_u ON tc_u.timecard_header_id = tch.timecard_header_id
       LEFT OUTER JOIN Tc_occ_code ON Tc_occ_code.timecard_header_id = tch.timecard_header_id
@@ -217,9 +222,9 @@ AS
              ''AS voidType,
              '' AS unions,
              COUNT(*) AS offsetRecordCount,
-		     '' AS batchType,
-			0 AS isChecksPrinted,
-			'' AS batchStatus,
+             '' AS batchType,
+             0 AS isChecksPrinted,
+             '' AS batchStatus,
              '02-Totals' AS detail_type
       FROM   #tc_list
 
@@ -227,6 +232,4 @@ AS
       FROM   #tmp_results
       ORDER  BY
         id
-  END
-
-Go 
+  END 
