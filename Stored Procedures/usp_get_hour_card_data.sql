@@ -88,7 +88,10 @@ AS
                           concat(cpjn.prod_job_num, ' : ', cpjn.description)
                       END AS productionJobNumberDescription,
                       tch.is_sick_time_accrual AS isSickTimeAccrual,
-				  COALESCE(tcg.Project_Employee_Id, tch.Project_Employee_Id) AS projectEmployeeId
+				  pt.is_show_location AS isShowLocation,
+				  tcg.expense_location AS expenseLocation,
+				  COALESCE(tcg.Project_Employee_Id, tch.Project_Employee_Id) AS projectEmployeeId,
+				  loc.loc_code AS locationCode
       FROM            Capspay.Tc_timecard_header tch
       JOIN            Capspay.Tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0

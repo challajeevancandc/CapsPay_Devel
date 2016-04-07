@@ -1947,6 +1947,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							} else {
 								me.lookupReference('sickTimeHoursField').disable();
 							}
+							if(selectedRecord.getData().isShowLocation == 1) {
+								me.lookupReference('expenseLocationField').show();
+								if (selectedRecord.getData().expenseLocation != null) {
+									me.lookupReference('expenseLocationField').setValue(selectedRecord.getData().expenseLocation);
+								}
+							} else {
+								me.lookupReference('expenseLocationField').hide();
+								me.lookupReference('expenseLocationField').setValue('');
+							}
+							
 							// enable disable hourcard buttons
 //							me.enableDisableButtons(selectedRecord.get('timecardGrossId'));
 							//me.lookupReference('hourcardForm').loadRecord(hourcardGrossRecord);
