@@ -492,6 +492,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				// Load stored time card header
 				timecardHeader = getEntityById(TimecardHeader.class, timecardHeader.getTimecardHeaderId());
 				checkConcurrencyControl(crewTimecardDto.getUpdateCount(), timecardHeader.getUpdateCount());
+				crewTimecardDto.setUpdateCount(crewTimecardDto.getUpdateCount() + 1);
 			} 
 			
 			BeanUtils.copyProperties(timecardHeader, crewTimecardDto);
@@ -504,6 +505,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			
 			if (timecardHeader.getClientProductionJobNumberId() == null || timecardHeader.getClientProductionJobNumberId() == 0) {
 				timecardHeader.setClientProductionJobNumberId(null);
+			} 
+			
+			if (timecardHeader.getTimecardHeaderAdjustedFromId() == null || timecardHeader.getTimecardHeaderAdjustedFromId() == 0) {
+				timecardHeader.setTimecardHeaderAdjustedFromId(null);
 			} 
 	
 			timecardHeader.setIsOverrideConsecDays(crewTimecardDto.getDayOverride() > 0 ? 1 : 0);
@@ -557,6 +562,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 						if (timecardDay.getTimecardDayId() != null && timecardDay.getTimecardDayId() > 0) {
 							// Load stored time card header
 							timecardDay = getEntityById(TimecardDay.class, timecardDay.getTimecardDayId());
+							timecardDayDto.setUpdateCount(crewTimecardDto.getUpdateCount() + 1);
 						} 
 						timecardDayDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 						BeanUtils.copyProperties(timecardDay, timecardDayDto);
@@ -572,6 +578,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 						} 
 						
 						timecardDay.setGrindIndex(timecardDayDto.getGridIndex());
+						timecardDay.setWorkStatus(timecardDayDto.getWorkStatusDescription());
+						
+						timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
+						timecardDay.setUpdateDatetime(Calendar.getInstance().getTime());
+						
 						
 						timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 						
@@ -586,6 +597,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							tcg.setTimecardGrossId(null);
 							tcg.setTcFringePayoutId(null);
 							tcg.setIdTcTimecardDayHnwPayout(null);
+							
+							tcg.setUpdateUser(timecardHeader.getUpdateUser());
+							tcg.setUpdateDatetime(Calendar.getInstance().getTime());
+							tcg.setUpdateCount(0);
 							
 							tcg.setMultiplier(tcgDto.getMultiplier());
 							tcg.setHours(tcgDto.getHours());
@@ -664,6 +679,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 								tcg.setHourlyOtRate(timecardDayDto.getHourlyOtRate());
 							} else {
 								tcg.setHourlyOtRate(crewTimecardDto.getHourlyOTRate());
+							}
+							
+							
+							if (StringUtils.isNotBlank(timecardDayDto.getWorkState())) {
+								tcg.setWorkState(timecardDayDto.getWorkState());
+							} else {
+								tcg.setWorkState(crewTimecardDto.getWorkState());
 							}
 							
 							tcg.setBenefitHourlyScaleRate(ZERO);
