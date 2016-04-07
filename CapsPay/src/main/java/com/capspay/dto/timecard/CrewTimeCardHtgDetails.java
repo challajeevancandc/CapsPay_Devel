@@ -53,6 +53,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
     private BigDecimal hourlyScaleRate = BigDecimal.ZERO;
     private BigDecimal hourlyScaleOtRate = BigDecimal.ZERO;
     
+    private BigDecimal distantScaleRate = BigDecimal.ZERO;
     private BigDecimal distantScheduleScaleRate = BigDecimal.ZERO;
     private BigDecimal distantScheduleScaleOtRate = BigDecimal.ZERO;
     private BigDecimal prodFee = BigDecimal.ZERO;
@@ -933,5 +934,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setTimecardTypeId(Integer timecardTypeId) {
 		this.timecardTypeId = timecardTypeId;
+	}
+
+	public BigDecimal getDistantScaleRate() {
+		return distantScaleRate;
+	}
+
+	public void setDistantScaleRate(BigDecimal distantScaleRate) {
+		this.distantScaleRate = distantScaleRate;
 	}
 }

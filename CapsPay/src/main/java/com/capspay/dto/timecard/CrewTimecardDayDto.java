@@ -35,6 +35,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private String workStatusDescription;
 	private String workZone;
 	private String workZoneDescription; // not in use
+	
 	private BigDecimal payRate = BigDecimal.ZERO;
 	private BigDecimal scaleOtRate = BigDecimal.ZERO;
 	private BigDecimal hourlyPayRate = BigDecimal.ZERO;

@@ -1496,7 +1496,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			
 			// Now update Daily Rate, Hours, etc.
 			for (CrewTimecardDayDto tcd : timecardDayList) {
-				if ("DISTANT".equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType())) {
+				if ("DISTANT".equalsIgnoreCase(crewTimeCardHtgDetails.getWeekType())) {
 					if (tch.getDistantGuaranteeHours().compareTo(ZERO) > 0) {
 						tcd.setGuaranteeHours(tch.getDistantGuaranteeHours());
 					} else {
@@ -1634,13 +1634,31 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 						return;
 					}
 					
-					tcd.setHourlyScaleRate(dayScheduleRate.getHourlyScaleRate());
-					tcd.setScaleOtRate(dayScheduleRate.getHourlyScaleOtRate());
-					tcd.setScaleRate(tcd.getScaleRate());
+					if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {
+						tcd.setHourlyScaleRate(dayScheduleRate.getDistantScheduleScaleRate());
+						tcd.setScaleOtRate(dayScheduleRate.getDistantScheduleScaleOtRate());
+						tcd.setScaleRate(dayScheduleRate.getDistantScaleRate());
+					} else {
+						tcd.setHourlyScaleRate(dayScheduleRate.getHourlyScaleRate());
+						tcd.setScaleOtRate(dayScheduleRate.getHourlyScaleOtRate());
+						tcd.setScaleRate(dayScheduleRate.getScaleRate());
+					}
+					
 					tcd.setDistantProdFee(dayScheduleRate.getDistantProdFee());
 					tcd.setProdFee(tcd.getProdFee());
 					tcd.setContractUnionScheduleOccupationId(dayScheduleRate.getScheduleOccupationId());
-				} 
+				} else {
+					if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {
+						tcd.setHourlyScaleRate(crewTimeCardHtgDetails.getDistantScheduleScaleRate());
+						tcd.setScaleOtRate(crewTimeCardHtgDetails.getDistantScheduleScaleOtRate());
+						tcd.setScaleRate(crewTimeCardHtgDetails.getDistantScaleRate());
+					} else {
+						tcd.setHourlyScaleRate(crewTimeCardHtgDetails.getHourlyScaleRate());
+						tcd.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
+						tcd.setScaleRate(crewTimeCardHtgDetails.getScaleRate());
+					}
+				}
+				
 			}
 		}
 		
