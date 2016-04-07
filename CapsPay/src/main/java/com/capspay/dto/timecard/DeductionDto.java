@@ -7,7 +7,7 @@ import java.util.TreeMap;
 public class DeductionDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
-	
+
 	private Long timecardDeductionId;
 	private Long timecardHeaderId;
 	private Integer deductionTypeId;
@@ -51,7 +51,7 @@ public class DeductionDto implements Serializable {
 	private Integer isExcludeVacation;
 	private Integer isExcludeHoliday;
 	private Integer isDateRangeUsed;
-	
+
 	private BigDecimal periodGross;
 	private BigDecimal period1XGross;
 	private BigDecimal periodHours;
@@ -63,7 +63,7 @@ public class DeductionDto implements Serializable {
 	private BigDecimal periodVac;
 	private BigDecimal periodHol;
 	private Long invoiceGroupId;
-	
+
 	private Integer eorEmployeeId;
 	private String ssn;
 	private Integer contractUnionId;
@@ -97,11 +97,15 @@ public class DeductionDto implements Serializable {
 	private Integer updateUser;
 	private String payDate;
 	private Integer sequence;
-	
+	private Integer employeeTypeId;
+	private String workStartDate;
+	private String workEndDate;
+	private String employeeNumber;
+	private String lastName;
+	private String firstName;
+
 	public TreeMap<String, DeductionDto> preTaxDeductions;
 	public TreeMap<String, DeductionDto> postTaxDeductions;
-	
-	
 
 	public Long getTimecardDeductionId() {
 		return timecardDeductionId;
@@ -207,14 +211,6 @@ public class DeductionDto implements Serializable {
 		this.calculatedOn = calculatedOn;
 	}
 
-	/*public BigDecimal getCalculatedRate() {
-		return calculatedRate;
-	}
-
-	public void setCalculatedRate(BigDecimal calculatedRate) {
-		this.calculatedRate = calculatedRate;
-	}*/
-
 	public BigDecimal getAmountCalculatedOn() {
 		return amountCalculatedOn;
 	}
@@ -231,12 +227,12 @@ public class DeductionDto implements Serializable {
 		this.amount = amount;
 	}
 
-
 	public BigDecimal getCalculatedDeductionAmount() {
 		return calculatedDeductionAmount;
 	}
 
-	public void setCalculatedDeductionAmount(BigDecimal calculatedDeductionAmount) {
+	public void setCalculatedDeductionAmount(
+			BigDecimal calculatedDeductionAmount) {
 		this.calculatedDeductionAmount = calculatedDeductionAmount;
 	}
 
@@ -544,14 +540,6 @@ public class DeductionDto implements Serializable {
 		this.invoiceGroupId = invoiceGroupId;
 	}
 
-	public TreeMap<String, DeductionDto> getPreTaxDeductions() {
-		return preTaxDeductions;
-	}
-
-	public void setPreTaxDeductions(TreeMap<String, DeductionDto> preTaxDeductions) {
-		this.preTaxDeductions = preTaxDeductions;
-	}
-
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
@@ -814,6 +802,62 @@ public class DeductionDto implements Serializable {
 
 	public void setSequence(Integer sequence) {
 		this.sequence = sequence;
+	}
+
+	public Integer getEmployeeTypeId() {
+		return employeeTypeId;
+	}
+
+	public void setEmployeeTypeId(Integer employeeTypeId) {
+		this.employeeTypeId = employeeTypeId;
+	}
+
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+
+	public String getWorkEndDate() {
+		return workEndDate;
+	}
+
+	public void setWorkEndDate(String workEndDate) {
+		this.workEndDate = workEndDate;
+	}
+
+	public String getEmployeeNumber() {
+		return employeeNumber;
+	}
+
+	public void setEmployeeNumber(String employeeNumber) {
+		this.employeeNumber = employeeNumber;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public TreeMap<String, DeductionDto> getPreTaxDeductions() {
+		return preTaxDeductions;
+	}
+
+	public void setPreTaxDeductions(TreeMap<String, DeductionDto> preTaxDeductions) {
+		this.preTaxDeductions = preTaxDeductions;
 	}
 
 	public TreeMap<String, DeductionDto> getPostTaxDeductions() {
