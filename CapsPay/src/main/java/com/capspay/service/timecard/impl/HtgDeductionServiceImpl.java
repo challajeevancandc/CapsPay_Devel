@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.gtn.GtnDeductionDao;
 import com.capspay.dao.timecard.HtgDeductionDao;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
@@ -36,9 +35,6 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 	@Autowired
 	private HtgDeductionDao htgDeductionDao;
 	
-	@Autowired
-	GtnDeductionDao gtnDeductionDao;
-	
 	BigDecimal decimalValue = new BigDecimal(0.00);
 
 	@Override
@@ -47,23 +43,16 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		
 		DeductionDto deductionDto = new DeductionDto();
 		PaycardDataDto paycardDataDto = new PaycardDataDto();
-		List<HtgDeductionDto> deductionList = new ArrayList<HtgDeductionDto>();
+//		List<HtgCurrentPeriodDeductionDto> htgCurrentPeriodDeductionList = new ArrayList<HtgCurrentPeriodDeductionDto>();
 		HtgCurrentPeriodDeductionDto htgCurrentPeriodDeductionDto = new HtgCurrentPeriodDeductionDto();
 		paycardDataDto.preTaxDeductions = new TreeMap<String, DeductionDto>();
 		paycardDataDto.postTaxDeductions = new TreeMap<String, DeductionDto>();
 		
-		Boolean isGtn = false;
+		// Delete One time deductions
+		this.htgDeductionDao.deleteOneTimeDeductions(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser());
 		
-		// Delete and read updated deductions
-		if (isGtn) { // GTN
-			
-			this.gtnDeductionDao.deleteBillingFeesForBillableDeduction(hourTimecardDto.getInvoiceGroupId());
-			deductionList = this.gtnDeductionDao.getGtnDeductionList(hourTimecardDto.getInvoiceGroupId(), hourTimecardDto.getDueDate());
-		} else { // HTG
-			
-			this.htgDeductionDao.deleteOneTimeDeductions(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser());
-	 		deductionList = this.htgDeductionDao.getAllDedcutionsByBatch(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getDueDate());
-		}
+		// Reading Deductions
+ 		List<HtgDeductionDto> deductionList = this.htgDeductionDao.getAllDedcutionsByBatch(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getDueDate());
 		
 		if (deductionList != null && !deductionList.isEmpty()) {
 			for (HtgDeductionDto htgDeductionDto : deductionList) {
@@ -182,7 +171,8 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 					deductionDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());
 					deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
 					
-					this.calculateDeductions(deductionDto, paycardDataDto);
+					calculateDeductions(deductionDto, paycardDataDto);
+					
 					
 					if (deductionDto.getCalculateRate().compareTo(decimalValue) > 0 && htgDeductionDto.getIsActive() == 1) {
 						
@@ -421,8 +411,8 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 	}
 
 	
-	@Override
-	public void calculateDeductions(DeductionDto deductionDto, PaycardDataDto paycardDataDto) {
+	
+	private void calculateDeductions(DeductionDto deductionDto, PaycardDataDto paycardDataDto) {
 		logger.info("HtgDeductionServiceImpl -> calculateDeductions");
 		
 		if (deductionDto.getIsActive() != 1) {
