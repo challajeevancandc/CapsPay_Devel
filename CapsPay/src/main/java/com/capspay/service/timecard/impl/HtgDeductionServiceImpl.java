@@ -411,8 +411,8 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 	}
 
 	
-	
-	private void calculateDeductions(DeductionDto deductionDto, PaycardDataDto paycardDataDto) {
+	@Override
+	public void calculateDeductions(DeductionDto deductionDto, PaycardDataDto paycardDataDto) {
 		logger.info("HtgDeductionServiceImpl -> calculateDeductions");
 		
 		if (deductionDto.getIsActive() != 1) {
