@@ -10,4 +10,6 @@ public interface HtgDeductionService {
 	
 	void calculateDeductions(DeductionDto deductionDto, PaycardDataDto paycardDataDto);
 	
+	void saveOrUpdateTimecardDeductions(PaycardDataDto paycardDataDto, DeductionDto deductionDto);
+	
 }

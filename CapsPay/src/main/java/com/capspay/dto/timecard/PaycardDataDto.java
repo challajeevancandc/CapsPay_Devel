@@ -21,10 +21,11 @@ public class PaycardDataDto implements Serializable {
 	private Long invoiceGroupId;
 	private Integer eorEmployeeId;
 	private BigDecimal amountCalculatedOn;
+	public boolean isGTN = false;
 	
 	public TreeMap<String, DeductionDto> preTaxDeductions;
 	public TreeMap<String, DeductionDto> postTaxDeductions;
-
+	
 	public BigDecimal getPeriodGross() {
 		return periodGross;
 	}
@@ -127,6 +128,14 @@ public class PaycardDataDto implements Serializable {
 
 	public void setAmountCalculatedOn(BigDecimal amountCalculatedOn) {
 		this.amountCalculatedOn = amountCalculatedOn;
+	}
+
+	public boolean isGTN() {
+		return isGTN;
+	}
+
+	public void setGTN(boolean isGTN) {
+		this.isGTN = isGTN;
 	}
 
 	public TreeMap<String, DeductionDto> getPreTaxDeductions() {

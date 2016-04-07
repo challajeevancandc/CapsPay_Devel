@@ -2,7 +2,6 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.TreeMap;
 
 public class DeductionDto implements Serializable {
 
@@ -52,7 +51,7 @@ public class DeductionDto implements Serializable {
 	private Integer isExcludeHoliday;
 	private Integer isDateRangeUsed;
 
-	private BigDecimal periodGross;
+	/*private BigDecimal periodGross;
 	private BigDecimal period1XGross;
 	private BigDecimal periodHours;
 	private BigDecimal period1xHours;
@@ -61,7 +60,7 @@ public class DeductionDto implements Serializable {
 	private BigDecimal periodScaleGross;
 	private BigDecimal periodDays;
 	private BigDecimal periodVac;
-	private BigDecimal periodHol;
+	private BigDecimal periodHol;*/
 	private Long invoiceGroupId;
 
 	private Integer eorEmployeeId;
@@ -104,8 +103,8 @@ public class DeductionDto implements Serializable {
 	private String lastName;
 	private String firstName;
 
-	public TreeMap<String, DeductionDto> preTaxDeductions;
-	public TreeMap<String, DeductionDto> postTaxDeductions;
+	/*public TreeMap<String, DeductionDto> preTaxDeductions;
+	public TreeMap<String, DeductionDto> postTaxDeductions;*/
 
 	public Long getTimecardDeductionId() {
 		return timecardDeductionId;
@@ -452,7 +451,7 @@ public class DeductionDto implements Serializable {
 		this.isDateRangeUsed = isDateRangeUsed;
 	}
 
-	public BigDecimal getPeriodGross() {
+	/*public BigDecimal getPeriodGross() {
 		return periodGross;
 	}
 
@@ -530,7 +529,7 @@ public class DeductionDto implements Serializable {
 
 	public void setPeriodHol(BigDecimal periodHol) {
 		this.periodHol = periodHol;
-	}
+	}*/
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -852,7 +851,7 @@ public class DeductionDto implements Serializable {
 		this.firstName = firstName;
 	}
 
-	public TreeMap<String, DeductionDto> getPreTaxDeductions() {
+	/*public TreeMap<String, DeductionDto> getPreTaxDeductions() {
 		return preTaxDeductions;
 	}
 
@@ -866,6 +865,6 @@ public class DeductionDto implements Serializable {
 
 	public void setPostTaxDeductions(TreeMap<String, DeductionDto> postTaxDeductions) {
 		this.postTaxDeductions = postTaxDeductions;
-	}
+	}*/
 
 }

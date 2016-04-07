@@ -22,4 +22,6 @@ public interface GtnDeductionDao {
 	public HtgCurrentPeriodDeductionDto getSumOf401KDeductionYTD(Long invoiceGroupId, Integer eorEmployeeId, Integer symmetryTaxId, String payDate, Integer deductionTypeId); 
 	
 	public HtgCurrentPeriodDeductionDto getSumOfDeductionYTD(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId,  String payDate, Integer deductionTypeId);
+	
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionLTD(Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, String payDate);
 }
