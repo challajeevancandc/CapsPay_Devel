@@ -254,7 +254,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// TODO: Please revisit # 6734 - 6861
 			//Non-Blank Work Status or Hours entered 
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0) {
-				// Get previous timecard gross id;
+				// Get previous time card gross id;
 			}
 			
 			

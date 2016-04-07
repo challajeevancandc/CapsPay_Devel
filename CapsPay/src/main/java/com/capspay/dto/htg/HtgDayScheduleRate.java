@@ -8,12 +8,15 @@ public class HtgDayScheduleRate implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	private int scheduleOccupationId;
+	
 	private BigDecimal scaleRate = BigDecimal.ZERO;
 	private BigDecimal hourlyScaleRate = BigDecimal.ZERO;
 	private BigDecimal hourlyScaleOtRate = BigDecimal.ZERO;
 
+	private BigDecimal distantScaleRate = BigDecimal.ZERO;
 	private BigDecimal distantScheduleScaleRate = BigDecimal.ZERO;
 	private BigDecimal distantScheduleScaleOtRate = BigDecimal.ZERO;
+	
 	private BigDecimal prodFee = BigDecimal.ZERO;
 	private BigDecimal distantProdFee = BigDecimal.ZERO;
 	private BigDecimal benefitHourlyScaleRate = BigDecimal.ZERO;
@@ -106,6 +109,14 @@ public class HtgDayScheduleRate implements Serializable {
 
 	public void setMaxBasicHourlyRate(BigDecimal maxBasicHourlyRate) {
 		this.maxBasicHourlyRate = maxBasicHourlyRate;
+	}
+
+	public BigDecimal getDistantScaleRate() {
+		return distantScaleRate;
+	}
+
+	public void setDistantScaleRate(BigDecimal distantScaleRate) {
+		this.distantScaleRate = distantScaleRate;
 	}
 
 }
