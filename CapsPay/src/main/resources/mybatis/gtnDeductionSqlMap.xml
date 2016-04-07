@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="gtnDeductionSqlMap">
+	<update id="deleteBillingFeesForBillableDeduction" parameterType="java.lang.Long" >
+
+		EXEC CapsPay.usp_gtn_delete_tc_billing_by_invg #{invoiceGroupId}, 'D'
+		
+	</update>
+	
+	<select id="getEmployeeTotalsForPeriod" resultType="com.capspay.dto.timecard.EmployeeTotalsForPeriodDto" parameterType = "java.util.Map">
+		EXEC CapsPay.usp_gtn_employee_totals_for_period #{invoiceGroupId}, #{timecardHeaderId}, #{eorEmployeeId}, #{contractUnionId}, #{employeeTypeId}, #{unionLocalId}, #{workPeriod};
+	</select>
+	
+	
+	<select id="getSumOfDeductionForCurrentPeriod" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
+   		 EXEC usp_gtn_get_sum_deduction_current_period_list_v2 #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionid}, #{contractUnionDeductionId}, #{workPeriod}, #{payDate}
+  </select>
+  
+  <select id="getSumOfDeductionMTD" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
+   		 EXEC usp_gtn_get_sum_deduction_current_period_list_v2 #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionid}, #{contractUnionDeductionId}, #{payDate}
+  </select>
+  
+  <select id="getSumOf401KDeductionYTD" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
+   		 EXEC usp_gtn_get_sum_401k_deduction_ytd_list_v2 #{invoiceGroupId}, #{eorEmployeeId}, #{symmetryTaxId}, #{payDate}, #{deductionTypeId}
+  </select>
+  
+  <select id="getSumOfDeductionYTD" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
+   		 EXEC usp_gtn_get_sum_deduction_ytd_list_v2 #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionid}, #{payDate}, #{deductionTypeId}
+  </select>
+</mapper>

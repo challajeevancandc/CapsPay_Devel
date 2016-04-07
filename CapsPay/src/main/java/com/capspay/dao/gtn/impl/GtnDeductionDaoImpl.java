@@ -1,0 +1,127 @@
+package com.capspay.dao.gtn.impl;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
+import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.gtn.GtnDeductionDao;
+import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
+import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
+import com.capspay.dto.timecard.HtgDeductionDto;
+
+@Repository
+public class GtnDeductionDaoImpl implements GtnDeductionDao {
+
+	private static final Logger logger = LoggerFactory.getLogger(GtnDeductionDaoImpl.class);
+	
+	@PersistenceContext
+	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+
+	@Override
+	public Integer deleteBillingFeesForBillableDeduction(Long invoiceGroupId) {
+		logger.info("GtnDeductionDaoImpl -> deleteBillingFeesForBillableDeduction");
+		
+		return sessionTemplate.update("gtnDeductionSqlMap.deleteBillingFeesForBillableDeduction", invoiceGroupId);
+	}
+
+	@Override
+	public List<HtgDeductionDto> getGtnDeductionList(Long invoiceGroupId, String payDate) {
+		logger.info("GtnDeductionDaoImpl -> getGtnDeductionList");
+		
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		
+		return sessionTemplate.selectList("gtnDeductionSqlMap.getGtnDeductionList", params);
+	}
+
+	@Override
+	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long invoiceGroupId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod) {
+		logger.info("GtnDeductionDaoImpl -> getEmployeeTotalsForPeriod");
+		
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("contractUnionId", contractUnionId);
+		params.put("employeeTypeId", employeeTypeId);
+		params.put("unionLocalId", unionLocalId);
+		params.put("workPeriod", workPeriod);
+		
+		return sessionTemplate.selectList("gtnDeductionSqlMap.getEmployeeTotalsForPeriod", params);
+	}
+
+	@Override
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionForCurrentPeriod(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer workPeriod, String payDate) {
+		logger.info("GtnDeductionDaoImpl -> getSumOfDeductionForCurrentPeriod");
+		
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
+		params.put("contractUnionDeductionId", contractUnionDeductionId);
+		params.put("workPeriod", workPeriod);
+		params.put("payDate", payDate);
+		
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionForCurrentPeriod", params);
+	}
+
+	@Override
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionMTD(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, String payDate) {
+		logger.info("GtnDeductionDaoImpl -> getSumOFDeductionMTD");
+		
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
+		params.put("contractUnionDeductionId", contractUnionDeductionId);
+		params.put("payDate", payDate);
+		
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionMTD", params);
+	}
+
+	@Override
+	public HtgCurrentPeriodDeductionDto getSumOf401KDeductionYTD(
+			Long invoiceGroupId, Integer eorEmployeeId, Integer symmetryTaxId,
+			String payDate, Integer deductionTypeId) {
+		logger.info("GtnDeductionDaoImpl -> getSumOf401KDeductionYTD");
+
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("symmetryTaxId", symmetryTaxId);
+		params.put("payDate", payDate);
+		params.put("deductionTypeId", deductionTypeId);
+		
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOf401KDeductionYTD", params);
+	}
+
+	@Override
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionYTD(
+			Long invoiceGroupId, Integer eorEmployeeId,
+			Integer eorEmployeeDeductionId, String payDate,
+			Integer deductionTypeId) {
+logger.info("GtnDeductionDaoImpl -> getSumOfDeductionYTD");
+		
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
+		params.put("payDate", payDate);
+		params.put("deductionTypeId", deductionTypeId);
+		
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionYTD", params);
+	}
+}
