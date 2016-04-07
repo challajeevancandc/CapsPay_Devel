@@ -1,0 +1,25 @@
+package com.capspay.dao.gtn;
+
+import java.util.List;
+
+import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
+import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
+import com.capspay.dto.timecard.HtgDeductionDto;
+
+public interface GtnDeductionDao {
+	
+	public Integer deleteBillingFeesForBillableDeduction(Long invoiceGroupId);
+	
+	public List<HtgDeductionDto> getGtnDeductionList(Long invoiceGroupId, String payDate);
+
+	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriod(Long invoiceGroupId, Long timecardHeaderId, Integer eorEmployeeId, Integer contractUnionId, Integer employeeTypeId, Integer unionLocalId, Integer workPeriod);
+	
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionForCurrentPeriod(Long invoiceGroupId, Integer eorEmployeeId, 
+			Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer workPeriod, String payDate);
+	
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionMTD(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, String payDate); 
+	
+	public HtgCurrentPeriodDeductionDto getSumOf401KDeductionYTD(Long invoiceGroupId, Integer eorEmployeeId, Integer symmetryTaxId, String payDate, Integer deductionTypeId); 
+	
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionYTD(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId,  String payDate, Integer deductionTypeId);
+}
