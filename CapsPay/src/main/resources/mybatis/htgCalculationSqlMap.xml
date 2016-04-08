@@ -727,6 +727,7 @@
 		JOIN   CapsPay.hg_ot_rule_multiplier ot_mult ON ot_mult.ot_rule_multiplier_id = ot_mult_det.ot_rule_multiplier_id
 		JOIN   CapsPay.hg_ot_rule_detail ot_detail ON ot_detail.ot_rule_detail_id = ot_mult_det.ot_rule_detail_id
 		WHERE  ot_detail.Is_Deleted = 0
+		 	   AND ot_mult_det.rule_hours != 0
 		       AND ot_detail.ot_rule_detail_id = #{otRuleDetailId}
 	</select>
 	

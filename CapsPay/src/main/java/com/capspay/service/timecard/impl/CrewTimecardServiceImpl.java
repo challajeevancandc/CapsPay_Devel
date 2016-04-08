@@ -490,12 +490,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			
 			if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
 				// Load stored time card header
-				timecardHeader = getEntityById(TimecardHeader.class, timecardHeader.getTimecardHeaderId());
-				checkConcurrencyControl(crewTimecardDto.getUpdateCount(), timecardHeader.getUpdateCount());
+				timecardHeader = getEntityById(TimecardHeader.class, crewTimecardDto.getTimecardHeaderId());
+				//checkConcurrencyControl(crewTimecardDto.getUpdateCount(), timecardHeader.getUpdateCount());
 				crewTimecardDto.setUpdateCount(crewTimecardDto.getUpdateCount() + 1);
 			} 
 			
 			BeanUtils.copyProperties(timecardHeader, crewTimecardDto);
+			timecardHeader.setPayRate(crewTimecardDto.getNegotiationRate());
+			timecardHeader.setRateUnit(crewTimecardDto.getRateUnit());
 			
 			timecardHeader.setOccupationId(crewTimecardDto.getOccupationId());
 			
@@ -550,6 +552,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			timecardHeader.setIsNoPension(0);
 			
 			timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+			
+			if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
+				timecardDao.deleteTimecardGross(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser());
+			}
 			BeanUtils.copyProperties(crewTimecardDto, timecardHeader);
 			
 			if (timecardHeader.getTimecardHeaderId() != null && timecardHeader.getTimecardHeaderId() > 0) {
@@ -559,11 +565,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					if (StringUtils.isNotBlank(timecardDayDto.getWorkStatus())) {
 						TimecardDay timecardDay = new TimecardDay();
 						
-						if (timecardDay.getTimecardDayId() != null && timecardDay.getTimecardDayId() > 0) {
+						if (timecardDayDto.getTimecardDayId() != null && timecardDayDto.getTimecardDayId() > 0) {
 							// Load stored time card header
-							timecardDay = getEntityById(TimecardDay.class, timecardDay.getTimecardDayId());
+							timecardDay = getEntityById(TimecardDay.class, timecardDayDto.getTimecardDayId());
 							timecardDayDto.setUpdateCount(crewTimecardDto.getUpdateCount() + 1);
 						} 
+						
 						timecardDayDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 						BeanUtils.copyProperties(timecardDay, timecardDayDto);
 						
@@ -572,10 +579,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							timecardDay.setProjectLocationId(null);
 						}
 						
-						if (timecardDayDto.getContractUnionScheduleOccupationId() == 0) {
+						if (timecardDayDto.getContractUnionScheduleOccupationId() == 0 || timecardDayDto.getContractUnionScheduleOccupationId() == crewTimecardDto.getContractUnionScheduleOccupationId()) {
 							timecardDay.setContractUnionScheduleOccupationId(null);
 							timecardDay.setOccupationId(null);
-						} 
+						} else {
+							timecardDay.setContractUnionScheduleOccupationId(timecardDayDto.getContractUnionScheduleOccupationId());
+							timecardDay.setOccupationId(timecardDayDto.getOccupationId());
+						}
 						
 						timecardDay.setGrindIndex(timecardDayDto.getGridIndex());
 						timecardDay.setWorkStatus(timecardDayDto.getWorkStatusDescription());
@@ -604,6 +614,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							
 							tcg.setMultiplier(tcgDto.getMultiplier());
 							tcg.setHours(tcgDto.getHours());
+							
 							tcg.setIsFromCalculation(1);
 							tcg.setPayType(tcgDto.getPayType());
 							
@@ -652,7 +663,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							
 							tcg.setWorkStartDate(timecardDayDto.getGridDate());
 							tcg.setWorkEndDate(timecardDayDto.getGridDate());
-							tcg.setScale(BigDecimal.ONE);
+							tcg.setScale(new BigDecimal(tcg.getMultiplier()).divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP));
 							
 							// Negotiate rate.
 							if (timecardDayDto.getPayRate().compareTo(ZERO) > 0) {
@@ -661,13 +672,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 								tcg.setPayRate(crewTimecardDto.getNegotiationRate());
 							}
 							
-							if (timecardDayDto.getHourlyPayRate().compareTo(ZERO) > 0) {
+	/*						if (timecardDayDto.getHourlyPayRate().compareTo(ZERO) > 0) {
 								tcg.setCalcPayRate(timecardDayDto.getHourlyPayRate());	
 								tcg.setHourlyPayRate(timecardDayDto.getHourlyPayRate());	
 							} else {
 								tcg.setCalcPayRate(crewTimecardDto.getHourlyPayRate());
 								tcg.setHourlyPayRate(crewTimecardDto.getHourlyPayRate());	
-							}
+							}*/
 							
 							if (timecardDayDto.getHourlyScaleRate().compareTo(ZERO) > 0) {
 								tcg.setHourlyScaleRate(timecardDayDto.getHourlyScaleRate());
@@ -1470,7 +1481,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		// Read Batch Information
 		
 		//crewTimeCardHtgDetails = htgCalculationDao.getBatchInformation(tch.getBatchId());
-		assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
+		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
 		
 		
 		if (tch.getIsSucces() == 0) {
@@ -1571,7 +1582,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		
 	}
 	
-	private void assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) {
+	private CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", tch.getProjectId());
 		params.put("clientId", tch.getClientId());
@@ -1588,7 +1599,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			// No Contract Found
 			tch.setIsSucces(0);
 			tch.setErrorMessage("No contract found");
-			return;
+			return crewTimeCardHtgDetails;
 		} else if (contractIds.size() > 1) {
 			//	More than one contract found; check for hire location
 			tch.setIsRequiredHireLocation(1);
@@ -1596,7 +1607,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				// Throw error message as hire location is required.
 				tch.setIsSucces(0);
 				tch.setErrorMessage("More than contract found. Hire Location is required");
-				return;
+				return crewTimeCardHtgDetails;
 			}
 			params.put("hireLocationId", tch.getHireLocationId());
 			contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
@@ -1605,12 +1616,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				// No Contract Found with hire location
 				tch.setIsSucces(0);
 				tch.setErrorMessage("More than contract found with hire location");
-				return;
+				return crewTimeCardHtgDetails;
 			} else if (contractIds.size() > 1) {
 				// More than one contract found for same hire location
 				tch.setIsSucces(0);
 				tch.setErrorMessage("More than contract found with hire location. Please contact CAPS");
-				return;
+				return crewTimeCardHtgDetails;
 			}
 		} 
 		
@@ -1623,8 +1634,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		tch.setContractUnionScheduleOccupationId(crewTimeCardHtgDetails.getScheduleOccupationId());
 		tch.setContractUnionId(crewTimeCardHtgDetails.getUnionContractId());
 		
-		tch.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
+		
+		tch.setHourlyOTRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
+		tch.setDistantHourlyOtRate(crewTimeCardHtgDetails.getDistantScheduleScaleOtRate());
+		
 		tch.setHourlyScaleRate(crewTimeCardHtgDetails.getHourlyScaleRate());
+		tch.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
 		tch.setTimecardType(crewTimeCardHtgDetails.getTimecardType());
 		tch.setTimecardTypeId(crewTimeCardHtgDetails.getTimecardTypeId());
 		
@@ -1653,7 +1668,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					if (dayScheduleRate == null) {
 						tch.setIsSucces(0);
 						tch.setErrorMessage("occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName());
-						return;
+						return crewTimeCardHtgDetails;
 					}
 					
 					if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {
@@ -1664,8 +1679,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 						tcd.setHourlyScaleRate(dayScheduleRate.getHourlyScaleRate());
 						tcd.setScaleOtRate(dayScheduleRate.getHourlyScaleOtRate());
 						tcd.setScaleRate(dayScheduleRate.getScaleRate());
+						
 					}
-					
 					tcd.setDistantProdFee(dayScheduleRate.getDistantProdFee());
 					tcd.setProdFee(tcd.getProdFee());
 					tcd.setContractUnionScheduleOccupationId(dayScheduleRate.getScheduleOccupationId());
@@ -1681,9 +1696,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					}
 				}
 				
+				tcd.setHourlyOtRate(tcd.getScaleOtRate());
+				
 			}
 		}
 		
+		return crewTimeCardHtgDetails;
 	}
 	
 	private void resetDayNum(List<CrewTimecardDayDto> timecardDayList) throws ParseException {

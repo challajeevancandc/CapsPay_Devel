@@ -47,6 +47,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.service.htg.HtgService;
+import com.sun.xml.internal.ws.api.streaming.XMLStreamReaderFactory.Zephyr;
 
 @Transactional (readOnly = true)
 @Service
@@ -80,7 +81,7 @@ public class HtgServiceImpl implements HtgService
 			// Use guarantee hours or minimum call hours
 			
 			BigDecimal guaranteeHours = timecardDay.getGuaranteeHours() != null 
-					&& timecardDay.getGuaranteeHours().compareTo(ZERO) > 0 ? timecardDay.getGuaranteeHours() : htgDetails.getGuaranteeHours();
+					&& timecardDay.getGuaranteeHours().compareTo(ZERO) > 0 ? timecardDay.getGuaranteeHours() : tch.getGuaranteeHours();
 			
 			// Check guarantee hours against minimum call setup
 			if (htgDetails.getIsOnCallPayMp() == 0
@@ -94,8 +95,8 @@ public class HtgServiceImpl implements HtgService
 					}
 				} else {
 					// If there is no day level min call hours, compare against header level
-					if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
-						guaranteeHours = timecardDay.getMinimumCallHours();
+					if (guaranteeHours.compareTo(htgDetails.getMinimumCallHours()) < 0) {
+						guaranteeHours = htgDetails.getMinimumCallHours();
 					}
 				}
 			}
@@ -154,42 +155,69 @@ public class HtgServiceImpl implements HtgService
 			}
 			
 			// Calculate punch time, type of punch and total worked hours & apply Rest Violation rule
-			actualPunchList = calculatePunchTime(timecardDay, htgDetails, otRule, mpRule, codRule);
-			
-			BigDecimal extraMealHours = ZERO;
-			// Check for meal length. Drop extra meals if possible.
-			for (int i = 0; i < actualPunchList.size(); i++) {
-				HtgDayPunchData htgDayPunchData = actualPunchList.get(i);
-				if (PUNCH_TYPE_MEAL.equalsIgnoreCase(htgDayPunchData.getPunchType())) {
-					if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMinimum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) < 0) {
-						// If meal taken is less than allowed minimum length of meal. then ignore this meal
-						htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
-						
-					} else if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) > 0) {
-						// If meal taken is greater than allowed minimum length of meal. then correct the meal hours, rest will become the work hours
-						extraMealHours = htgDayPunchData.getPunchTime().subtract(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP));
-						
-						htgDayPunchData.setPunchTime(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP));
-						htgDayPunchData.setEndTime(htgDayPunchData.getEndTime().subtract(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)));
-						
-						HtgDayPunchData longMeal = new HtgDayPunchData();
-						
-						longMeal.setStartTime(htgDayPunchData.getEndTime());
-						longMeal.setEndTime(longMeal.getStartTime().add(extraMealHours));
-						longMeal.setPunchTime(extraMealHours);
-						longMeal.setIsActualWork(0);
-						longMeal.setIsLongMeal(1);
-						longMeal.setPunchType(PUNCH_TYPE_WORK);
-						actualPunchList.add(i++, longMeal);
-						
-						htgDetails.setWorkedHours(htgDetails.getWorkedHours().add(extraMealHours));
-						htgDetails.setTotalHours(htgDetails.getTotalHours().add(extraMealHours));
-						htgDetails.setTotalMealHours(htgDetails.getTotalMealHours().subtract(extraMealHours));
+			if (timecardDay.getTimeIn().compareTo(ZERO) == 0 && timecardDay.getTimeOut().compareTo(ZERO) == 0) {
+				HtgDayPunchData punchData = new HtgDayPunchData();
+				punchData.setIsActualWork(1);	
+				punchData.setIsGuaranteedWork(1);
+				punchData.setStartTime(timecardDay.getTimeIn());
+				punchData.setEndTime(timecardDay.getTimeOut());
+				punchData.setPunchType(PUNCH_TYPE_WORK);
+				BigDecimal guaranteeHours = timecardDay.getGuaranteeHours() != null 
+						&& timecardDay.getGuaranteeHours().compareTo(ZERO) > 0 ? timecardDay.getGuaranteeHours() : tch.getGuaranteeHours();
+
+				if (timecardDay.getMinimumCallHours().compareTo(ZERO) > 0) {
+					if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
+						guaranteeHours = timecardDay.getMinimumCallHours();
+					}
+				} else {
+					// If there is no day level min call hours, compare against header level
+					if (guaranteeHours.compareTo(htgDetails.getMinimumCallHours()) < 0) {
+						guaranteeHours = htgDetails.getMinimumCallHours();
 					}
 				}
+				punchData.setPunchTime(guaranteeHours);	
+				
+				actualPunchList.add(punchData);
+			} else {
+				actualPunchList = calculatePunchTime(timecardDay, htgDetails, otRule, mpRule, codRule);
 			}
 			
 			
+			BigDecimal extraMealHours = ZERO;
+			// Check for meal length. Drop extra meals if possible.
+			
+			if (!"None".equals(mpRule.getRuleName())) {
+				for (int i = 0; i < actualPunchList.size(); i++) {
+					HtgDayPunchData htgDayPunchData = actualPunchList.get(i);
+					if (PUNCH_TYPE_MEAL.equalsIgnoreCase(htgDayPunchData.getPunchType())) {
+						if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMinimum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) < 0) {
+							// If meal taken is less than allowed minimum length of meal. then ignore this meal
+							htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
+							
+						} else if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) > 0) {
+							// If meal taken is greater than allowed minimum length of meal. then correct the meal hours, rest will become the work hours
+							extraMealHours = htgDayPunchData.getPunchTime().subtract(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP));
+							
+							htgDayPunchData.setPunchTime(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP));
+							htgDayPunchData.setEndTime(htgDayPunchData.getEndTime().subtract(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)));
+							
+							HtgDayPunchData longMeal = new HtgDayPunchData();
+							
+							longMeal.setStartTime(htgDayPunchData.getEndTime());
+							longMeal.setEndTime(longMeal.getStartTime().add(extraMealHours));
+							longMeal.setPunchTime(extraMealHours);
+							longMeal.setIsActualWork(0);
+							longMeal.setIsLongMeal(1);
+							longMeal.setPunchType(PUNCH_TYPE_WORK);
+							actualPunchList.add(i++, longMeal);
+							
+							htgDetails.setWorkedHours(htgDetails.getWorkedHours().add(extraMealHours));
+							htgDetails.setTotalHours(htgDetails.getTotalHours().add(extraMealHours));
+							htgDetails.setTotalMealHours(htgDetails.getTotalMealHours().subtract(extraMealHours));
+						}
+					}
+				}
+			}
 		} 
 		
 		// Calculate hourly pay rate if rate unit is Day/Week
@@ -253,7 +281,7 @@ public class HtgServiceImpl implements HtgService
 		int maximumMealPenalties = 0;
 		
 		// Calculate Meal penalties only if they satisfy set up @ schedule
-		if (mpRule != null && (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayMp() == 1)
+		if (mpRule != null && !"None".equals(mpRule.getRuleName()) && (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayMp() == 1)
 				&& htgDetails.getIsBatchWaiveMp() == 0 && TC_STATUS_WORK.equalsIgnoreCase(timecardDay.getWorkStatus()) 
 				&& !("VACATION".equalsIgnoreCase(timecardDay.getWorkStatusDescription())  || "SICK PAY".equalsIgnoreCase(timecardDay.getWorkStatusDescription()))) {
 			applyMealPenaltyRule(mpRule, modifiedPunchList, timecardDay, htgDetails);
@@ -265,10 +293,10 @@ public class HtgServiceImpl implements HtgService
 			applyNightPremiumRule(npRule, htgDetails, timecardDay, modifiedPunchList);
 		}
 		
-		writeToTcg(timecardDay, modifiedPunchList);
+		writeToTcg(htgDetails, timecardDay, modifiedPunchList);
 	}
 	
-	private void writeToTcg(CrewTimecardDayDto timecardDay, List<HtgDayPunchData> modifiedPunchList) {
+	private void writeToTcg(CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto timecardDay, List<HtgDayPunchData> modifiedPunchList) {
 		List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
 		BigDecimal prevMultiplier = ZERO;
 		TimecardGrossDto tcg = null;
@@ -277,15 +305,33 @@ public class HtgServiceImpl implements HtgService
 				if (prevMultiplier.compareTo(punchData.getMultiplier()) != 0) {
 					prevMultiplier = punchData.getMultiplier();
 					tcg = new TimecardGrossDto();
-					tcg.setMultiplier(punchData.getMultiplier().intValue());
-					tcg.setGross(tcg.getGross().add(punchData.getMultiplier().multiply(punchData.getPunchTime())));
+					
+					if (htgDetails.getIsScaleOtIndicator() == 1 && punchData.getMultiplier().intValue() > 100) {
+						tcg.setMultiplier(100);
+						tcg.setGross(tcg.getGross().add(punchData.getPunchTime().multiply(timecardDay.getHourlyOtRate())));
+						tcg.setCalcPayRate(timecardDay.getHourlyOtRate());
+					} else {
+						tcg.setMultiplier(punchData.getMultiplier().intValue());
+						tcg.setGross(tcg.getGross().add(punchData.getMultiplier().divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP).multiply(punchData.getPunchTime()).multiply(timecardDay.getHourlyPayRate())));
+						tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
+					}
+					
 					tcg.setHours(tcg.getHours().add(punchData.getPunchTime()));
 					tcg.setPayType("REG");
 					tcg.setMp1Units(0);
 					tcg.setMp2Units(0);
 					timecardGrossList.add(tcg);
 				} else {
-					tcg.setGross(tcg.getGross().add(punchData.getMultiplier().multiply(punchData.getPunchTime())));
+					if (htgDetails.getIsScaleOtIndicator() == 1 && punchData.getMultiplier().intValue() > 100) {
+						tcg.setMultiplier(100);
+						tcg.setGross(tcg.getGross().add(punchData.getPunchTime().multiply(timecardDay.getHourlyOtRate())));
+						tcg.setCalcPayRate(timecardDay.getHourlyOtRate());
+					} else {
+						tcg.setMultiplier(punchData.getMultiplier().intValue());
+						tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
+						tcg.setGross(tcg.getGross().add(punchData.getMultiplier().divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP).multiply(punchData.getPunchTime()).multiply(timecardDay.getHourlyPayRate())));
+					}
+					
 					tcg.setHours(tcg.getHours().add(punchData.getPunchTime()));
 				}
 				prevMultiplier = punchData.getMultiplier();
@@ -466,7 +512,7 @@ public class HtgServiceImpl implements HtgService
 			
 		}
 		
-		punchData.setPunchType("WORK");
+		punchData.setPunchType(PUNCH_TYPE_WORK);
 		
 		if (payCode.startsWith("FLAT") 
 				|| payCode.startsWith("WG/3") 
@@ -556,6 +602,7 @@ public class HtgServiceImpl implements HtgService
 				}
 			} else if (payCode.equals("FLATD")) {
 				// Don't use Grid, but first rate of day, e.g. 1X Days 1 - 5, 1.5X Day 6 and 2X Day 7
+				// TODO: 
 			}
 		}
 		
