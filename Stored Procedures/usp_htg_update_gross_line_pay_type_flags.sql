@@ -5,7 +5,85 @@ Go
 CREATE PROCEDURE Capspay.[usp_htg_update_gross_line_pay_type_flags] @P_Timecard_Header_Id BIGINT
 AS
   BEGIN
-      BEGIN Try
+      BEGIN TRY
+      
+	 --Update pay_type in tc gross table using gross mapping;
+
+          UPDATE Capspay.Tc_Timecard_Gross
+          SET    Tc_timecard_gross.pay_type = Pay.sugm_pay_type
+          FROM   (SELECT          Tcg.timecard_gross_id,
+                                  isnull(Sugm.pay_type_code, '') AS Sugm_pay_type
+                  FROM            Capspay.Tc_Timecard_Header tch
+                  INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
+                                                         AND 0 = Pb.is_deleted
+                  INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
+                                                             AND 0 = Proj.is_deleted
+                  INNER JOIN      Capspay.Cl_Client cl ON Proj.client_id = Cl.client_id
+                                                          AND 0 = Cl.is_deleted
+                  INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tch.timecard_header_id = Tcd.timecard_header_id
+                                                                 AND 0 = Tcd.is_deleted
+                  INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tcd.timecard_day_id = Tcg.timecard_day_id
+                                                                   AND Tcg.is_deleted = 0
+                  INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
+                                                                          AND 0 = Proj_emp.is_deleted
+                  INNER JOIN      Capspay.Hg_Schedule sched ON Proj_emp.schedule_id = Sched.schedule_id
+                                                               AND 0 = Sched.is_deleted
+                  LEFT JOIN       Capspay.Em_Occupation occ ON Tcd.occupation_id = Occ.occupation_id
+                                                               AND 0 = Occ.is_deleted
+                  LEFT JOIN       Capspay.Hg_Schedule_Occupation sched_occ ON Occ.schedule_occupation_id = Sched_occ.schedule_occupation_id
+                                                                              AND 0 = Sched_occ.is_deleted
+                  INNER JOIN      Capspay.Hg_Union_Contract un_cont ON Un_cont.union_contract_id = Sched.union_contract_id
+                                                                       AND 0 = Un_cont.is_deleted
+                  INNER JOIN      Capspay.Hg_Contract cont ON Cont.contract_id = Un_cont.contract_id
+                                                              AND 0 = Cont.is_deleted
+                  LEFT OUTER JOIN Capspay.Su_Paytype_Mapping sugm ON Sugm.gross_mapping_id = (SELECT Gm.gross_mapping_id
+                                                                                              FROM   Capspay.Su_Paytype_Mapping gm
+                                                                                              WHERE  Gm.g_mult = Tcg.g_mult
+                                                                                                     AND Gm.is_deleted = 0
+                                                                                                     AND (Gm.htg_pay_code = '*'
+                                                                                                           OR Gm.htg_pay_code = Tcg.pay_type_code)
+                                                                                                     AND (Gm.day_number IS NULL
+                                                                                                           OR (Gm.day_number = '5'
+                                                                                                               AND Tcd.g_work_day_num < 6)
+                                                                                                           OR (Gm.day_number = '6'
+                                                                                                               AND Tcd.g_work_day_num = 6)
+                                                                                                           OR (Gm.day_number = '7'
+                                                                                                               AND Tcd.g_work_day_num = 7))
+                                                                                                     AND (Gm.work_status_desc IS NULL
+                                                                                                           OR Gm.work_status_desc = Tcd.work_status)
+                                                                                                     AND (Gm.contract_id IS NULL
+                                                                                                           OR Gm.contract_id = Cont.contract_id)
+                                                                                                     AND (Gm.union_contract_id IS NULL
+                                                                                                           OR Gm.union_contract_id = Un_cont.union_contract_id)
+                                                                                                     AND (Gm.schedule_id IS NULL
+                                                                                                           OR Gm.schedule_id = Sched.schedule_id)
+                                                                                                     AND (Gm.schedule_occupation_id IS NULL
+                                                                                                           OR Gm.schedule_occupation_id = Sched_occ.schedule_occupation_id)
+                                                                                                     AND (Gm.incl_gold_hrs_in_weekly_gty IS NULL
+                                                                                                           OR Gm.incl_gold_hrs_in_weekly_gty <= ' '
+                                                                                                           OR (Gm.incl_gold_hrs_in_weekly_gty = 'Y'
+                                                                                                               AND Cl.incl_gold_hrs_in_weekly_gty = 1)
+                                                                                                           OR (Gm.incl_gold_hrs_in_weekly_gty = 'N'
+                                                                                                               AND Cl.incl_gold_hrs_in_weekly_gty = 0))
+                                                                                              ORDER  BY
+                                                                                               CASE
+                                                                                                 WHEN Gm.htg_pay_code != '*' THEN
+                                                                                                   not_null_count + 2000000
+                                                                                                 ELSE
+                                                                                                   not_null_count
+                                                                                               END DESC,
+                                                                                               sort_order DESC
+                                                                                             Offset 0 ROWS FETCH Next 1 Rows Only
+                                                                                             )
+                  WHERE           Tch.timecard_header_id = @P_Timecard_Header_Id
+                                  AND Tch.is_deleted = 0) Pay
+          WHERE  Tc_Timecard_Gross.timecard_gross_id = Pay.timecard_gross_id
+                 AND (Tc_Timecard_Gross.pay_type <= ' ' OR Tc_Timecard_Gross.pay_type IS NULL)
+                 AND Tc_Timecard_Gross.timecard_header_id = @P_Timecard_Header_Id
+                 AND Tc_Timecard_Gross.is_deleted = 0
+
+	   --Update tc_gross pay_type flags;
+
           UPDATE Capspay.Tc_Timecard_Gross
           SET    is_other_pay = pt.is_other_pay,
                  is_vacationable = pt.is_vacation,
@@ -28,6 +106,8 @@ AS
                  INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type = pt.pay_type
                                                       AND pt.is_deleted = 0
           WHERE  tcg.timecard_header_id = @P_Timecard_Header_Id
+
+	   --Update tc_expense pay_type flags;
 
           UPDATE Capspay.Tc_Expense
           SET    is_vacation = pt.is_vacation,
@@ -52,6 +132,8 @@ AS
                  INNER JOIN Capspay.Pr_Pay_Type pt ON expense_def.am_pay_code = pt.pay_type
                                                       AND pt.is_deleted = 0
           WHERE  tce.timecard_header_id = @P_Timecard_Header_Id
+
+	   --Update tc_otherpay pay_type flags;
 
           UPDATE Capspay.Tc_Other_Pay
           SET    is_vacation = pt.is_vacation,
@@ -81,4 +163,4 @@ AS
       BEGIN Catch
           THROW;
       END Catch
-  END
+  END 
