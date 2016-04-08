@@ -166,6 +166,16 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		return sessionTemplate.update("hourTimecardSqlMap.updateTimecardDay", params);
 	}
 	
+	@Override
+	public void deleteTimecardGross(Long timecardHeaderId, Integer userId) {
+		logger.info("HourTimecardDaoImpl -> deleteTimecardGross");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("userId", userId);
+		sessionTemplate.update("hourTimecardSqlMap.deleteTimecardGross", params);
+	}
+
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -174,4 +184,5 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	
 }

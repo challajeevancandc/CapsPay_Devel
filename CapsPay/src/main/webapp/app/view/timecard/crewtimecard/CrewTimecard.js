@@ -135,7 +135,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														labelSeparator : ""
 													},
 													items : [
-													         //hidden field for employee
 													         {
 													        	 xtype : 'hiddenfield',
 													        	 reference : 'projectEmployeeField',
@@ -152,6 +151,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													          {
 													        	 xtype : 'hiddenfield',
 													        	 name : 'timecardTypeId'
+													         },
+													         {
+													        	 xtype : 'hiddenfield',
+													        	 name : 'timecardHeaderId'
 													         },
 													          {
 													        	 xtype : 'hiddenfield',

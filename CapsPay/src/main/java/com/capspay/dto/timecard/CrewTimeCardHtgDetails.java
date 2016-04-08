@@ -46,7 +46,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
     private BigDecimal hourlyOtCap;
     private BigDecimal hourlyOtRate;
     
-    private BigDecimal isAllowBelowScaleRate;
+    private int isAllowBelowScaleRate;
 
     // Schedule occupation
     private int scheduleOccupationId;
@@ -942,5 +942,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setDistantScaleRate(BigDecimal distantScaleRate) {
 		this.distantScaleRate = distantScaleRate;
+	}
+
+	public int getIsAllowBelowScaleRate() {
+		return isAllowBelowScaleRate;
+	}
+
+	public void setIsAllowBelowScaleRate(int isAllowBelowScaleRate) {
+		this.isAllowBelowScaleRate = isAllowBelowScaleRate;
 	}
 }

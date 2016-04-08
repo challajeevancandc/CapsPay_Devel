@@ -594,7 +594,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						if (timecardDay.getIsHoliday() == 1 || timecardDay.getGridConsecutiveDay() == 6  || timecardDay.getGridConsecutiveDay() == 7) {
 							timecardDay.setHourlyPayRate(timecardDay.getHourlyOtRate());
 						}
-					} else if (originalTch.getIsPayPremiumOt() == 0) {
+					} else if (htgDetails.getIsScaleOtIndicator() == 0) {
 						timecardDay.setHourlyOtRate(tch.getHourlyPayRate());
 					}
 				} else {
@@ -1016,6 +1016,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 			}
 			mpRule.setMealDetailList(mealDetailList);
+		} else {
+			mpRule = new HtgMpRule();
+			mpRule.setRuleName("None");
 		}
 		return mpRule;
 	}

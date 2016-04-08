@@ -12,21 +12,21 @@ public class HtgMpRule implements Serializable {
 	private String ruleName;
 	private int mpRuleDetailId;
 
-	private BigDecimal mealLengthMinimum;
+	private BigDecimal mealLengthMinimum = BigDecimal.ZERO;
 
-	private BigDecimal mealLengthMaximum;
+	private BigDecimal mealLengthMaximum = BigDecimal.ZERO;
 
 	private String only1MealWithinCode;
 
-	private BigDecimal only1MealWithinAmount;
+	private BigDecimal only1MealWithinAmount = BigDecimal.ZERO;
 
 	private int maximumMealsWithPenalty;
 
 	private String lastMealMinimumHoursCode;
 
-	private BigDecimal lastMealMinimumHoursAmount;
+	private BigDecimal lastMealMinimumHoursAmount = BigDecimal.ZERO;
 
-	private BigDecimal lastMealTotalWorkMinimum;
+	private BigDecimal lastMealTotalWorkMinimum = BigDecimal.ZERO;
 
 	private int gracePeriod;
 
@@ -46,7 +46,7 @@ public class HtgMpRule implements Serializable {
 
 	private int lastMealWalkingAllowed;
 
-	private BigDecimal lastMealWalkingGracePeriod;
+	private BigDecimal lastMealWalkingGracePeriod = BigDecimal.ZERO;
 
 	private String payLastMealTimeCode;
 
@@ -56,19 +56,19 @@ public class HtgMpRule implements Serializable {
 
 	private int isSubtractMealInGoldTime;
 
-	private BigDecimal mpBuyoutAmount;
+	private BigDecimal mpBuyoutAmount = BigDecimal.ZERO;
 
-	private BigDecimal penaltyTimeMinimum;
+	private BigDecimal penaltyTimeMinimum = BigDecimal.ZERO;
 
-	private BigDecimal penaltyTimeMaximum;
+	private BigDecimal penaltyTimeMaximum = BigDecimal.ZERO;
 
 	private int penaltyIncrementMinutes;
 
-	private BigDecimal penaltyMeal1Rate;
+	private BigDecimal penaltyMeal1Rate = BigDecimal.ZERO;
 
 	private String penaltyMeal1Code;
 
-	private BigDecimal ndbCutoffInterval;
+	private BigDecimal ndbCutoffInterval = BigDecimal.ZERO;
 
 	private int isPortalToPortal;
 

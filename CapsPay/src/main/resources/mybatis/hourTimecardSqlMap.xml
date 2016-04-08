@@ -563,5 +563,13 @@
 			        AND tcd.is_deleted = 0
 			        AND tcd.timecard_header_id = #{timecardHeaderId};     
      </update>
+     
+     <update id="deleteTimecardGross" parameterType="java.util.Map">
+     	UPDATE Capspay.Tc_Timecard_Gross
+		SET    is_deleted = 1,
+		       updated_by = #{userId},
+		       updated_on = GETDATE()
+		WHERE  timecard_header_id = #{timecardHeaderId};
+     </update>
     
     </mapper>
