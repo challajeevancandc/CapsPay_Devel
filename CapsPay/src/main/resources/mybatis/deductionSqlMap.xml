@@ -8,37 +8,25 @@
  </select>
   <select id="getTimecardDeductionTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.DeductionTypeComboDto">
          
-		SELECT  t1.Deduction_Type_Id AS deductionTypeId ,
-		       <!--  t1.Deduction_Class_Id AS deductionClassId , -->
-		        t1.Deduction_Type AS deductionType ,
-		        t1.Description AS description ,
-		        t1.Short_Description AS shortDescription ,
-		       <!--  t1.Calc_By AS calcBy ,
-		        t1.Calc_On AS calcOn ,
-		        t1.Calc_Rate AS calcRate ,
-		        t1.Cap_Lifetime_Amt AS capLifetimeAmt ,
-		        t1.Cap_Ytd_Amt AS capYtdAmt ,
-		        t1.Cap_Work_Period_Amt AS capWorkPeriodAmt ,
-		        t1.Cap_Month_Amt AS capMonthAmt ,
-		        t1.Cap_Check_Amt AS capCheckAmt ,
-		        t1.Is_Union_Deduction AS isUnionDeduction , -->
-		        t1.Is_Billable_Deduction AS isBillableDeduction 
-		       <!--  ,t1.Is_Deleted AS deleted ,
-		        t1.Update_Count AS updateCount ,
-		        t1.Updated_On AS updateDatetime ,
-		        t1.Updated_By AS updateUser ,
-		        t3.User_Id AS updateUserid -->
-		FROM    CapsPay.Pr_Deduction_Type t1
-		        LEFT JOIN CapsPay.Sys_Security_User t3 ON t3.Security_User_Id = t1.Updated_By
-		WHERE   t1.Is_Deleted = 0
-		        AND t1.Is_Allow_For_Tc = 1
-		        <!-- <isNotNull prepend="AND" property="lookup" >
-					t1.deduction_type LIKE CONCAT(#{deductionTypeSearch},'%')
-				</isNotNull>
-				<isNotNull prepend="AND" property="isBillableDeduction" >
-					t1.is_billable_deduction = #{isBillableDeduction}
-				</isNotNull> -->
-		ORDER BY t1.Deduction_Type ASC;
+		SELECT  ded_type.deduction_type_id AS deductionTypeId,
+		        ded_type.deduction_type AS deductionType,
+		        ded_type.description AS description,
+		        ded_type.short_description AS shortDescription,
+		        ded_type.calc_by AS calculateBy,
+		        ded_type.calc_on AS calculateOn,
+		        ded_type.calc_rate AS calculateRate,
+		        ded_type.cap_lifetime_amt AS capLifeTimeAmount,
+		        ded_type.cap_ytd_amt AS capYtdAmount,
+		        ded_type.cap_work_period_amt AS capWorkPeriodAmount,
+		        ded_type.cap_month_amt AS capMonthAmount,
+		        ded_type.cap_check_amt AS capCheckAmount,
+		        ded_type.is_union_deduction AS isUnionDeduction,
+		        ded_type.is_billable_deduction AS isBillableDeduction
+		FROM    CapsPay.pr_deduction_type ded_type
+		        LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = ded_type.updated_by
+		WHERE   ded_type.is_deleted = 0
+		        AND ded_type.is_allow_for_tc = 1
+		ORDER BY ded_type.deduction_type ASC; 
     	
     </select>
     <select id="getPrDeductionTypeRows" parameterType="java.util.Map"  resultType = "com.capspay.dto.combo.DeductionTypeComboDto">
