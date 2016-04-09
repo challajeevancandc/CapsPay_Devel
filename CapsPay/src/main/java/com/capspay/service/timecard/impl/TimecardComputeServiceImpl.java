@@ -199,23 +199,43 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 		// Iterate all day data
 		// Determine day numbering
+		int numIdleDays = 0;
 		for (int i = 0; i < 7; i++) {
 			
 			tcd = timecardDayList.get(i);
 			tcd.setGridIndex(i);
 			c.setTime(DateUtil.parseDate(tcd.getGridDate()));
 			
-			if (dayNumber >= 7 || (producerStartOfWeekDayNumber != null && producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK))) {
+			if (dayNumber > 7 || (producerStartOfWeekDayNumber != null && producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK))) {
 				dayNumber = 1;
 				consecutiveDayNumber = 1;
 			}
 
-			HtgCdRule cdRule = getCdRule(tch, htgDetails, tcd, i, consecutiveDayNumber, dayNumber, firstDataEntryDay);
+			HtgCdRule cdRule = getCdRule(tch, htgDetails, tcd, i, consecutiveDayNumber + 1, dayNumber + 1, firstDataEntryDay);
 			htgDetails.getCdRules().put(tcd.getGridDate(), cdRule);
 			
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) &&  "Work".equalsIgnoreCase(tcd.getWorkStatus())) {
-				tcd.setGridDayNumber(dayNumber++);
-				tcd.setGridConsecutiveDay(consecutiveDayNumber++);
+				
+				if (firstDataEntryDay != i) {
+					if (cdRule.getIsCountsToConsec() == 1) {
+						consecutiveDayNumber++;
+					}
+					
+					if (cdRule.getIsCountsToWorkWeek() == 1) {
+						dayNumber++;
+					}
+					
+					if (dayNumber > 7) {
+						dayNumber = 1;
+						consecutiveDayNumber = 1;
+					}
+
+				}
+				
+				tcd.setGridDayNumber(dayNumber);
+				tcd.setGridConsecutiveDay(consecutiveDayNumber);
+				htgDetails.setIsPreviousDayIdle(0);
+				numIdleDays = 0;
 			} else {
 				// If there is no work status, check for CD rule whether to count towards work, consecutive or idle days
 				// getConsecutiveDayRuleDetails(tch, htgDetails, firstDataEntryDay, consecutiveDayNumber, dayNumber, i);
@@ -239,10 +259,28 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					dayNumber = 1;
 				}
 				
+				if (StringUtils.isBlank(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) {
+					numIdleDays++;
+					htgDetails.setIsPreviousDayIdle(1);
+				}
+				
+				if (numIdleDays >= 2 && cdRule.getIsAnyIdleDayBreakWeek() == 1) {
+					numIdleDays = 1;
+					consecutiveDayNumber = 1;
+					dayNumber = 1;
+				}
+				
+				if (dayNumber > 7) {
+					dayNumber = 1;
+					consecutiveDayNumber = 1;
+				}
+
+				
 				tcd.setGridConsecutiveDay(consecutiveDayNumber);
 				tcd.setGridDayNumber(dayNumber);
 			}
 			
+			//tcd.setGridDayOfWeek(tcd.getGridConsecutiveDay());
 			if ("WORK".equalsIgnoreCase(tcd.getWorkStatus()) || "HOA".equalsIgnoreCase(tcd.getWorkStatus())) {
 				htgDetails.setNumberOfDaysWorked(htgDetails.getNumberOfDaysWorked() + 1);
 			}

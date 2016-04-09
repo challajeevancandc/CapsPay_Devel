@@ -12,11 +12,11 @@ public class CrewTimecardDayDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	private Long timecardDayId;
-	
+
 	private Long timecardHeaderId;
-	
+
 	private int contractId;
-	
+
 	private int gridIndex;
 	private int locationId;
 	private String locationCode; // not in use
@@ -28,14 +28,13 @@ public class CrewTimecardDayDto implements Serializable {
 	private String jobTitle;
 	private String gridDate;
 	private String startOfWeek;
-	private int gridDayOfWeek;
 	private int gridConsecutiveDay;
 	private int gridDayNumber;
 	private String workStatus;
 	private String workStatusDescription;
 	private String workZone;
 	private String workZoneDescription; // not in use
-	
+
 	private BigDecimal payRate = BigDecimal.ZERO;
 	private BigDecimal scaleOtRate = BigDecimal.ZERO;
 	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
@@ -57,7 +56,7 @@ public class CrewTimecardDayDto implements Serializable {
 	// private int isStuntAdjustment;
 	private int isHoliday;
 	private int isTravel;
-	
+
 	private Integer isWaiveMp1;
 	private Integer isWaiveMp2;
 	/*
@@ -91,8 +90,8 @@ public class CrewTimecardDayDto implements Serializable {
 	private BigDecimal sagWardrobe = BigDecimal.ZERO; // not in use
 	private BigDecimal sagStuntAdjustment = BigDecimal.ZERO;
 	private BigDecimal sagSmokePay = BigDecimal.ZERO; // not in use
-	private BigDecimal sagWetPay = BigDecimal.ZERO; //not in use
-	private BigDecimal sagNudePay = BigDecimal.ZERO; //not in use
+	private BigDecimal sagWetPay = BigDecimal.ZERO; // not in use
+	private BigDecimal sagNudePay = BigDecimal.ZERO; // not in use
 	private BigDecimal rvHours = BigDecimal.ZERO;
 	private BigDecimal rvHoursOverride = BigDecimal.ZERO;
 	private int isWet;
@@ -101,19 +100,19 @@ public class CrewTimecardDayDto implements Serializable {
 	private int isSnow;
 	private int isWig;
 	private int isMakeup;
-	private int isAdditionalSpot; //not in use
-	private int isPhotoDouble; //not in use
-	private int isIntegration; //not in use
+	private int isAdditionalSpot; // not in use
+	private int isPhotoDouble; // not in use
+	private int isIntegration; // not in use
 	private int isForeignUse; // not in use
 	private BigDecimal bump = BigDecimal.ZERO;
 	private BigDecimal prodFee = BigDecimal.ZERO; // not in ui
 	private BigDecimal prodFeeCap = BigDecimal.ZERO; // not in ui
 	private BigDecimal distantProdFee = BigDecimal.ZERO; /// not in ui
 	private BigDecimal distantProdFeeCap = BigDecimal.ZERO;/// not in ui
-	private String prodFeeUnits;  /// not in ui
+	private String prodFeeUnits; /// not in ui
 	private BigDecimal allowance = BigDecimal.ZERO;
 	private BigDecimal otherAdjustment = BigDecimal.ZERO;
-	private int stuntAdjustment; //not  in use
+	private int stuntAdjustment; // not in use
 	private int isDayEndedInGold; // not in ui
 	private BigDecimal pensionHours = BigDecimal.ZERO; // not in ui
 	private BigDecimal actualUnPaidTravelHours = BigDecimal.ZERO; // not in ui
@@ -145,7 +144,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private BigDecimal workedAllHours = BigDecimal.ZERO; // not in ui
 	private BigDecimal paid1xHours = BigDecimal.ZERO;// not in ui
 	private BigDecimal paidAllHours = BigDecimal.ZERO;// not in ui
-	private int isHourcardDay; // not in ui 
+	private int isHourcardDay; // not in ui
 	private int deleted;
 	private int updateCount;
 	private Date updatedOn;
@@ -168,14 +167,14 @@ public class CrewTimecardDayDto implements Serializable {
 	private String tk8Value;
 	private String tk9Value;
 	private String tk10Value;
-	private String workStartDate; //  not in ui
+	private String workStartDate; // not in ui
 	private String workEndDate; // not in ui
 	private String unionId;
 	private String rateUnits; // not in ui
 	private BigDecimal scaleRate = BigDecimal.ZERO;
 	private int unionLocalId;
 	private int isCalcError; // not in ui
-	private String geoCode;
+	private String geocode;
 
 	// Only for HTG Calculation
 
@@ -184,7 +183,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private int meal2Units = 0;
 	private BigDecimal npAmount = BigDecimal.ZERO;
 	private BigDecimal np1xAmount = BigDecimal.ZERO;
-	
+
 	private int isContractUnionHoliday;
 	private String holidayName; // not in ui
 	private String otRuleName;
@@ -192,16 +191,15 @@ public class CrewTimecardDayDto implements Serializable {
 	private String mpRuleName;
 	private String codRuleName;
 	private String cdRuleName;
-	
+
 	private BigDecimal minimumCallHours = BigDecimal.ZERO;
-	
-	
+
 	private HtgCdRule cdRule;
-	
+
 	private String workState;
-	
+
 	private int isPayProdFee; // not in ui
-	
+
 	private List<TimecardGrossDto> timecardGrossList;
 
 	public Long getTimecardDayId() {
@@ -275,7 +273,7 @@ public class CrewTimecardDayDto implements Serializable {
 	public void setOccupationId(int occupationId) {
 		this.occupationId = occupationId;
 	}
-	
+
 	public String getOccupationCode() {
 		return occupationCode;
 	}
@@ -314,14 +312,6 @@ public class CrewTimecardDayDto implements Serializable {
 
 	public void setStartOfWeek(String startOfWeek) {
 		this.startOfWeek = startOfWeek;
-	}
-
-	public int getGridDayOfWeek() {
-		return gridDayOfWeek;
-	}
-
-	public void setGridDayOfWeek(int gridDayOfWeek) {
-		this.gridDayOfWeek = gridDayOfWeek;
 	}
 
 	public int getGridConsecutiveDay() {
@@ -1540,12 +1530,12 @@ public class CrewTimecardDayDto implements Serializable {
 		this.timecardGrossList = timecardGrossList;
 	}
 
-	public String getGeoCode() {
-		return geoCode;
+	public String getGeocode() {
+		return geocode;
 	}
 
-	public void setGeoCode(String geoCode) {
-		this.geoCode = geoCode;
+	public void setGeocode(String geocode) {
+		this.geocode = geocode;
 	}
 
 }

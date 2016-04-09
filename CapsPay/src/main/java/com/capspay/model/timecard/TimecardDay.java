@@ -25,9 +25,6 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Timecard_Header_Id")
 	private Long timecardHeaderId;
 
-	/*@Column(name = "Contract_Id")
-	private Integer contractId;*/
-
 	@Column(name = "G_Grid_Index")
 	private Integer grindIndex;
 
@@ -53,7 +50,7 @@ public class TimecardDay implements Serializable {
 	private Integer gridDayOfWeek;
 
 	@Column(name = "G_Work_Day_Num")
-	private Integer gridDayNumber;
+	private Integer gridWorkDayNumber;
 
 	@Column(name = "Work_Status")
 	private String workStatus;
@@ -66,18 +63,18 @@ public class TimecardDay implements Serializable {
 
 	@Column(name = "Ot_Premium_Based_On")
 	private BigDecimal otPremiumBasedOn;
-	
+
 	@Column(name = "Hourly_Ot_Rate")
 	private BigDecimal hourlyOTRate;
 
 	@Column(name = "G_Guarantee_Hours")
 	private BigDecimal guaranteeHours;
 
-	/*@Column(name = "G_Is_Waive_Mp1")
+	@Column(name = "G_Is_Waive_Mp1")
 	private Integer isWaiveMp1;
 
 	@Column(name = "G_Is_Waive_Mp2")
-	private Integer isWaiveMp2;*/
+	private Integer isWaiveMp2;
 
 	@Column(name = "G_Is_Apply_Grace_Period_1")
 	private Integer isApplyGracePeriod1;
@@ -399,22 +396,6 @@ public class TimecardDay implements Serializable {
 
 	@Column(name = "Tk10_Val")
 	private String tk10Value;
-	
-	/*@Column(name = "Work_Start_Date")
-	private String workStartDate;
-	
-	@Column(name = "Work_End_Date")
-	private String workEndDate;*/
-	
-	/*@Column(name = "Union_Id")
-	private String unionId;
-	
-	@Column(name = "Union_Local_Id")
-	private Integer unionLocalId;*/
-	
-	/*@Column(name = "Project_Employee_Id")
-	private Integer projectEmployeeId;*/
-	
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -472,7 +453,6 @@ public class TimecardDay implements Serializable {
 		this.occupationId = occupationId;
 	}
 
-
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
@@ -497,12 +477,12 @@ public class TimecardDay implements Serializable {
 		this.gridDayOfWeek = gridDayOfWeek;
 	}
 
-	public Integer getGridDayNumber() {
-		return gridDayNumber;
+	public Integer getGridWorkDayNumber() {
+		return gridWorkDayNumber;
 	}
 
-	public void setGridDayNumber(Integer gridDayNumber) {
-		this.gridDayNumber = gridDayNumber;
+	public void setGridWorkDayNumber(Integer gridWorkDayNumber) {
+		this.gridWorkDayNumber = gridWorkDayNumber;
 	}
 
 	public String getWorkStatus() {
@@ -529,20 +509,20 @@ public class TimecardDay implements Serializable {
 		this.hourlyPayRate = hourlyPayRate;
 	}
 
-	public BigDecimal getHourlyOTRate() {
-		return hourlyOTRate;
-	}
-
-	public void setHourlyOTRate(BigDecimal hourlyOTRate) {
-		this.hourlyOTRate = hourlyOTRate;
-	}
-
 	public BigDecimal getOtPremiumBasedOn() {
 		return otPremiumBasedOn;
 	}
 
 	public void setOtPremiumBasedOn(BigDecimal otPremiumBasedOn) {
 		this.otPremiumBasedOn = otPremiumBasedOn;
+	}
+
+	public BigDecimal getHourlyOTRate() {
+		return hourlyOTRate;
+	}
+
+	public void setHourlyOTRate(BigDecimal hourlyOTRate) {
+		this.hourlyOTRate = hourlyOTRate;
 	}
 
 	public BigDecimal getGuaranteeHours() {
@@ -553,7 +533,7 @@ public class TimecardDay implements Serializable {
 		this.guaranteeHours = guaranteeHours;
 	}
 
-	/*public Integer getIsWaiveMp1() {
+	public Integer getIsWaiveMp1() {
 		return isWaiveMp1;
 	}
 
@@ -567,7 +547,7 @@ public class TimecardDay implements Serializable {
 
 	public void setIsWaiveMp2(Integer isWaiveMp2) {
 		this.isWaiveMp2 = isWaiveMp2;
-	}*/
+	}
 
 	public Integer getIsApplyGracePeriod1() {
 		return isApplyGracePeriod1;
@@ -1077,8 +1057,7 @@ public class TimecardDay implements Serializable {
 		return venueConstructMaintenance;
 	}
 
-	public void setVenueConstructMaintenance(
-			BigDecimal venueConstructMaintenance) {
+	public void setVenueConstructMaintenance(BigDecimal venueConstructMaintenance) {
 		this.venueConstructMaintenance = venueConstructMaintenance;
 	}
 
@@ -1425,45 +1404,5 @@ public class TimecardDay implements Serializable {
 	public void setTk10Value(String tk10Value) {
 		this.tk10Value = tk10Value;
 	}
-
-	/*public String getWorkStartDate() {
-		return workStartDate;
-	}
-
-	public void setWorkStartDate(String workStartDate) {
-		this.workStartDate = workStartDate;
-	}
-
-	public String getWorkEndDate() {
-		return workEndDate;
-	}
-
-	public void setWorkEndDate(String workEndDate) {
-		this.workEndDate = workEndDate;
-	}*/
-
-	/*public String getUnionId() {
-		return unionId;
-	}
-
-	public void setUnionId(String unionId) {
-		this.unionId = unionId;
-	}
-
-	public Integer getUnionLocalId() {
-		return unionLocalId;
-	}
-
-	public void setUnionLocalId(Integer unionLocalId) {
-		this.unionLocalId = unionLocalId;
-	}*/
-
-	/*public Integer getProjectEmployeeId() {
-		return projectEmployeeId;
-	}
-
-	public void setProjectEmployeeId(Integer projectEmployeeId) {
-		this.projectEmployeeId = projectEmployeeId;
-	}*/
 
 }
