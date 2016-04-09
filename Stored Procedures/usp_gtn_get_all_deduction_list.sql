@@ -295,7 +295,7 @@ AS
                           DATEPART(Quarter, pb.pay_date) AS payQuarter,
                           COALESCE(ded_type.deduction_type_id, -2) AS idDeductionType,
                           COALESCE(ded_type.[description], '') AS description,
-                          COALESCE(emp_ded.calc_by, '') AS calcBy,
+                          COALESCE(emp_ded.calc_by, '') AS calculateBy,
                           COALESCE(emp_ded.calc_on, '') AS calcOn,
                           0.00 AS calculateOn,
                           COALESCE(emp_ded.calc_rate, 0) AS calculateRate,
@@ -545,7 +545,7 @@ AS
                           DATEPART(Quarter, pb.pay_date) AS payQuarter,
                           COALESCE(ded_type.deduction_type_id, -2) AS idDeductionType,
                           COALESCE(ded_type.[description], '') AS description,
-                          COALESCE(un_ded.calc_by, '') AS calcBy,
+                          COALESCE(un_ded.calc_by, '') AS calculateBy,
                           COALESCE(un_ded.calc_on, '') AS calcOn,
                           0.00 AS calculateOn,
                           COALESCE(un_ded.calc_rate, 0) AS calculateRate,
@@ -779,7 +779,7 @@ AS
                           DATEPART(Quarter, pb.pay_date) AS payQuarter,
                           COALESCE(ded_type.deduction_type_id, -2) AS idDeductionType,
                           COALESCE(ded_type.[description], '') AS description,
-                          COALESCE(pb_ded.calc_by, '') AS calcBy,
+                          COALESCE(pb_ded.calc_by, '') AS calculateBy,
                           COALESCE(ded_type.calc_on, '') AS calcOn,
                           0.00 AS calculateOn,
                           COALESCE(pb_ded.calc_rate, 0) AS calculateRate,
@@ -950,7 +950,7 @@ AS
                           DATEPART(Quarter, pb.pay_date) AS payQuarter,
                           COALESCE(ded_type.deduction_type_id, -2) AS idDeductionType,
                           COALESCE(ded_type.[description], '') AS description,
-                          COALESCE(one_Ded.calc_by, '') AS calcBy,
+                          COALESCE(one_Ded.calc_by, '') AS calculateBy,
                           CASE
                             WHEN eor_ded.eor_employee_deduction_id IS NOT NULL THEN
                               eor_ded.calc_on
