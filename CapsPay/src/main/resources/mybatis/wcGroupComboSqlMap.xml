@@ -3,6 +3,38 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="wcGroupComboSqlMap">
+    <select id="getWcGroupDetailsList" resultType="com.capspay.dto.setup.WcGroupDetailDto">
+    
+      SELECT    t1.Wc_State_Id AS wcGroupDetailId,
+                t1.Wc_Code_Id AS wcCodeId,
+                t3.Wc_Code AS wcCode,
+                t1.Sub_Wc_Code AS subWorkersCompCode,
+                t3.Description AS description,
+                t1.State AS state,
+                t1.Is_Based_On_Hours AS isBasedOnHours,
+                t1.Is_Exclude_Corp AS isExcludeCorporations,
+                t1.Is_Employee_Workers_Comp AS isEmployeeWorkersComp,
+                t1.Rate AS rate,
+                t1.Limit AS limit,
+                t1.Effective_Date AS effectiveDate,
+                t1.Updated_On AS updateDatetime,
+                t2.User_Id AS userId,
+                t1.Is_Deleted AS deleted,
+                t1.Update_Count AS updateCount
+      FROM      CapsPay.cf_wc_state t1
+                LEFT OUTER JOIN capspay.cf_wc_code t3 ON t3.Wc_Code_Id = t1.Wc_Code_Id
+                                                         AND t3.Is_Deleted = 0
+                LEFT OUTER JOIN CapsPay.cf_wc_group t4 ON t4.Wc_Group_Id = t1.Wc_Group_Id
+                                                          AND t4.Is_Deleted = 0
+                LEFT OUTER JOIN CapsPay.sys_security_user t2 ON t2.Security_User_Id = t1.Updated_By
+      WHERE     t1.Is_Deleted = 0
+                AND t1.Wc_Group_Id = #{wcGroupId}
+                AND t1.STATE LIKE #{state}
+      ORDER BY  t1.state,
+                t3.wc_code,
+                t1.effective_date;
+                
+     </select>
     
     <select id="getWcGroupComboList" resultType="com.capspay.dto.combo.WcGroupComboDto">
     	 SELECT t1.wc_group_id AS wcGroupId,

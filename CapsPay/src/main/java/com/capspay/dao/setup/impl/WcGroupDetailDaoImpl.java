@@ -1,39 +1,41 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.WcGroupDetailDao;
+import com.capspay.dto.setup.WcGroupDetailDto;
 import com.capspay.model.setup.WcCode;
 import com.capspay.model.setup.WcGroupDetail;
 
 @Repository
-@SuppressWarnings("unchecked")
 public class WcGroupDetailDaoImpl implements WcGroupDetailDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(WcGroupDetailDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<WcGroupDetail> getWcGroupDetailList(Integer wcGroupId, String state) {
+	public List<WcGroupDetailDto> getWcGroupDetailList(Integer wcGroupId, String state) {
 		logger.info("WcGroupDetailDaoImpl -> getWcGroupDetailList");
-		List<WcGroupDetail> wcGroupDetails = new ArrayList<WcGroupDetail>();
-		Query resultQuery = null;
-		resultQuery = entityManager.createNamedQuery(WcGroupDetail.GET_WC_GROUP_DETAIL_LIST_BY_WC_GROUP);
-		resultQuery.setParameter("wcGroupId", wcGroupId);
-		resultQuery.setParameter("state", state);
-		wcGroupDetails = resultQuery.getResultList();
-		return wcGroupDetails;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("wcGroupId", wcGroupId);
+		params.put("state", state);
+		return sessionTemplate.selectList("wcGroupComboSqlMap.getWcGroupDetailsList", params);
 	}
 
 	@Override
