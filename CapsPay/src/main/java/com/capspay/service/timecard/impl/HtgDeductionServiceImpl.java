@@ -363,7 +363,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			
 			deductionDto.setAmount(deductionDto.getCalculateRate());
 			BeanUtils.copyProperties(deductionDto, timecardDeduction);
-			
+			timecardDeduction.setDeleted(0);
 			if (timecardDeduction.getTimecardDeductionId() == null || timecardDeduction.getTimecardDeductionId() < 1) {
 				timecardDeduction.setTimecardDeductionId(null);
 				timecardDeduction.setCreateDatetime(new Date());
@@ -419,6 +419,8 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				timecardDeduction.setUpdateCount(deductionDto.getUpdateCount() + 1);
 			}
 			timecardDeduction.setUpdateDatetime(new Date());
+			timecardDeduction.setDeleted(0);
+			// Add updateUser
 			timecardDeduction.setCalculateRate(deductionDto.getCalculatedDeductionAmount());
 			this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			
@@ -443,6 +445,10 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		billingDeduction.setContractUnionScheduleOccupationId(null);
 		billingDeduction.setAmount(deductionDto.getCalculatedDeductionAmount().multiply(new BigDecimal("-1")));
 		billingDeduction.setAmountBilledOn(deductionDto.getCalculatedDeductionAmount().multiply(new BigDecimal("-1")));
+		billingDeduction.setDeleted(0);
+		billingDeduction.setUpdateCount(0);
+		billingDeduction.setUpdateDatetime(new Date());
+		billingDeduction.setCreateDatetime(new Date());
 		if (deductionDto.getCalculateBy().equalsIgnoreCase("P")) {
 			billingDeduction.setCalculateBy("%");
 		} else if (deductionDto.getCalculateBy().equalsIgnoreCase("F")) {
