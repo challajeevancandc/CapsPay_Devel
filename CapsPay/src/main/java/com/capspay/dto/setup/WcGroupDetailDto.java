@@ -10,6 +10,7 @@ public class WcGroupDetailDto implements Serializable {
 
 	private Integer wcGroupDetailId;
 	private Integer wcGroupId;
+	private Integer wcStateId;
 	private Integer wcCodeId;
 	private String wcCode;
 	private String state;
@@ -41,6 +42,14 @@ public class WcGroupDetailDto implements Serializable {
 
 	public void setWcGroupId(Integer wcGroupId) {
 		this.wcGroupId = wcGroupId;
+	}
+
+	public Integer getWcStateId() {
+		return wcStateId;
+	}
+
+	public void setWcStateId(Integer wcStateId) {
+		this.wcStateId = wcStateId;
 	}
 
 	public Integer getWcCodeId() {
