@@ -1,6 +1,5 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -31,18 +30,8 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 	public List<WcGroupDetailDto> getWcGroupDetailList(Integer wcGroupId, String state) throws Exception {
 		logger.info("WcGroupDetailServiceImpl -> getWcGroupDetailList");
 		try {
-			List<WcGroupDetail> wcGroupDetailList = wcGroupDetailDao.getWcGroupDetailList(wcGroupId, state);
-			List<WcGroupDetailDto> wcGroupDetailDtoList = new ArrayList<WcGroupDetailDto>();
-			for (WcGroupDetail wcGroupDetail : wcGroupDetailList) {
-				WcGroupDetailDto wcGroupDetailDto = new WcGroupDetailDto();
-				BeanUtils.copyProperties(wcGroupDetail, wcGroupDetailDto);
-
-				WcCode wcCode = wcGroupDetail.getWcCodeObj();
-				wcGroupDetailDto.setWcCodeId(wcCode.getWcCodeId());
-				wcGroupDetailDto.setWcCode(wcCode.getWcCode());
-				wcGroupDetailDtoList.add(wcGroupDetailDto);
-			}
-			return wcGroupDetailDtoList;
+			List<WcGroupDetailDto> wcGroupDetailList = wcGroupDetailDao.getWcGroupDetailList(wcGroupId, state);
+			return wcGroupDetailList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

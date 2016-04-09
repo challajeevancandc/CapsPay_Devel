@@ -11,24 +11,14 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
-
-@NamedQueries({
-	@NamedQuery(name = "WcGroupDetail.getWcGroupDetailListByWcGroup", 
-			query="SELECT wc FROM WcGroupDetail wc WHERE wc.deleted = 0 AND wc.wcGroupId = :wcGroupId AND wc.state = :state ORDER BY wc.state, wc.effectiveDate ") 
-	                      
-})
 
 @Entity
 @Table(name = "Cf_Wc_State")
 public class WcGroupDetail implements Serializable {
 
 	private static final long serialVersionUID = -2745180043033316823L;
-
-	public static String GET_WC_GROUP_DETAIL_LIST_BY_WC_GROUP = "WcGroupDetail.getWcGroupDetailListByWcGroup";
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -64,6 +54,9 @@ public class WcGroupDetail implements Serializable {
 	
 	@Column(name = "Limit", precision = 9, scale = 2)
 	private BigDecimal limit;
+	
+	@Column(name = "Sub_Wc_Code")
+	private String subWorkersCompCode;
 	
 	@Column(name = "Is_Deleted")
 	private Integer deleted = 0;
@@ -151,6 +144,14 @@ public class WcGroupDetail implements Serializable {
 
 	public void setIsExcludeCorporations(Integer isExcludeCorporations) {
 		this.isExcludeCorporations = isExcludeCorporations;
+	}
+
+	public String getSubWorkersCompCode() {
+		return subWorkersCompCode;
+	}
+
+	public void setSubWorkersCompCode(String subWorkersCompCode) {
+		this.subWorkersCompCode = subWorkersCompCode;
 	}
 
 	public BigDecimal getRate() {

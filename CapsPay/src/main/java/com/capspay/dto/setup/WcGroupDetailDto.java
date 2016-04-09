@@ -20,10 +20,12 @@ public class WcGroupDetailDto implements Serializable {
 	private Integer isExcludeCorporations;
 	private BigDecimal rate;
 	private BigDecimal limit;
+	private String subWorkersCompCode;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private String userId;
 
 	public Integer getWcGroupDetailId() {
 		return wcGroupDetailId;
@@ -121,6 +123,14 @@ public class WcGroupDetailDto implements Serializable {
 		this.limit = limit;
 	}
 
+	public String getSubWorkersCompCode() {
+		return subWorkersCompCode;
+	}
+
+	public void setSubWorkersCompCode(String subWorkersCompCode) {
+		this.subWorkersCompCode = subWorkersCompCode;
+	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
@@ -151,6 +161,14 @@ public class WcGroupDetailDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

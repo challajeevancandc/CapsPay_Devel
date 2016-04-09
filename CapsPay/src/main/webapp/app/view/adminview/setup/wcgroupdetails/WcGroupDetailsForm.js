@@ -78,6 +78,21 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			labelWidth : 100
 		},
 		items : [ {
+			xtype : 'customtextfield',
+			fieldLabel : 'Sub W/C Code',
+			anchor : '70%',
+			maxLength : 20,
+			maxWidth : 210,
+			name : 'subWorkersCompCode'
+		} ]
+	}, { xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+		anchor : '80%',
+		defaults : {
+			labelWidth : 100
+		},
+		items : [{
 			xtype : 'datefield',
 			fieldLabel : 'Effective Date',
 			allowBlank : false,
@@ -92,9 +107,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isBasedOnHours'
-		}
-
-		]
+		}]
 	}, {
 		xtype : 'container',
 		margin : '0 0 5 0',
@@ -127,7 +140,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		maxWidth : 210,
 		width : '40%',
 		name : 'limit'
-	}, {
+	},{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
@@ -136,7 +149,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

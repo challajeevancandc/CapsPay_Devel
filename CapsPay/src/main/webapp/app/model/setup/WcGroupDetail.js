@@ -60,6 +60,10 @@ Ext.define('CapsPay.model.setup.WcGroupDetail', {
 				type : 'float'
 			},
 			{
+				name : 'subWorkersCompCode',
+				type : 'string'
+			},
+			{
 				name : 'updateUser',
 				type : 'int'
 			},
