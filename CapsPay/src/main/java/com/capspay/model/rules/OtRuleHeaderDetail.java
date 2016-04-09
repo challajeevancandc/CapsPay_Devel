@@ -109,7 +109,7 @@ public class OtRuleHeaderDetail implements Serializable {
 	private Integer deleted;
 
 	@Column(name = "Is_Multi_Gold_Time_Rule")
-	private Integer hasMultiGoldTimeRule;
+	private Integer isMultiGoldTimeRule;
 
 	public Integer getOtRuleDetailId() {
 		return otRuleDetailId;
@@ -351,11 +351,12 @@ public class OtRuleHeaderDetail implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public Integer getHasMultiGoldTimeRule() {
-		return hasMultiGoldTimeRule;
+	public Integer getIsMultiGoldTimeRule() {
+		return isMultiGoldTimeRule;
 	}
 
-	public void setHasMultiGoldTimeRule(Integer hasMultiGoldTimeRule) {
-		this.hasMultiGoldTimeRule = hasMultiGoldTimeRule;
+	public void setIsMultiGoldTimeRule(Integer isMultiGoldTimeRule) {
+		this.isMultiGoldTimeRule = isMultiGoldTimeRule;
 	}
+
 }

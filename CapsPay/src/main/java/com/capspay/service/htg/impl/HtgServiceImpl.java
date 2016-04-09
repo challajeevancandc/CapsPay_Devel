@@ -288,7 +288,7 @@ public class HtgServiceImpl implements HtgService
 		
 		// TODO: 14718 - Verify functionality
 		
-		if (npRule != null  && timecardDay.getTimeIn().compareTo(ZERO) == 0 && (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayNp() == 1)) {
+		if (npRule != null  && timecardDay.getTimeIn().compareTo(ZERO) > 0 && (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayNp() == 1)) {
 			applyNightPremiumRule(npRule, htgDetails, timecardDay, modifiedPunchList);
 		}
 		
@@ -297,8 +297,10 @@ public class HtgServiceImpl implements HtgService
 	
 	private void writeToTcg(CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto timecardDay, List<HtgDayPunchData> modifiedPunchList) {
 		List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
+		
 		BigDecimal prevMultiplier = ZERO;
 		TimecardGrossDto tcg = null;
+		
 		// Normal hours
 		for (HtgDayPunchData punchData : modifiedPunchList) {
 			if (PUNCH_TYPE_WORK.equals(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(punchData.getPunchType())) {
@@ -322,6 +324,7 @@ public class HtgServiceImpl implements HtgService
 					tcg.setPayTypeCode("REG");
 					tcg.setMp1Units(0);
 					tcg.setMp2Units(0);
+					tcg.setActualWorkHours(tcg.getHours());
 					timecardGrossList.add(tcg);
 				} else {
 					if (htgDetails.getIsScaleOtIndicator() == 1 && punchData.getMultiplier().intValue() > 100) {
@@ -343,7 +346,6 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// Meal penalties if any
-		
 		if (timecardDay.getMpAmount().compareTo(ZERO) > 0) {
 			tcg = new TimecardGrossDto();
 			
@@ -351,11 +353,28 @@ public class HtgServiceImpl implements HtgService
 			tcg.setMp1Units(timecardDay.getMeal1Units());
 			tcg.setMp2Units(timecardDay.getMeal2Units());
 			tcg.setHours(BigDecimal.ONE);
+			tcg.setActualWorkHours(BigDecimal.ZERO);
 			tcg.setMultiplier(88888);
 			tcg.setCalcPayRate(timecardDay.getMpAmount());
 			tcg.setGross(timecardDay.getMpAmount());
 			tcg.setHourlyPayRate(timecardDay.getMpAmount());
 			timecardGrossList.add(tcg);
+		}
+		
+		// Night Premiums if any
+		if (timecardDay.getNpAmount().compareTo(ZERO) > 0) {
+			tcg = new TimecardGrossDto();
+			
+			tcg.setPayTypeCode("NP");
+			tcg.setMp1Units(0);
+			tcg.setMp2Units(0);
+			tcg.setHours(BigDecimal.ONE);
+			tcg.setActualWorkHours(BigDecimal.ZERO);
+			tcg.setMultiplier(100);
+			tcg.setCalcPayRate(timecardDay.getNpAmount());
+			tcg.setGross(timecardDay.getNpAmount());
+			tcg.setHourlyPayRate(timecardDay.getNpAmount());
+			timecardGrossList.add(tcg);	
 		}
 	
 		
@@ -1037,12 +1056,12 @@ public class HtgServiceImpl implements HtgService
 					&& punchData.getPunchTime().compareTo(ZERO) != 0) {
 				//Check Rate and OT Indicators
 				
-				if (!((npDetail.getMaximumHourlyRate().compareTo(ZERO) > 0 && npDetail.getMaximumHourlyRate().compareTo(punchData.getRate()) < 0)
+				if (!((npDetail.getMaximumHourlyRate().compareTo(ZERO) > 0 && npDetail.getMaximumHourlyRate().compareTo(tcd.getHourlyPayRate()) < 0)
 						|| (npDetail.getIsPayOn1xOnly() == 1 && punchData.getMultiplier().compareTo(new BigDecimal("100")) > 0)
-						|| (npDetail.getIsPayWorkedOnly() == 1 && punchData.getIsActualWork() == 1)
+						|| (npDetail.getIsPayWorkedOnly() == 1 && punchData.getIsActualWork() == 0)
 						|| (npDetail.getIsPayOnGoldTime() == 1 && punchData.getIsOnGoldTime() == 1))) {
 					// Check whether punch time is within NP rule detail
-					if ((punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) <= 0 && punchData.getEndTime().compareTo(npDetail.getWorkDayStartEnd()) > 0)
+					if ((punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) <= 0 && punchData.getEndTime().compareTo(npDetail.getWorkDayStartBegin()) > 0)
 							|| (punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) >= 0 && punchData.getEndTime().compareTo(npDetail.getWorkDayStartEnd()) < 0)) {
 						BigDecimal start = ZERO;
 						BigDecimal end = ZERO;
@@ -1072,9 +1091,9 @@ public class HtgServiceImpl implements HtgService
 						}
 						
 						if (punchData.getIsGuaranteedWork() == 1) {
-							temp = temp.multiply((punchData.getRate().add(crewTimeCardHtgDetails.getHourlyBumpRate())));
+							temp = temp.multiply((tcd.getHourlyPayRate().add(crewTimeCardHtgDetails.getHourlyBumpRate())));
 						} else {
-							temp = temp.multiply(punchData.getRate());
+							temp = temp.multiply(tcd.getHourlyPayRate());
 						}
 						
 						diff = temp.multiply(percentage).divide(MULTIPLIER_100X, 4, RoundingMode.HALF_UP);
