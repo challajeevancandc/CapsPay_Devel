@@ -17,8 +17,8 @@ AS
               OR @P_Pay_Date IS NULL
             RETURN;
 
-          SELECT     SUM(tc_ded.amount) AS amount,
-                     SUM(tc_ded.amount_calculated_on) AS calculatedOn
+          SELECT     SUM(tc_ded.amount) AS deductionAmount,
+                     SUM(tc_ded.amount_calculated_on) AS amountCalculatedOn
           FROM       Capspay.Pr_Invoice_Group ig
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
                                                 AND ps.is_deleted = 0
