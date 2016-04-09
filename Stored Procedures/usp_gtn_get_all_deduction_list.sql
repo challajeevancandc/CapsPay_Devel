@@ -224,30 +224,30 @@ AS
           -- Main query
           -- 
           SELECT          DISTINCT
-                          'EOR' AS ded_type,
-                          tch.timecard_header_id AS idTimecardHeader,
+                          'EOR' AS deductionType,
+                          tch.timecard_header_id AS timecardHeaderId,
                           --  zz_eoremp_deds.union_contract_id,
-                          0 AS idUnionContract,
-                          emp.eor_employee_id AS idEorEmployee,
+                          0 AS contractUnionId,
+                          emp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
                           CASE
                             WHEN COALESCE(ded_class.symmetry_tax_id, 0) > 0 THEN
                               1
                             ELSE
                               0
-                          END AS preTax,
-                          COALESCE(ded_class.symmetry_tax_id, 0) AS preTaxType,
+                          END AS isPreTax,
+                          COALESCE(ded_class.symmetry_tax_id, 0) AS symmetryTaxId,
                           emp_ded.priority,
-                          emp_ded.eor_employee_deduction_id AS ideorEmployeeDeduction,
-                          NULL AS idunionContractDeduction,
-                          NULL AS idbatchDeduction,
-                          one_Ded.timecard_deduction_id AS idtimecardDeduction,
+                          emp_ded.eor_employee_deduction_id AS eorEmployeeDeductionId,
+                          NULL AS contractUnionDeductionId,
+                          NULL AS batchDeductionId,
+                          one_Ded.timecard_deduction_id AS timecardDeductionId,
                           0 AS isOneTimeDeduction,
-                          emp_ded.pr_vendor_id AS idprVendor,
+                          emp_ded.pr_vendor_id AS vendorId,
                           emp.pay_frequency AS payFrequency,
                           emp_type.employee_type AS employeeType,
-                          emp_type.is_symmetry_nra AS symmetryNRA,
-                          pb.batch_id AS idBatch,
+                          emp_type.is_symmetry_nra AS isSymmetryNRA,
+                          pb.batch_id AS batchId,
                           tch.start_of_week AS startOfWeek,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
@@ -298,7 +298,7 @@ AS
                           COALESCE(emp_ded.calc_by, '') AS calcBy,
                           COALESCE(emp_ded.calc_on, '') AS calcOn,
                           0.00 AS calculateOn,
-                          COALESCE(emp_ded.calc_rate, 0) AS calcRate,
+                          COALESCE(emp_ded.calc_rate, 0) AS calculateRate,
                           CASE
                             WHEN emp_ded.cap_lifetime_amt IS NOT NULL
                                  AND emp_ded.cap_lifetime_amt > 0
@@ -311,7 +311,7 @@ AS
                               emp_ded.cap_lifetime_amt
                             ELSE
                               COALESCE(ded_type.cap_lifetime_amt, 0)
-                          END AS capLifetimeAmt,
+                          END AS capLifetimeAmount,
                           CASE
                             WHEN emp_ded.cap_ytd_amt IS NOT NULL
                                  AND emp_ded.cap_ytd_amt > 0
@@ -329,7 +329,7 @@ AS
                               ded_type.cap_ytd_amt
                             ELSE
                               COALESCE(ded_Limit.ytd_limit, 0)
-                          END AS capYtdAmt,
+                          END AS capYtdAmount,
                           CASE
                             WHEN emp_ded.cap_work_period_amt IS NOT NULL
                                  AND emp_ded.cap_work_period_amt > 0
@@ -342,7 +342,7 @@ AS
                               emp_ded.cap_work_period_amt
                             ELSE
                               COALESCE(ded_type.cap_work_period_amt, 0)
-                          END AS capWorkPeriodAmt,
+                          END AS capWorkPeriodAmount,
                           CASE
                             WHEN emp_ded.cap_month_amt IS NOT NULL
                                  AND emp_ded.cap_month_amt > 0
@@ -355,7 +355,7 @@ AS
                               emp_ded.cap_month_amt
                             ELSE
                               COALESCE(ded_type.cap_month_amt, 0)
-                          END AS capMonthAmt,
+                          END AS capMonthAmount,
                           CASE
                             WHEN emp_ded.cap_check_amt IS NOT NULL
                                  AND emp_ded.cap_check_amt > 0
@@ -368,13 +368,13 @@ AS
                               emp_ded.cap_check_amt
                             ELSE
                               COALESCE(ded_type.cap_check_amt, 0)
-                          END AS capCheckAmt,
-                          COALESCE(emp_ded.is_zero_net, 0) AS zeroNet,
+                          END AS capCheckAmount,
+                          COALESCE(emp_ded.is_zero_net, 0) AS isZeroNet,
                           0 AS isNotTaken,
-                          COALESCE(emp_ded.emp_match_pct, 0) AS empMatchPct,
-                          COALESCE(emp_ded.emp_match_amt, 0) AS empMatchAmt,
+                          COALESCE(emp_ded.emp_match_pct, 0) AS employeeMatchPercent,
+                          COALESCE(emp_ded.emp_match_amt, 0) AS employeeMatchAmount,
                           COALESCE(emp_ded.is_active, 0) AS isActive,
-                          COALESCE(emp_ded.inactive_reason, '') AS inactiveReason,
+                          COALESCE(emp_ded.inactive_reason, '') AS inActiveReason,
                           CASE
                             WHEN DATEDIFF(Year, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999)
                                  AND emp_ded.cap_ytd_catchup_amt IS NOT NULL
@@ -390,18 +390,18 @@ AS
                           COALESCE(emp_ded.pay_cycle, emp.pay_frequency) AS payCycle,
                           ded_type.is_billable_deduction AS isBillableDeduction,
                           COALESCE(un.union_id, '') AS unionId,
-                          0 isExcludeVac,
-                          0 isExcludeHol,
-                          emp_ded.tk1_val AS tk1,
-                          emp_ded.tk2_val AS tk2,
-                          emp_ded.tk3_val AS tk3,
-                          emp_ded.tk4_val AS tk4,
-                          emp_ded.tk5_val AS tk5,
-                          emp_ded.tk6_val AS tk6,
-                          emp_ded.tk7_val AS tk7,
-                          emp_ded.tk8_val AS tk8,
-                          emp_ded.tk9_val AS tk9,
-                          emp_ded.tk10_val AS tk10,
+                          0 isExcludeVacation,
+                          0 isExcludeHoliday,
+                          emp_ded.tk1_val AS tk1Value,
+                          emp_ded.tk2_val AS tk2Value,
+                          emp_ded.tk3_val AS tk3Value,
+                          emp_ded.tk4_val AS tk4Value,
+                          emp_ded.tk5_val AS tk5Value,
+                          emp_ded.tk6_val AS tk6Value,
+                          emp_ded.tk7_val AS tk7Value,
+                          emp_ded.tk8_val AS tk8Value,
+                          emp_ded.tk9_val AS tk9Value,
+                          emp_ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType
           FROM            Capspay.Tc_Timecard_Header tch
@@ -475,29 +475,29 @@ AS
           -- 
           -- 
           SELECT          DISTINCT
-                          'UNION' AS ded_type,
-                          tch.timecard_header_id AS idTimecardHeader,
-                          #tmp_Union_Deds.union_contract_id,
-                          emp.eor_employee_id AS idEorEmployee,
+                          'UNION' AS deductionType,
+                          tch.timecard_header_id AS timecardHeaderId,
+                          #tmp_Union_Deds.union_contract_id AS contractUnionId,
+                          emp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
                           CASE
                             WHEN COALESCE(ded_class.symmetry_tax_id, 0) > 0 THEN
                               1
                             ELSE
                               0
-                          END AS preTax,
-                          COALESCE(ded_class.symmetry_tax_id, 0) AS preTaxType,
+                          END AS isPreTax,
+                          COALESCE(ded_class.symmetry_tax_id, 0) AS symmetryTaxId,
                           un_ded.priority,
-                          NULL AS ideorEmployeeDeduction,
-                          un_ded.union_contract_deduction_id AS idunionContractDeduction,
-                          NULL AS idbatchDeduction,
-                          one_Ded.timecard_deduction_id AS idtimecardDeduction,
+                          NULL AS eorEmployeeDeductionId,
+                          un_ded.union_contract_deduction_id AS contractUnionDeductionId,
+                          NULL AS batchDeductionId,
+                          one_Ded.timecard_deduction_id AS timecardDeductionId,
                           0 AS isOneTimeDeduction,
-                          un_ded.pr_vendor_id AS idprVendor,
+                          un_ded.pr_vendor_id AS vendorId,
                           emp.pay_frequency AS payFrequency,
                           emp_type.employee_type AS employeeType,
-                          emp_type.is_symmetry_nra AS symmetryNRA,
-                          pb.batch_id AS idBatch,
+                          emp_type.is_symmetry_nra AS isSymmetryNRA,
+                          pb.batch_id AS batchId,
                           tch.start_of_week AS startOfWeek,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
@@ -548,7 +548,7 @@ AS
                           COALESCE(un_ded.calc_by, '') AS calcBy,
                           COALESCE(un_ded.calc_on, '') AS calcOn,
                           0.00 AS calculateOn,
-                          COALESCE(un_ded.calc_rate, 0) AS calcRate,
+                          COALESCE(un_ded.calc_rate, 0) AS calculateRate,
                           CASE
                             WHEN un_ded.cap_lifetime_amt IS NOT NULL
                                  AND un_ded.cap_lifetime_amt > 0
@@ -557,7 +557,7 @@ AS
                               un_ded.cap_lifetime_amt
                             ELSE
                               COALESCE(ded_type.cap_lifetime_amt, 0)
-                          END AS capLifetimeAmt,
+                          END AS capLifetimeAmount,
                           CASE
                             WHEN un_ded.cap_ytd_amt IS NOT NULL
                                  AND un_ded.cap_ytd_amt > 0
@@ -572,7 +572,7 @@ AS
                               ded_type.cap_ytd_amt
                             ELSE
                               COALESCE(ded_limit.ytd_limit, 0)
-                          END AS capYtdAmt,
+                          END AS capYtdAmount,
                           CASE
                             WHEN un_ded.cap_work_period_amt IS NOT NULL
                                  AND un_ded.cap_work_period_amt > 0
@@ -580,7 +580,7 @@ AS
                               un_ded.cap_work_period_amt
                             ELSE
                               COALESCE(ded_type.cap_work_period_amt, 0)
-                          END AS capWorkPeriodAmt,
+                          END AS capWorkPeriodAmount,
                           CASE
                             WHEN un_ded.cap_month_amt IS NOT NULL
                                  AND un_ded.cap_month_amt > 0
@@ -588,7 +588,7 @@ AS
                               un_ded.cap_month_amt
                             ELSE
                               COALESCE(ded_type.cap_month_amt, 0)
-                          END AS capMonthAmt,
+                          END AS capMonthAmount,
                           CASE
                             WHEN un_ded.cap_check_amt IS NOT NULL
                                  AND un_ded.cap_check_amt > 0
@@ -596,13 +596,13 @@ AS
                               un_ded.cap_check_amt
                             ELSE
                               COALESCE(ded_type.cap_check_amt, 0)
-                          END AS capCheckAmt,
-                          COALESCE(un_ded.is_zero_net, 0) AS zeroNet,
+                          END AS capCheckAmount,
+                          COALESCE(un_ded.is_zero_net, 0) AS isZeroNet,
                           0 AS isNotTaken,
-                          COALESCE(un_ded.emp_match_pct, 0) AS empMatchPct,
-                          COALESCE(un_ded.emp_match_amt, 0) AS empMatchAmt,
+                          COALESCE(un_ded.emp_match_pct, 0) AS employeeMatchPercent,
+                          COALESCE(un_ded.emp_match_amt, 0) AS employeeMatchAmount,
                           COALESCE(un_ded.is_active, 0) AS isActive,
-                          COALESCE(un_ded.inactive_reason, '') AS inactiveReason,
+                          COALESCE(un_ded.inactive_reason, '') AS inActiveReason,
                           CASE
                             WHEN DATEDIFF(Year, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_limit.min_age_for_top_up, 999)
                                  AND un_ded.cap_ytd_catchup_amt IS NOT NULL
@@ -623,23 +623,23 @@ AS
                               COALESCE(un_ded.is_exclude_vac, 0)
                             ELSE
                               0
-                          END AS isExcludeVac,
+                          END AS isExcludeVacation,
                           CASE
                             WHEN un_ded.union_contract_deduction_id IS NOT NULL THEN
                               COALESCE(un_ded.is_exclude_hol, 0)
                             ELSE
                               0
-                          END AS isExcludeHol,
-                          NULL AS tk1,
-                          NULL AS tk2,
-                          NULL AS tk3,
-                          NULL AS tk4,
-                          NULL AS tk5,
-                          NULL AS tk6,
-                          NULL AS tk7,
-                          NULL AS tk8,
-                          NULL AS tk9,
-                          NULL AS tk10,
+                          END AS isExcludeHoliday,
+                          NULL AS tk1Value,
+                          NULL AS tk2Value,
+                          NULL AS tk3Value,
+                          NULL AS tk4Value,
+                          NULL AS tk5Value,
+                          NULL AS tk6Value,
+                          NULL AS tk7Value,
+                          NULL AS tk8Value,
+                          NULL AS tk9Value,
+                          NULL AS  tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType
           FROM            Capspay.Tc_Timecard_Header tch
@@ -708,30 +708,30 @@ AS
           -- 
           -- 
           SELECT          DISTINCT
-                          'BATCH' AS ded_type,
-                          tch.timecard_header_id AS idTimecardHeader,
+                          'BATCH' AS deductionType,
+                          tch.timecard_header_id AS timecardHeaderId,
                           --  un_cont.union_contract_id,
-                          0 AS idUnionContract,
-                          emp.eor_employee_id AS idEorEmployee,
+                          0 AS contractUnionId,
+                          emp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
                           CASE
                             WHEN COALESCE(ded_class.symmetry_tax_id, 0) > 0 THEN
                               1
                             ELSE
                               0
-                          END AS preTax,
-                          COALESCE(ded_class.symmetry_tax_id, 0) AS preTaxType,
+                          END AS isPreTax,
+                          COALESCE(ded_class.symmetry_tax_id, 0) AS symmetryTaxId,
                           90 AS priority,
-                          NULL AS ideorEmployeeDeduction,
-                          NULL AS idunionContractDeduction,
-                          pb_ded.batch_deduction_id AS idbatchDeduction,
-                          one_Ded.timecard_deduction_id AS idtimecardDeduction,
+                          NULL AS eorEmployeeDeductionId,
+                          NULL AS contractUnionDeductionId,
+                          pb_ded.batch_deduction_id AS batchDeductionId,
+                          one_Ded.timecard_deduction_id AS timecardDeductionId,
                           0 AS isOneTimeDeduction,
-                          pb_ded.pr_vendor_id AS idprVendor,
+                          pb_ded.pr_vendor_id AS vendorId,
                           emp.pay_frequency AS payFrequency,
                           emp_type.employee_type AS employeeType,
-                          emp_type.is_symmetry_nra AS symmetryNRA,
-                          pb.batch_id AS idBatch,
+                          emp_type.is_symmetry_nra AS isSymmetryNRA,
+                          pb.batch_id AS batchId,
                           tch.start_of_week AS startOfWeek,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
@@ -782,8 +782,8 @@ AS
                           COALESCE(pb_ded.calc_by, '') AS calcBy,
                           COALESCE(ded_type.calc_on, '') AS calcOn,
                           0.00 AS calculateOn,
-                          COALESCE(pb_ded.calc_rate, 0) AS calcRate,
-                          COALESCE(ded_type.cap_lifetime_amt, 0) AS capLifetimeAmt,
+                          COALESCE(pb_ded.calc_rate, 0) AS calculateRate,
+                          COALESCE(ded_type.cap_lifetime_amt, 0) AS capLifetimeAmount,
                           CASE
                             WHEN ded_type.cap_ytd_amt IS NOT NULL
                                  AND ded_type.cap_ytd_amt > 0
@@ -791,16 +791,16 @@ AS
                               ded_type.cap_ytd_amt
                             ELSE
                               COALESCE(ded_Limit.ytd_limit, 0)
-                          END AS capYtdAmt,
-                          COALESCE(ded_type.cap_work_period_amt, 0) AS capWorkPeriodAmt,
-                          COALESCE(ded_type.cap_month_amt, 0) AS capMonthAmt,
-                          COALESCE(ded_type.cap_check_amt, 0) AS capCheckAmt,
-                          0 AS zeroNet,
+                          END AS capYtdAmount,
+                          COALESCE(ded_type.cap_work_period_amt, 0) AS capWorkPeriodAmount,
+                          COALESCE(ded_type.cap_month_amt, 0) AS capMonthAmount,
+                          COALESCE(ded_type.cap_check_amt, 0) AS capCheckAmount,
+                          0 AS isZeroNet,
                           0 AS isNotTaken,
-                          0 AS empMatchPct,
-                          0 AS empMatchAmt,
+                          0 AS employeeMatchPercent,
+                          0 AS employeeMatchAmount,
                           1 AS isActive,
-                          '' AS inactiveReason,
+                          '' AS inActiveReason,
                           CASE
                             WHEN DATEDIFF(Year, COALESCE(emp_m.birth_date, GETDATE()), @P_Pay_Date) >= COALESCE(ded_Limit.min_age_for_top_up, 999) THEN
                               COALESCE(ded_Limit.top_up_limit, 0)
@@ -811,18 +811,18 @@ AS
                           'BD' AS payCycle,
                           ded_type.is_billable_deduction AS isBillableDeduction,
                           '' AS unionId,
-                          0 isExcludeVac,
-                          0 isExcludeHol,
-                          pb_ded.tk1_val AS tk1,
-                          pb_ded.tk2_val AS tk2,
-                          pb_ded.tk3_val AS tk3,
-                          pb_ded.tk4_val AS tk4,
-                          pb_ded.tk5_val AS tk5,
-                          pb_ded.tk6_val AS tk6,
-                          pb_ded.tk7_val AS tk7,
-                          pb_ded.tk8_val AS tk8,
-                          pb_ded.tk9_val AS tk9,
-                          pb_ded.tk10_val AS tk10,
+                          0 isExcludeVacation,
+                          0 isExcludeHoliday,
+                          pb_ded.tk1_val AS tk1Value,
+                          pb_ded.tk2_val AS tk2Value,
+                          pb_ded.tk3_val AS tk3Value,
+                          pb_ded.tk4_val AS tk4Value,
+                          pb_ded.tk5_val AS tk5Value,
+                          pb_ded.tk6_val AS tk6Value,
+                          pb_ded.tk7_val AS tk7Value,
+                          pb_ded.tk8_val AS tk8Value,
+                          pb_ded.tk9_val AS tk9Value,
+                          pb_ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType
           FROM            Capspay.Tc_Timecard_Header tch
@@ -874,35 +874,35 @@ AS
           -- 
           -- 
           SELECT          DISTINCT
-                          '1-TIME' AS ded_type,
-                          tch.timecard_header_id AS idTimecardHeader,
+                          '1-TIME' AS deductionType,
+                          tch.timecard_header_id AS timecardHeaderId,
                           --  un_cont.union_contract_id,
-                          0 AS idUnionContract,
-                          emp.eor_employee_id AS idEorEmployee,
+                          0 AS contractUnionId,
+                          emp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
                           CASE
                             WHEN COALESCE(ded_class.symmetry_tax_id, 0) > 0 THEN
                               1
                             ELSE
                               0
-                          END AS preTax,
-                          COALESCE(ded_class.symmetry_tax_id, 0) AS preTaxType,
+                          END AS isPreTax,
+                          COALESCE(ded_class.symmetry_tax_id, 0) AS symmetryTaxId,
                           CASE
                             WHEN one_Ded.is_zero_net = 0 THEN
                               0
                             ELSE
                               99
                           END AS priority,
-                          one_Ded.eor_employee_deduction_id AS ideorEmployeeDeduction,
-                          one_Ded.union_contract_deduction_id AS idunionContractDeduction,
-                          one_Ded.batch_deduction_id AS idbatchDeduction,
-                          one_Ded.timecard_deduction_id AS idtimecardDeduction,
+                          one_Ded.eor_employee_deduction_id AS eorEmployeeDeductionId,
+                          one_Ded.union_contract_deduction_id AS contractUnionDeductionId,
+                          one_Ded.batch_deduction_id AS batchDeductionId,
+                          one_Ded.timecard_deduction_id AS timecardDeductionId,
                           is_one_time_deduction AS isOneTimeDeduction,
-                          one_Ded.pr_vendor_id AS idprVendor,
+                          one_Ded.pr_vendor_id AS vendorId,
                           emp.pay_frequency AS payFrequency,
                           emp_type.employee_type AS employeeType,
                           emp_type.is_symmetry_nra AS symmetryNRA,
-                          pb.batch_id AS idBatch,
+                          pb.batch_id AS batchId,
                           tch.start_of_week AS startOfWeek,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
@@ -962,7 +962,7 @@ AS
                               ded_type.calc_on
                           END AS calcOn,
                           COALESCE(one_Ded.amount_calculated_on, 0) AS calculateOn,
-                          COALESCE(one_Ded.calc_rate, 0) AS calcRate,
+                          COALESCE(one_Ded.calc_rate, 0) AS calculateRate,
                           CASE
                             WHEN eor_ded.eor_employee_deduction_id IS NOT NULL THEN
                               CASE
@@ -994,7 +994,7 @@ AS
                               END
                             ELSE
                               ded_type.cap_lifetime_amt
-                          END AS capLifetimeAmt,
+                          END AS capLifetimeAmount,
                           CASE
                             WHEN eor_ded.eor_employee_deduction_id IS NOT NULL THEN
                               CASE
@@ -1043,7 +1043,7 @@ AS
                                 ELSE
                                   COALESCE(ded_Limit.ytd_limit, 0)
                               END
-                          END AS capYtdAmt,
+                          END AS capYtdAmount,
                           CASE
                             WHEN eor_ded.eor_employee_deduction_id IS NOT NULL THEN
                               CASE
@@ -1075,7 +1075,7 @@ AS
                               END
                             ELSE
                               ded_type.cap_work_period_amt
-                          END AS capWorkPeriodAmt,
+                          END AS capWorkPeriodAmount,
                           CASE
                             WHEN eor_ded.eor_employee_deduction_id IS NOT NULL THEN
                               CASE
@@ -1107,7 +1107,7 @@ AS
                               END
                             ELSE
                               ded_type.cap_month_amt
-                          END AS capMonthAmt,
+                          END AS capMonthAmount,
                           CASE
                             WHEN eor_ded.eor_employee_deduction_id IS NOT NULL THEN
                               CASE
@@ -1139,8 +1139,8 @@ AS
                               END
                             ELSE
                               ded_type.cap_check_amt
-                          END AS capCheckAmt,
-                          one_Ded.is_zero_net AS zeroNet,
+                          END AS capCheckAmount,
+                          one_Ded.is_zero_net AS isZeroNet,
                           one_Ded.is_not_taken AS isNotTaken,
                           CASE
                             WHEN eor_ded.eor_employee_deduction_id IS NOT NULL THEN
@@ -1149,7 +1149,7 @@ AS
                               un_ded.emp_match_pct
                             ELSE
                               0
-                          END AS empMatchPct,
+                          END AS employeeMatchPercent,
                           CASE
                             WHEN eor_ded.eor_employee_deduction_id IS NOT NULL THEN
                               eor_ded.emp_match_amt
@@ -1157,7 +1157,7 @@ AS
                               un_ded.emp_match_amt
                             ELSE
                               0
-                          END AS empMatchAmt,
+                          END AS employeeMatchAmount,
                           CASE
                             WHEN eor_ded.eor_employee_deduction_id IS NOT NULL THEN
                               eor_ded.is_active
@@ -1173,7 +1173,7 @@ AS
                               COALESCE(un_ded.inactive_reason, '')
                             ELSE
                               ''
-                          END AS inactiveReason,
+                          END AS inActiveReason,
                           CASE
                             WHEN eor_ded.eor_employee_deduction_id IS NOT NULL THEN
                               CASE
@@ -1218,18 +1218,18 @@ AS
                           'OT' AS payCycle,
                           ded_type.is_billable_deduction AS isBillableDeduction,
                           '' AS unionId,
-                          0 isExcludeVac,
-                          0 isExcludeHol,
-                          one_Ded.tk1_val AS tk1,
-                          one_Ded.tk2_val AS tk2,
-                          one_Ded.tk3_val AS tk3,
-                          one_Ded.tk4_val AS tk4,
-                          one_Ded.tk5_val AS tk5,
-                          one_Ded.tk6_val AS tk6,
-                          one_Ded.tk7_val AS tk7,
-                          one_Ded.tk8_val AS tk8,
-                          one_Ded.tk9_val AS tk9,
-                          one_Ded.tk10_val AS tk10,
+                          0 isExcludeVacation,
+                          0 isExcludeHoliday,
+                          one_Ded.tk1_val AS tk1Value,
+                          one_Ded.tk2_val AS tk2Value,
+                          one_Ded.tk3_val AS tk3Value,
+                          one_Ded.tk4_val AS tk4Value,
+                          one_Ded.tk5_val AS tk5Value,
+                          one_Ded.tk6_val AS tk6Value,
+                          one_Ded.tk7_val AS tk7Value,
+                          one_Ded.tk8_val AS tk8Value,
+                          one_Ded.tk9_val AS tk9Value,
+                          one_Ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType
           FROM            Capspay.Tc_Timecard_Header tch
@@ -1292,15 +1292,15 @@ AS
                                               AND pb_ded.is_deleted = 0))))
           -- Zero Net Deduction should always be last
           ORDER           BY
-            ideoremployee,
-            zeronet,
-            pretax DESC,
+            eorEmployeeId,
+            isZeroNet,
+            --pretax DESC,
             priority,
-            payfrequency,
-            employeetype,
-            idbatch,
+            payFrequency,
+            employeeType,
+            batchId,
             startofweek,
-            idtimecardheader
+            timecardHeaderId
       END Try
 
       BEGIN Catch
