@@ -240,7 +240,7 @@ public class HtgServiceImpl implements HtgService
 		
 		if (!"WORK".equalsIgnoreCase(timecardDay.getWorkStatus())) {
 			HtgCdRule cdRule = htgDetails.getCdRules().get(timecardDay.getGridDate());
-			applyCdRule(tch, htgDetails, timecardDay, otRule, cdRule, modifiedPunchList, dayIndex);
+			modifiedPunchList = applyCdRule(tch, htgDetails, timecardDay, otRule, cdRule, modifiedPunchList, dayIndex);
 		}
 		
 		BigDecimal  totalWorkedHours = totalHours;
@@ -299,11 +299,14 @@ public class HtgServiceImpl implements HtgService
 		List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
 		BigDecimal prevMultiplier = ZERO;
 		TimecardGrossDto tcg = null;
+		// Normal hours
 		for (HtgDayPunchData punchData : modifiedPunchList) {
 			if (PUNCH_TYPE_WORK.equals(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(punchData.getPunchType())) {
 				if (prevMultiplier.compareTo(punchData.getMultiplier()) != 0) {
 					prevMultiplier = punchData.getMultiplier();
 					tcg = new TimecardGrossDto();
+					
+					tcg.setIsActualWork(1);
 					
 					if (htgDetails.getIsScaleOtIndicator() == 1 && punchData.getMultiplier().intValue() > 100) {
 						tcg.setMultiplier(100);
@@ -338,10 +341,28 @@ public class HtgServiceImpl implements HtgService
 			}
 			System.out.println(punchData.getPunchTime() + "  " + punchData.getMultiplier() + " -- " + punchData.getPunchType());
 		}
+		
+		// Meal penalties if any
+		
+		if (timecardDay.getMpAmount().compareTo(ZERO) > 0) {
+			tcg = new TimecardGrossDto();
+			
+			tcg.setPayTypeCode("MP");
+			tcg.setMp1Units(timecardDay.getMeal1Units());
+			tcg.setMp2Units(timecardDay.getMeal2Units());
+			tcg.setHours(BigDecimal.ONE);
+			tcg.setMultiplier(88888);
+			tcg.setCalcPayRate(timecardDay.getMpAmount());
+			tcg.setGross(timecardDay.getMpAmount());
+			tcg.setHourlyPayRate(timecardDay.getMpAmount());
+			timecardGrossList.add(tcg);
+		}
+	
+		
 		timecardDay.setTimecardGrossList(timecardGrossList);
 	}
 	
-	private void applyCdRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
+	private List<HtgDayPunchData> applyCdRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
 		boolean isActualWork = "HOA".equalsIgnoreCase(tcd.getWorkStatus());
 		BigDecimal payHours = BigDecimal.ZERO;
 		boolean processDay = true;
@@ -436,12 +457,14 @@ public class HtgServiceImpl implements HtgService
 			
 			if (cdRule.getConsecutiveDayPayBandId() == null || cdRule.getConsecutiveDayPayBandId() < 0) {
 				// No Pay Bands specified
-				overrideMultiplier = calculatedCd(tch, htgDetails, tcd, otRule, cdRule, punchList, dayIndex);
+				punchList = calculatedCd(tch, htgDetails, tcd, otRule, cdRule, punchList, dayIndex);
 				payHours = htgDetails.getCdPayHours();
 			} else {
 				//Pay Bands specified
 			}
 		}
+		
+		return punchList;
 	}
 	
 	private void checkPensionHours(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex, BigDecimal pensionHours) {
@@ -456,7 +479,7 @@ public class HtgServiceImpl implements HtgService
 		}
 	}
 	
-	private int calculatedCd(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
+	private List<HtgDayPunchData> calculatedCd(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
 		BigDecimal overrideRate = ZERO;
 		String payCode = cdRule.getPayCode().toUpperCase();
 		
@@ -503,10 +526,10 @@ public class HtgServiceImpl implements HtgService
 				}
 				
 				if (origPunchTime.compareTo(ZERO) > 0) {
-					return overrideMultiplier;
+					return punchList;
 				}
 			} else {
-				return overrideMultiplier;
+				return punchList;
 			}
 			
 		}
@@ -617,7 +640,7 @@ public class HtgServiceImpl implements HtgService
 			}
 			
 			
-			applyOtRule(htgDetails, otRule, htgDetails.getMpRules().get(tcd.getGridDate()), htgDetails.getCodRules().get(tcd.getGridDate()), punchList);
+			punchList = applyOtRule(htgDetails, otRule, htgDetails.getMpRules().get(tcd.getGridDate()), htgDetails.getCodRules().get(tcd.getGridDate()), punchList);
 			
 			if (payCode.equals("HALF") || tcd.getIsHalfDay() == 1) {
 				for (HtgDayPunchData htgDayPunchData : punchList) {
@@ -632,7 +655,7 @@ public class HtgServiceImpl implements HtgService
 			// TODO: hours, actual hours
 		}
 		
-		return overrideMultiplier;
+		return punchList;
 	}
 	
 	private String workedBeforeAfterOK(CrewTimeCardHtgDetails htgDetails, CrewTimecardHeaderDto tch, CrewTimecardDayDto tcd, boolean isBefore, int dayIndex) {
@@ -1802,6 +1825,7 @@ public class HtgServiceImpl implements HtgService
 		for (HtgDayPunchData htgDayPunchData2 : correctPunchList) {
 			System.out.println(htgDayPunchData2.getStartTime() + " -- " + htgDayPunchData2.getEndTime() + "--" +  htgDayPunchData2.getPunchType() + " :::: -- Hours " + htgDayPunchData2.getPunchTime() + " allocated in " + htgDayPunchData2.getMultiplier());
 		}
+		
 		return correctPunchList;
 	}
 	
