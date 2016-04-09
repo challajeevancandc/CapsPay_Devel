@@ -14,20 +14,16 @@ public class OtRuleHeaderDetailDto implements Serializable {
 	private BigDecimal goldTimeAfter;
 	private Integer isGoldTimeRound1stHour;
 
-	private String goldTimeMealDeductionIndicator;
-
 	private Integer isApplyOtCeiling;
-	private Integer isMidNightChangeIn;
-	private Integer isMidNightChangeOut;
 	private BigDecimal pastMidNightPercent;
 	private Integer travelMinMultiplier;
 	private Integer travelMaxMultiplier;
-	private Integer travelMinCall;
+	private Integer isTravelMinCall;
 	private BigDecimal otPremium;
-	private Integer travelOutsideMcCountsToGold;
+	private Integer isTravelOutsideMcCountsToGold;
 	private BigDecimal shortWorkProrationPercent;
 
-	private Integer hasMultiGoldTimeRule;
+	private Integer isMultiGoldTimeRule;
 	private Integer deleted;
 
 	List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList;
@@ -72,37 +68,12 @@ public class OtRuleHeaderDetailDto implements Serializable {
 		this.isGoldTimeRound1stHour = isGoldTimeRound1stHour;
 	}
 
-	public String getGoldTimeMealDeductionIndicator() {
-		return goldTimeMealDeductionIndicator;
-	}
-
-	public void setGoldTimeMealDeductionIndicator(
-			String goldTimeMealDeductionIndicator) {
-		this.goldTimeMealDeductionIndicator = goldTimeMealDeductionIndicator;
-	}
-
 	public Integer getIsApplyOtCeiling() {
 		return isApplyOtCeiling;
 	}
 
 	public void setIsApplyOtCeiling(Integer isApplyOtCeiling) {
 		this.isApplyOtCeiling = isApplyOtCeiling;
-	}
-
-	public Integer getIsMidNightChangeIn() {
-		return isMidNightChangeIn;
-	}
-
-	public void setIsMidNightChangeIn(Integer isMidNightChangeIn) {
-		this.isMidNightChangeIn = isMidNightChangeIn;
-	}
-
-	public Integer getIsMidNightChangeOut() {
-		return isMidNightChangeOut;
-	}
-
-	public void setIsMidNightChangeOut(Integer isMidNightChangeOut) {
-		this.isMidNightChangeOut = isMidNightChangeOut;
 	}
 
 	public BigDecimal getPastMidNightPercent() {
@@ -129,12 +100,12 @@ public class OtRuleHeaderDetailDto implements Serializable {
 		this.travelMaxMultiplier = travelMaxMultiplier;
 	}
 
-	public Integer getTravelMinCall() {
-		return travelMinCall;
+	public Integer getIsTravelMinCall() {
+		return isTravelMinCall;
 	}
 
-	public void setTravelMinCall(Integer travelMinCall) {
-		this.travelMinCall = travelMinCall;
+	public void setIsTravelMinCall(Integer isTravelMinCall) {
+		this.isTravelMinCall = isTravelMinCall;
 	}
 
 	public BigDecimal getOtPremium() {
@@ -145,30 +116,28 @@ public class OtRuleHeaderDetailDto implements Serializable {
 		this.otPremium = otPremium;
 	}
 
-	public Integer getTravelOutsideMcCountsToGold() {
-		return travelOutsideMcCountsToGold;
+	public Integer getIsTravelOutsideMcCountsToGold() {
+		return isTravelOutsideMcCountsToGold;
 	}
 
-	public void setTravelOutsideMcCountsToGold(
-			Integer travelOutsideMcCountsToGold) {
-		this.travelOutsideMcCountsToGold = travelOutsideMcCountsToGold;
+	public void setIsTravelOutsideMcCountsToGold(Integer isTravelOutsideMcCountsToGold) {
+		this.isTravelOutsideMcCountsToGold = isTravelOutsideMcCountsToGold;
 	}
 
 	public BigDecimal getShortWorkProrationPercent() {
 		return shortWorkProrationPercent;
 	}
 
-	public void setShortWorkProrationPercent(
-			BigDecimal shortWorkProrationPercent) {
+	public void setShortWorkProrationPercent(BigDecimal shortWorkProrationPercent) {
 		this.shortWorkProrationPercent = shortWorkProrationPercent;
 	}
 
-	public Integer getHasMultiGoldTimeRule() {
-		return hasMultiGoldTimeRule;
+	public Integer getIsMultiGoldTimeRule() {
+		return isMultiGoldTimeRule;
 	}
 
-	public void setHasMultiGoldTimeRule(Integer hasMultiGoldTimeRule) {
-		this.hasMultiGoldTimeRule = hasMultiGoldTimeRule;
+	public void setIsMultiGoldTimeRule(Integer isMultiGoldTimeRule) {
+		this.isMultiGoldTimeRule = isMultiGoldTimeRule;
 	}
 
 	public Integer getDeleted() {
@@ -183,8 +152,7 @@ public class OtRuleHeaderDetailDto implements Serializable {
 		return otRuleMultiplierDetailList;
 	}
 
-	public void setOtRuleMultiplierDetailList(
-			List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList) {
+	public void setOtRuleMultiplierDetailList(List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList) {
 		this.otRuleMultiplierDetailList = otRuleMultiplierDetailList;
 	}
 

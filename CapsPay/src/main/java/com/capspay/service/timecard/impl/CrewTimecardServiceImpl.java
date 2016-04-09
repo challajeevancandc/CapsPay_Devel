@@ -666,10 +666,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							
 							if (tcg.getMultiplier() < 1000) {
 								tcg.setScale(new BigDecimal(tcg.getMultiplier()).divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP));
-								tcg.setActualWorkHours(tcgDto.getHours());
 							} else {
 								tcg.setScale(BigDecimal.ONE);
-								tcg.setActualWorkHours(BigDecimal.ZERO);
 							}
 							
 							// Negotiate rate.

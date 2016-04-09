@@ -21,7 +21,7 @@ public class HtgDayPunchData implements Serializable {
 
 	private BigDecimal endTime = BigDecimal.ZERO;
 
-	private BigDecimal rate = BigDecimal.ZERO;
+	private BigDecimal rate1 = BigDecimal.ZERO;
 
 	private BigDecimal multiplier = BigDecimal.ZERO;
 	
@@ -95,13 +95,13 @@ public class HtgDayPunchData implements Serializable {
 		this.endTime = endTime;
 	}
 
-	public BigDecimal getRate() {
+	/*public BigDecimal getRate() {
 		return rate;
 	}
 
 	public void setRate(BigDecimal rate) {
 		this.rate = rate;
-	}
+	}*/
 
 	public BigDecimal getMultiplier() {
 		return multiplier;
