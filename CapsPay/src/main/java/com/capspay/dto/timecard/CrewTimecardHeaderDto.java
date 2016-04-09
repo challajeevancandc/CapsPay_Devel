@@ -9,168 +9,167 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private static final long serialVersionUID = 7059048172801624909L;
 
 	private Long timecardHeaderId;
-	
+
 	private Long timecardHeaderAdjustedFromId;
-	
+
 	private int isNegativeAdjustment;
-	
+
 	private String startOfWeek;
 
 	private int locationId;
-	
+
 	private int projectLocationId;
-	
-	private String workLocation; //not in use
+
+	private String workLocation; // not in use
 
 	private int unionLocalId;
-	
-	private String unionLocal; //not in use
-	
+
+	private String unionLocal; // not in use
+
 	private int occupationId; // NEED TO CHECK
-	
-	private String occupationCode; 
-	
-	private int contractUnionScheduleOccupationId; //later we will remove
+
+	private String occupationCode;
+
+	private int contractUnionScheduleOccupationId; // later we will remove
 
 	private String jobTitle;
 
 	private String taxFrequency;
 
 	private int clientProductionJobNumberId;
-	
-	private String clientProductionJobNumber;  //not in use
+
+	private String clientProductionJobNumber; // not in use
 
 	private BigDecimal negotiationRate = BigDecimal.ZERO;
 
 	private String rateUnit;
 
 	private BigDecimal guaranteeHours = BigDecimal.ZERO;
-		
+
 	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
-	
+
 	private int isPayPremiumOt;
-	
-	private int payPremiumOtType; //in service layer
-	
-	private BigDecimal scaleRate = BigDecimal.ZERO; //not in use
-	
+
+	private int payPremiumOtType; // in service layer
+
+	private BigDecimal scaleRate = BigDecimal.ZERO; // not in use
+
 	private String scaleRateUnit; // not in use
-	
-	private BigDecimal hourlyScaleRate = BigDecimal.ZERO; //not in use
-	
+
+	private BigDecimal hourlyScaleRate = BigDecimal.ZERO; // not in use
+
 	private BigDecimal scaleOtRate = BigDecimal.ZERO;
-	
+
 	private int guaranteeDays;
-	
+
 	private int isAllowPartialWorkWeek;
-	
+
 	private int isCfwtExempt;
-	
+
 	private int isCfwtExemptForBatch;
-	
+
 	private int isOvertimeExempt; // not in use
-	
+
 	private int isSickTimeAccrual;
-    
+
 	private int isSickTimeAccrualForProject;
-	
-    private int hireLocationId;
-    
-    private String hireLocationName; // not in use
-    
-    private String sumToTotal;
-    
-    private int dayOverride;
-    
-    private String timecardType;
-    
-    private int timecardTypeId;
-    
-    private String clientType;
-    
-    private String prevTimecardType;
-    
-    private int prevTimecardTypeId;
-    
-    private int otRoundingMinutes; // not in use
-    
-    private BigDecimal weeklyCap = BigDecimal.ZERO; // not use in Ui
-    
-    private BigDecimal sumToTatal = BigDecimal.ZERO; // not use in Ui
-    
-    private int isClientCalcTax; // not use in ui
-    
-    private int isPayProdFee; // not in ui but u are using in htg
-    
-    
-    //Default batch Information
-    private Long batchId;
-    
-    private String batchStatus ;
-   
-    private String workStartDate;
-    
-    private String timecardSOW;
-    
-    private String defaultWorkZone;
-    
-    private int isAllowWalkingMeals;
-    
-    private int isAllowPayBelowScale;
-    
-    private int isGoldTimeSuppoted;
-    
-    private int isSundayIsDay7;
-    
-    private int isSuppressRegPay;
-    
-    private int isTravelAtOTPremRate;
-    
-    private int isDefaultOnProd;
-	
+
+	private int hireLocationId;
+
+	private String hireLocationName; // not in use
+
+	private String sumToTotal;
+
+	private int dayOverride;
+
+	private String timecardType;
+
+	private int timecardTypeId;
+
+	private String clientType;
+
+	private String prevTimecardType;
+
+	private int prevTimecardTypeId;
+
+	private int otRoundingMinutes; // not in use
+
+	private BigDecimal weeklyCap = BigDecimal.ZERO; // not use in Ui
+
+	private BigDecimal sumToTatal = BigDecimal.ZERO; // not use in Ui
+
+	private int isClientCalcTax; // not use in ui
+
+	private int isPayProdFee; // not in ui but u are using in htg
+
+	// Default batch Information
+	private Long batchId;
+
+	private String batchStatus;
+
+	private String workStartDate;
+
+	private String timecardSOW;
+
+	private String defaultWorkZone;
+
+	private int isAllowWalkingMeals;
+
+	private int isAllowPayBelowScale;
+
+	private int isGoldTimeSuppoted;
+
+	private int isSundayIsDay7;
+
+	private int isSuppressRegPay;
+
+	private int isTravelAtOTPremRate;
+
+	private int isDefaultOnProd;
+
 	private int isWaiveMp;
-	
+
 	private int isIgnorePremiumOT;
-	
+
 	private int isAllowPremiumOT;
-	
-	private String contractType ;
-	
+
+	private String contractType;
+
 	private String amDepartment;
-	
+
 	private int isOnProducerWeek;
-	
+
 	private int restrictTo8PerDay;
-	
+
 	private String startOfProducersWeek;
-	
+
 	private int isOptionToWaiveMp;
-	
+
 	private int isForceToZeroScale;
-	
+
 	private int isForceNoFringeCalc;
-	
+
 	private int isUnlockCommOccPayRates;
-	
+
 	private int isUseCostcodeMapping;
-	
+
 	private BigDecimal distantPayRate = BigDecimal.ZERO;
-	
+
 	private BigDecimal distantHourlyPayRate = BigDecimal.ZERO;
-	
+
 	private int distantGuaranteeDays;
-	
+
 	private BigDecimal distantGuaranteeHours = BigDecimal.ZERO;
-	
+
 	private BigDecimal distantHourlyOtRate = BigDecimal.ZERO;
-	
-	private int isForcePremOtBased10; // not in ui 
-	
+
+	private int isForcePremOtBased10; // not in ui
+
 	private int isRetainColumns;
-	    
-   //Tracking keys information
-    
-    private String tk1Value;
+
+	// Tracking keys information
+
+	private String tk1Value;
 
 	private String tk2Value;
 
@@ -189,236 +188,237 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String tk9Value;
 
 	private String tk10Value;
-	
-	//Employee information
-    
+
+	// Employee information
+
 	private String ssn;
-	    
+
 	private String lastName;
-	    
+
 	private String firstName;
-	
-    private String fullAddress;
-    
-    private String employeeTypeName;
-    
-    private String corporationName;
-    
-    private Integer eorEmployeeId;
-    
-    private Integer employeeId;
-    
-    private int isCorp;
-    
-    private int contractId;
-    
-    private String contractName;
-    
-    private int scheduleId;
-    
-    private String scheduleCode;
-    
-    private String unionId;
-    
-    private int contractUnionId;
-    
-    private int clientId;
-    
-    private int projectId;
-    
-    private int projectEmployeeId;
-    
-    private BigDecimal payRate = BigDecimal.ZERO;
-    
-    private BigDecimal payPremiumOTBasedOn = BigDecimal.ZERO;
-    
-    private int isPayAtScaleRate; // not use in ui but you are using in htg
-    
-    private BigDecimal hourlyOTRate = BigDecimal.ZERO; //not use in ui but column in table
-    
-    private BigDecimal minCallHours = BigDecimal.ZERO; // not use in ui but column in table
-    
-    //total property
-    private BigDecimal totalGross = BigDecimal.ZERO;
-    
-    private BigDecimal totalExpenses = BigDecimal.ZERO;
-    
-    private BigDecimal totalOtherPay = BigDecimal.ZERO;
-    
-    private BigDecimal estimatedGross = BigDecimal.ZERO;
-    
-    private BigDecimal totalEmployeeGross = BigDecimal.ZERO;
-    
-    
-    //private String message;
-    
-    //buttons hide or show porperty in timecard day grid
-    private String venueMaintCostcodeValue;
-    
-    private int isVenueHighTime;
-   
-    private int isVenueConstructTime;
-    
-    private int isVenueRiggingTime;
-    
-    private int isRequiredHireLocation;
-    
-    private int isCpjnAvailable;
-    
-    private int isWorkStatusFound = 0;
-    
-    private int isOnProductionFound = 0;
-    
-    private int isWorkZoneFound = 0;
-    
-    private int isMeal2Found = 0;
-    
-    private int isWaiveMPFound = 0;
-    
-    private int isTrackingKeyFound = 0;
-    
-    private int isHalfDayFound = 0;
-    
-    private int isTravelHoursFound = 0;
-    
-    private int isUnpaidTravelHoursFound = 0;
-    
-    private int isSetDismissalFound = 0;
-    
-    private int isTravelTimesFound = 0;
-    
-    private int isMakeupFound = 0;
-    
-    private int isNdbFound = 0;
-    
-    private int isLocationFound = 0;
-    
-    private int isForceFound = 0;
-    
-    private int isForceHoursFound = 0;
-    
-    private int isWalkingFound = 0;
-    
-    private int isGraceFound = 0;
-    
-    private int isWaive150Found = 0;
-    
-    private int isWaiveNPFound = 0;
-    
-    private int isHolidayFound = 0;
-    
-    private int isOccFound = 0;
-    
-    private int isMaintFound = 0;
-    
-    private int isLoadingFound = 0;
-    
-    private int isDaySplitFound = 0;
-    
-    private int isNonUnion;
-    
-    private int isContractUnionHoliday;
-    
-    private int isHideDriveTime;
-    
-    private int isCalcProdFee;
-    
-    private int isHalfDayAllowed;
-    
-    private int isNdbAllowed;
-    
-    private int isHideGuaranteedHours;
-    
-    private int isVenueMaintCostcodeTime;
-    
-    private int isVenueLoadingTime;
-    
-    private int isVenueJobTitleDaySplit;
-    
-    private int isScaleOT;
-    
-    private int isFlagged;
-    
-    private int isPay2ndMeal;
-    
-    private int isPayWklyUnWorkedHrsAt1x;
-    
-    private int isAutoApplyWrapGrace;
-    
-    private int isSuppressDailyGuarForWkly;
-    
-    private int isDisplayMpMsg;
-    
-    private int isSuppressMpWaivedMsg;
-    
-    private int isStayOnDay7UntilBreak;
-    
-    private int isOneIdleBreaksWeek;
-    
-    private int priorPeriodWorkDays;
-    
-    private int isOverrideConsecutiveDay;
-    
-    private int isPayoutHoliday;
-    
-    private int isPayoutVacation;
-    
-    private int isPayoutOtOnly;
-    
-    private int isPayoutStOnly;
-    
-    private int isDeductionCalculated;
-    
-    private BigDecimal prodFee = BigDecimal.ZERO; // not use in ui
-    
-    private BigDecimal prodFeeCap = BigDecimal.ZERO;  // not use in ui
-    
-    private BigDecimal distantProdFee = BigDecimal.ZERO;  // not use in ui
-    
-    private BigDecimal distantProdFeeCap = BigDecimal.ZERO;  // not use in ui
-    
-    private String prodFeeUnits;  // not use in ui
-    
-    private String notes;
-    
-    private String wCompcode; // not in use
-    
-    private int isCalcFringes;
-    
-    private int isSameBumpOnPremiumDay; //NOT IN USE
-    
-    private int isCalcError;
-    
-    private int updateCount;
-    
-    private int deleted;
-    
-    private int updateUser;
-    
-    private int projectEmployeeUpdateCount;
-    
-    private int occUpdateCount;
-    
-    private String projectName; // not use in ui
-    
-    private String budgetType; // not use in ui
-    
-    private int isPrevWkConsecDays;
-    
-    private int textUpdateCount;
-    
-    private String userId;
-    
-    private String updateDatetime;
-    
-    private String workState;
-	
-    private String errorMessage;
-    
-    private int isSucces;
-    
-    private String geoCode;
-    
+
+	private String fullAddress;
+
+	private String employeeTypeName;
+
+	private String corporationName;
+
+	private Integer eorEmployeeId;
+
+	private Integer employeeId;
+
+	private int isCorp;
+
+	private int contractId;
+
+	private String contractName;
+
+	private int scheduleId;
+
+	private String scheduleCode;
+
+	private String unionId;
+
+	private int contractUnionId;
+
+	private int clientId;
+
+	private int projectId;
+
+	private int projectEmployeeId;
+
+	private BigDecimal payRate = BigDecimal.ZERO;
+
+	private BigDecimal payPremiumOTBasedOn = BigDecimal.ZERO;
+
+	private int isPayAtScaleRate; // not use in ui but you are using in htg
+
+	private BigDecimal hourlyOTRate = BigDecimal.ZERO; // not use in ui but
+														// column in table
+
+	private BigDecimal minCallHours = BigDecimal.ZERO; // not use in ui but
+														// column in table
+
+	// total property
+	private BigDecimal totalGross = BigDecimal.ZERO;
+
+	private BigDecimal totalExpenses = BigDecimal.ZERO;
+
+	private BigDecimal totalOtherPay = BigDecimal.ZERO;
+
+	private BigDecimal estimatedGross = BigDecimal.ZERO;
+
+	private BigDecimal totalEmployeeGross = BigDecimal.ZERO;
+
+	// private String message;
+
+	// buttons hide or show porperty in timecard day grid
+	private String venueMaintCostcodeValue;
+
+	private int isVenueHighTime;
+
+	private int isVenueConstructTime;
+
+	private int isVenueRiggingTime;
+
+	private int isRequiredHireLocation;
+
+	private int isCpjnAvailable;
+
+	private int isWorkStatusFound = 0;
+
+	private int isOnProductionFound = 0;
+
+	private int isWorkZoneFound = 0;
+
+	private int isMeal2Found = 0;
+
+	private int isWaiveMPFound = 0;
+
+	private int isTrackingKeyFound = 0;
+
+	private int isHalfDayFound = 0;
+
+	private int isTravelHoursFound = 0;
+
+	private int isUnpaidTravelHoursFound = 0;
+
+	private int isSetDismissalFound = 0;
+
+	private int isTravelTimesFound = 0;
+
+	private int isMakeupFound = 0;
+
+	private int isNdbFound = 0;
+
+	private int isLocationFound = 0;
+
+	private int isForceFound = 0;
+
+	private int isForceHoursFound = 0;
+
+	private int isWalkingFound = 0;
+
+	private int isGraceFound = 0;
+
+	private int isWaive150Found = 0;
+
+	private int isWaiveNPFound = 0;
+
+	private int isHolidayFound = 0;
+
+	private int isOccFound = 0;
+
+	private int isMaintFound = 0;
+
+	private int isLoadingFound = 0;
+
+	private int isDaySplitFound = 0;
+
+	private int isNonUnion;
+
+	private int isContractUnionHoliday;
+
+	private int isHideDriveTime;
+
+	private int isCalcProdFee;
+
+	private int isHalfDayAllowed;
+
+	private int isNdbAllowed;
+
+	private int isHideGuaranteedHours;
+
+	private int isVenueMaintCostcodeTime;
+
+	private int isVenueLoadingTime;
+
+	private int isVenueJobTitleDaySplit;
+
+	private int isScaleOT;
+
+	private int isFlagged;
+
+	private int isPay2ndMeal;
+
+	private int isPayWklyUnWorkedHrsAt1x;
+
+	private int isAutoApplyWrapGrace;
+
+	private int isSuppressDailyGuarForWkly;
+
+	private int isDisplayMpMsg;
+
+	private int isSuppressMpWaivedMsg;
+
+	private int isStayOnDay7UntilBreak;
+
+	private int isOneIdleBreaksWeek;
+
+	private int priorPeriodWorkDays;
+
+	private int isOverrideConsecutiveDay;
+
+	private int isPayoutHoliday;
+
+	private int isPayoutVacation;
+
+	private int isPayoutOtOnly;
+
+	private int isPayoutStOnly;
+
+	private int isDeductionCalculated;
+
+	private BigDecimal prodFee = BigDecimal.ZERO; // not use in ui
+
+	private BigDecimal prodFeeCap = BigDecimal.ZERO; // not use in ui
+
+	private BigDecimal distantProdFee = BigDecimal.ZERO; // not use in ui
+
+	private BigDecimal distantProdFeeCap = BigDecimal.ZERO; // not use in ui
+
+	private String prodFeeUnits; // not use in ui
+
+	private String notes;
+
+	private String wCompcode; // not in use
+
+	private int isCalcFringes;
+
+	private int isSameBumpOnPremiumDay; // NOT IN USE
+
+	private int isCalcError;
+
+	private int updateCount;
+
+	private int deleted;
+
+	private int updateUser;
+
+	private int projectEmployeeUpdateCount;
+
+	private int occUpdateCount;
+
+	private String projectName; // not use in ui
+
+	private String budgetType; // not use in ui
+
+	private int isPrevWkConsecDays;
+
+	private int textUpdateCount;
+
+	private String userId;
+
+	private String updateDatetime;
+
+	private String workState;
+
+	private String errorMessage;
+
+	private int isSucces;
+
+	private String geocode;
+
 	private List<CrewTimecardDayDto> timecardDayList;
 
 	public Long getTimecardHeaderId() {
@@ -513,8 +513,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			int contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(int contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -697,6 +696,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 	public String getHireLocationName() {
 		return hireLocationName;
 	}
+
 	public String getSumToTotal() {
 		return sumToTotal;
 	}
@@ -1357,13 +1357,11 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.totalEmployeeGross = totalEmployeeGross;
 	}
 
-	/*public String getMessage() {
-		return message;
-	}
-
-	public void setMessage(String message) {
-		this.message = message;
-	}*/
+	/*
+	 * public String getMessage() { return message; }
+	 * 
+	 * public void setMessage(String message) { this.message = message; }
+	 */
 
 	public String getVenueMaintCostcodeValue() {
 		return venueMaintCostcodeValue;
@@ -2029,12 +2027,12 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.isSucces = isSucces;
 	}
 
-	public String getGeoCode() {
-		return geoCode;
+	public String getGeocode() {
+		return geocode;
 	}
 
-	public void setGeoCode(String geoCode) {
-		this.geoCode = geoCode;
+	public void setGeocode(String geocode) {
+		this.geocode = geocode;
 	}
-	
+
 }

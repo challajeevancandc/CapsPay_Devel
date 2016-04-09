@@ -57,10 +57,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 	}, {
 		name : 'gridDate',
 		type : 'string'
-	}, {
-		name : 'gridDayOfWeek',
-		type : 'string'
-	}, {
+	},{
 		name : 'gridDayNumber',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : value;

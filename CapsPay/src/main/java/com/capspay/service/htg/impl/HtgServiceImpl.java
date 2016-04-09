@@ -317,7 +317,7 @@ public class HtgServiceImpl implements HtgService
 					}
 					
 					tcg.setHours(tcg.getHours().add(punchData.getPunchTime()));
-					tcg.setPayType("REG");
+					tcg.setPayTypeCode("REG");
 					tcg.setMp1Units(0);
 					tcg.setMp2Units(0);
 					timecardGrossList.add(tcg);

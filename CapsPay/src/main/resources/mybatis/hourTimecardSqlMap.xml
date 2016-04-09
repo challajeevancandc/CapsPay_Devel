@@ -571,5 +571,9 @@
 		       updated_on = GETDATE()
 		WHERE  timecard_header_id = #{timecardHeaderId};
      </update>
+     
+     <update id="updatePayCodes" parameterType="java.lang.Long">
+     	EXEC CapsPay.usp_htg_update_gross_line_pay_type_flags #{timecardHeaderId}
+     </update>
     
     </mapper>

@@ -111,7 +111,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				// String dow = getDOW(day);
 				CrewTimecardDayDto timecardDayDto = new CrewTimecardDayDto();
 				timecardDayDto.setGridIndex(i);
-				timecardDayDto.setGridDayOfWeek(day);
+				//timecardDayDto.setGridDayOfWeek(day);
 				timecardDayDto.setGridDate(sdf.format(tempDate));
 				timecardDayDtoList.add(i, timecardDayDto);
 				Date newDate = new Date(tempDate.getTime() + (24 * 3600000));
@@ -225,7 +225,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				cal.setTime(tempDate);
 				int day = cal.get(Calendar.DAY_OF_WEEK) - 1;
 				// String dow = getDOW(day);
-				timecardDayDto.setGridDayOfWeek(day);
+				//timecardDayDto.setGridDayOfWeek(day);
 				Date newDate2 = new Date(tempDate.getTime() + (24 * 3600000));
 				tempDate = new Date(newDate2.getTime());
 			}
@@ -526,7 +526,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				timecardHeader.setEorEmployeeId(null);
 			}
 			
-			crewTimecardDto.setStartOfWeek("2016-03-26");
 			if (crewTimecardDto.getStartOfWeek() != null) {
 				Date startOfWeek = DateUtil.parseDate(crewTimecardDto.getStartOfWeek());
 				
@@ -588,6 +587,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 						}
 						
 						timecardDay.setGrindIndex(timecardDayDto.getGridIndex());
+						timecardDay.setGridDayOfWeek(timecardDayDto.getGridDayNumber());
+						timecardDay.setGridWorkDayNumber(timecardDayDto.getGridConsecutiveDay());
+						
 						timecardDay.setWorkStatus(timecardDayDto.getWorkStatusDescription());
 						
 						timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
@@ -616,7 +618,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							tcg.setHours(tcgDto.getHours());
 							
 							tcg.setIsFromCalculation(1);
-							tcg.setPayType(tcgDto.getPayType());
+							tcg.setPayTypeCode(tcgDto.getPayTypeCode());
 							
 							if (timecardDayDto.getContractUnionScheduleOccupationId() != 0) {
 								tcg.setContractUnionScheduleOccupationId(timecardDayDto.getContractUnionScheduleOccupationId());
@@ -634,10 +636,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							
 							if (timecardDayDto.getProjectLocationId() > 0) {
 								tcg.setProjectLocationId(timecardDayDto.getProjectLocationId());
-								tcg.setGeoCode(timecardDayDto.getGeoCode());
+								tcg.setGeoCode(timecardDayDto.getGeocode());
 							} else {
 								tcg.setProjectLocationId(crewTimecardDto.getProjectLocationId());
-								tcg.setGeoCode(crewTimecardDto.getGeoCode());
+								tcg.setGeoCode(crewTimecardDto.getGeocode());
 							}
 							
 							if (timecardDayDto.getClientProductionJobNumberId() > 0) {
@@ -703,8 +705,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
 						}
 					}
-	
 				}
+				
+				timecardDao.updatePayCodes(crewTimecardDto.getTimecardHeaderId());
 			}
 		}
 		
@@ -1355,7 +1358,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			Date currentDate = DateUtils.addDays(sdf.parse(crewTimecardHeader.getStartOfWeek()), i);
 			timecardDayDto.setGridDate(sdf.format(currentDate));
 			timecardDayDto.setGridIndex(i);
-			timecardDayDto.setGridDayOfWeek(i + 1);
+			//timecardDayDto.setGridDayOfWeek(i + 1);
 			
 			timecardDayDto.setStartOfWeek(crewTimecardHeader.getStartOfWeek());
 			timecardDayDto.setGridIndex(i);

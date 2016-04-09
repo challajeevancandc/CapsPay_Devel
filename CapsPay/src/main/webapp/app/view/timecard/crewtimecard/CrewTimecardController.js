@@ -1132,7 +1132,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											var record = timecardDayList.getAt(j);
 											//record.set('gridDate', startDate);
 											record.set('gridDate', Ext.util.Format.date(startDate,'Y-m-d'));
-											record.set('gridDayOfWeek', startDate.getDay());
+											// record.set('gridDayOfWeek', startDate.getDay());
 											record.commit();
 											startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
 										}
@@ -3901,6 +3901,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								if(locationRecord != null) {
 									crewTimecardData.projectLocationId = locationRecord.get('projectLocationId');
 									crewTimecardData.workState = locationRecord.get('locationState');
+									crewTimecardData.geocode = locationRecord.get('geocode');
 								}
 							}
 							
@@ -3920,8 +3921,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								crewTimecardData.prevTimecardType = me.prevTimecardType;
 								crewTimecardData.prevTimecardTypeId = me.getTimecardTypeId(me.prevTimecardType);
 							}
+							
 							//logged in user info
 							crewTimecardData.updateUser = Helper.getLoginUserId();
+							crewTimecardData.startOfWeek = Ext.Date.format(new Date(crewTimecardData.startOfWeek), 'Y-m-d')
 							if(me.validateFields(timecardDayList)) {
 								var timecardDayList = [];
 								for(var i = 0 ; i < timecardDayGridStore.getCount(); i++) {
@@ -3961,16 +3964,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									} else {
 										timecardDay.workStatus = "";
 									}
-									//locationState
-									var workLocationList = me.getStore('workLocationComboList');
-									var workLocationRecord = workLocationList.findRecord('locationId', timecardDay.locationId);
-									if(workLocationRecord != null) {
-										timecardDay.workState =  workLocationRecord.get('locationState');
-										timecardDay.projectLocationId = workLocationRecord.get('projectLocationId');
-									} else {
-										timecardDay.workState = "";
-										timecardDay.projectLocationId = "";
-									}
 									
 									//locationState
 									var workLocationList = me.getStore('workLocationComboList');
@@ -3978,9 +3971,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									if(workLocationRecord != null) {
 										timecardDay.workState =  workLocationRecord.get('locationState');
 										timecardDay.projectLocationId = workLocationRecord.get('projectLocationId');
+										timecardDay.geocode = workLocationRecord.get('geocode');
 									} else {
 										timecardDay.workState = "";
 										timecardDay.projectLocationId = "";
+										timecardDay.geocode = '';
 									}
 									timecardDay.unionLocalId = crewTimecardData.unionLocalId;
 									timecardDay.unionId = crewTimecardData.unionId;
