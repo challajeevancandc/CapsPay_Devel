@@ -93,7 +93,7 @@ public class DeductionDto implements Serializable {
 	private BigDecimal netCheckMinimum;
 	private String payCycle;
 	private String unionId;
-	private Integer updateUser;
+	private Integer updateUser = 6737;
 	private String payDate;
 	private Integer sequence;
 	private Integer employeeTypeId;

@@ -23,7 +23,7 @@ public class HtgDeductionDto implements Serializable {
 	private Integer vendorId;
 	private String payFrequency;
 	private String employeeType;
-	private Integer symmetryNRA;
+	private Integer isSymmetryNRA;
 	private Long batchId;
 	private String startOfWeek;
 	private Integer workPeriod;
@@ -46,6 +46,7 @@ public class HtgDeductionDto implements Serializable {
 	private Integer isZeroNet;
 	private Integer isNotTaken;
 	private BigDecimal employeeMatchAmount;
+	private BigDecimal employeeMatchPercent;
 	private Integer isActive;
 	private String inActiveReason;
 	private BigDecimal topUpLimit;
@@ -66,7 +67,7 @@ public class HtgDeductionDto implements Serializable {
 	private Integer isExcludeVacation;
 	private Integer isExcludeHoliday;
 	private Integer isDateRangeUsed;
-	private Integer updateUser;
+	private Integer updateUser = 6737;
 	private Integer employeeTypeId;
 	
 	private Integer workPeriodD;
@@ -82,6 +83,8 @@ public class HtgDeductionDto implements Serializable {
 	private String workEndDate;
 	private String lastName;
 	private String firstName;
+	private Integer updateCount = 0;
+	private Integer isBillableDeduction;
 
 	public String getDeductionType() {
 		return deductionType;
@@ -211,12 +214,12 @@ public class HtgDeductionDto implements Serializable {
 		this.employeeType = employeeType;
 	}
 
-	public Integer getSymmetryNRA() {
-		return symmetryNRA;
+	public Integer getIsSymmetryNRA() {
+		return isSymmetryNRA;
 	}
 
-	public void setSymmetryNRA(Integer symmetryNRA) {
-		this.symmetryNRA = symmetryNRA;
+	public void setIsSymmetryNRA(Integer isSymmetryNRA) {
+		this.isSymmetryNRA = isSymmetryNRA;
 	}
 
 	public Long getBatchId() {
@@ -393,6 +396,14 @@ public class HtgDeductionDto implements Serializable {
 
 	public void setEmployeeMatchAmount(BigDecimal employeeMatchAmount) {
 		this.employeeMatchAmount = employeeMatchAmount;
+	}
+
+	public BigDecimal getEmployeeMatchPercent() {
+		return employeeMatchPercent;
+	}
+
+	public void setEmployeeMatchPercent(BigDecimal employeeMatchPercent) {
+		this.employeeMatchPercent = employeeMatchPercent;
 	}
 
 	public Integer getIsActive() {
@@ -673,6 +684,22 @@ public class HtgDeductionDto implements Serializable {
 
 	public void setFirstName(String firstName) {
 		this.firstName = firstName;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Integer getIsBillableDeduction() {
+		return isBillableDeduction;
+	}
+
+	public void setIsBillableDeduction(Integer isBillableDeduction) {
+		this.isBillableDeduction = isBillableDeduction;
 	}
 	
 }
