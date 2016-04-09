@@ -650,8 +650,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							
 							tcg.setDayNumber(timecardDayDto.getGridDayNumber());
 							
-							tcg.setActualWorkHours(tcgDto.getHours());
-				
 							tcg.setTk1Value(timecardDayDto.getTk1Value() == null || timecardDayDto.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk1Value());
 							tcg.setTk2Value(timecardDayDto.getTk2Value() == null || timecardDayDto.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk2Value());
 							tcg.setTk3Value(timecardDayDto.getTk3Value() == null || timecardDayDto.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk3Value());
@@ -665,7 +663,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							
 							tcg.setWorkStartDate(timecardDayDto.getGridDate());
 							tcg.setWorkEndDate(timecardDayDto.getGridDate());
-							tcg.setScale(new BigDecimal(tcg.getMultiplier()).divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP));
+							
+							if (tcg.getMultiplier() < 1000) {
+								tcg.setScale(new BigDecimal(tcg.getMultiplier()).divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP));
+								tcg.setActualWorkHours(tcgDto.getHours());
+							} else {
+								tcg.setScale(BigDecimal.ONE);
+								tcg.setActualWorkHours(BigDecimal.ZERO);
+							}
 							
 							// Negotiate rate.
 							if (timecardDayDto.getPayRate().compareTo(ZERO) > 0) {
