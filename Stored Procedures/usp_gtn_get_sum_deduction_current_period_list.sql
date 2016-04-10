@@ -2,7 +2,8 @@ DROP PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_current_period_list]
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_current_period_list] @P_Eor_Employee_Id             INT,
+CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_current_period_list] @P_Invoice_Group_Id            BIGINT,
+                                                                           @P_Eor_Employee_Id             INT,
                                                                            @P_Eor_Employee_Deduction_Id   INT,
                                                                            @P_Union_Contract_Deduction_Id INT,
                                                                            @P_Work_Period                 INT,
@@ -18,8 +19,8 @@ AS
               OR @P_Pay_Date IS NULL
             RETURN;
 
-          SELECT     SUM(tc_ded.amount) AS amount,
-                     SUM(tc_ded.amount_calculated_on) AS calculatedOn
+          SELECT     SUM(tc_ded.amount) AS deductionAmount,
+                     SUM(tc_ded.amount_calculated_on) AS amountCalculatedOn
           FROM       Capspay.Pr_Invoice_Group ig
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
                                                 AND ps.is_deleted = 0
@@ -35,14 +36,15 @@ AS
                                                                    OR tc_ded.union_contract_deduction_id = @P_Union_Contract_Deduction_Id)
                                                              AND tc_ded.is_deleted = 0
                                                              AND tc_ded.is_not_taken = 0
-          INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.Batch_Id
+          INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                             AND pb.is_deleted = 0
           INNER JOIN Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
                                                           AND emp_keys.eor_id = ig.eor_id
                                                           AND emp_keys.eor_employee_id = @P_Eor_Employee_Id
           INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_keys.eor_employee_id
           WHERE      ig.is_deleted = 0
-                     AND ig.is_finalized = 1
+                     AND (ig.is_finalized = 1
+                           OR ig.invoice_group_id = @P_Invoice_Group_Id)
                      AND ig.pay_date <= @P_Pay_Date
                      AND YEAR(tch.start_of_week) = YEAR(@P_Pay_Date)
                      AND tc_ded.is_not_taken = 0
