@@ -6,7 +6,9 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
-
+/*
+ EXEC CapsPay.usp_gtn_get_feesable_gross_non_flat_list 217090
+*/
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_gross_non_flat_list] @P_Invoice_Group_Id BIGINT
 AS
