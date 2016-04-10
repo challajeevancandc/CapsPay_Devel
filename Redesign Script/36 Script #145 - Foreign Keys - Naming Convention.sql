@@ -1,0 +1,500 @@
+Alter table CapsPay.Aa_Bank WITH NOCHECK Add Constraint FK_Aa_Bank_Eor_Id_Aa_Eor Foreign Key (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
+GO
+Alter table CapsPay.Aa_Bank_Check_Num WITH NOCHECK Add Constraint FK_Aa_Bank_Check_Num_Bank_Id_Aa_Bank Foreign Key (Bank_Id) REFERENCES CapsPay.Aa_Bank(Bank_Id)
+GO
+Alter table CapsPay.Aa_Eor_Invoice_Num WITH NOCHECK Add Constraint FK_Aa_Eor_Invoice_Num_Eor_Id_Aa_Eor Foreign Key (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
+GO
+Alter table CapsPay.Aa_Eor_Sui WITH NOCHECK Add Constraint FK_Aa_Eor_Sui_Eor_Id_Aa_Eor Foreign Key (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
+GO
+Alter table CapsPay.Aa_Signatory WITH NOCHECK Add Constraint FK_Aa_Signatory_Eor_Id_Aa_Eor Foreign Key (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
+GO
+Alter table CapsPay.As_Expense_Assignment WITH NOCHECK Add Constraint FK_As_Expense_Assignment_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.As_Expense_Assignment WITH NOCHECK Add Constraint FK_As_Expense_Assignment_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.As_Expense_Assignment WITH NOCHECK Add Constraint FK_As_Expense_Assignment_Expense_Definition_Id_As_Expense_Definition Foreign Key (Expense_Definition_Id) REFERENCES CapsPay.As_Expense_Definition(Expense_Definition_Id)
+GO
+Alter table CapsPay.As_Expense_Assignment WITH NOCHECK Add Constraint FK_As_Expense_Assignment_Hire_Location_Id_Su_Hire_Location Foreign Key (Hire_Location_Id) REFERENCES CapsPay.Su_Hire_Location(Hire_Location_Id)
+GO
+Alter table CapsPay.As_Expense_Assignment WITH NOCHECK Add Constraint FK_As_Expense_Assignment_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.As_Expense_Assignment WITH NOCHECK Add Constraint FK_As_Expense_Assignment_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.As_Expense_Assignment WITH NOCHECK Add Constraint FK_As_Expense_Assignment_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.As_Expense_Scale_Rate WITH NOCHECK Add Constraint FK_As_Expense_Scale_Rate_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.As_Expense_Scale_Rate WITH NOCHECK Add Constraint FK_As_Expense_Scale_Rate_Expense_Definition_Id_As_Expense_Definition Foreign Key (Expense_Definition_Id) REFERENCES CapsPay.As_Expense_Definition(Expense_Definition_Id)
+GO
+Alter table CapsPay.As_Other_Pay_Assignment WITH NOCHECK Add Constraint FK_As_Other_Pay_Assignment_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.As_Other_Pay_Assignment WITH NOCHECK Add Constraint FK_As_Other_Pay_Assignment_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.As_Other_Pay_Assignment WITH NOCHECK Add Constraint FK_As_Other_Pay_Assignment_Other_Pay_Definition_Id_As_Other_Pay_Definition Foreign Key (Other_Pay_Definition_Id) REFERENCES CapsPay.As_Other_Pay_Definition(Other_Pay_Definition_Id)
+GO
+Alter table CapsPay.As_Other_Pay_Assignment WITH NOCHECK Add Constraint FK_As_Other_Pay_Assignment_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.As_Other_Pay_Assignment WITH NOCHECK Add Constraint FK_As_Other_Pay_Assignment_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.As_Other_Pay_Assignment WITH NOCHECK Add Constraint FK_As_Other_Pay_Assignment_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.As_Other_Pay_Scale_Rate WITH NOCHECK Add Constraint FK_As_Other_Pay_Scale_Rate_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.As_Other_Pay_Scale_Rate WITH NOCHECK Add Constraint FK_As_Other_Pay_Scale_Rate_Other_Pay_Definition_Id_As_Other_Pay_Definition Foreign Key (Other_Pay_Definition_Id) REFERENCES CapsPay.As_Other_Pay_Definition(Other_Pay_Definition_Id)
+GO
+Alter table CapsPay.Ax_Union_Holiday WITH NOCHECK Add Constraint FK_Ax_Union_Holiday_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Ax_Union_Holiday WITH NOCHECK Add Constraint FK_Ax_Union_Holiday_Holiday_Def_Id_Su_Holiday_Def Foreign Key (Holiday_Def_Id) REFERENCES CapsPay.Su_Holiday_Def(Holiday_Def_Id)
+GO
+Alter table CapsPay.Ax_Union_Holiday WITH NOCHECK Add Constraint FK_Ax_Union_Holiday_Union_Local_Id_Ax_Union_Local Foreign Key (Union_Local_Id) REFERENCES CapsPay.Ax_Union_Local(Union_Local_Id)
+GO
+Alter table CapsPay.Ax_Work_Comp_Mapping WITH NOCHECK Add Constraint FK_Ax_Work_Comp_Mapping_Ax_Work_Comp_Def_Id_Ax_Work_Comp_Def Foreign Key (Ax_Work_Comp_Def_Id) REFERENCES CapsPay.Ax_Work_Comp_Def(Ax_Work_Comp_Def_Id)
+GO
+Alter table CapsPay.Cc_Cost_Group_Detail WITH NOCHECK Add Constraint FK_Cc_Cost_Group_Detail_Cost_Code_Id_Cc_Cost_Code Foreign Key (Cost_Code_Id) REFERENCES CapsPay.Cc_Cost_Code(Cost_Code_Id)
+GO
+Alter table CapsPay.Cc_Cost_Group_Detail WITH NOCHECK Add Constraint FK_Cc_Cost_Group_Detail_Cost_Group_Id_Cc_Cost_Group Foreign Key (Cost_Group_Id) REFERENCES CapsPay.Cc_Cost_Group(Cost_Group_Id)
+GO
+Alter table CapsPay.Cf_Fee_Gl WITH NOCHECK Add Constraint FK_Cf_Fee_Gl_Fee_Type_Id_Cf_Fee_Type Foreign Key (Fee_Type_Id) REFERENCES CapsPay.Cf_Fee_Type(Fee_Type_Id)
+GO
+Alter table CapsPay.Cf_Fee_Wcomp WITH NOCHECK Add Constraint FK_Cf_Fee_Wcomp_Fee_Type_Id_Cf_Fee_Type Foreign Key (Fee_Type_Id) REFERENCES CapsPay.Cf_Fee_Type(Fee_Type_Id)
+GO
+Alter table CapsPay.Cf_Wc_State WITH NOCHECK Add Constraint FK_Cf_Wc_State_Wc_Code_Id_Cf_Wc_Code Foreign Key (Wc_Code_Id) REFERENCES CapsPay.Cf_Wc_Code(Wc_Code_Id)
+GO
+Alter table CapsPay.Cf_Wc_State WITH NOCHECK Add Constraint FK_Cf_Wc_State_Wc_Group_Id_Cf_Wc_Group Foreign Key (Wc_Group_Id) REFERENCES CapsPay.Cf_Wc_Group(Wc_Group_Id)
+GO
+Alter table CapsPay.Cl_Client WITH NOCHECK Add Constraint FK_Cl_Client_Client_Billing_Pool_Id_Cl_Client_Billing_Pool Foreign Key (Client_Billing_Pool_Id) REFERENCES CapsPay.Cl_Client_Billing_Pool(Client_Billing_Pool_Id)
+GO
+Alter table CapsPay.Cl_Client WITH NOCHECK Add Constraint FK_Cl_Client_Client_Parent_Id_Cl_Client Foreign Key (Client_Parent_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Cl_Client WITH NOCHECK Add Constraint FK_Cl_Client_Disk_Format_Id_Ax_Disk_Format Foreign Key (Disk_Format_Id) REFERENCES CapsPay.Ax_Disk_Format(Disk_Format_Id)
+GO
+Alter table CapsPay.Cl_Client WITH NOCHECK Add Constraint FK_Cl_Client_Eor_Id_Aa_Eor Foreign Key (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
+GO
+Alter table CapsPay.Cl_Client WITH NOCHECK Add Constraint FK_Cl_Client_Product_Line_Id_Ax_Product_Line Foreign Key (Product_Line_Id) REFERENCES CapsPay.Ax_Product_Line(Product_Line_Id)
+GO
+Alter table CapsPay.Cl_Client WITH NOCHECK Add Constraint FK_Cl_Client_Wc_Group_Id_Cf_Wc_Group Foreign Key (Wc_Group_Id) REFERENCES CapsPay.Cf_Wc_Group(Wc_Group_Id)
+GO
+Alter table CapsPay.Cl_Client_Benefit_Grp WITH NOCHECK Add Constraint FK_Cl_Client_Benefit_Grp_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Cl_Client_Billing_Pool WITH NOCHECK Add Constraint FK_Cl_Client_Billing_Pool_Eor_Id_Aa_Eor Foreign Key (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
+GO
+Alter table CapsPay.Cl_Client_Contract WITH NOCHECK Add Constraint FK_Cl_Client_Contract_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Cl_Client_Contract WITH NOCHECK Add Constraint FK_Cl_Client_Contract_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Cl_Client_Coordinators WITH NOCHECK Add Constraint FK_Cl_Client_Coordinators_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Cl_Client_Coordinators WITH NOCHECK Add Constraint FK_Cl_Client_Coordinators_Coordinator_User_Id_Sys_Security_User Foreign Key (Coordinator_User_Id) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
+GO
+Alter table CapsPay.Cl_Client_Fee WITH NOCHECK Add Constraint FK_Cl_Client_Fee_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Cl_Client_Fee WITH NOCHECK Add Constraint FK_Cl_Client_Fee_Fee_Type_Id_Cf_Fee_Type Foreign Key (Fee_Type_Id) REFERENCES CapsPay.Cf_Fee_Type(Fee_Type_Id)
+GO
+Alter table CapsPay.Cl_Client_Fee_Loc WITH NOCHECK Add Constraint FK_Cl_Client_Fee_Loc_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Cl_Client_Fee_Loc WITH NOCHECK Add Constraint FK_Cl_Client_Fee_Loc_Fee_Type_Id_Cf_Fee_Type Foreign Key (Fee_Type_Id) REFERENCES CapsPay.Cf_Fee_Type(Fee_Type_Id)
+GO
+Alter table CapsPay.Cl_Client_Prod_Job_Num WITH NOCHECK Add Constraint FK_Cl_Client_Prod_Job_Num_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Cl_Client_Salesperson WITH NOCHECK Add Constraint FK_Cl_Client_Salesperson_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Cl_Client_Salesperson WITH NOCHECK Add Constraint FK_Cl_Client_Salesperson_Sales_Person_Id_ax_sales_person Foreign Key (Sales_Person_Id) REFERENCES CapsPay.ax_sales_person(Sales_Person_Id)
+GO
+Alter table CapsPay.Cl_Client_Sui WITH NOCHECK Add Constraint FK_Cl_Client_Sui_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.cl_client_venue_load_detail WITH NOCHECK Add Constraint FK_cl_client_venue_load_detail_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Cl_Project WITH NOCHECK Add Constraint FK_Cl_Project_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Cl_Project WITH NOCHECK Add Constraint FK_Cl_Project_Tracking_Key_Set_Id_Su_Tracking_Key_Set Foreign Key (Tracking_Key_Set_Id) REFERENCES CapsPay.Su_Tracking_Key_Set(Tracking_Key_Set_Id)
+GO
+Alter table CapsPay.Cl_Project_Batch_Fee WITH NOCHECK Add Constraint FK_Cl_Project_Batch_Fee_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Cl_Project_Batch_Fee WITH NOCHECK Add Constraint FK_Cl_Project_Batch_Fee_Fee_Type_Id_Cf_Fee_Type Foreign Key (Fee_Type_Id) REFERENCES CapsPay.Cf_Fee_Type(Fee_Type_Id)
+GO
+Alter table CapsPay.Cl_Project_Batch_Fee WITH NOCHECK Add Constraint FK_Cl_Project_Batch_Fee_Project_Id_Cl_Project Foreign Key (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
+GO
+Alter table CapsPay.Cl_Project_Batch_Fee WITH NOCHECK Add Constraint FK_Cl_Project_Batch_Fee_Union_Local_Id_Ax_Union_Local Foreign Key (Union_Local_Id) REFERENCES CapsPay.Ax_Union_Local(Union_Local_Id)
+GO
+Alter table CapsPay.Cl_Project_Benefit_Grp WITH NOCHECK Add Constraint FK_Cl_Project_Benefit_Grp_Project_Id_Cl_Project Foreign Key (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
+GO
+Alter table CapsPay.Cl_Project_Contract WITH NOCHECK Add Constraint FK_Cl_Project_Contract_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Cl_Project_Contract WITH NOCHECK Add Constraint FK_Cl_Project_Contract_Project_Id_Cl_Project Foreign Key (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
+GO
+Alter table CapsPay.Cl_Project_Location WITH NOCHECK Add Constraint FK_Cl_Project_Location_Location_Id_Su_Location Foreign Key (Location_Id) REFERENCES CapsPay.Su_Location(Location_Id)
+GO
+Alter table CapsPay.Cl_Project_Location WITH NOCHECK Add Constraint FK_Cl_Project_Location_Project_Id_Cl_Project Foreign Key (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
+GO
+Alter table CapsPay.Cl_Project_Show WITH NOCHECK Add Constraint FK_Cl_Project_Show_Project_Id_Cl_Project Foreign Key (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
+GO
+Alter table CapsPay.Em_Employee WITH NOCHECK Add Constraint FK_Em_Employee_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Em_Employee WITH NOCHECK Add Constraint FK_Em_Employee_Eor_Employee_Id_Eo_Eor_Employee Foreign Key (Eor_Employee_Id) REFERENCES CapsPay.Eo_Eor_Employee(Eor_Employee_Id)
+GO
+Alter table CapsPay.Em_Occupation WITH NOCHECK Add Constraint FK_Em_Occupation_Project_Employee_Id_Em_Project_Employee Foreign Key (Project_Employee_Id) REFERENCES CapsPay.Em_Project_Employee(Project_Employee_Id)
+GO
+Alter table CapsPay.Em_Occupation WITH NOCHECK Add Constraint FK_Em_Occupation_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Em_Project_Employee WITH NOCHECK Add Constraint FK_Em_Project_Employee_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Em_Project_Employee WITH NOCHECK Add Constraint FK_Em_Project_Employee_Employee_Id_Em_Employee Foreign Key (Employee_Id) REFERENCES CapsPay.Em_Employee(Employee_Id)
+GO
+Alter table CapsPay.Em_Project_Employee WITH NOCHECK Add Constraint FK_Em_Project_Employee_Hire_Location_Id_Su_Hire_Location Foreign Key (Hire_Location_Id) REFERENCES CapsPay.Su_Hire_Location(Hire_Location_Id)
+GO
+Alter table CapsPay.Em_Project_Employee WITH NOCHECK Add Constraint FK_Em_Project_Employee_Project_Id_Cl_Project Foreign Key (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
+GO
+Alter table CapsPay.Em_Project_Employee WITH NOCHECK Add Constraint FK_Em_Project_Employee_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Em_Project_Employee WITH NOCHECK Add Constraint FK_Em_Project_Employee_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Em_Project_Employee_Expense WITH NOCHECK Add Constraint FK_Em_Project_Employee_Expense_Expense_Definition_Id_As_Expense_Definition Foreign Key (Expense_Definition_Id) REFERENCES CapsPay.As_Expense_Definition(Expense_Definition_Id)
+GO
+Alter table CapsPay.Em_Project_Employee_Expense WITH NOCHECK Add Constraint FK_Em_Project_Employee_Expense_Project_Employee_Id_Em_Project_Employee Foreign Key (Project_Employee_Id) REFERENCES CapsPay.Em_Project_Employee(Project_Employee_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Employee_Type_Id_Aa_Employee_Type Foreign Key (Employee_Type_Id) REFERENCES CapsPay.Aa_Employee_Type(Employee_Type_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Eor_Id_Aa_Eor Foreign Key (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Eor_Loan_Out_Corp_Id_Eo_Eor_Loan_Out_Corp Foreign Key (Eor_Loan_Out_Corp_Id) REFERENCES CapsPay.Eo_Eor_Loan_Out_Corp(Eor_Loan_Out_Corp_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_Address WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Address_Eor_Employee_Id_Eo_Eor_Employee Foreign Key (Eor_Employee_Id) REFERENCES CapsPay.Eo_Eor_Employee(Eor_Employee_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_Client_Rehire WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Client_Rehire_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_Client_Rehire WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Client_Rehire_Eor_Employee_Id_Eo_Eor_Employee Foreign Key (Eor_Employee_Id) REFERENCES CapsPay.Eo_Eor_Employee(Eor_Employee_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_Garnishment WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Garnishment_Eor_Employee_Id_Eo_Eor_Employee Foreign Key (Eor_Employee_Id) REFERENCES CapsPay.Eo_Eor_Employee(Eor_Employee_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_Garnishment WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Garnishment_Pr_Vendor_Id_Pr_Vendor Foreign Key (Pr_Vendor_Id) REFERENCES CapsPay.Pr_Vendor(Pr_Vendor_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_Garnishment_Credit WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Garnishment_Credit_Eor_Employee_Garnishment_Id_Eo_Eor_Employee_Garnishment Foreign Key (Eor_Employee_Garnishment_Id) REFERENCES CapsPay.Eo_Eor_Employee_Garnishment(Eor_Employee_Garnishment_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_I9 WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_I9_Eor_Employee_Id_Eo_Eor_Employee Foreign Key (Eor_Employee_Id) REFERENCES CapsPay.Eo_Eor_Employee(Eor_Employee_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_Minor_Trust_Fund WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Minor_Trust_Fund_Eor_Employee_Id_Eo_Eor_Employee Foreign Key (Eor_Employee_Id) REFERENCES CapsPay.Eo_Eor_Employee(Eor_Employee_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_Minor_Trust_Fund WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Minor_Trust_Fund_Pr_Vendor_Id_Pr_Vendor Foreign Key (Pr_Vendor_Id) REFERENCES CapsPay.Pr_Vendor(Pr_Vendor_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Minor_Trust_Fund_Credit_Eor_Employee_Minor_Trust_Fund_Id_Eo_Eor_Employee_Minor_Trust_Fund Foreign Key (Eor_Employee_Minor_Trust_Fund_Id) REFERENCES CapsPay.Eo_Eor_Employee_Minor_Trust_Fund(Eor_Employee_Minor_Trust_Fund_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_Payment WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_Payment_Eor_Employee_Id_Eo_Eor_Employee Foreign Key (Eor_Employee_Id) REFERENCES CapsPay.Eo_Eor_Employee(Eor_Employee_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_W4_Fed WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Eo_Eor_Employee Foreign Key (Eor_Employee_Id) REFERENCES CapsPay.Eo_Eor_Employee(Eor_Employee_Id)
+GO
+Alter table CapsPay.Eo_Eor_Employee_W4_State WITH NOCHECK Add Constraint FK_Eo_Eor_Employee_W4_State_Eor_Employee_Id_Eo_Eor_Employee Foreign Key (Eor_Employee_Id) REFERENCES CapsPay.Eo_Eor_Employee(Eor_Employee_Id)
+GO
+Alter table CapsPay.Eo_Eor_Loan_Out_Corp WITH NOCHECK Add Constraint FK_Eo_Eor_Loan_Out_Corp_Eor_Id_Aa_Eor Foreign Key (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
+GO
+Alter table CapsPay.Eo_Eor_Loan_Out_Corp_State WITH NOCHECK Add Constraint FK_Eo_Eor_Loan_Out_Corp_State_Eor_Loan_Out_Corp_Id_Eo_Eor_Loan_Out_Corp Foreign Key (Eor_Loan_Out_Corp_Id) REFERENCES CapsPay.Eo_Eor_Loan_Out_Corp(Eor_Loan_Out_Corp_Id)
+GO
+Alter table CapsPay.Fr_Fringe_Line WITH NOCHECK Add Constraint FK_Fr_Fringe_Line_Fr_Fringe_Rule_Id_Fr_Fringe_Rule Foreign Key (Fr_Fringe_Rule_Id) REFERENCES CapsPay.Fr_Fringe_Rule(Fr_Fringe_Rule_Id)
+GO
+Alter table CapsPay.Fr_Fringe_Line WITH NOCHECK Add Constraint FK_Fr_Fringe_Line_Fr_Fringe_Type_Id_Fr_Fringe_Type Foreign Key (Fr_Fringe_Type_Id) REFERENCES CapsPay.Fr_Fringe_Type(Fr_Fringe_Type_Id)
+GO
+Alter table CapsPay.Fr_Fringe_Line_Detail WITH NOCHECK Add Constraint FK_Fr_Fringe_Line_Detail_Fr_Fringe_Line_Id_Fr_Fringe_Line Foreign Key (Fr_Fringe_Line_Id) REFERENCES CapsPay.Fr_Fringe_Line(Fr_Fringe_Line_Id)
+GO
+Alter table CapsPay.Fr_Fringe_Mapping WITH NOCHECK Add Constraint FK_Fr_Fringe_Mapping_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Fr_Fringe_Mapping WITH NOCHECK Add Constraint FK_Fr_Fringe_Mapping_Fr_Fringe_Rule_Id_Fr_Fringe_Rule Foreign Key (Fr_Fringe_Rule_Id) REFERENCES CapsPay.Fr_Fringe_Rule(Fr_Fringe_Rule_Id)
+GO
+Alter table CapsPay.Fr_Fringe_Mapping WITH NOCHECK Add Constraint FK_Fr_Fringe_Mapping_Fr_Fringe_Type_Id_Fr_Fringe_Type Foreign Key (Fr_Fringe_Type_Id) REFERENCES CapsPay.Fr_Fringe_Type(Fr_Fringe_Type_Id)
+GO
+Alter table CapsPay.Fr_Fringe_Rule_Assignment WITH NOCHECK Add Constraint FK_Fr_Fringe_Rule_Assignment_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Fr_Fringe_Rule_Assignment WITH NOCHECK Add Constraint FK_Fr_Fringe_Rule_Assignment_Fr_Fringe_Rule_Id_Fr_Fringe_Rule Foreign Key (Fr_Fringe_Rule_Id) REFERENCES CapsPay.Fr_Fringe_Rule(Fr_Fringe_Rule_Id)
+GO
+Alter table CapsPay.Fr_Fringe_Rule_Assignment WITH NOCHECK Add Constraint FK_Fr_Fringe_Rule_Assignment_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Fr_Fringe_Rule_Assignment WITH NOCHECK Add Constraint FK_Fr_Fringe_Rule_Assignment_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Fr_Fringe_Rule_Assignment WITH NOCHECK Add Constraint FK_Fr_Fringe_Rule_Assignment_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Hg_Change_Of_Day_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Change_Of_Day_Rule_Assignment_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Hg_Change_Of_Day_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Change_Of_Day_Rule_Assignment_Hg_Change_Of_Day_Rule_Id_Hg_Change_Of_Day_Rule Foreign Key (Hg_Change_Of_Day_Rule_Id) REFERENCES CapsPay.Hg_Change_Of_Day_Rule(Hg_Change_Of_Day_Rule_Id)
+GO
+Alter table CapsPay.Hg_Change_Of_Day_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Change_Of_Day_Rule_Assignment_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Hg_Change_Of_Day_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Change_Of_Day_Rule_Assignment_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Hg_Change_Of_Day_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Change_Of_Day_Rule_Assignment_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Hg_Change_Of_Day_Rule_Detail WITH NOCHECK Add Constraint FK_Hg_Change_Of_Day_Rule_Detail_Hg_Change_Of_Day_Rule_Id_Hg_Change_Of_Day_Rule Foreign Key (Hg_Change_Of_Day_Rule_Id) REFERENCES CapsPay.Hg_Change_Of_Day_Rule(Hg_Change_Of_Day_Rule_Id)
+GO
+Alter table CapsPay.Hg_Consec_Day_Pay_Band_Detail WITH NOCHECK Add Constraint FK_Hg_Consec_Day_Pay_Band_Detail_Consec_Day_Pay_Band_Id_Hg_Consec_Day_Pay_Band Foreign Key (Consec_Day_Pay_Band_Id) REFERENCES CapsPay.Hg_Consec_Day_Pay_Band(Consec_Day_Pay_Band_Id)
+GO
+Alter table CapsPay.Hg_Consec_Day_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Consec_Day_Rule_Assignment_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Hg_Consec_Day_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Consec_Day_Rule_Assignment_Hg_Consec_Day_Rule_Id_Hg_Consec_Day_Rule Foreign Key (Hg_Consec_Day_Rule_Id) REFERENCES CapsPay.Hg_Consec_Day_Rule(Hg_Consec_Day_Rule_Id)
+GO
+Alter table CapsPay.Hg_Consec_Day_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Consec_Day_Rule_Assignment_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Hg_Consec_Day_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Consec_Day_Rule_Assignment_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Hg_Consec_Day_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Consec_Day_Rule_Assignment_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Hg_Consec_Day_Rule_Detail WITH NOCHECK Add Constraint FK_Hg_Consec_Day_Rule_Detail_Consec_Day_Pay_Band_Id_Hg_Consec_Day_Pay_Band Foreign Key (Consec_Day_Pay_Band_Id) REFERENCES CapsPay.Hg_Consec_Day_Pay_Band(Consec_Day_Pay_Band_Id)
+GO
+Alter table CapsPay.Hg_Consec_Day_Rule_Detail WITH NOCHECK Add Constraint FK_Hg_Consec_Day_Rule_Detail_Hg_Consec_Day_Rule_Id_Hg_Consec_Day_Rule Foreign Key (Hg_Consec_Day_Rule_Id) REFERENCES CapsPay.Hg_Consec_Day_Rule(Hg_Consec_Day_Rule_Id)
+GO
+Alter table CapsPay.Hg_Contract_Hire_Location WITH NOCHECK Add Constraint FK_Hg_Contract_Hire_Location_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Hg_Contract_Hire_Location WITH NOCHECK Add Constraint FK_Hg_Contract_Hire_Location_Hire_Location_Id_Su_Hire_Location Foreign Key (Hire_Location_Id) REFERENCES CapsPay.Su_Hire_Location(Hire_Location_Id)
+GO
+Alter table CapsPay.Hg_Contract_Work_Location WITH NOCHECK Add Constraint FK_Hg_Contract_Work_Location_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Hg_Contract_Work_Location WITH NOCHECK Add Constraint FK_Hg_Contract_Work_Location_Location_Id_Su_Location Foreign Key (Location_Id) REFERENCES CapsPay.Su_Location(Location_Id)
+GO
+Alter table CapsPay.Hg_Meal_Penalty_Assignment WITH NOCHECK Add Constraint FK_Hg_Meal_Penalty_Assignment_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Hg_Meal_Penalty_Assignment WITH NOCHECK Add Constraint FK_Hg_Meal_Penalty_Assignment_Hire_Location_Id_Su_Hire_Location Foreign Key (Hire_Location_Id) REFERENCES CapsPay.Su_Hire_Location(Hire_Location_Id)
+GO
+Alter table CapsPay.Hg_Meal_Penalty_Assignment WITH NOCHECK Add Constraint FK_Hg_Meal_Penalty_Assignment_Meal_Penalty_Id_Hg_Meal_Penalty Foreign Key (Meal_Penalty_Id) REFERENCES CapsPay.Hg_Meal_Penalty(Meal_Penalty_Id)
+GO
+Alter table CapsPay.Hg_Meal_Penalty_Assignment WITH NOCHECK Add Constraint FK_Hg_Meal_Penalty_Assignment_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Hg_Meal_Penalty_Assignment WITH NOCHECK Add Constraint FK_Hg_Meal_Penalty_Assignment_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Hg_Meal_Penalty_Assignment WITH NOCHECK Add Constraint FK_Hg_Meal_Penalty_Assignment_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Hg_Meal_Penalty_Detail WITH NOCHECK Add Constraint FK_Hg_Meal_Penalty_Detail_Meal_Penalty_Id_Hg_Meal_Penalty Foreign Key (Meal_Penalty_Id) REFERENCES CapsPay.Hg_Meal_Penalty(Meal_Penalty_Id)
+GO
+Alter table CapsPay.Hg_Meal_Penalty_Meal WITH NOCHECK Add Constraint FK_Hg_Meal_Penalty_Meal_Meal_Penalty_Detail_Id_Hg_Meal_Penalty_Detail Foreign Key (Meal_Penalty_Detail_Id) REFERENCES CapsPay.Hg_Meal_Penalty_Detail(Meal_Penalty_Detail_Id)
+GO
+Alter table CapsPay.Hg_Min_Call_Assignment WITH NOCHECK Add Constraint FK_Hg_Min_Call_Assignment_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Hg_Min_Call_Assignment WITH NOCHECK Add Constraint FK_Hg_Min_Call_Assignment_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Hg_Min_Call_Assignment WITH NOCHECK Add Constraint FK_Hg_Min_Call_Assignment_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Hg_Min_Call_Assignment WITH NOCHECK Add Constraint FK_Hg_Min_Call_Assignment_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Hg_Night_Premium_Assignment WITH NOCHECK Add Constraint FK_Hg_Night_Premium_Assignment_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Hg_Night_Premium_Assignment WITH NOCHECK Add Constraint FK_Hg_Night_Premium_Assignment_Hire_Location_Id_Su_Hire_Location Foreign Key (Hire_Location_Id) REFERENCES CapsPay.Su_Hire_Location(Hire_Location_Id)
+GO
+Alter table CapsPay.Hg_Night_Premium_Assignment WITH NOCHECK Add Constraint FK_Hg_Night_Premium_Assignment_Night_Premium_Id_Hg_Night_Premium Foreign Key (Night_Premium_Id) REFERENCES CapsPay.Hg_Night_Premium(Night_Premium_Id)
+GO
+Alter table CapsPay.Hg_Night_Premium_Assignment WITH NOCHECK Add Constraint FK_Hg_Night_Premium_Assignment_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Hg_Night_Premium_Assignment WITH NOCHECK Add Constraint FK_Hg_Night_Premium_Assignment_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Hg_Night_Premium_Assignment WITH NOCHECK Add Constraint FK_Hg_Night_Premium_Assignment_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Hg_Night_Premium_Detail WITH NOCHECK Add Constraint FK_Hg_Night_Premium_Detail_Night_Premium_Id_Hg_Night_Premium Foreign Key (Night_Premium_Id) REFERENCES CapsPay.Hg_Night_Premium(Night_Premium_Id)
+GO
+Alter table CapsPay.hg_ot_rule_assignment WITH NOCHECK Add Constraint FK_hg_ot_rule_assignment_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Hg_Ot_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Ot_Rule_Assignment_Hire_Location_Id_Su_Hire_Location Foreign Key (Hire_Location_Id) REFERENCES CapsPay.Su_Hire_Location(Hire_Location_Id)
+GO
+Alter table CapsPay.hg_ot_rule_assignment WITH NOCHECK Add Constraint FK_hg_ot_rule_assignment_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.hg_ot_rule_assignment WITH NOCHECK Add Constraint FK_hg_ot_rule_assignment_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.hg_ot_rule_assignment WITH NOCHECK Add Constraint FK_hg_ot_rule_assignment_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.hg_ot_rule_header WITH NOCHECK Add Constraint FK_hg_ot_rule_header_Rule_Long_Day_Id_Hg_Rule_Long_Day Foreign Key (Rule_Long_Day_Id) REFERENCES CapsPay.Hg_Rule_Long_Day(Rule_Long_Day_Id)
+GO
+Alter table CapsPay.Hg_Prod_Fee_Assignment WITH NOCHECK Add Constraint FK_Hg_Prod_Fee_Assignment_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Hg_Prod_Fee_Assignment WITH NOCHECK Add Constraint FK_Hg_Prod_Fee_Assignment_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Hg_Prod_Fee_Assignment WITH NOCHECK Add Constraint FK_Hg_Prod_Fee_Assignment_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Hg_Prod_Fee_Assignment WITH NOCHECK Add Constraint FK_Hg_Prod_Fee_Assignment_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Hg_Rest_Violation_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Rest_Violation_Rule_Assignment_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Hg_Rest_Violation_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Rest_Violation_Rule_Assignment_Hg_Rest_Violation_Rule_Id_Hg_Rest_Violation_Rule Foreign Key (Hg_Rest_Violation_Rule_Id) REFERENCES CapsPay.Hg_Rest_Violation_Rule(Hg_Rest_Violation_Rule_Id)
+GO
+Alter table CapsPay.Hg_Rest_Violation_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Rest_Violation_Rule_Assignment_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Hg_Rest_Violation_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Rest_Violation_Rule_Assignment_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Hg_Rest_Violation_Rule_Assignment WITH NOCHECK Add Constraint FK_Hg_Rest_Violation_Rule_Assignment_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Hg_Rest_Violation_Rule_Detail WITH NOCHECK Add Constraint FK_Hg_Rest_Violation_Rule_Detail_Hg_Rest_Violation_Rule_Id_Hg_Rest_Violation_Rule Foreign Key (Hg_Rest_Violation_Rule_Id) REFERENCES CapsPay.Hg_Rest_Violation_Rule(Hg_Rest_Violation_Rule_Id)
+GO
+Alter table CapsPay.Hg_Rule_Long_Day_Detail WITH NOCHECK Add Constraint FK_Hg_Rule_Long_Day_Detail_Rule_Long_Day_Id_Hg_Rule_Long_Day Foreign Key (Rule_Long_Day_Id) REFERENCES CapsPay.Hg_Rule_Long_Day(Rule_Long_Day_Id)
+GO
+Alter table CapsPay.Hg_Scale_Rate WITH NOCHECK Add Constraint FK_Hg_Scale_Rate_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Hg_Schedule WITH NOCHECK Add Constraint FK_Hg_Schedule_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Hg_Schedule_Occupation WITH NOCHECK Add Constraint FK_Hg_Schedule_Occupation_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Hg_Union_Contract WITH NOCHECK Add Constraint FK_Hg_Union_Contract_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Hg_Union_Contract WITH NOCHECK Add Constraint FK_Hg_Union_Contract_Union_Local_Id_Ax_Union_Local Foreign Key (Union_Local_Id) REFERENCES CapsPay.Ax_Union_Local(Union_Local_Id)
+GO
+Alter table CapsPay.Pa_Batch WITH NOCHECK Add Constraint FK_Pa_Batch_Invoice_Id_Pr_Invoice Foreign Key (Invoice_Id) REFERENCES CapsPay.Pr_Invoice(Invoice_Id)
+GO
+Alter table CapsPay.Pa_Batch WITH NOCHECK Add Constraint FK_Pa_Batch_Location_Id_Su_Location Foreign Key (Location_Id) REFERENCES CapsPay.Su_Location(Location_Id)
+GO
+Alter table CapsPay.Pa_Batch WITH NOCHECK Add Constraint FK_Pa_Batch_Office_Id_Ax_Office Foreign Key (Office_Id) REFERENCES CapsPay.Ax_Office(Office_Id)
+GO
+Alter table CapsPay.Pa_Batch WITH NOCHECK Add Constraint FK_Pa_Batch_Project_Id_Cl_Project Foreign Key (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
+GO
+Alter table CapsPay.Pa_Batch_Billing WITH NOCHECK Add Constraint FK_Pa_Batch_Billing_Batch_Id_Pa_Batch Foreign Key (Batch_Id) REFERENCES CapsPay.Pa_Batch(Batch_Id)
+GO
+Alter table CapsPay.Pa_Batch_Deduction WITH NOCHECK Add Constraint FK_Pa_Batch_Deduction_Batch_Id_Pa_Batch Foreign Key (Batch_Id) REFERENCES CapsPay.Pa_Batch(Batch_Id)
+GO
+Alter table CapsPay.Pa_Batch_Defaults WITH NOCHECK Add Constraint FK_Pa_Batch_Defaults_Batch_Id_Pa_Batch Foreign Key (Batch_Id) REFERENCES CapsPay.Pa_Batch(Batch_Id)
+GO
+Alter table CapsPay.Pa_Batch_Expense_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Expense_Costcode_Mapping_Batch_Id_Pa_Batch Foreign Key (Batch_Id) REFERENCES CapsPay.Pa_Batch(Batch_Id)
+GO
+Alter table CapsPay.Pa_Batch_Expense_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Expense_Costcode_Mapping_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Pa_Batch_Expense_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Expense_Costcode_Mapping_Expense_Definition_Id_As_Expense_Definition Foreign Key (Expense_Definition_Id) REFERENCES CapsPay.As_Expense_Definition(Expense_Definition_Id)
+GO
+Alter table CapsPay.Pa_Batch_Expense_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Expense_Costcode_Mapping_Hire_Location_Id_Su_Hire_Location Foreign Key (Hire_Location_Id) REFERENCES CapsPay.Su_Hire_Location(Hire_Location_Id)
+GO
+Alter table CapsPay.Pa_Batch_Expense_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Expense_Costcode_Mapping_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Pa_Batch_Expense_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Expense_Costcode_Mapping_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Pa_Batch_Expense_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Expense_Costcode_Mapping_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Pa_Batch_Fee WITH NOCHECK Add Constraint FK_Pa_Batch_Fee_Batch_Id_Pa_Batch Foreign Key (Batch_Id) REFERENCES CapsPay.Pa_Batch(Batch_Id)
+GO
+Alter table CapsPay.Pa_Batch_Fee WITH NOCHECK Add Constraint FK_Pa_Batch_Fee_Fee_Type_Id_Cf_Fee_Type Foreign Key (Fee_Type_Id) REFERENCES CapsPay.Cf_Fee_Type(Fee_Type_Id)
+GO
+Alter table CapsPay.Pa_Batch_Gross_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Gross_Costcode_Mapping_Batch_Id_Pa_Batch Foreign Key (Batch_Id) REFERENCES CapsPay.Pa_Batch(Batch_Id)
+GO
+Alter table CapsPay.Pa_Batch_Gross_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Gross_Costcode_Mapping_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Pa_Batch_Gross_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Gross_Costcode_Mapping_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Pa_Batch_Gross_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Gross_Costcode_Mapping_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Pa_Batch_Gross_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Gross_Costcode_Mapping_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Other_Pay_Costcode_Mapping_Batch_Id_Pa_Batch Foreign Key (Batch_Id) REFERENCES CapsPay.Pa_Batch(Batch_Id)
+GO
+Alter table CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Other_Pay_Costcode_Mapping_Contract_Id_Hg_Contract Foreign Key (Contract_Id) REFERENCES CapsPay.Hg_Contract(Contract_Id)
+GO
+Alter table CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Other_Pay_Costcode_Mapping_Other_Pay_Definition_Id_As_Other_Pay_Definition Foreign Key (Other_Pay_Definition_Id) REFERENCES CapsPay.As_Other_Pay_Definition(Other_Pay_Definition_Id)
+GO
+Alter table CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Other_Pay_Costcode_Mapping_Schedule_Id_Hg_Schedule Foreign Key (Schedule_Id) REFERENCES CapsPay.Hg_Schedule(Schedule_Id)
+GO
+Alter table CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Other_Pay_Costcode_Mapping_Schedule_Occupation_Id_Hg_Schedule_Occupation Foreign Key (Schedule_Occupation_Id) REFERENCES CapsPay.Hg_Schedule_Occupation(Schedule_Occupation_Id)
+GO
+Alter table CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping WITH NOCHECK Add Constraint FK_Pa_Batch_Other_Pay_Costcode_Mapping_Union_Contract_Id_Hg_Union_Contract Foreign Key (Union_Contract_Id) REFERENCES CapsPay.Hg_Union_Contract(Union_Contract_Id)
+GO
+Alter table CapsPay.Pr_Invoice WITH NOCHECK Add Constraint FK_Pr_Invoice_Invoice_Group_Id_Pr_Invoice_Group Foreign Key (Invoice_Group_Id) REFERENCES CapsPay.Pr_Invoice_Group(Invoice_Group_Id)
+GO
+Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint FK_Pr_Invoice_Group_Eor_Id_Aa_Eor Foreign Key (Eor_Id) REFERENCES CapsPay.Aa_Eor(Eor_Id)
+GO
+Alter table CapsPay.Pr_Invoice_Messages WITH NOCHECK Add Constraint FK_Pr_Invoice_Messages_Invoice_Id_Pr_Invoice Foreign Key (Invoice_Id) REFERENCES CapsPay.Pr_Invoice(Invoice_Id)
+GO
+Alter table CapsPay.Pr_Invoice_Sheet WITH NOCHECK Add Constraint FK_Pr_Invoice_Sheet_Invoice_Id_Pr_Invoice Foreign Key (Invoice_Id) REFERENCES CapsPay.Pr_Invoice(Invoice_Id)
+GO
+Alter table CapsPay.Pr_Pay_Type_Fee_Class WITH NOCHECK Add Constraint FK_Pr_Pay_Type_Fee_Class_Fee_Class_Id_Cf_Fee_Class Foreign Key (Fee_Class_Id) REFERENCES CapsPay.Cf_Fee_Class(Fee_Class_Id)
+GO
+Alter table CapsPay.Pr_Pay_Type_Fee_Class WITH NOCHECK Add Constraint FK_Pr_Pay_Type_Fee_Class_Pay_Type_Id_Pr_Pay_Type Foreign Key (Pay_Type_Id) REFERENCES CapsPay.Pr_Pay_Type(Pay_Type_Id)
+GO
+Alter table CapsPay.Pr_Tax_Non_Symmetry WITH NOCHECK Add Constraint FK_Pr_Tax_Non_Symmetry_Employee_Type_Id_Aa_Employee_Type Foreign Key (Employee_Type_Id) REFERENCES CapsPay.Aa_Employee_Type(Employee_Type_Id)
+GO
+Alter table CapsPay.Pr_Tax_Non_Symmetry WITH NOCHECK Add Constraint FK_Pr_Tax_Non_Symmetry_Tax_Type_Id_Pr_Tax_Type Foreign Key (Tax_Type_Id) REFERENCES CapsPay.Pr_Tax_Type(Tax_Type_Id)
+GO
+Alter table CapsPay.Pr_Tax_Non_Symmetry WITH NOCHECK Add Constraint FK_Pr_Tax_Non_Symmetry_Tax_Type_To_Replace_Id_Pr_Tax_Type Foreign Key (Tax_Type_To_Replace_Id) REFERENCES CapsPay.Pr_Tax_Type(Tax_Type_Id)
+GO
+Alter table CapsPay.Pr_Tax_Non_Symmetry_Client WITH NOCHECK Add Constraint FK_Pr_Tax_Non_Symmetry_Client_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Pr_Tax_Non_Symmetry_Client WITH NOCHECK Add Constraint FK_Pr_Tax_Non_Symmetry_Client_Tax_Non_Symmetry_Id_Pr_Tax_Non_Symmetry Foreign Key (Tax_Non_Symmetry_Id) REFERENCES CapsPay.Pr_Tax_Non_Symmetry(Tax_Non_Symmetry_Id)
+GO
+Alter table CapsPay.Pr_Tax_Non_Symmetry_Location WITH NOCHECK Add Constraint FK_Pr_Tax_Non_Symmetry_Location_Location_Id_Su_Location Foreign Key (Location_Id) REFERENCES CapsPay.Su_Location(Location_Id)
+GO
+Alter table CapsPay.Pr_Tax_Non_Symmetry_Location WITH NOCHECK Add Constraint FK_Pr_Tax_Non_Symmetry_Location_Tax_Non_Symmetry_Id_Pr_Tax_Non_Symmetry Foreign Key (Tax_Non_Symmetry_Id) REFERENCES CapsPay.Pr_Tax_Non_Symmetry(Tax_Non_Symmetry_Id)
+GO
+Alter table CapsPay.Ps_Deduction WITH NOCHECK Add Constraint FK_Ps_Deduction_Eor_Employee_Garnishment_Id_Eo_Eor_Employee_Garnishment Foreign Key (Eor_Employee_Garnishment_Id) REFERENCES CapsPay.Eo_Eor_Employee_Garnishment(Eor_Employee_Garnishment_Id)
+GO
+Alter table CapsPay.Ps_Deduction WITH NOCHECK Add Constraint FK_Ps_Deduction_Eor_Employee_Minor_Trust_Fund_Id_Eo_Eor_Employee_Minor_Trust_Fund Foreign Key (Eor_Employee_Minor_Trust_Fund_Id) REFERENCES CapsPay.Eo_Eor_Employee_Minor_Trust_Fund(Eor_Employee_Minor_Trust_Fund_Id)
+GO
+Alter table CapsPay.Ps_Deduction WITH NOCHECK Add Constraint FK_Ps_Deduction_Pay_Sheet_Id_Ps_Pay_Sheet Foreign Key (Pay_Sheet_Id) REFERENCES CapsPay.Ps_Pay_Sheet(Pay_Sheet_Id)
+GO
+Alter table CapsPay.Ps_Eor_Tax WITH NOCHECK Add Constraint FK_Ps_Eor_Tax_Timecard_Header_Id_Tc_Timecard_Header Foreign Key (Timecard_Header_Id) REFERENCES CapsPay.Tc_Timecard_Header(Timecard_Header_Id)
+GO
+Alter table CapsPay.Ps_Garnishment WITH NOCHECK Add Constraint FK_Ps_Garnishment_Pay_Sheet_Id_Ps_Pay_Sheet Foreign Key (Pay_Sheet_Id) REFERENCES CapsPay.Ps_Pay_Sheet(Pay_Sheet_Id)
+GO
+Alter table CapsPay.Ps_Gtn_Messages WITH NOCHECK Add Constraint FK_Ps_Gtn_Messages_Invoice_Group_Id_Pr_Invoice_Group Foreign Key (Invoice_Group_Id) REFERENCES CapsPay.Pr_Invoice_Group(Invoice_Group_Id)
+GO
+Alter table CapsPay.Ps_Pay_Sheet WITH NOCHECK Add Constraint FK_Ps_Pay_Sheet_Eor_Employee_Id_Eo_Eor_Employee Foreign Key (Eor_Employee_Id) REFERENCES CapsPay.Eo_Eor_Employee(Eor_Employee_Id)
+GO
+Alter table CapsPay.Ps_Pay_Sheet WITH NOCHECK Add Constraint FK_Ps_Pay_Sheet_Invoice_Group_Id_Pr_Invoice_Group Foreign Key (Invoice_Group_Id) REFERENCES CapsPay.Pr_Invoice_Group(Invoice_Group_Id)
+GO
+Alter table CapsPay.Ps_Payment WITH NOCHECK Add Constraint FK_Ps_Payment_Pay_Sheet_Id_Ps_Pay_Sheet Foreign Key (Pay_Sheet_Id) REFERENCES CapsPay.Ps_Pay_Sheet(Pay_Sheet_Id)
+GO
+Alter table CapsPay.Rp_Report_Category WITH NOCHECK Add Constraint FK_Rp_Report_Category_Report_Id_Rp_Report Foreign Key (Report_Id) REFERENCES CapsPay.Rp_Report(Report_Id)
+GO
+Alter table CapsPay.Rp_Report_Column WITH NOCHECK Add Constraint FK_Rp_Report_Column_Report_Id_Rp_Report Foreign Key (Report_Id) REFERENCES CapsPay.Rp_Report(Report_Id)
+GO
+Alter table CapsPay.Rp_Report_Group_Detail WITH NOCHECK Add Constraint FK_Rp_Report_Group_Detail_Report_Group_Id_Rp_Report_Group Foreign Key (Report_Group_Id) REFERENCES CapsPay.Rp_Report_Group(Report_Group_Id)
+GO
+Alter table CapsPay.Rp_Report_Group_Detail WITH NOCHECK Add Constraint FK_Rp_Report_Group_Detail_Report_Id_Rp_Report Foreign Key (Report_Id) REFERENCES CapsPay.Rp_Report(Report_Id)
+GO
+Alter table CapsPay.Rp_Report_Group_Detail_Project WITH NOCHECK Add Constraint FK_Rp_Report_Group_Detail_Project_Report_Group_Id_Rp_Report_Group Foreign Key (Report_Group_Id) REFERENCES CapsPay.Rp_Report_Group(Report_Group_Id)
+GO
+Alter table CapsPay.Rp_Report_Group_Detail_Project WITH NOCHECK Add Constraint FK_Rp_Report_Group_Detail_Project_Report_Id_Rp_Report Foreign Key (Report_Id) REFERENCES CapsPay.Rp_Report(Report_Id)
+GO
+Alter table CapsPay.Rp_Report_Param WITH NOCHECK Add Constraint FK_Rp_Report_Param_Report_Id_Rp_Report Foreign Key (Report_Id) REFERENCES CapsPay.Rp_Report(Report_Id)
+GO
+Alter table CapsPay.Rp_Report_Securable WITH NOCHECK Add Constraint FK_Rp_Report_Securable_Report_Id_Rp_Report Foreign Key (Report_Id) REFERENCES CapsPay.Rp_Report(Report_Id)
+GO
+Alter table CapsPay.Rp_Report_Securable WITH NOCHECK Add Constraint FK_Rp_Report_Securable_Security_Securable_Id_Sys_Security_Securable Foreign Key (Security_Securable_Id) REFERENCES CapsPay.Sys_Security_Securable(Security_Securable_Id)
+GO
+Alter table CapsPay.Su_Holiday_Date WITH NOCHECK Add Constraint FK_Su_Holiday_Date_Holiday_Def_Id_Su_Holiday_Def Foreign Key (Holiday_Def_Id) REFERENCES CapsPay.Su_Holiday_Def(Holiday_Def_Id)
+GO
+Alter table CapsPay.Su_Tax_Rate WITH NOCHECK Add Constraint FK_Su_Tax_Rate_Location_Id_Su_Location Foreign Key (Location_Id) REFERENCES CapsPay.Su_Location(Location_Id)
+GO
+Alter table CapsPay.Sys_Printer WITH NOCHECK Add Constraint FK_Sys_Printer_Office_Id_Ax_Office Foreign Key (Office_Id) REFERENCES CapsPay.Ax_Office(Office_Id)
+GO
+Alter table CapsPay.Sys_Security_Role_Securable WITH NOCHECK Add Constraint FK_Sys_Security_Role_Securable_Security_Role_Id_Sys_Security_Role Foreign Key (Security_Role_Id) REFERENCES CapsPay.Sys_Security_Role(Security_Role_Id)
+GO
+Alter table CapsPay.Sys_Security_Role_Securable WITH NOCHECK Add Constraint FK_Sys_Security_Role_Securable_Security_Securable_Id_Sys_Security_Securable Foreign Key (Security_Securable_Id) REFERENCES CapsPay.Sys_Security_Securable(Security_Securable_Id)
+GO
+Alter table CapsPay.Sys_Security_User WITH NOCHECK Add Constraint FK_Sys_Security_User_Client_Id_Cl_Client Foreign Key (Client_Id) REFERENCES CapsPay.Cl_Client(Client_Id)
+GO
+Alter table CapsPay.Sys_Security_User WITH NOCHECK Add Constraint FK_Sys_Security_User_Office_Id_Ax_Office Foreign Key (Office_Id) REFERENCES CapsPay.Ax_Office(Office_Id)
+GO
+Alter table CapsPay.Sys_Security_User WITH NOCHECK Add Constraint FK_Sys_Security_User_Project_Id_Cl_Project Foreign Key (Project_Id) REFERENCES CapsPay.Cl_Project(Project_Id)
+GO
+Alter table CapsPay.Sys_Security_User WITH NOCHECK Add Constraint FK_Sys_Security_User_Security_Question_1_Id_Sys_Security_Question Foreign Key (Security_Question_1_Id) REFERENCES CapsPay.Sys_Security_Question(Security_Question_Id)
+GO
+Alter table CapsPay.Sys_Security_User WITH NOCHECK Add Constraint FK_Sys_Security_User_Security_Question_2_Id_Sys_Security_Question Foreign Key (Security_Question_2_Id) REFERENCES CapsPay.Sys_Security_Question(Security_Question_Id)
+GO
+Alter table CapsPay.Sys_Security_User WITH NOCHECK Add Constraint FK_Sys_Security_User_Security_Question_3_Id_Sys_Security_Question Foreign Key (Security_Question_3_Id) REFERENCES CapsPay.Sys_Security_Question(Security_Question_Id)
+GO
+Alter table CapsPay.Sys_Security_User_History WITH NOCHECK Add Constraint FK_Sys_Security_User_History_Security_User_Id_Sys_Security_User Foreign Key (Security_User_Id) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
+GO
+Alter table CapsPay.Sys_Security_User_Role WITH NOCHECK Add Constraint FK_Sys_Security_User_Role_Security_Role_Id_Sys_Security_Role Foreign Key (Security_Role_Id) REFERENCES CapsPay.Sys_Security_Role(Security_Role_Id)
+GO
+Alter table CapsPay.Sys_Security_User_Role WITH NOCHECK Add Constraint FK_Sys_Security_User_Role_Security_User_Id_Sys_Security_User Foreign Key (Security_User_Id) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
+GO
+Alter table CapsPay.Tc_Expense WITH NOCHECK Add Constraint FK_Tc_Expense_Expense_Definition_Id_As_Expense_Definition Foreign Key (Expense_Definition_Id) REFERENCES CapsPay.As_Expense_Definition(Expense_Definition_Id)
+GO
+Alter table CapsPay.Tc_Expense WITH NOCHECK Add Constraint FK_Tc_Expense_Timecard_Header_Id_Tc_Timecard_Header Foreign Key (Timecard_Header_Id) REFERENCES CapsPay.Tc_Timecard_Header(Timecard_Header_Id)
+GO
+Alter table CapsPay.Tc_Fringe WITH NOCHECK Add Constraint FK_Tc_Fringe_Fr_Fringe_Line_Id_Fr_Fringe_Line Foreign Key (Fr_Fringe_Line_Id) REFERENCES CapsPay.Fr_Fringe_Line(Fr_Fringe_Line_Id)
+GO
+Alter table CapsPay.Tc_Fringe WITH NOCHECK Add Constraint FK_Tc_Fringe_Timecard_Day_Id_Tc_Timecard_Day Foreign Key (Timecard_Day_Id) REFERENCES CapsPay.Tc_Timecard_Day(Timecard_Day_Id)
+GO
+Alter table CapsPay.Tc_Fringe WITH NOCHECK Add Constraint FK_Tc_Fringe_Timecard_Header_Id_Tc_Timecard_Header Foreign Key (Timecard_Header_Id) REFERENCES CapsPay.Tc_Timecard_Header(Timecard_Header_Id)
+GO
+Alter table CapsPay.Tc_Other_Pay WITH NOCHECK Add Constraint FK_Tc_Other_Pay_Other_Pay_Definition_Id_As_Other_Pay_Definition Foreign Key (Other_Pay_Definition_Id) REFERENCES CapsPay.As_Other_Pay_Definition(Other_Pay_Definition_Id)
+GO
+Alter table CapsPay.Tc_Other_Pay WITH NOCHECK Add Constraint FK_Tc_Other_Pay_Timecard_Header_Id_Tc_Timecard_Header Foreign Key (Timecard_Header_Id) REFERENCES CapsPay.Tc_Timecard_Header(Timecard_Header_Id)
+GO
+Alter table CapsPay.Tc_Timecard_Day WITH NOCHECK Add Constraint FK_Tc_Timecard_Day_Location_Id_Su_Location Foreign Key (Location_Id) REFERENCES CapsPay.Su_Location(Location_Id)
+GO
+Alter table CapsPay.Tc_Timecard_Day WITH NOCHECK Add Constraint FK_Tc_Timecard_Day_Occupation_Id_Em_Occupation Foreign Key (Occupation_Id) REFERENCES CapsPay.Em_Occupation(Occupation_Id)
+GO
+Alter table CapsPay.Tc_Timecard_Day WITH NOCHECK Add Constraint FK_Tc_Timecard_Day_Timecard_Header_Id_Tc_Timecard_Header Foreign Key (Timecard_Header_Id) REFERENCES CapsPay.Tc_Timecard_Header(Timecard_Header_Id)
+GO
+Alter table CapsPay.Tc_Timecard_Deduction WITH NOCHECK Add Constraint FK_Tc_Timecard_Deduction_Timecard_Header_Id_Tc_Timecard_Header Foreign Key (Timecard_Header_Id) REFERENCES CapsPay.Tc_Timecard_Header(Timecard_Header_Id)
+GO
+Alter table CapsPay.Tc_Timecard_Header WITH NOCHECK Add Constraint FK_Tc_Timecard_Header_Location_Id_Su_Location Foreign Key (Location_Id) REFERENCES CapsPay.Su_Location(Location_Id)
+GO
+Alter table CapsPay.Tc_Timecard_Header WITH NOCHECK Add Constraint FK_Tc_Timecard_Header_Pay_Sheet_Id_Ps_Pay_Sheet Foreign Key (Pay_Sheet_Id) REFERENCES CapsPay.Ps_Pay_Sheet(Pay_Sheet_Id)
+GO

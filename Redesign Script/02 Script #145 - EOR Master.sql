@@ -1,35 +1,22 @@
-USE caps_pay_payroll_Dev_redesign
-GO
-
-SET ANSI_NULLS ON
-GO
-
-SET QUOTED_IDENTIFIER ON
-GO
-
-SET ANSI_PADDING ON
-GO
-
---IF EXISTS(SELECT 1
---          FROM   dbo.eo_eor_employee_master)
---  BEGIN
-      ALTER TABLE dbo.eo_eor_employee
-        DROP CONSTRAINT FK_eo_eor_employee_Eor_Employee_Master_Id
-
+IF EXISTS(SELECT 1
+          FROM   sys.tables WHERE name='eo_eor_employee_master')
+  BEGIN
+   --   ALTER TABLE dbo.eo_eor_employee
+   --     DROP CONSTRAINT FK_eo_eor_employee_Eor_Employee_Master_Id
+	  --GO
 
       DROP TABLE dbo.eo_eor_employee_master
-
-  --END
-
-
-CREATE TABLE dbo.[eo_eor_employee_master]
+	  
+  END
+GO
+CREATE TABLE dbo.[Eo_Eor_Employee_Master]
   (
      [Eor_Employee_Master_Id] [INT] IDENTITY(1526263, 1),
      [Last_Name]             [VARCHAR](50) NOT NULL,
      [First_Name]            [VARCHAR](50) NOT NULL,
      [Middle_Initial]        [VARCHAR](2) NOT NULL,
      [SSN]                   [VARCHAR](10) NOT NULL,
-     [Status]                [VARCHAR](2) NOT NULL,
+     --[Status]                [VARCHAR](2) NOT NULL,
      [Gender]                [VARCHAR](1) NULL,
      [Ethnicity]             [VARCHAR](1) NULL,
      [Citizen_Status]        [VARCHAR](2) NULL,
@@ -40,17 +27,17 @@ CREATE TABLE dbo.[eo_eor_employee_master]
      [Home_Venue]            [VARCHAR](10) NULL,
      [Home_Division]         [VARCHAR](10) NULL,
      [Home_Department]       [VARCHAR](10) NULL,
-	 [Ssn_Last_4]			 VARCHAR(4) NOT NULL,
+	 --[Ssn_Last_4]			 VARCHAR(4) NOT NULL,
 	 Is_Ssn_Verified		 BIT,
-	 Ssn_1					 SMALLINT,
-	 Ssn_2					 SMALLINT,
-	 Ssn_3					 SMALLINT,
-	 Ssn_4					 SMALLINT,
-	 Ssn_5					 SMALLINT,
-	 Ssn_6					 SMALLINT,
-	 Ssn_7					 SMALLINT,
-	 Ssn_8					 SMALLINT,
-	 Ssn_9					 SMALLINT,
+	 --Ssn_1					 SMALLINT,
+	 --Ssn_2					 SMALLINT,
+	 --Ssn_3					 SMALLINT,
+	 --Ssn_4					 SMALLINT,
+	 --Ssn_5					 SMALLINT,
+	 --Ssn_6					 SMALLINT,
+	 --Ssn_7					 SMALLINT,
+	 --Ssn_8					 SMALLINT,
+	 --Ssn_9					 SMALLINT,
 	 [Nra_Expiry_Date]       [DATE],
      [Is_Deleted]            [BIT] NOT NULL,
      [Update_Count]          [INT] NOT NULL,
@@ -74,7 +61,7 @@ SELECT DISTINCT
        first_name,
        middle_initial,
        EMP.SSN,
-       status,
+       --status,
        gender,
        ethnicity,
        citizen_status,
@@ -85,17 +72,17 @@ SELECT DISTINCT
        home_venue,
        home_division,
        home_department,
-	   SSN_last_4,
+	   --SSN_last_4,
 	   is_ssn_verified,
-	   ssn_1,
-	   ssn_2,
-	   ssn_3,
-	   ssn_4,
-	   ssn_5,
-	   ssn_6,
-	   ssn_7,
-	   ssn_8,
-	   ssn_9,
+	   --ssn_1,
+	   --ssn_2,
+	   --ssn_3,
+	   --ssn_4,
+	   --ssn_5,
+	   --ssn_6,
+	   --ssn_7,
+	   --ssn_8,
+	   --ssn_9,
 	   NRA_Expiry_Date,
        Deleted,
        update_count,
@@ -105,7 +92,7 @@ SELECT DISTINCT
 FROM   dbo.eo_eor_employee emp
 JOIN   (SELECT ssn,
                MAX(ideor_employee) AS ideor_employee
-        FROM   dbo.eo_eor_employee
+        FROM   dbo.eo_eor_employee Where deleted=0
         GROUP  BY
          ssn) AS a ON emp.ideor_employee = a.ideor_employee
 
@@ -127,140 +114,3 @@ FROM   dbo.eo_eor_employee e
        JOIN dbo.eo_eor_employee_master f ON e.SSN = f.SSN
 
 GO
-
-
---sp_rename 'dbo.eo_eor_employee.hire_date','eor_hire_date','Column'
---GO
-
-
---Fields moved to eor_master
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN last_name
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN first_name
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN middle_initial
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN SSN
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN status
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN gender
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN ethnicity
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN citizen_status
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN birth_date
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN email
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN phone1
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN phone2
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN home_venue
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN home_division
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN home_department
-
---GO
-
---Not required fields(Or can be derived using other fields)
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN SSN_last_4
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN zz_employee_type
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN ssn_1
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN ssn_2
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN ssn_3
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN ssn_4
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN ssn_5
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN ssn_6
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN ssn_7
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN ssn_8
-
---GO
-
---ALTER TABLE dbo.eo_eor_employee
---  DROP COLUMN ssn_9
-
---GO
