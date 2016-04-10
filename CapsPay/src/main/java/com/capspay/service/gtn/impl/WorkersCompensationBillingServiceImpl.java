@@ -16,6 +16,7 @@ import com.capspay.dto.eor.BillingDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.model.eor.BillingWorkersComp;
 import com.capspay.service.gtn.WorkersCompensationBillingService;
+import com.capspay.utils.ApplicationConstants;
 
 @Transactional
 public class WorkersCompensationBillingServiceImpl implements WorkersCompensationBillingService {
@@ -74,7 +75,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 
 				BigDecimal compable = new BigDecimal("0");
 				BigDecimal calculatedOn = new BigDecimal("0");
-				String calcBy = "";
+				String calcBy = ApplicationConstants.EMPTY_STRING;
 
 				if (compableGrossDto.getIsBasedOnHours() == 1) {
 
