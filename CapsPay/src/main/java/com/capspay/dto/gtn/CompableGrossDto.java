@@ -15,7 +15,7 @@ public class CompableGrossDto implements Serializable {
 	private Long batchId;
 	private String startOfWeek;
 	private String workStartDate;
-	private String workWeek;
+	private Integer workWeek;
 	private Long timecardHeaderId;
 	private Integer workYear;
 	private String workgeoCode;
@@ -23,8 +23,8 @@ public class CompableGrossDto implements Serializable {
 	private String payCode;
 	private BigDecimal payRate;
 	private Integer multiplier;
-	private Long scheduleOccupationId;
-	private Long clientProductionJobNumberId;
+	private Integer scheduleOccupationId;
+	private Integer clientProductionJobNumberId;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
@@ -37,9 +37,13 @@ public class CompableGrossDto implements Serializable {
 	private String tk10Value;
 	private Integer workersCompensationCodeId;
 	private Integer isBasedOnHours;
-	private Integer isExclusiveCorp;
+    private Integer isExcludeOTPremium;
+    private Integer isExcludeCorpGroup;
+	private Integer isExcludeCorp;
 	private BigDecimal rate;
 	private BigDecimal limit;
+	private BigDecimal sumCompableHours;
+	private BigDecimal sumCompableAmount;
 	
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -89,10 +93,10 @@ public class CompableGrossDto implements Serializable {
 	public void setWorkStartDate(String workStartDate) {
 		this.workStartDate = workStartDate;
 	}
-	public String getWorkWeek() {
+	public Integer getWorkWeek() {
 		return workWeek;
 	}
-	public void setWorkWeek(String workWeek) {
+	public void setWorkWeek(Integer workWeek) {
 		this.workWeek = workWeek;
 	}
 	public Long getTimecardHeaderId() {
@@ -137,16 +141,16 @@ public class CompableGrossDto implements Serializable {
 	public void setMultiplier(Integer multiplier) {
 		this.multiplier = multiplier;
 	}
-	public Long getScheduleOccupationId() {
+	public Integer getScheduleOccupationId() {
 		return scheduleOccupationId;
 	}
-	public void setScheduleOccupationId(Long scheduleOccupationId) {
+	public void setScheduleOccupationId(Integer scheduleOccupationId) {
 		this.scheduleOccupationId = scheduleOccupationId;
 	}
-	public Long getClientProductionJobNumberId() {
+	public Integer getClientProductionJobNumberId() {
 		return clientProductionJobNumberId;
 	}
-	public void setClientProductionJobNumberId(Long clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 	public String getTk1Value() {
@@ -221,11 +225,11 @@ public class CompableGrossDto implements Serializable {
 	public void setIsBasedOnHours(Integer isBasedOnHours) {
 		this.isBasedOnHours = isBasedOnHours;
 	}
-	public Integer getIsExclusiveCorp() {
-		return isExclusiveCorp;
+	public Integer getIsExcludeCorp() {
+		return isExcludeCorp;
 	}
-	public void setIsExclusiveCorp(Integer isExclusiveCorp) {
-		this.isExclusiveCorp = isExclusiveCorp;
+	public void setIsExcludeCorp(Integer isExcludeCorp) {
+		this.isExcludeCorp = isExcludeCorp;
 	}
 	public BigDecimal getRate() {
 		return rate;
@@ -239,5 +243,29 @@ public class CompableGrossDto implements Serializable {
 	public void setLimit(BigDecimal limit) {
 		this.limit = limit;
 	}
-
+	public BigDecimal getSumCompableHours() {
+		return sumCompableHours;
+	}
+	public void setSumCompableHours(BigDecimal sumCompableHours) {
+		this.sumCompableHours = sumCompableHours;
+	}
+	public BigDecimal getSumCompableAmount() {
+		return sumCompableAmount;
+	}
+	public void setSumCompableAmount(BigDecimal sumCompableAmount) {
+		this.sumCompableAmount = sumCompableAmount;
+	}
+	public Integer getIsExcludeOTPremium() {
+		return isExcludeOTPremium;
+	}
+	public void setIsExcludeOTPremium(Integer isExcludeOTPremium) {
+		this.isExcludeOTPremium = isExcludeOTPremium;
+	}
+	public Integer getIsExcludeCorpGroup() {
+		return isExcludeCorpGroup;
+	}
+	public void setIsExcludeCorpGroup(Integer isExcludeCorpGroup) {
+		this.isExcludeCorpGroup = isExcludeCorpGroup;
+	}
+	
 }
