@@ -21,4 +21,46 @@
                 t1.am_wcomp_code;
 
     </select>
+    
+    
+    <select id="getCompableGrossList" parameterType="java.lang.Integer" resultType="com.capspay.dto.gtn.CompableGrossDto">
+		 EXEC capspay.usp_gtn_get_compable_gross_list #{invoiceGroup}
+
+    </select>
+      <select id="getBillingWCompensationYTDList"
+        parameterType="java.util.Map" resultType="com.capspay.dto.gtn.CompableGrossDto">
+		  <![CDATA[
+				SELECT 
+					tcb.idwc_code AS idwcCode,
+				       tcb.country,
+				       tcb.state,
+				       SUM(tcb.amount) AS amount,
+				       SUM(tcb.billed_on) AS calculatedOn
+				FROM dbo.pr_invoice_sheet ps  WITH (NOLOCK) 
+				INNER JOIN dbo.pr_invoice inv  WITH (NOLOCK) ON inv.idInvoice = ps.idInvoice 
+							AND ps.deleted = 0 
+							AND  ps.ideor_employee =  #idEorEmployee:integer#  
+				INNER JOIN dbo.pr_invoice_group ig  WITH (NOLOCK) ON ig.idInvoice_group = inv.idInvoice_group 
+							AND ig.Deleted = 0 
+							AND  ig.idInvoice_group != #idInvoiceGroup:long#  
+							AND ps.pay_date <= #payDate:varchar# 
+							AND YEAR(ig.pay_date) = #payYear:integer# 
+							AND ideor = #idEor:integer#
+							AND ig.is_finalized = 1
+				INNER JOIN dbo.cl_client cl  WITH (NOLOCK) ON cl.idClient = ig.idClient AND cl.Deleted = 0
+				INNER JOIN dbo.ps_pay_sheet sheet  WITH (NOLOCK) ON sheet.idInvoice_group = ig.idInvoice_group
+				INNER JOIN dbo.tc_timecard_header tch  WITH (NOLOCK) ON tch.idpay_sheet = sheet.idpay_sheet
+				INNER JOIN dbo.tc_timecard_billing tcb  WITH (NOLOCK) ON tcb.idTimecard_header = tch.idTimecard_header AND tcb.Deleted = 0
+				AND tcb.line_type = 'W'
+				INNER JOIN pr_invoice_group invg  WITH (NOLOCK) ON invg.idInvoice_group = #idInvoiceGroup:long# 
+				INNER JOIN cl_client igcl  WITH (NOLOCK) ON invg.idClient = igcl.idClient
+				AND igcl.Deleted = 0
+				AND COALESCE(cl.idClient_billing_pool,0) = COALESCE(igcl.idClient_billing_pool,0)
+				GROUP BY tcb.idwc_code,
+				         country,
+				         STATE
+				ORDER BY tcb.idwc_code, country, state 
+			]]>     
+  </select>
+    
 </mapper>
