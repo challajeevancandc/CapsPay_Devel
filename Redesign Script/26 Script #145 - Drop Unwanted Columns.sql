@@ -592,3 +592,19 @@ sp_rename 'dbo.Tc_Timecard_Punch.idTimecard_header','Drop_idTimecard_header','Co
 GO
 sp_rename 'dbo.eo_eor_employee_garnishment.Credit_Garnishment_Type','Drop_Credit_Garnishment_Type','Column'
 GO
+Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_D','Drop_Pay_Period_D','Column'
+GO
+Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_W','Drop_Pay_Period_W','Column'
+GO
+Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_Bw','Drop_Pay_Period_Bw','Column'
+GO
+Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_Sm','Drop_Pay_Period_Sm','Column'
+GO
+Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_M','Drop_Pay_Period_M','Column'
+GO
+Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_Q','Drop_Pay_Period_Q','Column'
+GO
+Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_Sa','Drop_Pay_Period_Sa','Column'
+GO
+Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_A','Drop_Pay_Period_A','Column'
+GO
