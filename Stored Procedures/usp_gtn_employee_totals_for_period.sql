@@ -455,7 +455,7 @@ AS
                                                            AND Tcg.scale = 1.00
                                                            AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
-                                                               AND isnull(tcd.Union_local_id, Tch.union_local_id) = Un_cont.union_local_id
+                                                               AND isnull(tcg.Union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
