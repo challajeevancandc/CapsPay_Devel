@@ -74,7 +74,7 @@ public class EorTax implements Serializable {
 	private Integer updateCount;
 	
 	@Column(name = "Created_On", updatable = false)
-	private String createDateTime;
+	private Date createDateTime;
 	
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
@@ -226,11 +226,11 @@ public class EorTax implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public String getCreateDateTime() {
+	public Date getCreateDateTime() {
 		return createDateTime;
 	}
 
-	public void setCreateDateTime(String createDateTime) {
+	public void setCreateDateTime(Date createDateTime) {
 		this.createDateTime = createDateTime;
 	}
 

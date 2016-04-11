@@ -13,8 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.WorkersCompensationBillingDao;
 import com.capspay.dto.eor.BillingDto;
+import com.capspay.dto.eor.EorTaxDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.model.eor.BillingWorkersComp;
+import com.capspay.model.eor.EorTax;
 import com.capspay.service.gtn.WorkersCompensationBillingService;
 import com.capspay.utils.ApplicationConstants;
 
@@ -29,46 +31,31 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 		logger.info("WorkersCompensationBillingServiceImpl -> getCompableGrossList");
 		Boolean result = true;
 		List<CompableGrossDto> compableGrossList = null;
-		//Integer previousEorEmployeeId = -1;
-
 		BigDecimal employeeCalculatedOn = new BigDecimal("0.00");
-
 		BillingDto billingDto = new BillingDto();
+		EorTaxDto eorTaxDto = new EorTaxDto();
 		compableGrossList = workersCompensationBillingDao.getCompableGrossList(invoiceGroupId);
 		
 		for (CompableGrossDto compableGrossDto : compableGrossList) {
 			billingDto.setSsn(compableGrossDto.getSsn());
 
 			if (!(compableGrossDto.getEmployeeType().equals("CORP")) && ((compableGrossDto.getIsExcludeCorpGroup() != 1) || (compableGrossDto.getIsExcludeCorp() != 1))) {
-        		
-				//previousEorEmployeeId = compableGrossDto.getEorEmployeeId();
-
 				billingDto.setTimecardHeaderId(compableGrossDto.getTimecardHeaderId());
-
-            	//SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-mm-dd");								
-                //Date convertedPayDate = (Date) dateFormat.parse(compableGrossDto.getWorkStartDate()); 									
-
-       /* 		if (!loadYTDsForEmployee(invoiceGroupId, previousEorEmployeeId, eorId, compableGrossDto.getWorkYear(), payDate)) {
-        			result = false;
-        		}
-*/
 				int prevWorkWeek = compableGrossDto.getWorkWeek();
 				String prevState = compableGrossDto.getState();
+				int prevEmployeeWC = compableGrossDto.getIsEmployeeWorkersCompensation();
+						//getIsEmployeeWorkersComp();
 
 				if (prevWorkWeek != compableGrossDto.getWorkWeek()) {
-
 					// New Work Week - reset total calculated on for employee
 					employeeCalculatedOn = new BigDecimal("0.00");
 					prevWorkWeek = compableGrossDto.getWorkWeek();
-
 				}
 
 				if (!prevState.equals(compableGrossDto.getState())) {
-
 					// New State - reset total calculated on for employee
 					employeeCalculatedOn = new BigDecimal("0.00");
 					prevState = compableGrossDto.getState();
-
 				}
 
 				billingDto.setTimecardHeaderId(compableGrossDto.getTimecardHeaderId());
@@ -78,7 +65,6 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 				String calcBy = ApplicationConstants.EMPTY_STRING;
 
 				if (compableGrossDto.getIsBasedOnHours() == 1) {
-
 					// Use Hours
 					compable = compableGrossDto.getSumCompableHours().multiply(compableGrossDto.getRate());
 					calculatedOn = compableGrossDto.getSumCompableHours();
@@ -87,30 +73,24 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 				} else {
 
 					if ((compableGrossDto.getLimit().compareTo(new BigDecimal("0.00")) <= 0) && (employeeCalculatedOn.compareTo(compableGrossDto.getLimit())) < 0) {
-
 						// Use Gross - SQL handles OT Premium option
 						compable = compableGrossDto.getSumCompableAmount().multiply(compableGrossDto.getRate());
 						compable = compable.divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP);
 						calculatedOn = compableGrossDto.getSumCompableAmount();
-						calcBy = "%";
-		            		
+						calcBy = "%";	            		
 						// Cap if necessary
 						if (compableGrossDto.getLimit().compareTo(new BigDecimal("0.00")) > 0) {
 
 							if ((employeeCalculatedOn.add(calculatedOn)).compareTo(compableGrossDto.getLimit()) > 0) {
-
 								calculatedOn = compableGrossDto.getLimit().subtract(employeeCalculatedOn);
 								compable = calculatedOn.multiply(compableGrossDto.getRate());
 								compable = compable.divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP);
-
 							} else {
 
 								if (calculatedOn.compareTo(compableGrossDto.getLimit()) > 0) {
-
 									calculatedOn = compableGrossDto.getLimit();
 									compable = calculatedOn.multiply(compableGrossDto.getRate());
 									compable = compable.divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP);
-
 								}
 
 							}
@@ -124,6 +104,9 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 				}
         			
 				if (compable.compareTo(new BigDecimal("0.00")) > 0) {
+					
+					if(prevEmployeeWC == 0){
+			
 					billingDto.setTimecardHeaderId(compableGrossDto.getTimecardHeaderId());
 					billingDto.setWcCodeId(compableGrossDto.getWorkersCompensationCodeId());
 					billingDto.setContractUnionScheduleOccupationId(compableGrossDto.getScheduleOccupationId());
@@ -153,6 +136,32 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 					BillingWorkersComp billingWorkersComp = new BillingWorkersComp();
 					BeanUtils.copyProperties(billingDto, billingWorkersComp);
 					workersCompensationBillingDao.saveBillingWorkersCompensation(billingWorkersComp);
+					
+					}
+					
+					else {
+						eorTaxDto.setPaySheetId(compableGrossDto.getPaySheetId());
+						eorTaxDto.setTimecardHeaderId(compableGrossDto.getTimecardHeaderId());
+						eorTaxDto.setTaxTypeId(13191);
+						eorTaxDto.setIsEmployeeTax(1);
+						eorTaxDto.setCountry("US");
+						eorTaxDto.setState(compableGrossDto.getState());
+						eorTaxDto.setAmount(compable);
+						eorTaxDto.setAmountCalculatedOn(calculatedOn);
+						eorTaxDto.setTaxableAmount(calculatedOn);
+						eorTaxDto.setTaxRate(compableGrossDto.getRate());
+						eorTaxDto.setGeoCode(compableGrossDto.getWorkgeoCode());
+						eorTaxDto.setPayYearMonth(Integer.parseInt(payDate.replaceAll("-", "").substring(0, 6)));
+						eorTaxDto.setTaxType("00-000-0000-EWC-000");
+						eorTaxDto.setDeleted(0);
+						eorTaxDto.setUpdateCount(0);
+						eorTaxDto.setCreateDatetime(new Date());
+						eorTaxDto.setUpdateDatetime(new Date());
+						eorTaxDto.setUpdateUser((int)updateUser);
+						EorTax eorTax = new EorTax();
+						BeanUtils.copyProperties(eorTaxDto, eorTax);
+						workersCompensationBillingDao.saveEorTax(eorTax);
+					}
 
 				}
 
@@ -163,10 +172,5 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 		return result;
 
 	}
-
-	@Override
-	public boolean processEmployees(Long invoiceGroup) {
-		// TODO Auto-generated method stub
-		return false;
-	}
+	
 }
