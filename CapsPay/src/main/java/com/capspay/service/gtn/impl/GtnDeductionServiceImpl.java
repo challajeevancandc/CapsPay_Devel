@@ -239,7 +239,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 													// Adjust Deduction for
 													// Period Limit
 													deductionDto.setCalculatedDeductionAmount(deductionDto.getCapWorkPeriodAmount().subtract(periodDeduction));
-													invoiceMessage.setSeverity("W");
+													invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 													invoiceMessage.setMessage("Deduction " + deductionDto.getDescription() + " Capped for Work Period for Employee " + deductionDto.getEmployeeNumber());
 													invoiceMessage.setCreatedUser(deductionDto.getUpdateUser());
 													invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
@@ -249,7 +249,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 												deductionDto.setCalculatedDeductionAmount(new BigDecimal("0.00"));
 												// Change to Invoice message
 												// Insert
-												invoiceMessage.setSeverity("W");
+												invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 												invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Already Capped for Work Period");
 												invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
 												invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
@@ -259,7 +259,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 										} else if (deductionDto.getAmountCalculatedOn().compareTo(deductionDto.getCapWorkPeriodAmount()) > 0) {
 											// Adjust Deduction for Period Limit
 											deductionDto.setCalculatedDeductionAmount(deductionDto.getCapWorkPeriodAmount());
-											invoiceMessage.setSeverity("W");
+											invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 											invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Capped for Work Period");
 											invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
 											invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
@@ -291,7 +291,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 													if (periodDeduction.add(deductionDto.getAmountCalculatedOn()).compareTo(deductionDto.getCapMonthAmount()) > 0) {
 														// Adjust Deduction for Month Limit
 														deductionDto.setCalculatedDeductionAmount(deductionDto.getCapMonthAmount().subtract(periodDeduction));
-														invoiceMessage.setSeverity("W");
+														invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 														invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Capped for MTD");
 														invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
 														invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
@@ -299,7 +299,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 													}
 												} else {
 													deductionDto.setCalculatedDeductionAmount(new BigDecimal("0.00"));
-													invoiceMessage.setSeverity("W");
+													invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 													invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Already Capped for MTD");
 													invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
 													invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
@@ -307,7 +307,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 												}
 											} else if (deductionDto.getAmountCalculatedOn().compareTo(deductionDto.getCapMonthAmount()) > 0) {
 												deductionDto.setCalculatedDeductionAmount(deductionDto.getCapMonthAmount());
-												invoiceMessage.setSeverity("W");
+												invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 												invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Capped for MTD");
 												invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
 												invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
@@ -349,7 +349,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 														// Adjust Deduction for
 														// Month Limit
 														deductionDto.setCalculatedDeductionAmount(capYTD.subtract(periodDeduction));
-														invoiceMessage.setSeverity("W");
+														invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 														invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Capped for YTD in Batch " + deductionDto.getBatchId());
 														invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
 														invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
@@ -357,7 +357,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 													}
 												} else {
 													deductionDto.setCalculatedDeductionAmount(new BigDecimal("0.00"));
-													invoiceMessage.setSeverity("W");
+													invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 													invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Already Capped for YTD in Batch " + deductionDto.getBatchId());
 													invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
 													invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
@@ -365,7 +365,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 												}
 											} else if (deductionDto.getAmountCalculatedOn().compareTo(capYTD) > 0) {
 												deductionDto.setCalculatedDeductionAmount(capYTD);
-												invoiceMessage.setSeverity("W");
+												invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 												invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Capped for YTD in Batch " + deductionDto.getBatchId());
 												invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
 												invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
@@ -391,14 +391,14 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 												if (periodDeduction.compareTo(deductionDto.getCapLifetimeAmount()) < 0) {
 													if (periodDeduction.add(deductionDto.getAmountCalculatedOn()).compareTo(deductionDto.getCapLifetimeAmount()) > 0) {
 														deductionDto.setCalculatedDeductionAmount(deductionDto.getCapLifetimeAmount().subtract(periodDeduction));
-														invoiceMessage.setSeverity("W");
+														invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 														invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Capped for Life Time Amount in Batch " + deductionDto.getBatchId());
 														invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
 														invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
 														this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 													} else {
 														deductionDto.setCalculatedDeductionAmount(new BigDecimal("0.00"));
-														invoiceMessage.setSeverity("W");
+														invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 														invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " already Capped for Life Time Amount in Batch " + deductionDto.getBatchId());
 														invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
 														invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
@@ -406,7 +406,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 													}
 												} else if (deductionDto.getAmountCalculatedOn().compareTo(deductionDto.getCapLifetimeAmount()) > 0) {
 													deductionDto.setCalculatedDeductionAmount(deductionDto.getCapLifetimeAmount());
-													invoiceMessage.setSeverity("W");
+													invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 													invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Capped for Life Time Amount in Batch " + deductionDto.getBatchId());
 													invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
 													invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());

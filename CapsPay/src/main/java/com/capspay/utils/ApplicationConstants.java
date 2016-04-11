@@ -47,6 +47,8 @@ public class ApplicationConstants {
 	public static final String OTP = "One Time Password";
 	public static final String FROM_ADDRESS = "CapsPay_System <capspay@capspayroll.com>";
 	
+	public static final String ERROR = "E";
+	public static final String WARNING = "W";
 
 	public static final BigDecimal ZERO = new BigDecimal("0");
 	

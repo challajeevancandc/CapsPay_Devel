@@ -356,6 +356,21 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 														name : 'createDatetime'
 													},
 													{
+														xtype : 'hiddenfield',
+														reference : 'eorEmployeeDeductionIdField',
+														name : 'eorEmployeeDeductionId',
+													},
+													{
+														xtype : 'hiddenfield',
+														reference : 'contractUnionDeductionIdField',
+														name : 'contractUnionDeductionId',
+													},
+													{
+														xtype : 'hiddenfield',
+														reference : 'batchDeductionIdField',
+														name : 'batchDeductionId',
+													},
+													{
 														xtype : 'datefield',
 														reference : 'deductionDateField',
 														format : 'Y-m-d',
