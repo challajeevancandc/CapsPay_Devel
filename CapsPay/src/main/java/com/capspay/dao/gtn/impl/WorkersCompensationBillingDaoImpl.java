@@ -19,6 +19,7 @@ import com.capspay.dao.timecard.impl.FringeDaoImpl;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.WorkCompensationDto;
 import com.capspay.model.eor.BillingWorkersComp;
+import com.capspay.model.eor.EorTax;
 
 @Repository
 public class WorkersCompensationBillingDaoImpl implements WorkersCompensationBillingDao {
@@ -52,6 +53,11 @@ public class WorkersCompensationBillingDaoImpl implements WorkersCompensationBil
 	public Boolean saveBillingWorkersCompensation(BillingWorkersComp billingWorkersComp) {
 		Boolean result = true;
 		entityManager.merge(billingWorkersComp);
+		return result;
+	}
+	public Boolean saveEorTax(EorTax eorTax) {
+		Boolean result = true;
+		entityManager.merge(eorTax);
 		return result;
 	}
 }

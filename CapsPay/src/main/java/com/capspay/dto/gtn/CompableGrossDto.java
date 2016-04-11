@@ -40,6 +40,7 @@ public class CompableGrossDto implements Serializable {
     private Integer isExcludeOTPremium;
     private Integer isExcludeCorpGroup;
 	private Integer isExcludeCorp;
+	private Integer isEmployeeWorkersCompensation;
 	private BigDecimal rate;
 	private BigDecimal limit;
 	private BigDecimal sumCompableHours;
@@ -266,6 +267,12 @@ public class CompableGrossDto implements Serializable {
 	}
 	public void setIsExcludeCorpGroup(Integer isExcludeCorpGroup) {
 		this.isExcludeCorpGroup = isExcludeCorpGroup;
+	}
+	public Integer getIsEmployeeWorkersCompensation() {
+		return isEmployeeWorkersCompensation;
+	}
+	public void setIsEmployeeWorkersCompensation(Integer isEmployeeWorkersCompensation) {
+		this.isEmployeeWorkersCompensation = isEmployeeWorkersCompensation;
 	}
 	
 }

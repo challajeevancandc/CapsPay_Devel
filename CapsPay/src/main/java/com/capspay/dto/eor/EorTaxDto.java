@@ -19,13 +19,14 @@ public class EorTaxDto implements Serializable {
 	private BigDecimal amountCalculatedOn;
 	private BigDecimal taxableAmount;
 	private BigDecimal changedAmount;
+	private BigDecimal taxRate;
 	private String geoCode;
 	private Integer payYearMonth;
 	private Integer originalPayYearMonth;
 	private Integer deleted;
 	private Integer updateCount;
-	private String createDatetime;
-	private String updateDatetime;
+	private Date createDatetime;
+	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
 	private Long invoiceGroupId;
@@ -174,19 +175,19 @@ public class EorTaxDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public String getCreateDatetime() {
+	public Date getCreateDatetime() {
 		return createDatetime;
 	}
 
-	public void setCreateDatetime(String createDatetime) {
+	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
 	}
 
-	public String getUpdateDatetime() {
+	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
 
-	public void setUpdateDatetime(String updateDatetime) {
+	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
 
@@ -412,6 +413,14 @@ public class EorTaxDto implements Serializable {
 
 	public void setChangedAmount(BigDecimal changedAmount) {
 		this.changedAmount = changedAmount;
+	}
+
+	public BigDecimal getTaxRate() {
+		return taxRate;
+	}
+
+	public void setTaxRate(BigDecimal taxRate) {
+		this.taxRate = taxRate;
 	}
 
 }
