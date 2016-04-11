@@ -678,6 +678,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					var record = Ext.decode(response.responseText);
 					Ext.MessageBox.hide();
 					if (record.newEorEmployee) {
+						me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
 						Ext.Msg.show({
 							title : 'Info',
 							msg : 'New Eor Employee is created',
@@ -830,7 +831,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var zipValue = me.lookupReference('pZip').getValue();
 		
 		if((countryValue == 'US' || countryValue == 'USA') && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))){
-			Helper.showMessage('Permanent Address Data Error','Zip is not valid for a '+countryField.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Permanent Address Data Error','Zip is not valid for a '+countryValue.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
 			me.lookupReference('pZip').focus();
 			return false;
 		}
@@ -852,7 +853,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var zipValue = me.lookupReference('mailingZip').getValue();
 		
 		if((countryValue == 'US' || countryValue == 'USA') && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))){
-			Helper.showMessage('Mailing Address Data Error','Zip is not valid for a '+countryField.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Mailing Address Data Error','Zip is not valid for a '+countryValue.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
 			me.lookupReference('mailingZip').focus();
 			return true;
 		}
