@@ -69,7 +69,7 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 	}
 
 	@Override
-	public HtgCurrentPeriodDeductionDto getTotalDeductionMTDLimit(Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer batchDeductionId, Integer eorEmployeeId) {
+	public HtgCurrentPeriodDeductionDto getTotalDeductionMTDLimit(Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, Integer batchDeductionId, Integer eorEmployeeId, String payDate) {
 		logger.info("HtgDeductionDaoImpl -> getTotalDeductionMTDLimit");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
@@ -77,6 +77,7 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 		params.put("contractUnionDeductionId", contractUnionDeductionId);
 		params.put("batchDeductionId", batchDeductionId);
 		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("payDate", payDate);
 		
 		return sessionTemplate.selectOne("htgDeductionSqlMap.getTotalDeductionMTDLimit", params);
 	}
