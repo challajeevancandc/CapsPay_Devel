@@ -232,14 +232,13 @@
 		                                             AND sched.is_deleted = 0
 		INNER JOIN      Capspay.Hg_schedule_occupation sched_occ ON sched.schedule_id = sched_occ.schedule_id
 		                                                            AND sched_occ.is_active = 1
-		                                                            AND sched_occ.is_deleted = 0
-        INNER JOIN      Capspay.Hg_Contract_Work_Location cont_wloc ON cont_wloc.contract_id = cont.contract_id
-                                                                             AND cont_wloc.is_deleted = 0		                                                            
+		                                                            AND sched_occ.is_deleted = 0	                                                            
 		INNER JOIN      Capspay.Hg_contract_work_location cont_work_loc ON cont_work_loc.contract_id = cont.contract_id
 		                                                                   AND cont_work_loc.is_deleted = 0
 		INNER JOIN Capspay.Cl_client_contract cl_cont ON cl_cont.contract_id = cont.contract_id
 		                                                      AND cl_cont.is_deleted = 0
 		                                                      AND cl_cont.client_id = #{clientId}
+		INNER JOIN CapsPay.Hg_Contract_Hire_Location cont_hloc ON cont_hloc.contract_id = cont.contract_id AND cont_hloc.is_deleted = 0		                                                      
 		LEFT OUTER JOIN Capspay.Cl_project_contract proj_cont ON proj_cont.contract_id = cont.contract_id
 		                                                         AND proj_cont.is_deleted = 0
 		                                                         AND proj_cont.project_id = #{projectId}
@@ -248,7 +247,7 @@
 		                AND sched_occ.occ_code = #{scheduleOccCode}
 		                AND ct.contract_type = #{contractType}
 		                AND un.is_deleted = 0
-		                AND  AND cont_hloc.hire_location_id = #{hireLocation}
+		                AND cont_hloc.hire_location_id = #{hireLocationId}
 		                AND (cl_cont.contract_id IS NOT NULL
 		                      OR proj_cont.contract_id IS NOT NULL)
 	

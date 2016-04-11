@@ -107,7 +107,7 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 
 	@Override
 	public List<Integer> getUniqueContractIdByHireLocations(Map<String, Object> params) {
-		return sessionTemplate.selectList("htgCalculationSqlMap.getUniqueContractId", params);
+		return sessionTemplate.selectList("htgCalculationSqlMap.getUniqueContractIdByHireLocations", params);
 	}
 
 	@Override
