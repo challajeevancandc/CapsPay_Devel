@@ -1838,7 +1838,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if ((me.lookupReference('deductionTypeCombo').getSelectedRecord().get('is401K') == 1)
 					&& (me.lookupReference('unionLocalCombo').getValue() == null)) {
 				Helper.showMessage('Deduction Error', "For 401K a Union is required.", null, Ext.MessageBox.INFO);
-				me.lookupReference('bankAccount').focus();
+				me.lookupReference('unionLocalCombo').focus();
 				return false;
 			}
 		}
