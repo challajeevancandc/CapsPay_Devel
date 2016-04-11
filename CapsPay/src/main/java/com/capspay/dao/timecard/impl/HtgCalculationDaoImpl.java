@@ -19,6 +19,7 @@ import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgNpRuleDetail;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
+import com.capspay.dto.htg.HtgRvRule;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
@@ -124,4 +125,8 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getScaleRateInformation", params);
 	}
 
+	@Override
+	public HtgRvRule getRvRule(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getRvRule", params);
+	}
 }

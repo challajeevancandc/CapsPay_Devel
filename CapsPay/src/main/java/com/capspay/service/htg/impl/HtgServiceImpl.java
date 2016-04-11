@@ -377,7 +377,6 @@ public class HtgServiceImpl implements HtgService
 			timecardGrossList.add(tcg);	
 		}
 	
-		
 		timecardDay.setTimecardGrossList(timecardGrossList);
 	}
 	
