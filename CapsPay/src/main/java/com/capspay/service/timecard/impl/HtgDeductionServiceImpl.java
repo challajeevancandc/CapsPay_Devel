@@ -215,7 +215,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 						if (htgDeductionDto.getCapMonthAmount().compareTo(decimalValue) > 0) {
 							
 							htgCurrentPeriodDeductionDto = this.htgDeductionDao.getTotalDeductionMTDLimit(htgDeductionDto.getEorEmployeeDeductionId(), htgDeductionDto.getContractUnionDeductionId(), 
-									htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId());
+									htgDeductionDto.getBatchDeductionId(), htgDeductionDto.getEorEmployeeId(), hourTimecardDto.getDueDate());
 							
 							if (htgCurrentPeriodDeductionDto != null) {
 								
