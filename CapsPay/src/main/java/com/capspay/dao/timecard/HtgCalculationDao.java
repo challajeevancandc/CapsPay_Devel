@@ -14,6 +14,7 @@ import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgNpRuleDetail;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
+import com.capspay.dto.htg.HtgRvRule;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
@@ -55,4 +56,6 @@ public interface HtgCalculationDao {
 	Integer getDaysWorkedBeforeHNW(Map<String, Object> params);
 
 	HtgDayScheduleRate getScaleRateInformation(Map<String, Object> params);
+
+	HtgRvRule getRvRule(Map<String, Object> params);
 }

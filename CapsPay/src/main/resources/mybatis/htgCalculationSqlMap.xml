@@ -718,6 +718,83 @@
 			ota.day_of_week DESC
 	</select>
 	
+	<select id="getRvRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgRvRule">
+	
+		SELECT   TOP(1)  
+			rv.hg_rest_violation_rule_id AS rvRuleId,
+			rv.rule_name AS ruleName,
+			rvd.interval AS interval,
+			COALESCE(rvd.band_1_daily, 0) AS dailyBand1,
+			COALESCE(rvd.rule_1_payment_daily, 'None') AS paymentDaily1,
+			COALESCE(rvd.rule_1_duration_daily, '0') AS durationDaily1,
+			COALESCE(rvd.band_2_daily, 0) AS dailyBand2,
+			COALESCE(rvd.rule_2_payment_daily, 'None') AS paymentDaily2,
+			COALESCE(rvd.rule_2_duration_daily, '0') AS durationDaily2,
+			COALESCE(rvd.band_3_daily, 0) AS dailyBand3,
+			COALESCE(rvd.rule_3_payment_daily, 'None') AS paymentDaily3,
+			COALESCE(rvd.rule_3_duration_daily, '0') AS durationDaily3,
+			rvd.rv_total_cap AS rvTotalCap,
+			rvd.rv_multiplier_cap AS rvMultipleCap,
+			rvd.am_adjustment_hrs AS amAdjustmentHours,
+			rvd.pm_adjustment_hrs AS pmAdjustmentHours,
+			rvd.is_portal_to_portal AS isPortalToPortal,
+			rvd.is_multi_band AS isMultiBand,
+			rvd.is_incl_travel_am AS isIncludeTravelAm,
+			rvd.is_incl_travel_pm AS isIncludeTravelPm,
+			rvd.is_incl_mkup_am AS isIncludeMakeupAm,
+			rvd.is_incl_mkup_pm AS isIncludeMakeupPm,
+			rvd.is_allow_overrides AS isAllowOverrides,
+			rvd.is_calc_on_elapsed AS isCalcOnElapsed
+		FROM       Capspay.Hg_Rest_Violation_Rule_assignment rva
+		INNER JOIN Capspay.Hg_Rest_violation_Rule rv ON rv.hg_rest_violation_rule_id = rva.hg_rest_violation_rule_id
+		INNER JOIN Capspay.Hg_Rest_violation_Rule_Detail rvd ON rvd.hg_rest_violation_rule_id = rv.hg_rest_violation_rule_id
+		INNER JOIN Capspay.Hg_Contract hc ON hc.contract_id = rva.contract_id AND hc.is_deleted = 0
+		LEFT JOIN  Capspay.Hg_Union_Contract huc ON huc.contract_id = hc.contract_id
+		                                            AND huc.is_deleted = 0
+		LEFT JOIN  Capspay.Ax_Union_Local aul ON aul.union_local_id = huc.union_local_id
+		                                         AND aul.is_deleted = 0
+		LEFT JOIN  Capspay.Cl_budget_type bt ON bt.budget_type_id = rva.budget_type_id
+		LEFT JOIN  Capspay.Cl_project_category cpc ON cpc.project_category_id = rva.project_category_id
+		LEFT JOIN  Capspay.Cl_project_special_rule cpsr ON cpsr.project_special_rule_id = rva.project_special_rule	                                         
+		WHERE  rva.is_deleted = 0 AND rv.is_deleted = 0 AND rvd.is_deleted = 0 
+			AND   rva.contract_id = #{contractId} 
+			AND (rva.union_contract_id = #{unionContractId} OR rva.union_contract_id IS NULL)
+		    AND (rva.schedule_id = #{scheduleId} OR rva.schedule_id IS NULL)
+		    AND (rva.project_category_id = #{projectCategoryId} OR COALESCE(rva.project_category_id, '') = '')
+		    AND (rva.project_special_rule = #{projectSpecialRuleId} OR rva.project_special_rule IS NULL)
+		    AND (rva.budget_type_id = #{budgetId}  OR rva.budget_type_id IS NULL)
+		    AND (rva.schedule_occupation_id = #{scheduleOccupationId} OR rva.schedule_occupation_id IS NULL) 
+		    AND rva.is_prod IN (#{prod}, '') 
+		    AND rva.work_zone IN (#{workZone}, '')
+		    
+		    <![CDATA[
+	          AND (COALESCE(rva.prior_day_elapsed_hrs, 0) = 0 OR COALESCE(rva.prior_day_elapsed_hrs, 0) < #{elapsedHours})
+	          AND (COALESCE(rva.day_number, '') IN (#{dayNumber}, '')
+	            OR (rva.day_number = '5' AND #{dayNumber} <= '5')
+	            OR (rva.day_number = '5X' AND #{dayNumber} = '5'))
+	            
+           	  AND rvd.effective_date = (SELECT MAX(rvd1.effective_date)
+                                     FROM   Capspay.Hg_Rest_violation_Rule_Detail rvd1
+                                     WHERE  rvd1.is_deleted = 0
+                                            AND rvd1.hg_rest_violation_rule_id = rv.hg_rest_violation_rule_id
+                                            AND rvd1.effective_date <= #{effectiveDate}) 	            
+			]]>     	
+			AND (rva.day_of_week = #{dayOfWeek} OR COALESCE(rva.day_of_week, '')  = '')	   
+		ORDER BY 
+			COALESCE(aul.union_id, -1) DESC,
+			COALESCE(rva.schedule_occupation_id, -1) DESC,
+			COALESCE(rva.schedule_id, -1) DESC,
+			COALESCE(rva.union_contract_id, -1) DESC,
+			bt.budget_type DESC,
+			COALESCE(cpsr.project_special_rule, '') DESC,
+			COALESCE(cpc.project_category, '') DESC,
+			rva.work_zone DESC,
+			rva.is_prod DESC,    
+			COALESCE(rva.prior_day_elapsed_hrs, '0.00') DESC,
+			COALESCE(rva.day_number, '') DESC,
+			COALESCE(rva.day_of_week, '') DESC
+	</select>
+	
 	<select id="getOtRuleMultiplier" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.OtRuleMultiplierDetailDto">
 		SELECT ot_mult_det.Ot_Rule_Multiplier_Detail_Id AS ruleMultiplierDetailId,
 			ot_mult.rule_sort_index AS ruleSortIndex,
@@ -821,4 +898,5 @@
 	        AND hc.contract_id = #{contractId}
             AND hsr.effective_date = (SELECT MAX(hsr2.effective_date) FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id) 
 	</select>
+
 </mapper>
