@@ -4114,7 +4114,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							success : function(response) {
 								try {
 									//reseting the modified records on save
-									Ext.MessageBox.hide();
+//									Ext.MessageBox.hide();
 									var responseObj = Ext.decode(response.responseText);
 									if(responseObj.errorMessage != "" && responseObj.errorMessage != null) {
 										Helper.showMessage('Error', responseObj.errorMessage, null, Ext.MessageBox.ERROR);
@@ -4129,12 +4129,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											timecardDayList.getAt(i).commit();
 										}
 										me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+										var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+										var timecardViewController = timecardView.getController();
+										timecardViewController.onRefreshBtnClick();
+										Ext.MessageBox.hide();
 									}
 									
-									Ext.MessageBox.hide();
-									var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-									var timecardViewController = timecardView.getController();
-									timecardViewController.onRefreshBtnClick();
 								} catch (ex) {
 									//Hide the progress bar upon success of operation
 									Ext.MessageBox.hide();
