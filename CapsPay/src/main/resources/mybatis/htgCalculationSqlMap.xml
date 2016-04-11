@@ -781,7 +781,7 @@
 			]]>     	
 			AND (rva.day_of_week = #{dayOfWeek} OR COALESCE(rva.day_of_week, '')  = '')	   
 		ORDER BY 
-			COALESCE(aul.union_id, -1) DESC,
+			aul.union_id DESC,
 			COALESCE(rva.schedule_occupation_id, -1) DESC,
 			COALESCE(rva.schedule_id, -1) DESC,
 			COALESCE(rva.union_contract_id, -1) DESC,
