@@ -254,7 +254,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						fieldLabel : 'Outstanding Credit',
 						maxWidth : 300,
 						margin : '0 0 0 10',
-						value : '0',
+						value : '$0',
 						name : 'outstandingCredit'
 					} ]
 				} ]

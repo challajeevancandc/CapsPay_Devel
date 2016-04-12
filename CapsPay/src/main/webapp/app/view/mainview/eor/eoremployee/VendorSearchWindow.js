@@ -72,6 +72,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindow', {
 		autoScroll : true,
 		 title : 'Vendor Search Results',
 		columns : [ {
+			xtype : 'rownumberer'
+		}, {
 			text : 'Vendor Id',
 			dataIndex : 'vendorId',
 			minWidth : 150,
