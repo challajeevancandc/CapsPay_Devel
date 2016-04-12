@@ -585,6 +585,7 @@ Ext
 																						fieldLabel : 'State',
 																						forceSelection : true,
 																						maxWidth : 160,
+																						allowBlank : false,
 																						bind : {
 																							store : '{stateComboList}'
 																						},
@@ -698,6 +699,7 @@ Ext
 																			xtype : 'customtextfield',
 																			fieldLabel : 'City',
 																			maxWidth : 320,
+																			reference : 'mailingCity',
 																			name : 'mailingCity'
 																		},
 																		{
