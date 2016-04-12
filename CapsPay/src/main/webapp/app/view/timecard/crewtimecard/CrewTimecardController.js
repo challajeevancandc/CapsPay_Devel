@@ -4570,11 +4570,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var store = me.lookupReference('crewTimecardGrid').getStore();
 						var record = store.getAt(rowIndex);
 						var gridDate = record.get('gridDate');
-						var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
-						Ext.apply(record.data, timecardDay.data);
-						record.set('gridDate', gridDate);
-						record.set('gridDayNumber', 0);
-						record.commit();
+						var timecardId = record.get('timecardDayId');
+						if (timecardId != 0) {
+							record.set('deleted', 1);
+						} else {
+							var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
+							Ext.apply(record.data, timecardDay.data);
+							record.set('gridDate', gridDate);
+							record.set('gridDayNumber', 0);
+							record.commit();
+						}
 					},
 					copyEntries : function(rowIndex) {
 						var me = this;
