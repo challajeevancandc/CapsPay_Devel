@@ -541,6 +541,22 @@ img.logoImg {
 .garnishmentTab {
 	background: #FFFFFF !important;
 }
+
+.bw-TextField-Disabled {
+	text-transform:uppercase; color:blue;
+	opacity:1.0;
+	border-style:none !important;
+	border:none !important;
+	background:none !important;
+}
+
+.bw-TextField {
+	text-transform:uppercase; color:black;
+	opacity:1.0;
+	border-style:none !important;
+	border:none !important;
+	background:none !important;
+}
 /* .x-form-text-default {
     font: 12px/12px 'Open Sans', 'Helvetica Neue', helvetica, arial, verdana, sans-serif !important;
     color: black !important;

@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			return false;
 		} else {
 			if (newTab.getReference() == "deductionsTab") {
-				me.lookupReference('tbSaveBtn').setDisabled(true);
+//				me.lookupReference('tbSaveBtn').setDisabled(true);
 				var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 				var clientStore = me.getStore('clientTKComboList');
 				clientStore.getProxy().setExtraParams({
@@ -42,24 +42,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				me.loadEorEmployeeDeductionTabList();
 				me.loadEorEmployeeDeductionNoteTabList();
 			} else if (newTab.getReference() == "directDepositTab") {
-				me.lookupReference('tbSaveBtn').setDisabled(true);
+//				me.lookupReference('tbSaveBtn').setDisabled(true);
 				me.loadEorEmployeeDirectDepositTabList();
 				me.loadEorEmployeeDirectDepositNoteTabList();
 			} else if (newTab.getReference() == "garnishmentsTab") {
-				me.lookupReference('tbSaveBtn').setDisabled(true);
+//				me.lookupReference('tbSaveBtn').setDisabled(true);
 				me.loadEorEmployeeGarnishmentTabList();
 				me.loadEorEmployeeGarnishmentNoteTabList();
 			} else if (newTab.getReference() == "stateW4Tab") {
-				me.lookupReference('tbSaveBtn').setDisabled(true);
+//				me.lookupReference('tbSaveBtn').setDisabled(true);
 				me.loadEorEmployeeStateW4TabList();
 			} else if (newTab.getReference() == "eorEmployeeTrustFund") {
-				me.lookupReference('tbSaveBtn').setDisabled(true);
+//				me.lookupReference('tbSaveBtn').setDisabled(true);
 				me.loadEorEmployeeTrustFundTabList();
 				me.loadEorEmployeeMinorTrustFundNoteTabList();
 			} else if (newTab.getReference() == "eorEmployeeData") {
-				me.lookupReference('tbSaveBtn').setDisabled(false);
+//				me.lookupReference('tbSaveBtn').setDisabled(false);
 			} else if (newTab.getReference() == "eorEmployeeCorporation") {
-				me.lookupReference('tbSaveBtn').setDisabled(false);
+//				me.lookupReference('tbSaveBtn').setDisabled(false);
 				/*if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
 					me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
 				}*/
@@ -1086,7 +1086,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    }
 	    if (me.lookupReference('dtEmployeeBirthDate').getRawValue().length >= 10) {
 		    if(age <= 18 && dayCount < 6575) {
-		    	Ext.Msg.alert('Info', 'This person is a minor');
+		    	Ext.Msg.alert('Info', 'This person is a minor!');
 		    	if (me.lookupReference('eorEmployeeTrustFund') == undefined){
 		    		if(me.lookupReference('eorEmployeeCorporation') == undefined) {
 			    		me.lookupReference('eorEmployeeTabPanel').insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
