@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					defaultPayRate : null,
 					eorEmployeeId : null,
 					keepHourcardGrossList : null,
+					
 					onEmpSearchComboSelect : function(cmb, record, eOpts) {
 						var me = this;
 						var empSerch = cmb.getValue();
@@ -783,6 +784,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								 hourcardGross.set('isSupplementalPay', me.payTypeInformation.isSupplementalPay);
 								 hourcardGross.set('isExpense', me.payTypeInformation.isExpense);
 								 hourcardGross.set('sortOrder', me.payTypeInformation.sortOrder);
+								 hourcardGross.set('isEnableFringes', me.isEnableFringes);
 
 								// ACTUAL_WORK_HOURS - replaces sp_accept_batch
 								// code l 205-210
@@ -824,6 +826,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 									 hourcardGross.set('isSupplementalPay', selectedGridRecord.isSupplementalPay);
 									 hourcardGross.set('isExpense', selectedGridRecord.isExpense);
 									 hourcardGross.set('sortOrder', selectedGridRecord.sortOrder);
+									 hourcardGross.set('isEnableFringes', me.isEnableFringes);
 									 
 									 if (selectedGridRecord.isExpense == 1 || selectedGridRecord.isMisc == 1 || selectedGridRecord.isHoliday == 1 || selectedGridRecord.isVacation == 1) {
 											hourcardGross.set('actualWorkHours', '0.00');
@@ -1513,10 +1516,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.isEnableFringes = false;
 						}
 					},
+					
 					onTotalsBtnClick : function() {
 						var me = this;
 						me.showTotals();
 					},
+					
 					showTotals : function() {
 						// write code here to show totals
 						var me = this;
