@@ -650,7 +650,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 		
 		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid()) {
-			if (mailingAddressIsLatest) {
+			if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
 				if (me.isEorEmployeeMailingAddress()) {
 					return false;
 				}
@@ -681,9 +681,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
 						Ext.Msg.show({
 							title : 'Info',
-							msg : 'New Eor Employee is created',
+							msg : 'A new EOR employee has been created.',
+							buttons : Ext.Msg.OK,
 							icon : Ext.Msg.INFO,
-							buttons : Ext.Msg.OK
+							fn : function(btn) {
+								if (btn === 'ok') {
+									me.onReloadEmployeeBtnClick();
+									Ext.MessageBox.hide();
+								}
+							}
 						});
 					} else {
 						if (record.message != null) {
@@ -697,12 +703,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 							Ext.Msg.show({
 								title : 'Info',
 								msg : 'Eor Employee Updated Successfully',
+								buttons : Ext.Msg.OK,
 								icon : Ext.Msg.INFO,
-								buttons : Ext.Msg.OK
+								fn : function(btn) {
+									if (btn === 'ok') {
+										me.onReloadEmployeeBtnClick();
+										Ext.MessageBox.hide();
+									}
+								}
 							});
 						}
 					}
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
+//					me.onReloadEmployeeBtnClick();
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -831,11 +844,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var zipValue = me.lookupReference('pZip').getValue();
 		
 		if((countryValue == 'US' || countryValue == 'USA') && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))){
-			Helper.showMessage('Permanent Address Data Error','Zip is not valid for a '+countryValue.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Permanent Address Data Error','Zip is not valid for a '+me.lookupReference('pCountry').getRawValue()+' address.',null,Ext.MessageBox.ERROR);
 			me.lookupReference('pZip').focus();
 			return false;
 		}
-		if ((countryValue != 'US') && (zipValue.toString().trim().length < 5)) {
+		if ((countryValue == 'US') && (zipValue.toString().trim().length < 5)) {
 			Helper.showMessage('Zip Error','Zip code should be at least of 5 digits',null,Ext.MessageBox.ERROR);
 			me.lookupReference('pZip').focus();
 			return false;
@@ -852,12 +865,27 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var stateValue = me.lookupReference('stateComboMailing').getValue();
 		var zipValue = me.lookupReference('mailingZip').getValue();
 		
+		if (me.lookupReference('mailingAddressLine1').getValue().trim().length == 0) {
+			Helper.showMessage('Mailing Address Data Error','Address 1 must not be blank.',null,Ext.MessageBox.ERROR);
+			me.lookupReference('mailingAddressLine1').focus();
+			return true;
+		}
+		if (me.lookupReference('mailingCity').getValue().trim().length == 0) {
+			Helper.showMessage('Mailing Address Data Error','City must not be blank.',null,Ext.MessageBox.ERROR);
+			me.lookupReference('mailingCity').focus();
+			return true;
+		}
+		if ((countryValue == 'US' || countryValue == 'CA') && me.lookupReference('stateComboMailing').getRawValue().trim().length == 0) {
+			Helper.showMessage('Mailing Address Data Error','State must not be blank.',null,Ext.MessageBox.ERROR);
+			me.lookupReference('stateComboMailing').focus();
+			return true;
+		}
 		if((countryValue == 'US' || countryValue == 'USA') && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))){
-			Helper.showMessage('Mailing Address Data Error','Zip is not valid for a '+countryValue.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Mailing Address Data Error','Zip is not valid for a '+me.lookupReference('mailingCountry').getRawValue()+' address.',null,Ext.MessageBox.ERROR);
 			me.lookupReference('mailingZip').focus();
 			return true;
 		}
-		if ((countryValue != 'US') && (zipValue.toString().trim().length < 5)) {
+		if ((countryValue == 'US') && (zipValue.toString().trim().length < 5)) {
 			Helper.showMessage('Zip Error','Zip code should be at least of 5 digits',null,Ext.MessageBox.ERROR);
 			me.lookupReference('mailingZip').focus();
 			return true;
