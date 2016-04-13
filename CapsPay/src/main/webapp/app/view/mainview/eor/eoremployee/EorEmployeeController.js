@@ -1751,7 +1751,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	
 	isEorEmployeeDeductionValid : function() {
 		var me = this;
-		if (!me.lookupReference('rfDeductionActive')) {
+		if (!me.lookupReference('rfDeductionActive').getValue()) {
 			if (me.lookupReference('deductionInActiveReasonCmb').getValue() == null) {
 				Helper.showMessage('Deduction Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
 				me.lookupReference('deductionInActiveReasonCmb').focus();
