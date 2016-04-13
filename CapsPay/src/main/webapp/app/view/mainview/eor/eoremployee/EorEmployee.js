@@ -155,7 +155,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 						fieldLabel : 'Current Employee',
 						labelWidth : 120,
 						name : 'employeeName',
-						reference : 'dspCurrentEmployee'
+						reference : 'dspCurrentEmployee',
+						fieldStyle:'text-transform:uppercase'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Current Corporation',
