@@ -15,4 +15,6 @@ public interface GtnBillingDao {
 	public List<GtnBillingFeeDto> getBillingFeesYTDList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
 	
 	public BigDecimal getClientTotalGross(Integer clientId);
+	
+	public Integer getWcCodeId();
 }

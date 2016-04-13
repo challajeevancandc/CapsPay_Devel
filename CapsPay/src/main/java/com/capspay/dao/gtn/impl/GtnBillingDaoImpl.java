@@ -61,4 +61,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingDaoImpl.c
 		return sessionTemplate.selectOne("gtnBillingSqlMap.getClientTotalGross", clientId);
 	}
 
+	@Override
+	public Integer getWcCodeId() {
+		logger.info("GtnBillingDaoImpl -> getClientTotalGross");
+		return null;
+	}
+
 }
