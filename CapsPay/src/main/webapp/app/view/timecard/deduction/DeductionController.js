@@ -127,7 +127,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			}*/
 			if (selectedRecord.get('isBillableDeduction') == 1) {
 				me.lookupReference('trackingKeysFieldSet').show();
-				Helper.setTrackingKeys(me);
+				//Helper.setTrackingKeys(me);
 			} else {
 				me.lookupReference('trackingKeysFieldSet').hide();
 			}
