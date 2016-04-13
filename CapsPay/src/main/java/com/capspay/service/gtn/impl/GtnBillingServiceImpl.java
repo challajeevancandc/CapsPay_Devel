@@ -262,7 +262,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		}
 	}
 	
-	public void adjustInvoiceTotalsWhenNecessary(GtnTimecardBillingDto gtnTimecardBillingDto) {
+	private void adjustInvoiceTotalsWhenNecessary(GtnTimecardBillingDto gtnTimecardBillingDto) {
 		if (!gtnTimecardBillingDto.getIsBatchFee()) {
 			//adjustPersonTotalsWhenNecessary(pcd, personChange, periodChange, dayChange);
 		}
@@ -276,7 +276,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		
 	}
 	
-	public BigDecimal getYTDFeesCalculatedOn(String country, String state, Integer wcCodeId) {
+	private BigDecimal getYTDFeesCalculatedOn(String country, String state, Integer wcCodeId) {
 
 		BigDecimal amount = new BigDecimal("0.00");
 
