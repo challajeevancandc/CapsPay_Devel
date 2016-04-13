@@ -59,8 +59,8 @@
             AND ( fl.is_pay_to_employee = 0
                   OR 1 = #{isShowEmployeeFringes}
                 )
-    ORDER BY <!-- tcd.g_grid_index,
-            ft.print_order, -->
+    ORDER BY tcd.g_grid_index,
+            ft.print_order,
             fringeDescription;
     </select>
     
