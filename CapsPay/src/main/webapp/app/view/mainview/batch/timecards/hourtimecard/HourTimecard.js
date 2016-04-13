@@ -904,38 +904,38 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											store : '{hourTimecardList}'
 										},
 										reference : 'hourcardGrid',
-										viewConfig : {
-											// based upon adjustment change the row
-											// color of grid row
-											getRowClass : function(record, rowIndex, rowParams, store) {
-												if(record.get("isEnableFringes")){
-													return 'bw-TextField-Disabled';
-												} else if(!record.get("isEnableFringes")){
-													return 'bw-TextField';
-												}
-											}
-										},
+//										viewConfig : {
+//											// based upon adjustment change the row
+//											// color of grid row
+//											getRowClass : function(record, rowIndex, rowParams, store) {
+//												if(record.get("isEnableFringes")){
+//													return 'bw-TextField-Disabled';
+//												} else if(!record.get("isEnableFringes")){
+//													return 'bw-TextField';
+//												}
+//											}
+//										},
 										columns : [
 											{
 											text : 'Work Start Date',
 											dataIndex : 'workStartDate',
 											width : 125,
-											renderer : function(value, cellMetadata, record) {
-																/*if(value==null) return null;
-																value = Ext.util.Format.date(value + ' ', 'D m/d/Y');
-																var val;
-																if(record.get("isEnableFringes")){
-																	val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
-																}
-																else if(!record.get("isEnableFringes")){
-																	val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
-																}
-																else
-																	val = value.toString();
-																return val;*/
-												if(value != null)
-												return Ext.util.Format.date(value + ' ', 'D m/d/Y');
-											}
+//											renderer : function(value, cellMetadata, record) {
+//																/*if(value==null) return null;
+//																value = Ext.util.Format.date(value + ' ', 'D m/d/Y');
+//																var val;
+//																if(record.get("isEnableFringes")){
+//																	val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
+//																}
+//																else if(!record.get("isEnableFringes")){
+//																	val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
+//																}
+//																else
+//																	val = value.toString();
+//																return val;*/
+//												if(value != null)
+//												return Ext.util.Format.date(value + ' ', 'D m/d/Y');
+//											}
 										},
 										{
 											text : 'Work End Date',
