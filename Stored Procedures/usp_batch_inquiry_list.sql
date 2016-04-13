@@ -224,7 +224,7 @@ AS
 				SUM(pb_billing.amount) AS bill_amount
 	   INTO #tmp_batch_fee
 	   FROM       CapsPay.Pa_Batch_Billing pb_billing
-	   INNER JOIN #tmp_tc_list ttc ON ttc.Batch_id = pb_billing.Batch_Id
+	   INNER JOIN (SELECT DISTINCT batch_id FROM #tmp_tc_list) ttc ON ttc.Batch_id = pb_billing.Batch_Id
 	   WHERE      pb_billing.Is_Deleted = 0
 	   GROUP      BY
 		  pb_billing.Batch_Id 
