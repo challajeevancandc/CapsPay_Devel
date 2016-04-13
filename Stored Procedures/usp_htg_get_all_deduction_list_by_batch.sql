@@ -412,9 +412,9 @@ AS
                           emp.eor_employee_id AS eorEmployeeId,
                           tch.timecard_header_id AS timecardHeaderId,
                           0 AS contractUnionId,
-                          NULL AS eorEmployeeDeductionId,
-                          NULL AS contractUnionDeductionId,
-                          NULL AS batchDeductionId,
+                          tc_ded.Eor_Employee_Deduction_Id AS eorEmployeeDeductionId,
+                          tc_ded.Union_Contract_Deduction_Id AS contractUnionDeductionId,
+                          tc_ded.Batch_Deduction_Id AS batchDeductionId,
                           tc_ded.timecard_deduction_id AS timecardDeductionId,
                           1 AS isOneTimeDeduction,
                           pb.batch_id AS batchId,
@@ -486,7 +486,11 @@ AS
             emp.eor_employee_id,
             pb.batch_id,
             tch.timecard_header_id,
+            tc_ded.Eor_Employee_Deduction_Id,
+            tc_ded.Union_Contract_Deduction_Id,
+            tc_ded.Batch_Deduction_Id,
             tc_ded.timecard_deduction_id
+
 
           SELECT          t1.deductionType,
                           t1.eorEmployeeId,
