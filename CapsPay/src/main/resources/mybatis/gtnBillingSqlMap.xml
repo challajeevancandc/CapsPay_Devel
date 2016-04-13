@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="gtnBillingSqlMap">
+
+	<select id="getFeesableGrossNonFlatList" resultType="com.capspay.dto.gtn.GtnTimecardBillingDto" parameterType = "java.util.Map">
+		EXEC CapsPay.usp_gtn_get_feesable_gross_non_flat_list #{invoiceGroupId};
+	</select>
+	
+	<select id="getFeesableGrossNonFlatList" resultType="java.lang.Integer" parameterType = "java.lang.Integer">
+		EXEC CapsPay.usp_gtn_get_client_payroll_weeks_list #{clientId};
+	</select>
+	
+	<select id="getBillingFeesYTDList" resultType="com.capspay.dto.gtn.GtnBillingFeeDto" parameterType = "java.util.Map">
+   		EXEC CapsPay.usp_gtn_get_billing_fees_ytd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
+    </select>
+    
+    <select id="getClientTotalGross" resultType="java.math.BigDecimal" parameterType = "java.util.Map">
+   		EXEC CapsPay.usp_gtn_get_client_total_gross_list #{clientId};
+  	</select>
+</mapper>

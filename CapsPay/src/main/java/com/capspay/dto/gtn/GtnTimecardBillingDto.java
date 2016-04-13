@@ -1,0 +1,731 @@
+package com.capspay.dto.gtn;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+
+public class GtnTimecardBillingDto implements Serializable {
+
+	private static final long serialVersionUID = -8568417842345995326L;
+
+	private Integer feeTypeId;
+	private Integer eorEmployeeId;
+	private String ssn;
+	private String lastName;
+	private String firstName;
+	private String employeetype;
+	private Integer employeetypeId;
+	private String payFrequency;
+	private Long batchId;
+	private String startOfWeek;
+	private Long timecardHeaderId;
+	private Integer invoiceSheetId;
+	private Integer workYear;
+	private Integer workPeriod;
+	private String workGeoCode;
+	private String state;
+	private String workStartDate;
+	private String payCode;
+	private BigDecimal payRate;
+	private Integer multiplier;
+	private Integer contractUnionScheduleOccupationId;
+	private String tk1Value;
+	private String tk2Value;
+	private String tk3Value;
+	private String tk4Value;
+	private String tk5Value;
+	private String accountId;
+	private Integer taxtypeId;
+	private BigDecimal distribution;
+	private BigDecimal feeRate;
+	private BigDecimal capYtdLimitAmount;
+	private BigDecimal feeMinimumAmount;
+	private String description;
+	private String rateType;
+	private Integer isBasedOnLocation;
+	private String feeEmployeeType;
+	private Integer overheadTypeId;
+	private Integer isCalculatedOnGrossTaxable;
+	private Integer isCalculatedOnGrossNontaxable;
+	private Integer isCalculatedOnExpenseTaxable;
+	private Integer isCalculatedOnExpenseNontaxable;
+	private Integer isCalculatedOnFringes;
+	private Integer isCalculatedOnWComp;
+	private Integer isCalculatedOnTaxes;
+	private Integer isCalculatedOnInvoiceTotal;
+	private String feeTypeStatus;
+	private BigDecimal notBeforeClientTotalGross;
+	private Integer notBeforeClientPayrollWeeks;
+	private BigDecimal minimumInvoiceAmount;
+	private BigDecimal previousMinimumInvoiceAmount; // may change
+	private BigDecimal capTotalInvoiceAmount;
+	private BigDecimal minimumPersonInvoiceAmount;
+	private BigDecimal capPersonInvoiceAmount;
+	private BigDecimal minimumPersonPeriodInvoiceAmount;
+	private BigDecimal capPersonPeriodInvoiceAmount;
+	private BigDecimal minimumPersonDayInvoiceAmount;
+	private BigDecimal capPersonDayInvoiceAmount;
+	private BigDecimal sumFeesableHours;
+	private BigDecimal sumFeesableAmount;
+	private Integer projectId;
+	
+	private String countryFee;
+	private BigDecimal amountFee;
+	private BigDecimal amountBilledOnFees; 
+	private String stateFee;
+	private BigDecimal feesable;
+	private BigDecimal sumOfFeesableAmount;
+	private BigDecimal calculatedOn;
+	private Integer wcCodeId;
+	private BigDecimal feeLimit;
+	
+	
+	private Boolean isFeeChange;
+	private Boolean isPersonChange;
+	private Boolean isPeriodChange;
+	private Boolean isDayChange;
+	private Boolean isBatchFee;
+	
+	
+	private BigDecimal feeTypePersonFee;
+	private BigDecimal feeTypePersonPeriodFee;
+	private BigDecimal feeTypePersonDayFee;
+	
+	
+	private Integer lastYtdFeeForEmployee;
+	private Integer maximumYtdFeeForEmployee;
+	
+
+	public Integer getFeeTypeId() {
+		return feeTypeId;
+	}
+
+	public void setFeeTypeId(Integer feeTypeId) {
+		this.feeTypeId = feeTypeId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getEmployeetype() {
+		return employeetype;
+	}
+
+	public void setEmployeetype(String employeetype) {
+		this.employeetype = employeetype;
+	}
+
+	public Integer getEmployeetypeId() {
+		return employeetypeId;
+	}
+
+	public void setEmployeetypeId(Integer employeetypeId) {
+		this.employeetypeId = employeetypeId;
+	}
+
+	public String getPayFrequency() {
+		return payFrequency;
+	}
+
+	public void setPayFrequency(String payFrequency) {
+		this.payFrequency = payFrequency;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+
+	public String getStartOfWeek() {
+		return startOfWeek;
+	}
+
+	public void setStartOfWeek(String startOfWeek) {
+		this.startOfWeek = startOfWeek;
+	}
+
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+
+	public Integer getInvoiceSheetId() {
+		return invoiceSheetId;
+	}
+
+	public void setInvoiceSheetId(Integer invoiceSheetId) {
+		this.invoiceSheetId = invoiceSheetId;
+	}
+
+	public Integer getWorkYear() {
+		return workYear;
+	}
+
+	public void setWorkYear(Integer workYear) {
+		this.workYear = workYear;
+	}
+
+	public Integer getWorkPeriod() {
+		return workPeriod;
+	}
+
+	public void setWorkPeriod(Integer workPeriod) {
+		this.workPeriod = workPeriod;
+	}
+
+	public String getWorkGeoCode() {
+		return workGeoCode;
+	}
+
+	public void setWorkGeoCode(String workGeoCode) {
+		this.workGeoCode = workGeoCode;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
+	}
+
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+
+	public String getPayCode() {
+		return payCode;
+	}
+
+	public void setPayCode(String payCode) {
+		this.payCode = payCode;
+	}
+
+	public BigDecimal getPayRate() {
+		return payRate;
+	}
+
+	public void setPayRate(BigDecimal payRate) {
+		this.payRate = payRate;
+	}
+
+	public Integer getMultiplier() {
+		return multiplier;
+	}
+
+	public void setMultiplier(Integer multiplier) {
+		this.multiplier = multiplier;
+	}
+
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+	public String getTk1Value() {
+		return tk1Value;
+	}
+
+	public void setTk1Value(String tk1Value) {
+		this.tk1Value = tk1Value;
+	}
+
+	public String getTk2Value() {
+		return tk2Value;
+	}
+
+	public void setTk2Value(String tk2Value) {
+		this.tk2Value = tk2Value;
+	}
+
+	public String getTk3Value() {
+		return tk3Value;
+	}
+
+	public void setTk3Value(String tk3Value) {
+		this.tk3Value = tk3Value;
+	}
+
+	public String getTk4Value() {
+		return tk4Value;
+	}
+
+	public void setTk4Value(String tk4Value) {
+		this.tk4Value = tk4Value;
+	}
+
+	public String getTk5Value() {
+		return tk5Value;
+	}
+
+	public void setTk5Value(String tk5Value) {
+		this.tk5Value = tk5Value;
+	}
+
+	public String getAccountId() {
+		return accountId;
+	}
+
+	public void setAccountId(String accountId) {
+		this.accountId = accountId;
+	}
+
+	public Integer getTaxtypeId() {
+		return taxtypeId;
+	}
+
+	public void setTaxtypeId(Integer taxtypeId) {
+		this.taxtypeId = taxtypeId;
+	}
+
+	public BigDecimal getDistribution() {
+		return distribution;
+	}
+
+	public void setDistribution(BigDecimal distribution) {
+		this.distribution = distribution;
+	}
+
+	public BigDecimal getFeeRate() {
+		return feeRate;
+	}
+
+	public void setFeeRate(BigDecimal feeRate) {
+		this.feeRate = feeRate;
+	}
+
+	public BigDecimal getCapYtdLimitAmount() {
+		return capYtdLimitAmount;
+	}
+
+	public void setCapYtdLimitAmount(BigDecimal capYtdLimitAmount) {
+		this.capYtdLimitAmount = capYtdLimitAmount;
+	}
+
+	public BigDecimal getFeeMinimumAmount() {
+		return feeMinimumAmount;
+	}
+
+	public void setFeeMinimumAmount(BigDecimal feeMinimumAmount) {
+		this.feeMinimumAmount = feeMinimumAmount;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
+	}
+
+	public String getRateType() {
+		return rateType;
+	}
+
+	public void setRateType(String rateType) {
+		this.rateType = rateType;
+	}
+
+	public Integer getIsBasedOnLocation() {
+		return isBasedOnLocation;
+	}
+
+	public void setIsBasedOnLocation(Integer isBasedOnLocation) {
+		this.isBasedOnLocation = isBasedOnLocation;
+	}
+
+	public String getFeeEmployeeType() {
+		return feeEmployeeType;
+	}
+
+	public void setFeeEmployeeType(String feeEmployeeType) {
+		this.feeEmployeeType = feeEmployeeType;
+	}
+
+	public Integer getOverheadTypeId() {
+		return overheadTypeId;
+	}
+
+	public void setOverheadTypeId(Integer overheadTypeId) {
+		this.overheadTypeId = overheadTypeId;
+	}
+
+	public Integer getIsCalculatedOnGrossTaxable() {
+		return isCalculatedOnGrossTaxable;
+	}
+
+	public void setIsCalculatedOnGrossTaxable(Integer isCalculatedOnGrossTaxable) {
+		this.isCalculatedOnGrossTaxable = isCalculatedOnGrossTaxable;
+	}
+
+	public Integer getIsCalculatedOnGrossNontaxable() {
+		return isCalculatedOnGrossNontaxable;
+	}
+
+	public void setIsCalculatedOnGrossNontaxable(Integer isCalculatedOnGrossNontaxable) {
+		this.isCalculatedOnGrossNontaxable = isCalculatedOnGrossNontaxable;
+	}
+
+	public Integer getIsCalculatedOnExpenseTaxable() {
+		return isCalculatedOnExpenseTaxable;
+	}
+
+	public void setIsCalculatedOnExpenseTaxable(Integer isCalculatedOnExpenseTaxable) {
+		this.isCalculatedOnExpenseTaxable = isCalculatedOnExpenseTaxable;
+	}
+
+	public Integer getIsCalculatedOnExpenseNontaxable() {
+		return isCalculatedOnExpenseNontaxable;
+	}
+
+	public void setIsCalculatedOnExpenseNontaxable(Integer isCalculatedOnExpenseNontaxable) {
+		this.isCalculatedOnExpenseNontaxable = isCalculatedOnExpenseNontaxable;
+	}
+
+	public Integer getIsCalculatedOnFringes() {
+		return isCalculatedOnFringes;
+	}
+
+	public void setIsCalculatedOnFringes(Integer isCalculatedOnFringes) {
+		this.isCalculatedOnFringes = isCalculatedOnFringes;
+	}
+
+	public Integer getIsCalculatedOnWComp() {
+		return isCalculatedOnWComp;
+	}
+
+	public void setIsCalculatedOnWComp(Integer isCalculatedOnWComp) {
+		this.isCalculatedOnWComp = isCalculatedOnWComp;
+	}
+
+	public Integer getIsCalculatedOnTaxes() {
+		return isCalculatedOnTaxes;
+	}
+
+	public void setIsCalculatedOnTaxes(Integer isCalculatedOnTaxes) {
+		this.isCalculatedOnTaxes = isCalculatedOnTaxes;
+	}
+
+	public Integer getIsCalculatedOnInvoiceTotal() {
+		return isCalculatedOnInvoiceTotal;
+	}
+
+	public void setIsCalculatedOnInvoiceTotal(Integer isCalculatedOnInvoiceTotal) {
+		this.isCalculatedOnInvoiceTotal = isCalculatedOnInvoiceTotal;
+	}
+
+	public String getFeeTypeStatus() {
+		return feeTypeStatus;
+	}
+
+	public void setFeeTypeStatus(String feeTypeStatus) {
+		this.feeTypeStatus = feeTypeStatus;
+	}
+
+	public BigDecimal getNotBeforeClientTotalGross() {
+		return notBeforeClientTotalGross;
+	}
+
+	public void setNotBeforeClientTotalGross(BigDecimal notBeforeClientTotalGross) {
+		this.notBeforeClientTotalGross = notBeforeClientTotalGross;
+	}
+
+	public Integer getNotBeforeClientPayrollWeeks() {
+		return notBeforeClientPayrollWeeks;
+	}
+
+	public void setNotBeforeClientPayrollWeeks(Integer notBeforeClientPayrollWeeks) {
+		this.notBeforeClientPayrollWeeks = notBeforeClientPayrollWeeks;
+	}
+
+	public BigDecimal getMinimumInvoiceAmount() {
+		return minimumInvoiceAmount;
+	}
+
+	public void setMinimumInvoiceAmount(BigDecimal minimumInvoiceAmount) {
+		this.minimumInvoiceAmount = minimumInvoiceAmount;
+	}
+
+	public BigDecimal getPreviousMinimumInvoiceAmount() {
+		return previousMinimumInvoiceAmount;
+	}
+
+	public void setPreviousMinimumInvoiceAmount(
+			BigDecimal previousMinimumInvoiceAmount) {
+		this.previousMinimumInvoiceAmount = previousMinimumInvoiceAmount;
+	}
+
+	public BigDecimal getCapTotalInvoiceAmount() {
+		return capTotalInvoiceAmount;
+	}
+
+	public void setCapTotalInvoiceAmount(BigDecimal capTotalInvoiceAmount) {
+		this.capTotalInvoiceAmount = capTotalInvoiceAmount;
+	}
+
+	public BigDecimal getMinimumPersonInvoiceAmount() {
+		return minimumPersonInvoiceAmount;
+	}
+
+	public void setMinimumPersonInvoiceAmount(BigDecimal minimumPersonInvoiceAmount) {
+		this.minimumPersonInvoiceAmount = minimumPersonInvoiceAmount;
+	}
+
+	public BigDecimal getCapPersonInvoiceAmount() {
+		return capPersonInvoiceAmount;
+	}
+
+	public void setCapPersonInvoiceAmount(BigDecimal capPersonInvoiceAmount) {
+		this.capPersonInvoiceAmount = capPersonInvoiceAmount;
+	}
+
+	public BigDecimal getMinimumPersonPeriodInvoiceAmount() {
+		return minimumPersonPeriodInvoiceAmount;
+	}
+
+	public void setMinimumPersonPeriodInvoiceAmount(BigDecimal minimumPersonPeriodInvoiceAmount) {
+		this.minimumPersonPeriodInvoiceAmount = minimumPersonPeriodInvoiceAmount;
+	}
+
+	public BigDecimal getCapPersonPeriodInvoiceAmount() {
+		return capPersonPeriodInvoiceAmount;
+	}
+
+	public void setCapPersonPeriodInvoiceAmount(BigDecimal capPersonPeriodInvoiceAmount) {
+		this.capPersonPeriodInvoiceAmount = capPersonPeriodInvoiceAmount;
+	}
+
+	public BigDecimal getMinimumPersonDayInvoiceAmount() {
+		return minimumPersonDayInvoiceAmount;
+	}
+
+	public void setMinimumPersonDayInvoiceAmount(BigDecimal minimumPersonDayInvoiceAmount) {
+		this.minimumPersonDayInvoiceAmount = minimumPersonDayInvoiceAmount;
+	}
+
+	public BigDecimal getCapPersonDayInvoiceAmount() {
+		return capPersonDayInvoiceAmount;
+	}
+
+	public void setCapPersonDayInvoiceAmount(BigDecimal capPersonDayInvoiceAmount) {
+		this.capPersonDayInvoiceAmount = capPersonDayInvoiceAmount;
+	}
+
+	public BigDecimal getSumFeesableHours() {
+		return sumFeesableHours;
+	}
+
+	public void setSumFeesableHours(BigDecimal sumFeesableHours) {
+		this.sumFeesableHours = sumFeesableHours;
+	}
+
+	public BigDecimal getSumFeesableAmount() {
+		return sumFeesableAmount;
+	}
+
+	public void setSumFeesableAmount(BigDecimal sumFeesableAmount) {
+		this.sumFeesableAmount = sumFeesableAmount;
+	}
+
+	public Integer getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+
+	public String getCountryFee() {
+		return countryFee;
+	}
+
+	public void setCountryFee(String countryFee) {
+		this.countryFee = countryFee;
+	}
+
+	public BigDecimal getAmountFee() {
+		return amountFee;
+	}
+
+	public void setAmountFee(BigDecimal amountFee) {
+		this.amountFee = amountFee;
+	}
+
+	public BigDecimal getAmountBilledOnFees() {
+		return amountBilledOnFees;
+	}
+
+	public void setAmountBilledOnFees(BigDecimal amountBilledOnFees) {
+		this.amountBilledOnFees = amountBilledOnFees;
+	}
+
+	public String getStateFee() {
+		return stateFee;
+	}
+
+	public void setStateFee(String stateFee) {
+		this.stateFee = stateFee;
+	}
+
+	public BigDecimal getFeesable() {
+		return feesable;
+	}
+
+	public void setFeesable(BigDecimal feesable) {
+		this.feesable = feesable;
+	}
+
+	public BigDecimal getSumOfFeesableAmount() {
+		return sumOfFeesableAmount;
+	}
+
+	public void setSumOfFeesableAmount(BigDecimal sumOfFeesableAmount) {
+		this.sumOfFeesableAmount = sumOfFeesableAmount;
+	}
+
+	public BigDecimal getCalculatedOn() {
+		return calculatedOn;
+	}
+
+	public void setCalculatedOn(BigDecimal calculatedOn) {
+		this.calculatedOn = calculatedOn;
+	}
+
+	public Integer getWcCodeId() {
+		return wcCodeId;
+	}
+
+	public void setWcCodeId(Integer wcCodeId) {
+		this.wcCodeId = wcCodeId;
+	}
+
+	public BigDecimal getFeeLimit() {
+		return feeLimit;
+	}
+
+	public void setFeeLimit(BigDecimal feeLimit) {
+		this.feeLimit = feeLimit;
+	}
+
+	public Boolean getIsFeeChange() {
+		return isFeeChange;
+	}
+
+	public void setIsFeeChange(Boolean isFeeChange) {
+		this.isFeeChange = isFeeChange;
+	}
+
+	public Boolean getIsPersonChange() {
+		return isPersonChange;
+	}
+
+	public void setIsPersonChange(Boolean isPersonChange) {
+		this.isPersonChange = isPersonChange;
+	}
+
+	public Boolean getIsPeriodChange() {
+		return isPeriodChange;
+	}
+
+	public void setIsPeriodChange(Boolean isPeriodChange) {
+		this.isPeriodChange = isPeriodChange;
+	}
+
+	public Boolean getIsDayChange() {
+		return isDayChange;
+	}
+
+	public void setIsDayChange(Boolean isDayChange) {
+		this.isDayChange = isDayChange;
+	}
+
+	public Boolean getIsBatchFee() {
+		return isBatchFee;
+	}
+
+	public void setIsBatchFee(Boolean isBatchFee) {
+		this.isBatchFee = isBatchFee;
+	}
+
+	public BigDecimal getFeeTypePersonFee() {
+		return feeTypePersonFee;
+	}
+
+	public void setFeeTypePersonFee(BigDecimal feeTypePersonFee) {
+		this.feeTypePersonFee = feeTypePersonFee;
+	}
+
+	public BigDecimal getFeeTypePersonPeriodFee() {
+		return feeTypePersonPeriodFee;
+	}
+
+	public void setFeeTypePersonPeriodFee(BigDecimal feeTypePersonPeriodFee) {
+		this.feeTypePersonPeriodFee = feeTypePersonPeriodFee;
+	}
+
+	public BigDecimal getFeeTypePersonDayFee() {
+		return feeTypePersonDayFee;
+	}
+
+	public void setFeeTypePersonDayFee(BigDecimal feeTypePersonDayFee) {
+		this.feeTypePersonDayFee = feeTypePersonDayFee;
+	}
+
+	public Integer getLastYtdFeeForEmployee() {
+		return lastYtdFeeForEmployee;
+	}
+
+	public void setLastYtdFeeForEmployee(Integer lastYtdFeeForEmployee) {
+		this.lastYtdFeeForEmployee = lastYtdFeeForEmployee;
+	}
+
+	public Integer getMaximumYtdFeeForEmployee() {
+		return maximumYtdFeeForEmployee;
+	}
+
+	public void setMaximumYtdFeeForEmployee(Integer maximumYtdFeeForEmployee) {
+		this.maximumYtdFeeForEmployee = maximumYtdFeeForEmployee;
+	}
+
+}
