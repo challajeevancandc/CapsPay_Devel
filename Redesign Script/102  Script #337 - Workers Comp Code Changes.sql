@@ -1,3 +1,5 @@
+SET NOCOUNT OFF
+
 ALTER TABLE CapsPay.Cf_Wc_Code ADD Sub_Wc_Code VARCHAR(20)
 
 UPDATE CapsPay.Cf_Wc_Code SET Wc_Code=913,Sub_Wc_Code=NULL Where Wc_Code_Id=151
@@ -204,6 +206,9 @@ FROM   Capspay.Cf_Wc_Code
 ALTER TABLE Capspay.Cf_Wc_State
   ADD sub_wc_code VARCHAR(20)
 
+Alter table CapsPay.Cf_Wc_State DROP Constraint FK_Cf_Wc_State_Wc_Code_Id_Cf_Wc_Code
+
+
 TRUNCATE TABLE Capspay.Cf_Wc_Code
 
 SET IDENTITY_INSERT Capspay.Cf_wc_code ON
@@ -229,10 +234,10 @@ FROM   Capspay.Cf_Wc_Code1
 GROUP  BY
   wc_code,--Description,
   is_deleted--,Update_Count
-ALTER TABLE Capspay.Cf_Wc_State
-  DROP CONSTRAINT Fk_cf_wc_state_wc_code_id_cf_wc_code
 
-Go
+
+Alter table CapsPay.Cf_Wc_State WITH NOCHECK ADD Constraint FK_Cf_Wc_State_Wc_Code_Id_Cf_Wc_Code FOREIGN KEY (Wc_Code_Id) REFERENCES CapsPay.Cf_Wc_Code(Wc_Code_Id)
+
 
 UPDATE Capspay.Cf_Wc_State
 SET    sub_wc_code = wc1.sub_wc_code
