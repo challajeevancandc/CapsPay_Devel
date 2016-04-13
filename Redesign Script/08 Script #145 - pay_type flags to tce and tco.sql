@@ -1,79 +1,79 @@
-Alter table Tc_Expense  Add sort_order INt
+Alter table Tc_Expense  Add Sort_Order INt
 GO
-Alter table Tc_Expense  Add is_multiple bit
+Alter table Tc_Expense  Add Is_Multiple bit
 GO
-Alter table Tc_Expense  Add is_usage bit
+Alter table Tc_Expense  Add Is_Usage bit
 GO
-Alter table Tc_Expense  Add is_session bit
+Alter table Tc_Expense  Add Is_Session bit
 GO
-Alter table Tc_Expense  Add scale decimal(16,4)
+Alter table Tc_Expense  Add Scale decimal(16,4)
 GO
-Alter table Tc_Expense  Add is_vacation bit
+Alter table Tc_Expense  Add Is_Vacation bit
 GO
-Alter table Tc_Expense  Add is_holiday bit
+Alter table Tc_Expense  Add Is_Holiday bit
 GO
-Alter table Tc_Expense  Add is_misc bit
+Alter table Tc_Expense  Add Is_Misc bit
 GO
-Alter table Tc_Expense  Add is_expense bit
+Alter table Tc_Expense  Add Is_Expense bit
 GO
-Alter table Tc_Expense  Add is_taxable bit
+Alter table Tc_Expense  Add Is_Taxable bit
 GO
-Alter table Tc_Expense  Add is_compable bit
+Alter table Tc_Expense  Add Is_Compable bit
 GO
-Alter table Tc_Expense  Add is_fringeable bit
+Alter table Tc_Expense  Add Is_Fringeable bit
 GO
-Alter table Tc_Expense  Add is_commissionable bit
+Alter table Tc_Expense  Add Is_Commissionable bit
 GO
-Alter table Tc_Expense  Add is_feesable bit
+Alter table Tc_Expense  Add Is_Feesable bit
 GO
-Alter table Tc_Expense  Add rev_mask Varchar(30)
+Alter table Tc_Expense  Add Rev_Mask Varchar(30)
 GO
-Alter table Tc_Expense  Add exp_mask Varchar(30)
+Alter table Tc_Expense  Add Exp_Mask Varchar(30)
 GO
-Alter table Tc_Expense  Add rev_mask_corp Varchar(30)
+Alter table Tc_Expense  Add Rev_Mask_Corp Varchar(30)
 GO
-Alter table Tc_Expense  Add exp_mask_corp Varchar(30)
+Alter table Tc_Expense  Add Exp_Mask_Corp Varchar(30)
 GO
-Alter table Tc_Expense  Add is_supplemental_pay bit
+Alter table Tc_Expense  Add Is_Supplemental_Pay bit
 GO
 
-Alter table Tc_Other_Pay  Add sort_order INt
+Alter table Tc_Other_Pay  Add Sort_Order INt
 GO
-Alter table Tc_Other_Pay  Add is_multiple bit
+Alter table Tc_Other_Pay  Add Is_Multiple bit
 GO
-Alter table Tc_Other_Pay  Add is_usage bit
+Alter table Tc_Other_Pay  Add Is_Usage bit
 GO
-Alter table Tc_Other_Pay  Add is_session bit
+Alter table Tc_Other_Pay  Add Is_Session bit
 GO
-Alter table Tc_Other_Pay  Add scale decimal(16,4)
+Alter table Tc_Other_Pay  Add Scale decimal(16,4)
 GO
-Alter table Tc_Other_Pay  Add is_vacation bit
+Alter table Tc_Other_Pay  Add Is_Vacation bit
 GO
-Alter table Tc_Other_Pay  Add is_holiday bit
+Alter table Tc_Other_Pay  Add Is_Holiday bit
 GO
-Alter table Tc_Other_Pay  Add is_misc bit
+Alter table Tc_Other_Pay  Add Is_Misc bit
 GO
-Alter table Tc_Other_Pay  Add is_expense bit
+Alter table Tc_Other_Pay  Add Is_Expense bit
 GO
-Alter table Tc_Other_Pay  Add is_taxable bit
+Alter table Tc_Other_Pay  Add Is_Taxable bit
 GO
-Alter table Tc_Other_Pay  Add is_compable bit
+Alter table Tc_Other_Pay  Add Is_Compable bit
 GO
-Alter table Tc_Other_Pay  Add is_fringeable bit
+Alter table Tc_Other_Pay  Add Is_Fringeable bit
 GO
-Alter table Tc_Other_Pay  Add is_commissionable bit
+Alter table Tc_Other_Pay  Add Is_Commissionable bit
 GO
-Alter table Tc_Other_Pay  Add is_feesable bit
+Alter table Tc_Other_Pay  Add Is_Feesable bit
 GO
-Alter table Tc_Other_Pay  Add rev_mask Varchar(30)
+Alter table Tc_Other_Pay  Add Rev_Mask Varchar(30)
 GO
-Alter table Tc_Other_Pay  Add exp_mask Varchar(30)
+Alter table Tc_Other_Pay  Add Exp_Mask Varchar(30)
 GO
-Alter table Tc_Other_Pay  Add rev_mask_corp Varchar(30)
+Alter table Tc_Other_Pay  Add Rev_Mask_Corp Varchar(30)
 GO
-Alter table Tc_Other_Pay  Add exp_mask_corp Varchar(30)
+Alter table Tc_Other_Pay  Add Exp_Mask_Corp Varchar(30)
 GO
-Alter table Tc_Other_Pay  Add is_supplemental_pay bit
+Alter table Tc_Other_Pay  Add Is_Supplemental_Pay bit
 GO
 
 
