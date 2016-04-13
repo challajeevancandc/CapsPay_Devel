@@ -1,6 +1,7 @@
 package com.capspay.model.gtn;
 
 import java.io.Serializable;
+import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -36,7 +37,7 @@ public class InvoiceMessage implements Serializable {
 	private Integer deleted;
 	
 	@Column(name = "Created_On")
-	private String createdDatetime;
+	private Date createdDatetime;
 	
 	@Column(name = "Created_By")
 	private Integer createdUser;
@@ -95,11 +96,11 @@ public class InvoiceMessage implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public String getCreatedDatetime() {
+	public Date getCreatedDatetime() {
 		return createdDatetime;
 	}
 
-	public void setCreatedDatetime(String createdDatetime) {
+	public void setCreatedDatetime(Date createdDatetime) {
 		this.createdDatetime = createdDatetime;
 	}
 
