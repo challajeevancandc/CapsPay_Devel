@@ -4316,6 +4316,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if(me.crewTimecardData != null && me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId >= 0) {
 			var fringeView = Ext.create('CapsPay.view.timecard.fringe.Fringe');
 			fringeView.getController().timecardHeaderId = me.crewTimecardData.timecardHeaderId;
+			fringeView.getController().isShowEmployeeFringes = 1;
 			fringeView.getController().getFringeList(1);
 		}
 	},

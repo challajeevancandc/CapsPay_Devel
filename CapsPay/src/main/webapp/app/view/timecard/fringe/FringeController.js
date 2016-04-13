@@ -8,6 +8,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.timecard-fringe-viewctrl',
 	timecardHeaderId : null,
+	isShowEmployeeFringes : 0,
 	modifiedRecords : [],
 	
 	onFringeViewRender : function() {
@@ -70,7 +71,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 			var extraParams = {
 					'timecardHeaderId' : me.timecardHeaderId ,
 					'isShowFringesByDay' : isDays,
-					'isShowEmployeeFringes' : 0
+					'isShowEmployeeFringes' : me.isShowEmployeeFringes
 			};
 			var fringeListStore = me.getStore('timecardFringeList');
 			fringeListStore.getProxy().setExtraParams(extraParams);
