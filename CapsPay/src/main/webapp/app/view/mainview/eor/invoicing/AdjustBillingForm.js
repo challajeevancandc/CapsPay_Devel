@@ -79,7 +79,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				width : 150,
 				name : 'taxRate',
 				reference : 'taxRateField',
-				decimalPrecision : 6
+				decimalPrecision : 6,
+				listeners: {
+					blur: 'onTaxRateChange'
+				}
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Amt. Taxable',
@@ -149,8 +152,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				maxWidth : 250,
 				bind : {
 					store : '{calcByComboList}'
-				},
-				name : 'calculateBy'
+				},				
+				name : 'calculateBy',
+				listeners: {
+					blur: 'onCalculationChange'
+				}
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Job Title',
@@ -257,7 +263,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				width : 50,
 				name : 'amount',
 				reference : 'amountField',
-				renderer:  Ext.util.Format.numberRenderer('0.00')
+				renderer:  Ext.util.Format.numberRenderer('0.00'),
+				listeners: {
+					blur: 'onAmountValChange'
+				}
 			}]
 		} ]
 	},

@@ -127,5 +127,93 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 			me.currentForm.loadRecord(selectedRecord);
 			me.lookupReference('deleteAdjustBillingNote').setDisabled(false);
 		}
-	}
+	},
+	
+	onTaxRateChange: function(field, e) {
+		console.log('onTaxRateChange',field);
+		var newTaxRate = field.getValue(),
+			form = field.up('form').getForm();	
+		
+		if (form) {
+			e.event.stopEvent();
+			var taxableAmountField = form.findField('taxableAmount'),
+				amountField = form.findField('amount'),				
+				calculateBy = form.findField("calculateBy");
+			var newAmount = 0, taxableAmount = taxableAmountField.getValue();
+			switch(calculateBy.getValue()) {
+			case '%':
+				newAmount = (taxableAmount * newTaxRate) / 100;
+				console.log('amountField', newAmount);
+				amountField.setValue(newAmount);
+					break;
+			case 'FLATC':				
+			case 'FLATH':
+				newAmount = taxableAmount - newTaxRate;
+				console.log('amountField', newAmount);
+				amountField.setValue(newAmount);
+				break;
+			}
+			
+		}
+	},
+	
+	onAmountValChange: function(field, e) {
+		console.log('onAmountValChange', field);
+		var newAmount = field.getValue(),
+			form = field.up('form').getForm();	
+			
+		if (form) {
+			e.event.stopEvent();
+			var taxableAmountField = form.findField('taxableAmount'),
+				taxRateField = form.findField('taxRate'),				
+				calculateBy = form.findField("calculateBy");
+			var newTaxRate = 0, taxableAmount = taxableAmountField.getValue();
+			switch(calculateBy.getValue()) {
+			case '%':
+				newTaxRate = (100 * newAmount) / taxableAmount;
+				console.log('newTaxRate', newTaxRate);
+				taxRateField.setValue(newTaxRate);
+				break;
+			case 'FLATC':				
+			case 'FLATH':
+				newTaxRate = taxableAmount - newAmount;
+				console.log('newTaxRate', newTaxRate);
+				taxRateField.setValue(newTaxRate);
+				break;
+			}			
+		}
+	},
+	
+	onCalculationChange: function(field, e) {
+		console.log('onCalculationChange', field);
+		var calculateBy = field.getValue(),
+			form = field.up('form').getForm();	
+			
+		if (form) {
+			e.event.stopEvent();
+			var taxableAmountField = form.findField('taxableAmount'),
+				taxRateField = form.findField('taxRate'),	
+				amountField = form.findField('amount');
+			
+			var newAmount = amountField.getValue(), 
+				newTaxRate = taxRateField.getValue(),
+				taxableAmount = taxableAmountField.getValue();
+			
+			switch(calculateBy) {
+			case '%':
+				newAmount = (taxableAmount * newTaxRate) / 100;
+				console.log('amountField', newAmount);
+				amountField.setValue(newAmount);
+				break;
+			case 'FLATC':				
+			case 'FLATH':
+				newAmount = taxableAmount - newTaxRate;
+				console.log('amountField', newAmount);
+				amountField.setValue(newAmount);
+				break;
+			}
+			
+		}
+	}	
+	//, 
 });
