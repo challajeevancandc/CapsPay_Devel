@@ -1226,13 +1226,13 @@ sp_rename 'dbo.Cl_Client.external_client_id_len','External_Client_Id_Len','Colum
 GO
 sp_rename 'dbo.Cl_Client.fein_number','Fein_Number','Column'
 GO
-sp_rename 'dbo.Cl_Client.has_outstanding_balance','has_outstanding_balance','Column'
+sp_rename 'dbo.Cl_Client.has_outstanding_balance','Has_Outstanding_Balance','Column'
 GO
 sp_rename 'dbo.Cl_Client.home_venue','Home_Venue','Column'
 GO
 sp_rename 'dbo.Cl_Client.ignore_premium_OT','Ignore_Premium_Ot','Column'
 GO
-sp_rename 'dbo.Cl_Client.incl_gold_hrs_in_weekly_gty','incl_gold_hrs_in_weekly_gty','Column'
+sp_rename 'dbo.Cl_Client.incl_gold_hrs_in_weekly_gty','Incl_Gold_Hrs_In_Weekly_Gty','Column'
 GO
 sp_rename 'dbo.Cl_Client.is_active','Is_Active','Column'
 GO
@@ -2246,7 +2246,7 @@ sp_rename 'dbo.Eo_Eor_Employee.is_pay_to_agent','Is_Pay_To_Agent','Column'
 GO
 sp_rename 'dbo.Eo_Eor_Employee.pay_frequency','Pay_Frequency','Column'
 GO
-sp_rename 'dbo.Eo_Eor_Employee.status','status','Column'
+sp_rename 'dbo.Eo_Eor_Employee.status','Status','Column'
 GO
 sp_rename 'dbo.Eo_Eor_Employee.term_date','Term_Date','Column'
 GO
@@ -3964,7 +3964,7 @@ sp_rename 'dbo.Hg_Rest_Violation_Rule_Assignment.prior_day_elapsed_hrs','Prior_D
 GO
 sp_rename 'dbo.Hg_Rest_Violation_Rule_Assignment.Project_Category_Id','Project_Category_Id','Column'
 GO
-sp_rename 'dbo.Hg_Rest_Violation_Rule_Assignment.project_special_rule','project_special_rule','Column'
+sp_rename 'dbo.Hg_Rest_Violation_Rule_Assignment.project_special_rule','Project_Special_Rule','Column'
 GO
 sp_rename 'dbo.Hg_Rest_Violation_Rule_Assignment.idSchedule','Schedule_Id','Column'
 GO
@@ -6126,7 +6126,7 @@ sp_rename 'dbo.Rp_Report_Group_Detail_Project.invoice_copies','Invoice_Copies','
 GO
 sp_rename 'dbo.Rp_Report_Group_Detail_Project.batch_copies','Is_Batch_Copies','Column'
 GO
-sp_rename 'dbo.Rp_Report_Group_Detail_Project.is_break_cost_code','is_break_cost_code','Column'
+sp_rename 'dbo.Rp_Report_Group_Detail_Project.is_break_cost_code','Is_Break_Cost_Code','Column'
 GO
 sp_rename 'dbo.Rp_Report_Group_Detail_Project.Deleted','Is_Deleted','Column'
 GO
