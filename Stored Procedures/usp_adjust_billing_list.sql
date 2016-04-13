@@ -68,13 +68,13 @@ AS
                  frt.fringe_type AS fringeType,
                  wc.wc_code AS wcCode,
                  ded_type.deduction_type AS deductionType
-      FROM       Capspay.Vw_Timecard_Billing tcb
-      LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = tcb.updated_by
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb.timecard_header_id
-                                                   AND tch.is_deleted = 0
-      INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+      FROM       Capspay.Ps_Pay_Sheet ps
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                             AND ps.is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+      INNER JOIN Capspay.Vw_Timecard_Billing tcb ON tch.timecard_header_id = tcb.timecard_header_id
+                                                   AND tch.is_deleted = 0
+	 LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = tcb.updated_by
+	 INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
       INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
       LEFT JOIN  Capspay.Cf_Fee_Type fee_type ON fee_type.fee_type_id = tcb.line_type_id
                                                  AND tcb.line_type = 'F'
