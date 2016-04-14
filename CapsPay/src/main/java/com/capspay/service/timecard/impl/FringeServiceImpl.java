@@ -169,7 +169,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 								if(timecard.getTimecardTypeId() == 5){
 									//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
 						
-									fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
+									//fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
 									fringeDao.refreshTimecardHeader(timecard);
 
 								}
