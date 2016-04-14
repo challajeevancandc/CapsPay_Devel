@@ -97,11 +97,16 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isBatchWaiveMp;
 
 	// From Current Time card
-	private BigDecimal guaranteeHours = BigDecimal.ZERO;
+	//private BigDecimal guaranteeHours = BigDecimal.ZERO;
 	private BigDecimal previousDayTimeOut = BigDecimal.ZERO;
 	private String rateUnit;
 	private String timecardType;
-	private Integer timecardTypeId;
+	private int timecardTypeId;
+	
+	// Client
+	private int payPremiumOtType;
+	private int isIgnorePremiumOt;
+	
 	
 	private BigDecimal dailyGuaranteeHours = BigDecimal.ZERO;
 	private BigDecimal dailyMinCall = BigDecimal.ZERO;
@@ -124,6 +129,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isCodChange;
 
 	private BigDecimal previousDayMultiplier = BigDecimal.ZERO;
+	private BigDecimal previousDayRate = BigDecimal.ZERO;
 	private BigDecimal previousGross = BigDecimal.ZERO;
 
 	private int prevDistantDays;
@@ -312,13 +318,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.isBatchWaiveMp = isBatchWaiveMp;
 	}
 
-	public BigDecimal getGuaranteeHours() {
+	/*public BigDecimal getGuaranteeHours() {
 		return guaranteeHours;
 	}
 
 	public void setGuaranteeHours(BigDecimal guaranteeHours) {
 		this.guaranteeHours = guaranteeHours;
-	}
+	}*/
 
 	public BigDecimal getPreviousDayTimeOut() {
 		return previousDayTimeOut;
@@ -928,11 +934,11 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.prodFeeUnits = prodFeeUnits;
 	}
 
-	public Integer getTimecardTypeId() {
+	public int getTimecardTypeId() {
 		return timecardTypeId;
 	}
 
-	public void setTimecardTypeId(Integer timecardTypeId) {
+	public void setTimecardTypeId(int timecardTypeId) {
 		this.timecardTypeId = timecardTypeId;
 	}
 
@@ -950,5 +956,29 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setIsAllowBelowScaleRate(int isAllowBelowScaleRate) {
 		this.isAllowBelowScaleRate = isAllowBelowScaleRate;
+	}
+
+	public BigDecimal getPreviousDayRate() {
+		return previousDayRate;
+	}
+
+	public void setPreviousDayRate(BigDecimal previousDayRate) {
+		this.previousDayRate = previousDayRate;
+	}
+
+	public int getPayPremiumOtType() {
+		return payPremiumOtType;
+	}
+
+	public void setPayPremiumOtType(int payPremiumOtType) {
+		this.payPremiumOtType = payPremiumOtType;
+	}
+
+	public int getIsIgnorePremiumOt() {
+		return isIgnorePremiumOt;
+	}
+
+	public void setIsIgnorePremiumOt(int isIgnorePremiumOt) {
+		this.isIgnorePremiumOt = isIgnorePremiumOt;
 	}
 }
