@@ -140,8 +140,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
 						}
 						
-						gtnTimecardBillingDto.setFeesable(new BigDecimal("0"));
-						gtnTimecardBillingDto.setCalculatedOn(new BigDecimal("0"));
+						/*gtnTimecardBillingDto.setFeesable(new BigDecimal("0"));
+						gtnTimecardBillingDto.setCalculatedOn(new BigDecimal("0"));*/
 						
 						//if the fee needs the total client gross, fetch it.
 						if ((clientTotalGross.compareTo(new BigDecimal("0.00")) == 0) && gtnTimecardBillingListDto.getNotBeforeClientTotalGross().compareTo(new BigDecimal("0.00")) > 0) {
@@ -160,7 +160,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								
 							} else if (gtnTimecardBillingDto.getRateType().equalsIgnoreCase("FLAT AMOUNT")) {
 								
-								if (!previousFeeTypeId.equals(gtnTimecardBillingDto.getFeeTypeId())) {
+								if (!previousFeeTypeId.equals(gtnTimecardBillingDto.getFeeTypeId()) || isFirstRowForEmployee) {
 									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 									gtnTimecardBillingDto.setCalculatedOn(new BigDecimal("0"));
 								}
@@ -174,7 +174,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								}
 							} else if (gtnTimecardBillingDto.getRateType().equalsIgnoreCase("PER PAYCHECK")) {
 								
-								if (!previousFeeTypeId.equals(gtnTimecardBillingDto.getFeeTypeId())) {
+								if (isFirstRowForEmployee || !previousFeeTypeId.equals(gtnTimecardBillingDto.getFeeTypeId())) {
 									
 									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingDto.getSumFeesableAmount());
@@ -249,92 +249,93 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							gtnTimecardBillingListDto.setPreviousMinimumPersonPeriodInvoiceAmount(new BigDecimal("0.00"));
 							gtnTimecardBillingListDto.setPreviousCapPersonDayInvoiceAmount(new BigDecimal("0.00"));
 							gtnTimecardBillingListDto.setPreviousMinimumInvoiceAmount(new BigDecimal("0.00"));
-							gtnTimecardBillingListDto.setFeesable(new BigDecimal("0.00"));
-							gtnTimecardBillingListDto.setCalculatedOn(new BigDecimal("0.00"));
 							
-							BeanUtils.copyProperties(gtnTimecardBillingListDto, gtnTimecardBillingDto);
+							//BeanUtils.copyProperties(gtnTimecardBillingListDto, gtnTimecardBillingDto);
 							
 							isFirstRowForEmployee = false;
 
-							if (gtnTimecardBillingDto != null) {
+							if (gtnTimecardBillingListDto != null) {
 								
-								if (gtnTimecardBillingDto.getFeeTypeId() != previousFeeTypeId) {
+								if (gtnTimecardBillingListDto.getFeeTypeId() != previousFeeTypeId) {
+									
+									/*gtnTimecardBillingListDto.setFeesable(new BigDecimal("0.00"));
+									gtnTimecardBillingListDto.setCalculatedOn(new BigDecimal("0.00"));*/
 									
 									//Fee changed
-									if (gtnTimecardBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+									if (gtnTimecardBillingListDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
 										
-										gtnTimecardBillingDto.setIsFeeChange(true);
-										gtnTimecardBillingDto.setIsPersonChange(true);
-										gtnTimecardBillingDto.setIsPeriodChange(true);
-										gtnTimecardBillingDto.setIsDayChange(true);
-										gtnTimecardBillingDto.setIsBatchFee(false);
-										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
+										gtnTimecardBillingListDto.setIsFeeChange(true);
+										gtnTimecardBillingListDto.setIsPersonChange(true);
+										gtnTimecardBillingListDto.setIsPeriodChange(true);
+										gtnTimecardBillingListDto.setIsDayChange(true);
+										gtnTimecardBillingListDto.setIsBatchFee(false);
+										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingListDto);
 									}
 									
-									gtnTimecardBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-									gtnTimecardBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-									gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+									gtnTimecardBillingListDto.setFeeTypePersonFee(new BigDecimal("0.00"));
+									gtnTimecardBillingListDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
+									gtnTimecardBillingListDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
 									
-								} else if (gtnTimecardBillingDto.getEorEmployeeId() != previousEorEmployeeId) {
+								} else if (gtnTimecardBillingListDto.getEorEmployeeId() != previousEorEmployeeId) {
 									//Employee changed
-									if (gtnTimecardBillingDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
+									if (gtnTimecardBillingListDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
 										
-										gtnTimecardBillingDto.setIsFeeChange(false);
-										gtnTimecardBillingDto.setIsPersonChange(true);
-										gtnTimecardBillingDto.setIsPeriodChange(true);
-										gtnTimecardBillingDto.setIsDayChange(true);
-										gtnTimecardBillingDto.setIsBatchFee(false);
+										gtnTimecardBillingListDto.setIsFeeChange(false);
+										gtnTimecardBillingListDto.setIsPersonChange(true);
+										gtnTimecardBillingListDto.setIsPeriodChange(true);
+										gtnTimecardBillingListDto.setIsDayChange(true);
+										gtnTimecardBillingListDto.setIsBatchFee(false);
 										
-										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
+										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingListDto);
 										
-										gtnTimecardBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-										gtnTimecardBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-										gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+										gtnTimecardBillingListDto.setFeeTypePersonFee(new BigDecimal("0.00"));
+										gtnTimecardBillingListDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
+										gtnTimecardBillingListDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
 										
 									}
-								} else if (gtnTimecardBillingDto.getWorkPeriod() != previousWorkPeriod) {
+								} else if (gtnTimecardBillingListDto.getWorkPeriod() != previousWorkPeriod) {
 									//Period changed
-									if (gtnTimecardBillingDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
+									if (gtnTimecardBillingListDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
 										
-										gtnTimecardBillingDto.setIsFeeChange(false);
-										gtnTimecardBillingDto.setIsPersonChange(false);
-										gtnTimecardBillingDto.setIsPeriodChange(true);
-										gtnTimecardBillingDto.setIsDayChange(true);
-										gtnTimecardBillingDto.setIsBatchFee(false);
+										gtnTimecardBillingListDto.setIsFeeChange(false);
+										gtnTimecardBillingListDto.setIsPersonChange(false);
+										gtnTimecardBillingListDto.setIsPeriodChange(true);
+										gtnTimecardBillingListDto.setIsDayChange(true);
+										gtnTimecardBillingListDto.setIsBatchFee(false);
 										
-										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
+										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingListDto);
 										
-										gtnTimecardBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-										gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+										gtnTimecardBillingListDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
+										gtnTimecardBillingListDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
 										
 									}
-								} else if (gtnTimecardBillingDto.getWorkStartDate() != previousWorkStartDate) {
+								} else if (gtnTimecardBillingListDto.getWorkStartDate() != previousWorkStartDate) {
 									//Day changed
-									if (gtnTimecardBillingDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
+									if (gtnTimecardBillingListDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
 										
-										gtnTimecardBillingDto.setIsFeeChange(false);
-										gtnTimecardBillingDto.setIsPersonChange(false);
-										gtnTimecardBillingDto.setIsPeriodChange(false);
-										gtnTimecardBillingDto.setIsDayChange(true);
-										gtnTimecardBillingDto.setIsBatchFee(false);
+										gtnTimecardBillingListDto.setIsFeeChange(false);
+										gtnTimecardBillingListDto.setIsPersonChange(false);
+										gtnTimecardBillingListDto.setIsPeriodChange(false);
+										gtnTimecardBillingListDto.setIsDayChange(true);
+										gtnTimecardBillingListDto.setIsBatchFee(false);
 										
-										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
+										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingListDto);
 										
-										gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+										gtnTimecardBillingListDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
 									}
 									
-								} else if (gtnTimecardBillingDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
+								} else if (gtnTimecardBillingListDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
 									
-									gtnTimecardBillingDto.setIsFeeChange(false);
-									gtnTimecardBillingDto.setIsPersonChange(false);
-									gtnTimecardBillingDto.setIsPeriodChange(false);
-									gtnTimecardBillingDto.setIsDayChange(false);
-									gtnTimecardBillingDto.setIsBatchFee(false);
+									gtnTimecardBillingListDto.setIsFeeChange(false);
+									gtnTimecardBillingListDto.setIsPersonChange(false);
+									gtnTimecardBillingListDto.setIsPeriodChange(false);
+									gtnTimecardBillingListDto.setIsDayChange(false);
+									gtnTimecardBillingListDto.setIsBatchFee(false);
 									
-									adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
+									adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingListDto);
 								}
 							}
-						} else if (gtnTimecardBillingDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
+						} else if (gtnTimecardBillingListDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
 							
 							gtnTimecardBillingDto.setIsFeeChange(true);
 							gtnTimecardBillingDto.setIsPersonChange(true);
