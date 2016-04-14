@@ -919,7 +919,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											{
 											text : 'Work Start Date',
 											dataIndex : 'workStartDate',
-											width : 125,
+											width : 125
 //											renderer : function(value, cellMetadata, record) {
 //																/*if(value==null) return null;
 //																value = Ext.util.Format.date(value + ' ', 'D m/d/Y');
