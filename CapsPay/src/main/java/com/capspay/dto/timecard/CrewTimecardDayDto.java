@@ -152,7 +152,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private String sickOrVacation;
 	private BigDecimal sickOrVacationHours = BigDecimal.ZERO;
 	private int otRuleId;
-	private int mPRuleId;
+	private int mpRuleId;
 	private int cdRuleId;
 	private int codRuleId;
 	private int rvRuleId;
@@ -178,11 +178,19 @@ public class CrewTimecardDayDto implements Serializable {
 
 	// Only for HTG Calculation
 
+	private int forceAlreadyProcessed = 0;
 	private BigDecimal mpAmount = BigDecimal.ZERO;
 	private int meal1Units = 0;
 	private int meal2Units = 0;
+	
 	private BigDecimal npAmount = BigDecimal.ZERO;
 	private BigDecimal np1xAmount = BigDecimal.ZERO;
+	
+	private BigDecimal longDayAmount = BigDecimal.ZERO;
+	
+	private BigDecimal rvCalculatedGross = BigDecimal.ZERO;
+	private BigDecimal rvCalculatedHours = BigDecimal.ZERO;
+	
 
 	private int isContractUnionHoliday;
 	private String holidayName; // not in ui
@@ -191,6 +199,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private String mpRuleName;
 	private String codRuleName;
 	private String cdRuleName;
+	private String rvRuleName;
 
 	private BigDecimal minimumCallHours = BigDecimal.ZERO;
 
@@ -199,7 +208,15 @@ public class CrewTimecardDayDto implements Serializable {
 	private String workState;
 
 	private int isPayProdFee; // not in ui
-
+	
+	private BigDecimal lastUsedMultiplier;
+	private BigDecimal lastUsedRate;
+	
+	private BigDecimal elapsedHours = BigDecimal.ZERO;
+	private BigDecimal deficitHours = BigDecimal.ZERO;
+	private BigDecimal actaulHours =  BigDecimal.ZERO;
+	private BigDecimal totalGross =  BigDecimal.ZERO;
+	
 	private List<TimecardGrossDto> timecardGrossList;
 
 	public Long getTimecardDayId() {
@@ -1202,14 +1219,6 @@ public class CrewTimecardDayDto implements Serializable {
 		this.otRuleId = otRuleId;
 	}
 
-	public int getmPRuleId() {
-		return mPRuleId;
-	}
-
-	public void setmPRuleId(int mPRuleId) {
-		this.mPRuleId = mPRuleId;
-	}
-
 	public int getCdRuleId() {
 		return cdRuleId;
 	}
@@ -1538,4 +1547,99 @@ public class CrewTimecardDayDto implements Serializable {
 		this.geocode = geocode;
 	}
 
+	public BigDecimal getLastUsedMultiplier() {
+		return lastUsedMultiplier;
+	}
+
+	public void setLastUsedMultiplier(BigDecimal lastUsedMultiplier) {
+		this.lastUsedMultiplier = lastUsedMultiplier;
+	}
+
+	public BigDecimal getLastUsedRate() {
+		return lastUsedRate;
+	}
+
+	public void setLastUsedRate(BigDecimal lastUsedRate) {
+		this.lastUsedRate = lastUsedRate;
+	}
+
+	public BigDecimal getElapsedHours() {
+		return elapsedHours;
+	}
+
+	public void setElapsedHours(BigDecimal elapsedHours) {
+		this.elapsedHours = elapsedHours;
+	}
+
+	public BigDecimal getDeficitHours() {
+		return deficitHours;
+	}
+
+	public void setDeficitHours(BigDecimal deficitHours) {
+		this.deficitHours = deficitHours;
+	}
+
+	public BigDecimal getActaulHours() {
+		return actaulHours;
+	}
+
+	public void setActaulHours(BigDecimal actaulHours) {
+		this.actaulHours = actaulHours;
+	}
+
+	public BigDecimal getTotalGross() {
+		return totalGross;
+	}
+
+	public void setTotalGross(BigDecimal totalGross) {
+		this.totalGross = totalGross;
+	}
+
+	public BigDecimal getLongDayAmount() {
+		return longDayAmount;
+	}
+
+	public void setLongDayAmount(BigDecimal longDayAmount) {
+		this.longDayAmount = longDayAmount;
+	}
+
+	public void setForceAlreadyProcessed(int forceAlreadyProcessed) {
+		this.forceAlreadyProcessed = forceAlreadyProcessed;
+	}
+
+	public BigDecimal getRvCalculatedGross() {
+		return rvCalculatedGross;
+	}
+
+	public void setRvCalculatedGross(BigDecimal rvCalculatedGross) {
+		this.rvCalculatedGross = rvCalculatedGross;
+	}
+
+	public BigDecimal getRvCalculatedHours() {
+		return rvCalculatedHours;
+	}
+
+	public void setRvCalculatedHours(BigDecimal rvCalculatedHours) {
+		this.rvCalculatedHours = rvCalculatedHours;
+	}
+
+	public int getForceAlreadyProcessed() {
+		return forceAlreadyProcessed;
+	}
+
+	public String getRvRuleName() {
+		return rvRuleName;
+	}
+
+	public void setRvRuleName(String rvRuleName) {
+		this.rvRuleName = rvRuleName;
+	}
+
+	public int getMpRuleId() {
+		return mpRuleId;
+	}
+
+	public void setMpRuleId(int mpRuleId) {
+		this.mpRuleId = mpRuleId;
+	}
 }

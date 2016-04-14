@@ -356,7 +356,7 @@ public class TimecardDay implements Serializable {
 	private Integer otRuleId;
 
 	@Column(name = "Meal_Penalty_Id")
-	private Integer mPRuleId;
+	private Integer mpRuleId;
 
 	@Column(name = "Hg_Consec_Day_Rule_Id")
 	private Integer cdRuleId;
@@ -397,6 +397,24 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Tk10_Val")
 	private String tk10Value;
 
+	@Column(name = "OT_Rule_Name")
+	private String otRuleName;
+	
+	@Column(name = "NP_Rule_Name")
+	private String npRuleName;
+	
+	@Column(name = "MP_Rule_Name")
+	private String mpRuleName;
+	
+	@Column(name = "COD_Rule_Name")
+	private String codRuleName;
+	
+	@Column(name = "CD_Rule_Name")
+	private String cdRuleName;
+	
+	@Column(name = "RV_Rule_Name")
+	private String rvRuleName;
+	
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -1293,14 +1311,6 @@ public class TimecardDay implements Serializable {
 		this.otRuleId = otRuleId;
 	}
 
-	public Integer getmPRuleId() {
-		return mPRuleId;
-	}
-
-	public void setmPRuleId(Integer mPRuleId) {
-		this.mPRuleId = mPRuleId;
-	}
-
 	public Integer getCdRuleId() {
 		return cdRuleId;
 	}
@@ -1403,6 +1413,62 @@ public class TimecardDay implements Serializable {
 
 	public void setTk10Value(String tk10Value) {
 		this.tk10Value = tk10Value;
+	}
+
+	public Integer getMpRuleId() {
+		return mpRuleId;
+	}
+
+	public void setMpRuleId(Integer mpRuleId) {
+		this.mpRuleId = mpRuleId;
+	}
+
+	public String getOtRuleName() {
+		return otRuleName;
+	}
+
+	public void setOtRuleName(String otRuleName) {
+		this.otRuleName = otRuleName;
+	}
+
+	public String getNpRuleName() {
+		return npRuleName;
+	}
+
+	public void setNpRuleName(String npRuleName) {
+		this.npRuleName = npRuleName;
+	}
+
+	public String getMpRuleName() {
+		return mpRuleName;
+	}
+
+	public void setMpRuleName(String mpRuleName) {
+		this.mpRuleName = mpRuleName;
+	}
+
+	public String getCodRuleName() {
+		return codRuleName;
+	}
+
+	public void setCodRuleName(String codRuleName) {
+		this.codRuleName = codRuleName;
+	}
+
+	public String getCdRuleName() {
+		return cdRuleName;
+	}
+
+	public void setCdRuleName(String cdRuleName) {
+		this.cdRuleName = cdRuleName;
+	}
+
+	public String getRvRuleName() {
+		return rvRuleName;
+	}
+
+	public void setRvRuleName(String rvRuleName) {
+		this.rvRuleName = rvRuleName;
 	}
 
 }

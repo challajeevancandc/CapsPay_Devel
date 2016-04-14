@@ -1503,7 +1503,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							crewTimecardData.timecardDayList[i].cdRuleName = null;
 							crewTimecardData.timecardDayList[i].codRuleId = null;
 							crewTimecardData.timecardDayList[i].codRuleName = null;
-							crewTimecardData.timecardDayList[i].mPRuleId = null;
+							crewTimecardData.timecardDayList[i].mpRuleId = null;
 							crewTimecardData.timecardDayList[i].mpRuleName = null;
 							crewTimecardData.timecardDayList[i].npRuleId = null;
 							crewTimecardData.timecardDayList[i].npRuleName = null;

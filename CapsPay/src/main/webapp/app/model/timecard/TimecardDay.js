@@ -707,7 +707,7 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		name : 'otRuleId',
 		type : 'int'
 	}, {
-		name : 'mPRuleId',
+		name : 'mpRuleId',
 		type : 'int'
 	}, {
 		name : 'cdRuleId',
