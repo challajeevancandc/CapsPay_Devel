@@ -8,7 +8,7 @@
 		EXEC CapsPay.usp_gtn_get_feesable_gross_non_flat_list #{invoiceGroupId};
 	</select>
 	
-	<select id="getFeesableGrossNonFlatList" resultType="java.lang.Integer" parameterType = "java.lang.Integer">
+	<select id="getClientPayrollWeeks" resultType="java.lang.Integer" parameterType = "java.lang.Integer">
 		EXEC CapsPay.usp_gtn_get_client_payroll_weeks_list #{clientId};
 	</select>
 	
@@ -19,4 +19,10 @@
     <select id="getClientTotalGross" resultType="java.math.BigDecimal" parameterType = "java.util.Map">
    		EXEC CapsPay.usp_gtn_get_client_total_gross_list #{clientId};
   	</select>
+  	
+							<!--   	Fringes -->
+  	<select id="getFeesableFringeList" resultType="java.math.BigDecimal" parameterType = "java.util.Map">
+   		EXEC CapsPay.usp_gtn_get_feesable_fringe_list #{invoiceGroupId};
+  	</select>
+  	
 </mapper>

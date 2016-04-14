@@ -101,6 +101,7 @@ public class GtnTimecardBillingDto implements Serializable {
 
 	private Integer lastYtdFeeForEmployee;
 	private Integer maximumYtdFeeForEmployee;
+	private Long billingFeeId;
 
 	public Integer getFeeTypeId() {
 		return feeTypeId;
@@ -812,6 +813,14 @@ public class GtnTimecardBillingDto implements Serializable {
 
 	public void setPreviousCapPersonDayInvoiceAmount(BigDecimal previousCapPersonDayInvoiceAmount) {
 		this.previousCapPersonDayInvoiceAmount = previousCapPersonDayInvoiceAmount;
+	}
+
+	public Long getBillingFeeId() {
+		return billingFeeId;
+	}
+
+	public void setBillingFeeId(Long billingFeeId) {
+		this.billingFeeId = billingFeeId;
 	}
 
 }

@@ -12,11 +12,13 @@ import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.gtn.GtnBillingDao;
 import com.capspay.dto.gtn.GtnBillingFeeDto;
 import com.capspay.dto.gtn.GtnTimecardBillingDto;
 
+@Repository
 public class GtnBillingDaoImpl implements GtnBillingDao {
 	
 private static final Logger logger = LoggerFactory.getLogger(GtnBillingDaoImpl.class);
@@ -36,7 +38,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingDaoImpl.c
 
 	@Override
 	public Integer getClientPayrollWeeks(Integer clientId) {
-		logger.info("GtnBillingDaoImpl -> getFeesableGrossNonFlatList");
+		logger.info("GtnBillingDaoImpl -> getClientPayrollWeeks");
 	
 		return sessionTemplate.selectOne("gtnBillingSqlMap.getClientPayrollWeeks", clientId);
 	}
