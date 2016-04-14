@@ -1,0 +1,245 @@
+package com.capspay.dto.gtn;
+
+import java.io.Serializable;
+
+import com.capspay.utils.PrintStatus;
+import com.capspay.utils.PrintType;
+
+public class PrintJobDto implements Serializable {
+	
+	private long invoiceGroupId;
+	private long projectId;
+	private long clientId;
+	private long reportAuditId;
+	private long reportGroupId;
+	private long officeId;
+	private String reportName;
+	private String fileName;
+	private String dueDate;
+	private String payDate;
+	private PrintStatus printStatus;
+	private PrintType printType;
+	private PrinterDto printer;
+	private String errorMessage;
+	private long userId;
+	private long bankId = 0;
+	private long eorId;
+	private long  firstCheckNumber = 0;
+	private long  lastCheckNumber = 0;
+	private long  countOfChecks = 0;
+	private int copies = 1;
+	private String sumNetAmount = null;
+	private String totalNetAmount = null;
+	private String checkSortOrder = null;
+	private boolean isReprintChecks;
+	private boolean checkReissue;
+
+	public long getInvoiceGroupId() {
+		return invoiceGroupId;
+	}
+
+	public void setInvoiceGroupId(long invoiceGroupId) {
+		this.invoiceGroupId = invoiceGroupId;
+	}
+
+	public long getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(long projectId) {
+		this.projectId = projectId;
+	}
+
+	public long getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(long clientId) {
+		this.clientId = clientId;
+	}
+
+	public long getReportAuditId() {
+		return reportAuditId;
+	}
+
+	public void setReportAuditId(long reportAuditId) {
+		this.reportAuditId = reportAuditId;
+	}
+
+	public long getReportGroupId() {
+		return reportGroupId;
+	}
+
+	public void setReportGroupId(long reportGroupId) {
+		this.reportGroupId = reportGroupId;
+	}
+
+	public long getOfficeId() {
+		return officeId;
+	}
+
+	public void setOfficeId(long officeId) {
+		this.officeId = officeId;
+	}
+
+	public String getReportName() {
+		return reportName;
+	}
+
+	public void setReportName(String reportName) {
+		this.reportName = reportName;
+	}
+
+	public String getFileName() {
+		return fileName;
+	}
+
+	public void setFileName(String fileName) {
+		this.fileName = fileName;
+	}
+
+	public String getDueDate() {
+		return dueDate;
+	}
+
+	public void setDueDate(String dueDate) {
+		this.dueDate = dueDate;
+	}
+
+	public String getPayDate() {
+		return payDate;
+	}
+
+	public void setPayDate(String payDate) {
+		this.payDate = payDate;
+	}
+
+	public PrintStatus getPrintStatus() {
+		return printStatus;
+	}
+
+	public void setPrintStatus(PrintStatus printStatus) {
+		this.printStatus = printStatus;
+	}
+
+	public PrintType getPrintType() {
+		return printType;
+	}
+
+	public void setPrintType(PrintType printType) {
+		this.printType = printType;
+	}
+
+	public PrinterDto getPrinter() {
+		return printer;
+	}
+
+	public void setPrinter(PrinterDto printer) {
+		this.printer = printer;
+	}
+
+	public String getErrorMessage() {
+		return errorMessage;
+	}
+
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
+	}
+
+	public long getUserId() {
+		return userId;
+	}
+
+	public void setUserId(long userId) {
+		this.userId = userId;
+	}
+
+	public long getBankId() {
+		return bankId;
+	}
+
+	public void setBankId(long bankId) {
+		this.bankId = bankId;
+	}
+
+	public long getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(long eorId) {
+		this.eorId = eorId;
+	}
+
+	public long getFirstCheckNumber() {
+		return firstCheckNumber;
+	}
+
+	public void setFirstCheckNumber(long firstCheckNumber) {
+		this.firstCheckNumber = firstCheckNumber;
+	}
+
+	public long getLastCheckNumber() {
+		return lastCheckNumber;
+	}
+
+	public void setLastCheckNumber(long lastCheckNumber) {
+		this.lastCheckNumber = lastCheckNumber;
+	}
+
+	public long getCountOfChecks() {
+		return countOfChecks;
+	}
+
+	public void setCountOfChecks(long countOfChecks) {
+		this.countOfChecks = countOfChecks;
+	}
+
+	public int getCopies() {
+		return copies;
+	}
+
+	public void setCopies(int copies) {
+		this.copies = copies;
+	}
+
+	public String getSumNetAmount() {
+		return sumNetAmount;
+	}
+
+	public void setSumNetAmount(String sumNetAmount) {
+		this.sumNetAmount = sumNetAmount;
+	}
+
+	public String getTotalNetAmount() {
+		return totalNetAmount;
+	}
+
+	public void setTotalNetAmount(String totalNetAmount) {
+		this.totalNetAmount = totalNetAmount;
+	}
+
+	public String getCheckSortOrder() {
+		return checkSortOrder;
+	}
+
+	public void setCheckSortOrder(String checkSortOrder) {
+		this.checkSortOrder = checkSortOrder;
+	}
+
+	public boolean isReprintChecks() {
+		return isReprintChecks;
+	}
+
+	public void setReprintChecks(boolean isReprintChecks) {
+		this.isReprintChecks = isReprintChecks;
+	}
+
+	public boolean isCheckReissue() {
+		return checkReissue;
+	}
+
+	public void setCheckReissue(boolean checkReissue) {
+		this.checkReissue = checkReissue;
+	}
+
+}
