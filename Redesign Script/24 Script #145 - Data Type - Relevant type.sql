@@ -94,7 +94,7 @@ Alter table Aa_Bank_Check_Num Alter Column Bank_Id tinyint
 GO
 Alter table Aa_Bank_Check_Num Alter Column Lock_Datetime datetime
 GO
-Alter table Aa_Bank_Check_Num Alter Column Lock_Number int
+Alter table Aa_Bank_Check_Num Alter Column Lock_Number BIGINT
 GO
 Alter table Aa_Bank_Check_Num Alter Column Lock_User int
 GO
