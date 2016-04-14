@@ -71,9 +71,9 @@ public class GtnTimecardBillingDto implements Serializable {
 	private BigDecimal amountFee;
 	private BigDecimal amountBilledOnFees;
 	private String stateFee;
-	private BigDecimal feesable;
+	private BigDecimal feesable = new BigDecimal("0.00");
 	private BigDecimal sumOfFeesableAmount;
-	private BigDecimal calculatedOn;
+	private BigDecimal calculatedOn = new BigDecimal("0.00");
 	private Integer wcCodeId;
 	private BigDecimal feeLimit;
 
