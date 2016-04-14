@@ -140,5 +140,5 @@ AS
                       AND tch.is_deleted = 0
       ORDER           BY
         workstartdate,
-        paytypeid
+        payType
   END 
