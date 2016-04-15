@@ -772,7 +772,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		params.put("dayType", dayType);
 		params.put("detailDayType", detailDayType);
-		params.put("dayNumber", tcd.getGridConsecutiveDay());
+		params.put("dayNumber", tcd.getGridConsecutiveDay() + ApplicationConstants.EMPTY_STRING);
 		params.put("dayOfWeek", dayOfWeek);
 		params.put("contractId", tch.getContractId());
 		params.put("unionId", tch.getUnionId());
@@ -845,7 +845,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		
-		params.put("dayNumber", tcd.getGridConsecutiveDay());
+		params.put("dayNumber", tcd.getGridConsecutiveDay() + ApplicationConstants.EMPTY_STRING);
 		params.put("dayOfWeek", dayOfWeek);
 		params.put("contractId", tch.getContractId());
 		params.put("unionId", tch.getUnionId());
@@ -916,7 +916,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		
-		params.put("dayNumber", tcd.getGridConsecutiveDay());
+		params.put("dayNumber", tcd.getGridConsecutiveDay() + ApplicationConstants.EMPTY_STRING);
 		params.put("dayOfWeek", dayOfWeek);
 		params.put("contractId", tch.getContractId());
 		params.put("unionId", tch.getUnionId());
@@ -992,7 +992,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			Map<String, Object> params = new HashMap<String, Object>();
 			
 			params.put("dayType", dayType);
-			params.put("dayNumber", tcd.getGridConsecutiveDay());
+			params.put("dayNumber", tcd.getGridConsecutiveDay() + ApplicationConstants.EMPTY_SPACE);
 			params.put("dayOfWeek", dayOfWeek);
 			params.put("contractId", tch.getContractId());
 			params.put("unionId", tch.getUnionId());
