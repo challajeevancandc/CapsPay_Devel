@@ -3,7 +3,6 @@ DROP PROCEDURE [CapsPay].[usp_gtn_apply_check_numbers_to_ps]
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_apply_check_numbers_to_ps] (@P_Invoice_Group_Id BIGINT,
-                                                                @P_Last_Chk_Num     BIGINT,
                                                                 @P_Next_Chk_Num     BIGINT,
                                                                 @P_Sort_Order       VARCHAR(20))
 AS
@@ -19,7 +18,8 @@ AS
              row_number() OVER (ORDER BY gen_sort)
              + @P_Next_Chk_Num - 1 AS check_number
       INTO   #tmp_gen
-      FROM   (SELECT          ps.pay_sheet_id,
+      FROM   (SELECT          DISTINCT
+                              ps.pay_sheet_id,
                               emp_keys.eor_last_name,
                               emp_keys.eor_first_name,
                               COALESCE(pp.is_sep_expense, 0) AS is_sep_expense,
