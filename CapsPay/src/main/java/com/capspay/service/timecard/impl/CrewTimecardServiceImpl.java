@@ -583,7 +583,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							timecardDay.setOccupationId(null);
 						} else {
 							timecardDay.setContractUnionScheduleOccupationId(timecardDayDto.getContractUnionScheduleOccupationId());
-							timecardDay.setOccupationId(timecardDayDto.getOccupationId());
+							if (timecardDayDto.getOccupationId() == 0) {
+								timecardDay.setOccupationId(null);
+							} else {
+								timecardDay.setOccupationId(timecardDayDto.getOccupationId());
+							}
 						}
 						
 						timecardDay.setGrindIndex(timecardDayDto.getGridIndex());

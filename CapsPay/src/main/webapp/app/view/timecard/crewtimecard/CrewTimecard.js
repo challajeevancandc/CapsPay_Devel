@@ -271,7 +271,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	margin : '0 0 0 5',
 																	width : 100,
 																	labelWidth : 80,
-																	fieldLabel : 'CWFT Exempt',
+																	fieldLabel : 'CFWT Exempt',
 																	inputValue : 1,
 																	uncheckedValue : 0,
 																	reference : 'isCwftExemptCheckBox',
@@ -1294,7 +1294,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											
 											{
-												text : "Out",
+												text : "Time Out",
 												dataIndex : 'timeOut',
 												flex : 1,
 												align : 'right',

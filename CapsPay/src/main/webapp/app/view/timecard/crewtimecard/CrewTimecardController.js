@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	requires : ['Ext.data.Store', 'CapsPay.model.timecard.CrewTimecard', 'CapsPay.view.timecard.expense.Expense',
 	            'CapsPay.view.timecard.RulesWindow' , 'CapsPay.view.timecard.detail.TimecardDetail' ,
 	            'CapsPay.model.timecard.Detail', 'CapsPay.view.timecard.deduction.Deduction',
-	            'CapsPay.view.timecard.fringe.Fringe',
+	            'CapsPay.view.timecard.fringe.Fringe', 'CapsPay.view.timecard.total.TimecardTotal',
 	            'CapsPay.view.timecard.ClientValidationWindow',
 	            'CapsPay.view.common.eoremployeesearch.EorEmployeeSearch'
 	            ],          
@@ -4228,10 +4228,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		
 	},
 	onTotalsBtnClick : function (btn) {
-		
+		var me = this;
+		me.showTotals();
 	},
 	showTotals : function() {
-		
+		var me = this;
+		var detailsWindow = Ext.create('CapsPay.view.timecard.total.TimecardTotal');
 	},
 	onDetailsBtnClick : function (btn) {
 		var me = this;
