@@ -33,6 +33,7 @@ AS
              tk5_val,
              actual_work_hours,
              pay_units AS g_hours,
+		   pay_amount,
              is_deleted,
              invoice_group_id,
              location_id,
@@ -202,7 +203,7 @@ AS
                                           cl_fee.cap_person_day_invoice_amt
                                       END) AS capPersonDayInvoiceAmount,
                                   SUM(tcg.actual_work_hours) AS sumFeesableHours,
-                                  SUM(tcg.g_hours) AS sumFeesableAmount,
+                                  SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
                   FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
@@ -558,7 +559,7 @@ AS
                                           cl_fee.cap_person_day_invoice_amt
                                       END) AS capPersonDayInvoiceAmount,
                                   SUM(actual_work_hours) AS sumFeesableHours,
-                                  SUM(tcg.g_hours) AS sumFeesableAmount,
+                                  SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
                   FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
@@ -870,7 +871,7 @@ AS
                                           pb_fee.cap_person_day_invoice_amt
                                       END) AS capPersonDayInvoiceAmount,
                                   SUM(actual_work_hours) AS sumFeesableHours,
-                                  SUM(tcg.g_hours) AS sumFeesableAmount,
+                                  SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
                   FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
                   INNER JOIN      Capspay.Pr_Invoice inv WITH (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
@@ -1186,7 +1187,7 @@ AS
                                           pb_fee.cap_person_day_invoice_amt
                                       END) AS capPersonDayInvoiceAmount,
                                   SUM(actual_work_hours) AS sumFeesableHours,
-                                  SUM(tcg.g_hours) AS sumFeesableAmount,
+                                  SUM(tcg.pay_amount) AS sumFeesableAmount,
                                   ig.project_id AS projectId
                   FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
                   INNER JOIN      Capspay.Pr_Invoice inv WITH (Nolock) ON ig.invoice_group_id = inv.invoice_group_id
