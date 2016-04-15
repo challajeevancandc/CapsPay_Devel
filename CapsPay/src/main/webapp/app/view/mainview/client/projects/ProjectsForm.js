@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : 'isOptionToWaiveMP'
 		}, {
     		xtype : 'checkbox',
-			fieldLabel : 'CWFT Exempt',
+			fieldLabel : 'CFWT Exempt',
 			labelWidth : 100,
 			inputValue : 1,
 			uncheckedValue : 0,
