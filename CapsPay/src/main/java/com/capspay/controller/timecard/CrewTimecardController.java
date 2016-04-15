@@ -51,6 +51,20 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
 		try {
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+			
+			//Calculating Fringes
+			if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
+				Boolean result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
+				if (!result) {
+					crewTimecardHeaderDto.setFringeStatus("fringeError");
+				}
+			} else {
+				Boolean result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
+				if (!result) {
+					crewTimecardHeaderDto.setFringeStatus("fringeError");
+				}
+			}
+			
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			throw e;

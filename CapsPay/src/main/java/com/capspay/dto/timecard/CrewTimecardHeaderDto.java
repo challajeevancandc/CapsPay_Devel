@@ -107,6 +107,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String batchStatus;
 
+	private String batchType;
+	
 	private String workStartDate;
 
 	private String timecardSOW;
@@ -413,6 +415,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String workState;
 
+	private String fringeStatus;
+	
 	private String errorMessage;
 
 	private int isSucces;
@@ -811,6 +815,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setBatchStatus(String batchStatus) {
 		this.batchStatus = batchStatus;
+	}
+
+	public String getBatchType() {
+		return batchType;
+	}
+
+	public void setBatchType(String batchType) {
+		this.batchType = batchType;
 	}
 
 	public String getWorkStartDate() {
@@ -2009,6 +2021,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setWorkState(String workState) {
 		this.workState = workState;
+	}
+
+	public String getFringeStatus() {
+		return fringeStatus;
+	}
+
+	public void setFringeStatus(String fringeStatus) {
+		this.fringeStatus = fringeStatus;
 	}
 
 	public String getErrorMessage() {

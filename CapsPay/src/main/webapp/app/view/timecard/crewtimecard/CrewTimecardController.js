@@ -3893,6 +3893,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var batchRecord = headerBatchCombo.getSelectedRecord();
 				crewTimecardData.batchId = batchRecord.get('batchId');
 				crewTimecardData.batchStatus = batchRecord.get('batchStatus');
+				crewTimecardData.batchType = Helper.getBatchType();
 			}
 			
 			//projectLocation Info
@@ -4113,6 +4114,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			jsonData : crewTimecardData,
 			success : function(response) {
 				try {
+					//set compute flag to auto refresh timecard screen
+					Helper.setComputeFlag(true);
 					//reseting the modified records on save
 //									Ext.MessageBox.hide();
 					var responseObj = Ext.decode(response.responseText);
@@ -4136,12 +4139,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 					
 				} catch (ex) {
+					//set compute flag to auto refresh timecard screen
+					Helper.setComputeFlag(false);
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 				}
 			},
 			failure : function(response) {
+				//set compute flag to auto refresh timecard screen
+				Helper.setComputeFlag(false);
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
