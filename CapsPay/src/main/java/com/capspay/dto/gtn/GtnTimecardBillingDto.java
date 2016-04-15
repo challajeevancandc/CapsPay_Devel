@@ -84,6 +84,7 @@ public class GtnTimecardBillingDto implements Serializable {
 	private Boolean isBatchFee;
 
 	private BigDecimal previousDistribution;
+	private String previousDescription;
 	private Integer previousTaxTypeId;
 	private BigDecimal previousOverheadType;
 	private BigDecimal previousCapTotalInvoiceAmount;
@@ -94,10 +95,11 @@ public class GtnTimecardBillingDto implements Serializable {
 	private BigDecimal previousMinimumPersonPeriodInvoiceAmount;
 	private BigDecimal previousMinimumPersonDayInvoiceAmount;
 	private BigDecimal previousCapPersonDayInvoiceAmount;
+	private BigDecimal previousCapPersonPeriodInvoiceAmount;
 	
-	private BigDecimal feeTypePersonFee;
-	private BigDecimal feeTypePersonPeriodFee;
-	private BigDecimal feeTypePersonDayFee;
+	private BigDecimal feeTypePersonFee = new BigDecimal("0.00");
+	private BigDecimal feeTypePersonPeriodFee = new BigDecimal("0.00");
+	private BigDecimal feeTypePersonDayFee = new BigDecimal("0.00");
 
 	private Integer lastYtdFeeForEmployee;
 	private Integer maximumYtdFeeForEmployee;
@@ -821,6 +823,22 @@ public class GtnTimecardBillingDto implements Serializable {
 
 	public void setBillingFeeId(Long billingFeeId) {
 		this.billingFeeId = billingFeeId;
+	}
+
+	public String getPreviousDescription() {
+		return previousDescription;
+	}
+
+	public void setPreviousDescription(String previousDescription) {
+		this.previousDescription = previousDescription;
+	}
+
+	public BigDecimal getPreviousCapPersonPeriodInvoiceAmount() {
+		return previousCapPersonPeriodInvoiceAmount;
+	}
+
+	public void setPreviousCapPersonPeriodInvoiceAmount(BigDecimal previousCapPersonPeriodInvoiceAmount) {
+		this.previousCapPersonPeriodInvoiceAmount = previousCapPersonPeriodInvoiceAmount;
 	}
 
 }
