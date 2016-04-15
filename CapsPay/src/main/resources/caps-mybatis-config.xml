@@ -160,6 +160,8 @@
 		<mapper resource="mybatis/oneDaySagTimecardSqlMap.xml"/>
 		<mapper resource="mybatis/gtnDeductionSqlMap.xml"/>
 		<mapper resource="mybatis/gtnBillingSqlMap.xml"/>
+		<mapper resource="mybatis/checkPrintSqlMap.xml"/>
+		<mapper resource="mybatis/gtnBillingSqlMap.xml"/>
 		
 	</mappers>
 	

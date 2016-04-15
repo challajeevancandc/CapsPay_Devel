@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
 
 @Repository
@@ -172,5 +173,18 @@ public class InvoiceDaoImpl implements InvoiceDao {
 			logger.error(e.getLocalizedMessage());
 		}
 		return reportGroupId;
+	}
+
+	@Override
+	public InvoiceGroup updateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception {
+		logger.info("InvoiceDaoImpl -> updateInvoiceGroup");
+		try{
+			invoiceGroup = entityManager.merge(invoiceGroup);
+		}catch(Exception e){
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+			throw e;
+		}
+		return invoiceGroup;
 	}
 }

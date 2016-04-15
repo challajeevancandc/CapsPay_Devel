@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="checkPrintSqlMap">
+    
+    <update id="lockCheckNumberForBank" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
+      UPDATE    Capspay.Aa_Bank_Check_Num
+      SET       lock_datetime = GETDATE(),
+                lock_number = #lockNumber:long#,
+                lock_user = #lockUser:integer#
+      WHERE     bank_id = #bankId:integer#
+                AND lock_number = 0; 	   
+    </update>
+
+
+	<select id="getNextBankCheckNumber" parameterType="com.capspay.dto.gtn.BankCheckNumberDto" resultType="com.capspay.dto.gtn.BankCheckNumberDto">
+	  SELECT  next_check_num AS nextCheckNumber,
+	          lock_number AS lockNumber,
+	          lock_user AS lockUser
+	  FROM    Capspay.Aa_Bank_Check_Num
+	  WHERE   bank_id = #bankId:integer#
+	          AND lock_number = #lockNumber:long#
+	          AND lock_user = #lockUser:integer#; 
+	</select> 
+	
+	<update id="unLockBankCheckNumber" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
+	  UPDATE  Capspay.Aa_Bank_Check_Num
+	  SET     lock_datetime = GETDATE(),
+	          lock_number = 0,
+	          lock_user = 0
+	  WHERE   bank_id = #bankId:integer#
+	          AND lock_number = #lockNumber:long#
+	          AND lock_user = #lockUser:integer#;	
+	</update>
+	
+	<select id="countChecks" parameterType="com.capspay.dto.gtn.BankCheckNumberDto" resultType="com.capspay.dto.gtn.BankCheckNumberDto">
+	  SELECT  COALESCE(COUNT(DISTINCT pp.ps_payment_id), 0) AS checksCount,
+	          SUM(ps.net_amount) AS sumNetAmount
+	  FROM    Capspay.Ps_Pay_Sheet ps
+	          INNER JOIN Capspay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
+	                                              AND pp.is_deleted = 0
+	                                              AND ps.is_deleted = 0
+	                                              AND pp.amount >= 0
+	                                              AND pp.payment_status != 'V'
+	  WHERE   ps.invoice_group_id = #invoiceGroupId:long#
+	          AND ps.net_amount >= 0
+	          AND ps.is_deleted = 0 
+	</select>
+	
+	<update id="updateBankNextCheckNumber" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
+      UPDATE    Capspay.Aa_Bank_Check_Num
+      SET       next_check_num = #nextCheckNumber:long# 
+      WHERE     bank_id = #bankId:integer#
+                AND lock_number = #lockNumber:long#
+                AND lock_user = #lockUser:integer#;
+	</update>
+
+</mapper>

@@ -1,17 +1,24 @@
 package com.capspay.dto.gtn;
 
 import java.io.Serializable;
+import java.util.List;
 
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
 
 public class PrintJobDto implements Serializable {
 	
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = -1439918718468983211L;
 	private long invoiceGroupId;
 	private long projectId;
 	private long clientId;
 	private long reportAuditId;
 	private long reportGroupId;
+	private List<ReportGroupAutomationDetailDto> reports;
 	private long officeId;
 	private String reportName;
 	private String fileName;
@@ -22,7 +29,7 @@ public class PrintJobDto implements Serializable {
 	private PrinterDto printer;
 	private String errorMessage;
 	private long userId;
-	private long bankId = 0;
+	private int bankId = 0;
 	private long eorId;
 	private long  firstCheckNumber = 0;
 	private long  lastCheckNumber = 0;
@@ -72,6 +79,14 @@ public class PrintJobDto implements Serializable {
 
 	public void setReportGroupId(long reportGroupId) {
 		this.reportGroupId = reportGroupId;
+	}
+
+	public List<ReportGroupAutomationDetailDto> getReports() {
+		return reports;
+	}
+
+	public void setReports(List<ReportGroupAutomationDetailDto> reports) {
+		this.reports = reports;
 	}
 
 	public long getOfficeId() {
@@ -154,11 +169,11 @@ public class PrintJobDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public long getBankId() {
+	public int getBankId() {
 		return bankId;
 	}
 
-	public void setBankId(long bankId) {
+	public void setBankId(int bankId) {
 		this.bankId = bankId;
 	}
 

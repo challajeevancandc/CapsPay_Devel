@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.model.gtn.InvoiceGroup;
 
 public interface InvoiceDao {
 
@@ -18,4 +19,6 @@ public interface InvoiceDao {
 	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId);
 
 	public Long getReportGroupByProjectId(Long projectId);
+
+	public InvoiceGroup updateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception;
 }
