@@ -142,7 +142,7 @@ public class TimecardDayDto implements Serializable {
 	private String sickOrVacation;
 	private BigDecimal sickOrVacationHours;
 	private Integer otRuleId;
-	private Integer mPRuleId;
+	private Integer mpRuleId;
 	private Integer cdRuleId;
 	private Integer codRuleId;
 	private Integer rvRuleId;
@@ -1253,12 +1253,12 @@ public class TimecardDayDto implements Serializable {
 		this.otRuleId = otRuleId;
 	}
 
-	public Integer getmPRuleId() {
-		return mPRuleId;
+	public Integer getMpRuleId() {
+		return mpRuleId;
 	}
 
-	public void setmPRuleId(Integer mPRuleId) {
-		this.mPRuleId = mPRuleId;
+	public void setMpRuleId(Integer mpRuleId) {
+		this.mpRuleId = mpRuleId;
 	}
 
 	public Integer getCdRuleId() {
