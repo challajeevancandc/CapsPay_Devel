@@ -200,7 +200,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 									var uniqueFieldNameToSearch = modelObj.getIdProperty();
 									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
 									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
-									
+									me.reloadGrid(currentGrid,	currentForm);
 									//call here to update the current client detail information
 									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 									var projectHeaderCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -218,8 +218,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 											}
 										}
 									}
-								}
-								else {
+								} else {
 									// reload grid data if isGridListRefresh = true
 									me.reloadGrid(currentGrid,	currentForm);
 									//me.lookupReference(me.getView().gridReference).reload();
