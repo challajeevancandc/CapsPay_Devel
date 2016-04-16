@@ -16,5 +16,8 @@ public interface GtnBillingDao {
 	
 	public BigDecimal getClientTotalGross(Integer clientId);
 	
-	public Integer getWcCodeId();
+	//public Integer getWcCodeId();
+	
+	public List<GtnTimecardBillingDto> getFeesableFringeList(Long invoiceGroupId);
+	
 }

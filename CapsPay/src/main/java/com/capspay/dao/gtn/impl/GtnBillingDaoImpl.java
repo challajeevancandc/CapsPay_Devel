@@ -64,9 +64,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingDaoImpl.c
 	}
 
 	@Override
+	public List<GtnTimecardBillingDto> getFeesableFringeList(Long invoiceGroupId) {
+		logger.info("GtnBillingDaoImpl -> getFeesableFringeList");
+		
+		return sessionTemplate.selectList("gtnBillingSqlMap.getFeesableFringeList", invoiceGroupId);
+	}
+
+	/*@Override
 	public Integer getWcCodeId() {
 		logger.info("GtnBillingDaoImpl -> getClientTotalGross");
 		return null;
-	}
+	}*/
 
 }
