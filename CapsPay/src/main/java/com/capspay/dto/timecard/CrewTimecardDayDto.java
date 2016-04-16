@@ -151,12 +151,12 @@ public class CrewTimecardDayDto implements Serializable {
 	private int updatedBy;
 	private String sickOrVacation;
 	private BigDecimal sickOrVacationHours = BigDecimal.ZERO;
-	private int otRuleId;
-	private int mpRuleId;
-	private int cdRuleId;
-	private int codRuleId;
-	private int rvRuleId;
-	private int npRuleId;
+	private Integer otRuleId;
+	private Integer mpRuleId;
+	private Integer cdRuleId;
+	private Integer codRuleId;
+	private Integer rvRuleId;
+	private Integer npRuleId;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
@@ -1211,43 +1211,43 @@ public class CrewTimecardDayDto implements Serializable {
 		this.sickOrVacationHours = sickOrVacationHours;
 	}
 
-	public int getOtRuleId() {
+	public Integer getOtRuleId() {
 		return otRuleId;
 	}
 
-	public void setOtRuleId(int otRuleId) {
+	public void setOtRuleId(Integer otRuleId) {
 		this.otRuleId = otRuleId;
 	}
 
-	public int getCdRuleId() {
+	public Integer getCdRuleId() {
 		return cdRuleId;
 	}
 
-	public void setCdRuleId(int cdRuleId) {
+	public void setCdRuleId(Integer cdRuleId) {
 		this.cdRuleId = cdRuleId;
 	}
 
-	public int getCodRuleId() {
+	public Integer getCodRuleId() {
 		return codRuleId;
 	}
 
-	public void setCodRuleId(int codRuleId) {
+	public void setCodRuleId(Integer codRuleId) {
 		this.codRuleId = codRuleId;
 	}
 
-	public int getRvRuleId() {
+	public Integer getRvRuleId() {
 		return rvRuleId;
 	}
 
-	public void setRvRuleId(int rvRuleId) {
+	public void setRvRuleId(Integer rvRuleId) {
 		this.rvRuleId = rvRuleId;
 	}
 
-	public int getNpRuleId() {
+	public Integer getNpRuleId() {
 		return npRuleId;
 	}
 
-	public void setNpRuleId(int npRuleId) {
+	public void setNpRuleId(Integer npRuleId) {
 		this.npRuleId = npRuleId;
 	}
 
@@ -1635,11 +1635,11 @@ public class CrewTimecardDayDto implements Serializable {
 		this.rvRuleName = rvRuleName;
 	}
 
-	public int getMpRuleId() {
+	public Integer getMpRuleId() {
 		return mpRuleId;
 	}
 
-	public void setMpRuleId(int mpRuleId) {
+	public void setMpRuleId(Integer mpRuleId) {
 		this.mpRuleId = mpRuleId;
 	}
 }

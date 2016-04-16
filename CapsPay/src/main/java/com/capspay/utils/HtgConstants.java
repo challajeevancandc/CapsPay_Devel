@@ -11,6 +11,8 @@ public class HtgConstants {
 	public static final String PAY_TYPE_REG_CODE = "REG";
 	public static final String PAY_TYPE_REG = "10";
 	public static final BigDecimal MULTIPLIER_100X = new BigDecimal("100");
+	public static final BigDecimal MULTIPLIER_150X = new BigDecimal("150");
+	public static final BigDecimal MULTIPLIER_120X = new BigDecimal("200");
 
 	public static final BigDecimal MINUTES_IN_HOUR = new BigDecimal("60");
 	

@@ -3886,6 +3886,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			crewTimecardData.isForceNoFringeCalc = Helper.getCurrentClientData().isForceNoFringeCalc;
 			//Client info
 			crewTimecardData.clientId = Helper.getClientId();
+			crewTimecardData.clientType = Helper.getClientType();
 			// Project Info
 			crewTimecardData.projectId = Helper.getProjectId();
 			//Batch information
