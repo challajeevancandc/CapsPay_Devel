@@ -105,7 +105,7 @@ AS
           FROM   Capspay.Tc_Timecard_Gross tcg
                  INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type = pt.pay_type
                                                       AND pt.is_deleted = 0
-          WHERE  tcg.timecard_header_id = @P_Timecard_Header_Id
+          WHERE  tcg.is_deleted = 0 AND tcg.timecard_header_id = @P_Timecard_Header_Id
 
 	   --Update tc_expense pay_type flags;
 
@@ -131,7 +131,7 @@ AS
                                                                          AND expense_def.is_deleted = 0
                  INNER JOIN Capspay.Pr_Pay_Type pt ON expense_def.am_pay_code = pt.pay_type
                                                       AND pt.is_deleted = 0
-          WHERE  tce.timecard_header_id = @P_Timecard_Header_Id
+          WHERE  tce.is_deleted = 0 AND tce.timecard_header_id = @P_Timecard_Header_Id
 
 	   --Update tc_otherpay pay_type flags;
 
@@ -157,7 +157,7 @@ AS
                                                                              AND other_pay_def.is_deleted = 0
                  INNER JOIN Capspay.Pr_Pay_Type pt ON other_pay_def.am_pay_code = pt.pay_type
                                                       AND pt.is_deleted = 0
-          WHERE  tco.timecard_header_id = @P_Timecard_Header_Id
+          WHERE  tco.is_deleted = 0 AND tco.timecard_header_id = @P_Timecard_Header_Id
       END Try
 
       BEGIN Catch
