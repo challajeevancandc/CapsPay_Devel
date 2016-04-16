@@ -557,6 +557,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			}
 			BeanUtils.copyProperties(crewTimecardDto, timecardHeader);
 			
+			BigDecimal totalEmployeeGross = ZERO;
+			
 			if (timecardHeader.getTimecardHeaderId() != null && timecardHeader.getTimecardHeaderId() > 0) {
 				// Save Day information
 				for (CrewTimecardDayDto timecardDayDto : crewTimecardDto.getTimecardDayList()) {
@@ -710,11 +712,15 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							
 							tcg.setBenefitHourlyScaleRate(ZERO);
 							tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
+							
+							totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
 						}
 					}
 				}
-				
+				timecardHeader.setTotalGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
+				crewTimecardDto.setTotalEmployeeGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
 				timecardDao.updatePayCodes(crewTimecardDto.getTimecardHeaderId());
+				
 			}
 		}
 		
@@ -2051,41 +2057,51 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				tcd.setVenueLoading200(BigDecimal.ZERO);
 			}
 			
-			if (tcd.getWorked1xHours() == null) {
+			//if (tcd.getWorked1xHours() == null) {
 				tcd.setWorked1xHours(BigDecimal.ZERO);
-			}
+			//}
 			
-			if (tcd.getWorkedAllHours() == null) {
+			//if (tcd.getWorkedAllHours() == null) {
 				tcd.setWorkedAllHours(BigDecimal.ZERO);
-			}
+			//}
 			
-			if (tcd.getPaid1xHours() == null) {
+			//if (tcd.getPaid1xHours() == null) {
 				tcd.setPaid1xHours(BigDecimal.ZERO);
-			}
+			//}
 			
-			if (tcd.getPaidAllHours() == null) {
+			//if (tcd.getPaidAllHours() == null) {
 				tcd.setPaidAllHours(BigDecimal.ZERO);
-			}
+			//}
 			
-			if (tcd.getSickOrVacationHours() == null) {
+			//if (tcd.getSickOrVacationHours() == null) {
 				tcd.setSickOrVacationHours(BigDecimal.ZERO);
-			}
+			//}
 			
 			if (tcd.getScaleOtRate() == null) {
 				tcd.setScaleOtRate(BigDecimal.ZERO);
 			}
 			
-			if (tcd.getMpAmount() == null) {
+			// if (tcd.getMpAmount() == null) {
 				tcd.setMpAmount(BigDecimal.ZERO);
-			}
+			// }
 			
-			if (tcd.getNpAmount() == null) {
+			//if (tcd.getNpAmount() == null) {
 				tcd.setNpAmount(BigDecimal.ZERO);
-			}
+			//}
 			
-			if (tcd.getNp1xAmount() == null) {
+			//if (tcd.getNp1xAmount() == null) {
 				tcd.setNp1xAmount(BigDecimal.ZERO);
-			}
+			//}
+			
+			// Reset rule names
+			
+			tcd.setOtRuleName("");
+			tcd.setMpRuleName("");
+			tcd.setRvRuleName("");
+			tcd.setNpRuleName("");
+			tcd.setCodRuleName("");
+			tcd.setCdRuleName("");
+			
 		}
 	}
 	
