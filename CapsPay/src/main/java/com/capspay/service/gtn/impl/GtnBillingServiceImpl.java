@@ -21,6 +21,7 @@ import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.gtn.GtnBillingFeeDto;
 import com.capspay.dto.gtn.GtnTimecardBillingDto;
 import com.capspay.model.eor.BillingFee;
+import com.capspay.model.eor.BillingFringe;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnBillingService;
 import com.capspay.utils.ApplicationConstants;
@@ -40,11 +41,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
 	
-	List<GtnTimecardBillingDto> feesableGrossNonFlatList = new ArrayList<GtnTimecardBillingDto>();
-	
 	HashMap<Integer, BigDecimal> feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
-	
-	BillingFee billingFee = new BillingFee();
 	
 	long previousEorEmployeeId = -1;
 	long previousInvoiceSheetId = -1;
@@ -78,6 +75,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			
 			Integer clientPayrollWeeks = 0;
 			BigDecimal clientTotalGross = new BigDecimal("0.00");
+			List<GtnTimecardBillingDto> feesableGrossNonFlatList = new ArrayList<GtnTimecardBillingDto>();
+			BillingFee billingFee = new BillingFee();
 			
 			//Load Client Payroll Weeks
 			clientPayrollWeeks =  this.gtnBillingDao.getClientPayrollWeeks(clientId); // all the time it is coming 0 in Existing
@@ -98,7 +97,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					
 					BeanUtils.copyProperties(gtnTimecardBillingListDto, gtnTimecardBillingDto);
 					
-					previousEorEmployeeId = gtnTimecardBillingListDto.getEorEmployeeId();
+					//previousEorEmployeeId = gtnTimecardBillingListDto.getEorEmployeeId();
 					
 					// Load YTD amounts for Employee
 					List<GtnBillingFeeDto> billingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, gtnTimecardBillingListDto.getEorEmployeeId(), payDate);
@@ -252,7 +251,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							gtnTimecardBillingListDto.setPreviousMinimumPersonDayInvoiceAmount(new BigDecimal("0.00"));
 							gtnTimecardBillingListDto.setPreviousMinimumPersonPeriodInvoiceAmount(new BigDecimal("0.00"));
 							gtnTimecardBillingListDto.setPreviousCapPersonDayInvoiceAmount(new BigDecimal("0.00"));
-//							gtnTimecardBillingListDto.setPreviousMinimumInvoiceAmount(new BigDecimal("0.00"));
 							gtnTimecardBillingListDto.setPreviousRate(gtnTimecardBillingDto.getFeeRate());
 							gtnTimecardBillingListDto.setPreviousDistribution(gtnTimecardBillingDto.getDistribution());
 							gtnTimecardBillingListDto.setPreviousDescription(gtnTimecardBillingDto.getDescription());
@@ -265,7 +263,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							gtnTimecardBillingListDto.setPreviousCapPersonDayInvoiceAmount(gtnTimecardBillingDto.getCapPersonDayInvoiceAmount());
 							gtnTimecardBillingListDto.setPreviousMinimumPersonDayInvoiceAmount(gtnTimecardBillingDto.getMinimumPersonDayInvoiceAmount());
 							
-							//BeanUtils.copyProperties(gtnTimecardBillingListDto, gtnTimecardBillingDto);
 							
 							isFirstRowForEmployee = false;
 
@@ -584,6 +581,52 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		logger.info("GTN Fringes Billing Fees Started ");
 		logger.info("======================================================");
 		
+		Integer clientPayrollWeeks = 0;
+		BigDecimal clientTotalGross = new BigDecimal("0.00");
+		List<GtnTimecardBillingDto> feesableFringeList = new ArrayList<GtnTimecardBillingDto>();
+		BillingFringe billingFringe = new BillingFringe();
+		
 		//clientPayrollWeeks =  this.gtnBillingDao.getClientPayrollWeeks(clientId);
+		
+		feesableFringeList = this.gtnBillingDao.getFeesableFringeList(invoiceGroupId);
+		
+		Integer i = 0 ;
+		
+		if (feesableFringeList != null && !feesableFringeList.isEmpty()) {
+			while (i < feesableFringeList.size()) {
+				
+				GtnTimecardBillingDto gtnBillingFringeListDto = new GtnTimecardBillingDto();
+				GtnTimecardBillingDto gtnBillingFringeDto = new GtnTimecardBillingDto();
+				
+				gtnBillingFringeListDto = feesableFringeList.get(i);
+				BeanUtils.copyProperties(gtnBillingFringeListDto, gtnBillingFringeDto);
+				previousEorEmployeeId = gtnBillingFringeListDto.getEorEmployeeId();
+				
+//				loadYTDsForFees
+				List<GtnBillingFeeDto> billingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, gtnBillingFringeListDto.getEorEmployeeId(), payDate);
+				
+				boolean isFirstRowForEmployee = true;
+				gtnBillingFringeDto.setLastYtdFeeForEmployee(-1);
+				
+				if (billingFeesYTDList != null && !billingFeesYTDList.isEmpty()) {
+					
+					for (GtnBillingFeeDto gtnBillingFeeDto : billingFeesYTDList) {
+						
+						gtnBillingFringeDto.setLastYtdFeeForEmployee(gtnBillingFringeDto.getLastYtdFeeForEmployee() + 1);
+						gtnBillingFringeDto.setCountryFee(gtnBillingFeeDto.getCountry());
+						gtnBillingFringeDto.setStateFee(gtnBillingFeeDto.getState());
+						gtnBillingFringeDto.setFeeTypeId(gtnBillingFeeDto.getFeeTypeId());
+						gtnBillingFringeDto.setAmountFee(gtnBillingFeeDto.getAmount());
+						gtnBillingFringeDto.setAmountBilledOnFees(gtnBillingFeeDto.getAmountBilledOn()); // setCalculatedOnFees
+					}
+				}
+				
+				while (gtnBillingFringeListDto != null && gtnBillingFringeDto.getEorEmployeeId() == previousEorEmployeeId) {
+					
+				}
+				
+				
+			}
+		}
 	}
 }
