@@ -12,6 +12,31 @@ AS
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
 
+          IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+            DROP TABLE #tmp_gross_lines
+
+          SELECT *
+          INTO   #tmp_gross_lines
+          FROM   Capspay.Vw_Gross_Lines
+          WHERE  invoice_group_id = @P_Invoice_Group_Id
+                 AND is_compable = 1
+                 AND is_deleted = 0
+
+          CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
+            ON #tmp_gross_lines(timecard_header_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_schedule_occupation_id
+            ON #tmp_gross_lines(schedule_occupation_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_project_location_id
+            ON #tmp_gross_lines(project_location_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_project_employee_id
+            ON #tmp_gross_lines(project_employee_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_work_state_geocode
+            ON #tmp_gross_lines(work_state, geocode)
+
           IF OBJECT_ID('tempdb..#tmp_compable_gross_list') IS NOT NULL
             DROP TABLE #tmp_compable_gross_list
 
@@ -40,8 +65,8 @@ AS
                           END AS workGeoCode,
                           MAX(st.[state_code]) AS state,
                           tcg.pay_type AS payCode,
-                          isnull(tcd.pay_rate, tch.pay_rate) AS payRate,
-                          tcg.g_mult AS multiplier,
+                          tcg.pay_rate AS payRate,
+                          tcg.multiplier AS multiplier,
                           --tcg.schedule_occcupation_id
                           tcg.schedule_occupation_id AS idScheduleOccupation,
                           COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0) AS idclientProdJobNum,
@@ -67,38 +92,38 @@ AS
                                 WHEN tcg.actual_work_hours > 0 THEN
                                   tcg.actual_work_hours
                                 ELSE
-                                  tcg.g_hours
+                                  tcg.pay_units
                               END) AS sumCompableHours,
                           SUM(CASE
                                 WHEN wcg.is_ot_premium = 0 THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tcg.is_expense = 1 THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tcg.actual_work_hours = 0
-                                     AND tcg.g_hours = 0 THEN
-                                  (tcg.g_gross)
+                                     AND tcg.pay_units = 0 THEN
+                                  (tcg.pay_amount)
                                 WHEN tcg.pay_type = '940'
                                       OR tcg.pay_type = '47' THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tcg.pay_type = '950' THEN
-                                  (tcg.g_gross * 0.666667)
+                                  (tcg.pay_amount * 0.666667)
                                 WHEN tcg.pay_rate = tcg.hourly_pay_rate
                                      AND tch.rate_units = 'D'
                                      AND isnull(tch.timecard_type_id, 0) != 5
                                      AND tcg.scale = 1 THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tch.rate_units = 'W'
                                      AND tcg.actual_work_hours = 1
                                      AND isnull(tch.timecard_type_id, 0) != 5 THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tcg.actual_work_hours > 0 THEN
                                   (tcg.actual_work_hours * tcg.hourly_pay_rate)
                                 WHEN tcg.scale = 1 THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tcg.scale > 1 THEN
-                                  (tcg.g_gross / tcg.scale)
+                                  (tcg.pay_amount / tcg.scale)
                                 ELSE
-                                  (tcg.g_hours * tcg.hourly_pay_rate)
+                                  (tcg.pay_units * tcg.hourly_pay_rate)
                               END) AS sumCompableAmount
           INTO            #tmp_compable_gross_list
           FROM            Capspay.Pr_Invoice_Group ig
@@ -116,13 +141,13 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                             AND tch.is_deleted = 0
                                                             AND pb.batch_id = tch.batch_id
-          INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                         AND tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                           AND tcd.timecard_day_id = tcg.timecard_day_id
-                                                           AND tcg.is_compable = 1
-                                                           AND tcg.is_deleted = 0
-          INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
+          --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+          --                                               AND tcd.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
+          --AND tcd.timecard_day_id = tcg.timecard_day_id
+          --AND tcg.is_compable = 1
+          --AND tcg.is_deleted = 0
+          INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
                                                                   AND proj_loc.is_deleted = 0
           INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                      AND loc.is_deleted = 0
@@ -230,8 +255,8 @@ AS
             tcg.work_start_date,
             tch.timecard_header_id,
             tcg.pay_type,
-            isnull(tcd.pay_rate, tch.pay_rate),
-            tcg.g_mult,
+            tcg.pay_rate,
+            tcg.multiplier,
             tcg.schedule_occupation_id,
             COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0),
             tcg.tk1_val,
@@ -277,7 +302,7 @@ AS
                           MAX(st.state_code) AS state,
                           MAX(tcg.pay_type) AS payCode,
                           MAX(tcg.pay_rate) AS payRate,
-                          MAX(tcg.g_mult) AS multiplier,
+                          MAX(tcg.multiplier) AS multiplier,
                           tcg.schedule_occupation_id AS idScheduleOccupation,
                           COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0) AS idclientProdJobNum,
                           tcg.tk1_val AS tk1,
@@ -302,38 +327,38 @@ AS
                                 WHEN tcg.actual_work_hours > 0 THEN
                                   tcg.actual_work_hours
                                 ELSE
-                                  tcg.g_hours
+                                  tcg.pay_units
                               END) AS sumCompableHours,
                           SUM(CASE
                                 WHEN wcg.is_ot_premium = 0 THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tcg.is_expense = 1 THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tcg.actual_work_hours = 0
-                                     AND tcg.g_hours = 0 THEN
-                                  (tcg.g_gross)
+                                     AND tcg.pay_units = 0 THEN
+                                  (tcg.pay_amount)
                                 WHEN tcg.pay_type = '940'
                                       OR tcg.pay_type = '47' THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tcg.pay_type = '950' THEN
-                                  (tcg.g_gross * 0.666667)
+                                  (tcg.pay_amount * 0.666667)
                                 WHEN tcg.pay_rate = tcg.hourly_pay_rate
                                      AND tch.rate_units = 'D'
                                      AND isnull(tch.timecard_type_id, 0) != 5
                                      AND tcg.scale = 1 THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tch.rate_units = 'W'
                                      AND tcg.actual_work_hours = 1
                                      AND isnull(tch.timecard_type_id, 0) != 5 THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tcg.actual_work_hours > 0 THEN
                                   (tcg.actual_work_hours * tcg.hourly_pay_rate)
                                 WHEN tcg.scale = 1 THEN
-                                  (tcg.g_gross)
+                                  (tcg.pay_amount)
                                 WHEN tcg.scale > 1 THEN
-                                  (tcg.g_gross / tcg.scale)
+                                  (tcg.pay_amount / tcg.scale)
                                 ELSE
-                                  (tcg.g_hours * tcg.hourly_pay_rate)
+                                  (tcg.pay_units * tcg.hourly_pay_rate)
                               END) AS sumCompableAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
@@ -351,13 +376,13 @@ AS
                                                             AND pb.batch_id = tch.batch_id
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                           AND tcd.timecard_day_id = tcg.timecard_day_id
-                                                           AND tcg.is_compable = 1
-                                                           AND tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                  AND tcd.timecard_day_id = tcg.timecard_day_id
+                                                  AND tcg.is_compable = 1
+                                                  AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Su_Location loc ON isnull(tcd.location_id, tch.location_id) = loc.location_id
                                                      AND loc.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON isnull(tcd.project_location_id, tch.project_location_id) = proj_loc.project_location_id
+          LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON tcg.project_location_id = proj_loc.project_location_id
                                                                   AND proj_loc.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -466,7 +491,7 @@ AS
             tch.timecard_header_id,
             --tcg.pay_type,
             --tcg.pay_rate,
-            --tcg.g_mult,
+            --tcg.multiplier,
             tcg.schedule_occupation_id,
             COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0),
             tcg.tk1_val,
