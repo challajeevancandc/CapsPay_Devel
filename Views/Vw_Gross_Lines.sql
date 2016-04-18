@@ -35,7 +35,7 @@ AS
                   --tcg.work_status,
                   sched_occ.occ_code,
                   sched_occ.[description] AS occ_desc,
-                  isnull(tcg.pay_rate, tcd.pay_rate) AS pay_rate,
+                  COALESCE(tcg.pay_rate, tcd.pay_rate,tch.pay_rate) AS pay_rate,
                   COALESCE(tcg.hourly_pay_rate, tcd.hourly_pay_rate, tch.hourly_pay_rate) AS Hourly_Pay_Rate,
                   COALESCE(tcg.hourly_ot_rate, tcd.hourly_ot_rate, tch.hourly_ot_rate) AS Hourly_Ot_Rate,
                   --tcd.g_guarantee_hours,
@@ -118,7 +118,7 @@ AS
                                             AND inv.is_deleted = 0
   LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
                                                  AND ig.is_deleted = 0
-  INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+  Left JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                  AND emp.is_deleted = 0
                                                  AND emp.eor_id = cl.eor_id
   LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
@@ -136,8 +136,8 @@ AS
                                                    AND occ.project_employee_id = isnull(tcg.project_employee_id, tch.project_employee_id)
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
-  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id--, tcd.Project_Location_Id)
-  INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id--,tcd.location_id)
+  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.Project_Location_Id)
+  INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id,tcd.location_id)
                                              AND loc.is_deleted = 0
   INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
                                                        AND un_cont.is_deleted = 0
@@ -258,7 +258,7 @@ AS
                                             AND inv.is_deleted = 0
   LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
                                                  AND ig.is_deleted = 0
-  INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+  Left JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                  AND emp.is_deleted = 0
                                                  AND emp.eor_id = cl.eor_id
   LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
@@ -400,7 +400,7 @@ AS
                                             AND inv.is_deleted = 0
   LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
                                                  AND ig.is_deleted = 0
-  INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+  Left JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                  AND emp.is_deleted = 0
                                                  AND emp.eor_id = cl.eor_id
   LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
