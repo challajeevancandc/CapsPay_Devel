@@ -12,15 +12,15 @@ AS
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
 
-          SELECT          ftype.fee_type_id AS idfeeType,
-                          eoremp.eor_employee_id AS idEorEmployee,
+          SELECT          ftype.fee_type_id AS feeTypeId,
+                          eoremp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
                           etype.employee_type AS employeeType,
                           eoremp.pay_frequency AS payFrequency,
-                          pb.batch_id AS idBatch,
+                          pb.batch_id AS batchId,
                           pb.work_start_date AS startOfWeek,
-                          tch.timecard_header_id AS idTimecardHeader,
-                          invoice_sheet_id AS idInvoiceSheet,
+                          tch.timecard_header_id AS timecardHeaderId,
+                          invoice_sheet_id AS invoiceSheetId,
                           YEAR(pb.work_start_date) AS workYear,
                           CASE
                             WHEN eoremp.pay_frequency = 'D' THEN
@@ -48,17 +48,17 @@ AS
                           0 AS payCode,
                           0 AS payRate,
                           0 AS multiplier,
-                          NULL AS idScheduleOccupation,
-                          '' AS tk1,
-                          '' AS tk2,
-                          '' AS tk3,
-                          '' AS tk4,
-                          '' AS tk5,
-                          '' AS tk6,
-                          '' AS tk7,
-                          '' AS tk8,
-                          '' AS tk9,
-                          '' AS tk10,
+                          NULL AS contractUnionScheduleOccupationId,
+                          '' AS tk1Value,
+                          '' AS tk2Value,
+                          '' AS tk3Value,
+                          '' AS tk4Value,
+                          '' AS tk5Value,
+                          '' AS tk6Value,
+                          '' AS tk7Value,
+                          '' AS tk8Value,
+                          '' AS tk9Value,
+                          '' AS tk10Value,
                           CASE
                             WHEN pbFee.rate IS NOT NULL THEN
                               pbFee.rate
@@ -68,21 +68,21 @@ AS
                             ELSE
                               clfee.rate
                           END AS feeRate,
-                          clfee.cap_ytd_limit_amt AS capYtdLimitAmt,
-                          clfee.min_amt AS feeMinAmt,
+                          clfee.cap_ytd_limit_amt AS capYtdLimitAmount,
+                          clfee.min_amt AS feeMinimumAmount,
                           ftype.description AS description,
                           ftype.rate_type AS rateType,
                           ftype.is_based_on_location AS isBasedOnLocation,
-                          ftype.fee_employee_type AS employee_type,
-                          ftype.overhead_type_id AS idoverhead_type,
-                          ftype.is_calc_on_gross_taxable AS isCalcOnGrossTaxable,
-                          ftype.is_calc_on_gross_nontaxable AS isCalcOnGrossNontaxable,
-                          ftype.is_calc_on_expense_taxable AS isCalcOnExpenseTaxable,
-                          ftype.is_calc_on_expense_taxable AS isCalcOnExpenseNontaxable,
-                          ftype.is_calc_on_fringes AS isCalcOnFringes,
-                          ftype.is_calc_on_wcomp AS isCalcOnWComp,
-                          ftype.is_calc_on_taxes AS isCalcOnTaxes,
-                          ftype.is_calc_on_invoice_total AS isCalcOnInvoiceTotal,
+                          ftype.fee_employee_type AS feeEmployeeType,
+                          ftype.overhead_type_id AS overheadTypeId,
+                          ftype.is_calc_on_gross_taxable AS isCalculatedOnGrossTaxable,
+                          ftype.is_calc_on_gross_nontaxable AS isCalculatedOnGrossNontaxable,
+                          ftype.is_calc_on_expense_taxable AS isCalculatedOnExpenseTaxable,
+                          ftype.is_calc_on_expense_taxable AS isCalculatedOnExpenseNontaxable,
+                          ftype.is_calc_on_fringes AS isCalculatedOnFringes,
+                          ftype.is_calc_on_wcomp AS isCalculatedOnWComp,
+                          ftype.is_calc_on_taxes AS isCalculatedOnTaxes,
+                          ftype.is_calc_on_invoice_total AS isCalculatedOnInvoiceTotal,
                           ftype.status AS feeTypeStatus,
                           SUM(CASE
                                 WHEN clfee.is_default = 1 THEN
@@ -104,7 +104,7 @@ AS
                                   ftype.min_invoice_amt
                                 ELSE
                                   clfee.min_invoice_amt
-                              END) AS minInvoiceAmt,
+                              END) AS minimumInvoiceAmount,
                           SUM(CASE
                                 WHEN COALESCE(pbFee.is_default, -1) = 0
                                      AND COALESCE(pbFee.cap_total_invoice_amt, -1) >= 0 THEN
@@ -113,7 +113,7 @@ AS
                                   ftype.cap_total_invoice_amt
                                 ELSE
                                   clfee.cap_total_invoice_amt
-                              END) AS capTotalInvoiceAmt,
+                              END) AS capTotalInvoiceAmount,
                           SUM(CASE
                                 WHEN COALESCE(pbFee.is_default, -1) = 0
                                      AND COALESCE(pbFee.min_person_invoice_amt, -1) >= 0 THEN
@@ -122,7 +122,7 @@ AS
                                   ftype.min_person_invoice_amt
                                 ELSE
                                   clfee.min_person_invoice_amt
-                              END) AS minPersonInvoiceAmt,
+                              END) AS minimumPersonInvoiceAmount,
                           SUM(CASE
                                 WHEN COALESCE(pbFee.is_default, -1) = 0
                                      AND COALESCE(pbFee.cap_person_invoice_amt, -1) >= 0 THEN
@@ -131,7 +131,7 @@ AS
                                   ftype.cap_person_invoice_amt
                                 ELSE
                                   clfee.cap_person_invoice_amt
-                              END) AS capPersonInvoiceAmt,
+                              END) AS capPersonInvoiceAmount,
                           SUM(CASE
                                 WHEN COALESCE(pbFee.is_default, -1) = 0
                                      AND COALESCE(pbFee.min_person_period_invoice_amt, -1) >= 0 THEN
@@ -140,7 +140,7 @@ AS
                                   ftype.min_person_period_invoice_amt
                                 ELSE
                                   clfee.min_person_period_invoice_amt
-                              END) AS minPersonPeriodInvoiceAmt,
+                              END) AS minimumPersonPeriodInvoiceAmount,
                           SUM(CASE
                                 WHEN COALESCE(pbFee.is_default, -1) = 0
                                      AND COALESCE(pbFee.cap_person_period_invoice_amt, -1) >= 0 THEN
@@ -149,7 +149,7 @@ AS
                                   ftype.cap_person_period_invoice_amt
                                 ELSE
                                   clfee.cap_person_period_invoice_amt
-                              END) AS capPersonPeriodInvoiceAmt,
+                              END) AS capPersonPeriodInvoiceAmount,
                           SUM(CASE
                                 WHEN COALESCE(pbFee.is_default, -1) = 0
                                      AND COALESCE(pbFee.min_person_day_invoice_amt, -1) >= 0 THEN
@@ -158,7 +158,7 @@ AS
                                   ftype.min_person_day_invoice_amt
                                 ELSE
                                   clfee.min_person_day_invoice_amt
-                              END) AS minPersonDayInvoiceAmt,
+                              END) AS minimumPersonDayInvoiceAmount,
                           SUM(CASE
                                 WHEN COALESCE(pbFee.is_default, -1) = 0
                                      AND COALESCE(pbFee.cap_person_day_invoice_amt, -1) >= 0 THEN
@@ -167,7 +167,7 @@ AS
                                   ftype.cap_person_day_invoice_amt
                                 ELSE
                                   clfee.cap_person_day_invoice_amt
-                              END) AS capPersonDayInvoiceAmt,
+                              END) AS capPersonDayInvoiceAmount,
                           1 AS sumFeesableHours,
                           SUM(tax.amount) AS sumFeesableAmount,
                           proj.project_id AS projectId
@@ -290,14 +290,14 @@ AS
             END,
             proj.project_id
           ORDER           BY
-            idfeetype,
-            ideoremployee,
+            feeTypeId,
+            eorEmployeeId,
             ssn,
-            payfrequency,
-            employeetype,
-            idbatch,
-            startofweek,
-            idtimecardheader
+            eoremp.Pay_Frequency,
+            etype.Employee_Type,
+            pb.Batch_Id,
+            pb.Work_Start_Date,
+            tch.Timecard_Header_Id
       END Try
 
       BEGIN Catch
