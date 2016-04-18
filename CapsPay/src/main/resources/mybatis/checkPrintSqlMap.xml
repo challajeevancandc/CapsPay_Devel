@@ -7,9 +7,9 @@
     <update id="lockCheckNumberForBank" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
       UPDATE    Capspay.Aa_Bank_Check_Num
       SET       lock_datetime = GETDATE(),
-                lock_number = #lockNumber:long#,
-                lock_user = #lockUser:integer#
-      WHERE     bank_id = #bankId:integer#
+                lock_number = #{lockNumber},
+                lock_user = #{lockUser}
+      WHERE     bank_id = #{bankId}
                 AND lock_number = 0; 	   
     </update>
 
@@ -19,9 +19,9 @@
 	          lock_number AS lockNumber,
 	          lock_user AS lockUser
 	  FROM    Capspay.Aa_Bank_Check_Num
-	  WHERE   bank_id = #bankId:integer#
-	          AND lock_number = #lockNumber:long#
-	          AND lock_user = #lockUser:integer#; 
+	  WHERE   bank_id = #{bankId}
+	          AND lock_number = #{lockNumber}
+	          AND lock_user = #{lockUser}; 
 	</select> 
 	
 	<update id="unLockBankCheckNumber" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
@@ -29,9 +29,9 @@
 	  SET     lock_datetime = GETDATE(),
 	          lock_number = 0,
 	          lock_user = 0
-	  WHERE   bank_id = #bankId:integer#
-	          AND lock_number = #lockNumber:long#
-	          AND lock_user = #lockUser:integer#;	
+	  WHERE   bank_id = #{bankId}
+	          AND lock_number = #{lockNumber}
+	          AND lock_user = #{lockUser};	
 	</update>
 	
 	<select id="countChecks" parameterType="com.capspay.dto.gtn.BankCheckNumberDto" resultType="com.capspay.dto.gtn.BankCheckNumberDto">
@@ -43,17 +43,118 @@
 	                                              AND ps.is_deleted = 0
 	                                              AND pp.amount >= 0
 	                                              AND pp.payment_status != 'V'
-	  WHERE   ps.invoice_group_id = #invoiceGroupId:long#
+	  WHERE   ps.invoice_group_id = #{invoiceGroupId}
 	          AND ps.net_amount >= 0
 	          AND ps.is_deleted = 0 
 	</select>
 	
 	<update id="updateBankNextCheckNumber" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
       UPDATE    Capspay.Aa_Bank_Check_Num
-      SET       next_check_num = #nextCheckNumber:long# 
-      WHERE     bank_id = #bankId:integer#
-                AND lock_number = #lockNumber:long#
-                AND lock_user = #lockUser:integer#;
+      SET       next_check_num = #{nextCheckNumber} 
+      WHERE     bank_id = #{bankId}
+                AND lock_number = #{lockNumber}
+                AND lock_user = #{lockUser};
 	</update>
-
+	
+	<select id="testCheckNumbersAssigned" parameterType="com.capspay.dto.gtn.BankCheckNumberDto" resultType="java.lang.Integer">
+      SELECT    is_check_numbers_assigned
+      FROM      Capspay.Pr_Invoice_Group
+      WHERE     invoice_group_id = #{invoiceGroupId}
+                AND is_deleted = 0 
+	</select>
+	
+	<update id="applyCheckNumbersToPaySheet" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
+	  EXEC capspay.usp_gtn_apply_check_numbers_to_ps #{invoiceGroupId}, #{lastCheckNumber}, #{nextCheckNumber}, #{checkSortOrder}
+	</update>
+	
+	<select id="checkMissingPaySheetCheckNumbers" parameterType="com.capspay.dto.gtn.BankCheckNumberDto" resultType="java.lang.String">
+      SELECT    MAX(CONCAT('Failed to assign check number for SSN: ', em.ssn,
+                           ' - ', em.last_name, ', ', em.first_name)) AS emp
+      FROM      Capspay.Ps_Pay_Sheet ps
+                INNER JOIN Capspay.Eo_Eor_Employee ee ON ee.eor_employee_id = ps.eor_employee_id
+                INNER JOIN Capspay.Eo_Eor_Employee_Master em ON em.eor_employee_master_id = ee.eor_employee_master_id
+      WHERE     ps.invoice_group_id = #{invoiceGroupId}
+                AND ps.net_amount >= 0
+                AND ps.is_deleted = 0
+                AND ps.check_number <![CDATA[<=]]> 0;	
+	</select>
+	
+	<select id="checkMissingPayments" parameterType="com.capspay.dto.gtn.BankCheckNumberDto" resultType="java.lang.String">
+	  EXEC capspay.usp_gtn_check_payment_net #{invoiceGroupId}
+	</select>
+	
+	<update id="applyCheckNumbersToPayments" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
+      UPDATE    Capspay.Ps_Payment
+      SET       check_number = CASE WHEN pay.is_sep_expense = 0
+                                    THEN ps.check_number
+                                    ELSE ps.expense_check_number
+                               END
+      FROM      Capspay.Ps_Payment pay,
+                Capspay.Ps_Pay_Sheet ps
+      WHERE     ps.invoice_group_id = #{invoiceGroupId}
+                AND pay.pay_sheet_id = ps.pay_sheet_id
+                AND pay.payment_status != 'V'
+                AND pay.amount >= 0
+                AND pay.is_deleted = 0
+                AND ps.is_deleted = 0 
+    </update>
+	
+	<update id="applyMemoLinesToChecks" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
+      UPDATE  Capspay.Ps_Payment
+      SET     memo_line = gen.memo_line
+      FROM    Capspay.Ps_Payment pay,
+              ( SELECT    tch.pay_sheet_id,
+                          CASE WHEN COALESCE(tch.check_memo, '') > ''
+                               THEN tch.check_memo
+                               WHEN COALESCE(bat.check_memo, '') > ''
+                               THEN bat.check_memo
+                               ELSE ''
+                          END AS memo_line
+                FROM      Capspay.Pr_Invoice_Group invg
+                          INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = invg.invoice_group_id
+                                                               AND inv.is_deleted = 0
+                                                               AND invg.is_deleted = 0
+                          INNER JOIN Capspay.Ax_Office offc ON offc.office_id = invg.office_id
+                                                               AND offc.is_deleted = 0
+                          INNER JOIN Capspay.Pa_Batch bat ON inv.invoice_id = bat.invoice_id
+                                                             AND bat.is_deleted = 0
+                          INNER JOIN Capspay.Tc_Timecard_Header tch ON bat.batch_id = tch.batch_id
+                                                                    AND tch.is_deleted = 0
+                WHERE     invg.invoice_group_id = #{invoiceGroupId}
+              ) gen
+      WHERE   pay.pay_sheet_id = gen.pay_sheet_id
+              AND gen.memo_line > ' '
+              AND pay.is_deleted = 0 
+	</update>
+	
+	<update id="updateInvoiceGroupBank" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
+      UPDATE  Capspay.Pr_Invoice_Group
+      SET     bank_id = bc.bank_id,
+              bank_dd_id = bd.bank_id,
+              is_check_numbers_assigned = 1
+      FROM    Capspay.Pr_Invoice_Group ig
+              INNER JOIN Capspay.Aa_Bank bc ON bc.bank_id = #{bankId}
+              LEFT OUTER JOIN Capspay.Aa_Bank bd ON bc.bank_no = bd.bank_no
+                                                    AND bd.disbursement_type = 'D'
+                                                    AND bd.is_deleted = 0
+      WHERE   invoice_group_id = #{invoiceGroupId}
+	</update>
+	
+	<insert id="createCheckNumberAudit" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
+      INSERT  INTO Capspay.Aa_Bank_Check_Num_Audit
+              ( bank_id,
+                invoice_group_id,
+                from_check_num,
+                to_check_num,
+                Created_On,
+                Updated_By
+              )
+      VALUES  ( #{bankId},
+                #{invoiceGroupId},
+                #{firstCheckNumber},
+                #{lastCheckNumber},
+                GETDATE(),
+                #{lockUser}
+              ); 
+	</insert>
 </mapper>

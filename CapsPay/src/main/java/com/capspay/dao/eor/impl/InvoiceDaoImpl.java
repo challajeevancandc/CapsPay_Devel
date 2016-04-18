@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
 
@@ -186,5 +187,34 @@ public class InvoiceDaoImpl implements InvoiceDao {
 			throw e;
 		}
 		return invoiceGroup;
+	}
+
+	@Override
+	public int updateInvoiceGroupPayDate(long invoiceGroupId, String payDate, long userId) {
+		logger.info("InvoiceDaoImpl -> updateInvoiceGroupPayDate");
+		int updated = 0;
+		Map<String,Object> params = new HashMap<String,Object>();
+		try {
+			params.put("invoiceGroupId",invoiceGroupId);
+			params.put("updateUser",userId);
+			params.put("payDate",payDate);
+			updated = sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupPayDateForCheckPrint", params);
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+		}
+		return updated;
+	}
+
+	@Override
+	public PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto) {
+		logger.info("InvoiceDaoImpl -> runPostGtnByInvoiceGroupId");
+		try {
+			postGtnDto = sessionTemplate.selectOne("invoiceSqlMap.runPostGtnByInvoiceGroupId", postGtnDto);
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+		}
+		return postGtnDto;
 	}
 }

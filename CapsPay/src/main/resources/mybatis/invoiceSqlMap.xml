@@ -90,5 +90,13 @@
         		AND project.is_deleted = 0; 
 	</select>
 	
+	<update id="updateInvoiceGroupPayDateForCheckPrint" parameterType="java.util.Map">
+		EXEC capspay.usp_gtn_update_paydate_for_check_print #{invoiceGroupId}, #{updateUser}, #{payDate};
+	</update>
+	
+	<select id="runPostGtnByInvoiceGroupId" parameterType="com.capspay.dto.gtn.PostGtnDto" resultType="com.capspay.dto.gtn.PostGtnDto">
+		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId, mode=IN}, #{isFinalyzed, mode=IN}, #{updateUser, mode=IN}, #{procedureReturnCode, mode=OUT}, #{errorMessage, mode=OUT};
+	</select>
+	
 	
 </mapper>
