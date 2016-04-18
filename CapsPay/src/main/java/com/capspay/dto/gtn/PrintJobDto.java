@@ -33,7 +33,7 @@ public class PrintJobDto implements Serializable {
 	private long eorId;
 	private long  firstCheckNumber = 0;
 	private long  lastCheckNumber = 0;
-	private long  countOfChecks = 0;
+	private int  countOfChecks = 0;
 	private int copies = 1;
 	private String sumNetAmount = null;
 	private String totalNetAmount = null;
@@ -201,11 +201,11 @@ public class PrintJobDto implements Serializable {
 		this.lastCheckNumber = lastCheckNumber;
 	}
 
-	public long getCountOfChecks() {
+	public int getCountOfChecks() {
 		return countOfChecks;
 	}
 
-	public void setCountOfChecks(long countOfChecks) {
+	public void setCountOfChecks(int countOfChecks) {
 		this.countOfChecks = countOfChecks;
 	}
 

@@ -2,14 +2,19 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +23,7 @@ import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dao.projects.ReportGroupDetailProjectDao;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
+import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -26,11 +32,15 @@ import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintType;
 
 @Service(value = "gtnCheckPrintService")
+@PropertySource("file:///var/capspay/login.properties")
 @Transactional
 public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 
 	private static final Logger logger = LoggerFactory.getLogger(GtnCheckPrintServiceImpl.class);
 
+	@Autowired
+	Environment environment;
+	
 	@Autowired
 	InvoiceDao invoiceDao;
 
@@ -40,9 +50,12 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 	@Autowired
 	CheckPrintDao checkPrintDao;
 
+	Map<Long, InvoiceGroup> invoiceGroupMap;
+	
 	@Override
 	public List<PrintJobDto> printChecks(List<PrintJobDto> jobs) {
 		long lastProjectId = 0;
+		invoiceGroupMap = new HashMap<Long, InvoiceGroup>();
 		List<PrintJobDto> processedJobs = new ArrayList<PrintJobDto>();
 		List<ReportGroupAutomationDetailDto> checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
 		boolean isReprintChecks = false;
@@ -97,6 +110,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					BeanUtils.copyProperties(invoiceGroup, invoiceGroupDto);
 					invoiceGroup = invoiceDao.updateInvoiceGroup(invoiceGroup);
 					BeanUtils.copyProperties(invoiceGroupDto, invoiceGroup);
+					invoiceGroupMap.put(invoiceGroup.getInvoiceGroupId(), invoiceGroup);
 				} catch (Exception e) {
 					e.printStackTrace();
 					String errorMessage = "InvoiceGroupStatus could not be updated to 'Running'. Please refresh your list and resubmit.";
@@ -163,7 +177,119 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				}
 			}
 		}
-		return null;
+		for(PrintJobDto job : jobs){
+			job.setTotalNetAmount(NumberFormat.getCurrencyInstance().format(totalNetAmount));
+			printCheckJob(job, checkNumber);
+			processedJobs.add(job);
+		}
+		return processedJobs;
+	}
+
+	private void printCheckJob(PrintJobDto job, BankCheckNumberDto checkNumber) {
+		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
+		InvoiceGroup invoiceGroup = invoiceGroupMap.get(job.getInvoiceGroupId());
+		if(!job.isReprintChecks()){
+			if(skipUpdatePaydate == null || !skipUpdatePaydate.equals("Y")){
+				int updated  = invoiceDao.updateInvoiceGroupPayDate(job.getInvoiceGroupId(), job.getPayDate(), job.getUserId());
+				if(updated != 1){
+					String errorMessage = "Error updating pay-date before check print";
+					logger.error(errorMessage);
+					job.setErrorMessage(errorMessage);
+					invoiceGroup.setStatus(InvoiceGroupStatusEnum.Errored.name());
+					try {
+						invoiceDao.updateInvoiceGroup(invoiceGroup);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+					return;
+				}
+			}
+		}
+		Map<String,String> checkPrintParams = new HashMap<String,String>();
+		checkPrintParams.put("peor",job.getEorId()+"");
+		checkPrintParams.put("pUserId",job.getUserId()+"");
+		checkPrintParams.put("pOrderBy", job.getCheckSortOrder());
+		if(job.isReprintChecks()){
+			checkPrintParams.put("pCheckNumber_from",job.getFirstCheckNumber()+"");
+			checkPrintParams.put("pCheckNumber_to",job.getLastCheckNumber()+"");
+		}
+		else{
+			checkPrintParams.put("pInvoiceGroup_to",job.getInvoiceGroupId()+"");
+			checkPrintParams.put("pInvoiceGroup_from",job.getInvoiceGroupId()+"");
+			checkPrintParams.put("pPrinter", job.getPrinter().getName());
+			checkNumber.setInvoiceGroupId(job.getInvoiceGroupId());
+			checkNumber.setFirstCheckNumber(job.getFirstCheckNumber());
+			checkNumber.setNextCheckNumber(job.getFirstCheckNumber());
+			checkNumber.setLastCheckNumber(job.getLastCheckNumber());
+			checkNumber.setChecksCount(job.getCountOfChecks());
+			checkNumber.setCheckSortOrder(job.getCheckSortOrder());
+			checkNumber = assignCheckNumbers(checkNumber);
+			if(checkNumber.getErrorMessage() != null && !checkNumber.getErrorMessage().isEmpty()){
+				logger.error(checkNumber.getErrorMessage());
+				job.setErrorMessage(checkNumber.getErrorMessage());
+				invoiceGroup.setStatus(InvoiceGroupStatusEnum.Errored.name());
+				try {
+					invoiceDao.updateInvoiceGroup(invoiceGroup);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+				return;
+			}
+		}
+	}
+
+	private BankCheckNumberDto assignCheckNumbers(BankCheckNumberDto checkNumber) {
+		PostGtnDto postGtnDto = new PostGtnDto();
+		postGtnDto.setInvoiceGroupId(checkNumber.getInvoiceGroupId());
+		postGtnDto.setFinalyzed(true);
+		postGtnDto.setUpdateUser(checkNumber.getLockUser());
+		postGtnDto.setProcedureReturnCode(0);
+		postGtnDto.setErrorMessage("");
+		postGtnDto = invoiceDao.runPostGtnByInvoiceGroupId(postGtnDto);
+		if(postGtnDto.getProcedureReturnCode() <= 0){
+			checkNumber.setErrorMessage("Post-GTN error : " + postGtnDto.getErrorMessage());
+			return checkNumber;
+		}
+		int checkNumbersAssigned = checkPrintDao.testCheckNumbersAssigned(checkNumber);
+		if(checkNumbersAssigned > 0){
+			return checkNumber;
+		}
+		if(checkNumber.getChecksCount() > 0){
+			int updated = checkPrintDao.applyCheckNumbersToPaySheet(checkNumber);
+			if(updated < 1){
+				checkNumber.setErrorMessage("Cannot apply check numbers to the Invoice Group Pay-Sheets");
+				return checkNumber;
+			}
+			String message = checkPrintDao.checkMissingPaySheetCheckNumbers(checkNumber);
+			if(message != null && !message.isEmpty()){
+				checkNumber.setErrorMessage(message);
+				return checkNumber;
+			}
+			message = checkPrintDao.checkMissingPayments(checkNumber);
+			if(message != null && !message.isEmpty()){
+				checkNumber.setErrorMessage(message);
+				return checkNumber;
+			}
+			updated = checkPrintDao.applyCheckNumbersToPayments(checkNumber);
+			if(updated < 1){
+				checkNumber.setErrorMessage("Cannot apply check numbers to the Invoice Group Checks");
+				return checkNumber;
+			}
+			checkPrintDao.applyMemoLinesToChecks(checkNumber);
+			updated = checkPrintDao.updateInvoiceGroupBank(checkNumber);
+			if(updated < 1){
+				checkNumber.setErrorMessage("Cannot update Bank Account in the Invoice Group");
+				return checkNumber;
+			}
+			checkPrintDao.createCheckNumberAudit(checkNumber);
+		}else{
+			checkNumber.setFirstCheckNumber(0);
+			checkNumber.setLastCheckNumber(0);
+			checkNumber.setChecksCount(0);
+			checkNumber.setNoNewChecksInBatch(true);
+			return checkNumber;
+		}
+		return checkNumber;
 	}
 
 	private boolean countChecks(BankCheckNumberDto checkNumber) {
@@ -197,15 +323,12 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 	}
 
 	private void setInvoiceGroupStatusToProcessed(long invoiceGroupId) {
-		InvoiceGroupDto invoiceGroupDto = invoiceDao.getInvoiceGroupById(invoiceGroupId);
-		String status = invoiceGroupDto.getStatus();
+		InvoiceGroup invoiceGroup = invoiceGroupMap.get(invoiceGroupId);
+		String status = invoiceGroup.getStatus();
 		if (status != null && !status.isEmpty() && status.equals(InvoiceGroupStatusEnum.Running.name())) {
-			invoiceGroupDto.setStatus(InvoiceGroupStatusEnum.Processed.name());
-			InvoiceGroup invoiceGroup = new InvoiceGroup();
+			invoiceGroup.setStatus(InvoiceGroupStatusEnum.Processed.name());
 			try {
-				BeanUtils.copyProperties(invoiceGroup, invoiceGroupDto);
 				invoiceGroup = invoiceDao.updateInvoiceGroup(invoiceGroup);
-				BeanUtils.copyProperties(invoiceGroupDto, invoiceGroup);
 			} catch (Exception e) {
 				logger.error(e.getLocalizedMessage());
 				e.printStackTrace();

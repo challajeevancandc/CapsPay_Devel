@@ -12,4 +12,21 @@ public interface CheckPrintDao {
 	public BankCheckNumberDto countChecks(BankCheckNumberDto checkNumber);
 
 	public int updateBankNextCheckNumber(BankCheckNumberDto checkNumber);
+
+	public int testCheckNumbersAssigned(BankCheckNumberDto checkNumber);
+
+	public int applyCheckNumbersToPaySheet(BankCheckNumberDto checkNumber);
+
+	public String checkMissingPaySheetCheckNumbers(BankCheckNumberDto checkNumber);
+
+	public String checkMissingPayments(BankCheckNumberDto checkNumber);
+
+	public int applyCheckNumbersToPayments(BankCheckNumberDto checkNumber);
+
+	public void applyMemoLinesToChecks(BankCheckNumberDto checkNumber);
+
+	public int updateInvoiceGroupBank(BankCheckNumberDto checkNumber);
+
+	public void createCheckNumberAudit(BankCheckNumberDto checkNumber);
+
 }
