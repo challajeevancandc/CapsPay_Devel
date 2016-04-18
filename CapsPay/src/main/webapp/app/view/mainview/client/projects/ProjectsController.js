@@ -123,6 +123,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.clientId = clientCmb.getValue();
 		formFieldValues.clientName = clientName;
+		if (Permission.isUserAuthorized('IsDuplicateJobNumber', null)) {
+		formFieldValues.duplicateJobNumber = true;
+		}
 		formFieldValues.userIdPrefix = userIdPrefix;
 		formFieldValues.isExternalUser = Helper.isClientUser() ? 1 : 0; //if External user then mail will send 
 		//Project Location 1 record

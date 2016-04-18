@@ -16,6 +16,7 @@ public class ProjectDto implements Serializable {
 	private Integer clientBillingContactId;
 	private Integer wcGroupId;
 	private Integer costGroupId;
+	private boolean isDuplicateJobNumber;
 
 	private String projectName;
 	private String jobNumber;
@@ -1011,6 +1012,14 @@ public class ProjectDto implements Serializable {
 
 	public void setMessage(String message) {
 		this.message = message;
+	}
+
+	public boolean isDuplicateJobNumber() {
+		return isDuplicateJobNumber;
+	}
+
+	public void setDuplicateJobNumber(boolean isDuplicateJobNumber) {
+		this.isDuplicateJobNumber = isDuplicateJobNumber;
 	}
 
 }

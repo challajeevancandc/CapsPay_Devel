@@ -116,13 +116,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			// Checks for duplicate Job Number
 			boolean duplicateJobNumber = false;
 			String checkJobNumber = ApplicationConstants.EMPTY_STRING;
+			if(!projectDto.isDuplicateJobNumber()) {
 			if (projectDto.getJobNumber().trim().length() > 0) {
 				checkJobNumber = projectDao.checkForDuplicateJobNumber(projectDto.getClientId(), projectDto.getJobNumber(), projectDto.getProjectId());
 				if ((checkJobNumber != null) && (checkJobNumber.length() > 0)) {
 					duplicateJobNumber = true;
 				}
 			}
-
+			}
 			if (projectDto.getAmJobNumber() == null) {
 				projectDto.setAmJobNumber(0);
 			}
