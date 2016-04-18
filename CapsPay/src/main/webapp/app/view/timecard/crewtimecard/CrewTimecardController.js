@@ -3852,10 +3852,60 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	onAllocationPrintBtnClick : function (btn) {
 		
 	},
+	
 	//feature buttons handler
 	onPrintBtnClick : function (btn) {
+		var me = this;
+		var cardType = 'COMM';
+		if ('COMMERCIAL' != Helper.getCurrentClientData().clientType.toUpperCase()) {
+			if ('7DSAG' == me.crewTimecardData.timecardType) {
+				cardType = 'SAG';
+			} else {
+				if ('VENUE' == me.crewTimecardData.timecardType) {
+					cardType == 'VENUE'
+				} else {
+					cardType == 'CREW'
+				}
+			}
+		}
+
+		/*var reportName = "caps_tc_batch.jasper";
+		if ((cardType == null) || (cardType.length() < 1)) {
+			cardType = "COMM";
+		}
+		if ("SAG" == cardType) {
+			reportName = "caps_tc_batch_sag.jasper";
+		}
+		if ("CREW" == cardType) {
+			reportName = "caps_tc_batch_crew.jasper";
+		}
+		if ("VENUE" == cardType) {
+			reportName = "caps_tc_batch_venue.jasper";
+		}
+		if("COMMALLOC" == cardType){
+			reportName = "caps_tc_batch_Alloc.jasper";
+		}
+
+
+		var reportDir = "/var/reports/";
+		var reportFileName = reportDir+reportName;*/
+		
+		var batchId = me.crewTimecardData.batchId;
+		var key = me.crewTimecardData.timecardHeaderId;
+		var hideGross = Helper.isHideGross() ? 1 : 0;
+		
+		var params = {
+				batchId : batchId,
+				key : key,
+ 		   		projectId : selectedRecord.projectId,
+ 		   		cardType : cardType,
+ 		   	    hideGross : hideGross
+ 		   	 //   SUBREPORT_DIR : reportDir
+// 		   	    reportFileName : reportFileName
+        };
 		
 	},
+	
 	onComputeAndSaveClick : function (btn) {
 		//write code here to save the crew timecard 
 		var me = this;
@@ -3876,7 +3926,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 									
 			var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
-			var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore(); 
+			var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			var crewTimecardData = timecardHeaderDetail.getValues();
 			if(Helper.isInternalUser()) {
 				crewTimecardData.isDeductionCalculated = 1;
@@ -4128,11 +4178,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 					
 					if(responseObj.isSucces == 1) {
-						var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
-						for(var i = 0 ;i < timecardDayList.getCount(); i++) {
-							timecardDayList.getAt(i).commit();
+//						var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
+//						for(var i = 0 ;i < timecardDayList.getCount(); i++) {
+//							timecardDayList.getAt(i).commit();
+//						}
+//						me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+						me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
+						me.getStore('timecardDayList').loadData(responseObj.timecardDayList);
+						for(var i = 0 ; i < me.getStore('timecardDayList').getCount(); i++) {
+							var record = me.getStore('timecardDayList').getAt(i);
+							record.commit();
 						}
-						me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
 						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 						var timecardViewController = timecardView.getController();
 						timecardViewController.onRefreshBtnClick();
@@ -4606,7 +4662,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		 var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
 		 Ext.apply(timecardDay.data, copyRow.data);
 		 Ext.apply(record.data, timecardDay.data);
-		 record.set('gridDate', gridDate);
+		 record.data.timecardDayId = 0;
+		 record.data.gridDate = gridDate;
+		 record.commit();
+//		 record.set('gridDate', gridDate);
 		 //record.set('id', dayId);
 	},
 	resizeRow : function(rowIndex) {
