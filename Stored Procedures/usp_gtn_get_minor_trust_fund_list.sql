@@ -15,6 +15,28 @@ AS
               OR @P_Pay_Date IS NULL
             RETURN;
 
+          IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+            DROP TABLE #tmp_gross_lines
+
+          SELECT *
+          INTO   #tmp_gross_lines
+          FROM   Capspay.Vw_Gross_Lines
+          WHERE  invoice_group_id = @P_Invoice_Group_Id
+                 AND is_deleted = 0
+                 AND is_taxable = 1
+
+          CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
+            ON #tmp_gross_lines(timecard_header_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_schedule_occupation_id
+            ON #tmp_gross_lines(schedule_occupation_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_work_state
+            ON #tmp_gross_lines(work_state)
+
+          CREATE INDEX Ix_#tmp_gross_lines_work_start_date
+            ON #tmp_gross_lines(work_start_date)
+
           IF OBJECT_ID('tempdb..#tmp_mtf') IS NOT NULL
             DROP TABLE #tmp_mtf
 
@@ -49,7 +71,7 @@ AS
                                   emp_mtf.eor_employee_minor_trust_fund_id AS eor_employee_minor_trust_fund_id,
                                   iif(COALESCE(emp_mtf.withhold_percent, -1.00) >= COALESCE(minor_work.percentage, minor_resident.percentage, 15.00), emp_mtf.withhold_percent,
                                   COALESCE(minor_work.percentage, minor_resident.percentage, 15.00)) AS withholdPercent,
-                                  SUM(tcg.g_gross) AS sumGross
+                                  SUM(tcg.pay_amount) AS sumGross
                   FROM            Capspay.Pr_Invoice_Group ig
                   INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
                                                              AND ps.is_deleted = 0
@@ -73,9 +95,7 @@ AS
                                                                                AND perm_addr.is_deleted = 0
                   INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                        AND emp_type.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                   AND tcg.is_taxable = 1 --see Ticket --1445									
-                                                                   AND tcg.is_deleted = 0
+                  INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                   LEFT OUTER JOIN Capspay.Su_Minor_Trust minor_resident ON minor_resident.[state] = perm_addr.[state]
                   LEFT OUTER JOIN Capspay.Su_Minor_Trust minor_work ON minor_work.[state] = tcg.work_state
                                                                        AND minor_resident.[state] IS NULL
