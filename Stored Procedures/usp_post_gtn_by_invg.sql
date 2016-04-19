@@ -8,7 +8,6 @@ CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                   @P_Return_Code      INT Output,
                                                   @P_Error_Message    VARCHAR(255) Output
 AS
-    SPROC:
 
   BEGIN
       DECLARE @V_Missing_Workers_Comp_Tc_Count INT
@@ -29,6 +28,23 @@ AS
           SET @V_Multiple_State_Mtf_Tc_Count = 0
           SET @V_Incorrect_Net = 0
 
+          IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+            DROP TABLE #tmp_gross_lines
+
+          SELECT *
+          INTO   #tmp_gross_lines
+          FROM   Capspay.Vw_Gross_Lines
+          WHERE  invoice_group_id = @P_Invoice_Group_Id
+
+          CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id_is_deleted
+            ON #tmp_gross_lines(timecard_header_id, is_deleted)
+
+          CREATE INDEX Ix_#tmp_gross_lines_location_id
+            ON #tmp_gross_lines(location_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_project_location_id
+            ON #tmp_gross_lines(project_location_id)
+
           SELECT     Ps.eor_employee_id,
                      CASE
                        WHEN Ig.eor_id = 1
@@ -43,8 +59,8 @@ AS
           FROM       Capspay.Ps_Pay_Sheet ps
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
                                                        AND Tch.is_deleted = 0
-          INNER JOIN Capspay.Vw_Gross_Lines tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
-                                                   AND Tcg.is_deleted = 0
+          INNER JOIN #tmp_gross_lines tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
+                                             AND Tcg.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Ps.invoice_group_id
                                                     AND Ig.is_deleted = 0
           INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = Ps.eor_employee_id
@@ -198,9 +214,9 @@ AS
                                                      AND Proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON Proj.client_id = Cl.client_id
                                                   AND Cl.is_deleted = 0
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                        AND Tcg.is_feesable = 1
-                                                        AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  AND Tcg.is_feesable = 1
+                                                  AND Tcg.is_deleted = 0
           INNER JOIN      Capspay.Su_Location loc ON Tcg.location_id = Loc.location_id
                                                      AND Loc.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON Tch.eor_employee_id = Emp.eor_employee_id
@@ -274,9 +290,9 @@ AS
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND COALESCE(Tch.timecard_header_adjusted_from_id, 0) = 0
                                                                         AND Tcha.is_deleted = 0
-          INNER JOIN      Capspay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                        AND Tcg.is_taxable = 1
-                                                        AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  AND Tcg.is_taxable = 1
+                                                  AND Tcg.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project_Location proj_loc ON Tcg.project_location_id = Proj_loc.project_location_id
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
@@ -354,9 +370,9 @@ AS
                                                                    AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                    AND COALESCE(Tch.timecard_header_adjusted_from_id, 0) = 0
                                                                    AND Tcha.is_deleted = 0
-          INNER JOIN Capspay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                   AND Tcg.is_taxable = 1
-                                                   AND Tcg.is_deleted = 0
+          INNER JOIN #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                             AND Tcg.is_taxable = 1
+                                             AND Tcg.is_deleted = 0
           INNER JOIN Capspay.Cl_Project_Location proj_loc ON Tcg.project_location_id = Proj_loc.project_location_id
           INNER JOIN Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                             AND Pb.is_deleted = 0
@@ -452,8 +468,8 @@ AS
                            FROM            Capspay.Ps_Pay_Sheet ps
                            INNER JOIN      Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
                                                                              AND Tch.is_deleted = 0
-                           INNER JOIN      Capspay.Vw_Gross_Lines pc ON Pc.timecard_header_id = Tch.timecard_header_id
-                                                                        AND Pc.is_deleted = 0
+                           INNER JOIN      #tmp_gross_lines pc ON Pc.timecard_header_id = Tch.timecard_header_id
+                                                                  AND Pc.is_deleted = 0
                            LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = Pc.project_location_id
                            LEFT OUTER JOIN Capspay.Em_Occupation occ ON Pc.occupation_id = Occ.occupation_id
                            LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = isnull(Pc.schedule_occupation_id, Occ.schedule_occupation_id)
