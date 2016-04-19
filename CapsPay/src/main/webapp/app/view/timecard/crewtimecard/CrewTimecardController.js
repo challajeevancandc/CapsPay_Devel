@@ -1894,7 +1894,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			
 			me.lookupReference('taxFrequencyCombo').setValue(timecardHeaderRecord.get('taxFrequency'));
 			
-		if(timecardHeaderRecord.get('clientType') != "COMMERCIAL" || timecardHeaderRecord.get('hireLocationId') == null || timecardHeaderRecord.get('isRequiredHireLocation') == 1) {
+			if(timecardHeaderRecord.get('clientType') != "COMMERCIAL" || timecardHeaderRecord.get('hireLocationId') == null || timecardHeaderRecord.get('isRequiredHireLocation') == 0) {
 				me.lookupReference('hireLocationCombo').hide();
 			} else {
 				me.lookupReference('hireLocationCombo').show();
@@ -4182,8 +4182,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 //						for(var i = 0 ;i < timecardDayList.getCount(); i++) {
 //							timecardDayList.getAt(i).commit();
 //						}
-//						me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+//						me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');estimatedGross
 						me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
+						me.lookupReference('employeeGrossField').setValue(responseObj.totalEmployeeGross);
+						me.lookupReference('estimatedGrossField').setValue(responseObj.estimatedGross);
 						me.getStore('timecardDayList').loadData(responseObj.timecardDayList);
 						for(var i = 0 ; i < me.getStore('timecardDayList').getCount(); i++) {
 							var record = me.getStore('timecardDayList').getAt(i);

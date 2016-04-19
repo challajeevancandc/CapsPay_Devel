@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.timecard.total.TimecardTotal', {
 			hideable : false,
 			sortable : false,
 			flex : 1
-		},],
+		}],
 		store : {
 			fields : ['total', 'amount'],
 			data : []
