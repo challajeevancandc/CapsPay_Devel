@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="gtnCalculationSqlMap">
+
+	<select id="getBatchInfo" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.GtnBatchInfoDto">
+		SELECT    pb.batch_id AS batchId,
+          inv.invoice_id AS invoiceId,
+          inv.invoice_group_id AS invoiceGroupId,
+          pb.batch_type AS batchType,
+          pb.batch_status AS batchStatus,
+          pb.due_date AS dueDate,
+          pb.office_id AS officeId,
+          pb.invoice_office_id AS invoiceOfficeId,
+          cl.eor_id AS eorId,
+          cl.client_id AS clientId,
+          cl.wc_group_id AS wcGroupId,
+          cp.project_id AS projectId
+		FROM      Capspay.Pa_batch pb
+		INNER JOIN Capspay.Cl_project cp ON cp.project_id = pb.project_id
+		INNER JOIN Capspay.Cl_client cl ON cl.client_id = cp.client_id
+		LEFT JOIN Capspay.Pr_invoice inv ON inv.invoice_id = pb.invoice_id AND inv.is_deleted = 0
+		WHERE pb.is_deleted = 0
+           AND cp.is_deleted = 0
+           AND cl.is_deleted = 0  
+           AND batch_id = #{batchId} 
+		
+	</select>
+
+</mapper>

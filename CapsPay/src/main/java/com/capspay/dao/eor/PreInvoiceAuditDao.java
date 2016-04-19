@@ -5,21 +5,36 @@ import java.util.List;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.model.gtn.Invoice;
+import com.capspay.model.gtn.InvoiceGroup;
 
 public interface PreInvoiceAuditDao {
+
+	List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber,
+			Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId,
+			String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType,
+			String status);
+
+	Integer updateDueDateOfInvoiceGroup(String payDate, Integer updateUser, Long invoiceGroupId);
+
+	Integer unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode);
+
+	Integer finalizeInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode);
+
+	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId);
+
+	List<NoteDto> getInvoiceNotes(Long invoiceGroupId);
+
+	Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId,
+			Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate,
+			String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status);
+
+	InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup);
+
+	Invoice saveOrUpdateInvoice(Invoice invoice);
 	
-	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status);
+	String getCapsInvoiceSequenceNumber();
 	
-	public Integer updateDueDateOfInvoiceGroup(String payDate, Integer updateUser, Long invoiceGroupId);
-	
-	public Integer unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode);
-	
-	public Integer finalizeInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode);
-	
-	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId);
-	
-	public List<NoteDto> getInvoiceNotes(Long invoiceGroupId);
-	
-	public Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status);
+	String getPaiInvoiceSequenceNumber();
 
 }

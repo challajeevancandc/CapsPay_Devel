@@ -39,8 +39,8 @@ public class Batch implements Serializable {
 	@Column(name = "Client_Prod_Job_Num_Id")
 	private Integer clientProductionJobNumberId;
 	
-	@Column(name = "Invoice_Id", updatable = false, insertable = false)
-	private Integer invoiceId;
+	@Column(name = "Invoice_Id", nullable = true)
+	private Long invoiceId;
 	
 	/*@Column(name = "idInvoice_group")
 	private Integer invoiceGroupId;*/
@@ -224,11 +224,11 @@ public class Batch implements Serializable {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
-	public Integer getInvoiceId() {
+	public Long getInvoiceId() {
 		return invoiceId;
 	}
 
-	public void setInvoiceId(Integer invoiceId) {
+	public void setInvoiceId(Long invoiceId) {
 		this.invoiceId = invoiceId;
 	}
 

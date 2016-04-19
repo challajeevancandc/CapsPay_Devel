@@ -62,9 +62,24 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		logger.info("PreInvoiceAuditController -> getInvoiceNotes");
 		return preInvoiceAuditService.getInvoiceNotes(invoiceGroupId);
 	}
+	
+	
+	@RequestMapping(value = "/preInvoiceAuditController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public PreInvoiceAuditDto rerunInvoiceGroup(PreInvoiceAuditDto invoiceGroupDto) throws Exception {
+		return invoiceGroupDto;
+	}
+	
+	
+	@RequestMapping(value = "/preInvoiceAuditController/performPreInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public PreInvoiceAuditDto performPreInvoice(Long batchId, Integer updateUser) throws Exception {
+		preInvoiceAuditService.createInvoiceGroup(batchId, updateUser);
+		return null;
+	}
+	
 
 	public void setPreInvoiceAuditService(PreInvoiceAuditService preInvoiceAuditService) {
 		this.preInvoiceAuditService = preInvoiceAuditService;
 	}
-	
 }

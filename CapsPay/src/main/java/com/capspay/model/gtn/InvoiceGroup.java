@@ -14,10 +14,7 @@ import javax.persistence.Table;
 @Table(name = "Pr_Invoice_Group")
 public class InvoiceGroup implements Serializable {
 
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = 5140890366245533826L;
+	static final long serialVersionUID = 5140890366245533826L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,91 +22,91 @@ public class InvoiceGroup implements Serializable {
 	Long invoiceGroupId;
 
 	@Column(name = "Eor_Id")
-	Integer eorId;
+	private Integer eorId;
 
 	@Column(name = "Client_Id")
-	Integer clientId;
+	private Integer clientId;
 
 	@Column(name = "Project_Id")
-	Integer projectId;
+	private Integer projectId;
 
 	@Column(name = "Office_Id")
-	Integer officeId;
+	private Integer officeId;
 
 	@Column(name = "Invoice_Office_Id")
-	Integer invoiceOfficeId;
+	private Integer invoiceOfficeId;
 
 	@Column(name = "Wc_Group_Id")
-	Integer wcGroupId;
+	private Integer wcGroupId;
 
 	@Column(name = "Due_Date")
-	Date dueDate;
+	private String dueDate;
 
 	@Column(name = "Pay_Date")
-	Date payDate;
+	private String payDate;
 
 	@Column(name = "Status")
-	String status;
+	private String status;
 
 	@Column(name = "Is_Gtn_Ran")
-	boolean isGtnRan;
+	private Integer isGtnRan = 0;
 
 	@Column(name = "Is_Error")
-	boolean isError;
+	private Integer isError = 0;
 
 	@Column(name = "Is_Finalized")
-	boolean isFinalized;
+	private Integer isFinalized = 0;
 
 	@Column(name = "Is_Check_Reissue")
-	boolean isCheckReissue;
+	private Integer isCheckReissue = 0;
 
 	@Column(name = "Is_Check_Numbers_Assigned")
-	boolean isCheckNumbersAssigned;
+	private Integer isCheckNumbersAssigned = 0;
 
 	@Column(name = "Is_Checks_Printed")
-	boolean isChecksPrinted;
+	private Integer isChecksPrinted = 0;
 
 	@Column(name = "Is_Dd_Created")
-	boolean isDdCreated;
+	private Integer isDdCreated = 0;
 
 	@Column(name = "Is_Sent_To_Accounting")
-	boolean isSentToAccounting;
+	private Integer isSentToAccounting = 0;
 
 	@Column(name = "Is_On_Hold")
-	boolean isOnHold;
+	private Integer isOnHold = 1;
 
 	@Column(name = "Is_Deleted")
-	boolean isDeleted;
+	private Integer isDeleted = 0;
 
 	@Column(name = "Update_Count")
-	Integer updateCount;
+	private Integer updateCount = 0;
 
 	@Column(name = "Created_On")
-	Date createdOn;
+	private Date createdOn;
 
 	@Column(name = "Finalized_Date")
-	Date finalizedDate;
+	private Date finalizedDate;
 
 	@Column(name = "Updated_On")
-	Date updatedOn;
+	private Date updatedOn;
 
 	@Column(name = "Updated_By")
-	Integer updatedBy;
+	private Integer updatedBy;
 
 	@Column(name = "Bank_Id")
-	Integer bankId;
+	private Integer bankId;
 
 	@Column(name = "Bank_Dd_Id")
-	Integer bankDdId;
+	private Integer bankDdId;
 
 	@Column(name = "Is_Executive_Pay")
-	boolean isExecutivePay;
+	private Integer isExecutivePay = 0;
 
 	@Column(name = "Is_Prior_Year_W2")
-	boolean isPriorYearW2;
+	private Integer isPriorYearW2 = 0;
 
 	@Column(name = "Is_Adjusted_Pre_Close_W2")
-	boolean isAdjustedPreCloseW2;
+	private Integer isAdjustedPreCloseW2 = 0;
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -167,19 +164,19 @@ public class InvoiceGroup implements Serializable {
 		this.wcGroupId = wcGroupId;
 	}
 
-	public Date getDueDate() {
+	public String getDueDate() {
 		return dueDate;
 	}
 
-	public void setDueDate(Date dueDate) {
+	public void setDueDate(String dueDate) {
 		this.dueDate = dueDate;
 	}
 
-	public Date getPayDate() {
+	public String getPayDate() {
 		return payDate;
 	}
 
-	public void setPayDate(Date payDate) {
+	public void setPayDate(String payDate) {
 		this.payDate = payDate;
 	}
 
@@ -191,83 +188,83 @@ public class InvoiceGroup implements Serializable {
 		this.status = status;
 	}
 
-	public boolean isGtnRan() {
+	public Integer getIsGtnRan() {
 		return isGtnRan;
 	}
 
-	public void setGtnRan(boolean isGtnRan) {
+	public void setIsGtnRan(Integer isGtnRan) {
 		this.isGtnRan = isGtnRan;
 	}
 
-	public boolean isError() {
+	public Integer getIsError() {
 		return isError;
 	}
 
-	public void setError(boolean isError) {
+	public void setIsError(Integer isError) {
 		this.isError = isError;
 	}
 
-	public boolean isFinalized() {
+	public Integer getIsFinalized() {
 		return isFinalized;
 	}
 
-	public void setFinalized(boolean isFinalized) {
+	public void setIsFinalized(Integer isFinalized) {
 		this.isFinalized = isFinalized;
 	}
 
-	public boolean isCheckReissue() {
+	public Integer getIsCheckReissue() {
 		return isCheckReissue;
 	}
 
-	public void setCheckReissue(boolean isCheckReissue) {
+	public void setIsCheckReissue(Integer isCheckReissue) {
 		this.isCheckReissue = isCheckReissue;
 	}
 
-	public boolean isCheckNumbersAssigned() {
+	public Integer getIsCheckNumbersAssigned() {
 		return isCheckNumbersAssigned;
 	}
 
-	public void setCheckNumbersAssigned(boolean isCheckNumbersAssigned) {
+	public void setIsCheckNumbersAssigned(Integer isCheckNumbersAssigned) {
 		this.isCheckNumbersAssigned = isCheckNumbersAssigned;
 	}
 
-	public boolean isChecksPrinted() {
+	public Integer getIsChecksPrinted() {
 		return isChecksPrinted;
 	}
 
-	public void setChecksPrinted(boolean isChecksPrinted) {
+	public void setIsChecksPrinted(Integer isChecksPrinted) {
 		this.isChecksPrinted = isChecksPrinted;
 	}
 
-	public boolean isDdCreated() {
+	public Integer getIsDdCreated() {
 		return isDdCreated;
 	}
 
-	public void setDdCreated(boolean isDdCreated) {
+	public void setIsDdCreated(Integer isDdCreated) {
 		this.isDdCreated = isDdCreated;
 	}
 
-	public boolean isSentToAccounting() {
+	public Integer getIsSentToAccounting() {
 		return isSentToAccounting;
 	}
 
-	public void setSentToAccounting(boolean isSentToAccounting) {
+	public void setIsSentToAccounting(Integer isSentToAccounting) {
 		this.isSentToAccounting = isSentToAccounting;
 	}
 
-	public boolean isOnHold() {
+	public Integer getIsOnHold() {
 		return isOnHold;
 	}
 
-	public void setOnHold(boolean isOnHold) {
+	public void setIsOnHold(Integer isOnHold) {
 		this.isOnHold = isOnHold;
 	}
 
-	public boolean isDeleted() {
+	public Integer getIsDeleted() {
 		return isDeleted;
 	}
 
-	public void setDeleted(boolean isDeleted) {
+	public void setIsDeleted(Integer isDeleted) {
 		this.isDeleted = isDeleted;
 	}
 
@@ -327,27 +324,27 @@ public class InvoiceGroup implements Serializable {
 		this.bankDdId = bankDdId;
 	}
 
-	public boolean isExecutivePay() {
+	public Integer getIsExecutivePay() {
 		return isExecutivePay;
 	}
 
-	public void setExecutivePay(boolean isExecutivePay) {
+	public void setIsExecutivePay(Integer isExecutivePay) {
 		this.isExecutivePay = isExecutivePay;
 	}
 
-	public boolean isPriorYearW2() {
+	public Integer getIsPriorYearW2() {
 		return isPriorYearW2;
 	}
 
-	public void setPriorYearW2(boolean isPriorYearW2) {
+	public void setIsPriorYearW2(Integer isPriorYearW2) {
 		this.isPriorYearW2 = isPriorYearW2;
 	}
 
-	public boolean isAdjustedPreCloseW2() {
+	public Integer getIsAdjustedPreCloseW2() {
 		return isAdjustedPreCloseW2;
 	}
 
-	public void setAdjustedPreCloseW2(boolean isAdjustedPreCloseW2) {
+	public void setIsAdjustedPreCloseW2(Integer isAdjustedPreCloseW2) {
 		this.isAdjustedPreCloseW2 = isAdjustedPreCloseW2;
 	}
 

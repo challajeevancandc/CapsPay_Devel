@@ -21,7 +21,7 @@ import com.capspay.dto.gtn.GtnTimecardBillingDto;
 @Repository
 public class GtnBillingDaoImpl implements GtnBillingDao {
 	
-private static final Logger logger = LoggerFactory.getLogger(GtnBillingDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(GtnBillingDaoImpl.class);
 	
 	@PersistenceContext
 	private EntityManager entityManager;

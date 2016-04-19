@@ -2,12 +2,21 @@ package com.capspay.utils;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 
 public class DateUtil {
-
+	static SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+	
 	public static Date parseDate(String strDate) throws ParseException {
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		return sdf.parse(strDate);
+	}
+	
+	public static String getCurrentDate() {
+		return sdf.format(new Date());
+	}
+	
+	public static Date getFullDate() {
+		return Calendar.getInstance().getTime();
 	}
 }

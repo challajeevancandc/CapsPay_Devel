@@ -18,6 +18,8 @@ import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.model.gtn.Invoice;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
 
 @Repository
@@ -149,8 +151,36 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	}
 
 	
+	@Override
+	public InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup) {
+		logger.info("PreInvoiceAuditDaoImpl -> saveOrUpdateInvoiceGroup");
+		invoiceGroup = entityManager.merge(invoiceGroup);
+		return invoiceGroup;
+	}
+	
+	@Override
+	public Invoice saveOrUpdateInvoice(Invoice invoice) {
+		logger.info("PreInvoiceAuditDaoImpl -> saveOrUpdateInvoice");
+		invoice = entityManager.merge(invoice);
+		return invoice;
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+
+
+
+	@Override
+	public String getCapsInvoiceSequenceNumber() {
+		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getCapsInvoiceSequenceNumber");
+	}
+
+
+
+	@Override
+	public String getPaiInvoiceSequenceNumber() {
+		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getPaiInvoiceSequenceNumber");
 	}
 
 }
