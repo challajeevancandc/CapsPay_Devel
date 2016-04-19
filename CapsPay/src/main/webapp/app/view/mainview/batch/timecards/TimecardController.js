@@ -303,7 +303,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					},
 					
 					runConsolidateProcess : function(batchRecord, isBillingOnly) {
-						
+						var me = this;
+						var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
+						var paramsObject = {
+								batchId : batchId,
+								updateUser : Helper.getLoginUserId()
+						};
+						Helper.sendAjaxRequest(me, 'preInvoiceAuditController/performPreInvoice', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
 					},
 					
 					onDisplayReportBtnClick : function() {
@@ -382,6 +388,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									Helper.showMessage("Error", "This batch has no Due Date.  You must update this before running billing.", btn, Ext.MessageBox.ERROR);
 									return;
 								}
+								Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
+								
 								var batchRecord = me.lookupReference('timecardGrid').getSelection()[0];
 								me.runConsolidateProcess(batchRecord, false);
 								me.setButtonsDisabled();
