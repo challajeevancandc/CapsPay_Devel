@@ -74,7 +74,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					processedJobs.add(job);
 					continue;
 				}
-				long projectId = job.getProjectId();
+				Integer projectId = job.getProjectId();
 				if (lastProjectId != projectId) {
 					lastProjectId = projectId;
 					Long reportGroupId = invoiceDao.getReportGroupByProjectId(projectId);

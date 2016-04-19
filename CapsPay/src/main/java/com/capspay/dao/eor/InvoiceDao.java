@@ -19,7 +19,7 @@ public interface InvoiceDao {
 
 	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId);
 
-	public Long getReportGroupByProjectId(Long projectId);
+	public Long getReportGroupByProjectId(Integer projectId);
 
 	public InvoiceGroup updateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception;
 

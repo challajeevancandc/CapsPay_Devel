@@ -12,7 +12,7 @@ public interface ReportGroupDetailProjectDao {
 	
 	ReportGroupDetailProject saveOrUpateReportGroupDetail(ReportGroupDetailProject reportGroupDetailProject);
 
-	List<ReportGroupAutomationDetailDto> getReportGroupAutomationDetailList(Long projectId, Long reportGroupId);
+	List<ReportGroupAutomationDetailDto> getReportGroupAutomationDetailList(Integer projectId, Long reportGroupId);
 
 	List<String> fetchCPJNRowsForInvoiceGroup(Long invoiceGroupId);
 	

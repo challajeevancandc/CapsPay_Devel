@@ -164,7 +164,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 
 	@Override
-	public Long getReportGroupByProjectId(Long projectId) {
+	public Long getReportGroupByProjectId(Integer projectId) {
 		logger.info("InvoiceDaoImpl -> getInvoiceGroupById");
 		Long reportGroupId = null;
 		try {

@@ -39,7 +39,7 @@ public class ReportGroupDetailProjectDaoImpl implements ReportGroupDetailProject
 	}
 	
 	@Override
-	public List<ReportGroupAutomationDetailDto> getReportGroupAutomationDetailList(Long projectId, Long reportGroupId) {
+	public List<ReportGroupAutomationDetailDto> getReportGroupAutomationDetailList(Integer projectId, Long reportGroupId) {
 		logger.info("ReportGroupDetailProjectDaoImpl -> getReportGroupAutomationDetailList");
 		List<ReportGroupAutomationDetailDto> reportGroupAutomationDetailList = new ArrayList<ReportGroupAutomationDetailDto>();
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
