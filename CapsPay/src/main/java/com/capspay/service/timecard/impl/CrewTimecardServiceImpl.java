@@ -1662,6 +1662,35 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		tch.setTimecardType(crewTimeCardHtgDetails.getTimecardType());
 		tch.setTimecardTypeId(crewTimeCardHtgDetails.getTimecardTypeId());
 		
+		if (tch.getRateUnit().equalsIgnoreCase("H")) {
+			if (crewTimeCardHtgDetails.getIsDisAllowPayHourly() == 1) {
+				tch.setIsSucces(0);
+				tch.setErrorMessage("Error - Hourly Rate Unit not allowed for this Contract/Schedule - Compute cancelled.");
+				return crewTimeCardHtgDetails;
+			} else {
+				if ((crewTimeCardHtgDetails.getIsDisAllowPayHourlyGuarantee() == 1)
+						&& (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0)) {
+					tch.setIsSucces(0);
+					tch.setErrorMessage("Error - Guaranteed Hours not allowed with an Hourly Rate Unit for this Contract/Schedule - Compute cancelled.");
+					return crewTimeCardHtgDetails;
+				}
+			}
+		} else {
+			if (tch.getRateUnit().equalsIgnoreCase("D")) {
+				if (crewTimeCardHtgDetails.getIsDisAllowPayDaily() == 1) {
+					tch.setIsSucces(0);
+					tch.setErrorMessage("Error - Daily Rate Unit not allowed for this Contract/Schedule - Compute cancelled.");
+					return crewTimeCardHtgDetails;
+				}
+			} else {
+				if (crewTimeCardHtgDetails.getIsDisAllowPayWeekly() == 1) {
+					tch.setIsSucces(0);
+					tch.setErrorMessage("Error - Weekly Rate Unit not allowed for this Contract/Schedule - Compute cancelled.");
+					return crewTimeCardHtgDetails;
+				}
+			}
+		}
+		
 		// Check for Day level occupations and validation
 		for (CrewTimecardDayDto tcd : tch.getTimecardDayList()) {
 			if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
