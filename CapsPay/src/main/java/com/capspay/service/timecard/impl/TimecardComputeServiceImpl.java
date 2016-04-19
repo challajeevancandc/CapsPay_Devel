@@ -207,7 +207,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Iterate all day data
 		// Determine day numbering
 		int numIdleDays = 0;
-		for (int i = 0; i < 7; i++) {
+		for (int i = firstDataEntryDay; i < 7; i++) {
 			
 			tcd = timecardDayList.get(i);
 			tcd.setGridIndex(i);
