@@ -1048,7 +1048,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
 		InvoiceGroupDto invoiceGroup = invoiceDao.getInvoiceGroupById(invoiceGroupId);
 		String invoiceGroupStatus = invoiceGroup.getStatus();
-		Long projectId = getLong(preInvoiceAudit.getProjectId());
+		Integer projectId = preInvoiceAudit.getProjectId();
 		Long reportGroupId = null;
 		Map<String, String> parameters;
 		ArrayDeque<ReportEvent> reportEvents;
@@ -1578,6 +1578,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return null;
 	}
 
+	@SuppressWarnings("unused")
 	private Long getLong(String valueToConvert) {
 		Long longValue = null;
 		try {

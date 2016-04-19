@@ -82,7 +82,7 @@
 				AND is_deleted = 0; 		 
 	</select>
 	
-	<select id="getReportGroupByProjectId" parameterType="java.lang.Long" resultType="java.lang.Long">
+	<select id="getReportGroupByProjectId" parameterType="java.lang.Integer" resultType="java.lang.Long">
 		SELECT TOP 1
         		project.report_group_id
 		FROM    CapsPay.cl_project project

@@ -26,7 +26,6 @@ public class InvoiceMessage implements Serializable {
 	
 	@Column(name = "Invoice_Sheet_Id")
 	private Integer invoiceSheetId;
-	
 	@Column(name = "Message_Type")
 	private String messageType;
 	
