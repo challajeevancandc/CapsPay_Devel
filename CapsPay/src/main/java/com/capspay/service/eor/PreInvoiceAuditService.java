@@ -8,15 +8,17 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 
 public interface PreInvoiceAuditService {
 	
-	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception;
+	List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception;
 	
-	public Integer updateDueDateOfInvoiceGroup(String payDate, Integer updateUser, Long invoiceGroupId) throws Exception;
+	Integer updateDueDateOfInvoiceGroup(String payDate, Integer updateUser, Long invoiceGroupId) throws Exception;
 	
-	public PreInvoiceAuditDto updateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode, String process) throws Exception;
+	PreInvoiceAuditDto updateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode, String process) throws Exception;
 	
-	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception;
+	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception;
 	
-	public List<NoteDto> getInvoiceNotes(Long invoiceGroupId) throws Exception;
+	List<NoteDto> getInvoiceNotes(Long invoiceGroupId) throws Exception;
 	
-	public Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status);
+	Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status);
+
+	void createInvoiceGroup(Long batchId, Integer updatedUser) throws Exception;
 }

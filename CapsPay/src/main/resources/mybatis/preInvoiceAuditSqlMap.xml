@@ -77,4 +77,12 @@
 		WHERE   Invoice_Group_Id = #{invoiceGroupId};
 		 
 	</select>
+	
+	<select id="getCapsInvoiceSequenceNumber" resultType="java.lang.String">
+		SELECT NEXT VALUE FOR capspay.seq_caps_Invoice_number AS sequenceNumber
+	</select>
+	
+	<select id="getPaiInvoiceSequenceNumber" resultType="java.lang.String">
+		SELECT NEXT VALUE FOR capspay.seq_pai_Invoice_number AS sequenceNumber
+	</select>
 </mapper>

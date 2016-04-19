@@ -162,6 +162,7 @@
 		<mapper resource="mybatis/gtnBillingSqlMap.xml"/>
 		<mapper resource="mybatis/checkPrintSqlMap.xml"/>
 		<mapper resource="mybatis/gtnBillingSqlMap.xml"/>
+		<mapper resource="mybatis/gtnCalculationSqlMap.xml"/>
 		
 	</mappers>
 	
