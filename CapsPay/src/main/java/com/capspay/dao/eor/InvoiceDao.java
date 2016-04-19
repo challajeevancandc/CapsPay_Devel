@@ -10,11 +10,11 @@ import com.capspay.model.gtn.InvoiceGroup;
 public interface InvoiceDao {
 
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit);
-	
-	public Integer unFinalizeInvoice(Integer invoiceGroupId , Integer userId, Integer procedureReturnCode, Integer isExecutivePay);
-	
+
+	public Integer unFinalizeInvoice(Integer invoiceGroupId, Integer userId, Integer procedureReturnCode, Integer isExecutivePay);
+
 	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold);
-	
+
 	public Integer getInvoiceListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit);
 
 	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId);

@@ -17,7 +17,7 @@ public class GtnBatchInfoDto implements Serializable {
 
 	private String batchStatus;
 
-	private String dueDate;
+	private Date dueDate;
 	
 	// Office Info
 	
@@ -75,11 +75,11 @@ public class GtnBatchInfoDto implements Serializable {
 		this.batchStatus = batchStatus;
 	}
 
-	public String getDueDate() {
+	public Date getDueDate() {
 		return dueDate;
 	}
 
-	public void setDueDate(String dueDate) {
+	public void setDueDate(Date dueDate) {
 		this.dueDate = dueDate;
 	}
 

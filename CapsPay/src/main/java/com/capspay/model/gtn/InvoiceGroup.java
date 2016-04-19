@@ -40,10 +40,10 @@ public class InvoiceGroup implements Serializable {
 	private Integer wcGroupId;
 
 	@Column(name = "Due_Date")
-	private String dueDate;
+	private Date dueDate;
 
 	@Column(name = "Pay_Date")
-	private String payDate;
+	private Date payDate;
 
 	@Column(name = "Status")
 	private String status;
@@ -164,19 +164,19 @@ public class InvoiceGroup implements Serializable {
 		this.wcGroupId = wcGroupId;
 	}
 
-	public String getDueDate() {
+	public Date getDueDate() {
 		return dueDate;
 	}
 
-	public void setDueDate(String dueDate) {
+	public void setDueDate(Date dueDate) {
 		this.dueDate = dueDate;
 	}
 
-	public String getPayDate() {
+	public Date getPayDate() {
 		return payDate;
 	}
 
-	public void setPayDate(String payDate) {
+	public void setPayDate(Date payDate) {
 		this.payDate = payDate;
 	}
 

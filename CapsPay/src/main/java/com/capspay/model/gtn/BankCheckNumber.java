@@ -9,10 +9,11 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+
 @Entity
 @Table(name = "Aa_Bank_Check_Num")
 public class BankCheckNumber implements Serializable {
-	
+
 	/**
 	 * 
 	 */
@@ -22,19 +23,19 @@ public class BankCheckNumber implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Bank_Check_Num_Id")
 	private Integer bankCheckNumberId;
-	
+
 	@Column(name = "Bank_Id")
 	private Integer bankId;
-	
+
 	@Column(name = "Next_Check_Num")
 	private Long nextCheckNumber;
-	
+
 	@Column(name = "Lock_Number")
 	private Long lockNumber;
-	
+
 	@Column(name = "Lock_Datetime")
 	private Date lockDatetime;
-	
+
 	@Column(name = "Lock_User")
 	private Integer lockUser;
 
@@ -85,5 +86,5 @@ public class BankCheckNumber implements Serializable {
 	public void setLockUser(Integer lockUser) {
 		this.lockUser = lockUser;
 	}
-	
+
 }

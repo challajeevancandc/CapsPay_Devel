@@ -1,32 +1,35 @@
 package com.capspay.dao.gtn;
 
 import com.capspay.dto.gtn.BankCheckNumberDto;
+import com.capspay.model.gtn.PrinterAudit;
 
 public interface CheckPrintDao {
-	public int lockCheckNumberForBank(BankCheckNumberDto bankCheckNumber);
+	public int lockCheckNumberForBank(BankCheckNumberDto bankCheckNumberDto);
 
-	public BankCheckNumberDto getNextBankCheckNumber(BankCheckNumberDto checkNumber);
+	public BankCheckNumberDto getNextBankCheckNumber(BankCheckNumberDto checkNumberDto);
 
-	public int unLockBankCheckNumber(BankCheckNumberDto checkNumber);
+	public int unLockBankCheckNumber(BankCheckNumberDto checkNumberDto);
 
-	public BankCheckNumberDto countChecks(BankCheckNumberDto checkNumber);
+	public BankCheckNumberDto countChecks(BankCheckNumberDto checkNumberDto);
 
-	public int updateBankNextCheckNumber(BankCheckNumberDto checkNumber);
+	public int updateBankNextCheckNumber(BankCheckNumberDto checkNumberDto);
 
-	public int testCheckNumbersAssigned(BankCheckNumberDto checkNumber);
+	public int testCheckNumbersAssigned(BankCheckNumberDto checkNumberDto);
 
-	public int applyCheckNumbersToPaySheet(BankCheckNumberDto checkNumber);
+	public int applyCheckNumbersToPaySheet(BankCheckNumberDto checkNumberDto);
 
-	public String checkMissingPaySheetCheckNumbers(BankCheckNumberDto checkNumber);
+	public String checkMissingPaySheetCheckNumbers(BankCheckNumberDto checkNumberDto);
 
-	public String checkMissingPayments(BankCheckNumberDto checkNumber);
+	public String checkMissingPayments(BankCheckNumberDto checkNumberDto);
 
-	public int applyCheckNumbersToPayments(BankCheckNumberDto checkNumber);
+	public int applyCheckNumbersToPayments(BankCheckNumberDto checkNumberDto);
 
-	public void applyMemoLinesToChecks(BankCheckNumberDto checkNumber);
+	public void applyMemoLinesToChecks(BankCheckNumberDto checkNumberDto);
 
-	public int updateInvoiceGroupBank(BankCheckNumberDto checkNumber);
+	public int updateInvoiceGroupBank(BankCheckNumberDto checkNumberDto);
 
-	public void createCheckNumberAudit(BankCheckNumberDto checkNumber);
+	public void createCheckNumberAudit(BankCheckNumberDto checkNumberDto);
+
+	public PrinterAudit insertPrinterAudit(PrinterAudit printerAudit);
 
 }

@@ -11,33 +11,33 @@ public class BankCheckNumberDto implements Serializable {
 	private static final long serialVersionUID = -1169441328544832966L;
 
 	private Integer bankCheckNumberId;
-	
+
 	private Integer bankId;
-	
+
 	private Long nextCheckNumber;
-	
+
 	private Long lockNumber;
-	
+
 	private Date lockDatetime;
-	
+
 	private Integer lockUser;
-	
-	private long  invoiceGroupId;
-	
+
+	private long invoiceGroupId;
+
 	private int checksCount;
-	
+
 	private String errorMessage;
-	
+
 	private boolean ok = true;
-	
+
 	private boolean noNewChecksInBatch;
-	
-	private long  firstCheckNumber;
-	
-	private long  lastCheckNumber;
-	
+
+	private long firstCheckNumber;
+
+	private long lastCheckNumber;
+
 	private String sumNetAmount;
-	
+
 	private String checkSortOrder;
 
 	public Integer getBankCheckNumberId() {
@@ -158,5 +158,5 @@ public class BankCheckNumberDto implements Serializable {
 
 	public void setCheckSortOrder(String checkSortOrder) {
 		this.checkSortOrder = checkSortOrder;
-	} 
+	}
 }
