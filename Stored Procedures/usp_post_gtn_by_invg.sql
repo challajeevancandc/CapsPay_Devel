@@ -8,7 +8,7 @@ CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                   @P_Return_Code      INT Output,
                                                   @P_Error_Message    VARCHAR(255) Output
 AS
-
+SET NOCOUNT ON;
   BEGIN
       DECLARE @V_Missing_Workers_Comp_Tc_Count INT
       DECLARE @V_Missing_Handling_Fee_Tc_Count INT
