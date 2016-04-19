@@ -393,18 +393,6 @@ AS
                                      AND inv.is_deleted = 0
                               FOR XML PATH('')), 1, 1, '') AS invoiceList,
                        STUFF((SELECT     DISTINCT
-                                         concat(',', cl.client_id)
-                              FROM       CapsPay.cl_client cl
-                              INNER JOIN CapsPay.cl_project proj ON proj.client_id = cl.client_id
-                                                                    AND proj.is_deleted = 0
-                              INNER JOIN CapsPay.pa_batch pb ON pb.project_id = proj.project_id
-                                                                AND pb.is_deleted = 0
-                              INNER JOIN CapsPay.pr_invoice inv ON inv.invoice_id = pb.invoice_id
-                                                                   AND inv.is_deleted = 0
-                              WHERE      inv.invoice_group_id = tig.invoice_group_id
-                                         AND inv.is_deleted = 0
-                              FOR XML PATH('')), 1, 1, '') AS clientId,
-                       STUFF((SELECT     DISTINCT
                                          concat(cl.client_name, ',')
                               FROM       CapsPay.cl_client cl
                               INNER JOIN CapsPay.cl_project proj ON proj.client_id = cl.client_id
@@ -416,16 +404,6 @@ AS
                               WHERE      inv.invoice_group_id = tig.invoice_group_id
                                          AND inv.is_deleted = 0
                               FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS clientName,
-                       STUFF((SELECT     DISTINCT
-                                         concat(',', proj.project_id)
-                              FROM       CapsPay.cl_project proj
-                              INNER JOIN CapsPay.pa_batch pb ON pb.project_id = proj.project_id
-                                                                AND pb.is_deleted = 0
-                              INNER JOIN CapsPay.pr_invoice inv ON inv.invoice_id = pb.invoice_id
-                                                                   AND inv.is_deleted = 0
-                              WHERE      inv.invoice_group_id = tig.invoice_group_id
-                                         AND inv.is_deleted = 0
-                              FOR XML PATH('')), 1, 1, '') AS project_id,
                        STUFF((SELECT     DISTINCT
                                          concat(proj.proj_name, ',')
                               FROM       CapsPay.cl_project proj
@@ -443,14 +421,14 @@ AS
 
                 CREATE INDEX ix_tmp_ig_batch_invoice
                   ON #tmp_ig_batch_invoice(invoice_group_id)
-                  INCLUDE(batchList, invoiceList, clientId, clientName, project_id, projectName)
+                  INCLUDE(batchList, invoiceList, clientName, projectName)
 
                 --Result
                 SELECT          DISTINCT
                                 ofc.office_id AS officeId,
                                 ofc.office_abrev AS officeName,
                                 LEFT(igbi.clientname,LEN(igbi.clientName)-1) AS clientName,
-                                igbi.clientid AS clientId,
+                                ig.client_id AS clientId,
                                 LEFT(igbi.projectname,LEN(igbi.projectName)-1) AS projectName,
                                 ig.invoice_group_id AS invoiceGroupId,
                                 igbi.invoicelist AS invoiceList,
@@ -475,7 +453,7 @@ AS
                                 tiw.num_of_warnings AS warnings,
                                 ig.is_check_reissue AS isCheckReIssue,
                                 CL.has_outstanding_balance AS hasOutstandingBalance,
-                                igbi.project_id AS projectId,
+                                ig.project_id AS projectId,
                                 ig.is_check_numbers_assigned AS isCheckNumbersAssigned,
                                 ig.is_checks_printed AS isChecksPrinted,
                                 ig.is_sent_to_accounting AS isSentToAccounting,
