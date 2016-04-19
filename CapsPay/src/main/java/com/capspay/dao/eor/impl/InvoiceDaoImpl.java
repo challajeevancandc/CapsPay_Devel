@@ -25,17 +25,16 @@ import com.capspay.utils.ApplicationConstants;
 public class InvoiceDaoImpl implements InvoiceDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(InvoiceDaoImpl.class);
 
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) {
 		logger.info("InvoiceDaoImpl -> getInvoiceList");
 
-		
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("eorId", eorId);
 		parameters.put("invoiceGroupId", invoiceGroupId);
@@ -73,13 +72,15 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		List<PreInvoiceAuditDto> invoiceList = sessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
 		return invoiceList;
 	}
-	
+
 	public Integer unFinalizeInvoice(Integer invoiceGroupId, Integer userId, Integer procedureReturnCode, Integer isExecutivePay) {
-/*		Map<String, Object> parameters = new HashMap<String, Object>();
-		parameters.put("invoiceGroupId", invoiceGroupId);
-		parameters.put("userId", userId);
-		parameters.put("procedureReturnCode", procedureReturnCode);*/
-		
+		/*
+		 * Map<String, Object> parameters = new HashMap<String, Object>();
+		 * parameters.put("invoiceGroupId", invoiceGroupId);
+		 * parameters.put("userId", userId);
+		 * parameters.put("procedureReturnCode", procedureReturnCode);
+		 */
+
 		if ("1".equals(isExecutivePay)) {
 			Query query = entityManager.createNativeQuery("EXEC capspay.usp_unfinalize_executive_invoice_group :invoiceGroupId, :userId, :procedureReturnCode");
 			query.setParameter("invoiceGroupId", invoiceGroupId);
@@ -87,7 +88,9 @@ public class InvoiceDaoImpl implements InvoiceDao {
 			query.setParameter("procedureReturnCode", procedureReturnCode);
 			query.executeUpdate();
 			return query.getFirstResult();
-			//result = sessionTemplate.selectOne("invoiceSqlMap.unfinalizeInvoiceGroup", parameters);
+			// result =
+			// sessionTemplate.selectOne("invoiceSqlMap.unfinalizeInvoiceGroup",
+			// parameters);
 		} else {
 			Query query = entityManager.createNativeQuery("EXEC capspay.usp_unfinalize_invoice_group :invoiceGroupId, :userId, :procedureReturnCode");
 			query.setParameter("invoiceGroupId", invoiceGroupId);
@@ -95,10 +98,12 @@ public class InvoiceDaoImpl implements InvoiceDao {
 			query.setParameter("procedureReturnCode", procedureReturnCode);
 			query.executeUpdate();
 			return query.getFirstResult();
-			//result = sessionTemplate.selectOne("invoiceSqlMap.unfinalizeExecutiveInvoiceGroup", parameters);
+			// result =
+			// sessionTemplate.selectOne("invoiceSqlMap.unfinalizeExecutiveInvoiceGroup",
+			// parameters);
 		}
 	}
-	
+
 	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold) {
 		Integer result;
 		Map<String, Object> parameters = new HashMap<String, Object>();
@@ -107,11 +112,11 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		result = sessionTemplate.selectOne("invoiceSqlMap.updateInvoiceGroupOnHold", parameters);
 		return result;
 	}
-	
+
 	@Override
 	public Integer getInvoiceListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) {
 		logger.info("InvoiceDaoImpl -> getInvoiceList");
-       
+
 		Integer invoiceListCount = 0;
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("eorId", eorId);
@@ -138,10 +143,11 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		} else {
 			parameters.put("searchEndDate", searchEndDate);
 		}
-		
-		invoiceListCount =  sessionTemplate.selectOne("invoiceSqlMap.getInvoiceListCount", parameters);
+
+		invoiceListCount = sessionTemplate.selectOne("invoiceSqlMap.getInvoiceListCount", parameters);
 		return invoiceListCount;
 	}
+
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
@@ -179,9 +185,9 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	@Override
 	public InvoiceGroup updateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception {
 		logger.info("InvoiceDaoImpl -> updateInvoiceGroup");
-		try{
+		try {
 			invoiceGroup = entityManager.merge(invoiceGroup);
-		}catch(Exception e){
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 			throw e;
@@ -193,11 +199,11 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	public int updateInvoiceGroupPayDate(long invoiceGroupId, String payDate, long userId) {
 		logger.info("InvoiceDaoImpl -> updateInvoiceGroupPayDate");
 		int updated = 0;
-		Map<String,Object> params = new HashMap<String,Object>();
+		Map<String, Object> params = new HashMap<String, Object>();
 		try {
-			params.put("invoiceGroupId",invoiceGroupId);
-			params.put("updateUser",userId);
-			params.put("payDate",payDate);
+			params.put("invoiceGroupId", invoiceGroupId);
+			params.put("updateUser", userId);
+			params.put("payDate", payDate);
 			updated = sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupPayDateForCheckPrint", params);
 		} catch (Exception e) {
 			e.printStackTrace();

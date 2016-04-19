@@ -8,7 +8,7 @@ import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
 
 public class PrintJobDto implements Serializable {
-	
+
 	/**
 	 * 
 	 */
@@ -31,9 +31,9 @@ public class PrintJobDto implements Serializable {
 	private long userId;
 	private int bankId = 0;
 	private long eorId;
-	private long  firstCheckNumber = 0;
-	private long  lastCheckNumber = 0;
-	private int  countOfChecks = 0;
+	private long firstCheckNumber = 0;
+	private long lastCheckNumber = 0;
+	private int countOfChecks = 0;
 	private int copies = 1;
 	private String sumNetAmount = null;
 	private String totalNetAmount = null;

@@ -48,14 +48,6 @@
 		        wc_group_id AS wcGroupId,
 		        due_date AS dueDate,
 		        pay_date AS payDate,
-		        pay_period_d AS payPeriodDaily,
-		        pay_period_w AS payPeriodWeekly,
-		        pay_period_bw AS payPeriodBiWeekly,
-		        pay_period_sm AS payPeriodSemiMonthly,
-		        pay_period_m AS payPeriodMonthly,
-		        pay_period_q AS payPeriodQuarterly,
-		        pay_period_sa AS payPeriodSemiAnnually,
-		        pay_period_a AS payPeriodAnnually,
 		        status AS status,
 		        is_gtn_ran AS isGtnRan,
 		        is_error AS isError,
@@ -95,7 +87,7 @@
 	</update>
 	
 	<select id="runPostGtnByInvoiceGroupId" parameterType="com.capspay.dto.gtn.PostGtnDto" resultType="com.capspay.dto.gtn.PostGtnDto">
-		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId, mode=IN}, #{isFinalyzed, mode=IN}, #{updateUser, mode=IN}, #{procedureReturnCode, mode=OUT}, #{errorMessage, mode=OUT};
+		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId, mode=INOUT}, #{isFinalyzed, mode=INOUT}, #{updateUser, mode=INOUT}, #{procedureReturnCode, mode=INOUT}, #{errorMessage, mode=INOUT};
 	</select>
 	
 	

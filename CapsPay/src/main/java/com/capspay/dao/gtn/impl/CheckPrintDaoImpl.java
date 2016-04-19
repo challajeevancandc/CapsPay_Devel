@@ -11,25 +11,26 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dto.gtn.BankCheckNumberDto;
+import com.capspay.model.gtn.PrinterAudit;
 
 @Repository
 public class CheckPrintDaoImpl implements CheckPrintDao {
 
-private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.class);
-	
+	private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.class);
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-	
+
 	@Override
-	public int lockCheckNumberForBank(BankCheckNumberDto bankCheckNumber) {
+	public int lockCheckNumberForBank(BankCheckNumberDto bankCheckNumberDto) {
 		logger.info("CheckPrintDaoImpl -> lockCheckNumberForBank");
 		int updated = 0;
-		try{
-			updated = sessionTemplate.update("checkPrintSqlMap.lockCheckNumberForBank", bankCheckNumber);
-		}catch(Exception e){
+		try {
+			updated = sessionTemplate.update("checkPrintSqlMap.lockCheckNumberForBank", bankCheckNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
@@ -37,24 +38,24 @@ private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.c
 	}
 
 	@Override
-	public BankCheckNumberDto getNextBankCheckNumber(BankCheckNumberDto checkNumber) {
+	public BankCheckNumberDto getNextBankCheckNumber(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> getNextBankCheckNumber");
-		try{
-			checkNumber = sessionTemplate.selectOne("checkPrintSqlMap.getNextBankCheckNumber", checkNumber);
-		}catch(Exception e){
+		try {
+			checkNumberDto = sessionTemplate.selectOne("checkPrintSqlMap.getNextBankCheckNumber", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
-		return checkNumber;
+		return checkNumberDto;
 	}
 
 	@Override
-	public int unLockBankCheckNumber(BankCheckNumberDto checkNumber) {
+	public int unLockBankCheckNumber(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> unLockBankCheckNumber");
 		int updated = 0;
-		try{
-			updated = sessionTemplate.update("checkPrintSqlMap.unLockBankCheckNumber", checkNumber);
-		}catch(Exception e){
+		try {
+			updated = sessionTemplate.update("checkPrintSqlMap.unLockBankCheckNumber", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
@@ -62,24 +63,24 @@ private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.c
 	}
 
 	@Override
-	public BankCheckNumberDto countChecks(BankCheckNumberDto checkNumber) {
+	public BankCheckNumberDto countChecks(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> countChecks");
-		try{
-			checkNumber = sessionTemplate.selectOne("checkPrintSqlMap.countChecks", checkNumber);
-		}catch(Exception e){
+		try {
+			checkNumberDto = sessionTemplate.selectOne("checkPrintSqlMap.countChecks", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
-		return checkNumber;
+		return checkNumberDto;
 	}
 
 	@Override
-	public int updateBankNextCheckNumber(BankCheckNumberDto checkNumber) {
+	public int updateBankNextCheckNumber(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> updateBankNextCheckNumber");
 		int updated = 0;
-		try{
-			updated = sessionTemplate.update("checkPrintSqlMap.updateBankNextCheckNumber", checkNumber);
-		}catch(Exception e){
+		try {
+			updated = sessionTemplate.update("checkPrintSqlMap.updateBankNextCheckNumber", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
@@ -87,12 +88,12 @@ private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.c
 	}
 
 	@Override
-	public int testCheckNumbersAssigned(BankCheckNumberDto checkNumber) {
+	public int testCheckNumbersAssigned(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> testCheckNumbersAssigned");
 		int result = 0;
-		try{
-			result = sessionTemplate.selectOne("checkPrintSqlMap.testCheckNumbersAssigned", checkNumber);
-		}catch(Exception e){
+		try {
+			result = sessionTemplate.selectOne("checkPrintSqlMap.testCheckNumbersAssigned", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
@@ -100,12 +101,12 @@ private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.c
 	}
 
 	@Override
-	public int applyCheckNumbersToPaySheet(BankCheckNumberDto checkNumber) {
+	public int applyCheckNumbersToPaySheet(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> applyCheckNumbersToPaySheet");
 		int result = 0;
-		try{
-			result = sessionTemplate.update("checkPrintSqlMap.applyCheckNumbersToPaySheet", checkNumber);
-		}catch(Exception e){
+		try {
+			result = sessionTemplate.update("checkPrintSqlMap.applyCheckNumbersToPaySheet", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
@@ -113,12 +114,12 @@ private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.c
 	}
 
 	@Override
-	public String checkMissingPaySheetCheckNumbers(BankCheckNumberDto checkNumber) {
+	public String checkMissingPaySheetCheckNumbers(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> checkMissingPaySheetCheckNumbers");
 		String result = null;
-		try{
-			result = sessionTemplate.selectOne("checkPrintSqlMap.checkMissingPaySheetCheckNumbers", checkNumber);
-		}catch(Exception e){
+		try {
+			result = sessionTemplate.selectOne("checkPrintSqlMap.checkMissingPaySheetCheckNumbers", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
@@ -126,12 +127,12 @@ private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.c
 	}
 
 	@Override
-	public String checkMissingPayments(BankCheckNumberDto checkNumber) {
+	public String checkMissingPayments(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> checkMissingPayments");
 		String result = null;
-		try{
-			result = sessionTemplate.selectOne("checkPrintSqlMap.checkMissingPayments", checkNumber);
-		}catch(Exception e){
+		try {
+			result = sessionTemplate.selectOne("checkPrintSqlMap.checkMissingPayments", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
@@ -139,12 +140,12 @@ private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.c
 	}
 
 	@Override
-	public int applyCheckNumbersToPayments(BankCheckNumberDto checkNumber) {
+	public int applyCheckNumbersToPayments(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> applyCheckNumbersToPayments");
 		int result = 0;
-		try{
-			result = sessionTemplate.update("checkPrintSqlMap.applyCheckNumbersToPayments", checkNumber);
-		}catch(Exception e){
+		try {
+			result = sessionTemplate.update("checkPrintSqlMap.applyCheckNumbersToPayments", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
@@ -152,11 +153,11 @@ private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.c
 	}
 
 	@Override
-	public void applyMemoLinesToChecks(BankCheckNumberDto checkNumber) {
+	public void applyMemoLinesToChecks(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> applyMemoLinesToChecks");
-		try{
-			sessionTemplate.update("checkPrintSqlMap.applyMemoLinesToChecks", checkNumber);
-		}catch(Exception e){
+		try {
+			sessionTemplate.update("checkPrintSqlMap.applyMemoLinesToChecks", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
@@ -164,12 +165,12 @@ private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.c
 	}
 
 	@Override
-	public int updateInvoiceGroupBank(BankCheckNumberDto checkNumber) {
+	public int updateInvoiceGroupBank(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> updateInvoiceGroupBank");
 		int result = 0;
-		try{
-			result = sessionTemplate.update("checkPrintSqlMap.updateInvoiceGroupBank", checkNumber);
-		}catch(Exception e){
+		try {
+			result = sessionTemplate.update("checkPrintSqlMap.updateInvoiceGroupBank", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
@@ -177,14 +178,25 @@ private static final Logger logger = LoggerFactory.getLogger(CheckPrintDaoImpl.c
 	}
 
 	@Override
-	public void createCheckNumberAudit(BankCheckNumberDto checkNumber) {
+	public void createCheckNumberAudit(BankCheckNumberDto checkNumberDto) {
 		logger.info("CheckPrintDaoImpl -> createCheckNumberAudit");
-		try{
-			sessionTemplate.insert("checkPrintSqlMap.createCheckNumberAudit", checkNumber);
-		}catch(Exception e){
+		try {
+			sessionTemplate.insert("checkPrintSqlMap.createCheckNumberAudit", checkNumberDto);
+		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 		}
+	}
+
+	@Override
+	public PrinterAudit insertPrinterAudit(PrinterAudit printerAudit) {
+		logger.info("CheckPrintDaoImpl -> insertPrinterAudit");
+		try {
+			printerAudit = entityManager.merge(printerAudit);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return printerAudit;
 	}
 
 }

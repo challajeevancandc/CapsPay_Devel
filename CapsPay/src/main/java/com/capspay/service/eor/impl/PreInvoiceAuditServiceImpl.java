@@ -1,5 +1,6 @@
 package com.capspay.service.eor.impl;
 
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -130,7 +131,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			invoiceGroup.setInvoiceOfficeId(batchInfo.getInvoiceOfficeId());
 			invoiceGroup.setWcGroupId(batchInfo.getWcGroupId());
 			invoiceGroup.setDueDate(batchInfo.getDueDate());
-			invoiceGroup.setPayDate(DateUtil.getCurrentDate());
+			invoiceGroup.setPayDate(new Date());
 			invoiceGroup.setStatus("Running");
 			invoiceGroup.setFinalizedDate(null);
 			invoiceGroup.setBankId(null);

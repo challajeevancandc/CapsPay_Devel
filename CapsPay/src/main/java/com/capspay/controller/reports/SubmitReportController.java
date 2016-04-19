@@ -1,6 +1,7 @@
 package com.capspay.controller.reports;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -19,9 +20,14 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.dto.gtn.PrinterDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
+import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.PrintType;
+import com.capspay.utils.PrinterType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -39,6 +45,9 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@Autowired
 	private SubmitReportService submitReportService;
+	
+	@Autowired
+	private GtnCheckPrintService checkPrintService;
 
 	/**
 	 * Get report list for submit report combo in submit reports page of
@@ -166,8 +175,36 @@ public class SubmitReportController extends ErrorHandlingController {
 	}
 	
 
+	@RequestMapping(value = "/submitReportController/printChecks", method = RequestMethod.GET)
+	public List<PrintJobDto> printChecks(){
+		logger.info("SubmitReportController -> printChecks");
+		List<PrintJobDto> printJobs = new ArrayList<PrintJobDto>();
+		PrintJobDto printJob = new PrintJobDto();
+		printJob.setPrintType(PrintType.CHECK);
+		printJob.setInvoiceGroupId(218554);
+		printJob.setProjectId(44353);
+		printJob.setUserId(7003);
+		printJob.setEorId(1);
+		printJob.setCheckSortOrder("Last, First");
+		PrinterDto printer = new PrinterDto();
+		printer.setName("CHECKPRINTER1");
+		printer.setType(PrinterType.CHECK);
+		printJob.setPrinter(printer);
+		printJob.setOfficeId(1);
+		printJob.setBankId(2);
+		printJob.setCheckReissue(false);
+		printJob.setCopies(1);
+		printJob.setReprintChecks(false);
+		printJobs.add(printJob);
+		return checkPrintService.printChecks(printJobs);
+	}
+	
 	public void setSubmitReportService(SubmitReportService submitReportService) {
 		this.submitReportService = submitReportService;
+	}
+	
+	public void setCheckPrintService(GtnCheckPrintService checkPrintService){
+		this.checkPrintService = checkPrintService;
 	}
 
 }

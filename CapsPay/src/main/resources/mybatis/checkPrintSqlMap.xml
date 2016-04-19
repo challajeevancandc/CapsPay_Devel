@@ -64,7 +64,7 @@
 	</select>
 	
 	<update id="applyCheckNumbersToPaySheet" parameterType="com.capspay.dto.gtn.BankCheckNumberDto">
-	  EXEC capspay.usp_gtn_apply_check_numbers_to_ps #{invoiceGroupId}, #{lastCheckNumber}, #{nextCheckNumber}, #{checkSortOrder}
+	  EXEC capspay.usp_gtn_apply_check_numbers_to_ps #{invoiceGroupId}, #{nextCheckNumber}, #{checkSortOrder}
 	</update>
 	
 	<select id="checkMissingPaySheetCheckNumbers" parameterType="com.capspay.dto.gtn.BankCheckNumberDto" resultType="java.lang.String">

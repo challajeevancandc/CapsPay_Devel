@@ -3,21 +3,20 @@ package com.capspay.dto.gtn;
 import java.io.Serializable;
 
 public class PostGtnDto implements Serializable {
-	
-	
+
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = -6531051887306913648L;
 
 	private long invoiceGroupId;
-	
+
 	private boolean isFinalyzed;
-	
+
 	private long updateUser;
-	
+
 	private int procedureReturnCode;
-	
+
 	private String errorMessage;
 
 	public long getInvoiceGroupId() {
@@ -59,6 +58,5 @@ public class PostGtnDto implements Serializable {
 	public void setErrorMessage(String errorMessage) {
 		this.errorMessage = errorMessage;
 	}
-	
-	
+
 }
