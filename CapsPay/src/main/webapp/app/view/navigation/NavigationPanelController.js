@@ -193,5 +193,11 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 		treeNavStore.load();
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 		tabPanel.removeAll();
+		
+		if (isAdminApp === 0) {
+			if (Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue()) {
+				this.openScreenAsTabItem("Timecards", "Timecards","timecards-icon", "batch-timecard", tabPanel);
+			}
+		}
 	}
 });
