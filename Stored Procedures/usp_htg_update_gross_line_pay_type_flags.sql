@@ -2,7 +2,7 @@ DROP PROCEDURE Capspay.[usp_htg_update_gross_line_pay_type_flags]
 
 Go
 
-CREATE PROCEDURE Capspay.[usp_htg_update_gross_line_pay_type_flags] @P_Batch_Id BIGINT,@P_Timecard_Header_Id BIGINT
+CREATE PROCEDURE Capspay.[usp_htg_update_gross_line_pay_type_flags] @P_Timecard_Header_Id BIGINT,@P_Batch_Id BIGINT=NULL
 AS
   BEGIN
       BEGIN TRY
