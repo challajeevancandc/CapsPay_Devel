@@ -609,6 +609,8 @@ SET NOCOUNT ON;
                 RETURN
             END
 
+		  /* --Year End Process for W2 Adjustments
+
           -- Check for w2 adjustments
           -- check for eor taxes 
           SET @V_Previous_Year = 0;
@@ -688,7 +690,11 @@ SET NOCOUNT ON;
                 WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
                        AND ps.is_deleted = 0
                        AND Tax.is_deleted = 0
+
+				   
             END
+		  */
+
       END Try
 
       BEGIN Catch
