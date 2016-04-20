@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 
@@ -36,5 +37,10 @@ public interface PreInvoiceAuditDao {
 	String getCapsInvoiceSequenceNumber();
 	
 	String getPaiInvoiceSequenceNumber();
+	
+	void updateTimecardGrossDefaults(Long batchId);
+	
+	PostGtnDto runPreGtnByInvoiceGroupId(PostGtnDto postGtnDto);
+	
 
 }

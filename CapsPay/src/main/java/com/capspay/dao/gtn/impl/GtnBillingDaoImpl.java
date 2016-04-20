@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.gtn.GtnBillingDao;
 import com.capspay.dto.gtn.GtnBillingFeeDto;
 import com.capspay.dto.gtn.GtnTimecardBillingDto;
+import com.capspay.model.gtn.BatchBillingFee;
 
 @Repository
 public class GtnBillingDaoImpl implements GtnBillingDao {
@@ -32,14 +33,12 @@ public class GtnBillingDaoImpl implements GtnBillingDao {
 	@Override
 	public List<GtnTimecardBillingDto> getFeesableGrossNonFlatList(Long invoiceGroupId) {
 		logger.info("GtnBillingDaoImpl -> getFeesableGrossNonFlatList");
-		
 		return sessionTemplate.selectList("gtnBillingSqlMap.getFeesableGrossNonFlatList", invoiceGroupId);
 	}
 
 	@Override
 	public Integer getClientPayrollWeeks(Integer clientId) {
 		logger.info("GtnBillingDaoImpl -> getClientPayrollWeeks");
-	
 		return sessionTemplate.selectOne("gtnBillingSqlMap.getClientPayrollWeeks", clientId);
 	}
 
@@ -52,22 +51,80 @@ public class GtnBillingDaoImpl implements GtnBillingDao {
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("payDate", payDate);
-		
 		return sessionTemplate.selectList("gtnBillingSqlMap.getBillingFeesYTDList", params);
 	}
 
 	@Override
 	public BigDecimal getClientTotalGross(Integer clientId) {
 		logger.info("GtnBillingDaoImpl -> getClientTotalGross");
-		
 		return sessionTemplate.selectOne("gtnBillingSqlMap.getClientTotalGross", clientId);
 	}
 
 	@Override
 	public List<GtnTimecardBillingDto> getFeesableFringeList(Long invoiceGroupId) {
 		logger.info("GtnBillingDaoImpl -> getFeesableFringeList");
-		
 		return sessionTemplate.selectList("gtnBillingSqlMap.getFeesableFringeList", invoiceGroupId);
+	}
+
+	@Override
+	public List<GtnTimecardBillingDto> getFeesableTaxList(Long invoiceGroupId) {
+		logger.info("GtnBillingDaoImpl -> getFeesableTaxList");
+		return sessionTemplate.selectList("gtnBillingSqlMap.getFeesableTaxList", invoiceGroupId);
+	}
+
+	@Override
+	public List<GtnTimecardBillingDto> getBatchLevelFeeList(Long invoiceGroupId) {
+		logger.info("GtnBillingDaoImpl -> getBatchLevelFeeList");
+		return sessionTemplate.selectList("gtnBillingSqlMap.getBatchLevelFeeList", invoiceGroupId);
+	}
+
+	@Override
+	public List<GtnTimecardBillingDto> getFeesableWCompList(Long invoiceGroupId) {
+		logger.info("GtnBillingDaoImpl -> getFeesableWCompList");
+		return sessionTemplate.selectList("gtnBillingSqlMap.getFeesableWCompList", invoiceGroupId);
+	}
+
+	@Override
+	public BatchBillingFee saveOrUpdateBatchLevelBillingFee(BatchBillingFee batchBilling) {
+		return entityManager.merge(batchBilling);
+	}
+
+	@Override
+	public Integer deleteBillingfee(Long invoiceGroupId) {
+		logger.info("GtnBillingDaoImpl -> deleteBillingfee");
+		return sessionTemplate.update("gtnBillingSqlMap.deleteBillingfee", invoiceGroupId);
+	}
+
+	/*@Override
+	public Integer deleteBatchLevelfee(Long invoiceGroupId) {
+		logger.info("GtnBillingDaoImpl -> deleteBatchLevelfee");
+		return sessionTemplate.update("gtnBillingSqlMap.deleteBatchLevelfee", invoiceGroupId);
+	}*/
+
+	@Override
+	public Integer deleteBillingFeesForFringes(Long invoiceGroupId) {
+		logger.info("GtnBillingDaoImpl -> deleteBillingFeesForFringes");
+		return sessionTemplate.update("gtnBillingSqlMap.deleteBillingFeesForFringes", invoiceGroupId);
+	}
+
+	@Override
+	public Integer deleteBillingFeesForTaxes(Long invoiceGroupId) {
+		logger.info("GtnBillingDaoImpl -> deleteBillingFeesForTaxes");
+		return sessionTemplate.update("gtnBillingSqlMap.deleteBillingFeesForTaxes", invoiceGroupId);
+	}
+
+	@Override
+	public Integer deleteBillingFeesForWcomp(Long invoiceGroupId) {
+		logger.info("GtnBillingDaoImpl -> deleteBillingFeesForWcomp");
+		return sessionTemplate.update("gtnBillingSqlMap.deleteBillingFeesForWcomp", invoiceGroupId);
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 	/*@Override

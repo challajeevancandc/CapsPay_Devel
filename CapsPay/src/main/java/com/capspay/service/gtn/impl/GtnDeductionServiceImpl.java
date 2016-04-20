@@ -81,25 +81,6 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 				previousUnionId = gtnDeductionDto.getUnionId();
 				previousWorkPeriod = gtnDeductionDto.getWorkPeriod();
 
-				/*
-				 * deductionDto.setEmployeeTypeId(gtnDeductionDto.getEmployeeTypeId
-				 * ());
-				 * deductionDto.setEorEmployeeId(gtnDeductionDto.getEorEmployeeId
-				 * ()); deductionDto.setTimecardHeaderId(gtnDeductionDto.
-				 * getTimecardHeaderId());
-				 * deductionDto.setStartOfWeek(gtnDeductionDto
-				 * .getStartOfWeek());
-				 * deductionDto.setWorkStartDate(gtnDeductionDto
-				 * .getWorkStartDate());
-				 * deductionDto.setWorkEndDate(gtnDeductionDto
-				 * .getWorkEndDate());
-				 * deductionDto.setWorkPeriod(gtnDeductionDto.getWorkPeriod());
-				 * deductionDto.setEmployeeNumber(gtnDeductionDto.getSsn());
-				 * deductionDto.setSsn(gtnDeductionDto.getSsn());
-				 * deductionDto.setLastName(gtnDeductionDto.getLastName());
-				 * deductionDto.setFirstName(gtnDeductionDto.getFirstName());
-				 */
-
 				if (gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId) && gtnDeductionDto.getTimecardHeaderId().equals(previousTimecardHeaderId) && gtnDeductionDto.getWorkPeriod().equals(previousWorkPeriod) && gtnDeductionDto.getUnionId().equalsIgnoreCase(previousUnionId)) {
 
 					if (gtnDeductionDto.getContractUnionId() != previousContractUnionId) {

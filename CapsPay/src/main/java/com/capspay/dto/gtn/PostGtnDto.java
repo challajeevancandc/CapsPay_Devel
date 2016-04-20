@@ -11,7 +11,7 @@ public class PostGtnDto implements Serializable {
 
 	private long invoiceGroupId;
 
-	private boolean isFinalyzed;
+	private boolean isFinalized;
 
 	private long updateUser;
 
@@ -27,12 +27,12 @@ public class PostGtnDto implements Serializable {
 		this.invoiceGroupId = invoiceGroupId;
 	}
 
-	public boolean isFinalyzed() {
-		return isFinalyzed;
+	public boolean isFinalized() {
+		return isFinalized;
 	}
 
-	public void setFinalyzed(boolean isFinalyzed) {
-		this.isFinalyzed = isFinalyzed;
+	public void setFinalized(boolean isFinalized) {
+		this.isFinalized = isFinalized;
 	}
 
 	public long getUpdateUser() {

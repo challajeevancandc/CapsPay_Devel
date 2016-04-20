@@ -15,12 +15,16 @@ import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.projects.Batch;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.gtn.GtnBillingService;
 import com.capspay.service.gtn.GtnCalculationService;
+import com.capspay.service.gtn.GtnDeductionService;
+import com.capspay.service.gtn.WorkersCompensationBillingService;
 import com.capspay.utils.DateUtil;
 
 @Transactional
@@ -37,6 +41,15 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
+	
+	@Autowired
+	GtnDeductionService gtnDeductionService;
+	
+	@Autowired
+	GtnBillingService gtnBillingService;
+	
+	@Autowired
+	WorkersCompensationBillingService workersCompensationBillingService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -115,11 +128,17 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	public void createInvoiceGroup(Long batchId, Integer updatedUser) throws Exception {
 		
 		GtnBatchInfoDto batchInfo = gtnCalculationService.getBatchInfo(batchId);
+		Long invoiceGroupId;
+		String payDate = null;
+		
+		
 		// Read batch information 
 		
 		if (batchInfo.getInvoiceGroupId() != null && batchInfo.getInvoiceGroupId() > 0) {
 			// Old batch has already invoice Id and invoice group associated.
 			// Reuse them
+			invoiceGroupId = batchInfo.getInvoiceGroupId();
+			//payDate = batchInfo.getPayDate();
 			
 		} else {
 			// create a fresh invoice, invoice group
@@ -131,6 +150,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			invoiceGroup.setInvoiceOfficeId(batchInfo.getInvoiceOfficeId());
 			invoiceGroup.setWcGroupId(batchInfo.getWcGroupId());
 			invoiceGroup.setDueDate(batchInfo.getDueDate());
+			
+			
+			
 			invoiceGroup.setPayDate(new Date());
 			invoiceGroup.setStatus("Running");
 			invoiceGroup.setFinalizedDate(null);
@@ -140,10 +162,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			invoiceGroup.setCreatedOn(DateUtil.getFullDate());
 			invoiceGroup.setUpdatedOn(DateUtil.getFullDate());
 			invoiceGroup.setUpdatedBy(updatedUser);
-
-			
 			invoiceGroup = preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
 			
+			invoiceGroupId = invoiceGroup.getInvoiceGroupId();
+			//payDate = invoiceGroup.getPayDate();
 			// Create Invoice
 			String invoiceNumber = null;
 			if (batchInfo.getEorId() == 1) {
@@ -173,6 +195,42 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			batchDao.saveOrUpdateBatch(pb);
 		}
 		
+		// Run  Pre GTN validation
+		PostGtnDto postGtnDto = new PostGtnDto(); 
+		postGtnDto.setInvoiceGroupId(invoiceGroupId);
+		postGtnDto.setUpdateUser(updatedUser);
+		postGtnDto.setFinalized(false);
+		postGtnDto.setProcedureReturnCode(0);
+		postGtnDto = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(postGtnDto); // Empty SP
+		
+		// Delete existing Deductions and Calculate new
+		this.gtnDeductionService.calculateGtnDeductions(invoiceGroupId, payDate);
+		// Delete Fees
+		
+		// Add Conditions - isRecalcBilling/billingOK/
+		
+		this.gtnBillingService.deleteBillingfee(invoiceGroupId);
+		this.gtnBillingService.deleteBillingFeesForFringes(invoiceGroupId);
+//		this.gtnBillingService.deleteBatchLevelfee(invoiceGroupId);
+		this.gtnBillingService.deleteBillingFeesForTaxes(invoiceGroupId);
+		this.gtnBillingService.deleteBillingFeesForWcomp(invoiceGroupId);
+		
+		// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
+		
+		this.workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, batchInfo.getEorId(), updatedUser);
+		this.gtnBillingService.processFeeOnTaxes(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updatedUser);
+		this.gtnBillingService.processFeesOnWComp(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updatedUser);
+		this.gtnBillingService.processFeeOnGross(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updatedUser);
+		this.gtnBillingService.processFeeOnFringes(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updatedUser);
+		this.gtnBillingService.processBatchLevelFee(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updatedUser);
+		
+	}
+	
+	@Override
+	public void updateTimecardGrossDefaults(Long batchId) {
+		logger.info("PreInvoiceAuditServiceImpl -> updateTimecardGrossDefaults");
+		this.preInvoiceAuditDao.updateTimecardGrossDefaults(batchId);
+		
 	}
 	
 	public void setPreInvoiceAuditDao(PreInvoiceAuditDao preInvoiceAuditDao) {
@@ -182,7 +240,5 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	public void setBatchDao(BatchDao batchDao) {
 		this.batchDao = batchDao;
 	}
-
-	
 	
 }

@@ -427,7 +427,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 	private BankCheckNumberDto assignCheckNumbers(BankCheckNumberDto checkNumberDto) {
 		PostGtnDto postGtnDto = new PostGtnDto();
 		postGtnDto.setInvoiceGroupId(checkNumberDto.getInvoiceGroupId());
-		postGtnDto.setFinalyzed(true);
+		postGtnDto.setFinalized(true);
 		postGtnDto.setUpdateUser(checkNumberDto.getLockUser());
 		postGtnDto.setProcedureReturnCode(0);
 		postGtnDto.setErrorMessage("");
