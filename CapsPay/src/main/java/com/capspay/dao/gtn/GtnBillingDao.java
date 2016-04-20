@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.capspay.dto.gtn.GtnBillingFeeDto;
 import com.capspay.dto.gtn.GtnTimecardBillingDto;
+import com.capspay.model.gtn.BatchBillingFee;
 
 public interface GtnBillingDao {
 
@@ -19,5 +20,23 @@ public interface GtnBillingDao {
 	//public Integer getWcCodeId();
 	
 	public List<GtnTimecardBillingDto> getFeesableFringeList(Long invoiceGroupId);
+	
+	public List<GtnTimecardBillingDto> getFeesableTaxList(Long invoiceGroupId);
+	
+	public List<GtnTimecardBillingDto> getBatchLevelFeeList(Long invoiceGroupId);
+	
+	public List<GtnTimecardBillingDto> getFeesableWCompList(Long invoiceGroupId);
+	
+	public BatchBillingFee saveOrUpdateBatchLevelBillingFee(BatchBillingFee batchBilling);
+	
+	public Integer deleteBillingfee(Long invoiceGroupId); // SP
+	
+//	public Integer deleteBatchLevelfee(Long invoiceGroupId); //SP
+	
+	public Integer deleteBillingFeesForFringes(Long invoiceGroupId);
+	
+	public Integer deleteBillingFeesForTaxes(Long invoiceGroupId);
+	
+	public Integer deleteBillingFeesForWcomp(Long invoiceGroupId);
 	
 }

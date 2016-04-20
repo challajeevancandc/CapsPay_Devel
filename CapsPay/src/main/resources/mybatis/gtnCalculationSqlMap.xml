@@ -5,26 +5,31 @@
 <mapper namespace="gtnCalculationSqlMap">
 
 	<select id="getBatchInfo" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.GtnBatchInfoDto">
-		SELECT    pb.batch_id AS batchId,
-          inv.invoice_id AS invoiceId,
-          inv.invoice_group_id AS invoiceGroupId,
-          pb.batch_type AS batchType,
-          pb.batch_status AS batchStatus,
-          pb.due_date AS dueDate,
-          pb.office_id AS officeId,
-          pb.invoice_office_id AS invoiceOfficeId,
-          cl.eor_id AS eorId,
-          cl.client_id AS clientId,
-          cl.wc_group_id AS wcGroupId,
-          cp.project_id AS projectId
-		FROM      Capspay.Pa_batch pb
-		INNER JOIN Capspay.Cl_project cp ON cp.project_id = pb.project_id
-		INNER JOIN Capspay.Cl_client cl ON cl.client_id = cp.client_id
-		LEFT JOIN Capspay.Pr_invoice inv ON inv.invoice_id = pb.invoice_id AND inv.is_deleted = 0
-		WHERE pb.is_deleted = 0
-           AND cp.is_deleted = 0
-           AND cl.is_deleted = 0  
-           AND batch_id = #{batchId} 
+	
+		SELECT  pb.batch_id AS batchId,
+		        inv.invoice_id AS invoiceId,
+		        inv.invoice_group_id AS invoiceGroupId,
+		        pb.batch_type AS batchType,
+		        pb.batch_status AS batchStatus,
+		        pb.due_date AS dueDate,
+		        ig.pay_date AS payDate,
+		        pb.office_id AS officeId,
+		        pb.invoice_office_id AS invoiceOfficeId,
+		        cl.eor_id AS eorId,
+		        cl.client_id AS clientId,
+		        cl.wc_group_id AS wcGroupId,
+		        cp.project_id AS projectId
+		FROM    Capspay.pa_batch pb
+		        INNER JOIN Capspay.cl_project cp ON cp.project_id = pb.project_id
+		        INNER JOIN Capspay.cl_client cl ON cl.client_id = cp.client_id
+		        LEFT JOIN Capspay.pr_invoice inv ON inv.invoice_id = pb.invoice_id
+		                                            AND inv.is_deleted = 0
+		        LEFT JOIN CapsPay.pr_invoice_group ig ON ig.invoice_group_id = inv.invoice_group_id
+		                                                 AND ig.is_deleted = 0
+		WHERE   pb.is_deleted = 0
+		        AND cp.is_deleted = 0
+		        AND cl.is_deleted = 0
+		        AND batch_id = #{batchId}; 
 		
 	</select>
 

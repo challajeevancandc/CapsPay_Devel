@@ -21,4 +21,6 @@ public interface PreInvoiceAuditService {
 	Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status);
 
 	void createInvoiceGroup(Long batchId, Integer updatedUser) throws Exception;
+	
+	void updateTimecardGrossDefaults(Long batchId) throws Exception;
 }

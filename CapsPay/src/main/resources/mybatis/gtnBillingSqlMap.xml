@@ -4,7 +4,7 @@
 
 <mapper namespace="gtnBillingSqlMap">
 
-	<select id="getFeesableGrossNonFlatList" resultType="com.capspay.dto.gtn.GtnTimecardBillingDto" parameterType = "java.util.Map">
+	<select id="getFeesableGrossNonFlatList" resultType="com.capspay.dto.gtn.GtnTimecardBillingDto" parameterType = "java.lang.Long">
 		EXEC CapsPay.usp_gtn_get_feesable_gross_non_flat_list #{invoiceGroupId};
 	</select>
 	
@@ -20,9 +20,42 @@
    		EXEC CapsPay.usp_gtn_get_client_total_gross_list #{clientId};
   	</select>
   	
-							<!--   	Fringes -->
-  	<select id="getFeesableFringeList" resultType="java.math.BigDecimal" parameterType = "java.util.Map">
+  	<select id="getFeesableFringeList" resultType="com.capspay.dto.gtn.GtnTimecardBillingDto" parameterType = "java.util.Map">
    		EXEC CapsPay.usp_gtn_get_feesable_fringe_list #{invoiceGroupId};
   	</select>
+  	
+  	<select id="getFeesableTaxList" resultType="com.capspay.dto.gtn.GtnTimecardBillingDto" parameterType = "java.util.Map">
+   		EXEC CapsPay.usp_gtn_get_feesable_tax_list #{invoiceGroupId};
+  	</select>
+  	
+  	<select id="getBatchLevelFeeList" resultType="com.capspay.dto.gtn.GtnTimecardBillingDto" parameterType = "java.util.Map">
+   		EXEC CapsPay.usp_gtn_get_batch_level_fees_list #{invoiceGroupId};
+  	</select>
+  	
+  	<select id="getFeesableWCompList" resultType="com.capspay.dto.gtn.GtnTimecardBillingDto" parameterType = "java.util.Map">
+   		EXEC CapsPay.usp_gtn_get_feesable_wcomp_list #{invoiceGroupId};
+  	</select>
+  	
+  	
+  	
+  	<update id="deleteBillingfee" parameterType = "java.lang.Long">
+  		EXEC CapsPay.usp_gtn_delete_tc_billing_by_invg #{invoiceGroupId}, 'F';
+  	</update>
+  	
+  	<update id="deleteBatchLevelfee" parameterType = "java.lang.Long">
+  	
+  	</update>
+  	
+  	<update id="deleteBillingFeesForFringes" parameterType = "java.lang.Long">
+  		EXEC CapsPay.usp_gtn_delete_tc_billing_by_invg #{invoiceGroupId}, 'R';
+  	</update>
+  	
+  	<update id="deleteBillingFeesForTaxes" parameterType = "java.lang.Long">
+  		EXEC CapsPay.usp_gtn_delete_tc_billing_by_invg #{invoiceGroupId}, 'T';
+  	</update>
+  	
+  	<update id="deleteBillingFeesForWcomp" parameterType = "java.lang.Long">
+  		EXEC CapsPay.usp_gtn_delete_tc_billing_by_invg #{invoiceGroupId}, 'W';
+  	</update>
   	
 </mapper>

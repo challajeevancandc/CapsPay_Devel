@@ -74,6 +74,9 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	@RequestMapping(value = "/preInvoiceAuditController/performPreInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto performPreInvoice(Long batchId, Integer updateUser) throws Exception {
+		logger.info("PreInvoiceAuditController -> performPreInvoice");
+		
+		//preInvoiceAuditService.updateTimecardGrossDefaults(batchId);
 		preInvoiceAuditService.createInvoiceGroup(batchId, updateUser);
 		return null;
 	}

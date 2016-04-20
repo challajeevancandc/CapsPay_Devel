@@ -18,6 +18,7 @@ import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
@@ -83,7 +84,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	@Override
 	public Integer unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode) {
 		logger.info("PreInvoiceAuditDaoImpl -> unconsolidateInvoiceGroup");
-		Query query = entityManager.createNativeQuery("EXEC capspay.usp_unconsol_invoice_group :invoiceGroupId, :updateUser, :procedureReturnCode"); // has to be Pointed to redesign DB
+		Query query = entityManager.createNativeQuery("EXEC capspay.usp_unconsol_invoice_group :invoiceGroupId, :updateUser, :procedureReturnCode"); 
 		query.setParameter("invoiceGroupId", invoiceGroupId);
 		query.setParameter("updateUser", updateUser);
 		query.setParameter("procedureReturnCode", procedureReturnCode);
@@ -165,22 +166,35 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		return invoice;
 	}
 	
-	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
-		this.sessionTemplate = sessionTemplate;
+	@Override
+	public void updateTimecardGrossDefaults(Long batchId) {
+		logger.info("PreInvoiceAuditDaoImpl -> updateTimecardGrossDefaults");
+		sessionTemplate.update("preInvoiceAuditSqlMap.updateTimecardGrossDefaults", batchId);
 	}
-
-
-
+	
 	@Override
 	public String getCapsInvoiceSequenceNumber() {
 		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getCapsInvoiceSequenceNumber");
 	}
 
-
-
 	@Override
 	public String getPaiInvoiceSequenceNumber() {
 		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getPaiInvoiceSequenceNumber");
+	}
+	
+	@Override
+	public PostGtnDto runPreGtnByInvoiceGroupId(PostGtnDto postGtnDto) {
+		try {
+			postGtnDto = sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPreGtnByInvoiceGroupId");
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+		}
+		return postGtnDto;
+	}
+	
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

@@ -14,19 +14,19 @@ AS
           ----
           ---- Based on WC Type
           ---- 
-          SELECT          Wcbill.wc_code_id AS Idwccode,
-                          Wc_fee.fee_type_id AS Idfeetype,
-                          Emp.eor_employee_id AS Ideoremployee,
-                          Emp_m.ssn AS Ssn,
-                          Emp_m.last_name AS Lastname,
-                          Emp_m.first_name AS Firstname,
-                          Emp_type.employee_type AS Employeetype,
-                          Emp.pay_frequency AS Payfrequency,
-                          Pb.batch_id AS Idbatch,
-                          Pb.work_start_date AS Startofweek,
-                          Wcbill.timecard_header_id AS Idtimecardheader,
-                          Ivs.invoice_sheet_id AS Idinvoicesheet,
-                          YEAR(Pb.work_start_date) AS Workyear,
+          SELECT          Wcbill.wc_code_id AS wcCodeId,
+                          Wc_fee.fee_type_id AS feeTypeId,
+                          Emp.eor_employee_id AS eorEmployeeId,
+                          Emp_m.ssn AS ssn,
+                          Emp_m.last_name AS lastName,
+                          Emp_m.first_name AS firstName,
+                          Emp_type.employee_type AS employeeType,
+                          Emp.pay_frequency AS payFrequency,
+                          Pb.batch_id AS batchId,
+                          Pb.work_start_date AS startOfWeek,
+                          Wcbill.timecard_header_id AS timecardHeaderId,
+                          Ivs.invoice_sheet_id AS invoiceSheetId,
+                          YEAR(Pb.work_start_date) AS workYear,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -52,23 +52,23 @@ AS
                               Loc.geocode
                             ELSE
                               '99-999-999999'
-                          END AS Workgeocode,
+                          END AS workGeoCode,
                           COALESCE(Loc.loc_state, 'XX') AS State,
-                          Wcbill.work_date AS Workstartdate,
-                          '' AS Paycode,
-                          0 AS Payrate,
-                          0 AS Multiplier,
-                          Sched_occ.schedule_occupation_id AS Idscheduleoccupation,
-                          Wcbill.tk1_val AS Tk1,
-                          Wcbill.tk2_val AS Tk2,
-                          Wcbill.tk3_val AS Tk3,
-                          Wcbill.tk4_val AS Tk4,
-                          Wcbill.tk5_val AS Tk5,
-                          Wcbill.tk6_val AS Tk6,
-                          Wcbill.tk7_val AS Tk7,
-                          Wcbill.tk8_val AS Tk8,
-                          Wcbill.tk9_val AS Tk9,
-                          Wcbill.tk10_val AS Tk10,
+                          Wcbill.work_date AS workStartDate,
+                          '' AS payCode,
+                          0 AS payRate,
+                          0 AS multiplier,
+                          Sched_occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
+                          Wcbill.tk1_val AS tk1Value,
+                          Wcbill.tk2_val AS tk2Value,
+                          Wcbill.tk3_val AS tk3Value,
+                          Wcbill.tk4_val AS tk4Value,
+                          Wcbill.tk5_val AS tk5Value,
+                          Wcbill.tk6_val AS tk6Value,
+                          Wcbill.tk7_val AS tk7Value,
+                          Wcbill.tk8_val AS tk8Value,
+                          Wcbill.tk9_val AS tk9Value,
+                          Wcbill.tk10_val AS tk10Value,
                           CASE
                             WHEN Pb_fee.rate IS NOT NULL THEN
                               Pb_fee.rate
@@ -77,52 +77,52 @@ AS
                               Fee_type.rate
                             ELSE
                               Cl_fee.rate
-                          END AS Feerate,
-                          Cl_fee.cap_ytd_limit_amt AS Capytdlimitamt,
-                          Cl_fee.min_invoice_amt AS Feeminamt,
-                          Fee_type.[description] AS Description,
-                          Fee_type.rate_type AS Ratetype,
-                          Fee_type.is_based_on_location AS Isbasedonlocation,
-                          Fee_type.fee_employee_type AS Employee_type,
-                          Fee_type.overhead_type_id AS Idoverhead_type,
-                          Fee_type.is_calc_on_wcomp AS Iscalcongross,
-                          Fee_type.is_calc_on_fringes AS Iscalconfringes,
-                          Fee_type.is_calc_on_wcomp AS Iscalconwcomp,
-                          Fee_type.is_calc_on_taxes AS Iscalcontaxes,
-                          Fee_type.is_calc_on_invoice_total AS Iscalconinvoicetotal,
-                          Fee_type.status AS Feetypestatus,
-                          SUM(iif(Cl_fee.is_default = 1, Fee_type.not_before_client_total_gross, Cl_fee.not_before_client_total_gross)) AS Notbeforeclienttotalgross,
-                          SUM(iif(Cl_fee.is_default = 1, Fee_type.not_before_client_payroll_weeks, Cl_fee.not_before_client_payroll_weeks)) AS Notbeforeclientpayrollweeks,
+                          END AS feeRate,
+                          Cl_fee.cap_ytd_limit_amt AS capYtdLimitAmount,
+                          Cl_fee.min_invoice_amt AS feeMinimumAmount,
+                          Fee_type.[description] AS description,
+                          Fee_type.rate_type AS rateType,
+                          Fee_type.is_based_on_location AS isBasedOnLocation,
+                          Fee_type.fee_employee_type AS feeEmployeeType,
+                          Fee_type.overhead_type_id AS overheadTypeId,
+                          Fee_type.is_calc_on_wcomp AS isCalculatedOnGrossTaxable,
+                          Fee_type.is_calc_on_fringes AS isCalculatedOnFringes,
+                          Fee_type.is_calc_on_wcomp AS isCalculatedOnWComp,
+                          Fee_type.is_calc_on_taxes AS isCalculatedOnTaxes,
+                          Fee_type.is_calc_on_invoice_total AS isCalculatedOnInvoiceTotal,
+                          Fee_type.status AS feeTypeStatus,
+                          SUM(iif(Cl_fee.is_default = 1, Fee_type.not_before_client_total_gross, Cl_fee.not_before_client_total_gross)) AS notBeforeClientTotalGross,
+                          SUM(iif(Cl_fee.is_default = 1, Fee_type.not_before_client_payroll_weeks, Cl_fee.not_before_client_payroll_weeks)) AS notBeforeClientPayrollWeeks,
                           SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
-                                  AND COALESCE(Pb_fee.min_invoice_amt, -1) >= 0, Pb_fee.min_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.min_invoice_amt, Cl_fee.min_invoice_amt))) AS Mininvoiceamt
+                                  AND COALESCE(Pb_fee.min_invoice_amt, -1) >= 0, Pb_fee.min_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.min_invoice_amt, Cl_fee.min_invoice_amt))) AS minimumInvoiceAmount
                           ,
                           SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
                                   AND COALESCE(Pb_fee.cap_total_invoice_amt, -1) >= 0, Pb_fee.cap_total_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.cap_total_invoice_amt,
                           Cl_fee.cap_total_invoice_amt))) AS
-                          Captotalinvoiceamt,
+                          capTotalInvoiceAmount,
                           SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
                                   AND COALESCE(Pb_fee.min_person_invoice_amt, -1) >= 0, Pb_fee.min_person_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.min_person_invoice_amt,
                           Cl_fee.min_person_invoice_amt))) AS
-                          Minpersoninvoiceamt,
+                          minimumPersonInvoiceAmount,
                           SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
                                   AND COALESCE(Pb_fee.cap_person_invoice_amt, -1) >= 0, Pb_fee.cap_person_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.cap_person_invoice_amt,
                           Cl_fee.cap_person_invoice_amt))) AS
-                          Cappersoninvoiceamt,
+                          capPersonInvoiceAmount,
                           SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
                                   AND COALESCE(Pb_fee.min_person_period_invoice_amt, -1) >= 0, Pb_fee.min_person_period_invoice_amt,
-                                  iif(Cl_fee.is_default = 1, Fee_type.min_person_period_invoice_amt, Cl_fee.min_person_period_invoice_amt))) AS Minpersonperiodinvoiceamt,
+                                  iif(Cl_fee.is_default = 1, Fee_type.min_person_period_invoice_amt, Cl_fee.min_person_period_invoice_amt))) AS minimumPersonPeriodInvoiceAmount,
                           SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
                                   AND COALESCE(Pb_fee.cap_person_period_invoice_amt, -1) >= 0, Pb_fee.cap_person_period_invoice_amt,
-                                  iif(Cl_fee.is_default = 1, Fee_type.cap_person_period_invoice_amt, Cl_fee.cap_person_period_invoice_amt))) AS Cappersonperiodinvoiceamt,
+                                  iif(Cl_fee.is_default = 1, Fee_type.cap_person_period_invoice_amt, Cl_fee.cap_person_period_invoice_amt))) AS capPersonPeriodInvoiceAmount,
                           SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
                                   AND COALESCE(Pb_fee.min_person_day_invoice_amt, -1) >= 0, Pb_fee.min_person_day_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.min_person_day_invoice_amt,
-                          Cl_fee.min_person_day_invoice_amt))) AS Minpersondayinvoiceamt,
+                          Cl_fee.min_person_day_invoice_amt))) AS minimumPersonDayInvoiceAmount,
                           SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
                                   AND COALESCE(Pb_fee.cap_person_day_invoice_amt, -1) >= 0, Pb_fee.cap_person_day_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.cap_person_day_invoice_amt,
-                          Cl_fee.cap_person_day_invoice_amt))) AS Cappersondayinvoiceamt,
-                          SUM(Wcbill.amount_billed_on) AS Sumfeesablehours,
-                          SUM(Wcbill.amount) AS Sumfeesableamount,
-                          Ig.project_id AS Projectid
+                          Cl_fee.cap_person_day_invoice_amt))) AS capPersonDayInvoiceAmount,
+                          SUM(Wcbill.amount_billed_on) AS sumFeesableHours,
+                          SUM(Wcbill.amount) AS sumFeesableAmount,
+                          Ig.project_id AS projectId
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
                                                      AND Ig.invoice_group_id = @P_Invoice_Group_Id

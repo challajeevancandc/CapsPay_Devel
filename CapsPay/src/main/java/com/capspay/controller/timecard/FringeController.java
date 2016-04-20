@@ -13,10 +13,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dto.setup.UnionDto;
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.service.timecard.FringeService;
-import com.capspay.utils.ApplicationConstants;
 
 @RestController
 public class FringeController extends ErrorHandlingController {

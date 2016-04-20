@@ -87,7 +87,7 @@
 	</update>
 	
 	<select id="runPostGtnByInvoiceGroupId" parameterType="com.capspay.dto.gtn.PostGtnDto" resultType="com.capspay.dto.gtn.PostGtnDto">
-		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId, mode=INOUT}, #{isFinalyzed, mode=INOUT}, #{updateUser, mode=INOUT}, #{procedureReturnCode, mode=INOUT}, #{errorMessage, mode=INOUT};
+		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId, mode=INOUT}, #{isFinalized, mode=INOUT}, #{updateUser, mode=INOUT}, #{procedureReturnCode, mode=INOUT}, #{errorMessage, mode=INOUT};
 	</select>
 	
 	
