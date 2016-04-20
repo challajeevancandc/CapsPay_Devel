@@ -250,6 +250,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				crewTimecardDto.setUnionId(crewTimecardHeaderDto.getUnionId());
 				crewTimecardDto.setContractUnionId(crewTimecardHeaderDto.getContractUnionId());
 				crewTimecardDto.setOccupationId(crewTimecardHeaderDto.getOccupationId());
+				crewTimecardDto.setOccupationCode(crewTimecardHeaderDto.getOccupationCode());
+				crewTimecardDto.setJobTitle(crewTimecardHeaderDto.getJobTitle());
 				
 				//Same Project - OK to use rate info
 				if (projectId.equals(crewTimecardHeaderDto.getProjectId())) {

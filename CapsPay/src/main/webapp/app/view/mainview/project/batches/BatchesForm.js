@@ -980,9 +980,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										width : '40%',
 										maxWidth : 410,
 										valueField : 'clientProductionJobNumberId',
-										displayField : 'description',
+										displayField : 'productionJobNumberDescription',
 										queryMode : 'local',
-										forceSelection : true,
+//										forceSelection : true,
 										bind : {
 											store : '{clientProdJobNumberComboList}'
 										},

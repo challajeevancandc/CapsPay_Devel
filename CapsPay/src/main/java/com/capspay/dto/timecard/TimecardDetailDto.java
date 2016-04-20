@@ -26,6 +26,8 @@ public class TimecardDetailDto implements Serializable {
 	private String jobTitle;
 
 	private Integer sortOrder;
+	
+	private Integer isColor;
 
 	public String getDate() {
 		return date;

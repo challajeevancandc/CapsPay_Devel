@@ -1765,20 +1765,30 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('hourlyRateField').setValue(timecardHeaderRecord.get('hourlyPayRate'));
 			
 			// hide or show isCfwtExempt
-			if(timecardHeaderRecord.get('isCfwtExemptForBatch') == 1) {
+			if(timecardHeaderRecord.get('isCfwtExempt') == 1) {
 				me.lookupReference('isCwftExemptCheckBox').show();
 				me.lookupReference('isCwftExemptCheckBox').setValue(timecardHeaderRecord.get('isCfwtExempt') == 1 ? 1 : 0);
 			} else {
-				me.lookupReference('isCwftExemptCheckBox').hide();
-				me.lookupReference('isCwftExemptCheckBox').setValue(0);
+				if(timecardHeaderRecord.get('isCfwtExemptForBatch') == 1) {
+					me.lookupReference('isCwftExemptCheckBox').show();
+					me.lookupReference('isCwftExemptCheckBox').setValue(timecardHeaderRecord.get('isCfwtExempt') == 1 ? 1 : 0);
+				} else {
+					me.lookupReference('isCwftExemptCheckBox').hide();
+					me.lookupReference('isCwftExemptCheckBox').setValue(0);
+				}
 			}
 			// hide or show sick time accrual
-			if(timecardHeaderRecord.get('isSickTimeAccrualForProject') == 1) {
+			if(timecardHeaderRecord.get('isSickTimeAccrual') == 1) {
 				me.lookupReference('sickTimeAccrualCheckBox').setHidden(Permission.getIsMasterAdmin() ? false : true);//.show();
 				me.lookupReference('sickTimeAccrualCheckBox').setValue(timecardHeaderRecord.get('isSickTimeAccrual') == 1 ? 1 : 0);
 			} else {
-				me.lookupReference('sickTimeAccrualCheckBox').hide();
-				me.lookupReference('sickTimeAccrualCheckBox').setValue(0);
+				if(timecardHeaderRecord.get('isSickTimeAccrualForProject') == 1) {
+					me.lookupReference('sickTimeAccrualCheckBox').setHidden(Permission.getIsMasterAdmin() ? false : true);
+					me.lookupReference('sickTimeAccrualCheckBox').setValue(timecardHeaderRecord.get('isSickTimeAccrual') == 1 ? 1 : 0);
+				} else {
+					me.lookupReference('sickTimeAccrualCheckBox').hide();
+					me.lookupReference('sickTimeAccrualCheckBox').setValue(0);
+				}
 			}
 			/*if(me.getFloatValue(timecardHeaderRecord.get('guaranteeHours')) > 0 && me.getFloatValue(timecardHeaderRecord.get('guaranteeHours')) <= 24) {
 				me.lookupReference('guaranteedHoursField').setValue(timecardHeaderRecord.get('guaranteeHours'));
@@ -3189,6 +3199,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	onJobTitleSelect : function(combo, record) {
 		var me = this;
+		if (me.crewTimecardData.jobTitle == record.get('jobTitle')) {
+			me.lookupReference('negotiatedRateField').setValue(me.crewTimecardData.negotiationRate);
+			me.lookupReference('rateUnitCombo').setValue(me.crewTimecardData.rateUnit);
+			me.lookupReference('guaranteedHoursField').setValue(me.crewTimecardData.guaranteeHours);
+		} else {
+			me.lookupReference('negotiatedRateField').setValue();
+			me.lookupReference('rateUnitCombo').setValue();
+			me.lookupReference('guaranteedHoursField').setValue();
+		}
+		
 		if(Helper.isCommercialClient()) {
 			if(record.get('isHideDriveTime') == 1) {
 				me.lookupReference('hideDriveTimeButton').hide();
