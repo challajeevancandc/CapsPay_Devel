@@ -2,7 +2,7 @@ DROP PROCEDURE Capspay.[usp_htg_update_gross_line_pay_type_flags]
 
 Go
 
-CREATE PROCEDURE Capspay.[usp_htg_update_gross_line_pay_type_flags] @P_Timecard_Header_Id BIGINT
+CREATE PROCEDURE Capspay.[usp_htg_update_gross_line_pay_type_flags] @P_Batch_Id BIGINT,@P_Timecard_Header_Id BIGINT
 AS
   BEGIN
       BEGIN TRY
@@ -75,7 +75,7 @@ AS
                                                                                                sort_order DESC
                                                                                              Offset 0 ROWS FETCH Next 1 Rows Only
                                                                                              )
-                  WHERE           Tch.timecard_header_id = @P_Timecard_Header_Id
+                  WHERE           (@P_Batch_Id IS NULL OR tch.Batch_Id=@P_Batch_Id) AND (@P_Timecard_Header_Id IS NULL OR Tch.timecard_header_id = @P_Timecard_Header_Id)
                                   AND Tch.is_deleted = 0) Pay
           WHERE  Tc_Timecard_Gross.timecard_gross_id = Pay.timecard_gross_id
                  AND (Tc_Timecard_Gross.pay_type <= ' ' OR Tc_Timecard_Gross.pay_type IS NULL)
@@ -103,9 +103,10 @@ AS
                  rev_mask = pt.rev_mask,
                  rev_mask_corp = pt.rev_mask_corp
           FROM   Capspay.Tc_Timecard_Gross tcg
+		       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tch.Is_Deleted=0
                  INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type = pt.pay_type
                                                       AND pt.is_deleted = 0
-          WHERE  tcg.is_deleted = 0 AND tcg.timecard_header_id = @P_Timecard_Header_Id
+          WHERE  tcg.is_deleted = 0 AND (@P_Batch_Id IS NULL OR tch.Batch_Id=@P_Batch_Id) AND (@P_Timecard_Header_Id IS NULL OR Tcg.timecard_header_id = @P_Timecard_Header_Id)
 
 	   --Update tc_expense pay_type flags;
 
@@ -127,11 +128,12 @@ AS
                  rev_mask = pt.rev_mask,
                  rev_mask_corp = pt.rev_mask_corp
           FROM   Capspay.Tc_Expense tce
+			  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id AND tch.Is_Deleted=0
                  INNER JOIN Capspay.As_Expense_Definition expense_def ON tce.expense_definition_id = expense_def.expense_definition_id
                                                                          AND expense_def.is_deleted = 0
                  INNER JOIN Capspay.Pr_Pay_Type pt ON expense_def.am_pay_code = pt.pay_type
                                                       AND pt.is_deleted = 0
-          WHERE  tce.is_deleted = 0 AND tce.timecard_header_id = @P_Timecard_Header_Id
+          WHERE  tce.is_deleted = 0 AND (@P_Batch_Id IS NULL OR tch.Batch_Id=@P_Batch_Id) AND (@P_Timecard_Header_Id IS NULL OR Tce.timecard_header_id = @P_Timecard_Header_Id)
 
 	   --Update tc_otherpay pay_type flags;
 
@@ -153,11 +155,12 @@ AS
                  rev_mask = pt.rev_mask,
                  rev_mask_corp = pt.rev_mask_corp
           FROM   Capspay.Tc_Other_Pay tco
+			  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tco.Timecard_Header_Id AND tch.Is_Deleted=0
                  INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def ON tco.other_pay_definition_id = other_pay_def.other_pay_definition_id
                                                                              AND other_pay_def.is_deleted = 0
                  INNER JOIN Capspay.Pr_Pay_Type pt ON other_pay_def.am_pay_code = pt.pay_type
                                                       AND pt.is_deleted = 0
-          WHERE  tco.is_deleted = 0 AND tco.timecard_header_id = @P_Timecard_Header_Id
+          WHERE  tco.is_deleted = 0 AND (@P_Batch_Id IS NULL OR tch.Batch_Id=@P_Batch_Id) AND (@P_Timecard_Header_Id IS NULL OR Tco.timecard_header_id = @P_Timecard_Header_Id)
       END Try
 
       BEGIN Catch
