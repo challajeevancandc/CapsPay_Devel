@@ -214,7 +214,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														reference : 'rateUnitsCmb',
 														name : 'rateUnits',
 														listeners : {
-															select : 'onRateUnitSelect'
+															change : 'onRateUnitSelect'
 														}
 													},
 													{

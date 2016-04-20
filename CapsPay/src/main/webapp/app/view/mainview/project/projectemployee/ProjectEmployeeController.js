@@ -204,9 +204,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		}
 		
 		if (Helper.isCommercialClient() && Helper.isCommercialProject()) {
-			
-			if (contractUnoinSchedule.getValue() != null && contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1) {
-				visScaleOtPay = true;
+			if (contractUnoinSchedule.getSelectedRecord()) {
+				if (contractUnoinSchedule.getValue() != null && contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1) {
+					visScaleOtPay = true;
+				}
 			} else {
 				if ((Helper.getCurrentProjectData() != null) 
 						&& (Helper.getCurrentProjectData().isIgnorePremiumOT != 1)) {
@@ -214,10 +215,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				}
 			}
 		} else {
-			if ((contractUnoinSchedule.getValue() != null) 
-					&& (contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') != null) 
-					&& (contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1))  {
-				visScaleOtPay = true;
+			if (contractUnoinSchedule.getSelectedRecord()) {
+				if ((contractUnoinSchedule.getValue() != null) 
+						&& (contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') != null) 
+						&& (contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1))  {
+					visScaleOtPay = true;
+				}
 			}
 			
 			if ((rateUnits.getValue() != null) 
@@ -253,95 +256,99 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		}
 		
 		if (visScaleOtPay) {
-			this.lookupReference('lblHourlyOTRate').show();
-			this.lookupReference('txtHourlyOTRate').show();
-			this.lookupReference('txtDistantHourlyOTRate').show();
+			me.lookupReference('lblHourlyOTRate').show();
+			me.lookupReference('txtHourlyOTRate').show();
+			me.lookupReference('txtDistantHourlyOTRate').show();
 		} else {
-			this.lookupReference('lblHourlyOTRate').hide();
-			this.lookupReference('txtHourlyOTRate').hide();
-			this.lookupReference('txtHourlyOTRate').setValue(0.00);
-			this.lookupReference('txtDistantHourlyOTRate').hide();
-			this.lookupReference('txtDistantHourlyOTRate').setValue(0.00);
+			me.lookupReference('lblHourlyOTRate').hide();
+			me.lookupReference('txtHourlyOTRate').hide();
+			me.lookupReference('txtHourlyOTRate').setValue(0.00);
+			me.lookupReference('txtDistantHourlyOTRate').hide();
+			me.lookupReference('txtDistantHourlyOTRate').setValue(0.00);
 		}
 		
 		if (visHourlyPay) {
-			this.lookupReference('lblHourlyPay').show();
-			this.lookupReference('txtHourlyPayRate').show();
-			this.lookupReference('txtDistantHourlyPayRate').show();
+			me.lookupReference('lblHourlyPay').show();
+			me.lookupReference('txtHourlyPayRate').show();
+			me.lookupReference('txtDistantHourlyPayRate').show();
 		} else {
-			this.lookupReference('lblHourlyPay').hide();
-			this.lookupReference('txtHourlyPayRate').hide();
-			this.lookupReference('txtHourlyPayRate').setValue(0.00);
-			this.lookupReference('txtDistantHourlyPayRate').hide();
-			this.lookupReference('txtDistantHourlyPayRate').setValue(0.00);
+			me.lookupReference('lblHourlyPay').hide();
+			me.lookupReference('txtHourlyPayRate').hide();
+			me.lookupReference('txtHourlyPayRate').setValue(0.00);
+			me.lookupReference('txtDistantHourlyPayRate').hide();
+			me.lookupReference('txtDistantHourlyPayRate').setValue(0.00);
 		}
 		
 		var tempProdFeeInd = false;
-		if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isPayProdFee') != null)) {
-			if (contractUnoinSchedule.getSelectedRecord().get('isPayProdFee') == 1) {
-				tempProdFeeInd = true;
+		if (contractUnoinSchedule.getSelectedRecord()) {
+			if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isPayProdFee') != null)) {
+				if (contractUnoinSchedule.getSelectedRecord().get('isPayProdFee') == 1) {
+					tempProdFeeInd = true;
+				}
 			}
 		}
 		if (tempProdFeeInd) {
-			this.lookupReference('lblProdFee').show();
-			this.lookupReference('txtProductionFee').show();
-			this.lookupReference('txtDistantProductionFee').show();
-			this.lookupReference('lblProdFeeUnits').show();
-			this.lookupReference('productionFeeUnitsCmb').show();
-			this.lookupReference('lblProdFeeCap').show();
-			this.lookupReference('txtProductionFeeCap').show();
-			this.lookupReference('txtDistantProductionFeeCap').show();
+			me.lookupReference('lblProdFee').show();
+			me.lookupReference('txtProductionFee').show();
+			me.lookupReference('txtDistantProductionFee').show();
+			me.lookupReference('lblProdFeeUnits').show();
+			me.lookupReference('productionFeeUnitsCmb').show();
+			me.lookupReference('lblProdFeeCap').show();
+			me.lookupReference('txtProductionFeeCap').show();
+			me.lookupReference('txtDistantProductionFeeCap').show();
 		} else {
-			this.lookupReference('lblProdFee').hide();
-			this.lookupReference('txtProductionFee').hide();
-			this.lookupReference('txtProductionFee').setValue(0.00);
-			this.lookupReference('txtDistantProductionFee').hide();
-			this.lookupReference('txtDistantProductionFee').setValue(0.00);
-			this.lookupReference('lblProdFeeUnits').hide();
-			this.lookupReference('productionFeeUnitsCmb').hide();
-			this.lookupReference('lblProdFeeCap').hide();
-			this.lookupReference('txtProductionFeeCap').hide();
-			this.lookupReference('txtProductionFeeCap').setValue(0.00);
-			this.lookupReference('txtDistantProductionFeeCap').hide();
-			this.lookupReference('txtDistantProductionFeeCap').setValue(0.00);
+			me.lookupReference('lblProdFee').hide();
+			me.lookupReference('txtProductionFee').hide();
+			me.lookupReference('txtProductionFee').setValue(0.00);
+			me.lookupReference('txtDistantProductionFee').hide();
+			me.lookupReference('txtDistantProductionFee').setValue(0.00);
+			me.lookupReference('lblProdFeeUnits').hide();
+			me.lookupReference('productionFeeUnitsCmb').hide();
+			me.lookupReference('lblProdFeeCap').hide();
+			me.lookupReference('txtProductionFeeCap').hide();
+			me.lookupReference('txtProductionFeeCap').setValue(0.00);
+			me.lookupReference('txtDistantProductionFeeCap').hide();
+			me.lookupReference('txtDistantProductionFeeCap').setValue(0.00);
 		}
 		
 		if (rateUnits.getValue() == 'D') {
-			this.lookupReference('lblGtyHours').update('<br>Reg Day Min Call');
+			me.lookupReference('lblGtyHours').update('<br>Reg Day Min Call');
 		} else {
-			this.lookupReference('lblGtyHours').update('<br><br>Gty Hours');
+			me.lookupReference('lblGtyHours').update('<br><br>Gty Hours');
 		}
 		
 		if (tempHideGtyInd) {
-			this.lookupReference('lblGtyHours').hide();
-			this.lookupReference('txtGuaranteeHours').hide();
-			this.lookupReference('txtDistantGuaranteeHours').hide();
+			me.lookupReference('lblGtyHours').hide();
+			me.lookupReference('txtGuaranteeHours').hide();
+			me.lookupReference('txtDistantGuaranteeHours').hide();
 			if (rateUnits.getValue() == 'H') {
-				this.lookupReference('txtGuaranteeHours').setValue(0.00);
-				this.lookupReference('txtDistantGuaranteeHours').setValue(0.00);
+				me.lookupReference('txtGuaranteeHours').setValue(0.00);
+				me.lookupReference('txtDistantGuaranteeHours').setValue(0.00);
 			} else {
-				this.lookupReference('txtGuaranteeHours').setValue(contractUnoinSchedule.getSelectedRecord().get('guaranteeHours'));
-				this.lookupReference('txtDistantGuaranteeHours').setValue(contractUnoinSchedule.getSelectedRecord().get('distantGuaranteeHours'));
+				if (contractUnoinSchedule.getSelectedRecord()) {
+					me.lookupReference('txtGuaranteeHours').setValue(contractUnoinSchedule.getSelectedRecord().get('guaranteeHours'));
+					me.lookupReference('txtDistantGuaranteeHours').setValue(contractUnoinSchedule.getSelectedRecord().get('distantGuaranteeHours'));
+				}
 			}
 		} else {
 			if ((Helper.isCommercialClient())
 					|| (rateUnits.getValue() == 'D')
 					|| (rateUnits.getValue() == 'W')) {
-				this.lookupReference('lblGtyHours').show();
-				this.lookupReference('txtGuaranteeHours').show();
-				this.lookupReference('txtDistantGuaranteeHours').show();
+				me.lookupReference('lblGtyHours').show();
+				me.lookupReference('txtGuaranteeHours').show();
+				me.lookupReference('txtDistantGuaranteeHours').show();
 			} else {
-				this.lookupReference('lblGtyHours').show();
-				this.lookupReference('txtGuaranteeHours').show();
-				this.lookupReference('txtGuaranteeHours').setValue(0.00);
-				this.lookupReference('txtDistantGuaranteeHours').show();
-				this.lookupReference('txtDistantGuaranteeHours').setValue(0.00);
+				me.lookupReference('lblGtyHours').show();
+				me.lookupReference('txtGuaranteeHours').show();
+				me.lookupReference('txtGuaranteeHours').setValue(0.00);
+				me.lookupReference('txtDistantGuaranteeHours').show();
+				me.lookupReference('txtDistantGuaranteeHours').setValue(0.00);
 			}
 		}
 		if (rateUnits.getValue() == 'W') {
-			this.lookupReference('lblGtyDays').show();
-			this.lookupReference('txtGuaranteeDays').show();
-			this.lookupReference('txtDistantGuaranteeDays').show();
+			me.lookupReference('lblGtyDays').show();
+			me.lookupReference('txtGuaranteeDays').show();
+			me.lookupReference('txtDistantGuaranteeDays').show();
 		}
 	},
 	
