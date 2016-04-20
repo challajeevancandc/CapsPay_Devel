@@ -127,7 +127,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		me.lookupReference('dspNonTaxable').setValue(0.00);
 		//code to reset the paging toolbar
 		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];   
-		me.getStore('batchInquiryList').totalCount = me.getStore('employeeWorkedByStateList').count(); //update the totalCount property of Store
+		me.getStore('employeeWorkedByStateList').totalCount = me.getStore('employeeWorkedByStateList').count(); //update the totalCount property of Store
 		pagingToolbar.onLoad();
 		pagingToolbar.updateInfo();
 	},
