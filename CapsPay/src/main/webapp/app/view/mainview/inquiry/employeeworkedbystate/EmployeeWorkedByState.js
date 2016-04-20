@@ -444,6 +444,25 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 	/*Grid List Starts here*/
 	     {
 		xtype : 'customgrid',
+		viewConfig : {
+			// based upon adjustment change the row
+			// color of grid row
+			getRowClass : function(record, rowIndex, rowParams, store) {
+				if (record.get('isAdjustment') == 1) {
+					if (record.get('checkNumbersAssigned') == 1) {
+						return 'bw-grid-adjustment-cp';
+					} else {
+						return 'bw-grid-adjustment';
+					}
+				} else {
+					if (record.get('checkNumbersAssigned') == 1) {
+						return 'bw-grid-cp';
+					} else {
+						return 'bw-grid-open';
+					}
+				}
+			}
+		},
 		region : 'center',
 		titleText : 'Employee Worked By State Inquiry',
 		reference : 'employeeWorkedByStateGrid',
