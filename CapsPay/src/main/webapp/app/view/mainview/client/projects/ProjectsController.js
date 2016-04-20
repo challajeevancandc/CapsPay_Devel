@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.clientId = clientCmb.getValue();
 		formFieldValues.clientName = clientName;
-		if (Permission.isUserAuthorized('IsDuplicateJobNumber', null)) {
+		if (Permission.isUserAuthorized('ClProject_AllowDuplicateJobNumbers', null)) {
 		formFieldValues.duplicateJobNumber = true;
 		}
 		formFieldValues.userIdPrefix = userIdPrefix;
@@ -235,6 +235,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 									
 									
 								}
+								me.clearFields();
 							}
 							else{
 								//Hide the progress bar upon success of operation
