@@ -4189,7 +4189,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.getStore('timecardDayList').loadData(responseObj.timecardDayList);
 						for(var i = 0 ; i < me.getStore('timecardDayList').getCount(); i++) {
 							var record = me.getStore('timecardDayList').getAt(i);
-							record.commit();
+							var gridDate = record.get('gridDate');
+							if (record.get('deleted') == 1) {
+								var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
+								Ext.apply(record.data, timecardDay.data);
+								record.set('gridDate', gridDate);
+								record.set('gridDayNumber', 0);
+								record.commit();
+							} else {
+								record.commit();
+							}
 						}
 						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 						var timecardViewController = timecardView.getController();
