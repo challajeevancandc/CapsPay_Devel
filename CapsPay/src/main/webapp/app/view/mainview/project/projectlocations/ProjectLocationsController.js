@@ -135,15 +135,21 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.projectId = projectCmb.getValue();
+	
 		if (me.lookupReference('locationCmb').getSelectedRecord()) {
 			formFieldValues.locationCode = me.lookupReference('locationCmb').getSelectedRecord().get('locationCode');
 		}
-		if(me.currentForm.isValid() && me.isValidContent()){
-			if (formFieldValues.projectLocationId != null && formFieldValues.projectLocationId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
-			}
+		if(me.currentForm.isValid() && me.isValidContent()) {
+			if(me.lookupReference('cmbCountry').getRawValue() == 'USA' && formFieldValues.zip.length < 5){
+				Helper.showMessage('Zip Error', "Zip code should be at least of 5 digits.", null, Ext.MessageBox.INFO);
+			} 
+			else {
+				if (formFieldValues.projectLocationId != null && formFieldValues.projectLocationId != '') { // update the record
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				} else { // new record saving
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+				}
+			}		
 		}
 	},
 	
@@ -178,7 +184,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 	
 	isValidContent : function() {
 		var me = this;
-		if ((me.lookupReference('locationCmb').getSelectedRecord().get('state').trim()) != (me.lookupReference('cmbState').getRawValue())) {
+		if ((me.lookupReference('locationCmb').getSelectedRecord().get('state')) != (me.lookupReference('cmbState').getRawValue())) {
 			Helper.showMessage('Address Error', 'The address State must match the state for the location.', null, Ext.MessageBox.INFO);
 			return false;
 		}
