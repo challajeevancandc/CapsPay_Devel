@@ -238,7 +238,7 @@ AS
                                                                    AND inv.is_deleted = 0
                               WHERE      inv.invoice_group_id = tig.invoice_group_id
                                          AND inv.is_deleted = 0
-                              FOR XML PATH('')), 1, 1, '') AS clientId,
+                              FOR XML PATH('')), 1, 1, '') AS clientIds,
                        STUFF((SELECT     DISTINCT
                                          concat(proj.Project_Id, ',')
                               FROM       CapsPay.cl_project proj
@@ -248,7 +248,7 @@ AS
                                                                    AND inv.is_deleted = 0
                               WHERE      inv.invoice_group_id = tig.invoice_group_id
                                          AND inv.is_deleted = 0
-                              FOR XML PATH('')), 1, 1, '') AS projectId,
+                              FOR XML PATH('')), 1, 1, '') AS projectIds,
                        STUFF((SELECT     DISTINCT
                                          concat(cl.client_name, ',')
                               FROM       CapsPay.cl_client cl
@@ -280,9 +280,11 @@ AS
                 SELECT          ofc.office_id AS officeId,
                                 ofc.office_abrev AS officeName,
                                 LEFT(igbi.clientName,LEN(igbi.clientName)-1) AS clientName,
-                                igbi.clientId AS clientId,
+                                ig.client_id AS clientId,
+						  igbi.clientIds AS clientIds,
                                 LEFT(igbi.projectName,LEN(igbi.projectName)-1) AS projectName,
-						  igbi.projectId AS projectId,
+						  ig.project_id AS projectId,
+						  igbi.projectIds AS projectIds,
                                 ig.invoice_group_id AS invoiceGroupId,
                                 igbi.invoiceList AS invoiceList,
                                 CASE
