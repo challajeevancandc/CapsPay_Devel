@@ -108,6 +108,14 @@ public class TimecardDetailDto implements Serializable {
 	public void setSortOrder(Integer sortOrder) {
 		this.sortOrder = sortOrder;
 	}
+
+	public Integer getIsColor() {
+		return isColor;
+	}
+
+	public void setIsColor(Integer isColor) {
+		this.isColor = isColor;
+	}
 	
 	
 

@@ -36,5 +36,8 @@ Ext.define('CapsPay.model.timecard.Detail', {
 	}, {
 		name : 'sortOrder',
 		type : 'int'
+	}, {
+		name : 'isColor',
+		type : 'int'
 	} ]
 });
