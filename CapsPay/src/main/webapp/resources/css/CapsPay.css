@@ -532,6 +532,7 @@ img.logoImg {
 #bw-grid-adjustment-cpoh {
 	text-transform:uppercase; color:BlueViolet;
 }
+
 .projEmpCb .x-form-cb-default {
 	margin-top : 0px !important;
 }
@@ -557,6 +558,11 @@ img.logoImg {
 	border:none !important;
 	background:none !important;
 }
+
+.bw-grid-timecard-details  .x-grid-cell {
+	font-weight: bold; color:blue;
+}
+
 /* .x-form-text-default {
     font: 12px/12px 'Open Sans', 'Helvetica Neue', helvetica, arial, verdana, sans-serif !important;
     color: black !important;

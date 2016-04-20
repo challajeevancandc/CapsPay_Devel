@@ -22,6 +22,15 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 	items : [{
 		xtype : 'grid',
 		itemId : 'detailsGrid',
+		viewConfig : {
+			// based upon different dates in the row
+			// color of grid row
+			getRowClass : function(record, rowIndex, rowParams, store) {
+				if (record.get('isColor') == 0) {
+					return 'bw-grid-timecard-details';
+				}
+			}
+		},
 		flex : 1,
 		scrollable : true,
 		columns : [{
