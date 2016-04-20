@@ -34,33 +34,37 @@ AS
 
       CREATE TABLE #tmp_pre_result
         (
-           ssn             VARCHAR(10),
-           startofweek     DATE,
-           endofweek       DATE,
-           workstartdate   DATE,
-           workenddate     DATE,
-           workdays        INT,
-           workstate       VARCHAR(2),
-           payunits        DECIMAL(9, 2),
-           grossamount     DECIMAL(20, 6),
-           taxablegross    DECIMAL(20, 6),
-           nontaxablegross DECIMAL(20, 6)
+           ssn                  VARCHAR(10),
+           startofweek          DATE,
+           endofweek            DATE,
+           workstartdate        DATE,
+           workenddate          DATE,
+           workdays             INT,
+           workstate            VARCHAR(2),
+           payunits             DECIMAL(9, 2),
+           grossamount          DECIMAL(20, 6),
+           taxablegross         DECIMAL(20, 6),
+           nontaxablegross      DECIMAL(20, 6),
+           checknumbersassigned BIT,
+           isadjustment         BIT
         )
 
       CREATE TABLE #tmp_result
         (
-           ssn                VARCHAR(10),
-           workstartdate      DATE,
-           workenddate        DATE,
-           workdays           INT,
-           workstate          VARCHAR(2),
-           payunits           DECIMAL(9, 2),
-           grossamount        DECIMAL(20, 2),
-           taxablegross       DECIMAL(20, 2),
-           nontaxablegross    DECIMAL(20, 2),
-           offsetrecordscount INT,
-           detail_type        VARCHAR(15),
-           id                 INT IDENTITY
+           ssn                  VARCHAR(10),
+           workstartdate        DATE,
+           workenddate          DATE,
+           workdays             INT,
+           workstate            VARCHAR(2),
+           payunits             DECIMAL(9, 2),
+           grossamount          DECIMAL(20, 2),
+           taxablegross         DECIMAL(20, 2),
+           nontaxablegross      DECIMAL(20, 2),
+           offsetrecordscount   INT,
+           detail_type          VARCHAR(15),
+           checknumbersassigned BIT,
+           isadjustment         BIT,
+           id                   INT IDENTITY
         )
 
       INSERT INTO #tmp_pre_result
@@ -74,7 +78,9 @@ AS
                    payunits,
                    grossamount,
                    taxablegross,
-                   nontaxablegross)
+                   nontaxablegross,
+                   checknumbersassigned,
+                   isadjustment)
       --Gross
       SELECT ssn,
              startofweek,
@@ -86,7 +92,9 @@ AS
              SUM(payunits) AS payUnits,
              ROUND(SUM(grossamount), 2) AS grossAmount,
              ROUND(SUM(taxablegross), 2) AS taxableGross,
-             ROUND(SUM(nontaxablegross), 2) AS nonTaxableGross
+             ROUND(SUM(nontaxablegross), 2) AS nonTaxableGross,
+             checknumbersassigned,
+             isadjustment
       FROM   (SELECT          COALESCE(emp_m.ssn, 0) AS ssn,
                               CASE
                                 WHEN DATEPART(Dw, tcg.work_start_date) >= @P_Week_Start_Day THEN
@@ -105,11 +113,11 @@ AS
                               1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)) AS workDays,
                               loc.loc_state AS workState,
                               SUM(CASE
-                                      WHEN tcg.is_expense = 0 THEN
-                                        tcg.g_hours
-                                      ELSE
-                                        0
-                                    END) AS payUnits,
+                                    WHEN tcg.is_expense = 0 THEN
+                                      tcg.g_hours
+                                    ELSE
+                                      0
+                                  END) AS payUnits,
                               SUM(tcg.g_gross) AS grossAmount,
                               SUM(CASE
                                     WHEN tcg.is_taxable = 1 THEN
@@ -122,7 +130,15 @@ AS
                                       tcg.g_gross
                                     ELSE
                                       0
-                                  END) AS nonTaxableGross
+                                  END) AS nonTaxableGross,
+                              COALESCE(ig.is_check_numbers_assigned, 0) AS checkNumbersAssigned,
+                              CASE
+                                WHEN pb.batch_type = 'Adjustment'
+                                      OR pb.batch_type = 'Reissue-Checks' THEN
+                                  1
+                                ELSE
+                                  0
+                              END AS isAdjustment
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                                AND tch.is_deleted = 0
@@ -142,7 +158,7 @@ AS
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                          AND ps.is_deleted = 0
               WHERE           tcg.is_deleted = 0
-		    AND emp.Eor_Employee_Id=@P_Eor_Employee_Id
+                              AND emp.eor_employee_id = @P_Eor_Employee_Id
                               AND (@P_Work_State IS NULL
                                     OR @P_Work_State = loc.loc_state)
                               AND (@P_Office_Id IS NULL
@@ -159,7 +175,15 @@ AS
                 tcg.work_start_date,
                 Tcg.work_end_date,
                 1 + (DATEDIFF(Day, Tcg.work_end_date, tcg.work_start_date)),
-                loc.loc_state
+                loc.loc_state,
+                COALESCE(ig.is_check_numbers_assigned, 0),
+                CASE
+                  WHEN pb.batch_type = 'Adjustment'
+                        OR pb.batch_type = 'Reissue-Checks' THEN
+                    1
+                  ELSE
+                    0
+                END
               UNION ALL
               --Expenses
               SELECT          COALESCE(emp_m.ssn, 0) AS ssn,
@@ -192,7 +216,15 @@ AS
                                       tce.expense_amount
                                     ELSE
                                       0
-                                  END) AS nonTaxableGross
+                                  END) AS nonTaxableGross,
+                              COALESCE(ig.is_check_numbers_assigned, 0) AS checkNumbersAssigned,
+                              CASE
+                                WHEN pb.batch_type = 'Adjustment'
+                                      OR pb.batch_type = 'Reissue-Checks' THEN
+                                  1
+                                ELSE
+                                  0
+                              END AS isAdjustment
               FROM            Capspay.Tc_Expense tce
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                                 AND tch.is_deleted = 0
@@ -210,7 +242,7 @@ AS
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                          AND ps.is_deleted = 0
               WHERE           tce.is_deleted = 0
-		    AND emp.Eor_Employee_Id=@P_Eor_Employee_Id
+                              AND emp.eor_employee_id = @P_Eor_Employee_Id
                               AND (@P_Work_State IS NULL
                                     OR @P_Work_State = loc.loc_state)
                               AND (@P_Office_Id IS NULL
@@ -224,7 +256,15 @@ AS
               GROUP           BY
                 COALESCE(emp_m.ssn, 0),
                 tce.expense_date,
-                loc.loc_state
+                loc.loc_state,
+                COALESCE(ig.is_check_numbers_assigned, 0),
+                CASE
+                  WHEN pb.batch_type = 'Adjustment'
+                        OR pb.batch_type = 'Reissue-Checks' THEN
+                    1
+                  ELSE
+                    0
+                END
               UNION ALL
               --Other Pay
               SELECT          COALESCE(emp_m.ssn, 0) AS ssn,
@@ -257,7 +297,15 @@ AS
                                       tco.other_pay_total_gross
                                     ELSE
                                       0
-                                  END) AS nonTaxableGross
+                                  END) AS nonTaxableGross,
+                              COALESCE(ig.is_check_numbers_assigned, 0) AS checkNumbersAssigned,
+                              CASE
+                                WHEN pb.batch_type = 'Adjustment'
+                                      OR pb.batch_type = 'Reissue-Checks' THEN
+                                  1
+                                ELSE
+                                  0
+                              END AS isAdjustment
               FROM            Capspay.Tc_Other_Pay tco
               INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                                 AND tch.is_deleted = 0
@@ -275,7 +323,7 @@ AS
               LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                          AND ps.is_deleted = 0
               WHERE           tco.is_deleted = 0
-		    AND emp.Eor_Employee_Id=@P_Eor_Employee_Id
+                              AND emp.eor_employee_id = @P_Eor_Employee_Id
                               AND (@P_Work_State IS NULL
                                     OR @P_Work_State = loc.loc_state)
                               AND (@P_Office_Id IS NULL
@@ -289,14 +337,24 @@ AS
               GROUP           BY
                 COALESCE(emp_m.ssn, 0),
                 tco.other_pay_date,
-                loc.loc_state) AS a
+                loc.loc_state,
+                COALESCE(ig.is_check_numbers_assigned, 0),
+                CASE
+                  WHEN pb.batch_type = 'Adjustment'
+                        OR pb.batch_type = 'Reissue-Checks' THEN
+                    1
+                  ELSE
+                    0
+                END) AS a
       GROUP  BY
         ssn,
         startofweek,
         endofweek,
         workstartdate,
         workenddate,
-        workstate
+        workstate,
+        checknumbersassigned,
+        isadjustment
 
       SET @P_Order_By = isnull(@P_Order_By, 'workStartDate')
       SET @Sql = 'Insert Into #tmp_result Select ssn,IIF('
@@ -330,7 +388,7 @@ AS
            SUM(grossamount) AS grossAmount,
            SUM(taxablegross) AS taxableGross,
            SUM(nontaxablegross) AS nonTaxableGross,
-           IIF(@P_Consolidated_By=2, COUNT(DISTINCT startofweek),COUNT(*)) AS offsetRecordsCount,
+           iif(@P_Consolidated_By = 2, COUNT(DISTINCT startofweek), COUNT(*)) AS offsetRecordsCount,
            '02-Totals' AS detail_type
     FROM   #tmp_pre_result
 
