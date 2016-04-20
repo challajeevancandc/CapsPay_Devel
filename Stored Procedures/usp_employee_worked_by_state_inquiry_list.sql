@@ -60,10 +60,10 @@ AS
            grossamount          DECIMAL(20, 2),
            taxablegross         DECIMAL(20, 2),
            nontaxablegross      DECIMAL(20, 2),
-           offsetrecordscount   INT,
-           detail_type          VARCHAR(15),
            checknumbersassigned BIT,
            isadjustment         BIT,
+		 offsetrecordscount   INT,
+		 detail_type          VARCHAR(15),
            id                   INT IDENTITY
         )
 
@@ -362,7 +362,7 @@ AS
                  + '=1,workstartdate,startofweek) AS workstartdate,IIF('
                  + @P_Consolidated_By
                  +
-'=1,workenddate,endofweek) AS workenddate,Sum(workdays),workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, IIF('
+'=1,workenddate,endofweek) AS workenddate,Sum(workdays),workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,checkNumbersAssigned,isAdjustment,null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, checkNumbersAssigned,isAdjustment,IIF('
            + @P_Consolidated_By
            + '=1,workstartdate,startofweek),IIF('
            + @P_Consolidated_By
@@ -388,6 +388,8 @@ AS
            SUM(grossamount) AS grossAmount,
            SUM(taxablegross) AS taxableGross,
            SUM(nontaxablegross) AS nonTaxableGross,
+           0 AS checkNumbersAssigned,
+           0 AS isAdjustment,
            iif(@P_Consolidated_By = 2, COUNT(DISTINCT startofweek), COUNT(*)) AS offsetRecordsCount,
            '02-Totals' AS detail_type
     FROM   #tmp_pre_result
