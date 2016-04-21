@@ -42,7 +42,7 @@ public class ClientDaoImpl implements ClientDao {
 	 */
 	@Override
 	public List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) {
-		logger.info("ClientDaoIpml -> getClientHeaderComboList");
+		logger.info("ClientDaoImpl -> getClientHeaderComboList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("clientId", clientId);
@@ -64,7 +64,7 @@ public class ClientDaoImpl implements ClientDao {
 
 	@Override
 	public Integer getTotalClients(final Integer eorId, final String filterParams) {
-		logger.info("ClientDaoIpml -> getTotalClients");
+		logger.info("ClientDaoImpl -> getTotalClients");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("filterParams", filterParams);
@@ -73,32 +73,32 @@ public class ClientDaoImpl implements ClientDao {
 	
 	@Override
 	public List<ClientHeaderComboDto> getCurrentClientDetailByClientId(final Integer clientId) {
-		logger.info("ClientDaoIpml -> getCurrentClientDetailByClientId");
+		logger.info("ClientDaoImpl -> getCurrentClientDetailByClientId");
 		return sessionTemplate.selectList("clientHeaderComboSqlMap.getCurrentClientDetailByClientId", clientId);
 	}
 	
 	@Override
 	public Client saveOrUpdateClient(Client client) {
-		logger.info("ClientDaoIpml -> saveOrUpdateClient");
+		logger.info("ClientDaoImpl -> saveOrUpdateClient");
 		client = entityManager.merge(client);
 		return client;
 	}
 	
 	@Override
 	public List<ClientComboDto> getClientItemSelectorList(Integer eorId) {
-		logger.info("ClientDaoIpml -> getClientItemSelectorList");
+		logger.info("ClientDaoImpl -> getClientItemSelectorList");
 		return sessionTemplate.selectList("clientSqlMap.getClientItemSelectorList", eorId);
 	}
 	
 	@Override
 	public List<ClientComboDto> getClientParentList(final Integer eorId) {
-		logger.info("ClientDaoIpml -> getClientParentList");
+		logger.info("ClientDaoImpl -> getClientParentList");
 		return sessionTemplate.selectList("clientSqlMap.getClientParentComboList", eorId);
 	}
 	
 	@Override
 	public List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName) {
-		logger.info("ClientDaoIpml -> getClientTkComboList");
+		logger.info("ClientDaoImpl -> getClientTkComboList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("clientId", clientId);

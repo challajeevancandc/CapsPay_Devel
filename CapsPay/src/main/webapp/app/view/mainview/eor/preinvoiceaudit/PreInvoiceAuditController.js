@@ -178,10 +178,46 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					reloadGrid : function(grid, form){
 						grid.getStore().load();
 					},
+					
 					onReRunInvoiceBtnClick : function(btn) {
 						var me = this;
-						me.processInvoiceGrp(btn);
+						var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
+						
+						if (selectedInvoiceGrp.length > 0) {
+							if (selectedInvoiceGrp[0].data.invoiceGroupStatus.toUpperCase() == "RUNNING") {
+								Helper.showMessage('ERROR', "Invoice Group status is Running and unable to re-run.", btn, Ext.Msg.ERROR);
+							} else {
+								Helper.showMessage(' ', "Invoice Group " + selectedInvoiceGrp[0].data.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
+								me.processInvoiceGrp(btn);
+							}
+						}
 					},
+					
+					//invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate()
+					processInvoiceGrp : function(btn) {
+						var me = this;
+						var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+						var payDate = selectedInvoiceGrp.payDate;
+						
+						var paramsObject = {
+								clientId : selectedInvoiceGrp.clientId,
+				 		   		invoiceGroupId : selectedInvoiceGrp.invoiceGroupId,
+				 		   		eorId : eorId,
+				 		   	    updateUser : Helper.getLoginUserId(),
+				 		   	    date : payDate
+				        };
+						
+						var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
+						var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex); 
+						me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
+						me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
+						me.sendAjaxRequest('submitReportController/generateReports', paramsObject, preInvoiceStore);
+						
+						me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);
+						
+					},
+					
 					onRegenerateReportBtnClick : function(btn) {
 						var me = this;
 						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
@@ -198,7 +234,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
 						me.sendAjaxRequest('submitReportController/generateReports', paramsObject, preInvoiceStore);
 						
-						me.processInvoiceGrp(btn);
+						if (selectedRecord.length > 0) {
+							if (selectedRecord.invoiceGroupStatus == "Running") {
+								Helper.showMessage('ERROR', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ERROR);
+							} else {
+								Helper.showMessage(' ', "Invoice Group" + selectedRecord.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.INFO);
+								me.processInvoiceGrp(btn);
+							}
+						}
 					},
 					
 					sendAjaxRequest : function(serviceUrl, paramsObject, preInvoiceStore) {
@@ -241,13 +284,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						});
 					},
 					
-					processInvoiceGrp : function(btn) {
-						var me = this;
-						var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
-						if (selectedInvoiceGrp.length > 0) {
-							Helper.showMessage('', "Invoice Group" + selectedInvoiceGrp[0].data.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.INFO);
-						}
-					},
 					onDisplayReportBtnClick : function(btn) {
 						// write code here to display report
 						var me = this;

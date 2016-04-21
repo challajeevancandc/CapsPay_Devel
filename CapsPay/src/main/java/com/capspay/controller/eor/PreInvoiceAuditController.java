@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -66,7 +67,10 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/preInvoiceAuditController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public PreInvoiceAuditDto rerunInvoiceGroup(PreInvoiceAuditDto invoiceGroupDto) throws Exception {
+	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
+		
+		preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
+		//invoiceGroupDto.setInvoiceGroupStatus("PROCESSED");
 		return invoiceGroupDto;
 	}
 	
@@ -74,11 +78,17 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	@RequestMapping(value = "/preInvoiceAuditController/performPreInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto performPreInvoice(Long batchId, Integer updateUser) throws Exception {
-		logger.info("PreInvoiceAuditController -> performPreInvoice");
-		
-		//preInvoiceAuditService.updateTimecardGrossDefaults(batchId);
-//		preInvoiceAuditService.createInvoiceGroup(batchId, updateUser);
+		 preInvoiceAuditService.updateTimecardGrossDefaults(batchId);  //<------------ unComment
+		preInvoiceAuditService.performGtnProcess(batchId, updateUser);
 		return null;
+	}
+	
+	@RequestMapping(value = "/preInvoiceAuditController/performConsolidateGtnProcess", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
+		logger.info("PreInvoiceAuditController -> performConsolidateGtnProcess");
+		preInvoiceAuditService.performConsolidateGtnProcess(batchIds, invoiceDate, isOneInvoicePerBatch, updateUser);
+		return batchIds;
 	}
 	
 

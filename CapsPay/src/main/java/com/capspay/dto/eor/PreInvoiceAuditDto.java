@@ -56,6 +56,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	
 	private String errorMessage;
 	private String exportDirectory;
+	private Integer eorId;
+	private String date; //payDateAsString
 	
 	public Integer getOfficeId() {
 		return officeId;
@@ -399,5 +401,21 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setClientIds(String clientIds) {
 		this.clientIds = clientIds;
+	}
+
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+	}
+
+	public String getDate() {
+		return date;
+	}
+
+	public void setDate(String date) {
+		this.date = date;
 	}
 }

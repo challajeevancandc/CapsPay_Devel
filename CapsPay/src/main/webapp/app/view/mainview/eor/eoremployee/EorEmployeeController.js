@@ -110,8 +110,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	},
 	
 	loadEorEmployeeList : function() {
+		var me = this;
 		try {
-			var me = this;
 			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 			var employeeSearchCombo = me.lookupReference('empSearchCombo');
 			var searchType = employeeSearchCombo.getValue();
