@@ -1617,10 +1617,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		
 		List<Integer> contractIds = htgCalculationDao.getUniqueContractId(params);
 		
+		
+		//
 		if (contractIds == null || contractIds.isEmpty()) {
 			// No Contract Found
 			tch.setIsSucces(0);
-			tch.setErrorMessage("No contract found");
+			tch.setErrorMessage("Error - No Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled.");
 			return crewTimeCardHtgDetails;
 		} else if (contractIds.size() > 1) {
 			//	More than one contract found; check for hire location
@@ -1628,7 +1630,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			if (tch.getHireLocationId() == 0) {
 				// Throw error message as hire location is required.
 				tch.setIsSucces(0);
-				tch.setErrorMessage("More than contract found. Hire Location is required");
+				tch.setErrorMessage("Error - Please verify the Work Location, Union and Job Title, then enter a Hire Location in the field provided and press the 'Compute and Save' button.");
 				return crewTimeCardHtgDetails;
 			}
 			params.put("hireLocationId", tch.getHireLocationId());
@@ -1637,16 +1639,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			if (contractIds == null || contractIds.isEmpty()) {
 				// No Contract Found with hire location
 				tch.setIsSucces(0);
-				tch.setErrorMessage("More than contract found with hire location");
+				tch.setErrorMessage("Error - More than 1 Contract found for selected Union/Job, contact System Support - Compute cancelled.");
 				return crewTimeCardHtgDetails;
 			} else if (contractIds.size() > 1) {
 				// More than one contract found for same hire location
 				tch.setIsSucces(0);
-				tch.setErrorMessage("More than contract found with hire location. Please contact CAPS");
+				tch.setErrorMessage("Error - More than 1 Contract found for selected Union/Job, check the Work / Hire Location / Union Id / Job combination - Compute cancelled.");
 				return crewTimeCardHtgDetails;
 			}
 		} 
-		
+		//
 		tch.setIsSucces(1);
 		
 		params.put("contractId", contractIds.get(0));
@@ -1759,7 +1761,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					e.printStackTrace();
 				}
 				
-				if ((tch.getHourlyPayRate().compareTo(scaleRate) < 0) 
+				if ((tch.getNegotiationRate().compareTo(scaleRate) < 0) 
 						  && (tch.getIsAllowPayBelowScale() == 0)
 						  && (((tcd.getWorkStatus().equalsIgnoreCase("WORK")) 
 							  || (tcd.getWorkStatus().equalsIgnoreCase("HOA")))		//Work or HOA
@@ -1768,7 +1770,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			  				      || ((tcd.getWorkStatus().equalsIgnoreCase("IDLE")) && (!tcd.getCdRule().getPayCode().equalsIgnoreCase("NONE"))) 														
 								  || ((tcd.getWorkStatus().startsWith("HOL")) && (!tcd.getCdRule().getPayCode().equalsIgnoreCase("NONE"))))))) {
 					tch.setIsSucces(0);
-					tch.setErrorMessage("Hourly Negotiated Rate (" + tch.getHourlyPayRate().toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + sdfShort.format(gDate));
+					tch.setErrorMessage("Hourly Negotiated Rate (" + tch.getNegotiationRate().toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + sdfShort.format(gDate));
 //					return crewTimeCardHtgDetails;
 				}
 				
