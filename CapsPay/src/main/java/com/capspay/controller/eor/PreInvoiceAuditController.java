@@ -77,7 +77,7 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		logger.info("PreInvoiceAuditController -> performPreInvoice");
 		
 		//preInvoiceAuditService.updateTimecardGrossDefaults(batchId);
-		preInvoiceAuditService.createInvoiceGroup(batchId, updateUser);
+//		preInvoiceAuditService.createInvoiceGroup(batchId, updateUser);
 		return null;
 	}
 	
