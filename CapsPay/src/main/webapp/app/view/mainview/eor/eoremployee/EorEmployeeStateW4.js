@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 				fieldLabel : 'State',
 				labelWidth : 80,
 				valueField : 'abbreviation',
-				displayField : 'abbreviation',
+				displayField : 'state',
 				queryMode : 'local',
 				forceSelection : true,
 				width : '40%',

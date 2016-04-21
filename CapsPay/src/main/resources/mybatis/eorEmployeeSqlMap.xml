@@ -407,11 +407,12 @@
     
     <select id="getW4StateList" parameterType="java.lang.String" resultType="com.capspay.dto.combo.StateW4ComboDto">
 
-		SELECT DISTINCT
-		       t1.stateabbrev AS abbreviation,
-		       '' AS state,
-		       '' AS effectiveDate
-		FROM   SymmetryTaxes.dbo.state_parms t1
+        SELECT DISTINCT
+                t1.stateabbrev AS abbreviation,
+                st.State_Name AS state,
+                '' AS effectiveDate
+        FROM    SymmetryTaxes.dbo.state_parms t1
+                INNER JOIN capspay.pr_tax_states st ON t1.stateno = st.State_Num
 		WHERE <![CDATA[ t1.taxactivationdate <= GETDATE()
 		       AND t1.taxterminationdate >= GETDATE()]]>
 		       AND t1.stateabbrev NOT IN(${value}, 'FED')
