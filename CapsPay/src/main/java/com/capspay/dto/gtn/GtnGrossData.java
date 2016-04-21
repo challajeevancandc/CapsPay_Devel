@@ -2,34 +2,37 @@ package com.capspay.dto.gtn;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.TreeMap;
 
+import com.capspay.dto.system.NonSymmetryTaxDto;
+import com.capspay.dto.timecard.DeductionDto;
 import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.WageType;
 
 public class GtnGrossData implements Serializable {
 
 	private static final long serialVersionUID = 1L;
-	
-	private String payDate; 
-	private String origAddressPayDate; 
-	private String origW4PayDate; 
+
+	private String payDate;
+	private String origAddressPayDate;
+	private String origW4PayDate;
 
 	private Integer unionContractId;
 
 	private BigDecimal futaRate = BigDecimal.ZERO;
-	private BigDecimal futaCreditReductionRate =BigDecimal.ZERO;
-	
-	//Employee Federal Withholding Certificate Info
+	private BigDecimal futaCreditReductionRate = BigDecimal.ZERO;
+
+	// Employee Federal Withholding Certificate Info
 	private Integer eorEmployeeW4FedId = null;
 	private int isExemptW4Fwt;
 	private int isExemptW4CFwt;
 	private int isExemptW4FwtExpired;
-	private String exemptW4FwtExpiry; 
+	private String exemptW4FwtExpiry;
 	private FederalFilingStatus filingStatus = FederalFilingStatus.MARRIED;
 	private int numberExemptions = 2;
 	private int isRoundFwt;
 	private BigDecimal additionalWh = BigDecimal.ZERO;
-	
+
 	// Employee Information
 	private Integer eorEmployeeId;
 	private int employeeTypeId;
@@ -38,44 +41,43 @@ public class GtnGrossData implements Serializable {
 	private Integer eorLoanOutCorpId = null;
 	private String fedId;
 	private String citizenStatus;
-	private int    isPayToAgent;
+	private int isPayToAgent;
 	private Integer AgentId;
 	private String lastName;
 	private String firstName;
 	private String middleInitial;
 	private Integer eorEmployeeAddressResidentId = null;
 	private Integer eorEmployeeAddressMailingId = null;
-	
-	
-	//Employee Type exemption Flags
+
+	// Employee Type exemption Flags
 	private int isExemptFWT;
-	private int isExemptFICA;
-	private int isExemptFICAEmployer;
+	private int isExemptFica;
+	private int isExemptFicaEmployer;
 	private int isExemptMedi;
-	private int isExemptFUTA;
-	private int isExemptSWT;                                   
-	private int isExemptSDI;
-	private int isExemptSUTA;
+	private int isExemptFuta;
+	private int isExemptSwt;
+	private int isExemptSdi;
+	private int isExemptSuta;
 	private int isExemptLocal;
-    private int isSymmetryNRA;
-	
-	private String resLocationCode; 
-	private String resMunicipalityCode; 
-	private String resSchoolDistrictCode; 
-	private String resTransitDistrictCode; 
-	private String resStateCode; 
-	private String resAddress1; 
-	private String resCity; 
-	private String resState; 
-	private String resZip; 
-	private String resCountry; 
-	private String sutaStateCode; 
-	private String sutaStateAbbrev; 
+	private int isSymmetryNra;
+
+	private String resLocationCode;
+	private String resMunicipalityCode;
+	private String resSchoolDistrictCode;
+	private String resTransitDistrictCode;
+	private String resStateCode;
+	private String resAddress1;
+	private String resCity;
+	private String resState;
+	private String resZip;
+	private String resCountry;
+	private String sutaStateCode;
+	private String sutaStateAbbrev;
 	private int isSuiResState;
 	private int isSpecifySuiState;
-	private BigDecimal sutaStateRate = BigDecimal.ZERO; 
+	private BigDecimal sutaStateRate = BigDecimal.ZERO;
 	private BigDecimal currentPeriodSUIWages = BigDecimal.ZERO;
-	
+
 	private BigDecimal fedWages = BigDecimal.ZERO;
 	private BigDecimal canadaFedWages = BigDecimal.ZERO;
 	private BigDecimal fedHours = BigDecimal.ZERO;
@@ -91,9 +93,9 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal ytdFicaWages = BigDecimal.ZERO;
 	private BigDecimal ytdFicaCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal ytdERFicaTaxes = BigDecimal.ZERO;
-	private BigDecimal ytdERFicaWages = BigDecimal.ZERO;
-	private BigDecimal ytdERFicaCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal ytdErFicaTaxes = BigDecimal.ZERO;
+	private BigDecimal ytdErFicaWages = BigDecimal.ZERO;
+	private BigDecimal ytdErFicaCalculatedOn = BigDecimal.ZERO;
 
 	private BigDecimal ytdMediTaxes = BigDecimal.ZERO;
 	private BigDecimal ytdMediWages = BigDecimal.ZERO;
@@ -103,17 +105,17 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal ytdMedi2Wages = BigDecimal.ZERO;
 	private BigDecimal ytdMedi2CalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal ytdERMediTaxes = BigDecimal.ZERO;
-	private BigDecimal ytdERMediWages = BigDecimal.ZERO;
-	private BigDecimal ytdERMediCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal ytdErMediTaxes = BigDecimal.ZERO;
+	private BigDecimal ytdErMediWages = BigDecimal.ZERO;
+	private BigDecimal ytdErMediCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal ytdERFutaTaxes = BigDecimal.ZERO;
-	private BigDecimal ytdERFutaWages = BigDecimal.ZERO;
-	private BigDecimal ytdERFutaCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal ytdErFutaTaxes = BigDecimal.ZERO;
+	private BigDecimal ytdErFutaWages = BigDecimal.ZERO;
+	private BigDecimal ytdErFutaCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal ytdERFutaSupTaxes = BigDecimal.ZERO;
-	private BigDecimal ytdERFutaSupWages = BigDecimal.ZERO;
-	private BigDecimal ytdERFutaSupCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal ytdErFutaSupTaxes = BigDecimal.ZERO;
+	private BigDecimal ytdErFutaSupWages = BigDecimal.ZERO;
+	private BigDecimal ytdErFutaSupCalculatedOn = BigDecimal.ZERO;
 
 	private BigDecimal qtdFitTaxes = BigDecimal.ZERO;
 	private BigDecimal qtdFitWages = BigDecimal.ZERO;
@@ -123,21 +125,21 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal qtdFicaWages = BigDecimal.ZERO;
 	private BigDecimal qtdFicaCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal qtdERFicaTaxes = BigDecimal.ZERO;
-	private BigDecimal qtdERFicaWages = BigDecimal.ZERO;
-	private BigDecimal qtdERFicaCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal qtdErFicaTaxes = BigDecimal.ZERO;
+	private BigDecimal qtdErFicaWages = BigDecimal.ZERO;
+	private BigDecimal qtdErFicaCalculatedOn = BigDecimal.ZERO;
 
 	private BigDecimal qtdMediTaxes = BigDecimal.ZERO;
 	private BigDecimal qtdMediWages = BigDecimal.ZERO;
 	private BigDecimal qtdMediCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal qtdERMediTaxes = BigDecimal.ZERO;
-	private BigDecimal qtdERMediWages = BigDecimal.ZERO;
-	private BigDecimal qtdERMediCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal qtdErMediTaxes = BigDecimal.ZERO;
+	private BigDecimal qtdErMediWages = BigDecimal.ZERO;
+	private BigDecimal qtdErMediCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal qtdERFutaTaxes = BigDecimal.ZERO;
-	private BigDecimal qtdERFutaWages = BigDecimal.ZERO;
-	private BigDecimal qtdERFutaCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal qtdErFutaTaxes = BigDecimal.ZERO;
+	private BigDecimal qtdErFutaWages = BigDecimal.ZERO;
+	private BigDecimal qtdErFutaCalculatedOn = BigDecimal.ZERO;
 
 	private BigDecimal mtdFitTaxes = BigDecimal.ZERO;
 	private BigDecimal mtdFitWages = BigDecimal.ZERO;
@@ -147,21 +149,21 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal mtdFicaWages = BigDecimal.ZERO;
 	private BigDecimal mtdFicaCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal mtdERFicaTaxes = BigDecimal.ZERO;
-	private BigDecimal mtdERFicaWages = BigDecimal.ZERO;
-	private BigDecimal mtdERFicaCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal mtdErFicaTaxes = BigDecimal.ZERO;
+	private BigDecimal mtdErFicaWages = BigDecimal.ZERO;
+	private BigDecimal mtdErFicaCalculatedOn = BigDecimal.ZERO;
 
 	private BigDecimal mtdMediTaxes = BigDecimal.ZERO;
 	private BigDecimal mtdMediWages = BigDecimal.ZERO;
 	private BigDecimal mtdMediCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal mtdERMediTaxes = BigDecimal.ZERO;
-	private BigDecimal mtdERMediWages = BigDecimal.ZERO;
-	private BigDecimal mtdERMediCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal mtdErMediTaxes = BigDecimal.ZERO;
+	private BigDecimal mtdErMediWages = BigDecimal.ZERO;
+	private BigDecimal mtdErMediCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal mtdERFutaTaxes = BigDecimal.ZERO;
-	private BigDecimal mtdERFutaWages = BigDecimal.ZERO;
-	private BigDecimal mtdERFutaCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal mtdErFutaTaxes = BigDecimal.ZERO;
+	private BigDecimal mtdErFutaWages = BigDecimal.ZERO;
+	private BigDecimal mtdErFutaCalculatedOn = BigDecimal.ZERO;
 
 	private BigDecimal cpFitTaxes = BigDecimal.ZERO;
 	private BigDecimal cpFitWages = BigDecimal.ZERO;
@@ -171,19 +173,1165 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal cpFicaWages = BigDecimal.ZERO;
 	private BigDecimal cpFicaCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal cpERFicaTaxes = BigDecimal.ZERO;
-	private BigDecimal cpERFicaWages = BigDecimal.ZERO;
-	private BigDecimal cpERFicaCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal cpErFicaTaxes = BigDecimal.ZERO;
+	private BigDecimal cpErFicaWages = BigDecimal.ZERO;
+	private BigDecimal cpErFicaCalculatedOn = BigDecimal.ZERO;
 
 	private BigDecimal cpMediTaxes = BigDecimal.ZERO;
 	private BigDecimal cpMediWages = BigDecimal.ZERO;
 	private BigDecimal cpMediCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal cpERMediTaxes = BigDecimal.ZERO;
-	private BigDecimal cpERMediWages = BigDecimal.ZERO;
-	private BigDecimal cpERMediCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal cpErMediTaxes = BigDecimal.ZERO;
+	private BigDecimal cpErMediWages = BigDecimal.ZERO;
+	private BigDecimal cpErMediCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal cpERFutaTaxes = BigDecimal.ZERO;
-	private BigDecimal cpERFutaWages = BigDecimal.ZERO;
-	private BigDecimal cpERFutaCalculatedOn = BigDecimal.ZERO;
+	private BigDecimal cpErFutaTaxes = BigDecimal.ZERO;
+	private BigDecimal cpErFutaWages = BigDecimal.ZERO;
+	private BigDecimal cpErFutaCalculatedOn = BigDecimal.ZERO;
+
+	TreeMap<String, DeductionDto> preTaxDeductions;
+	TreeMap<String, DeductionDto> postTaxDeductions;
+
+	// TreeMap<String, GarnishmentData> garnishments;
+
+	// TreeMap<String, MinorTrustFundData> minorTrustFunds;
+
+	TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes;
+
+	public String getPayDate() {
+		return payDate;
+	}
+
+	public void setPayDate(String payDate) {
+		this.payDate = payDate;
+	}
+
+	public String getOrigAddressPayDate() {
+		return origAddressPayDate;
+	}
+
+	public void setOrigAddressPayDate(String origAddressPayDate) {
+		this.origAddressPayDate = origAddressPayDate;
+	}
+
+	public String getOrigW4PayDate() {
+		return origW4PayDate;
+	}
+
+	public void setOrigW4PayDate(String origW4PayDate) {
+		this.origW4PayDate = origW4PayDate;
+	}
+
+	public Integer getUnionContractId() {
+		return unionContractId;
+	}
+
+	public void setUnionContractId(Integer unionContractId) {
+		this.unionContractId = unionContractId;
+	}
+
+	public BigDecimal getFutaRate() {
+		return futaRate;
+	}
+
+	public void setFutaRate(BigDecimal futaRate) {
+		this.futaRate = futaRate;
+	}
+
+	public BigDecimal getFutaCreditReductionRate() {
+		return futaCreditReductionRate;
+	}
+
+	public void setFutaCreditReductionRate(BigDecimal futaCreditReductionRate) {
+		this.futaCreditReductionRate = futaCreditReductionRate;
+	}
+
+	public Integer getEorEmployeeW4FedId() {
+		return eorEmployeeW4FedId;
+	}
+
+	public void setEorEmployeeW4FedId(Integer eorEmployeeW4FedId) {
+		this.eorEmployeeW4FedId = eorEmployeeW4FedId;
+	}
+
+	public int getIsExemptW4Fwt() {
+		return isExemptW4Fwt;
+	}
+
+	public void setIsExemptW4Fwt(int isExemptW4Fwt) {
+		this.isExemptW4Fwt = isExemptW4Fwt;
+	}
+
+	public int getIsExemptW4CFwt() {
+		return isExemptW4CFwt;
+	}
+
+	public void setIsExemptW4CFwt(int isExemptW4CFwt) {
+		this.isExemptW4CFwt = isExemptW4CFwt;
+	}
+
+	public int getIsExemptW4FwtExpired() {
+		return isExemptW4FwtExpired;
+	}
+
+	public void setIsExemptW4FwtExpired(int isExemptW4FwtExpired) {
+		this.isExemptW4FwtExpired = isExemptW4FwtExpired;
+	}
+
+	public String getExemptW4FwtExpiry() {
+		return exemptW4FwtExpiry;
+	}
+
+	public void setExemptW4FwtExpiry(String exemptW4FwtExpiry) {
+		this.exemptW4FwtExpiry = exemptW4FwtExpiry;
+	}
+
+	public FederalFilingStatus getFilingStatus() {
+		return filingStatus;
+	}
+
+	public void setFilingStatus(FederalFilingStatus filingStatus) {
+		this.filingStatus = filingStatus;
+	}
+
+	public int getNumberExemptions() {
+		return numberExemptions;
+	}
+
+	public void setNumberExemptions(int numberExemptions) {
+		this.numberExemptions = numberExemptions;
+	}
+
+	public int getIsRoundFwt() {
+		return isRoundFwt;
+	}
+
+	public void setIsRoundFwt(int isRoundFwt) {
+		this.isRoundFwt = isRoundFwt;
+	}
+
+	public BigDecimal getAdditionalWh() {
+		return additionalWh;
+	}
+
+	public void setAdditionalWh(BigDecimal additionalWh) {
+		this.additionalWh = additionalWh;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public int getEmployeeTypeId() {
+		return employeeTypeId;
+	}
+
+	public void setEmployeeTypeId(int employeeTypeId) {
+		this.employeeTypeId = employeeTypeId;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getEmployeeType() {
+		return employeeType;
+	}
+
+	public void setEmployeeType(String employeeType) {
+		this.employeeType = employeeType;
+	}
+
+	public Integer getEorLoanOutCorpId() {
+		return eorLoanOutCorpId;
+	}
+
+	public void setEorLoanOutCorpId(Integer eorLoanOutCorpId) {
+		this.eorLoanOutCorpId = eorLoanOutCorpId;
+	}
+
+	public String getFedId() {
+		return fedId;
+	}
+
+	public void setFedId(String fedId) {
+		this.fedId = fedId;
+	}
+
+	public String getCitizenStatus() {
+		return citizenStatus;
+	}
+
+	public void setCitizenStatus(String citizenStatus) {
+		this.citizenStatus = citizenStatus;
+	}
+
+	public int getIsPayToAgent() {
+		return isPayToAgent;
+	}
+
+	public void setIsPayToAgent(int isPayToAgent) {
+		this.isPayToAgent = isPayToAgent;
+	}
+
+	public Integer getAgentId() {
+		return AgentId;
+	}
+
+	public void setAgentId(Integer agentId) {
+		AgentId = agentId;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getMiddleInitial() {
+		return middleInitial;
+	}
+
+	public void setMiddleInitial(String middleInitial) {
+		this.middleInitial = middleInitial;
+	}
+
+	public Integer getEorEmployeeAddressResidentId() {
+		return eorEmployeeAddressResidentId;
+	}
+
+	public void setEorEmployeeAddressResidentId(Integer eorEmployeeAddressResidentId) {
+		this.eorEmployeeAddressResidentId = eorEmployeeAddressResidentId;
+	}
+
+	public Integer getEorEmployeeAddressMailingId() {
+		return eorEmployeeAddressMailingId;
+	}
+
+	public void setEorEmployeeAddressMailingId(Integer eorEmployeeAddressMailingId) {
+		this.eorEmployeeAddressMailingId = eorEmployeeAddressMailingId;
+	}
+
+	public int getIsExemptFWT() {
+		return isExemptFWT;
+	}
+
+	public void setIsExemptFWT(int isExemptFWT) {
+		this.isExemptFWT = isExemptFWT;
+	}
+
+	public int getIsExemptFica() {
+		return isExemptFica;
+	}
+
+	public void setIsExemptFica(int isExemptFica) {
+		this.isExemptFica = isExemptFica;
+	}
+
+	public int getIsExemptFicaEmployer() {
+		return isExemptFicaEmployer;
+	}
+
+	public void setIsExemptFicaEmployer(int isExemptFicaEmployer) {
+		this.isExemptFicaEmployer = isExemptFicaEmployer;
+	}
+
+	public int getIsExemptMedi() {
+		return isExemptMedi;
+	}
+
+	public void setIsExemptMedi(int isExemptMedi) {
+		this.isExemptMedi = isExemptMedi;
+	}
+
+	public int getIsExemptFuta() {
+		return isExemptFuta;
+	}
+
+	public void setIsExemptFuta(int isExemptFuta) {
+		this.isExemptFuta = isExemptFuta;
+	}
+
+	public int getIsExemptSwt() {
+		return isExemptSwt;
+	}
+
+	public void setIsExemptSwt(int isExemptSwt) {
+		this.isExemptSwt = isExemptSwt;
+	}
+
+	public int getIsExemptSdi() {
+		return isExemptSdi;
+	}
+
+	public void setIsExemptSdi(int isExemptSdi) {
+		this.isExemptSdi = isExemptSdi;
+	}
+
+	public int getIsExemptSuta() {
+		return isExemptSuta;
+	}
+
+	public void setIsExemptSuta(int isExemptSuta) {
+		this.isExemptSuta = isExemptSuta;
+	}
+
+	public int getIsExemptLocal() {
+		return isExemptLocal;
+	}
+
+	public void setIsExemptLocal(int isExemptLocal) {
+		this.isExemptLocal = isExemptLocal;
+	}
+
+	public int getIsSymmetryNra() {
+		return isSymmetryNra;
+	}
+
+	public void setIsSymmetryNra(int isSymmetryNra) {
+		this.isSymmetryNra = isSymmetryNra;
+	}
+
+	public String getResLocationCode() {
+		return resLocationCode;
+	}
+
+	public void setResLocationCode(String resLocationCode) {
+		this.resLocationCode = resLocationCode;
+	}
+
+	public String getResMunicipalityCode() {
+		return resMunicipalityCode;
+	}
+
+	public void setResMunicipalityCode(String resMunicipalityCode) {
+		this.resMunicipalityCode = resMunicipalityCode;
+	}
+
+	public String getResSchoolDistrictCode() {
+		return resSchoolDistrictCode;
+	}
+
+	public void setResSchoolDistrictCode(String resSchoolDistrictCode) {
+		this.resSchoolDistrictCode = resSchoolDistrictCode;
+	}
+
+	public String getResTransitDistrictCode() {
+		return resTransitDistrictCode;
+	}
+
+	public void setResTransitDistrictCode(String resTransitDistrictCode) {
+		this.resTransitDistrictCode = resTransitDistrictCode;
+	}
+
+	public String getResStateCode() {
+		return resStateCode;
+	}
+
+	public void setResStateCode(String resStateCode) {
+		this.resStateCode = resStateCode;
+	}
+
+	public String getResAddress1() {
+		return resAddress1;
+	}
+
+	public void setResAddress1(String resAddress1) {
+		this.resAddress1 = resAddress1;
+	}
+
+	public String getResCity() {
+		return resCity;
+	}
+
+	public void setResCity(String resCity) {
+		this.resCity = resCity;
+	}
+
+	public String getResState() {
+		return resState;
+	}
+
+	public void setResState(String resState) {
+		this.resState = resState;
+	}
+
+	public String getResZip() {
+		return resZip;
+	}
+
+	public void setResZip(String resZip) {
+		this.resZip = resZip;
+	}
+
+	public String getResCountry() {
+		return resCountry;
+	}
+
+	public void setResCountry(String resCountry) {
+		this.resCountry = resCountry;
+	}
+
+	public String getSutaStateCode() {
+		return sutaStateCode;
+	}
+
+	public void setSutaStateCode(String sutaStateCode) {
+		this.sutaStateCode = sutaStateCode;
+	}
+
+	public String getSutaStateAbbrev() {
+		return sutaStateAbbrev;
+	}
+
+	public void setSutaStateAbbrev(String sutaStateAbbrev) {
+		this.sutaStateAbbrev = sutaStateAbbrev;
+	}
+
+	public int getIsSuiResState() {
+		return isSuiResState;
+	}
+
+	public void setIsSuiResState(int isSuiResState) {
+		this.isSuiResState = isSuiResState;
+	}
+
+	public int getIsSpecifySuiState() {
+		return isSpecifySuiState;
+	}
+
+	public void setIsSpecifySuiState(int isSpecifySuiState) {
+		this.isSpecifySuiState = isSpecifySuiState;
+	}
+
+	public BigDecimal getSutaStateRate() {
+		return sutaStateRate;
+	}
+
+	public void setSutaStateRate(BigDecimal sutaStateRate) {
+		this.sutaStateRate = sutaStateRate;
+	}
+
+	public BigDecimal getCurrentPeriodSUIWages() {
+		return currentPeriodSUIWages;
+	}
+
+	public void setCurrentPeriodSUIWages(BigDecimal currentPeriodSUIWages) {
+		this.currentPeriodSUIWages = currentPeriodSUIWages;
+	}
+
+	public BigDecimal getFedWages() {
+		return fedWages;
+	}
+
+	public void setFedWages(BigDecimal fedWages) {
+		this.fedWages = fedWages;
+	}
+
+	public BigDecimal getCanadaFedWages() {
+		return canadaFedWages;
+	}
+
+	public void setCanadaFedWages(BigDecimal canadaFedWages) {
+		this.canadaFedWages = canadaFedWages;
+	}
+
+	public BigDecimal getFedHours() {
+		return fedHours;
+	}
+
+	public void setFedHours(BigDecimal fedHours) {
+		this.fedHours = fedHours;
+	}
+
+	public BigDecimal getFedSupplementalWages() {
+		return fedSupplementalWages;
+	}
+
+	public void setFedSupplementalWages(BigDecimal fedSupplementalWages) {
+		this.fedSupplementalWages = fedSupplementalWages;
+	}
+
+	public WageType getFedWageType() {
+		return fedWageType;
+	}
+
+	public void setFedWageType(WageType fedWageType) {
+		this.fedWageType = fedWageType;
+	}
+
+	public BigDecimal getYtdFitTaxes() {
+		return ytdFitTaxes;
+	}
+
+	public void setYtdFitTaxes(BigDecimal ytdFitTaxes) {
+		this.ytdFitTaxes = ytdFitTaxes;
+	}
+
+	public BigDecimal getYtdFitWages() {
+		return ytdFitWages;
+	}
+
+	public void setYtdFitWages(BigDecimal ytdFitWages) {
+		this.ytdFitWages = ytdFitWages;
+	}
+
+	public BigDecimal getYtdFitCalculatedOn() {
+		return ytdFitCalculatedOn;
+	}
+
+	public void setYtdFitCalculatedOn(BigDecimal ytdFitCalculatedOn) {
+		this.ytdFitCalculatedOn = ytdFitCalculatedOn;
+	}
+
+	public BigDecimal getYtdFitSupplementalWages() {
+		return ytdFitSupplementalWages;
+	}
+
+	public void setYtdFitSupplementalWages(BigDecimal ytdFitSupplementalWages) {
+		this.ytdFitSupplementalWages = ytdFitSupplementalWages;
+	}
+
+	public BigDecimal getYtdFicaTaxes() {
+		return ytdFicaTaxes;
+	}
+
+	public void setYtdFicaTaxes(BigDecimal ytdFicaTaxes) {
+		this.ytdFicaTaxes = ytdFicaTaxes;
+	}
+
+	public BigDecimal getYtdFicaWages() {
+		return ytdFicaWages;
+	}
+
+	public void setYtdFicaWages(BigDecimal ytdFicaWages) {
+		this.ytdFicaWages = ytdFicaWages;
+	}
+
+	public BigDecimal getYtdFicaCalculatedOn() {
+		return ytdFicaCalculatedOn;
+	}
+
+	public void setYtdFicaCalculatedOn(BigDecimal ytdFicaCalculatedOn) {
+		this.ytdFicaCalculatedOn = ytdFicaCalculatedOn;
+	}
+
+	public BigDecimal getYtdErFicaTaxes() {
+		return ytdErFicaTaxes;
+	}
+
+	public void setYtdErFicaTaxes(BigDecimal ytdErFicaTaxes) {
+		this.ytdErFicaTaxes = ytdErFicaTaxes;
+	}
+
+	public BigDecimal getYtdErFicaWages() {
+		return ytdErFicaWages;
+	}
+
+	public void setYtdErFicaWages(BigDecimal ytdErFicaWages) {
+		this.ytdErFicaWages = ytdErFicaWages;
+	}
+
+	public BigDecimal getYtdErFicaCalculatedOn() {
+		return ytdErFicaCalculatedOn;
+	}
+
+	public void setYtdErFicaCalculatedOn(BigDecimal ytdErFicaCalculatedOn) {
+		this.ytdErFicaCalculatedOn = ytdErFicaCalculatedOn;
+	}
+
+	public BigDecimal getYtdMediTaxes() {
+		return ytdMediTaxes;
+	}
+
+	public void setYtdMediTaxes(BigDecimal ytdMediTaxes) {
+		this.ytdMediTaxes = ytdMediTaxes;
+	}
+
+	public BigDecimal getYtdMediWages() {
+		return ytdMediWages;
+	}
+
+	public void setYtdMediWages(BigDecimal ytdMediWages) {
+		this.ytdMediWages = ytdMediWages;
+	}
+
+	public BigDecimal getYtdMediCalculatedOn() {
+		return ytdMediCalculatedOn;
+	}
+
+	public void setYtdMediCalculatedOn(BigDecimal ytdMediCalculatedOn) {
+		this.ytdMediCalculatedOn = ytdMediCalculatedOn;
+	}
+
+	public BigDecimal getYtdMedi2Taxes() {
+		return ytdMedi2Taxes;
+	}
+
+	public void setYtdMedi2Taxes(BigDecimal ytdMedi2Taxes) {
+		this.ytdMedi2Taxes = ytdMedi2Taxes;
+	}
+
+	public BigDecimal getYtdMedi2Wages() {
+		return ytdMedi2Wages;
+	}
+
+	public void setYtdMedi2Wages(BigDecimal ytdMedi2Wages) {
+		this.ytdMedi2Wages = ytdMedi2Wages;
+	}
+
+	public BigDecimal getYtdMedi2CalculatedOn() {
+		return ytdMedi2CalculatedOn;
+	}
+
+	public void setYtdMedi2CalculatedOn(BigDecimal ytdMedi2CalculatedOn) {
+		this.ytdMedi2CalculatedOn = ytdMedi2CalculatedOn;
+	}
+
+	public BigDecimal getYtdErMediTaxes() {
+		return ytdErMediTaxes;
+	}
+
+	public void setYtdErMediTaxes(BigDecimal ytdErMediTaxes) {
+		this.ytdErMediTaxes = ytdErMediTaxes;
+	}
+
+	public BigDecimal getYtdErMediWages() {
+		return ytdErMediWages;
+	}
+
+	public void setYtdErMediWages(BigDecimal ytdErMediWages) {
+		this.ytdErMediWages = ytdErMediWages;
+	}
+
+	public BigDecimal getYtdErMediCalculatedOn() {
+		return ytdErMediCalculatedOn;
+	}
+
+	public void setYtdErMediCalculatedOn(BigDecimal ytdErMediCalculatedOn) {
+		this.ytdErMediCalculatedOn = ytdErMediCalculatedOn;
+	}
+
+	public BigDecimal getYtdErFutaTaxes() {
+		return ytdErFutaTaxes;
+	}
+
+	public void setYtdErFutaTaxes(BigDecimal ytdErFutaTaxes) {
+		this.ytdErFutaTaxes = ytdErFutaTaxes;
+	}
+
+	public BigDecimal getYtdErFutaWages() {
+		return ytdErFutaWages;
+	}
+
+	public void setYtdErFutaWages(BigDecimal ytdErFutaWages) {
+		this.ytdErFutaWages = ytdErFutaWages;
+	}
+
+	public BigDecimal getYtdErFutaCalculatedOn() {
+		return ytdErFutaCalculatedOn;
+	}
+
+	public void setYtdErFutaCalculatedOn(BigDecimal ytdErFutaCalculatedOn) {
+		this.ytdErFutaCalculatedOn = ytdErFutaCalculatedOn;
+	}
+
+	public BigDecimal getYtdErFutaSupTaxes() {
+		return ytdErFutaSupTaxes;
+	}
+
+	public void setYtdErFutaSupTaxes(BigDecimal ytdErFutaSupTaxes) {
+		this.ytdErFutaSupTaxes = ytdErFutaSupTaxes;
+	}
+
+	public BigDecimal getYtdErFutaSupWages() {
+		return ytdErFutaSupWages;
+	}
+
+	public void setYtdErFutaSupWages(BigDecimal ytdErFutaSupWages) {
+		this.ytdErFutaSupWages = ytdErFutaSupWages;
+	}
+
+	public BigDecimal getYtdErFutaSupCalculatedOn() {
+		return ytdErFutaSupCalculatedOn;
+	}
+
+	public void setYtdErFutaSupCalculatedOn(BigDecimal ytdErFutaSupCalculatedOn) {
+		this.ytdErFutaSupCalculatedOn = ytdErFutaSupCalculatedOn;
+	}
+
+	public BigDecimal getQtdFitTaxes() {
+		return qtdFitTaxes;
+	}
+
+	public void setQtdFitTaxes(BigDecimal qtdFitTaxes) {
+		this.qtdFitTaxes = qtdFitTaxes;
+	}
+
+	public BigDecimal getQtdFitWages() {
+		return qtdFitWages;
+	}
+
+	public void setQtdFitWages(BigDecimal qtdFitWages) {
+		this.qtdFitWages = qtdFitWages;
+	}
+
+	public BigDecimal getQtdFitSupplementalWages() {
+		return qtdFitSupplementalWages;
+	}
+
+	public void setQtdFitSupplementalWages(BigDecimal qtdFitSupplementalWages) {
+		this.qtdFitSupplementalWages = qtdFitSupplementalWages;
+	}
+
+	public BigDecimal getQtdFicaTaxes() {
+		return qtdFicaTaxes;
+	}
+
+	public void setQtdFicaTaxes(BigDecimal qtdFicaTaxes) {
+		this.qtdFicaTaxes = qtdFicaTaxes;
+	}
+
+	public BigDecimal getQtdFicaWages() {
+		return qtdFicaWages;
+	}
+
+	public void setQtdFicaWages(BigDecimal qtdFicaWages) {
+		this.qtdFicaWages = qtdFicaWages;
+	}
+
+	public BigDecimal getQtdFicaCalculatedOn() {
+		return qtdFicaCalculatedOn;
+	}
+
+	public void setQtdFicaCalculatedOn(BigDecimal qtdFicaCalculatedOn) {
+		this.qtdFicaCalculatedOn = qtdFicaCalculatedOn;
+	}
+
+	public BigDecimal getQtdErFicaTaxes() {
+		return qtdErFicaTaxes;
+	}
+
+	public void setQtdErFicaTaxes(BigDecimal qtdErFicaTaxes) {
+		this.qtdErFicaTaxes = qtdErFicaTaxes;
+	}
+
+	public BigDecimal getQtdErFicaWages() {
+		return qtdErFicaWages;
+	}
+
+	public void setQtdErFicaWages(BigDecimal qtdErFicaWages) {
+		this.qtdErFicaWages = qtdErFicaWages;
+	}
+
+	public BigDecimal getQtdErFicaCalculatedOn() {
+		return qtdErFicaCalculatedOn;
+	}
+
+	public void setQtdErFicaCalculatedOn(BigDecimal qtdErFicaCalculatedOn) {
+		this.qtdErFicaCalculatedOn = qtdErFicaCalculatedOn;
+	}
+
+	public BigDecimal getQtdMediTaxes() {
+		return qtdMediTaxes;
+	}
+
+	public void setQtdMediTaxes(BigDecimal qtdMediTaxes) {
+		this.qtdMediTaxes = qtdMediTaxes;
+	}
+
+	public BigDecimal getQtdMediWages() {
+		return qtdMediWages;
+	}
+
+	public void setQtdMediWages(BigDecimal qtdMediWages) {
+		this.qtdMediWages = qtdMediWages;
+	}
+
+	public BigDecimal getQtdMediCalculatedOn() {
+		return qtdMediCalculatedOn;
+	}
+
+	public void setQtdMediCalculatedOn(BigDecimal qtdMediCalculatedOn) {
+		this.qtdMediCalculatedOn = qtdMediCalculatedOn;
+	}
+
+	public BigDecimal getQtdErMediTaxes() {
+		return qtdErMediTaxes;
+	}
+
+	public void setQtdErMediTaxes(BigDecimal qtdErMediTaxes) {
+		this.qtdErMediTaxes = qtdErMediTaxes;
+	}
+
+	public BigDecimal getQtdErMediWages() {
+		return qtdErMediWages;
+	}
+
+	public void setQtdErMediWages(BigDecimal qtdErMediWages) {
+		this.qtdErMediWages = qtdErMediWages;
+	}
+
+	public BigDecimal getQtdErMediCalculatedOn() {
+		return qtdErMediCalculatedOn;
+	}
+
+	public void setQtdErMediCalculatedOn(BigDecimal qtdErMediCalculatedOn) {
+		this.qtdErMediCalculatedOn = qtdErMediCalculatedOn;
+	}
+
+	public BigDecimal getQtdErFutaTaxes() {
+		return qtdErFutaTaxes;
+	}
+
+	public void setQtdErFutaTaxes(BigDecimal qtdErFutaTaxes) {
+		this.qtdErFutaTaxes = qtdErFutaTaxes;
+	}
+
+	public BigDecimal getQtdErFutaWages() {
+		return qtdErFutaWages;
+	}
+
+	public void setQtdErFutaWages(BigDecimal qtdErFutaWages) {
+		this.qtdErFutaWages = qtdErFutaWages;
+	}
+
+	public BigDecimal getQtdErFutaCalculatedOn() {
+		return qtdErFutaCalculatedOn;
+	}
+
+	public void setQtdErFutaCalculatedOn(BigDecimal qtdErFutaCalculatedOn) {
+		this.qtdErFutaCalculatedOn = qtdErFutaCalculatedOn;
+	}
+
+	public BigDecimal getMtdFitTaxes() {
+		return mtdFitTaxes;
+	}
+
+	public void setMtdFitTaxes(BigDecimal mtdFitTaxes) {
+		this.mtdFitTaxes = mtdFitTaxes;
+	}
+
+	public BigDecimal getMtdFitWages() {
+		return mtdFitWages;
+	}
+
+	public void setMtdFitWages(BigDecimal mtdFitWages) {
+		this.mtdFitWages = mtdFitWages;
+	}
+
+	public BigDecimal getMtdFitSupplementalWages() {
+		return mtdFitSupplementalWages;
+	}
+
+	public void setMtdFitSupplementalWages(BigDecimal mtdFitSupplementalWages) {
+		this.mtdFitSupplementalWages = mtdFitSupplementalWages;
+	}
+
+	public BigDecimal getMtdFicaTaxes() {
+		return mtdFicaTaxes;
+	}
+
+	public void setMtdFicaTaxes(BigDecimal mtdFicaTaxes) {
+		this.mtdFicaTaxes = mtdFicaTaxes;
+	}
+
+	public BigDecimal getMtdFicaWages() {
+		return mtdFicaWages;
+	}
+
+	public void setMtdFicaWages(BigDecimal mtdFicaWages) {
+		this.mtdFicaWages = mtdFicaWages;
+	}
+
+	public BigDecimal getMtdFicaCalculatedOn() {
+		return mtdFicaCalculatedOn;
+	}
+
+	public void setMtdFicaCalculatedOn(BigDecimal mtdFicaCalculatedOn) {
+		this.mtdFicaCalculatedOn = mtdFicaCalculatedOn;
+	}
+
+	public BigDecimal getMtdErFicaTaxes() {
+		return mtdErFicaTaxes;
+	}
+
+	public void setMtdErFicaTaxes(BigDecimal mtdErFicaTaxes) {
+		this.mtdErFicaTaxes = mtdErFicaTaxes;
+	}
+
+	public BigDecimal getMtdErFicaWages() {
+		return mtdErFicaWages;
+	}
+
+	public void setMtdErFicaWages(BigDecimal mtdErFicaWages) {
+		this.mtdErFicaWages = mtdErFicaWages;
+	}
+
+	public BigDecimal getMtdErFicaCalculatedOn() {
+		return mtdErFicaCalculatedOn;
+	}
+
+	public void setMtdErFicaCalculatedOn(BigDecimal mtdErFicaCalculatedOn) {
+		this.mtdErFicaCalculatedOn = mtdErFicaCalculatedOn;
+	}
+
+	public BigDecimal getMtdMediTaxes() {
+		return mtdMediTaxes;
+	}
+
+	public void setMtdMediTaxes(BigDecimal mtdMediTaxes) {
+		this.mtdMediTaxes = mtdMediTaxes;
+	}
+
+	public BigDecimal getMtdMediWages() {
+		return mtdMediWages;
+	}
+
+	public void setMtdMediWages(BigDecimal mtdMediWages) {
+		this.mtdMediWages = mtdMediWages;
+	}
+
+	public BigDecimal getMtdMediCalculatedOn() {
+		return mtdMediCalculatedOn;
+	}
+
+	public void setMtdMediCalculatedOn(BigDecimal mtdMediCalculatedOn) {
+		this.mtdMediCalculatedOn = mtdMediCalculatedOn;
+	}
+
+	public BigDecimal getMtdErMediTaxes() {
+		return mtdErMediTaxes;
+	}
+
+	public void setMtdErMediTaxes(BigDecimal mtdErMediTaxes) {
+		this.mtdErMediTaxes = mtdErMediTaxes;
+	}
+
+	public BigDecimal getMtdErMediWages() {
+		return mtdErMediWages;
+	}
+
+	public void setMtdErMediWages(BigDecimal mtdErMediWages) {
+		this.mtdErMediWages = mtdErMediWages;
+	}
+
+	public BigDecimal getMtdErMediCalculatedOn() {
+		return mtdErMediCalculatedOn;
+	}
+
+	public void setMtdErMediCalculatedOn(BigDecimal mtdErMediCalculatedOn) {
+		this.mtdErMediCalculatedOn = mtdErMediCalculatedOn;
+	}
+
+	public BigDecimal getMtdErFutaTaxes() {
+		return mtdErFutaTaxes;
+	}
+
+	public void setMtdErFutaTaxes(BigDecimal mtdErFutaTaxes) {
+		this.mtdErFutaTaxes = mtdErFutaTaxes;
+	}
+
+	public BigDecimal getMtdErFutaWages() {
+		return mtdErFutaWages;
+	}
+
+	public void setMtdErFutaWages(BigDecimal mtdErFutaWages) {
+		this.mtdErFutaWages = mtdErFutaWages;
+	}
+
+	public BigDecimal getMtdErFutaCalculatedOn() {
+		return mtdErFutaCalculatedOn;
+	}
+
+	public void setMtdErFutaCalculatedOn(BigDecimal mtdErFutaCalculatedOn) {
+		this.mtdErFutaCalculatedOn = mtdErFutaCalculatedOn;
+	}
+
+	public BigDecimal getCpFitTaxes() {
+		return cpFitTaxes;
+	}
+
+	public void setCpFitTaxes(BigDecimal cpFitTaxes) {
+		this.cpFitTaxes = cpFitTaxes;
+	}
+
+	public BigDecimal getCpFitWages() {
+		return cpFitWages;
+	}
+
+	public void setCpFitWages(BigDecimal cpFitWages) {
+		this.cpFitWages = cpFitWages;
+	}
+
+	public BigDecimal getCpFitSupplementalWages() {
+		return cpFitSupplementalWages;
+	}
+
+	public void setCpFitSupplementalWages(BigDecimal cpFitSupplementalWages) {
+		this.cpFitSupplementalWages = cpFitSupplementalWages;
+	}
+
+	public BigDecimal getCpFicaTaxes() {
+		return cpFicaTaxes;
+	}
+
+	public void setCpFicaTaxes(BigDecimal cpFicaTaxes) {
+		this.cpFicaTaxes = cpFicaTaxes;
+	}
+
+	public BigDecimal getCpFicaWages() {
+		return cpFicaWages;
+	}
+
+	public void setCpFicaWages(BigDecimal cpFicaWages) {
+		this.cpFicaWages = cpFicaWages;
+	}
+
+	public BigDecimal getCpFicaCalculatedOn() {
+		return cpFicaCalculatedOn;
+	}
+
+	public void setCpFicaCalculatedOn(BigDecimal cpFicaCalculatedOn) {
+		this.cpFicaCalculatedOn = cpFicaCalculatedOn;
+	}
+
+	public BigDecimal getCpErFicaTaxes() {
+		return cpErFicaTaxes;
+	}
+
+	public void setCpErFicaTaxes(BigDecimal cpErFicaTaxes) {
+		this.cpErFicaTaxes = cpErFicaTaxes;
+	}
+
+	public BigDecimal getCpErFicaWages() {
+		return cpErFicaWages;
+	}
+
+	public void setCpErFicaWages(BigDecimal cpErFicaWages) {
+		this.cpErFicaWages = cpErFicaWages;
+	}
+
+	public BigDecimal getCpErFicaCalculatedOn() {
+		return cpErFicaCalculatedOn;
+	}
+
+	public void setCpErFicaCalculatedOn(BigDecimal cpErFicaCalculatedOn) {
+		this.cpErFicaCalculatedOn = cpErFicaCalculatedOn;
+	}
+
+	public BigDecimal getCpMediTaxes() {
+		return cpMediTaxes;
+	}
+
+	public void setCpMediTaxes(BigDecimal cpMediTaxes) {
+		this.cpMediTaxes = cpMediTaxes;
+	}
+
+	public BigDecimal getCpMediWages() {
+		return cpMediWages;
+	}
+
+	public void setCpMediWages(BigDecimal cpMediWages) {
+		this.cpMediWages = cpMediWages;
+	}
+
+	public BigDecimal getCpMediCalculatedOn() {
+		return cpMediCalculatedOn;
+	}
+
+	public void setCpMediCalculatedOn(BigDecimal cpMediCalculatedOn) {
+		this.cpMediCalculatedOn = cpMediCalculatedOn;
+	}
+
+	public BigDecimal getCpErMediTaxes() {
+		return cpErMediTaxes;
+	}
+
+	public void setCpErMediTaxes(BigDecimal cpErMediTaxes) {
+		this.cpErMediTaxes = cpErMediTaxes;
+	}
+
+	public BigDecimal getCpErMediWages() {
+		return cpErMediWages;
+	}
+
+	public void setCpErMediWages(BigDecimal cpErMediWages) {
+		this.cpErMediWages = cpErMediWages;
+	}
+
+	public BigDecimal getCpErMediCalculatedOn() {
+		return cpErMediCalculatedOn;
+	}
+
+	public void setCpErMediCalculatedOn(BigDecimal cpErMediCalculatedOn) {
+		this.cpErMediCalculatedOn = cpErMediCalculatedOn;
+	}
+
+	public BigDecimal getCpErFutaTaxes() {
+		return cpErFutaTaxes;
+	}
+
+	public void setCpErFutaTaxes(BigDecimal cpErFutaTaxes) {
+		this.cpErFutaTaxes = cpErFutaTaxes;
+	}
+
+	public BigDecimal getCpErFutaWages() {
+		return cpErFutaWages;
+	}
+
+	public void setCpErFutaWages(BigDecimal cpErFutaWages) {
+		this.cpErFutaWages = cpErFutaWages;
+	}
+
+	public BigDecimal getCpErFutaCalculatedOn() {
+		return cpErFutaCalculatedOn;
+	}
+
+	public void setCpErFutaCalculatedOn(BigDecimal cpErFutaCalculatedOn) {
+		this.cpErFutaCalculatedOn = cpErFutaCalculatedOn;
+	}
+
+	public TreeMap<String, DeductionDto> getPreTaxDeductions() {
+		return preTaxDeductions;
+	}
+
+	public void setPreTaxDeductions(TreeMap<String, DeductionDto> preTaxDeductions) {
+		this.preTaxDeductions = preTaxDeductions;
+	}
+
+	public TreeMap<String, DeductionDto> getPostTaxDeductions() {
+		return postTaxDeductions;
+	}
+
+	public void setPostTaxDeductions(TreeMap<String, DeductionDto> postTaxDeductions) {
+		this.postTaxDeductions = postTaxDeductions;
+	}
+
+	public TreeMap<String, NonSymmetryTaxDto> getNonSymmetryTaxes() {
+		return nonSymmetryTaxes;
+	}
+
+	public void setNonSymmetryTaxes(TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes) {
+		this.nonSymmetryTaxes = nonSymmetryTaxes;
+	}
+
 }

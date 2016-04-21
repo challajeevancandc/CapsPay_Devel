@@ -426,6 +426,11 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 		}
 	}
 	
+	@Override
+	public void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) {
+		gtnDeductionDao.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
+	}
+	
 	private BigDecimal getPreviousDeductionAmount(PaycardDataDto pcd, DeductionDto deductionDto, String interval) {
 		
 		BigDecimal periodDeduction = new BigDecimal("0.00");
