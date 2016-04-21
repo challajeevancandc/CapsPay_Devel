@@ -25,8 +25,7 @@ public interface PreInvoiceAuditService {
 
 	void performGtnProcess(Long batchId, Integer updatedUser) throws Exception;
 
-	void performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser,
-			String payDate) throws Exception;
+	void performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception;
 
 	void performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch,
 			Integer updateUser) throws Exception;

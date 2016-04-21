@@ -12,6 +12,8 @@ public class GtnBillingFeeDto implements Serializable {
 	private String state;
 	private BigDecimal amount;
 	private BigDecimal amountBilledOn; // calculatedOn
+	private Integer wcCodeId;
+	
 
 	public Integer getFeeTypeId() {
 		return feeTypeId;
@@ -51,6 +53,14 @@ public class GtnBillingFeeDto implements Serializable {
 
 	public void setAmountBilledOn(BigDecimal amountBilledOn) {
 		this.amountBilledOn = amountBilledOn;
+	}
+
+	public Integer getWcCodeId() {
+		return wcCodeId;
+	}
+
+	public void setWcCodeId(Integer wcCodeId) {
+		this.wcCodeId = wcCodeId;
 	}
 
 }

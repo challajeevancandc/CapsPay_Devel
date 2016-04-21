@@ -131,6 +131,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						var me = this;
 						me.fetchConsolidateList();
 					},
+					
 				    onRefreshBtnClick : function(btn) {
 						var me = this;
 						me.lookupReference('clientBillingPoolCmb').clearValue();
@@ -145,18 +146,75 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						me.lookupReference('btnGenerateInvoice').disable();
 						me.lookupReference('notes').disable();
 					},
+					
 					onGenerateInvoiceBtnClick : function(btn) {
+						var me = this;
 						// Add code here for generating invoice
-						if (this.lookupReference('consolidateForm').isValid()) {
-							// Disable the generate button
+						if (me.lookupReference('consolidateForm').isValid()) {
+//							var numberOfBatches = me.lookupReference('consolidateListGrid').getSelection().length;
+							Helper.showMessage("Success", "Pre-invoice run submitted - check Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
 							btn.disable();
-							// Disbale bottom toolbar
-							this.lookupReference('consolidateBottomToolbar')
-									.disable();
+							me.lookupReference('consolidateBottomToolbar').disable();
+							
+							me.generateInvoiceForSelectedBatches();
 						}
 					},
-					renderBatchStatus : function(value, metaData, record,
-							rowIndex, colIndex, store, view) {
+					
+					generateInvoiceForSelectedBatches : function(btn) {
+						var me = this;
+						var batches = me.lookupReference('consolidateListGrid');
+						var isOneInvoicePerBatch = me.lookupReference('cbOneInvoicePerBatch').getValue() ? 1 : 0;
+						var invoiceDate = Ext.util.Format.date(new Date(me.lookupReference('invoiceDate').getValue()), Helper.getDefaultDateFormat());
+						var json = [];
+		    			var selectedId = "";
+		    			
+		    			for(var i =0 ; i < batches.getSelection().length ; i++) {
+			                if (batches.getSelection()[i].get('batchId')) {
+			                    if (selectedId.length > 0) selectedId += ',';
+			                    selectedId += batches.getSelection()[i].get('batchId');
+			                    json[i] = batches.getSelection()[i].get('batchId'); 
+			                }
+			            }
+		    			
+						if (selectedId != null && selectedId != "") {
+							var paramsObject = {
+									batchIds : selectedId,
+									invoiceDate : invoiceDate,
+									isOneInvoicePerBatch : isOneInvoicePerBatch,
+									updateUser : Helper.getLoginUserId()
+							};
+							me.performConsolidateGtnProcess(me, paramsObject, me.lookupReference('consolidateForm'), me.lookupReference('consolidateListGrid'));
+						}
+					},
+					
+					performConsolidateGtnProcess : function (viewController, paramsObject, currentForm , currentGrid) {
+						Ext.Ajax.setTimeout(120000);
+						Ext.Ajax.request({
+							url : 'preInvoiceAuditController/performConsolidateGtnProcess',
+							timeout: 120000, //120 seconds
+							method : 'POST',
+							params : paramsObject,
+							success : function(response) {
+								try {
+									viewController.reloadGrid(currentGrid,	currentForm);
+									Helper.showMessage('Info', "Batch(es) "+ response.batchIds +" are now Invoice Group "+ response.invoiceGroupId, null, Ext.MessageBox.ALERT);
+								} catch (ex) {
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+								}
+							},
+							failure : function(response) {
+								if (response.responseText) {
+									Ext.Msg.alert('Error', response.responseText);
+								} else {
+									Ext.Msg.alert('Whoops', 'Something wrong happened!');
+								}
+							}
+						});
+					},
+					
+					renderBatchStatus : function(value, metaData, record, rowIndex, colIndex, store, view) {
 						// renderer for batch status
 						var notes = "";
 						var status = "";
@@ -171,6 +229,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						}
 						return (status + notes);
 					},
+					
 					/*isOpen : function(status) {
 						if (status != null
 								&& status != undefined

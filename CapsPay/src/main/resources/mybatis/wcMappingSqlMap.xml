@@ -23,44 +23,48 @@
     </select>
     
     
-    <select id="getCompableGrossList" parameterType="java.lang.Integer" resultType="com.capspay.dto.gtn.CompableGrossDto">
-		 EXEC capspay.usp_gtn_get_compable_gross_list #{invoiceGroup}
+    <select id="getCompableGrossList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.CompableGrossDto">
+		 EXEC capspay.usp_gtn_get_compable_gross_list #{invoiceGroupId}
 
     </select>
-      <select id="getBillingWCompensationYTDList"
-        parameterType="java.util.Map" resultType="com.capspay.dto.gtn.CompableGrossDto">
-		  <![CDATA[
-				SELECT 
-					tcb.idwc_code AS idwcCode,
-				       tcb.country,
-				       tcb.state,
-				       SUM(tcb.amount) AS amount,
-				       SUM(tcb.billed_on) AS calculatedOn
-				FROM dbo.pr_invoice_sheet ps  WITH (NOLOCK) 
-				INNER JOIN dbo.pr_invoice inv  WITH (NOLOCK) ON inv.idInvoice = ps.idInvoice 
-							AND ps.deleted = 0 
-							AND  ps.ideor_employee =  #idEorEmployee:integer#  
-				INNER JOIN dbo.pr_invoice_group ig  WITH (NOLOCK) ON ig.idInvoice_group = inv.idInvoice_group 
-							AND ig.Deleted = 0 
-							AND  ig.idInvoice_group != #idInvoiceGroup:long#  
-							AND ps.pay_date <= #payDate:varchar# 
-							AND YEAR(ig.pay_date) = #payYear:integer# 
-							AND ideor = #idEor:integer#
-							AND ig.is_finalized = 1
-				INNER JOIN dbo.cl_client cl  WITH (NOLOCK) ON cl.idClient = ig.idClient AND cl.Deleted = 0
-				INNER JOIN dbo.ps_pay_sheet sheet  WITH (NOLOCK) ON sheet.idInvoice_group = ig.idInvoice_group
-				INNER JOIN dbo.tc_timecard_header tch  WITH (NOLOCK) ON tch.idpay_sheet = sheet.idpay_sheet
-				INNER JOIN dbo.tc_timecard_billing tcb  WITH (NOLOCK) ON tcb.idTimecard_header = tch.idTimecard_header AND tcb.Deleted = 0
-				AND tcb.line_type = 'W'
-				INNER JOIN pr_invoice_group invg  WITH (NOLOCK) ON invg.idInvoice_group = #idInvoiceGroup:long# 
-				INNER JOIN cl_client igcl  WITH (NOLOCK) ON invg.idClient = igcl.idClient
-				AND igcl.Deleted = 0
-				AND COALESCE(cl.idClient_billing_pool,0) = COALESCE(igcl.idClient_billing_pool,0)
-				GROUP BY tcb.idwc_code,
-				         country,
-				         STATE
-				ORDER BY tcb.idwc_code, country, state 
-			]]>     
+      <select id="getBillingWCompensationYTDList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnBillingFeeDto">
+		<![CDATA[
+		SELECT  tcb.line_type_id AS wcCodeId,
+		        tcb.country AS country,
+		        tcb.state AS state,
+		        SUM(tcb.amount) AS amount,
+		        SUM(tcb.amount_billed_on) AS amountBilledOn
+		FROM    Capspay.pr_invoice_sheet ps WITH ( NOLOCK )
+		        INNER JOIN Capspay.pr_invoice inv WITH ( NOLOCK ) ON Inv.invoice_id = Ps.invoice_id
+		                                                             AND Ps.is_deleted = 0
+		                                                             AND Ps.eor_employee_id = #{eorEmployeeId}
+		        INNER JOIN Capspay.pr_invoice_group ig WITH ( NOLOCK ) ON ig.invoice_group_id = Inv.invoice_group_id
+		                                                              AND ig.is_deleted = 0
+		                                                              AND ig.invoice_group_id != #{invoiceGroupId}
+		                                                              AND Ps.pay_date <= #{payDate}
+		                                                              AND YEAR(ig.pay_date) = #{payYear}
+		                                                              AND eor_id = 1
+		                                                              AND ig.is_finalized = 1
+		        INNER JOIN Capspay.cl_client cl WITH ( NOLOCK ) ON cl.client_id = ig.client_id
+		                                                           AND cl.is_deleted = 0
+		        INNER JOIN Capspay.ps_pay_sheet sheet WITH ( NOLOCK ) ON sheet.invoice_group_id = ig.invoice_group_id
+		        INNER JOIN Capspay.tc_timecard_header tch WITH ( NOLOCK ) ON tch.pay_sheet_id = sheet.pay_sheet_id
+		        INNER JOIN Capspay.vw_timecard_billing tcb WITH ( NOLOCK ) ON tcb.timecard_header_id = tch.timecard_header_id
+		                                                              AND tcb.is_deleted = 0
+		                                                              AND tcb.line_type = 'W'
+		        INNER JOIN Capspay.pr_invoice_group invg WITH ( NOLOCK ) ON invg.invoice_group_id = #{invoiceGroupId}
+		        INNER JOIN Capspay.cl_client igcl WITH ( NOLOCK ) ON invg.client_id = Igcl.client_id
+		                                                             AND Igcl.is_deleted = 0
+		                                                             AND COALESCE(cl.client_billing_pool_id,
+		                                                              0) = COALESCE(Igcl.client_billing_pool_id,
+		                                                              0)
+		GROUP BY tcb.line_type_id,
+		        country,
+		        state
+		ORDER BY tcb.line_type_id,
+		        country,
+		        state;
+		]]>     
   </select>
     
 </mapper>

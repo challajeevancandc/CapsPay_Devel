@@ -17,7 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.gtn.WorkersCompensationBillingDao;
 import com.capspay.dao.timecard.impl.FringeDaoImpl;
 import com.capspay.dto.gtn.CompableGrossDto;
-import com.capspay.dto.gtn.WorkCompensationDto;
+import com.capspay.dto.gtn.GtnBillingFeeDto;
 import com.capspay.model.eor.BillingWorkersComp;
 import com.capspay.model.eor.EorTax;
 
@@ -30,6 +30,7 @@ public class WorkersCompensationBillingDaoImpl implements WorkersCompensationBil
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
 	public List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId) {
 		logger.info("WorkersCompensationBillingDaoImpl -> getCompableGrossList");
 		List<CompableGrossDto> compableGrossList = new ArrayList<CompableGrossDto>();
@@ -37,9 +38,9 @@ public class WorkersCompensationBillingDaoImpl implements WorkersCompensationBil
 		return compableGrossList;
 	}
 	
-	public List<WorkCompensationDto> getBillingWorkersCompensationYTDList(Long invoiceGroupId, Integer eorEmployeeId, Integer eorId, Integer payYear, String payDate) {
+	public List<GtnBillingFeeDto> getBillingWorkersCompensationYTDList(Long invoiceGroupId, Integer eorEmployeeId, Integer eorId, Integer payYear, String payDate) {
 		logger.info("WorkersCompensationBillingDaoImpl -> getBillingWorkersCompensationYTDList");
-		List<WorkCompensationDto> workCompensationList = new ArrayList<WorkCompensationDto>();
+		List<GtnBillingFeeDto> workCompensationList = new ArrayList<GtnBillingFeeDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("eorEmployeeId", eorEmployeeId);

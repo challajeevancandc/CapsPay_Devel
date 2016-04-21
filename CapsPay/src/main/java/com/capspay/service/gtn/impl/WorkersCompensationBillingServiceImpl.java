@@ -146,10 +146,8 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 						eorTaxDto.setTaxableAmount(calculatedOn);
 						eorTaxDto.setTaxRate(compableGrossDto.getRate());
 						eorTaxDto.setGeoCode(compableGrossDto.getWorkgeoCode());
-						
-						
 						// Change it 
-						//eorTaxDto.setPayYearMonth(Integer.parseInt(payDate.replaceAll("-", "").substring(0, 6)));
+						eorTaxDto.setPayYearMonth(Integer.parseInt(payDate.replaceAll("-", "").substring(0, 6)));
 						
 						
 						eorTaxDto.setTaxType("00-000-0000-EWC-000");

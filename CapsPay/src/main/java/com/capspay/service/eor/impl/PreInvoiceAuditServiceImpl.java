@@ -197,7 +197,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		postGtnDto.setUpdateUser(updateUser);
 		postGtnDto.setFinalized(false);
 		postGtnDto.setProcedureReturnCode(0);
-		postGtnDto = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(postGtnDto); // Empty SP
+		//postGtnDto = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(postGtnDto); <--------------------------  uncomment and test - it is required
 				
 		// Delete existing Deductions
 		gtnDeductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
@@ -216,7 +216,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
 		
-		workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser);
+		//workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser); <-------------------------- uncomment and test - it is required
 		gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 		gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
 		gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
