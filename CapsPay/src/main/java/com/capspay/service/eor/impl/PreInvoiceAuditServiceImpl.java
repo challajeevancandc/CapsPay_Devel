@@ -135,15 +135,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		batchInfo = createInvoiceGroup(batchId, updateUser, DateUtil.getCurrentDate());
 		Long invoiceGroupId = batchInfo.getInvoiceGroupId();
 				
-		
-		// Run  Pre GTN validation
-		PostGtnDto postGtnDto = new PostGtnDto(); 
-		postGtnDto.setInvoiceGroupId(invoiceGroupId);
-		postGtnDto.setUpdateUser(updateUser);
-		postGtnDto.setFinalized(false);
-		postGtnDto.setProcedureReturnCode(0);
-		postGtnDto = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(postGtnDto); // Empty SP
-		
 		final String payDate = DateUtil.getCurrentDate();
 		runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate);
 	}
@@ -195,6 +186,15 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	private void runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
+		
+		// Run  Pre GTN validation
+		PostGtnDto postGtnDto = new PostGtnDto(); 
+		postGtnDto.setInvoiceGroupId(invoiceGroupId);
+		postGtnDto.setUpdateUser(updateUser);
+		postGtnDto.setFinalized(false);
+		postGtnDto.setProcedureReturnCode(0);
+		postGtnDto = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(postGtnDto); // Empty SP
+				
 		// Delete existing Deductions
 		gtnDeductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
 		
