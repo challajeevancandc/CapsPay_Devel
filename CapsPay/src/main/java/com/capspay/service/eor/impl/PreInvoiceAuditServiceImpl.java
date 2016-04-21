@@ -3,6 +3,7 @@ package com.capspay.service.eor.impl;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -144,6 +145,14 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		final String payDate = DateUtil.getCurrentDate();
 		runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate);
 		
+	}
+	
+	@Override
+	public void performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
+		if (StringUtils.isNotBlank(payDate)) {
+			payDate = DateUtil.getCurrentDate();
+		}
+		runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate);
 	}
 	
 	private void runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
