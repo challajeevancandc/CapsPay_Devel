@@ -143,11 +143,14 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	public void performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
 		List<Long> batchIdList = new ArrayList<Long>();
 		
+		if (StringUtils.isBlank(invoiceDate)) {
+			invoiceDate = DateUtil.getCurrentDate();
+		}
+		
 		String[] batchArray = batchIds.split(",");
 		for (String strBatchId : batchArray) {
 			batchIdList.add(Long.parseLong(strBatchId));
 		}
-		
 		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
 		GtnBatchInfoDto batchInfo = null;
 		Long invoiceGroupId = null;
@@ -174,7 +177,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				batchDao.saveOrUpdateBatch(pb);
 			}
 		}
-			
+		
+		runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, invoiceDate);
 	}
 	
 	@Override
