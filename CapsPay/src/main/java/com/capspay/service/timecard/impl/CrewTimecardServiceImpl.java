@@ -61,6 +61,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 	private static final Logger logger = LoggerFactory.getLogger(CrewTimecardServiceImpl.class);
 	
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+	SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
 
 	@Autowired
 	private CrewTimecardDao crewTimecardDao;
@@ -1746,6 +1747,81 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					}
 				}
 				tcd.setHourlyOtRate(tcd.getScaleOtRate());
+								
+				BigDecimal scaleRate = tch.getHourlyScaleRate();
+				if (tch.getHourlyScaleRate().compareTo(new BigDecimal("0.00")) > 0) {
+					scaleRate = tch.getHourlyScaleRate();
+				}
+				Date gDate = null;
+				try {
+					gDate = sdf.parse(tcd.getGridDate());
+				} catch(Exception e) {
+					e.printStackTrace();
+				}
+				
+				if ((tch.getHourlyPayRate().compareTo(scaleRate) < 0) 
+						  && (tch.getIsAllowPayBelowScale() == 0)
+						  && (((tcd.getWorkStatus().equalsIgnoreCase("WORK")) 
+							  || (tcd.getWorkStatus().equalsIgnoreCase("HOA")))		//Work or HOA
+							  || (((tch.getClientType().equalsIgnoreCase("COMMERCIAL")) || (tch.getClientType().equalsIgnoreCase("FEATURE")))	//Commercial/Feature and Travel or Idle/Paid Idle, Holiday/Paid Holiday
+								&& ((tcd.getWorkStatus().equalsIgnoreCase("TRVD"))
+			  				      || ((tcd.getWorkStatus().equalsIgnoreCase("IDLE")) && (!tcd.getCdRule().getPayCode().equalsIgnoreCase("NONE"))) 														
+								  || ((tcd.getWorkStatus().startsWith("HOL")) && (!tcd.getCdRule().getPayCode().equalsIgnoreCase("NONE"))))))) {
+					tch.setIsSucces(0);
+					tch.setErrorMessage("Hourly Negotiated Rate (" + tch.getHourlyPayRate().toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + sdfShort.format(gDate));
+//					return crewTimeCardHtgDetails;
+				}
+				
+				if (!tch.getRateUnit().equalsIgnoreCase("H")) {
+					String scaleRateUnit = "";
+					if (tch.getScaleRateUnit() == null) {
+						scaleRateUnit = tch.getRateUnit();
+					} else {
+						scaleRateUnit = tch.getScaleRateUnit(); 
+					}
+					//If Daily or Week Rate Unit, also check this scale rate
+					if (tch.getRateUnit().equals(scaleRateUnit)) {
+						BigDecimal negRate = tch.getNegotiationRate();
+						if (tch.getNegotiationRate().compareTo(new BigDecimal("0.00")) > 0) {
+							negRate = tch.getNegotiationRate();
+						}
+						BigDecimal scaleRate2 = tch.getScaleRate();
+						
+						if ((tch.getClientType().equalsIgnoreCase("COMMERCIAL"))
+								&& (tcd.getIsHalfDay() == 1)) {
+							if (tch.getRateUnit().equalsIgnoreCase("D")) {
+								negRate = negRate.divide(new BigDecimal("2"), 6, RoundingMode.HALF_UP);
+								scaleRate2 = scaleRate2.divide(new BigDecimal("2"), 6, RoundingMode.HALF_UP);
+							} else {
+								negRate = negRate.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
+								negRate = negRate.divide(new BigDecimal("2"), 6, RoundingMode.HALF_UP);
+								scaleRate2 = scaleRate2.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
+								scaleRate2 = scaleRate2.divide(new BigDecimal("2"), 6, RoundingMode.HALF_UP);
+							}
+						}
+						
+						if ((negRate.compareTo(scaleRate2) < 0)
+								&& (tch.getIsAllowPayBelowScale() == 0)
+								&& (((tcd.getWorkStatus().equalsIgnoreCase("WORK")) 
+										  || (tcd.getWorkStatus().equalsIgnoreCase("HOA")))		//Work or HOA
+										  || (((tch.getClientType().equalsIgnoreCase("COMMERCIAL")) || (tch.getClientType().equalsIgnoreCase("FEATURE")))	//Commercial/Feature and Travel or Idle/Paid Idle, Holiday/Paid Holiday
+											&& ((tcd.getWorkStatus().equalsIgnoreCase("TRVD"))
+						  				      || ((tcd.getWorkStatus().equalsIgnoreCase("IDLE")) && (!tcd.getCdRule().getPayCode().equalsIgnoreCase("NONE"))) 														
+											  || ((tcd.getWorkStatus().startsWith("HOL")) && (!tcd.getCdRule().getPayCode().equalsIgnoreCase("NONE"))))))) {
+							String rateUnit = "Daily";
+							
+							if (tch.getRateUnit().equalsIgnoreCase("W")) {
+								rateUnit = "Weekly";
+							}
+							tch.setIsSucces(0);
+							tch.setErrorMessage(rateUnit + " Negotiated Rate (" + tch.getNegotiationRate().toString() + ") cannot be less than Scale Rate (" + scaleRate2 + ") on " + sdfShort.format(gDate));
+//							return crewTimeCardHtgDetails;
+						}
+					}
+				}
+				if (tch.getErrorMessage() != null) {
+					return crewTimeCardHtgDetails;
+				}
 			}
 		}
 		
