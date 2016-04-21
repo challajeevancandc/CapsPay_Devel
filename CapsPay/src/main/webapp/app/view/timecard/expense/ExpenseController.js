@@ -200,10 +200,21 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			} else { // new record saving
 				me.showProgressWindow('Saving, please wait...', 'Saving...');
 				me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
-			}	
+			}
+//			me.calculateTimecardGross(formFieldValues);
 		}
 		//me.getExpenseList(me.timecardHeaderId);
 	},
+	
+	calculateTimecardGross : function(formFieldValues) {
+		var me = this;
+		var crewTimecardView = Ext.ComponentQuery.query('crewtimecard')[0];
+		var crewTimecardViewController = crewTimecardView.getController();
+		var employeeGross = crewTimecardViewController.lookupReference('employeeGrossField').getValue();
+		employeeGross = formFieldValues.expenseTaxable + employeeGross;
+		crewTimecardViewController.lookupReference('employeeGrossField').setValue(employeeGross);
+	},
+	
 	isValidContent : function() {
 		var me = this;
 		if(parseFloat(me.lookupReference('expenseTaxableField').getValue()) > 0 && parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) <= 0	) {
