@@ -25,4 +25,7 @@ public interface PreInvoiceAuditService {
 	void updateTimecardGrossDefaults(Long batchId) throws Exception;
 
 	void performGtnProcess(Long batchId, Integer updatedUser) throws Exception;
+
+	void performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser,
+			String payDate) throws Exception;
 }
