@@ -124,12 +124,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		return this.preInvoiceAuditDao.getPreInvoiceAuditListCount(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, batchType, status);
 	}
 	
+	
+	
 	@Override
 	public void performGtnProcess(Long batchId, Integer updateUser) throws Exception {
 		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
 		GtnBatchInfoDto batchInfo = gtnCalculationService.getBatchInfo(batchId);
-		
-		createInvoiceGroup(batchId, updateUser);
 		
 		Long invoiceGroupId = createInvoiceGroup(batchId, updateUser);
 		
@@ -142,7 +142,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		postGtnDto = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(postGtnDto); // Empty SP
 		
 		final String payDate = DateUtil.getCurrentDate();
+		runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate);
 		
+	}
+	
+	private void runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
 		// Delete existing Deductions
 		gtnDeductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
 		
@@ -152,7 +156,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		// Delete Fees
 		gtnBillingService.deleteBillingfee(invoiceGroupId);
 		gtnBillingService.deleteBillingFeesForFringes(invoiceGroupId);
-//				this.gtnBillingService.deleteBatchLevelfee(invoiceGroupId);
+//						this.gtnBillingService.deleteBatchLevelfee(invoiceGroupId);
 		gtnBillingService.deleteBillingFeesForTaxes(invoiceGroupId);
 		gtnBillingService.deleteBillingFeesForWcomp(invoiceGroupId);
 		
@@ -160,14 +164,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
 		
-		workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, batchInfo.getEorId(), updateUser);
-		gtnBillingService.processFeeOnTaxes(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updateUser);
-		gtnBillingService.processFeesOnWComp(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updateUser);
-		gtnBillingService.processFeeOnGross(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updateUser);
-		gtnBillingService.processFeeOnFringes(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updateUser);
-		gtnBillingService.processBatchLevelFee(invoiceGroupId, batchInfo.getClientId(), batchInfo.getEorId(), payDate, updateUser);
-		
-		
+		workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser);
+		gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 	
 	
