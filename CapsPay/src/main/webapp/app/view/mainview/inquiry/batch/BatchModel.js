@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'projectController/getProjectHeaderComboList',
+				url : 'batchInquiryController/getProjectComboListByClientId',
 				reader : {
 					type : 'json',
 					rootProperty : ''

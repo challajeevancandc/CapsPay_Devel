@@ -1,5 +1,6 @@
 package com.capspay.dao.inquiry.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.inquiry.BatchInquiryDao;
+import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.inquiry.BatchInquiryDto;
 import com.capspay.utils.ApplicationConstants;
 
@@ -50,6 +52,18 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 		List<BatchInquiryDto> batchInquiryList = sessionTemplate.selectList("batchInquirySqlMap.getBatchInquiryList", parameters);
 		
 		return batchInquiryList;
+	}
+	
+	
+	public List<ProjectHeaderComboDto> getProjectComboListByClientId(final Integer clientId) {
+		logger.info("BatchInquiryDaoImpl -> getProjectComboListByClientId");
+		List<ProjectHeaderComboDto> projectHeaderComboDto = new ArrayList<ProjectHeaderComboDto>();
+		try {
+			projectHeaderComboDto = sessionTemplate.selectList("batchInquirySqlMap.getProjectComboListByClientId", clientId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return projectHeaderComboDto;
 	}
 
 }

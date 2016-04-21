@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.inquiry.BatchInquiryDao;
+import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.inquiry.BatchInquiryDto;
 import com.capspay.service.inquiry.BatchInquiryService;
 
@@ -27,6 +28,17 @@ public class BatchInquiryServiceImpl implements BatchInquiryService {
 			List<BatchInquiryDto> batchInquiryList = batchInquiryDao.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueDateFrom, dueDateTo, allTrans, transactionDateFrom, transactionDateTo, sortColumn, sortOrder, pageOffset, pageLimit);
 			
 			return batchInquiryList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	public List<ProjectHeaderComboDto> getProjectComboListByClientId(final Integer clientId){
+		logger.info("BatchInquiryServiceImpl -> getProjectComboListByClientId");
+		try {
+			List<ProjectHeaderComboDto> projectHeaderComboDto = batchInquiryDao.getProjectComboListByClientId(clientId);
+			return projectHeaderComboDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

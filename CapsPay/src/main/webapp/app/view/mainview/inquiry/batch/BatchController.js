@@ -110,6 +110,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
         
     onClientSelect : function(cmb, record, eOpts) {
 		var me = this;
+		me.lookupReference('projectCombo').clearValue();
     	var projectComboStore =  me.getStore('projectComboList');
     	projectComboStore.getProxy().setExtraParams({'clientId' : me.lookupReference('clientCombo').getValue(),'projectId' : 0});
     	projectComboStore.load(function(records,operation,success) {

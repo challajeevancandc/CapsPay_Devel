@@ -10,4 +10,21 @@
 		
 	</select>
 	
+	<select id="getProjectComboListByClientId" resultType ="com.capspay.dto.combo.ProjectHeaderComboDto" parameterType = "java.lang.Integer">
+		SELECT     DISTINCT
+		        proj.client_id AS clientId ,
+		        proj.proj_name AS projectName ,
+		        proj.project_id AS projectId ,
+		        cont_type.contract_type AS contractType
+		FROM    Capspay.Cl_Project proj
+		        INNER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
+		                                                         AND cont_type.is_deleted = 0
+		        INNER JOIN Capspay.Pa_Batch pb ON proj.project_id = pb.project_id
+		                                          AND pb.is_deleted = 0
+		        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
+		WHERE   proj.is_deleted = 0
+		        AND proj.client_id = #{clientId}
+		ORDER BY proj.proj_name; 		
+	</select>
+	
 	</mapper>
