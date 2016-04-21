@@ -34,7 +34,7 @@ public class BatchInquiryServiceImpl implements BatchInquiryService {
 		}
 	}
 	
-	public List<ProjectHeaderComboDto> getProjectComboListByClientId(final Integer clientId){
+	public List<ProjectHeaderComboDto> getProjectComboListByClientId(final Integer clientId) throws Exception {
 		logger.info("BatchInquiryServiceImpl -> getProjectComboListByClientId");
 		try {
 			List<ProjectHeaderComboDto> projectHeaderComboDto = batchInquiryDao.getProjectComboListByClientId(clientId);
