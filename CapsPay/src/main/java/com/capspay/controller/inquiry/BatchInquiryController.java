@@ -1,5 +1,6 @@
 package com.capspay.controller.inquiry;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.inquiry.BatchInquiryDto;
 import com.capspay.service.inquiry.BatchInquiryService;
 import com.capspay.utils.ResponseList;
@@ -39,4 +41,20 @@ public class BatchInquiryController extends ErrorHandlingController {
 		ResponseList<BatchInquiryDto> response = new ResponseList<BatchInquiryDto>(batchInquiryDtoList, total, batchInquiryDto, true);
 		return response;
 	}
+	
+	@RequestMapping(value = "/batchInquiryController/getProjectComboListByClientId", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ProjectHeaderComboDto> getProjectComboListByClientId(Integer clientId) throws Exception {
+		logger.info("BatchInquiryController -> getProjectComboListByClientId");
+		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
+		try {
+			projectHeaderComboDtoList = this.batchInquiryService.getProjectComboListByClientId(clientId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return projectHeaderComboDtoList;
+	}
+	
+	
+	
 }
