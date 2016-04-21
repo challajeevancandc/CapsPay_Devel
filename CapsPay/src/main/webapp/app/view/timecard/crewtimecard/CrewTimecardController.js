@@ -4914,7 +4914,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 			
 			if(Helper.getClientType() == 'COMMERCIAL') {
-				if(me.lookupReference('negotiatedRateField').getRawValue().length < 2) {
+				if(me.lookupReference('negotiatedRateField').getValue() <= 0) {
 					Helper.showMessage('Error', 'You must enter a Negotiated Rate', null, Ext.MessageBox.ERROR);
 					return false;
 				}
