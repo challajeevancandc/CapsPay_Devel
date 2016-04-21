@@ -1,6 +1,6 @@
 package com.capspay.service.eor.impl;
 
-import java.util.Date;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang.StringUtils;
@@ -132,7 +132,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
 		GtnBatchInfoDto batchInfo = gtnCalculationService.getBatchInfo(batchId);
 		
-		Long invoiceGroupId = createInvoiceGroup(batchId, updateUser);
+		batchInfo = createInvoiceGroup(batchId, updateUser, DateUtil.getCurrentDate());
+		Long invoiceGroupId = batchInfo.getInvoiceGroupId();
+				
 		
 		// Run  Pre GTN validation
 		PostGtnDto postGtnDto = new PostGtnDto(); 
@@ -144,7 +146,44 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		final String payDate = DateUtil.getCurrentDate();
 		runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate);
+	}
+	
+	@Override
+	public void performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
+		List<Long> batchIdList = new ArrayList<Long>();
 		
+		String[] batchArray = batchIds.split(",");
+		for (String strBatchId : batchArray) {
+			batchIdList.add(Long.parseLong(strBatchId));
+		}
+		
+		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
+		GtnBatchInfoDto batchInfo = null;
+		Long invoiceGroupId = null;
+		for (Long batchId : batchIdList) {
+			if (invoiceGroupId == null || invoiceGroupId == 0) {
+				batchInfo = gtnCalculationService.getBatchInfo(batchId);	
+				batchInfo = createInvoiceGroup(batchId, updateUser, invoiceDate);
+				invoiceGroupId = batchInfo.getInvoiceGroupId();
+			} else {
+				// Reload batch and update batch information
+				Batch pb = getEntityById(Batch.class, batchId);
+
+				if (isOneInvoicePerBatch == 1) {
+					// Create Invoice for each batch
+					createInvoice(batchInfo.getEorId(), invoiceGroupId, updateUser);
+				} else {
+					pb.setInvoiceId(batchInfo.getInvoiceId());
+				}
+				
+				pb.setUpdateCount(pb.getUpdateCount() + 1);
+				pb.setUpdateUser(updateUser);
+				pb.setUpdateDatetime(DateUtil.getFullDate());
+				
+				batchDao.saveOrUpdateBatch(pb);
+			}
+		}
+			
 	}
 	
 	@Override
@@ -183,14 +222,15 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	
 	@Override
-	public Long createInvoiceGroup(Long batchId, Integer updatedUser) throws Exception {
+	public GtnBatchInfoDto createInvoiceGroup(Long batchId, Integer updateUser, String payDate) throws Exception {
 		
+		// Read batch information 
 		GtnBatchInfoDto batchInfo = gtnCalculationService.getBatchInfo(batchId);
 		Long invoiceGroupId;
 		
-		
-		
-		// Read batch information 
+		if (StringUtils.isBlank(payDate)) {
+			payDate = DateUtil.getCurrentDate();
+		}
 		
 		if (batchInfo.getInvoiceGroupId() != null && batchInfo.getInvoiceGroupId() > 0) {
 			// Old batch has already invoice Id and invoice group associated.
@@ -211,7 +251,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			
 			
-			invoiceGroup.setPayDate(new Date());
+			invoiceGroup.setPayDate(payDate);
 			invoiceGroup.setStatus("Running");
 			invoiceGroup.setFinalizedDate(null);
 			invoiceGroup.setBankId(null);
@@ -219,42 +259,29 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			invoiceGroup.setIsOnHold(1);
 			invoiceGroup.setCreatedOn(DateUtil.getFullDate());
 			invoiceGroup.setUpdatedOn(DateUtil.getFullDate());
-			invoiceGroup.setUpdatedBy(updatedUser);
+			invoiceGroup.setUpdatedBy(updateUser);
 			invoiceGroup = preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
 			
 			invoiceGroupId = invoiceGroup.getInvoiceGroupId();
 			//payDate = invoiceGroup.getPayDate();
 			// Create Invoice
-			String invoiceNumber = null;
-			if (batchInfo.getEorId() == 1) {
-				invoiceNumber = preInvoiceAuditDao.getCapsInvoiceSequenceNumber();
-			} else {
-				invoiceNumber = preInvoiceAuditDao.getPaiInvoiceSequenceNumber();
-			}
 			
-			Invoice inv = new Invoice();
-			
-			inv.setInvoiceGroupId(invoiceGroup.getInvoiceGroupId());
-			inv.setInvoiceNumber(invoiceNumber);
-			inv.setCreatedOn(DateUtil.getFullDate());
-			inv.setUpdatedOn(DateUtil.getFullDate());
-			inv.setUpdatedBy(updatedUser);
-			
-			inv = preInvoiceAuditDao.saveOrUpdateInvoice(inv);
-			
+			Invoice inv = createInvoice(batchInfo.getEorId(), invoiceGroup.getInvoiceGroupId(), updateUser);
+
 			// Reload batch and update batch information
 			Batch pb = getEntityById(Batch.class, batchId);
 			
+			batchInfo.setInvoiceId(inv.getInvoiceId());
 			pb.setInvoiceId(inv.getInvoiceId());
 			pb.setUpdateCount(pb.getUpdateCount() + 1);
-			pb.setUpdateUser(updatedUser);
+			pb.setUpdateUser(updateUser);
 			pb.setUpdateDatetime(DateUtil.getFullDate());
 			
 			batchDao.saveOrUpdateBatch(pb);
 		}
 		
-		return invoiceGroupId;
-		
+		batchInfo.setInvoiceGroupId(invoiceGroupId);
+		return batchInfo;
 	}
 	
 	@Override
@@ -262,6 +289,29 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		logger.info("PreInvoiceAuditServiceImpl -> updateTimecardGrossDefaults");
 		this.preInvoiceAuditDao.updateTimecardGrossDefaults(batchId);
 		
+	}
+	
+	private Invoice createInvoice(Integer eorId, Long invoiceGroupId, Integer updateUser) {
+		Invoice inv = new Invoice();
+		
+		// Create Invoice
+		String invoiceNumber = null;
+		if (eorId == 1) {
+			invoiceNumber = preInvoiceAuditDao.getCapsInvoiceSequenceNumber();
+		} else {
+			invoiceNumber = preInvoiceAuditDao.getPaiInvoiceSequenceNumber();
+		}
+					
+		
+		inv.setInvoiceGroupId(invoiceGroupId);
+		inv.setInvoiceNumber(invoiceNumber);
+		inv.setCreatedOn(DateUtil.getFullDate());
+		inv.setUpdatedOn(DateUtil.getFullDate());
+		inv.setUpdatedBy(updateUser);
+		
+		inv = preInvoiceAuditDao.saveOrUpdateInvoice(inv);
+		
+		return inv;
 	}
 	
 	public void setPreInvoiceAuditDao(PreInvoiceAuditDao preInvoiceAuditDao) {

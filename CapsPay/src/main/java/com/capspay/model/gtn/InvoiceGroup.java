@@ -43,7 +43,7 @@ public class InvoiceGroup implements Serializable {
 	private Date dueDate;
 
 	@Column(name = "Pay_Date")
-	private Date payDate;
+	private String payDate;
 
 	@Column(name = "Status")
 	private String status;
@@ -172,11 +172,11 @@ public class InvoiceGroup implements Serializable {
 		this.dueDate = dueDate;
 	}
 
-	public Date getPayDate() {
+	public String getPayDate() {
 		return payDate;
 	}
 
-	public void setPayDate(Date payDate) {
+	public void setPayDate(String payDate) {
 		this.payDate = payDate;
 	}
 

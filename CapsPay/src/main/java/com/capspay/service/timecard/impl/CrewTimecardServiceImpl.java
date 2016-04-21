@@ -1745,9 +1745,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 						tcd.setScaleRate(crewTimeCardHtgDetails.getScaleRate());
 					}
 				}
-				
 				tcd.setHourlyOtRate(tcd.getScaleOtRate());
-				
 			}
 		}
 		
