@@ -7,9 +7,9 @@ public class GtnBatchInfoDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Integer batchId;
+	private Long batchId;
 
-	private Integer invoiceId;
+	private Long invoiceId;
 
 	private Long invoiceGroupId;
 
@@ -37,19 +37,19 @@ public class GtnBatchInfoDto implements Serializable {
 	
 	private Date payDate;
 	
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 
-	public Integer getInvoiceId() {
+	public Long getInvoiceId() {
 		return invoiceId;
 	}
 
-	public void setInvoiceId(Integer invoiceId) {
+	public void setInvoiceId(Long invoiceId) {
 		this.invoiceId = invoiceId;
 	}
 

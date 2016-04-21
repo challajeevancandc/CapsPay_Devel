@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.gtn.GtnBatchInfoDto;
 
 public interface PreInvoiceAuditService {
 	
@@ -20,12 +21,15 @@ public interface PreInvoiceAuditService {
 	
 	Integer getPreInvoiceAuditListCount(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status);
 
-	Long createInvoiceGroup(Long batchId, Integer updatedUser) throws Exception;
-	
 	void updateTimecardGrossDefaults(Long batchId) throws Exception;
 
 	void performGtnProcess(Long batchId, Integer updatedUser) throws Exception;
 
 	void performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser,
 			String payDate) throws Exception;
+
+	void performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch,
+			Integer updateUser) throws Exception;
+
+	GtnBatchInfoDto createInvoiceGroup(Long batchId, Integer updateUser, String payDate) throws Exception;
 }
