@@ -132,4 +132,9 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 		
 		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionLTD", params);
 	}
+	
+	@Override
+	public void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) {
+		
+	}
 }
