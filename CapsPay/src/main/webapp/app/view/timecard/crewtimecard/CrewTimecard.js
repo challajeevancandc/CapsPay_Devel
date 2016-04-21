@@ -418,15 +418,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	reference : 'studioDspField',
 																	value : 'Studio'
 															}, {
-																	xtype : 'customnumberfield',
+																	xtype : 'numberfield',
 																	fieldLabel :'Neg. Rate',
 																	margin : '0 0 0 0',
 																	width : 100,
+																	hideTrigger: true,
+															        keyNavEnabled: false,
+															        mouseWheelEnabled: false,
+															        allowNegative: false,
+															        allowDecimals : true,
 																	maxValue : 999999999,
-																	decimalPrecision : 4 ,
+																	decimalSeparator : '.',
+																	decimalPrecision : 4,
 																	maxLength : 14,
 																	name : 'negotiationRate',
-																	reference : 'negotiatedRateField'
+																	reference : 'negotiatedRateField',
+																	renderer : Ext.util.Format.numberRenderer('0.00')
 															}, {
 																	xtype : 'combo',
 																	width : 70,
@@ -447,12 +454,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	}
 																},
 																{
-																	xtype : 'customnumberfield',
+																	xtype : 'numberfield',
 																	fieldLabel :'Guar. Hours',
 																	maxLength : 7,
 																	maxValue : 99,
 																	width : 80,
-																	decimalPrecision : 4 ,
+																	hideTrigger: true,
+															        keyNavEnabled: false,
+															        mouseWheelEnabled: false,
+															        allowNegative: false,
+															        allowDecimals : true,
+															        decimalSeparator : '.',
+																	decimalPrecision : 4,
 																	name : 'guaranteeHours',
 																	reference : 'guaranteedHoursField'
 																},
@@ -462,7 +475,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	maxLength : 11,
 																	maxValue : 10000,
 																	width : 80,
-																	decimalPrecision : 4 ,
+																	decimalPrecision : 4,
 																	name : 'hourlyPayRate',
 																	reference : 'hourlyRateField'
 																},
@@ -475,13 +488,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	inputValue : 1,
 																	uncheckedValue : 0
 																},{
-																	xtype : 'customnumberfield',
+																	xtype : 'numberfield',
 																	fieldLabel :'Scale OT Rate',
 																	maxLength : 9,
 																	maxValue : 100000,
 																	width : 100,
 																	hidden :true,
-																	decimalPrecision : 2 ,
+																	hideTrigger: true,
+															        keyNavEnabled: false,
+															        mouseWheelEnabled: false,
+															        allowNegative: false,
+															        allowDecimals : true,
+																	decimalSeparator : '.',
+																	decimalPrecision : 2,
 																	name : 'scaleOtRate',
 																	reference : 'scaleOTRateField'
 																},{
@@ -497,7 +516,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	maxValue : 7,
 																	width : 80,
 																	hidden :true,
-																	decimalPrecision : 0 ,
+																	decimalPrecision : 0,
 																	allowDecimals : false,
 																	value : 0,
 																	name : 'guaranteeDays',

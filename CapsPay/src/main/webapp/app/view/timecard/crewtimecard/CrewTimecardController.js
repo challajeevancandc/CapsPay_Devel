@@ -1904,10 +1904,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			
 			me.lookupReference('taxFrequencyCombo').setValue(timecardHeaderRecord.get('taxFrequency'));
 			
-			if(timecardHeaderRecord.get('clientType') != "COMMERCIAL" || timecardHeaderRecord.get('hireLocationId') == null || timecardHeaderRecord.get('isRequiredHireLocation') == 0) {
+			if(timecardHeaderRecord.get('clientType') != "COMMERCIAL" || timecardHeaderRecord.get('hireLocationId') == null || timecardHeaderRecord.get('isRequiredHireLocation') == 1) {
 				me.lookupReference('hireLocationCombo').hide();
 			} else {
-				me.lookupReference('hireLocationCombo').show();
+				if (timecardHeaderRecord.get('hireLocationId') != 0 && timecardHeaderRecord.get('isRequiredHireLocation') == 0) {
+					me.lookupReference('hireLocationCombo').show();
+				} else {
+					me.lookupReference('hireLocationCombo').hide();
+				}
+				
 			}
 			if(timecardHeaderRecord.get('hireLocationId') > 0) {
 				me.lookupReference('hireLocationCombo').setValue(timecardHeaderRecord.get('hireLocationId'));
@@ -4189,9 +4194,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					Helper.setComputeFlag(true);
 					//reseting the modified records on save
 //									Ext.MessageBox.hide();
+					var errorList = [];
+					me.errorList = null;
 					var responseObj = Ext.decode(response.responseText);
 					if(responseObj.errorMessage != "" && responseObj.errorMessage != null) {
-						Helper.showMessage('Error', responseObj.errorMessage, null, Ext.MessageBox.ERROR);
+						Ext.MessageBox.hide();
+						errorList.push(responseObj.errorMessage);
+						me.errorList = errorList;
+						me.showErrors(errorList);
+//						Helper.showMessage('Error', responseObj.errorMessage, null, Ext.MessageBox.ERROR);
 						if(responseObj.isRequiredHireLocation == 1) {
 							me.lookupReference('hireLocationCombo').show();
 						}
@@ -4910,6 +4921,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if(me.lookupReference('rateUnitCombo').getRawValue().length < 1) {
 					Helper.showMessage('Error', 'You must enter a Rate Unit', null, Ext.MessageBox.ERROR);
 					return false;
+				} else {
+					if ((me.lookupReference('rateUnitCombo').getRawValue().localeCompare("") <= 0)
+							|| (me.lookupReference('rateUnitCombo').getRawValue() == 'Hour')) {
+						me.lookupReference('rateUnitCombo').setValue('H');
+					} else {
+						if (me.lookupReference('rateUnitCombo').getRawValue() == 'Day') {
+							me.lookupReference('rateUnitCombo').setValue('D');
+						} else {
+							me.lookupReference('rateUnitCombo').setValue('W');
+						}
+					}
 				}
 				if(me.lookupReference('payPremiumOTCheckBox').getValue() && me.getFloatValue(me.lookupReference('scaleOTRateField').getValue()) > 0) {
 					Helper.showMessage('Error', 'You cannot specify both Premium Pay and Scale OT Rate, either uncheck the Premium OT option or clear the Scale OT Rate', null, Ext.MessageBox.ERROR);
