@@ -141,7 +141,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		}
 		if(me.currentForm.isValid() && me.isValidContent()) {
 			if(me.lookupReference('cmbCountry').getRawValue() == 'USA' && formFieldValues.zip.length != 5){
-				Helper.showMessage('Zip Error', "Zip code should be at least of 5 digits.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Zip Error', "Zip code should be 5 digits.", null, Ext.MessageBox.INFO);
 			} 
 			else {
 				if (formFieldValues.projectLocationId != null && formFieldValues.projectLocationId != '') { // update the record
