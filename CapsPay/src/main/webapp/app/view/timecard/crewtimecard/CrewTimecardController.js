@@ -4938,14 +4938,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return false;
 				}
 				if(me.lookupReference('rateUnitCombo').getRawValue() != "" && me.lookupReference('rateUnitCombo').getValue() == "D") {
-					if(me.lookupReference('guaranteedHoursField').getRawValue().trim() != "" && (me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) == 0 || me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) > 24)) {
+					if((me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) == 0 || me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) > 24)) {
 						Helper.showMessage('Error', 'Guaranteed Hours of 24 or less must be specified for a Day Rate Unit', null, Ext.MessageBox.ERROR);
 						return false;
 					}
 					
 				} else {
 					if(me.lookupReference('rateUnitCombo').getRawValue() != "" && me.lookupReference('rateUnitCombo').getValue() == "W") {
-						if(me.lookupReference('guaranteedHoursField').getRawValue().trim() != "" && (me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) < 24)) {
+						if((me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) < 24)) {
 							Helper.showMessage('Error', 'Guaranteed Hours less than 24 are invalid for a Week Rate Unit', null, Ext.MessageBox.ERROR);
 							return false;
 						}
@@ -4953,7 +4953,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 				
 				if(me.lookupReference('payPremiumOTCheckBox').getValue() && Helper.isClientUser()) {
-					if(me.lookupReference('guaranteedHoursField').getRawValue().trim() != "" && (me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) != 10) && (me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) != 12)) {
+					if((me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) != 10) && (me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) != 12)) {
 						Helper.showMessage('Error', "You can only specify 'Pay Premium OT' when Guaranteed Hours are 10 or 12. Either uncheck 'Pay Premium OT' or change the 'Guar. Hours'", null, Ext.MessageBox.ERROR);
 						return false;
 					}
