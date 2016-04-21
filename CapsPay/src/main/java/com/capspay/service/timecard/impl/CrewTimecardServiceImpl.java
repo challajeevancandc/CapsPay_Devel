@@ -1787,13 +1787,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 						if (tch.getNegotiationRate().compareTo(new BigDecimal("0.00")) > 0) {
 							negRate = tch.getNegotiationRate();
 						}
-						BigDecimal scaleRate2 = tch.getScaleRate();
+						BigDecimal scaleRate2 = tch.getHourlyScaleRate();
 						
 						if ((tch.getClientType().equalsIgnoreCase("COMMERCIAL"))
-								&& (tcd.getIsHalfDay() == 1)) {
+								&& (tcd.getIsHalfDay() == 0)) {
 							if (tch.getRateUnit().equalsIgnoreCase("D")) {
-								negRate = negRate.divide(new BigDecimal("2"), 6, RoundingMode.HALF_UP);
-								scaleRate2 = scaleRate2.divide(new BigDecimal("2"), 6, RoundingMode.HALF_UP);
+								negRate = negRate.divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP);
+								scaleRate2 = scaleRate2.divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP);
 							} else {
 								negRate = negRate.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
 								negRate = negRate.divide(new BigDecimal("2"), 6, RoundingMode.HALF_UP);
@@ -1816,7 +1816,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 								rateUnit = "Weekly";
 							}
 							tch.setIsSucces(0);
-							tch.setErrorMessage(rateUnit + " Negotiated Rate (" + tch.getNegotiationRate().toString() + ") cannot be less than Scale Rate (" + scaleRate2 + ") on " + sdfShort.format(gDate));
+							tch.setErrorMessage(rateUnit + " Negotiated Rate (" + negRate.toString() + ") cannot be less than Scale Rate (" + scaleRate2 + ") on " + sdfShort.format(gDate));
 //							return crewTimeCardHtgDetails;
 						}
 					}
