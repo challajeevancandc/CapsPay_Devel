@@ -2,17 +2,19 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.text.ParseException;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
+import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossDataDetails;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.timecard.impl.HtgDeductionServiceImpl;
 import com.capspay.utils.DateUtil;
@@ -21,8 +23,14 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 
 	private static final Logger logger = LoggerFactory.getLogger(HtgDeductionServiceImpl.class);
 	
+	@Autowired
+	GtnCalculationService gtnCalculationService;
+	
+	@Autowired
+	GtnCalculationDao gtnCalculationDao;
+	
 	@Override
-	public void processEmployees(Long invoiceGroupId) throws ParseException {
+	public void processEmployees(Long invoiceGroupId, String payDate) throws Exception {
 		// Load FCR
 		
 		// Load Non Symmetry tax
@@ -31,13 +39,13 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		
 		// Load Taxable gross list
 		
-		List<TaxableGrossDto> grossList = new  ArrayList<TaxableGrossDto>();
+		List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, "EOR");
 		
 		
 		if (grossList != null && !grossList.isEmpty()) {
-			Iterator listIteror = grossList.iterator();
+			Iterator<TaxableGrossDto> listIteror = grossList.iterator();
 			
-			TaxableGrossDto grossRow = (TaxableGrossDto) listIteror.next();
+			TaxableGrossDto grossRow = listIteror.next();
 			
 			GtnGrossData gtnData = null;
 			while (grossRow != null) {
@@ -84,6 +92,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());
 				
 				// Load Employee Address
+				gtnCalculationService.getEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);
 				
 				if ("CORP".equalsIgnoreCase(gtnData.getEmployeeType())) {
 					
@@ -99,7 +108,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 					gtnData.setWorkStartDate(grossRow.getWorkStartDate());
 					gtnData.setWorkEndDate(grossRow.getWorkEndDate());
 					
-					Date convertedPayDate = 	DateUtil.parseDate(grossRow.getWorkEndDate());
+					Date convertedPayDate = DateUtil.parseDate(grossRow.getWorkEndDate());
 					
 					// Load YTD for employee
 					// TODO: 
@@ -181,7 +190,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 							}
 							
 							if (listIteror.hasNext()) {
-								grossRow = (TaxableGrossDto) listIteror.next();
+								grossRow = listIteror.next();
 							} else {
 								grossRow = null;
 							}
@@ -225,7 +234,6 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 						
 						return;
 					}
-					
 				}
 			}
 			
@@ -255,5 +263,5 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 			
 		}
 	}
-
+	
 }

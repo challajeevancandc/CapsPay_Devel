@@ -4,5 +4,5 @@ import java.text.ParseException;
 
 public interface GtnEorTaxService {
 
-	void processEmployees(Long invoiceGroupId) throws ParseException;
+	void processEmployees(Long invoiceGroupId, String payDate) throws ParseException, Exception;
 }

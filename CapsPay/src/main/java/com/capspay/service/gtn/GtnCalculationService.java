@@ -1,9 +1,17 @@
 package com.capspay.service.gtn;
 
+import java.util.List;
+
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnGrossData;
+import com.capspay.dto.gtn.TaxableGrossDto;
 
 public interface GtnCalculationService {
 
 	GtnBatchInfoDto getBatchInfo(Long batchId);
+
+	void getEmployeeAddress(GtnGrossData gtnData, Integer eorEmployeeId, String effectiveDate) throws Exception;
+
+	List<TaxableGrossDto> getTaxableGrossList(Long invoiceGroupId, String type);
 
 }
