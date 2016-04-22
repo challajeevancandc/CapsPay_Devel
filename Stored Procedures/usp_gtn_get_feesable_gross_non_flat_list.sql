@@ -106,7 +106,7 @@ AS
                                   COALESCE(loc.loc_state, 'XX') AS state,
                                   tcg.work_start_date AS workStartDate,
                                   tcg.pay_type AS payCode,
-                                  isnull(tcd.pay_rate, tch.pay_rate) AS payRate,
+                                  tcg.pay_rate AS payRate,
                                   tcg.g_mult AS multiplier,
                                   tcg.schedule_occupation_id AS contractUnionScheduleOccupationId,
                                   tcg.tk1_val AS tk1Value,
@@ -229,10 +229,7 @@ AS
                                                                            AND proj.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                                 AND tcd.is_deleted = 0
                   INNER JOIN      #tmp_tcg tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                AND tcd.timecard_day_id = tcg.timecard_day_id
                                                                 AND tcg.is_feesable = 1
                                                                 AND tcg.is_deleted = 0
                                                                 AND tcg.invoice_group_id = @P_Invoice_Group_Id
@@ -283,11 +280,11 @@ AS
                   ----
                   LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc WITH (Nolock) ON cl_fee.fee_type_id = fee_loc.fee_type_id
                                                                                      AND fee_loc.client_id = cl.client_id
-                                                                                     AND fee_loc.location_id = isnull(tcd.location_id, tch.location_id)
+                                                                                     AND fee_loc.location_id = tcg.location_id
                                                                                      AND fee_loc.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc_default WITH (Nolock) ON cl_fee.fee_type_id = fee_loc_Default.fee_type_id
                                                                                              AND fee_loc_Default.client_id IS NULL
-                                                                                             AND fee_loc_Default.location_id = isnull(tcd.location_id, tch.location_id)
+                                                                                             AND fee_loc_Default.location_id = tcg.location_id
                                                                                              AND fee_loc_Default.is_deleted = 0
                                                                                              AND fee_loc.fee_type_id IS NULL
                   INNER JOIN      Capspay.Hg_Schedule sch WITH (Nolock) ON sched_occ.schedule_id = sch.schedule_id
@@ -306,7 +303,7 @@ AS
                                   AND (fee_type.union_local_id IS NULL
                                         OR isnull(tcg.union_local_id, tch.union_local_id) = fee_type.union_local_id)
                                   AND ((fee_type.is_based_on_location = 0)
-                                        OR ((fee_loc.location_id = isnull(tcd.location_id, tch.location_id))
+                                        OR ((fee_loc.location_id = tcg.location_id)
                                             AND ((fee_type.is_based_on_location = 1
                                                   AND COALESCE(fee_loc.rate, fee_loc_Default.rate) IS NOT NULL
                                                   AND fee_loc.rate > 0)
@@ -358,7 +355,7 @@ AS
                     COALESCE(loc.loc_state, 'XX'),
                     tcg.work_start_date,
                     tcg.pay_type,
-                    isnull(tcd.pay_rate, tch.pay_rate),
+                    tcg.pay_rate,
                     tcg.g_mult,
                     tcg.schedule_occupation_id,
                     tcg.tk1_val,
@@ -462,7 +459,7 @@ AS
                                   COALESCE(loc.loc_state, 'XX') AS state,
                                   tcg.work_start_date AS workStartDate,
                                   tcg.pay_type AS payCode,
-                                  isnull(tcd.pay_rate, tch.pay_rate) AS payRate,
+                                  tcg.pay_rate AS payRate,
                                   tcg.g_mult AS multiplier,
                                   tcg.schedule_occupation_id AS contractUnionScheduleOccupationId,
                                   tcg.tk1_val AS tk1Value,
@@ -584,13 +581,10 @@ AS
                                                                            AND proj.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                                 AND tcd.is_deleted = 0
                   INNER JOIN      #tmp_tcg tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                AND tcd.timecard_day_id = tcg.timecard_day_id
                                                                 AND tcg.is_feesable = 1
                                                                 AND tcg.is_deleted = 0
-                  INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON isnull(tcd.location_id, tch.location_id) = loc.location_id
+                  INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON tcg.location_id = loc.location_id
                                                                            AND loc.is_deleted = 0
                   INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON tch.eor_employee_id = emp.eor_employee_id
                                                                                AND cl.eor_id = emp.eor_id
@@ -629,11 +623,11 @@ AS
                                                                                 AND fee_type.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc WITH (Nolock) ON cl_fee.fee_type_id = fee_loc.fee_type_id
                                                                                      AND fee_loc.client_id = cl.client_id
-                                                                                     AND fee_loc.location_id = isnull(tcd.location_id, tch.location_id)
+                                                                                     AND fee_loc.location_id = tcg.location_id
                                                                                      AND fee_loc.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc_Default WITH (Nolock) ON cl_fee.fee_type_id = fee_loc_Default.fee_type_id
                                                                                              AND fee_loc_Default.client_id IS NULL
-                                                                                             AND fee_loc_Default.location_id = isnull(tcd.location_id, tch.location_id)
+                                                                                             AND fee_loc_Default.location_id = tcg.location_id
                                                                                              AND fee_loc_Default.is_deleted = 0
                                                                                              AND fee_loc.fee_type_id IS NULL
                   INNER JOIN      Capspay.Hg_Schedule sch WITH (Nolock) ON sched_occ.schedule_id = sch.schedule_id
@@ -647,7 +641,7 @@ AS
                                   AND (fee_type.union_local_id IS NULL
                                         OR tcg.union_local_id = fee_type.union_local_id)
                                   AND ((fee_type.is_based_on_location = 0)
-                                        OR ((fee_loc.location_id = isnull(tcd.location_id, tch.location_id))
+                                        OR ((fee_loc.location_id = tcg.location_id)
                                             AND ((fee_type.is_based_on_location = 1
                                                   AND COALESCE(fee_loc.rate, fee_loc_Default.rate) IS NOT NULL
                                                   AND fee_loc.rate > 0)
@@ -699,7 +693,7 @@ AS
                     COALESCE(loc.loc_state, 'XX'),
                     tcg.work_start_date,
                     tcg.pay_type,
-                    isnull(tcd.pay_rate, tch.pay_rate),
+                    tcg.pay_rate,
                     tcg.g_mult,
                     tcg.schedule_occupation_id,
                     tcg.tk1_val,
@@ -785,7 +779,7 @@ AS
                                   COALESCE(loc.loc_state, 'XX') AS state,
                                   tcg.work_start_date AS workStartDate,
                                   tcg.pay_type AS payCode,
-                                  isnull(tcd.pay_rate, tch.pay_rate) AS payRate,
+                                  tcg.pay_rate AS payRate,
                                   tcg.g_mult AS multiplier,
                                   tcg.schedule_occupation_id AS contractUnionScheduleOccupationId,
                                   tcg.tk1_val AS tk1Value,
@@ -901,13 +895,10 @@ AS
                                                                            AND proj.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                                 AND tcd.is_deleted = 0
                   INNER JOIN      #tmp_tcg tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                AND tcd.timecard_day_id = tcg.timecard_day_id
                                                                 AND tcg.is_feesable = 1
                                                                 AND tcg.is_deleted = 0
-                  INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON isnull(tcd.location_id, tch.location_id) = loc.location_id
+                  INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON tcg.location_id = loc.location_id
                                                                            AND loc.is_deleted = 0
                   INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON tch.eor_employee_id = emp.eor_employee_id
                                                                                AND cl.eor_id = emp.eor_id
@@ -1022,7 +1013,7 @@ AS
                     COALESCE(loc.loc_state, 'XX'),
                     tcg.work_start_date,
                     tcg.pay_type,
-                    isnull(tcd.pay_rate, tch.pay_rate),
+                    tcg.pay_rate,
                     tcg.g_mult,
                     tcg.schedule_occupation_id,
                     tcg.tk1_val,
@@ -1101,7 +1092,7 @@ AS
                                   COALESCE(loc.loc_state, 'XX') AS state,
                                   tcg.work_start_date AS workStartDate,
                                   tcg.pay_type AS payCode,
-                                  isnull(tcd.pay_rate, tch.pay_rate) AS payRate,
+                                  tcg.pay_rate AS payRate,
                                   tcg.g_mult AS multiplier,
                                   tcg.schedule_occupation_id AS contractUnionScheduleOccupationId,
                                   tcg.tk1_val AS tk1Value,
@@ -1215,13 +1206,10 @@ AS
                                                                            AND proj.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                                 AND tcd.is_deleted = 0
                   INNER JOIN      #tmp_tcg tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                AND tcd.timecard_day_id = tcg.timecard_day_id
                                                                 AND tcg.is_feesable = 1
                                                                 AND tcg.is_deleted = 0
-                  INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON isnull(tcd.location_id, tcg.location_id) = loc.location_id
+                  INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON tcg.location_id = loc.location_id
                                                                            AND loc.is_deleted = 0
                   INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON tch.eor_employee_id = emp.eor_employee_id
                                                                                AND cl.eor_id = emp.eor_id
@@ -1324,7 +1312,7 @@ AS
                     COALESCE(loc.loc_state, 'XX'),
                     tcg.work_start_date,
                     tcg.pay_type,
-                    isnull(tcd.pay_rate, tch.pay_rate),
+                    tcg.pay_rate,
                     tcg.g_mult,
                     tcg.schedule_occupation_id,
                     tcg.tk1_val,
