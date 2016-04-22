@@ -59,13 +59,13 @@ AS
                                          AND ig.Invoice_Group_Id = @P_Invoice_Group_Id
 		    LEFT OUTER JOIN CapsPay.Cl_Client_Type cl_type ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted=0;
 
-          SELECT          tax.tax_type_id AS idTaxType,
+          SELECT          tax.tax_type_id AS taxTypeId,
                           tax_type.tax_type AS taxType,
                           tax.is_employee_tax AS isEmployeeTax,
                           tax.is_supplemental_pay AS isSupplemental,
-                          tax.country,
-                          tax.[state],
-                          tax.geocode,
+                          tax.country AS country,
+                          tax.[state] AS state,
+                          tax.geocode AS geocode,
                           SUM(tax.amount) AS amount,
                           SUM(tax.Amount_Calculated_On) AS calculatedOn,
                           SUM(tax.Taxable_Amount) AS taxable
@@ -336,7 +336,7 @@ AS
             tax_type.tax_type,
             tax.country
           ORDER           BY
-            idtaxtype,
+            taxTypeId,
             country,
             state,
             geocode,
