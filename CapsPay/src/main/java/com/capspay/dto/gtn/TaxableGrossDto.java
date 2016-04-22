@@ -23,7 +23,7 @@ public class TaxableGrossDto implements Serializable {
 
 	private Long timecardHeaderId;
 
-	private Long eorEmployeeId;
+	private Integer eorEmployeeId;
 
 	private Long BatchId;
 
@@ -85,15 +85,15 @@ public class TaxableGrossDto implements Serializable {
 	private BigDecimal sumActualWorkHours;
 	private BigDecimal sumTaxableAmount;
 
-	private int isExemptFWT;
-	private int isExemptSWT;
-	private int isExemptLWT;
+	private int isExemptFwt;
+	private int isExemptSwt;
+	private int isExemptLwt;
 	private int isExemptFica;
 	private int isExemptMedi;
 	private int isExemptFuta;
 	private int isExemptSuta;
-	private int isExemptSDI;
-	private int symmetryNRA;
+	private int isExemptSdi;
+	private int symmetryNra;
 	private int isForceSuiOnRes;
 	private int registeredCorp;
 	private int isAdjustOrigGeocode;
@@ -163,11 +163,11 @@ public class TaxableGrossDto implements Serializable {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
-	public Long getEorEmployeeId() {
+	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
 
-	public void setEorEmployeeId(Long eorEmployeeId) {
+	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 
@@ -483,28 +483,28 @@ public class TaxableGrossDto implements Serializable {
 		this.sumTaxableAmount = sumTaxableAmount;
 	}
 
-	public int getIsExemptFWT() {
-		return isExemptFWT;
+	public int getIsExemptFwt() {
+		return isExemptFwt;
 	}
 
-	public void setIsExemptFWT(int isExemptFWT) {
-		this.isExemptFWT = isExemptFWT;
+	public void setIsExemptFwt(int isExemptFwt) {
+		this.isExemptFwt = isExemptFwt;
 	}
 
-	public int getIsExemptSWT() {
-		return isExemptSWT;
+	public int getIsExemptSwt() {
+		return isExemptSwt;
 	}
 
-	public void setIsExemptSWT(int isExemptSWT) {
-		this.isExemptSWT = isExemptSWT;
+	public void setIsExemptSwt(int isExemptSwt) {
+		this.isExemptSwt = isExemptSwt;
 	}
 
-	public int getIsExemptLWT() {
-		return isExemptLWT;
+	public int getIsExemptLwt() {
+		return isExemptLwt;
 	}
 
-	public void setIsExemptLWT(int isExemptLWT) {
-		this.isExemptLWT = isExemptLWT;
+	public void setIsExemptLwt(int isExemptLwt) {
+		this.isExemptLwt = isExemptLwt;
 	}
 
 	public int getIsExemptFica() {
@@ -539,20 +539,20 @@ public class TaxableGrossDto implements Serializable {
 		this.isExemptSuta = isExemptSuta;
 	}
 
-	public int getIsExemptSDI() {
-		return isExemptSDI;
+	public int getIsExemptSdi() {
+		return isExemptSdi;
 	}
 
-	public void setIsExemptSDI(int isExemptSDI) {
-		this.isExemptSDI = isExemptSDI;
+	public void setIsExemptSdi(int isExemptSdi) {
+		this.isExemptSdi = isExemptSdi;
 	}
 
-	public int getSymmetryNRA() {
-		return symmetryNRA;
+	public int getSymmetryNra() {
+		return symmetryNra;
 	}
 
-	public void setSymmetryNRA(int symmetryNRA) {
-		this.symmetryNRA = symmetryNRA;
+	public void setSymmetryNra(int symmetryNra) {
+		this.symmetryNra = symmetryNra;
 	}
 
 	public int getIsForceSuiOnRes() {

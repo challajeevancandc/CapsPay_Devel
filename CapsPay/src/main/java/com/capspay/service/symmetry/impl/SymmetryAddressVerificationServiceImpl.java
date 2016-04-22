@@ -107,8 +107,11 @@ public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVe
 			
 		
 		} else {
+			steObjectPool.checkIn(STE);
 			throw new STEException("Symmetry service is down for address verification. Please try later.");
 		}
+		
+		steObjectPool.checkIn(STE);
 		return addressVerificationData;
 	}
 
