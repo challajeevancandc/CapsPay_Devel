@@ -15,9 +15,9 @@ AS
             RETURN;
 
           SELECT     emp_addr.addr_type AS addressType,
-                     emp_addr.eor_employee_address_id AS idEorEmployeeAddress,
+                     emp_addr.eor_employee_address_id AS eorEmployeeAddressId,
                      emp_addr.addr_line_1 AS address1,
-                     emp_addr.city,
+                     emp_addr.city AS city,
                      CASE
                        WHEN emp_addr.country = 'US'
                             AND LEN(COALESCE(emp_addr.[state], '')) >= 2 THEN
@@ -27,8 +27,8 @@ AS
                        ELSE
                          tax_state.State_Code
                      END AS [state],
-                     emp_addr.zip,
-                     emp_addr.country,
+                     emp_addr.zip AS zip,
+                     emp_addr.country AS country,
                      CASE
                        WHEN emp_addr.country = 'US'
                             AND LEN(COALESCE(emp_addr.Addr_Geocode, '')) > 2 THEN
