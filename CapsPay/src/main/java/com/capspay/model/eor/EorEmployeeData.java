@@ -67,6 +67,9 @@ public class EorEmployeeData implements Serializable {
 	@Column(name = "Check_Memo")
 	private String checkMemo;
 	
+	@Column(name = "Source")
+	private String source;
+	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 	
@@ -208,6 +211,14 @@ public class EorEmployeeData implements Serializable {
 
 	public void setCheckMemo(String checkMemo) {
 		this.checkMemo = checkMemo;
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 
 	public Integer getDeleted() {

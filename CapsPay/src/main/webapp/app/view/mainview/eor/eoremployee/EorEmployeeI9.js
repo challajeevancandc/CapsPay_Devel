@@ -6,7 +6,8 @@
 
 Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 	extend : 'Ext.container.Container',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters' ],
+	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters','CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel',
+	 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData' ],
 	xtype : 'eoremployee-i9',
 	// added property to get the grid object and form dynamically
 	gridReference : 'eoremployeei9Grid',
@@ -39,23 +40,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					html : '<br>List A - Documents that Establish Both Identity and Employment Eligibility'
 				},
 				{
+					fieldLabel : 'RV Rule Assignment Id',
+					hidden : true,
+					name : 'minimumCallSetupId'
+				},
+				{
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'List A Document',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'documentId',
+					displayField : 'documentDescription',
 					queryMode : 'local',
 					forceSelection : true,
 					anchor : '40%',
 					maxWidth:300,
 					margin : '5 0 0 0',
 					listConfig : {
-						minWidth : 300
+						minWidth : 400
 					},
-//					bind : {
-//						store : '{targetedBatchList}'
-//					},
-					name : ''
+					bind : {
+					store : '{eorEmployeeADocumentsList}'
+					},
+					name : 'documentA'
 				},
 				{
 					xtype : 'customtextfield',
@@ -63,7 +69,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					name : ''
+					name : 'issuingAuthorityA'
 				},
 				{
 					xtype : 'customtextfield',
@@ -71,7 +77,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					name : ''
+					name : 'documentNumberA'
 				},
 				{
 					xtype : 'datefield',
@@ -79,7 +85,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					name : ''
+					name : 'expiryDateA'
 				},
 				{
 					xtype : 'box',
@@ -108,28 +114,36 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'List B Document',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'documentId',
+					displayField : 'documentDescription',
 					queryMode : 'local',
 					forceSelection : true,
 					anchor : '40%',
 					maxWidth:300,
 					margin : '5 0 0 0',
 					listConfig : {
-						minWidth : 300
+						minWidth : 400
 					},
-//					bind : {
-//						store : '{targetedBatchList}'
-//					},
-					name : ''
+					bind : {
+						store : '{eorEmployeeBDocumentsList}'
+					},
+					name : 'documentB'
 				},
+				/*{
+					xtype : 'displayfield',
+					fieldLabel : 'Description',
+					cls : 'displayfieldCls',
+					labelWidth : 90,
+					reference : 'descriptionDisplayField',
+					name : 'documentDescription'
+				},*/
 				{
 					xtype : 'customtextfield',
 					fieldLabel : 'Issuing Authority',
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					name : ''
+					name : 'issuingAuthorityB'
 				},
 				{
 					xtype : 'customtextfield',
@@ -137,7 +151,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					name : ''
+					name : 'documentNumberB'
 				},
 				{
 					xtype : 'datefield',
@@ -145,7 +159,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					name : ''
+					name : 'expiryDateB'
 				},
 				{
 					xtype : 'label',
@@ -155,20 +169,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'List C Document',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'documentId',
+					displayField : 'documentDescription',
 					queryMode : 'local',
 					forceSelection : true,
 					anchor : '40%',
 					maxWidth:300,
 					margin : '5 0 0 0',
 					listConfig : {
-						minWidth : 300
+						minWidth : 400
 					},
-//					bind : {
-//						store : '{targetedBatchList}'
-//					},
-					name : ''
+					bind : {
+						store : '{eorEmployeeCDocumentsList}'
+					},
+					name : 'documentC'
 				},
 				{
 					xtype : 'customtextfield',
@@ -176,7 +190,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					name : ''
+					name : 'issuingAuthorityC'
 				},
 				{
 					xtype : 'customtextfield',
@@ -184,7 +198,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					name : ''
+					name : 'documentNumberC'
 				},
 				{
 					xtype : 'datefield',
@@ -192,7 +206,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					name : ''
+					name : 'expiryDateC'
 				},
 				{
 					xtype : 'container',

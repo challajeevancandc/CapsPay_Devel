@@ -161,6 +161,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				    DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
 				    String payDate = df.format(todaysDate);
 					batch.setPayDate(payDate);
+					batch.setSource("CapsPay");
 					batch.setUpdateCount(0);
 					batch.setDeleted(0);
 					batch.setUpdateDatetime(new Date());
@@ -199,6 +200,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						if ((batchDto.getBatchStatus() == null) || (batchDto.getBatchStatus().length() == 0)) {
 							batch.setBatchStatus("Open");
 						}
+						batch.setSource("CapsPay");
 						batch.setUpdateCount(batchDto.getUpdateCount() + 1);
 						batch.setUpdateDatetime(new Date());
 						batch = batchDao.saveOrUpdateBatch(batch);

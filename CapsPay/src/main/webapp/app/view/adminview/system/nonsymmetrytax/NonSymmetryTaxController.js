@@ -153,13 +153,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 	onTaxTypeSelect : function() {
 		var me = this;
 //		if (me.lookupReference('taxTypeCombo').getValue() ) {
-			me.lookupReference('currentTaxTypeId').setValue('');
+//			me.lookupReference('currentTaxTypeId').setValue('');
 //		}
 	},
 	onTaxTypeReplaceSelect : function() {
 		var me = this;
 //		if (me.lookupReference('taxTypeCombo').getValue() ) {
-			me.lookupReference('currentTaxTypeToReplaceId').setValue('');
+//			me.lookupReference('currentTaxTypeToReplaceId').setValue('');
 //		}
 	},
     onSaveBtnClick : function(btn) {
@@ -167,7 +167,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	me.currentForm = me.lookupReference('nonSymmetryTaxForm');
 		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
 		var nonSymmetryTax = me.lookupReference('nonSymmetryTax').getValues();
-		if (nonSymmetryTax.nonSymmetryTaxId == '') {
+		/*if (nonSymmetryTax.nonSymmetryTaxId == '') {
 			if (me.lookupReference('currentTaxTypeId').getValue() != 0) {
 				nonSymmetryTax.taxTypeDescription = nonSymmetryTax.taxTypeId; 
 				nonSymmetryTax.taxTypeId = me.lookupReference('currentTaxTypeId').getValue(); 
@@ -183,7 +183,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			if (me.lookupReference('currentTaxTypeToReplaceId').getValue() != 0) {
 				nonSymmetryTax.taxTypeToReplaceId = me.lookupReference('currentTaxTypeToReplaceId').getValue(); 
 			}
-		}
+		}*/
 		if (me.lookupReference('taxTypeCombo').getSelectedRecord()){
 			nonSymmetryTax.taxType = me.lookupReference('taxTypeCombo').getSelectedRecord().get('taxType');
 			nonSymmetryTax.taxTypeDescription = me.lookupReference('taxTypeCombo').getSelectedRecord().get('description');

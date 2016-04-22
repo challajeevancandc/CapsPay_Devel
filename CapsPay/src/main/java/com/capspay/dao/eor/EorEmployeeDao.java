@@ -2,6 +2,7 @@ package com.capspay.dao.eor;
 
 import java.util.List;
 
+import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
@@ -24,6 +25,7 @@ import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
 import com.capspay.model.eor.EorEmployeeGarnishment;
+import com.capspay.model.eor.EorEmployeeI9;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeeMinorTrustFund;
@@ -117,6 +119,8 @@ public interface EorEmployeeDao {
 	
 	EorEmployeeW4State saveOrUpdateEorEmployeeW4State(EorEmployeeW4State w4State);
 	
+	EorEmployeeI9 saveOrUpdateEorEmployeeI9(EorEmployeeI9 eorEmployeeI9);
+	
 	Boolean hasTimeCardForEorEmployeeId(Integer eorEmployeeId);
 	
 	Integer checkEorEmployeeData(Integer eorEmployeeId);
@@ -128,4 +132,6 @@ public interface EorEmployeeDao {
 	void deleteEorEmployee(Integer eorEmployeeId, Integer updateUser);
 	
 	List<EorEmployeeCorporationDto> checkEorEmployeeCorpFEIN(String fein);
+	
+	List<EorEmployeeI9DocumentCombo> getDocumentsList(String listType);
 }
