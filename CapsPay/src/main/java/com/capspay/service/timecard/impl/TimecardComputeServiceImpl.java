@@ -75,10 +75,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	public void processExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) {
 	
 		// iterate each time card day
+				
+		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 		
-		List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
-		
-		for (CrewTimecardDayDto timecardDay : tch.getTimecardDayList()) {
+		for (CrewTimecardDayDto timecardDay : timecardDayList) {
+			
+			String workStatus = timecardDay.getWorkStatus();
+			if(!(workStatus != null && !workStatus.trim().isEmpty())){
+				continue;
+			}
 			
 			BigDecimal hourlyRate = ZERO;
 			BigDecimal workedHours = ZERO;
@@ -130,8 +135,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardGross.setSickTimeHours(ZERO);
 			timecardGross.setIsOverrideSickTimeHours(0);
 			timecardGross.setIsHideRate(0);
-		
-			timecardGrossList.add(timecardGross);
+			timecardGross.setGross(hourlyRate.multiply(workedHours));
+			
+			ArrayList<TimecardGrossDto> timeCardGrossList = new ArrayList<TimecardGrossDto>();
+			timeCardGrossList.add(timecardGross);
+			timecardDay.setTimecardGrossList(timeCardGrossList);
 		}
 	}
 	
