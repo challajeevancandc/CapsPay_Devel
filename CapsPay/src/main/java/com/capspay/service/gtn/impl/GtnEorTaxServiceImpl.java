@@ -1,7 +1,6 @@
 package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
-import java.text.ParseException;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
@@ -55,8 +54,11 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				
 				
 				gtnData = new GtnGrossData();
+				
 				Integer previousEorEmployeeId = grossRow.getEorEmployeeId();
-
+				gtnData.setInvoiceGroupId(invoiceGroupId);
+				gtnData.setPayDate(payDate);
+				
 				gtnData.setEorId(grossRow.getEorId());
 				gtnData.setEorEmployeeId(grossRow.getEorEmployeeId());
 				gtnData.setSsn(grossRow.getSsn());
