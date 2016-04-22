@@ -12,11 +12,11 @@ AS
       --  --------------------------
       SELECT     tcb.timecard_billing_id AS timecardBillingId,
                  tcb.timecard_header_id AS timecardHeaderId,
-                 iif(tcb.line_type = 'F', tcb.line_type_id, NULL) AS feeTypeId,
-                 iif(tcb.line_type = 'T', tcb.line_type_id, NULL) AS taxTypeId,
-                 iif(tcb.line_type = 'W', tcb.line_type_id, NULL) AS wcCodeId,
-                 iif(tcb.line_type = 'R', tcb.line_type_id, NULL) AS fringeLineId,
-                 iif(tcb.line_type = 'D', tcb.line_type_id, NULL) AS deductionTypeId,
+                 tcb.fee_type_id AS feeTypeId,
+                 tcb.tax_type_id AS taxTypeId,
+                 tcb.wc_code_id AS wcCodeId,
+                 tcb.fr_fringe_line_id AS fringeLineId,
+                 tcb.deduction_type_id AS deductionTypeId,
                  tcb.schedule_occupation_id AS contractUnionScheduleOccupationId,
                  tcb.work_date AS workDate,
                  tcb.work_state AS workState,
@@ -76,24 +76,20 @@ AS
 	 LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = tcb.updated_by
 	 INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
       INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
-      LEFT JOIN  Capspay.Cf_Fee_Type fee_type ON fee_type.fee_type_id = tcb.line_type_id
-                                                 AND tcb.line_type = 'F'
+      LEFT JOIN  Capspay.Cf_Fee_Type fee_type ON fee_type.fee_type_id = tcb.fee_type_id
       LEFT JOIN  Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcb.schedule_occupation_id
                                                              AND sched_occ.is_deleted = 0
-      LEFT JOIN  Capspay.Pr_Tax_Type tax_type ON tax_type.tax_type_id = tcb.line_type_id
-                                                 AND tcb.line_type = 'T'
+      LEFT JOIN  Capspay.Pr_Tax_Type tax_type ON tax_type.tax_type_id = tcb.tax_type_id
                                                  AND tax_type.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = tcb.client_prod_job_num_id
-      LEFT JOIN  Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcb.line_type_id
-                                               AND tcb.line_type = 'R'
+      LEFT JOIN  Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcb.fr_fringe_line_id
                                                AND frl.is_deleted = 0
       LEFT JOIN  Capspay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
                                                AND frt.is_deleted = 0
-      LEFT JOIN  Capspay.Cf_Wc_Code wc ON wc.wc_code_id = tcb.line_type_id
-                                          AND tcb.line_type = 'W'
+      LEFT JOIN CapsPay.Cf_Wc_State wc_st ON wc_st.Wc_State_Id = tcb.Wc_State_Id AND wc_st.Is_Deleted = 0
+	 LEFT JOIN  Capspay.Cf_Wc_Code wc ON wc.wc_code_id = tcb.wc_code_id
                                           AND wc.is_deleted = 0
-      LEFT JOIN  Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tcb.line_type_id
-                                                       AND tcb.line_type = 'D'
+      LEFT JOIN  Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tcb.deduction_type_id
                                                        AND ded_type.is_deleted = 0
       WHERE      tcb.is_deleted = 0
                  AND ps.invoice_group_id = @P_Invoice_Group_Id
