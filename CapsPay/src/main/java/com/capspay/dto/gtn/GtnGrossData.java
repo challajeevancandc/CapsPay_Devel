@@ -17,7 +17,7 @@ public class GtnGrossData implements Serializable {
 
 	private Long invoiceGroupId;
 	private String payDate;
-	
+
 	private String origAddressPayDate;
 	private String origW4PayDate;
 
@@ -89,9 +89,9 @@ public class GtnGrossData implements Serializable {
 	private int payYearMonth;
 	private int isAdjustOrigGeocode;
 	private int isAdjustOrigFedStateW4;
-	
+
 	private Long timecardHeaderId;
-	
+
 	private int payPeriod;
 
 	private int payMonth;
@@ -99,13 +99,12 @@ public class GtnGrossData implements Serializable {
 	private int workPeriod;
 	private int workMonth;
 	private int workQuarter;
-	
+
 	private String startOfWeek;
 	private String workStartDate;
 	private String workEndDate;
-	
+
 	private String wcCode;
-	
 
 	private BigDecimal fedWages = BigDecimal.ZERO;
 	private BigDecimal canadaFedWages = BigDecimal.ZERO;
@@ -217,15 +216,18 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal cpErFutaTaxes = BigDecimal.ZERO;
 	private BigDecimal cpErFutaWages = BigDecimal.ZERO;
 	private BigDecimal cpErFutaCalculatedOn = BigDecimal.ZERO;
-	
+
 	private BigDecimal additionalFuta = BigDecimal.ZERO;
 	private BigDecimal additionalSutaWages = BigDecimal.ZERO;
 	private BigDecimal FutaSubjectWages = BigDecimal.ZERO;
 
+	List<GtnGrossYtdData> ytdGrossList = new ArrayList<GtnGrossYtdData>();
+	List<GtnGrossYtdData> qtdGrossList = new ArrayList<GtnGrossYtdData>();
+	List<GtnGrossYtdData> mtdGrossList = new ArrayList<GtnGrossYtdData>();
+
 	TreeMap<String, DeductionDto> preTaxDeductions;
 	TreeMap<String, DeductionDto> postTaxDeductions;
-	
-	
+
 	List<GtnGrossDataDetails> grossDetails = new ArrayList<GtnGrossDataDetails>();
 
 	// TreeMap<String, GarnishmentData> garnishments;
@@ -233,6 +235,14 @@ public class GtnGrossData implements Serializable {
 	// TreeMap<String, MinorTrustFundData> minorTrustFunds;
 
 	TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes;
+
+	public Long getInvoiceGroupId() {
+		return invoiceGroupId;
+	}
+
+	public void setInvoiceGroupId(Long invoiceGroupId) {
+		this.invoiceGroupId = invoiceGroupId;
+	}
 
 	public String getPayDate() {
 		return payDate;
@@ -728,6 +738,94 @@ public class GtnGrossData implements Serializable {
 
 	public void setIsAdjustOrigFedStateW4(int isAdjustOrigFedStateW4) {
 		this.isAdjustOrigFedStateW4 = isAdjustOrigFedStateW4;
+	}
+
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+
+	public int getPayPeriod() {
+		return payPeriod;
+	}
+
+	public void setPayPeriod(int payPeriod) {
+		this.payPeriod = payPeriod;
+	}
+
+	public int getPayMonth() {
+		return payMonth;
+	}
+
+	public void setPayMonth(int payMonth) {
+		this.payMonth = payMonth;
+	}
+
+	public int getPayQuarter() {
+		return payQuarter;
+	}
+
+	public void setPayQuarter(int payQuarter) {
+		this.payQuarter = payQuarter;
+	}
+
+	public int getWorkPeriod() {
+		return workPeriod;
+	}
+
+	public void setWorkPeriod(int workPeriod) {
+		this.workPeriod = workPeriod;
+	}
+
+	public int getWorkMonth() {
+		return workMonth;
+	}
+
+	public void setWorkMonth(int workMonth) {
+		this.workMonth = workMonth;
+	}
+
+	public int getWorkQuarter() {
+		return workQuarter;
+	}
+
+	public void setWorkQuarter(int workQuarter) {
+		this.workQuarter = workQuarter;
+	}
+
+	public String getStartOfWeek() {
+		return startOfWeek;
+	}
+
+	public void setStartOfWeek(String startOfWeek) {
+		this.startOfWeek = startOfWeek;
+	}
+
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+
+	public String getWorkEndDate() {
+		return workEndDate;
+	}
+
+	public void setWorkEndDate(String workEndDate) {
+		this.workEndDate = workEndDate;
+	}
+
+	public String getWcCode() {
+		return wcCode;
+	}
+
+	public void setWcCode(String wcCode) {
+		this.wcCode = wcCode;
 	}
 
 	public BigDecimal getFedWages() {
@@ -1402,110 +1500,6 @@ public class GtnGrossData implements Serializable {
 		this.cpErFutaCalculatedOn = cpErFutaCalculatedOn;
 	}
 
-	public TreeMap<String, DeductionDto> getPreTaxDeductions() {
-		return preTaxDeductions;
-	}
-
-	public void setPreTaxDeductions(TreeMap<String, DeductionDto> preTaxDeductions) {
-		this.preTaxDeductions = preTaxDeductions;
-	}
-
-	public TreeMap<String, DeductionDto> getPostTaxDeductions() {
-		return postTaxDeductions;
-	}
-
-	public void setPostTaxDeductions(TreeMap<String, DeductionDto> postTaxDeductions) {
-		this.postTaxDeductions = postTaxDeductions;
-	}
-
-	public int getPayPeriod() {
-		return payPeriod;
-	}
-
-	public void setPayPeriod(int payPeriod) {
-		this.payPeriod = payPeriod;
-	}
-
-	public int getPayMonth() {
-		return payMonth;
-	}
-
-	public void setPayMonth(int payMonth) {
-		this.payMonth = payMonth;
-	}
-
-	public int getPayQuarter() {
-		return payQuarter;
-	}
-
-	public void setPayQuarter(int payQuarter) {
-		this.payQuarter = payQuarter;
-	}
-
-	public int getWorkPeriod() {
-		return workPeriod;
-	}
-
-	public void setWorkPeriod(int workPeriod) {
-		this.workPeriod = workPeriod;
-	}
-
-	public int getWorkMonth() {
-		return workMonth;
-	}
-
-	public void setWorkMonth(int workMonth) {
-		this.workMonth = workMonth;
-	}
-
-	public int getWorkQuarter() {
-		return workQuarter;
-	}
-
-	public void setWorkQuarter(int workQuarter) {
-		this.workQuarter = workQuarter;
-	}
-
-	public TreeMap<String, NonSymmetryTaxDto> getNonSymmetryTaxes() {
-		return nonSymmetryTaxes;
-	}
-
-	public void setNonSymmetryTaxes(TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes) {
-		this.nonSymmetryTaxes = nonSymmetryTaxes;
-	}
-
-	public Long getTimecardHeaderId() {
-		return timecardHeaderId;
-	}
-
-	public void setTimecardHeaderId(Long timecardHeaderId) {
-		this.timecardHeaderId = timecardHeaderId;
-	}
-
-	public String getStartOfWeek() {
-		return startOfWeek;
-	}
-
-	public void setStartOfWeek(String startOfWeek) {
-		this.startOfWeek = startOfWeek;
-	}
-
-	public String getWorkStartDate() {
-		return workStartDate;
-	}
-
-	public void setWorkStartDate(String workStartDate) {
-		this.workStartDate = workStartDate;
-	}
-
-	public String getWorkEndDate() {
-		return workEndDate;
-	}
-
-	public void setWorkEndDate(String workEndDate) {
-		this.workEndDate = workEndDate;
-	}
-
 	public BigDecimal getAdditionalFuta() {
 		return additionalFuta;
 	}
@@ -1530,12 +1524,44 @@ public class GtnGrossData implements Serializable {
 		FutaSubjectWages = futaSubjectWages;
 	}
 
-	public String getWcCode() {
-		return wcCode;
+	public List<GtnGrossYtdData> getYtdGrossList() {
+		return ytdGrossList;
 	}
 
-	public void setWcCode(String wcCode) {
-		this.wcCode = wcCode;
+	public void setYtdGrossList(List<GtnGrossYtdData> ytdGrossList) {
+		this.ytdGrossList = ytdGrossList;
+	}
+
+	public List<GtnGrossYtdData> getQtdGrossList() {
+		return qtdGrossList;
+	}
+
+	public void setQtdGrossList(List<GtnGrossYtdData> qtdGrossList) {
+		this.qtdGrossList = qtdGrossList;
+	}
+
+	public List<GtnGrossYtdData> getMtdGrossList() {
+		return mtdGrossList;
+	}
+
+	public void setMtdGrossList(List<GtnGrossYtdData> mtdGrossList) {
+		this.mtdGrossList = mtdGrossList;
+	}
+
+	public TreeMap<String, DeductionDto> getPreTaxDeductions() {
+		return preTaxDeductions;
+	}
+
+	public void setPreTaxDeductions(TreeMap<String, DeductionDto> preTaxDeductions) {
+		this.preTaxDeductions = preTaxDeductions;
+	}
+
+	public TreeMap<String, DeductionDto> getPostTaxDeductions() {
+		return postTaxDeductions;
+	}
+
+	public void setPostTaxDeductions(TreeMap<String, DeductionDto> postTaxDeductions) {
+		this.postTaxDeductions = postTaxDeductions;
 	}
 
 	public List<GtnGrossDataDetails> getGrossDetails() {
@@ -1546,12 +1572,12 @@ public class GtnGrossData implements Serializable {
 		this.grossDetails = grossDetails;
 	}
 
-	public Long getInvoiceGroupId() {
-		return invoiceGroupId;
+	public TreeMap<String, NonSymmetryTaxDto> getNonSymmetryTaxes() {
+		return nonSymmetryTaxes;
 	}
 
-	public void setInvoiceGroupId(Long invoiceGroupId) {
-		this.invoiceGroupId = invoiceGroupId;
+	public void setNonSymmetryTaxes(TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes) {
+		this.nonSymmetryTaxes = nonSymmetryTaxes;
 	}
 
 }
