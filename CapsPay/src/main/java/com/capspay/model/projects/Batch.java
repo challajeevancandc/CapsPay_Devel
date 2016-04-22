@@ -152,6 +152,9 @@ public class Batch implements Serializable {
 
 	@Column(name = "Is_Cfwt_Exempt")
 	private Integer isCfwtExempt;
+	
+	@Column(name = "Source")
+	private String source;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -518,6 +521,14 @@ public class Batch implements Serializable {
 
 	public void setIsCfwtExempt(Integer isCfwtExempt) {
 		this.isCfwtExempt = isCfwtExempt;
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 
 	public Integer getDeleted() {

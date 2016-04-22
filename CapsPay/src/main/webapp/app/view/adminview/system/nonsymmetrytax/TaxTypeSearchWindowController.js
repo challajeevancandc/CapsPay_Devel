@@ -14,13 +14,11 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowCont
 		if (selectedRecord != undefined) {
 			var txtcurrentTaxType = me.lookupReference('txtcurrentTaxType').getValue();
 			if (txtcurrentTaxType == 1) {
-//				me.parentViewController.lookupReference('nonSymmetryTaxForm').loadRecord(selectedRecord);
-				me.parentViewController.lookupReference('currentTaxTypeId').setValue(selectedRecord.get('taxTypeId'));
-				me.parentViewController.lookupReference('taxTypeCombo').setRawValue(selectedRecord.get('description'));
+//				me.parentViewController.lookupReference('currentTaxTypeId').setValue(selectedRecord.get('taxTypeId'));
+				me.parentViewController.lookupReference('taxTypeCombo').setValue(selectedRecord.get('taxTypeId'));
 			} else if (txtcurrentTaxType == 2) {
-//				me.parentViewController.lookupReference('nonSymmetryTaxForm').loadRecord(selectedRecord);
-				me.parentViewController.lookupReference('currentTaxTypeToReplaceId').setValue(selectedRecord.get('taxTypeId'));
-				me.parentViewController.lookupReference('taxTypeReplaceCombo').setRawValue(selectedRecord.get('description'));
+//				me.parentViewController.lookupReference('currentTaxTypeToReplaceId').setValue(selectedRecord.get('taxTypeId'));
+				me.parentViewController.lookupReference('taxTypeReplaceCombo').setValue(selectedRecord.get('taxTypeId'));
 			}
 			// close the window
 			me.getView().destroy();

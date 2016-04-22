@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
@@ -37,6 +38,7 @@ import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
 import com.capspay.model.eor.EorEmployeeGarnishment;
+import com.capspay.model.eor.EorEmployeeI9;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeeMinorTrustFund;
@@ -199,7 +201,15 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	eorEmployeeMailingAddress = entityManager.merge(eorEmployeeMailingAddress);
 	return eorEmployeeMailingAddress;
     }
-
+    
+    @Override
+    public EorEmployeeI9 saveOrUpdateEorEmployeeI9(EorEmployeeI9 eorEmployeeI9) {
+	logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeI9");
+	eorEmployeeI9 = entityManager.merge(eorEmployeeI9);
+	return eorEmployeeI9;
+    }
+    
+    
     @Override
     public void updateEorEmployeeAddress(Integer eorEmployeeId, String addressType) {
 	logger.info("EorEmployeeDaoImpl -> updateEorEmployeePermanentAddress");
@@ -444,6 +454,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	sessionTemplate.update("eorEmployeeSqlMap.setClientEmployee", eorEmployeeId);
     }
 
+    public List<EorEmployeeI9DocumentCombo> getDocumentsList(String listType) {
+    	logger.info("EorEmployeeDaoImpl -> getDocumentsList");
+    	return sessionTemplate.selectList("eorEmployeeSqlMap.getDocumentsLIst", listType);
+ 
+    }
+    
     @Override
     public void deleteEorEmployee(Integer eorEmployeeId, Integer updateUser) {
 	logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeData");

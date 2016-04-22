@@ -627,6 +627,13 @@
 		AND emp.Is_Deleted=0
   	</select>
   	
+  	<select id="getDocumentsLIst" parameterType="java.lang.String" resultType="com.capspay.dto.combo.EorEmployeeI9DocumentCombo">
+		SELECT document_id AS documentId,
+		       document_description AS documentDescription
+		FROM   Capspay.Eo_Eor_Employee_I9_Document_Check_List
+		WHERE  list_type = #{listType}
+  	</select>
+  	
   	<update id="deleteEorEmployeeData" parameterType="java.util.Map">
   		UPDATE Capspay.Eo_Eor_Employee
 		SET    is_deleted = 1,

@@ -2,6 +2,7 @@ package com.capspay.service.eor;
 
 import java.util.List;
 
+import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
@@ -74,4 +75,6 @@ public interface EorEmployeeService {
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception;
 	
 	EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein) throws Exception;
+	
+	List<EorEmployeeI9DocumentCombo> getDocumentsList(String listType) throws Exception;
 }

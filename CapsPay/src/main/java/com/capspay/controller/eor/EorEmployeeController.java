@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
@@ -208,6 +209,19 @@ public class EorEmployeeController extends ErrorHandlingController {
 	} catch (Exception e) {
 	    throw e;
 	}
+    }
+    
+    
+    @RequestMapping(value = "/eorEmployeeController/getDocumentsList", method = RequestMethod.GET)
+    @ResponseBody
+    public List<EorEmployeeI9DocumentCombo> getDocumentsList(String  listType) throws Exception {
+		logger.info("EorEmployeeController -> getDocumentsList");
+		try {
+			List<EorEmployeeI9DocumentCombo> eorEmployeeDeductionList = eorEmployeeService.getDocumentsList(listType);
+			return eorEmployeeDeductionList;
+		} catch (Exception e) {
+			throw e;
+		}
     }
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeGarnishmentListByEorEmployeeId", method = RequestMethod.GET)

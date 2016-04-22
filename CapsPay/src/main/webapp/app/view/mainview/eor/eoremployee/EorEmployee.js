@@ -209,10 +209,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			xtype : 'eoremployee-data',
 			reference : 'eorEmployeeData',
 			title : 'Employee Data'
-		}, /*{
+		}, {
 			xtype : 'eoremployee-i9',
 			title : 'I9'
-		}, */{
+		}, {
 			xtype : 'eoremployee-statew4',
 			reference : 'stateW4Tab',
 			title : 'State W4'

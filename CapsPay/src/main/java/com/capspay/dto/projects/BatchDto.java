@@ -23,6 +23,7 @@ public class BatchDto implements Serializable {
 	private Integer projectLocationId;
 	private Integer clientProductionJobNumberId;
 	private Integer invoiceId;
+	private String source;
 	// private Integer invoiceGroupId;
 	private String signatoryNumber;
 	private String signatoryAccount;
@@ -114,6 +115,14 @@ public class BatchDto implements Serializable {
 
 	public void setOfficeInvoiceId(Integer officeInvoiceId) {
 		this.officeInvoiceId = officeInvoiceId;
+	}
+	
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 
 	public Integer getLocationId() {

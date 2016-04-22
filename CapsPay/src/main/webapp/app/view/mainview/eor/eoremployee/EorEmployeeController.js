@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	requires : [
 			'CapsPay.view.mainview.eor.eoremployee.VendorSearchWindow',
 			'CapsPay.view.mainview.eor.eoremployee.AgentSearchWindow',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState',
 			'CapsPay.model.eor.StateParams'],
     eorEmployeeDataDetail : null,
@@ -313,7 +314,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		me.lookupReference('eorEmployeeDataForm').reset();
 		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
-//		me.lookupReference('eorEmployeeI9Form').reset();
+		me.lookupReference('eorEmployeeI9Form').reset();
 		me.lookupReference('eorEmployeeStateW4Form').reset();
 		me.lookupReference('eorEmployeeGarnishmentsForm').reset();
 		me.lookupReference('eorEmployeeDeductionForm').reset();
@@ -649,6 +650,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;
 			}
 		}
+		
+		//I9 Tab data
+		var eorEmployeeI9Form = me.lookupReference('eorEmployeeI9Form').getValues();
+		currentForm.eorEmployeeI9Dto = eorEmployeeI9Form; 
 		
 		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid()) {
 			if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
@@ -1038,7 +1043,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					me.lookupReference('eorEmployeeDataForm').reset();
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 					me.getStore('eorEmployeeDataNoteList').removeAll();
-//					me.lookupReference('eorEmployeeI9Form').reset();
+					me.lookupReference('eorEmployeeI9Form').reset();
 					me.lookupReference('eorEmployeeStateW4Form').reset();
 					me.lookupReference('eorEmployeeGarnishmentsForm').reset();
 					me.lookupReference('eorEmployeeDeductionForm').reset();

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
@@ -38,6 +39,7 @@ import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
 import com.capspay.model.eor.EorEmployeeGarnishment;
+import com.capspay.model.eor.EorEmployeeI9;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeeMinorTrustFund;
@@ -215,6 +217,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 					eorEmployeeData.setEorEmployeeId(null);
 					eorEmployeeData.setUpdateCount(0);
+					eorEmployeeData.setSource("CapsPay");
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData.setCreateDatetime(new Date());
 					eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
@@ -227,6 +230,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					// update and delete Eor Employee Data
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 					eorEmployeeData.setUpdateCount(eorEmployeeDataDto.getUpdateCount() + 1);
+					eorEmployeeData.setSource("CapsPay");
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
 					BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
@@ -498,6 +502,28 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							BeanUtils.copyProperties(corporationState, corporationStateDto);
 						}
 					}
+				}
+				if (eorEmployeeDataDto.getEorEmployeeI9Dto() != null) {
+					EorEmployeeI9 eorEmployeeI9 = new EorEmployeeI9();
+					BeanUtils.copyProperties(eorEmployeeDataDto.getEorEmployeeI9Dto(), eorEmployeeI9);
+/*					// Concurrency Control
+					if (eorEmployeeI9.getEorEmployeeI9Id() != null && eorEmployeeI9.getEorEmployeeI9Id() > 0) {
+						eorEmployeeI9 = getEntityById(EorEmployeeI9.class, eorEmployeeI9.getEorEmployeeI9Id());
+						checkConcurrencyControl(eorEmployeeI9.getUpdateCount(), eorEmployeeI9.getUpdateCount());
+					}*/
+					// Save/Update/Delete Eor Employee I9
+					if (eorEmployeeI9.getEorEmployeeI9Id() == null || eorEmployeeI9.getEorEmployeeI9Id() <= 0) {
+						eorEmployeeI9.setEorEmployeeI9Id(null);
+						eorEmployeeI9.setUpdateCount(0);
+						eorEmployeeI9.setDeleted(0);
+						eorEmployeeI9.setCreateDatetime(new Date());
+					} else {
+						eorEmployeeI9.setUpdateCount(eorEmployeeI9.getUpdateCount() + 1);
+					}
+					eorEmployeeI9.setUpdateDatetime(new Date());
+					eorEmployeeI9.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+					eorEmployeeI9 = this.eorEmployeeDao.saveOrUpdateEorEmployeeI9(eorEmployeeI9);
+					BeanUtils.copyProperties(eorEmployeeI9, eorEmployeeDataDto.getEorEmployeeI9Dto());
 				}
 
 			}
@@ -775,6 +801,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeCorporationStateListById");
 		try {
 			return this.eorEmployeeDao.getEorEmployeeCorporationStateListById(eorEmployeeCorporationId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@Override
+	public List<EorEmployeeI9DocumentCombo> getDocumentsList(String listType) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getDocumentsList");
+		try {
+			return this.eorEmployeeDao.getDocumentsList(listType);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
