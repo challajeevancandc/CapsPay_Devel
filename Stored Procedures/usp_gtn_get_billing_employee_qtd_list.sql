@@ -28,10 +28,10 @@ AS
                                            INNER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
                                                                               AND ig.invoice_group_id = @P_Invoice_Group_Id)
 
-          SELECT          tax.tax_type_id AS idTaxType,
+          SELECT          tax.tax_type_id AS taxTypeId,
                           tax_type.tax_type AS taxType,
-                          tax.country,
-                          tax.[state],
+                          tax.country AS country,
+                          tax.[state] AS state,
                           SUM(tax.amount) AS amount,
                           SUM(tax.amount_billed_on) AS calculatedOn,
                           SUM(COALESCE(tax.taxable_amount, tax.amount_billed_on)) AS taxable
