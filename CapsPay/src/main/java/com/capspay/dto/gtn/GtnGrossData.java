@@ -15,7 +15,9 @@ public class GtnGrossData implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
+	private Long invoiceGroupId;
 	private String payDate;
+	
 	private String origAddressPayDate;
 	private String origW4PayDate;
 
@@ -1542,6 +1544,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setGrossDetails(List<GtnGrossDataDetails> grossDetails) {
 		this.grossDetails = grossDetails;
+	}
+
+	public Long getInvoiceGroupId() {
+		return invoiceGroupId;
+	}
+
+	public void setInvoiceGroupId(Long invoiceGroupId) {
+		this.invoiceGroupId = invoiceGroupId;
 	}
 
 }

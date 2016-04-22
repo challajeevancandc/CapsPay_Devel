@@ -14,4 +14,10 @@ public interface GtnCalculationService {
 
 	List<TaxableGrossDto> getTaxableGrossList(Long invoiceGroupId, String type);
 
+	void loadEorEmployeeYtdGross(GtnGrossData gtnData);
+
+	void loadEorEmployeeQtdGross(GtnGrossData gtnData);
+
+	void loadEorEmployeeMtdGross(GtnGrossData gtnData);
+
 }
