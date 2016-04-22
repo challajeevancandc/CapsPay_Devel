@@ -1,5 +1,6 @@
 package com.capspay.dao.gtn.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,8 +12,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 
@@ -81,7 +84,38 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeQtdList", params);
 	}
 	
+	@Override
+	public List<GtnFcrData> getEorFcrList(String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getEorFcrList");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorFcrList", payDate);
+	}
+	
+	@Override
+	public List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type) {
+		logger.info("GtnCalculationDaoImpl -> getNonSymmetryTaxList");
+		
+		List<GtnNonSymmetryTaxDataDto> nonSymmetryTaxList = new ArrayList<GtnNonSymmetryTaxDataDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		
+		if (type.equals("EOR")) {
+			nonSymmetryTaxList = sessionTemplate.selectList("gtnCalculationSqlMap.getEorNonSymmetryTaxList", params);
+		} else {
+			//nonSymmetryTaxList = sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryBillingTaxList", params);
+		}
+		return nonSymmetryTaxList;
+		
+	}
+	
+	@Override
+	public String getOriginalPayDate(Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> getOriginalPayDate");
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.getOriginalPayDate", invoiceGroupId);
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
 }

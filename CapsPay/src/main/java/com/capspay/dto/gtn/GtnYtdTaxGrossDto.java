@@ -26,6 +26,7 @@ public class GtnYtdTaxGrossDto implements Serializable {
 	private BigDecimal calculatedOn = BigDecimal.ZERO;
 
 	private BigDecimal taxable = BigDecimal.ZERO;
+	
 
 	public Integer getTaxTypeId() {
 		return taxTypeId;

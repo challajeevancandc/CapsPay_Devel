@@ -21,9 +21,6 @@ import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.gtn.GtnBillingFeeDto;
 import com.capspay.dto.gtn.GtnTimecardBillingDto;
 import com.capspay.model.eor.BillingFee;
-import com.capspay.model.eor.BillingFringe;
-import com.capspay.model.eor.BillingTax;
-import com.capspay.model.eor.BillingWorkersComp;
 import com.capspay.model.gtn.BatchBillingFee;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnBillingService;
@@ -51,8 +48,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	long previousTimecardHeaderId = -1;
 	Integer previousFeeTypeId = -1;
 	Integer previousScheduleOccupationId = null;
-	Integer previousWorkPeriod = -1;
-	Integer lastYTDFeesForEmployee =-1;
+	int previousWorkPeriod = -1;
+	int lastYTDFeesForEmployee =-1;
 	Integer previousFringeRuleLineId = -1;
 	Integer previousContractUnionScheduleOccupationId = -1;
 	
@@ -120,7 +117,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							gtnTimecardBillingDto.setAmountFee(gtnBillingFeeDto.getAmount());
 							gtnTimecardBillingDto.setAmountBilledOnFees(gtnBillingFeeDto.getAmountBilledOn()); // setCalculatedOnFees
 						}
-						System.out.println(gtnTimecardBillingDto.getLastYtdFeeForEmployee());
 					}
 					
 					gtnTimecardBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
@@ -135,7 +131,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						
 						if (previousFeeTypeId != gtnTimecardBillingListDto.getFeeTypeId()) {
 							
-							logger.info("");
 							logger.info("===================================================");
 							logger.info("Gross Fees - Fee Type ID: " + gtnTimecardBillingListDto.getFeeTypeId());
 							logger.info("===================================================");
@@ -186,7 +181,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								}
 							} else if (gtnTimecardBillingListDto.getRateType().equalsIgnoreCase("PER TIMECARD")) {
 								
-								if (!gtnTimecardBillingListDto.getWorkPeriod().equals(previousWorkPeriod) || !previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId())) {
+								if (gtnTimecardBillingListDto.getWorkPeriod() != previousWorkPeriod || !previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId())) {
 									
 									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getSumFeesableAmount());
@@ -265,27 +260,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						if (i < feesableGrossNonFlatList.size()) {
 							
 							gtnTimecardBillingListDto = feesableGrossNonFlatList.get(i);
-							
-							/*gtnTimecardBillingListDto.setPreviousMinimumPersonDayInvoiceAmount(new BigDecimal("0.00"));
-							gtnTimecardBillingListDto.setPreviousRate(new BigDecimal("0.00"));
-							gtnTimecardBillingListDto.setPreviousDistribution(new BigDecimal("0.00"));
-							gtnTimecardBillingListDto.setPreviousCapTotalInvoiceAmount(new BigDecimal("0.00"));
-							gtnTimecardBillingListDto.setPreviousCapPersonInvoiceAmount(new BigDecimal("0.00"));
-							
-							gtnTimecardBillingListDto.setPreviousMinimumPersonDayInvoiceAmount(new BigDecimal("0.00"));
-							gtnTimecardBillingListDto.setPreviousMinimumPersonPeriodInvoiceAmount(new BigDecimal("0.00"));
-							gtnTimecardBillingListDto.setPreviousCapPersonDayInvoiceAmount(new BigDecimal("0.00"));
-							gtnTimecardBillingListDto.setPreviousRate(gtnTimecardBillingDto.getFeeRate());
-							gtnTimecardBillingListDto.setPreviousDistribution(gtnTimecardBillingDto.getDistribution());
-							gtnTimecardBillingListDto.setPreviousDescription(gtnTimecardBillingDto.getDescription());
-							gtnTimecardBillingListDto.setPreviousCapTotalInvoiceAmount(gtnTimecardBillingDto.getCapTotalInvoiceAmount());
-							gtnTimecardBillingListDto.setPreviousMinimumInvoiceAmount(gtnTimecardBillingDto.getMinimumInvoiceAmount());
-							gtnTimecardBillingListDto.setPreviousCapPersonInvoiceAmount(gtnTimecardBillingDto.getCapPersonInvoiceAmount());
-							gtnTimecardBillingListDto.setPreviousPersonMinimumInvoiceAmount(gtnTimecardBillingDto.getMinimumPersonInvoiceAmount());
-							gtnTimecardBillingListDto.setPreviousCapPersonPeriodInvoiceAmount(gtnTimecardBillingDto.getCapPersonPeriodInvoiceAmount());
-							gtnTimecardBillingListDto.setPreviousMinimumPersonPeriodInvoiceAmount(gtnTimecardBillingDto.getMinimumPersonPeriodInvoiceAmount());
-							gtnTimecardBillingListDto.setPreviousCapPersonDayInvoiceAmount(gtnTimecardBillingDto.getCapPersonDayInvoiceAmount());
-							gtnTimecardBillingListDto.setPreviousMinimumPersonDayInvoiceAmount(gtnTimecardBillingDto.getMinimumPersonDayInvoiceAmount());*/
 							
 							if (gtnTimecardBillingListDto != null) {
 								
@@ -429,16 +403,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setWorkDate(gtnTimecardBillingDto.getWorkStartDate());
 						billingFee.setTaxableAmount(new BigDecimal("0.00"));
 						
-						billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == "" ? null : billingFee.getTk1Value());
-						billingFee.setTk2Value(billingFee.getTk2Value() == null || billingFee.getTk2Value() == "" ? null : billingFee.getTk2Value());
-						billingFee.setTk3Value(billingFee.getTk3Value() == null || billingFee.getTk3Value() == "" ? null : billingFee.getTk3Value());
-						billingFee.setTk4Value(billingFee.getTk4Value() == null || billingFee.getTk4Value() == "" ? null : billingFee.getTk4Value());
-						billingFee.setTk5Value(billingFee.getTk5Value() == null || billingFee.getTk5Value() == "" ? null : billingFee.getTk5Value());
-						billingFee.setTk6Value(billingFee.getTk6Value() == null || billingFee.getTk6Value() == "" ? null : billingFee.getTk6Value());
-						billingFee.setTk7Value(billingFee.getTk7Value() == null || billingFee.getTk7Value() == "" ? null : billingFee.getTk7Value());
-						billingFee.setTk8Value(billingFee.getTk8Value() == null || billingFee.getTk8Value() == "" ? null : billingFee.getTk8Value());
-						billingFee.setTk9Value(billingFee.getTk9Value() == null || billingFee.getTk9Value() == "" ? null : billingFee.getTk9Value());
-						billingFee.setTk10Value(billingFee.getTk10Value() == null || billingFee.getTk10Value() == "" ? null : billingFee.getTk10Value());
+						billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
+						billingFee.setTk2Value(billingFee.getTk2Value() == null || billingFee.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk2Value());
+						billingFee.setTk3Value(billingFee.getTk3Value() == null || billingFee.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk3Value());
+						billingFee.setTk4Value(billingFee.getTk4Value() == null || billingFee.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk4Value());
+						billingFee.setTk5Value(billingFee.getTk5Value() == null || billingFee.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk5Value());
+						billingFee.setTk6Value(billingFee.getTk6Value() == null || billingFee.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk6Value());
+						billingFee.setTk7Value(billingFee.getTk7Value() == null || billingFee.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk7Value());
+						billingFee.setTk8Value(billingFee.getTk8Value() == null || billingFee.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk8Value());
+						billingFee.setTk9Value(billingFee.getTk9Value() == null || billingFee.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk9Value());
+						billingFee.setTk10Value(billingFee.getTk10Value() == null || billingFee.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk10Value());
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						
@@ -593,7 +567,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		Integer clientPayrollWeeks = 0;
 		BigDecimal clientTotalGross = new BigDecimal("0.00");
 		List<GtnTimecardBillingDto> feesableFringeList = new ArrayList<GtnTimecardBillingDto>();
-		BillingFringe billingFringe = new BillingFringe();
+		BillingFee billingFee = new BillingFee();
 		
 		//clientPayrollWeeks =  this.gtnBillingDao.getClientPayrollWeeks(clientId);
 		
@@ -808,7 +782,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						// insert Fees On Fringes
 						
 						gtnBillingFringeDto.setFeeTypeId(previousFeeTypeId);
-						BeanUtils.copyProperties(gtnBillingFringeDto, billingFringe);
+						BeanUtils.copyProperties(gtnBillingFringeDto, billingFee);
 						
 						String rateType = gtnBillingFringeDto.getRateType();
 						
@@ -833,36 +807,37 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						
 						// To avoid Data truncation - change it
 						if (gtnBillingFringeDto.getDescription() != null && gtnBillingFringeDto.getDescription().length() > 50) {
-							billingFringe.setDescription(gtnBillingFringeDto.getDescription().substring(0, 49));
+							billingFee.setDescription(gtnBillingFringeDto.getDescription().substring(0, 49));
 						}
 						
-						billingFringe.setAmountBilledOn(gtnBillingFringeDto.getCalculatedOn());
-						billingFringe.setAmount(gtnBillingFringeDto.getFeesable());
-						billingFringe.setCalculateBy(rateType);
-						billingFringe.setUpdateDatetime(new Date());
-						billingFringe.setUpdateUser(updateUser);
-						billingFringe.setDeleted(0);
-						billingFringe.setCreateDatetime(new Date());
-						billingFringe.setUpdateCount(0);
-						billingFringe.setIsFlat(0);
-						billingFringe.setCountry("US");
-						billingFringe.setWorkDate(gtnBillingFringeDto.getWorkStartDate());
-						billingFringe.setTaxableAmount(new BigDecimal("0.00"));
-						billingFringe.setTaxRate(new BigDecimal("0.00"));
+						billingFee.setAmountBilledOn(gtnBillingFringeDto.getCalculatedOn());
+						billingFee.setAmount(gtnBillingFringeDto.getFeesable());
+						billingFee.setCalculateBy(rateType);
+						billingFee.setUpdateDatetime(new Date());
+						billingFee.setUpdateUser(updateUser);
+						billingFee.setDeleted(0);
+						billingFee.setCreateDatetime(new Date());
+						billingFee.setUpdateCount(0);
+						billingFee.setIsFlat(0);
+						billingFee.setCountry("US");
+						billingFee.setWorkDate(gtnBillingFringeDto.getWorkStartDate());
+						billingFee.setTaxableAmount(new BigDecimal("0.00"));
+						billingFee.setTaxRate(new BigDecimal("0.00"));
+						billingFee.setLineType("R");
 						
-						billingFringe.setTk1Value(billingFringe.getTk1Value() == null || billingFringe.getTk1Value() == "" ? null : billingFringe.getTk1Value());
-						billingFringe.setTk2Value(billingFringe.getTk2Value() == null || billingFringe.getTk2Value() == "" ? null : billingFringe.getTk2Value());
-						billingFringe.setTk3Value(billingFringe.getTk3Value() == null || billingFringe.getTk3Value() == "" ? null : billingFringe.getTk3Value());
-						billingFringe.setTk4Value(billingFringe.getTk4Value() == null || billingFringe.getTk4Value() == "" ? null : billingFringe.getTk4Value());
-						billingFringe.setTk5Value(billingFringe.getTk5Value() == null || billingFringe.getTk5Value() == "" ? null : billingFringe.getTk5Value());
-						billingFringe.setTk6Value(billingFringe.getTk6Value() == null || billingFringe.getTk6Value() == "" ? null : billingFringe.getTk6Value());
-						billingFringe.setTk7Value(billingFringe.getTk7Value() == null || billingFringe.getTk7Value() == "" ? null : billingFringe.getTk7Value());
-						billingFringe.setTk8Value(billingFringe.getTk8Value() == null || billingFringe.getTk8Value() == "" ? null : billingFringe.getTk8Value());
-						billingFringe.setTk9Value(billingFringe.getTk9Value() == null || billingFringe.getTk9Value() == "" ? null : billingFringe.getTk9Value());
-						billingFringe.setTk10Value(billingFringe.getTk10Value() == null || billingFringe.getTk10Value() == "" ? null : billingFringe.getTk10Value());
+						billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
+						billingFee.setTk2Value(billingFee.getTk2Value() == null || billingFee.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk2Value());
+						billingFee.setTk3Value(billingFee.getTk3Value() == null || billingFee.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk3Value());
+						billingFee.setTk4Value(billingFee.getTk4Value() == null || billingFee.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk4Value());
+						billingFee.setTk5Value(billingFee.getTk5Value() == null || billingFee.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk5Value());
+						billingFee.setTk6Value(billingFee.getTk6Value() == null || billingFee.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk6Value());
+						billingFee.setTk7Value(billingFee.getTk7Value() == null || billingFee.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk7Value());
+						billingFee.setTk8Value(billingFee.getTk8Value() == null || billingFee.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk8Value());
+						billingFee.setTk9Value(billingFee.getTk9Value() == null || billingFee.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk9Value());
+						billingFee.setTk10Value(billingFee.getTk10Value() == null || billingFee.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk10Value());
 						
 						
-						billingDao.saveOrUpdateBillingFringe(billingFringe);
+						billingDao.saveOrUpdateBillingFee(billingFee);
 						
 						updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, gtnBillingFringeDto.getFeesable(), gtnBillingFringeDto.getCalculatedOn());
 					}
@@ -878,7 +853,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		Integer clientPayrollWeeks = 0;
 		BigDecimal clientTotalGross = new BigDecimal("0.00");
 		List<GtnTimecardBillingDto> feesableTaxList = new ArrayList<GtnTimecardBillingDto>();
-		BillingTax billingTax = new BillingTax();
+		BillingFee billingFee = new BillingFee();
 		
 		GtnTimecardBillingDto taxBillingDto = new GtnTimecardBillingDto();
 		GtnTimecardBillingDto taxBillingListDto = new GtnTimecardBillingDto();
@@ -1098,7 +1073,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						
 						
 						taxBillingDto.setFeeTypeId(previousFeeTypeId);
-						BeanUtils.copyProperties(taxBillingDto, billingTax);
+						BeanUtils.copyProperties(taxBillingDto, billingFee);
 						
 						String rateType = taxBillingDto.getRateType();
 						
@@ -1127,30 +1102,31 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							billingTax.setDescription(taxBillingDto.getDescription().substring(0, 49));
 						}*/
 						
-						billingTax.setAmountBilledOn(taxBillingDto.getCalculatedOn());
-						billingTax.setAmount(taxBillingDto.getFeesable());
-						billingTax.setCalculateBy(rateType);
-						billingTax.setUpdateDatetime(new Date());
-						billingTax.setUpdateUser(updateUser);
-						billingTax.setDeleted(0);
-						billingTax.setCreateDatetime(new Date());
-						billingTax.setUpdateCount(0);
-						billingTax.setIsFlat(0);
-						billingTax.setCountry("US");
-						billingTax.setWorkDate(taxBillingDto.getWorkStartDate());
+						billingFee.setAmountBilledOn(taxBillingDto.getCalculatedOn());
+						billingFee.setAmount(taxBillingDto.getFeesable());
+						billingFee.setCalculateBy(rateType);
+						billingFee.setUpdateDatetime(new Date());
+						billingFee.setUpdateUser(updateUser);
+						billingFee.setDeleted(0);
+						billingFee.setCreateDatetime(new Date());
+						billingFee.setUpdateCount(0);
+						billingFee.setIsFlat(0);
+						billingFee.setCountry("US");
+						billingFee.setWorkDate(taxBillingDto.getWorkStartDate());
+						billingFee.setLineType("R");
 						
-						billingTax.setTk1Value(billingTax.getTk1Value() == null || billingTax.getTk1Value() == "" ? null : billingTax.getTk1Value());
-						billingTax.setTk2Value(billingTax.getTk2Value() == null || billingTax.getTk2Value() == "" ? null : billingTax.getTk2Value());
-						billingTax.setTk3Value(billingTax.getTk3Value() == null || billingTax.getTk3Value() == "" ? null : billingTax.getTk3Value());
-						billingTax.setTk4Value(billingTax.getTk4Value() == null || billingTax.getTk4Value() == "" ? null : billingTax.getTk4Value());
-						billingTax.setTk5Value(billingTax.getTk5Value() == null || billingTax.getTk5Value() == "" ? null : billingTax.getTk5Value());
-						billingTax.setTk6Value(billingTax.getTk6Value() == null || billingTax.getTk6Value() == "" ? null : billingTax.getTk6Value());
-						billingTax.setTk7Value(billingTax.getTk7Value() == null || billingTax.getTk7Value() == "" ? null : billingTax.getTk7Value());
-						billingTax.setTk8Value(billingTax.getTk8Value() == null || billingTax.getTk8Value() == "" ? null : billingTax.getTk8Value());
-						billingTax.setTk9Value(billingTax.getTk9Value() == null || billingTax.getTk9Value() == "" ? null : billingTax.getTk9Value());
-						billingTax.setTk10Value(billingTax.getTk10Value() == null || billingTax.getTk10Value() == "" ? null : billingTax.getTk10Value());
+						billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
+						billingFee.setTk2Value(billingFee.getTk2Value() == null || billingFee.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk2Value());
+						billingFee.setTk3Value(billingFee.getTk3Value() == null || billingFee.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk3Value());
+						billingFee.setTk4Value(billingFee.getTk4Value() == null || billingFee.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk4Value());
+						billingFee.setTk5Value(billingFee.getTk5Value() == null || billingFee.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk5Value());
+						billingFee.setTk6Value(billingFee.getTk6Value() == null || billingFee.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk6Value());
+						billingFee.setTk7Value(billingFee.getTk7Value() == null || billingFee.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk7Value());
+						billingFee.setTk8Value(billingFee.getTk8Value() == null || billingFee.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk8Value());
+						billingFee.setTk9Value(billingFee.getTk9Value() == null || billingFee.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk9Value());
+						billingFee.setTk10Value(billingFee.getTk10Value() == null || billingFee.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk10Value());
 						
-						billingDao.saveOrUpdateBillingTax(billingTax);
+						billingDao.saveOrUpdateBillingFee(billingFee);
 						
 						updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, taxBillingDto.getFeesable(), taxBillingDto.getCalculatedOn());
 					}
@@ -1281,16 +1257,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						batchBillingFee.setCreateDatetime(new Date());
 						batchBillingFee.setUpdateCount(0);
 						
-						batchBillingFee.setTk1Value(batchBillingFee.getTk1Value() == null || batchBillingFee.getTk1Value() == "" ? null : batchBillingFee.getTk1Value());
-						batchBillingFee.setTk2Value(batchBillingFee.getTk2Value() == null || batchBillingFee.getTk2Value() == "" ? null : batchBillingFee.getTk2Value());
-						batchBillingFee.setTk3Value(batchBillingFee.getTk3Value() == null || batchBillingFee.getTk3Value() == "" ? null : batchBillingFee.getTk3Value());
-						batchBillingFee.setTk4Value(batchBillingFee.getTk4Value() == null || batchBillingFee.getTk4Value() == "" ? null : batchBillingFee.getTk4Value());
-						batchBillingFee.setTk5Value(batchBillingFee.getTk5Value() == null || batchBillingFee.getTk5Value() == "" ? null : batchBillingFee.getTk5Value());
-						batchBillingFee.setTk6Value(batchBillingFee.getTk6Value() == null || batchBillingFee.getTk6Value() == "" ? null : batchBillingFee.getTk6Value());
-						batchBillingFee.setTk7Value(batchBillingFee.getTk7Value() == null || batchBillingFee.getTk7Value() == "" ? null : batchBillingFee.getTk7Value());
-						batchBillingFee.setTk8Value(batchBillingFee.getTk8Value() == null || batchBillingFee.getTk8Value() == "" ? null : batchBillingFee.getTk8Value());
-						batchBillingFee.setTk9Value(batchBillingFee.getTk9Value() == null || batchBillingFee.getTk9Value() == "" ? null : batchBillingFee.getTk9Value());
-						batchBillingFee.setTk10Value(batchBillingFee.getTk10Value() == null || batchBillingFee.getTk10Value() == "" ? null : batchBillingFee.getTk10Value());
+						batchBillingFee.setTk1Value(batchBillingFee.getTk1Value() == null || batchBillingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk1Value());
+						batchBillingFee.setTk2Value(batchBillingFee.getTk2Value() == null || batchBillingFee.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk2Value());
+						batchBillingFee.setTk3Value(batchBillingFee.getTk3Value() == null || batchBillingFee.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk3Value());
+						batchBillingFee.setTk4Value(batchBillingFee.getTk4Value() == null || batchBillingFee.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk4Value());
+						batchBillingFee.setTk5Value(batchBillingFee.getTk5Value() == null || batchBillingFee.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk5Value());
+						batchBillingFee.setTk6Value(batchBillingFee.getTk6Value() == null || batchBillingFee.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk6Value());
+						batchBillingFee.setTk7Value(batchBillingFee.getTk7Value() == null || batchBillingFee.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk7Value());
+						batchBillingFee.setTk8Value(batchBillingFee.getTk8Value() == null || batchBillingFee.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk8Value());
+						batchBillingFee.setTk9Value(batchBillingFee.getTk9Value() == null || batchBillingFee.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk9Value());
+						batchBillingFee.setTk10Value(batchBillingFee.getTk10Value() == null || batchBillingFee.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk10Value());
 						
 						gtnBillingDao.saveOrUpdateBatchLevelBillingFee(batchBillingFee);
 					}
@@ -1306,7 +1282,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		Integer clientPayrollWeeks = 0;
 		BigDecimal clientTotalGross = new BigDecimal("0.00");
 		List<GtnTimecardBillingDto> wCompFeeList = new ArrayList<GtnTimecardBillingDto>();
-		BillingWorkersComp wCompFee = new BillingWorkersComp();
+		BillingFee billingFee = new BillingFee();
 		
 		GtnTimecardBillingDto wCompDto = new GtnTimecardBillingDto();
 		GtnTimecardBillingDto wCompListDto = new GtnTimecardBillingDto();
@@ -1517,7 +1493,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						if (wCompDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0 || wCompDto.getCalculatedOn().compareTo(new BigDecimal("0.00")) > 0)  {
 							
 							wCompDto.setFeeTypeId(previousFeeTypeId);
-							BeanUtils.copyProperties(wCompDto, wCompFee);
+							BeanUtils.copyProperties(wCompDto, billingFee);
 							
 							String rateType = wCompDto.getRateType();
 							
@@ -1546,31 +1522,32 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								billingTax.setDescription(wCompDto.getDescription().substring(0, 49));
 							}*/
 							
-							wCompFee.setAmountBilledOn(wCompDto.getCalculatedOn());
-							wCompFee.setAmount(wCompDto.getFeesable());
-							wCompFee.setCalculateBy(rateType);
-							wCompFee.setUpdateDatetime(new Date());
-							wCompFee.setUpdateUser(updateUser);
-							wCompFee.setDeleted(0);
-							wCompFee.setCreateDatetime(new Date());
-							wCompFee.setUpdateCount(0);
-							wCompFee.setIsFlat(0);
-							wCompFee.setCountry("US");
-							wCompFee.setWorkDate(wCompDto.getWorkStartDate());
-							wCompFee.setTaxableAmount(new BigDecimal("0.00"));
+							billingFee.setAmountBilledOn(wCompDto.getCalculatedOn());
+							billingFee.setAmount(wCompDto.getFeesable());
+							billingFee.setCalculateBy(rateType);
+							billingFee.setUpdateDatetime(new Date());
+							billingFee.setUpdateUser(updateUser);
+							billingFee.setDeleted(0);
+							billingFee.setCreateDatetime(new Date());
+							billingFee.setUpdateCount(0);
+							billingFee.setIsFlat(0);
+							billingFee.setCountry("US");
+							billingFee.setWorkDate(wCompDto.getWorkStartDate());
+							billingFee.setTaxableAmount(new BigDecimal("0.00"));
+							billingFee.setLineType("R");
 							
-							wCompFee.setTk1Value(wCompFee.getTk1Value() == null || wCompFee.getTk1Value() == "" ? null : wCompFee.getTk1Value());
-							wCompFee.setTk2Value(wCompFee.getTk2Value() == null || wCompFee.getTk2Value() == "" ? null : wCompFee.getTk2Value());
-							wCompFee.setTk3Value(wCompFee.getTk3Value() == null || wCompFee.getTk3Value() == "" ? null : wCompFee.getTk3Value());
-							wCompFee.setTk4Value(wCompFee.getTk4Value() == null || wCompFee.getTk4Value() == "" ? null : wCompFee.getTk4Value());
-							wCompFee.setTk5Value(wCompFee.getTk5Value() == null || wCompFee.getTk5Value() == "" ? null : wCompFee.getTk5Value());
-							wCompFee.setTk6Value(wCompFee.getTk6Value() == null || wCompFee.getTk6Value() == "" ? null : wCompFee.getTk6Value());
-							wCompFee.setTk7Value(wCompFee.getTk7Value() == null || wCompFee.getTk7Value() == "" ? null : wCompFee.getTk7Value());
-							wCompFee.setTk8Value(wCompFee.getTk8Value() == null || wCompFee.getTk8Value() == "" ? null : wCompFee.getTk8Value());
-							wCompFee.setTk9Value(wCompFee.getTk9Value() == null || wCompFee.getTk9Value() == "" ? null : wCompFee.getTk9Value());
-							wCompFee.setTk10Value(wCompFee.getTk10Value() == null || wCompFee.getTk10Value() == "" ? null : wCompFee.getTk10Value());
+							billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
+							billingFee.setTk2Value(billingFee.getTk2Value() == null || billingFee.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk2Value());
+							billingFee.setTk3Value(billingFee.getTk3Value() == null || billingFee.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk3Value());
+							billingFee.setTk4Value(billingFee.getTk4Value() == null || billingFee.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk4Value());
+							billingFee.setTk5Value(billingFee.getTk5Value() == null || billingFee.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk5Value());
+							billingFee.setTk6Value(billingFee.getTk6Value() == null || billingFee.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk6Value());
+							billingFee.setTk7Value(billingFee.getTk7Value() == null || billingFee.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk7Value());
+							billingFee.setTk8Value(billingFee.getTk8Value() == null || billingFee.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk8Value());
+							billingFee.setTk9Value(billingFee.getTk9Value() == null || billingFee.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk9Value());
+							billingFee.setTk10Value(billingFee.getTk10Value() == null || billingFee.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk10Value());
 							
-							billingDao.saveOrUpdateBillingWorkersComp(wCompFee);
+							billingDao.saveOrUpdateBillingFee(billingFee);
 							
 							updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, wCompDto.getFeesable(), wCompDto.getCalculatedOn());
 						}
@@ -1619,20 +1596,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		return this.gtnBillingDao.deleteBillingfee(invoiceGroupId);
 	}
 
-
-	/*@Override
-	public Integer deleteBatchLevelfee(Long invoiceGroupId) throws Exception {
-		logger.info("GtnBillingServiceImpl -> deleteBatchLevelfee");
-		return this.gtnBillingDao.deleteBatchLevelfee(invoiceGroupId);
-	}*/
-
-
 	@Override
 	public Integer deleteBillingFeesForFringes(Long invoiceGroupId) throws Exception {
 		logger.info("GtnBillingServiceImpl -> deleteBillingFeesForFringes");
 		return this.gtnBillingDao.deleteBillingFeesForFringes(invoiceGroupId);
 	}
-
 
 	@Override
 	public Integer deleteBillingFeesForTaxes(Long invoiceGroupId) throws Exception {

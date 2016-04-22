@@ -120,6 +120,9 @@ public class BillingWorkersComp implements Serializable {
 	
 	@Column(name = "Temp_Id")
 	private Integer tempId;
+	
+	@Column(name = "Wc_State_Id")
+	private Integer wcStateId;
 
 	public Long getBillingWorkersCompId() {
 		return billingWorkersCompId;

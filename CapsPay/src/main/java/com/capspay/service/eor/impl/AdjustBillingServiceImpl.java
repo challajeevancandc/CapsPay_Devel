@@ -16,7 +16,6 @@ import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
 import com.capspay.dto.eor.BillingDto;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.model.eor.BillingFee;
-import com.capspay.model.eor.BillingFringe;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.BillingWorkersComp;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -63,7 +62,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingTax.setUpdateCount(billingDto.getUpdateCount());
 				billingTax = this.adjustBillingDao.saveOrUpdateBillingTax(billingTax);
 				BeanUtils.copyProperties(billingTax, billingDto);
-			} else  if (billingDto.getLineType().equalsIgnoreCase("F")) {
+			} else  if (billingDto.getLineType().equalsIgnoreCase("F") || billingDto.getLineType().equalsIgnoreCase("R")) {
 				// Billing Fees
 				BillingFee billingFee = getEntityById(BillingFee.class, billingDto.getTimecardBillingId());
 				billingFee.setAmount(billingDto.getAmount());
@@ -76,7 +75,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingFee.setUpdateCount(billingDto.getUpdateCount());
 				billingFee = this.adjustBillingDao.saveOrUpdateBillingFee(billingFee);
 				BeanUtils.copyProperties(billingFee, billingDto);
-			} else if (billingDto.getLineType().equalsIgnoreCase("R")) {
+			} /*else if (billingDto.getLineType().equalsIgnoreCase("R")) {
 				// Billing Fringes
 				BillingFringe billingFringe = getEntityById(BillingFringe.class, billingDto.getTimecardBillingId());
 				billingFringe.setAmount(billingDto.getAmount());
@@ -89,7 +88,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingFringe.setUpdateCount(billingDto.getUpdateCount());
 				billingFringe = this.adjustBillingDao.saveOrUpdateBillingFringe(billingFringe);
 				BeanUtils.copyProperties(billingFringe, billingDto);
-			} else if (billingDto.getLineType().equalsIgnoreCase("D")) {
+			}*/ else if (billingDto.getLineType().equalsIgnoreCase("D")) {
 				// Billing Deductions
 				BillingDeduction billingDeduction = getEntityById(BillingDeduction.class, billingDto.getTimecardBillingId());
 				billingDeduction.setAmount(billingDto.getAmount());

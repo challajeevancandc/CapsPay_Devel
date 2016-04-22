@@ -24,7 +24,7 @@
     
     
     <select id="getCompableGrossList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.CompableGrossDto">
-		 EXEC capspay.usp_gtn_get_compable_gross_list #{invoiceGroupId}
+		 EXEC capspay.usp_gtn_get_compable_gross_list #{invoiceGroupId};
 
     </select>
       <select id="getBillingWCompensationYTDList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnBillingFeeDto">

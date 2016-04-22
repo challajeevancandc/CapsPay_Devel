@@ -20,7 +20,7 @@ public interface AdjustBillingDao {
 	
 	public BillingFee saveOrUpdateBillingFee(BillingFee billingFee);
 	
-	public BillingFringe saveOrUpdateBillingFringe(BillingFringe billingFringe);
+//	public BillingFringe saveOrUpdateBillingFringe(BillingFringe billingFringe);
 	
 	public BillingWorkersComp saveOrUpdateBillingWorkersComp(BillingWorkersComp billingWorkersComp);
 	

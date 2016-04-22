@@ -7,14 +7,14 @@ public class BatchInquiryDto implements Serializable {
 
 	private static final long serialVersionUID = 5208969017167321198L;
 
-	private String invoiceGroupId;
-	private String invoiceId;
-	private String payCardGrossId;
-	private String clientId;
+	private Integer invoiceGroupId;
+	private Integer invoiceId;
+	private Integer payCardGrossId;
+	private Integer clientId;
 	private String contractId;
-	private String projectId;
+	private Integer projectId;
 	private String projectName;
-	private int batchId;
+	private Long batchId;
 	private String firstWorkDate;
 	private String lastWorkDate;
 	private String clientName;
@@ -42,42 +42,42 @@ public class BatchInquiryDto implements Serializable {
 	private String dueDateTo;
 	private String batchStatus;
 	private String batchCreatedDate;
-	private int isAdjustment;
-	private int isCheckNumbersAssigned;
+	private Integer isAdjustment;
+	private Integer isCheckNumbersAssigned;
 	private String detailType;
 
 	private Integer offsetRecordsCount;
 	private String jobProduct;
 
-	public String getInvoiceGroupId() {
+	public Integer getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
 
-	public void setInvoiceGroupId(String invoiceGroupId) {
+	public void setInvoiceGroupId(Integer invoiceGroupId) {
 		this.invoiceGroupId = invoiceGroupId;
 	}
 
-	public String getInvoiceId() {
+	public Integer getInvoiceId() {
 		return invoiceId;
 	}
 
-	public void setInvoiceId(String invoiceId) {
+	public void setInvoiceId(Integer invoiceId) {
 		this.invoiceId = invoiceId;
 	}
 
-	public String getPayCardGrossId() {
+	public Integer getPayCardGrossId() {
 		return payCardGrossId;
 	}
 
-	public void setPayCardGrossId(String payCardGrossId) {
+	public void setPayCardGrossId(Integer payCardGrossId) {
 		this.payCardGrossId = payCardGrossId;
 	}
 
-	public String getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(String clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
@@ -89,11 +89,11 @@ public class BatchInquiryDto implements Serializable {
 		this.contractId = contractId;
 	}
 
-	public String getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(String projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
@@ -105,11 +105,11 @@ public class BatchInquiryDto implements Serializable {
 		this.projectName = projectName;
 	}
 
-	public int getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(int batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 
@@ -184,7 +184,7 @@ public class BatchInquiryDto implements Serializable {
 	public void setCustomerNumber(String customerNumber) {
 		this.customerNumber = customerNumber;
 	}
-	
+
 	public Integer getOfficeId() {
 		return officeId;
 	}
@@ -215,6 +215,22 @@ public class BatchInquiryDto implements Serializable {
 
 	public void setAllDue(String allDue) {
 		this.allDue = allDue;
+	}
+
+	public BigDecimal getPrTotal() {
+		return prTotal;
+	}
+
+	public void setPrTotal(BigDecimal prTotal) {
+		this.prTotal = prTotal;
+	}
+
+	public BigDecimal getInvoiceTotal() {
+		return invoiceTotal;
+	}
+
+	public void setInvoiceTotal(BigDecimal invoiceTotal) {
+		this.invoiceTotal = invoiceTotal;
 	}
 
 	public String getDueDate() {
@@ -313,19 +329,19 @@ public class BatchInquiryDto implements Serializable {
 		this.batchCreatedDate = batchCreatedDate;
 	}
 
-	public int getIsAdjustment() {
+	public Integer getIsAdjustment() {
 		return isAdjustment;
 	}
 
-	public void setIsAdjustment(int isAdjustment) {
+	public void setIsAdjustment(Integer isAdjustment) {
 		this.isAdjustment = isAdjustment;
 	}
 
-	public int getIsCheckNumbersAssigned() {
+	public Integer getIsCheckNumbersAssigned() {
 		return isCheckNumbersAssigned;
 	}
 
-	public void setIsCheckNumbersAssigned(int isCheckNumbersAssigned) {
+	public void setIsCheckNumbersAssigned(Integer isCheckNumbersAssigned) {
 		this.isCheckNumbersAssigned = isCheckNumbersAssigned;
 	}
 
@@ -352,21 +368,4 @@ public class BatchInquiryDto implements Serializable {
 	public void setJobProduct(String jobProduct) {
 		this.jobProduct = jobProduct;
 	}
-
-	public BigDecimal getPrTotal() {
-		return prTotal;
-	}
-
-	public void setPrTotal(BigDecimal prTotal) {
-		this.prTotal = prTotal;
-	}
-
-	public BigDecimal getInvoiceTotal() {
-		return invoiceTotal;
-	}
-
-	public void setInvoiceTotal(BigDecimal invoiceTotal) {
-		this.invoiceTotal = invoiceTotal;
-	}
-	
 }

@@ -71,11 +71,11 @@ public class AdjustBillingDaoImpl implements AdjustBillingDao {
 		return entityManager.merge(billingFee);
 	}
 
-	@Override
+	/*@Override
 	public BillingFringe saveOrUpdateBillingFringe(BillingFringe billingFringe) {
 		logger.info("AdjustBillingDaoImpl -> saveOrUpdateBillingFringe");
 		return entityManager.merge(billingFringe);
-	}
+	}*/
 
 	@Override
 	public BillingWorkersComp saveOrUpdateBillingWorkersComp(BillingWorkersComp billingWorkersComp) {
