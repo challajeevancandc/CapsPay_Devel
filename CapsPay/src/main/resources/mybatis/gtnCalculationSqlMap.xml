@@ -51,5 +51,33 @@
 	<select id="getEorEmployeeMtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
 		EXEC CapsPay.usp_gtn_get_eor_employee_mtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}
 	</select>
+	
+	<select id="getEorFcrList" parameterType="java.lang.String" resultType="com.capspay.dto.gtn.FcrDataDto">
+		<![CDATA[
+		SELECT  state_num AS state,
+		        rate AS rateFCR
+		FROM    Capspay.pr_futa_credit_reduction_billing pfcrb
+		        INNER JOIN Capspay.pr_tax_states st ON pfcrb.state = st.state_code
+		WHERE   year = YEAR(#{payDate})
+		        AND rate > 0.00
+		        AND effective_date <= #{payDate}
+		        AND pfcrb.is_deleted = 0
+		ORDER BY state_num,
+		        effective_date DESC
+		        ]]>
+	</select>
+	
+	<select id="getEorNonSymmetryTaxList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto">
+		EXEC CapsPay.usp_gtn_get_non_symmetry_tax_list #{invoiceGroupId}, #{payDate};
+	</select>
+	
+	<select id="getNonSymmetryBillingTaxList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto">
+		EXEC CapsPay.usp_gtn_get_non_symmetry_billing_tax_list #{invoiceGroupId}, #{payDate};
+	</select> 
+	
+	<select id="getOriginalPayDate" parameterType="java.util.Map" resultType="java.lang.String">
+		EXEC CapsPay.usp_gtn_get_original_pay_date_for_adjustment_list #{invoiceGroupId};
+	</select>
+	
 
 </mapper>

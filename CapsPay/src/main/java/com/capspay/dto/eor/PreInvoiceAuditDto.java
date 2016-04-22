@@ -23,42 +23,42 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String invoiceGroupStatus;
 	private Date dueDate;
 	private Date payDate;
-	private Integer numberOfInvoices;
-	private Integer numberOfTimecards;
-	private Integer notes;
-	private Integer updateCount;
-	private Integer isAdjustment;
-	private Integer updateUser;
-	private Integer errors;
-	private Integer warnings;
-	private Integer isCheckReIssue;
+	private int numberOfInvoices;
+	private int numberOfTimecards;
+	private int notes;
+	private int updateCount;
+	private int isAdjustment;
+	private int updateUser;
+	private int errors;
+	private int warnings;
+	private int isCheckReIssue;
 	private String userId;
-	
-	private Integer showActive;
+
+	private int showActive;
 	private String bankNumber;
 	private Integer fromCheckNumber;
 	private Integer toCheckNumber;
-	private Integer checksCount;
+	private int checksCount;
 	private String netAmount;
 	private Integer reportGroupId;
 	private String invoiceTotal;
-	private Integer isCheckNumbersAssigned;
-	private Integer isChecksPrinted;
-	private Integer isCheckReissue;
-	private Integer isSentToAccounting;
-	private Integer isOnHold;
-	private Integer isExecutivePay;
+	private int isCheckNumbersAssigned;
+	private int isChecksPrinted;
+	private int isCheckReissue;
+	private int isSentToAccounting;
+	private int isOnHold;
+	private int isExecutivePay;
 	private String batchType;
 	private String status;
 	private Integer reportAuditId;
 	private String projectIds;
 	private String clientIds;
-	
+
 	private String errorMessage;
 	private String exportDirectory;
 	private Integer eorId;
-	private String date; //payDateAsString
-	
+	private String date; // payDateAsString
+
 	public Integer getOfficeId() {
 		return officeId;
 	}
@@ -105,14 +105,6 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
-	}
-
-	public Integer getShowActive() {
-		return showActive;
-	}
-
-	public void setShowActive(Integer showActive) {
-		this.showActive = showActive;
 	}
 
 	public Long getInvoiceGroupId() {
@@ -163,75 +155,75 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.payDate = payDate;
 	}
 
-	public Integer getNumberOfInvoices() {
+	public int getNumberOfInvoices() {
 		return numberOfInvoices;
 	}
 
-	public void setNumberOfInvoices(Integer numberOfInvoices) {
+	public void setNumberOfInvoices(int numberOfInvoices) {
 		this.numberOfInvoices = numberOfInvoices;
 	}
 
-	public Integer getNumberOfTimecards() {
+	public int getNumberOfTimecards() {
 		return numberOfTimecards;
 	}
 
-	public void setNumberOfTimecards(Integer numberOfTimecards) {
+	public void setNumberOfTimecards(int numberOfTimecards) {
 		this.numberOfTimecards = numberOfTimecards;
 	}
 
-	public Integer getNotes() {
+	public int getNotes() {
 		return notes;
 	}
 
-	public void setNotes(Integer notes) {
+	public void setNotes(int notes) {
 		this.notes = notes;
 	}
 
-	public Integer getUpdateCount() {
+	public int getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(Integer updateCount) {
+	public void setUpdateCount(int updateCount) {
 		this.updateCount = updateCount;
 	}
 
-	public Integer getIsAdjustment() {
+	public int getIsAdjustment() {
 		return isAdjustment;
 	}
 
-	public void setIsAdjustment(Integer isAdjustment) {
+	public void setIsAdjustment(int isAdjustment) {
 		this.isAdjustment = isAdjustment;
 	}
 
-	public Integer getUpdateUser() {
+	public int getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Integer updateUser) {
+	public void setUpdateUser(int updateUser) {
 		this.updateUser = updateUser;
 	}
 
-	public Integer getErrors() {
+	public int getErrors() {
 		return errors;
 	}
 
-	public void setErrors(Integer errors) {
+	public void setErrors(int errors) {
 		this.errors = errors;
 	}
 
-	public Integer getWarnings() {
+	public int getWarnings() {
 		return warnings;
 	}
 
-	public void setWarnings(Integer warnings) {
+	public void setWarnings(int warnings) {
 		this.warnings = warnings;
 	}
 
-	public Integer getIsCheckReIssue() {
+	public int getIsCheckReIssue() {
 		return isCheckReIssue;
 	}
 
-	public void setIsCheckReIssue(Integer isCheckReIssue) {
+	public void setIsCheckReIssue(int isCheckReIssue) {
 		this.isCheckReIssue = isCheckReIssue;
 	}
 
@@ -241,6 +233,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public int getShowActive() {
+		return showActive;
+	}
+
+	public void setShowActive(int showActive) {
+		this.showActive = showActive;
 	}
 
 	public String getBankNumber() {
@@ -267,11 +267,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.toCheckNumber = toCheckNumber;
 	}
 
-	public Integer getChecksCount() {
+	public int getChecksCount() {
 		return checksCount;
 	}
 
-	public void setChecksCount(Integer checksCount) {
+	public void setChecksCount(int checksCount) {
 		this.checksCount = checksCount;
 	}
 
@@ -299,60 +299,52 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.invoiceTotal = invoiceTotal;
 	}
 
-	public Integer getIsCheckNumbersAssigned() {
+	public int getIsCheckNumbersAssigned() {
 		return isCheckNumbersAssigned;
 	}
 
-	public void setIsCheckNumbersAssigned(Integer isCheckNumbersAssigned) {
+	public void setIsCheckNumbersAssigned(int isCheckNumbersAssigned) {
 		this.isCheckNumbersAssigned = isCheckNumbersAssigned;
 	}
 
-	public Integer getIsChecksPrinted() {
+	public int getIsChecksPrinted() {
 		return isChecksPrinted;
 	}
 
-	public void setIsChecksPrinted(Integer isChecksPrinted) {
+	public void setIsChecksPrinted(int isChecksPrinted) {
 		this.isChecksPrinted = isChecksPrinted;
 	}
 
-	public Integer getIsCheckReissue() {
+	public int getIsCheckReissue() {
 		return isCheckReissue;
 	}
 
-	public void setIsCheckReissue(Integer isCheckReissue) {
+	public void setIsCheckReissue(int isCheckReissue) {
 		this.isCheckReissue = isCheckReissue;
 	}
 
-	public Integer getIsSentToAccounting() {
+	public int getIsSentToAccounting() {
 		return isSentToAccounting;
 	}
 
-	public void setIsSentToAccounting(Integer isSentToAccounting) {
+	public void setIsSentToAccounting(int isSentToAccounting) {
 		this.isSentToAccounting = isSentToAccounting;
 	}
 
-	public Integer getIsOnHold() {
+	public int getIsOnHold() {
 		return isOnHold;
 	}
 
-	public void setIsOnHold(Integer isOnHold) {
+	public void setIsOnHold(int isOnHold) {
 		this.isOnHold = isOnHold;
 	}
 
-	public Integer getIsExecutivePay() {
+	public int getIsExecutivePay() {
 		return isExecutivePay;
 	}
 
-	public void setIsExecutivePay(Integer isExecutivePay) {
+	public void setIsExecutivePay(int isExecutivePay) {
 		this.isExecutivePay = isExecutivePay;
-	}
-
-	public String getErrorMessage() {
-		return errorMessage;
-	}
-
-	public void setErrorMessage(String errorMessage) {
-		this.errorMessage = errorMessage;
 	}
 
 	public String getBatchType() {
@@ -369,14 +361,6 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setStatus(String status) {
 		this.status = status;
-	}
-
-	public String getExportDirectory() {
-		return exportDirectory;
-	}
-
-	public void setExportDirectory(String exportDirectory) {
-		this.exportDirectory = exportDirectory;
 	}
 
 	public Integer getReportAuditId() {
@@ -403,6 +387,22 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.clientIds = clientIds;
 	}
 
+	public String getErrorMessage() {
+		return errorMessage;
+	}
+
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
+	}
+
+	public String getExportDirectory() {
+		return exportDirectory;
+	}
+
+	public void setExportDirectory(String exportDirectory) {
+		this.exportDirectory = exportDirectory;
+	}
+
 	public Integer getEorId() {
 		return eorId;
 	}
@@ -418,4 +418,5 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setDate(String date) {
 		this.date = date;
 	}
+
 }

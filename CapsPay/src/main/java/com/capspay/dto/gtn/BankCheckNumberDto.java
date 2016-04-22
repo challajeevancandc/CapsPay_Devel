@@ -20,7 +20,7 @@ public class BankCheckNumberDto implements Serializable {
 
 	private Date lockDatetime;
 
-	private Integer lockUser;
+	private int lockUser;
 
 	private long invoiceGroupId;
 
@@ -80,11 +80,11 @@ public class BankCheckNumberDto implements Serializable {
 		this.lockDatetime = lockDatetime;
 	}
 
-	public Integer getLockUser() {
+	public int getLockUser() {
 		return lockUser;
 	}
 
-	public void setLockUser(Integer lockUser) {
+	public void setLockUser(int lockUser) {
 		this.lockUser = lockUser;
 	}
 

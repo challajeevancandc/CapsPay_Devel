@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnFcrData;
+import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 
@@ -15,13 +17,16 @@ public interface GtnCalculationDao {
 
 	GtnAddressDto getEmployeeAddress(Integer eorEmployeeId, String effectiveDate);
 
-	List<GtnYtdTaxGrossDto> getEorEmployeeMtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId,
-			String payDate);
+	List<GtnYtdTaxGrossDto> getEorEmployeeMtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
 
-	List<GtnYtdTaxGrossDto> getEorEmployeeYtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId,
-			String payDate);
+	List<GtnYtdTaxGrossDto> getEorEmployeeYtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
 
-	List<GtnYtdTaxGrossDto> getEorEmployeeQtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId,
-			String payDate);
+	List<GtnYtdTaxGrossDto> getEorEmployeeQtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
+	
+	List<GtnFcrData> getEorFcrList(String payDate);
+	
+	List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type);
+	
+	String getOriginalPayDate(Long invoiceGroupId);
 
 }

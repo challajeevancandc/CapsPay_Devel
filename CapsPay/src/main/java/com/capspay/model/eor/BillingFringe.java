@@ -11,6 +11,8 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+
+// Delete this - not in Use
 @Entity
 @Table(name = "Tc_Timecard_Billing_Fringe")
 public class BillingFringe implements Serializable {

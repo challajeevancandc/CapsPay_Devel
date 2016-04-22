@@ -10,8 +10,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossDataDetails;
+import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
@@ -30,15 +32,22 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 	
 	@Override
 	public void processEmployees(Long invoiceGroupId, String payDate) throws Exception {
+		
+		String type = "EOR";
+		
 		// Load FCR
+		List<GtnFcrData> fcrList = gtnCalculationDao.getEorFcrList(payDate);
+		// TODO: 
 		
 		// Load Non Symmetry tax
+		List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationDao.getNonSymmetryTaxList(invoiceGroupId, payDate, type);
+		// TODO: 
 		
 		// Calculate & Load MTF
 		
 		// Load Taxable gross list
 		
-		List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, "EOR");
+		List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
 		
 		
 		if (grossList != null && !grossList.isEmpty()) {
@@ -50,9 +59,6 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 			while (grossRow != null) {
 				
 				logger.info("EOR Taxes - Employee #: " + grossRow.getSsn());
-				
-				
-				
 				gtnData = new GtnGrossData();
 				
 				Integer previousEorEmployeeId = grossRow.getEorEmployeeId();

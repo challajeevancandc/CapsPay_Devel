@@ -75,7 +75,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 
 				} else {
 
-					if ((compableGrossDto.getLimit().compareTo(new BigDecimal("0.00")) <= 0) && (employeeCalculatedOn.compareTo(compableGrossDto.getLimit())) < 0) {
+					if ((compableGrossDto.getWcLimit().compareTo(new BigDecimal("0.00")) <= 0) && (employeeCalculatedOn.compareTo(compableGrossDto.getLimit())) < 0) {
 						// Use Gross - SQL handles OT Premium option
 						compable = compableGrossDto.getSumCompableAmount().multiply(compableGrossDto.getRate());
 						compable = compable.divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP);
@@ -145,7 +145,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 						eorTaxDto.setAmountCalculatedOn(calculatedOn);
 						eorTaxDto.setTaxableAmount(calculatedOn);
 						eorTaxDto.setTaxRate(compableGrossDto.getRate());
-						eorTaxDto.setGeoCode(compableGrossDto.getWorkgeoCode());
+						eorTaxDto.setGeoCode(compableGrossDto.getWorkGeocode());
 						// Change it 
 						eorTaxDto.setPayYearMonth(Integer.parseInt(payDate.replaceAll("-", "").substring(0, 6)));
 						

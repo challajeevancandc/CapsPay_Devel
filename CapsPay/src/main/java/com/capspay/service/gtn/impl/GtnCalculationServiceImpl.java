@@ -15,6 +15,7 @@ import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.service.gtn.GtnCalculationService;
+import com.capspay.utils.ApplicationConstants;
 
 @Transactional(readOnly = true)
 @Service
@@ -41,26 +42,89 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 	public void getEmployeeAddress(GtnGrossData gtnData, final Integer eorEmployeeId, final String effectiveDate) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> getEmployeeAddress");
 		
-		// TODO: During adjustment implementation, get original batch pay date
+		String originalPayDate = effectiveDate;
 		
-		GtnAddressDto addressDto = gtnCalculationDao.getEmployeeAddress(eorEmployeeId, effectiveDate);
+		// During adjustment implementation, get original batch pay date
+		if (gtnData.getIsAdjustOrigGeocode() == 1) {
+			
+			//Loading Employee Address rows based on Original Pay Date
+			originalPayDate = gtnCalculationDao.getOriginalPayDate(gtnData.getInvoiceGroupId());
+			
+		} else {
+			
+			//Loading Employee Address rows based on current Pay Date
+			originalPayDate = gtnData.getPayDate();
+			gtnData.setOrigAddressPayDate(originalPayDate);
+		}
+		
+		GtnAddressDto addressDto = gtnCalculationDao.getEmployeeAddress(eorEmployeeId, originalPayDate);
 		
 		if (addressDto != null) {
-			gtnData.setResAddress1(addressDto.getAddress1());
-			gtnData.setResState(addressDto.getState());
-			gtnData.setResCity(addressDto.getCity());
-			gtnData.setResState(addressDto.getState());
-			gtnData.setResCountry(addressDto.getCountry());
-			gtnData.setResLocationCode(addressDto.getAddressGeocode());
-			gtnData.setResMunicipalityCode(addressDto.getAddressMunicipalitycode());
-			gtnData.setResSchoolDistrictCode(addressDto.getAddressSchoolDistrictcode());
-			gtnData.setResStateCode(addressDto.getAddressTransitDistrictcode());
-			gtnData.setResZip(addressDto.getZip());
+			if (addressDto.getAddressType().equalsIgnoreCase("P")) {
+				gtnData.setResAddress1(addressDto.getAddress1());
+				gtnData.setResState(addressDto.getState());
+				gtnData.setResCity(addressDto.getCity());
+				gtnData.setResState(addressDto.getState());
+				gtnData.setResCountry(addressDto.getCountry());
+				gtnData.setResLocationCode(addressDto.getAddressGeocode());
+				gtnData.setResMunicipalityCode(addressDto.getAddressMunicipalitycode());
+				gtnData.setResSchoolDistrictCode(addressDto.getAddressSchoolDistrictcode());
+				gtnData.setResStateCode(addressDto.getAddressTransitDistrictcode());
+				gtnData.setResZip(addressDto.getZip());
+				
+				if (addressDto.getCountry().equals("US")) {
+					
+					////checkEmployeeAddressSpecialSTECodes
+					
+					boolean employeeAddressUpdateRequired = false;
+					
+					if (gtnData.getResLocationCode() != null && !gtnData.getResLocationCode().equals(ApplicationConstants.EMPTY_SPACE) && !gtnData.getResLocationCode().equals("99-999-999999")) {
+						
+						if (gtnData.getResLocationCode().substring(0,2).equals("39") && gtnData.getResSchoolDistrictCode() == null) { // <-- Ohio
+							employeeAddressUpdateRequired = true;
+							
+						} else if (gtnData.getResLocationCode().substring(0,2).equals("41") && gtnData.getResTransitDistrictCode() == null) { // <-- Oregon
+							employeeAddressUpdateRequired = true;
+							
+						} else if (gtnData.getResLocationCode().substring(0,2).equals("42") && (gtnData.getResSchoolDistrictCode() == null || gtnData.getResMunicipalityCode() == null)) { // <-- Pennsylvania
+							employeeAddressUpdateRequired = true;
+							
+						} else {
+							employeeAddressUpdateRequired = false;
+						}
+					}
+					//TODO : Update Permanant address
+					
+				} else if (gtnData.getResLocationCode() != null && gtnData.getResLocationCode().length() > 2) {
+					gtnData.setResStateCode(addressDto.getAddressGeocode().substring(0,2));
+				} else {
+					gtnData.setResStateCode(ApplicationConstants.EMPTY_STRING);
+				}
+			} else if (addressDto.getAddressType().equalsIgnoreCase("M")) {
+				gtnData.setEorEmployeeAddressMailingId(addressDto.getEorEmployeeAddressId());
+			}
+			
+			
+			if (gtnData.getResStateCode().equals(ApplicationConstants.EMPTY_SPACE) || gtnData.getResState().equals("XX")) {
+				
+				if (!addressDto.getCountry().equals("US") && !gtnData.getEmployeeType().equalsIgnoreCase("CORP")) {
+					// Insert this Message with severity "E"
+					System.out.println("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Non Corp Employees must have a valid US Address ");
+				} 
+				
+				if (gtnData.getResLocationCode().equals("99-999-999999")) {
+					// Insert this Message with severity "E"
+					System.out.println("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Invalid Resident Location ");
+				}
+				
+			}
+			
 		} else {
 			throw new Exception("No address found for eor employee Id " + eorEmployeeId + " SSN : " + gtnData.getSsn());
 		}
 	}
-	
+	//pcd - gtnData
+	//sqlRow - addressDto	
 	@Override
 	public void loadEorEmployeeYtdGross(GtnGrossData gtnData) {
 		
@@ -80,12 +144,12 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 	
 	@Override
 	public void loadEorEmployeeQtdGross(GtnGrossData gtnData) {
-		List<GtnYtdTaxGrossDto> qtdGrossList = gtnCalculationDao.getEorEmployeeYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+		List<GtnYtdTaxGrossDto> qtdGrossList = gtnCalculationDao.getEorEmployeeQtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
 	}
 	
 	@Override
 	public void loadEorEmployeeMtdGross(GtnGrossData gtnData) {
-		List<GtnYtdTaxGrossDto> mtdGrossList = gtnCalculationDao.getEorEmployeeYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+		List<GtnYtdTaxGrossDto> mtdGrossList = gtnCalculationDao.getEorEmployeeMtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
 	}
 	
 	private void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {
@@ -96,9 +160,7 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 			if ("00-000-0000-FIT-000".equals(ytdGross.getTaxType())) {
 				
 				if (ytdGross.getIsSupplemental() == 1) {
-					
 					gtnData.setYtdFitSupplementalWages(ytdGross.getTaxable());
-					
 				}
 				else {
 					gtnData.setYtdFitTaxes(ytdGross.getAmount());

@@ -48,12 +48,12 @@ public class GtnGrossData implements Serializable {
 	private String citizenStatus;
 	private String payFrequncey;
 	private int isPayToAgent;
-	private Integer AgentId;
+	private Integer agentId;
 	private String lastName;
 	private String firstName;
 	private String middleInitial;
 	private Integer eorEmployeeAddressResidentId = null;
-	private Integer eorEmployeeAddressMailingId = null;
+	private Long eorEmployeeAddressMailingId = null;
 
 	// Employee Type exemption Flags
 	private int isExemptFwt;
@@ -445,11 +445,11 @@ public class GtnGrossData implements Serializable {
 	}
 
 	public Integer getAgentId() {
-		return AgentId;
+		return agentId;
 	}
 
 	public void setAgentId(Integer agentId) {
-		AgentId = agentId;
+		this.agentId = agentId;
 	}
 
 	public String getLastName() {
@@ -484,11 +484,11 @@ public class GtnGrossData implements Serializable {
 		this.eorEmployeeAddressResidentId = eorEmployeeAddressResidentId;
 	}
 
-	public Integer getEorEmployeeAddressMailingId() {
+	public Long getEorEmployeeAddressMailingId() {
 		return eorEmployeeAddressMailingId;
 	}
 
-	public void setEorEmployeeAddressMailingId(Integer eorEmployeeAddressMailingId) {
+	public void setEorEmployeeAddressMailingId(Long eorEmployeeAddressMailingId) {
 		this.eorEmployeeAddressMailingId = eorEmployeeAddressMailingId;
 	}
 

@@ -120,7 +120,20 @@ public class BillingFee implements Serializable {
 	
 	@Column(name = "Temp_Id")
 	private Integer tempId;
-
+	
+	@Column(name = "Fr_Fringe_Line_Id")
+	private Integer fringeLineId;
+	
+	@Column(name = "Wc_Code_Id")
+	private Integer wcCodeId;
+	
+	@Column(name = "Wc_State_Id")
+	private Integer wcStateId;
+	
+	@Column(name = "Line_Type")
+	private String lineType;
+	
+	
 	public Long getBillingFeeId() {
 		return billingFeeId;
 	}
@@ -149,8 +162,7 @@ public class BillingFee implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -392,6 +404,38 @@ public class BillingFee implements Serializable {
 
 	public void setTempId(Integer tempId) {
 		this.tempId = tempId;
+	}
+
+	public Integer getFringeLineId() {
+		return fringeLineId;
+	}
+
+	public void setFringeLineId(Integer fringeLineId) {
+		this.fringeLineId = fringeLineId;
+	}
+
+	public Integer getWcCodeId() {
+		return wcCodeId;
+	}
+
+	public void setWcCodeId(Integer wcCodeId) {
+		this.wcCodeId = wcCodeId;
+	}
+
+	public Integer getWcStateId() {
+		return wcStateId;
+	}
+
+	public void setWcStateId(Integer wcStateId) {
+		this.wcStateId = wcStateId;
+	}
+
+	public String getLineType() {
+		return lineType;
+	}
+
+	public void setLineType(String lineType) {
+		this.lineType = lineType;
 	}
 	
 }
