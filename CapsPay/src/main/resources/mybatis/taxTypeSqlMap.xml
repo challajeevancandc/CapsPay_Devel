@@ -34,7 +34,7 @@
 	            LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
 	     WHERE  t1.is_deleted = 0
 	     ORDER BY t1.sort_order
-	            OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
+	            
 
     </select>
     
