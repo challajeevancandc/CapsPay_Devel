@@ -2,6 +2,8 @@ package com.capspay.dto.gtn;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.TreeMap;
 
 import com.capspay.dto.system.NonSymmetryTaxDto;
@@ -25,7 +27,7 @@ public class GtnGrossData implements Serializable {
 	// Employee Federal Withholding Certificate Info
 	private Integer eorEmployeeW4FedId = null;
 	private int isExemptW4Fwt;
-	private int isExemptW4CFwt;
+	private int isCfwExempt;
 	private int isExemptW4FwtExpired;
 	private String exemptW4FwtExpiry;
 	private FederalFilingStatus filingStatus = FederalFilingStatus.MARRIED;
@@ -34,6 +36,7 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal additionalWh = BigDecimal.ZERO;
 
 	// Employee Information
+	private int eorId;
 	private Integer eorEmployeeId;
 	private int employeeTypeId;
 	private String ssn;
@@ -41,6 +44,7 @@ public class GtnGrossData implements Serializable {
 	private Integer eorLoanOutCorpId = null;
 	private String fedId;
 	private String citizenStatus;
+	private String payFrequncey;
 	private int isPayToAgent;
 	private Integer AgentId;
 	private String lastName;
@@ -50,12 +54,13 @@ public class GtnGrossData implements Serializable {
 	private Integer eorEmployeeAddressMailingId = null;
 
 	// Employee Type exemption Flags
-	private int isExemptFWT;
+	private int isExemptFwt;
 	private int isExemptFica;
 	private int isExemptFicaEmployer;
 	private int isExemptMedi;
 	private int isExemptFuta;
 	private int isExemptSwt;
+	private int isExemptLwt;
 	private int isExemptSdi;
 	private int isExemptSuta;
 	private int isExemptLocal;
@@ -77,6 +82,28 @@ public class GtnGrossData implements Serializable {
 	private int isSpecifySuiState;
 	private BigDecimal sutaStateRate = BigDecimal.ZERO;
 	private BigDecimal currentPeriodSUIWages = BigDecimal.ZERO;
+
+	private Long paySheetId = null;
+	private int payYearMonth;
+	private int isAdjustOrigGeocode;
+	private int isAdjustOrigFedStateW4;
+	
+	private Long timecardHeaderId;
+	
+	private int payPeriod;
+
+	private int payMonth;
+	private int payQuarter;
+	private int workPeriod;
+	private int workMonth;
+	private int workQuarter;
+	
+	private String startOfWeek;
+	private String workStartDate;
+	private String workEndDate;
+	
+	private String wcCode;
+	
 
 	private BigDecimal fedWages = BigDecimal.ZERO;
 	private BigDecimal canadaFedWages = BigDecimal.ZERO;
@@ -188,9 +215,16 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal cpErFutaTaxes = BigDecimal.ZERO;
 	private BigDecimal cpErFutaWages = BigDecimal.ZERO;
 	private BigDecimal cpErFutaCalculatedOn = BigDecimal.ZERO;
+	
+	private BigDecimal additionalFuta = BigDecimal.ZERO;
+	private BigDecimal additionalSutaWages = BigDecimal.ZERO;
+	private BigDecimal FutaSubjectWages = BigDecimal.ZERO;
 
 	TreeMap<String, DeductionDto> preTaxDeductions;
 	TreeMap<String, DeductionDto> postTaxDeductions;
+	
+	
+	List<GtnGrossDataDetails> grossDetails = new ArrayList<GtnGrossDataDetails>();
 
 	// TreeMap<String, GarnishmentData> garnishments;
 
@@ -262,12 +296,12 @@ public class GtnGrossData implements Serializable {
 		this.isExemptW4Fwt = isExemptW4Fwt;
 	}
 
-	public int getIsExemptW4CFwt() {
-		return isExemptW4CFwt;
+	public int getIsCfwExempt() {
+		return isCfwExempt;
 	}
 
-	public void setIsExemptW4CFwt(int isExemptW4CFwt) {
-		this.isExemptW4CFwt = isExemptW4CFwt;
+	public void setIsCfwExempt(int isCfwExempt) {
+		this.isCfwExempt = isCfwExempt;
 	}
 
 	public int getIsExemptW4FwtExpired() {
@@ -316,6 +350,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setAdditionalWh(BigDecimal additionalWh) {
 		this.additionalWh = additionalWh;
+	}
+
+	public int getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(int eorId) {
+		this.eorId = eorId;
 	}
 
 	public Integer getEorEmployeeId() {
@@ -374,6 +416,14 @@ public class GtnGrossData implements Serializable {
 		this.citizenStatus = citizenStatus;
 	}
 
+	public String getPayFrequncey() {
+		return payFrequncey;
+	}
+
+	public void setPayFrequncey(String payFrequncey) {
+		this.payFrequncey = payFrequncey;
+	}
+
 	public int getIsPayToAgent() {
 		return isPayToAgent;
 	}
@@ -430,12 +480,12 @@ public class GtnGrossData implements Serializable {
 		this.eorEmployeeAddressMailingId = eorEmployeeAddressMailingId;
 	}
 
-	public int getIsExemptFWT() {
-		return isExemptFWT;
+	public int getIsExemptFwt() {
+		return isExemptFwt;
 	}
 
-	public void setIsExemptFWT(int isExemptFWT) {
-		this.isExemptFWT = isExemptFWT;
+	public void setIsExemptFwt(int isExemptFwt) {
+		this.isExemptFwt = isExemptFwt;
 	}
 
 	public int getIsExemptFica() {
@@ -476,6 +526,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setIsExemptSwt(int isExemptSwt) {
 		this.isExemptSwt = isExemptSwt;
+	}
+
+	public int getIsExemptLwt() {
+		return isExemptLwt;
+	}
+
+	public void setIsExemptLwt(int isExemptLwt) {
+		this.isExemptLwt = isExemptLwt;
 	}
 
 	public int getIsExemptSdi() {
@@ -636,6 +694,38 @@ public class GtnGrossData implements Serializable {
 
 	public void setCurrentPeriodSUIWages(BigDecimal currentPeriodSUIWages) {
 		this.currentPeriodSUIWages = currentPeriodSUIWages;
+	}
+
+	public Long getPaySheetId() {
+		return paySheetId;
+	}
+
+	public void setPaySheetId(Long paySheetId) {
+		this.paySheetId = paySheetId;
+	}
+
+	public int getPayYearMonth() {
+		return payYearMonth;
+	}
+
+	public void setPayYearMonth(int payYearMonth) {
+		this.payYearMonth = payYearMonth;
+	}
+
+	public int getIsAdjustOrigGeocode() {
+		return isAdjustOrigGeocode;
+	}
+
+	public void setIsAdjustOrigGeocode(int isAdjustOrigGeocode) {
+		this.isAdjustOrigGeocode = isAdjustOrigGeocode;
+	}
+
+	public int getIsAdjustOrigFedStateW4() {
+		return isAdjustOrigFedStateW4;
+	}
+
+	public void setIsAdjustOrigFedStateW4(int isAdjustOrigFedStateW4) {
+		this.isAdjustOrigFedStateW4 = isAdjustOrigFedStateW4;
 	}
 
 	public BigDecimal getFedWages() {
@@ -1326,12 +1416,132 @@ public class GtnGrossData implements Serializable {
 		this.postTaxDeductions = postTaxDeductions;
 	}
 
+	public int getPayPeriod() {
+		return payPeriod;
+	}
+
+	public void setPayPeriod(int payPeriod) {
+		this.payPeriod = payPeriod;
+	}
+
+	public int getPayMonth() {
+		return payMonth;
+	}
+
+	public void setPayMonth(int payMonth) {
+		this.payMonth = payMonth;
+	}
+
+	public int getPayQuarter() {
+		return payQuarter;
+	}
+
+	public void setPayQuarter(int payQuarter) {
+		this.payQuarter = payQuarter;
+	}
+
+	public int getWorkPeriod() {
+		return workPeriod;
+	}
+
+	public void setWorkPeriod(int workPeriod) {
+		this.workPeriod = workPeriod;
+	}
+
+	public int getWorkMonth() {
+		return workMonth;
+	}
+
+	public void setWorkMonth(int workMonth) {
+		this.workMonth = workMonth;
+	}
+
+	public int getWorkQuarter() {
+		return workQuarter;
+	}
+
+	public void setWorkQuarter(int workQuarter) {
+		this.workQuarter = workQuarter;
+	}
+
 	public TreeMap<String, NonSymmetryTaxDto> getNonSymmetryTaxes() {
 		return nonSymmetryTaxes;
 	}
 
 	public void setNonSymmetryTaxes(TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes) {
 		this.nonSymmetryTaxes = nonSymmetryTaxes;
+	}
+
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+
+	public String getStartOfWeek() {
+		return startOfWeek;
+	}
+
+	public void setStartOfWeek(String startOfWeek) {
+		this.startOfWeek = startOfWeek;
+	}
+
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+
+	public String getWorkEndDate() {
+		return workEndDate;
+	}
+
+	public void setWorkEndDate(String workEndDate) {
+		this.workEndDate = workEndDate;
+	}
+
+	public BigDecimal getAdditionalFuta() {
+		return additionalFuta;
+	}
+
+	public void setAdditionalFuta(BigDecimal additionalFuta) {
+		this.additionalFuta = additionalFuta;
+	}
+
+	public BigDecimal getAdditionalSutaWages() {
+		return additionalSutaWages;
+	}
+
+	public void setAdditionalSutaWages(BigDecimal additionalSutaWages) {
+		this.additionalSutaWages = additionalSutaWages;
+	}
+
+	public BigDecimal getFutaSubjectWages() {
+		return FutaSubjectWages;
+	}
+
+	public void setFutaSubjectWages(BigDecimal futaSubjectWages) {
+		FutaSubjectWages = futaSubjectWages;
+	}
+
+	public String getWcCode() {
+		return wcCode;
+	}
+
+	public void setWcCode(String wcCode) {
+		this.wcCode = wcCode;
+	}
+
+	public List<GtnGrossDataDetails> getGrossDetails() {
+		return grossDetails;
+	}
+
+	public void setGrossDetails(List<GtnGrossDataDetails> grossDetails) {
+		this.grossDetails = grossDetails;
 	}
 
 }
