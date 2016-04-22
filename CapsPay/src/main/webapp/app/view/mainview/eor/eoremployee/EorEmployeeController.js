@@ -110,8 +110,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	},
 	
 	loadEorEmployeeList : function() {
-		var me = this;
 		try {
+			var me = this;
 			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 			var employeeSearchCombo = me.lookupReference('empSearchCombo');
 			var searchType = employeeSearchCombo.getValue();
@@ -130,6 +130,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					return ;
 				}
 				params.searchBy = ssn;
+				ssnField.focus();
 				me.getEorEmployeeList(params);
 			} else if(searchType == "SSN4LastName") {
 				var ssn = me.lookupReference('txtEmployee').getValue();
@@ -2957,8 +2958,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				selectOnFocus : true,
 				minWidth : 500,
 				margin : '5 0 0 0',
-				valueField : 'sourceStateValue',
-				displayField : 'sourceStateValue',
+				//valueField : 'sourceStateValue',
+				//displayField : 'sourceStateValue',
 				value : record.get('defaultValue'),
 				queryMode : 'local',
 				store : me.populateStore(record),
@@ -3135,7 +3136,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	},
 	
 	createRadioField : function(record, i, defaultValues) {
-//		var me = this;
+		var paramValue = !Ext.isEmpty(record.get('paramValue')) && record.get('paramValue').toUpperCase() === 'TRUE';
 		var cmb =  Ext.create('Ext.form.Panel', {
 			layout : {
 				type : 'column',
@@ -3166,23 +3167,23 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				labelSeparator : '',
 				minWidth : 500,
 				margin : '5 0 0 0',
-				columns : 2,
-				value : record.get('defaultValue'),
+				columns : 2,				
 				reference : 'rd'+ record.get('internalParamName') + i,
 				items : [{ 
 						boxLabel: 'Yes', 
 						name: 'paramValue',
 						itemId : 'rdgrp'+ i,
-						inputValue: true 
+						inputValue: true,
+						checked: paramValue
 					},
 					{ 
 						boxLabel: 'No', 
 						margin : '0 0 0 40',
 						name: 'paramValue',
-						checked : true,
+						checked: !paramValue,
 						inputValue: false
 					}]
-			}]
+				}]
 		});
 //		if(record.get('paramValue') != '') {
 //			Ext.ComponentQuery.query('#rdgrp'+i)[0].setValue(record.get('paramValue'));
@@ -3197,11 +3198,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if(listValues){
 				var data=listValues.split(',');
 				var sourceStateValue = [];
-//				var sourceStateDisplay = [];
+				var sourceStateDisplay = [];
 				for (var i = 0; i < data.length; i++) {
 					var d = data[i].replace(' ', '');
-					var n = d.lastIndexOf('=');
-					sourceStateValue.push(d.substring(0,n));
+					var arr = d.split('=');
+					sourceStateValue.push(arr);					
 				}
 				return sourceStateValue;
 			}
