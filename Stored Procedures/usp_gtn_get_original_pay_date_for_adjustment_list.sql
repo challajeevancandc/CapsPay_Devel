@@ -14,7 +14,7 @@ AS
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
 
-          SELECT     COALESCE(MAX(COALESCE(ig_adj_from.pay_date, '')), '') AS origPayDate
+          SELECT     COALESCE(MAX(COALESCE(ig_adj_from.pay_date, '')), '') AS originalPayDate
           FROM       Capspay.Pr_Invoice_Group ig
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                                                 AND ig.Invoice_Group_Id = @P_Invoice_Group_Id
