@@ -32,5 +32,24 @@
 		        AND batch_id = #{batchId}; 
 		
 	</select>
+	
+	<select id="getTaxableGrossList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.TaxableGrossDto">
+		EXEC CapsPay.usp_gtn_get_taxable_gross_list #{invoiceGroupId}, #{type}
+	</select>
+	
+	<select id="getEmployeeAddress" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnAddressDto">
+		EXEC CapsPay.usp_gtn_get_employee_address_list #{eorEmployeeId}, #{effectiveDate}
+	</select>
+	
+	<select id="getEorEmployeeYtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		EXEC CapsPay.usp_gtn_get_eor_employee_ytd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}
+	</select>
+	
+	<select id="getEorEmployeeQtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		EXEC CapsPay.usp_gtn_get_eor_employee_qtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}
+	</select>
+	<select id="getEorEmployeeMtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		EXEC CapsPay.usp_gtn_get_eor_employee_mtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}
+	</select>
 
 </mapper>
