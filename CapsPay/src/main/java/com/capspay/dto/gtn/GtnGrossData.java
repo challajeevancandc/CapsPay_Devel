@@ -224,11 +224,16 @@ public class GtnGrossData implements Serializable {
 	List<GtnGrossYtdData> ytdGrossList = new ArrayList<GtnGrossYtdData>();
 	List<GtnGrossYtdData> qtdGrossList = new ArrayList<GtnGrossYtdData>();
 	List<GtnGrossYtdData> mtdGrossList = new ArrayList<GtnGrossYtdData>();
+	List<GtnGrossYtdData> currentPayGrossList = new ArrayList<GtnGrossYtdData>();
 
 	TreeMap<String, DeductionDto> preTaxDeductions;
 	TreeMap<String, DeductionDto> postTaxDeductions;
 
-	List<GtnGrossDataDetails> grossDetails = new ArrayList<GtnGrossDataDetails>();
+	List<GtnGrossDataDetail> grossDetails = new ArrayList<GtnGrossDataDetail>();
+	
+	List<GtnStateGrossDataDetails> stateGrossDetails = new ArrayList<GtnStateGrossDataDetails>();
+	
+	List<GtnStateGrossDataDetails> stateSuppGrossDetails = new ArrayList<GtnStateGrossDataDetails>();
 
 	// TreeMap<String, GarnishmentData> garnishments;
 
@@ -1564,11 +1569,11 @@ public class GtnGrossData implements Serializable {
 		this.postTaxDeductions = postTaxDeductions;
 	}
 
-	public List<GtnGrossDataDetails> getGrossDetails() {
+	public List<GtnGrossDataDetail> getGrossDetails() {
 		return grossDetails;
 	}
 
-	public void setGrossDetails(List<GtnGrossDataDetails> grossDetails) {
+	public void setGrossDetails(List<GtnGrossDataDetail> grossDetails) {
 		this.grossDetails = grossDetails;
 	}
 
@@ -1578,6 +1583,30 @@ public class GtnGrossData implements Serializable {
 
 	public void setNonSymmetryTaxes(TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes) {
 		this.nonSymmetryTaxes = nonSymmetryTaxes;
+	}
+
+	public List<GtnGrossYtdData> getCurrentPayGrossList() {
+		return currentPayGrossList;
+	}
+
+	public void setCurrentPayGrossList(List<GtnGrossYtdData> currentPayGrossList) {
+		this.currentPayGrossList = currentPayGrossList;
+	}
+
+	public List<GtnStateGrossDataDetails> getStateGrossDetails() {
+		return stateGrossDetails;
+	}
+
+	public void setStateGrossDetails(List<GtnStateGrossDataDetails> stateGrossDetails) {
+		this.stateGrossDetails = stateGrossDetails;
+	}
+
+	public List<GtnStateGrossDataDetails> getStateSuppGrossDetails() {
+		return stateSuppGrossDetails;
+	}
+
+	public void setStateSuppGrossDetails(List<GtnStateGrossDataDetails> stateSuppGrossDetails) {
+		this.stateSuppGrossDetails = stateSuppGrossDetails;
 	}
 
 }

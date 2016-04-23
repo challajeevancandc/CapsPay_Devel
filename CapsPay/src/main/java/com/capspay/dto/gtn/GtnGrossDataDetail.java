@@ -3,7 +3,7 @@ package com.capspay.dto.gtn;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
-public class GtnGrossDataDetails implements Serializable {
+public class GtnGrossDataDetail implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 

@@ -1,7 +1,6 @@
 package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
@@ -12,17 +11,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
-import com.capspay.dto.gtn.GtnGrossDataDetails;
+import com.capspay.dto.gtn.GtnGrossDataDetail;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
+import com.capspay.dto.gtn.GtnStateGrossDataDetails;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
-import com.capspay.service.timecard.impl.HtgDeductionServiceImpl;
-import com.capspay.utils.DateUtil;
+import com.symmetry.ste.CalcMethod;
 
 public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 
-	private static final Logger logger = LoggerFactory.getLogger(HtgDeductionServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(GtnEorTaxServiceImpl.class);
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
@@ -100,7 +99,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());
 				
 				// Load Employee Address
-				gtnCalculationService.getEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);
+				gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);
 				
 				if ("CORP".equalsIgnoreCase(gtnData.getEmployeeType())) {
 					
@@ -116,14 +115,14 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 					gtnData.setWorkStartDate(grossRow.getWorkStartDate());
 					gtnData.setWorkEndDate(grossRow.getWorkEndDate());
 					
-					Date convertedPayDate = DateUtil.parseDate(grossRow.getWorkEndDate());
-					
 					// Load YTD for employee
-					// TODO: 
+					gtnCalculationService.loadEorEmployeeYtdGross(gtnData);
+					
 					// Load QTD for employee
-					// TODO: 
+					gtnCalculationService.loadEorEmployeeQtdGross(gtnData); 
+					
 					// load MTD for employee
-					// TODO: 
+					gtnCalculationService.loadEorEmployeeMtdGross(gtnData); 
 					
 					gtnData.setAdditionalFuta(BigDecimal.ZERO);
 					gtnData.setFutaSubjectWages(BigDecimal.ZERO);
@@ -134,8 +133,6 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 					while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 						int prevPayPeriod = grossRow.getPayPeriod();
 						int prevWorkPeriod = grossRow.getWorkPeriod();
-						
-						convertedPayDate = 	DateUtil.parseDate(grossRow.getWorkEndDate());
 						
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() 
 								&& prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod()) {
@@ -158,7 +155,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 							gtnData.setWcCode(grossRow.getWcCode());
 							
 							// Load current period for employee
-							// TODO
+							gtnCalculationService.loadEorEmployeeCurrentPeriodList(gtnData);
 						
 							if (!grossRow.getWorkCountry().equalsIgnoreCase("USA") && !grossRow.getWorkCountry().equalsIgnoreCase("US")) {
 								//For work outside the US, substitute US Resident address
@@ -205,8 +202,11 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 							
 						} // Change in Period or Employee or EOD
 						
+						
 						// Clear employee level fields
 						
+						// update state and federal wages
+						updateFederalandStateWages(gtnData);
 						// START STE Process
 					}
 				}
@@ -219,7 +219,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		
 		if (gtnData.getGrossDetails() != null && !gtnData.getGrossDetails().isEmpty()) {
 			// Check for Same geocode
-			for (GtnGrossDataDetails grossDetail : gtnData.getGrossDetails()) {
+			for (GtnGrossDataDetail grossDetail : gtnData.getGrossDetails()) {
 				
 				if (grossDetail.getLocationCode().equals(grossRow.getWorkGeoCode())) {
 					if (grossDetail.getCountry().equals(grossRow.getWorkCountry())) {
@@ -246,7 +246,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 			}
 			
 			// New GeoCode
-			GtnGrossDataDetails grossDetail = new GtnGrossDataDetails();
+			GtnGrossDataDetail grossDetail = new GtnGrossDataDetail();
 			
 			if ("CA".equalsIgnoreCase(grossRow.getWorkCountry()) || "CAN".equalsIgnoreCase(grossRow.getWorkCountry())) {
 				gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumTaxableAmount()));
@@ -272,4 +272,73 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		}
 	}
 	
+	// Update total for fed and state from each location
+	private void updateFederalandStateWages(GtnGrossData gtnData) {
+		List<GtnGrossDataDetail> grossDetails = gtnData.getGrossDetails();
+		if (grossDetails != null && !grossDetails.isEmpty()) {
+			for (GtnGrossDataDetail gtnGrossDataDetail : grossDetails) {
+				if (gtnGrossDataDetail.getIsSupplementalPay() == 0) {
+					// Reg pay gross
+					gtnData.setFedWages(gtnData.getFedWages().add(gtnGrossDataDetail.getWages()));
+					gtnData.setFedHours(gtnData.getFedHours().add(gtnGrossDataDetail.getHours()));
+
+					addWagesToState(gtnData, gtnGrossDataDetail);
+					
+				} else {
+					// Supplemental pay gross
+					gtnData.setFedSupplementalWages(gtnData.getFedSupplementalWages().add(gtnGrossDataDetail.getWages()));
+					addWagesToStateSupplemental(gtnData, gtnGrossDataDetail);
+				}
+			}
+		}
+	}
+	
+	
+	private void addWagesToState(GtnGrossData gtnData, GtnGrossDataDetail grossDetail) {
+		List<GtnStateGrossDataDetails> stateGrossDetails  = gtnData.getStateGrossDetails();
+		
+		// Check for existing state
+		for (GtnStateGrossDataDetails stateGross : stateGrossDetails) {
+			if (stateGross.getStateCode().equals(grossDetail.getLocationCode().substring(0, 2))) {
+				stateGross.setStateWages(stateGross.getStateWages().add(grossDetail.getWages()));
+				return;
+			}
+		}
+		
+		// New State
+		GtnStateGrossDataDetails stateGross = new GtnStateGrossDataDetails();
+		stateGross.setStateCalculationMethod(CalcMethod.ANNUALIZED);
+		stateGross.setStateCode(grossDetail.getLocationCode().substring(0, 2));
+		stateGross.setStateWages(grossDetail.getWages());
+		
+		stateGrossDetails.add(stateGross);
+	}
+	
+	private void addWagesToStateSupplemental(GtnGrossData gtnData, GtnGrossDataDetail grossDetail) {
+		List<GtnStateGrossDataDetails> stateSuppGrossDetails  = gtnData.getStateSuppGrossDetails();
+		
+		// Check for existing state
+		for (GtnStateGrossDataDetails stateSuppGross : stateSuppGrossDetails) {
+			if (stateSuppGross.getStateCode().equals(grossDetail.getLocationCode().substring(0, 2))) {
+				stateSuppGross.setStateWages(stateSuppGross.getStateWages().add(grossDetail.getWages()));
+				return;
+			}
+		}
+		
+		// New State
+		GtnStateGrossDataDetails stateSuppGross = new GtnStateGrossDataDetails();
+		
+		stateSuppGross.setStateCode(grossDetail.getLocationCode().substring(0, 2));
+		stateSuppGross.setStateWages(grossDetail.getWages());
+		
+		if (!stateSuppGross.getStateCode().equals("13") // //Georgia  
+				&& !stateSuppGross.getStateCode().equals("54")  //West Virginia 
+				&& !stateSuppGross.getStateCode().equals("55")) { //Wisconsin
+			stateSuppGross.setStateCalculationMethod(CalcMethod.FLAT);
+		} else {
+			stateSuppGross.setStateCalculationMethod(CalcMethod.CURRENTAGGREGATION);
+		}
+		
+		stateSuppGrossDetails.add(stateSuppGross);
+	}
 }

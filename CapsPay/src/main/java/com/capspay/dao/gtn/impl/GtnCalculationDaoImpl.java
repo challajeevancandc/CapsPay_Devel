@@ -114,6 +114,21 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.getOriginalPayDate", invoiceGroupId);
 	}
 	
+	@Override
+	public List<GtnYtdTaxGrossDto> getEorEmployeeCurrentPeriodList(final Integer eorId, final Long invoiceGroupId, final Integer eorEmployeeId, final String payDate, String payFrequency, Integer payPeriod) {
+		logger.info("GtnCalculationDaoImpl -> getEorEmployeeCurrentPeriodList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		params.put("payFrequency", payFrequency);
+		params.put("payPeriod", payPeriod);
+		
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeCurrentPeriodList", params);
+	}
+	
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}

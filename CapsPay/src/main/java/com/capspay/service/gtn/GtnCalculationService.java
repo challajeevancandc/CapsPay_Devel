@@ -10,7 +10,7 @@ public interface GtnCalculationService {
 
 	GtnBatchInfoDto getBatchInfo(Long batchId);
 
-	void getEmployeeAddress(GtnGrossData gtnData, Integer eorEmployeeId, String effectiveDate) throws Exception;
+	void loadEmployeeAddress(GtnGrossData gtnData, Integer eorEmployeeId, String effectiveDate) throws Exception;
 
 	List<TaxableGrossDto> getTaxableGrossList(Long invoiceGroupId, String type);
 
@@ -19,5 +19,7 @@ public interface GtnCalculationService {
 	void loadEorEmployeeQtdGross(GtnGrossData gtnData);
 
 	void loadEorEmployeeMtdGross(GtnGrossData gtnData);
+
+	void loadEorEmployeeCurrentPeriodList(GtnGrossData gtnData);
 
 }
