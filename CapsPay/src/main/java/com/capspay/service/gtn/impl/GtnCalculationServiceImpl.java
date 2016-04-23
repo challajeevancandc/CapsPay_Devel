@@ -12,10 +12,23 @@ import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnGrossData;
+import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.utils.ApplicationConstants;
+
+import static com.capspay.utils.GtnConstants.STR_FICA;
+import static com.capspay.utils.GtnConstants.STR_MEDI;
+import static com.capspay.utils.GtnConstants.TAX_CODE_FICA;
+import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
+import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE2;
+import static com.capspay.utils.GtnConstants.TAX_CODE_FIT;
+import static com.capspay.utils.GtnConstants.TAX_CODE_FUTA;
+import static com.capspay.utils.GtnConstants.TAX_CODE_FUTA_SUPP;
+import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
+import static com.capspay.utils.GtnConstants.STR_ZERO;
+import static com.capspay.utils.GtnConstants.DEFAULT_LOC_CODE;
 
 @Transactional(readOnly = true)
 @Service
@@ -39,7 +52,7 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 	}
 	
 	@Override
-	public void getEmployeeAddress(GtnGrossData gtnData, final Integer eorEmployeeId, final String effectiveDate) throws Exception {
+	public void loadEmployeeAddress(GtnGrossData gtnData, final Integer eorEmployeeId, final String effectiveDate) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> getEmployeeAddress");
 		
 		String originalPayDate = effectiveDate;
@@ -78,7 +91,7 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 					
 					boolean employeeAddressUpdateRequired = false;
 					
-					if (gtnData.getResLocationCode() != null && !gtnData.getResLocationCode().equals(ApplicationConstants.EMPTY_SPACE) && !gtnData.getResLocationCode().equals("99-999-999999")) {
+					if (gtnData.getResLocationCode() != null && !gtnData.getResLocationCode().equals(ApplicationConstants.EMPTY_SPACE) && !gtnData.getResLocationCode().equals(DEFAULT_LOC_CODE)) {
 						
 						if (gtnData.getResLocationCode().substring(0,2).equals("39") && gtnData.getResSchoolDistrictCode() == null) { // <-- Ohio
 							employeeAddressUpdateRequired = true;
@@ -112,7 +125,7 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 					System.out.println("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Non Corp Employees must have a valid US Address ");
 				} 
 				
-				if (gtnData.getResLocationCode().equals("99-999-999999")) {
+				if (gtnData.getResLocationCode().equals(DEFAULT_LOC_CODE)) {
 					// Insert this Message with severity "E"
 					System.out.println("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Invalid Resident Location ");
 				}
@@ -133,8 +146,8 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 		
 		if (ytdGrossList != null && !ytdGrossList.isEmpty()) {
 			for (GtnYtdTaxGrossDto ytdGross : ytdGrossList) {
-				if (!(ytdGross.getIsSupplemental() == 1 && !ytdGross.getTaxType().equals("00-000-0000-FIT-000")
-					  && !ytdGross.getTaxType().contains("000-0000-SIT-000"))) {
+				if (!(ytdGross.getIsSupplemental() == 1 && !ytdGross.getTaxType().equals(TAX_CODE_FIT)
+					  && !ytdGross.getTaxType().contains(TAX_CODE_SIT))) {
 					addYtdGrossForEmployee(gtnData, ytdGross);
 					
 				}
@@ -145,19 +158,45 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 	@Override
 	public void loadEorEmployeeQtdGross(GtnGrossData gtnData) {
 		List<GtnYtdTaxGrossDto> qtdGrossList = gtnCalculationDao.getEorEmployeeQtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+		
+		if (qtdGrossList != null && !qtdGrossList.isEmpty()) {
+			addQtdGrossForEmployee(gtnData, qtdGrossList);
+		}
 	}
 	
 	@Override
 	public void loadEorEmployeeMtdGross(GtnGrossData gtnData) {
 		List<GtnYtdTaxGrossDto> mtdGrossList = gtnCalculationDao.getEorEmployeeMtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+		
+		if (mtdGrossList != null && !mtdGrossList.isEmpty()) {
+			addMtdGrossForEmployee(gtnData, mtdGrossList);
+		}
+	}
+	
+	@Override
+	public void loadEorEmployeeCurrentPeriodList(GtnGrossData gtnData) {
+		List<GtnYtdTaxGrossDto> currentPeriodGrossList = gtnCalculationDao.getEorEmployeeCurrentPeriodList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate(), gtnData.getPayFrequncey(), gtnData.getPayPeriod());
+		
+		if (currentPeriodGrossList != null && !currentPeriodGrossList.isEmpty()) {
+			for (GtnYtdTaxGrossDto currentPeriodGross : currentPeriodGrossList) {
+				if (currentPeriodGross.getTaxType() != null && currentPeriodGross.getTaxType().length() >= 2 
+						&& !(currentPeriodGross.getIsSupplemental() == 1 && !currentPeriodGross.getTaxType().equals(TAX_CODE_FIT)
+						&& !currentPeriodGross.getTaxType().contains(TAX_CODE_SIT))) {
+					
+					addCurrentPeriodGrossForEmployee(gtnData, currentPeriodGross);
+					
+				}
+			}
+		}
+		
 	}
 	
 	private void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {
 		
-		if (ytdGross.getTaxType().substring(0, 2).equals("00")) {
+		if (ytdGross.getTaxType().substring(0, 2).equals(STR_ZERO)) {
 			// FED TAX
 			
-			if ("00-000-0000-FIT-000".equals(ytdGross.getTaxType())) {
+			if (TAX_CODE_FIT.equals(ytdGross.getTaxType())) {
 				
 				if (ytdGross.getIsSupplemental() == 1) {
 					gtnData.setYtdFitSupplementalWages(ytdGross.getTaxable());
@@ -168,27 +207,21 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 					gtnData.setYtdFitCalculatedOn(ytdGross.getTaxable());
 				}
 				
-			} else if ("00-000-0000-FIT-000".equals(ytdGross.getTaxType())) {
+			} else if (TAX_CODE_FUTA.equals(ytdGross.getTaxType())) {
 				
 				gtnData.setYtdErFutaTaxes(ytdGross.getAmount());
 				gtnData.setYtdErFutaWages(ytdGross.getTaxable());
 				gtnData.setYtdErFutaCalculatedOn(ytdGross.getCalculatedOn());
 				
-			} else if ("00-000-0000-ER_FUTA-000".equals(ytdGross.getTaxType())) {
-				
-				gtnData.setYtdErFutaTaxes(ytdGross.getAmount());
-				gtnData.setYtdErFutaWages(ytdGross.getTaxable());
-				gtnData.setYtdErFutaCalculatedOn(ytdGross.getCalculatedOn());
-				
-			} else if ("00-000-0000-ER_FUTA-SUP".equals(ytdGross.getTaxType())) {
+			} else if (TAX_CODE_FUTA_SUPP.equals(ytdGross.getTaxType())) {
 				
 				gtnData.setYtdErFutaSupTaxes(ytdGross.getAmount());
 				gtnData.setYtdErFutaSupWages(ytdGross.getTaxable());
 				gtnData.setYtdErFutaSupCalculatedOn(ytdGross.getCalculatedOn());
 				
-			} else if (ytdGross.getTaxType().contains("FICA-")) {
+			} else if (ytdGross.getTaxType().contains(STR_FICA)) {
 				
-				if ("00-000-0000-FICA-000".equals(ytdGross.getTaxType())) {
+				if (TAX_CODE_FICA.equals(ytdGross.getTaxType())) {
 					gtnData.setYtdFicaTaxes(ytdGross.getAmount());
 					gtnData.setYtdFicaWages(ytdGross.getTaxable());
 					gtnData.setYtdFicaCalculatedOn(ytdGross.getCalculatedOn());
@@ -198,13 +231,13 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 					gtnData.setYtdErFicaCalculatedOn(ytdGross.getCalculatedOn());
 				}
 				
-			} else if (ytdGross.getTaxType().contains("MEDI-")) {
+			} else if (ytdGross.getTaxType().contains(STR_MEDI)) {
 				
-				if ("00-000-0000-MEDI-000".equals(ytdGross.getTaxType())) {
+				if (TAX_CODE_MEDICARE.equals(ytdGross.getTaxType())) {
 					gtnData.setYtdMediTaxes(ytdGross.getAmount());
 					gtnData.setYtdMediWages(ytdGross.getTaxable());
 					gtnData.setYtdMediCalculatedOn(ytdGross.getCalculatedOn());
-				} else if ("00-000-0000-MEDI2-000".equals(ytdGross.getTaxType())) {
+				} else if (TAX_CODE_MEDICARE2.equals(ytdGross.getTaxType())) {
 					gtnData.setYtdMedi2Taxes(ytdGross.getAmount());
 					gtnData.setYtdMedi2Wages(ytdGross.getTaxable());
 					gtnData.setYtdMedi2CalculatedOn(ytdGross.getCalculatedOn());
@@ -216,7 +249,96 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 			} 
 		} else {
 			// STATE TAx
+			GtnGrossYtdData  grossYtdData = new  GtnGrossYtdData();
+			grossYtdData.setTaxable(ytdGross.getTaxable());
+			grossYtdData.setCalculatedOn(ytdGross.getCalculatedOn());
+			grossYtdData.setTaxes(ytdGross.getAmount());
+			grossYtdData.setTaxCode(ytdGross.getTaxType());
 			
+			if (ytdGross.getIsSupplemental() == 1) {
+				grossYtdData.setTaxableSupplemental(ytdGross.getTaxable());
+			}
+			
+			gtnData.getYtdGrossList().add(grossYtdData);
+		}
+	}
+	
+	private void addQtdGrossForEmployee(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> qtdGrossList) {
+		for (GtnYtdTaxGrossDto qtdGross : qtdGrossList) {
+			GtnGrossYtdData  grossQtdData = new  GtnGrossYtdData();
+			grossQtdData.setTaxable(qtdGross.getTaxable());
+			grossQtdData.setCalculatedOn(qtdGross.getCalculatedOn());
+			grossQtdData.setTaxes(qtdGross.getAmount());
+			grossQtdData.setTaxCode(qtdGross.getTaxType());
+			gtnData.getQtdGrossList().add(grossQtdData);
+		}
+	}
+	
+	private void addMtdGrossForEmployee(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> mtdGrossList) {
+		for (GtnYtdTaxGrossDto mtdGross : mtdGrossList) {
+			GtnGrossYtdData  grossMtdData = new  GtnGrossYtdData();
+			grossMtdData.setTaxable(mtdGross.getTaxable());
+			grossMtdData.setCalculatedOn(mtdGross.getCalculatedOn());
+			grossMtdData.setTaxes(mtdGross.getAmount());
+			grossMtdData.setTaxCode(mtdGross.getTaxType());
+			gtnData.getMtdGrossList().add(grossMtdData);
+		}
+	}
+	
+	private void addCurrentPeriodGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {
+		
+		if (ytdGross.getTaxType().substring(0, 2).equals(STR_ZERO)) {
+			// FED TAX
+			
+			if (TAX_CODE_FIT.equals(ytdGross.getTaxType())) {
+				
+				gtnData.setCpFitTaxes(ytdGross.getAmount());
+				gtnData.setCpFitWages(ytdGross.getTaxable());
+				
+			} else if (TAX_CODE_FUTA.equals(ytdGross.getTaxType())) {
+				
+				gtnData.setCpErFutaTaxes(ytdGross.getAmount());
+				gtnData.setCpErFutaWages(ytdGross.getTaxable());
+				gtnData.setCpErFutaCalculatedOn(ytdGross.getCalculatedOn());
+				
+			} else if (ytdGross.getTaxType().contains(STR_FICA)) {
+				
+				if (TAX_CODE_FICA.equals(ytdGross.getTaxType())) {
+					gtnData.setCpFicaTaxes(ytdGross.getAmount());
+					gtnData.setCpFicaWages(ytdGross.getTaxable());
+					gtnData.setCpFicaCalculatedOn(ytdGross.getCalculatedOn());
+				} else {
+					gtnData.setCpErFicaTaxes(ytdGross.getAmount());
+					gtnData.setCpErFicaWages(ytdGross.getTaxable());
+					gtnData.setCpErFicaCalculatedOn(ytdGross.getCalculatedOn());
+				}
+				
+			} else if (ytdGross.getTaxType().contains(STR_MEDI)) {
+				
+				if (TAX_CODE_MEDICARE.equals(ytdGross.getTaxType())) {
+					gtnData.setCpMediTaxes(ytdGross.getAmount());
+					gtnData.setCpMediWages(ytdGross.getTaxable());
+					gtnData.setCpMediCalculatedOn(ytdGross.getCalculatedOn());
+				} else {
+					gtnData.setCpErMediTaxes(ytdGross.getAmount());
+					gtnData.setCpErMediWages(ytdGross.getTaxable());
+					gtnData.setCpErMediCalculatedOn(ytdGross.getCalculatedOn());
+				}
+			} 
+		} else {
+			// STATE TAx
+			GtnGrossYtdData  grossYtdData = new  GtnGrossYtdData();
+			grossYtdData.setTaxable(ytdGross.getTaxable());
+			grossYtdData.setCalculatedOn(ytdGross.getCalculatedOn());
+			grossYtdData.setTaxes(ytdGross.getAmount());
+			grossYtdData.setTaxCode(ytdGross.getTaxType());
+			
+			if (ytdGross.getIsSupplemental() == 1) {
+				grossYtdData.setTaxableSupplemental(ytdGross.getTaxable());
+			}
+			
+			gtnData.getCurrentPayGrossList().add(grossYtdData);
 		}
 	}
 }
+

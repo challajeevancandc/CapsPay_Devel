@@ -29,4 +29,7 @@ public interface GtnCalculationDao {
 	
 	String getOriginalPayDate(Long invoiceGroupId);
 
+	List<GtnYtdTaxGrossDto> getEorEmployeeCurrentPeriodList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId,
+			String payDate, String payFrequency, Integer payPeriod);
+
 }

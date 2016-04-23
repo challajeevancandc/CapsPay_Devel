@@ -52,6 +52,11 @@
 		EXEC CapsPay.usp_gtn_get_eor_employee_mtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}
 	</select>
 	
+	<select id="getEorEmployeeCurrentPeriodList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		EXEC CapsPay.usp_gtn_get_eor_employee_current_period_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}, #{payFrequency}, #{payPeriod}
+	</select>
+	
+	
 	<select id="getEorFcrList" parameterType="java.lang.String" resultType="com.capspay.dto.gtn.FcrDataDto">
 		<![CDATA[
 		SELECT  state_num AS state,
