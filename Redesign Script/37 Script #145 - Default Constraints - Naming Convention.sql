@@ -399,14 +399,6 @@ Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_G
 Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Is_On_Hold DEFAULT(((1))) FOR Is_On_Hold
 Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Is_Prior_Year_W2 DEFAULT(((0))) FOR Is_Prior_Year_W2
 Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Is_Sent_To_Accounting DEFAULT(((0))) FOR Is_Sent_To_Accounting
-Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Pay_Period_A DEFAULT(((0))) FOR Pay_Period_A
-Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Pay_Period_Bw DEFAULT(((0))) FOR Pay_Period_Bw
-Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Pay_Period_D DEFAULT(((0))) FOR Pay_Period_D
-Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Pay_Period_M DEFAULT(((0))) FOR Pay_Period_M
-Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Pay_Period_Q DEFAULT(((0))) FOR Pay_Period_Q
-Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Pay_Period_Sa DEFAULT(((0))) FOR Pay_Period_Sa
-Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Pay_Period_Sm DEFAULT(((0))) FOR Pay_Period_Sm
-Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Pay_Period_W DEFAULT(((0))) FOR Pay_Period_W
 Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Update_Count DEFAULT(((0))) FOR Update_Count
 Alter table CapsPay.Pr_Invoice_Group WITH NOCHECK Add Constraint DF_Pr_Invoice_Group_Updated_By DEFAULT(((0))) FOR Updated_By
 Alter table CapsPay.Pr_Invoice_Messages WITH NOCHECK Add Constraint DF_Pr_Invoice_Messages_Created_On DEFAULT(((0))) FOR Created_On
