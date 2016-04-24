@@ -101,7 +101,8 @@ AS
                  exp_mask = pt.exp_mask,
                  exp_mask_corp = pt.exp_mask_corp,
                  rev_mask = pt.rev_mask,
-                 rev_mask_corp = pt.rev_mask_corp
+                 rev_mask_corp = pt.rev_mask_corp,
+				 pay_type_id = pt.pay_type_id
           FROM   Capspay.Tc_Timecard_Gross tcg
 		       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tch.Is_Deleted=0
                  INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type = pt.pay_type
