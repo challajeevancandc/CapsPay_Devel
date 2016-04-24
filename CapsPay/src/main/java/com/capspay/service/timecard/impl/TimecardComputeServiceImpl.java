@@ -77,34 +77,20 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// iterate each time card day
 				
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
-		
+		int dayNumber = 0;
 		for (CrewTimecardDayDto timecardDay : timecardDayList) {
-			
+			dayNumber++;
 			String workStatus = timecardDay.getWorkStatus();
-			if(!(workStatus != null && !workStatus.trim().isEmpty())){
+			if(!(workStatus != null && !workStatus.trim().isEmpty() && dayNumber <= tch.getGuaranteeDays())){
 				continue;
 			}
 			
 			BigDecimal hourlyRate = ZERO;
 			BigDecimal workedHours = ZERO;
+			BigDecimal dailyRate = ZERO;
 			BigDecimal guaranteeHours = timecardDay.getGuaranteeHours() != null && timecardDay.getGuaranteeHours().compareTo(ZERO) > 0 ? timecardDay.getGuaranteeHours() : tch.getGuaranteeHours();
 			
-			// Find hourly rate & worked hours
-			if (RATE_UNIT_DAY.equals(tch.getRateUnit())) {
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(guaranteeHours) : tch.getNegotiationRate().divide(guaranteeHours);
-				workedHours = guaranteeHours;
-			} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(guaranteeHours) : tch.getNegotiationRate().divide(guaranteeHours);
-				
-				workedHours = guaranteeHours.divide(new BigDecimal(tch.getGuaranteeDays()));
-			} else {
-				// Assuming hourly rate
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
-				workedHours = guaranteeHours;
-			}
-			
 			TimecardGrossDto timecardGross = new TimecardGrossDto();
-			
 			timecardGross.setTimecardDayId(timecardDay.getTimecardDayId());
 			timecardGross.setTimecardHeaderId(tch.getTimecardHeaderId());
 			
@@ -119,10 +105,36 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardGross.setTk9Value(timecardDay.getTk9Value());
 			timecardGross.setTk10Value(timecardDay.getTk10Value());
 			timecardGross.setPayTypeCode(PAY_TYPE_REG_CODE);
-			timecardGross.setPayType(PAY_TYPE_REG);
+//			timecardGross.setPayType(PAY_TYPE_REG);
 			timecardGross.setMultiplier(100);
-			timecardGross.setCalcPayRate(hourlyRate);
-			timecardGross.setHours(workedHours);
+			// Find hourly rate & worked hours
+			if (RATE_UNIT_DAY.equals(tch.getRateUnit())) {
+				workedHours = guaranteeHours.compareTo(ZERO) > 0 ? guaranteeHours : new BigDecimal(8);
+				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(workedHours) : tch.getNegotiationRate().divide(workedHours);
+				dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
+				timecardGross.setCalcPayRate(dailyRate);
+				timecardGross.setHours(new BigDecimal(1));
+				timecardGross.setGross(dailyRate);
+			} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
+				guaranteeHours = guaranteeHours.compareTo(ZERO) > 0 ? guaranteeHours : new BigDecimal(tch.getGuaranteeDays() * 8);
+				workedHours = guaranteeHours.divide(new BigDecimal(tch.getGuaranteeDays()));
+				
+				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(guaranteeHours) : tch.getNegotiationRate().divide(guaranteeHours);
+				dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(new BigDecimal(tch.getGuaranteeDays())) : tch.getNegotiationRate().divide(new BigDecimal(tch.getGuaranteeDays()));
+				timecardGross.setCalcPayRate(dailyRate);
+				timecardGross.setHours(new BigDecimal(1));
+				timecardGross.setGross(dailyRate);
+				
+			} else {
+				// Assuming hourly rate
+				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
+				workedHours = guaranteeHours;
+				timecardGross.setCalcPayRate(hourlyRate);
+				timecardGross.setHours(workedHours);
+				timecardGross.setGross(hourlyRate.multiply(workedHours));
+			}
+			
+			timecardGross.setHourlyPayRate(hourlyRate);
 			timecardGross.setIsFromCalculation(1);
 			timecardGross.setPensionHours(ZERO);
 			timecardGross.setContractUnionScheduleOccupationId(timecardDay.getContractUnionScheduleOccupationId());
@@ -135,7 +147,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardGross.setSickTimeHours(ZERO);
 			timecardGross.setIsOverrideSickTimeHours(0);
 			timecardGross.setIsHideRate(0);
-			timecardGross.setGross(hourlyRate.multiply(workedHours));
 			
 			ArrayList<TimecardGrossDto> timeCardGrossList = new ArrayList<TimecardGrossDto>();
 			timeCardGrossList.add(timecardGross);
