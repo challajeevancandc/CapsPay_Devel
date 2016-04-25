@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="stateTranslationSqlMap">
+    
+    <select id="getStateTranslationList" resultType="com.capspay.dto.gtn.StateTranslationData">
+    
+		SELECT  state_num AS stateNum,
+		        state_code AS state
+		FROM    CapsPay.pr_tax_states   
+		  
+    </select>
+    </mapper>
