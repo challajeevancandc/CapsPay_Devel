@@ -6,6 +6,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Random;
 
+import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -117,7 +118,9 @@ public class LoginServiceImpl implements LoginService {
 						user.setSecurityAnswer2(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getSecurityAnswer2(), user.getSecurityAnswerSalt()));
 						user.setSecurityAnswer3(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getSecurityAnswer3(), user.getSecurityAnswerSalt()));
 					}
-					
+					user.setSecurityQuestionId1(resetPasswordDetails.getSecurityQuestionId1());
+					user.setSecurityQuestionId2(resetPasswordDetails.getSecurityQuestionId2());
+					user.setSecurityQuestionId3(resetPasswordDetails.getSecurityQuestionId3());
 					user.setUpdateCount(user.getUpdateCount() + 1);
 					user.setUpdateDatetime(new Date());
 					user.setLastPasswordUpdatedDate(new Date());
@@ -177,21 +180,24 @@ public class LoginServiceImpl implements LoginService {
 	@Override
 	public boolean forgotPassword(ForgotPasswordDto forgotPasswordDto) throws Exception {
 	    logger.info("LoginServiceImpl -> forgotPassword");
-		User user = loginDao.forgotPassword(forgotPasswordDto.getUserId(), forgotPasswordDto.getSecurityQuestionId());
+		UserDto userData = loginDao.forgotPassword(forgotPasswordDto.getUserId());
+		User user = new User();
 		
-		if (user != null) {
+		if (userData != null) {
 			// encrypt the security answer entered by user
-			final String encryptedSecurityAnswer = PasswordEncryptionService.getSHA512SecurePassword(forgotPasswordDto.getSecurityAnswer(), user.getSalt());
-			
+			final String encryptedSecurityAnswer = PasswordEncryptionService.getSHA512SecurePassword(forgotPasswordDto.getSecurityAnswer(), userData.getSecurityAnswerSalt());
+			Integer securityQuestion1 = forgotPasswordDto.getSecurityQuestionId();
+
 			// compare with security answers setup by user 
-			if (user.getSecurityAnswer1().equals(encryptedSecurityAnswer) || user.getSecurityAnswer2().equals(encryptedSecurityAnswer) || user.getSecurityAnswer3().equals(encryptedSecurityAnswer)) {
+			if ((userData.getSecurityQuestionId1() == securityQuestion1 && userData.getSecurityAnswer1().equals(encryptedSecurityAnswer)) || (userData.getSecurityQuestionId2() == securityQuestion1 && userData.getSecurityAnswer2().equals(encryptedSecurityAnswer)) || (userData.getSecurityQuestionId1() == securityQuestion1 && userData.getSecurityAnswer3().equals(encryptedSecurityAnswer))) {
 				
 				// generate one time password 
 				final String otp = RandomStringUtils.random(10, true, true);
 				
 				// reset password using OTP
-				user.setSalt(PasswordEncryptionService.getSalt());
-				user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
+				userData.setSalt(PasswordEncryptionService.getSalt());
+				userData.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, userData.getSalt()));
+				org.springframework.beans.BeanUtils.copyProperties(userData, user);
 				userDao.saveOrUpdateUser(user);
 				
 				// send one time password to user's email

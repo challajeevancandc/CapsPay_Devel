@@ -17,7 +17,6 @@ import com.capspay.dao.login.LoginDao;
 import com.capspay.dto.login.SystemMessageDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
-import com.capspay.model.security.User;
 
 @SuppressWarnings("unchecked")
 @Repository
@@ -76,9 +75,10 @@ public class LoginDaoImpl implements LoginDao {
 	}
 
 	@Override
-	public User forgotPassword(final String userName, final Integer securityQuestionId) {
-	
-		return null;
+	public UserDto forgotPassword(final String userName) {
+		logger.info("LoginDaoImpl -> forgotPassword");
+		return sessionTemplate.selectOne("userSqlMap.getLoginData", userName);
+		
 	}
 
 	

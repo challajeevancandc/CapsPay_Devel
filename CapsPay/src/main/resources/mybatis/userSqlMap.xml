@@ -205,6 +205,37 @@
 		WHERE  t1.is_deleted = 0
 		       AND t1.user_id = #{userName};
     </select>
+    
+    <select id="getLoginData" parameterType="java.lang.String" resultType="com.capspay.dto.security.UserDto">
+		SELECT  usr.security_user_id AS securityUserId,
+		        usr.user_id AS userId,
+		        usr.is_active AS isActive,
+		        usr.email AS email,
+		        usr.is_enforce_password_expire AS isEnforcePasswordExpire,
+		        usr.is_internal_ops AS isInternalOps,
+		        usr.is_locked AS isLocked,
+		        usr.num_of_failed_attempts AS numOfFailedAttempts,
+		        usr.last_pwd_updated_date AS lastPasswordUpdatedDate,
+		        usr.salt AS salt,
+		        usr.password_hash AS passwordHash,
+		        DATEDIFF(DAY, COALESCE(usr.last_pwd_updated_date, GETDATE()),
+		                 GETDATE()) AS lastPwdChangedDays,
+		        DATEDIFF(MINUTE, COALESCE(password_expiry_date, GETDATE()), GETDATE()) passwordResetTime,
+		        password_expiry_date passwordExpiryDate,
+		        DATEDIFF(MINUTE, COALESCE(usr.updated_by, GETDATE()), GETDATE()) passwordLockedTime,
+		        security_answer_salt securityAnswerSalt,
+		        COALESCE(security_question_1_id, 0) securityQuestionId1,
+		        COALESCE(security_question_2_id, 0) securityQuestionId2,
+		        COALESCE(security_question_3_id, 0) securityQuestionId3,
+		        security_answer_1_hash securityAnswer1,
+		        security_answer_2_hash securityAnswer2,
+		        security_answer_3_hash securityAnswer3
+		FROM    Capspay.Sys_Security_User usr
+		        LEFT OUTER JOIN Capspay.Cl_Project pr ON usr.project_id = pr.project_id
+		WHERE   usr.user_id = #{userName}
+		        AND usr.is_deleted = 0
+		        AND COALESCE(pr.is_active, 1) = 1; 
+    </select>
 
 </mapper>
 
