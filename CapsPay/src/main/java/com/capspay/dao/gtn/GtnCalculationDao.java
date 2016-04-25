@@ -2,6 +2,7 @@ package com.capspay.dao.gtn;
 
 import java.util.List;
 
+import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnFcrData;
@@ -9,6 +10,7 @@ import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.model.eor.EorTax;
 
 public interface GtnCalculationDao {
 
@@ -16,7 +18,7 @@ public interface GtnCalculationDao {
 
 	List<TaxableGrossDto> getTaxableGrossList(Long invoiceGroupId, String type);
 
-	GtnAddressDto getEmployeeAddress(Integer eorEmployeeId, String effectiveDate);
+	List<GtnAddressDto> getEmployeeAddress(Integer eorEmployeeId, String effectiveDate);
 
 	List<GtnYtdTaxGrossDto> getEorEmployeeMtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
 
@@ -30,8 +32,11 @@ public interface GtnCalculationDao {
 	
 	String getOriginalPayDate(Long invoiceGroupId);
 
-	List<GtnYtdTaxGrossDto> getEorEmployeeCurrentPeriodList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId,
-			String payDate, String payFrequency, Integer payPeriod);
+	List<GtnYtdTaxGrossDto> getEorEmployeeCurrentPeriodList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate, String payFrequency, Integer payPeriod);
 
 	List<GtnStateW4Dto> getStateW4Info(Integer eorEmployeeId, String stateCode, String payDate);
+	
+	void updateEorEmployeePermanentAddress(EorEmployeePermanentAddressDto employeePermanentAddressDto);
+	
+	void saveOrUpdateEorTaxes(EorTax eorTax);
 }

@@ -15,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.gtn.WorkersCompensationBillingDao;
-import com.capspay.dao.timecard.impl.FringeDaoImpl;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnBillingFeeDto;
 import com.capspay.model.eor.BillingWorkersComp;
@@ -23,7 +22,8 @@ import com.capspay.model.eor.EorTax;
 
 @Repository
 public class WorkersCompensationBillingDaoImpl implements WorkersCompensationBillingDao {
-	private static final Logger logger = LoggerFactory.getLogger(FringeDaoImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(WorkersCompensationBillingDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;

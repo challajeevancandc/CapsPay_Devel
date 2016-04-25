@@ -57,7 +57,7 @@
 	</select>
 	
 	
-	<select id="getEorFcrList" parameterType="java.lang.String" resultType="com.capspay.dto.setup.FutaCreditReductionDto">
+	<select id="getEorFcrList" parameterType="java.lang.String" resultType="com.capspay.dto.gtn.GtnFcrData">
 		<![CDATA[
 		SELECT  state_num AS state,
 		        rate AS rateFCR
@@ -71,6 +71,25 @@
 		        effective_date DESC
 		        ]]>
 	</select>
+	
+	<update id="updateEorEmployeePermanentAddress" parameterType="com.capspay.dto.eor.EorEmployeePermanentAddressDto">
+	
+		UPDATE  CapsPay.eo_eor_employee_address
+		SET     effective_date = GETDATE(),
+		        addr_line_1 = #{pAddressLine1},
+		        city = #{pCity},
+		        state = #{pState},
+		        zip = #{pZip},
+		        addr_geocode = #{pAddressGeocode},
+		        municipality_code = #{pMunicipalityCode},
+		        school_district_code = #{pSchoolDistrictCode},
+		        transit_district_code = #{pTransitDistrictCode},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE(),
+		        updated_by = #{pUpdateUser}
+		WHERE   eor_employee_address_id = #{pEorEmployeeAddressId}	
+	
+	</update>
 	
 	<select id="getEorNonSymmetryTaxList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto">
 		EXEC CapsPay.usp_gtn_get_non_symmetry_tax_list #{invoiceGroupId}, #{payDate};

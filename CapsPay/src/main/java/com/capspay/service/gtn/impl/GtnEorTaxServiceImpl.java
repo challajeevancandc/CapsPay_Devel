@@ -1,8 +1,10 @@
 package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.TreeMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,9 +16,12 @@ import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossDataDetail;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnStateGrossDataDetails;
+import com.capspay.dto.gtn.StateTranslationData;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.model.eor.EorTax;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
+import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.CalcMethod;
 
 public class GtnEorTaxServiceImpl implements GtnEorTaxService {
@@ -29,14 +34,20 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
 	
+	
+	int lastTaxPerPayCard = -1;
+	
 	@Override
 	public void processEmployees(Long invoiceGroupId, String payDate) throws Exception {
 		
 		String type = "EOR";
 		
+    	int prevPayPeriod = 0;
+		int prevWorkPeriod = 0;
+		int firstWorkPeriod = 0;
+		
 		// Load FCR
-		List<GtnFcrData> fcrList = gtnCalculationDao.getEorFcrList(payDate);
-		// TODO: 
+		List<GtnFcrData> eorFcrList = gtnCalculationDao.getEorFcrList(payDate);
 		
 		// Load Non Symmetry tax
 		List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationDao.getNonSymmetryTaxList(invoiceGroupId, payDate, type);
@@ -50,6 +61,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		
 		
 		if (grossList != null && !grossList.isEmpty()) {
+			
 			Iterator<TaxableGrossDto> listIteror = grossList.iterator();
 			
 			TaxableGrossDto grossRow = listIteror.next();
@@ -98,10 +110,50 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				gtnData.setIsAdjustOrigGeocode(grossRow.getIsAdjustOrigGeocode());
 				gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());
 				
+				int incrementPeriod = 0;
+		    	boolean usePayPeriod = false;
+		    	firstWorkPeriod = grossRow.getWorkPeriod();
+				
+				
 				// Load Employee Address
 				gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);
 				
 				if ("CORP".equalsIgnoreCase(gtnData.getEmployeeType())) {
+					
+					gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
+					
+					while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
+						prevPayPeriod = grossRow.getPayPeriod();
+						prevWorkPeriod = grossRow.getWorkPeriod();
+						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod()) {
+							//Long prevTimecardHeader = grossRow.getTimecardHeaderId();
+							gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
+							gtnData.setWcCode(grossRow.getWcCode());
+							
+							//Load Gross for Employee
+							addWages(gtnData, grossRow, 0);
+							
+							if (usePayPeriod || (prevPayPeriod > 0 && prevWorkPeriod > 0 && ((prevPayPeriod/100) > (firstWorkPeriod / 100)))) {
+								
+							}
+							
+							updateFederalandStateWages(gtnData);
+							calculateNonSymmetryTaxes(gtnData);
+							saveOrUpdateTaxes(gtnData);
+							
+//							pcd.clearMTDTaxes();
+							
+//							updateMTDTaxes
+							
+//							pcd.clearQTDTaxes();
+							
+//							pcd.updateQTDTaxes();
+							
+//							pcd.updateYTDTaxes();
+							
+//							calculateGarnishments
+						}
+					}
 					
 					
 				} else {
@@ -131,8 +183,8 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 					boolean isAlreadyTaken = false;
 				
 					while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
-						int prevPayPeriod = grossRow.getPayPeriod();
-						int prevWorkPeriod = grossRow.getWorkPeriod();
+						prevPayPeriod = grossRow.getPayPeriod();
+						prevWorkPeriod = grossRow.getWorkPeriod();
 						
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() 
 								&& prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod()) {
@@ -166,9 +218,9 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 								grossRow.setWorkTransitDistrictcode(gtnData.getResTransitDistrictCode());
 							}
 							
-							if (!grossRow.getWorkGeoCode().equals("99-999-999999")
+							if (!grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE)
 									&& !grossRow.getWorkState().equals("XX")
-									&& !gtnData.getResLocationCode().equals("99-999-999999")
+									&& !gtnData.getResLocationCode().equals(GtnConstants.DEFAULT_LOC_CODE)
 									&& !gtnData.getResState().equals("XX")) {
 								// Has proper address.
 								int jeddId = 0;
@@ -215,6 +267,144 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		
 	}
 	
+	
+	
+	
+	private void saveOrUpdateTaxes(GtnGrossData gtnData) {
+		EorTax taxData = new EorTax();
+		
+		TreeMap<String, String> stateTranslations = new TreeMap<String, String>();
+		
+		List<StateTranslationData> stateList = new ArrayList<StateTranslationData>();
+		
+		if (stateList != null && !stateList.isEmpty()) {
+			for (StateTranslationData stateData : stateList) {
+				stateTranslations.put(stateData.getStateNum(), stateData.getState());
+			}
+		}
+		
+		for (int i = 0; i <= lastTaxPerPayCard; i++ ) {
+			
+			taxData.setPayYearMonth(gtnData.getPayYearMonth());
+			taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
+			
+			if (gtnData.getTaxType().contains("-ER_")) {
+				taxData.setIsEmployeeTax(0);
+			} else {
+				taxData.setIsEmployeeTax(1);
+			}
+			
+			if (gtnData.getTaxType().contains("-FIT-") || (gtnData.getTaxType().contains("-SIT-") && gtnData.getTaxType().contains("SUPPLEMENTAL"))) {
+				taxData.setIsSupplementalPay(1);
+			} else {
+				taxData.setIsSupplementalPay(0);
+			}
+			
+			if (gtnData.getTaxType().endsWith("-000-0000-ER_FUTA-SUP")) {
+				taxData.setState(stateTranslations.get(gtnData.getTaxType().substring(0, 2)));
+//				sqlRow.setgtnData.getTaxType()("00-000-0000-ER_FUTA-SUP");
+			} else {
+				taxData.setState(stateTranslations.get(gtnData.getTaxGeoCode().substring(0, 2)));
+			}
+			if (gtnData.getTaxType() == null || !gtnData.getTaxType().startsWith("99-000-0000-")) {
+				taxData.setCountry("US");
+			} else {
+				taxData.setCountry(gtnData.getTaxType().substring(12, 14));
+			}
+			taxData.setAmount(gtnData.getTaxAmount());
+			
+			if (gtnData.getTaxType().contains("-SIT-") && gtnData.getTaxGeoCode().substring(0, 2).equals(gtnData.getResStateCode())) {
+				BigDecimal wages = stateNonResWageReporting(gtnData.getResStateCode(), gtnData.getTaxGrossSubjectWages());
+				taxData.setTaxableAmount(wages);
+				taxData.setAmountCalculatedOn(wages);
+			} else {
+				taxData.setTaxableAmount(gtnData.getTaxSubjectWages());
+				taxData.setAmountCalculatedOn(gtnData.getTaxGrossSubjectWages());
+			}
+			
+			if (gtnData.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
+				taxData.setTaxRate(gtnData.getTaxPercentage());
+			} else {
+				getTaxRateIfAny(gtnData);
+			}
+			taxData.setGeoCode(gtnData.getTaxGeoCode());
+			taxData.setUpdateUser(gtnData.getUpdateUser());
+			
+			if (gtnData.getTaxType().substring(3,11).equals("000-0000") || gtnData.getTaxAmount().compareTo(new BigDecimal("0.00")) != 0 || gtnData.getTaxGrossSubjectWages().compareTo(new BigDecimal("0.00")) != 0) {
+				if (gtnData.getTaxType().contains("-SIT-") || stateHasSWT(gtnData.getTaxType().substring(0, 2))) {
+					gtnCalculationDao.saveOrUpdateEorTaxes(taxData);
+				}
+			}
+		}
+	}
+
+	private BigDecimal getTaxRateIfAny(GtnGrossData gtnData) {
+		
+		BigDecimal taxRate = BigDecimal.ZERO;
+		
+		if (gtnData.getTaxType().endsWith("-000-0000-ER_FUTA-000")) {
+			taxRate = gtnData.getFutaRate().multiply(new BigDecimal("100"));
+		} else if (gtnData.getTaxType().endsWith("-000-0000-ER_FUTA-SUP")) {
+			
+			//taxRate = pcd.getRateFCR(taxId.substring(0, 2)).multiply(new BigDecimal("100")).toString();
+			taxRate = new BigDecimal("00");//.multiply(new BigDecimal("100")) <--------------------------------- always returning zero
+		} else if (gtnData.getTaxType().endsWith("-000-0000-ER_SUTA-000")) {
+			
+			taxRate = new BigDecimal("00");
+		} else if ((gtnData.getTaxType().endsWith("-000-0000-FIT-000") || gtnData.getTaxType().endsWith("-000-0000-SIT-000")) &&  gtnData.getPayType().equals("SUPPLEMENTAL")) {
+			
+			if (getSupplementalRate(gtnData.getTaxType().substring(0, 2)).compareTo(new BigDecimal("0.00")) >= 0) {
+				taxRate = getSupplementalRate(gtnData.getTaxType().substring(0, 2)).multiply(new BigDecimal("100"));
+			}
+		}
+		return taxRate;
+	}
+
+	
+	private boolean stateHasSWT(String stateCode) {
+		
+		boolean rc = true;
+
+		if ((stateCode.equals("02")) 		//Alaska
+		  || (stateCode.equals("12")) 		//Florida
+		  || (stateCode.equals("32")) 		//Nevada
+		  || (stateCode.equals("33")) 		//New Hampshire
+		  || (stateCode.equals("46")) 		//South Dakota
+		  || (stateCode.equals("47")) 		//Tennessee
+		  || (stateCode.equals("48")) 		//Texas
+		  || (stateCode.equals("53")) 		//Washington
+		  || (stateCode.equals("56"))) {	//Wyoming
+			rc = false;
+		}
+		
+		return rc;
+		
+	}
+
+
+
+	private BigDecimal getSupplementalRate(String stateCode) {
+		BigDecimal rate = new BigDecimal("-1.00");
+		// TODO
+		return rate;
+	}
+
+
+
+
+	private BigDecimal stateNonResWageReporting(String resStateCode, BigDecimal taxGrossSubjectWages) {
+		// TODO
+		return taxGrossSubjectWages;
+	}
+
+
+
+
+	private void calculateNonSymmetryTaxes(GtnGrossData gtnData) {
+		// TODO Auto-generated method stub
+		
+	}
+
 	private void addWages(GtnGrossData gtnData, TaxableGrossDto grossRow, int jeddId) {
 		
 		if (gtnData.getLocationGrossDetails() != null && !gtnData.getLocationGrossDetails().isEmpty()) {

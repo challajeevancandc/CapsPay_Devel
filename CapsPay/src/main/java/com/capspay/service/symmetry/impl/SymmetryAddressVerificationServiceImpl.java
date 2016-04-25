@@ -16,8 +16,7 @@ public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVe
 	STEObjectPool steObjectPool;
 	
 	@Override
-	public AddressVerificationData geoCodeAddress(
-			AddressVerificationData addressVerificationData) throws STEException {
+	public AddressVerificationData geoCodeAddress(AddressVerificationData addressVerificationData) throws STEException {
 		
 		STEPayrollCalculator STE = steObjectPool.checkOut();
 		STE.setWebService (WebServiceType.STE_LOC_CODE, "http://lcs2.symmetry.com",                   null,  "capspr" , "582QTZ", null);

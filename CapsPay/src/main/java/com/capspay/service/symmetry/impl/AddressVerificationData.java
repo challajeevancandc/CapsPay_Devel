@@ -3,6 +3,7 @@ package com.capspay.service.symmetry.impl;
 import java.io.Serializable;
 
 public class AddressVerificationData implements Serializable {
+	
 	private static final long serialVersionUID = 5503990698793882675L;
 
 	String originalAddress;
@@ -29,7 +30,7 @@ public class AddressVerificationData implements Serializable {
 	String normalizedLatitude;
 	String normalizedLongitude;
 
-	String addressPrecision;
+	int addressPrecision;
 	String addressPrecisionMessage;
 
 	String faultcode;
@@ -39,7 +40,10 @@ public class AddressVerificationData implements Serializable {
 	String httpStatus;
 	boolean isGeoCoded;
 	String errorMessage;
-
+	
+	String addressGeocode;
+	String country;
+	
 	public String getOriginalAddress() {
 		return originalAddress;
 	}
@@ -208,11 +212,11 @@ public class AddressVerificationData implements Serializable {
 		this.normalizedLongitude = normalizedLongitude;
 	}
 
-	public String getAddressPrecision() {
+	public int getAddressPrecision() {
 		return addressPrecision;
 	}
 
-	public void setAddressPrecision(String addressPrecision) {
+	public void setAddressPrecision(int addressPrecision) {
 		this.addressPrecision = addressPrecision;
 	}
 
@@ -278,6 +282,22 @@ public class AddressVerificationData implements Serializable {
 
 	public void setErrorMessage(String errorMessage) {
 		this.errorMessage = errorMessage;
+	}
+
+	public String getAddressGeocode() {
+		return addressGeocode;
+	}
+
+	public void setAddressGeocode(String addressGeocode) {
+		this.addressGeocode = addressGeocode;
+	}
+
+	public String getCountry() {
+		return country;
+	}
+
+	public void setCountry(String country) {
+		this.country = country;
 	}
 
 }
